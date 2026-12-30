@@ -4,8 +4,11 @@ Formularios y trámites para universidades. Cualquier unidad crea un formulario 
 respuestas en un solo sitio. Es software libre, y cada universidad lo instala en sus propios servidores.
 
 > [!NOTE]
-> El proyecto está empezando y todavía no hay una versión que instalar. Las guías para quien crea formularios y para quien lo
-> instala llegarán con las primeras versiones.
+> El proyecto está empezando y todavía no hay una versión publicada. De momento, lo que se instala sólo enseña la página de inicio.
+
+## Para quien lo instala
+
+- [Instalar](install.md): qué hace falta, probarlo en un minuto y ponerlo en producción.
 
 ## Para quien lo desarrolla
 
