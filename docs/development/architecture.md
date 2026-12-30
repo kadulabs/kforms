@@ -1,189 +1,206 @@
-# Architecture
+# Arquitectura
 
-How Kadu Forms is built. It covers the first stage in detail, and the next ones only where they affect something that is
-expensive to change later. What it has to do is in the [requirements](requirements.md), and why each piece was chosen, in the
-[decisions](decisions.md).
+Cómo está construido Kadu Forms. Detalla la primera etapa, y de las siguientes sólo lo que afecta a algo caro de cambiar después. Qué
+tiene que hacer está en los [requisitos](requirements.md), y por qué se eligió cada pieza, en las [decisiones](decisions.md).
 
 > [!NOTE]
-> This is the design agreed on 2026-12-30, before the first code. What is not built yet can change.
+> Es el diseño acordado el 30/12/2026, antes de escribir código. Lo que aún no está construido puede cambiar.
 
-## Technology
+## Tecnología
 
-| Area | Choice | Status |
+| Parte | Elección | Estado |
 |---|---|---|
-| Language | TypeScript 7, strict mode, on Node.js 26 LTS | Decided (language and runtime) |
-| Server | Fastify 5 | Decided |
-| Web | React 19, client-side application | Decided |
-| Database | PostgreSQL 18 | Decided (engine) |
-| Authentication | Keycloak 26 | Decided |
-| Licence | Apache 2.0 | Decided |
-| Workspace and build | pnpm workspaces, Vite | Proposed |
-| Web libraries | React Router (data mode), TanStack Query, TanStack Table, React Aria Components | Proposed |
-| API schemas | TypeBox, with Fastify's type provider | Proposed |
-| Database access | Kysely, with migrations written in SQL | Proposed |
-| Sign-in | `openid-client` | Proposed |
-| Tests | Vitest, Playwright | Proposed |
-| Reverse proxy | Caddy | Proposed |
-| Documentation | [Zensical](https://zensical.org) | Decided |
+| Lenguaje | TypeScript 7 en modo estricto, sobre Node.js 26 LTS | Decidido |
+| Servidor | Fastify 5 | Decidido |
+| Navegador | React 19, como aplicación del navegador | Decidido |
+| Base de datos | PostgreSQL 18 | Decidido |
+| Autenticación | Keycloak 26 | Decidido |
+| Documentación | [Zensical](https://zensical.org) | Decidido |
+| Espacio de trabajo y compilación | pnpm workspaces, Vite | Propuesto |
+| Bibliotecas del navegador | React Router (modo *data*), TanStack Query, TanStack Table, React Aria Components | Propuesto |
+| Esquemas de la API | TypeBox, con el proveedor de tipos de Fastify | Propuesto |
+| Acceso a la base de datos | Kysely, con las migraciones escritas en SQL | Propuesto |
+| Inicio de sesión | `openid-client` | Propuesto |
+| Pruebas | Vitest, Playwright | Propuesto |
+| Proxy de entrada | Caddy | Propuesto |
 
-The list of libraries is closed: adding one is a decision, not a side effect of a task. Libraries under GPL, AGPL or similar licences are not accepted, and the build checks it.
+La lista de bibliotecas está cerrada: añadir una es una decisión, y no un efecto secundario de una tarea. No se aceptan bibliotecas con
+licencia GPL, AGPL o similares, y lo comprueba la integración continua.
 
-## Overview
+## Vista general
 
 ```mermaid
 flowchart LR
-  B[Browser] --> P[Reverse proxy]
-  P --> S[Kadu Forms server]
+  B[Navegador] --> P[Proxy de entrada]
+  P --> S[Servidor de Kadu Forms]
   P --> K[Keycloak]
   S --> D[(PostgreSQL)]
   K --> D
-  S --> M[Mail server]
-  K -. optional .-> U[University identity provider]
+  S --> M[Servidor de correo]
+  K -. opcional .-> U[Inicio de sesión de la universidad]
 ```
 
-- **Kadu Forms server:** one Node.js process. It serves the API and the compiled web application, and sends the pending mail.
-- **Keycloak:** signs people in and stores passwords. It has its own database on the same PostgreSQL server.
-- **Reverse proxy:** HTTPS and a single public address. A university that already has one can use it instead.
+- **Servidor de Kadu Forms:** un proceso de Node.js. Sirve la API y la aplicación web ya compilada, y envía los correos pendientes.
+- **Keycloak:** identifica a las personas y guarda las contraseñas. Tiene su propia base de datos en el mismo servidor de PostgreSQL.
+- **Proxy de entrada:** HTTPS y una sola dirección pública. Si la universidad ya tiene uno, puede usar el suyo.
 
-There is one installation per university. No table or screen has a "university" field.
+Hay una instalación por universidad. Ninguna tabla ni pantalla tiene un campo «universidad».
 
-## Code layout
+## Dónde está cada cosa
 
 ```text
 packages/
-  core/      Form definition, validation, rules and calculations
-  api/       Request and response schemas, shared by server and web
-  server/    Fastify application, use cases and database access
-  web/       React application: filling in, editor and responses
-e2e/         Playwright tests of the whole journey
-deploy/      Keycloak realm, and what the containers need
-kforms       The script that installs and operates it
+  core/      Definición de un formulario, validación, reglas y cálculos
+  api/       Esquemas de lo que se pide y se responde, comunes al servidor y al navegador
+  server/    Aplicación de Fastify, casos de uso y acceso a la base de datos
+  web/       Aplicación de React: responder, editor y respuestas
+e2e/         Pruebas de Playwright de todo el recorrido
+deploy/      Configuración inicial de Keycloak, y lo que necesitan los contenedores
+kforms       El guion que lo instala y lo opera
 ```
 
-**Dependency rules.** A build check enforces them.
+**Quién puede usar a quién.** Lo comprueba una prueba.
 
-1. `core` depends on nothing: no Fastify, React, DOM, network or database.
-2. `api` depends only on `core`.
-3. `server` and `web` depend on `core` and `api`, never on each other.
-4. Inside `server`, only `http/` imports Fastify. Routes call use cases, and use cases call the database layer.
+1. `core` no depende de nada: ni Fastify, ni React, ni el navegador, ni la red, ni la base de datos.
+2. `api` sólo depende de `core`.
+3. `server` y `web` dependen de `core` y de `api`, y nunca uno del otro.
+4. Dentro de `server`, sólo `http/` importa Fastify. Las rutas llaman a los casos de uso, y estos, a la base de datos.
 
-Rule 1 lets the same code check an answer in the browser and again in the server. Rule 4 keeps the framework replaceable.
+La regla 1 permite que el mismo código compruebe una respuesta en el navegador y otra vez en el servidor. La 4 permite cambiar de
+*framework*.
 
-**TypeScript without a build step in the server.** Node.js [runs `.ts` files directly](https://nodejs.org/api/typescript.html), so the code avoids what it cannot run: enums, decorators, parameter properties and path aliases. Node.js does not check types, so `tsc --noEmit` is part of every build.
+**TypeScript sin compilar en el servidor.** Node.js [ejecuta los ficheros `.ts` directamente](https://nodejs.org/api/typescript.html), así
+que el código evita lo que no puede ejecutar: enumeraciones, decoradores, propiedades en los parámetros del constructor y alias de rutas.
+Node.js no comprueba los tipos, así que `tsc --noEmit` forma parte de las comprobaciones.
 
-## Form definition
+## La definición de un formulario
 
-A form is a JSON document, not a set of tables: pages contain blocks, and blocks contain questions.
+Un formulario es un documento JSON, y no un conjunto de tablas: las páginas contienen bloques, y los bloques, preguntas.
 
-- **Format version.** Every definition carries `schemaVersion`. Old definitions are upgraded when they are read, and published versions are never rewritten.
-- **Stable identifiers.** Each page, block, question and option has an identifier that never changes. Answers, rules and translations refer to it. The readable name shown in formulas can be renamed without breaking anything (RF-DIS-07).
-- **Same format everywhere.** The editor, export, import and the database use the same document (RF-DIS-06).
-- **Language.** Every definition states its language from the start. Translations will be stored apart, by identifier, so adding them does not change existing forms.
-- **Edits are operations.** The editor changes the definition through small functions in `core` (add, move, update, remove). Undo, redo and automatic saving are built on them.
+- **Versión del formato.** Cada definición lleva `schemaVersion`. Las antiguas se convierten al leerlas, y las publicadas nunca se
+  reescriben.
+- **Identificadores estables.** Cada página, bloque, pregunta y opción tiene uno que no cambia nunca. Las respuestas, las reglas y las
+  traducciones se refieren a él. El nombre legible que aparece en las fórmulas se puede cambiar sin romper nada (RF-DIS-07).
+- **El mismo formato en todas partes.** El editor, la exportación, la importación y la base de datos usan el mismo documento (RF-DIS-06).
+- **Idioma.** Cada definición dice su idioma desde el principio. Las traducciones se guardarán aparte, por identificador, así que añadirlas
+  no cambiará los formularios que ya existan.
+- **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
+  ellas se hacen deshacer, rehacer y el guardado automático.
 
-**Question types** are the first extension point. A type is one module in `core` (properties, checks, empty value, text for exports) and one in `web` (editor card, input, read-only view), both listed in a registry. The built-in types use that same registry.
+**Los tipos de pregunta** son el primer punto de ampliación. Un tipo es un módulo en `core` (propiedades, comprobaciones, valor vacío y
+texto para las descargas) y otro en `web` (tarjeta del editor, campo y vista de sólo lectura), los dos en un registro. Los tipos que trae
+Kadu Forms usan ese mismo registro.
 
-## Data model
+## Los datos
 
-| Table | Contents |
+| Tabla | Contenido |
 |---|---|
-| `users` | Keycloak identifier, name and email. No passwords |
-| `sessions` | Server-side sessions |
-| `forms` | Address, owner, draft definition, draft revision, current published version, whether it accepts responses |
-| `form_versions` | Form, number, definition, who published it and when. Never updated |
-| `form_members` | Who can edit a form and who can see its responses |
-| `submissions` | Form version, public number, answers, start and submission times, idempotency key, and the user if signed in |
-| `outbox` | Mail waiting to be sent, attempts and last error |
+| `users` | Identificador de Keycloak, nombre y correo. Sin contraseñas |
+| `sessions` | Sesiones, guardadas en el servidor |
+| `forms` | Dirección, propietario, borrador y su revisión, versión publicada, y si acepta respuestas |
+| `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
+| `form_members` | Quién puede editar un formulario y quién puede ver sus respuestas |
+| `submissions` | Versión del formulario, número público, respuestas, inicio y envío, clave para no duplicar, y la persona, si ha entrado |
+| `outbox` | Correos pendientes, intentos y último error |
 
-- Definitions and answers are stored as `jsonb`. The rest are ordinary columns with constraints.
-- Saving a draft sends the revision it started from. If it is not the latest, the server rejects it instead of overwriting someone else's work.
-- Mail is written to `outbox` in the same transaction as the submission: a failing mail server never loses a response or its notification.
+- Las definiciones y las respuestas se guardan como `jsonb`. Lo demás son columnas normales, con sus restricciones.
+- Al guardar un borrador se envía la revisión de la que partía. Si no es la última, el servidor lo rechaza, para no pisar el trabajo de otra
+  persona.
+- Los correos se escriben en `outbox` en la misma transacción que la respuesta: si falla el servidor de correo, no se pierde ni la
+  respuesta ni el aviso.
 
-## Signing in
+## Entrar
 
-Based on the backend-for-frontend pattern described in [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017):
+Sigue el patrón *backend for frontend* que describe la [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017):
 
-1. The server sends the person to Keycloak (OpenID Connect, authorization code with PKCE).
-2. Keycloak checks the password, or passes the person on to the university's identity provider (OpenID Connect, SAML, LDAP).
-3. The server receives the tokens, creates a session and sets an `HttpOnly` cookie. Tokens never reach the browser.
-4. The person returns to the page they asked for.
+1. El servidor envía a la persona a Keycloak (OpenID Connect, código de autorización con PKCE).
+2. Keycloak comprueba la contraseña, o la pasa al inicio de sesión de la universidad (OpenID Connect, SAML o LDAP).
+3. El servidor recibe los *tokens*, crea una sesión y pone una *cookie* `HttpOnly`. Los *tokens* no llegan nunca al navegador.
+4. La persona vuelve a la página que había pedido.
 
-**Who does what.** Keycloak answers "who is this?". Kadu Forms answers "what can they do?": permissions on forms and responses live in its own database.
+**Quién hace qué.** Keycloak responde a «¿quién es?». Kadu Forms responde a «¿qué puede hacer?»: los permisos sobre los formularios y las
+respuestas están en su propia base de datos.
 
-**Who can create forms (RF-ADM-05).** A setting names the group whose members can create them. The group comes from the university's sign-in, through Keycloak. If it is not set, everyone who can sign in can create forms.
+**Quién puede crear formularios (RF-ADM-05).** Una opción dice el grupo cuyos miembros pueden crearlos. El grupo llega del inicio de sesión
+de la universidad, a través de Keycloak. Si no se configura, puede cualquiera que entre.
 
-Kadu Forms speaks only OpenID Connect. Connecting a university's directory is Keycloak configuration, not code.
+Kadu Forms sólo habla OpenID Connect. Conectar el directorio de una universidad es configurar Keycloak, y no programar.
 
-## Filling in and submitting
+## Rellenar y enviar
 
-1. The browser requests the published version. The server removes anything the person must not see.
-2. `core` checks each answer in the browser. The draft is kept in the browser's storage.
-3. The browser sends the answers with the form version and an idempotency key.
-4. The server checks everything again with the same `core` code, against that version (RNF-03).
-5. In one transaction it stores the submission, assigns its number and queues the mail. Repeating the request returns the same number (RF-CUM-18).
+1. El navegador pide la versión publicada. El servidor quita lo que la persona no debe ver.
+2. `core` comprueba cada respuesta en el navegador, y el borrador se guarda allí.
+3. El navegador envía las respuestas, con la versión del formulario y una clave para no duplicar.
+4. El servidor vuelve a comprobarlo todo con el mismo código de `core`, contra esa versión (RNF-03).
+5. En una sola transacción guarda la respuesta, le da su número y deja el correo pendiente. Si se repite la petición, devuelve el mismo
+   número (RF-CUM-18).
 
-**A form that changes while someone fills it in.** The submission is accepted against the version they opened, as long as the form still accepts responses.
+**Si el formulario cambia mientras alguien lo rellena,** la respuesta se acepta contra la versión que abrió, siempre que el formulario siga
+aceptando respuestas.
 
-**Abuse (RF-CUM-26).** Limits per address and per form, a hidden field and a minimum time. No third-party services, and network addresses are not stored with the response.
+**Abusos (RF-CUM-26).** Límites por dirección y por formulario, un campo oculto y un tiempo mínimo. Sin servicios de terceros, y sin guardar
+la dirección de red con la respuesta.
 
-## API
+## La API
 
-- Every route declares what it receives and what it returns. Fastify rejects anything else and [drops undeclared fields](https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/) from the response.
-- Every route declares the permission it needs. A test fails if one does not, and public routes say so explicitly.
-- The OpenAPI description is generated from the same schemas. For now the API is internal and can change without notice.
+- Cada ruta declara lo que recibe y lo que devuelve. Fastify rechaza cualquier otra cosa y
+  [quita de la respuesta lo que no se ha declarado](https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/).
+- Cada ruta declara el permiso que necesita. Si a una le falta, falla, y las públicas lo dicen expresamente.
+- La descripción OpenAPI sale de los mismos esquemas. De momento la API es interna y puede cambiar sin aviso.
 
-## Interface text
+## Los textos de la interfaz
 
-The interface is in Spanish only for now. Text lives in message files, one per area of `web`, `server` and `core`, never inside components. Adding a language later means adding files, not searching the code.
+De momento, sólo en castellano. Van en ficheros de mensajes, uno por cada parte de `web`, `server` y `core`, nunca dentro de los
+componentes. Añadir un idioma será añadir ficheros, y no buscar por el código.
 
-## Installation
+## La instalación
 
-- **One script**, `./kforms`, installs, starts, copies, restores and upgrades it. It only needs Docker, and it brings the
-  Compose file of its version.
-- **One file of options**, `.env`, written by the installation: public address, name of the university, mail server, sign-in.
-  The secrets are generated, and are different in each installation.
-- **A trial or a production deployment.** The first question of the installation. A trial has example people and forms, listens
-  only on the machine itself, and keeps the emails in place of sending them. It never becomes a production deployment.
-- **The database migrations** run when the server starts, in one instance at a time. Each one works with the previous version of
-  the server, which goes on for some moments during an upgrade.
-- **The initial configuration of Keycloak** is [imported the first time](https://www.keycloak.org/server/importExport), and is not
-  touched later.
+- **Un guion**, `./kforms`, lo instala, lo arranca, lo copia, lo restaura y lo actualiza. Sólo necesita Docker, y trae el fichero de Compose
+  de su versión.
+- **Un fichero de opciones**, `.env`, que escribe la instalación: dirección pública, nombre de la universidad, servidor de correo e inicio
+  de sesión. Los secretos se generan, y son distintos en cada instalación.
+- **De prueba o de producción.** Es la primera pregunta. La de prueba tiene personas y formularios de ejemplo, sólo escucha en la propia
+  máquina y se queda con los correos en vez de enviarlos. Nunca se convierte en una de producción.
+- **Las migraciones de la base de datos** se ejecutan al arrancar el servidor, en una sola instancia a la vez. Cada una funciona con la
+  versión anterior del servidor, que sigue unos momentos durante la actualización.
+- **La configuración inicial de Keycloak** se [importa la primera vez](https://www.keycloak.org/server/importExport), y después no se toca.
 
-## Tests
+## Las pruebas
 
-| Level | What it covers |
+| Nivel | Qué cubre |
 |---|---|
-| `core` | Every question type and check, without a browser or a database |
-| `server` | Routes and permissions, against a real PostgreSQL |
-| `e2e` | The [journey](requirements.md#the-journey), also with the keyboard only and at mobile size, with automatic accessibility checks |
-| `e2e`, upgrade | Install the previous release, add data, upgrade and check that nothing is lost |
+| `core` | Cada tipo de pregunta y cada comprobación, sin navegador ni base de datos |
+| `server` | Las rutas y los permisos, contra un PostgreSQL real |
+| `e2e` | El [recorrido](requirements.md#el-recorrido), también sólo con el teclado y con el tamaño de un móvil, con comprobaciones automáticas de accesibilidad |
+| `e2e`, actualización | Instalar la versión anterior, meter datos, actualizar y ver que no se pierde nada |
 
-## Build order
+## El orden de trabajo
 
-Each step ends with something that can be used. Filling in comes before the editor, because the editor is the largest piece and needs a definition format that already works.
+Cada paso termina en algo que se puede usar. Responder va antes que el editor, porque el editor es la pieza más grande y necesita un formato
+de definición que ya funcione.
 
-| Version | Result |
+| Versión | Resultado |
 |---|---|
-| 0.1 Skeleton | One command starts everything and shows a page. The build runs types, tests, dependency rules and licences |
-| 0.2 Definition and checks | `core` describes and checks a form with the first question types |
-| 0.3 Fill in and submit | A form loaded from a file can be opened, filled in and submitted without signing in |
-| 0.4 Sign in and responses | The owner signs in, sees the responses in a table, opens one and downloads them |
-| 0.5 Editor | Forms are created and changed in the browser, with automatic saving and undo |
-| 0.6 Publish | Checks, preview, versions, duplicate, import, export and closing |
-| 0.7 Finish | Mail, identity of the university, limits against abuse, upgrade test and installation guide |
+| 0.1 Esqueleto | Un comando lo arranca todo y enseña una página. Se comprueban tipos, pruebas, dependencias entre partes y licencias |
+| 0.2 Definición y comprobaciones | `core` describe y comprueba un formulario con los primeros tipos de pregunta |
+| 0.3 Rellenar y enviar | Un formulario cargado de un fichero se abre, se rellena y se envía sin tener cuenta |
+| 0.4 Entrar y respuestas | Quien lo creó entra, ve las respuestas en una tabla, abre una y las descarga |
+| 0.5 Editor | Los formularios se crean y se cambian en el navegador, con guardado automático y deshacer |
+| 0.6 Publicar | Comprobación, vista previa, versiones, duplicar, importar, exportar y cerrar |
+| 0.7 Acabado | Correo, identidad de la universidad, límites contra abusos, prueba de actualización y guía de instalación |
 
-Each one is published when the maintainer says so. Installing and upgrading are then practised from the beginning, and not only
-at the end. 1.0 is the first stage complete.
+Cada una se publica cuando lo dice la persona responsable. Así, instalar y actualizar se practican desde el principio, y no sólo al final. La
+1.0 es la primera etapa completa.
 
-## Open questions
+## Preguntas abiertas
 
-1. **Which library writes spreadsheets?** The best known one, ExcelJS, has not published a version since 2023. To be compared for 0.4.
+1. **¿Qué biblioteca escribe las hojas de cálculo?** La más conocida, ExcelJS, no publica una versión desde 2023. Se compararán para la 0.4.
 
-## Glossary
+## Glosario
 
-The interface is in Spanish and the code in English. These are the pairs.
+La interfaz está en castellano y el código, en inglés. Estas son las parejas.
 
-| Spanish | Code |
+| Castellano | Código |
 |---|---|
 | Formulario, página, bloque, pregunta | `form`, `page`, `block`, `question` |
 | Dirección | `slug` |

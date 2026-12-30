@@ -1,13 +1,13 @@
-# Development
+# Desarrollo
 
-For who wants to know how Kadu Forms is made, or to take part.
+Para quien quiere saber cómo se hace Kadu Forms, o participar.
 
-| Page | What it answers |
+| Página | Qué responde |
 |---|---|
-| [Requirements](requirements.md) | What does it have to do in the first stage? |
-| [Architecture](architecture.md) | Which parts does it have, where is each thing, and in which order is it built? |
-| [Decisions](decisions.md) | Why this and not another thing? |
-| [Process](process.md) | Who writes the code, who decides, and which risks are accepted? |
+| [Requisitos](requirements.md) | ¿Qué tiene que hacer en la primera etapa? |
+| [Arquitectura](architecture.md) | ¿Qué partes tiene, dónde está cada cosa y en qué orden se construye? |
+| [Decisiones](decisions.md) | ¿Por qué esto y no otra cosa? |
+| [Proceso](process.md) | ¿Quién escribe el código, quién decide y qué riesgos se aceptan? |
 
-To propose a change, start with
+Para proponer un cambio, empieza por
 [CONTRIBUTING.md](https://github.com/kadulabs/kforms/blob/main/CONTRIBUTING.md).

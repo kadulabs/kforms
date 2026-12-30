@@ -1,10 +1,10 @@
-<!-- The title follows Conventional Commits and becomes the commit subject. -->
+<!-- El título sigue Conventional Commits y será el asunto del commit. -->
 
-Why, and what changes. For who has not read any conversation about it.
+Por qué, y qué cambia. Para quien no ha leído ninguna conversación sobre el tema.
 
 Closes #N
 
-- [ ] A test failed before the change and passes now (or no behaviour changes)
-- [ ] The OpenSpec change is archived (not needed for `chore`, `ci`, `docs`, `revert` and `test`)
-- [ ] The documentation is up to date
-- [ ] If upgrading needs an action, the description ends with `BREAKING CHANGE: …`
+- [ ] Una prueba fallaba antes del cambio y ahora pasa (o no cambia ningún comportamiento)
+- [ ] El cambio de OpenSpec está archivado (no hace falta en `chore`, `ci`, `docs`, `revert` y `test`)
+- [ ] La documentación está al día
+- [ ] Si hay que hacer algo para actualizar, la descripción termina con `BREAKING CHANGE: …`

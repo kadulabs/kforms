@@ -1,20 +1,20 @@
-# Decisions
+# Decisiones
 
-Each one with who took it. What the maintainer approved, only the maintainer changes. The reasons of a change in behaviour are
-in its [specification](https://github.com/kadulabs/kforms/tree/main/openspec), and not here.
+Cada una, con quién la tomó. Lo que aprobó la persona responsable, sólo ella lo cambia. Los motivos de un cambio de comportamiento
+están en su [especificación](https://github.com/kadulabs/kforms/tree/main/openspec), y no aquí.
 
-| # | Decision | Why, and what was discarded |
+| N.º | Decisión | Por qué, y qué se descartó |
 |---|---|---|
-| D1 | **The practices of [dev-with-agents](https://github.com/micaelgallego/dev-with-agents)**, with the options of `dev-with-agents.yaml`; approved by the maintainer (2026-12-30) | Who arrives has to be able to see why each thing changed, and what checked it |
-| D2 | **The agent merges when the checks pass**; approved by the maintainer (2026-12-30) | There are tests from the first change. Discarded: the approval of a person for each pull request. A version with something new does need it |
-| D3 | **Developed in public, with the licence Apache 2.0**; approved by the maintainer (2026-12-30) | Any university or company can use it, change it and build on it. Libraries under GPL, AGPL or similar are not accepted |
-| D4 | **One installation for each university**; approved by the maintainer (2026-12-30) | The data of two universities can never be mixed, and the code is simpler. Discarded: one service for several |
-| D5 | **TypeScript in the server and in the browser**; approved by the maintainer (2026-12-30) | The rules of a form run in both places, and have to give the same result. Discarded: Go, which uses less memory and is more stable, because the rules would be written twice |
-| D6 | **React, as an application of the browser**; approved by the maintainer (2026-12-30) | More people know it, and it has better pieces for editors. Discarded: Angular, which is more predictable; and rendering in the server, which this does not need |
-| D7 | **Fastify**; approved by the maintainer (2026-12-30) | It checks what each route receives and returns, and describes the API from that. Discarded: Express, better known, where all that is added by hand; and Nest, with more layers and with decorators, that Node.js does not run |
-| D8 | **PostgreSQL**; approved by the maintainer (2026-12-30) | It keeps the definition of a form as a document and the rest as tables, and Keycloak can use the same server |
-| D9 | **Keycloak signs people in, and keeps the passwords**; approved by the maintainer (2026-12-30) | It connects with what each university has, and Kadu Forms keeps no password. Accepted: every installation has one more service, that needs [more than 1 GB of memory](https://www.keycloak.org/high-availability/single-cluster/concepts-memory-and-cpu-sizing) |
-| D10 | **A group of the sign-in can create forms**; approved by the maintainer (2026-12-30) | With the account of the university, any student could. Without the option, everybody who signs in can |
-| D11 | **English for the code and the documentation, and Spanish for the interface**; approved by the maintainer (2026-12-30) | One language is easier to maintain at the beginning. The text of the interface is apart, so that more languages can be added |
-| D12 | **A form can be answered without an account**; approved by the maintainer (2026-12-30) | It is what people expect of a form. Each form decides it |
-| D13 | **The scripts of the CI are in Python**, taken from the guide; by the agent (2026-12-30) | They already work, they are not part of the product, and the machines of GitHub have Python. Discarded: writing them again in TypeScript |
+| D1 | **Las prácticas de [dev-with-agents](https://github.com/micaelgallego/dev-with-agents)**, con las opciones de `dev-with-agents.yaml`; aprobada por la persona responsable (30/12/2026) | Quien llegue tiene que poder ver por qué cambió cada cosa y qué lo comprobó |
+| D2 | **El agente integra cuando pasan las comprobaciones**; aprobada por la persona responsable (30/12/2026) | Hay pruebas desde el primer cambio. Descartado: que una persona apruebe cada *pull request*. Publicar una versión con algo nuevo sí lo necesita |
+| D3 | **Se desarrolla en público, con licencia Apache 2.0**; aprobada por la persona responsable (30/12/2026) | Cualquier universidad o empresa puede usarlo, cambiarlo y construir encima. No se aceptan bibliotecas con licencia GPL, AGPL o similares |
+| D4 | **Una instalación por universidad**; aprobada por la persona responsable (30/12/2026) | Los datos de dos universidades no se pueden mezclar nunca, y el código es más sencillo. Descartado: un servicio para varias |
+| D5 | **TypeScript en el servidor y en el navegador**; aprobada por la persona responsable (30/12/2026) | Las reglas de un formulario se ejecutan en los dos sitios y tienen que dar el mismo resultado. Descartado: Go, que gasta menos memoria y es más estable, porque habría que escribir las reglas dos veces |
+| D6 | **React, como aplicación del navegador**; aprobada por la persona responsable (30/12/2026) | Lo conoce más gente y tiene mejores piezas para hacer editores. Descartado: Angular, más previsible; y generar las páginas en el servidor, que aquí no hace falta |
+| D7 | **Fastify**; aprobada por la persona responsable (30/12/2026) | Comprueba lo que recibe y lo que devuelve cada ruta, y de ahí sale la descripción de la API. Descartado: Express, más conocido, pero donde todo eso se añade a mano; y Nest, con más capas y con decoradores, que Node.js no ejecuta |
+| D8 | **PostgreSQL**; aprobada por la persona responsable (30/12/2026) | Guarda la definición de un formulario como documento y lo demás como tablas, y Keycloak puede usar el mismo servidor |
+| D9 | **Keycloak identifica a las personas y guarda las contraseñas**; aprobada por la persona responsable (30/12/2026) | Se conecta con lo que ya tiene cada universidad, y Kadu Forms no guarda ninguna contraseña. Se acepta que cada instalación tenga un servicio más, que necesita [más de 1 GB de memoria](https://www.keycloak.org/high-availability/single-cluster/concepts-memory-and-cpu-sizing) |
+| D10 | **Un grupo del inicio de sesión puede crear formularios**; aprobada por la persona responsable (30/12/2026) | Con la cuenta de la universidad podría hacerlo cualquier estudiante. Si no se configura, puede cualquiera que entre |
+| D11 | **Todo lo que se lee, en castellano, y lo técnico, en inglés**; aprobada por la persona responsable (30/12/2026) | Quien lo va a evaluar, instalar y usar habla castellano. En inglés quedan el código, sus comentarios y los nombres. Descartado: la documentación en inglés, que se probó el primer día y alejaba a ese público; y mantener los dos idiomas, que es el doble de trabajo |
+| D12 | **Un formulario se puede responder sin cuenta**; aprobada por la persona responsable (30/12/2026) | Es lo que se espera de un formulario. Lo decide cada formulario |
+| D13 | **Las comprobaciones de la integración continua están en Python**, tomadas de la guía; del agente (30/12/2026) | Ya funcionan, no forman parte del producto y las máquinas de GitHub tienen Python. Descartado: volver a escribirlas en TypeScript |

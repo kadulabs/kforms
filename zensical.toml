@@ -1,26 +1,26 @@
 # The site of the documentation. To see it while it is written: scripts/docs.sh
 [project]
 site_name = "Kadu Forms"
-site_description = "Forms and procedures for universities, open source and on their own servers"
+site_description = "Formularios y trámites para universidades: software libre, en sus propios servidores"
 site_url = "https://kadulabs.github.io/kforms/"
 repo_url = "https://github.com/kadulabs/kforms"
 repo_name = "kadulabs/kforms"
 docs_dir = "docs"
-copyright = "Copyright 2026 The Kadu Forms Authors. Apache License 2.0"
+copyright = "Copyright 2026 The Kadu Forms Authors. Licencia Apache 2.0"
 
 nav = [
-  { "Home" = "README.md" },
-  { "Development" = [
+  { "Inicio" = "README.md" },
+  { "Desarrollo" = [
     "development/README.md",
-    { "Requirements" = "development/requirements.md" },
-    { "Architecture" = "development/architecture.md" },
-    { "Decisions" = "development/decisions.md" },
-    { "Process" = "development/process.md" },
+    { "Requisitos" = "development/requirements.md" },
+    { "Arquitectura" = "development/architecture.md" },
+    { "Decisiones" = "development/decisions.md" },
+    { "Proceso" = "development/process.md" },
   ] },
 ]
 
 [project.theme]
-language = "en"
+language = "es"
 features = [
   "content.code.copy",
   "navigation.footer",
@@ -39,13 +39,13 @@ features = [
 media = "(prefers-color-scheme: light)"
 scheme = "default"
 toggle.icon = "lucide/sun"
-toggle.name = "Switch to dark mode"
+toggle.name = "Cambiar al modo oscuro"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
 toggle.icon = "lucide/moon"
-toggle.name = "Switch to light mode"
+toggle.name = "Cambiar al modo claro"
 
 [project.markdown_extensions]
 admonition = {}
@@ -53,6 +53,8 @@ attr_list = {}
 md_in_html = {}
 tables = {}
 toc.permalink = true
+# The same anchors as GitHub, also with accents.
+toc.slugify = { object = "pymdownx.slugs.slugify", kwds = { case = "lower" } }
 pymdownx.details = {}
 pymdownx.highlight.pygments_lang_class = true
 pymdownx.inlinehilite = {}

@@ -1,4 +1,4 @@
-# The practices of https://github.com/micaelgallego/dev-with-agents that this project follows.
+# Las prácticas de https://github.com/micaelgallego/dev-with-agents que sigue este proyecto.
 version: 0.1.0
 
 practices:
@@ -23,13 +23,13 @@ practices:
   documentation-by-reader:
     versions: site
 
-# They arrive with the first code: compose-with-a-script, configuration, safe-containers, development-and-release,
-# trial-and-production, releases and backup-and-way-back. And after the first version: dependency-lanes and
+# Llegan con el primer código: compose-with-a-script, configuration, safe-containers, development-and-release,
+# trial-and-production, releases y backup-and-way-back. Y después de la primera versión: dependency-lanes y
 # upgrade-without-interruptions.
 
 not-used:
-  little-own-code: The forms are the product, so most of it has to be written. The list of libraries is closed instead.
-  optional-modules: Every part is needed. Nobody has asked to leave one out.
-  maintenance-branch: Only the last version is supported, until there are installations that need more.
-  unattended-review: There are few dependencies, and the session of the agent reviews them.
-  alerts-and-logs: Nobody runs it for others yet. The logs will have a limit from the first day.
+  little-own-code: Los formularios son el producto, así que hay que escribir la mayor parte. A cambio, la lista de bibliotecas está cerrada.
+  optional-modules: Todas las partes hacen falta. Nadie ha pedido quitar ninguna.
+  maintenance-branch: Sólo se mantiene la última versión, hasta que haya instalaciones que necesiten más.
+  unattended-review: Hay pocas dependencias, y las revisa la sesión del agente.
+  alerts-and-logs: Todavía nadie lo opera para otros. Los registros tendrán un límite desde el primer día.

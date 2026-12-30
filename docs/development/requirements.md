@@ -1,91 +1,91 @@
-# Requirements
+# Requisitos
 
-The only source of what Kadu Forms has to do. The changes cite the identifiers.
+La única fuente de lo que tiene que hacer Kadu Forms. Los cambios citan los códigos.
 
-This page has the requirements of the **first stage**: create a form, share it, answer it and see the responses. The next stages
-will be added when their work starts. The identifiers never change and are never used again, and there are gaps between them
-because the rest is not here yet.
+Esta página recoge los requisitos de la **primera etapa**: crear un formulario, compartirlo, responderlo y ver las respuestas. Los de
+las etapas siguientes se añadirán cuando se empiece cada una. Los códigos no cambian ni se vuelven a usar, y hay saltos entre ellos
+porque el resto todavía no está aquí.
 
-## The journey
+## El recorrido
 
-What has to work from the beginning to the end, and what the tests follow:
+Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 
-1. A technician installs Kadu Forms, with the name and the logo of the university, and chooses how people sign in.
-2. Somebody signs in, creates a form, adds questions, tries it and publishes it.
-3. They share its address.
-4. Another person opens the address, without an account. They fill in the form page by page, look at their answers, send them,
-   and see a number.
-5. Who created the form receives an email, sees the responses in a table, opens one, and downloads them in a spreadsheet.
+1. Una persona técnica instala Kadu Forms, con el nombre y el logotipo de la universidad, y elige cómo se entra.
+2. Alguien entra, crea un formulario, añade preguntas, lo prueba y lo publica.
+3. Comparte la dirección.
+4. Otra persona abre la dirección, sin tener cuenta. Rellena el formulario página a página, revisa lo que ha puesto, lo envía y ve un
+   número.
+5. Quien creó el formulario recibe un correo, ve las respuestas en una tabla, abre una y las descarga en una hoja de cálculo.
 
-## Design a form
+## Diseñar un formulario
 
-| Requirement | What | Priority |
+| Requisito | Qué | Prioridad |
 |---|---|---|
-| RF-DIS-01 | A visual editor with pages, blocks and questions: add, change, duplicate, move and delete. Each question looks as people will see it | Must |
-| RF-DIS-02 | The draft is saved by itself, with undo and redo | Must |
-| RF-DIS-03 | Start with an empty form, with a copy of another one, or with a definition from a file | Must |
-| RF-DIS-06 | The whole definition of a form can be exported and imported as text, and says the same as the editor | Must |
-| RF-DIS-07 | Each question has an identifier that does not change. If its name changes, everything that uses it goes on working | Must |
-| RF-DIS-10 | Each form has its own address, proposed from its title. It can be changed, and cannot be repeated or reserved | Must |
-| RF-DIS-11 | Data of the form: title, summary, description, who is responsible, for whom it is, and contact | Must |
-| RF-DIS-24 | A check before publishing. It says what is wrong, leads to each problem, and does not let publish with errors | Must |
-| RF-DIS-25 | A preview, as people will see it, on a computer and on a phone | Must |
-| RF-DIS-28 | Publishing creates a version that never changes. The draft can go on changing without affecting it, or the responses | Must |
+| RF-DIS-01 | Editor visual con páginas, bloques y preguntas: añadir, cambiar, duplicar, mover y eliminar. Cada pregunta se ve como la verá quien responde | Imprescindible |
+| RF-DIS-02 | El borrador se guarda solo, con deshacer y rehacer | Imprescindible |
+| RF-DIS-03 | Empezar con un formulario en blanco, con una copia de otro o con una definición guardada en un fichero | Imprescindible |
+| RF-DIS-06 | La definición completa de un formulario se exporta y se importa como texto, y dice lo mismo que el editor | Imprescindible |
+| RF-DIS-07 | Cada pregunta tiene un identificador que no cambia. Si se le cambia el nombre, todo lo que la usa sigue funcionando | Imprescindible |
+| RF-DIS-10 | Cada formulario tiene su dirección, propuesta a partir del título. Se puede cambiar, y no puede repetir otra ni una reservada | Imprescindible |
+| RF-DIS-11 | Ficha del formulario: título, resumen, descripción, responsable, a quién va dirigido y contacto | Imprescindible |
+| RF-DIS-24 | Comprobación antes de publicar. Dice qué está mal, lleva a cada problema y no deja publicar con errores | Imprescindible |
+| RF-DIS-25 | Vista previa como la verá quien responde, en ordenador y en móvil | Imprescindible |
+| RF-DIS-28 | Publicar crea una versión que no cambia nunca. El borrador se puede seguir cambiando sin afectarla, ni a las respuestas | Imprescindible |
 
-## Questions
+## Preguntas
 
-| Requirement | What | Priority |
+| Requisito | Qué | Prioridad |
 |---|---|---|
-| RF-CAM-01 | Short and long text, number, date and email | Must |
-| RF-CAM-03 | One option, seen at once or in a list; several options; and yes or no. An option can have a description, and there can be "Other" | Must |
-| RF-CAM-20 | Limits of each question: if it is mandatory, its length, its minimum and its maximum, with a message of its own | Must |
-| RF-CAM-21 | A help text under each question, that explains its limits before there is an error | Must |
+| RF-CAM-01 | Texto corto y largo, número, fecha y correo | Imprescindible |
+| RF-CAM-03 | Una opción, a la vista o en un desplegable; varias opciones; y sí o no. Cada opción puede llevar una descripción, y puede haber «Otro» | Imprescindible |
+| RF-CAM-20 | Restricciones de cada pregunta: si es obligatoria, su longitud, su mínimo y su máximo, con un mensaje propio | Imprescindible |
+| RF-CAM-21 | Texto de ayuda bajo cada pregunta, que explica sus límites antes de que haya un error | Imprescindible |
 
-## Answer
+## Responder
 
-| Requirement | What | Priority |
+| Requisito | Qué | Prioridad |
 |---|---|---|
-| RF-CUM-02 | Answer without an account, if the form allows it: the address is enough | Must |
-| RF-CUM-07 | Stop accepting responses at any moment, and accept them again | Must |
-| RF-CUM-10 | Fill it in by steps, with the progress in sight, and go back without losing anything | Must |
-| RF-CUM-11 | The answers are kept in the browser, to go on later | Must |
-| RF-CUM-12 | Each error appears next to its question when leaving it. When going on, a summary leads to each one | Must |
-| RF-CUM-16 | A last look at all the answers, and a way to change each part | Must |
-| RF-CUM-17 | After sending, a number, with the date and the time of the server | Must |
-| RF-CUM-18 | Sending again after a failure of the connection does not create another response | Must |
-| RF-CUM-26 | Slow down automatic responses and abuse in the open forms, without asking for personal data | Must |
+| RF-CUM-02 | Responder sin tener cuenta, si el formulario lo permite: basta con la dirección | Imprescindible |
+| RF-CUM-07 | Dejar de aceptar respuestas en cualquier momento, y volver a aceptarlas | Imprescindible |
+| RF-CUM-10 | Rellenar por pasos, con el progreso a la vista, y volver atrás sin perder nada | Imprescindible |
+| RF-CUM-11 | Lo respondido se guarda en el navegador, para seguir más tarde | Imprescindible |
+| RF-CUM-12 | Cada error aparece junto a su pregunta al salir de ella. Al avanzar, un resumen lleva a cada uno | Imprescindible |
+| RF-CUM-16 | Revisión final de todas las respuestas, con la forma de cambiar cada parte | Imprescindible |
+| RF-CUM-17 | Al enviar, un número, con la fecha y la hora del servidor | Imprescindible |
+| RF-CUM-18 | Repetir un envío por un fallo de conexión no crea otra respuesta | Imprescindible |
+| RF-CUM-26 | Frenar las respuestas automáticas y los abusos en los formularios abiertos, sin pedir datos personales | Imprescindible |
 
-## See the responses
+## Ver las respuestas
 
-| Requirement | What | Priority |
+| Requisito | Qué | Prioridad |
 |---|---|---|
-| RF-GES-02 | A table with a row for each response | Must |
-| RF-GES-03 | Search, and sort by any column | Must |
-| RF-GES-08 | Download the responses as a spreadsheet, CSV or JSON | Must |
-| RF-AVI-05 | Choose in each form if each response sends an email, and to whom | Must |
-| RF-POR-04 | A page with the forms that a person has created or can see, to edit them, open them or see their responses | Must |
+| RF-GES-02 | Tabla con una fila por respuesta | Imprescindible |
+| RF-GES-03 | Buscar, y ordenar por cualquier columna | Imprescindible |
+| RF-GES-08 | Descargar las respuestas en hoja de cálculo, CSV o JSON | Imprescindible |
+| RF-AVI-05 | Elegir en cada formulario si se avisa por correo de cada respuesta, y a quién | Imprescindible |
+| RF-POR-04 | Una página con los formularios que una persona ha creado o puede ver, para editarlos, abrirlos o ver sus respuestas | Imprescindible |
 
-## Sign in and configure
+## Entrar y configurar
 
-| Requirement | What | Priority |
+| Requisito | Qué | Prioridad |
 |---|---|---|
-| RF-CUM-01 | Sign in with the account of the university | Must |
-| RF-ADM-04 | Sign in with a user and a password, in place of the account of the university or besides it | Must |
-| RF-ADM-05 | Choose who can create forms, with a group of the sign-in | Must |
-| RF-ADM-06 | Choose who sees the responses of each form. At the beginning, who creates it | Must |
-| RF-ADM-01 | The identity of the university: name, logo, colours, address, and sender of the emails | Must |
-| RF-ADM-03 | Connection with the sign-in of the university and with its mail server | Must |
+| RF-CUM-01 | Entrar con la cuenta de la universidad | Imprescindible |
+| RF-ADM-04 | Entrar con usuario y contraseña, en lugar de la cuenta de la universidad o además de ella | Imprescindible |
+| RF-ADM-05 | Decidir quién puede crear formularios, con un grupo del inicio de sesión | Imprescindible |
+| RF-ADM-06 | Decidir quién ve las respuestas de cada formulario. Al principio, quien lo crea | Imprescindible |
+| RF-ADM-01 | Identidad de la universidad: nombre, logotipo, colores, dirección y remitente de los correos | Imprescindible |
+| RF-ADM-03 | Conexión con el inicio de sesión de la universidad y con su servidor de correo | Imprescindible |
 
-## In all of it
+## En todo
 
-| Requirement | What | Priority |
+| Requisito | Qué | Prioridad |
 |---|---|---|
-| RNF-01 | One command installs it, and another one upgrades it without losing forms or responses | Must |
-| RNF-02 | Putting it in the name of another university does not need to change the code | Must |
-| RNF-03 | Everything that the browser checks is checked again by the server | Must |
-| RNF-04 | The journey can be done only with the keyboard, with a screen reader, and on a phone. The aim is level AA of [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | Must |
-| RNF-05 | The answers of people are never in logs, metrics or errors | Must |
-| RNF-06 | New types of question are added as pieces, without changing the rest | Must |
-| RNF-07 | There is a trial with examples, that connects to nothing | Must |
+| RNF-01 | Un solo comando lo instala, y otro lo actualiza sin perder formularios ni respuestas | Imprescindible |
+| RNF-02 | Ponerlo a nombre de otra universidad no exige cambiar el código | Imprescindible |
+| RNF-03 | Todo lo que comprueba el navegador lo vuelve a comprobar el servidor | Imprescindible |
+| RNF-04 | El recorrido se puede hacer sólo con el teclado, con un lector de pantalla y en el móvil. El objetivo es el nivel AA de las [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | Imprescindible |
+| RNF-05 | Las respuestas de las personas nunca aparecen en registros, métricas ni errores | Imprescindible |
+| RNF-06 | Los tipos de pregunta nuevos se añaden como piezas, sin cambiar lo demás | Imprescindible |
+| RNF-07 | Hay una instalación de prueba con ejemplos, que no se conecta con nada | Imprescindible |
 
-Priorities: *must*, *should*, *could*, *not now*.
+Prioridades: *imprescindible*, *conveniente*, *opcional* y *ahora no*.

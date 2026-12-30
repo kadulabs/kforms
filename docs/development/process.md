@@ -1,28 +1,28 @@
-# How Kadu Forms is developed
+# Cómo se desarrolla Kadu Forms
 
-A coding agent writes most of the code. A person, the maintainer, says what is needed and decides.
+La mayor parte del código la escribe un agente. Una persona, la responsable del proyecto, dice qué hace falta y decide.
 
-| | The agent | The maintainer |
+| | El agente | La persona responsable |
 |---|---|---|
-| What to build | Proposes, with alternatives and measures | Decides, in groups of features |
-| Code, tests and documentation | Writes them | Tries the result |
-| Pull requests | Opens them, and they merge when the checks pass | Reads the ones they want |
-| A version with something new | Rehearses it | Says yes |
-| Accounts, credentials and rules of the repository | Says step by step what is needed | Does it |
+| Qué se construye | Propone, con alternativas y medidas | Decide, por grupos de funciones |
+| Código, pruebas y documentación | Los escribe | Prueba el resultado |
+| *Pull requests* | Los abre, y se integran cuando pasan las comprobaciones | Lee los que quiere |
+| Una versión con algo nuevo | La ensaya | Da el sí |
+| Cuentas, credenciales y reglas del repositorio | Dice paso a paso qué hace falta | Lo hace |
 
-They talk in a session of the agent. The result is always here: the issues say what is missing, the specifications why it is
-so, and the pull requests what changed. A new session can go on only with that.
+Hablan en una sesión del agente. El resultado siempre está aquí: las incidencias dicen qué falta; las especificaciones, por qué es
+así, y los *pull requests*, qué cambió. Una sesión nueva puede seguir sólo con eso.
 
-When the agent doubts, it takes the most reasonable decision, writes it down with its reason, and goes on. It asks before
-publishing, deleting data, spending money or changing who has access.
+Cuando el agente duda, toma la decisión más razonable, la escribe con su motivo y sigue. Pregunta antes de publicar, borrar datos,
+gastar dinero o cambiar quién tiene acceso.
 
-The process follows [dev-with-agents](https://github.com/micaelgallego/dev-with-agents). The file
-[`dev-with-agents.yaml`](https://github.com/kadulabs/kforms/blob/main/dev-with-agents.yaml) says which practices are used,
-and which ones are not and why.
+El proceso sigue la guía [dev-with-agents](https://github.com/micaelgallego/dev-with-agents). El fichero
+[`dev-with-agents.yaml`](https://github.com/kadulabs/kforms/blob/main/dev-with-agents.yaml) dice qué prácticas se usan, cuáles no y
+por qué.
 
-## Accepted risks
+## Riesgos aceptados
 
-- **Nobody has to read a change before it is merged.** The checks decide. What they do not test can be wrong, so each change in
-  behaviour starts with a test that fails.
-- **The agent has no machine of its own yet.** Its account in GitHub can only write in the repositories where it is installed,
-  and cannot change their rules or their secrets.
+- **Nadie tiene que leer un cambio antes de integrarlo.** Deciden las comprobaciones. Lo que no prueban puede estar mal, así que
+  cada cambio de comportamiento empieza con una prueba que falla.
+- **El agente aún no tiene una máquina propia.** Su cuenta de GitHub sólo puede escribir en los repositorios donde está instalada,
+  y no puede cambiar sus reglas ni sus secretos.

@@ -1,8 +1,8 @@
 ---
-name: Change
-about: Something that is missing or is wrong
+name: Cambio
+about: Algo que falta o que está mal
 ---
 
-<!-- For who has not read any conversation about it. The reason goes first.
-With a specification: two sentences and the link, because the details go there.
-Without one: also what is missing, and how to know that it is finished. -->
+<!-- Para quien no ha leído ninguna conversación sobre el tema. Primero, el motivo.
+Con especificación: dos frases y el enlace, porque los detalles van allí.
+Sin ella: también qué falta, y cómo saber que está terminado. -->

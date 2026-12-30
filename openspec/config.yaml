@@ -2,26 +2,28 @@ schema: spec-driven
 skillsScope: project
 
 context: |
-  Purpose: Kadu Forms lets any unit of a university create forms without programming, share them, and manage the responses.
-  The requirements are in docs/development/requirements.md, which is their only source. The design is in
-  docs/development/architecture.md, and what was already decided, in docs/development/decisions.md.
+  Propósito: con Kadu Forms, cualquier unidad de una universidad crea formularios sin programar, los comparte y gestiona las
+  respuestas. Los requisitos están en docs/development/requirements.md, que es su única fuente. El diseño está en
+  docs/development/architecture.md, y lo ya decidido, en docs/development/decisions.md.
 
-  Components: a server with Fastify and a web application with React, both in TypeScript, that share the rules of the forms;
-  PostgreSQL; Keycloak, which signs people in; and a reverse proxy. All of it runs with Docker Compose.
+  Piezas: un servidor con Fastify y una aplicación web con React, los dos en TypeScript, que comparten las reglas de los
+  formularios; PostgreSQL; Keycloak, que identifica a las personas; y un proxy de entrada. Todo funciona con Docker Compose.
 
-  Constraints:
-  - For any university: no reference to a specific one.
-  - The specifications are in English. The text that people see is in Spanish.
-  - What the browser checks, the server checks again.
-  - The answers of people are personal data: never in logs, metrics, errors or examples.
-  - Secrets are configuration and never enter the repository.
-  - The list of libraries is closed. Adding one is a decision, with its reason and its licence.
+  Límites:
+  - Para cualquier universidad: ninguna referencia a una concreta.
+  - Las especificaciones se escriben en castellano. Quedan en inglés las palabras que reconoce la herramienta: los títulos de las
+    secciones, Requirement, Scenario, GIVEN, WHEN, THEN y AND. Cada requisito dice «debe (MUST)» o «no debe (MUST NOT)».
+  - Los nombres de los cambios y de las capacidades, como los de ficheros y ramas, están en inglés.
+  - Lo que comprueba el navegador lo vuelve a comprobar el servidor.
+  - Las respuestas de las personas son datos personales: nunca en registros, métricas, errores ni ejemplos.
+  - Los secretos son configuración y no entran nunca en el repositorio.
+  - La lista de bibliotecas está cerrada. Añadir una es una decisión, con su motivo y su licencia.
 
 rules:
   proposal:
-    - Write it for who has not read any conversation about it. Say why, with facts or measures, and when it is finished.
-    - Cite the requirements that the change covers.
-    - Say what is out of scope, and which alternatives were discarded and why.
+    - Escribe para quien no ha leído ninguna conversación. Di por qué, con hechos o medidas, y cuándo está terminado.
+    - Cita los requisitos que cubre el cambio.
+    - Di qué queda fuera, y qué alternativas se descartaron y por qué.
   tasks:
-    - Start each behaviour with the task that writes its failing test.
-    - End with the documentation that the change affects.
+    - Empieza cada comportamiento por la tarea que escribe la prueba que falla.
+    - Termina con la documentación a la que afecta el cambio.

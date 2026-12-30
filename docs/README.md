@@ -1,17 +1,17 @@
 # Kadu Forms
 
-Forms and procedures for universities. Any unit can create a form without programming, share its address, and see the
-responses in one place. It is open source, and each university installs it on its own servers.
+Formularios y trámites para universidades. Cualquier unidad crea un formulario sin programar, comparte su dirección y ve las
+respuestas en un solo sitio. Es software libre, y cada universidad lo instala en sus propios servidores.
 
 > [!NOTE]
-> The project is at its beginning, and there is no version to install yet. The guides for who creates forms and for who
-> installs it will be here with the first ones.
+> El proyecto está empezando y todavía no hay una versión que instalar. Las guías para quien crea formularios y para quien lo
+> instala llegarán con las primeras versiones.
 
-## For who develops it
+## Para quien lo desarrolla
 
-- [Requirements](development/requirements.md): what it has to do.
-- [Architecture](development/architecture.md): how it is built.
-- [Decisions](development/decisions.md): what was chosen, why, and what was discarded.
-- [Process](development/process.md): how it is developed, and who decides.
+- [Requisitos](development/requirements.md): qué tiene que hacer.
+- [Arquitectura](development/architecture.md): cómo está construido.
+- [Decisiones](development/decisions.md): qué se ha elegido, por qué y qué se ha descartado.
+- [Proceso](development/process.md): cómo se desarrolla y quién decide.
 
-The code, the issues and how to contribute are in [GitHub](https://github.com/kadulabs/kforms).
+El código, las incidencias y cómo colaborar están en [GitHub](https://github.com/kadulabs/kforms).

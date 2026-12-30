@@ -1,31 +1,30 @@
 # Kadu Forms
 
-Forms and procedures for universities. Any unit can create a form without programming, share its address, and see the
-responses in one place. It is open source, and each university installs it on its own servers.
+Formularios y trámites para universidades. Cualquier unidad crea un formulario sin programar, comparte su dirección y ve las
+respuestas en un solo sitio. Es software libre, y cada universidad lo instala en sus propios servidores.
 
 > [!NOTE]
-> The project is at its beginning, and there is no version to install yet. This page will explain how to try it when there
-> is one.
+> El proyecto está empezando y todavía no hay una versión que instalar. Cuando la haya, esta página explicará cómo probarla.
 
-## What the first version will do
+## Qué hará la primera versión
 
-- **Create a form** in a visual editor, with a preview and a check before it is published.
-- **Fill it in** without an account, on a computer or a phone, and get a number that proves it.
-- **See the responses** in a table, open each one and download them.
-- **Sign in** with the account of the university, or with a user and a password.
-- **Belong to the university**: its name, its logo, its colours and its servers.
+- **Crear un formulario** en un editor visual, con vista previa y una comprobación antes de publicarlo.
+- **Responder** sin tener cuenta, en el ordenador o en el móvil, y recibir un número que lo acredita.
+- **Ver las respuestas** en una tabla, abrir cada una y descargarlas.
+- **Entrar** con la cuenta de la universidad, o con usuario y contraseña.
+- **Ser de la universidad**: con su nombre, su logotipo, sus colores y en sus servidores.
 
-The [requirements](docs/development/requirements.md) say it in detail. The interface is in Spanish for now.
+El detalle está en los [requisitos](docs/development/requirements.md). La interfaz está, de momento, sólo en castellano.
 
-## How it is made
+## Cómo se hace
 
 | | |
 |---|---|
-| [Architecture](docs/development/architecture.md) | The parts of the system, the data, and the rules of the code |
-| [Decisions](docs/development/decisions.md) | What was chosen, why, and what was discarded |
-| [Process](docs/development/process.md) | Who does what. A coding agent writes most of the code, and a person decides |
-| [Contributing](CONTRIBUTING.md) | From the issue to the merge |
+| [Arquitectura](docs/development/architecture.md) | Las piezas del sistema, los datos y las reglas del código |
+| [Decisiones](docs/development/decisions.md) | Qué se ha elegido, por qué y qué se ha descartado |
+| [Proceso](docs/development/process.md) | Quién hace qué. La mayor parte del código la escribe un agente, y decide una persona |
+| [Cómo colaborar](CONTRIBUTING.md) | De la incidencia a la integración |
 
-## License
+## Licencia
 
 [Apache 2.0](LICENSE)
