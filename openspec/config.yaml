@@ -1,0 +1,27 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Purpose: Kadu Forms lets any unit of a university create forms without programming, share them, and manage the responses.
+  The requirements are in docs/development/requirements.md, which is their only source. The design is in
+  docs/development/architecture.md, and what was already decided, in docs/development/decisions.md.
+
+  Components: a server with Fastify and a web application with React, both in TypeScript, that share the rules of the forms;
+  PostgreSQL; Keycloak, which signs people in; and a reverse proxy. All of it runs with Docker Compose.
+
+  Constraints:
+  - For any university: no reference to a specific one.
+  - The specifications are in English. The text that people see is in Spanish.
+  - What the browser checks, the server checks again.
+  - The answers of people are personal data: never in logs, metrics, errors or examples.
+  - Secrets are configuration and never enter the repository.
+  - The list of libraries is closed. Adding one is a decision, with its reason and its licence.
+
+rules:
+  proposal:
+    - Write it for who has not read any conversation about it. Say why, with facts or measures, and when it is finished.
+    - Cite the requirements that the change covers.
+    - Say what is out of scope, and which alternatives were discarded and why.
+  tasks:
+    - Start each behaviour with the task that writes its failing test.
+    - End with the documentation that the change affects.
