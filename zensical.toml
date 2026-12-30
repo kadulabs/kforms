@@ -15,6 +15,7 @@ nav = [
     "development/README.md",
     { "Requisitos" = "development/requirements.md" },
     { "Arquitectura" = "development/architecture.md" },
+    { "El formato de un formulario" = "development/form-format.md" },
     { "Decisiones" = "development/decisions.md" },
     { "Proceso" = "development/process.md" },
   ] },

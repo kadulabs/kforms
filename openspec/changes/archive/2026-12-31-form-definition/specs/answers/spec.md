@@ -1,0 +1,74 @@
+## ADDED Requirements
+
+### Requirement: Cada tipo de pregunta admite sólo sus respuestas
+
+Los tipos son texto corto o largo, número, fecha, correo, una opción, varias opciones, y sí o no. Una respuesta de otra clase no se debe
+(MUST NOT) aceptar.
+
+#### Scenario: Una fecha que no existe
+
+- **WHEN** se responde `2027-02-30` a una pregunta de fecha
+- **THEN** no se acepta, y se dice que esa fecha no existe
+
+#### Scenario: Una opción que no está
+
+- **WHEN** se responde con una opción que la pregunta no tiene
+- **THEN** no se acepta
+
+#### Scenario: «Otro»
+
+- **GIVEN** una pregunta con una opción que pide escribir cuál
+- **WHEN** se elige esa opción y no se escribe nada
+- **THEN** no se acepta, y se dice que falta escribir cuál
+
+### Requirement: Restricciones de una pregunta
+
+Una pregunta debe (MUST) poder ser obligatoria, y limitar la longitud de un texto, el valor de un número, sus decimales, una fecha, o cuántas
+opciones se eligen. El mensaje de un límite dice cuál es, y la pregunta puede tener el suyo.
+
+#### Scenario: Pasarse de un límite
+
+- **GIVEN** una pregunta que pide un número con máximo 200
+- **WHEN** se responde 250
+- **THEN** el mensaje es «El máximo es 200.»
+
+#### Scenario: Un mensaje propio
+
+- **GIVEN** la misma pregunta, con el mensaje «Para más de 200 personas, escríbenos.»
+- **WHEN** se responde 250
+- **THEN** el mensaje es ese
+
+#### Scenario: Una pregunta sin responder
+
+- **WHEN** no se responde una pregunta, o sólo se escriben espacios
+- **THEN** no se acepta si es obligatoria, y se acepta si no lo es
+
+### Requirement: El mismo resultado en el navegador y en el servidor
+
+La comprobación debe (MUST) ser la misma función en los dos sitios, y debe (MUST) devolver la respuesta tal como se guarda: sin espacios
+alrededor, sin caracteres de control y con los acentos escritos siempre igual.
+
+#### Scenario: Un texto con espacios
+
+- **WHEN** se responde «  Muestra de cortos  »
+- **THEN** se guarda «Muestra de cortos»
+
+#### Scenario: Una página, y después el formulario entero
+
+- **GIVEN** un formulario de varias páginas
+- **WHEN** se comprueba sólo una
+- **THEN** se dicen sólo los problemas de sus preguntas, en el orden en que aparecen
+
+#### Scenario: Una pregunta que no es del formulario
+
+- **WHEN** llega una respuesta a una pregunta que no existe
+- **THEN** no se acepta, y nunca se guarda
+
+### Requirement: Un problema no repite lo que se ha escrito
+
+Lo que dice que una respuesta no vale no debe (MUST NOT) contener la respuesta.
+
+#### Scenario: Un correo mal escrito
+
+- **WHEN** se responde `ana.example.org` a una pregunta de correo
+- **THEN** ni el problema ni su mensaje contienen ese texto

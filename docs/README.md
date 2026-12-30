@@ -14,6 +14,7 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 
 - [Requisitos](development/requirements.md): qué tiene que hacer.
 - [Arquitectura](development/architecture.md): cómo está construido.
+- [El formato de un formulario](development/form-format.md): cómo se escribe, y qué se comprueba.
 - [Decisiones](development/decisions.md): qué se ha elegido, por qué y qué se ha descartado.
 - [Proceso](development/process.md): cómo se desarrolla y quién decide.
 

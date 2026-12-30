@@ -1,0 +1,70 @@
+## ADDED Requirements
+
+### Requirement: Un formulario es un documento
+
+Un formulario debe (MUST) escribirse entero en un documento JSON: la versión del formato, el idioma, el título, y las páginas, que contienen
+bloques, que contienen preguntas. Leer el documento y volver a escribirlo no debe (MUST NOT) perder ni cambiar nada.
+
+#### Scenario: Ida y vuelta
+
+- **GIVEN** un formulario con todos los tipos de pregunta
+- **WHEN** se lee y se vuelve a escribir
+- **THEN** el documento dice lo mismo
+
+#### Scenario: Un formato más nuevo
+
+- **WHEN** se lee un formulario escrito con una versión del formato que todavía no se conoce
+- **THEN** no se acepta, y se dice que hace falta una versión más nueva de Kadu Forms
+
+### Requirement: Identificadores que no cambian
+
+Cada página, bloque, pregunta y opción debe (MUST) tener un identificador, escrito con minúsculas, números y guiones. No se debe (MUST NOT)
+repetir entre las páginas, los bloques y las preguntas de un formulario, ni entre las opciones de una pregunta.
+
+#### Scenario: Cambia el texto de una pregunta
+
+- **GIVEN** una respuesta a la pregunta `people`, con el texto «¿Cuántas personas participan?»
+- **WHEN** el texto pasa a ser «¿Cuántas personas irán?»
+- **THEN** la respuesta sigue siendo de esa pregunta
+
+#### Scenario: Identificadores repetidos
+
+- **WHEN** dos preguntas de páginas distintas tienen el mismo identificador
+- **THEN** el formulario no se acepta, y se dice cuál se repite y dónde
+
+### Requirement: Un documento mal escrito dice dónde está el error
+
+Un documento que no es un formulario no se debe (MUST NOT) aceptar. Se debe (MUST) decir todo lo que está mal, cada cosa con el sitio donde
+está, y en castellano.
+
+#### Scenario: Una propiedad que no existe
+
+- **WHEN** una pregunta lleva `requiered`
+- **THEN** se dice que esa propiedad no existe, y en qué pregunta está
+
+#### Scenario: Un tipo de pregunta que no existe
+
+- **WHEN** una pregunta es de tipo `colour`
+- **THEN** se dice que ese tipo no existe, y cuáles hay
+
+#### Scenario: Varios errores
+
+- **WHEN** hay errores en dos preguntas distintas
+- **THEN** se dicen los dos
+
+### Requirement: Saber si un formulario se puede responder
+
+Un formulario bien escrito puede estar a medias. Antes de que alguien lo responda, se debe (MUST) decir todo lo que lo impide: un texto que
+falta, una página vacía, un formulario sin preguntas, una pregunta de elegir sin opciones o unos límites que se contradicen.
+
+#### Scenario: Un borrador a medias
+
+- **GIVEN** un formulario con una pregunta que todavía no tiene texto
+- **WHEN** se lee
+- **THEN** se acepta como borrador
+- **AND** al revisarlo se dice que a esa pregunta le falta el texto
+
+#### Scenario: Límites que se contradicen
+
+- **WHEN** una pregunta pide un número con mínimo 10 y máximo 5
+- **THEN** al revisarlo se dice que el mínimo es mayor que el máximo

@@ -1,0 +1,109 @@
+# El formato de un formulario
+
+Un formulario es un documento JSON. El editor, la exportación, la importación y la base de datos usan este mismo formato.
+
+> [!WARNING]
+> Todavía no se puede abrir un formulario en Kadu Forms: de momento, el código sólo sabe leerlo y comprobar lo que se responde. Hasta la
+> versión 1.0, el formato puede cambiar.
+
+## Un ejemplo
+
+```json
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Préstamo de material audiovisual",
+  "pages": [
+    {
+      "id": "loan",
+      "title": "El préstamo",
+      "blocks": [
+        {
+          "id": "activity",
+          "title": "La actividad",
+          "questions": [
+            {
+              "id": "people",
+              "type": "number",
+              "label": "¿Cuántas personas participan?",
+              "help": "Entre 1 y 200, contando a quienes organizan.",
+              "required": true,
+              "min": 1,
+              "max": 200,
+              "message": "Para más de 200 personas, escríbenos."
+            },
+            {
+              "id": "items",
+              "type": "choices",
+              "label": "¿Qué necesitas?",
+              "options": [
+                { "id": "camera", "label": "Cámara de vídeo", "description": "Con trípode y batería" },
+                { "id": "other", "label": "Otro", "asksWhich": true }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+Otro más largo, con todos los tipos de pregunta, está en
+[las pruebas](https://github.com/kadulabs/kforms/blob/main/packages/core/test/equipment-loan.json).
+
+## El formulario, las páginas y los bloques
+
+Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
+
+| Propiedad | Dónde | Qué es |
+|---|---|---|
+| `schemaVersion` | Formulario | La versión de este formato, que es `1` |
+| `language` | Formulario | El idioma de sus textos: `es`, `es-MX`… |
+| `title` | Todos | El título. En un bloque se puede omitir, y en una página se puede dejar en blanco si es la única |
+| `description` | Todos | Un texto que explica de qué va. Se puede omitir |
+| `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
+| `id` | Páginas, bloques, preguntas y opciones | Su identificador |
+
+**Los identificadores** llevan minúsculas, números y guiones, y los elige quien escribe el formulario. Cada respuesta se guarda con el de su
+pregunta, así que el texto se puede cambiar y el identificador, no. No se repiten en todo el formulario. Los de las opciones, sólo tienen
+que ser distintos dentro de su pregunta.
+
+## Las preguntas
+
+Todas tienen estas propiedades:
+
+| Propiedad | Qué es |
+|---|---|
+| `id` | Su identificador |
+| `type` | El tipo, de los de la tabla siguiente |
+| `label` | La pregunta |
+| `help` | Una explicación que se ve antes de responder. Se puede omitir |
+| `required` | Con `true`, hay que responderla |
+| `message` | Lo que se dice cuando la respuesta se pasa de un límite, en lugar del texto habitual |
+
+Y cada tipo añade las suyas, que se pueden omitir, salvo `options`:
+
+| `type` | Qué se responde | Propiedades | La respuesta que se guarda |
+|---|---|---|---|
+| `text` | Un texto. Con `multiline`, de varias líneas | `multiline`, `minLength`, `maxLength` | `"Muestra de cortos"` |
+| `number` | Un número, sin decimales si no se dice cuántos | `min`, `max`, `decimals` | `25` |
+| `date` | Un día | `min`, `max` | `"2027-03-15"` |
+| `email` | Una dirección de correo | | `"ines@example.org"` |
+| `choice` | Una opción, a la vista o en un desplegable | `options`, `dropdown` | `{ "option": "camera" }` |
+| `choices` | Varias opciones | `options`, `minChoices`, `maxChoices` | `[{ "option": "camera" }]` |
+| `yes-no` | Sí o no | | `true` |
+
+Un texto sin `maxLength` admite 10 000 caracteres.
+
+**Las opciones** tienen `id`, `label` y, si hace falta, `description`. Con `asksWhich`, quien la elige tiene que escribir cuál, y la respuesta
+lleva ese texto: `{ "option": "other", "text": "Un trípode" }`.
+
+## Qué se comprueba
+
+1. **Que sea un formulario.** Una propiedad mal escrita, un tipo que no existe o un identificador repetido son errores, y se dice dónde está
+   cada uno: `pages[0].blocks[0].questions[1].requiered: esa propiedad no existe.`
+2. **Que se pueda responder.** Se comprueba aparte, porque un borrador puede estar a medias: que haya preguntas, que tengan texto y opciones, y
+   que sus límites no se contradigan.
+3. **Cada respuesta**, con el mismo código en el navegador y en el servidor. Se guarda sin espacios alrededor. Lo que está en blanco no se
+   guarda.
