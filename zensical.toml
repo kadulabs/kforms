@@ -1,0 +1,63 @@
+# The site of the documentation. To see it while it is written: scripts/docs.sh
+[project]
+site_name = "Kadu Forms"
+site_description = "Forms and procedures for universities, open source and on their own servers"
+site_url = "https://kadulabs.github.io/kforms/"
+repo_url = "https://github.com/kadulabs/kforms"
+repo_name = "kadulabs/kforms"
+docs_dir = "docs"
+copyright = "Copyright 2026 The Kadu Forms Authors. Apache License 2.0"
+
+nav = [
+  { "Home" = "README.md" },
+  { "Development" = [
+    "development/README.md",
+    { "Requirements" = "development/requirements.md" },
+    { "Architecture" = "development/architecture.md" },
+    { "Decisions" = "development/decisions.md" },
+    { "Process" = "development/process.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+# The notes as GitHub writes them, so that the pages are also right there.
+pymdownx.quotes.callouts = true
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
