@@ -1,0 +1,401 @@
+/* A question: its title, its help, its field and what is wrong. */
+
+/* ---------------------------------------------------------------- Where each one goes */
+
+/*
+  Four lines: title, help, field (with what is wrong) and count. The questions that are side by side share them, so that their titles
+  start at the same height, and their fields too. A line with nothing takes no room.
+*/
+.questions {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 1.5rem;
+  margin-block-end: calc(0.75rem - var(--between));
+  padding: 0.6875rem var(--pad) 0;
+}
+
+.question {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+  min-inline-size: 0;
+  margin-block-end: var(--between);
+}
+
+.question__label {
+  grid-row: 1;
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.question__required {
+  color: var(--accent-text);
+}
+
+.question__help {
+  grid-row: 2;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+
+.question__field {
+  grid-row: 3;
+  align-self: start;
+  margin-block-start: var(--label-gap);
+}
+
+.question__count {
+  grid-row: 4;
+  margin-block-start: 0.1875rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+/* At the end of the title, whose room is always kept: when it appears, nothing moves. */
+.question__clear {
+  position: absolute;
+  inset-block-start: -0.1875rem;
+  inset-inline-end: 0;
+}
+
+.question--clearable .question__label {
+  padding-inline-end: 5.25rem;
+}
+
+/*
+  How wide each one is, that `width.ts` decides. In a narrow block, each question has its own line. In a medium one, the
+  quarters and the halves go two by two. In a wide one, as they are.
+*/
+@container (min-width: 32rem) {
+  .question--quarter,
+  .question--half {
+    grid-column: span 6;
+  }
+}
+
+@container (min-width: 54rem) {
+  .questions {
+    column-gap: 1.75rem;
+  }
+
+  .question {
+    grid-template-columns: fit-content(62%) minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+  }
+
+  .question > * {
+    grid-column: 1 / -1;
+  }
+
+  .question--quarter {
+    grid-column: span 3;
+  }
+
+  .question--half {
+    grid-column: span 6;
+  }
+
+  .question--wide {
+    grid-column: span 9;
+  }
+
+  /* Beside the title only if both fit on one line. */
+  .question--help-beside > .question__label {
+    grid-column: 1;
+    padding-inline-end: 0;
+  }
+
+  .question--help-beside > .question__help {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .question > .question__count {
+    grid-row: 1;
+    grid-column: 3;
+    margin: 0;
+  }
+
+  .question--number .input {
+    max-inline-size: 7rem;
+  }
+}
+
+/* ---------------------------------------------------------------- Fields */
+
+.input {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--control);
+  padding: 0.1875rem 0.5rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition:
+    border-color var(--quick),
+    box-shadow var(--quick);
+}
+
+.input:hover {
+  border-color: var(--text-soft);
+}
+
+.input:focus-visible {
+  border-color: var(--accent-line);
+  outline: 2px solid var(--accent-line);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-line) 18%, transparent);
+}
+
+textarea.input {
+  resize: vertical;
+}
+
+select.input {
+  appearance: none;
+  padding-inline-end: 1.75rem;
+  background: var(--surface) url('./icons/down.svg') right 0.375rem center / 1.125rem no-repeat;
+}
+
+.input[aria-invalid] {
+  border-color: var(--danger);
+  outline: 1px solid var(--danger);
+  outline-offset: -2px;
+  background-color: var(--danger-soft);
+}
+
+.input[aria-invalid]:focus-visible {
+  outline-width: 2px;
+  outline-offset: -1px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+/* ---------------------------------------------------------------- Options */
+
+/* `width.ts` says how much room one needs, and there are as many columns as fit. */
+.options {
+  --option: 100%;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--option)), 1fr));
+  gap: 0.25rem 0.5rem;
+}
+
+.options--short {
+  --option: 12rem;
+}
+
+.options--medium {
+  --option: 19rem;
+}
+
+.options--yes-no {
+  grid-template-columns: repeat(2, minmax(auto, 5rem));
+}
+
+/* A line with a very light border, and all of it can be pressed. */
+.option {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-block-size: var(--control);
+  padding: 0.0625rem 0.4375rem;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  line-height: 1.25;
+  cursor: pointer;
+  transition:
+    background-color var(--quick),
+    border-color var(--quick);
+}
+
+.option:hover {
+  border-color: var(--field-line);
+}
+
+.option:has(:checked) {
+  border-color: color-mix(in srgb, var(--accent-line) 45%, #fff);
+  background: var(--accent-soft);
+}
+
+.option:has(:checked) .option__name {
+  font-weight: var(--weight-semibold);
+}
+
+.option:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.option__mark {
+  display: grid;
+  flex: none;
+  appearance: none;
+  place-items: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  border: 1.5px solid var(--field-line);
+  border-radius: 2px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.option__mark:focus-visible {
+  outline: none;
+}
+
+.option__mark[type='radio'] {
+  border-radius: 50%;
+}
+
+.option__mark:checked {
+  border-color: var(--accent-line);
+  background: var(--accent-line);
+}
+
+.option__mark:checked::after {
+  inline-size: 0.5rem;
+  block-size: 0.28125rem;
+  border: solid #fff;
+  border-width: 0 0 2px 2px;
+  content: '';
+  transform: translateY(-1px) rotate(-45deg);
+}
+
+.option__mark[type='radio']:checked {
+  border-width: 0.3125rem;
+  background: #fff;
+}
+
+.option__mark[type='radio']:checked::after {
+  content: none;
+}
+
+.option__text {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+  align-items: baseline;
+}
+
+/* The room of the bold name is always kept: to choose moves nothing. */
+.option__name {
+  display: inline-grid;
+}
+
+.option__name::after {
+  block-size: 0;
+  overflow: hidden;
+  font-weight: var(--weight-semibold);
+  content: attr(data-name) / '';
+  visibility: hidden;
+}
+
+.option__description {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
+@media (forced-colors: active) {
+  .option__mark {
+    appearance: auto;
+  }
+}
+
+@media (max-width: 59.99em) {
+  .option {
+    padding-block: 0.25rem;
+  }
+
+  .options--yes-no {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-inline-size: 22rem;
+  }
+}
+
+/* «Other»: which one. It has all the line, under the options. */
+.which {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--label-gap);
+  max-inline-size: 30rem;
+  margin-block-start: 0.25rem;
+}
+
+.which__label {
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+/* ---------------------------------------------------------------- What is wrong */
+
+/*
+  A bar beside the question, that is found when running down the page, and the message on a strip joined to its field.
+  Neither the bar, the filled icon nor the strip are ever in a chosen option, whatever the colour of the university.
+*/
+.question--error::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -0.625rem;
+  inline-size: 0.25rem;
+  background: var(--danger);
+  content: '';
+}
+
+.question__error {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  padding: 0.1875rem 0.625rem 0.1875rem 0.5rem;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.icon--alert {
+  fill: currentColor;
+  stroke: var(--surface);
+}
+
+.icon--alert circle {
+  stroke: currentColor;
+}
+
+/* Many options are not one field: the borders and the marks of all of them are red. */
+.question--error:not(.question--which-error) .option:not(:has(:checked)) {
+  border-color: color-mix(in srgb, var(--danger) 50%, #fff);
+}
+
+.question--error:not(.question--which-error) .option__mark:not(:checked) {
+  border-color: var(--danger);
+}
+
+.question--options .question__error {
+  margin-block-start: 0.25rem;
+  border-radius: var(--radius);
+}
+
+@container (min-width: 54rem) {
+  /* A number is short: when there is room, what is wrong goes beside it and pushes nothing. */
+  .question--number.question--half > .question__field {
+    display: flex;
+  }
+
+  .question--number.question--half .question__error {
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+}

@@ -1,0 +1,141 @@
+import { type AnswerProblem, checkPage, type Form, type Page, problemText, type Question } from '@kforms/core'
+import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { messages } from '../messages.ts'
+import { Icon } from '../pages/parts.tsx'
+import { useAfterPress } from './after-press.ts'
+import { fieldId, QuestionField } from './question.tsx'
+import { toValues, type Written } from './written.ts'
+
+const text = messages.fill
+
+interface Props {
+  form: Form
+  page: Page
+  step: number
+  written: Written
+  onWrite: (written: Written) => void
+}
+
+export function PageStep({ form, page, step, written, onWrite }: Props) {
+  const navigate = useNavigate()
+  // Who comes from the review to change something goes back to it.
+  const toReview = (useLocation().state as { toReview?: boolean } | null)?.toReview === true
+  const summary = useRef<HTMLDivElement>(null)
+  // The errors are not said while somebody is writing for the first time, but when they leave the question.
+  const [left, setLeft] = useState<ReadonlySet<string>>(new Set())
+  const [attempts, setAttempts] = useState(0)
+  const [lastLeft, setLastLeft] = useState<string>()
+  const afterPress = useAfterPress()
+
+  const problems = new Map(
+    checkPage(page, toValues(form, written)).problems.map((problem) => [problem.question!, problem]),
+  )
+  const isSaid = (id: string, problem: AnswerProblem) =>
+    attempts > 0 || (left.has(id) && problem.code !== 'missing')
+  const problemOf = ({ id }: Question) => {
+    const problem = problems.get(id)
+    return problem && isSaid(id, problem) ? problem : undefined
+  }
+
+  useEffect(() => {
+    if (attempts > 0) summary.current?.focus()
+  }, [attempts])
+
+  const next = (event: FormEvent) => {
+    event.preventDefault()
+    if (problems.size > 0) setAttempts(attempts + 1)
+    else void navigate(`?step=${toReview ? form.pages.length + 1 : step + 1}`)
+  }
+  const leave = ({ id }: Question) =>
+    afterPress(() => {
+      setLeft((before) => new Set(before).add(id))
+      setLastLeft(id)
+    })
+  const write = ({ id }: Question, value: unknown) => {
+    onWrite({ ...written, [id]: value })
+    setLastLeft(undefined)
+  }
+
+  const questions = page.blocks.flatMap((block) => block.questions)
+  const toAnnounce = questions.find(({ id }) => id === lastLeft && problems.get(id)?.code !== 'missing')
+  const announced = toAnnounce && problemOf(toAnnounce)
+  const toCorrect = attempts > 0 ? questions.filter(({ id }) => problems.has(id)) : []
+  return (
+    <form noValidate onSubmit={next}>
+      {/* It is there from the beginning, because a reader only says what changes inside. */}
+      <p className="visually-hidden" role="status">
+        {announced && `${toAnnounce.label}: ${problemText(announced, toAnnounce)}`}
+      </p>
+      {toCorrect.length > 0 && (
+        <div className="error-summary" ref={summary} tabIndex={-1} role="group" aria-labelledby="to-correct">
+          <h3 id="to-correct">
+            <Icon name="alert" />
+            {text.toCorrect(toCorrect.length)}
+          </h3>
+          <ul>
+            {toCorrect.map((question) => (
+              <li key={question.id}>
+                <a
+                  href={`#${fieldId(question)}`}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    focusField(question)
+                  }}
+                >
+                  {question.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {page.description && <p className="page__description">{page.description}</p>}
+      {page.blocks.map((block) => (
+        <section
+          key={block.id}
+          className="block"
+          {...(block.title && { 'aria-labelledby': `block-${block.id}` })}
+        >
+          {block.title && (
+            <h3 className="block__title" id={`block-${block.id}`}>
+              {block.title}
+            </h3>
+          )}
+          {block.description && <p className="block__description">{block.description}</p>}
+          <div className="questions">
+            {block.questions.map((question) => (
+              <QuestionField
+                key={question.id}
+                question={question}
+                value={written[question.id]}
+                problem={problemOf(question)}
+                onChange={(value) => write(question, value)}
+                onLeave={() => leave(question)}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+      <div className="form-actions">
+        {step > 1 && !toReview && (
+          <Link className="button" to={`?step=${step - 1}`}>
+            <Icon name="left" />
+            {text.back}
+          </Link>
+        )}
+        <button className="button button--primary" type="submit">
+          {toReview ? text.toReview : text.next}
+          <Icon name="right" />
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function focusField(question: Question) {
+  const field = document.getElementById(fieldId(question))
+  // It can be the one of «other», that is under the options.
+  const wrong = field?.closest('.question')?.querySelector<HTMLElement>('[aria-invalid]')
+  ;(wrong ?? field)?.focus()
+}

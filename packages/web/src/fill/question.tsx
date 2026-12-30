@@ -1,0 +1,328 @@
+import { type AnswerProblem, lengthOf, type Option, problemText, type Question } from '@kforms/core'
+import { messages } from '../messages.ts'
+import { Icon } from '../pages/parts.tsx'
+import { isClearable, type OptionSize, shapeOf } from './width.ts'
+
+const text = messages.fill
+
+export const fieldId = (question: Question) => `question-${question.id}`
+
+interface Props {
+  question: Question
+  /** What there is in the field, as `Written` keeps it. */
+  value: unknown
+  /** What is wrong, when it is time to say it. */
+  problem: AnswerProblem | undefined
+  onChange: (value: unknown) => void
+  /** The focus is no longer in any of its fields. */
+  onLeave: () => void
+}
+
+/** A question with its field, its help and its error. */
+export function QuestionField(props: Props) {
+  const { question, value, problem, onChange, onLeave } = props
+  const id = fieldId(question)
+  const { width, options, isHelpBeside } = shapeOf(question)
+  const hasOptions = options !== undefined || question.type === 'yes-no'
+  const describedBy =
+    [question.help && `${id}-help`, problem && `${id}-error`].filter(Boolean).join(' ') || undefined
+  const classes = [
+    'question',
+    `question--${width}`,
+    question.type === 'number' && 'question--number',
+    hasOptions && 'question--options',
+    isHelpBeside && 'question--help-beside',
+    isClearable(question) && 'question--clearable',
+    problem && 'question--error',
+    // Then it is not the option what is wrong.
+    isWhichWrong(props) && 'question--which-error',
+  ]
+  const label = (
+    <>
+      {question.label}
+      {question.required && (
+        <>
+          {' '}
+          <span className="question__required" aria-hidden="true">
+            *
+          </span>
+          {/* A group cannot say it in another way. A field says it by itself. */}
+          {hasOptions && <span className="visually-hidden">({text.required})</span>}
+        </>
+      )}
+    </>
+  )
+  return (
+    <div
+      className={classes.filter(Boolean).join(' ')}
+      onBlur={({ currentTarget, relatedTarget }) => {
+        if (!currentTarget.contains(relatedTarget)) onLeave()
+      }}
+      {...(hasOptions && {
+        role: 'group',
+        'aria-labelledby': `${id}-label`,
+        'aria-describedby': describedBy,
+      })}
+    >
+      {hasOptions ? (
+        <p className="question__label" id={`${id}-label`}>
+          {label}
+        </p>
+      ) : (
+        <label className="question__label" htmlFor={id}>
+          {label}
+        </label>
+      )}
+      {question.help && (
+        <p className="question__help" id={`${id}-help`}>
+          {question.help}
+        </p>
+      )}
+      <div className="question__field">
+        {hasOptions ? (
+          <Options {...props} id={id} size={options} />
+        ) : (
+          <Field {...props} id={id} describedBy={describedBy} />
+        )}
+        {problem && (
+          <p className="question__error" id={`${id}-error`}>
+            <Icon name="alert" />
+            <span>
+              <span className="visually-hidden">{text.error}</span> {problemText(problem, question)}
+            </span>
+          </p>
+        )}
+      </div>
+      {question.type === 'text' && question.multiline && question.maxLength !== undefined && (
+        <p className="question__count">
+          {text.left(question.maxLength - lengthOf(asText(value)), question.maxLength)}
+        </p>
+      )}
+      {isClearable(question) && value !== null && value !== undefined && (
+        <button type="button" className="link-button question__clear" onClick={() => onChange(null)}>
+          {text.clear}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/** «Other» is chosen, but without saying which one. */
+const isWhichWrong = ({ question, problem }: Props) =>
+  'options' in question && (problem?.code === 'missing-text' || problem?.code === 'too-long')
+
+const asText = (value: unknown) => (typeof value === 'string' ? value : '')
+
+interface FieldProps extends Props {
+  id: string
+  describedBy: string | undefined
+}
+
+function Field(props: FieldProps) {
+  const { question, value, problem, onChange, id, describedBy } = props
+  const common = {
+    id,
+    'aria-describedby': describedBy,
+    'aria-invalid': problem && !isWhichWrong(props) ? true : undefined,
+    required: question.required,
+  }
+  const written = asText(value)
+  const input = {
+    ...common,
+    className: 'input',
+    value: written,
+    onChange: (event: { target: { value: string } }) => onChange(event.target.value),
+  }
+  switch (question.type) {
+    case 'text':
+      return question.multiline ? <textarea {...input} rows={2} /> : <input {...input} type="text" />
+    case 'number':
+      // Not `type="number"`: the wheel of the mouse changes it, and what it does not understand is lost.
+      return (
+        <input
+          {...input}
+          type="text"
+          inputMode={question.decimals ? 'decimal' : 'numeric'}
+          autoComplete="off"
+        />
+      )
+    case 'email':
+      return <input {...input} type="email" autoComplete="email" />
+    case 'date':
+      return <DateField {...common} value={written} onChange={onChange} />
+    case 'choice': {
+      const chosen = asChoice(value)
+      return (
+        <>
+          <select
+            {...common}
+            className="input"
+            value={chosen?.option ?? ''}
+            onChange={({ target }) => onChange(target.value === '' ? null : { option: target.value })}
+          >
+            <option value="">{text.chooseOne}</option>
+            {question.options.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <Which {...props} options={question.options} chosen={chosen} />
+        </>
+      )
+    }
+    default:
+      return null
+  }
+}
+
+/** The browser says that a date is blank when it is half written. It would be lost without saying it. */
+function DateField({
+  value,
+  onChange,
+  ...common
+}: { value: string; onChange: (value: string) => void } & Record<string, unknown>) {
+  const read = ({ target }: { target: HTMLInputElement }) => {
+    const next = target.validity.badInput ? '?' : target.value
+    if (next !== value) onChange(next)
+  }
+  return (
+    <input
+      {...common}
+      className="input"
+      type="date"
+      // The browser keeps what is half written: with `value`, React would take it away.
+      defaultValue={value}
+      onChange={read}
+      onBlur={read}
+    />
+  )
+}
+
+type Chosen = { option: string; text?: string }
+const asChoice = (value: unknown): Chosen | undefined =>
+  value !== null && typeof value === 'object' && 'option' in value ? (value as Chosen) : undefined
+const asChoices = (value: unknown): Chosen[] =>
+  Array.isArray(value) ? value.flatMap((each) => asChoice(each) ?? []) : []
+
+/** All the options are seen, with a mark in each one. */
+function Options(props: Props & { id: string; size: OptionSize | undefined }) {
+  const { question, value, onChange, id, size } = props
+  if (question.type === 'yes-no')
+    return (
+      <div className="options options--yes-no">
+        {[true, false].map((each, index) => (
+          <Mark
+            key={`${each}`}
+            type="radio"
+            name={id}
+            // The summary of the errors goes to the first one.
+            id={index === 0 ? id : `${id}-no`}
+            label={each ? text.yes : text.no}
+            checked={value === each}
+            onChange={() => onChange(each)}
+          />
+        ))}
+      </div>
+    )
+  if (question.type === 'choice') {
+    const chosen = asChoice(value)
+    return (
+      <div className={`options options--${size}`}>
+        {question.options.map((option, index) => (
+          <Mark
+            key={option.id}
+            type="radio"
+            name={id}
+            id={index === 0 ? id : `${id}-${option.id}`}
+            label={option.label}
+            description={option.description}
+            checked={chosen?.option === option.id}
+            onChange={() => onChange({ option: option.id })}
+          />
+        ))}
+        <Which {...props} options={question.options} chosen={chosen} />
+      </div>
+    )
+  }
+  if (question.type !== 'choices') return null
+  const chosen = asChoices(value)
+  const change = (option: string, next: Chosen | undefined) =>
+    onChange([...chosen.filter((each) => each.option !== option), ...(next ? [next] : [])])
+  return (
+    <div className={`options options--${size}`}>
+      {question.options.map((option, index) => (
+        <Mark
+          key={option.id}
+          type="checkbox"
+          name={id}
+          id={index === 0 ? id : `${id}-${option.id}`}
+          label={option.label}
+          description={option.description}
+          checked={chosen.some((each) => each.option === option.id)}
+          onChange={(checked) => change(option.id, checked ? { option: option.id } : undefined)}
+        />
+      ))}
+      {chosen.map((each) => (
+        <Which
+          {...props}
+          key={each.option}
+          options={question.options}
+          chosen={each}
+          onChange={(next) => change(each.option, next as Chosen)}
+        />
+      ))}
+    </div>
+  )
+}
+
+function Mark({
+  label,
+  description,
+  onChange,
+  ...input
+}: {
+  type: 'radio' | 'checkbox'
+  name: string
+  id: string
+  label: string
+  description?: string | undefined
+  checked: boolean
+  onChange: (checked: boolean) => void
+}) {
+  return (
+    <label className="option">
+      <input {...input} className="option__mark" onChange={({ target }) => onChange(target.checked)} />
+      <span className="option__text">
+        <span className="option__name" data-name={label}>
+          {label}
+        </span>
+        {description && <span className="option__description">{description}</span>}
+      </span>
+    </label>
+  )
+}
+
+/** For «other»: the field to write which one. */
+function Which(props: Props & { options: Option[]; chosen: Chosen | undefined; id: string }) {
+  const { options, chosen, onChange, id } = props
+  const option = options.find((each) => each.id === chosen?.option)
+  if (!option?.asksWhich) return null
+  return (
+    <div className="which">
+      <label className="which__label" htmlFor={`${id}-${option.id}-which`}>
+        {option.label}: {text.which.toLowerCase()}
+      </label>
+      <input
+        className="input"
+        id={`${id}-${option.id}-which`}
+        type="text"
+        required
+        aria-invalid={isWhichWrong(props) ? true : undefined}
+        aria-describedby={isWhichWrong(props) ? `${id}-error` : undefined}
+        value={chosen?.text ?? ''}
+        onChange={({ target }) => onChange({ option: option.id, text: target.value })}
+      />
+    </div>
+  )
+}
