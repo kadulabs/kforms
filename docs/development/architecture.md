@@ -17,7 +17,8 @@ tiene que hacer está en los [requisitos](requirements.md), y por qué se eligi�
 | Autenticación | Keycloak 26 | Decidido |
 | Documentación | [Zensical](https://zensical.org) | En uso |
 | Espacio de trabajo y compilación | pnpm workspaces, Vite | En uso |
-| Bibliotecas del navegador | React Router (modo *data*), TanStack Query, TanStack Table, React Aria Components | Propuesto |
+| Direcciones de las páginas | React Router, en modo *data* | En uso |
+| Otras bibliotecas del navegador | TanStack Query, TanStack Table, React Aria Components | Propuesto |
 | Esquemas de los formularios y de la API | TypeBox | En uso |
 | Acceso a la base de datos | Kysely, con las migraciones escritas en SQL | Propuesto |
 | Inicio de sesión | `openid-client` | Propuesto |
@@ -55,6 +56,7 @@ packages/
   api/       Esquemas de lo que se pide y se responde, comunes al servidor y al navegador
   server/    Aplicación de Fastify, casos de uso y acceso a la base de datos
   web/       Aplicación de React: responder, editor y respuestas
+examples/    Formularios de ejemplo, que se ven en una instalación de prueba
 e2e/         Pruebas de Playwright de todo el recorrido
 deploy/      Configuración inicial de Keycloak, y lo que necesitan los contenedores
 kforms       El guion que lo instala y lo opera

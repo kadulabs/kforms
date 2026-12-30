@@ -108,3 +108,18 @@ puede cambiar. Sólo la entrada debe (MUST) escuchar fuera.
 - **THEN** todos los servicios renuncian a sus capacidades, no pueden ganar otras y son de sólo lectura
 - **AND** toda imagen que no es del proyecto lleva su resumen (*digest*)
 - **AND** sólo la entrada publica puertos
+
+### Requirement: Una instalación de prueba tiene ejemplos
+
+Una instalación de prueba debe (MUST) tener formularios de ejemplo, que se pueden rellenar nada más instalarla. Una de producción no los debe
+(MUST NOT) tener.
+
+#### Scenario: Recién instalada
+
+- **WHEN** alguien instala una de prueba y abre su dirección
+- **THEN** ve una lista con los formularios de ejemplo
+
+#### Scenario: En producción
+
+- **WHEN** alguien instala una de producción
+- **THEN** no hay ningún formulario

@@ -1,8 +1,8 @@
 # Instalar Kadu Forms
 
 > [!NOTE]
-> Todavía no hay una versión publicada: esta guía describe la que se está preparando. De momento, lo que se instala sólo enseña la
-> página de inicio de la universidad.
+> Todavía no hay una versión publicada: esta guía describe la que se está preparando. De momento, una instalación
+> de prueba tiene formularios de ejemplo que se pueden rellenar, pero todavía no enviar, y una de producción no tiene ninguno.
 
 Una instalación es para una sola universidad, y se queda en sus propios servidores.
 
@@ -19,7 +19,7 @@ En un directorio vacío, con el fichero `kforms`:
 ./kforms install DEPLOYMENT=trial
 ```
 
-Al terminar dice la dirección, que es <http://localhost:8080>. Si ese puerto está ocupado, elige otro:
+Al terminar dice la dirección, que es <http://localhost:8080>. Ahí hay unos formularios de ejemplo para probar. Si ese puerto está ocupado, elige otro:
 
 ```bash
 ./kforms install DEPLOYMENT=trial PUBLIC_URL=http://localhost:9000
