@@ -1,0 +1,17 @@
+# Secrets and options of an installation
+.env
+.env.*
+
+# Dependencies and results of a build
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+/site/
+/.cache/
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store

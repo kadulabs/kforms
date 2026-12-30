@@ -1,0 +1,35 @@
+# The practices of https://github.com/micaelgallego/dev-with-agents that this project follows.
+version: 0.1.0
+
+practices:
+  bot-account:
+    identity: app
+    merge: automatic
+  agent-session:
+    machine: own
+    autonomy: batches
+  decision-log:
+    place: same-repository
+  issue-to-merge:
+    merge: squash
+    issue: always
+  specifications:
+    tool: openspec
+    scope: behaviour
+  checks-instead-of-review:
+    tests: whole-system
+  public-and-private:
+    check: private-list
+  documentation-by-reader:
+    versions: site
+
+# They arrive with the first code: compose-with-a-script, configuration, safe-containers, development-and-release,
+# trial-and-production, releases and backup-and-way-back. And after the first version: dependency-lanes and
+# upgrade-without-interruptions.
+
+not-used:
+  little-own-code: The forms are the product, so most of it has to be written. The list of libraries is closed instead.
+  optional-modules: Every part is needed. Nobody has asked to leave one out.
+  maintenance-branch: Only the last version is supported, until there are installations that need more.
+  unattended-review: There are few dependencies, and the session of the agent reviews them.
+  alerts-and-logs: Nobody runs it for others yet. The logs will have a limit from the first day.
