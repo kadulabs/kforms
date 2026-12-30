@@ -16,6 +16,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.classify.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: classify
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -o pipefail
+          range=("$BASE...HEAD")
+          # The first push of a branch has no previous commit: everything has changed.
+          git cat-file -e "$BASE^{commit}" || range=("$(git hash-object -t tree /dev/null)" HEAD)
+          git diff --name-only --no-renames -z "${range[@]}" \
+            | python3 scripts/classify_changes.py | tee -a "$GITHUB_OUTPUT"
+
   pr-title:
     name: Pull request title
     if: github.event_name == 'pull_request'
@@ -120,11 +142,58 @@ jobs:
           set -o pipefail
           git diff --name-only --no-renames -z "$BASE...HEAD" | python3 scripts/check_openspec_change.py
 
+  # From here on, jobs that are skipped when only the documentation changes.
+  code:
+    name: Types, style, tests and licences
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+
+  browser:
+    name: Tests in the browser
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
   # The only check required by the branch rules.
   ci-ok:
     name: ci-ok
     if: always()
     needs:
+      - changes
       - pr-title
       - content
       - workflows
@@ -132,6 +201,8 @@ jobs:
       - markdown
       - docs
       - openspec
+      - code
+      - browser
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
