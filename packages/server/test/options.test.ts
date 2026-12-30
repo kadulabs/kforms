@@ -1,0 +1,123 @@
+import { parseEnv } from 'node:util'
+import { expect, test } from 'vitest'
+import { updateOptions } from '../src/install/options.ts'
+
+const trial = { DEPLOYMENT: 'trial' }
+const production = {
+  DEPLOYMENT: 'production',
+  INSTITUTION_NAME: 'Universidad de Ejemplo',
+  PUBLIC_URL: 'https://forms.example.org',
+}
+
+test('a trial needs nothing more, and only listens on the machine itself', () => {
+  expect(parseEnv(updateOptions('', trial))).toEqual({
+    DEPLOYMENT: 'trial',
+    INSTITUTION_NAME: 'Universidad de Ejemplo',
+    PUBLIC_URL: 'http://localhost:8080',
+    HTTPS: 'external',
+    LISTEN: '127.0.0.1:8080',
+    INSTALLED_AS: 'trial',
+    COMPOSE_PROJECT_NAME: 'kforms-trial',
+    COMPOSE_PROFILES: 'http',
+    PUBLIC_HOST: 'localhost',
+  })
+})
+
+test('the port of a trial is the one of its address', () => {
+  const env = parseEnv(updateOptions('', { ...trial, PUBLIC_URL: 'http://localhost:9000' }))
+  expect(env.LISTEN).toBe('127.0.0.1:9000')
+})
+
+test('production obtains its certificate, or stays behind another proxy', () => {
+  expect(parseEnv(updateOptions('', production))).toMatchObject({
+    HTTPS: 'automatic',
+    COMPOSE_PROJECT_NAME: 'kforms',
+    COMPOSE_PROFILES: 'https',
+    PUBLIC_HOST: 'forms.example.org',
+  })
+  expect(parseEnv(updateOptions('', { ...production, HTTPS: 'external' }))).toMatchObject({
+    COMPOSE_PROFILES: 'http',
+    LISTEN: '127.0.0.1:8080',
+  })
+})
+
+test.each([
+  ['nothing', {}, ['DEPLOYMENT']],
+  ['only that it is of production', { DEPLOYMENT: 'production' }, ['INSTITUTION_NAME', 'PUBLIC_URL']],
+])('with %s, it says all that is missing', (_, changes, missing) => {
+  for (const name of missing) expect(() => updateOptions('', changes)).toThrow(name)
+})
+
+test.each([
+  ['DEPLOYMENT', 'demo'],
+  ['INSTITUTION_NAME', ''],
+  ['INSTITUTION_NAME', 'A $NAME'],
+  ['INSTITUTION_NAME', 'Two "words"'],
+  ['INSTITUTION_NAME', 'Two\nlines'],
+  ['INSTITUTION_NAME', 'x'.repeat(121)],
+  ['PUBLIC_URL', 'http://forms.example.org'],
+  ['PUBLIC_URL', 'forms.example.org'],
+  ['PUBLIC_URL', 'https://forms.example.org/forms'],
+  ['PUBLIC_URL', 'https://ana:1234@forms.example.org'],
+  ['PUBLIC_URL', 'https://forms.example.org:8443'],
+  ['HTTPS', 'yes'],
+  ['LISTEN', '8080'],
+  ['LISTEN', '127.0.0.1:0'],
+  ['LISTEN', '300.0.0.1:8080'],
+])('%s cannot be «%s», and the message names it', (name, value) => {
+  expect(() => updateOptions('', { ...production, [name]: value })).toThrow(name)
+})
+
+test.each([
+  ['PUBLIC_URL', 'https://forms.example.org'],
+  ['PUBLIC_URL', 'http://192.0.2.7:8080'],
+  ['HTTPS', 'automatic'],
+  ['LISTEN', '0.0.0.0:8080'],
+])('a trial cannot have %s=%s: it would be open to the network', (name, value) => {
+  expect(() => updateOptions('', { ...trial, [name]: value })).toThrow(name)
+})
+
+test('an option that does not exist is refused, and the message says which ones there are', () => {
+  expect(() => updateOptions('', { ...trial, NAME: 'x' })).toThrow(/NAME[^]*INSTITUTION_NAME/)
+  expect(() => updateOptions('', { ...trial, COMPOSE_PROFILES: 'https' })).toThrow('COMPOSE_PROFILES')
+})
+
+test.each(["Universitat d'Exemple", 'Universidade da Coruña (UDC) & Cía.', 'جامعة المثال', '例の大学'])(
+  'a university can be called %s',
+  (name) => {
+    expect(parseEnv(updateOptions('', { ...trial, INSTITUTION_NAME: name })).INSTITUTION_NAME).toBe(name)
+  },
+)
+
+test('to change an option keeps the rest, also what the person wrote', () => {
+  const before = `# Ask Ana before changing this\n${updateOptions('', production)}\nMY_OWN=1 # of the override\n`
+  const after = updateOptions(before, { INSTITUTION_NAME: 'Instituto Superior de Muestra' })
+  expect(after).toBe(before.replace('"Universidad de Ejemplo"', '"Instituto Superior de Muestra"'))
+})
+
+test('to write it again changes nothing', () => {
+  const env = updateOptions('', production)
+  expect(updateOptions(env, {})).toBe(env)
+})
+
+test('an option of a new version is added with its explanation', () => {
+  const env = updateOptions('', production)
+  const old = env.replace(/\n# [^\n]*\n(?:# [^\n]*\n)*LISTEN=.*\n/, '\n')
+  expect(old).not.toContain('LISTEN')
+  expect(parseEnv(updateOptions(old, {}))).toEqual(parseEnv(env))
+})
+
+test('a value that was changed by hand is checked too, and what is calculated follows it', () => {
+  const env = updateOptions('', production)
+  expect(() => updateOptions(env.replace('https://', 'http://'), {})).toThrow('PUBLIC_URL')
+  const moved = env.replace('forms.example.org', 'other.example.org')
+  expect(parseEnv(updateOptions(moved, {})).PUBLIC_HOST).toBe('other.example.org')
+})
+
+test('a trial never becomes a production deployment', () => {
+  const env = updateOptions('', trial)
+  expect(() => updateOptions(env, production)).toThrow('DEPLOYMENT')
+  expect(() =>
+    updateOptions(env.replace('DEPLOYMENT="trial"', 'DEPLOYMENT="production"'), production),
+  ).toThrow('DEPLOYMENT')
+})
