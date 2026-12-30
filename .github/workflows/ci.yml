@@ -1,0 +1,143 @@
+name: CI
+
+# This workflow always starts: with `paths-ignore`, the required `ci-ok` check
+# would stay pending forever. The commands are in scripts/check.sh, to run them also in a machine.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    name: Pull request title
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: python3 scripts/check_pr_title.py
+
+  content:
+    name: Content
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CONTENT_BLOCKLIST: ${{ secrets.CONTENT_BLOCKLIST }}
+      # Secrets are not available to pull requests from forks or Dependabot. Those
+      # are checked by a maintainer before merging, and again here on `main`.
+      REQUIRE: >-
+        ${{ !github.event.pull_request.head.repo.fork
+            && github.actor != 'dependabot[bot]' && 'yes' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Files
+        run: scripts/check.sh content
+      - name: Pull request title, description and branch
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BRANCH: ${{ github.head_ref }}
+        run: python3 scripts/check_content.py ${REQUIRE:+--require} --env PR_TITLE --env PR_BODY --env PR_BRANCH
+
+  workflows:
+    name: Workflows and scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check.sh workflows
+
+  secrets:
+    name: Secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: scripts/check.sh secrets
+
+  markdown:
+    name: Markdown and links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check.sh markdown
+      - if: always()
+        run: scripts/check.sh links
+
+  docs:
+    name: Site of the documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+          enable-cache: false
+      - run: scripts/check.sh docs
+
+  openspec:
+    name: OpenSpec
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: scripts/check.sh openspec
+      - name: Code comes with its archived change
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -o pipefail
+          git diff --name-only --no-renames -z "$BASE...HEAD" | python3 scripts/check_openspec_change.py
+
+  # The only check required by the branch rules.
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs:
+      - pr-title
+      - content
+      - workflows
+      - secrets
+      - markdown
+      - docs
+      - openspec
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          test "$FAILED" = false
