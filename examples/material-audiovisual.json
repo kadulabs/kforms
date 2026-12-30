@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Préstamo de material audiovisual",
+  "summary": "Cámaras, sonido y proyección para una actividad.",
+  "description": "Para estudiantes y personal que necesiten cámaras, sonido o proyección en una actividad. Pídelo con tres días de antelación.",
+  "pages": [
+    {
+      "id": "you",
+      "title": "Tus datos",
+      "blocks": [
+        {
+          "id": "who",
+          "title": "Quién lo pide",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "required": true,
+              "minLength": 3,
+              "maxLength": 120
+            },
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Correo",
+              "help": "Te avisaremos aquí.",
+              "required": true
+            },
+            {
+              "id": "role",
+              "type": "choice",
+              "label": "¿Qué haces en la universidad?",
+              "required": true,
+              "options": [
+                { "id": "student", "label": "Estudio" },
+                { "id": "teacher", "label": "Doy clase o investigo" },
+                { "id": "staff", "label": "Trabajo en los servicios" },
+                { "id": "other", "label": "Otra cosa", "asksWhich": true }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loan",
+      "title": "El préstamo",
+      "blocks": [
+        {
+          "id": "activity",
+          "title": "La actividad",
+          "questions": [
+            {
+              "id": "activity-name",
+              "type": "text",
+              "label": "Nombre de la actividad",
+              "required": true,
+              "maxLength": 120
+            },
+            {
+              "id": "people",
+              "type": "number",
+              "label": "¿Cuántas personas participan?",
+              "help": "Entre 1 y 200, contando a quienes organizan.",
+              "required": true,
+              "min": 1,
+              "max": 200
+            },
+            {
+              "id": "about",
+              "type": "text",
+              "label": "¿En qué consiste?",
+              "help": "Dos o tres frases bastan.",
+              "multiline": true,
+              "maxLength": 500
+            }
+          ]
+        },
+        {
+          "id": "equipment",
+          "title": "El material",
+          "questions": [
+            {
+              "id": "items",
+              "type": "choices",
+              "label": "¿Qué necesitas?",
+              "help": "Marca todo lo que quieras llevarte, hasta tres cosas.",
+              "required": true,
+              "maxChoices": 3,
+              "options": [
+                { "id": "camera", "label": "Cámara de vídeo", "description": "Con trípode y batería" },
+                {
+                  "id": "microphone",
+                  "label": "Micrófono inalámbrico",
+                  "description": "Dos petacas y un receptor"
+                },
+                {
+                  "id": "projector",
+                  "label": "Proyector portátil",
+                  "description": "Con cable HDMI de cinco metros"
+                },
+                { "id": "other", "label": "Otro", "description": "Dinos cuál", "asksWhich": true }
+              ]
+            },
+            { "id": "off-campus", "type": "yes-no", "label": "¿Saldrá del campus?", "required": true }
+          ]
+        },
+        {
+          "id": "pick-up",
+          "title": "La recogida",
+          "questions": [
+            {
+              "id": "day",
+              "type": "date",
+              "label": "Día de recogida",
+              "help": "De lunes a viernes.",
+              "required": true
+            },
+            {
+              "id": "time",
+              "type": "choice",
+              "label": "¿A qué hora te viene bien?",
+              "required": true,
+              "options": [
+                { "id": "morning", "label": "Por la mañana", "description": "De 9:00 a 13:30" },
+                { "id": "afternoon", "label": "Por la tarde", "description": "De 16:00 a 19:00" }
+              ]
+            },
+            {
+              "id": "desk",
+              "type": "choice",
+              "label": "Mostrador",
+              "required": true,
+              "dropdown": true,
+              "options": [
+                { "id": "central", "label": "Biblioteca central" },
+                { "id": "north", "label": "Biblioteca del campus norte" },
+                { "id": "media", "label": "Servicio de medios audiovisuales" }
+              ]
+            },
+            {
+              "id": "other-email",
+              "type": "email",
+              "label": "Correo de quien lo recoge",
+              "help": "Sólo si no vas a ser tú."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "terms",
+      "title": "Condiciones",
+      "blocks": [
+        {
+          "id": "rules",
+          "title": "Lo que tienes que saber",
+          "description": "El material se devuelve en el mismo mostrador, como mucho tres días después. Si algo se estropea, avísanos cuanto antes.",
+          "questions": [
+            {
+              "id": "accepted",
+              "type": "choices",
+              "label": "Antes de terminar",
+              "required": true,
+              "options": [{ "id": "yes", "label": "Me hago cargo del material hasta que lo devuelva" }]
+            },
+            {
+              "id": "comments",
+              "type": "text",
+              "label": "¿Quieres contarnos algo más?",
+              "multiline": true,
+              "maxLength": 1000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -6,6 +6,7 @@
 !tsconfig.base.json
 !compose.release.yaml
 !packages
+!examples
 **/node_modules
 **/dist
 **/test

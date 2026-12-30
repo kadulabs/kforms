@@ -1,5 +1,5 @@
 import { Type } from 'typebox'
-import { Option, readChoice, reviewOptions } from './options.ts'
+import { choiceLine, Option, readChoice, reviewOptions } from './options.ts'
 import { defineType, questionSchema } from './type.ts'
 
 export const choice = defineType({
@@ -10,4 +10,5 @@ export const choice = defineType({
   }),
   review: ({ options }) => reviewOptions(options),
   read: (value, { options }) => readChoice(value, options),
+  lines: (answer, { options }) => [choiceLine(answer, options)],
 })

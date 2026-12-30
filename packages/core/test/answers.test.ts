@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import {
   type Form,
   type Question,
+  answerLines,
   checkAnswer,
   checkAnswers,
   checkPage,
@@ -11,14 +12,21 @@ import {
   questionTypes,
 } from '../src/index.ts'
 
-const form = JSON.parse(readFileSync(new URL('equipment-loan.json', import.meta.url), 'utf8')) as Form
+const form = JSON.parse(
+  readFileSync(new URL('../../../examples/material-audiovisual.json', import.meta.url), 'utf8'),
+) as Form
 const complete = {
   name: 'Inés Robledo',
   email: 'ines@example.org',
+  role: { option: 'student' },
+  'activity-name': 'Muestra de cortos',
   people: 25,
   items: [{ option: 'camera' }, { option: 'other', text: 'Un trípode' }],
   'off-campus': false,
   day: '2027-03-15',
+  time: { option: 'morning' },
+  desk: { option: 'central' },
+  accepted: [{ option: 'yes' }],
 }
 
 const base = { id: 'q', label: 'Pregunta' }
@@ -130,6 +138,23 @@ describe('what is refused', () => {
   })
 })
 
+describe('as a person reads it', () => {
+  test.each<[Question, unknown, string[]]>([
+    [text, 'Muestra de cortos', ['Muestra de cortos']],
+    [long, 'uno\n\ndos', ['uno\n\ndos']],
+    [limited(number, { decimals: 2 }), 12345.5, ['12.345,5']],
+    [date, '2027-03-15', ['15/03/2027']],
+    [email, 'ana@example.org', ['ana@example.org']],
+    [choice, { option: 'a' }, ['A']],
+    [choices, [{ option: 'a' }, { option: 'c', text: 'rojo' }], ['A', 'Otro: rojo']],
+    [yesNo, true, ['Sí']],
+    [yesNo, false, ['No']],
+  ])('%j', (question, value, lines) => {
+    const { answer } = checkAnswer(question, value)
+    expect(answerLines(question, answer!)).toEqual(lines)
+  })
+})
+
 describe('without an answer', () => {
   test.each<[Question, unknown]>([
     [text, '  \n '],
@@ -173,16 +198,12 @@ describe('the whole form', () => {
       { question: 'name', code: 'missing' },
       { question: 'people', code: 'too-big', limit: 200 },
     ])
-    expect(answers).toEqual({
-      email: complete.email,
-      items: complete.items,
-      'off-campus': false,
-      day: complete.day,
-    })
+    const { name: _name, people: _people, ...right } = complete
+    expect(answers).toEqual(right)
   })
 
   test('a page is checked without the others', () => {
-    expect(checkPage(form.pages[0]!, { email: 'ines@example.org' }).problems).toEqual([
+    expect(checkPage(form.pages[0]!, { email: complete.email, role: complete.role }).problems).toEqual([
       { question: 'name', code: 'missing' },
     ])
   })
@@ -196,7 +217,7 @@ describe('the whole form', () => {
   test('a question called like something that every object has is not answered', () => {
     const tricky = structuredClone(form)
     tricky.pages[0]!.blocks[0]!.questions[0]!.id = 'constructor'
-    expect(checkPage(tricky.pages[0]!, { email: 'ines@example.org' }).problems).toEqual([
+    expect(checkPage(tricky.pages[0]!, { email: complete.email, role: complete.role }).problems).toEqual([
       { question: 'constructor', code: 'missing' },
     ])
   })
@@ -204,10 +225,11 @@ describe('the whole form', () => {
   test('no problem repeats what the person has written', () => {
     const secret = 'zz-secret-zz'
     const { problems } = checkAnswers(form, {
+      ...complete,
       name: `${secret}${'a'.repeat(200)}`,
       email: secret,
       people: secret,
-      summary: secret.repeat(100),
+      about: secret.repeat(100),
       items: [{ option: secret }],
       'off-campus': secret,
       day: secret,

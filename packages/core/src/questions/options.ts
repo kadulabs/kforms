@@ -31,6 +31,11 @@ export function readChoice(value: unknown, options: Option[]): Reading<Choice> {
   return { answer: { option: option.id, text: answer } }
 }
 
+export function choiceLine({ option: id, text }: Choice, options: Option[]): string {
+  const label = options.find((option) => option.id === id)?.label ?? id
+  return text === undefined ? label : `${label}: ${text}`
+}
+
 export function reviewOptions(options: Option[]): Mistake[] {
   if (options.length === 0) return [{ path: 'options', code: 'no-options' }]
   const labels = options.map(({ label }) => cleanText(label).toLowerCase())

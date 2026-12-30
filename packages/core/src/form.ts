@@ -14,6 +14,8 @@ const formWith = <Question extends TSchema>(Question: Question) =>
       /** The language of its texts, such as `es` or `es-MX`. */
       language: Type.String({ pattern: '^[a-z]{2,3}(-[A-Z]{2})?$' }),
       title: Label,
+      /** One line, to choose it in a list. */
+      summary: Type.Optional(Label),
       description: Type.Optional(LongText),
       pages: Type.Array(
         Type.Object(
@@ -44,7 +46,9 @@ const formWith = <Question extends TSchema>(Question: Question) =>
 export const Outline = formWith(Type.Unknown())
 
 /** The whole form, for the routes of the API. */
-export const Form = formWith(Type.Union(Object.values(questionTypes).map(({ schema }) => schema)))
+export const Form = Type.Unsafe<Form>(
+  formWith(Type.Union(Object.values(questionTypes).map(({ schema }) => schema))),
+)
 
 type OutlinePage = Static<typeof Outline>['pages'][number]
 export type Block = Omit<OutlinePage['blocks'][number], 'questions'> & { questions: Question[] }

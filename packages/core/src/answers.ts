@@ -22,6 +22,10 @@ export function checkAnswer(question: Question, value: unknown): { answer?: Answ
   return reading ?? (question.required ? { problem: { code: 'missing' } } : {})
 }
 
+/** An answer that is already checked, as a person reads it. */
+export const answerLines = (question: Question, answer: Answer): string[] =>
+  typeOf(question).lines(answer, question)
+
 /** What the browser checks before going to the next page. */
 export const checkPage = (page: Page, values: Record<string, unknown>): Checked =>
   check(questionsOf([page]), values)

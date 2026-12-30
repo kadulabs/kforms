@@ -3,8 +3,8 @@
 Un formulario es un documento JSON. El editor, la exportación, la importación y la base de datos usan este mismo formato.
 
 > [!WARNING]
-> Todavía no se puede abrir un formulario en Kadu Forms: de momento, el código sólo sabe leerlo y comprobar lo que se responde. Hasta la
-> versión 1.0, el formato puede cambiar.
+> Todavía no se puede importar un formulario en Kadu Forms: de momento, sólo se abren los de ejemplo. Hasta la versión 1.0, el formato
+> puede cambiar.
 
 ## Un ejemplo
 
@@ -49,8 +49,8 @@ Un formulario es un documento JSON. El editor, la exportación, la importación 
 }
 ```
 
-Otro más largo, con todos los tipos de pregunta, está en
-[las pruebas](https://github.com/kadulabs/kforms/blob/main/packages/core/test/equipment-loan.json).
+Otro más largo, con todos los tipos de pregunta, está entre
+[los ejemplos](https://github.com/kadulabs/kforms/blob/main/examples/material-audiovisual.json).
 
 ## El formulario, las páginas y los bloques
 
@@ -61,6 +61,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `schemaVersion` | Formulario | La versión de este formato, que es `1` |
 | `language` | Formulario | El idioma de sus textos: `es`, `es-MX`… |
 | `title` | Todos | El título. En un bloque se puede omitir, y en una página se puede dejar en blanco si es la única |
+| `summary` | Formulario | Una línea, para elegirlo en una lista. Se puede omitir |
 | `description` | Todos | Un texto que explica de qué va. Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
 | `id` | Páginas, bloques, preguntas y opciones | Su identificador |

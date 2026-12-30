@@ -1,15 +1,13 @@
 import type { AnswerProblem } from './answers.ts'
 import { schemaVersion } from './form.ts'
+import { formatDay, formatNumber } from './format.ts'
 import { type Question, questionTypes } from './questions/index.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
 
 // All the text of this package that people read.
 
-const numbers = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 6 })
 const amount = (limit: Limit, one: string, several: string) =>
-  `${numbers.format(Number(limit))} ${Number(limit) === 1 ? one : several}`
-const number = (limit: Limit) => numbers.format(Number(limit))
-const day = (limit: Limit) => `${limit}`.split('-').toReversed().join('/')
+  `${formatNumber(limit)} ${Number(limit) === 1 ? one : several}`
 
 type Limit = number | string
 /** The ones of a limit, which is what the message of a question explains. */
@@ -20,12 +18,12 @@ const limits: Partial<Record<AnswerProblem['code'], (limit: Limit) => string>> =
     Number(limit) === 0
       ? 'Escribe un número sin decimales.'
       : `Escribe como mucho ${amount(limit, 'decimal', 'decimales')}.`,
-  'too-small': (limit) => `El mínimo es ${number(limit)}.`,
-  'too-big': (limit) => `El máximo es ${number(limit)}.`,
-  'too-early': (limit) => `La primera fecha posible es el ${day(limit)}.`,
-  'too-late': (limit) => `La última fecha posible es el ${day(limit)}.`,
-  'too-few': (limit) => `Elige al menos ${number(limit)}.`,
-  'too-many': (limit) => `Elige como mucho ${number(limit)}.`,
+  'too-small': (limit) => `El mínimo es ${formatNumber(limit)}.`,
+  'too-big': (limit) => `El máximo es ${formatNumber(limit)}.`,
+  'too-early': (limit) => `La primera fecha posible es el ${formatDay(limit)}.`,
+  'too-late': (limit) => `La última fecha posible es el ${formatDay(limit)}.`,
+  'too-few': (limit) => `Elige al menos ${formatNumber(limit)}.`,
+  'too-many': (limit) => `Elige como mucho ${formatNumber(limit)}.`,
 }
 const others: Partial<Record<AnswerProblem['code'], string>> = {
   missing: 'Falta responder esta pregunta.',

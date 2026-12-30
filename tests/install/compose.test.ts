@@ -12,7 +12,12 @@ interface Service {
   healthcheck?: object
 }
 
-const options = { INSTITUTION_NAME: 'X', LISTEN: '127.0.0.1:8080', PUBLIC_HOST: 'forms.example.org' }
+const options = {
+  DEPLOYMENT: 'production',
+  INSTITUTION_NAME: 'X',
+  LISTEN: '127.0.0.1:8080',
+  PUBLIC_HOST: 'forms.example.org',
+}
 const { stdout, stderr } = spawnSync(
   'docker',
   ['compose', '--file', 'compose.release.yaml', '--profile', '*', 'config', '--format', 'json'],

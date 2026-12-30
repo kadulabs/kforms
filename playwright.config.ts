@@ -18,7 +18,7 @@ export default defineConfig({
   ...(!process.env.E2E_URL && {
     webServer: {
       command: 'node packages/server/src/main.ts',
-      env: { INSTITUTION_NAME: 'Universidad de Ejemplo', PORT: String(port) },
+      env: { DEPLOYMENT: 'trial', INSTITUTION_NAME: 'Universidad de Ejemplo', PORT: String(port) },
       url: `${baseURL}/healthz`,
     },
   }),

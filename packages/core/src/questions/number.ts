@@ -1,4 +1,5 @@
 import { Type } from 'typebox'
+import { formatNumber } from '../format.ts'
 import { defineType, greaterThan, questionSchema } from './type.ts'
 
 export const number = defineType({
@@ -20,4 +21,5 @@ export const number = defineType({
     // JSON has no minus zero.
     return { answer: value === 0 ? 0 : value }
   },
+  lines: (answer) => [formatNumber(answer)],
 })

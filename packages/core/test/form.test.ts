@@ -1,9 +1,18 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { type Form, mistakeText, questionsOf, questionTypes, readForm, reviewForm } from '../src/index.ts'
+import {
+  type Form,
+  isSlug,
+  mistakeText,
+  questionsOf,
+  questionTypes,
+  readForm,
+  reviewForm,
+} from '../src/index.ts'
 
-const example = () =>
-  JSON.parse(readFileSync(new URL('equipment-loan.json', import.meta.url), 'utf8')) as Form
+const examples = new URL('../../../examples/', import.meta.url)
+const example = (name = 'material-audiovisual.json') =>
+  JSON.parse(readFileSync(new URL(name, examples), 'utf8')) as Form
 
 /** A form with one question, to change only what each test needs. */
 const withQuestion = (question: object) => ({
@@ -48,6 +57,34 @@ describe('a form is a document', () => {
   test.each([null, 3, 'text', [], {}])('%j is not a form', (value) => {
     expect(mistakesOf(value)).not.toEqual([])
   })
+})
+
+test.each(readdirSync(examples))('the example %s can be answered, and its name is its address', (name) => {
+  const form = formOf(example(name))
+  expect(reviewForm(form)).toEqual([])
+  expect(isSlug(name.replace('.json', ''))).toBe(true)
+  // It is what is read in the list.
+  expect(form.summary).toBeTruthy()
+})
+
+test('an address has only what can be said on the phone, and is not one of the application', () => {
+  for (const slug of ['a', '2027', 'material-audiovisual', 'x'.repeat(64)])
+    expect(isSlug(slug), slug).toBe(true)
+  for (const slug of [
+    '',
+    'Material',
+    'año',
+    'a b',
+    '-a',
+    'a-',
+    'a/b',
+    'a.json',
+    'x'.repeat(65),
+    'api',
+    'assets',
+    'healthz',
+  ])
+    expect(isSlug(slug), slug).toBe(false)
 })
 
 describe('a document with errors says where they are', () => {

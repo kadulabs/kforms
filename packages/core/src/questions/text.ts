@@ -20,6 +20,7 @@ export const text = defineType({
     if (lengthOf(answer) > maxLength) return { problem: { code: 'too-long', limit: maxLength } }
     return { answer }
   },
+  lines: (answer) => [answer],
 })
 
 /** As people count: an emoji or an accent is one, and not two. The counter of the browser uses it too. */

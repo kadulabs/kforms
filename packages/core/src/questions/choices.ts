@@ -1,5 +1,5 @@
 import { Type } from 'typebox'
-import { type Choice, Option, readChoice, reviewOptions } from './options.ts'
+import { type Choice, choiceLine, Option, readChoice, reviewOptions } from './options.ts'
 import { defineType, greaterThan, type Problem, questionSchema } from './type.ts'
 
 export const choices = defineType({
@@ -33,4 +33,5 @@ export const choices = defineType({
     if (chosen.size > maxChoices) return { problem: { code: 'too-many', limit: maxChoices } }
     return { answer: options.flatMap(({ id }) => chosen.get(id) ?? []) }
   },
+  lines: (answer, { options }) => answer.map((each) => choiceLine(each, options)),
 })

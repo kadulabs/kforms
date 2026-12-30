@@ -2,6 +2,8 @@ import fastifyStatic from '@fastify/static'
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox'
 import type { ApiError } from '@kforms/api'
 import fastify, { type FastifyError, type FastifyReply } from 'fastify'
+import type { Forms } from '../forms.ts'
+import { formRoutes } from './forms.ts'
 import { installationRoutes } from './installation.ts'
 
 declare module 'fastify' {
@@ -15,6 +17,8 @@ export interface AppOptions {
   institution: string
   /** Directory of the compiled web application. */
   web: string
+  /** The ones that anybody can answer. */
+  forms: Forms
   /** Where the log is written. By default, the standard output. */
   log?: { write: (line: string) => void }
 }
@@ -35,7 +39,7 @@ const securityHeaders = {
   'x-content-type-options': 'nosniff',
 }
 
-export function buildApp({ institution, web, log }: AppOptions) {
+export function buildApp({ institution, web, forms, log }: AppOptions) {
   const app = fastify({
     logger: {
       ...(log && { stream: log }),
@@ -77,6 +81,7 @@ export function buildApp({ institution, web, log }: AppOptions) {
   })
   app.get('/healthz', { logLevel: 'warn' }, () => ({ status: 'ok' }))
   app.register(installationRoutes, { institution })
+  app.register(formRoutes, { forms })
 
   return app
 }

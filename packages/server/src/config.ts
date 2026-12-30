@@ -1,6 +1,8 @@
 /** The options of the installation, read from the environment. */
 export interface Config {
   institution: string
+  /** A trial has forms of example. */
+  isTrial: boolean
   host: string
   port: number
 }
@@ -12,10 +14,19 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   const institution = env.INSTITUTION_NAME?.trim() ?? ''
   if (!institution) problems.push('Falta INSTITUTION_NAME: es el nombre de la universidad.')
 
+  const deployment = env.DEPLOYMENT ?? 'production'
+  if (!['trial', 'production'].includes(deployment))
+    problems.push('DEPLOYMENT tiene que ser trial o production.')
+
   const port = env.PORT ?? '3000'
   if (!/^\d{1,5}$/.test(port) || Number(port) > 65535)
     problems.push('PORT tiene que ser un número hasta 65535.')
 
   if (problems.length > 0) throw new Error(problems.join('\n'))
-  return { institution, host: env.HOST ?? '127.0.0.1', port: Number(port) }
+  return {
+    institution,
+    isTrial: deployment === 'trial',
+    host: env.HOST ?? '127.0.0.1',
+    port: Number(port),
+  }
 }

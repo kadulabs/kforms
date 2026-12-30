@@ -16,6 +16,7 @@ function start() {
   return buildApp({
     institution: 'Universidad de Ejemplo',
     web,
+    forms: new Map(),
     log: { write: (line) => void (log += line) },
   })
 }

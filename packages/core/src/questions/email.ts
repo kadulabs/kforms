@@ -16,4 +16,5 @@ export const email = defineType({
     if (answer === '') return undefined
     return answer.length <= 254 && pattern.test(answer) ? { answer } : { problem: { code: 'not-an-email' } }
   },
+  lines: (answer) => [answer],
 })

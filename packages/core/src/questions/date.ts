@@ -1,4 +1,5 @@
 import { Type } from 'typebox'
+import { formatDay } from '../format.ts'
 import { defineType, greaterThan, questionSchema } from './type.ts'
 
 /** Year, month and day, without time zone: it is the same day for everybody. */
@@ -15,6 +16,7 @@ export const date = defineType({
     if (max !== undefined && value > max) return { problem: { code: 'too-late', limit: max } }
     return { answer: value }
   },
+  lines: (answer) => [formatDay(answer)],
 })
 
 function isDay(value: string): boolean {
