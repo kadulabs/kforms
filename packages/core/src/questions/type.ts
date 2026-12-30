@@ -1,0 +1,103 @@
+import { type Static, type TProperties, type TSchema, Type } from 'typebox'
+
+/** Something that is wrong with an answer. It never has what the person wrote: it can end in a log. */
+export interface Problem {
+  code: ProblemCode
+  /** The limit that was passed: a number, or a date. */
+  limit?: number | string
+}
+export type ProblemCode =
+  | 'missing'
+  | 'wrong-kind'
+  | 'too-short'
+  | 'too-long'
+  | 'not-a-number'
+  | 'too-many-decimals'
+  | 'too-small'
+  | 'too-big'
+  | 'not-a-date'
+  | 'too-early'
+  | 'too-late'
+  | 'not-an-email'
+  | 'not-an-option'
+  | 'missing-text'
+  | 'too-few'
+  | 'too-many'
+
+/** Something that has to be corrected in a form, and where: `path` is like `pages[0].blocks[1].id`. */
+export interface Mistake {
+  path: string
+  code: MistakeCode
+  detail?: string
+  /** The other place, when the mistake is between two. */
+  other?: string
+}
+export type MistakeCode =
+  | 'newer-version'
+  | 'missing-property'
+  | 'unknown-property'
+  | 'wrong-value'
+  | 'below-minimum'
+  | 'above-maximum'
+  | 'longer-than'
+  | 'unknown-type'
+  | 'repeated-id'
+  | 'no-text'
+  | 'no-questions'
+  | 'empty-page'
+  | 'no-options'
+  | 'repeated-label'
+  | 'greater-than'
+  | 'more-than-options'
+
+export type Reading<Answer> = { answer: Answer } | { problem: Problem }
+
+/** A type of question. To add one is to write another of these, and to put it in the list of `index.ts`. */
+export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown> {
+  /** What can be written in the form. */
+  schema: Schema
+  /** What does not let anybody answer it well. The paths start in the question. */
+  review?(question: Static<Schema>): Mistake[]
+  /** The answer as it is kept, or what is wrong. Nothing, if it is blank. It can receive anything. */
+  read(value: unknown, question: Static<Schema>): Reading<Answer> | undefined
+}
+
+/** Only to have the types of each one. */
+export const defineType = <const Schema extends TSchema, Answer>(type: QuestionType<Schema, Answer>) => type
+
+/** Lowercase letters, numbers and hyphens. People can choose it, and it does not change. */
+export const Id = Type.String({ pattern: '^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$' })
+/** A text that people read. A draft can have it blank. */
+export const Label = Type.String({ maxLength: 500 })
+export const LongText = Type.String({ maxLength: 10_000 })
+
+export const questionSchema = <const Name extends string, Properties extends TProperties>(
+  name: Name,
+  properties: Properties,
+) =>
+  Type.Object(
+    {
+      id: Id,
+      type: Type.Literal(name),
+      label: Label,
+      /** It is seen before answering, and says the limits. */
+      help: Type.Optional(LongText),
+      required: Type.Optional(Type.Boolean()),
+      /** What is said when a limit is passed, in place of the usual text. */
+      message: Type.Optional(Label),
+      ...properties,
+    },
+    { additionalProperties: false },
+  )
+
+/** For two limits that go together. */
+export const greaterThan = <Name extends string>(
+  question: { [name in Name]?: number | string },
+  low: Name,
+  high: Name,
+): Mistake[] => {
+  const [from, to] = [question[low], question[high]]
+  return from !== undefined && to !== undefined && from > to
+    ? [{ path: low, code: 'greater-than', detail: high }]
+    : []
+}

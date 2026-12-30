@@ -271,6 +271,16 @@ importers:
         specifier: 'catalog:'
         version: 7.1.2
 
+  packages/core:
+    dependencies:
+      typebox:
+        specifier: 'catalog:'
+        version: 1.4.13
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
   packages/server:
     dependencies:
       '@fastify/static':

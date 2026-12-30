@@ -1,0 +1,99 @@
+import type { TSchema } from 'typebox'
+import { Value } from 'typebox/value'
+import { type Form, Outline, schemaVersion } from './form.ts'
+import { questionTypes } from './questions/index.ts'
+import type { Mistake } from './questions/type.ts'
+
+/** Turn into a form what comes from a file, or say everything that is wrong. A draft that is half done is a form. */
+export function readForm(value: unknown): { form: Form } | { mistakes: Mistake[] } {
+  const { schemaVersion: version } = Object(value) as { schemaVersion?: unknown }
+  if (typeof version === 'number' && version > schemaVersion)
+    return { mistakes: [{ path: 'schemaVersion', code: 'newer-version', detail: `${version}` }] }
+
+  const mistakes = [...mistakesIn(Outline, value, ''), ...mistakesInQuestions(value)]
+  if (mistakes.length === 0) mistakes.push(...repeatedIds(value as Form))
+  return mistakes.length > 0 ? { mistakes } : { form: value as Form }
+}
+
+const list = (owner: unknown, name: string): unknown[] => {
+  const items = Object(owner)[name] as unknown
+  return Array.isArray(items) ? items : []
+}
+
+/** Each one is checked with its type. A part that is not even a list has already been said. */
+function mistakesInQuestions(value: unknown): Mistake[] {
+  return list(value, 'pages').flatMap((page, p) =>
+    list(page, 'blocks').flatMap((block, b) =>
+      list(block, 'questions').flatMap((question, q) => {
+        const path = `pages[${p}].blocks[${b}].questions[${q}]`
+        const { type } = Object(question) as { type?: unknown }
+        if (type === undefined) return [{ path: `${path}.type`, code: 'missing-property' } as const]
+        return typeof type === 'string' && Object.hasOwn(questionTypes, type)
+          ? mistakesIn(questionTypes[type as keyof typeof questionTypes].schema, question, path)
+          : [{ path: `${path}.type`, code: 'unknown-type' } as const]
+      }),
+    ),
+  )
+}
+
+/** The errors of the library, with our codes: people read them in their language, and with the place. */
+function mistakesIn(schema: TSchema, value: unknown, start: string): Mistake[] {
+  return Value.Errors(schema, value).flatMap((error): Mistake[] => {
+    const path = joinPath(start, error.instancePath)
+    const inside = (name: string) => (path === '' ? name : `${path}.${name}`)
+    switch (error.keyword) {
+      case 'required':
+        return error.params.requiredProperties.map((name) => ({
+          path: inside(name),
+          code: 'missing-property',
+        }))
+      case 'additionalProperties':
+        return error.params.additionalProperties.map((name) => ({
+          path: inside(name),
+          code: 'unknown-property',
+        }))
+      // The same as the previous one, said again by the property.
+      case 'boolean':
+        return []
+      case 'minimum':
+        return [{ path, code: 'below-minimum', detail: `${error.params.limit}` }]
+      case 'maximum':
+        return [{ path, code: 'above-maximum', detail: `${error.params.limit}` }]
+      case 'maxLength':
+        return [{ path, code: 'longer-than', detail: `${error.params.limit}` }]
+      case 'type':
+        return [{ path, code: 'wrong-value', detail: `${error.params.type}` }]
+      default:
+        return [{ path, code: 'wrong-value', detail: path.split('.').at(-1) ?? '' }]
+    }
+  })
+}
+
+/** `/pages/0/title` is `pages[0].title`, which is how the code writes it. */
+const joinPath = (start: string, pointer: string) =>
+  `${start}${pointer.replace(/\/(\d+)(?=\/|$)/g, '[$1]').replaceAll('/', '.')}`.replace(/^\./, '')
+
+function repeatedIds({ pages }: Form): Mistake[] {
+  const mistakes: Mistake[] = []
+  const look = (id: string, path: string, places: Map<string, string>) => {
+    const other = places.get(id)
+    if (other === undefined) places.set(id, path)
+    else mistakes.push({ path: `${path}.id`, code: 'repeated-id', detail: id, other })
+  }
+  const places = new Map<string, string>()
+  for (const [p, page] of pages.entries()) {
+    look(page.id, `pages[${p}]`, places)
+    for (const [b, block] of page.blocks.entries()) {
+      look(block.id, `pages[${p}].blocks[${b}]`, places)
+      for (const [q, question] of block.questions.entries()) {
+        const path = `pages[${p}].blocks[${b}].questions[${q}]`
+        look(question.id, path, places)
+        const options = new Map<string, string>()
+        if ('options' in question)
+          for (const [o, option] of question.options.entries())
+            look(option.id, `${path}.options[${o}]`, options)
+      }
+    }
+  }
+  return mistakes
+}

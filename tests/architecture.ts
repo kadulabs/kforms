@@ -10,8 +10,8 @@ const packages: Record<string, { own: string[]; others: boolean }> = {
   server: { own: ['core', 'api'], others: true },
   web: { own: ['core', 'api'], others: true },
 }
-/** What describes the messages in `api`: it runs in both sides. */
-const allowedInApi = ['typebox']
+/** What describes the forms in `core` and the messages in `api`: it runs in both sides. */
+const allowedInBoth = ['typebox', 'typebox/value']
 /** Only these files know the framework: the rest of the server could go on with another one. */
 const knowsHttp = (path: string) => path.startsWith('http/') || path === 'main.ts'
 
@@ -32,7 +32,7 @@ export function forbiddenImports(file: string, code: string): string[] {
     }
     if (imported.startsWith('@kforms/')) return !rule.own.includes(imported.slice('@kforms/'.length))
     if (name === 'server' && /^(@fastify\/|fastify)/.test(imported)) return !knowsHttp(path)
-    return !rule.others && !(name === 'api' && allowedInApi.includes(imported))
+    return !rule.others && !allowedInBoth.includes(imported)
   }
   return importsOf(code)
     .filter(isForbidden)
