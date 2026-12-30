@@ -1,0 +1,17 @@
+{
+  "name": "@kforms/api",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "types": "tsc"
+  },
+  "dependencies": {
+    "typebox": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}

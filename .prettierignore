@@ -1,0 +1,8 @@
+# Written by tools, or by the rules of Markdown
+*.md
+pnpm-lock.yaml
+.agents/
+.claude/
+openspec/
+dist/
+site/

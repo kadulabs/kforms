@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "types": ["node"], "lib": ["ES2025", "DOM"] },
+  "include": ["scripts/*.ts", "tests/**/*.ts", "e2e/*.ts", "*.config.ts"]
+}

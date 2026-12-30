@@ -23,8 +23,10 @@ secrets() {
 markdown() { npx --yes markdownlint-cli2@0.25.0 "**/*.md"; }
 
 links() {
-  in_docker lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d \
-    --no-progress "**/*.md"
+  # Only the files of the repository: `node_modules` has thousands of links of other people.
+  git ls-files -z --cached --others --exclude-standard '*.md' \
+    | xargs -0 docker run --rm --volume "$PWD:/repo:ro" --workdir /repo \
+      lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d --no-progress
 }
 
 openspec() {
