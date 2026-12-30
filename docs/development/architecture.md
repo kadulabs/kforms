@@ -10,18 +10,19 @@ tiene que hacer está en los [requisitos](requirements.md), y por qué se eligi�
 
 | Parte | Elección | Estado |
 |---|---|---|
-| Lenguaje | TypeScript 7 en modo estricto, sobre Node.js 26 LTS | Decidido |
-| Servidor | Fastify 5 | Decidido |
-| Navegador | React 19, como aplicación del navegador | Decidido |
+| Lenguaje | TypeScript 7 en modo estricto, sobre Node.js 26 LTS | En uso |
+| Servidor | Fastify 5, con sus extensiones para ficheros y para TypeBox | En uso |
+| Navegador | React 19, como aplicación del navegador | En uso |
 | Base de datos | PostgreSQL 18 | Decidido |
 | Autenticación | Keycloak 26 | Decidido |
-| Documentación | [Zensical](https://zensical.org) | Decidido |
-| Espacio de trabajo y compilación | pnpm workspaces, Vite | Propuesto |
+| Documentación | [Zensical](https://zensical.org) | En uso |
+| Espacio de trabajo y compilación | pnpm workspaces, Vite | En uso |
 | Bibliotecas del navegador | React Router (modo *data*), TanStack Query, TanStack Table, React Aria Components | Propuesto |
-| Esquemas de la API | TypeBox, con el proveedor de tipos de Fastify | Propuesto |
+| Esquemas de la API | TypeBox | En uso |
 | Acceso a la base de datos | Kysely, con las migraciones escritas en SQL | Propuesto |
 | Inicio de sesión | `openid-client` | Propuesto |
-| Pruebas | Vitest, Playwright | Propuesto |
+| Pruebas | Vitest, y Playwright con axe | En uso |
+| Estilo del código | oxlint, Prettier | En uso |
 | Proxy de entrada | Caddy | Propuesto |
 
 La lista de bibliotecas está cerrada: añadir una es una decisión, y no un efecto secundario de una tarea. No se aceptan bibliotecas con

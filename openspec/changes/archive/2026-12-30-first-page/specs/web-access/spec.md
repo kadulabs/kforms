@@ -1,0 +1,83 @@
+# Acceso web
+
+## Purpose
+
+Lo que recibe cualquiera al abrir una instalación de Kadu Forms en el navegador, antes de llegar a un formulario: la página de inicio,
+qué pasa cuando una dirección no existe y qué no se guarda de quien la visita.
+
+## ADDED Requirements
+
+### Requirement: Página de inicio de la universidad
+
+La página de inicio debe (MUST) mostrar el nombre de la universidad, que sale de las opciones de la instalación. Está en castellano.
+
+#### Scenario: Alguien abre la instalación
+
+- **GIVEN** una instalación con el nombre «Universidad de Ejemplo»
+- **WHEN** alguien abre su dirección
+- **THEN** la página y su título llevan «Universidad de Ejemplo»
+- **AND** dice que todavía no hay ningún formulario publicado
+
+#### Scenario: El servidor no puede dar el nombre
+
+- **WHEN** la página se carga, pero falla la petición del nombre
+- **THEN** la página dice que no se ha podido cargar, y ofrece volver a intentarlo
+
+#### Scenario: Falta el nombre
+
+- **WHEN** el servidor arranca sin el nombre de la universidad
+- **THEN** no arranca, y el mensaje nombra la opción que falta
+
+### Requirement: Se usa sin ratón, en el móvil y con lector de pantalla
+
+La página de inicio no debe (MUST NOT) incumplir nada del nivel AA de las WCAG 2.2 que pueda encontrar una comprobación automática, ni
+necesitar desplazamiento horizontal en una ventana de 320 píxeles de ancho.
+
+#### Scenario: Comprobación automática
+
+- **WHEN** se comprueba la página en una ventana de ordenador y en una de móvil
+- **THEN** no hay ningún incumplimiento, y nada es más ancho que la ventana
+
+### Requirement: Direcciones que no existen
+
+Una dirección de la API que no existe debe (MUST) responder 404 en JSON. Cualquier otra debe (MUST) mostrar una página que dice que no
+existe, con un camino al inicio.
+
+#### Scenario: Una dirección equivocada
+
+- **WHEN** alguien abre `/does/not/exist`
+- **THEN** la página dice que esa dirección no existe, y tiene un enlace al inicio
+
+#### Scenario: Una dirección equivocada de la API
+
+- **WHEN** un programa pide `/api/does-not-exist`
+- **THEN** recibe un 404 en JSON
+
+### Requirement: Lo que no dice el registro
+
+El registro del servidor no debe (MUST NOT) tener la dirección de red de quien lo visita, ni lo que va detrás de `?` en la dirección, ni
+el contenido de una petición.
+
+#### Scenario: Una petición con datos en su dirección
+
+- **WHEN** llega una petición con `?email=ana@example.org`
+- **THEN** el registro tiene su método, su ruta y el resultado, y no tiene ni ese texto ni la dirección de red
+
+### Requirement: Nada de otros servidores
+
+Las páginas no deben (MUST NOT) cargar nada de otros servidores, y al navegador se le debe (MUST) decir que lo rechace.
+
+#### Scenario: Cabeceras de una página
+
+- **WHEN** el navegador recibe una página
+- **THEN** su política de seguridad de contenido sólo admite el mismo servidor
+- **AND** no deja que otro sitio la muestre dentro de un marco
+
+### Requirement: Dice si funciona
+
+`/healthz` debe (MUST) responder 200 mientras el servidor pueda atender peticiones.
+
+#### Scenario: Funcionando
+
+- **WHEN** un programa pide `/healthz`
+- **THEN** recibe un 200
