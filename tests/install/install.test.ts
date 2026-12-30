@@ -1,0 +1,177 @@
+import { type SpawnSyncReturns, spawnSync } from 'node:child_process'
+import { appendFileSync, copyFileSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+
+const version = '0.0.0-test'
+const url = 'http://localhost:18080'
+const directory = mkdtempSync(join(tmpdir(), 'kforms-'))
+
+type Result = SpawnSyncReturns<string>
+const run = (command: string, args: string[], input = '', cwd = directory): Result =>
+  spawnSync(command, args, {
+    cwd,
+    input,
+    encoding: 'utf8',
+    env: { ...process.env, KFORMS_VERSION: version, E2E_URL: url },
+  })
+const kforms = (args: string[], input?: string) => run('./kforms', args, input)
+/** As a person does it: with a terminal. */
+const kformsInTerminal = (args: string, input: string) =>
+  run('script', ['--quiet', '--return', '--command', `./kforms ${args}`, '/dev/null'], input)
+
+const read = (file: string) => readFileSync(join(directory, file), 'utf8')
+const files = () => readdirSync(directory).toSorted()
+const institution = async () =>
+  ((await (await fetch(`${url}/api/installation`)).json()) as { institution: string }).institution
+const left = (kind: 'container' | 'volume' | 'network') =>
+  run('docker', [
+    kind,
+    'ls',
+    ...(kind === 'container' ? ['--all'] : []),
+    '--quiet',
+    '--filter',
+    'label=com.docker.compose.project=kforms-trial',
+  ]).stdout.trim()
+
+function expectOk(result: Result) {
+  expect(result.status, result.stdout + result.stderr).toBe(0)
+}
+function expectRefused(result: Result, ...words: string[]) {
+  expect(result.status).not.toBe(0)
+  for (const word of words) expect(result.stdout + result.stderr).toContain(word)
+}
+
+beforeAll(() => {
+  // A test that stopped in the middle, or a person that is trying it: it is not known, so nothing is deleted.
+  expect(left('container'), 'there is already a trial in this machine').toBe('')
+  const image = `ghcr.io/kadulabs/kforms:${version}`
+  expectOk(
+    run(
+      'docker',
+      ['build', '--quiet', '--build-arg', `RELEASE=${version}`, '--tag', image, '.'],
+      '',
+      process.cwd(),
+    ),
+  )
+  copyFileSync('kforms', join(directory, 'kforms'))
+})
+afterAll(() => {
+  if (files().includes('compose.yaml')) kforms(['uninstall', '--data'], 'sí\n')
+})
+
+describe('before installing', () => {
+  test('without a terminal it does not ask: it says what is missing, and installs nothing', () => {
+    expectRefused(kforms(['install']), 'DEPLOYMENT')
+    expectRefused(kforms(['install', 'DEPLOYMENT=production']), 'INSTITUTION_NAME', 'PUBLIC_URL')
+    expect(files()).toEqual(['kforms'])
+  })
+
+  test('a trial open to the network and a production without HTTPS are refused', () => {
+    expectRefused(kforms(['install', 'DEPLOYMENT=trial', 'PUBLIC_URL=http://192.0.2.7:8080']), 'PUBLIC_URL')
+    expectRefused(
+      kforms([
+        'install',
+        'DEPLOYMENT=production',
+        'INSTITUTION_NAME=X',
+        'PUBLIC_URL=http://forms.example.org',
+      ]),
+      'PUBLIC_URL',
+    )
+    expect(files()).toEqual(['kforms'])
+  })
+
+  test('in a terminal it asks, and another answer installs nothing', () => {
+    expectRefused(kformsInTerminal('install', 'demo\n'), '¿Para qué es?', 'No se ha instalado nada')
+    expectRefused(
+      kformsInTerminal('install', 'producción\nUniversidad de Ejemplo\nforms.example.org\n'),
+      'PUBLIC_URL',
+    )
+    expect(files()).toEqual(['kforms'])
+  })
+
+  test('the other commands say that it is not installed', () => {
+    for (const command of ['start', 'stop', 'status', 'logs', 'uninstall'])
+      expectRefused(kforms([command]), './kforms install')
+    expectRefused(kforms(['delete']), 'delete')
+  })
+})
+
+describe('installed', () => {
+  test('one command leaves it working, and says its address', async () => {
+    const result = kforms(['install', 'DEPLOYMENT=trial', `PUBLIC_URL=${url}`])
+    expectOk(result)
+    expect(result.stdout).toContain(url)
+    expect(await institution()).toBe('Universidad de Ejemplo')
+    expect(statSync(join(directory, '.env')).mode & 0o777).toBe(0o600)
+    expect(kforms(['status']).stdout).toContain(version)
+  })
+
+  test('it only listens on the machine itself', () => {
+    const { stdout } = run('docker', [
+      'ps',
+      '--filter',
+      'label=com.docker.compose.project=kforms-trial',
+      '--format',
+      '{{.Ports}}',
+    ])
+    expect(stdout).toContain('127.0.0.1:18080->80/tcp')
+    expect(stdout).not.toMatch(/0\.0\.0\.0|\[::\]/)
+  })
+
+  test('the tests of the browser pass here too', () => {
+    expectOk(run('pnpm', ['exec', 'playwright', 'test'], '', process.cwd()))
+  })
+
+  test('to install it again changes nothing', () => {
+    const before = read('.env')
+    expectRefused(kforms(['install', 'DEPLOYMENT=trial']), 'Ya está instalado')
+    expect(read('.env')).toBe(before)
+  })
+
+  test('an option is changed with one command, and the rest of the file is the same', async () => {
+    appendFileSync(join(directory, '.env'), '# Ask Ana before changing this\n')
+    const before = read('.env')
+    expectOk(kforms(['start', "INSTITUTION_NAME=Universitat d'Exemple"]))
+    expect(await institution()).toBe("Universitat d'Exemple")
+    expect(read('.env')).toBe(before.replace('Universidad de Ejemplo', "Universitat d'Exemple"))
+  })
+
+  test('a wrong value changes nothing, and what runs goes on', async () => {
+    const before = read('.env')
+    expectRefused(kforms(['start', 'INSTITUTION_NAME=$HOME']), 'INSTITUTION_NAME', 'No se ha cambiado nada')
+    expectRefused(
+      kforms(['start', 'DEPLOYMENT=production', 'PUBLIC_URL=https://forms.example.org', 'HTTPS=automatic']),
+      'DEPLOYMENT',
+    )
+    expect(read('.env')).toBe(before)
+    expect(files()).toEqual(['.env', 'compose.yaml', 'kforms'])
+    expect(await institution()).toBe("Universitat d'Exemple")
+  })
+
+  test('a second trial does not take the containers of the first one', () => {
+    const other = mkdtempSync(join(tmpdir(), 'kforms-'))
+    copyFileSync('kforms', join(other, 'kforms'))
+    expectRefused(run('./kforms', ['install', 'DEPLOYMENT=trial'], '', other), directory)
+    expect(readdirSync(other)).toEqual(['kforms'])
+  })
+
+  test('stopped, and removed without its data, it starts again as it was', async () => {
+    expectOk(kforms(['stop']))
+    await expect(institution()).rejects.toThrow()
+    expectOk(kforms(['start']))
+    expectOk(kforms(['uninstall']))
+    expect(left('container')).toBe('')
+    expectOk(kforms(['start']))
+    expect(await institution()).toBe("Universitat d'Exemple")
+  })
+
+  test('with a doubt nothing is deleted, and with a yes nothing is left', async () => {
+    expectRefused(kforms(['uninstall', '--data'], 'no\n'), 'No se ha borrado nada')
+    expect(await institution()).toBe("Universitat d'Exemple")
+    expectOk(kforms(['uninstall', '--data'], 'sí\n'))
+    expect(files()).toEqual(['kforms'])
+    expect([left('container'), left('volume'), left('network')]).toEqual(['', '', ''])
+  })
+})
