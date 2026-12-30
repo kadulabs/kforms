@@ -1,0 +1,79 @@
+# To deploy. The image of each version has this file inside, with its number in place of `edge`.
+# What each installation changes is in .env, or in a compose.override.yaml, which no upgrade touches.
+name: kforms
+
+x-service: &service
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging: { driver: local }
+
+x-entry: &entry
+  <<: *service
+  image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+  # Its program asks for this capability, also when it does not use a port below 1024.
+  cap_add: [NET_BIND_SERVICE]
+  # Compose cannot write a file in a container that is read-only. And without `exec`, it would not hear that it has to stop.
+  command: [sh, -c, 'printf %s "$$CADDYFILE" > /tmp/Caddyfile && exec caddy run --config /tmp/Caddyfile']
+  depends_on: { server: { condition: service_healthy } }
+
+services:
+  server:
+    <<: *service
+    image: ghcr.io/kadulabs/kforms:edge
+    environment: { INSTITUTION_NAME: '${INSTITUTION_NAME:?}' }
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:3000/healthz']
+      interval: 5s
+      start_period: 20s
+      start_interval: 1s
+    stop_grace_period: 30s
+    # Without `ports`: only the entry has them.
+
+  # One of these two starts: COMPOSE_PROFILES says which one, and it is calculated from HTTPS.
+  entry-http:
+    <<: *entry
+    profiles: [http]
+    environment:
+      CADDYFILE: |
+        {
+          admin off
+          auto_https off
+        }
+        :80 {
+          encode
+          reverse_proxy server:3000
+        }
+    tmpfs: [/config, /data, /tmp]
+    ports: ['${LISTEN:?}:80']
+    healthcheck: &entry-health
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:80/healthz']
+      interval: 5s
+      start_period: 20s
+      start_interval: 1s
+
+  entry-https:
+    <<: *entry
+    profiles: [https]
+    environment:
+      CADDYFILE: |
+        {
+          admin off
+        }
+        ${PUBLIC_HOST:?} {
+          encode
+          header Strict-Transport-Security "max-age=31536000"
+          reverse_proxy server:3000
+        }
+        http://127.0.0.1:80 {
+          reverse_proxy /healthz server:3000
+        }
+    tmpfs: [/config, /tmp]
+    # The certificates: without them, each start would ask for new ones, and Let's Encrypt has a limit.
+    volumes: ['certificates:/data']
+    ports: ['80:80', '443:443']
+    healthcheck: *entry-health
+
+volumes:
+  certificates:
