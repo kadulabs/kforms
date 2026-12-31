@@ -61,6 +61,11 @@
 }
 
 .site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  align-items: center;
+  justify-content: space-between;
   inline-size: 100%;
   padding: 0.625rem var(--gutter);
   color: var(--text-soft);

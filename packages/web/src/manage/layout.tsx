@@ -22,7 +22,7 @@ export const usePerson = () => useSession().person
 
 /** What is around the pages of who has signed in. */
 export function SignedInLayout() {
-  const { person, managesForms } = useSession()
+  const { person, managesForms, toReview } = useSession()
   const [isLeaving, setIsLeaving] = useState(false)
   const leave = async () => {
     setIsLeaving(true)
@@ -34,7 +34,7 @@ export function SignedInLayout() {
         <Link className="identity identity--small" to="/">
           <Identity />
         </Link>
-        <nav className="tabs" aria-label={text.navigation}>
+        <nav className={`tabs${toReview === undefined ? '' : ' tabs--many'}`} aria-label={text.navigation}>
           {managesForms && (
             <NavLink to="/manage" end>
               {text.myForms}
@@ -43,6 +43,18 @@ export function SignedInLayout() {
           <NavLink to="/sent" end>
             {messages.own.title}
           </NavLink>
+          {toReview !== undefined && (
+            <NavLink to="/reports">
+              {messages.reports.title}
+              {toReview > 0 && (
+                <span className="toolbar__count">
+                  {' '}
+                  {toReview.toLocaleString('es-ES')}
+                  <span className="visually-hidden"> {messages.reports.waiting}</span>
+                </span>
+              )}
+            </NavLink>
+          )}
         </nav>
         <div className="app-bar__person">
           <span>{person.name}</span>

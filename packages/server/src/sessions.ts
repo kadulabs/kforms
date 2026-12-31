@@ -8,6 +8,8 @@ export interface Person {
   id: string
   name: string
   email: string
+  /** Somebody has checked that the address is its own. */
+  isEmailVerified: boolean
   mayCreateForms: boolean
 }
 
@@ -37,7 +39,7 @@ export async function openSession(
 /** Nothing if there is no such session, or it has already ended. */
 export async function findSession(database: Database, token: string): Promise<Person | undefined> {
   const { rows } = await database.query<Person>(
-    `select users.id, name, email, may_create_forms as "mayCreateForms"
+    `select users.id, name, email, is_email_verified as "isEmailVerified", may_create_forms as "mayCreateForms"
     from sessions join users on users.id = user_id
     where token_hash = $1 and expires_at > now()`,
     [hashOf(token)],

@@ -13,6 +13,8 @@ export type InstallationLogo = Static<typeof InstallationLogo>
 export const Installation = Type.Object({
   institution: Type.String({ description: 'Name of the university' }),
   logo: Type.Optional(InstallationLogo),
+  contact: Type.Optional(Type.String({ description: 'The address of who runs it' })),
+  takesReports: Type.Boolean({ description: 'Somebody can be told that a form looks like a trick' }),
   keepsSubmissions: Type.Boolean({ description: 'Nobody can remove what a form has received' }),
   files: Type.Optional(
     Type.Object(

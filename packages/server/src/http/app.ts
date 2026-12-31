@@ -10,7 +10,7 @@ import type { Email } from '../email.ts'
 import type { Attachments } from '../files.ts'
 import type { Identity } from '../identity.ts'
 import { createLimit, type Limit } from '../limits.ts'
-import { checkAccess } from './access.ts'
+import { administratorIn, checkAccess } from './access.ts'
 import { attemptRoutes } from './attempts.ts'
 import { collectionRoutes } from './collections.ts'
 import { editingRoutes } from './editing.ts'
@@ -25,6 +25,7 @@ import { memberRoutes } from './members.ts'
 import { ownRoutes } from './own.ts'
 import { publicResultRoutes } from './public-results.ts'
 import { removalRoutes } from './removals.ts'
+import { reportRoutes } from './reports.ts'
 import { resultRoutes } from './results.ts'
 import { sessionRoutes } from './session.ts'
 import { templateRoutes } from './templates.ts'
@@ -41,6 +42,10 @@ export interface AppOptions {
   creatorsGroup?: string | undefined
   /** Without it, no email is sent. */
   email?: Email | undefined
+  /** The addresses of who reviews the forms that look like a trick, in small letters. Without them, nobody can tell it. */
+  administrators?: string[]
+  /** Where people write when they have a doubt. */
+  contact?: string | undefined
   /** How many people somebody can invite in a day. */
   invitationsPerDay?: number
   /** The one of the university, for the dates that are written in an email. */
@@ -61,6 +66,8 @@ export interface AppOptions {
 interface Limits extends SubmissionLimits {
   /** In megabytes, for the files that come from the same network. */
   files: Limit
+  /** For what is told of the forms from the same network. */
+  reports: Limit
 }
 
 const isApi = (path: string) => /^\/api(\/|\?|$)/.test(path)
@@ -103,6 +110,7 @@ const usualLimits = (): Limits => ({
   network: createLimit(300, tenMinutes),
   form: createLimit(6000, tenMinutes),
   files: createLimit(3000, tenMinutes),
+  reports: createLimit(30, tenMinutes),
 })
 
 export function buildApp({
@@ -118,6 +126,8 @@ export function buildApp({
 }: AppOptions) {
   const { publicUrl, identity, creatorsGroup, email } = options
   const { invitationsPerDay = usualInvitations, timeZone = usualTimeZone } = options
+  const { administrators = [], contact } = options
+  const isAdministrator = administratorIn(administrators)
   const sendsEmail = Boolean(email)
   const limits = { ...usualLimits(), ...chosenLimits }
   const app = fastify({
@@ -148,7 +158,7 @@ export function buildApp({
     if (isApi(request.url)) reply.header('cache-control', 'no-store')
   })
   app.register(fastifyCookie)
-  checkAccess(app, { database, publicUrl, refuse: sendError })
+  checkAccess(app, { database, isAdministrator, publicUrl, refuse: sendError })
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
     const status = error.statusCode ?? 500
@@ -174,10 +184,18 @@ export function buildApp({
     await database.query('select 1')
     return { status: 'ok' }
   })
-  app.register(installationRoutes, { database, institution, color, attachments, keepsSubmissions })
+  app.register(installationRoutes, {
+    database,
+    institution,
+    color,
+    attachments,
+    keepsSubmissions,
+    contact,
+    takesReports: administrators.length > 0,
+  })
   app.register(formRoutes, { database, limits, sendsEmail })
   app.register(attemptRoutes, { database, limits, sendsEmail })
-  app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
+  app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup, isAdministrator })
   app.register(ownRoutes, { database, limits, sendsEmail })
   app.register(manageRoutes, { database, sendsEmail })
   app.register(collectionRoutes, { database })
@@ -187,6 +205,7 @@ export function buildApp({
   app.register(invitationRoutes, { database, email, most: invitationsPerDay, ...sent })
   app.register(inviteeRoutes, { database })
   app.register(removalRoutes, { database, keepsSubmissions })
+  app.register(reportRoutes, { database, administrators, sendsEmail, limit: limits.reports })
   app.register(resultRoutes, { database })
   app.register(publicResultRoutes, { database, timeZone })
   app.register(templateRoutes, { database })

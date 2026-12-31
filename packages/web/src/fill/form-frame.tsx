@@ -2,7 +2,7 @@ import type { Cover } from '@kforms/core'
 import type { ReactNode, Ref } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAppliedLook } from '../look/apply.ts'
-import { Footer, Icon, Identity, useInstitution } from '../pages/parts.tsx'
+import { Icon, Identity, useInstallation, useInstitution } from '../pages/parts.tsx'
 import { ReadingAids } from '../reading/aids.tsx'
 import { useAppliedChoice } from '../reading/choice.ts'
 import { ReadingLine } from '../reading/line.tsx'
@@ -62,7 +62,7 @@ export function FormFrame({
       </header>
       <div className="layout__main">
         <main className="page page--form">{children}</main>
-        {footer ? <footer className="site-footer">{footer}</footer> : <End />}
+        {footer ? <footer className="site-footer">{footer}</footer> : <End isTrial={isTrial} />}
       </div>
     </Window>
   )
@@ -133,7 +133,7 @@ export function FormCover({
         <CoverIntro form={form} closesAt={closesAt} heading={heading} />
         {children}
       </main>
-      <End />
+      <End isTrial={isTrial} />
     </Window>
   )
 }
@@ -200,20 +200,47 @@ function OpenApart({ address }: { address: string | undefined }) {
 }
 
 /** Inside another web, whose it is matters more than what it is made with. */
-function End() {
+function End({ isTrial }: { isTrial: boolean }) {
   const institution = useInstitution()
   const {
     embedded: {
       whose: [before, after],
     },
+    madeWith,
   } = useWords()
-  if (!useIsInside()) return <Footer />
   return (
     <footer className="site-footer">
-      <p>
-        {before} <strong>{institution}</strong>
-        {after}
-      </p>
+      {useIsInside() ? (
+        <p>
+          {before} <strong>{institution}</strong>
+          {after}
+        </p>
+      ) : (
+        <p>{madeWith}</p>
+      )}
+      {!isTrial && <Warning />}
     </footer>
+  )
+}
+
+/** Who receives a strange form has to know what is never written in one, and who to tell. */
+function Warning() {
+  const { slug } = useParams()
+  const isInside = useIsInside()
+  const { takesReports } = useInstallation()
+  const { report: text, embedded } = useWords()
+  if (!takesReports || !slug) return null
+  const address = `/${slug}/report`
+  return (
+    <p className="site-footer__warning">
+      {text.warning}{' '}
+      {isInside ? (
+        <a href={address} target="_blank" rel="noopener noreferrer">
+          {text.link} <span className="visually-hidden">({embedded.newTab})</span>
+        </a>
+      ) : (
+        <Link to={address}>{text.link}</Link>
+      )}
+    </p>
   )
 }

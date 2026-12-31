@@ -12,7 +12,9 @@ const [{ url }, { issuer, secret }] = await Promise.all([
 ])
 const antivirus = await startAntivirus()
 Object.assign(process.env, {
+  ADMINISTRATORS: 'lorena@example.org',
   ANTIVIRUS_SERVER: antivirus.address,
+  CONTACT_EMAIL: 'formularios@example.org',
   DATABASE_URL: url,
   DEPLOYMENT: 'trial',
   EMAIL_FROM: 'formularios@example.org',

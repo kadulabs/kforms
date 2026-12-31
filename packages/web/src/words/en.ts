@@ -332,6 +332,37 @@ export const en: Words = {
     over: 'It can no longer be changed.',
     justChanged: 'We have received the changes. These are your answers now.',
   },
+  report: {
+    warning: 'Never type passwords in a form.',
+    link: 'Does it look like a scam?',
+    back: 'Back to the form',
+    title: 'Report this form',
+    detail: (institution) =>
+      `Whoever runs the forms of ${institution} will review it. Whoever created it will not know who reported it.`,
+    why: 'What looks wrong?',
+    reasons: {
+      passwords: 'It asks for passwords, PINs or bank details',
+      impostor: 'It pretends to be another person or a service',
+      personal: 'It asks for personal data without saying why',
+      offensive: 'It is offensive or hurts somebody',
+      other: 'Something else',
+    },
+    noReason: 'Choose at least one.',
+    details: 'Tell us more',
+    detailsHelp: 'If you want. Do not type any password here.',
+    noDetails: 'Tell us what it is.',
+    email: 'Your email',
+    emailHelp: 'If you want us to be able to ask you something.',
+    cancel: 'Cancel',
+    send: 'Report',
+    failed: 'It could not be reported. Check your connection and try again.',
+    tooMany: 'There are too many reports at the same time. Wait a few minutes and try again.',
+    done: {
+      title: 'Thank you for telling us',
+      detail: 'We are going to review it. Meanwhile, do not fill it in.',
+      password: ['Had you already typed your password?', 'Change it now and write to', '.'],
+    },
+  },
   noMoreEmails: {
     title: 'No more emails about this form?',
     detail:

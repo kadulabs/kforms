@@ -21,6 +21,14 @@ export const examplePeople = {
     isEmailVerified: true,
     groups: [],
   },
+  /** Who runs a trial. */
+  lorena: {
+    subject: '00000000-0000-4000-8000-000000000003',
+    name: 'Lorena Pastor',
+    email: 'lorena@example.org',
+    isEmailVerified: true,
+    groups: [],
+  },
 }
 
 /** What a trial has the first time. What somebody has changed later is not touched. */

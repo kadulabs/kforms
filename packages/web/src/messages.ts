@@ -285,6 +285,68 @@ export const messages = {
     },
     goToMyForms: 'Ir a mis formularios',
   },
+  /** For who runs the installation. */
+  reports: {
+    title: 'Denuncias',
+    which: 'Qué denuncias ver',
+    waiting: 'por revisar',
+    statuses: { pending: 'Por revisar', fine: 'Sin problemas' },
+    columns: {
+      title: 'Formulario',
+      state: 'Estado',
+      reason: 'Qué dicen',
+      reports: 'Denuncias',
+      last: 'La última',
+      owner: 'De quién es',
+      actions: 'Qué puedes hacer',
+    },
+    reports: (total: number) => (total === 1 ? ' denuncia' : ' denuncias'),
+    review: 'Revisar',
+    none: {
+      pending: {
+        title: 'No hay nada por revisar',
+        detail: 'Aquí estarán los formularios de los que avise alguien porque le parezcan un engaño.',
+      },
+      fine: {
+        title: 'Todavía no hay ninguno',
+        detail: 'Aquí estarán los que hayas mirado y no tengan nada malo.',
+      },
+    },
+    seeAll: (total: number) => `Ver las ${written(total)}`,
+    noEmail: 'Sin correo',
+    asks: 'Qué pregunta',
+    whatToDo: 'Qué hacer',
+    decide: {
+      pending:
+        'Mira qué pregunta y de quién es. Si hay algo que cambiar, escríbele, sin decirle quién ha avisado.',
+      fine: 'Está en «Sin problemas». Si alguien vuelve a avisar, volverá a «Por revisar».',
+    },
+    fine: 'No tiene nada malo',
+    isFine: (title: string, isOpen: boolean) =>
+      `«${title}»${isOpen ? ' sigue abierto.' : ''} ${isOpen ? 'Está' : 'está'} en «Sin problemas».`,
+    pendingAgain: (title: string) => `«${title}» vuelve a estar en «Por revisar».`,
+    moreReports: 'Acaba de llegar otra denuncia, y no se ha guardado nada. Mírala antes de decidir.',
+    facts: {
+      title: 'El formulario',
+      created: 'Creado',
+      whoAnswers: 'Quién puede responder',
+      who: {
+        anyone: 'Cualquiera que tenga la dirección',
+        account: 'Quien entre con su cuenta',
+        list: 'Las personas y los grupos de una lista',
+      },
+      group: (name: string) => `El grupo «${name}»`,
+      others: 'Otros suyos',
+      total: (others: number) => (others === 0 ? 'Ninguno' : formsOf(others)),
+    },
+    notYours: (email: string) =>
+      `Has entrado como ${email}. Las denuncias sólo las ve quien administra los formularios.`,
+    gone: {
+      title: 'Este formulario ya no está aquí',
+      detail: 'Puede que lo hayan eliminado, o que nadie haya avisado de él.',
+      goBack: 'Ver las denuncias',
+    },
+  },
   submissions: {
     files: (total: number) => `${total} ficheros`,
     count: (found: number, total: number, isSearch: boolean) => {

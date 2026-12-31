@@ -5,6 +5,8 @@ import { smtp } from './mailbox.ts'
 const publicUrl = 'http://127.0.0.1:5173'
 const { issuer, secret } = await createRealm('dev', publicUrl)
 Object.assign(process.env, {
+  ADMINISTRATORS: 'lorena@example.org',
+  CONTACT_EMAIL: 'formularios@example.org',
   DATABASE_URL: 'postgres://postgres@127.0.0.1:5480/postgres',
   DEPLOYMENT: 'trial',
   EMAIL_FROM: 'formularios@example.org',

@@ -8,12 +8,14 @@ import type {
   ChosenResults,
   CollectionId,
   CopiedCollection,
+  Decision,
   Draft,
   EditingNow,
   EmailCheck,
   FormAddress,
   FormList,
   FormSettings,
+  FormToReview,
   GivenRole,
   HandedOver,
   HandoverChoices,
@@ -34,6 +36,7 @@ import type {
   NewHandover,
   NewInvitations,
   NewMember,
+  NewReport,
   Next,
   OpenedHandover,
   OwnSubmissionList,
@@ -46,6 +49,7 @@ import type {
   RefusedForm,
   Remaining,
   RemovalList,
+  ReportedFormList,
   Results,
   ResultsToPublish,
   RetiredResults,
@@ -287,12 +291,26 @@ const invitationAt = (code: string) => `/api/invitations/${encodeURIComponent(co
 /** For who has been invited, with what its link says. */
 export const getInvitation = (code: string, signal: AbortSignal) =>
   get<Invitation>(invitationAt(code), signal)
-/** Whether it does not want more emails of that form. */
-export async function optOut(code: string, isOut: boolean): Promise<void> {
-  const response = await send(isOut ? 'POST' : 'DELETE', `${invitationAt(code)}/opt-out`)
+/** What has no answer, besides that it is done. */
+async function tell(method: string, path: string, body?: object): Promise<void> {
+  const response = await send(method, path, body)
   await response.body?.cancel()
   if (!response.ok) throw data(null, { status: response.status })
 }
+/** Whether it does not want more emails of that form. */
+export const optOut = (code: string, isOut: boolean) =>
+  tell(isOut ? 'POST' : 'DELETE', `${invitationAt(code)}/opt-out`)
+
+/** That a form looks like a trick. */
+export const reportForm = (slug: string, report: NewReport) =>
+  tell('POST', `/api/forms/${encodeURIComponent(slug)}/reports`, report)
+export const getReportedForms = (request: Request) => getSignedIn<ReportedFormList>('/api/reports', request)
+const reportedAt = (slug: string) => `/api/reports/${encodeURIComponent(slug)}`
+export const getFormToReview = (slug: string, request: Request) =>
+  getSignedIn<FormToReview>(reportedAt(slug), request)
+/** It fails with a 409 if somebody has told something else that has not been read. */
+export const decide = (slug: string, decision: Decision) =>
+  change<Decision>('PUT', reportedAt(slug), decision)
 
 export const getRemovals = (slug: string, request: Request) =>
   getSignedIn<RemovalList>(`${addressOf(slug)}/removals`, request)

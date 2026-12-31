@@ -352,7 +352,44 @@ export const es = {
     over: 'Ya no se puede cambiar.',
     justChanged: 'Hemos recibido los cambios. Esta es ahora tu respuesta.',
   },
-  /** A form, for who cannot answer it. */
+  /** To tell who runs the installation that a form looks like a trick. */
+  report: {
+    /** At the foot of all the pages of a form. */
+    warning: 'No escribas contraseñas en un formulario.',
+    link: '¿Parece un engaño?',
+    back: 'Volver al formulario',
+    title: 'Avisar de este formulario',
+    detail: (institution: string) =>
+      `Lo revisa quien administra los formularios de ${institution}. Quien lo ha creado no sabrá quién ha avisado.`,
+    why: '¿Qué te parece raro?',
+    reasons: {
+      passwords: 'Pide contraseñas, claves o datos del banco',
+      impostor: 'Se hace pasar por otra persona o por un servicio',
+      personal: 'Pide datos personales sin decir para qué',
+      offensive: 'Es ofensivo o hace daño a alguien',
+      other: 'Otra cosa',
+    },
+    noReason: 'Marca al menos una.',
+    details: 'Cuéntanos más',
+    detailsHelp: 'Si quieres. No escribas aquí ninguna contraseña.',
+    noDetails: 'Cuéntanos qué es.',
+    email: 'Tu correo',
+    emailHelp: 'Si quieres que podamos preguntarte algo.',
+    cancel: 'Cancelar',
+    send: 'Avisar',
+    failed: 'No se ha podido avisar. Comprueba tu conexión y vuelve a intentarlo.',
+    tooMany: 'Hay demasiados avisos a la vez. Espera unos minutos y vuelve a intentarlo.',
+    done: {
+      title: 'Gracias por avisar',
+      detail: 'Lo vamos a revisar. Mientras tanto, no lo rellenes.',
+      /** Before and after an address of email. */
+      password: ['¿Ya habías escrito tu contraseña?', 'Cámbiala ahora y escribe a', '.'] as [
+        string,
+        string,
+        string,
+      ],
+    },
+  },
   /** For who receives an invitation, and does not want more. */
   noMoreEmails: {
     title: '¿No quieres más correos de este formulario?',
@@ -365,6 +402,7 @@ export const es = {
     goToForm: 'Ir al formulario',
     again: 'Volver a recibir correos',
   },
+  /** A form, for who cannot answer it. */
   refused: {
     notYet: {
       title: 'Todavía no se puede responder',

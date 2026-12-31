@@ -51,5 +51,7 @@ export const seeds = keptAs('seed')
 export const links = keptAs('link', () => sessionStorage)
 /** What the link of who has been invited to each form has, for the same reason. */
 export const invitationCodes = keptAs('invitation', () => sessionStorage)
+/** What has been told of each form, and when: see `report-page.tsx`. */
+export const told = keptAs('report')
 /** The link that each draft already has. */
 export const taken = keptAs('taken-link')

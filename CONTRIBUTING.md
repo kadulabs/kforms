@@ -14,7 +14,7 @@ pnpm check               # estilo, tipos, licencias y pruebas: menos de un minut
 pnpm format              # corrige el estilo
 ```
 
-Para entrar hay dos personas de ejemplo: `ines`, que crea formularios, y `marcos`. Su contraseña es su nombre de usuario.
+Para entrar hay tres personas de ejemplo: `ines`, que crea formularios; `marcos`, que no puede crearlos; y `lorena`, que revisa las denuncias. Su contraseña es su nombre de usuario.
 
 Las pruebas en el navegador arrancan el servidor real con la página compilada:
 
