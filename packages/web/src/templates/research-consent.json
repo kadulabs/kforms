@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Cuestionario con consentimiento informado",
+  "summary": "Explica el estudio y pide permiso. Quien dice que no, termina ahí.",
+  "description": "Un estudio sobre [tema]. Se tarda unos [cuántos] minutos.",
+  "responsible": "[Tu nombre y tu grupo]",
+  "audience": "[Quién puede participar]",
+  "contact": "[tu correo]",
+  "pages": [
+    {
+      "id": "before",
+      "title": "Antes de empezar",
+      "blocks": [
+        {
+          "id": "study",
+          "title": "El estudio",
+          "description": "Queremos saber [qué se estudia y para qué]. Lo hace [tu grupo], con el visto bueno del comité de ética ([su número]).\nParticipar es voluntario. Puedes dejarlo cuando quieras, sin decir por qué.\nGuardaremos tus respuestas [cuánto tiempo] y sólo las verá [quién]. Si tienes dudas, escribe a [tu correo].",
+          "questions": [
+            {
+              "id": "consents",
+              "type": "choice",
+              "label": "¿Has leído la información, tienes 18 años o más y quieres participar?",
+              "required": true,
+              "options": [
+                {
+                  "id": "yes",
+                  "label": "Sí, quiero participar"
+                },
+                {
+                  "id": "no",
+                  "label": "No"
+                }
+              ],
+              "goTo": {
+                "no": "#end"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "about-you",
+      "title": "Sobre ti",
+      "blocks": [
+        {
+          "id": "person",
+          "questions": [
+            {
+              "id": "age",
+              "type": "number",
+              "label": "Edad",
+              "min": 18,
+              "max": 120
+            },
+            {
+              "id": "gender",
+              "type": "choice",
+              "label": "Género",
+              "options": [
+                {
+                  "id": "woman",
+                  "label": "Mujer"
+                },
+                {
+                  "id": "man",
+                  "label": "Hombre"
+                },
+                {
+                  "id": "non-binary",
+                  "label": "No binario"
+                },
+                {
+                  "id": "other",
+                  "label": "Otro",
+                  "asksWhich": true
+                },
+                {
+                  "id": "unsaid",
+                  "label": "Prefiero no decirlo"
+                }
+              ]
+            },
+            {
+              "id": "studies",
+              "type": "choice",
+              "label": "Estudios terminados",
+              "dropdown": true,
+              "options": [
+                {
+                  "id": "primary",
+                  "label": "Primaria o menos"
+                },
+                {
+                  "id": "secondary",
+                  "label": "Secundaria"
+                },
+                {
+                  "id": "upper",
+                  "label": "Bachillerato o Formación Profesional"
+                },
+                {
+                  "id": "degree",
+                  "label": "Universitarios"
+                },
+                {
+                  "id": "doctorate",
+                  "label": "Doctorado"
+                }
+              ]
+            },
+            {
+              "id": "job",
+              "type": "choice",
+              "label": "¿A qué te dedicas ahora?",
+              "options": [
+                {
+                  "id": "study",
+                  "label": "Estudio"
+                },
+                {
+                  "id": "work",
+                  "label": "Trabajo"
+                },
+                {
+                  "id": "both",
+                  "label": "Estudio y trabajo"
+                },
+                {
+                  "id": "other",
+                  "label": "Otra cosa",
+                  "asksWhich": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "title": "El cuestionario",
+      "blocks": [
+        {
+          "id": "scale",
+          "title": "[Primera parte]",
+          "questions": [
+            {
+              "id": "frequency",
+              "type": "matrix",
+              "label": "En el último mes, ¿con qué frecuencia te ha pasado?",
+              "rows": [
+                {
+                  "id": "one",
+                  "label": "[Primera frase]"
+                },
+                {
+                  "id": "two",
+                  "label": "[Segunda frase]"
+                },
+                {
+                  "id": "three",
+                  "label": "[Tercera frase]"
+                },
+                {
+                  "id": "four",
+                  "label": "[Cuarta frase]"
+                }
+              ],
+              "options": [
+                {
+                  "id": "never",
+                  "label": "Nunca"
+                },
+                {
+                  "id": "rarely",
+                  "label": "Pocas veces"
+                },
+                {
+                  "id": "sometimes",
+                  "label": "Algunas veces"
+                },
+                {
+                  "id": "often",
+                  "label": "Muchas veces"
+                },
+                {
+                  "id": "always",
+                  "label": "Siempre"
+                }
+              ]
+            },
+            {
+              "id": "degree",
+              "type": "rating",
+              "label": "[Una pregunta que se responde del 1 al 7]",
+              "levels": 7,
+              "symbol": "number",
+              "lowLabel": "Nada",
+              "highLabel": "Mucho"
+            },
+            {
+              "id": "choice",
+              "type": "choice",
+              "label": "[Una pregunta con varias respuestas]",
+              "options": [
+                {
+                  "id": "one",
+                  "label": "[Primera]"
+                },
+                {
+                  "id": "two",
+                  "label": "[Segunda]"
+                },
+                {
+                  "id": "three",
+                  "label": "[Tercera]"
+                }
+              ]
+            },
+            {
+              "id": "open",
+              "type": "text",
+              "label": "[Una pregunta para responder con sus palabras]",
+              "multiline": true,
+              "maxLength": 2000
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "title": "Para terminar",
+          "questions": [
+            {
+              "id": "comments",
+              "type": "text",
+              "label": "¿Quieres añadir algo?",
+              "multiline": true,
+              "maxLength": 2000
+            },
+            {
+              "id": "results",
+              "type": "email",
+              "label": "Si quieres recibir los resultados, escribe tu correo",
+              "help": "No es obligatorio. Con él se sabría quién eres: si prefieres que no, déjalo en blanco."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

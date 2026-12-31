@@ -21,6 +21,8 @@ Con **Ordenador** y **Móvil** ves cómo queda en cada uno. Mucha gente responde
 
 La dirección es la misma siempre, aunque publiques el formulario más veces.
 
+Si lo empezaste [con una plantilla](editor.md#con-una-plantilla) y todavía hay algo entre corchetes, la página de publicar dice dónde. Puedes publicar igual, pero se leerá tal cual.
+
 Si está [en varios idiomas](editor.md#traducirlo-a-otros-idiomas), con esa dirección cada persona lo ve en el de su navegador. Para que se abra en uno concreto, por ejemplo en un correo escrito en inglés,
 añade al final `?lang=en`. Si a un idioma le falta algo, la página de publicar te lo dice, pero puedes publicar igual.
 

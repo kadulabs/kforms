@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Solicitud general",
+  "summary": "Quién lo pide, qué pide y por qué, con los documentos que hagan falta.",
+  "description": "Para pedir algo que no tiene su propio formulario. Respondemos en [cuántos] días.",
+  "responsible": "[Tu unidad]",
+  "audience": "[Quién puede pedirlo]",
+  "contact": "[tu correo]",
+  "pages": [
+    {
+      "id": "request",
+      "title": "La solicitud",
+      "blocks": [
+        {
+          "id": "person",
+          "title": "Quién lo pide",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Correo",
+              "help": "Ahí te responderemos.",
+              "required": true
+            },
+            {
+              "id": "relation",
+              "type": "choice",
+              "label": "¿Qué haces en la universidad?",
+              "required": true,
+              "options": [
+                {
+                  "id": "student",
+                  "label": "Estudio"
+                },
+                {
+                  "id": "teacher",
+                  "label": "Doy clase o investigo"
+                },
+                {
+                  "id": "staff",
+                  "label": "Trabajo en administración y servicios"
+                },
+                {
+                  "id": "other",
+                  "label": "Otra cosa",
+                  "asksWhich": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "what",
+          "title": "Qué pides",
+          "questions": [
+            {
+              "id": "subject",
+              "type": "text",
+              "label": "En una línea",
+              "required": true,
+              "maxLength": 150
+            },
+            {
+              "id": "reasons",
+              "type": "text",
+              "label": "Explícalo, y di por qué",
+              "required": true,
+              "multiline": true,
+              "maxLength": 3000
+            },
+            {
+              "id": "date",
+              "type": "date",
+              "label": "¿Para cuándo lo necesitas?"
+            }
+          ]
+        },
+        {
+          "id": "files",
+          "title": "Los documentos",
+          "questions": [
+            {
+              "id": "documents",
+              "type": "file",
+              "label": "Documentos",
+              "help": "Lo que ayude a decidir.",
+              "kinds": ["pdf", "document", "image"],
+              "maxFiles": 5,
+              "maxSize": 10
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

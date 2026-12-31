@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Inscripción a unas jornadas con comida",
+  "summary": "Qué días viene, si se queda a comer y qué menú quiere.",
+  "description": "[Nombre de las jornadas], el [fechas], en [sitio]. La inscripción es gratis.",
+  "responsible": "[Tu unidad]",
+  "audience": "[Quién puede venir]",
+  "contact": "[tu correo]",
+  "pages": [
+    {
+      "id": "attendance",
+      "title": "La asistencia",
+      "blocks": [
+        {
+          "id": "person",
+          "title": "Tus datos",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "help": "Como quieres que salgan en el certificado.",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Correo",
+              "required": true
+            },
+            {
+              "id": "from",
+              "type": "text",
+              "label": "Universidad o entidad",
+              "maxLength": 200
+            }
+          ]
+        },
+        {
+          "id": "dates",
+          "title": "Los días",
+          "questions": [
+            {
+              "id": "days",
+              "type": "choices",
+              "label": "¿Qué días vienes?",
+              "required": true,
+              "options": [
+                {
+                  "id": "first",
+                  "label": "[Jueves 11]"
+                },
+                {
+                  "id": "second",
+                  "label": "[Viernes 12]"
+                }
+              ]
+            },
+            {
+              "id": "sessions",
+              "type": "choices",
+              "label": "¿Qué sesiones te interesan?",
+              "help": "No reserva plaza, pero nos ayuda a elegir las salas.",
+              "options": [
+                {
+                  "id": "one",
+                  "label": "[Sesión 1]"
+                },
+                {
+                  "id": "two",
+                  "label": "[Sesión 2]"
+                },
+                {
+                  "id": "three",
+                  "label": "[Sesión 3]"
+                }
+              ]
+            },
+            {
+              "id": "certificate",
+              "type": "yes-no",
+              "label": "¿Necesitas un certificado de asistencia?"
+            },
+            {
+              "id": "eats",
+              "type": "yes-no",
+              "label": "¿Te quedas a comer?",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "meal",
+      "title": "La comida",
+      "showIf": {
+        "question": "eats",
+        "answers": ["yes"]
+      },
+      "blocks": [
+        {
+          "id": "food",
+          "questions": [
+            {
+              "id": "menu",
+              "type": "choice",
+              "label": "¿Qué menú quieres?",
+              "required": true,
+              "options": [
+                {
+                  "id": "meat",
+                  "label": "Con carne"
+                },
+                {
+                  "id": "fish",
+                  "label": "Con pescado"
+                },
+                {
+                  "id": "vegetarian",
+                  "label": "Vegetariano"
+                },
+                {
+                  "id": "vegan",
+                  "label": "Vegano"
+                }
+              ]
+            },
+            {
+              "id": "allergies",
+              "type": "text",
+              "label": "¿Qué no puedes comer?",
+              "help": "Por alergia o por otra razón.",
+              "maxLength": 300
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "title": "Para terminar",
+      "blocks": [
+        {
+          "id": "last",
+          "questions": [
+            {
+              "id": "needs",
+              "type": "text",
+              "label": "¿Necesitas algo para poder participar?",
+              "help": "Una rampa, un intérprete de lengua de signos, sitio cerca de la pantalla…",
+              "multiline": true,
+              "maxLength": 500
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

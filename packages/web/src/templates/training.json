@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Valoración de un curso",
+  "summary": "Para quien acaba de terminarlo: contenido, docentes y organización.",
+  "description": "Has terminado [nombre del curso]. Dinos qué tal, para mejorar la próxima edición.",
+  "responsible": "[Tu unidad]",
+  "audience": "Quienes han hecho el curso",
+  "contact": "[tu correo]",
+  "pages": [
+    {
+      "id": "course",
+      "title": "El curso",
+      "blocks": [
+        {
+          "id": "content",
+          "title": "El contenido",
+          "questions": [
+            {
+              "id": "useful",
+              "type": "rating",
+              "label": "¿Te va a servir lo que has aprendido?",
+              "required": true,
+              "lowLabel": "Nada",
+              "highLabel": "Mucho"
+            },
+            {
+              "id": "level",
+              "type": "choice",
+              "label": "¿Qué te ha parecido el nivel?",
+              "options": [
+                {
+                  "id": "low",
+                  "label": "Demasiado bajo"
+                },
+                {
+                  "id": "right",
+                  "label": "Adecuado"
+                },
+                {
+                  "id": "high",
+                  "label": "Demasiado alto"
+                }
+              ]
+            },
+            {
+              "id": "length",
+              "type": "choice",
+              "label": "¿Y la duración?",
+              "options": [
+                {
+                  "id": "short",
+                  "label": "Corta"
+                },
+                {
+                  "id": "right",
+                  "label": "Adecuada"
+                },
+                {
+                  "id": "long",
+                  "label": "Larga"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "people",
+          "title": "Quienes lo han dado y la organización",
+          "questions": [
+            {
+              "id": "aspects",
+              "type": "matrix",
+              "label": "¿Hasta qué punto estás de acuerdo?",
+              "rows": [
+                {
+                  "id": "knows",
+                  "label": "Dominan el tema"
+                },
+                {
+                  "id": "explains",
+                  "label": "Lo explican con claridad"
+                },
+                {
+                  "id": "answers",
+                  "label": "Resuelven las dudas"
+                },
+                {
+                  "id": "information",
+                  "label": "La información de antes era completa"
+                },
+                {
+                  "id": "place",
+                  "label": "El sitio o la plataforma han funcionado bien"
+                }
+              ],
+              "options": [
+                {
+                  "id": "strongly-disagree",
+                  "label": "Muy en desacuerdo"
+                },
+                {
+                  "id": "disagree",
+                  "label": "En desacuerdo"
+                },
+                {
+                  "id": "neither",
+                  "label": "Ni una cosa ni otra"
+                },
+                {
+                  "id": "agree",
+                  "label": "De acuerdo"
+                },
+                {
+                  "id": "strongly-agree",
+                  "label": "Muy de acuerdo"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "title": "Para terminar",
+          "questions": [
+            {
+              "id": "recommend",
+              "type": "nps",
+              "label": "¿Se lo recomendarías a alguien de tu trabajo?",
+              "lowLabel": "Nada probable",
+              "highLabel": "Muy probable"
+            },
+            {
+              "id": "best",
+              "type": "text",
+              "label": "¿Qué ha sido lo mejor?",
+              "multiline": true,
+              "maxLength": 1000
+            },
+            {
+              "id": "missing",
+              "type": "text",
+              "label": "¿Qué has echado en falta?",
+              "multiline": true,
+              "maxLength": 1000
+            },
+            {
+              "id": "next",
+              "type": "text",
+              "label": "¿Qué otro curso te interesaría?",
+              "maxLength": 200
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

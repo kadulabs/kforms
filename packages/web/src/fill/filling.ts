@@ -29,6 +29,8 @@ import { toWritten, type Written } from './written.ts'
 
 /** A form that is only tried. */
 export interface Trial {
+  /** The page to try it. */
+  address: string
   form: Form
   closesAt?: string | undefined
   respondent?: Respondent
@@ -165,10 +167,10 @@ export const inAttempt = (
 })
 
 export const trialAddress = (slug: string) => `/manage/${slug}/preview/form`
+export const templateTrialAddress = (name: string) => `/manage/new/${name}/form`
 
 /** Nothing leaves the page, and nothing is there the next time. */
-export function asTrial(slug: string, { form, finish, timed }: Trial): Filling {
-  const address = trialAddress(slug)
+export function asTrial({ address, form, finish, timed }: Trial): Filling {
   const clock = timed && startClock(timed.available)
   return {
     ...(clock && { clock }),

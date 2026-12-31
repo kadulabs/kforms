@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Opinión sobre una asignatura",
+  "summary": "Las clases, los materiales, la evaluación y la carga de trabajo.",
+  "description": "Lo que digas ayuda a preparar el curso que viene. No hace falta que digas quién eres.",
+  "responsible": "[Tu unidad]",
+  "audience": "Estudiantes de [la asignatura]",
+  "contact": "[tu correo]",
+  "pages": [
+    {
+      "id": "subject",
+      "title": "La asignatura",
+      "blocks": [
+        {
+          "id": "classes",
+          "title": "Las clases",
+          "questions": [
+            {
+              "id": "group",
+              "type": "choice",
+              "label": "¿En qué grupo estás?",
+              "options": [
+                {
+                  "id": "morning",
+                  "label": "[Mañana]"
+                },
+                {
+                  "id": "afternoon",
+                  "label": "[Tarde]"
+                }
+              ]
+            },
+            {
+              "id": "attendance",
+              "type": "choice",
+              "label": "¿A cuántas clases has ido?",
+              "options": [
+                {
+                  "id": "all",
+                  "label": "A todas o casi todas"
+                },
+                {
+                  "id": "half",
+                  "label": "A la mitad, más o menos"
+                },
+                {
+                  "id": "few",
+                  "label": "A pocas"
+                },
+                {
+                  "id": "none",
+                  "label": "A ninguna"
+                }
+              ]
+            },
+            {
+              "id": "teaching",
+              "type": "matrix",
+              "label": "¿Hasta qué punto estás de acuerdo?",
+              "rows": [
+                {
+                  "id": "clear",
+                  "label": "Las explicaciones se entienden"
+                },
+                {
+                  "id": "order",
+                  "label": "El temario va en un orden que ayuda"
+                },
+                {
+                  "id": "questions",
+                  "label": "Se puede preguntar en clase"
+                },
+                {
+                  "id": "practice",
+                  "label": "La práctica sirve para entender la teoría"
+                }
+              ],
+              "options": [
+                {
+                  "id": "strongly-disagree",
+                  "label": "Muy en desacuerdo"
+                },
+                {
+                  "id": "disagree",
+                  "label": "En desacuerdo"
+                },
+                {
+                  "id": "neither",
+                  "label": "Ni una cosa ni otra"
+                },
+                {
+                  "id": "agree",
+                  "label": "De acuerdo"
+                },
+                {
+                  "id": "strongly-agree",
+                  "label": "Muy de acuerdo"
+                }
+              ]
+            },
+            {
+              "id": "materials",
+              "type": "rating",
+              "label": "¿Qué te parecen los materiales?",
+              "help": "Apuntes, ejercicios, vídeos y lecturas.",
+              "lowLabel": "No me sirven",
+              "highLabel": "Me sirven mucho"
+            }
+          ]
+        },
+        {
+          "id": "work",
+          "title": "El trabajo y la evaluación",
+          "questions": [
+            {
+              "id": "hours",
+              "type": "number",
+              "label": "¿Cuántas horas le dedicas a la semana?",
+              "help": "Sin contar las clases.",
+              "min": 0,
+              "max": 60
+            },
+            {
+              "id": "load",
+              "type": "choice",
+              "label": "Para los créditos que tiene, ¿cuánto trabajo da?",
+              "options": [
+                {
+                  "id": "little",
+                  "label": "Menos de lo normal"
+                },
+                {
+                  "id": "normal",
+                  "label": "Lo normal"
+                },
+                {
+                  "id": "much",
+                  "label": "Más de lo normal"
+                },
+                {
+                  "id": "too-much",
+                  "label": "Demasiado"
+                }
+              ]
+            },
+            {
+              "id": "criteria",
+              "type": "yes-no",
+              "label": "¿Sabías desde el principio cómo se iba a evaluar?"
+            },
+            {
+              "id": "fair",
+              "type": "rating",
+              "label": "¿La evaluación mide lo que se ha trabajado?",
+              "lowLabel": "Nada",
+              "highLabel": "Mucho"
+            }
+          ]
+        },
+        {
+          "id": "words",
+          "title": "Con tus palabras",
+          "questions": [
+            {
+              "id": "keep",
+              "type": "text",
+              "label": "¿Qué no cambiarías?",
+              "multiline": true,
+              "maxLength": 1000
+            },
+            {
+              "id": "change",
+              "type": "text",
+              "label": "¿Qué cambiarías?",
+              "multiline": true,
+              "maxLength": 1000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

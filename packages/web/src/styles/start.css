@@ -1,0 +1,106 @@
+/* The ways to begin a form: in blank, with another one or with a template. */
+
+.start__title {
+  margin-block-end: 0.5rem;
+}
+.start {
+  display: grid;
+  gap: 0.625rem;
+  align-content: start;
+  padding: 0.5rem var(--pad) var(--pad);
+}
+.start__line {
+  display: flex;
+  gap: 0.5rem;
+}
+.start__line .input {
+  flex: 1;
+  min-inline-size: 0;
+}
+.start__line .button {
+  flex: none;
+}
+/* Each one has a sentence: they need all the width. */
+.settings > .start__templates {
+  grid-column: 1 / -1;
+}
+
+/* What each group is for, at its left. */
+.templates__group + .templates__group {
+  border-block-start: 1px solid var(--line);
+}
+.templates__use {
+  padding: 0.5rem var(--pad) 0.125rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.templates .form-list__item:last-child {
+  border-block-end: 0;
+}
+.templates__count {
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@container (min-width: 48rem) {
+  .templates__group {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+  }
+  .templates__use {
+    padding-block: 0.4375rem;
+    font-size: inherit;
+  }
+  .templates .form-list {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 7.5rem;
+    border-inline-start: 1px solid var(--line-soft);
+  }
+}
+
+/* Few people use it, so it is after everything. */
+.start__import {
+  margin-block-start: 0.75rem;
+}
+.start__import .fold__body {
+  max-inline-size: 38rem;
+}
+.start__import > summary .question__label {
+  color: var(--accent-text);
+}
+
+/* ---------------------------------------------------------------- A template, before it is used */
+
+.preview--wide {
+  max-inline-size: none;
+}
+/* What it is on the left, and what is done with it on the right. Under them, the form as it is answered. */
+.template {
+  display: grid;
+  gap: 0.625rem 2rem;
+  margin-block: 0.25rem 0.625rem;
+}
+.template__what p {
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+.template__use {
+  padding: 0;
+}
+/* With little room, the title takes its own line. */
+.template__use .start__line {
+  flex-wrap: wrap;
+}
+.template__use .input {
+  flex: 1 1 13rem;
+}
+.template__use .button {
+  flex: 1 0 auto;
+}
+@media (min-width: 60em) {
+  .template {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+  }
+  .template__use .button {
+    flex: none;
+  }
+}

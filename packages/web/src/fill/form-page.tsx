@@ -9,15 +9,7 @@ import type {
 } from '@kforms/api'
 import { type Form, isBranched, type Page, questionsOf, routeOf, shuffled } from '@kforms/core'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import {
-  Link,
-  Navigate,
-  useLoaderData,
-  useNavigate,
-  useParams,
-  useRevalidator,
-  useSearchParams,
-} from 'react-router'
+import { Link, Navigate, useLoaderData, useNavigate, useRevalidator, useSearchParams } from 'react-router'
 import { InLanguage, useLang, useTranslated, useWords } from '../words/reading-in.tsx'
 import { es } from '../words/es.ts'
 import { languageToSend } from '../words/choice.ts'
@@ -207,15 +199,14 @@ export function TrialPage() {
 
 function Trying(trial: Trial) {
   const { form, respondent, closesAt, timed } = trial
-  const slug = useParams().slug!
-  const [filling, setFilling] = useState(() => (timed ? undefined : asTrial(slug, trial)))
+  const [filling, setFilling] = useState(() => (timed ? undefined : asTrial(trial)))
   if (!filling)
     return (
       <StartPage
         form={timed!}
         isTrial
         onStart={async () => {
-          setFilling(asTrial(slug, trial))
+          setFilling(asTrial(trial))
           return undefined
         }}
       />

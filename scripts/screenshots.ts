@@ -150,6 +150,10 @@ async function ofWhoManages(page: Page) {
   await page.getByText('Visita al jardín botánico').waitFor()
   await take(page, 'my-forms', 458)
 
+  await page.goto('/manage/new')
+  await page.getByText('Encuesta de satisfacción').waitFor()
+  await take(page, 'new-form', 730)
+
   await page.goto('/manage/material-audiovisual')
   await page.getByText('Lucía Marín').waitFor()
   await take(page, 'submissions', 560)

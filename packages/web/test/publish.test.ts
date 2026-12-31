@@ -14,9 +14,33 @@ import { describe, expect, test } from 'vitest'
 import { changesOf } from '../src/publish/changes.ts'
 import { readFile } from '../src/publish/definition-file.ts'
 import { toCorrect, withFiles } from '../src/publish/mistakes.ts'
+import { toFill } from '../src/publish/to-fill.ts'
 
 const content = readFileSync(new URL('../../../examples/material-audiovisual.json', import.meta.url), 'utf8')
 const example = JSON.parse(content) as Form
+
+describe('what is still between brackets, and where', () => {
+  test('nothing, in a form that says everything', () => {
+    expect(toFill(example)).toEqual([])
+  })
+
+  test('once for each part, with everything that it has', () => {
+    const form = structuredClone(example)
+    const [first] = form.pages
+    const [block] = first!.blocks
+    const [question] = block!.questions
+    Object.assign(form, { responsible: '[Tu unidad]', contact: '[tu correo]' })
+    form.look = { logo: { sha256: 'a'.repeat(64), width: 10, height: 10, alt: '[Qué se ve]' } }
+    block!.description = 'Trae [lo que haga falta].'
+    question!.help = 'Sólo hay para [cuántos].'
+    expect(toFill(form)).toEqual([
+      { blanks: ['[Tu unidad]', '[tu correo]'], where: 'Datos del formulario' },
+      { blanks: ['[Qué se ve]'], where: 'Aspecto', part: '/look' },
+      { blanks: ['[lo que haga falta]'], where: expect.stringContaining('bloque'), part: block!.id },
+      { blanks: ['[cuántos]'], where: expect.stringContaining(question!.label), part: question!.id },
+    ])
+  })
+})
 
 describe('what there is to correct, and where', () => {
   test('nothing, in a form that can be published', () => {

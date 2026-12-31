@@ -38,7 +38,7 @@ test.describe('in a computer', () => {
     await openAs(page, 'ines', '/manage')
     await page.getByRole('link', { name: 'Crear formulario' }).click()
     await page.getByRole('button', { name: 'Crear' }).click()
-    await expect(page.getByLabel('Título')).toBeFocused()
+    await expect(page.getByLabel('Título', { exact: true })).toBeFocused()
     await expect(page.getByText('Escribe un título.')).toBeVisible()
     await expectAccessible(page)
     await page.getByLabel('Título', { exact: true }).fill(title)

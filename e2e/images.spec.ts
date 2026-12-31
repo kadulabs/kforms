@@ -201,14 +201,13 @@ test('the options have images, and the file of the form takes them to another on
 
   const load = async (content: string) => {
     await page.goto('/manage/new')
-    await page.getByLabel('Título').fill(aTitle())
-    await page.getByRole('radio', { name: 'Un fichero' }).check()
-    await page.getByLabel('Qué fichero').setInputFiles({
+    await page.getByText('Importar un formulario de Kadu Forms').click()
+    await page.getByLabel('Fichero del formulario').setInputFiles({
       name: 'formulario.json',
       mimeType: 'application/json',
       buffer: Buffer.from(content),
     })
-    await page.getByRole('button', { name: 'Crear' }).click()
+    await page.getByRole('button', { name: 'Importar' }).click()
   }
   await load(written.replace(/"data:image\/png;base64,[^"]+"/, '"data:image/png;base64,AAAA"'))
   await expect(page.getByText('Una de sus imágenes no se puede abrir, o pesa más de 5 MB.')).toBeVisible()

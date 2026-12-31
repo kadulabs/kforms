@@ -174,6 +174,9 @@ Mientras se edita, un formulario puede estar a medias: una pregunta sin texto se
 **Las piezas de la página son las de verdad.** El editor enseña cada pregunta con el mismo componente que usa quien responde, sin dejar que se
 use, y pone encima un botón que la elige. Así no hay dos aspectos que mantener iguales.
 
+**Las plantillas (RF-DIS-04)** están en `packages/web/src/templates`. Cada una es la definición de un formulario, como la que se descarga, y `index.ts` dice en qué orden salen y para qué son. El navegador las descarga con las páginas
+de quien gestiona, y al usar una se crea un formulario como cualquier otro: después no queda nada que lo una a la plantilla. Lo que queda entre corchetes lo busca `blanks.ts`, en `core`.
+
 ## Probar y publicar
 
 1. La vista previa es la página de rellenar, dentro de un marco y con el borrador. Enviar no llega al servidor: el número lo inventa el navegador.

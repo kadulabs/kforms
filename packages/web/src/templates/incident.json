@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Incidencia o queja",
+  "summary": "Qué ha pasado, dónde y cuándo, con una foto si ayuda.",
+  "description": "Cuéntanos qué ha pasado. Lo miramos en [cuántos] días.",
+  "responsible": "[Tu unidad]",
+  "audience": "Cualquiera de la universidad",
+  "contact": "[tu correo]",
+  "pages": [
+    {
+      "id": "incident",
+      "title": "Qué ha pasado",
+      "blocks": [
+        {
+          "id": "what",
+          "title": "La incidencia",
+          "questions": [
+            {
+              "id": "about",
+              "type": "choice",
+              "label": "¿De qué es?",
+              "required": true,
+              "options": [
+                {
+                  "id": "building",
+                  "label": "De un edificio o una sala"
+                },
+                {
+                  "id": "equipment",
+                  "label": "De un ordenador o un equipo"
+                },
+                {
+                  "id": "service",
+                  "label": "De un servicio o un trámite"
+                },
+                {
+                  "id": "treatment",
+                  "label": "Del trato recibido"
+                },
+                {
+                  "id": "other",
+                  "label": "Otra cosa",
+                  "asksWhich": true
+                }
+              ]
+            },
+            {
+              "id": "explanation",
+              "type": "text",
+              "label": "Cuéntalo",
+              "required": true,
+              "multiline": true,
+              "maxLength": 3000
+            },
+            {
+              "id": "where",
+              "type": "text",
+              "label": "¿Dónde ha sido?",
+              "maxLength": 200
+            },
+            {
+              "id": "when",
+              "type": "date",
+              "label": "¿Qué día?"
+            },
+            {
+              "id": "photo",
+              "type": "file",
+              "label": "Una foto o un documento",
+              "kinds": ["image", "pdf"],
+              "maxFiles": 3,
+              "maxSize": 10
+            }
+          ]
+        },
+        {
+          "id": "answer",
+          "title": "La respuesta",
+          "questions": [
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Correo",
+              "help": "Si quieres que te respondamos. Si lo dejas en blanco, no sabremos quién eres."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

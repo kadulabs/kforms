@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Préstamo de material",
+  "summary": "Qué se lleva, cuándo lo recoge y cuándo lo devuelve.",
+  "description": "Para llevarte material de [sitio]. Recógelo con tu tarjeta de la universidad.",
+  "responsible": "[Tu unidad]",
+  "audience": "[Quién puede pedirlo]",
+  "contact": "[tu correo]",
+  "pages": [
+    {
+      "id": "loan",
+      "title": "El préstamo",
+      "blocks": [
+        {
+          "id": "person",
+          "title": "Quién se lo lleva",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Correo",
+              "required": true
+            },
+            {
+              "id": "phone",
+              "type": "text",
+              "label": "Teléfono",
+              "maxLength": 20
+            }
+          ]
+        },
+        {
+          "id": "what",
+          "title": "Qué te llevas",
+          "questions": [
+            {
+              "id": "items",
+              "type": "choices",
+              "label": "Material",
+              "required": true,
+              "options": [
+                {
+                  "id": "laptop",
+                  "label": "[Ordenador portátil]"
+                },
+                {
+                  "id": "camera",
+                  "label": "[Cámara]"
+                },
+                {
+                  "id": "projector",
+                  "label": "[Proyector]"
+                },
+                {
+                  "id": "other",
+                  "label": "Otro",
+                  "asksWhich": true
+                }
+              ]
+            },
+            {
+              "id": "purpose",
+              "type": "text",
+              "label": "¿Para qué es?",
+              "maxLength": 300
+            }
+          ]
+        },
+        {
+          "id": "when",
+          "title": "Cuándo",
+          "questions": [
+            {
+              "id": "collected",
+              "type": "date",
+              "label": "Lo recoges el",
+              "required": true
+            },
+            {
+              "id": "returned",
+              "type": "date",
+              "label": "Lo devuelves el",
+              "required": true
+            },
+            {
+              "id": "agrees",
+              "type": "choices",
+              "label": "Condiciones",
+              "required": true,
+              "options": [
+                {
+                  "id": "care",
+                  "label": "Lo devolveré como está y en la fecha que digo"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

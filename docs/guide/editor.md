@@ -4,17 +4,29 @@ Hace falta un ordenador: en un móvil no caben la página y sus propiedades a la
 
 ## Crear uno
 
-En **Mis formularios**, pulsa **Crear formulario**, escribe el título, elige el punto de partida y pulsa **Crear**. Se abre el editor.
+En **Mis formularios**, pulsa **Crear formulario** y elige cómo empezar. Se abre el editor.
 
-| Punto de partida | Qué tiene |
+![La página Crear formulario: en blanco, con una copia de otro o con una plantilla de opinión, de inscripción, de investigación o de trámites](../images/new-form.png)
+
+| Cómo empezar | Qué tiene |
 |---|---|
-| En blanco | Una página, sin preguntas |
-| Una copia de otro formulario tuyo | Sus páginas y sus preguntas. No se copian ni las respuestas ni los [ajustes](settings.md) |
-| Un fichero | Lo que dice una [definición que alguien ha descargado](publishing.md#guardar-la-definición-en-un-fichero) |
+| En blanco | El título que escribas y una página, sin preguntas |
+| Una copia de otro tuyo | Sus páginas y sus preguntas, tal como están ahora en el editor. No se copian ni las respuestas ni los [ajustes](settings.md) |
+| [Con una plantilla](#con-una-plantilla) | Las preguntas que suele tener un formulario como el que necesitas |
+| Importar un formulario de Kadu Forms | Lo que dice una [definición que alguien ha descargado](publishing.md#guardar-la-definición-en-un-fichero), con su título |
 
 Si no te aparece el botón, tu cuenta no tiene permiso para crear formularios. Pídeselo a quien se ocupa de Kadu Forms en tu universidad.
 
 El formulario nace como **borrador**: sólo lo ves tú, hasta que [lo publicas](publishing.md).
+
+### Con una plantilla
+
+Hay doce, para lo que más se pide: opiniones, inscripciones, estudios y trámites. Pulsa una para verla y probarla como quien la responde: nada de lo que escribas ahí se envía. Si te sirve, ponle título y pulsa **Usar esta
+plantilla**. Se crea un borrador tuyo, y puedes cambiar, quitar o añadir lo que quieras.
+
+**Lo que está entre corchetes lo pones tú**: `[Tu unidad]`, `[tu correo]`, `[Primera frase]`. Si al publicar queda alguno, la página te dice cuál y dónde.
+
+> La de **Cuestionario con consentimiento informado** explica el estudio y pide permiso antes de preguntar nada. Es un punto de partida: antes de usarla, comprueba con el comité de ética de tu universidad qué tiene que decir en tu caso.
 
 ## Cómo es el editor
 
