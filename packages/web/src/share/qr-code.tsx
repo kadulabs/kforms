@@ -23,11 +23,15 @@ interface Props {
   name: string
 }
 
+export const QrImage = ({ qr, address }: Omit<Props, 'name'>) => (
+  <svg className="qr__image" viewBox={`0 0 ${qr.size} ${qr.size}`} role="img" aria-label={text.of(address)}>
+    <path d={qr.path} />
+  </svg>
+)
+
 export const QrCode = ({ qr, address, name }: Props) => (
   <div className="qr">
-    <svg className="qr__image" viewBox={`0 0 ${qr.size} ${qr.size}`} role="img" aria-label={text.of(address)}>
-      <path d={qr.path} />
-    </svg>
+    <QrImage qr={qr} address={address} />
     <div>
       <h4 id="qr">{text.title}</h4>
       <ul className="qr__files" aria-labelledby="qr">

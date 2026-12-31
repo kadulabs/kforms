@@ -1,0 +1,659 @@
+/*
+  To project a form in a class or a meeting: its code, and then each question with its results, as they arrive.
+  After the other sheets.
+
+  The whole screen is a sheet of 60 by 33.75 rem, whatever the projector is. Everything is measured in rem, so the charts
+  of the summary grow with it, and what is seen in a computer is what is seen on the wall. What the room has to read is never
+  under 1 rem, that is a 34th of the height. Only the controls are smaller: they are for who is beside the computer.
+*/
+
+:root.presenting {
+  --size-title: 2.125rem;
+  --size-heading: 1.25rem;
+  --size-body: 1.25rem;
+  --size-small: 1rem;
+  --control: 2rem;
+  --row: 2rem;
+  --gutter: 2.5rem;
+  --pad: 0.75rem;
+
+  font-size: min(100vw / 60, 100vh / 33.75);
+}
+
+.show {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  block-size: 100dvh;
+  border-block-start: 0.375rem solid var(--brand);
+  background: var(--surface);
+}
+.show__stage {
+  display: grid;
+  min-block-size: 0;
+  padding: 1.25rem var(--gutter) 1rem;
+}
+
+/* ---------------------------------------------------------------- How to get in */
+
+.show__stage--join {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2.5rem;
+  align-items: center;
+}
+.show__join {
+  display: grid;
+  gap: 0.25rem;
+}
+.show__join .identity {
+  padding: 0;
+  color: var(--text-soft);
+  font-size: 1.25rem;
+  font-weight: var(--weight-medium);
+}
+.show__join h1 {
+  font-size: 3rem;
+  letter-spacing: -0.022em;
+  line-height: 1.1;
+}
+.show__how {
+  margin-block-start: 2rem;
+  color: var(--text-soft);
+  font-size: 1.375rem;
+}
+/* It is typed looking at the wall, letter by letter. */
+.show__address {
+  font-size: 1.9375rem;
+  font-weight: var(--weight-medium);
+  line-height: 1.2;
+}
+/* Without a short one, it can be as long as the title. */
+.show :is(.show__address, .show__ticket p) {
+  overflow-wrap: anywhere;
+}
+.show__ticket p {
+  max-inline-size: 15rem;
+  text-align: center;
+}
+.show__address b {
+  padding-inline-start: 0.0625em;
+  color: var(--accent-text);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.show__total {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  margin-block-start: 2rem;
+  color: var(--text-soft);
+  font-size: 1.375rem;
+}
+.show__total b {
+  color: var(--text);
+  font-size: 4rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.show .qr__image {
+  display: block;
+  inline-size: 25rem;
+  block-size: 25rem;
+}
+
+/* ---------------------------------------------------------------- A question */
+
+.show__stage--question {
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 1rem;
+}
+.show__head {
+  display: flex;
+  gap: 2.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.show__head h1 {
+  font-size: var(--size-title);
+  letter-spacing: -0.018em;
+  line-height: 1.15;
+}
+/* A long question, more than two lines: a little smaller, before leaving its chart without room. */
+.show__head h1.show__long {
+  font-size: 1.625rem;
+}
+.show__answered {
+  flex: none;
+  color: var(--text-soft);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.show__answered b {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+
+/*
+  The charts are the ones of the summary, without the boxes that are around them there. Twenty sentences do not fit: they go up
+  under their question, that is always seen.
+*/
+.show .tallies {
+  display: block;
+  min-block-size: 0;
+  overflow: hidden auto;
+  border-radius: 0;
+  background: none;
+}
+.show .tally {
+  block-size: 100%;
+  padding: 0;
+  container-type: size;
+}
+.show .tally,
+.show .tally > [class*='tones--'] {
+  display: flex;
+  flex-direction: column;
+}
+.show .tally > :is(.bars:not(.bars--many), .places, [class*='tones--']),
+.show .splits {
+  flex: 1;
+  min-block-size: 0;
+}
+.show :is(.bars:not(.bars--many), .places, .tally__body) {
+  max-inline-size: none;
+}
+/* The lines take the height that there is, up to where they would look loose. */
+.show :is(.bars:not(.bars--many), .places, .splits) {
+  grid-auto-rows: minmax(min-content, 3.75rem);
+  align-content: start;
+}
+.show .bars {
+  column-gap: 1.25rem;
+}
+/* Long answers take half of it, and the space between them says where each one ends. */
+.show .bars:not(.bars--many) {
+  grid-template-columns: fit-content(50%) minmax(4rem, 1fr) auto auto;
+}
+.show .bars:not(.bars--many) tbody tr {
+  padding-block: 0.25rem;
+}
+.show .bars:not(.bars--many) th {
+  line-height: 1.2;
+}
+.show .bars tbody th {
+  column-gap: 1.25rem;
+}
+.show .bars__bar {
+  block-size: 1.5rem;
+}
+.show .bars__image {
+  grid-template-columns: 4rem minmax(0, 1fr);
+}
+.show .bars td:last-child {
+  min-inline-size: 4.5rem;
+  font-size: 1.5rem;
+}
+/* A long list, in two columns. */
+.show .bars--many {
+  --size-body: 1.125rem;
+
+  columns: 2;
+  column-gap: 3rem;
+  font-size: var(--size-body);
+}
+.show .bars--many tr {
+  grid-template-columns: 11rem minmax(0, 1fr) 2rem 3.25rem;
+  gap: 0.75rem;
+  min-block-size: 2.75rem;
+}
+.show .bars--many .bars__bar {
+  block-size: 1.125rem;
+}
+.show .bars--many td:last-child {
+  min-inline-size: 0;
+  font-size: inherit;
+}
+/* From seventeen, in three, and as small as anything can be here. */
+.show .bars--crowded {
+  --size-body: 1rem;
+
+  columns: 3;
+  column-gap: 2rem;
+}
+.show .bars--crowded tr {
+  grid-template-columns: 8.75rem minmax(0, 1fr) 1.375rem 2.75rem;
+  gap: 0.5rem;
+  min-block-size: 2.25rem;
+}
+
+.show .places {
+  grid-template-columns: 2rem fit-content(44%) minmax(4rem, 1fr) auto;
+  column-gap: 1.25rem;
+}
+.show .places thead tr {
+  block-size: 2rem;
+}
+.show .places__line {
+  block-size: 1.5rem;
+}
+.show .places__line circle {
+  r: 0.5625rem;
+}
+
+.show .legend {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  gap: 0.25rem 1.75rem;
+  padding-block-end: 0.75rem;
+  margin: 0;
+  background: var(--surface);
+}
+.show .swatch {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.show .splits tbody th {
+  column-gap: 1.25rem;
+  font-size: 1.125rem;
+}
+.show .splits td {
+  font-size: 1.125rem;
+}
+.show .splits__bar {
+  block-size: 1.625rem;
+}
+/* What each colour is, is already over them. */
+.show .splits thead .swatch {
+  inline-size: 1.25rem;
+}
+
+.show .tally__body {
+  grid-template-columns: 13rem minmax(0, 1fr);
+  gap: 2.5rem;
+}
+.show .figures {
+  font-size: 1.125rem;
+}
+.show .tally__body > .figures {
+  gap: 0.25rem;
+}
+.show .figures__main dd {
+  font-size: 5rem;
+}
+.show .columns {
+  font-size: 1.25rem;
+}
+.show .columns tr {
+  flex: 0 1 7rem;
+}
+.show .columns td {
+  block-size: max(8rem, 100cqb - 3.5rem);
+  padding-block-start: 2rem;
+}
+.show .columns th {
+  padding-block-start: 0.25rem;
+}
+.show .columns__bar {
+  inline-size: calc(100% - 0.75rem);
+  max-inline-size: none;
+}
+.show .columns--joined .columns__bar {
+  inline-size: calc(100% - 0.125rem);
+}
+.show .columns__chart {
+  inline-size: auto;
+  max-inline-size: 35rem;
+}
+.show .columns--groups td {
+  block-size: max(8rem, 100cqb - 7.25rem);
+}
+.show .groups {
+  max-inline-size: none;
+}
+.show .tally__note {
+  font-size: var(--size-small);
+}
+
+/* What arrives is seen arriving, and what is below comes up. */
+@media (prefers-reduced-motion: no-preference) {
+  .show :is(.tallies, .show__waiting) {
+    scroll-behavior: smooth;
+  }
+  .show :is(.bars__bar, .splits__bar) rect,
+  .show .columns__bar {
+    transition:
+      width 0.5s cubic-bezier(0.2, 0, 0, 1),
+      height 0.5s cubic-bezier(0.2, 0, 0, 1),
+      x 0.5s cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+/* ---------------------------------------------------------------- What has been written */
+
+/* A few, and big. The room reads them, so they are not shown until who presents wants. */
+.show__quotes {
+  display: grid;
+  align-content: start;
+}
+.show__quotes li {
+  padding-block: 0.875rem;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.show__quotes li:first-child {
+  padding-block-start: 0.25rem;
+}
+.show__quotes li + li {
+  border-block-start: 1px solid var(--line);
+}
+.show__quotes span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+.show__written {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  min-block-size: 0;
+}
+.show__more {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
+/* ---------------------------------------------------------------- While they answer */
+
+/* The answers there are, without how many have chosen each one, and the code for who has just arrived. */
+.show__waiting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2.5rem;
+  align-items: start;
+  min-block-size: 0;
+  overflow: hidden auto;
+}
+.show__options {
+  display: grid;
+  gap: 0.5rem;
+}
+.show__options li {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.625rem;
+  padding: 0.25rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+/* From nine, in two columns. */
+.show__options--many {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.show__options--many li {
+  min-block-size: 2.25rem;
+  font-size: 1.0625rem;
+}
+.show__state {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  margin-block-end: 0.75rem;
+  color: var(--text-soft);
+  font-size: 1.25rem;
+}
+.show__state .icon {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+.show__state .button {
+  gap: 0.5rem;
+  margin-inline-start: 0.5rem;
+  font-size: var(--size-small);
+}
+.show__ticket {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: center;
+  font-size: 1.125rem;
+}
+.show__ticket .qr__image {
+  inline-size: 15rem;
+  block-size: 15rem;
+}
+.show__ticket b {
+  color: var(--accent-text);
+  letter-spacing: 0.04em;
+}
+
+/* ---------------------------------------------------------------- The controls */
+
+/* Quiet: they are for one person, and the rest are looking at the same screen. */
+.show__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: var(--gutter);
+  border-block-start: 1px solid var(--line-soft);
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+}
+/* The address is always there: somebody always arrives late. */
+.show__where {
+  overflow: hidden;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.show__where b {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+}
+.show__moves,
+.show__controls {
+  display: flex;
+  align-items: center;
+}
+.show__controls {
+  justify-content: end;
+}
+.show__control {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  min-block-size: 2rem;
+  padding: 0 0.375rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.show__control:hover {
+  border-color: var(--field-line);
+  background: var(--surface);
+  color: var(--text);
+}
+.show__control .icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+.show__control[aria-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+.show__place {
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+/* The one that begins it is the only one that is seen as a button. */
+.show__control--main {
+  border-color: transparent;
+  background: var(--brand);
+  color: var(--on-accent);
+  font-size: 1rem;
+  font-weight: var(--weight-semibold);
+}
+.show__control--main:hover {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
+/* The key that does the same. */
+.keycap {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.25rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-soft);
+  font: var(--weight-medium) 0.75rem / 1.1875rem var(--font);
+}
+
+/* ---------------------------------------------------------------- What opens over it: the keys, and the questions */
+
+.show__panel {
+  position: fixed;
+  inset: 0;
+  inline-size: 28rem;
+  max-inline-size: calc(100vw - 2rem);
+  max-block-size: calc(100dvh - 2rem);
+  overflow-y: auto;
+  margin: auto;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1rem;
+  box-shadow: 0 1rem 2rem -0.5rem rgb(26 28 34 / 35%);
+}
+.show__panel::backdrop {
+  background: rgb(26 28 34 / 38%);
+}
+.show__panel--wide {
+  inline-size: 56rem;
+}
+.show__panel-head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-block-end: 0.75rem;
+}
+.show__panel-head h2 {
+  flex: 1;
+  font-size: 1.25rem;
+}
+.show__panel-head .search {
+  flex: 0 1 18rem;
+}
+.show__panel-head .input {
+  font-size: 1rem;
+}
+.keycaps > div {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.25rem;
+}
+.keycaps > div + div {
+  border-block-start: 1px solid var(--line-soft);
+}
+.keycaps dd {
+  display: flex;
+  gap: 0.25rem;
+}
+.keys__more {
+  margin-block: 0.25rem 0.5rem;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+.keycaps .keycap {
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+/* By pages, as in the form, one column after the other. */
+.show__questions {
+  columns: 3;
+  column-gap: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+/* Firefox does not have `break-after: avoid`: the name of a page takes the room of its first question, so it is never alone at the end. */
+.show__questions h3 {
+  margin-block-end: -2.25rem;
+  padding: 0 0.375rem 2.375rem;
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  break-inside: avoid;
+}
+.show__questions section + section {
+  margin-block-start: 0.625rem;
+}
+.show__questions small {
+  display: block;
+  font-size: 0.75rem;
+}
+.show__questions li {
+  break-inside: avoid;
+}
+.show__questions :is(button, li > span) {
+  display: grid;
+  grid-template-columns: 1.375rem minmax(0, 1fr);
+  gap: 0.25rem;
+  align-items: baseline;
+  padding: 0.3125rem 0.375rem;
+  border-radius: var(--radius);
+}
+.show__questions button {
+  inline-size: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.show__questions button:hover {
+  background: var(--hover);
+}
+.show__questions button[aria-current] {
+  background: var(--accent-soft);
+  font-weight: var(--weight-semibold);
+  box-shadow: inset 0.1875rem 0 var(--accent-line);
+}
+.show__questions b {
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-normal);
+}
+/* It could show whose it is: it is not projected. */
+.show__questions li > span {
+  color: var(--text-soft);
+}
+
+@media (forced-colors: active) {
+  .show__questions button[aria-current] {
+    outline: 2px solid Highlight;
+  }
+  .show__control--main {
+    border-color: ButtonText;
+  }
+}

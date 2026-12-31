@@ -40,6 +40,7 @@ import type { Trial } from './fill/filling.ts'
 import { ChangePage, formOf, FormPage, type Opened, TrialPage } from './fill/form-page.tsx'
 import { attempts } from './fill/kept.ts'
 import { takeLink } from './fill/prefilled.ts'
+import type { Presentation } from './present/present-page.tsx'
 import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
 import type * as ManagePages from './manage/pages.ts'
 import type * as OwnPages from './own/pages.ts'
@@ -157,6 +158,18 @@ async function openToChange({ params, request }: LoaderFunctionArgs) {
     if (![404, 409, 410].includes(statusOf(error) ?? 0)) throw error
     throw replace(`/sent/${params.number}`)
   }
+}
+
+/** It is for a room, so without what is around the other pages. If it has never been published, there is nothing to present. */
+async function openPresentation({ params, request }: LoaderFunctionArgs): Promise<Presentation> {
+  const [managed, results] = await Promise.all([
+    getManagedForm(params.slug!, request),
+    getResults(params.slug!, request),
+  ])
+  const { slug } = managed
+  if (slug !== params.slug) throw replace(`/manage/${slug}/present`)
+  if (!results.form) throw replace(`/manage/${slug}`)
+  return { managed, results, form: results.form }
 }
 
 export interface OpenedSettings {
@@ -327,6 +340,13 @@ export const routes: RouteObject[] = [
             loader: ({ params, request }) => openTrial(params.slug!, request),
             shouldRevalidate: () => false,
             Component: TrialPage,
+          },
+          {
+            path: 'manage/:slug/present',
+            loader: openPresentation,
+            // The page asks for the results by itself.
+            shouldRevalidate: () => false,
+            lazy: { Component: page('PresentPage'), ErrorBoundary: ownPage('SignInProblem') },
           },
           {
             path: 'manage/:slug/preview/form/sent',

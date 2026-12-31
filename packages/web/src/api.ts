@@ -131,6 +131,14 @@ export const getSubmission = (slug: string, number: string, request: Request) =>
   )
 export const getResults = (slug: string, request: Request) =>
   getSignedIn<Results>(`${addressOf(slug)}/results`, request)
+export const getResultsAgain = (slug: string) =>
+  get<Results>(`${addressOf(slug)}/results`, AbortSignal.timeout(longestWait))
+/** The ones of a page, while the form is being presented. */
+export const getWrittenAgain = (slug: string, question: string, page: number) =>
+  get<WrittenAnswers>(
+    `${addressOf(slug)}/results/${encodeURIComponent(question)}${writeView({ page })}`,
+    AbortSignal.timeout(longestWait),
+  )
 /** Its page, if it says one that can be. */
 export const getWritten = (slug: string, question: string, request: Request) =>
   getSignedIn<WrittenAnswers>(

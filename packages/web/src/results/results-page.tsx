@@ -1,6 +1,6 @@
 import type { QuestionResults, Results } from '@kforms/api'
 import { type Page, type Question, questionsOf } from '@kforms/core'
-import { useLoaderData } from 'react-router'
+import { Link, useLoaderData } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { NothingYet } from '../manage/nothing-yet.tsx'
 import { Views } from '../manage/views.tsx'
@@ -15,7 +15,7 @@ const text = messages.results
 /** What all the submissions of a form say together. */
 export function ResultsPage() {
   const institution = useInstitution()
-  const { title } = useManagedForm()
+  const { title, slug } = useManagedForm()
   const { total, form, questions } = useLoaderData<Results>()
   const gone = questions.filter(({ isGone }) => isGone)
   return (
@@ -29,6 +29,10 @@ export function ResultsPage() {
             <h2 className="toolbar__title">{text.count(total)}</h2>
             <Views current="summary" />
             <Facts />
+            <Link className="button" to={`/manage/${slug}/present`}>
+              <Icon name="present" />
+              {messages.present.present}
+            </Link>
             <button type="button" className="button" onClick={() => print()}>
               <Icon name="print" />
               {text.print}

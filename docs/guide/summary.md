@@ -40,6 +40,8 @@ Pulsa **Ver las 65**, o el número que ponga. Los más recientes van primero. El
 
 ## Llevarlo a otro sitio
 
+**Presentar** lo proyecta en una clase o una reunión, pregunta por pregunta y con los resultados [según van llegando](presenting.md).
+
 **Imprimir** lo prepara para el papel, o para guardarlo en PDF, sin los botones y sin partir una pregunta entre dos hojas. Para hacer otros cálculos,
 [descarga las respuestas](submissions.md#descargarlas) en una hoja de cálculo.
 

@@ -47,6 +47,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-COM-02 | Código QR que se descarga como imagen | Base |
 | RF-COM-03 | Código para poner el formulario dentro de otra web | Base |
 | RF-COM-06 | Enlaces con respuestas ya puestas, distintos para cada grupo de destinatarios | Base |
+| RF-COM-07 | Modo presentación: el formulario a pantalla completa, con su código QR y su dirección corta, y los resultados al momento | Base |
 
 ## Preguntas
 

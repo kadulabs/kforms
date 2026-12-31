@@ -205,6 +205,10 @@ demás: una página donde alguien ha entrado, en un marco ajeno, permitiría que
 **Un enlace con respuestas (RF-COM-06)** las lleva detrás de `#`, y su formato está en `prefill.ts`, en `core`. El navegador las guarda mientras dure la pestaña, porque para entrar con la cuenta hay que salir de
 la página y volver. Las lee con las comprobaciones de siempre, y lo que no vale para el formulario de ahora se descarta ([D41](decisions.md)).
 
+**Presentarlo (RF-COM-07)** está en `packages/web/src/present`. Usa los mismos resultados que el resumen, que se vuelven a pedir cada dos segundos y medio, o más despacio si el servidor tarda en
+darlos: no hay ninguna conexión que se quede abierta, y si se pierde una petición la siguiente lo arregla. Qué pregunta se ve está en la dirección, así que al recargar se sigue en ella. Lo que la sala no debería
+leer se decide en `present-page.tsx` y en `questions.ts` ([D43](decisions.md)).
+
 ## Rellenar y enviar
 
 1. El navegador pide la versión publicada. El servidor quita lo que la persona no debe ver.
