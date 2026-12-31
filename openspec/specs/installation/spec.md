@@ -187,7 +187,7 @@ Una instalación de prueba no debe (MUST NOT) enviar ningún correo fuera. Los q
 - **WHEN** alguien envía una respuesta
 - **THEN** el aviso se puede leer en `/mail`
 
-#### Scenario: En producción
+#### Scenario: Los correos, en producción
 
 - **WHEN** se abre `/mail` en una de producción
 - **THEN** es una página que no existe
