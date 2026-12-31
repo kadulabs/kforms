@@ -20,8 +20,8 @@ correo a otra persona para que responda ella: contaría como si fueras tú. Para
 
 **Si el formulario está dentro de otra web,** lo que respondes lo recibe la universidad cuyo nombre sale arriba, y no la web en la que estás. **Abrir en otra pestaña** te lleva a él solo.
 
-**Si es un cuestionario,** cada pregunta dice cuántos puntos vale, y al principio pone si verás tu nota. La lees al enviar. Si no has entrado con tu cuenta, sólo sale esa vez: imprime la página si la quieres guardar.
-Con «Por corregir» están las preguntas que tiene que leer una persona, y sus puntos todavía no se han sumado.
+**Si es un cuestionario,** cada pregunta dice cuántos puntos vale, y al principio pone si verás tu nota, y si es al enviar o más adelante. Si no has entrado con tu cuenta, sólo sale al enviar: imprime la página si la quieres guardar.
+Con «Por corregir» están las preguntas que tiene que leer una persona, y sus puntos todavía no se han sumado. [Cuando estén](#si-es-un-cuestionario), lo ves en **Mis envíos**.
 
 **Si es para practicar,** lo dice al principio, y debajo de cada pregunta hay un botón **Comprobar**. Si no has acertado, puedes cambiarla y comprobarla otra vez, o pulsar **Ver la correcta**. Cuenta lo que envíes
 al final. Nadie sabe cuántas veces lo has intentado.
@@ -101,7 +101,7 @@ Si respondiste con tu cuenta, lo tienes en **Mis envíos**. Se llega desde la p�
 ![La página Mis envíos: una tabla con el formulario, el número y la fecha de cada envío](../images/own-submissions.png)
 
 Pulsa **Ver**, o cualquier parte de la fila, para leer tus respuestas, imprimirlas o descargar los ficheros que adjuntaste. Siguen ahí aunque el formulario se haya cerrado o tenga ahora otras preguntas:
-lees las que respondiste tú. En un cuestionario está también tu nota, si se puede ver.
+lees las que respondiste tú.
 
 Sólo ves los tuyos, y nadie más los ve desde ahí. A quien creó el formulario le llegan tus respuestas en su propia página.
 
@@ -113,6 +113,18 @@ Sólo ves los tuyos, y nadie más los ve desde ahí. A quien creó el formulario
 | Quien creó el formulario lo ha eliminado | Ya no está en ningún sitio. Si tienes dudas, pregúntaselo |
 
 Si el ordenador no es tuyo, pulsa **Salir** al terminar.
+
+### Si es un cuestionario
+
+Al lado de cada uno pone cómo está tu nota:
+
+| Si pone | Qué quiere decir |
+|---|---|
+| **Ya está tu nota** | Pulsa **Ver** para leerla. Si quien lo ha corregido ha escrito comentarios, están ahí |
+| **Falta corregir una parte** | Hay preguntas que tiene que leer una persona. Lo que lees es tu nota por ahora |
+| **Tu nota todavía no se ha publicado** | Vuelve más adelante. No se avisa por correo |
+
+Si no pone nada, es un cuestionario en el que no se ve la nota. Pregúntasela a quien lo creó.
 
 ## Cambiar lo que enviaste
 

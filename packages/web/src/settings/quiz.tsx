@@ -9,7 +9,7 @@ const text = messages.settings.quiz
 /** What who answers a questionnaire knows of its score. */
 export function Quiz() {
   const form = useManagedForm()
-  const { told, isPractice } = form
+  const { told, isToldLater, isPractice, needsAccount, isAnonymous } = form
   const { status, set } = useSettings()
   const whyNot = whyNoPractice(form)
   return (
@@ -22,7 +22,21 @@ export function Quiz() {
         value={told}
         onChange={(chosen) => void set({ told: chosen })}
       />
-      <p className="prop__help">{told === 'nothing' ? text.untold : text.byPerson}</p>
+      {told === 'nothing' ? (
+        <p className="prop__help">{text.untold}</p>
+      ) : (
+        <PickProperty
+          id="told-when"
+          label={text.when.label}
+          names={text.when.names}
+          descriptions={text.when.descriptions}
+          value={isToldLater ? 'later' : 'sent'}
+          onChange={(chosen) => void set({ isToldLater: chosen === 'later' })}
+        />
+      )}
+      {told !== 'nothing' && isToldLater && !(needsAccount && !isAnonymous) && (
+        <p className="notice notice--changed">{needsAccount ? text.when.anonymous : text.when.noAccount}</p>
+      )}
       <CheckProperty
         label={text.practice.name}
         help={text.practice.help}

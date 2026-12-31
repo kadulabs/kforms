@@ -4,6 +4,13 @@ import { PublishedForm, Term } from './form.ts'
 import { Submission } from './submission.ts'
 import { WrittenForm } from './written-form.ts'
 
+/** What somebody knows of the score of what it has sent. */
+export const OwnScore = Type.Enum(['ready', 'partly', 'waiting'], {
+  description:
+    'All of it, only what does not have to be corrected by a person, or nothing until somebody publishes it',
+})
+export type OwnScore = Static<typeof OwnScore>
+
 const Own = Type.Object({
   number: Type.String(),
   submittedAt: Type.String({ format: 'date-time' }),
@@ -11,6 +18,8 @@ const Own = Type.Object({
     description: 'Whether it can be changed: the form does not let it, it can be done now, or not any more',
   }),
   closesAt: Type.Optional(Term.properties.closesAt),
+  /** Nothing if it has none, or if it is never told. */
+  scoreState: Type.Optional(OwnScore),
 })
 
 /** What somebody has sent with its account, in the list of all of them. */
@@ -39,6 +48,10 @@ export const AnsweredForm = Type.Object({
   /** With what it can know of the right answers, if it has a score. */
   form: WrittenForm,
   score: Type.Optional(Score),
+  comment: Type.Optional(Type.String({ description: 'What who has corrected it says' })),
+  comments: Type.Optional(
+    Type.Record(Type.String(), Type.String(), { description: 'The same, of each question' }),
+  ),
   answers,
   language,
 })

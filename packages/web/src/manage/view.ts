@@ -1,5 +1,8 @@
 import { byChange, byDate, byScore, type SubmissionQuery } from '@kforms/api'
 
+type Pile = NonNullable<SubmissionQuery['pile']>
+const piles: Pile[] = ['pending', 'corrected', 'unreleased', 'released']
+
 /** What is being seen of the submissions. It is in the address, so that going back works, and it can be kept. */
 export interface View extends Omit<SubmissionQuery, 'pile'> {
   pile?: SubmissionQuery['pile'] | undefined
@@ -14,11 +17,12 @@ export function readView(params: URLSearchParams): View {
     ...(search && { search: search.slice(0, longestSearch) }),
     ...(sort && sort !== byDate && { sort: sort.slice(0, 64) }),
     ...((order === 'asc' || order === 'desc') && { order }),
-    ...((pile === 'pending' || pile === 'corrected') && { pile }),
+    ...(isPile(pile) && { pile }),
     ...(Number.isSafeInteger(page) && page > 1 && page < 2 ** 31 && { page }),
   }
 }
 export const longestSearch = 200
+const isPile = (value: string | null): value is Pile => piles.some((pile) => pile === value)
 
 /** With its `?`, or nothing if it is what is seen at the beginning. */
 export function writeView({ search, sort, order, pile, page }: View): string {

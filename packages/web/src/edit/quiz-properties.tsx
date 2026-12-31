@@ -57,12 +57,12 @@ export function QuizProperties() {
 /** What who answers sees then, that is not in the form. */
 function AtTheEnd() {
   const form = useManagedForm()
-  const { slug, told } = form
+  const { slug, told, isToldLater } = form
   return (
     <div className="prop">
       <h3 className="question__label">{text.atTheEnd}</h3>
       <p>
-        {text.told[told]}
+        {text.told(told, isToldLater)}
         {isToPractise(form) && ` ${text.practice}`}
       </p>
       <Link className="link-button points__link" to={`/manage/${slug}/settings#quiz`}>

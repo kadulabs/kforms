@@ -11,6 +11,7 @@ formulario. Decide quién entra la persona de la que es: quien lo creó, o [a qu
 |---|---|---|---|
 | Leer las respuestas, su resumen y descargarlas | Sí | Sí | Sí |
 | Si es un cuestionario, [corregirlo](correcting.md) | Sí | Sí | Sí |
+| Y [publicar las notas](correcting.md#publicar-las-notas) | No | Sí | Sí |
 | Cambiar el formulario, sus ajustes, publicarlo y compartirlo | No | Sí | Sí |
 | Recibir un aviso cuando lleguen respuestas | Lo elige cada persona | Lo elige cada persona | Lo elige para cualquiera |
 | Decidir quién entra | No | No | Sí |

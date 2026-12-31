@@ -1,87 +1,16 @@
-import { expect, type Page, test } from '@playwright/test'
-import { randomUUID } from 'node:crypto'
-import { type Form, newForm } from '../packages/core/src/index.ts'
+import { expect, test } from '@playwright/test'
 import { expectAccessible } from './accessible.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
-import { openAs } from './sign-in.ts'
-
-const guide = 'Un punto por el agua y otro por avisar'
-const burns = (): Form => ({
-  ...newForm(aTitle()),
-  quiz: true,
-  pages: [
-    {
-      id: 'page',
-      title: 'Las quemaduras',
-      blocks: [
-        {
-          id: 'block',
-          questions: [
-            {
-              id: 'first',
-              type: 'choice',
-              label: '¿Qué va primero?',
-              options: [
-                { id: 'water', label: 'El agua' },
-                { id: 'cream', label: 'La crema' },
-              ],
-              points: 1,
-              answerKey: { right: ['water'], messages: { cream: 'La crema guarda el calor' } },
-            },
-            {
-              id: 'burn',
-              type: 'text',
-              label: 'Alguien se quema',
-              multiline: true,
-              points: 2,
-              answerKey: { guide },
-            },
-          ],
-        },
-      ],
-    },
-  ],
-})
-
-/** With an answer for each text, the last one first. Only the ones that say «agua» have the first question right. */
-async function receive(page: Page, texts: string[]) {
-  await openAs(page, 'ines', '/manage')
-  const slug = await createForm(page, burns())
-  const headers = origin(page)
-  const published = await page.request.post(`/api/manage/forms/${slug}/versions`, {
-    headers,
-    data: { revision: 1 },
-  })
-  expect(published.status()).toBe(201)
-  for (const burn of texts) {
-    const first = { option: burn.includes('agua') ? 'water' : 'cream' }
-    // oxlint-disable-next-line no-await-in-loop -- One after another: their order is what is seen.
-    const sent = await page.request.post(`/api/forms/${slug}/submissions`, {
-      headers: { ...headers, 'x-forwarded-for': '198.51.125.1' },
-      data: { version: 1, key: randomUUID(), answers: { first, burn } },
-    })
-    expect(sent.status()).toBe(201)
-  }
-  await page.goto(`/manage/${slug}`)
-  return slug
-}
-
-const pointsOf = (page: Page, question: string) =>
-  page.getByRole('textbox', { name: `Puntos de «${question}»` })
-const scoreIn = (page: Page) => page.getByRole('group', { name: 'La nota' })
-/** In the order in which they are seen, that begins in 0. */
-const open = async (page: Page, index: number) => {
-  await page
-    .getByRole('link', { name: /^\w{4}-\w{4}$/ })
-    .nth(index)
-    .click()
-  await expect(scoreIn(page)).toBeVisible()
-}
+import { guide, openOne as open, pointsOf, receive, scoreIn } from './corrected.ts'
 
 test('to correct what a person has to read, one submission after another', async ({ page, isMobile }) => {
   const slug = await receive(page, ['Pondría crema', 'Pondría agua', 'No lo sé'])
   const piles = page.getByRole('navigation', { name: 'Qué respuestas se ven' })
-  await expect(piles.getByRole('link')).toHaveText(['3Todas', '3Por corregir', '0Corregidas'])
+  await expect(piles.getByRole('link')).toHaveText([
+    '3Todas',
+    '3Por corregir',
+    '0Sin publicar',
+    '0Publicadas',
+  ])
   await expect(page.getByRole('cell', { name: 'Falta 1' })).toHaveCount(3)
   await expectAccessible(page)
 
@@ -115,7 +44,12 @@ test('to correct what a person has to read, one submission after another', async
   await expect(scoreIn(page)).toContainText('No queda ninguna por corregir.')
 
   await page.getByRole('link', { name: 'Volver a las respuestas' }).click()
-  await expect(piles.getByRole('link')).toHaveText(['3Todas', '0Por corregir', '3Corregidas'])
+  await expect(piles.getByRole('link')).toHaveText([
+    '3Todas',
+    '0Por corregir',
+    '3Sin publicar',
+    '0Publicadas',
+  ])
   await expect(page.locator('.table__score')).toHaveText(['0', '2,5', '2'])
   await piles.getByRole('link', { name: 'Por corregir' }).click()
   await expect(page.getByRole('heading', { name: 'No queda ninguna por corregir' })).toBeVisible()

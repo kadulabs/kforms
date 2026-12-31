@@ -90,6 +90,7 @@ export const eu: Words = {
       total: (points) => `${points} guztira.`,
       each: 'Galdera bakoitzak bere puntuak ditu idatzita.',
       onSending: 'Bidaltzean zurea ikusiko duzu.',
+      later: 'Zurea geroago argitaratuko da.',
       atTheEnd: 'Amaieran bidaltzen duzunak balio du.',
     },
     requiredNoteStart: '',
@@ -383,6 +384,10 @@ export const eu: Words = {
     right: 'Erantzun zuzena:',
     rights: 'Erantzun zuzenak:',
     keep: 'Inprimatu orri hau zure nota gorde nahi baduzu: hemendik irtetean ezin izango duzu berriro ikusi.',
+    later: 'Zure nota geroago argitaratuko da.',
+    waiting: 'Zure nota oraindik ez da argitaratu.',
+    readThere: 'eta bertan irakurri ahal izango duzu zure nota.',
+    comment: 'Iruzkina',
   },
   practice: {
     note: 'Praktikatzeko galdetegia da: erantzun bakoitza egiaztatu eta alda dezakezu, bidali aurretik.',

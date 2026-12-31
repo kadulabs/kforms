@@ -1,41 +1,15 @@
 import type { ManagedSubmission, SubmissionTable } from '@kforms/api'
-import { type Form, questionsOf } from '@kforms/core'
+import { questionsOf } from '@kforms/core'
 import { randomUUID } from 'node:crypto'
-import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
 import { keepPerson } from '../src/people.ts'
 import { publishForm } from '../src/publishing.ts'
 import { createDatabase } from './database.ts'
+import { answers, quiz } from './lab.ts'
 import { headersOf, ines, lorena, marcos, startApp } from './start-app.ts'
 
 // What a person says of what others have answered to a questionnaire: its points, and a comment.
-
-const file = new URL('../../../examples/seguridad-laboratorio.json', import.meta.url)
-const example = JSON.parse(readFileSync(file, 'utf8')) as Form
-/** Without the one that asks for a file, there is only one that a person corrects: `burn`, that is worth 1 point of the 9. */
-const quiz: Form = {
-  ...example,
-  pages: example.pages.map((page) => ({
-    ...page,
-    blocks: page.blocks.map((block) => ({
-      ...block,
-      questions: block.questions.filter(({ type }) => type !== 'file'),
-    })),
-  })),
-}
-/** They have 2 of the 8 points of the others. */
-const answers = {
-  labs: { option: 'a' },
-  spill: { option: 'water' },
-  wear: [{ option: 'coat' }],
-  drink: true,
-  sheet: 'La etiqueta',
-  acid: 5,
-  bins: { glass: 'dirty', gloves: 'dirty', solvent: 'liquid' },
-  alarm: ['meet', 'stop', 'gas', 'leave'],
-  burn: 'Llamar',
-}
 
 let created: Awaited<ReturnType<typeof createDatabase>>
 let database: Database
@@ -157,28 +131,27 @@ describe('to correct an answer', () => {
     expect((await app.inject({ url, method: 'PUT', headers, payload: change })).statusCode).toBe(200)
     expect(Object.keys((await read(number)).marks!)).toEqual(['spill'])
   })
-
-  test('nobody who answers knows it yet', async () => {
-    await database.query(`update forms set needs_account = true, told = 'everything'`)
-    const headers = await headersOf(database, lorena)
-    const payload = { version: 1, key: randomUUID(), answers, isAnonymous: false }
-    const sent = await app.inject({ url: '/api/forms/lab/submissions', method: 'POST', headers, payload })
-    const { number } = sent.json<{ number: string }>()
-    await mark(number, 'spill', { points: 1, comment: 'Vale' })
-    const own = (await app.inject({ url: `/api/submissions/${number}`, headers })).json<object>()
-    expect(own).toMatchObject({ score: { points: 2, of: 8, pending: { questions: 1 } } })
-    expect(JSON.stringify(own)).not.toContain('Vale')
-  })
 })
 
 describe('what is still to be corrected', () => {
   test('is in a pile of its own, that can be looked for', async () => {
+    await database.query(`update forms set told = 'nothing'`)
     const [first, second, third] = [await send(), await send({ burn: 'Con agua fría' }), await send()]
     await mark(second, 'burn', { points: 1 })
-    expect(await table()).toMatchObject({ hasScores: true, piles: { pending: 2, corrected: 1 }, found: 3 })
-    expect(await table('?pile=corrected')).toMatchObject({ piles: { pending: 2, corrected: 1 }, found: 1 })
+    expect(await table()).toMatchObject({
+      hasScores: true,
+      piles: { all: 3, pending: 2, corrected: 1 },
+      found: 3,
+    })
+    expect(await table('?pile=corrected')).toMatchObject({
+      piles: { all: 3, pending: 2, corrected: 1 },
+      found: 1,
+    })
     expect(await numbersIn('?pile=pending')).toEqual([third, first])
-    expect(await table('?search=fria')).toMatchObject({ piles: { pending: 0, corrected: 1 }, found: 1 })
+    expect(await table('?search=fria')).toMatchObject({
+      piles: { all: 1, pending: 0, corrected: 1 },
+      found: 1,
+    })
     expect((await ask('/submissions.json?pile=corrected', ines)).body).toMatchObject({
       submissions: [{ number: second }],
     })

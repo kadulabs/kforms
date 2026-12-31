@@ -76,6 +76,7 @@ describe('to create a form', () => {
         isOnce: false,
         isQuiz: false,
         told: 'marks',
+        isToldLater: false,
         isPractice: false,
         allowsChanges: false,
         offersAnother: false,

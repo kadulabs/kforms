@@ -1,4 +1,5 @@
 import type { FormState } from '@kforms/api'
+import type { Told } from '@kforms/core'
 import { es as ofResults } from './results/words/es.ts'
 import { es } from './words/es.ts'
 
@@ -20,6 +21,13 @@ const written = (total: number) => total.toLocaleString('es-ES')
 const quoted = (said: string) => `«${said}»${/[.!?…]$/.test(said) ? '' : '.'}`
 const ofPeople = (people: number) => `Grupo de ${people === 1 ? '1 persona' : `${written(people)} personas`}.`
 /** «0,5 puntos», with two decimals at most. */
+/** What who answers a questionnaire sees of its score. */
+const whatIsTold: Record<Exclude<Told, 'nothing'>, string> = {
+  score: 'su nota',
+  marks: 'su nota y sus aciertos',
+  everything: 'su nota, sus aciertos y las respuestas correctas',
+}
+
 const ofPoints = (points: number) => {
   const text = points.toLocaleString('es-ES', { maximumFractionDigits: 2 })
   return es.fill.points(text, text === '1')
@@ -72,7 +80,7 @@ export const messages = {
       form: 'Formulario',
       number: 'Número',
       when: 'Enviado',
-      changes: 'Cambios',
+      state: 'Estado',
       actions: 'Qué puedes hacer',
     },
     sent: 'Enviado: ',
@@ -81,6 +89,11 @@ export const messages = {
       open: 'Se puede cambiar',
       over: 'Ya no se puede cambiar',
       until: (when: string) => `Se puede cambiar hasta ${when}`,
+    },
+    score: {
+      ready: 'Ya está tu nota',
+      partly: 'Falta corregir una parte',
+      waiting: 'Tu nota todavía no se ha publicado',
     },
     see: 'Ver',
     changeWhat: (title: string, number: string) => `Cambiar ${title}, ${number}`,
@@ -479,16 +492,28 @@ export const messages = {
     state: 'Estado',
     missing: (questions: number) => (questions === 1 ? 'Falta 1' : `Faltan ${questions}`),
     corrected: 'Corregida',
+    unreleased: 'Sin publicar',
+    released: 'Publicada',
     piles: {
       label: 'Qué respuestas se ven',
       all: 'Todas',
       pending: 'Por corregir',
       corrected: (total: number) => (total === 1 ? 'Corregida' : 'Corregidas'),
+      unreleased: 'Sin publicar',
+      released: (total: number) => (total === 1 ? 'Publicada' : 'Publicadas'),
       none: {
         pending: { title: 'No queda ninguna por corregir', detail: 'Las que lleguen saldrán aquí.' },
         corrected: {
           title: 'Todavía no hay ninguna corregida',
           detail: 'A todas les falta alguna pregunta que tiene que leer una persona.',
+        },
+        unreleased: {
+          title: 'No hay ninguna nota sin publicar',
+          detail: 'Aquí salen las que ya están corregidas y todavía no ve quien respondió.',
+        },
+        released: {
+          title: 'Todavía no hay ninguna nota publicada',
+          detail: 'Quien ha respondido la verá cuando la publiques.',
         },
       },
       seeAll: 'Ver todas',
@@ -642,7 +667,57 @@ export const messages = {
     toAnswer: (question: string) => `a «${question}»`,
     commentOn: (question: string) => `Comentario a «${question}»`,
     overall: 'Comentario de todo el cuestionario',
-    overallHelp: 'Todavía no lo ve quien ha respondido, ni los puntos que cambies aquí.',
+    overallHelp: {
+      released: 'Quien ha respondido lo lee encima de sus respuestas, con su nota.',
+      unreleased: 'Quien ha respondido lo leerá encima de sus respuestas, cuando se publique su nota.',
+      /** Its score is never told. */
+      never:
+        'Sólo lo lee quien ve las respuestas. En «Ajustes» está puesto que quien responde no vea su nota.',
+    },
+    isReleased: 'Su nota está publicada: verá en el momento lo que cambies aquí.',
+  },
+  /** To publish the scores of a questionnaire, or to hide them. */
+  release: {
+    /** Of all the ones that can be. */
+    publishAll: 'Publicar las notas',
+    hideAll: 'Ocultar las notas',
+    publish: {
+      ask: (total: number) =>
+        total === 1 ? '¿Publicar su nota?' : `¿Publicar ${total.toLocaleString('es-ES')} notas?`,
+      action: (total: number) =>
+        total === 1 ? 'Publicar su nota' : `Publicar ${total.toLocaleString('es-ES')} notas`,
+      detail: (total: number, told: Told) =>
+        `${total === 1 ? 'Quien ha respondido' : 'Cada persona'} verá ${told === 'nothing' ? 'su nota' : whatIsTold[told]}, y tus comentarios.`,
+      pending: (total: number) =>
+        total === 1
+          ? 'La que falta por corregir no se publica.'
+          : `Las ${total.toLocaleString('es-ES')} que faltan por corregir no se publican.`,
+      done: (total: number) =>
+        total === 1 ? 'Nota publicada.' : `${total.toLocaleString('es-ES')} notas publicadas.`,
+    },
+    hide: {
+      ask: (total: number) =>
+        total === 1 ? '¿Ocultar su nota?' : `¿Ocultar ${total.toLocaleString('es-ES')} notas?`,
+      action: (total: number) =>
+        total === 1 ? 'Ocultar su nota' : `Ocultar ${total.toLocaleString('es-ES')} notas`,
+      detail: (total: number) =>
+        total === 1
+          ? 'Dejará de verla, aunque puede que ya la haya leído. No le avisamos, y puedes volver a publicarla.'
+          : 'Dejarán de verlas, aunque puede que ya las hayan leído. No avisamos a nadie, y puedes volver a publicarlas.',
+      done: (total: number) =>
+        total === 1 ? 'Nota ocultada.' : `${total.toLocaleString('es-ES')} notas ocultadas.`,
+    },
+    found: (search: string, total: number) =>
+      total === 1 ? `Es la que contiene «${search}».` : `Son las que contienen «${search}».`,
+    pick: {
+      with: 'Con las elegidas',
+      all: 'Elegir todas las que se ven',
+      one: (number: string) => `Elegir la respuesta ${number}`,
+      total: (total: number) => `${total.toLocaleString('es-ES')} ${total === 1 ? 'elegida' : 'elegidas'}`,
+      /** Followed by which ones they are. */
+      others: (total: number) => `Elegir las ${total.toLocaleString('es-ES')}`,
+      unreleased: 'sin publicar',
+    },
   },
   submission: {
     title: (number: string) => `Respuesta ${number}`,
@@ -1642,12 +1717,10 @@ export const messages = {
         `Responden sólo las personas y grupos de la lista${isOnce ? ', una vez' : ''}. ${isAnonymous ? 'Las respuestas son anónimas.' : 'Se guarda quién es.'}`,
       emptyList: 'La lista está vacía: ahora no puede responder nadie.',
       quiz: (points: number) => `Es un cuestionario de ${ofPoints(points)}.`,
-      told: {
-        nothing: 'Al enviar, no ve su nota.',
-        score: 'Al enviar, ve su nota.',
-        marks: 'Al enviar, ve su nota y sus aciertos.',
-        everything: 'Al enviar, ve su nota, sus aciertos y las respuestas correctas.',
-      },
+      told: (told: Told, isLater: boolean) =>
+        told === 'nothing'
+          ? 'No ve su nota.'
+          : `${isLater ? 'Cuando publiques las notas' : 'Al enviar'}, ve ${whatIsTold[told]}.`,
       practice: 'Es para practicar: puede comprobar cada respuesta antes de enviar.',
       listed: 'Sale en la página de inicio.',
       notListed: 'No sale en la página de inicio.',
@@ -1687,14 +1760,15 @@ export const messages = {
       anonymousLater: 'No se guarda quién responde. Las que tenían nombre lo conservan',
       changes: 'Se puede cambiar lo enviado',
       changesDetail: 'Mientras el formulario reciba respuestas',
+      changesUntilScore: 'Mientras el formulario reciba respuestas y no se publique su nota',
       noChanges: 'Con respuestas anónimas no se puede: no se sabe cuál es de cada persona',
       noChangesInTime: 'Con un tiempo máximo no se puede: se podría seguir después',
-      noChangesWithScore: 'En un cuestionario no se puede si se ve la nota',
+      noChangesWithScore: 'En un cuestionario no se puede si se ve la nota al enviar',
     },
     /** What who answers knows of its score. */
     quiz: {
       title: 'Cuestionario',
-      told: 'Qué ve quien responde, al enviar',
+      told: 'Qué ve quien responde',
       names: {
         nothing: 'Nada',
         score: 'Su nota',
@@ -1708,11 +1782,22 @@ export const messages = {
         everything: 'También las respuestas correctas y las explicaciones',
       },
       untold: 'Sí ve cuántos puntos vale cada pregunta.',
-      byPerson: 'Lo que corrige una persona sale como «Por corregir».',
+      when: {
+        label: 'Cuándo lo ve',
+        names: { sent: 'Al enviar', later: 'Cuando publiques las notas' },
+        descriptions: {
+          sent: 'Lo que corrige una persona, cuando publiques su nota',
+          later: 'En «Respuestas», todas a la vez o una a una',
+        },
+        noAccount:
+          'Sólo podrá leer su nota quien haya respondido con su cuenta. Pídela en «Quién puede responder».',
+        anonymous: 'Con respuestas anónimas nadie podrá leer su nota: no se sabe cuál es de cada persona.',
+      },
       practice: {
         name: 'Modo práctica',
         help: 'Puede comprobar cada pregunta y cambiarla antes de enviar',
         notAll: 'Sólo si ve «Todo»',
+        notLater: 'Sólo si lo ve al enviar',
         notInTime: 'Con tiempo máximo no se puede',
         note: 'Se ven las respuestas correctas y las explicaciones antes de enviar. Sirve para aprender, no para examinar.',
       },
@@ -2277,12 +2362,10 @@ export const messages = {
       given: (total: number) => `Puesto. ${ofPoints(total)} en total.`,
       nothing: 'Todavía no hay ninguna pregunta que pueda tener puntos.',
       atTheEnd: 'Al terminar',
-      told: {
-        nothing: 'Quien responde no ve su nota.',
-        score: 'Quien responde ve su nota.',
-        marks: 'Quien responde ve su nota y sus aciertos.',
-        everything: 'Quien responde ve su nota, sus aciertos y las respuestas correctas.',
-      },
+      told: (told: Told, isLater: boolean) =>
+        told === 'nothing'
+          ? 'Quien responde no ve su nota.'
+          : `Quien responde ve ${whatIsTold[told]}${isLater ? ', cuando publiques las notas' : ''}.`,
       practice: 'Es para practicar: puede comprobar cada una antes de enviar.',
       changeTold: 'Cambiarlo en Ajustes',
       missing: { marked: 'Falta marcar la correcta', written: 'Falta escribir la correcta' },

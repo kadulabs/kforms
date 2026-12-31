@@ -87,7 +87,7 @@ function Who() {
             />
             <CheckProperty
               label={who.changes}
-              help={who.changesDetail}
+              help={form.isQuiz && form.told !== 'nothing' ? who.changesUntilScore : who.changesDetail}
               whyNot={whyNoChanges(form)}
               isChecked={allowsChanges}
               onChange={(isChecked) => void set({ allowsChanges: isChecked })}
@@ -99,11 +99,11 @@ function Who() {
   )
 }
 
-function whyNoChanges({ isAnonymous, timeLimit, isQuiz, told }: ManagedForm) {
+function whyNoChanges({ isAnonymous, timeLimit, isQuiz, told, isToldLater }: ManagedForm) {
   const { who } = text
   if (isAnonymous) return who.noChanges
   if (timeLimit) return who.noChangesInTime
-  return isQuiz && told !== 'nothing' ? who.noChangesWithScore : undefined
+  return isQuiz && told !== 'nothing' && !isToldLater ? who.noChangesWithScore : undefined
 }
 
 function InHomePage() {

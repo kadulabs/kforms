@@ -104,6 +104,8 @@ en [su formato](form-format.md).
   ([D61](decisions.md)).
 - **Lo que corrige una persona** va aparte de lo respondido, en `marks`: los puntos de una pregunta, quién los ha puesto y un comentario (RF-CUE-06). `scoreOf` los recibe y cuentan en lugar de los que tendría sola. Si quien respondió cambia una respuesta,
   lo que se había dicho de ella se borra ([D62](decisions.md)).
+- **Publicar una nota** es una marca en cada envío (RF-CUE-07). `releaseOf` dice si quien lo envió ya la conoce, y `knownOf` es el único sitio donde se decide qué se le manda: los puntos y los comentarios de una persona no salen hasta entonces.
+  `released_at` apunta la primera vez, y desde ahí ese envío ya no se cambia, aunque la nota se oculte ([D63](decisions.md)).
 - **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
   ellas se hacen deshacer, rehacer y el guardado automático.
 

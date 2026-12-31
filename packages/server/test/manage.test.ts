@@ -69,6 +69,7 @@ describe('the forms of a person', () => {
         offersAnother: false,
         sendsCopy: false,
         told: 'marks',
+        isToldLater: false,
         isPractice: false,
         isLimited: false,
         allowed: 0,

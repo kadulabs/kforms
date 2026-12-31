@@ -87,6 +87,8 @@ export const es = {
       /** It is not the same for everybody. */
       each: 'Cada pregunta dice sus puntos.',
       onSending: 'Al enviar ves la tuya.',
+      /** When somebody publishes the scores. */
+      later: 'La tuya se publica más adelante.',
       /** To practise: what is checked before does not count. */
       atTheEnd: 'Cuenta lo que envíes al final.',
     },
@@ -393,6 +395,13 @@ export const es = {
     right: 'Correcta:',
     rights: 'Correctas:',
     keep: 'Imprime esta página si quieres guardar tu nota: cuando salgas no la podrás volver a ver.',
+    /** When it has just been sent, and then in the page of what was sent. */
+    later: 'Tu nota se publicará más adelante.',
+    waiting: 'Tu nota todavía no se ha publicado.',
+    /** After «You have it in “My submissions”,». */
+    readThere: 'y ahí podrás leer tu nota.',
+    /** What who has corrected it says. */
+    comment: 'Comentario',
   },
   /** To try each answer before sending them. */
   practice: {

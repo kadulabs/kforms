@@ -3,16 +3,15 @@
 En un [cuestionario](quizzes.md), casi todo se corrige solo. Lo que se escribe con varias líneas y los ficheros los tiene que mirar una persona, y también los textos cortos si lo has elegido así. Lo puede hacer
 cualquiera que [vea las respuestas](people.md#qué-puede-hacer-cada-persona).
 
-> [!NOTE]
-> Quien ha respondido todavía no ve los puntos ni los comentarios que pones a mano: lee que esas preguntas están «Por corregir».
+Mientras corriges, quien ha respondido no ve ni los puntos ni los comentarios que pones. Los ve cuando [publicas su nota](#publicar-las-notas).
 
 ## Ver qué falta
 
 En **Respuestas**, la tabla tiene dos columnas más: la **Nota**, y el **Estado**, que dice cuántas preguntas faltan por corregir. Mientras falte alguna, la nota está en gris, porque es por ahora.
 
-![Las respuestas de un cuestionario: arriba, cuántas hay, cuántas faltan por corregir y cuántas están corregidas; en la tabla, la nota de cada persona y lo que le falta](../images/quiz-submissions.png)
+![Las respuestas de un cuestionario: arriba, cuántas hay, cuántas faltan por corregir, y cuántas tienen la nota sin publicar o publicada; en la tabla, la nota de cada persona y lo que le falta](../images/quiz-submissions.png)
 
-- **Arriba** está cuántas hay por corregir y cuántas corregidas. Pulsa un número para ver sólo ésas.
+- **Arriba** está cuántas hay por corregir, cuántas están corregidas con la nota sin publicar, y cuántas publicadas. Pulsa un número para ver sólo ésas.
 - **Delante de cada respuesta** hay un dibujo: si está acertada, en parte, no acertada o por corregir.
 - **Pulsa «Nota»** para ordenarlas, primero las más altas. Si no todas las personas han respondido las mismas preguntas, se ordenan por la parte de los puntos que tiene cada una.
 
@@ -36,6 +35,30 @@ Si escribiste **Qué mirar al corregirla** en la pregunta, lo lees debajo de la 
 **Con el teclado** se va más deprisa: escribe los puntos y pulsa **Intro** para ir a los siguientes, o **Mayús**+**Intro** para volver. Después de los últimos, **Intro** dos veces abre la
 siguiente por corregir, con el cursor ya en su sitio.
 
+## Publicar las notas
+
+Cuando se publica su nota, quien respondió ve lo que hayas elegido en [Qué ve quien responde](quizzes.md#qué-ve-quien-responde), con los puntos que has puesto a mano, y los comentarios. Lo puede hacer quien [edita el
+formulario](people.md#qué-puede-hacer-cada-persona). Quien sólo ve las respuestas corrige, y no publica.
+
+- **Todas a la vez.** En **Respuestas**, pulsa **Publicar las notas**. Las que faltan por corregir se quedan como están: podrás publicarlas después. Si has buscado algo, sólo se publican las que has encontrado.
+- **Algunas.** Marca su casilla en la tabla y pulsa **Publicar … notas**, abajo.
+- **La de una persona.** Abre su respuesta y pulsa **Publicar su nota**, abajo.
+
+![La tabla con las casillas de dos personas marcadas; abajo, «2 elegidas» y los botones para elegir todas las que están sin publicar, cancelar y publicar 2 notas](../images/release-scores.png)
+
+Antes de hacerlo te dice cuántas son y qué va a ver cada persona.
+
+Quien respondió la lee en [Mis envíos](answering.md#volver-a-leer-lo-que-enviaste), donde pone **Ya está tu nota**. No sale ningún aviso por correo: díselo tú. Los comentarios no llevan el nombre de quien ha corregido.
+
+> [!IMPORTANT]
+> Sólo la puede leer quien respondió con su cuenta. Si va a corregir una persona, [pide la cuenta](settings.md#quién-puede-responder) y no hagas anónimas las respuestas.
+
+**Después de publicarla** puedes seguir cambiando los puntos y los comentarios: esa persona lo ve en el momento. Lo dice una franja encima de la respuesta.
+
+**Si te has equivocado,** pulsa **Ocultar su nota** en la respuesta, o marca las casillas de varias y pulsa **Ocultar … notas**. Deja de verse, pero puede que alguien ya la haya leído.
+
+Si ninguna pregunta la corrige una persona, y la nota se ve al enviar, no hay nada que publicar. Lo que cambies a mano se ve también en el momento.
+
 ## Cambiar lo que se ha corregido solo
 
 Escribe otros puntos. Queda dicho quién los ha cambiado y cuántos tenía, y con **Volver a …** se quedan como estaban. Sirve para dar por buena, o a medias, una respuesta que no habías previsto.
@@ -48,4 +71,4 @@ Cada una ve lo que ha corregido la otra al abrir la respuesta, con su nombre. Si
 
 ## Si alguien cambia lo que envió
 
-Sólo pasa si [lo has permitido](settings.md#cambiar-lo-enviado) y no se ve la nota. Las preguntas que haya cambiado vuelven a estar por corregir, sin los puntos ni el comentario que tenían. Las demás se quedan como estaban.
+Sólo pasa si [lo has permitido](settings.md#cambiar-lo-enviado), y nunca después de publicar su nota. Las preguntas que haya cambiado vuelven a estar por corregir, sin los puntos ni el comentario que tenían. Las demás se quedan como estaban.

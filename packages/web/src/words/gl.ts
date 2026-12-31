@@ -86,6 +86,7 @@ export const gl: Words = {
       total: (points) => `${points} en total.`,
       each: 'Cada pregunta di os seus puntos.',
       onSending: 'Ao enviar ves a túa.',
+      later: 'A túa publícase máis adiante.',
       atTheEnd: 'Conta o que envíes ao final.',
     },
     requiredNoteStart: 'As preguntas con',
@@ -373,6 +374,10 @@ export const gl: Words = {
     right: 'Correcta:',
     rights: 'Correctas:',
     keep: 'Imprime esta páxina se queres gardar a túa nota: cando saias non a poderás volver ver.',
+    later: 'A túa nota publicarase máis adiante.',
+    waiting: 'A túa nota aínda non se publicou.',
+    readThere: 'e aí poderás ler a túa nota.',
+    comment: 'Comentario',
   },
   practice: {
     note: 'É un cuestionario para practicar: podes comprobar cada resposta e cambiala antes de enviar.',

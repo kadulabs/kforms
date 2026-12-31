@@ -95,6 +95,7 @@ export {
 } from './quiz.ts'
 export {
   type GivenPoints,
+  isCorrectedAlone,
   offeredScore,
   OfferedScore,
   QuestionScore,

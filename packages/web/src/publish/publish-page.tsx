@@ -341,7 +341,7 @@ function Answering({ form }: { form: Form }) {
           {who === 'list' && allowed === 0 && <li>{answering.emptyList}</li>}
           {term && <li>{term}</li>}
           {form.quiz && <li>{answering.quiz(totalOf(scoredIn(form)))}</li>}
-          {form.quiz && <li>{answering.told[managed.told]}</li>}
+          {form.quiz && <li>{answering.told(managed.told, managed.isToldLater)}</li>}
           {form.quiz && isToPractise(managed) && <li>{answering.practice}</li>}
           <li>{isListed ? answering.listed : answering.notListed}</li>
         </ul>
