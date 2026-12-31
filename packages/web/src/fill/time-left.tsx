@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { messages } from '../messages.ts'
+import { useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { type Clock, type ClockState, inWords, shortTime, timeLeft } from './clock.ts'
-
-const text = messages.fill.time
 
 /** When it is said to who does not see it, in minutes. */
 const warnings = [5, 1]
@@ -23,6 +21,8 @@ interface Props {
 
 /** The time that is left, always in sight. */
 export function TimeLeft({ minutes: total, endsAt, onOver }: Props) {
+  const words = useWords()
+  const text = words.fill.time
   const [seconds, setSeconds] = useState(() => secondsUntil(endsAt))
   const [warning, setWarning] = useState<number>()
   useEffect(() => {
@@ -56,22 +56,26 @@ export function TimeLeft({ minutes: total, endsAt, onOver }: Props) {
         </span>
       </p>
       <p className="visually-hidden" role="status">
-        {warning && text.warning(inWords(warning), warning)}
+        {warning && text.warning(inWords(warning, words), warning)}
       </p>
     </>
   )
 }
 
 /** Whether the server has what is written. */
-export const SavedThere = ({ saving }: Pick<ClockState, 'saving'>) =>
-  saving && (
-    <p className="saved">
-      <Icon name={saving === 'failed' ? 'alert' : 'saved'} />
-      <span>
-        {saving === 'failed' ? messages.fill.notSaved : messages.edit[saving]}
-        {saving === 'failed' && <span className="saved__detail"> {text.notSavedDetail}</span>}
-      </span>
-    </p>
+export function SavedThere({ saving }: Pick<ClockState, 'saving'>) {
+  const { fill } = useWords()
+  return (
+    saving && (
+      <p className="saved">
+        <Icon name={saving === 'failed' ? 'alert' : 'saved'} />
+        <span>
+          {saving === 'failed' ? fill.notSaved : fill.time[saving]}
+          {saving === 'failed' && <span className="saved__detail"> {fill.time.notSavedDetail}</span>}
+        </span>
+      </p>
+    )
   )
+}
 
 const secondsUntil = (date: number) => (date - Date.now()) / 1000

@@ -7,7 +7,7 @@ import {
   type Question,
   scaleOf,
 } from '@kforms/core'
-import { messages } from '../messages.ts'
+import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { altOf } from './alt.ts'
 import { Files } from './files.tsx'
@@ -17,9 +17,8 @@ import { OptionPicture, Picture } from './picture.tsx'
 import { LongText, RichText } from './rich-text.tsx'
 import { VideoFigure } from './video.tsx'
 import { Ranking } from './ranking.tsx'
+import { asTyped, asWritten } from './written.ts'
 import { isClearable, isGroup, type OptionSize, shapeOf } from './width.ts'
-
-const text = messages.fill
 
 export const fieldId = (question: Question) => `question-${question.id}`
 
@@ -44,6 +43,7 @@ interface Props {
 
 /** A question with its field, its help and its error. */
 export function QuestionField(props: Props) {
+  const { fill: text, language } = useWords()
   const { question, value, problem, onChange, onLeave, isAloud, isNew, hasOwnLine, isSample = false } = props
   const id = fieldId(question)
   const { width, options, isHelpBeside } = shapeOf(question)
@@ -145,7 +145,7 @@ export function QuestionField(props: Props) {
           <p className="question__error" id={`${id}-error`}>
             <Icon name="alert" />
             <span>
-              <span className="visually-hidden">{text.error}</span> {problemText(problem, question)}
+              <span className="visually-hidden">{text.error}</span> {problemText(problem, question, language)}
             </span>
           </p>
         )}
@@ -176,6 +176,8 @@ interface FieldProps extends Props {
 }
 
 function Field(props: FieldProps) {
+  const { fill: text, decimalSign } = useWords()
+  const langOf = useLang()
   const { question, value, problem, onChange, id, describedBy } = props
   const common = {
     id,
@@ -198,6 +200,8 @@ function Field(props: FieldProps) {
       return (
         <input
           {...input}
+          value={asTyped(written, question.decimals, decimalSign)}
+          onChange={({ target }) => onChange(asWritten(target.value, decimalSign))}
           type="text"
           inputMode={question.decimals ? 'decimal' : 'numeric'}
           autoComplete="off"
@@ -219,7 +223,7 @@ function Field(props: FieldProps) {
           >
             <option value="">{text.chooseOne}</option>
             {question.options.map((option) => (
-              <option key={option.id} value={option.id}>
+              <option key={option.id} value={option.id} lang={langOf(option.label)}>
                 {option.label}
               </option>
             ))}
@@ -264,6 +268,7 @@ const asChoices = (value: unknown): Chosen[] =>
 
 /** All the options are seen, with a mark in each one. */
 function Options(props: Props & { id: string; size: OptionSize | undefined }) {
+  const { fill: text } = useWords()
   const { question, value, onChange, id, size } = props
   if (question.type === 'yes-no')
     return (
@@ -368,6 +373,7 @@ export function Mark({
   checked: boolean
   onChange: (checked: boolean) => void
 }) {
+  const { fill: text } = useWords()
   return (
     <label className={image === undefined ? 'option' : 'option option--image'}>
       <input {...input} className="option__mark" onChange={({ target }) => onChange(target.checked)} />
@@ -390,13 +396,15 @@ export function Mark({
 
 /** For «other»: the field to write which one. */
 function Which(props: Props & { options: Option[]; chosen: Chosen | undefined; id: string }) {
+  const { fill: text } = useWords()
+  const langOf = useLang()
   const { options, chosen, onChange, id } = props
   const option = options.find((each) => each.id === chosen?.option)
   if (!option?.asksWhich) return null
   return (
     <div className="which">
       <label className="which__label" htmlFor={`${id}-${option.id}-which`}>
-        {option.label}: {text.which.toLowerCase()}
+        <span lang={langOf(option.label)}>{option.label}</span>: {text.which.toLowerCase()}
       </label>
       <input
         className="input"

@@ -1,3 +1,4 @@
+import { languageName } from '@kforms/core'
 import type { Received, Table } from '../received.ts'
 import { writeCsv } from './csv.ts'
 import { writeJson } from './json.ts'
@@ -28,19 +29,22 @@ export const formats: Record<'xlsx' | 'csv' | 'json', Format> = {
 }
 
 /** The columns that are before the questions. */
-export const headingsOf = ({ hasChanges, hasPeople }: Table) => [
+export const headingsOf = ({ hasChanges, hasPeople, hasLanguages }: Table) => [
   'Número',
   'Fecha',
   ...(hasChanges ? ['Cambiada'] : []),
   ...(hasPeople ? ['Enviado por', 'Correo de la cuenta'] : []),
+  ...(hasLanguages ? ['Idioma'] : []),
 ]
 
 /** What goes in the column of the changes, if it is there. */
 export const changeOf = ({ hasChanges }: Table, { changedAt }: Received) => (hasChanges ? [changedAt] : [])
 
-/** What goes in the last two, if they are there. */
-export const personOf = ({ hasPeople }: Table, { person }: Received) =>
-  hasPeople ? [person?.name ?? '', person?.email ?? ''] : []
+/** What goes in the others, if they are there. */
+export const personOf = ({ hasPeople, hasLanguages }: Table, { person, language }: Received) => [
+  ...(hasPeople ? [person?.name ?? '', person?.email ?? ''] : []),
+  ...(hasLanguages ? [language ? languageName(language) : ''] : []),
+]
 
 /** It fails if the time zone does not exist. */
 export function localTimeIn(timeZone: string): Download['localTime'] {

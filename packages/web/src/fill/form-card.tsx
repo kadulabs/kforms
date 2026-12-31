@@ -1,8 +1,6 @@
 import { type Form, readEmail } from '@kforms/core'
-import { messages } from '../messages.ts'
+import { useLang, useWords } from '../words/reading-in.tsx'
 import { deadline } from '../when.ts'
-
-const text = messages.fill
 
 interface Props {
   form: Pick<Form, 'audience' | 'responsible' | 'contact'>
@@ -16,6 +14,8 @@ export const hasCard = (form: Props['form'], closesAt?: string): boolean =>
 
 /** Until when it can be answered, who should do it, whose it is and where to ask. */
 export function FormCard({ form, closesAt }: Props) {
+  const { fill: text } = useWords()
+  const langOf = useLang()
   const facts = factsOf(form)
   if (facts.length === 0 && !closesAt) return null
   return (
@@ -31,16 +31,17 @@ export function FormCard({ form, closesAt }: Props) {
       {facts.map(([name, fact]) => (
         <div key={name}>
           <dt>{text[name as 'contact']}</dt>
-          <dd>{name === 'contact' ? <Contact contact={fact!} /> : fact}</dd>
+          <dd lang={langOf(fact)}>{name === 'contact' ? <Contact contact={fact!} /> : fact}</dd>
         </div>
       ))}
     </dl>
   )
 }
 
-export const Deadline = ({ date }: { date: string }) => (
-  <time dateTime={date}>{deadline(new Date(date))}</time>
-)
+export function Deadline({ date }: { date: string }) {
+  const words = useWords()
+  return <time dateTime={date}>{deadline(new Date(date), words)}</time>
+}
 
 export function Contact({ contact }: { contact: string }) {
   const email = readEmail(contact)

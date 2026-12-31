@@ -1,16 +1,16 @@
 import { type Video, videoSourceOf } from '@kforms/core'
 import { useState } from 'react'
-import { messages } from '../messages.ts'
+import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { hush } from '../reading/speech.ts'
-
-const text = messages.fill.video
 
 /** The button that was pressed is no longer there. */
 const takeFocus = (player: HTMLElement | null) => player?.focus()
 
 /** The one of a question, or of a block. Nothing is asked to the other web until it is pressed. */
 export function VideoFigure({ video, isSample = false }: { video: Video; isSample?: boolean }) {
+  const text = useWords().fill.video
+  const langOf = useLang()
   const [isPlaying, setIsPlaying] = useState(false)
   const [hasFailed, setHasFailed] = useState(false)
   const source = videoSourceOf(video.url)
@@ -72,7 +72,7 @@ export function VideoFigure({ video, isSample = false }: { video: Video; isSampl
         />
       )}
       <figcaption>
-        <b>{title}</b>
+        <b lang={langOf(title)}>{title}</b>
         {source && <p>{(isApart ? text.apart : text.here)(source.site)}</p>}
         <div role="status">{hasFailed && <p>{text.failed}</p>}</div>
       </figcaption>
@@ -82,7 +82,7 @@ export function VideoFigure({ video, isSample = false }: { video: Video; isSampl
             {text.transcript}
             <Icon name="menu" />
           </summary>
-          <p>{transcript}</p>
+          <p lang={langOf(transcript)}>{transcript}</p>
         </details>
       )}
     </figure>

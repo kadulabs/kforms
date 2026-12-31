@@ -1,6 +1,7 @@
 import { Type } from 'typebox'
 import { jumps } from './branches.ts'
 import type { Question } from './index.ts'
+import { wordsOf } from '../words/index.ts'
 import { defineType, Label, type Outcome, questionSchema, type Reading } from './type.ts'
 
 /** What one of each end means, such as «Nada claro» and «Muy claro». */
@@ -19,7 +20,9 @@ export const rating = defineType({
   }),
   kind: 'number',
   read: (value, { levels = usual.levels }) => readLevel(value, 1, levels),
-  lines: (answer, { levels = usual.levels }) => [`${answer} de ${levels}`],
+  lines: (answer, { levels = usual.levels }, language) => [
+    wordsOf(language).levelOf(`${answer}`, `${levels}`),
+  ],
   outcomes: { all: ({ levels = usual.levels }) => levelsFrom(1, levels), of: (answer) => [`${answer}`] },
 })
 
@@ -29,7 +32,7 @@ export const nps = defineType({
   kind: 'number',
   start: () => ({ lowLabel: 'Nada probable', highLabel: 'Muy probable' }),
   read: (value) => readLevel(value, 0, 10),
-  lines: (answer) => [`${answer} de 10`],
+  lines: (answer, _question, language) => [wordsOf(language).levelOf(`${answer}`, '10')],
   outcomes: { all: () => levelsFrom(0, 10), of: (answer) => [`${answer}`] },
 })
 

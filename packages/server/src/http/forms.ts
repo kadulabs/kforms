@@ -1,6 +1,6 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
 import { ApiError, FormList, PublishedForm, Receipt, RefusedForm, Submission, TimedForm } from '@kforms/api'
-import type { Form } from '@kforms/core'
+import { asOffered, type Form } from '@kforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { runningAttempt } from '../attempts.ts'
@@ -105,7 +105,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
       return reply.send({
         slug,
         version,
-        form,
+        form: asOffered(form),
         ...(closesAt && { closesAt }),
         ...(respondent && { respondent }),
       })
@@ -155,8 +155,9 @@ const minutesUntil = (date: Date | null) =>
 
 /** What is said of a form without its questions. Of a closed one, what it was for can be of another time. */
 function outlineOf(form: Form, reason?: RefusedForm['reason']) {
-  const { language, title, responsible, contact, description, format, audience, look } = form
-  return {
+  const { language, title, responsible, contact, description, format, audience, look, translations } = form
+  // In the other languages, only what is here.
+  return asOffered({
     language,
     title,
     ...(look && { look }),
@@ -167,5 +168,6 @@ function outlineOf(form: Form, reason?: RefusedForm['reason']) {
       ...(format && { format }),
       ...(audience && { audience }),
     }),
-  }
+    ...(translations && { translations }),
+  })
 }

@@ -1,4 +1,4 @@
-import { type Answers, checkAnswers, type Form } from '@kforms/core'
+import { answeredIn, type Answers, asOffered, checkAnswers, type Form } from '@kforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
@@ -26,6 +26,8 @@ export interface Changeable {
   /** Whether it is not the one that was answered. */
   isNewVersion: boolean
   answers: Answers
+  /** The one in which it was answered, if it had several. */
+  language: string | null
 }
 
 type Refusal = 'not_found' | 'not_changeable' | 'closed'
@@ -41,7 +43,7 @@ export async function openToChange(
   const { rows } = await database.query<Changeable & { changes: Changes }>(
     `select slug, submissions.number, submitted_at as "submittedAt", closes_at as "closesAt",
       form_versions.number as version, definition as form, form_versions.number <> version as "isNewVersion", answers,
-      ${changes} as changes
+      submissions.language, ${changes} as changes
     from submissions join forms on forms.id = form_id
       join form_versions on form_versions.form_id = forms.id and form_versions.number = published_version
     where submissions.number = $2 and person_id = $1`,
@@ -49,13 +51,15 @@ export async function openToChange(
   )
   if (!rows[0]) return { refused: 'not_found' }
   const { changes: when, ...found } = rows[0]
-  return when === 'open' ? found : { refused: refusals[when] }
+  return when === 'open' ? { ...found, form: asOffered(found.form) } : { refused: refusals[when] }
 }
 
 export interface Change {
   /** The version that was open. */
   version: number
   answers: Record<string, unknown>
+  /** The one in which it has been read. */
+  language?: string
 }
 
 /** Keep the new answers in the place of the ones that there were. To send the same thing twice changes it once. */
@@ -95,7 +99,7 @@ export async function changeSubmission(
       from submissions join forms on forms.id = form_id
       where submissions.id = $1 and ${changes} = 'open' for update of submissions
     ), changed as (
-      update submissions set version = $2, answers = $3, changed_at = now() from target
+      update submissions set version = $2, answers = $3, changed_at = now(), language = $6 from target
       where submissions.id = target.id and is_changed returning submissions.id, form_id
     ), counted as (
       update notices set changes = changes + 1 from changed where notices.form_id = changed.form_id
@@ -109,7 +113,14 @@ export async function changeSubmission(
       where files.id = any($5) and submission_id is null
     )
     select is_changed as "isChanged" from target`,
-    [found.id, change.version, JSON.stringify(answers), Boolean(copyTo), idsIn(found.form, answers)],
+    [
+      found.id,
+      change.version,
+      JSON.stringify(answers),
+      Boolean(copyTo),
+      idsIn(found.form, answers),
+      answeredIn(found.form, change.language),
+    ],
   )
   if (!kept.rows[0]) return { refused: 'closed' }
   return kept.rows[0].isChanged && copyTo ? { copyTo } : {}

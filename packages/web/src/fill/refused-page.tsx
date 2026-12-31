@@ -2,18 +2,18 @@ import type { RefusedForm } from '@kforms/api'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { signInAddress } from '../api.ts'
-import { messages } from '../messages.ts'
+import { useTranslated, useWords } from '../words/reading-in.tsx'
+import type { Words } from '../words/words.ts'
 import { atTime } from '../when.ts'
 import { ChangeAccount } from './change-account.tsx'
 import { Deadline } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 import { LongText } from './rich-text.tsx'
 
-const text = messages.refused
-
 /** Who cannot answer has to know that it is this form, why, and what can be done. */
-export function RefusedPage({ form }: { form: RefusedForm }) {
-  const { title, detail, action, message } = whatToSay(form)
+export function RefusedPage({ form: whole }: { form: RefusedForm }) {
+  const form = useTranslated(whole)
+  const { title, detail, action, message } = whatToSay(form, useWords())
   return (
     <FormFrame form={form} part={title}>
       <div className="block block--fit">
@@ -31,7 +31,10 @@ export function RefusedPage({ form }: { form: RefusedForm }) {
   )
 }
 
-function whatToSay(form: RefusedForm): {
+function whatToSay(
+  form: RefusedForm,
+  words: Words,
+): {
   title: string
   detail?: ReactNode
   /** In place of the detail, what its owner has written. */
@@ -39,6 +42,7 @@ function whatToSay(form: RefusedForm): {
   action?: ReactNode
 } {
   const { slug, reason, own, isAnonymous, isMaybeRunning, account, contact, message } = form
+  const { refused: text } = words
   if (reason === 'not_signed_in')
     return {
       title: text.signIn.title,
@@ -50,7 +54,7 @@ function whatToSay(form: RefusedForm): {
       ),
     }
   if (reason === 'already_answered')
-    return own ? alreadyOwn(own) : isMaybeRunning ? text.already.elsewhere : text.already
+    return own ? alreadyOwn(own, words) : isMaybeRunning ? text.already.elsewhere : text.already
   if (reason === 'not_open_yet') return { title: text.notYet.title, detail: <Term {...form} /> }
   const { title, detail, askContact } = text.closed
   const hasContact = Boolean(contact?.trim())
@@ -67,24 +71,25 @@ function whatToSay(form: RefusedForm): {
   return { title, detail: hasContact ? askContact : detail, message }
 }
 
-const alreadyOwn = ({ number, submittedAt, canChange }: NonNullable<RefusedForm['own']>) => ({
-  title: text.already.title,
-  detail: text.already.detailWhen(atTime(new Date(submittedAt)), canChange),
+const alreadyOwn = ({ number, submittedAt, canChange }: NonNullable<RefusedForm['own']>, words: Words) => ({
+  title: words.refused.already.title,
+  detail: words.refused.already.detailWhen(atTime(new Date(submittedAt), words), canChange),
   action: (
     <Link className="button button--primary" to={`/sent/${number}`}>
-      {canChange ? text.already.seeOrChange : text.already.see}
+      {canChange ? words.refused.already.seeOrChange : words.refused.already.see}
     </Link>
   ),
 })
 
 function Term({ opensAt, closesAt }: RefusedForm) {
+  const { notYet: text } = useWords().refused
   return (
     <>
-      {text.notYet.opens} <Deadline date={opensAt!} />
+      {text.opens} <Deadline date={opensAt!} />
       {closesAt && (
         <>
           {' '}
-          {text.notYet.closes} <Deadline date={closesAt} />
+          {text.closes} <Deadline date={closesAt} />
         </>
       )}
       .

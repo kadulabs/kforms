@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto'
-import { checkAnswers } from '@kforms/core'
+import { answeredIn, checkAnswers } from '@kforms/core'
 import { isAllowed, mayAnswer } from './allowlist.ts'
 import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
@@ -12,6 +12,8 @@ export interface Sent {
   /** The browser chooses it, and repeats it if it does not know whether it arrived. */
   key: string
   answers: Record<string, unknown>
+  /** The one in which it has been read. */
+  language?: string
   /** What its person has been told. Nothing if it has not been told anything. */
   isAnonymous?: boolean
 }
@@ -134,8 +136,8 @@ export async function submit(
       where is_once and not exists (select from submissions where key = $1 or number = $5)
       on conflict do nothing returning form_id
     ), created as (
-      insert into submissions (key, form_id, version, answers, number, person_id)
-      select $1, id, $3, $4, $5, $9 from form where not is_once or exists (select from respondent)
+      insert into submissions (key, form_id, version, answers, number, person_id, language)
+      select $1, id, $3, $4, $5, $9, $12 from form where not is_once or exists (select from respondent)
       on conflict do nothing returning id, form_id, number, submitted_at
     ), counted as (
       update notices set pending = pending + 1 from created where notices.form_id = created.form_id
@@ -154,6 +156,7 @@ export async function submit(
       keptPerson,
       Boolean(copyTo),
       idsIn(found.form, answers),
+      answeredIn(found.form, sent.language),
     ],
   )
   if (created.rows[0]) return { receipt: receipt(created.rows[0]), isNew: true }

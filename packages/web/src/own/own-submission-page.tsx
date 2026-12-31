@@ -3,19 +3,37 @@ import type { Answers } from '@kforms/core'
 import { useEffect, useRef } from 'react'
 import { Link, useLoaderData, useLocation } from 'react-router'
 import { filesOfSubmission } from '../api.ts'
-import { messages } from '../messages.ts'
+import { InLanguage, useLang, useReadingIn, useTranslated, useWords } from '../words/reading-in.tsx'
 import { AnswerPages } from '../pages/answer-list.tsx'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { deadline, longDate } from '../when.ts'
 
-const text = messages.own
-
 /** One of them, as it was answered. */
 export function OwnSubmissionPage() {
-  const institution = useInstitution()
-  const { number, submittedAt, changedAt, changes, closesAt, form, answers } = useLoaderData<AnsweredForm>()
+  const found = useLoaderData<AnsweredForm>()
   return (
-    <main className="page page--form" lang={form.language}>
+    <InLanguage form={found.form} only={found.language ?? found.form.language}>
+      <OwnSubmission {...found} />
+    </InLanguage>
+  )
+}
+
+function OwnSubmission({
+  number,
+  submittedAt,
+  changedAt,
+  changes,
+  closesAt,
+  form: whole,
+  answers,
+}: AnsweredForm) {
+  const institution = useInstitution()
+  const words = useWords()
+  const { own: text } = words
+  const langOf = useLang()
+  const form = useTranslated(whole)
+  return (
+    <main className="page page--form" lang={useReadingIn().ofPage}>
       <title>{`${form.title} · ${number} · ${institution}`}</title>
       <Link className="back" to="/sent">
         <Icon name="back" />
@@ -23,7 +41,7 @@ export function OwnSubmissionPage() {
       </Link>
       <JustChanged />
       <div className="submission-head submission-head--own">
-        <h1>{form.title}</h1>
+        <h1 lang={langOf(form.title)}>{form.title}</h1>
         <div className="submission-head__actions">
           {changes === 'open' && (
             <Link className="button" to="change">
@@ -32,19 +50,21 @@ export function OwnSubmissionPage() {
           )}
           <button type="button" className="button" onClick={() => print()}>
             <Icon name="print" />
-            {messages.submission.print}
+            {words.sent.print}
           </button>
         </div>
         <p>
           <strong className="submission-head__number">{number}</strong>
-          <time dateTime={submittedAt}>{longDate(new Date(submittedAt))}</time>
-          {changedAt && <time dateTime={changedAt}>{text.changedAt(longDate(new Date(changedAt)))}</time>}
+          <time dateTime={submittedAt}>{longDate(new Date(submittedAt), words)}</time>
+          {changedAt && (
+            <time dateTime={changedAt}>{text.changedAt(longDate(new Date(changedAt), words))}</time>
+          )}
         </p>
         {changes !== 'never' && (
           <p className="submission-head__until">
             {changes === 'over'
-              ? `${text.changes.over}.`
-              : closesAt && text.changeUntil(`el ${deadline(new Date(closesAt))}`)}
+              ? text.over
+              : closesAt && text.changeUntil(deadline(new Date(closesAt), words))}
           </p>
         )}
       </div>
@@ -55,13 +75,14 @@ export function OwnSubmissionPage() {
 
 /** For who comes from changing it. */
 function JustChanged() {
+  const { own: text, sent } = useWords()
   const receipt = (useLocation().state as { change?: ChangeReceipt } | null)?.change
   const notice = useRef<HTMLParagraphElement>(null)
   useEffect(() => notice.current?.focus({ preventScroll: true }), [])
   if (!receipt) return null
   return (
     <p ref={notice} tabIndex={-1} className="notice">
-      {text.justChanged} {receipt.copyTo && messages.sent.copy(receipt.copyTo)}
+      {text.justChanged} {receipt.copyTo && sent.copy(receipt.copyTo)}
     </p>
   )
 }

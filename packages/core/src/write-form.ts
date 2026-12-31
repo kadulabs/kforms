@@ -6,6 +6,7 @@ import { Mark } from './questions/format.ts'
 import { Image } from './questions/image.ts'
 import { Option } from './questions/options.ts'
 import { Video } from './questions/video.ts'
+import { Translation, type Translations, translationsInOrder } from './translations.ts'
 
 const { items: Page } = Outline.properties.pages
 const { items: Block } = Page.properties.blocks
@@ -22,6 +23,7 @@ const schemas = [
   Image,
   Video,
   Mark,
+  Translation,
 ]
 /** What says which one it is goes first. The rest, as the format describes it. */
 const names = [
@@ -38,6 +40,18 @@ export function inOrder<Value>(value: Value): Value {
   return Object.fromEntries(properties.map(([name, inside]) => [name, inOrder(inside)])) as Value
 }
 
+/** Their names are not the ones of the format, and they are already in order. */
+const ofTranslations = (translations: Translations): Translations =>
+  Object.fromEntries(
+    Object.entries(translations).map(([language, { texts, ...rest }]) => [
+      language,
+      {
+        ...rest,
+        texts: Object.fromEntries(Object.entries(texts).map(([key, text]) => [key, inOrder(text)])),
+      },
+    ]),
+  )
+
 /** What goes to a file. Two that say the same thing are the same text, and `readFormFile` reads it. */
 export function writeForm(form: Form, images: ImageContents = {}): string {
   const used = new Set(imagesOf(form).map(({ image }) => image.sha256))
@@ -45,9 +59,12 @@ export function writeForm(form: Form, images: ImageContents = {}): string {
     const content = images[sha256]
     return content ? [[sha256, content]] : []
   })
-  // They take a lot of room, so they go after what a person can read.
+  const { translations: _, ...original } = form
+  const translations = translationsInOrder(form)
+  // The images take a lot of room, so they go after what a person can read.
   const file = {
-    ...inOrder(form),
+    ...inOrder(original),
+    ...(translations && { translations: ofTranslations(translations) }),
     ...(contents.length > 0 && { images: Object.fromEntries(contents) as ImageContents }),
   }
   return `${JSON.stringify(file, null, 2)}\n`

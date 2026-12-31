@@ -1,9 +1,7 @@
 import type { Respondent } from '@kforms/api'
-import { messages } from '../messages.ts'
+import { useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { ChangeAccount } from './change-account.tsx'
-
-const text = messages.fill.asWho
 
 interface Props {
   respondent: Respondent
@@ -13,6 +11,7 @@ interface Props {
 
 /** What is kept of who answers. It has to be known before beginning. */
 export function AsWho({ respondent: { name, isAnonymous, isOnce }, address }: Props) {
+  const text = useWords().fill.asWho
   return (
     <p className="as-who">
       <Icon name={isAnonymous ? 'anonymous' : 'person'} />

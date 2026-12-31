@@ -16,16 +16,18 @@ import { endsText } from '../fill/ends.ts'
 import { iconOf } from '../fill/files.tsx'
 import { RichText } from '../fill/rich-text.tsx'
 import { chosenIn, type Matrix } from '../fill/written.ts'
-import { messages } from '../messages.ts'
+import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from './parts.tsx'
 
 /** All the answers of a form, with a block for each page. What did not appear is not here either. */
 export function AnswerPages({ form, answers, filesAt, level = 3 }: AnswerPagesProps) {
+  const { fill: text } = useWords()
+  const langOf = useLang()
   const Heading = `h${level}` as const
   return seenWith(form, answers).pages.map((page) => (
     <section key={page.id} className="block" aria-labelledby={`page-${page.id}`}>
-      <Heading className="block__title" id={`page-${page.id}`}>
-        {page.title.trim() || messages.fill.questions}
+      <Heading className="block__title" id={`page-${page.id}`} lang={langOf(page.title)}>
+        {page.title.trim() || text.questions}
       </Heading>
       <AnswerList page={page} answers={answers} filesAt={filesAt} />
     </section>
@@ -49,6 +51,7 @@ interface AnswerListProps extends Pick<AnswerPagesProps, 'answers' | 'filesAt' |
 
 /** The questions of a page, each one with what was answered. */
 export function AnswerList({ page, answers, filesAt, pending }: AnswerListProps) {
+  const { unanswered, language } = useWords()
   return (
     <dl>
       {questionsOf([page]).map((question) => {
@@ -59,7 +62,7 @@ export function AnswerList({ page, answers, filesAt, pending }: AnswerListProps)
               <OnlyFormulas text={question.label} marks={question.format?.label} />
             </dt>
             {answer === undefined ? (
-              <dd className="answer__none">{messages.unanswered}</dd>
+              <dd className="answer__none">{unanswered}</dd>
             ) : question.type === 'matrix' ? (
               <dd>
                 <RowList question={question} answer={answer} />
@@ -70,7 +73,7 @@ export function AnswerList({ page, answers, filesAt, pending }: AnswerListProps)
               </dd>
             ) : (
               <>
-                {answerLines(question, answer).map((line) => (
+                {answerLines(question, answer, language).map((line) => (
                   <dd key={line}>
                     <OnlyFormulas text={line} marks={optionThatSays(question, line)?.format?.label} />
                   </dd>
@@ -101,31 +104,36 @@ interface FileListProps extends Pick<AnswerPagesProps, 'pending'> {
 }
 
 /** They are downloaded, and never opened here: nobody knows what they have inside. */
-const FileList = ({ files, at, pending }: FileListProps) => (
-  <ul className="answer__files">
-    {files.map(({ id, name, size }) => (
-      <li key={id} className="answer__file">
-        <Icon name={iconOf(name)} />
-        <span className="answer__name">
-          <span>{name}</span>{' '}
-          <span className="answer__size">
-            {pending?.has(id) ? messages.fill.files.sendingName : formatSize(size)}
+function FileList({ files, at, pending }: FileListProps) {
+  const { download, fill, language, quoted } = useWords()
+  return (
+    <ul className="answer__files">
+      {files.map(({ id, name, size }) => (
+        <li key={id} className="answer__file">
+          <Icon name={iconOf(name)} />
+          <span className="answer__name">
+            <span>{name}</span>{' '}
+            <span className="answer__size">
+              {pending?.has(id) ? fill.files.sendingName : formatSize(size, language)}
+            </span>
           </span>
-        </span>
-        {at && (
-          <a href={`${at}/${id}`} download>
-            <Icon name="download" />
-            {messages.download}
-            <span className="visually-hidden"> «{name}»</span>
-          </a>
-        )}
-      </li>
-    ))}
-  </ul>
-)
+          {at && (
+            <a href={`${at}/${id}`} download>
+              <Icon name="download" />
+              {download}
+              <span className="visually-hidden"> {quoted(name)}</span>
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 /** Its rows, each one with its option. */
 function RowList({ question, answer }: { question: Matrix; answer: Answer }) {
+  const { unanswered } = useWords()
+  const langOf = useLang()
   const chosen = new Map(Object.entries(chosenIn(question, answer)))
   return (
     <dl className="answer__rows">
@@ -133,8 +141,12 @@ function RowList({ question, answer }: { question: Matrix; answer: Answer }) {
         const option = question.options.find((each) => each.id === chosen.get(id))
         return (
           <div key={id}>
-            <dt>{label}</dt>
-            {option ? <dd>{option.label}</dd> : <dd className="answer__none">{messages.unanswered}</dd>}
+            <dt lang={langOf(label)}>{label}</dt>
+            {option ? (
+              <dd lang={langOf(option.label)}>{option.label}</dd>
+            ) : (
+              <dd className="answer__none">{unanswered}</dd>
+            )}
           </div>
         )
       })}
@@ -144,7 +156,8 @@ function RowList({ question, answer }: { question: Matrix; answer: Answer }) {
 
 /** What the number means, if its question says it. */
 function Ends({ question }: { question: Question }) {
+  const words = useWords()
   const scale = scaleOf(question)
-  const ends = scale && endsText(scale)
+  const ends = scale && endsText(scale, words)
   return ends && <dd className="answer__note">{ends}</dd>
 }

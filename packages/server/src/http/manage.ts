@@ -117,13 +117,15 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
         columns: table.columns,
         hasChanges: table.hasChanges,
         hasPeople: table.hasPeople,
+        hasLanguages: table.hasLanguages,
         submissions: found
           .slice((page - 1) * pageSize, page * pageSize)
-          .map(({ number, submittedAt, changedAt, person, texts }) => ({
+          .map(({ number, submittedAt, changedAt, person, language, texts }) => ({
             number,
             submittedAt: submittedAt.toISOString(),
             ...(changedAt && { changedAt: changedAt.toISOString() }),
             ...(person && { person }),
+            ...(language && { language }),
             texts,
           })),
         total: table.submissions.length,
@@ -162,6 +164,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
         ...(submission.changedAt && { changedAt: submission.changedAt.toISOString() }),
         ...(submission.isTimeOver && { isTimeOver: true }),
         ...(submission.person && { person: submission.person }),
+        ...(submission.language && { language: submission.language }),
         form: table.versions.get(submission.version)!,
         answers: submission.answers,
         ...(index >= 0 && {

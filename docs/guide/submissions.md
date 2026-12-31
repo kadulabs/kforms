@@ -71,6 +71,13 @@ programa la tome por una fórmula.
 Cada respuesta se lee con las preguntas que tenía el formulario cuando se rellenó. En la tabla están las de ahora y, después, las que ya se han
 quitado: no se pierde nada de lo respondido.
 
+## Si se puede responder en varios idiomas
+
+Llegan todas juntas, y las preguntas se leen siempre en el idioma en que escribiste el formulario. En la tabla y en las descargas hay una columna más, **Idioma**, con el que usó cada persona; al
+abrir una respuesta, pone **Respondida en inglés**, o el que sea.
+
+Lo que cada persona ha escrito está como lo escribió: no se traduce. Las opciones que ha elegido, los números y las fechas se leen igual que en las demás.
+
 ## Si alguien cambia la suya
 
 Sólo pasa si lo has permitido en [los ajustes](settings.md#cambiar-lo-enviado). En la tabla y en las descargas aparece la columna **Cambiada**, con la fecha de la

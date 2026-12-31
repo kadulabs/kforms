@@ -160,6 +160,7 @@ async function ofWhoManages(page: Page) {
   await ofFormat(page)
   await ofFormula(page)
   await ofLook(page)
+  await ofLanguages(page)
 
   await page.goto('/manage/material-audiovisual/preview')
   await page.getByText('Móvil', { exact: true }).click()
@@ -211,6 +212,16 @@ async function ofLook(page: Page) {
   await page.getByRole('button', { name: 'Aspecto', exact: true }).click()
   await page.frameLocator('iframe').getByRole('heading', { level: 1 }).waitFor()
   await take(page, 'look', 690)
+}
+
+/** And then in Spanish, as all the others. */
+async function ofLanguages(page: Page) {
+  const example = '/ciencia-calle'
+  await page.goto(`${example}?lang=en`)
+  await page.getByRole('heading', { name: 'Street Science Days' }).waitFor()
+  await take(page, 'languages', 690)
+  await page.goto(`${example}?lang=es`)
+  await page.getByRole('heading', { name: 'Jornadas de ciencia en la calle' }).waitFor()
 }
 
 /** Then the form is again for anybody. */

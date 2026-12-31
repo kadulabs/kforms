@@ -1,14 +1,14 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { Mark } from '../fill/question.tsx'
-import { messages } from '../messages.ts'
+import { useWords } from '../words/reading-in.tsx'
+import type { Words } from '../words/words.ts'
 import { Icon } from '../pages/parts.tsx'
 import { asItWas, choose, grounds, sizes, useChoice } from './choice.ts'
 import { hush, useCanSpeak } from './speech.ts'
 
-const text = messages.reading
-
 /** How somebody wants to read this form and the others. It is seen at once. */
 export function ReadingAids({ language }: { language: string }) {
+  const { reading: text } = useWords()
   const [isOpen, setIsOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const { size, ground } = useChoice()
@@ -137,8 +137,8 @@ const Picks = <Name extends string>({ id, title, names, chosen, onChoose, childr
   </div>
 )
 
-function Check({ name }: { name: keyof typeof text.checks }) {
-  const { name: label, detail } = text.checks[name]
+function Check({ name }: { name: keyof Words['reading']['checks'] }) {
+  const { name: label, detail } = useWords().reading.checks[name]
   return (
     <Mark
       type="checkbox"

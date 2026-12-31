@@ -1,14 +1,13 @@
 import type { Page } from '@kforms/core'
 import { useState } from 'react'
-import { messages } from '../messages.ts'
-
-const text = messages.fill.arrivals
+import { useWords } from '../words/reading-in.tsx'
 
 const idsIn = ({ blocks }: Page) =>
   blocks.flatMap(({ id, questions }) => [id, ...questions.map((each) => each.id)])
 
 /** What has just appeared in a page, because of an answer. It is until it is answered, or until something else appears. */
 export function useArrivals(page: Page) {
+  const text = useWords().fill.arrivals
   const here = idsIn(page)
   const [known, setKnown] = useState(here)
   const [arrived, setArrived] = useState<string[]>([])

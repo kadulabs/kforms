@@ -1,6 +1,7 @@
 import { Form } from '@kforms/core'
 import { Type, type Static } from 'typebox'
 import { PublishedForm, Term } from './form.ts'
+import { Submission } from './submission.ts'
 
 const Own = Type.Object({
   number: Type.String(),
@@ -27,12 +28,16 @@ const answers = Type.Record(Type.String(), Type.Unknown(), {
   description: 'By the identifier of each question',
 })
 
+/** Nothing if the form only had one. */
+const language = Type.Optional(Type.String({ description: 'The one in which it was answered' }))
+
 /** One, with what is needed to read it as it was answered. */
 export const AnsweredForm = Type.Object({
   ...Own.properties,
   changedAt: Type.Optional(Type.String({ format: 'date-time', description: 'The last time' })),
   form: Form,
   answers,
+  language,
 })
 export type AnsweredForm = Static<typeof AnsweredForm>
 
@@ -43,6 +48,7 @@ export const ChangeableForm = Type.Object({
   submittedAt: Type.String({ format: 'date-time' }),
   isNewVersion: Type.Boolean({ description: 'The form is not the one that was answered' }),
   answers,
+  language,
 })
 export type ChangeableForm = Static<typeof ChangeableForm>
 
@@ -50,6 +56,7 @@ export type ChangeableForm = Static<typeof ChangeableForm>
 export const SubmissionChange = Type.Object({
   version: PublishedForm.properties.version,
   answers,
+  language: Submission.properties.language,
 })
 export type SubmissionChange = Static<typeof SubmissionChange>
 

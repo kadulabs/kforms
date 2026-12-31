@@ -1,11 +1,11 @@
 import { signInAddress } from '../api.ts'
-import { messages } from '../messages.ts'
+import { useWords } from '../words/reading-in.tsx'
 import type { Sending } from './send-button.tsx'
-
-const text = messages.fill.time.over
 
 /** In the place of the questions, while what there was is sent. If it cannot be, the server sends what it already had. */
 export function TimeOver({ isSending, problem, onSend }: Sending & { onSend: () => void }) {
+  const { fill, send } = useWords()
+  const text = fill.time.over
   return (
     <div className="block block--fit">
       <div className="message" role="status">
@@ -15,7 +15,7 @@ export function TimeOver({ isSending, problem, onSend }: Sending & { onSend: () 
           problem &&
           (problem === 'signed-out' ? (
             <a className="button" href={signInAddress(location.href)}>
-              {messages.send.signIn}
+              {send.signIn}
             </a>
           ) : (
             <button type="button" className="button" onClick={onSend}>

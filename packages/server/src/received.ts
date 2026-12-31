@@ -1,10 +1,11 @@
-import { byChange, byDate, byNumber, byPersonEmail, byPersonName } from '@kforms/api'
+import { byChange, byDate, byLanguage, byNumber, byPersonEmail, byPersonName } from '@kforms/api'
 import {
   type Answers,
   cellsOf,
   type Column,
   columnsOf,
   type Form,
+  languageName,
   questionsOf,
   type SentFile,
 } from '@kforms/core'
@@ -19,6 +20,8 @@ export interface Received {
   isTimeOver: boolean
   /** Who has sent it. Nothing if it is not known. */
   person?: { name: string; email: string }
+  /** The one in which it was answered. Nothing if the form only had one. */
+  language?: string
   version: number
   answers: Answers
   /** What people read in each column. Blank, if it has no answer. */
@@ -34,21 +37,25 @@ export interface Table {
   hasChanges: boolean
   /** It is known who has sent some of them. */
   hasPeople: boolean
+  hasLanguages: boolean
   /** From the last one to the first one. */
   submissions: Received[]
 }
 
 export interface Order {
-  /** One of the five that are always there, such as `byDate`, or the identifier of a column. */
+  /** One of the six that are always there, such as `byDate`, or the identifier of a column. */
   by: string
   isDescending: boolean
 }
 
 export async function readTable(database: Database, formId: string): Promise<Table> {
   const { rows } = await database.query<
-    Omit<Received, 'texts' | 'person'> & { person: Received['person'] | null }
+    Omit<Received, 'texts' | 'person' | 'language'> & {
+      person: Received['person'] | null
+      language: string | null
+    }
   >(
-    `select number, submitted_at as "submittedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers,
+    `select number, submitted_at as "submittedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
     from submissions left join users on users.id = person_id
     where form_id = $1 order by submitted_at desc, submissions.id desc`,
@@ -62,7 +69,7 @@ export async function readTable(database: Database, formId: string): Promise<Tab
   const forms = new Map(versions.rows.map(({ number, form }) => [number, form]))
   const columns = columnsOfAll([...forms.values()])
   const questions = new Map([...forms].map(([version, { pages }]) => [version, questionsOf(pages)]))
-  const submissions = rows.map(({ person, ...row }) => {
+  const submissions = rows.map(({ person, language, ...row }) => {
     const cells = new Map(
       questions.get(row.version)!.flatMap((question) => {
         const answer = row.answers[question.id]
@@ -70,13 +77,15 @@ export async function readTable(database: Database, formId: string): Promise<Tab
         return columnsOf(question).map(({ id }, index) => [id, texts[index] ?? ''] as const)
       }),
     )
-    return { ...row, ...(person && { person }), texts: columns.map(({ id }) => cells.get(id) ?? '') }
+    const texts = columns.map(({ id }) => cells.get(id) ?? '')
+    return { ...row, ...(person && { person }), ...(language && { language }), texts }
   })
   return {
     versions: forms,
     columns,
     hasChanges: submissions.some(({ changedAt }) => changedAt),
     hasPeople: submissions.some(({ person }) => person),
+    hasLanguages: submissions.some(({ language }) => language),
     submissions,
   }
 }
@@ -128,6 +137,7 @@ const usualKeys: Record<string, (each: Received) => string | undefined> = {
   [byChange]: ({ changedAt }) => changedAt?.toISOString(),
   [byPersonName]: ({ person }) => person?.name,
   [byPersonEmail]: ({ person }) => person?.email,
+  [byLanguage]: ({ language }) => language && languageName(language),
 }
 
 function inOrder(found: Received[], columns: Column[], { by, isDescending }: Order): Received[] {

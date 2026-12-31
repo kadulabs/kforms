@@ -41,7 +41,7 @@ function start() {
     answer: (answer: SavedAttempt | Refusal | Error) => void
   }[] = []
   const attempt = goOn(running, {
-    save: (_id, answers, { isLeaving = false } = {}) =>
+    save: (_id, { answers }, { isLeaving = false } = {}) =>
       new Promise((resolve, reject) => {
         const answer = (value: SavedAttempt | Refusal | Error) =>
           value instanceof Error ? reject(value) : resolve(value)

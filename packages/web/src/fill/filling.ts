@@ -13,6 +13,7 @@ import {
 import type { Attempt } from './attempt.ts'
 import { type Clock, startClock } from './clock.ts'
 import { clearDraft, type Draft, placeOf, readDraft, saveDraft } from './draft.ts'
+import { languageToSend } from '../words/choice.ts'
 import { keepJustSent } from './just-sent.ts'
 import { attempts, seeds } from './kept.ts'
 import type { Attach } from './uploads.ts'
@@ -97,7 +98,7 @@ export function forReal(slug: string, version: number, form: Form, respondent?: 
     ...filesTo(filesOfForm(slug), { version: `${version}` }),
     send: async (finished) => {
       const told = respondent && { isAnonymous: respondent.isAnonymous }
-      const receipt = await sendSubmission(slug, { ...finished, ...told })
+      const receipt = await sendSubmission(slug, { ...finished, ...told, language: languageToSend(form) })
       if ('status' in receipt) return receipt
       seeds.forget(place)
       return arrived(address, form, finished.answers, receipt)
@@ -193,7 +194,11 @@ export function toChange(found: ChangeableForm): Filling {
       return draft.isUntouched ? { ...draft, written: toWritten(form, answers as Answers) } : draft
     },
     send: async ({ answers: next }) => {
-      const receipt = await sendChange(number, { version, answers: next })
+      const receipt = await sendChange(number, {
+        version,
+        answers: next,
+        language: languageToSend(form, { before: found.language }),
+      })
       return 'status' in receipt ? receipt : { to: ownAddress, state: { change: receipt } }
     },
   }

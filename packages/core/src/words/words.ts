@@ -1,0 +1,53 @@
+import type { ProblemCode } from '../questions/type.ts'
+import type { FileKind } from '../questions/file.ts'
+
+/** What each limit is for is said with it. `limit` is how it is written: a number, or a day. */
+type LimitCode =
+  | 'too-short'
+  | 'too-long'
+  | 'too-many-decimals'
+  | 'too-small'
+  | 'too-big'
+  | 'too-early'
+  | 'too-late'
+  | 'too-few'
+  | 'too-many'
+  | 'too-many-files'
+  | 'too-heavy'
+
+/** All that this package says to who answers, in a language. */
+export interface Words {
+  /** How its numbers are written. */
+  locale: string
+  /** «A, B y C», and «A, B o C». */
+  and: (names: string[]) => string
+  or: (names: string[]) => string
+  /** Each one with the two digits that it has in `2027-03-15`. */
+  day: (year: string, month: string, day: string) => string
+  yes: string
+  no: string
+  levelOf: (level: string, last: string) => string
+  limits: Record<LimitCode, (limit: string, isOne: boolean) => string>
+  noDecimals: string
+  problems: Partial<Record<ProblemCode, string>>
+  /** Of any other thing. The browser never sends it: it is another program. */
+  problem: string
+  /** To put in order. */
+  unsorted: string
+  noFile: string
+  onlyKinds: (kinds: string) => string
+  /** The kinds of file: `one` with its article, `name` without it, and `several`. */
+  files: Record<FileKind, { one: string; name: string; several: string; isFeminine?: true }>
+  anyFile: string
+  /** What a question of files takes. `size` is in megabytes. */
+  accepted: {
+    one: (what: string, size: string) => string
+    any: (most: number, size: string) => string
+    ofOneKind: (most: number, kind: { several: string; isFeminine?: true }, size: string) => string
+    ofSeveral: (most: number, kinds: string, size: string) => string
+  }
+}
+
+/** For the languages that many browsers do not know. */
+export const listed = (names: string[], last: string): string =>
+  names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ${last} ${names.at(-1)}`

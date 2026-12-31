@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import { atTime, deadline, fromField, shortDate, shortDeadline, toField } from '../src/when.ts'
+import { es } from '../src/words/es.ts'
 
 const now = new Date(2027, 0, 1, 9, 30)
 
@@ -30,8 +31,8 @@ test.each([
   [new Date(2027, 0, 29, 1, 5), 'el 29 de enero a la 1:05', 'viernes 29 de enero a la 1:05'],
   [new Date(2028, 0, 29, 0, 0), 'el 29 de enero de 2028 a las 0:00', 'sábado 29 de enero de 2028 a las 0:00'],
 ])('%s is said %s, and as a deadline %s', (date, said, deadlineSaid) => {
-  expect(atTime(date, now)).toBe(said)
-  expect(deadline(date, now)).toBe(deadlineSaid)
+  expect(atTime(date, es, now)).toBe(said)
+  expect(deadline(date, es, now)).toBe(deadlineSaid)
 })
 
 test('a field of date and time writes the time of the browser', () => {

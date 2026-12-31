@@ -1,6 +1,7 @@
 import type { RunningAttempt } from '@kforms/api'
 import { finishAttempt, type Refusal, saveAttempt } from '../api.ts'
 import type { Clock, ClockState } from './clock.ts'
+import { languageToSend } from '../words/choice.ts'
 import { fromValues, toValues, type Written } from './written.ts'
 
 // With a time limit, what is written is kept in the server: if this browser does not come back, it is sent from there.
@@ -21,6 +22,7 @@ export function goOn(
   { id, form, minutes, secondsLeft, answers }: RunningAttempt,
   server = { save: saveAttempt, finish: finishAttempt },
 ): Attempt {
+  const toSend = (values: Record<string, unknown>) => ({ answers: values, language: languageToSend(form) })
   let written = fromValues(answers)
   let kept = written
   let state: ClockState = { endsAt: endOf(secondsLeft), saving: 'saved' }
@@ -39,7 +41,7 @@ export function goOn(
 
   const saveOnce = async () => {
     const sent = written
-    const result = await server.save(id, toValues(form, sent)).catch((): Refusal => ({ status: 0 }))
+    const result = await server.save(id, toSend(toValues(form, sent))).catch((): Refusal => ({ status: 0 }))
     if (isFinished) return
     if (!isRefused(result)) {
       kept = sent
@@ -63,7 +65,7 @@ export function goOn(
   // The page can be closed without saying anything more. What is sent then arrives, although nobody waits for it.
   const leave = () => {
     if (written !== kept && !isFinished)
-      void server.save(id, toValues(form, written), { isLeaving: true }).catch(() => undefined)
+      void server.save(id, toSend(toValues(form, written)), { isLeaving: true }).catch(() => undefined)
   }
 
   return {
@@ -77,7 +79,7 @@ export function goOn(
       saveLater(wait)
     },
     async finish(last) {
-      const result = await server.finish(id, last)
+      const result = await server.finish(id, toSend(last))
       if (!isRefused(result)) {
         isFinished = true
         clearTimeout(timer)

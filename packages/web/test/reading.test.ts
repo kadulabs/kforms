@@ -2,6 +2,7 @@ import type { Block } from '@kforms/core'
 import { describe, expect, test } from 'vitest'
 import { asItWas, isAsItWas, classesOf, readChoice } from '../src/reading/choice.ts'
 import { spoken, voiceFor } from '../src/reading/speech.ts'
+import { es } from '../src/words/es.ts'
 
 describe('what somebody has chosen to read better', () => {
   test('is as it was if there is nothing, or if it is not ours', () => {
@@ -51,7 +52,7 @@ describe('what is said of a block', () => {
   }
 
   test('is all that is read, in order, and nothing for what is blank', () => {
-    expect(spoken(block)).toEqual([
+    expect(spoken(block, es)).toEqual([
       { block: 'block', text: 'Tus datos.' },
       { block: 'block', question: 'name', text: '¿Cómo te llamas? Obligatoria. Con apellidos.' },
       { block: 'block', question: 'comes', text: 'Vienes. Opciones: Sí. No.' },
@@ -67,14 +68,17 @@ describe('what is said of a block', () => {
     ]
     const rows = [{ id: 'one', label: 'Se oye bien' }]
     expect(
-      spoken({
-        id: 'block',
-        questions: [
-          { id: 'room', type: 'matrix', label: 'El aula', rows, options },
-          { id: 'order', type: 'ranking', label: '¿Qué va antes?', options },
-          { id: 'letter', type: 'file', label: 'Carta', kinds: ['pdf'] },
-        ],
-      }).map(({ text }) => text),
+      spoken(
+        {
+          id: 'block',
+          questions: [
+            { id: 'room', type: 'matrix', label: 'El aula', rows, options },
+            { id: 'order', type: 'ranking', label: '¿Qué va antes?', options },
+            { id: 'letter', type: 'file', label: 'Carta', kinds: ['pdf'] },
+          ],
+        },
+        es,
+      ).map(({ text }) => text),
     ).toEqual([
       'El aula. Filas: Se oye bien. Opciones para cada fila: No. Sí.',
       '¿Qué va antes? Para poner en orden: No. Sí.',
@@ -85,23 +89,41 @@ describe('what is said of a block', () => {
     const video = { url: 'https://video.example.org/a', title: 'Un paseo', transcript: 'Hola.' }
     const withImage = [{ ...options[0]!, image: { ...image, alt: 'Una mesa' } }, options[1]!]
     expect(
-      spoken({
-        id: 'block',
-        title: 'La planta',
-        image,
-        questions: [
-          { id: 'a', type: 'choice', label: 'A', image, options: withImage },
-          { id: 'b', type: 'choice', label: 'B', video, options: withImage, dropdown: true },
-          { id: 'c', type: 'text', label: 'C', image: { ...image, decorative: true } },
-        ],
-      }).map(({ text }) => text),
+      spoken(
+        {
+          id: 'block',
+          title: 'La planta',
+          image,
+          questions: [
+            { id: 'a', type: 'choice', label: 'A', image, options: withImage },
+            { id: 'b', type: 'choice', label: 'B', video, options: withImage, dropdown: true },
+            { id: 'c', type: 'text', label: 'C', image: { ...image, decorative: true } },
+          ],
+        },
+        es,
+      ).map(({ text }) => text),
     ).toEqual([
       'La planta. Imagen: Un plano.',
       'A. Imagen: Un plano. Opciones: No. Una mesa. Sí.',
       'B. Vídeo: Un paseo. Opciones: No. Sí.',
       'C.',
     ])
-    expect(spoken({ id: 'block', questions: [] }, ['Encuesta', undefined, ' '])).toEqual([
+    // The words of another language would not be understood with that voice.
+    expect(
+      spoken(
+        {
+          id: 'block',
+          title: 'La planta',
+          image,
+          questions: [{ id: 'a', type: 'choices', label: 'A', options, required: true }],
+        },
+        undefined,
+      ),
+    ).toEqual([
+      { block: 'block', text: 'La planta. Un plano.' },
+      { block: 'block', question: 'a', text: 'A. No. Sí.' },
+    ])
+    expect(spoken({ id: 'block', questions: [] }, es, ['Encuesta', undefined, ' '])).toEqual([
       { block: 'block', text: 'Encuesta.' },
     ])
   })

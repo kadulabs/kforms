@@ -65,7 +65,7 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
     async (request, reply) => {
       const found = await findOwn(database, personOf(request).id, request.params.number)
       if (!found) return reply.code(404).send({ error: 'not_found' })
-      const { number, changes, changedAt, form, answers } = found
+      const { number, changes, changedAt, form, answers, language } = found
       return reply.send({
         number,
         changes,
@@ -73,6 +73,7 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
         answers,
         ...datesOf(found),
         ...(changedAt && { changedAt: changedAt.toISOString() }),
+        ...(language && { language }),
       })
     },
   )
@@ -92,8 +93,8 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
         reply.code(changeRefusals[found.refused])
         return { error: found.refused }
       }
-      const { submittedAt, closesAt, ...rest } = found
-      return { ...rest, ...datesOf({ submittedAt, closesAt }) }
+      const { submittedAt, closesAt, language, ...rest } = found
+      return { ...rest, ...datesOf({ submittedAt, closesAt }), ...(language && { language }) }
     },
   )
 

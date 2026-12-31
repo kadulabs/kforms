@@ -7,7 +7,7 @@ export const yesNo = defineType({
   schema: questionSchema('yes-no', jumps),
   read: (value) =>
     typeof value === 'boolean' ? { answer: value } : { problem: { code: 'wrong-kind' } as const },
-  lines: (answer) => [formatYesNo(answer)],
+  lines: (answer, _question, language) => [formatYesNo(answer, language)],
   outcomes: {
     all: () => [true, false].map((answer) => ({ id: idOf(answer), label: formatYesNo(answer) })),
     of: (answer) => [idOf(answer)],

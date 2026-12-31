@@ -1,0 +1,373 @@
+import type { Words } from './words.ts'
+
+// Many browsers do not know how dates and lists are written in Basque.
+const months = [
+  'urtarrilaren',
+  'otsailaren',
+  'martxoaren',
+  'apirilaren',
+  'maiatzaren',
+  'ekainaren',
+  'uztailaren',
+  'abuztuaren',
+  'irailaren',
+  'urriaren',
+  'azaroaren',
+  'abenduaren',
+]
+const weekdays = ['igandea', 'astelehena', 'asteartea', 'asteazkena', 'osteguna', 'ostirala', 'larunbata']
+/** It is written as it is said: `2026ko`, but `2025eko`. */
+const ofYear = (year: number) => `${year}${[1, 5, 10, 15].includes(year % 20) ? 'eko' : 'ko'}`
+const listOf = (names: string[]) =>
+  [names.slice(0, -1).join(', '), names.at(-1)].filter(Boolean).join(' eta ')
+
+export const eu: Words = {
+  language: 'eu',
+  unanswered: 'Erantzun gabe',
+  download: 'Deskargatu',
+  madeWith: 'Kadu Forms-ekin egina, software librea.',
+  languages: {
+    title: 'Hizkuntza',
+    partly: 'Testuaren zati bat itzuli gabe dago.',
+  },
+  decimalSign: ',',
+  quoted: (text) => `«${text}»`,
+  when: {
+    day: (date, hasYear) =>
+      // The eleven and the thirty-one already end in that letter.
+      `${hasYear ? `${ofYear(date.getFullYear())} ` : ''}${months[date.getMonth()]} ${date.getDate()}${date.getDate() % 20 === 11 ? '' : 'a'}`,
+    at: (time) => time,
+    onDay: (day, at) => `${day}, ${at}`,
+    moment: (day, at) => `${day}, ${at}`,
+    deadline: (date, day, at) => `${day}, ${weekdays[date.getDay()]}, ${at}`,
+    lasts: (hours, minutes) =>
+      [
+        ...(hours > 0 ? [hours === 1 ? 'ordu 1' : `${hours} ordu`] : []),
+        ...(minutes > 0 ? [minutes === 1 ? 'minutu 1' : `${minutes} minutu`] : []),
+      ].join(' eta '),
+  },
+  fill: {
+    step: (step, total) => `${step}. urratsa, ${total}tik`,
+    stepSoFar: (step) => `${step}. urratsa`,
+    unknownStep: 'Erantzuten duzunaren araberakoa',
+    steps: 'Formularioaren urratsak',
+    done: 'osatuta',
+    questions: 'Galderak',
+    total: (total) => (total === 1 ? 'Galdera bat' : `${total} galdera`),
+    video: {
+      play: (title) => `Ikusi bideoa: «${title}»`,
+      open: (title) => `Ikusi bideoa beste fitxa batean: «${title}»`,
+      here: (site) => `Non dago: ${site}. Ikustean, webgune horretara konektatzen zara.`,
+      apart: (site) => `Non dago: ${site}. Beste fitxa batean irekitzen da.`,
+      failed: 'Hemen ezin da ikusi. Saiatu irekitzen.',
+      transcript: 'Irakurri esaten dena',
+    },
+    atMost: (total) => `Gehienez ${total} galdera`,
+    arrivals: {
+      block: (title, questions) =>
+        `Beste bloke bat agertu da${title ? `: ${title}` : ''} (${questions === 1 ? 'galdera bat' : `${questions} galdera`}).`,
+      questions: (labels) =>
+        labels.length === 1
+          ? `Beste galdera bat agertu da: ${labels[0]}`
+          : `Beste ${labels.length} galdera agertu dira: ${listOf(labels)}`,
+    },
+    required: 'nahitaezkoa',
+    requiredNoteStart: '',
+    requiredNote: 'duten galderak nahitaezkoak dira.',
+    chooseOne: 'Aukeratu bat',
+    which: 'Idatzi zein',
+    clear: 'Kendu marka',
+    alone: 'Hau markatzean, besteak kentzen dira',
+    levelOf: (level, last) => `${level} / ${last}`,
+    end: (level, meaning) => `${level}: «${meaning}»`,
+    ends: (low, high) => `${low[0]}: «${low[1]}»; ${high[0]}: «${high[1]}»`,
+    ranking: {
+      unsorted: 'Oraindik ordenatu gabe',
+      accept: 'Ordena honek balio dit',
+      sorted: 'Ordenatuta',
+      undo: 'Kendu ordena',
+      noPlace: 'Posturik gabe',
+      up: 'Igo',
+      down: 'Jaitsi',
+      placed: (option, place, total) => `«${option}», ${place}. postuan, ${total}tik`,
+    },
+    files: {
+      choose: 'Aukeratu fitxategiak',
+      chooseOne: 'Aukeratu fitxategi bat',
+      orPhoto: (choose) => `${choose} edo egin argazki bat`,
+      orDrop: { one: 'edo jaregin hemen', several: 'edo jaregin hemen' },
+      drop: { one: 'Jaregin hemen', several: 'Jaregin hemen' },
+      count: (total, most) => `${total} / ${most}`,
+      full: (most) => `Dagoeneko ${most} fitxategi daude, gehienezkoa. Bat aldatzeko, kendu lehenago.`,
+      notHere: 'Orain ezin da hemen fitxategirik erantsi.',
+      listOf: (question) => `Fitxategiak: «${question}»`,
+      sending: (percent) => `Igotzen, % ${percent}`,
+      sendingName: 'Igotzen',
+      scanning: 'Birusak bilatzen',
+      keeping: 'Gordetzen',
+      sent: 'Igota',
+      cancel: 'Utzi',
+      remove: 'Kendu',
+      again: 'Saiatu berriro',
+      waiting: 'Fitxategiak igotzen',
+      tooHeavy: (size, most) => `Tamaina: ${size}. Gehienekoa ${most} MB da.`,
+      noRoom: (most) =>
+        most === 1
+          ? 'Hemen bakarra onartzen da.'
+          : `Dagoeneko ${most} daude. Kendu bat eta aukeratu berriro hau.`,
+      problems: {
+        cut: 'Konexioa eten da.',
+        failed: 'Ezin izan da igo.',
+        busy: 'Fitxategi gehiegi igotzen ari dira aldi berean. Saiatu berriro minutu batzuk barru.',
+        'not-scanned': 'Orain ezin dugu begiratu birusik duen. Saiatu berriro minutu batzuk barru.',
+        infected: 'Birus bat du, eta ez dugu gorde.',
+        gone: 'Denbora gehiegi igaro da eta jada ez dugu. Kendu eta aukeratu berriro.',
+        'signed-out': 'Zure saioa itxi da. Kargatu berriro orria, sartu eta aukeratu berriro.',
+        refused: 'Formulario honek jada ez du onartzen. Kargatu berriro orria.',
+        'too-heavy': 'Handiegia da.',
+      },
+    },
+    yes: 'Bai',
+    no: 'Ez',
+    left: (left, limit) =>
+      left >= 0 ? `${left} karaktere geratzen dira, ${limit}tik` : `${-left} karaktere soberan dituzu`,
+    back: 'Aurrekoa',
+    next: 'Hurrengoa',
+    toReview: 'Itzuli berrikuspenera',
+    error: 'Errorea:',
+    toCorrect: (total) =>
+      total === 1 ? 'Erantzun bat zuzendu behar da' : `${total} erantzun zuzendu behar dira`,
+    saved: 'Gordeta',
+    savedDetail: (time) => `nabigatzaile honetan (${time})`,
+    notSaved: 'Gorde gabe.',
+    notSavedDetail:
+      'Nabigatzaile honek ez du uzten idazten duzuna gordetzen: orria ixten baduzu, galdu egingo da.',
+    responsible: 'Arduraduna',
+    audience: 'Norentzat den',
+    contact: 'Kontaktua',
+    closes: 'Bidaltzeko azken unea',
+    about: 'Zeri buruzkoa den',
+    begin: 'Hasi',
+    goOn: 'Jarraitu',
+    erase: 'Ezabatu idatzi dudana',
+    confirmErase: 'Formulario honetan idatzi duzun guztia ezabatu nahi duzu? Ezin da berreskuratu.',
+    time: {
+      saved: 'Gordeta',
+      saving: 'Gordetzen…',
+      left: () => 'Geratzen den denbora:',
+      of: (time) => `(guztira, ${time})`,
+      warning: (time) => `Geratzen den denbora: ${time}.`,
+      notSavedDetail: 'Ez dago konexiorik. Jarraitu: segundo gutxiro saiatzen gara berriro.',
+      over: {
+        title: 'Denbora amaitu da',
+        sending: 'Erantzun duzuna bidaltzen ari gara.',
+        failed: 'Ez dago konexiorik. Gordeta zegoena bere kabuz bidaltzen da, orria ixten baduzu ere.',
+        again: 'Saiatu berriro',
+      },
+    },
+    asWho: {
+      start: 'Zure izena:',
+      end: '. Erantzunarekin batera gordeko da.',
+      change: 'Aldatu kontua',
+      anonymous: 'Zure erantzuna anonimoa da.',
+      anonymousDetail: 'Zure kontua behar da erantzuteko, baina ez da idazten duzunarekin gordetzen.',
+      anonymousOnce:
+        'Erantzun duzula idazten da, pertsona bakoitzeko bat izan dadin, baina ez zein den zurea.',
+    },
+  },
+  reading: {
+    title: 'Irakurtzeko laguntzak',
+    close: 'Itxi',
+    size: 'Testua',
+    sizes: { normal: 'Arrunta', large: 'Handia', larger: 'Oso handia' },
+    ground: 'Atzealdea',
+    grounds: { light: 'Argia', cream: 'Krema', dark: 'Iluna' },
+    checks: {
+      isSpaced: { name: 'Tarte gehiago', detail: 'Letren, hitzen eta lerroen artean' },
+      hasLine: { name: 'Lerroz lerro', detail: 'Gainerakoa apaltzen du' },
+      hasVoice: { name: 'Entzun', detail: 'Botoi batekin bloke bakoitzean' },
+    },
+    asItWas: 'Itzuli zegoen bezala',
+    note: 'Formulario guztietarako balio du, nabigatzaile honetan.',
+    moveLine: 'Mugitu irakurketa-lerroa',
+    listen: 'Entzun',
+    stop: 'Gelditu',
+    theQuestions: 'galderak',
+    spoken: {
+      required: 'Nahitaezkoa',
+      one: 'Aukerak',
+      several: 'Bat baino gehiago aukera daiteke',
+      rows: 'Errenkadak',
+      inEachRow: 'Errenkada bakoitzerako aukerak',
+      toOrder: 'Ordenan jartzeko',
+      image: 'Irudia',
+      video: 'Bideoa',
+      levels: (first, last) => `${first} eta ${last} artean`,
+    },
+  },
+  start: {
+    title: (time) => `Erantzuteko denbora: ${time}`,
+    aMoment: 'minutu bat baino gutxiago',
+    isLess: (time, closes) => `Ez da ${time} izatera iristen, formularioa lehenago ixten delako (${closes}).`,
+    detail:
+      'Denbora «Hasi» sakatzen duzunetik aurrera doa, orria ixten baduzu ere. Amaitzean, erantzun duzuna bidaltzen da.',
+    start: 'Hasi',
+    starting: 'Hasten…',
+    problems: {
+      failed:
+        'Ezin izan da hasi, eta denbora oraindik ez doa aurrera. Egiaztatu konexioa eta sakatu berriro «Hasi».',
+      'too-many': 'Jende gehiegi hasten ari da aldi berean. Itxaron minutu batzuk eta sakatu berriro «Hasi».',
+      changed: 'Formularioa aldatu berri da. Irakurri berriro hemen dioena hasi aurretik.',
+    },
+  },
+  review: {
+    title: 'Berrikusi eta bidali',
+    note: 'Oraindik ez da ezer bidali.',
+    changeNote: 'Oraindik ez da ezer aldatu.',
+    change: 'Aldatu',
+    changeWhat: (page) => `Aldatu: «${page}»`,
+    short: 'Erantzun duzunarekin ez da besterik behar.',
+    shortDetail: 'Beste orriak ez dira betetzen, ezta bidaltzen ere.',
+  },
+  change: {
+    start: 'Erantzun hau aldatzen ari zara:',
+    until: (when) => `«Bidali» sakatu arte, lehen bidali zenuenak balio du (${when}).`,
+    isNewVersion: 'Formularioa aldatu egin da ordutik: berrikusi osorik.',
+    leave: 'Utzi zegoen bezala',
+    confirmLeave: 'Zure erantzuna zegoen bezala utzi nahi duzu? Orain idatzi duzuna galdu egingo da.',
+  },
+  send: {
+    send: 'Bidali',
+    sending: 'Bidaltzen…',
+    waitsFor: (files) =>
+      files === 1
+        ? 'Fitxategi bat oraindik ez dago prest. Amaitu bezain laster, bidali ahal izango duzu.'
+        : `${files} fitxategi oraindik ez daude prest. Amaitu bezain laster, bidali ahal izango duzu.`,
+    canSend: 'Fitxategiak prest daude. Bidal dezakezu.',
+    problems: {
+      failed: {
+        title: 'Ezin izan da bidali',
+        detail: 'Idatzi duzuna hemen dago oraindik. Egiaztatu konexioa eta sakatu berriro «Bidali».',
+      },
+      'too-many': {
+        title: 'Bidalketa gehiegi daude aldi berean',
+        detail: 'Idatzi duzuna hemen dago oraindik. Itxaron minutu batzuk eta sakatu berriro «Bidali».',
+      },
+      closed: {
+        title: 'Formulario honek jada ez du erantzunik jasotzen',
+        detail:
+          'Zurea bidali aurretik itxi da, eta ez da bidali. Idatzi duzuna nabigatzaile honetan dago oraindik, berriro irekitzen bada ere.',
+      },
+      'not-changed': {
+        title: 'Jada ezin da aldatu',
+        detail:
+          'Formularioa kudeatzen duenak itxi egin du, edo nork erantzun dezakeen aldatu du. Lehen bidali zenuenak balio du oraindik.',
+      },
+      refused: {
+        title: 'Ez da erantzuna onartu',
+        detail:
+          'Baliteke formularioa aldatu izana. Idatzi duzuna hemen dago oraindik: kargatu berriro orria eta berrikusi.',
+      },
+      'signed-out': {
+        title: 'Bidaltzeko, zure kontuarekin sartu behar duzu',
+        detail:
+          'Oraindik ez da bidali. Idatzi duzuna nabigatzaile honetan dago oraindik: sartu eta sakatu berriro «Bidali».',
+      },
+      'not-allowed': {
+        title: 'Jada ez zaude erantzun dezaketenen artean',
+        detail:
+          'Formularioa kudeatzen duenak zerrenda aldatu du erantzuten ari zinen bitartean. Ez da bidali, eta idatzi duzuna nabigatzaile honetan dago oraindik.',
+      },
+      'already-answered': {
+        title: 'Lehendik erantzunda zeneukan',
+        detail:
+          'Pertsona bakoitzeko erantzun bakarra onartzen da, eta zurea badugu lehendik. Hau ez da bidali.',
+      },
+      'conditions-changed': {
+        title: 'Orain zure izena gordetzen da, eta lehen ez',
+        detail:
+          'Formularioa kudeatzen duenak aldatu du erantzuten ari zinen bitartean. Ez da ezer bidali, eta idatzi duzuna hemen dago oraindik. Kargatu berriro orria eta erabaki bidali nahi duzun.',
+      },
+      'files-gone': {
+        title: 'Fitxategiak berriro erantsi behar dira',
+        detail:
+          'Erantsi zenituen batzuk jada ez ditugu, eta ez da ezer bidali. Kendu eta aukeratu berriro. Gainerakoa hemen dago oraindik.',
+      },
+      'now-timed': {
+        title: 'Orain gehienezko denbora bat dago erantzuteko',
+        detail:
+          'Formularioa kudeatzen duenak jarri du erantzuten ari zinen bitartean. Ez da ezer bidali. Kargatu berriro orria eta sakatu «Hasi»: idatzi duzunarekin jarraituko duzu.',
+      },
+    },
+    signIn: 'Sartu',
+    reload: 'Kargatu berriro orria',
+  },
+  sent: {
+    title: 'Zure erantzuna jaso dugu',
+    number: 'Zenbakia',
+    when: 'Data eta ordua',
+    note: 'Gorde zenbaki hau edo inprimatu orri hau. Beharko duzu zure erantzunari buruz galdetzen baduzu.',
+    noteWithAnswers: 'Gorde zenbaki hau, edo inprimatu orri hau erantzun duzun guztiarekin.',
+    copy: (email) => `Kopia bat bidaliko dizugu helbide honetara: ${email}.`,
+    own: {
+      start: 'Hemen duzu:',
+      read: 'nahi duzunean irakurtzeko.',
+      change: 'eta bertan alda dezakezu, formularioak erantzunak jasotzen dituen bitartean.',
+    },
+    timeOver: {
+      title: 'Denbora amaitu da',
+      detail: 'Erantzun zenuena bidali dugu. Ez duzu beste ezer egin behar.',
+    },
+    another: 'Bidali beste erantzun bat',
+    print: 'Inprimatu',
+    goHome: 'Joan hasierara',
+    again: 'Hasi berriro',
+  },
+  own: {
+    title: 'Nire bidalketak',
+    change: 'Aldatu',
+    changedAt: (when) => `Aldatuta: ${when}`,
+    changeUntil: (when) => `Aldatzeko azken unea: ${when}.`,
+    over: 'Jada ezin da aldatu.',
+    justChanged: 'Aldaketak jaso ditugu. Hau da orain zure erantzuna.',
+  },
+  refused: {
+    notYet: {
+      title: 'Oraindik ezin da erantzun',
+      opens: 'Irekiera:',
+      closes: '· Itxiera:',
+    },
+    closed: {
+      title: 'Jada ez du erantzunik jasotzen',
+      detail:
+        'Oraindik erantzuteko aukera izan beharko zenukeela uste baduzu, galdetu helbidea eman zizunari.',
+      askContact:
+        'Oraindik erantzuteko aukera izan beharko zenukeela uste baduzu, idatzi formularioaren kontaktuari.',
+    },
+    signIn: {
+      title: 'Sartu zure kontuarekin erantzuteko',
+      named: 'Zure erantzunarekin zure izena gordeko da.',
+      anonymous: 'Zure erantzuna anonimoa izango da: zure izena ez da harekin gordetzen.',
+      action: 'Sartu',
+    },
+    notAllowed: {
+      title: 'Ez zaude erantzun dezaketenen artean',
+      detail: (account, hasContact) =>
+        `Kontu honekin sartu zara: ${account}.${hasContact ? ' Aukera izan beharko zenukeela uste baduzu, idatzi formularioaren kontaktuari.' : ''}`,
+      action: 'Sartu beste kontu batekin',
+    },
+    already: {
+      title: 'Lehendik erantzun duzu',
+      detail: 'Pertsona bakoitzeko erantzun bakarra onartzen da, eta zurea badugu lehendik.',
+      detailWhen: (when, canChange) =>
+        `Zure erantzuna bidalita dago (${when}), eta behin bakarrik egin daiteke.${canChange ? ' Baina alda dezakezu.' : ''}`,
+      elsewhere: {
+        title: 'Lehendik hasi zara erantzuten',
+        detail:
+          'Pertsona bakoitzeko erantzun bakarra onartzen da. Oraindik bidali ez baduzu, jarraitu hasi zinen nabigatzailean.',
+      },
+      see: 'Ikusi nire erantzuna',
+      seeOrChange: 'Ikusi edo aldatu nire erantzuna',
+    },
+  },
+}

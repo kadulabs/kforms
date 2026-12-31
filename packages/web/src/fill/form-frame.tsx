@@ -7,6 +7,7 @@ import { ReadingAids } from '../reading/aids.tsx'
 import { useAppliedChoice } from '../reading/choice.ts'
 import { ReadingLine } from '../reading/line.tsx'
 import { type AboutForm, BannerImage, CoverIntro, FormIntro, type Moment } from './form-intro.tsx'
+import { Languages } from './languages.tsx'
 import { imageAddress } from './picture.tsx'
 
 interface Common {
@@ -95,18 +96,18 @@ export function FormCover({
 }
 
 interface WindowProps {
-  form: Pick<AboutForm, 'language' | 'title' | 'look'>
+  form: Pick<AboutForm, 'title' | 'look'>
   part?: string | undefined
   className: string
   children: ReactNode
 }
 
-function Window({ form: { language, title, look }, part, className, children }: WindowProps) {
+function Window({ form: { title, look }, part, className, children }: WindowProps) {
   const institution = useInstitution()
   const { hasLine } = useAppliedChoice()
   useAppliedLook(look)
   return (
-    <div className={className} lang={language}>
+    <div className={className}>
       <title>{[...(part ? [part] : []), title, institution].join(' · ')}</title>
       {children}
       {hasLine && <ReadingLine />}
@@ -127,5 +128,6 @@ const Top = ({ language, isTrial }: { language: string; isTrial: boolean }) => (
       </Link>
     )}
     <ReadingAids language={language} />
+    <Languages />
   </div>
 )

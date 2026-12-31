@@ -68,7 +68,10 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
       const isNamed = needsAccount && !isAnonymous
       if (timeLimit === null || (isNamed && body.isAnonymous !== false))
         return reply.code(409).send({ error: 'conditions_changed' })
-      const id = await startAttempt(database, form.formId, signedIn?.id)
+      const id = await startAttempt(database, form.formId, {
+        personId: signedIn?.id,
+        language: body.language,
+      })
       const started = id && (await readAttempt(database, id, sendsEmail))
       // Something has happened just now: the next time that it asks, it will know what.
       if (!started || 'receipt' in started) return reply.code(409).send({ error: 'conditions_changed' })
@@ -120,7 +123,7 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
       preHandler: [limitChanges, refuseOthers],
     },
     async ({ params: { id }, body }, reply) => {
-      const secondsLeft = await saveAttempt(database, id, body.answers)
+      const secondsLeft = await saveAttempt(database, id, body)
       return secondsLeft === undefined
         ? reply.code(410).send({ error: 'time_over' })
         : reply.send({ secondsLeft })
@@ -138,8 +141,8 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
       },
       preHandler: [limitChanges, refuseOthers],
     },
-    async ({ params: { id }, body: { answers } }, reply) => {
-      const result = await finishAttempt(database, id, { answers, sendsEmail })
+    async ({ params: { id }, body }, reply) => {
+      const result = await finishAttempt(database, id, { ...body, sendsEmail })
       if ('refused' in result) return reply.code(refusals[result.refused]).send({ error: result.refused })
       return reply.send(toSent(result))
     },

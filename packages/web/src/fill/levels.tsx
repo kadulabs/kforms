@@ -1,8 +1,6 @@
 import type { Scale } from '@kforms/core'
-import { messages } from '../messages.ts'
+import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
-
-const text = messages.fill
 
 interface Props {
   scale: Scale
@@ -14,6 +12,8 @@ interface Props {
 
 /** One of several levels, side by side, with what the first and the last ones mean. */
 export function Levels({ scale: { first, last, symbol, lowLabel, highLabel }, id, value, onChange }: Props) {
+  const { fill: text } = useWords()
+  const langOf = useLang()
   const levels = Array.from({ length: last - first + 1 }, (_, index) => first + index)
   const chosen = levels.find((level) => `${level}` === `${value ?? ''}`)
   /** Also what it means, that is seen under it. */
@@ -42,9 +42,9 @@ export function Levels({ scale: { first, last, symbol, lowLabel, highLabel }, id
         ))}
       </div>
       <div className="scale__ends" aria-hidden="true">
-        <span>{lowLabel}</span>
+        <span lang={langOf(lowLabel)}>{lowLabel}</span>
         <span className="scale__chosen">{chosen !== undefined && text.levelOf(chosen, last)}</span>
-        <span>{highLabel}</span>
+        <span lang={langOf(highLabel)}>{highLabel}</span>
       </div>
     </div>
   )

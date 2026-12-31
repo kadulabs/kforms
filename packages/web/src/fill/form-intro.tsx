@@ -1,7 +1,7 @@
 import type { Banner, Form, FormLogo } from '@kforms/core'
 import type { Ref } from 'react'
 import { cropOf } from '../look/apply.ts'
-import { messages } from '../messages.ts'
+import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { altOf } from './alt.ts'
 import { FormCard, hasCard } from './form-card.tsx'
@@ -11,7 +11,15 @@ import { LongText } from './rich-text.tsx'
 /** What is said of a form without its questions. */
 export type AboutForm = Pick<
   Form,
-  'language' | 'title' | 'description' | 'format' | 'audience' | 'responsible' | 'contact' | 'look'
+  | 'language'
+  | 'title'
+  | 'description'
+  | 'format'
+  | 'audience'
+  | 'responsible'
+  | 'contact'
+  | 'look'
+  | 'translations'
 >
 
 /** On its first page it says what it is about. Later, in a phone, only which one it is; and once it is sent, everywhere. */
@@ -25,6 +33,8 @@ interface Props {
 
 /** The logo of the form, its title, and what it is about: where its look says. */
 export function FormIntro({ form, closesAt, moment }: Props) {
+  const { fill: text } = useWords()
+  const langOf = useLang()
   const { title, look } = form
   const logo = look?.logo && <Logo logo={look.logo} />
   const isAll = moment !== 'end'
@@ -36,7 +46,7 @@ export function FormIntro({ form, closesAt, moment }: Props) {
       <div className={className}>
         {logo}
         <div className="form-intro__text">
-          <h1>{title}</h1>
+          <h1 lang={langOf(title)}>{title}</h1>
           {about}
         </div>
         {card}
@@ -46,11 +56,11 @@ export function FormIntro({ form, closesAt, moment }: Props) {
     return (
       <div className={className}>
         {logo}
-        <h1>{title}</h1>
+        <h1 lang={langOf(title)}>{title}</h1>
         {isAll && (form.description || hasCard(form, closesAt)) && (
           <details className="about">
             <summary>
-              {messages.fill.about}
+              {text.about}
               <Icon name="menu" />
             </summary>
             {about}
@@ -62,7 +72,7 @@ export function FormIntro({ form, closesAt, moment }: Props) {
   return (
     <div className={className}>
       {logo}
-      <h1>{title}</h1>
+      <h1 lang={langOf(title)}>{title}</h1>
       {about}
       {card}
     </div>
@@ -70,20 +80,23 @@ export function FormIntro({ form, closesAt, moment }: Props) {
 }
 
 /** The same, for the page that there is before the questions. */
-export const CoverIntro = ({
+export function CoverIntro({
   form,
   closesAt,
   heading,
-}: Omit<Props, 'moment'> & { heading?: Ref<HTMLHeadingElement> | undefined }) => (
-  <>
-    {form.look?.logo && <Logo logo={form.look.logo} />}
-    <h1 ref={heading} tabIndex={-1}>
-      {form.title}
-    </h1>
-    <About form={form} />
-    <FormCard form={form} closesAt={closesAt} />
-  </>
-)
+}: Omit<Props, 'moment'> & { heading?: Ref<HTMLHeadingElement> | undefined }) {
+  const langOf = useLang()
+  return (
+    <>
+      {form.look?.logo && <Logo logo={form.look.logo} />}
+      <h1 ref={heading} tabIndex={-1} lang={langOf(form.title)}>
+        {form.title}
+      </h1>
+      <About form={form} />
+      <FormCard form={form} closesAt={closesAt} />
+    </>
+  )
+}
 
 const About = ({ form: { description, format } }: { form: AboutForm }) =>
   description && <LongText className="form-intro__about" text={description} marks={format?.description} />

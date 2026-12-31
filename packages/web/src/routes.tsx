@@ -19,12 +19,14 @@ import {
 } from './api.ts'
 import { moveDraft, placeOf } from './fill/draft.ts'
 import type { Trial } from './fill/filling.ts'
-import { ChangePage, FormPage, type Opened, TrialPage } from './fill/form-page.tsx'
+import { ChangePage, formOf, FormPage, type Opened, TrialPage } from './fill/form-page.tsx'
 import { attempts } from './fill/kept.ts'
 import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
 import type * as ManagePages from './manage/pages.ts'
 import type * as OwnPages from './own/pages.ts'
 import { Home } from './pages/home.tsx'
+import { prepareLanguage, takeLanguage, wordLanguageIn } from './words/choice.ts'
+import { loadWords } from './words/load.ts'
 import { Loading, LoadError, NotFound, Problem } from './pages/problem.tsx'
 
 /** A form can be asked for with an address that it had before. Then the browser goes to the one that it has now. */
@@ -54,6 +56,17 @@ async function openToAnswer(slug: string, signal: AbortSignal): Promise<Opened> 
   return { ...opened, attempt }
 }
 
+/** With the words of its language, that can come in the address. */
+async function inItsLanguage(
+  open: typeof openForm,
+  { params, request }: LoaderFunctionArgs,
+): Promise<Opened> {
+  takeLanguage(request)
+  const opened = await open(params.slug!, request.signal)
+  await prepareLanguage(formOf(opened))
+  return opened
+}
+
 /** What somebody is writing, as who answers will see it: also what is said of who it is. */
 async function openTrial(slug: string, request: Request): Promise<Trial> {
   const [{ form }, managed, { person }] = await Promise.all([
@@ -80,6 +93,7 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
     offersAnother: offersAnother && !(needsAccount && isOnce),
     ...(sendsCopy && notified !== undefined && needsAccount && !isAnonymous && { copyTo: person.email }),
   }
+  await prepareLanguage(form, { isTrial: true })
   const respondent = needsAccount && { id: '', ...person, isAnonymous, isOnce }
   const said = { ...(closesAt && { closesAt }), ...(respondent && { respondent }) }
   return {
@@ -98,10 +112,19 @@ async function openManagedForm(slug: string, request: Request) {
 const page = (name: keyof typeof ManagePages) => async () => (await import('./manage/pages.ts'))[name]
 const ownPage = (name: keyof typeof OwnPages) => async () => (await import('./own/pages.ts'))[name]
 
+/** It is read in the language in which it was answered. */
+async function openOwn({ params, request }: LoaderFunctionArgs) {
+  const found = await getOwnSubmission(params.number!, request)
+  await loadWords(wordLanguageIn(found.form, found.language ?? found.form.language))
+  return found
+}
+
 /** If it cannot be changed, its own page says it. */
 async function openToChange({ params, request }: LoaderFunctionArgs) {
   try {
-    return await getChangeable(params.number!, request)
+    const found = await getChangeable(params.number!, request)
+    await prepareLanguage(found.form, { before: found.language })
+    return found
   } catch (error) {
     if (![404, 409, 410].includes(statusOf(error) ?? 0)) throw error
     throw replace(`/sent/${params.number}`)
@@ -212,7 +235,7 @@ export const routes: RouteObject[] = [
                   },
                   {
                     path: ':number',
-                    loader: ({ params, request }) => getOwnSubmission(params.number!, request),
+                    loader: openOwn,
                     lazy: { Component: ownPage('OwnSubmissionPage') },
                   },
                 ],
@@ -239,7 +262,7 @@ export const routes: RouteObject[] = [
           },
           {
             path: ':slug',
-            loader: ({ params, request }) => openToAnswer(params.slug!, request.signal),
+            loader: (args) => inItsLanguage(openToAnswer, args),
             // To go from a step to another does not ask for the form again.
             shouldRevalidate: ({ currentUrl, nextUrl }) =>
               currentUrl.pathname !== nextUrl.pathname || currentUrl.search === nextUrl.search,
@@ -247,7 +270,7 @@ export const routes: RouteObject[] = [
           },
           {
             path: ':slug/sent',
-            loader: ({ params, request }) => openForm(params.slug!, request.signal),
+            loader: (args) => inItsLanguage(openForm, args),
             Component: SentPage,
           },
           { path: '*', Component: NotFound },

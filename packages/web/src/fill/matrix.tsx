@@ -1,5 +1,5 @@
 import type { AnswerProblem } from '@kforms/core'
-import { messages } from '../messages.ts'
+import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { chosenIn, type Matrix as MatrixQuestion } from './written.ts'
 
@@ -14,6 +14,8 @@ interface Props {
 
 /** Several rows, with the same options in each one. In a wide window it is a table, and in a narrow one, one after another. */
 export function Matrix({ question, id, value, problem, onChange }: Props) {
+  const { unanswered } = useWords()
+  const langOf = useLang()
   const { rows, options } = question
   const chosen = new Map(Object.entries(chosenIn(question, value)))
   return (
@@ -22,7 +24,9 @@ export function Matrix({ question, id, value, problem, onChange }: Props) {
       <div className="matrix__head" aria-hidden="true">
         <span />
         {options.map((option) => (
-          <span key={option.id}>{option.label}</span>
+          <span key={option.id} lang={langOf(option.label)}>
+            {option.label}
+          </span>
         ))}
       </div>
       {rows.map((row, index) => {
@@ -37,13 +41,13 @@ export function Matrix({ question, id, value, problem, onChange }: Props) {
             aria-invalid={isMissing || undefined}
           >
             <div className="matrix__name" id={`${name}-label`}>
-              {row.label}
+              <span lang={langOf(row.label)}>{row.label}</span>
               {isMissing && (
                 <>
                   {' '}
                   <span className="matrix__error">
                     <Icon name="alert" />
-                    {messages.unanswered}
+                    {unanswered}
                   </span>
                 </>
               )}
@@ -59,7 +63,9 @@ export function Matrix({ question, id, value, problem, onChange }: Props) {
                   checked={chosen.get(row.id) === option.id}
                   onChange={() => onChange(Object.fromEntries(chosen.set(row.id, option.id)))}
                 />
-                <span className="matrix__text">{option.label}</span>
+                <span className="matrix__text" lang={langOf(option.label)}>
+                  {option.label}
+                </span>
               </label>
             ))}
           </div>

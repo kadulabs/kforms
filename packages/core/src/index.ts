@@ -67,4 +67,20 @@ export { reviewBranches } from './review-branches.ts'
 export { reviewForm } from './review-form.ts'
 export { isShuffled, shuffled } from './shuffle.ts'
 export { isSlug, slugFrom } from './slug.ts'
+export { directionOf, languageFor, languageName, ownLanguageName } from './languages.ts'
+export {
+  answeredIn,
+  asOffered,
+  type FormText,
+  languagesOf,
+  type TextKind,
+  textsOf,
+  type Translatable,
+  translated,
+  type Translation,
+  type Translations,
+  translationOf,
+  untranslatedIn,
+} from './translations.ts'
+export { primaryOf, type WordLanguage, wordLanguageOf, wordLanguages } from './words/index.ts'
 export { writeForm } from './write-form.ts'

@@ -1,0 +1,347 @@
+import type { Words } from './words.ts'
+
+const list = new Intl.ListFormat('ca-ES')
+const locale = 'ca-ES'
+
+export const ca: Words = {
+  language: 'ca',
+  unanswered: 'Sense respondre',
+  download: 'Descarrega',
+  madeWith: 'Fet amb Kadu Forms, programari lliure.',
+  languages: {
+    title: 'Idioma',
+    partly: 'Una part del text està sense traduir.',
+  },
+  decimalSign: ',',
+  quoted: (text) => `«${text}»`,
+  when: {
+    day: (date, hasYear) =>
+      date.toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(hasYear && { year: 'numeric' }) }),
+    at: (time, isOne) => `${isOne ? 'a la' : 'a les'} ${time}`,
+    onDay: (day, at) => `el ${day} ${at}`,
+    moment: (day, at) => `${day} ${at}`,
+    deadline: (date, day, at) => `${date.toLocaleDateString(locale, { weekday: 'long' })} ${day} ${at}`,
+    lasts: (hours, minutes) =>
+      [
+        ...(hours > 0 ? [`${hours} ${hours === 1 ? 'hora' : 'hores'}`] : []),
+        ...(minutes > 0 ? [`${minutes} ${minutes === 1 ? 'minut' : 'minuts'}`] : []),
+      ].join(' i '),
+  },
+  fill: {
+    step: (step, total) => `Pas ${step} de ${total}`,
+    stepSoFar: (step) => `Pas ${step}`,
+    unknownStep: 'Depèn del que responguis',
+    steps: 'Passos del formulari',
+    done: 'complet',
+    questions: 'Preguntes',
+    total: (total) => (total === 1 ? 'Una pregunta' : `${total} preguntes`),
+    video: {
+      play: (title) => `Mira el vídeo «${title}»`,
+      open: (title) => `Mira el vídeo «${title}» en una altra pestanya`,
+      here: (site) => `És a ${site}. Quan el mires et connectes amb aquest web.`,
+      apart: (site) => `És a ${site}. S’obre en una altra pestanya.`,
+      failed: 'Aquí no es pot veure. Prova d’obrir-lo.',
+      transcript: 'Llegeix el que s’hi diu',
+    },
+    atMost: (total) => `Fins a ${total} preguntes`,
+    arrivals: {
+      block: (title, questions) =>
+        `Apareix un bloc més${title ? `: ${title}` : ''}, amb ${questions === 1 ? 'una pregunta' : `${questions} preguntes`}.`,
+      questions: (labels) =>
+        labels.length === 1
+          ? `Apareix una pregunta més: ${labels[0]}`
+          : `Apareixen ${labels.length} preguntes més: ${list.format(labels)}`,
+    },
+    required: 'obligatòria',
+    requiredNoteStart: 'Les preguntes amb',
+    requiredNote: 'són obligatòries.',
+    chooseOne: 'Tria una opció',
+    which: 'Escriu quina',
+    clear: 'Desmarca',
+    alone: 'En marcar-la es treuen les altres',
+    levelOf: (level, last) => `${level} de ${last}`,
+    end: (level, meaning) => `${level} és «${meaning}»`,
+    ends: (low, high) => `${low[0]} és «${low[1]}» i ${high[0]}, «${high[1]}»`,
+    ranking: {
+      unsorted: 'Encara sense ordenar',
+      accept: 'Em va bé aquest ordre',
+      sorted: 'Ordenada',
+      undo: 'Treu l’ordre',
+      noPlace: 'Sense lloc',
+      up: 'Puja',
+      down: 'Baixa',
+      placed: (option, place, total) => `«${option}», al lloc ${place} de ${total}`,
+    },
+    files: {
+      choose: 'Tria fitxers',
+      chooseOne: 'Tria un fitxer',
+      orPhoto: (choose) => `${choose} o fes una foto`,
+      orDrop: { one: 'o deixa’l anar aquí', several: 'o deixa’ls anar aquí' },
+      drop: { one: 'Deixa’l anar aquí', several: 'Deixa’ls anar aquí' },
+      count: (total, most) => `${total} de ${most}`,
+      full: (most) => `Ja hi ha els ${most}. Per canviar-ne un, treu-lo abans.`,
+      notHere: 'Aquí ara no es poden adjuntar fitxers.',
+      listOf: (question) => `Fitxers de «${question}»`,
+      sending: (percent) => `Pujant, ${percent} %`,
+      sendingName: 'Pujant',
+      scanning: 'Buscant virus',
+      keeping: 'Desant',
+      sent: 'Pujat',
+      cancel: 'Cancel·la',
+      remove: 'Treu',
+      again: 'Torna-ho a provar',
+      waiting: 'Pujant fitxers',
+      tooHeavy: (size, most) => `Pesa ${size}, i el màxim són ${most} MB.`,
+      noRoom: (most) =>
+        most === 1 ? 'Aquí només se n’admet un.' : `Ja n’hi ha ${most}. Treu-ne un i torna a triar aquest.`,
+      problems: {
+        cut: 'S’ha tallat la connexió.',
+        failed: 'No s’ha pogut pujar.',
+        busy: 'Hi ha massa fitxers pujant alhora. Torna-ho a provar d’aquí a uns minuts.',
+        'not-scanned': 'Ara no podem mirar si té virus. Torna-ho a provar d’aquí a uns minuts.',
+        infected: 'Té un virus, i no l’hem desat.',
+        gone: 'Ha passat massa temps i ja no el tenim. Treu-lo i torna’l a triar.',
+        'signed-out': 'La teva sessió s’ha tancat. Recarrega la pàgina, entra i torna’l a triar.',
+        refused: 'Aquest formulari ja no l’admet. Recarrega la pàgina.',
+        'too-heavy': 'Pesa massa.',
+      },
+    },
+    yes: 'Sí',
+    no: 'No',
+    left: (left, limit) =>
+      left >= 0 ? `Et queden ${left} de ${limit} caràcters` : `Et sobren ${-left} caràcters`,
+    back: 'Anterior',
+    next: 'Següent',
+    toReview: 'Torna a la revisió',
+    error: 'Error:',
+    toCorrect: (total) =>
+      total === 1 ? 'Hi ha una resposta per corregir' : `Hi ha ${total} respostes per corregir`,
+    saved: 'Desat',
+    savedDetail: (time) => `en aquest navegador ${time}`,
+    notSaved: 'Sense desar.',
+    notSavedDetail: 'Aquest navegador no deixa desar el que escrius: si tanques la pàgina, es perd.',
+    responsible: 'Responsable',
+    audience: 'A qui va dirigit',
+    contact: 'Contacte',
+    closes: 'Es pot enviar fins al',
+    about: 'De què va',
+    begin: 'Comença',
+    goOn: 'Continua',
+    erase: 'Esborra el que he escrit',
+    confirmErase: 'Vols esborrar tot el que has escrit en aquest formulari? No es pot recuperar.',
+    time: {
+      saved: 'Desat',
+      saving: 'Desant…',
+      left: (isOne) => (isOne ? 'Et queda' : 'Et queden'),
+      of: (time) => `de ${time}`,
+      warning: (time, minutes) => `${minutes === 1 ? 'Et queda' : 'Et queden'} ${time}.`,
+      notSavedDetail: 'No hi ha connexió. Continua: ho tornem a provar cada pocs segons.',
+      over: {
+        title: 'S’ha acabat el temps',
+        sending: 'Estem enviant el que has respost.',
+        failed: 'No hi ha connexió. El que ja estava desat s’envia sol, encara que tanquis la pàgina.',
+        again: 'Torna-ho a provar',
+      },
+    },
+    asWho: {
+      start: 'Respons com a',
+      end: ', i es desarà el teu nom.',
+      change: 'Canvia de compte',
+      anonymous: 'La teva resposta és anònima.',
+      anonymousDetail: 'Cal el teu compte per respondre, però no es desa amb el que escrius.',
+      anonymousOnce: 'S’apunta que has respost, perquè sigui una per persona, però no quina és la teva.',
+    },
+  },
+  reading: {
+    title: 'Ajudes de lectura',
+    close: 'Tanca',
+    size: 'Text',
+    sizes: { normal: 'Normal', large: 'Gran', larger: 'Molt gran' },
+    ground: 'Fons',
+    grounds: { light: 'Clar', cream: 'Crema', dark: 'Fosc' },
+    checks: {
+      isSpaced: { name: 'Més separació', detail: 'Entre lletres, paraules i línies' },
+      hasLine: { name: 'Línia a línia', detail: 'Atenua la resta' },
+      hasVoice: { name: 'Escolta', detail: 'Amb un botó a cada bloc' },
+    },
+    asItWas: 'Torna a com estava',
+    note: 'Val per a tots els formularis, en aquest navegador.',
+    moveLine: 'Mou la línia de lectura',
+    listen: 'Escolta',
+    stop: 'Atura',
+    theQuestions: 'les preguntes',
+    spoken: {
+      required: 'Obligatòria',
+      one: 'Opcions',
+      several: 'Se’n poden triar diverses',
+      rows: 'Files',
+      inEachRow: 'Opcions per a cada fila',
+      toOrder: 'Per posar en ordre',
+      image: 'Imatge',
+      video: 'Vídeo',
+      levels: (first, last) => `Del ${first} al ${last}`,
+    },
+  },
+  start: {
+    title: (time) => `Tens ${time} per respondre`,
+    aMoment: 'menys d’un minut',
+    isLess: (time, closes) => `No arriba a ${time} perquè el formulari es tanca ${closes}.`,
+    detail:
+      'El temps corre des que premis «Comença», encara que tanquis la pàgina. Quan s’acaba, s’envia el que hagis respost.',
+    start: 'Comença',
+    starting: 'Començant…',
+    problems: {
+      failed:
+        'No s’ha pogut començar, i el temps encara no corre. Comprova la connexió i torna a prémer «Comença».',
+      'too-many': 'Hi ha massa gent començant alhora. Espera uns minuts i torna a prémer «Comença».',
+      changed: 'El formulari acaba de canviar. Torna a llegir el que diu aquí abans de començar.',
+    },
+  },
+  review: {
+    title: 'Revisar i enviar',
+    note: 'Encara no s’ha enviat res.',
+    changeNote: 'Encara no s’ha canviat res.',
+    change: 'Canvia',
+    changeWhat: (page) => `Canvia «${page}»`,
+    short: 'Amb el que has respost no cal res més.',
+    shortDetail: 'Les altres pàgines ni s’omplen ni s’envien.',
+  },
+  change: {
+    start: 'Estàs canviant la teva resposta',
+    until: (when) => `Fins que premis «Envia», val la que vas enviar ${when}.`,
+    isNewVersion: 'El formulari ha canviat des d’aleshores: repassa’l sencer.',
+    leave: 'Deixa-la com estava',
+    confirmLeave: 'Vols deixar la teva resposta com estava? Es perd el que has escrit ara.',
+  },
+  send: {
+    send: 'Envia',
+    sending: 'Enviant…',
+    waitsFor: (files) =>
+      files === 1
+        ? 'Falta acabar amb un fitxer. Quan acabi, podràs enviar.'
+        : `Falta acabar amb ${files} fitxers. Quan acabin, podràs enviar.`,
+    canSend: 'Els fitxers ja hi són. Pots enviar.',
+    problems: {
+      failed: {
+        title: 'No s’ha pogut enviar',
+        detail: 'El que has escrit continua aquí. Comprova la connexió i torna a prémer «Envia».',
+      },
+      'too-many': {
+        title: 'Hi ha massa enviaments alhora',
+        detail: 'El que has escrit continua aquí. Espera uns minuts i torna a prémer «Envia».',
+      },
+      closed: {
+        title: 'Aquest formulari ja no rep respostes',
+        detail:
+          'S’ha tancat abans que enviessis la teva, i no s’ha enviat. El que has escrit continua en aquest navegador, per si es torna a obrir.',
+      },
+      'not-changed': {
+        title: 'Ja no es pot canviar',
+        detail:
+          'Qui gestiona el formulari l’ha tancat o ha canviat qui pot respondre. Continua valent el que havies enviat.',
+      },
+      refused: {
+        title: 'No s’ha acceptat la resposta',
+        detail:
+          'Pot ser que el formulari hagi canviat. El que has escrit continua aquí: recarrega la pàgina i revisa-ho.',
+      },
+      'signed-out': {
+        title: 'Per enviar-ho has d’entrar amb el teu compte',
+        detail:
+          'Encara no s’ha enviat. El que has escrit continua en aquest navegador: entra i torna a prémer «Envia».',
+      },
+      'not-allowed': {
+        title: 'Ja no ets entre els qui poden respondre',
+        detail:
+          'Qui gestiona el formulari ha canviat la llista mentre responies. No s’ha enviat, i el que has escrit continua en aquest navegador.',
+      },
+      'already-answered': {
+        title: 'Ja havies respost',
+        detail: 'Només s’admet una resposta per persona, i ja tenim la teva. Aquesta no s’ha enviat.',
+      },
+      'conditions-changed': {
+        title: 'Ara es desa el teu nom, i abans no',
+        detail:
+          'Qui gestiona el formulari ho ha canviat mentre responies. No s’ha enviat res, i el que has escrit continua aquí. Recarrega la pàgina i decideix si vols enviar-ho.',
+      },
+      'files-gone': {
+        title: 'Cal tornar a adjuntar els fitxers',
+        detail:
+          'Ja no tenim algun dels que havies adjuntat, i no s’ha enviat res. Treu-los i torna’ls a triar. La resta continua aquí.',
+      },
+      'now-timed': {
+        title: 'Ara hi ha un temps màxim per respondre',
+        detail:
+          'Qui gestiona el formulari l’ha posat mentre responies. No s’ha enviat res. Recarrega la pàgina i prem «Comença»: continuaràs amb el que has escrit.',
+      },
+    },
+    signIn: 'Entra',
+    reload: 'Recarrega la pàgina',
+  },
+  sent: {
+    title: 'Hem rebut la teva resposta',
+    number: 'Número',
+    when: 'Data i hora',
+    note: 'Guarda aquest número o imprimeix aquesta pàgina. Et caldrà si preguntes per la teva resposta.',
+    noteWithAnswers: 'Guarda aquest número, o imprimeix aquesta pàgina amb tot el que has respost.',
+    copy: (email) => `T’enviem una còpia a ${email}.`,
+    own: {
+      start: 'La tens a',
+      read: 'per llegir-la quan vulguis.',
+      change: 'i allà la pots canviar mentre el formulari rebi respostes.',
+    },
+    timeOver: {
+      title: 'S’ha acabat el temps',
+      detail: 'Hem enviat el que havies respost. No has de fer res més.',
+    },
+    another: 'Envia una altra resposta',
+    print: 'Imprimeix',
+    goHome: 'Ves a l’inici',
+    again: 'Torna a començar',
+  },
+  own: {
+    title: 'Els meus enviaments',
+    change: 'Canvia',
+    changedAt: (when) => `Canviada el ${when}`,
+    changeUntil: (when) => `La pots canviar fins al ${when}.`,
+    over: 'Ja no es pot canviar.',
+    justChanged: 'Hem rebut els canvis. Aquesta és ara la teva resposta.',
+  },
+  refused: {
+    notYet: {
+      title: 'Encara no es pot respondre',
+      opens: 'S’obre el',
+      closes: 'i es tanca el',
+    },
+    closed: {
+      title: 'Ja no rep respostes',
+      detail: 'Si creus que encara hauries de poder respondre, pregunta a qui et va donar l’adreça.',
+      askContact: 'Si creus que encara hauries de poder respondre, escriu al contacte del formulari.',
+    },
+    signIn: {
+      title: 'Entra amb el teu compte per respondre',
+      named: 'Amb la teva resposta es desarà el teu nom.',
+      anonymous: 'La teva resposta serà anònima: el teu nom no es desa amb ella.',
+      action: 'Entra',
+    },
+    notAllowed: {
+      title: 'No ets entre els qui poden respondre',
+      detail: (account, hasContact) =>
+        `Has entrat com a ${account}.${hasContact ? ' Si creus que hauries de poder, escriu al contacte del formulari.' : ''}`,
+      action: 'Entra amb un altre compte',
+    },
+    already: {
+      title: 'Ja has respost',
+      detail: 'Només s’admet una resposta per persona, i ja tenim la teva.',
+      detailWhen: (when, canChange) =>
+        `Vas enviar la teva resposta ${when}, i només es pot una vegada.${canChange ? ' Però la pots canviar.' : ''}`,
+      elsewhere: {
+        title: 'Ja has començat a respondre',
+        detail:
+          'Només s’admet una resposta per persona. Si encara no l’has enviada, continua al navegador on la vas començar.',
+      },
+      see: 'Mira la meva resposta',
+      seeOrChange: 'Mira o canvia la meva resposta',
+    },
+  },
+}
