@@ -74,6 +74,13 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CAM-21 | Texto de ayuda bajo cada pregunta, que explica sus límites antes de que haya un error | Imprescindible |
 | RF-CAM-22 | Fórmulas matemáticas en preguntas y opciones, con un teclado de símbolos | Imprescindible |
 
+## Cuestionarios
+
+| Requisito | Qué | Prioridad |
+|---|---|---|
+| RF-CUE-01 | Convertir un formulario en un cuestionario: puntos en cada pregunta, y su respuesta o sus respuestas correctas. Nada de eso llega a quien responde, salvo los puntos | Base |
+| RF-CUE-03 | Un mensaje propio al elegir cada opción, y una explicación de la respuesta correcta | Base |
+
 ## Ficheros
 
 | Requisito | Qué | Prioridad |

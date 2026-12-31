@@ -1,12 +1,15 @@
 import {
   type AnswerProblem,
+  formatNumber,
   lengthOf,
+  pointsOf,
   type Option,
   type OptionImage,
   problemText,
   type Question,
   scaleOf,
 } from '@kforms/core'
+import type { ReactNode } from 'react'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { altOf } from './alt.ts'
@@ -39,15 +42,29 @@ interface Props {
   hasOwnLine?: boolean
   /** Only to see it, in the editor. */
   isSample?: boolean
+  /** Under its field. */
+  note?: ReactNode
 }
 
 /** A question with its field, its help and its error. */
 export function QuestionField(props: Props) {
   const { fill: text, language } = useWords()
-  const { question, value, problem, onChange, onLeave, isAloud, isNew, hasOwnLine, isSample = false } = props
+  const {
+    question,
+    value,
+    problem,
+    onChange,
+    onLeave,
+    isAloud,
+    isNew,
+    hasOwnLine,
+    isSample = false,
+    note,
+  } = props
   const id = fieldId(question)
   const { width, options, isHelpBeside } = shapeOf(question)
   const scale = scaleOf(question)
+  const points = pointsOf(question)
   const hasOptions = isGroup(question)
   // What is wrong is said in its line.
   const isInAFile = question.type === 'file' && problem?.code === 'wrong-kind'
@@ -70,6 +87,7 @@ export function QuestionField(props: Props) {
     isAloud && 'question--aloud',
     isNew && 'question--new',
     hasOwnLine && 'question--line',
+    points > 0 && 'question--worth',
     // Then it is not the option what is wrong.
     isWhichWrong(props) && 'question--which-error',
   ]
@@ -78,12 +96,20 @@ export function QuestionField(props: Props) {
       <RichText text={question.label} marks={question.format?.label} />
       {question.required && (
         <>
-          {' '}
+          {'\u00a0'}
           <span className="question__required" aria-hidden="true">
             *
           </span>
           {/* A group cannot say it in another way. A field says it by itself. */}
           {hasOptions && <span className="visually-hidden">({text.required})</span>}
+        </>
+      )}
+      {points > 0 && (
+        <>
+          {' '}
+          <span className="question__points">
+            {text.points(formatNumber(points, language), points === 1)}
+          </span>
         </>
       )}
     </>
@@ -149,6 +175,7 @@ export function QuestionField(props: Props) {
             </span>
           </p>
         )}
+        {note}
       </div>
       {question.type === 'text' && question.multiline && question.maxLength !== undefined && (
         <p className="question__count">

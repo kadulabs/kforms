@@ -258,6 +258,7 @@ async function ofWhoManages(page: Page) {
   await ofVideos(page)
   await ofFormat(page)
   await ofFormula(page)
+  await ofQuiz(page)
   await ofLook(page)
   await ofLanguages(page)
 
@@ -328,6 +329,22 @@ async function ofFormula(page: Page) {
   await page.getByRole('textbox', { name: 'Pregunta', exact: true }).locator('.formula--line').click()
   await page.getByRole('dialog').locator('.formula-view math').waitFor()
   await take(page, 'formula', 690)
+}
+
+async function ofQuiz(page: Page) {
+  await page.goto('/manage/seguridad-laboratorio/edit')
+  await page.getByRole('button', { name: /^Cuestionario/ }).click()
+  await take(page, 'quiz', 690)
+  await page.getByRole('button', { name: /^Se derrama un ácido/ }).click()
+  await page.getByText('Mensajes y explicación').click()
+  await page.setViewportSize({ ...page.viewportSize()!, height: 900 })
+  const points = page.getByRole('textbox', { name: 'Puntos' })
+  // Only the properties: the page stays where it was.
+  await points.evaluate((field) => {
+    const panel = field.closest('.editor__props')!
+    panel.scrollTop += field.getBoundingClientRect().top - panel.getBoundingClientRect().top - 64
+  })
+  await take(page, 'quiz-question', 900)
 }
 
 /** What is seen in the middle is the form itself, inside another page. */

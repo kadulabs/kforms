@@ -26,6 +26,7 @@ Un formulario en la pantalla enseña a cada persona sólo sus preguntas. El pape
 
 - **Las preguntas van siempre numeradas,** aunque en la pantalla no lo estén. Son los números que usan las frases.
 - **Las opciones van en el orden en que las escribiste,** aunque en la pantalla salgan en otro para cada persona.
+- **Si es [un cuestionario](quizzes.md),** cada pregunta lleva sus puntos, y las respuestas correctas no salen.
 - **No sale el aspecto del formulario,** ni su imagen de arriba: gastarían tinta.
 - **Sale lo que está publicado.** Si has cambiado algo y todavía no lo has publicado, no está en la hoja.
 

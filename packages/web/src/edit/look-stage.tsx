@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { withoutKeys } from '@kforms/core'
+import { useMemo, useRef, useState } from 'react'
 import { useTellWhatIsWritten } from '../fill/being-written.ts'
 import { trialAddress } from '../fill/filling.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
@@ -15,7 +16,10 @@ export function LookStage() {
   const { form } = useEditor().state
   const [isPhone, setIsPhone] = useState(false)
   const frame = useRef<HTMLIFrameElement>(null)
-  useTellWhatIsWritten(frame, form)
+  useTellWhatIsWritten(
+    frame,
+    useMemo(() => withoutKeys(form), [form]),
+  )
   return (
     <section className="editor__look" id={ids.form} aria-label={text.stage} tabIndex={-1}>
       <div className="preview__bar">

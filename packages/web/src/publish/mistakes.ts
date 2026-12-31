@@ -8,7 +8,7 @@ import {
   questionsOf,
   reviewForm,
 } from '@kforms/core'
-import { theLook } from '../edit/history.ts'
+import { theLook, theQuiz } from '../edit/history.ts'
 import { ids } from '../edit/ids.ts'
 import { nameOf, nameOfPage } from '../edit/names.ts'
 import { partAt } from '../edit/part-at.ts'
@@ -33,6 +33,7 @@ const fields: Record<string, string> = {
   min: 'min',
   minLength: 'min-length',
   minChoices: 'min-choices',
+  'answerKey.right': ids.right,
 }
 
 /** What cannot be answered, because in this installation nothing can be attached. */
@@ -88,6 +89,7 @@ export const toCorrect = (form: Form): ToCorrect[] =>
         part: theLook,
         field: ofMedia[code],
       }
+    if (code === 'no-points') return { ...text.ofQuiz, part: theQuiz, field: ids.firstProperty }
     if (rest === 'title') return { what: text.ofForm.title, where: messages.edit.formData, field: field! }
     return { what: text.ofForm.empty, where: text.wholeForm, part: form.pages[0]!.id }
   })

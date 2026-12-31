@@ -5,6 +5,7 @@ export const eu: Words = {
   locale: 'es-ES',
   and: (names) => listed(names, 'eta'),
   or: (names) => listed(names, 'edo'),
+  fromTo: (from, to) => `${from} eta ${to} artean`,
   day: (year, month, day) => `${year}/${month}/${day}`,
   yes: 'Bai',
   no: 'Ez',

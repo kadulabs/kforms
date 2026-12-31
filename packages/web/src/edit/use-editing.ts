@@ -2,8 +2,10 @@ import {
   addAfter,
   addInside,
   addLanguage,
+  canScore,
   change,
   changeForm,
+  changeKey,
   changeLook,
   confirmTranslation,
   duplicate,
@@ -11,6 +13,7 @@ import {
   type Form,
   type FormChanges,
   type FormText,
+  type KeyChanges,
   languageName,
   type LookChanges,
   move,
@@ -21,12 +24,16 @@ import {
   offerLanguage,
   type Page,
   type Part,
+  pointsOf,
   type PartChanges,
   putBack,
+  questionsOf,
   type QuestionTypeName,
   remove,
   removeLanguage,
   type Said,
+  scoredIn,
+  totalOf,
   translate,
   writeText,
   type Written,
@@ -58,7 +65,10 @@ export function useEditing(start: Form, to: Destination = {}) {
   const focusNext = useRef(to.field)
   useLayoutEffect(() => {
     if (focusNext.current === undefined) return
-    document.getElementById(focusNext.current)?.focus()
+    const target = document.getElementById(focusNext.current)
+    const fold = target?.closest('details')
+    if (fold) fold.open = true
+    target?.focus()
     focusNext.current = undefined
   })
   /** Something is chosen in another place, and it may be out of sight. */
@@ -131,6 +141,21 @@ export function useEditing(start: Form, to: Destination = {}) {
         form: change(form, part, changes),
         field: field && `${part} ${field}`,
       }),
+    /** What is said of the right answer of a question. */
+    writeKey: (question: string, changes: KeyChanges, field?: string, others: PartChanges = {}) =>
+      dispatch({
+        type: 'change',
+        form: changeKey(change(form, question, others), question, changes),
+        field: field && `${question} key ${field}`,
+      }),
+    /** To begin a questionnaire: one point to each question that can have it, and has none. */
+    giveAPoint() {
+      const next = questionsOf(form.pages)
+        .filter((question) => canScore(question) && pointsOf(question) === 0)
+        .reduce((so, { id }) => change(so, id, { points: 1 }), form)
+      dispatch({ type: 'change', form: next })
+      say(text.quiz.given(totalOf(scoredIn(next))))
+    },
     addLanguage(language: string) {
       focusNext.current = ids.form
       dispatch({

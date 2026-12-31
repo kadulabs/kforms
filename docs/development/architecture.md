@@ -96,6 +96,8 @@ en [su formato](form-format.md).
 - **El mismo formato en todas partes.** El editor, la exportación, la importación y la base de datos usan el mismo documento (RF-DIS-06).
 - **Idiomas.** Cada definición dice en cuál están sus textos. Las traducciones van aparte, por el sitio de cada texto, y quien no sabe de idiomas no se las
   encuentra.
+- **Las respuestas correctas** de un cuestionario van en cada pregunta, en `answerKey` (RF-CUE-01). `asOffered` las quita, y todo lo que se manda a quien responde pasa por ahí. `quiz.test.ts`, en `server`, pide una por una esas
+  direcciones y comprueba que en ninguna están ([D59](decisions.md)).
 - **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
   ellas se hacen deshacer, rehacer y el guardado automático.
 

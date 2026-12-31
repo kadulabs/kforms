@@ -83,6 +83,8 @@ export const eu: Words = {
           : `Beste ${labels.length} galdera agertu dira: ${listOf(labels)}`,
     },
     required: 'nahitaezkoa',
+    /** What a question is worth. */
+    points: (points: string, isOne: boolean) => (isOne ? 'puntu\u00a01' : `${points}\u00a0puntu`),
     requiredNoteStart: '',
     requiredNote: 'duten galderak nahitaezkoak dira.',
     chooseOne: 'Aukeratu bat',

@@ -60,11 +60,35 @@ export function change(form: Form, id: string, changes: PartChanges): Form {
   const answers = new Set(outcomesOf(question).map((outcome) => outcome.id))
   const gone = outcomesOf(before).filter((outcome) => !answers.has(outcome.id))
   const places = placesInside(before).filter((place) => !placesInside(question).includes(place))
-  const kept =
-    places.length > 0
-      ? removeTranslations(next, (key) => places.some((place) => key.startsWith(place)))
-      : next
-  return gone.length > 0 ? withoutAnswers(kept, id, new Set(gone.map((outcome) => outcome.id))) : kept
+  if (places.length === 0) return next
+  const kept = removeTranslations(next, (key) =>
+    places.some((place) => key === place || key.startsWith(`${place}.`)),
+  )
+  const tidy = inItsList(kept, id, (list, index) => list.with(index, withTidyKey(list[index] as Question)))
+  return gone.length > 0 ? withoutAnswers(tidy, id, new Set(gone.map((outcome) => outcome.id))) : tidy
+}
+
+/** What was said of an option or a row that is not there any more goes away with it. */
+function withTidyKey(question: Question): Question {
+  if (!('answerKey' in question) || !question.answerKey) return question
+  const options = new Set('options' in question ? question.options.map(({ id }) => id) : [])
+  if (question.type === 'choice' || question.type === 'choices') {
+    const { right, messages } = question.answerKey!
+    return withKey(question, {
+      ...(right && { right: right.filter((option) => options.has(option)) }),
+      ...(messages && { messages: only(messages, (option) => options.has(option)) }),
+    })
+  }
+  if (question.type !== 'matrix' || !question.answerKey!.right) return question
+  const rows = new Set(question.rows.map(({ id }) => id))
+  return withKey(question, {
+    right: only(question.answerKey!.right, (row, option) => rows.has(row) && options.has(option)),
+  })
+}
+
+function only(from: Record<string, string>, isThere: (name: string, value: string) => boolean) {
+  const entries = Object.entries(from).filter(([name, value]) => isThere(name, value))
+  return entries.length > 0 ? Object.fromEntries(entries) : undefined
 }
 
 /** An answer that goes away takes its jump with it, and nothing appears with it any more. */
@@ -91,6 +115,20 @@ function withoutAnswers(form: Form, id: string, gone: Set<string>): Form {
       })),
     })),
   }
+}
+
+/** What each type can say of its right answer. */
+type AnswerKey = Extract<Question, { answerKey?: unknown }>['answerKey']
+type EachKey<Key> = Key extends object ? { [Name in keyof Key]?: Key[Name] | undefined } : never
+export type KeyChanges = EachKey<NonNullable<AnswerKey>>
+/** What is said of the right answer of a question. */
+export const changeKey = (form: Form, id: string, changes: KeyChanges): Form =>
+  inItsList(form, id, (list, index) => list.with(index, withKey(list[index] as Question, changes)))
+
+/** Without anything left, the question has none. */
+function withKey(question: Question, changes: object): Question {
+  const answerKey = withChanges(('answerKey' in question && question.answerKey) || {}, changes)
+  return withChanges(question, { answerKey: Object.keys(answerKey).length > 0 ? answerKey : undefined })
 }
 
 const withChanges = <Each extends object>(each: Each, changes: object): Each =>

@@ -2,6 +2,7 @@ import { type Static, type TSchema, Type } from 'typebox'
 import type { Form } from './form.ts'
 import { type Question, typeOf } from './questions/index.ts'
 import { Counted, type Summary, sum } from './questions/summary.ts'
+import { withoutKeys } from './quiz.ts'
 
 // What can be told to anybody of the answers to a question, so that nobody can find out what a person has answered.
 
@@ -258,7 +259,7 @@ const reversed = <End>(groups: Group<End>[]): Group<End>[] =>
  * is not published, when each question is seen, and its other languages are not there.
  */
 export function formOfResults(form: Form, questions: string[]): Form {
-  const { schemaVersion, language, title, look, contact, responsible } = form
+  const { schemaVersion, language, title, look, contact, responsible, pages } = withoutKeys(form)
   return {
     schemaVersion,
     language,
@@ -266,7 +267,7 @@ export function formOfResults(form: Form, questions: string[]): Form {
     ...(look && { look }),
     ...(contact !== undefined && { contact }),
     ...(responsible !== undefined && { responsible }),
-    pages: form.pages
+    pages: pages
       .map(({ id, title: name, blocks }) => ({
         id,
         title: name,

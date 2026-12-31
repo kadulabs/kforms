@@ -1,8 +1,19 @@
-import type { Question, QuestionTypeName } from '@kforms/core'
-import { longestText, mostColumns, newOption, newRow, type Scale, scaleOf } from '@kforms/core'
+import {
+  canScore,
+  pointsOf,
+  type Question,
+  type QuestionTypeName,
+  longestText,
+  mostColumns,
+  newOption,
+  newRow,
+  type Scale,
+  scaleOf,
+} from '@kforms/core'
 import type { ReactNode } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { useEditor } from './context.ts'
 import {
   CheckProperty,
   DateProperty,
@@ -15,33 +26,53 @@ import {
 } from './fields.tsx'
 import { FileProperties } from './file-properties.tsx'
 import { ids } from './ids.ts'
+import {
+  ByHand,
+  DateKey,
+  NumberKey,
+  ShareProperty,
+  TextKey,
+  useRightOfRows,
+  useRightOptions,
+  Worth,
+  YesNoKey,
+} from './key-properties.tsx'
 import { ListProperty, OptionsProperty } from './options.tsx'
 
 const text = messages.edit.properties.question
+const quiz = messages.edit.quiz
 
 type Of<Type extends QuestionTypeName> = Extract<Question, { type: Type }>
 interface Props<Each> {
   question: Each
+  /** Then it has its points and its right answer. */
+  isScored: boolean
   /** `field` is where it was written, to undo at once what is written without a pause. */
   onChange: (changes: { [Name in keyof Each]?: Each[Name] | undefined }, field?: string) => void
 }
 
 /** What each type of question adds to the properties that all of them have. The ones that are not here add nothing. */
 const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode } = {
-  text: ({ question: { multiline, minLength, maxLength }, onChange }) => (
+  text: ({ question, isScored, onChange }) => (
     <>
       <EitherProperty
         id="multiline"
         label={text.answer}
         names={[text.oneLine, text.severalLines]}
-        value={multiline ?? false}
+        value={question.multiline ?? false}
         onChange={(isLong) => onChange({ multiline: isLong || undefined })}
       />
+      {isScored && (
+        <>
+          <Worth question={question} />
+          <TextKey question={question} />
+        </>
+      )}
       <Pair help={text.lengthHelp}>
         <NumberProperty
           id="min-length"
           label={text.min}
-          value={minLength}
+          value={question.minLength}
           min={1}
           max={longestText}
           onChange={(value) => onChange({ minLength: value }, 'minLength')}
@@ -49,7 +80,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
         <NumberProperty
           id="max-length"
           label={text.max}
-          value={maxLength}
+          value={question.maxLength}
           min={1}
           max={longestText}
           onChange={(value) => onChange({ maxLength: value }, 'maxLength')}
@@ -57,20 +88,26 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       </Pair>
     </>
   ),
-  number: ({ question: { min, max, decimals }, onChange }) => (
+  number: ({ question, isScored, onChange }) => (
     <>
+      {isScored && (
+        <>
+          <Worth question={question} />
+          <NumberKey question={question} />
+        </>
+      )}
       <Pair help={text.numberHelp}>
         <NumberProperty
           id="min"
           label={text.min}
-          value={min}
+          value={question.min}
           hasDecimals
           onChange={(value) => onChange({ min: value }, 'min')}
         />
         <NumberProperty
           id="max"
           label={text.max}
-          value={max}
+          value={question.max}
           hasDecimals
           onChange={(value) => onChange({ max: value }, 'max')}
         />
@@ -79,36 +116,52 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
         id="decimals"
         label={text.decimals}
         help={text.decimalsHelp}
-        value={decimals}
+        value={question.decimals}
         min={0}
         max={6}
         onChange={(value) => onChange({ decimals: value }, 'decimals')}
       />
     </>
   ),
-  date: ({ question: { min, max }, onChange }) => (
-    <Pair help={text.dateHelp}>
-      <DateProperty
-        id="min"
-        label={text.from}
-        value={min}
-        onChange={(value) => onChange({ min: value }, 'min')}
-      />
-      <DateProperty
-        id="max"
-        label={text.to}
-        value={max}
-        onChange={(value) => onChange({ max: value }, 'max')}
-      />
-    </Pair>
-  ),
-  choice: ({ question: { id, options, dropdown, shuffleOptions }, onChange }) => (
+  date: ({ question, isScored, onChange }) => (
     <>
-      <OptionsProperty
-        question={id}
-        options={options}
+      {isScored && (
+        <>
+          <Worth question={question} />
+          <DateKey question={question} />
+        </>
+      )}
+      <Pair help={text.dateHelp}>
+        <DateProperty
+          id="min"
+          label={text.from}
+          value={question.min}
+          onChange={(value) => onChange({ min: value }, 'min')}
+        />
+        <DateProperty
+          id="max"
+          label={text.to}
+          value={question.max}
+          onChange={(value) => onChange({ max: value }, 'max')}
+        />
+      </Pair>
+    </>
+  ),
+  'yes-no': ({ question, isScored }) =>
+    isScored && (
+      <>
+        <Worth question={question} />
+        <YesNoKey question={question} />
+      </>
+    ),
+  choice: ({ question: { dropdown, shuffleOptions, ...question }, isScored, onChange }) => (
+    <>
+      {isScored && <Worth question={question} />}
+      <ChoiceOptions
+        question={question}
         areClosed={dropdown ?? false}
-        onChange={(next, field) => onChange({ options: next }, field)}
+        isScored={isScored}
+        onChange={onChange}
       />
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
       <EitherProperty
@@ -120,14 +173,11 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       />
     </>
   ),
-  choices: ({ question: { id, options, minChoices, maxChoices, shuffleOptions }, onChange }) => (
+  choices: ({ question: { minChoices, maxChoices, shuffleOptions, ...question }, isScored, onChange }) => (
     <>
-      <OptionsProperty
-        question={id}
-        options={options}
-        areSeveral
-        onChange={(next, field) => onChange({ options: next }, field)}
-      />
+      {isScored && <Worth question={question} />}
+      <ChoiceOptions question={question} isScored={isScored} onChange={onChange} />
+      {isScored && <ShareProperty question={question} />}
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
       <Pair help={text.choicesHelp}>
         <NumberProperty
@@ -178,19 +228,14 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
     )
   },
   nps: ({ question, onChange }) => <Ends scale={scaleOf(question)!} onChange={onChange} />,
-  matrix: ({ question: { rows, options }, onChange }) => (
+  matrix: ({ question, isScored, onChange }) => (
     <>
-      <ListProperty
-        names={text.rows}
-        items={rows}
-        newItem={newRow}
-        fieldOf={ids.row}
-        areLong
-        onChange={(next, field) => onChange({ rows: next }, field)}
-      />
+      {isScored && <Worth question={question} />}
+      <Rows question={question} isScored={isScored} onChange={onChange} />
+      {isScored && <ShareProperty question={question} />}
       <ListProperty
         names={text.options}
-        items={options}
+        items={question.options}
         newItem={newOption}
         fieldOf={ids.option}
         help={text.columnsHelp(mostColumns)}
@@ -199,21 +244,72 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       />
     </>
   ),
-  ranking: ({ question: { options, shuffleOptions }, onChange }) => (
+  ranking({ question, isScored, onChange }) {
+    const { options, shuffleOptions = false } = question
+    // The order in which they are written is the right one, so who answers sees them in another one.
+    const isRight = isScored && pointsOf(question) > 0
+    return (
+      <>
+        {isScored && <Worth question={question} />}
+        <ListProperty
+          names={isRight ? { ...text.options, title: quiz.ranking } : text.options}
+          items={options}
+          newItem={newOption}
+          fieldOf={ids.option}
+          help={isRight ? quiz.rankingHelp : shuffleOptions ? text.rankingShuffledHelp : text.rankingHelp}
+          hasDescriptions
+          onChange={(next, field) => onChange({ options: next }, field)}
+        />
+        {isScored && <ShareProperty question={question} />}
+        {!isRight && <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />}
+      </>
+    )
+  },
+  file: ({ question, isScored, onChange }) => (
     <>
-      <ListProperty
-        names={text.options}
-        items={options}
-        newItem={newOption}
-        fieldOf={ids.option}
-        help={shuffleOptions ? text.rankingShuffledHelp : text.rankingHelp}
-        hasDescriptions
-        onChange={(next, field) => onChange({ options: next }, field)}
-      />
-      <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
+      {isScored && (
+        <>
+          <Worth question={question} />
+          <ByHand question={question} why={quiz.who.file} />
+        </>
+      )}
+      <FileProperties question={question} onChange={onChange} />
     </>
   ),
-  file: (props) => <FileProperties {...props} />,
+}
+
+interface ChoiceOptionsProps extends Omit<Props<Of<'choice' | 'choices'>>, 'onChange'> {
+  areClosed?: boolean
+  onChange: (changes: Pick<Of<'choice'>, 'options'>, field?: string) => void
+}
+
+function ChoiceOptions({ question, areClosed = false, isScored, onChange }: ChoiceOptionsProps) {
+  const keyed = useRightOptions(question)
+  return (
+    <OptionsProperty
+      question={question.id}
+      options={question.options}
+      areSeveral={question.type === 'choices'}
+      areClosed={areClosed}
+      keyed={isScored ? keyed : undefined}
+      onChange={(options, field) => onChange({ options }, field)}
+    />
+  )
+}
+
+function Rows({ question, isScored, onChange }: Props<Of<'matrix'>>) {
+  const keyed = useRightOfRows(question)
+  return (
+    <ListProperty
+      names={text.rows}
+      items={question.rows}
+      newItem={newRow}
+      fieldOf={ids.row}
+      areLong
+      {...(isScored && keyed)}
+      onChange={(rows, field) => onChange({ rows }, field)}
+    />
+  )
 }
 
 interface EndsProps {
@@ -259,7 +355,10 @@ const ShuffleOptions = ({ isChecked = false, onChange }: ShuffleProps) => (
 )
 
 /** TypeScript cannot know that the one that is found is the one of this question. */
-export function OwnProperties(props: Props<Question>) {
-  const Own = own[props.question.type] as ((props: Props<Question>) => ReactNode) | undefined
-  return Own && <div className="props__own">{Own(props)}</div>
+export function OwnProperties(props: Omit<Props<Question>, 'isScored'>) {
+  const { question } = props
+  const { quiz: isQuiz = false } = useEditor().state.form
+  const Own = own[question.type] as ((props: Props<Question>) => ReactNode) | undefined
+  const content = Own?.({ ...props, isScored: isQuiz && canScore(question) })
+  return content && <div className="props__own">{content}</div>
 }

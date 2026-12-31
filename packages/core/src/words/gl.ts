@@ -5,6 +5,7 @@ export const gl: Words = {
   locale: 'es-ES',
   and: (names) => listed(names, 'e'),
   or: (names) => listed(names, 'ou'),
+  fromTo: (from, to) => `de ${from} a ${to}`,
   day: (year, month, day) => `${day}/${month}/${year}`,
   yes: 'Si',
   no: 'Non',

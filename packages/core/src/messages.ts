@@ -112,6 +112,8 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'no-image-text': () => 'falta decir qué se ve, o que es sólo un adorno.',
   'no-video': () => 'falta la dirección, o no empieza por «https://».',
   'no-video-title': () => 'falta decir de qué trata.',
+  'no-points': () => 'es un cuestionario, y ninguna pregunta tiene puntos.',
+  'right-not-possible': () => 'nadie puede responder eso, por los límites de la pregunta.',
   'no-image-file': () => 'el fichero no trae esa imagen, o no es un JPG, un PNG o un WebP.',
 }
 

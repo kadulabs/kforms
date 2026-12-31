@@ -77,6 +77,8 @@ export type MistakeCode =
   | 'no-image-file'
   | 'no-video'
   | 'no-video-title'
+  | 'no-points'
+  | 'right-not-possible'
 
 /** An answer that can be named: the option, a level, yes or no. */
 export interface Outcome {
@@ -120,6 +122,20 @@ export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown
   measure?(question: Static<Schema>): string
   /** What a person has written with its own words. */
   written?(answer: Answer): string | undefined
+  /** Only for the ones that can be worth points in a questionnaire. The others are opinions, or say who somebody is. */
+  scoring?: Scoring<Static<Schema>>
+}
+
+/** How it is known whether an answer is right. */
+export interface Scoring<Question> {
+  /** The right answer, as a person reads it. Nothing, if nobody has said which one it is, or only a part of it. */
+  right(question: Question, language?: string): string[]
+  /** With any of the ones of `right`. If not, they are the parts of only one answer. */
+  isAnyRight?: true
+  /** Somebody has to read the answer to know it. */
+  isByHand?(question: Question): boolean
+  /** Whether somebody could give the right answer: the limits of the question can leave it out. */
+  isPossible?(question: Question): boolean
 }
 
 /** Only to have the types of each one. */

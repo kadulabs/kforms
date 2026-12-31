@@ -19,6 +19,9 @@ const schemas = [
   Page,
   Block,
   ...Object.values(questionTypes).map(({ schema }) => schema),
+  ...Object.values(questionTypes).flatMap(({ schema: { properties } }) =>
+    'answerKey' in properties ? [properties.answerKey] : [],
+  ),
   Option,
   Image,
   Video,
@@ -36,7 +39,7 @@ export function inOrder<Value>(value: Value): Value {
   if (typeof value !== 'object' || value === null) return value
   const properties = Object.entries(value)
     .filter(([, inside]) => inside !== undefined)
-    .toSorted(([one], [other]) => names.indexOf(one) - names.indexOf(other))
+    .toSorted(([one], [other]) => names.indexOf(one) - names.indexOf(other) || (one < other ? -1 : 1))
   return Object.fromEntries(properties.map(([name, inside]) => [name, inOrder(inside)])) as Value
 }
 

@@ -144,6 +144,11 @@
   overflow: hidden;
   white-space: pre !important;
 }
+/* Until then, it is seen that there is more. */
+.rich-area--option:not(:focus-within) > .rich > p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .rich-area--option:focus-within > .rich {
   z-index: 1;
   padding-inline-end: 1.75rem;

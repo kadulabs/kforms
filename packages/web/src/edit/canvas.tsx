@@ -1,4 +1,14 @@
-import { type Block, findPart, type Question, questionsOf, withNumber } from '@kforms/core'
+import {
+  type Block,
+  correctorOf,
+  findPart,
+  pointsOf,
+  type Question,
+  questionsOf,
+  rightText,
+  withNumber,
+  withoutPoints,
+} from '@kforms/core'
 import { Picture } from '../fill/picture.tsx'
 import { LongText } from '../fill/rich-text.tsx'
 import { VideoFigure } from '../fill/video.tsx'
@@ -12,6 +22,7 @@ import { useEditor } from './context.ts'
 import { pageOf } from './history.ts'
 import { ids } from './ids.ts'
 import { ItemBar } from './item-bar.tsx'
+import { missingIn } from './key.ts'
 import { nameOf, nameOfPage, untitled } from './names.ts'
 import { PageEnd } from './routes.tsx'
 
@@ -128,7 +139,7 @@ function QuestionPart({ question, isLast }: { question: Question; isLast: boolea
   const { form } = state
   const isSelected = state.selected === id
   const people = usePeopleAt(id)
-  const named = withNames(question)
+  const named = withNames(form.quiz ? question : withoutPoints(question))
   const name = nameOf({ kind: 'question', part: question })
   const classes = [
     'slot',
@@ -144,6 +155,7 @@ function QuestionPart({ question, isLast }: { question: Question; isLast: boolea
         value={undefined}
         problem={undefined}
         isSample
+        note={form.quiz && pointsOf(question) > 0 && <Key question={named} />}
         onChange={() => undefined}
         onLeave={() => undefined}
       />
@@ -165,6 +177,32 @@ function QuestionPart({ question, isLast }: { question: Question; isLast: boolea
         />
       )}
     </div>
+  )
+}
+
+/** Under a question of a questionnaire, only here: which answer is right, or who corrects it. */
+function Key({ question }: { question: Question }) {
+  const missing = missingIn(question)
+  if (missing)
+    return (
+      <p className="answer-key answer-key--missing">
+        <Icon name="alert" />
+        <span>{missing}</span>
+      </p>
+    )
+  const isByHand = correctorOf(question) === 'person'
+  const areSeveral = question.type === 'choices' && (question.answerKey?.right?.length ?? 0) > 1
+  return (
+    <p className="answer-key">
+      <Icon name={isByHand ? 'person' : 'hit'} />
+      {isByHand ? (
+        <span>{text.quiz.byPerson}</span>
+      ) : (
+        <span>
+          <b>{areSeveral ? text.quiz.rights : text.quiz.right}</b> {rightText(question)}
+        </span>
+      )}
+    </p>
   )
 }
 

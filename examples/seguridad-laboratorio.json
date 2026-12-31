@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "quiz": true,
+  "title": "Seguridad en el laboratorio",
+  "summary": "Diez preguntas antes de la primera práctica.",
+  "description": "Hay que hacerlo antes de la primera práctica. Si no sabes una, mira la guía de seguridad: está al lado de la puerta.",
+  "responsible": "Departamento de Química",
+  "audience": "Estudiantes de primer curso de Química",
+  "contact": "quimica@example.org",
+  "pages": [
+    {
+      "id": "before",
+      "title": "Antes de empezar",
+      "blocks": [
+        {
+          "id": "group",
+          "title": "Tu grupo",
+          "questions": [
+            {
+              "id": "labs",
+              "type": "choice",
+              "label": "¿En qué grupo de prácticas estás?",
+              "required": true,
+              "options": [
+                {
+                  "id": "a",
+                  "label": "Grupo A"
+                },
+                {
+                  "id": "b",
+                  "label": "Grupo B"
+                },
+                {
+                  "id": "c",
+                  "label": "Grupo C"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "basics",
+          "title": "Lo básico",
+          "questions": [
+            {
+              "id": "spill",
+              "type": "choice",
+              "label": "Se derrama un ácido en la mesa. ¿Qué haces primero?",
+              "required": true,
+              "options": [
+                {
+                  "id": "tell",
+                  "label": "Avisar a quien tengas cerca"
+                },
+                {
+                  "id": "paper",
+                  "label": "Recogerlo con papel"
+                },
+                {
+                  "id": "water",
+                  "label": "Echar agua encima"
+                },
+                {
+                  "id": "window",
+                  "label": "Abrir la ventana y seguir"
+                }
+              ],
+              "points": 1,
+              "answerKey": {
+                "right": ["tell"],
+                "messages": {
+                  "tell": "Primero las personas y después la mesa.",
+                  "paper": "Algunos ácidos reaccionan con el papel, y nadie más sabe que hay un derrame.",
+                  "water": "El agua puede salpicar y extender el ácido."
+                },
+                "explanation": "Avisa, apártate y deja que lo recoja quien sabe hacerlo, con el absorbente del armario amarillo."
+              }
+            },
+            {
+              "id": "wear",
+              "type": "choices",
+              "label": "¿Qué te pones para trabajar con ácidos?",
+              "required": true,
+              "options": [
+                {
+                  "id": "coat",
+                  "label": "Bata abrochada"
+                },
+                {
+                  "id": "goggles",
+                  "label": "Gafas de seguridad"
+                },
+                {
+                  "id": "lenses",
+                  "label": "Lentillas"
+                },
+                {
+                  "id": "sandals",
+                  "label": "Sandalias"
+                }
+              ],
+              "points": 2,
+              "answerKey": {
+                "right": ["coat", "goggles"],
+                "messages": {
+                  "lenses": "Si te salpica un producto, se queda debajo de la lentilla."
+                }
+              }
+            },
+            {
+              "id": "drink",
+              "type": "yes-no",
+              "label": "¿Puedes beber agua si la mesa está limpia?",
+              "required": true,
+              "points": 0.5,
+              "answerKey": {
+                "right": ["no"],
+                "explanation": "En el laboratorio no se come ni se bebe nunca. Sal al pasillo."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inside",
+      "title": "En el laboratorio",
+      "blocks": [
+        {
+          "id": "products",
+          "title": "Productos y residuos",
+          "questions": [
+            {
+              "id": "sheet",
+              "type": "text",
+              "label": "¿Cómo se llama el documento que explica los peligros de un producto?",
+              "required": true,
+              "points": 1,
+              "answerKey": {
+                "right": ["ficha de datos de seguridad", "ficha de seguridad", "FDS"],
+                "inside": true,
+                "explanation": "Todos los productos tienen la suya. Están en la carpeta azul, al lado de la puerta."
+              }
+            },
+            {
+              "id": "acid",
+              "type": "number",
+              "label": "¿Cuántos mililitros de ácido 12 M hacen falta para preparar 500 ml a 0,1 M?",
+              "required": true,
+              "decimals": 2,
+              "points": 1,
+              "answerKey": {
+                "right": 4.2,
+                "margin": 0.1,
+                "explanation": "Son 500 × 0,1 ÷ 12, que da 4,17 mililitros."
+              }
+            },
+            {
+              "id": "bins",
+              "type": "matrix",
+              "label": "¿Dónde se tira cada cosa?",
+              "required": true,
+              "rows": [
+                {
+                  "id": "glass",
+                  "label": "Un vaso roto"
+                },
+                {
+                  "id": "gloves",
+                  "label": "Unos guantes usados"
+                },
+                {
+                  "id": "solvent",
+                  "label": "Un resto de disolvente"
+                }
+              ],
+              "options": [
+                {
+                  "id": "glass",
+                  "label": "Vidrio"
+                },
+                {
+                  "id": "dirty",
+                  "label": "Contaminado"
+                },
+                {
+                  "id": "liquid",
+                  "label": "Líquidos"
+                }
+              ],
+              "points": 1.5,
+              "answerKey": {
+                "right": {
+                  "glass": "glass",
+                  "gloves": "dirty",
+                  "solvent": "liquid"
+                },
+                "explanation": "Por el fregadero no se tira nada que no sea agua."
+              }
+            }
+          ]
+        },
+        {
+          "id": "emergency",
+          "title": "Si pasa algo",
+          "questions": [
+            {
+              "id": "alarm",
+              "type": "ranking",
+              "label": "Suena la alarma de incendios. Ordena lo que haces.",
+              "required": true,
+              "options": [
+                {
+                  "id": "stop",
+                  "label": "Dejar lo que estás haciendo"
+                },
+                {
+                  "id": "gas",
+                  "label": "Cerrar el gas"
+                },
+                {
+                  "id": "leave",
+                  "label": "Salir sin correr"
+                },
+                {
+                  "id": "meet",
+                  "label": "Ir al punto de encuentro"
+                }
+              ],
+              "points": 1,
+              "answerKey": {
+                "whole": true,
+                "explanation": "Las mochilas se quedan en el laboratorio."
+              }
+            },
+            {
+              "id": "burn",
+              "type": "text",
+              "label": "Alguien se quema con un producto. Cuenta qué harías.",
+              "required": true,
+              "multiline": true,
+              "points": 1,
+              "answerKey": {
+                "guide": "Medio punto por poner la quemadura bajo el agua al menos 15 minutos. Medio por avisar al responsable.",
+                "explanation": "Agua templada durante 15 minutos, sin frotar, y avisar mientras tanto."
+              }
+            },
+            {
+              "id": "photo",
+              "type": "file",
+              "label": "Haz una foto de tu mesa al acabar la práctica",
+              "kinds": ["image"],
+              "required": true,
+              "points": 1,
+              "answerKey": {
+                "guide": "Limpia, seca y sin nada encima."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

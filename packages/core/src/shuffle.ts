@@ -37,6 +37,13 @@ function shuffledQuestion(question: Question, seed: string): Question {
   return { ...question, options: inOrder(options, (option) => placeAtTheEnd(option) > 0, `${seed} ${id}`) }
 }
 
+/** In an order that says nothing of the one that they had: it only depends on which ones there are. */
+export const mixed = <Each extends { id: string }>(all: Each[]): Each[] =>
+  all
+    .map((each) => ({ each, place: randomFrom(each.id)() }))
+    .toSorted((one, other) => one.place - other.place)
+    .map(({ each }) => each)
+
 function inOrder<Each>(all: Each[], isFixed: (each: Each) => boolean | undefined, seed: string): Each[] {
   const random = randomFrom(seed)
   const free = all.filter((each) => !isFixed(each))
@@ -55,8 +62,8 @@ function randomFrom(seed: string): () => number {
   for (const sign of seed) state = Math.imul(state ^ sign.codePointAt(0)!, 0x01000193)
   return () => {
     state = (state + 0x6d2b79f5) | 0
-    let mixed = Math.imul(state ^ (state >>> 15), 1 | state)
-    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32
+    let next = Math.imul(state ^ (state >>> 15), 1 | state)
+    next = (next + Math.imul(next ^ (next >>> 7), 61 | next)) ^ next
+    return ((next ^ (next >>> 14)) >>> 0) / 2 ** 32
   }
 }

@@ -2,6 +2,8 @@ import { findPart, type Form, merge, type Page } from '@kforms/core'
 
 /** What is selected while the look of the form is chosen. It cannot be the identifier of a part. */
 export const theLook = '/look'
+/** The same, while the points of a questionnaire are given. */
+export const theQuiz = '/quiz'
 /** The same, while its languages are seen, or one of them. */
 export const theLanguages = '/languages'
 export const placeOfLanguage = (language: string) => `${theLanguages}/${language}`
@@ -109,6 +111,7 @@ const at = ({ pageId }: Pick<Editing, 'pageId'>, { form, selected }: Moment) => 
 
 const isPlace = ({ translations = {} }: Form, selected: string | undefined) =>
   selected === theLook ||
+  selected === theQuiz ||
   selected === theLanguages ||
   Object.keys(translations).some((language) => selected === placeOfLanguage(language))
 

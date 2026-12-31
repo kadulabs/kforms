@@ -1,5 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
-import { newForm, newQuestion } from '../packages/core/src/index.ts'
+import { newForm } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
 import { aTitle, createForm } from './new-form.ts'
 import { heading, send } from './settings.ts'
@@ -14,7 +14,7 @@ test('«none of the above» stays at the end, and goes alone', async ({ page }) 
   const form = newForm(aTitle())
   form.pages[0]!.blocks[0]!.questions = [
     {
-      ...newQuestion('choices'),
+      id: 'days',
       type: 'choices',
       label: '¿Qué días puedes?',
       options: days.map((label, index) => ({ id: `day-${index}`, label })),

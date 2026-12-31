@@ -112,23 +112,26 @@ export function TextProperty({ value = '', onChange, rows = 1, isLong = false, .
   )
 }
 
-interface NumberProps extends Common {
+interface NumberOptions {
   value: number | undefined
   onChange: (value: number | undefined) => void
   min?: number
   max?: number
   /** Without it, only whole numbers. */
   hasDecimals?: boolean
+  /** The most that it can have. */
+  mostDecimals?: number
 }
 
-export function NumberProperty({
+/** What is written in the field of a number, and what is wrong with it. */
+export function useNumber({
   value,
   onChange,
   min = -Infinity,
   max = Infinity,
   hasDecimals = false,
-  ...common
-}: NumberProps) {
+  mostDecimals = 6,
+}: NumberOptions) {
   const [written, setWritten] = useState(() => toText(value))
   const [last, setLast] = useState(value)
   // It has changed from outside, such as when it is undone.
@@ -141,6 +144,7 @@ export function NumberProperty({
     if (next.trim() === '') return undefined
     if (number === undefined) return text.notANumber
     if (!hasDecimals && !Number.isInteger(number)) return text.notAWholeNumber
+    if (decimalsOf(number) > mostDecimals) return text.tooManyDecimals(mostDecimals)
     if (number >= min && number <= max) return undefined
     return max === Infinity
       ? text.atLeast(formatNumber(min))
@@ -153,20 +157,29 @@ export function NumberProperty({
     setLast(toNumber(next))
     onChange(toNumber(next))
   }
+  const input = {
+    className: 'input',
+    type: 'text',
+    inputMode: hasDecimals ? 'decimal' : 'numeric',
+    autoComplete: 'off',
+    value: written,
+    onChange: ({ target }: { target: { value: string } }) => write(target.value),
+  } as const
+  return { input, problem }
+}
+
+export function NumberProperty(props: Common & NumberOptions) {
+  const { id, label, help } = props
+  const { input, problem } = useNumber(props)
   return (
-    <Property {...common} problem={problem}>
-      <input
-        {...described({ ...common, problem })}
-        className="input"
-        type="text"
-        inputMode={hasDecimals ? 'decimal' : 'numeric'}
-        autoComplete="off"
-        value={written}
-        onChange={({ target }) => write(target.value)}
-      />
+    <Property id={id} label={label} help={help} problem={problem}>
+      <input {...described({ id, help, problem })} {...input} />
     </Property>
   )
 }
+
+/** Without what a computer adds, that would be many more. */
+export const decimalsOf = (value: number) => `${value}`.split('.')[1]?.length ?? 0
 
 const toText = (value: number | undefined) => (value === undefined ? '' : `${value}`.replace('.', ','))
 const toNumber = (written: string) =>
@@ -195,6 +208,7 @@ export const DateProperty = ({ value = '', onChange, ...common }: DateProps) => 
 )
 
 interface CheckProps {
+  id?: string
   label: string
   help?: string | undefined
   /** With what has been chosen in others, it cannot be. What it was is kept, and it is again when it can. */
@@ -203,9 +217,10 @@ interface CheckProps {
   onChange: (isChecked: boolean) => void
 }
 
-export const CheckProperty = ({ label, help, whyNot, isChecked, onChange }: CheckProps) => (
+export const CheckProperty = ({ id, label, help, whyNot, isChecked, onChange }: CheckProps) => (
   <label className="option">
     <input
+      id={id}
       className="option__mark"
       type="checkbox"
       aria-disabled={whyNot ? true : undefined}
@@ -253,8 +268,11 @@ interface PickProps<Name extends string> {
   label: string
   /** The text of each one, in order. */
   names: Record<Name, string>
+  /** What each one means, if its name does not say it all. */
+  descriptions?: Partial<Record<Name, string | undefined>>
   className?: string
-  value: Name
+  /** Nothing, while none of them has been chosen. */
+  value: Name | undefined
   onChange: (value: Name) => void
   /** What is at the end of each one, that is only to look at it. */
   drawing?: (name: Name) => ReactNode
@@ -265,6 +283,7 @@ export const PickProperty = <Name extends string>({
   id,
   label,
   names,
+  descriptions = {},
   className = '',
   value,
   onChange,
@@ -273,16 +292,18 @@ export const PickProperty = <Name extends string>({
   <fieldset className="prop">
     <legend className="question__label">{label}</legend>
     <div className={`options ${className}`}>
-      {(Object.entries(names) as [Name, string][]).map(([name, title]) => (
+      {(Object.entries(names) as [Name, string][]).map(([name, title], index) => (
         <label key={name} className="option">
           <input
+            // To go to all of them is to go to the first one.
+            id={index === 0 ? id : undefined}
             className="option__mark"
             type="radio"
             name={id}
             checked={value === name}
             onChange={() => onChange(name)}
           />
-          <OptionText name={title} />
+          <OptionText name={title} description={descriptions[name]} />
           {drawing && (
             <span className="option__drawing" aria-hidden="true">
               {drawing(name)}
@@ -317,11 +338,19 @@ export const SelectProperty = ({ value, onChange, children, ...common }: PlacePr
 )
 
 /** For the ones that go together, with one help for the two of them. */
-export const Pair = ({ help, children }: { help: string; children: ReactNode }) => (
+export const Pair = ({ help, children }: { help: ReactNode; children: ReactNode }) => (
   <div className="props__pair">
     {children}
     <p className="prop__help">{help}</p>
   </div>
+)
+
+/** What is still to be done, or cannot be as it is. Nobody has to do it now. */
+export const Missing = ({ children }: { children: ReactNode }) => (
+  <p className="answer-key answer-key--missing">
+    <Icon name="alert" />
+    <span>{children}</span>
+  </p>
 )
 
 interface WrittenProps extends Common {

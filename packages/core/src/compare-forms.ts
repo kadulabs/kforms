@@ -1,7 +1,8 @@
 import { type Form, questionsOf } from './form.ts'
 import type { Question } from './questions/index.ts'
 import type { Option } from './questions/options.ts'
-import { asOffered, textsOf } from './translations.ts'
+import { pointsOf, withoutQuiz } from './quiz.ts'
+import { inItsLanguages, textsOf } from './translations.ts'
 import { inOrder } from './write-form.ts'
 
 /** What there is in a form that was not in another one. Something is the same one if it has the same identifier. */
@@ -11,9 +12,10 @@ export interface FormComparison {
   changed: QuestionComparison[]
   /**
    * `card` is what the form says of itself; `parts`, its pages and its blocks without their questions; `languages`, the ones that
-   * who answers can choose, and what the texts that were already there say in them.
+   * who answers can choose, and what the texts that were already there say in them; `quiz`, that it is a questionnaire or that it
+   * is not any more.
    */
-  different: ('card' | 'look' | 'languages' | 'parts' | 'order')[]
+  different: ('card' | 'quiz' | 'look' | 'languages' | 'parts' | 'order')[]
 }
 
 export interface QuestionComparison {
@@ -26,11 +28,23 @@ export interface QuestionComparison {
    * that the others are not.
    */
   different: (
-    'label' | 'help' | 'format' | 'image' | 'video' | 'required' | 'options' | 'branches' | 'rest'
+    | 'label'
+    | 'help'
+    | 'format'
+    | 'image'
+    | 'video'
+    | 'required'
+    | 'options'
+    | 'points'
+    | 'key'
+    | 'branches'
+    | 'rest'
   )[]
 }
 
-export function compareForms(before: Form, after: Form): FormComparison {
+export function compareForms(one: Form, other: Form): FormComparison {
+  // When it is a questionnaire only now, or only before, all its points are new or are not there: it is said once.
+  const [before, after] = one.quiz && other.quiz ? [one, other] : [withoutQuiz(one), withoutQuiz(other)]
   const { pages: pagesBefore, look: lookBefore, translations: _before, ...cardBefore } = before
   const { pages, look, translations: _after, ...card } = after
   const questions = matchById(questionsOf(pagesBefore), questionsOf(pages))
@@ -38,10 +52,11 @@ export function compareForms(before: Form, after: Form): FormComparison {
     added: questions.added,
     removed: questions.removed,
     changed: questions.kept
-      .filter(([one, other]) => !isSame(one, other))
-      .map(([one, other]) => compareQuestions(one, other)),
+      .filter(([was, is]) => !isSame(was, is))
+      .map(([was, is]) => compareQuestions(was, is)),
     different: namesOf({
       card: !isSame(cardBefore, card),
+      quiz: !one.quiz !== !other.quiz,
       look: !isSame(lookBefore ?? null, look ?? null),
       languages: !isSame(offeredOf(before, after), offeredOf(after, before)),
       parts: !isSame(partsOf(before), partsOf(after)),
@@ -72,6 +87,8 @@ function compareQuestions(before: Question, after: Question): QuestionComparison
         options.kept.map(([option]) => option),
         optionsOf(after).filter((option) => !options.added.includes(option)),
       ),
+      points: pointsOf(before) !== pointsOf(after),
+      key: !isSame(keyOf(before), keyOf(after)),
       branches: !isSame(branchesOf(before), branchesOf(after)),
       rest: !isSame(restOf(before), restOf(after)),
     }),
@@ -81,7 +98,7 @@ function compareQuestions(before: Question, after: Question): QuestionComparison
 /** What is said in each language of the texts that are also in the other form. */
 function offeredOf(form: Form, other: Form) {
   const keys = new Set(textsOf(other).map(({ key }) => key))
-  return Object.entries(asOffered(form).translations ?? {}).map(([language, { texts }]) => [
+  return Object.entries(inItsLanguages(form).translations ?? {}).map(([language, { texts }]) => [
     language,
     Object.entries(texts).filter(([key]) => keys.has(key)),
   ])
@@ -89,6 +106,7 @@ function offeredOf(form: Form, other: Form) {
 
 const optionsOf = (question: Question): Option[] => ('options' in question ? question.options : [])
 const branchesOf = (question: Question) => [question.showIf ?? null, 'goTo' in question && question.goTo]
+const keyOf = (question: Question) => ('answerKey' in question && question.answerKey) || null
 const restOf = (question: Question) => ({
   ...question,
   label: '',
@@ -98,6 +116,8 @@ const restOf = (question: Question) => ({
   video: undefined,
   required: undefined,
   options: undefined,
+  points: undefined,
+  answerKey: undefined,
   showIf: undefined,
   goTo: undefined,
 })

@@ -1,4 +1,5 @@
 import { Type } from 'typebox'
+import { amongOutcomes, keyed, rightAmong, whole } from './answer-key.ts'
 import {
   type Choice,
   choiceLine,
@@ -19,6 +20,7 @@ export const choices = defineType({
     maxChoices: Type.Optional(Type.Integer({ minimum: 1 })),
     /** Each person sees them in another order. */
     shuffleOptions: Type.Optional(Type.Boolean()),
+    ...keyed({ ...amongOutcomes, ...whole }),
   }),
   start: () => ({ options: [newOption(), newOption()] }),
   review(question) {
@@ -61,4 +63,5 @@ export const choices = defineType({
       true,
     ),
   written: (answer) => answer.find(({ text }) => text !== undefined)?.text,
+  scoring: { right: ({ options, answerKey }) => rightAmong(options, answerKey) },
 })

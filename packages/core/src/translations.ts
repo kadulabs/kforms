@@ -3,6 +3,7 @@ import type { Block, Form, Page } from './form.ts'
 import { languagePattern, ownLanguageName } from './languages.ts'
 import { readEmail } from './questions/email.ts'
 import { type Mark, Mark as MarkSchema } from './questions/format.ts'
+import { withoutKeys } from './quiz.ts'
 import type { Question } from './questions/index.ts'
 
 // The texts of a form in other languages. They are apart: a form says everything without them, and what does not know about
@@ -63,6 +64,8 @@ export type TextKind =
   | 'low'
   | 'high'
   | 'message'
+  | 'said'
+  | 'explanation'
 
 /** A text that can be in several languages. A blank one is not here. */
 export interface FormText {
@@ -105,6 +108,7 @@ const ofOption: Texts = {
 }
 const ofPlainOption: Texts = { label: { kind: 'option' } }
 const ofRow: Texts = { label: { kind: 'row' } }
+const ofKey: Texts = { explanation: { kind: 'explanation', format: 'lines' } }
 const ofVideo: Texts = { title: { kind: 'video' }, transcript: { kind: 'transcript' } }
 
 /** All of them pass through here, in the order in which they are read. It returns the same thing with what `change` says. */
@@ -121,21 +125,24 @@ function withTexts<Each extends Translatable>(form: Each, change: Change): Each 
         ...(look.logo && { logo: inImage(look.logo, 'look.logo', 'logo', change) }),
       },
     }),
-    ...(pages && { pages: pages.map((page) => inPage(page, change)) }),
+    ...(pages && { pages: pages.map((page) => inPage(page, form.quiz ?? false, change)) }),
   }
 }
 
 /** An address of mail is the same one in all the languages. */
 const contactOf = ({ contact }: Translatable) => contact !== undefined && !readEmail(contact)
 
-const inPage = (page: Page, change: Change): Page => ({
+const inPage = (page: Page, isQuiz: boolean, change: Change): Page => ({
   ...inPart(page, `${page.id}.`, ofPage, change),
-  blocks: page.blocks.map((block) => inBlock(block, change)),
+  blocks: page.blocks.map((block) => inBlock(block, isQuiz, change)),
 })
 
-const inBlock = (block: Block, change: Change): Block => ({
+const inBlock = (block: Block, isQuiz: boolean, change: Change): Block => ({
   ...inMedia(inPart(block, `${block.id}.`, ofBlock, change), block.id, change),
-  questions: block.questions.map((question) => inQuestion(question, change)),
+  questions: block.questions.map((question) => {
+    const next = inQuestion(question, change)
+    return isQuiz ? inKey(next, change) : next
+  }),
 })
 
 function inQuestion(question: Question, change: Change): Question {
@@ -164,6 +171,23 @@ function inQuestion(question: Question, change: Change): Question {
     ofLimits,
     change,
   )
+}
+
+/** What is said of the right answer. What it can be written as is not translated: there can be several in any language. */
+function inKey(question: Question, change: Change): Question {
+  if (!('answerKey' in question) || !question.answerKey) return question
+  const place = `${question.id}.answerKey`
+  const answerKey = inPart(question.answerKey, `${place}.`, ofKey, change)
+  const messages =
+    'messages' in answerKey &&
+    answerKey.messages &&
+    Object.fromEntries(
+      Object.entries(answerKey.messages).map(([id, text]) => [
+        id,
+        (text.trim() && change({ key: `${place}.messages.${id}`, kind: 'said', text })?.text) || text,
+      ]),
+    )
+  return { ...question, answerKey: { ...answerKey, ...(messages && { messages }) } } as Question
 }
 
 function inMedia<Each extends Pick<Block, 'image' | 'video'>>(part: Each, id: string, change: Change): Each {
@@ -285,8 +309,12 @@ export const answeredIn = (form: Translatable, language: string | null | undefin
   return languages.length > 1 && language && languages.includes(language) ? language : undefined
 }
 
-/** What who answers receives: only the languages that are offered, and of each one only what is of these texts. */
-export function asOffered<Each extends Translatable>(form: Each): Each {
+/** What who answers receives, without what says which answers are right. */
+export const asOffered = <Each extends Translatable>(form: Each): Each =>
+  inItsLanguages(form.pages ? { ...form, ...withoutKeys(form as unknown as Form) } : form)
+
+/** Only the languages that are offered, and of each one only what is of its texts. */
+export function inItsLanguages<Each extends Translatable>(form: Each): Each {
   const { translations, ...rest } = form
   if (!translations) return form
   const keys = new Set(textsOf(form).map(({ key }) => key))

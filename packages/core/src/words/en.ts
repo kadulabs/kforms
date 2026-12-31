@@ -11,6 +11,7 @@ export const en: Words = {
   locale: 'en-GB',
   and: (names) => and.format(names),
   or: (names) => or.format(names),
+  fromTo: (from, to) => `from ${from} to ${to}`,
   // With its name, nobody takes the month for the day.
   day: (year, month, day) => `${Number(day)} ${months[Number(month) - 1]} ${year}`,
   yes: 'Yes',

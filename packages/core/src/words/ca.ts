@@ -7,6 +7,7 @@ export const ca: Words = {
   locale: 'ca-ES',
   and: (names) => and.format(names),
   or: (names) => or.format(names),
+  fromTo: (from, to) => `de ${from} a ${to}`,
   day: (year, month, day) => `${day}/${month}/${year}`,
   yes: 'Sí',
   no: 'No',

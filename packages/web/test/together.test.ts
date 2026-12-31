@@ -6,9 +6,10 @@ import { initialsOf } from '../src/edit/names.ts'
 import { fieldOf, hasField } from '../src/edit/text-places.ts'
 import { signedChanges } from '../src/publish/change-list.tsx'
 
-const example = JSON.parse(
-  readFileSync(new URL('../../../examples/material-audiovisual.json', import.meta.url), 'utf8'),
-) as Form
+const read = (name: string) =>
+  JSON.parse(readFileSync(new URL(`../../../examples/${name}.json`, import.meta.url), 'utf8')) as Form
+const example = read('material-audiovisual')
+const quiz = read('seguridad-laboratorio')
 
 const by = (part: string, name: string): DraftAuthor => ({
   part,
@@ -40,9 +41,19 @@ describe('where each text is written', () => {
     expect(fieldOf('en/people.help')).toEqual({ part: '/languages/en', field: 'translation-people.help' })
   })
 
+  test('what is said in a questionnaire, only while it is one', () => {
+    expect(fieldOf('spill.answerKey.messages.water')).toEqual({ part: 'spill', field: 'said-water' })
+    expect(fieldOf('spill.answerKey.explanation')).toEqual({ part: 'spill', field: 'explanation' })
+    expect(fieldOf('burn.answerKey.guide')).toEqual({ part: 'burn', field: 'guide' })
+    expect(hasField(quiz, 'spill.answerKey.explanation')).toBe(true)
+    expect(hasField({ ...quiz, quiz: false }, 'spill.answerKey.explanation')).toBe(false)
+  })
+
   test('all the texts of a form have a place', () => {
-    const fields = textsOf(example).map(({ key }) => Object.values(fieldOf(key)).join(' '))
-    expect(new Set(fields).size).toBe(fields.length)
+    for (const form of [example, quiz]) {
+      const fields = textsOf(form).map(({ key }) => Object.values(fieldOf(key)).join(' '))
+      expect(new Set(fields).size).toBe(fields.length)
+    }
   })
 
   test('the message of a question only with a limit, and an image only where it is seen', () => {

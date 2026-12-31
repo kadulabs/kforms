@@ -35,6 +35,8 @@ test.each(Object.entries(questionTypes))('the documentation has all the properti
     'message',
     'fixed',
     'showIf',
+    'points',
+    'answerKey',
   ]
   const written = [...(row?.split('|')[3] ?? '').matchAll(/`(\w+)`/g)].map(([, property]) => property)
   expect(written.toSorted()).toEqual(
@@ -43,6 +45,28 @@ test.each(Object.entries(questionTypes))('the documentation has all the properti
       .toSorted(),
   )
   for (const property of common) expect(page).toContain(`\n| \`${property}\` |`)
+})
+
+test('the documentation has all that can be said of the right answer', () => {
+  const [, part = ''] = /\n## Los cuestionarios\n(.+?)\n## /s.exec(page) ?? []
+  for (const [name, { schema }] of Object.entries(questionTypes)) {
+    const row = part.split('\n').find((line) => line.startsWith(`| \`${name}\` |`))
+    const written = [...(row?.split('|')[2] ?? '').matchAll(/`(\w+)`/g)].map(([, property]) => property!)
+    const properties = 'answerKey' in schema.properties ? schema.properties.answerKey.properties : {}
+    expect([name, ...written, ...(row ? ['format'] : [])].toSorted()).toEqual(
+      [name, ...Object.keys(properties)].toSorted(),
+    )
+    for (const property of Object.keys(properties)) expect(part).toContain(`\n| \`${property}\` |`)
+  }
+  const [, example = ''] = /```json\n(.+?)\n```/s.exec(part) ?? []
+  const form = { schemaVersion: 1, language: 'es', title: 'Seguridad', quiz: true, pages: [page1(example)] }
+  expect(readForm(form)).toEqual({ form })
+  expect(reviewForm(form as unknown as Form)).toEqual([])
+})
+const page1 = (question: string) => ({
+  id: 'lab',
+  title: '',
+  blocks: [{ id: 'basics', questions: [JSON.parse(question)] }],
 })
 
 test('the documentation has all that can be chosen of the look', () => {

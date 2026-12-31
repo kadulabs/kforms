@@ -189,6 +189,10 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.ask__points {
+  font-weight: var(--weight-normal);
+  white-space: nowrap;
+}
 .ask__help {
   font-size: 9pt;
   text-wrap: pretty;
