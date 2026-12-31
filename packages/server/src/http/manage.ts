@@ -27,6 +27,7 @@ import { changeSettings } from '../publishing.ts'
 import { readTable, search } from '../received.ts'
 import { listMembers, share, stopSharing } from '../sharing.ts'
 import { formOf, personOf } from './access.ts'
+import { termOf } from './term.ts'
 
 const params = Type.Object({ slug: Type.String() })
 const refused = { 401: ApiError, 403: ApiError }
@@ -39,8 +40,17 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
   { database, sendsEmail },
   done,
 ) => {
-  const toManagedForm = ({ lastSubmissionAt, notified, ...form }: Listed): ManagedForm => ({
+  const toManagedForm = ({
+    lastSubmissionAt,
+    notified,
+    opensAt,
+    closesAt,
+    closedMessage,
+    ...form
+  }: Listed): ManagedForm => ({
     ...form,
+    ...termOf({ opensAt, closesAt }),
+    ...(closedMessage !== null && { closedMessage }),
     ...(lastSubmissionAt && { lastSubmissionAt: lastSubmissionAt.toISOString() }),
     ...(sendsEmail && form.isOwn && { notified }),
   })
@@ -68,12 +78,12 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
       schema: {
         params,
         body: FormSettings,
-        response: { 200: ManagedForm, 400: ApiError, 409: ApiError, ...refused },
+        response: { 200: ManagedForm, 400: ApiError, 409: ApiError, 422: ApiError, ...refused },
       },
     },
     async (request, reply) => {
-      if (!(await changeSettings(database, formOf(request), request.body)))
-        return reply.code(409).send({ error: 'not_published' })
+      const problem = await changeSettings(database, formOf(request), request.body)
+      if (problem) return reply.code(problem === 'wrong_dates' ? 422 : 409).send({ error: problem })
       return reply.send(await readForm(request))
     },
   )

@@ -199,6 +199,8 @@
 .message__text {
   margin-block-start: 0.25rem;
   color: var(--text-soft);
+  /* Of a closed form, it is of its owner, that may have written it in several lines. */
+  white-space: pre-line;
   text-wrap: balance;
 }
 

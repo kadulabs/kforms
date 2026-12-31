@@ -10,14 +10,29 @@ export interface AnswerSettings {
   isOnce: boolean
 }
 
-export interface FormVersion extends AnswerSettings {
+/** A draft has never been published. A scheduled one opens on its date. Only an open one receives submissions. */
+export type State = 'draft' | 'scheduled' | 'open' | 'closed'
+
+/** Nobody has to open it nor close it at its time: it is calculated each time that somebody asks. */
+export const state = `case when published_version is null then 'draft'
+  when closed_at is not null or closes_at <= now() then 'closed'
+  when opens_at > now() then 'scheduled' else 'open' end`
+
+interface Term {
+  opensAt: Date | null
+  closesAt: Date | null
+  /** For who arrives when it is closed. */
+  closedMessage: string | null
+}
+const term = `opens_at as "opensAt", closes_at as "closesAt", closed_message as "closedMessage"`
+
+export interface FormVersion extends AnswerSettings, Term {
   formId: string
   /** The one that it has now: it can be found with one that it had before. */
   slug: string
   version: number
   form: Form
-  /** Then nobody can answer it. */
-  isClosed: boolean
+  state: Exclude<State, 'draft'>
 }
 
 /** The form of the first parameter, that can be an address that it had before. */
@@ -28,7 +43,7 @@ export async function listForms(database: Database, personId?: string) {
   const { rows } = await database.query<{ slug: string; title: string; summary: string | null }>(
     `select slug, definition ->> 'title' as title, definition ->> 'summary' as summary
     from forms join form_versions on form_id = forms.id and number = published_version
-    where is_listed and closed_at is null
+    where is_listed and ${state} = 'open'
       and (not (needs_account and is_limited) or ${isAllowed('forms.id', '$1')})`,
     [personId],
   )
@@ -43,7 +58,7 @@ export async function findForm(
 ): Promise<FormVersion | undefined> {
   const { rows } = await database.query<FormVersion>(
     `select form_id as "formId", slug, number as version, definition as form,
-      closed_at is not null as "isClosed",
+      ${state} as state, ${term},
       needs_account as "needsAccount", is_limited as "isLimited", is_anonymous as "isAnonymous", is_once as "isOnce"
     from forms join form_versions on form_id = forms.id and number = coalesce($2, published_version)
     where forms.id = ${withAddress} and published_version is not null`,
@@ -52,11 +67,11 @@ export async function findForm(
   return rows[0]
 }
 
-export interface ManagedForm extends AnswerSettings {
+export interface ManagedForm extends AnswerSettings, Term {
   slug: string
   title: string
-  /** An open one receives submissions. A draft has never been published, and only its owner knows that it exists. */
-  state: 'draft' | 'open' | 'closed'
+  /** Only its owner knows that there is a draft. */
+  state: State
   /** Whether it is in the home page, while it is open. */
   isListed: boolean
   /** How many people and groups are in its list. */
@@ -100,7 +115,7 @@ export async function listFormsOf(
 ): Promise<ManagedForm[]> {
   const { rows } = await database.query<ManagedForm>(
     `select slug, coalesce(definition, draft) ->> 'title' as title, submissions, "lastSubmissionAt",
-      case when published_version is null then 'draft' when closed_at is null then 'open' else 'closed' end as state,
+      ${state} as state, ${term},
       is_listed as "isListed", needs_account as "needsAccount", is_limited as "isLimited",
       is_anonymous as "isAnonymous", is_once as "isOnce",
       (select count(*)::integer from form_allowlist where form_allowlist.form_id = forms.id) as allowed,

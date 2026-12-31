@@ -22,11 +22,19 @@ export const Respondent = Type.Object({
 })
 export type Respondent = Static<typeof Respondent>
 
+/** When it can be answered. What has no date is done by hand. */
+export const Term = Type.Object({
+  opensAt: Type.Optional(Type.String({ format: 'date-time' })),
+  closesAt: Type.Optional(Type.String({ format: 'date-time' })),
+})
+export type Term = Static<typeof Term>
+
 /** A form to answer it. */
 export const PublishedForm = Type.Object({
   slug: Type.String(),
   version: Type.Integer(),
   form: Form,
+  closesAt: Type.Optional(Term.properties.closesAt),
   respondent: Type.Optional(Respondent),
 })
 export type PublishedForm = Static<typeof PublishedForm>
@@ -34,10 +42,12 @@ export type PublishedForm = Static<typeof PublishedForm>
 /** What is said of a form to who cannot answer it now. Its questions, no. */
 export const RefusedForm = Type.Object({
   slug: Type.String(),
-  reason: Type.Enum(['closed', 'not_signed_in', 'not_allowed', 'already_answered']),
+  reason: Type.Enum(['closed', 'not_open_yet', 'not_signed_in', 'not_allowed', 'already_answered']),
   isAnonymous: Type.Optional(
     Type.Boolean({ description: 'For who has not signed in yet: whether its name will be kept' }),
   ),
+  ...Term.properties,
+  message: Type.Optional(Type.String({ description: 'Of a closed one, what its owner says' })),
   account: Type.Optional(
     Type.String({ description: 'For who is not in its list: the address that it has signed in with' }),
   ),

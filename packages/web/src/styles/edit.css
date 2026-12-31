@@ -571,6 +571,19 @@
 .props__pair > .prop__help {
   grid-column: 1 / -1;
 }
+/* A date with its hour is longer: one under the other when they do not fit. */
+.props__pair--times {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+.props__pair--times > [role='alert'] {
+  grid-column: 1 / -1;
+}
+.props__pair--times > [role='alert']:empty {
+  position: absolute;
+}
+.props__pair--times .question__error {
+  border-radius: var(--radius);
+}
 .options--pair {
   --option: 7rem;
 }

@@ -51,7 +51,8 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CUM-04 | A quien no puede responder un formulario no se le ofrece en la página de inicio | Imprescindible |
 | RF-CUM-05 | Una sola respuesta por persona, si el formulario lo pide | Imprescindible |
 | RF-CUM-06 | Respuestas anónimas también cuando se entra con la cuenta: no se guarda quién responde, se le dice antes de empezar, y se puede seguir limitando a una por persona | Imprescindible |
-| RF-CUM-07 | Dejar de aceptar respuestas en cualquier momento, y volver a aceptarlas | Imprescindible |
+| RF-CUM-07 | Dejar de aceptar respuestas en cualquier momento y volver a aceptarlas, o abrir y cerrar en una fecha y hora | Imprescindible |
+| RF-CUM-08 | Fuera de plazo no se puede enviar, y se explica con un mensaje que puede ser propio | Imprescindible |
 | RF-CUM-10 | Rellenar por pasos, con el progreso a la vista, y volver atrás sin perder nada | Imprescindible |
 | RF-CUM-11 | Lo respondido se guarda en el navegador, para seguir más tarde | Imprescindible |
 | RF-CUM-12 | Cada error aparece junto a su pregunta al salir de ella. Al avanzar, un resumen lleva a cada uno | Imprescindible |

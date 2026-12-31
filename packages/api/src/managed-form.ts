@@ -1,12 +1,16 @@
 import { Type, type Static } from 'typebox'
+import { Term } from './form.ts'
 
 /** A form for who has created it, or can see its submissions. */
 export const ManagedForm = Type.Object({
   slug: Type.String(),
   title: Type.String(),
-  state: Type.Enum(['draft', 'open', 'closed'], {
-    description: 'An open one receives submissions. A draft has never been published',
+  state: Type.Enum(['draft', 'scheduled', 'open', 'closed'], {
+    description:
+      'A draft has never been published. A scheduled one opens on its date. Only an open one receives submissions',
   }),
+  ...Term.properties,
+  closedMessage: Type.Optional(Type.String({ description: 'For who arrives when it is closed' })),
   isListed: Type.Boolean({ description: 'Whether it is in the home page, while it is open' }),
   needsAccount: Type.Boolean({ description: 'Only who has signed in can answer it' }),
   isLimited: Type.Boolean({ description: 'Only who is in its list. Only if it asks for the account' }),
@@ -31,11 +35,16 @@ export type ManagedForm = Static<typeof ManagedForm>
 export const ManagedFormList = Type.Object({ forms: Type.Array(ManagedForm) })
 export type ManagedFormList = Static<typeof ManagedFormList>
 
+const dateOrNothing = Type.Union([Type.Null(), Type.String({ format: 'date-time' })])
+
 /** What its owner decides about it, apart from what it says. */
 export const FormSettings = Type.Partial(
   Type.Object(
     {
-      state: Type.Enum(['open', 'closed']),
+      state: Type.Enum(['open', 'closed'], { description: 'Now, whatever its dates say' }),
+      opensAt: dateOrNothing,
+      closesAt: dateOrNothing,
+      closedMessage: Type.String({ maxLength: 1000 }),
       ...Type.Pick(ManagedForm, ['isListed', 'needsAccount', 'isLimited', 'isAnonymous', 'isOnce'])
         .properties,
     },

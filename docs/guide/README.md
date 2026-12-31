@@ -33,6 +33,7 @@ En **Estado** pone cómo está cada uno:
 | Estado | Qué significa |
 |---|---|
 | Borrador | No se ha publicado nunca. Sólo lo ve quien lo está haciendo |
+| Programado | Está publicado, y se abrirá en la fecha que se ha puesto en [Ajustes](settings.md). Hasta entonces no se puede responder |
 | Recibe respuestas | Puede responder quien tenga su dirección. En [Ajustes](settings.md) se puede pedir también que entre con su cuenta |
 | Cerrado | Ya no se puede responder. Las respuestas siguen ahí |
 

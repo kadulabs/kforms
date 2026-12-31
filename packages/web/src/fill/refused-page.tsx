@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { signInAddress } from '../api.ts'
 import { messages } from '../messages.ts'
 import { ChangeAccount } from './change-account.tsx'
-import { FormCard } from './form-card.tsx'
+import { Deadline, FormCard } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 
 const text = messages.refused
@@ -34,11 +34,12 @@ export function RefusedPage({ form }: { form: RefusedForm }) {
   )
 }
 
-function whatToSay({ slug, reason, isAnonymous, account, contact }: RefusedForm): {
+function whatToSay(form: RefusedForm): {
   title: string
-  detail: string
+  detail: ReactNode
   action?: ReactNode
 } {
+  const { slug, reason, isAnonymous, account, contact, message } = form
   if (reason === 'not_signed_in')
     return {
       title: text.signIn.title,
@@ -50,6 +51,7 @@ function whatToSay({ slug, reason, isAnonymous, account, contact }: RefusedForm)
       ),
     }
   if (reason === 'already_answered') return text.already
+  if (reason === 'not_open_yet') return { title: text.notYet.title, detail: <Term {...form} /> }
   const { title, detail, askContact } = text.closed
   const hasContact = Boolean(contact?.trim())
   if (reason === 'not_allowed')
@@ -62,5 +64,20 @@ function whatToSay({ slug, reason, isAnonymous, account, contact }: RefusedForm)
         </ChangeAccount>
       ),
     }
-  return { title, detail: hasContact ? askContact : detail }
+  return { title, detail: message ?? (hasContact ? askContact : detail) }
+}
+
+function Term({ opensAt, closesAt }: RefusedForm) {
+  return (
+    <>
+      {text.notYet.opens} <Deadline date={opensAt!} />
+      {closesAt && (
+        <>
+          {' '}
+          {text.notYet.closes} <Deadline date={closesAt} />
+        </>
+      )}
+      .
+    </>
+  )
 }

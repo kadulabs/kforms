@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto'
 import { checkAnswers } from '@kforms/core'
 import { isAllowed, mayAnswer } from './allowlist.ts'
 import type { Database } from './database.ts'
-import { findForm } from './forms.ts'
+import { findForm, state } from './forms.ts'
 
 export interface Sent {
   /** The version that was open. It can be other than the one that is published now. */
@@ -50,20 +50,21 @@ export async function submit(
 ): Promise<Result> {
   const found = await findForm(database, slug, sent.version)
   if (!found) return { refused: 'not_found' }
-  const { needsAccount, isAnonymous, isClosed } = found
-  if (needsAccount && !personId && !isClosed) return { refused: 'not_signed_in' }
+  const { needsAccount, isAnonymous } = found
+  const isOpen = found.state === 'open'
+  if (needsAccount && !personId && isOpen) return { refused: 'not_signed_in' }
   const { answers, problems } = checkAnswers(found.form, sent.answers)
   if (problems.length > 0) return { refused: 'invalid_answers' }
 
   const keptPerson = needsAccount && !isAnonymous ? personId : undefined
-  if (keptPerson && sent.isAnonymous !== false && !isClosed) return { refused: 'conditions_changed' }
+  if (keptPerson && sent.isAnonymous !== false && isOpen) return { refused: 'conditions_changed' }
 
   const values = [sent.key, found.formId, found.version, JSON.stringify(answers)]
   // If it only takes one from each person, the first thing is to know that this is the first one: two at the same time wait here.
   const created = await database.query<Receipt>(
     `with form as (
       select id, needs_account and is_once as is_once from forms
-      where id = $2 and closed_at is null and needs_account = $6 and is_anonymous = $7
+      where id = $2 and ${state} = 'open' and needs_account = $6 and is_anonymous = $7
         and (not (needs_account and is_limited) or ${isAllowed('$2', '$8')})
     ), respondent as (
       insert into respondents (form_id, user_id) select id, $8 from form
@@ -92,7 +93,7 @@ export async function submit(
   if (first?.isSame)
     return { receipt: { number: first.number, submittedAt: first.submittedAt }, isNew: false }
   if (first) return { refused: 'key_already_used' }
-  if (isClosed) return { refused: 'closed' }
+  if (!isOpen) return { refused: 'closed' }
   if (personId && (await hasAnswered(database, found.formId, personId)))
     return { refused: 'already_answered' }
   if (needsAccount && personId && !(await mayAnswer(database, found.formId, personId)))

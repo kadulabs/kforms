@@ -5,6 +5,7 @@ import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { mayAnswer } from '../allowlist.ts'
 import { findForm, type FormVersion, listForms } from '../forms.ts'
+import { termOf } from './term.ts'
 import { type Limit, networkOf } from '../limits.ts'
 import type { Person } from '../sessions.ts'
 import { hasAnswered, submit } from '../submissions.ts'
@@ -45,10 +46,10 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databas
 
   /** Nothing if who asks can answer it. */
   const whyNot = async (
-    { formId, isClosed, needsAccount }: FormVersion,
+    { formId, state, needsAccount }: FormVersion,
     person?: Person,
   ): Promise<RefusedForm['reason'] | undefined> => {
-    if (isClosed) return 'closed'
+    if (state !== 'open') return state === 'closed' ? 'closed' : 'not_open_yet'
     if (!needsAccount) return undefined
     if (!person) return 'not_signed_in'
     if (await hasAnswered(database, formId, person.id)) return 'already_answered'
@@ -64,7 +65,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databas
     async ({ params: { slug: asked }, signedIn }, reply) => {
       const found = await findForm(database, asked)
       if (!found) return reply.code(404).send({ error: 'not_found' })
-      const { slug, version, form, needsAccount, isAnonymous, isOnce } = found
+      const { slug, version, form, needsAccount, isAnonymous, isOnce, closedMessage: message } = found
       const reason = await whyNot(found, signedIn)
       if (reason)
         return reply.send({
@@ -72,10 +73,19 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databas
           reason,
           ...(reason === 'not_signed_in' && { isAnonymous }),
           ...(reason === 'not_allowed' && { account: signedIn!.email }),
+          ...(reason === 'not_open_yet' && termOf(found)),
+          ...(reason === 'closed' && message !== null && { message }),
           ...outlineOf(form, reason),
         })
       const respondent = needsAccount && signedIn && { ...signedIn, isAnonymous, isOnce }
-      return reply.send({ slug, version, form, ...(respondent && { respondent }) })
+      const { closesAt } = termOf(found)
+      return reply.send({
+        slug,
+        version,
+        form,
+        ...(closesAt && { closesAt }),
+        ...(respondent && { respondent }),
+      })
     },
   )
 

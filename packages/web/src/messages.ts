@@ -52,6 +52,7 @@ export const messages = {
     responsible: 'Responsable',
     audience: 'A quién va dirigido',
     contact: 'Contacto',
+    closes: 'Se puede enviar hasta el',
     erase: 'Borrar lo que he escrito',
     confirmErase: '¿Borrar todo lo que has escrito en este formulario? No se puede recuperar.',
     /** What is kept of who answers. */
@@ -164,7 +165,12 @@ export const messages = {
     },
   },
   managedForm: {
-    states: { draft: 'Borrador', open: 'Recibe respuestas', closed: 'Cerrado' },
+    states: {
+      draft: 'Borrador',
+      scheduled: 'Programado',
+      open: 'Recibe respuestas',
+      closed: 'Cerrado',
+    },
     navigation: 'Este formulario',
     edit: 'Editar',
     preview: 'Vista previa',
@@ -269,6 +275,11 @@ export const messages = {
   },
   /** A form, for who cannot answer it. */
   refused: {
+    notYet: {
+      title: 'Todavía no se puede responder',
+      opens: 'Se abre el',
+      closes: 'y se cierra el',
+    },
     closed: {
       title: 'Ya no recibe respuestas',
       detail: 'Si crees que todavía deberías poder responder, pregunta a quien te dio la dirección.',
@@ -319,6 +330,7 @@ export const messages = {
     done: {
       title: (version: number) => `Publicada la versión ${version}`,
       open: 'Ya se puede responder. Comparte la dirección con quien tenga que hacerlo.',
+      scheduled: 'Todavía no se puede responder, pero ya puedes compartir la dirección.',
       closed: 'El formulario está cerrado. Para que se pueda responder, ábrelo en Ajustes.',
     },
     nothingNew: {
@@ -417,9 +429,22 @@ export const messages = {
       title: 'Cuándo',
       draft: 'Se podrá responder cuando lo publiques.',
       open: 'Hasta que lo cierres.',
+      willOpen: (opens: string, closes?: string) =>
+        `Se abrirá ${opens}${closes ? ` y se cerrará ${closes}` : ''}.`,
+      willClose: (closes: string) => `Se cerrará ${closes}.`,
+      isLate: 'La fecha de cierre ya ha pasado.',
       closed: 'Quien entre verá que ya no se puede responder.',
-      close: 'Dejar de recibir respuestas',
-      openAgain: 'Volver a recibir respuestas',
+      change: {
+        scheduled: 'Empezar a recibir respuestas',
+        open: 'Dejar de recibir respuestas',
+        closed: 'Volver a recibir respuestas',
+      },
+      opensAt: 'Se abre',
+      closesAt: 'Se cierra',
+      datesHelp: 'Fecha y hora. Lo que dejes vacío lo haces tú con el botón.',
+      wrong: 'No se han guardado: se tiene que cerrar después de abrirse.',
+      message: 'Mensaje para cuando esté cerrado',
+      messageHelp: 'Se lee debajo de «Ya no recibe respuestas».',
     },
     home: {
       title: 'Página de inicio',

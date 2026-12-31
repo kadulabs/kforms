@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { shortDate } from '../src/when.ts'
+import { atTime, deadline, fromField, shortDate, toField } from '../src/when.ts'
 
 const now = new Date(2027, 0, 1, 9, 30)
 
@@ -14,4 +14,23 @@ test.each([
 
 test('in the same year, the hour is there and the year is not', () => {
   expect(shortDate(new Date(2027, 1, 3, 20, 14), new Date(2027, 5, 1))).toBe('3 feb, 20:14')
+})
+
+test.each([
+  [new Date(2027, 0, 1, 14, 0), 'a las 14:00', 'viernes 1 de enero a las 14:00'],
+  [new Date(2027, 0, 29, 1, 5), 'el 29 de enero a la 1:05', 'viernes 29 de enero a la 1:05'],
+  [new Date(2028, 0, 29, 0, 0), 'el 29 de enero de 2028 a las 0:00', 'sábado 29 de enero de 2028 a las 0:00'],
+])('%s is said %s, and as a deadline %s', (date, said, deadlineSaid) => {
+  expect(atTime(date, now)).toBe(said)
+  expect(deadline(date, now)).toBe(deadlineSaid)
+})
+
+test('a field of date and time writes the time of the browser', () => {
+  expect(toField(new Date(2027, 0, 9, 4, 5).toISOString())).toBe('2027-01-09T04:05')
+  expect(fromField('2027-01-09T04:05')).toBe(new Date(2027, 0, 9, 4, 5).toISOString())
+})
+
+test('a field without a date', () => {
+  expect(toField(undefined)).toBe('')
+  expect(fromField('')).toBeNull()
 })

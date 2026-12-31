@@ -2,7 +2,7 @@ import type { ManagedForm } from '@kforms/api'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 
-const icons = { draft: 'draft', open: 'form-open', closed: 'form-closed' } as const
+const icons = { draft: 'draft', scheduled: 'clock', open: 'form-open', closed: 'form-closed' } as const
 
 /** Whether a form can be answered. The drawing is different in each one, and not only its colour. */
 export const FormState = ({ state }: Pick<ManagedForm, 'state'>) => (
