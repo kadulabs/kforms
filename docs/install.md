@@ -72,6 +72,30 @@ Al terminar, sigue con [las cuentas](accounts.md): todavía no hay ninguna, así
 > [!WARNING]
 > El certificado de Let's Encrypt todavía no se ha probado con una dirección pública. Sólo se ha comprobado su configuración.
 
+### El color y el logotipo
+
+Con ellos, quien abre un formulario reconoce que es de su universidad. Se ven en todas las páginas, también en la de entrar.
+
+```bash
+./kforms start INSTITUTION_COLOR=#7b1e3a
+./kforms logo logotipo.svg
+```
+
+**El color** es el de los botones, los enlaces y lo que está elegido. Vale cualquiera: donde un color claro no se leería, Kadu Forms usa un tono más
+oscuro.
+
+**El logotipo** es un fichero SVG o PNG de hasta 500 kB. Mejor SVG, que se ve bien en cualquier tamaño, y con el fondo transparente. De su forma
+depende cómo se enseña:
+
+| Forma | Qué se ve |
+|---|---|
+| Apaisado: al menos dos veces y media más ancho que alto | Sólo el logotipo, así que tiene que llevar escrito el nombre |
+| Cualquier otra, como un escudo | El logotipo y el nombre de la universidad |
+
+- Si es blanco o muy claro, pon el que esté hecho para fondo oscuro: `./kforms logo logotipo-blanco.svg --dark`. Se ve sobre una placa oscura.
+- Para cambiarlo, repite el comando con otro fichero. Para quitarlo, `./kforms logo --none`. Se nota al recargar la página.
+- Se guarda con los datos. El fichero no hace falta después.
+
 ### El correo
 
 Kadu Forms avisa por correo de las respuestas nuevas, y Keycloak envía el enlace para recuperar la contraseña. Los dos usan el servidor de
@@ -116,6 +140,7 @@ Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué
 |---|---|---|
 | `DEPLOYMENT` | `trial` (de prueba) o `production` (de producción). No se puede cambiar | Hay que decirlo |
 | `INSTITUTION_NAME` | Nombre de la universidad | En producción, hay que decirlo |
+| `INSTITUTION_COLOR` | [Color de la universidad](#el-color-y-el-logotipo), como `#7b1e3a` | El de Kadu Forms |
 | `PUBLIC_URL` | Dirección que se escribe en el navegador | En producción, hay que decirla |
 | `HTTPS` | `automatic`, con Let's Encrypt, o `external`, detrás de otro proxy | `automatic` en producción |
 | `LISTEN` | Con `HTTPS=external`, dirección y puerto donde escucha | `127.0.0.1:8080` |
@@ -136,6 +161,7 @@ Para lo que no está en esta lista, crea un fichero `compose.override.yaml` junt
 |---|---|
 | `./kforms status` | Dice la versión y qué está funcionando |
 | `./kforms logs` | Enseña lo que dice cada servicio. No tiene respuestas. Si alguien no consigue entrar, dice con qué usuario y desde dónde |
+| `./kforms logo <fichero>` | Pone o cambia [el logotipo](#el-color-y-el-logotipo) |
 | `./kforms try-email <dirección>` | Envía un correo de prueba, o dice por qué no se puede |
 | `./kforms stop` y `./kforms start` | Lo para y lo arranca. No se pierde nada |
 | `./kforms uninstall` | Lo quita, y conserva las opciones y los datos |

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Footer, useInstitution } from '../pages/parts.tsx'
+import { Footer, Identity, useInstitution } from '../pages/parts.tsx'
 
 interface Props {
   /** The one of the form, and what it says. */
@@ -22,10 +22,12 @@ export function FormFrame({ form: { language, title }, part, isTrial = false, si
       <title>{[...(part ? [part] : []), title, institution].join(' · ')}</title>
       <header className="layout__side layout__side--form">
         {isTrial ? (
-          <p className="identity identity--small">{institution}</p>
+          <p className="identity identity--small">
+            <Identity />
+          </p>
         ) : (
           <Link className="identity identity--small" to="/">
-            {institution}
+            <Identity />
           </Link>
         )}
         {side}

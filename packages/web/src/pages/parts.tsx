@@ -3,8 +3,30 @@ import type { ReactNode } from 'react'
 import { useRouteLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
 
+const useInstallation = () => useRouteLoaderData('installation') as Installation
+
 /** The name of the university. */
-export const useInstitution = () => (useRouteLoaderData('installation') as Installation).institution
+export const useInstitution = () => useInstallation().institution
+
+/** Who the university is: its logo, its name or both. It goes inside something with the class `identity`. */
+export function Identity() {
+  const { institution, logo } = useInstallation()
+  if (!logo) return institution
+  const { address, ratio, hasName, isOnDark } = logo
+  return (
+    <>
+      <img
+        className={`identity__logo${isOnDark ? ' identity__logo--on-dark' : ''}${hasName ? ' identity__logo--alone' : ''}`}
+        src={address}
+        alt={hasName ? institution : ''}
+        // Its room is there before it arrives.
+        width={Math.round(ratio * 100)}
+        height={100}
+      />
+      {!hasName && <span className="identity__name">{institution}</span>}
+    </>
+  )
+}
 
 export function Footer() {
   return (

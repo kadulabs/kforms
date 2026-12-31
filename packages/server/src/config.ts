@@ -3,6 +3,8 @@ import type { EmailOptions } from './email.ts'
 /** The options of the installation, read from the environment. */
 export interface Config {
   institution: string
+  /** The colour of the university, such as `#7b1e3a`. */
+  color?: string | undefined
   /** A trial has forms of example. */
   isTrial: boolean
   /** Address of PostgreSQL, with its user and its password. */
@@ -25,6 +27,10 @@ export function readConfig(env: Record<string, string | undefined>): Config {
 
   const institution = env.INSTITUTION_NAME?.trim() ?? ''
   if (!institution) problems.push('Falta INSTITUTION_NAME: es el nombre de la universidad.')
+
+  const color = env.INSTITUTION_COLOR || undefined
+  if (color && !/^#[0-9a-f]{6}$/i.test(color))
+    problems.push('INSTITUTION_COLOR tiene que ser # y seis cifras o letras de la A a la F, como #7b1e3a.')
 
   const deployment = env.DEPLOYMENT ?? 'production'
   if (!['trial', 'production'].includes(deployment))
@@ -60,6 +66,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   if (problems.length > 0) throw new Error(problems.join('\n'))
   return {
     institution,
+    color,
     isTrial: deployment === 'trial',
     databaseUrl,
     publicUrl,

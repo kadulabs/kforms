@@ -1,7 +1,7 @@
 import type { FormList } from '@kforms/api'
 import { Link, useLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
-import { Footer, Icon, useInstitution } from './parts.tsx'
+import { Footer, Icon, Identity, useInstitution } from './parts.tsx'
 
 export function Home() {
   const institution = useInstitution()
@@ -11,7 +11,9 @@ export function Home() {
     <div className="layout">
       <title>{`${name} · ${institution}`}</title>
       <header className="layout__side">
-        <h1 className="identity">{institution}</h1>
+        <h1 className="identity identity--home">
+          <Identity />
+        </h1>
         <p className="intro">{intro}</p>
         <p className="intro">
           {manage} <Link to="/manage">{goToManage}</Link>.

@@ -7,9 +7,11 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { Installation } from '../../packages/api/src/index.ts'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
 const version = '0.0.0-test'
@@ -34,7 +36,8 @@ const kformsInTerminal = (args: string, input: string) =>
 const read = (file: string) => readFileSync(join(directory, file), 'utf8')
 const files = () => readdirSync(directory).toSorted()
 const institution = async () =>
-  ((await (await fetch(`${url}/api/installation`)).json()) as { institution: string }).institution
+  ((await (await fetch(`${url}/api/installation`)).json()) as Installation).institution
+const brand = async () => (await fetch(`${url}/brand/style.css`)).text()
 const inDatabase = (query: string) =>
   run('docker', [
     'compose',
@@ -126,7 +129,7 @@ describe('before installing', () => {
   })
 
   test('the other commands say that it is not installed', () => {
-    for (const command of ['start', 'stop', 'status', 'logs', 'try-email', 'uninstall'])
+    for (const command of ['start', 'stop', 'status', 'logs', 'logo', 'try-email', 'uninstall'])
       expectRefused(kforms([command]), './kforms install')
     expectRefused(kforms(['delete']), 'delete')
   })
@@ -205,13 +208,37 @@ describe('installed', () => {
     expectRefused(kforms(['try-email', 'ines']), './kforms try-email')
   })
 
+  test('the logo and the colour are seen in all the pages, also in the one to sign in', async () => {
+    const logo = join(directory, 'logo.svg')
+    writeFileSync(logo, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16"></svg>')
+    expectOk(kforms(['logo', logo, '--dark']))
+    const { address } = ((await (await fetch(`${url}/api/installation`)).json()) as Installation).logo!
+    expect((await fetch(url + address)).headers.get('content-type')).toBe('image/svg+xml')
+    expect(await brand()).toContain(address)
+    const sheet = /[^"]*sign-in\.css/.exec(await signInPage())![0]
+    expect(await (await fetch(new URL(sheet, url))).text()).toContain("@import '/brand/style.css'")
+
+    writeFileSync(logo, 'A photograph')
+    expectRefused(kforms(['logo', logo]), 'SVG', 'PNG')
+    expectRefused(kforms(['logo', `${logo}.old`]), 'No se puede leer')
+    expect(await brand()).toContain(address)
+    expectOk(kforms(['logo', '--none']))
+    expect(await brand()).not.toContain('logo')
+    rmSync(logo)
+  })
+
   test('an option is changed with one command, and the rest of the file is the same', async () => {
     appendFileSync(join(directory, '.env'), '# Ask Ana before changing this\n')
     const before = read('.env')
-    expectOk(kforms(['start', "INSTITUTION_NAME=Universitat d'Exemple"]))
+    expectOk(kforms(['start', "INSTITUTION_NAME=Universitat d'Exemple", 'INSTITUTION_COLOR=#7b1e3a']))
     expect(await institution()).toBe("Universitat d'Exemple")
     expect(await signInPage()).toContain('Universitat d&#39;Exemple')
-    expect(read('.env')).toBe(before.replace('Universidad de Ejemplo', "Universitat d'Exemple"))
+    expect(await brand()).toContain('--brand: #7b1e3a')
+    expect(read('.env')).toBe(
+      before
+        .replace('Universidad de Ejemplo', "Universitat d'Exemple")
+        .replace('INSTITUTION_COLOR=""', 'INSTITUTION_COLOR="#7b1e3a"'),
+    )
     // Who may create forms is still known. Keycloak adds `multivalued` the first time that somebody signs in: if it is not
     // in the realm from the beginning, two people at once can make it forget the rest.
     const { stdout } = inKeycloak(`get clients/${client}/protocol-mappers/models`)

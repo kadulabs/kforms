@@ -12,6 +12,7 @@ const valid = {
 test('the rest has a usual value', () => {
   expect(readConfig(valid)).toEqual({
     institution: 'Universidad de Ejemplo',
+    color: undefined,
     isTrial: false,
     databaseUrl,
     publicUrl: 'https://forms.example.org',
@@ -27,6 +28,8 @@ test('the rest has a usual value', () => {
 test.each([
   ['INSTITUTION_NAME', undefined],
   ['INSTITUTION_NAME', '   '],
+  ['INSTITUTION_COLOR', 'granate'],
+  ['INSTITUTION_COLOR', '#7b1e3a; }'],
   ['DEPLOYMENT', 'demo'],
   ['DATABASE_URL', undefined],
   ['DATABASE_URL', 'mysql://database/kforms'],

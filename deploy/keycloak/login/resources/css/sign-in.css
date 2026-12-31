@@ -3,6 +3,9 @@
   sheet is ours: after tokens and base, that are the ones of the application, and without the ones of Keycloak.
 */
 
+/* The colour and the logo of the university. The server of Kadu Forms writes it, in the same address. */
+@import '/brand/style.css';
+
 body {
   display: grid;
   grid-template-rows: minmax(1rem, 2fr) auto minmax(1rem, 3fr);
@@ -14,6 +17,30 @@ body > * {
   grid-row: 2;
   inline-size: 100%;
   max-inline-size: 22rem;
+}
+
+:root {
+  --logo-size: 4rem;
+}
+/* Without a logo there is no `--logo-content`, and this takes no room. */
+#kc-header-wrapper::before {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: var(--logo-size);
+  margin: 0 auto 0.5rem;
+  padding: var(--logo-padding, 0);
+  border-radius: var(--radius);
+  background: var(--logo-image) center / contain no-repeat content-box;
+  background-color: var(--logo-plate, transparent);
+  background-clip: border-box;
+  aspect-ratio: var(--logo-ratio);
+  content: var(--logo-content, none);
+}
+/* If the name is already written in the logo, it is only for who does not see it. */
+#kc-header-wrapper {
+  block-size: var(--logo-only-size, auto);
+  overflow: hidden;
 }
 
 #kc-header {

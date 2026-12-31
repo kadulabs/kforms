@@ -1,0 +1,79 @@
+/*
+  The logo of the university, that is a file whose shape is not known here. How high it is depends on the place, and how
+  wide, on its own shape, up to a limit. After the sheets of the pages.
+
+  With `--alone`, the name is already written in it, and there is no text at its side.
+*/
+
+.identity:has(> .identity__logo) {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.identity__logo {
+  flex: none;
+  block-size: 2rem;
+  inline-size: auto;
+  max-inline-size: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+.identity__logo--alone {
+  block-size: 2.25rem;
+}
+.identity__name {
+  min-inline-size: 0;
+}
+
+/* It was made to be on something dark. The colour of the university could be light. */
+.identity__logo--on-dark {
+  box-sizing: content-box;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius);
+  background: var(--text);
+}
+
+/* In the bar of who manages the forms. */
+.app-bar .identity__logo {
+  block-size: 1.75rem;
+  max-inline-size: 11rem;
+}
+
+/* In the home page there is room for it: above the name. */
+.identity--home > .identity__logo {
+  block-size: 4rem;
+}
+.identity--home > .identity__logo--alone {
+  block-size: 3rem;
+}
+
+@media (min-width: 60em) {
+  .identity--home:has(> .identity__logo) {
+    flex-direction: column;
+    gap: 0.625rem;
+    align-items: start;
+  }
+}
+
+@media (max-width: 59.99em) {
+  .layout__side--form .identity__logo {
+    block-size: 1.75rem;
+  }
+  .layout__side--form .identity:has(> .identity__logo) {
+    padding-block: 0.375rem 0.125rem;
+  }
+  .identity--home > .identity__logo {
+    block-size: 2.5rem;
+  }
+}
+
+/* An image is always printed, and what is behind it only when it is asked for. */
+@media print {
+  .identity .identity__logo {
+    block-size: 3rem;
+    max-inline-size: 16rem;
+  }
+  .identity__logo--on-dark {
+    print-color-adjust: exact;
+  }
+}

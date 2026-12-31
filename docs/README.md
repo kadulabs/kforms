@@ -5,7 +5,7 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 
 > [!NOTE]
 > El proyecto está empezando y todavía no hay una versión publicada. Ya se puede crear un formulario, publicarlo, y leer y descargar sus
-> respuestas, con avisos por correo. Faltan el aspecto de cada universidad y las copias de seguridad.
+> respuestas, con avisos por correo. Faltan las copias de seguridad.
 
 ## Para quien lo usa
 
@@ -16,7 +16,8 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 
 ## Para quien lo instala
 
-- [Instalar](install.md): qué hace falta, probarlo en dos minutos, ponerlo en producción y conectar el correo.
+- [Instalar](install.md): qué hace falta, probarlo en dos minutos, ponerlo en producción, con el color y el logotipo de
+  la universidad, y conectar el correo.
 - [Las cuentas](accounts.md): añadir personas, conectar la cuenta de la universidad y decidir quién puede crear formularios.
 
 ## Para quien lo desarrolla
