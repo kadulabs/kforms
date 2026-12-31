@@ -206,6 +206,7 @@ const minutesUntil = (date: Date | null) =>
  */
 export function outlineOf(form: Form, reason?: RefusedForm['reason']) {
   const { language, title, responsible, contact, description, format, audience, look, translations } = form
+  const { purpose, retention } = form
   if (reason === 'suspended' || reason === 'closed_by_institution')
     return asOffered({ language, title, ...(translations && { translations }) })
   // In the other languages, only what is here.
@@ -219,6 +220,8 @@ export function outlineOf(form: Form, reason?: RefusedForm['reason']) {
       ...(description && { description }),
       ...(format && { format }),
       ...(audience && { audience }),
+      ...(purpose && { purpose }),
+      ...(retention && { retention }),
     }),
     ...(translations && { translations }),
   })

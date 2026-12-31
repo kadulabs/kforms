@@ -57,7 +57,7 @@ test('a template is tried as who answers would do it, and nothing is sent', asyn
   await inside.getByLabel(/^Correo/).fill('ana@example.org')
   await inside.getByRole('button', { name: 'Enviar' }).click()
   await expect(inside.getByText('K7QM-2VXD')).toBeVisible()
-  await inside.getByRole('link').last().click()
+  await inside.getByRole('link', { name: 'Volver a empezar' }).click()
   await expect(inside.getByLabel(/^Nombre y apellidos/)).toHaveValue('')
   expect(sent).toEqual([])
 })

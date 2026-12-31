@@ -244,6 +244,8 @@ const textNames = new Set([
   'responsible',
   'audience',
   'contact',
+  'purpose',
+  'retention',
   'label',
   'help',
   'message',

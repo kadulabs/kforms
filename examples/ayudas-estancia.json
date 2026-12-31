@@ -13,6 +13,8 @@
   "responsible": "Servicio de Movilidad",
   "audience": "Estudiantes de máster y de doctorado",
   "contact": "movilidad@example.org",
+  "purpose": "Resolver la convocatoria y pagar las ayudas.",
+  "retention": "Cinco años desde que se resuelva la convocatoria.",
   "pages": [
     {
       "id": "stay",

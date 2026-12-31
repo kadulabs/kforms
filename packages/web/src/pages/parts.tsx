@@ -32,9 +32,43 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <p>{useWords().madeWith}</p>
+      <FootLinks />
     </footer>
   )
 }
+
+const links = ['privacy', 'accessibility', 'legal'] as const
+
+/** The pages of the university that have to be in all of them. */
+export function FootLinks() {
+  // Where the page says that it could not be loaded, nothing is known of the university.
+  const pages = (useInstallation() as Installation | undefined)?.links ?? {}
+  const { links: names } = useWords()
+  const there = links.filter((name) => pages[name])
+  if (there.length === 0) return null
+  return (
+    <ul className="site-footer__links">
+      {there.map((name) => (
+        <li key={name}>
+          <OutsideLink href={pages[name]!}>{names[name]}</OutsideLink>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+interface OutsideLinkProps {
+  href: string
+  /** What is read in a sheet, where it cannot be pressed. */
+  onPaper?: string
+  children: ReactNode
+}
+/** In another tab: here there can be something half written. */
+export const OutsideLink = ({ href, onPaper, children }: OutsideLinkProps) => (
+  <a href={href} target="_blank" rel="noreferrer" data-address={onPaper}>
+    {children} <span className="visually-hidden">({useWords().embedded.newTab})</span>
+  </a>
+)
 
 const star =
   'M10 3.35 11.91 7.97 16.9 8.36 13.09 11.6 14.26 16.47 10 13.85 5.74 16.47 6.91 11.6 3.1 8.36 8.09 7.97z'

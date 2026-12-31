@@ -74,6 +74,7 @@ describe('in the pages', () => {
       institution: 'Universidad de Ejemplo',
       keepsSubmissions: false,
       takesReports: false,
+      links: {},
     })
     expect(await style()).toBe(':root:root {\n}\n')
   })

@@ -7,6 +7,8 @@
   "responsible": "[Tu unidad]",
   "audience": "[Quién puede venir]",
   "contact": "[tu correo]",
+  "purpose": "Organizar las jornadas y la comida, y avisarte si cambia algo.",
+  "retention": "Hasta [un mes después de las jornadas].",
   "pages": [
     {
       "id": "attendance",

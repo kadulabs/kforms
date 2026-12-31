@@ -9,11 +9,20 @@ export const InstallationLogo = Type.Object({
 })
 export type InstallationLogo = Static<typeof InstallationLogo>
 
+/** Pages of the university, that are in the foot of all the ones of here. */
+export const Links = Type.Object({
+  privacy: Type.Optional(Type.String({ description: 'How it looks after the data of the people' })),
+  accessibility: Type.Optional(Type.String({ description: 'What somebody could not be able to use' })),
+  legal: Type.Optional(Type.String({ description: 'The legal notice' })),
+})
+export type Links = Static<typeof Links>
+
 /** What anybody can know about an installation. */
 export const Installation = Type.Object({
   institution: Type.String({ description: 'Name of the university' }),
   logo: Type.Optional(InstallationLogo),
   contact: Type.Optional(Type.String({ description: 'The address of who runs it' })),
+  links: Links,
   takesReports: Type.Boolean({ description: 'Somebody can be told that a form looks like a trick' }),
   keepsSubmissions: Type.Boolean({ description: 'Nobody can remove what a form has received' }),
   files: Type.Optional(

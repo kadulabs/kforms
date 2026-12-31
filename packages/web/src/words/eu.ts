@@ -26,6 +26,7 @@ export const eu: Words = {
   unanswered: 'Erantzun gabe',
   download: 'Deskargatu',
   madeWith: 'Kadu Forms-ekin egina, software librea.',
+  links: { privacy: 'Datuen babesa', accessibility: 'Irisgarritasuna', legal: 'Lege-oharra' },
   embedded: {
     open: 'Ireki beste fitxa batean',
     openForm: 'Ireki formularioa',
@@ -170,6 +171,9 @@ export const eu: Words = {
     responsible: 'Arduraduna',
     audience: 'Norentzat den',
     contact: 'Kontaktua',
+    purpose: 'Zertarako diren zure datuak',
+    retention: 'Zenbat denboraz gordetzen diren',
+    rights: 'Datu horien gaineko zure eskubideak',
     closes: 'Bidaltzeko azken unea',
     about: 'Zeri buruzkoa den',
     begin: 'Hasi',

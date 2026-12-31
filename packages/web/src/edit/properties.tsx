@@ -118,7 +118,7 @@ function FormProperties({ form, onChangeAddress }: { form: Form; onChangeAddress
   const { writeForm } = useEditor()
   const { host } = location
   /** The ones that can be left blank. */
-  const optional = (name: 'summary' | 'responsible' | 'audience' | 'contact') => ({
+  const optional = (name: 'summary' | 'responsible' | 'audience' | 'contact' | 'purpose' | 'retention') => ({
     id: `form-${name}`,
     value: form[name],
     onChange: (value: string) => writeForm({ [name]: value || undefined }, name),
@@ -147,6 +147,13 @@ function FormProperties({ form, onChangeAddress }: { form: Form; onChangeAddress
       />
       <TextProperty {...optional('audience')} label={messages.fill.audience} />
       <TextProperty {...optional('contact')} label={messages.fill.contact} help={text.form.contactHelp} />
+      <TextProperty
+        {...optional('purpose')}
+        label={text.form.purpose}
+        help={text.form.purposeHelp}
+        rows={2}
+      />
+      <TextProperty {...optional('retention')} label={text.form.retention} help={text.form.retentionHelp} />
       <CheckProperty
         label={text.form.numbered}
         help={text.form.numberedHelp}

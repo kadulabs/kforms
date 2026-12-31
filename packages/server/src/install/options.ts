@@ -7,6 +7,7 @@ import {
   isAddress,
   isInvitations,
   isLargestFile,
+  isPage,
   isTimeZone,
   usualInvitations,
   usualLargestFile,
@@ -32,6 +33,11 @@ const literalProblem = (value: string) =>
   /^[ -&(-~]{0,200}$/.test(value)
     ? undefined
     : 'de hasta 200 letras sin acentos, números y signos, sin comillas simples'
+
+const pageProblem = (value: string) =>
+  value === '' || isPage(value)
+    ? undefined
+    : 'la dirección de una página, como https://www.example.org/datos, o nada'
 
 /** The options of an installation: the file, its explanations and its checks come from here. */
 const options: Record<string, Option> = {
@@ -179,6 +185,22 @@ const options: Record<string, Option> = {
       (value === '' && !administrators) || isAddress(value)
         ? undefined
         : 'una dirección de correo, como formularios@example.org, y hace falta con ADMINISTRATORS',
+  },
+  PRIVACY_URL: {
+    explanation:
+      'Página de la universidad que explica cómo protege los datos personales. Está al pie de todas, y en los formularios que dicen para qué son los datos.',
+    initial: () => '',
+    problem: pageProblem,
+  },
+  ACCESSIBILITY_URL: {
+    explanation: 'Página con la declaración de accesibilidad. Está al pie de todas.',
+    initial: () => '',
+    problem: pageProblem,
+  },
+  LEGAL_NOTICE_URL: {
+    explanation: 'Página con el aviso legal. Está al pie de todas.',
+    initial: () => '',
+    problem: pageProblem,
   },
   INVITATIONS_PER_DAY: {
     explanation:

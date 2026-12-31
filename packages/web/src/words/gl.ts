@@ -23,6 +23,7 @@ export const gl: Words = {
   unanswered: 'Sen responder',
   download: 'Descargar',
   madeWith: 'Feito con Kadu Forms, software libre.',
+  links: { privacy: 'Protección de datos', accessibility: 'Accesibilidade', legal: 'Aviso legal' },
   embedded: {
     open: 'Abrir noutra lapela',
     openForm: 'Abrir o formulario',
@@ -163,6 +164,9 @@ export const gl: Words = {
     responsible: 'Responsable',
     audience: 'A quen vai dirixido',
     contact: 'Contacto',
+    purpose: 'Para que son os teus datos',
+    retention: 'Canto tempo se gardan',
+    rights: 'Os teus dereitos sobre eles',
     closes: 'Pódese enviar ata o',
     about: 'De que vai',
     begin: 'Comezar',

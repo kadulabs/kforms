@@ -7,6 +7,8 @@
   "responsible": "Departamento de Física",
   "audience": "Estudiantes de Física",
   "contact": "fisica@example.org",
+  "purpose": "Organizar la visita y avisarte si cambia algo.",
+  "retention": "Hasta una semana después de la visita.",
   "pages": [
     {
       "id": "attendance",

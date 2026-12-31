@@ -4,6 +4,8 @@
   "title": "Préstamo de material audiovisual",
   "summary": "Cámaras, sonido y proyección para una actividad.",
   "description": "Para estudiantes y personal que necesiten cámaras, sonido o proyección en una actividad. Pídelo con tres días de antelación.",
+  "purpose": "Preparar el material y avisarte cuando lo puedas recoger.",
+  "retention": "Hasta que acabe el curso.",
   "pages": [
     {
       "id": "you",

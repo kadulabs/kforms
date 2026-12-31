@@ -7,6 +7,8 @@
   "responsible": "[Tu nombre y tu grupo]",
   "audience": "[Quién puede participar]",
   "contact": "[tu correo]",
+  "purpose": "Hacer el estudio que se explica antes de empezar.",
+  "retention": "[Cuánto tiempo].",
   "pages": [
     {
       "id": "before",

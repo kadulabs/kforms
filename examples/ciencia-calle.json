@@ -7,6 +7,8 @@
   "responsible": "Unidad de Cultura Científica",
   "audience": "Cualquiera, sin edad mínima",
   "contact": "cultura.cientifica@example.org",
+  "purpose": "Organizar los talleres y avisarte si cambia algo.",
+  "retention": "Hasta un mes después de las jornadas.",
   "look": {
     "theme": "brick",
     "cover": "top",
@@ -242,6 +244,14 @@
           "from": "Unidad de Cultura Científica",
           "text": "Unitat de Cultura Científica"
         },
+        "purpose": {
+          "from": "Organizar los talleres y avisarte si cambia algo.",
+          "text": "Organitzar els tallers i avisar-te si canvia res."
+        },
+        "retention": {
+          "from": "Hasta un mes después de las jornadas.",
+          "text": "Fins a un mes després de les jornades."
+        },
         "look.logo.alt": {
           "from": "Ciencia en la calle",
           "text": "Ciencia en la calle"
@@ -426,6 +436,14 @@
         "responsible": {
           "from": "Unidad de Cultura Científica",
           "text": "Science Outreach Unit"
+        },
+        "purpose": {
+          "from": "Organizar los talleres y avisarte si cambia algo.",
+          "text": "Organising the workshops, and telling you if anything changes."
+        },
+        "retention": {
+          "from": "Hasta un mes después de las jornadas.",
+          "text": "Until a month after the event."
         },
         "look.logo.alt": {
           "from": "Ciencia en la calle",

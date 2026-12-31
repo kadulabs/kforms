@@ -41,6 +41,7 @@ const app = buildApp({
   invitationsPerDay: config.invitationsPerDay,
   administrators: config.administrators,
   contact: config.contact,
+  links: config.links,
   timeZone: config.timeZone,
   web: fromHere('../../web/dist'),
   database,

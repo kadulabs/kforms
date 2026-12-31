@@ -1,25 +1,38 @@
 import { type Form, formatNumber, type OfferedScore, readEmail } from '@kaduforms/core'
+import { OutsideLink, useInstallation } from '../pages/parts.tsx'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { deadline } from '../when.ts'
+import { writtenAddress } from './rich-text.tsx'
 
 interface Props {
-  form: Pick<Form, 'audience' | 'responsible' | 'contact'>
+  form: Pick<Form, 'audience' | 'responsible' | 'contact' | 'purpose' | 'retention'>
   closesAt?: string | undefined
   /** Of a questionnaire. */
   score?: OfferedScore | undefined
   className?: string
 }
 
-const factsOf = ({ audience, responsible, contact }: Props['form']) =>
-  Object.entries({ audience, responsible, contact }).filter(([, fact]) => fact?.trim())
+type Name = keyof Props['form']
+const said = <Each extends Name>(form: Props['form'], names: Each[]) =>
+  names.flatMap((name) => {
+    const fact = form[name]
+    return fact?.trim() ? [{ name, fact }] : []
+  })
+const factsOf = (form: Props['form']) => said(form, ['audience', 'responsible', 'contact'])
+/** What is done with what somebody answers. */
+const ofDataIn = (form: Props['form']) => said(form, ['purpose', 'retention'])
 export const hasCard = ({ form, closesAt, score }: Props): boolean =>
-  Boolean(closesAt ?? score) || factsOf(form).length > 0
+  Boolean(closesAt ?? score) || factsOf(form).length + ofDataIn(form).length > 0
 
-/** Until when it can be answered, who should do it, whose it is, where to ask, and what is said of its score. */
+/**
+ * Until when it can be answered, who should do it, whose it is, where to ask, what is said of its score, and what is done
+ * with the data.
+ */
 export function FormCard({ form, closesAt, score, className = 'form-intro__card' }: Props) {
   const { fill: text } = useWords()
   const langOf = useLang()
-  const facts = factsOf(form)
+  const { privacy } = useInstallation().links
+  const ofData = ofDataIn(form)
   if (!hasCard({ form, closesAt, score })) return null
   return (
     <dl className={className}>
@@ -31,10 +44,10 @@ export function FormCard({ form, closesAt, score, className = 'form-intro__card'
           </dd>
         </div>
       )}
-      {facts.map(([name, fact]) => (
+      {factsOf(form).map(({ name, fact }) => (
         <div key={name}>
-          <dt>{text[name as 'contact']}</dt>
-          <dd lang={langOf(fact)}>{name === 'contact' ? <Contact contact={fact!} /> : fact}</dd>
+          <dt>{text[name]}</dt>
+          <dd lang={langOf(fact)}>{name === 'contact' ? <Contact contact={fact} /> : fact}</dd>
         </div>
       ))}
       {score && (
@@ -45,6 +58,19 @@ export function FormCard({ form, closesAt, score, className = 'form-intro__card'
           </dd>
         </div>
       )}
+      {ofData.map(({ name, fact }, index) => (
+        <div key={name}>
+          <dt>{text[name]}</dt>
+          <dd lang={langOf(fact)}>{fact}</dd>
+          {privacy && index === ofData.length - 1 && (
+            <dd>
+              <OutsideLink href={privacy} onPaper={writtenAddress(privacy)}>
+                {text.rights}
+              </OutsideLink>
+            </dd>
+          )}
+        </div>
+      ))}
     </dl>
   )
 }

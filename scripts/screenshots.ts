@@ -610,7 +610,7 @@ async function ofSettings(page: Page) {
   await take(page, 'settings', 696)
   await page.goto('/material-audiovisual')
   await page.getByText('Respondes como').waitFor()
-  await take(page, 'fill-account', 412)
+  await take(page, 'fill-account', 540)
   await page.goto(settings)
   await set('radio', 'Sólo las personas y grupos que digas')
   const add = async (label: string, text: string) => {
@@ -661,7 +661,7 @@ async function ofTimeLimit(page: Page) {
   await setLimit('30')
   await page.goto('/material-audiovisual')
   await page.getByText('Tienes 30 minutos para responder').waitFor()
-  await take(page, 'time-limit', 250)
+  await take(page, 'time-limit', 400)
   await setLimit('')
 }
 
@@ -820,7 +820,7 @@ async function ofPractice(page: Page) {
   await page.getByText('Acertada').waitFor()
   await page.getByRole('button', { name: 'Comprobar' }).nth(1).click()
   await page.getByText('En parte').waitFor()
-  await take(page, 'practice', 640)
+  await take(page, 'practice', 740)
 }
 
 /** What several people have answered to a questionnaire, and what is needed to correct it. */
@@ -968,7 +968,7 @@ async function ofAnotherUniversity(page: Page) {
   await page.route('/brand/style.css', (route) =>
     route.fulfill({ contentType: 'text/css', body: ':root:root { --brand: #7b1e3a; }' }),
   )
-  await ofWhoAnswers(page, 'brand', 452)
+  await ofWhoAnswers(page, 'brand', 580)
 }
 /** A form that looks like a trick: who tells it, and who reviews what several people have told. */
 async function ofReports(creator: Page, visitor: Page, administrator: Page) {
@@ -1059,7 +1059,7 @@ try {
     context.setDefaultTimeout(8000)
     return context.newPage()
   }
-  await ofWhoAnswers(await open(1180), 'fill', 452)
+  await ofWhoAnswers(await open(1180), 'fill', 580)
   await ofWhoAnswers(await open(360, true), 'fill-phone', 672)
   await ofReadingAids(await open(360, true))
   await ofMatrix(await open(1180))

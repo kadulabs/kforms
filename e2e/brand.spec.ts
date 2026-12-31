@@ -8,7 +8,7 @@ const drawing = (width: number) =>
 /** As if the installation had them: the other tests use the same server at the same time. */
 async function pretendBrand(page: Page, color: string, width: number, isOnDark = false) {
   const logo = { address: '/brand/logo/pretend', ratio: width / 10, hasName: width >= 25, isOnDark }
-  await page.route('/api/installation', (route) => route.fulfill({ json: { institution, logo } }))
+  await page.route('/api/installation', (route) => route.fulfill({ json: { institution, logo, links: {} } }))
   await page.route(logo.address, (route) =>
     route.fulfill({ contentType: 'image/svg+xml', body: drawing(width) }),
   )

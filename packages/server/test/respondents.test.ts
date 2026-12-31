@@ -14,6 +14,8 @@ const form: Form = {
   description: 'Para repartir las horas del curso que viene.',
   audience: 'Quien da clase',
   contact: 'laboratorios@example.org',
+  purpose: 'Repartir las horas.',
+  retention: 'Hasta que acabe el curso.',
   pages: [
     {
       id: 'page',
@@ -88,6 +90,8 @@ describe('a form that asks for the account', () => {
       description: form.description,
       audience: form.audience,
       contact: form.contact,
+      purpose: form.purpose,
+      retention: form.retention,
     })
     expect(await send(undefined, named)).toEqual(refused(401, 'not_signed_in'))
     expect(await table()).toMatchObject({ total: 0 })

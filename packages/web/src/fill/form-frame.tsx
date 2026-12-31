@@ -2,7 +2,7 @@ import type { Cover, OfferedScore } from '@kaduforms/core'
 import type { ReactNode, Ref } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAppliedLook } from '../look/apply.ts'
-import { Icon, Identity, useInstallation, useInstitution } from '../pages/parts.tsx'
+import { FootLinks, Icon, Identity, useInstallation, useInstitution } from '../pages/parts.tsx'
 import { ReadingAids } from '../reading/aids.tsx'
 import { useAppliedChoice } from '../reading/choice.ts'
 import { ReadingLine } from '../reading/line.tsx'
@@ -225,6 +225,7 @@ function End({ isTold }: { isTold: boolean }) {
       ) : (
         <p>{madeWith}</p>
       )}
+      <FootLinks />
       {!isTold && <Warning />}
     </footer>
   )

@@ -116,6 +116,27 @@ depende cómo se enseña:
 Quien crea un formulario puede darle [otros colores, imágenes y un logotipo suyo](guide/editor.md#darle-un-aspecto-propio). El de la universidad, o su nombre, sigue
 estando arriba en todos.
 
+### Las páginas de la universidad
+
+Al pie de todas las páginas puede haber enlaces a las tres que una universidad ya suele tener en su web:
+
+```bash
+./kaduforms start PRIVACY_URL=https://www.example.org/proteccion-de-datos \
+  ACCESSIBILITY_URL=https://www.example.org/accesibilidad \
+  LEGAL_NOTICE_URL=https://www.example.org/aviso-legal
+```
+
+| Opción | Qué tiene que haber en esa página |
+|---|---|
+| `PRIVACY_URL` | Quién responde de los datos, cómo se escribe a su delegado o delegada de protección de datos y cómo se pide verlos, corregirlos o eliminarlos |
+| `ACCESSIBILITY_URL` | La declaración de accesibilidad, que las universidades públicas [están obligadas a publicar](https://www.boe.es/buscar/act.php?id=BOE-A-2018-12699) |
+| `LEGAL_NOTICE_URL` | El aviso legal |
+
+La de protección de datos se enlaza también al empezar cada formulario, junto a [para qué son sus datos y cuánto tiempo se guardan](guide/editor.md#si-pide-datos-de-una-persona). Eso lo escribe quien lo crea, porque cambia de uno a otro. Lo común se escribe
+una vez, en esa página.
+
+Se abren en otra pestaña, para no perder lo que se está respondiendo. La que no digas no sale.
+
 ### El correo
 
 Kadu Forms avisa por correo de las respuestas nuevas y envía a quien responde una copia de la suya, si el formulario lo pide. También se lo dice a la persona con la que se [comparte un formulario](guide/people.md), y envía las invitaciones de quien
@@ -223,6 +244,7 @@ Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué
 | `INVITATIONS_PER_DAY` | A cuántas personas puede [invitar](guide/inviting.md) cada una, por correo y en un día. De 1 a 999999 | 2000 |
 | `ADMINISTRATORS` | Correos de [quien revisa las denuncias](#quién-revisa-las-denuncias), separados por comas | No se puede avisar de un formulario |
 | `CONTACT_EMAIL` | Correo al que escribe quien tiene dudas | Con `ADMINISTRATORS`, hay que decirlo |
+| `PRIVACY_URL`, `ACCESSIBILITY_URL` y `LEGAL_NOTICE_URL` | [Páginas de la universidad](#las-páginas-de-la-universidad) que se enlazan al pie | No se enlazan |
 | `TIME_ZONE` | Zona horaria de las fechas que van en los correos, como `Atlantic/Canary` | `Europe/Madrid` |
 | `FORM_CREATORS_GROUP` | [Grupo que puede crear formularios](accounts.md#quién-puede-crear-formularios) | Cualquiera que entre |
 

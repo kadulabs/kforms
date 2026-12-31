@@ -40,7 +40,7 @@ test('what all of them say, question by question', async ({ page }) => {
   await expect(change.getByRole('listitem')).toHaveCount(5)
   await change.getByRole('link', { name: 'Ver las 12' }).click()
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('¿Qué cambiarías?')
-  await expect(page.getByRole('listitem')).toHaveCount(12)
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(12)
   await expectAccessible(page)
   const link = page.getByRole('link', { name: /^Respuesta / }).first()
   const number = (await link.textContent())!
