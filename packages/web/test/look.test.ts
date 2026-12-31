@@ -1,12 +1,33 @@
-import { type Form, newForm, themes } from '@kforms/core'
+import {
+  canWrite,
+  colourOf,
+  type Form,
+  newForm,
+  over,
+  readColour,
+  themeColours,
+  themes,
+  toWrite,
+} from '@kforms/core'
+import { readFile } from 'node:fs/promises'
 import { describe, expect, test } from 'vitest'
 import { classesOf, cropOf } from '../src/look/apply.ts'
-import { canWrite, readColour, toWrite } from '../src/look/colour.ts'
 import { edit, startEditing, theLook } from '../src/edit/history.ts'
 import { changesOf } from '../src/publish/changes.ts'
 import { toCorrect } from '../src/publish/mistakes.ts'
 
 describe('the colours', () => {
+  test('of the themes, the same ones as in the styles', async () => {
+    const styles = await readFile(new URL('../src/styles/look.css', import.meta.url), 'utf8')
+    for (const theme of themes)
+      expect(styles).toContain(`:root:root.theme--${theme}) {\n  --brand: ${themeColours[theme]};`)
+    expect(colourOf()).toBe('#2b50ec')
+    expect(colourOf({ theme: 'sun' }, '#7b1e3a')).toBe('#f5b81c')
+    expect(colourOf({}, '#7b1e3a')).toBe('#7b1e3a')
+    expect(colourOf({ theme: 'own', color: '#ffd400' })).toBe('#ffd400')
+    expect(['#f5b81c', '#2b50ec'].map(over)).toEqual(['#000000', '#ffffff'])
+  })
+
   test('one that is written, in any way that it is understood', () => {
     expect(['#2b50ec', ' 2B50EC ', '#2B50ec'].map(readColour)).toEqual(['#2b50ec', '#2b50ec', '#2b50ec'])
     expect(['', '#25e', 'azul', '#2b50eg', '#2b50ec0'].map(readColour)).toEqual(Array(5).fill(undefined))

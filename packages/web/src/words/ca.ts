@@ -165,6 +165,9 @@ export const ca: Words = {
       anonymous: 'La teva resposta és anònima.',
       anonymousDetail: 'Cal el teu compte per respondre, però no es desa amb el que escrius.',
       anonymousOnce: 'S’apunta que has respost, perquè sigui una per persona, però no quina és la teva.',
+      invited: 'T’han convidat per correu: qui va crear el formulari sabrà si has respost.',
+      invitedAnonymous:
+        'T’han convidat per correu: qui va crear el formulari sabrà quantes persones han respost, però no si tu ho has fet.',
     },
   },
   reading: {
@@ -321,6 +324,17 @@ export const ca: Words = {
     changeUntil: (when) => `La pots canviar fins al ${when}.`,
     over: 'Ja no es pot canviar.',
     justChanged: 'Hem rebut els canvis. Aquesta és ara la teva resposta.',
+  },
+  noMoreEmails: {
+    title: 'No vols més correus d’aquest formulari?',
+    detail:
+      'No t’arribaran més invitacions ni recordatoris. Podràs respondre igualment, i qui et va convidar veurà que no en vols més.',
+    action: 'No vull més correus',
+    failed: 'No s’ha pogut desar. Torna-ho a provar.',
+    done: 'No rebràs més correus d’aquest formulari',
+    still: 'Si vols respondre, encara ho pots fer.',
+    goToForm: 'Ves al formulari',
+    again: 'Torna a rebre correus',
   },
   refused: {
     notYet: {

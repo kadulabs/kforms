@@ -2,6 +2,7 @@ import { answeredIn, type Answers, asOffered, checkAnswers, type Form } from '@k
 import { type Database, inTransaction } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
 import { findForm, state } from './forms.ts'
+import { markAnswered } from './invitees.ts'
 import { verifiedEmail } from './people.ts'
 import { type Kept, newNumber, type Receipt, receiptOf } from './submissions.ts'
 
@@ -27,7 +28,11 @@ type Unchecked = Record<string, unknown>
 export async function startAttempt(
   database: Database,
   formId: string,
-  { personId, language }: { personId?: string | undefined; language?: string | undefined },
+  {
+    personId,
+    language,
+    invitation,
+  }: { personId?: string | undefined; language?: string | undefined; invitation?: string | undefined },
 ): Promise<string | undefined> {
   const { rows } = await database.query<{ id: string }>(
     `with form as (
@@ -38,12 +43,17 @@ export async function startAttempt(
       -- When it is sent it would be late: it could have begun again in another browser.
       insert into respondents (form_id, user_id) select id, $2 from form where is_only_one
       on conflict do nothing returning form_id
+    ), begun as (
+      insert into attempts (form_id, version, minutes, person_id, language)
+      select id, published_version, time_limit, case when is_named then $2::uuid end, $3 from form
+      where not is_only_one or exists (select from respondent)
+      on conflict (form_id, person_id) do nothing returning id, form_id
+    ), invited as (
+      -- It is going to be sent in any case, and by then it would not be known with which link it came.
+      ${markAnswered('begun', '$4', '(select $2::uuid from forms where id = $1 and needs_account)')}
     )
-    insert into attempts (form_id, version, minutes, person_id, language)
-    select id, published_version, time_limit, case when is_named then $2::uuid end, $3 from form
-    where not is_only_one or exists (select from respondent)
-    on conflict (form_id, person_id) do nothing returning id`,
-    [formId, personId, language],
+    select id from begun`,
+    [formId, personId, language, invitation],
   )
   return rows[0]?.id ?? (personId && (await runningAttempt(database, formId, personId)))
 }

@@ -11,6 +11,8 @@ interface Props {
   action: string
   /** It cannot be undone. */
   isFinal?: boolean
+  /** Neither can this, but it removes nothing. */
+  startsAtCancel?: boolean
   /** What has changed while it was being decided. */
   news?: string | undefined
   /** If it fails, it is said, and it can be tried again. */
@@ -26,6 +28,7 @@ export function Confirm({
   detail,
   action,
   isFinal = false,
+  startsAtCancel = isFinal,
   news,
   onConfirm,
   onClose,
@@ -40,9 +43,11 @@ export function Confirm({
     const shown = dialog.current!
     shown.showModal()
     // What cannot be undone is not what Enter does.
-    shown.querySelector<HTMLElement>(isFinal ? 'input, .confirm__actions button' : '[type=submit]')!.focus()
+    shown
+      .querySelector<HTMLElement>(startsAtCancel ? 'input, .confirm__actions button' : '[type=submit]')!
+      .focus()
     return () => shown.close()
-  }, [isFinal])
+  }, [startsAtCancel])
   const confirm = async (event: FormEvent) => {
     event.preventDefault()
     if (isDoing) return

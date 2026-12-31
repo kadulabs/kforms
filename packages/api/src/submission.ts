@@ -34,6 +34,12 @@ export const Submission = Type.Object({
         'What the page has said to who sends it, if the form asks for the account. If its name would be kept without having said it, it is refused',
     }),
   ),
+  invitation: Type.Optional(
+    Type.String({
+      maxLength: 20,
+      description: 'What the link had, if it came with an invitation: then it is known that it has answered',
+    }),
+  ),
 })
 export type Submission = Static<typeof Submission>
 

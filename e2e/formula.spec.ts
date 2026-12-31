@@ -180,7 +180,7 @@ test.describe('in the editor', () => {
 test('the ones that do not fit move sideways, and the page does not', async ({ page, isMobile }) => {
   failIfRefused(page)
   await page.goto('/prueba-nivel')
-  const long = page.getByLabel(/^La suma de los primeros cuadrados es suma desde k/)
+  const long = page.getByRole('textbox', { name: /^La suma de los primeros cuadrados es suma desde k/ })
   await expect(long).toBeVisible()
   await expect(page.locator('math')).toHaveCount(13)
   await expect(page.getByRole('radio', { name: '2 x entre x' })).toHaveCount(1)

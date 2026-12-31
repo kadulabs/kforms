@@ -188,6 +188,9 @@ export const eu: Words = {
       anonymousDetail: 'Zure kontua behar da erantzuteko, baina ez da idazten duzunarekin gordetzen.',
       anonymousOnce:
         'Erantzun duzula idazten da, pertsona bakoitzeko bat izan dadin, baina ez zein den zurea.',
+      invited: 'Posta elektronikoz gonbidatu zaituzte: formularioa sortu duenak erantzun duzun jakingo du.',
+      invitedAnonymous:
+        'Posta elektronikoz gonbidatu zaituzte: formularioa sortu duenak zenbat pertsonak erantzun duten jakingo du, baina ez zuk erantzun duzun.',
     },
   },
   reading: {
@@ -345,6 +348,17 @@ export const eu: Words = {
     changeUntil: (when) => `Aldatzeko azken unea: ${when}.`,
     over: 'Jada ezin da aldatu.',
     justChanged: 'Aldaketak jaso ditugu. Hau da orain zure erantzuna.',
+  },
+  noMoreEmails: {
+    title: 'Ez duzu formulario honen mezu gehiagorik nahi?',
+    detail:
+      'Ez zaizu gonbidapen edo gogorarazpen gehiagorik iritsiko. Hala ere, erantzun ahal izango duzu, eta gonbidatu zaituenak ikusiko du ez duzula gehiagorik nahi.',
+    action: 'Ez dut mezu gehiagorik nahi',
+    failed: 'Ezin izan da gorde. Saiatu berriro.',
+    done: 'Ez duzu formulario honen mezu gehiagorik jasoko',
+    still: 'Erantzun nahi baduzu, oraindik egin dezakezu.',
+    goToForm: 'Joan formulariora',
+    again: 'Jaso berriro mezuak',
   },
   refused: {
     notYet: {

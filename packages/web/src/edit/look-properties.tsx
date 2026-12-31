@@ -6,12 +6,12 @@ import {
   covers,
   type Focus,
   type FormLogo,
+  readColour,
   themes,
 } from '@kforms/core'
 import { type ReactNode, useId, useRef } from 'react'
 import { BannerImage } from '../fill/form-intro.tsx'
 import { imageAddress } from '../fill/picture.tsx'
-import { readColour } from '../look/colour.ts'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { useEditor } from './context.ts'

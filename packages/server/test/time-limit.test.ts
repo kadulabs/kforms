@@ -6,7 +6,7 @@ import { type Database, migrate, openDatabase } from '../src/database.ts'
 import { keepPerson } from '../src/people.ts'
 import { publishForm } from '../src/publishing.ts'
 import { createDatabase } from './database.ts'
-import { headersOf, ines, marcos, startApp } from './start-app.ts'
+import { headersOf, ines, marcos, startApp, pretendEmail } from './start-app.ts'
 
 const formOf = (label: string): Form => ({
   ...newForm('Examen'),
@@ -37,7 +37,7 @@ beforeAll(async () => {
   created = await createDatabase()
   database = openDatabase(created.url, () => undefined)
   await migrate(database)
-  app = startApp(database, { sendsEmail: true, log: { write: (line) => void (log += line) } })
+  app = startApp(database, { email: pretendEmail, log: { write: (line) => void (log += line) } })
 })
 afterAll(async () => {
   await app.close()

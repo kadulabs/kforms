@@ -12,6 +12,13 @@ export interface Message {
   to: string
   subject: string
   text: string
+  /** The same, for who can see it with its look. */
+  html?: string
+  /** Who sends it, for who reads it. Without it, the university. */
+  fromName?: string
+  /** Who receives what is answered to it. */
+  replyTo?: { name: string; address: string }
+  headers?: Record<string, string>
 }
 
 export interface Email {
@@ -40,12 +47,12 @@ export function connectEmail({ server, from, user, password }: EmailOptions, nam
     socketTimeout: 20 * seconds,
   })
   return {
-    send: async (message) => {
+    send: async ({ fromName = name, headers, ...message }) => {
       await transport.sendMail({
         ...message,
-        from: { name, address: from },
+        from: { name: fromName, address: from },
         // So that nobody answers it with another automatic message.
-        headers: { 'Auto-Submitted': 'auto-generated' },
+        headers: { ...headers, 'Auto-Submitted': 'auto-generated' },
       })
     },
   }

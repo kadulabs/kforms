@@ -53,7 +53,11 @@ export function Submissions() {
               {text.count(found, total, Boolean(view.search))}
             </h2>
             <Views current="table" />
-            <SearchBox view={view} />
+            <SearchBox
+              search={view.search}
+              label={text.search}
+              addressOf={(search) => writeView({ ...view, search, page: 1 })}
+            />
             <DownloadMenu slug={slug} view={view} found={found} filesSize={table.filesSize} />
             {found > 0 && <SortSelect table={table} view={view} />}
           </div>

@@ -153,7 +153,7 @@ const minutesUntil = (date: Date | null) =>
   date ? Math.max(Math.floor((date.getTime() - Date.now()) / 60_000), 0) : Infinity
 
 /** What is said of a form without its questions. Of a closed one, what it was for can be of another time. */
-function outlineOf(form: Form, reason?: RefusedForm['reason']) {
+export function outlineOf(form: Form, reason?: RefusedForm['reason']) {
   const { language, title, responsible, contact, description, format, audience, look, translations } = form
   // In the other languages, only what is here.
   return asOffered({

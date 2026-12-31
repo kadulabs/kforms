@@ -92,6 +92,8 @@ const belongings = [
   'submissions',
   'files',
   'respondents',
+  'invitees',
+  'mailings',
   'form_members',
   'form_invitations',
   'form_allowlist',

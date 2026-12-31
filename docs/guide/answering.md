@@ -15,6 +15,9 @@ en ese idioma: 1,500 y 2.5.
 
 **Si algo ya está respondido** al abrirlo, venía en el enlace que te han dado. La página lo dice. Compruébalo, y cámbialo si no es así.
 
+**Si te han invitado por correo,** el enlace es sólo tuyo: quien te invitó sabrá que has respondido. Si el formulario es anónimo, sabrá cuántas personas lo han hecho, y no quiénes. No reenvíes ese
+correo a otra persona para que responda ella: contaría como si fueras tú. Para no recibir más, pulsa **No quiero más correos de este formulario**, abajo del todo en el correo. Podrás responder igual.
+
 **Si el formulario está dentro de otra web,** lo que respondes lo recibe la universidad cuyo nombre sale arriba, y no la web en la que estás. **Abrir en otra pestaña** te lleva a él solo.
 
 ## Leerlo en otro idioma

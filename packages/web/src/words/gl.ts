@@ -180,6 +180,9 @@ export const gl: Words = {
       anonymous: 'A túa resposta é anónima.',
       anonymousDetail: 'Fai falta a túa conta para responder, pero non se garda co que escribes.',
       anonymousOnce: 'Apúntase que respondiches, para que sexa unha por persoa, pero non cal é a túa.',
+      invited: 'Convidáronte por correo: quen creou o formulario saberá se respondiches.',
+      invitedAnonymous:
+        'Convidáronte por correo: quen creou o formulario saberá cantas persoas responderon, pero non se ti o fixeches.',
     },
   },
   reading: {
@@ -335,6 +338,17 @@ export const gl: Words = {
     changeUntil: (when) => `Pódela cambiar ata o ${when}.`,
     over: 'Xa non se pode cambiar.',
     justChanged: 'Recibimos os cambios. Esta é agora a túa resposta.',
+  },
+  noMoreEmails: {
+    title: 'Non queres máis correos deste formulario?',
+    detail:
+      'Non che chegarán máis convites nin recordatorios. Poderás responder igualmente, e quen te convidou verá que non queres máis.',
+    action: 'Non quero máis correos',
+    failed: 'Non se puido gardar. Téntao de novo.',
+    done: 'Non recibirás máis correos deste formulario',
+    still: 'Se queres responder, aínda podes facelo.',
+    goToForm: 'Ir ao formulario',
+    again: 'Volver recibir correos',
   },
   refused: {
     notYet: {

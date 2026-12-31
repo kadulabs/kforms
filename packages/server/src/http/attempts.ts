@@ -71,6 +71,7 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
       const id = await startAttempt(database, form.formId, {
         personId: signedIn?.id,
         language: body.language,
+        invitation: body.invitation,
       })
       const started = id && (await readAttempt(database, id, sendsEmail))
       // Something has happened just now: the next time that it asks, it will know what.

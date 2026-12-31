@@ -22,7 +22,7 @@ import { type Clock, startClock } from './clock.ts'
 import { clearDraft, type Draft, readDraft, saveDraft, secondsSinceBegun } from './draft.ts'
 import { languageToSend } from '../words/choice.ts'
 import { keepJustSent } from './just-sent.ts'
-import { attempts, seeds } from './kept.ts'
+import { attempts, invitationCodes, seeds } from './kept.ts'
 import { givenIn, prefilled } from './prefilled.ts'
 import type { Attach } from './uploads.ts'
 import { toWritten, type Written } from './written.ts'
@@ -62,6 +62,8 @@ export interface Filling {
   change?: Pick<ChangeableForm, 'number' | 'submittedAt' | 'isNewVersion'>
   /** What the link with which it was opened brought. */
   given?: Written
+  /** It was opened with the link that its person received by email. */
+  isInvited?: boolean
   read: () => Draft
   save: (written: Written, key?: string) => Draft
   clear: () => void
@@ -101,9 +103,11 @@ export function forReal(
   { slug, version, form, respondent }: PublishedForm,
   { address, place }: { address: string; place: string },
 ): Filling {
+  const invitation = invitationCodes.find(slug)
   return {
     address,
     isTrial: false,
+    isInvited: invitation !== undefined,
     seed: isShuffled(form) ? seedIn(place) : '',
     ...prefilled(slug, place, form),
     ...filesTo(filesOfForm(slug), { version: `${version}` }),
@@ -112,6 +116,7 @@ export function forReal(
       const receipt = await sendSubmission(slug, {
         ...finished,
         ...told,
+        invitation,
         seconds: secondsSinceBegun(place),
         language: languageToSend(form),
       })

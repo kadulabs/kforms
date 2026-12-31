@@ -6,7 +6,7 @@ import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 
-type Status = 'saving' | 'saved' | 'failed'
+type Status = 'saving' | 'saved' | 'failed' | 'told-anonymous'
 
 /** The changes of a group of settings, one after another, and whether the last one is kept. */
 export function useSettings() {
@@ -21,7 +21,9 @@ export function useSettings() {
       setStatus('saved')
     } catch (error) {
       const isRefused = statusOf(error) === 422
-      setStatus(isRefused ? undefined : 'failed')
+      // It is what was said to who has been invited.
+      const wasTold = statusOf(error) === 409 && (settings.isAnonymous ?? settings.needsAccount) === false
+      setStatus(isRefused ? undefined : wasTold ? 'told-anonymous' : 'failed')
       return isRefused
     }
     return false
@@ -92,6 +94,9 @@ export function Group({ id, title, status, children, after }: GroupProps) {
         {children}
         <div role="alert">
           {status === 'failed' && <p className="notice notice--problem">{messages.settings.failed}</p>}
+          {status === 'told-anonymous' && (
+            <p className="notice notice--problem">{messages.settings.toldAnonymous}</p>
+          )}
         </div>
       </div>
       {after}

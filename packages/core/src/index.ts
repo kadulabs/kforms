@@ -1,5 +1,6 @@
 export * from './answers.ts'
 export { canJump, deciderOf, isBranched, jumpsOf, outcomesOf, routeOf, seenWith } from './branching.ts'
+export { canWrite, colourOf, over, readColour, themeColours, toWrite, usualColour } from './colour.ts'
 export * from './compare-forms.ts'
 export * from './edit.ts'
 export { formatNumber, formatSize } from './format.ts'
@@ -24,7 +25,7 @@ export * from './new-parts.ts'
 export { type Answer, type Question, type QuestionTypeName, questionTypes } from './questions/index.ts'
 export { type Condition, theEnd } from './questions/branches.ts'
 export { type Choice, newOption, type Option, placeAtTheEnd } from './questions/options.ts'
-export { readEmail, readEmails } from './questions/email.ts'
+export { type FoundEmail, readEmail, readEmails, withoutEmails } from './questions/email.ts'
 export {
   acceptOf,
   fileKinds,

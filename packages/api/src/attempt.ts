@@ -6,7 +6,7 @@ import { Receipt, Submission } from './submission.ts'
 // What is being answered with a time limit.
 
 /** To begin. The time runs since then. */
-export const NewAttempt = Type.Pick(Submission, ['isAnonymous', 'language'])
+export const NewAttempt = Type.Pick(Submission, ['isAnonymous', 'language', 'invitation'])
 export type NewAttempt = Static<typeof NewAttempt>
 
 export const AttemptId = Type.Object({

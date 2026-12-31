@@ -6,11 +6,16 @@ import type {
   ChangeableForm,
   ChangeReceipt,
   Draft,
+  EmailCheck,
   FormAddress,
   FormList,
   FormSettings,
   Installation,
+  Invitation,
+  InvitationTable,
   KeptImage,
+  Mailing,
+  MailingProposal,
   ManagedForm,
   ManagedFormList,
   ManagedSubmission,
@@ -18,6 +23,7 @@ import type {
   MemberSettings,
   NewAllowed,
   NewAttempt,
+  NewInvitations,
   Next,
   OwnSubmissionList,
   PublishedForm,
@@ -30,6 +36,7 @@ import type {
   SavedDraft,
   ShortAddress,
   SentAttempt,
+  SentTrial,
   Session,
   Submission,
   SubmissionChange,
@@ -37,11 +44,13 @@ import type {
   TimedForm,
   Trash,
   TrashedForm,
+  TrialMailing,
   Version,
   WrittenAnswers,
 } from '@kforms/api'
 import type { Form } from '@kforms/core'
 import { data, redirectDocument } from 'react-router'
+import { readInviteeView, writeInviteeView } from './invite/view.ts'
 import { readView, type View, writeView } from './manage/view.ts'
 
 /** Nobody should wait more than this without knowing what happens. */
@@ -161,6 +170,47 @@ export const allow = (slug: string, added: NewAllowed) =>
   change<Allowlist>('POST', `${addressOf(slug)}/allowlist`, added)
 export const stopAllowing = (slug: string, id: string) =>
   change<Allowlist>('DELETE', `${addressOf(slug)}/allowlist/${id}`)
+
+const invitationsOf = (slug: string) => `${addressOf(slug)}/invitations`
+export const getInvitations = (slug: string, request: Request) =>
+  getSignedIn<InvitationTable>(
+    `${invitationsOf(slug)}${writeInviteeView(readInviteeView(new URL(request.url).searchParams))}`,
+    request,
+  )
+export const getMailingProposal = (
+  slug: string,
+  request: Request,
+  { isReminder }: Pick<TrialMailing, 'isReminder'>,
+) => getSignedIn<MailingProposal>(`${invitationsOf(slug)}/proposal?reminder=${isReminder}`, request)
+/** The page of the email, to see it before sending it. */
+export const emailAddress = (slug: string, { isReminder }: Pick<TrialMailing, 'isReminder'>) =>
+  `${invitationsOf(slug)}/email?reminder=${isReminder}`
+export const checkEmails = (slug: string, emails: string[]) =>
+  change<EmailCheck>('POST', `${invitationsOf(slug)}/check`, { emails })
+export const sendTrial = (slug: string, mailing: TrialMailing) =>
+  change<SentTrial>('POST', `${invitationsOf(slug)}/trial`, mailing)
+/** It fails with a 409 if they are more than what can be sent today, or if the form has just been closed. */
+export const invite = (slug: string, invitations: NewInvitations) =>
+  change<InvitationTable>('POST', invitationsOf(slug), invitations)
+export const remind = (slug: string, mailing: Mailing) =>
+  change<InvitationTable>('POST', `${invitationsOf(slug)}/reminders`, mailing)
+export const inviteAgain = (slug: string, id: string) =>
+  change<InvitationTable>('POST', `${invitationsOf(slug)}/${id}/again`)
+export const removeInvitee = (slug: string, id: string) =>
+  change<InvitationTable>('DELETE', `${invitationsOf(slug)}/${id}`)
+export const restoreInvitee = (slug: string, id: string) =>
+  change<InvitationTable>('POST', `${invitationsOf(slug)}/${id}/restore`)
+
+const invitationAt = (code: string) => `/api/invitations/${encodeURIComponent(code)}`
+/** For who has been invited, with what its link says. */
+export const getInvitation = (code: string, signal: AbortSignal) =>
+  get<Invitation>(invitationAt(code), signal)
+/** Whether it does not want more emails of that form. */
+export async function optOut(code: string, isOut: boolean): Promise<void> {
+  const response = await send(isOut ? 'POST' : 'DELETE', `${invitationAt(code)}/opt-out`)
+  await response.body?.cancel()
+  if (!response.ok) throw data(null, { status: response.status })
+}
 
 export const getRemovals = (slug: string, request: Request) =>
   getSignedIn<RemovalList>(`${addressOf(slug)}/removals`, request)

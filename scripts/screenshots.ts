@@ -173,6 +173,7 @@ async function ofWhoManages(page: Page) {
 
   await shorten()
   await ofShare(page)
+  await ofInvitations(page)
   await ofPresentation(page)
   await ofSettings(page)
   await ofSent(page)
@@ -337,7 +338,36 @@ async function ofShare(page: Page) {
   await page.getByRole('button', { name: 'Añadir' }).click()
   await page.getByLabel('Mostrador', { exact: true }).selectOption('Biblioteca del campus norte')
   await page.getByText('Su QR').waitFor()
-  await take(page, 'share', 756)
+  await take(page, 'share', 800)
+}
+
+/** Who the survey of the labs is for. */
+async function ofInvitations(page: Page) {
+  const students = [...names, 'Tomás Rey', 'Alba Cano', 'Gael Soto', 'Noa Prieto', 'Iker Salas', 'Vera Pardo']
+    .map((name) => name.normalize('NFKD').replaceAll(/\p{M}/gu, '').toLowerCase().replace(' ', '.'))
+    .map((user) => `${user}@example.org`)
+  const address = '/manage/practicas-laboratorio/share'
+  await page.goto(`${address}/invite`)
+  const written = [...students, 'Grupo de la tarde', students[0]].join('\n')
+  await page.getByLabel('Correos').fill(written)
+  await page.getByText('1 no es un correo').waitFor()
+  await page.frameLocator('iframe').getByRole('heading').waitFor()
+  await take(page, 'invite', 700)
+
+  await database.query(
+    `with mailing as (
+      insert into mailings (form_id, subject, message, is_reminder)
+      select form_id, '', '', false from form_addresses where slug = 'practicas-laboratorio' returning id, form_id)
+    insert into invitees (form_id, email, code, mailing_id, send_at, invited_at, reminded_at, has_answered, has_opted_out, failure)
+    select form_id, email, email, id, null, case when nth <> 5 then now() - interval '6 days' end,
+      case when nth % 3 = 1 then now() - interval '2 days 3 hours' end, nth % 3 <> 1 and nth <> 5, nth = 7,
+      case when nth = 5 then 'unknown' end
+    from mailing, unnest($1::text[]) with ordinality as asked (email, nth)`,
+    [students.toSorted()],
+  )
+  await page.goto(`${address}/invitations`)
+  await page.getByText('Esa dirección no existe').waitFor()
+  await take(page, 'invitations', 620)
 }
 
 /** Three that were removed on different days. */

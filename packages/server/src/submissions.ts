@@ -4,6 +4,7 @@ import { isAllowed, mayAnswer } from './allowlist.ts'
 import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
 import { findForm, type FormVersion, messageOf, state } from './forms.ts'
+import { markAnswered } from './invitees.ts'
 import { verifiedEmail } from './people.ts'
 
 export interface Sent {
@@ -18,6 +19,8 @@ export interface Sent {
   language?: string
   /** What its person has been told. Nothing if it has not been told anything. */
   isAnonymous?: boolean
+  /** The one of the link with which it came, if it was invited. */
+  invitation?: string
 }
 
 export interface Kept {
@@ -158,6 +161,8 @@ export async function submit(
       insert into copies (submission_id) select id from created where $10
     ), attached as (
       update files set submission_id = created.id from created where files.id = any($11) and submission_id is null
+    ), invited as (
+      ${markAnswered('created', '$14', '$15')}
     )
     select number, submitted_at as "submittedAt" from created`,
     [
@@ -171,6 +176,8 @@ export async function submit(
       idsIn(found.form, answers),
       answeredIn(found.form, sent.language),
       sent.seconds,
+      sent.invitation,
+      needsAccount ? personId : undefined,
     ],
   )
   if (created.rows[0]) return { receipt: receipt(created.rows[0]), isNew: true }

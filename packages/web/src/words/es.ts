@@ -188,6 +188,10 @@ export const es = {
       anonymous: 'Tu respuesta es anónima.',
       anonymousDetail: 'Hace falta tu cuenta para responder, pero no se guarda con lo que escribes.',
       anonymousOnce: 'Se apunta que has respondido, para que sea una por persona, pero no cuál es la tuya.',
+      /** Who came with the link that it received by email. */
+      invited: 'Te han invitado por correo: quien creó el formulario sabrá si has respondido.',
+      invitedAnonymous:
+        'Te han invitado por correo: quien creó el formulario sabrá cuántas personas han respondido, pero no si tú lo has hecho.',
     },
   },
   reading: {
@@ -349,6 +353,18 @@ export const es = {
     justChanged: 'Hemos recibido los cambios. Esta es ahora tu respuesta.',
   },
   /** A form, for who cannot answer it. */
+  /** For who receives an invitation, and does not want more. */
+  noMoreEmails: {
+    title: '¿No quieres más correos de este formulario?',
+    detail:
+      'No te llegarán más invitaciones ni recordatorios. Podrás responder igualmente, y quien te invitó verá que no quieres más.',
+    action: 'No quiero más correos',
+    failed: 'No se ha podido guardar. Vuelve a intentarlo.',
+    done: 'No recibirás más correos de este formulario',
+    still: 'Si quieres responder, todavía puedes hacerlo.',
+    goToForm: 'Ir al formulario',
+    again: 'Volver a recibir correos',
+  },
   refused: {
     notYet: {
       title: 'Todavía no se puede responder',

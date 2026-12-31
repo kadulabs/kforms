@@ -34,7 +34,7 @@ import { useWhatIsWritten } from './being-written.ts'
 import { arrived, asTrial, type Filling, forReal, inAttempt, toChange, type Trial } from './filling.ts'
 import { FormCover, FormFrame } from './form-frame.tsx'
 import { useIsInside } from './inside.tsx'
-import { attempts } from './kept.ts'
+import { attempts, invitationCodes } from './kept.ts'
 import { PageStep } from './page-step.tsx'
 import { onAnotherLink, prefilled } from './prefilled.ts'
 import { RefusedPage } from './refused-page.tsx'
@@ -108,10 +108,12 @@ function Answering({ form: found, address, place, attempt }: Opened) {
 
 function BeforeAttempt({ form, place, onBegin }: { form: TimedForm; place: string; onBegin: () => void }) {
   const { revalidate } = useRevalidator()
+  const invitation = invitationCodes.find(form.slug)
   const start = async (): Promise<StartProblem | undefined> => {
     const result = await startAttempt(form.slug, {
       isAnonymous: form.respondent?.isAnonymous,
       language: languageToSend(form),
+      invitation,
     }).catch(() => undefined)
     if (!result) return 'failed'
     if ('status' in result) {
@@ -136,7 +138,7 @@ function BeforeAttempt({ form, place, onBegin }: { form: TimedForm; place: strin
     await revalidate()
     return undefined
   }
-  return <StartPage form={form} onStart={start} />
+  return <StartPage form={form} isInvited={invitation !== undefined} onStart={start} />
 }
 
 interface AttemptPageProps {
@@ -371,8 +373,12 @@ function Fill({ form: untranslated, version, closesAt, respondent, filling, take
         <TimeOver {...sending} onSend={send} />
       ) : (
         <FileSender value={sender}>
-          {respondent && step === 1 && (
-            <AsWho respondent={respondent} address={filling.isTrial || clock ? undefined : filling.address} />
+          {step === 1 && (
+            <AsWho
+              respondent={respondent}
+              isInvited={filling.isInvited ?? false}
+              address={filling.isTrial || clock ? undefined : filling.address}
+            />
           )}
           {change && (step === 1 || isReview) && <ChangeNote {...change} />}
           <div className="page__head">
