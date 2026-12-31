@@ -10,12 +10,18 @@ export const Option = Type.Object(
     description: Type.Optional(Label),
     /** «Other»: who chooses it has to write which one. */
     asksWhich: Type.Optional(Type.Boolean()),
+    /** «None of the above» or «all of the above»: it cannot be chosen with another one. */
+    above: Type.Optional(Type.Union([Type.Literal('none'), Type.Literal('all')])),
   },
   { additionalProperties: false },
 )
 export type Option = Static<typeof Option>
 
 export const newOption = (label = ''): Option => ({ id: newId('o'), label })
+
+/** After the others, in what order. They stay there when the others are shuffled. */
+export const placeAtTheEnd = ({ asksWhich, above }: Option): number =>
+  above === 'none' ? 3 : above === 'all' ? 2 : asksWhich ? 1 : 0
 
 /** What is chosen: the option by its identifier, and the text if it asks for it. */
 export type Choice = { option: string; text?: string }

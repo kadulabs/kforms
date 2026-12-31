@@ -54,6 +54,10 @@ Al responder, si alguien se pasa de un límite, se le explica cuál es. Si prefi
 - **Para añadir varias de una vez,** copia la lista de otro programa y pégala en una opción. Se crea una por cada línea.
 - **Para pasar a la siguiente** mientras escribes, pulsa **Intro**. Si no hay más, la añade.
 - **Añadir «Otro»** pone al final una opción con un hueco para escribir cuál.
+- **Añadir «Ninguna de las anteriores»** o **«Todas las anteriores»** pone al final una opción que no se puede marcar junto con otra: al marcarla se quitan las demás. El texto se
+  puede cambiar por otro, como «No asistiré».
+- **Opciones en orden aleatorio** las saca en un orden distinto para cada persona, para que no se marquen más las primeras. «Otro», «Ninguna…» y «Todas…» se quedan
+  donde están. No lo marques si tienen un orden propio, como los meses o de menos a más.
 
 ## Mover, duplicar y eliminar
 

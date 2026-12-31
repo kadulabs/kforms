@@ -7,6 +7,8 @@ export const choices = defineType({
     options: Type.Array(Option),
     minChoices: Type.Optional(Type.Integer({ minimum: 1 })),
     maxChoices: Type.Optional(Type.Integer({ minimum: 1 })),
+    /** Each person sees them in another order. */
+    shuffleOptions: Type.Optional(Type.Boolean()),
   }),
   start: () => ({ options: [newOption(), newOption()] }),
   review(question) {
@@ -14,7 +16,7 @@ export const choices = defineType({
     return [
       ...reviewOptions(options),
       ...greaterThan(question, 'minChoices', 'maxChoices'),
-      ...(options.length > 0 && minChoices > options.length
+      ...(options.length > 0 && minChoices > options.filter(({ above }) => !above).length
         ? [{ path: 'minChoices', code: 'more-than-options' } as const]
         : []),
     ]
@@ -30,6 +32,9 @@ export const choices = defineType({
       else chosen.set(reading.answer.option, reading.answer)
     }
     if (problem) return { problem }
+    // «None of the above» says it all, also when several are asked for.
+    if (options.some(({ id, above }) => above && chosen.has(id)))
+      return chosen.size === 1 ? { answer: [...chosen.values()] } : { problem: { code: 'not-together' } }
     if (chosen.size < minChoices) return { problem: { code: 'too-few', limit: minChoices } }
     if (chosen.size > maxChoices) return { problem: { code: 'too-many', limit: maxChoices } }
     return { answer: options.flatMap(({ id }) => chosen.get(id) ?? []) }

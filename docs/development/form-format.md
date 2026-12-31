@@ -96,14 +96,17 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options`:
 | `number` | Un número, sin decimales si no se dice cuántos | `min`, `max`, `decimals` | `25` |
 | `date` | Un día | `min`, `max` | `"2027-03-15"` |
 | `email` | Una dirección de correo | | `"ines@example.org"` |
-| `choice` | Una opción, a la vista o en un desplegable | `options`, `dropdown` | `{ "option": "camera" }` |
-| `choices` | Varias opciones | `options`, `minChoices`, `maxChoices` | `[{ "option": "camera" }]` |
+| `choice` | Una opción, a la vista o en un desplegable | `options`, `dropdown`, `shuffleOptions` | `{ "option": "camera" }` |
+| `choices` | Varias opciones | `options`, `minChoices`, `maxChoices`, `shuffleOptions` | `[{ "option": "camera" }]` |
 | `yes-no` | Sí o no | | `true` |
 
 Un texto sin `maxLength` admite 10 000 caracteres.
 
 **Las opciones** tienen `id`, `label` y, si hace falta, `description`. Con `asksWhich`, quien la elige tiene que escribir cuál, y la respuesta
-lleva ese texto: `{ "option": "other", "text": "Un trípode" }`.
+lleva ese texto: `{ "option": "other", "text": "Un trípode" }`. Con `above` a `none` es «Ninguna de las anteriores», y a `all`, «Todas las anteriores»: en `choices` no se
+puede marcar con otra.
+
+Con `shuffleOptions`, cada persona ve las opciones en un orden distinto. Las que llevan `asksWhich` o `above` no se mueven de su sitio.
 
 ## Qué se comprueba
 

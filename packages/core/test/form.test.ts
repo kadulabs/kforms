@@ -194,6 +194,17 @@ describe('what nobody could answer', () => {
       withQuestion({ id: 'q', type: 'choices', label: 'Pregunta', options, minChoices: 3 }),
       `${place}.minChoices: es mayor que el número de opciones.`,
     ],
+    [
+      'more choices than the ones that can go together',
+      withQuestion({
+        id: 'q',
+        type: 'choices',
+        label: 'Pregunta',
+        options: [...options, { id: 'none', label: 'Ninguna', above: 'none' }],
+        minChoices: 3,
+      }),
+      `${place}.minChoices: es mayor que el número de opciones.`,
+    ],
   ])('%s', (_, form, mistake) => {
     expect(reviewOf(form)).toEqual([mistake])
   })

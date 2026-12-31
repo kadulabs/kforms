@@ -42,6 +42,10 @@ const options = [
 ]
 const choice: Question = { ...base, type: 'choice', options }
 const choices: Question = { ...base, type: 'choices', options }
+const withNone: Question = {
+  ...choices,
+  options: [...options, { id: 'none', label: 'Ninguna', above: 'none' }],
+}
 const yesNo: Question = { ...base, type: 'yes-no' }
 
 const limited = (question: Question, limits: object) => ({ ...question, ...limits }) as Question
@@ -65,6 +69,13 @@ describe('what is kept', () => {
       choices,
       [{ option: 'b' }, { option: 'a' }, { option: 'b' }],
       [{ option: 'a' }, { option: 'b' }],
+    ],
+    ['«none of the above»', withNone, [{ option: 'none' }], [{ option: 'none' }]],
+    [
+      'the same, when several are asked for',
+      limited(withNone, { minChoices: 2 }),
+      [{ option: 'none' }],
+      [{ option: 'none' }],
     ],
     ['a no', yesNo, false, false],
     ['the same, with something that is not seen in the middle', text, 'Mari\u0000\u0301a', 'María'],
@@ -118,6 +129,12 @@ describe('what is refused', () => {
       limited(choices, { maxChoices: 1 }),
       [{ option: 'a' }, { option: 'b' }],
       'Elige como mucho 1.',
+    ],
+    [
+      '«none of the above» with another one',
+      withNone,
+      [{ option: 'a' }, { option: 'none' }],
+      'Has marcado dos opciones que no pueden ir juntas.',
     ],
   ])('%s', (_, question, value, message) => {
     const result = checkAnswer(question, value)

@@ -35,6 +35,7 @@ const others: Partial<Record<AnswerProblem['code'], string>> = {
   'not-an-email': 'Escribe un correo completo, como nombre@example.org.',
   'not-an-option': 'Elige una de las opciones.',
   'missing-text': 'Escribe cuál.',
+  'not-together': 'Has marcado dos opciones que no pueden ir juntas.',
 }
 
 /** What is said to the person who answers. */

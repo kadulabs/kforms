@@ -23,6 +23,7 @@ export type ProblemCode =
   | 'missing-text'
   | 'too-few'
   | 'too-many'
+  | 'not-together'
 
 /** Something that has to be corrected in a form, and where: `path` is like `pages[0].blocks[1].id`. */
 export interface Mistake {

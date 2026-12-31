@@ -253,8 +253,15 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
   }
   if (question.type !== 'choices') return null
   const chosen = asChoices(value)
+  const alone = new Set(question.options.filter(({ above }) => above).map(({ id: option }) => option))
+  // «None of the above» takes away the others, and any of them takes it away.
   const change = (option: string, next: Chosen | undefined) =>
-    onChange([...chosen.filter((each) => each.option !== option), ...(next ? [next] : [])])
+    onChange([
+      ...chosen.filter(
+        (each) => each.option !== option && !(next && (alone.has(option) || alone.has(each.option))),
+      ),
+      ...(next ? [next] : []),
+    ])
   return (
     <div className={`options options--${size}`}>
       {question.options.map((option, index) => (
@@ -265,6 +272,7 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
           id={index === 0 ? id : `${id}-${option.id}`}
           label={option.label}
           description={option.description}
+          isAlone={alone.has(option.id)}
           checked={chosen.some((each) => each.option === option.id)}
           onChange={(checked) => change(option.id, checked ? { option: option.id } : undefined)}
         />
@@ -286,6 +294,7 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
 export function Mark({
   label,
   description,
+  isAlone = false,
   onChange,
   ...input
 }: {
@@ -294,6 +303,8 @@ export function Mark({
   id: string
   label: string
   description?: string | undefined
+  /** The others are no longer checked when it is. */
+  isAlone?: boolean
   checked: boolean
   onChange: (checked: boolean) => void
 }) {
@@ -305,6 +316,7 @@ export function Mark({
           {label}
         </span>
         {description && <span className="option__description">{description}</span>}
+        {isAlone && <span className="visually-hidden">{text.alone}</span>}
       </span>
     </label>
   )

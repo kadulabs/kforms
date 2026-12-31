@@ -1,4 +1,4 @@
-import { newOption, type Option } from '@kforms/core'
+import { newOption, type Option, placeAtTheEnd } from '@kforms/core'
 import { type ClipboardEvent, useLayoutEffect, useRef } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
@@ -13,16 +13,31 @@ const fieldOf = ({ id }: Option) => ids.option(id)
 /** A line of a list that comes from another program, without its dash or its number. */
 const cleanLine = (line: string) => line.replace(/^\s*([-*•·]|\d+[.)])\s+/, '').trim()
 
+/** The ones that are added with a mark, that go after the others. */
+const atTheEnd = {
+  other: { asksWhich: true },
+  all: { above: 'all' },
+  none: { above: 'none' },
+} satisfies Record<string, Partial<Option>>
+const isLike = (option: Option, kind: Partial<Option>) =>
+  Object.entries(kind).every(([name, value]) => option[name as keyof Option] === value)
+
+/** Where a new one goes: after the others of its kind, and before the ones that are always at the end. */
+const placeFor = (options: Option[], added: Option) =>
+  options.findLastIndex((each) => placeAtTheEnd(each) <= placeAtTheEnd(added)) + 1
+
 const isBlank = ({ label, description }: Option) => !label.trim() && !description
 
 interface Props {
   options: Option[]
+  /** Then «none of the above» cannot be checked with another one. */
+  areSeveral?: boolean
   /** `field` is where it was written, if it was written. */
   onChange: (options: Option[], field?: string) => void
 }
 
 /** The options of a question. To press Enter in one goes to the next one, and to paste a list adds all of them. */
-export function OptionsProperty({ options, onChange }: Props) {
+export function OptionsProperty({ options, areSeveral = false, onChange }: Props) {
   const focusNext = useRef<Option>(undefined)
   useLayoutEffect(() => {
     if (!focusNext.current) return
@@ -34,18 +49,18 @@ export function OptionsProperty({ options, onChange }: Props) {
     const field = `${option.id} ${Object.keys(changes).join(' ')}`
     onChange(options.with(index, { ...option, ...(description && { description }) }), field)
   }
-  const addAt = (index: number) => {
+  const add = (added: Option, index = placeFor(options, added)) =>
+    onChange(options.toSpliced(index, 0, added))
+  const addBlank = (index?: number) => {
     const added = newOption()
     focusNext.current = added
-    onChange(options.toSpliced(index, 0, added))
+    add(added, index)
   }
   const goToNext = (index: number) => {
     const next = options[index + 1]
     if (next && isBlank(next)) document.getElementById(fieldOf(next))?.focus()
-    else addAt(options[index]!.asksWhich ? index : index + 1)
+    else addBlank(placeAtTheEnd(options[index]!) > 0 ? undefined : index + 1)
   }
-  /** «Other» stays at the end. */
-  const end = options.at(-1)?.asksWhich ? options.length - 1 : options.length
   const move = (index: number, by: -1 | 1) =>
     onChange(options.with(index, options[index + by]!).with(index + by, options[index]!))
   const remove = (index: number) => {
@@ -67,7 +82,6 @@ export function OptionsProperty({ options, onChange }: Props) {
       options.flatMap((option, at) => [...(isBlank(option) ? [] : [option]), ...(at === index ? added : [])]),
     )
   }
-  const hasOther = options.some(({ asksWhich }) => asksWhich)
   return (
     <fieldset className="choices" aria-describedby="options-help">
       <legend className="question__label">{text.options}</legend>
@@ -124,25 +138,29 @@ export function OptionsProperty({ options, onChange }: Props) {
           )
         })}
       </ol>
-      <button type="button" className="choices__add" onClick={() => addAt(end)}>
+      <button type="button" className="choices__add" onClick={() => addBlank()}>
         <Icon name="plus" />
         {text.addOption}
       </button>
       <p className="prop__help" id="options-help">
         {text.optionsHelp}
       </p>
-      <CheckProperty
-        label={text.addOther}
-        help={text.addOtherHelp}
-        isChecked={hasOther}
-        onChange={(isChecked) =>
-          onChange(
-            isChecked
-              ? [...options, { ...newOption(text.other), asksWhich: true }]
-              : options.filter(({ asksWhich }) => !asksWhich),
-          )
-        }
-      />
+      {Object.entries(atTheEnd).map(([name, kind]) => {
+        const label = text.atTheEnd[name as keyof typeof atTheEnd]
+        return (
+          <CheckProperty
+            key={name}
+            label={text.add(label)}
+            help={name === 'other' ? text.otherHelp : areSeveral ? text.aboveHelp : undefined}
+            isChecked={options.some((each) => isLike(each, kind))}
+            onChange={(isChecked) =>
+              isChecked
+                ? add({ ...newOption(label), ...kind })
+                : onChange(options.filter((each) => !isLike(each, kind)))
+            }
+          />
+        )
+      })}
     </fieldset>
   )
 }

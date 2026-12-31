@@ -7,6 +7,8 @@ export const choice = defineType({
     options: Type.Array(Option),
     /** Closed until somebody opens it, for long lists. If not, all the options are seen. */
     dropdown: Type.Optional(Type.Boolean()),
+    /** Each person sees them in another order. */
+    shuffleOptions: Type.Optional(Type.Boolean()),
   }),
   start: () => ({ options: [newOption(), newOption()] }),
   review: ({ options }) => reviewOptions(options),

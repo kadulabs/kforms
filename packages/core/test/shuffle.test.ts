@@ -51,3 +51,34 @@ test('all the orders come out, and none much more than the others', () => {
   expect(counts.size).toBe(24)
   expect(Math.max(...counts.values())).toBeLessThan(50)
 })
+
+test('the options of a question, but the ones that go at the end', () => {
+  const options = [
+    ...['one', 'two', 'three', 'four'].map((id) => ({ id, label: id })),
+    { id: 'other', label: 'Otro', asksWhich: true },
+    { id: 'all', label: 'Todas', above: 'all' as const },
+    { id: 'none', label: 'Ninguna', above: 'none' as const },
+  ]
+  const many: Form = newForm('Encuesta')
+  many.pages[0]!.blocks[0]!.questions = [
+    { id: 'which', type: 'choices', label: 'Cuáles', options, shuffleOptions: true },
+    { id: 'days', type: 'choice', label: 'Qué día', options, dropdown: true, shuffleOptions: true },
+    { id: 'plain', type: 'choice', label: 'Cuál', options },
+  ]
+  expect(readForm(many)).toEqual({ form: many })
+  expect(isShuffled(many)).toBe(true)
+  const optionsWith = (seed: string) =>
+    questionsOf(shuffled(many, seed).pages).map((each) =>
+      'options' in each ? each.options.map(({ id }) => id).join(' ') : '',
+    )
+  const written = options.map(({ id }) => id).join(' ')
+  for (const seed of seeds.slice(0, 50)) {
+    const [which, days, plain] = optionsWith(seed)
+    for (const each of [which, days]) expect(each).toMatch(/ other all none$/)
+    expect(which!.split(' ').toSorted()).toEqual(written.split(' ').toSorted())
+    expect(plain).toBe(written)
+  }
+  expect(new Set(seeds.map((seed) => optionsWith(seed)[0])).size).toBe(24)
+  // Each question has its own order.
+  expect(seeds.some((seed) => new Set(optionsWith(seed)).size === 3)).toBe(true)
+})
