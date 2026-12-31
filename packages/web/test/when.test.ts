@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { shortDate } from '../src/manage/when.ts'
+import { shortDate } from '../src/when.ts'
 
 const now = new Date(2027, 0, 1, 9, 30)
 

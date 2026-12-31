@@ -1,21 +1,28 @@
 import type {
   FormList,
   Installation,
+  ManagedForm,
   ManagedFormList,
+  ManagedSubmission,
   Next,
   PublishedForm,
   Receipt,
   Session,
   Submission,
+  SubmissionTable,
 } from '@kforms/api'
 import { data, redirectDocument } from 'react-router'
+import { readView, type View, writeView } from './manage/view.ts'
 
 /** What is thrown arrives to the page of the problem, with its status. */
-async function get<Body>(path: string, signal: AbortSignal): Promise<Body> {
-  const response = await fetch(path, { signal })
-  if (!response.ok) throw data(null, { status: response.status })
-  return (await response.json()) as Body
+async function bodyOf<Body>(response: Response): Promise<Body> {
+  if (response.ok) return (await response.json()) as Body
+  // Nobody is going to read it, and until then the browser would be waiting.
+  await response.body?.cancel()
+  throw data(null, { status: response.status })
 }
+
+const get = async <Body>(path: string, signal: AbortSignal) => bodyOf<Body>(await fetch(path, { signal }))
 
 export const getInstallation = (signal: AbortSignal) => get<Installation>('/api/installation', signal)
 export const getForms = (signal: AbortSignal) => get<FormList>('/api/forms', signal)
@@ -28,8 +35,7 @@ async function getSignedIn<Body>(path: string, { signal, url }: Request): Promis
   // If it has just failed, to try it again without saying anything could never end.
   const hasFailed = new URL(url).searchParams.get('sign-in') === 'failed'
   if (response.status === 401 && !hasFailed) throw redirectDocument(signInAddress(url))
-  if (!response.ok) throw data(null, { status: response.status })
-  return (await response.json()) as Body
+  return bodyOf(response)
 }
 
 export const signInAddress = (page: string) => {
@@ -39,6 +45,25 @@ export const signInAddress = (page: string) => {
 export const getSession = (request: Request) => getSignedIn<Session>('/api/session', request)
 export const getManagedForms = (request: Request) =>
   getSignedIn<ManagedFormList>('/api/manage/forms', request)
+
+const addressOf = (slug: string) => `/api/manage/forms/${encodeURIComponent(slug)}`
+export const getManagedForm = (slug: string, request: Request) =>
+  getSignedIn<ManagedForm>(addressOf(slug), request)
+/** What the address of the page says. */
+const viewOf = ({ url }: Request) => writeView(readView(new URL(url).searchParams))
+export const getSubmissions = (slug: string, request: Request) =>
+  getSignedIn<SubmissionTable>(`${addressOf(slug)}/submissions${viewOf(request)}`, request)
+export const getSubmission = (slug: string, number: string, request: Request) =>
+  getSignedIn<ManagedSubmission>(
+    `${addressOf(slug)}/submissions/${encodeURIComponent(number)}${viewOf(request)}`,
+    request,
+  )
+/** The dates of the file are the ones that are seen in the page. */
+export function downloadAddress(slug: string, extension: string, view: View): string {
+  const query = new URLSearchParams(writeView({ ...view, page: 1 }))
+  query.set('timeZone', Intl.DateTimeFormat().resolvedOptions().timeZone)
+  return `${addressOf(slug)}/submissions.${extension}?${query}`
+}
 
 /** Where to go then: the identity service, to close its session too. */
 export async function signOut(): Promise<string> {

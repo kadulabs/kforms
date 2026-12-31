@@ -1,6 +1,6 @@
 /* The pages of who manages the forms: what is around all of them, and the top of each one. */
 
-/* The bar of the person, and the page. */
+/* The bar of the person, the bar of the form when there is one, and the page. */
 .app {
   display: flex;
   flex: 1;
@@ -8,12 +8,31 @@
   min-inline-size: 0;
 }
 
-.app-bar {
+/* As high as the window, and only the table moves: its titles and its pages are always in sight. */
+@media screen and (min-width: 60em) and (min-height: 30em) {
+  .app:has(.table-scroll) {
+    flex: none;
+    block-size: 100dvh;
+  }
+  .app:has(.table-scroll) > .page {
+    min-block-size: 0;
+    padding-block-end: var(--gutter);
+  }
+  .app:has(.table-scroll) > .site-footer {
+    display: none;
+  }
+}
+
+.app-bar,
+.form-bar {
   display: flex;
   align-items: stretch;
   gap: 0 1.5rem;
   padding-inline: var(--gutter);
   border-block-end: 1px solid var(--line);
+  background: var(--surface);
+}
+.app-bar {
   background: var(--muted);
 }
 .app-bar .identity--small {
@@ -30,6 +49,35 @@
 .app-bar .link-button {
   min-inline-size: 1.75rem;
   font-size: inherit;
+}
+
+.form-bar__form {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  align-items: center;
+  min-inline-size: 0;
+  padding-block: 0.25rem;
+}
+.form-bar__form h1 {
+  font-size: var(--size-heading);
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+}
+.form-bar__open {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  margin-inline-start: auto;
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.form-bar__open:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /* The same weight in all of them: to go from one to another moves nothing. */
@@ -64,7 +112,8 @@
 @media (pointer: coarse) {
   .app-bar .identity--small,
   .app-bar .link-button,
-  .tabs a {
+  .tabs a,
+  .form-bar__open {
     min-block-size: var(--control);
   }
   .app-bar .link-button {
@@ -92,10 +141,59 @@
   .app-bar .tabs:has([aria-current]) {
     display: none;
   }
+  .form-bar {
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .form-bar__form {
+    flex: 1;
+    padding-block: 0.375rem 0;
+  }
+  .form-bar .tabs {
+    order: 1;
+    inline-size: 100%;
+  }
+  .form-bar__open {
+    justify-content: end;
+    min-inline-size: var(--control);
+  }
+  /* As `visually-hidden`. */
+  .form-bar__open span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media screen and (max-width: 59.99em) {
+  /* Inside a form, the way back takes the place of the name of the university, that is not seen but is still there. */
+  .app-bar:has(+ .form-bar) .identity {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    min-block-size: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .app-bar:has(+ .form-bar) .tabs {
+    flex: 1;
+    order: 0;
+    inline-size: auto;
+  }
+  .app-bar:has(+ .form-bar) .tabs a::before {
+    margin-inline-end: 0.375rem;
+    content: '‹' / '';
+  }
 }
 
 .page--list {
   max-inline-size: calc(84rem + var(--gutter) * 2);
+  padding-block-start: 0.625rem;
+}
+.page--table {
+  max-inline-size: none;
   padding-block-start: 0.625rem;
 }
 
@@ -119,11 +217,110 @@
   color: var(--text-soft);
   font-weight: var(--weight-normal);
 }
-.toolbar .button {
+.toolbar .button,
+.submission-head .button {
   white-space: nowrap;
 }
+.button:has(.icon:first-child) {
+  padding-inline-start: 0.5rem;
+}
+.button:has(.icon:last-child) {
+  padding-inline-end: 0.5rem;
+}
+.button:disabled {
+  border-color: var(--line);
+  background: none;
+  color: var(--text-soft);
+  cursor: default;
+}
+
+.search {
+  position: relative;
+  flex: 0 1 20rem;
+}
+.search .icon {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0.4375rem;
+  color: var(--text-soft);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.search .input {
+  padding-inline-start: 1.875rem;
+}
+
+/* It only appears when the columns are not there to press them. */
+.sort-by {
+  display: none;
+}
+
+/* A button that opens a few things to choose from. */
+.menu {
+  position: relative;
+}
+.menu > summary {
+  list-style: none;
+}
+.menu > summary::-webkit-details-marker {
+  display: none;
+}
+.menu[open] > summary {
+  background: var(--hover);
+}
+.menu__panel {
+  position: absolute;
+  inset-inline-end: 0;
+  z-index: 3;
+  inline-size: max-content;
+  min-inline-size: 100%;
+  max-inline-size: 20rem;
+  margin-block-start: 0.25rem;
+  padding-block: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow:
+    0 1px 3px rgb(26 28 34 / 10%),
+    0 16px 32px -8px rgb(26 28 34 / 22%);
+}
+.menu__note {
+  padding: 0.25rem 0.75rem 0.375rem;
+  border-block-end: 1px solid var(--line-soft);
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.menu__item {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--row);
+  padding-inline: 0.75rem;
+  text-decoration: none;
+}
+.menu__item:hover {
+  background: var(--accent-soft);
+}
+.menu__item:focus-visible {
+  outline-offset: -2px;
+}
+.menu__item span {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
 @media (max-width: 59.99em) {
   .toolbar {
     margin-block-end: 0.625rem;
+  }
+  .toolbar .search {
+    flex: 1 0 100%;
+    order: 1;
+  }
+  .toolbar .sort-by {
+    display: block;
+    flex: 1 0 100%;
+    order: 2;
   }
 }

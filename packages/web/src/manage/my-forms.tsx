@@ -3,9 +3,9 @@
 import type { ManagedForm, ManagedFormList } from '@kforms/api'
 import { Link, useLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
-import { Icon, useInstitution } from '../pages/parts.tsx'
+import { EmptyMessage, useInstitution } from '../pages/parts.tsx'
+import { shortDate } from '../when.ts'
 import { usePerson } from './layout.tsx'
-import { shortDate } from './when.ts'
 
 const text = messages.myForms
 
@@ -68,7 +68,10 @@ function Forms({ forms }: { forms: ManagedForm[] }) {
               {isOwn ? text.own : text.of(owner)}
             </td>
             <td role="cell" className="forms__actions">
-              <Link className="forms__main" to={`/${slug}`} aria-label={text.openWhat(title)}>
+              <Link className="forms__main" to={slug} aria-label={text.submissionsOf(title)}>
+                {text.seeSubmissions}
+              </Link>
+              <Link to={`/${slug}`} aria-label={text.openWhat(title)}>
                 {text.open}
               </Link>
             </td>
@@ -82,15 +85,5 @@ function Forms({ forms }: { forms: ManagedForm[] }) {
 function NoForms() {
   const { mayCreateForms } = usePerson()
   const { title, creator, viewer } = text.empty
-  return (
-    <div className="empty">
-      <div className="message">
-        <span className="empty__icon">
-          <Icon name="list" />
-        </span>
-        <h2 className="message__title">{title}</h2>
-        <p className="message__text">{mayCreateForms ? creator : viewer}</p>
-      </div>
-    </div>
-  )
+  return <EmptyMessage icon="list" title={title} detail={mayCreateForms ? creator : viewer} />
 }
