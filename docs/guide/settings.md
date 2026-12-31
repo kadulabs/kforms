@@ -64,6 +64,16 @@ antes de empezar.
 > ha respondido. Si han sido muy pocas personas, o respondieron a horas muy distintas, podría llegar a deducir de quién es una respuesta. Para una
 > consulta delicada, no lo limites a una por persona, o deja que responda cualquiera que tenga la dirección.
 
+### Cambiar lo enviado
+
+Al principio, lo que se envía ya no se puede cambiar. Si marcas **Se puede cambiar lo enviado**, cada persona puede [corregir su
+respuesta](answering.md#cambiar-lo-que-enviaste) mientras el formulario las reciba. Va bien con una respuesta por persona: quien se equivoca lo arregla sin
+escribirte.
+
+- **Hace falta saber de quién es cada respuesta.** Por eso hay que pedir la cuenta, y no puede ser anónima.
+- **Tú ves siempre lo último.** Lo que ponía antes no se guarda. En [las respuestas](submissions.md#si-alguien-cambia-la-suya) pone cuáles han cambiado y cuándo.
+- **Cierra el formulario antes de ponerte a trabajar con las respuestas.** Mientras esté abierto, cualquiera puede cambiar la suya.
+
 ## Que salga en la página de inicio
 
 Al principio, un formulario sólo lo encuentra quien tiene la dirección. Si es para todo el mundo, marca **Que salga en la página de inicio**. Ahí se

@@ -87,6 +87,7 @@ describe('what is said after sending', () => {
       submittedAt: expect.any(String),
       offersAnother: false,
       isNamed: false,
+      canChange: false,
     })
   })
 

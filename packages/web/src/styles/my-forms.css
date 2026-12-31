@@ -99,6 +99,12 @@
 .forms--sent {
   grid-template-columns: minmax(14rem, 1fr) repeat(3, auto);
 }
+.forms--changes {
+  grid-template-columns: minmax(14rem, 1fr) repeat(4, auto);
+}
+.forms__change {
+  color: var(--text-soft);
+}
 .forms__number {
   letter-spacing: 0.04em;
   white-space: nowrap;

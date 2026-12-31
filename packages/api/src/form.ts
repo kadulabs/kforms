@@ -50,7 +50,11 @@ export const RefusedForm = Type.Object({
   message: Type.Optional(Type.String({ description: 'Of a closed one, what its owner says' })),
   own: Type.Optional(
     Type.Object(
-      { number: Type.String(), submittedAt: Type.String({ format: 'date-time' }) },
+      {
+        number: Type.String(),
+        submittedAt: Type.String({ format: 'date-time' }),
+        canChange: Type.Boolean(),
+      },
       { description: 'For who has already answered, what it sent. Not if it was anonymous' },
     ),
   ),

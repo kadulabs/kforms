@@ -85,6 +85,7 @@ const columns = {
   isLimited: 'is_limited',
   isAnonymous: 'is_anonymous',
   isOnce: 'is_once',
+  allowsChanges: 'allows_changes',
   closedMessage: 'closed_message',
   finalMessage: 'final_message',
   offersAnother: 'offers_another',

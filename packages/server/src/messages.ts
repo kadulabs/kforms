@@ -1,3 +1,4 @@
+import { byChange } from '@kforms/api'
 import { type Answers, answerLines, type Form, type Page, questionsOf } from '@kforms/core'
 
 // What the server writes to people. What it writes in the terminal is next to what checks it.
@@ -10,6 +11,8 @@ export interface Notice {
   slug: string
   title: string
   pending: number
+  /** How many times one that was already there has been changed: it can be several times the same one. */
+  changes: number
   /** Who has chosen it. */
   owner: string
   isOwner: boolean
@@ -17,19 +20,29 @@ export interface Notice {
 
 /** What says that something has arrived, and not what: it would stay in a mailbox, where nobody decides who reads it. */
 export function noticeOf(
-  { name, slug, title, pending, owner, isOwner }: Notice,
+  { name, slug, title, pending, changes, owner, isOwner }: Notice,
   institution: string,
   publicUrl: string,
 ) {
   const many = pending.toLocaleString('es-ES')
   const isOne = pending === 1
   const members = `${link(publicUrl, slug)}/members`
+  const arrived = [
+    `${isOne ? 'Ha llegado una respuesta' : `Han llegado ${many} respuestas`} a «${title}».`,
+    `Para leer${isOne ? 'la' : 'las'}, entra en:\n${link(publicUrl, slug)}`,
+  ]
+  const changed = [
+    `${pending > 0 ? 'Además, alguien' : 'Alguien'} ha cambiado lo que había respondido a «${title}».`,
+    `Para ver primero las respuestas cambiadas, entra en:\n${link(publicUrl, slug)}?sort=${byChange}`,
+  ]
+  const what =
+    pending === 0 ? 'Respuestas cambiadas' : isOne ? 'Respuesta nueva' : `${many} respuestas nuevas`
   return {
-    subject: isOne ? `Respuesta nueva en «${title}»` : `${many} respuestas nuevas en «${title}»`,
+    subject: `${what} en «${title}»`,
     text: [
       `Hola, ${name}:`,
-      `${isOne ? 'Ha llegado una respuesta' : `Han llegado ${many} respuestas`} a «${title}».`,
-      `Para leer${isOne ? 'la' : 'las'}, entra en:\n${link(publicUrl, slug)}`,
+      ...(pending > 0 ? arrived : []),
+      ...(changes > 0 ? changed : []),
       isOwner
         ? `Te avisamos porque lo has elegido. Para no recibir estos correos, quita tu aviso en:\n${members}`
         : `Te avisamos porque lo ha elegido ${owner}. Para no recibir estos correos, pídele que quite tu aviso.`,
@@ -44,6 +57,7 @@ export interface Copy {
   name: string
   number: string
   submittedAt: Date
+  changedAt: Date | null
   /** What the owner of the form says to who has answered. */
   message: string | null
   form: Form
@@ -52,12 +66,19 @@ export interface Copy {
 
 /** What somebody has sent, for itself. */
 export function copyOf(
-  { name, number, submittedAt, message, form, answers }: Copy,
+  { name, number, submittedAt, changedAt, message, form, answers }: Copy,
   institution: string,
   publicUrl: string,
   timeZone: string,
 ) {
-  const when = submittedAt.toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone })
+  const written = (date: Date) =>
+    date.toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone })
+  const facts = [
+    `Número: ${number}`,
+    `Fecha y hora: ${written(submittedAt)}`,
+    ...(changedAt ? [`Cambiada: ${written(changedAt)}`] : []),
+    ...(form.contact?.trim() ? [`Contacto: ${form.contact.trim()}`] : []),
+  ]
   const answersOf = (page: Page) =>
     questionsOf([page]).map((question) => {
       const answer = answers[question.id]
@@ -70,9 +91,11 @@ export function copyOf(
     subject: `Tu respuesta a «${form.title}»`,
     text: [
       `Hola, ${name}:`,
-      `Hemos recibido tu respuesta a «${form.title}».`,
+      changedAt
+        ? `Has cambiado tu respuesta a «${form.title}». Vale esta, y no la anterior.`
+        : `Hemos recibido tu respuesta a «${form.title}».`,
       ...(message ? [message] : []),
-      `Número: ${number}\nFecha y hora: ${when}${form.contact?.trim() ? `\nContacto: ${form.contact.trim()}` : ''}`,
+      facts.join('\n'),
       `Para volver a leerla, entra en:\n${publicUrl}/sent/${number}`,
       'Esto es lo que has respondido:',
       ...form.pages.flatMap((page) => [

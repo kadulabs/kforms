@@ -8,7 +8,11 @@ export interface AnswerSettings {
   isLimited: boolean
   isAnonymous: boolean
   isOnce: boolean
+  /** Who has answered can change it, while it is open. Not if it is anonymous. */
+  allowsChanges: boolean
 }
+const answerSettings = `needs_account as "needsAccount", is_limited as "isLimited", is_anonymous as "isAnonymous",
+  is_once as "isOnce", allows_changes as "allowsChanges"`
 
 /** A draft has never been published. A scheduled one opens on its date. Only an open one receives submissions. */
 export type State = 'draft' | 'scheduled' | 'open' | 'closed'
@@ -67,8 +71,7 @@ export async function findForm(
 ): Promise<FormVersion | undefined> {
   const { rows } = await database.query<FormVersion>(
     `select form_id as "formId", slug, number as version, definition as form,
-      ${state} as state, ${term}, ${finish},
-      needs_account as "needsAccount", is_limited as "isLimited", is_anonymous as "isAnonymous", is_once as "isOnce"
+      ${state} as state, ${term}, ${finish}, ${answerSettings}
     from forms join form_versions on form_id = forms.id and number = coalesce($2, published_version)
     where forms.id = ${withAddress} and published_version is not null`,
     [slug, version],
@@ -134,8 +137,7 @@ export async function listFormsOf(
   const { rows } = await database.query<ManagedForm>(
     `select slug, coalesce(definition, draft) ->> 'title' as title, submissions, "lastSubmissionAt",
       ${state} as state, ${term}, ${finish},
-      is_listed as "isListed", needs_account as "needsAccount", is_limited as "isLimited",
-      is_anonymous as "isAnonymous", is_once as "isOnce",
+      is_listed as "isListed", ${answerSettings},
       (select count(*)::integer from form_allowlist where form_allowlist.form_id = forms.id) as allowed,
       form_members.role = 'owner' as "isOwn", users.name as owner,
       (select count(*)::integer from notices where notices.form_id = forms.id) as notified

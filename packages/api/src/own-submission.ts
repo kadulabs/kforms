@@ -1,10 +1,19 @@
 import { Form } from '@kforms/core'
 import { Type, type Static } from 'typebox'
+import { PublishedForm, Term } from './form.ts'
+
+const Own = Type.Object({
+  number: Type.String(),
+  submittedAt: Type.String({ format: 'date-time' }),
+  changes: Type.Enum(['never', 'open', 'over'], {
+    description: 'Whether it can be changed: the form does not let it, it can be done now, or not any more',
+  }),
+  closesAt: Type.Optional(Term.properties.closesAt),
+})
 
 /** What somebody has sent with its account, in the list of all of them. */
 export const OwnSubmission = Type.Object({
-  number: Type.String(),
-  submittedAt: Type.String({ format: 'date-time' }),
+  ...Own.properties,
   title: Type.String({ description: 'The one that the form had' }),
 })
 export type OwnSubmission = Static<typeof OwnSubmission>
@@ -14,11 +23,39 @@ export const OwnSubmissionList = Type.Object({
 })
 export type OwnSubmissionList = Static<typeof OwnSubmissionList>
 
+const answers = Type.Record(Type.String(), Type.Unknown(), {
+  description: 'By the identifier of each question',
+})
+
 /** One, with what is needed to read it as it was answered. */
 export const AnsweredForm = Type.Object({
-  number: Type.String(),
-  submittedAt: Type.String({ format: 'date-time' }),
+  ...Own.properties,
+  changedAt: Type.Optional(Type.String({ format: 'date-time', description: 'The last time' })),
   form: Form,
-  answers: Type.Record(Type.String(), Type.Unknown()),
+  answers,
 })
 export type AnsweredForm = Static<typeof AnsweredForm>
+
+/** One, with what is needed to answer it again. */
+export const ChangeableForm = Type.Object({
+  ...Type.Omit(PublishedForm, ['respondent']).properties,
+  number: Type.String(),
+  submittedAt: Type.String({ format: 'date-time' }),
+  isNewVersion: Type.Boolean({ description: 'The form is not the one that was answered' }),
+  answers,
+})
+export type ChangeableForm = Static<typeof ChangeableForm>
+
+/** What is sent to change it: all of it, also what stays the same. */
+export const SubmissionChange = Type.Object({
+  version: PublishedForm.properties.version,
+  answers,
+})
+export type SubmissionChange = Static<typeof SubmissionChange>
+
+export const ChangeReceipt = Type.Object({
+  copyTo: Type.Optional(
+    Type.String({ description: 'The address where a copy is going to arrive, if there is one' }),
+  ),
+})
+export type ChangeReceipt = Static<typeof ChangeReceipt>

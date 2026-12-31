@@ -35,6 +35,23 @@ export const longDate = (date: Date) =>
 export const atTime = (date: Date, now = new Date()) =>
   date.toDateString() === now.toDateString() ? timeOf(date) : `el ${dayOf(date, now)} ${timeOf(date)}`
 
+/** Short, when it is still to come, to say it after «hasta»: `hoy, 14:00`, `mañana, 14:00`, `el 29 ene, 14:00`. */
+export function shortDeadline(date: Date, now = new Date()): string {
+  const time = date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' })
+  const isIn = (days: number) =>
+    date.toDateString() === new Date(now.getFullYear(), now.getMonth(), now.getDate() + days).toDateString()
+  if (isIn(0)) return `hoy, ${time}`
+  if (isIn(1)) return `mañana, ${time}`
+  // The same day of another year is far away.
+  const isFar = date.getTime() - now.getTime() > 300 * day
+  const written = date.toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'short',
+    ...(isFar && { year: 'numeric' }),
+  })
+  return `el ${written}, ${time}`
+}
+
 /** For who has to be on time, always with its day: `viernes 29 de enero a las 14:00`. */
 export const deadline = (date: Date, now = new Date()) =>
   `${date.toLocaleDateString('es-ES', { weekday: 'long' })} ${dayOf(date, now)} ${timeOf(date)}`

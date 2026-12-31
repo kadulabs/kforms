@@ -1,21 +1,51 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { AnsweredForm, ApiError, OwnSubmissionList } from '@kforms/api'
+import {
+  AnsweredForm,
+  ApiError,
+  ChangeableForm,
+  ChangeReceipt,
+  OwnSubmissionList,
+  SubmissionChange,
+} from '@kforms/api'
 import { Type } from 'typebox'
+import { changeSubmission, openToChange } from '../changes.ts'
 import type { Database } from '../database.ts'
-import { findOwn, listOwn } from '../own-submissions.ts'
+import { networkOf } from '../limits.ts'
+import { findOwn, listOwn, type Own } from '../own-submissions.ts'
 import { personOf } from './access.ts'
+import type { SubmissionLimits } from './forms.ts'
+
+interface Options {
+  database: Database
+  limits: SubmissionLimits
+  sendsEmail: boolean
+}
 
 const params = Type.Object({ number: Type.String() })
+const refusals = { not_found: 404, not_changeable: 409, closed: 410, invalid_answers: 422 } as const
+const datesOf = ({ submittedAt, closesAt }: Pick<Own, 'submittedAt' | 'closesAt'>) => ({
+  submittedAt: submittedAt.toISOString(),
+  ...(closesAt && { closesAt: closesAt.toISOString() }),
+})
 
 /** What each person has sent. */
-export const ownRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (app, { database }, done) => {
+export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
+  app,
+  { database, limits, sendsEmail },
+  done,
+) => {
   app.get(
     '/api/submissions',
     { config: { access: 'signed-in' }, schema: { response: { 200: OwnSubmissionList, 401: ApiError } } },
     async (request) => {
       const found = await listOwn(database, personOf(request).id)
       return {
-        submissions: found.map((each) => ({ ...each, submittedAt: each.submittedAt.toISOString() })),
+        submissions: found.map(({ number, title, changes, ...dates }) => ({
+          number,
+          title,
+          changes,
+          ...datesOf(dates),
+        })),
       }
     },
   )
@@ -29,7 +59,70 @@ export const ownRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (
     async (request, reply) => {
       const found = await findOwn(database, personOf(request).id, request.params.number)
       if (!found) return reply.code(404).send({ error: 'not_found' })
-      return reply.send({ ...found, submittedAt: found.submittedAt.toISOString() })
+      const { number, changes, changedAt, form, answers } = found
+      return reply.send({
+        number,
+        changes,
+        form,
+        answers,
+        ...datesOf(found),
+        ...(changedAt && { changedAt: changedAt.toISOString() }),
+      })
+    },
+  )
+
+  app.get(
+    '/api/submissions/:number/change',
+    {
+      config: { access: 'signed-in' },
+      schema: {
+        params,
+        response: { 200: ChangeableForm, 401: ApiError, 404: ApiError, 409: ApiError, 410: ApiError },
+      },
+    },
+    async (request, reply) => {
+      const found = await openToChange(database, personOf(request).id, request.params.number)
+      if ('refused' in found) {
+        reply.code(refusals[found.refused])
+        return { error: found.refused }
+      }
+      const { submittedAt, closesAt, ...rest } = found
+      return { ...rest, ...datesOf({ submittedAt, closesAt }) }
+    },
+  )
+
+  app.put(
+    '/api/submissions/:number',
+    {
+      config: { access: 'signed-in' },
+      schema: {
+        params,
+        body: SubmissionChange,
+        response: {
+          200: ChangeReceipt,
+          401: ApiError,
+          403: ApiError,
+          404: ApiError,
+          409: ApiError,
+          410: ApiError,
+          422: ApiError,
+          429: ApiError,
+        },
+      },
+    },
+    async (request, reply) => {
+      const wait = limits.network(networkOf(request.ip))
+      if (wait !== undefined) {
+        reply.code(429).header('retry-after', wait)
+        return { error: 'too_many_requests' }
+      }
+      const { id } = personOf(request)
+      const result = await changeSubmission(database, id, request.params.number, request.body, sendsEmail)
+      if ('refused' in result) {
+        reply.code(refusals[result.refused])
+        return { error: result.refused }
+      }
+      return result
     },
   )
   done()

@@ -28,11 +28,15 @@ export const formats: Record<'xlsx' | 'csv' | 'json', Format> = {
 }
 
 /** The columns that are before the questions. */
-export const headingsOf = ({ hasPeople }: Table) => [
+export const headingsOf = ({ hasChanges, hasPeople }: Table) => [
   'Número',
   'Fecha',
+  ...(hasChanges ? ['Cambiada'] : []),
   ...(hasPeople ? ['Enviado por', 'Correo de la cuenta'] : []),
 ]
+
+/** What goes in the column of the changes, if it is there. */
+export const changeOf = ({ hasChanges }: Table, { changedAt }: Received) => (hasChanges ? [changedAt] : [])
 
 /** What goes in the last two, if they are there. */
 export const personOf = ({ hasPeople }: Table, { person }: Received) =>

@@ -1,18 +1,33 @@
 import type { Answers, Form } from '@kforms/core'
+import { type Changes, changes } from './changes.ts'
 import type { Database } from './database.ts'
 
-interface Own {
+export interface Own {
   number: string
   submittedAt: Date
+  changes: Changes
+  /** Until when, if it can be changed and it is known. */
+  closesAt: Date | null
+}
+interface OwnWithTitle extends Own {
+  /** The one that the form had. */
+  title: string
+}
+interface OwnWithAnswers extends Own {
+  changedAt: Date | null
+  form: Form
+  answers: Answers
 }
 
+const own = `submissions.number, submitted_at as "submittedAt", ${changes} as changes, closes_at as "closesAt"`
+const ofPerson = `from submissions join forms on forms.id = form_id
+  join form_versions on form_versions.form_id = forms.id and form_versions.number = version
+  where person_id = $1`
+
 /** What somebody has sent with its name, from the last one to the first one. */
-export async function listOwn(database: Database, personId: string): Promise<(Own & { title: string })[]> {
-  const { rows } = await database.query<Own & { title: string }>(
-    `select submissions.number, submitted_at as "submittedAt", definition ->> 'title' as title
-    from submissions join form_versions
-      on form_versions.form_id = submissions.form_id and form_versions.number = version
-    where person_id = $1 order by submitted_at desc, submissions.id desc`,
+export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {
+  const { rows } = await database.query<OwnWithTitle>(
+    `select ${own}, definition ->> 'title' as title ${ofPerson} order by submitted_at desc, submissions.id desc`,
     [personId],
   )
   return rows
@@ -23,12 +38,9 @@ export async function findOwn(
   database: Database,
   personId: string,
   number: string,
-): Promise<(Own & { form: Form; answers: Answers }) | undefined> {
-  const { rows } = await database.query<Own & { form: Form; answers: Answers }>(
-    `select submissions.number, submitted_at as "submittedAt", definition as form, answers
-    from submissions join form_versions
-      on form_versions.form_id = submissions.form_id and form_versions.number = version
-    where submissions.number = $2 and person_id = $1`,
+): Promise<OwnWithAnswers | undefined> {
+  const { rows } = await database.query<OwnWithAnswers>(
+    `select ${own}, changed_at as "changedAt", definition as form, answers ${ofPerson} and submissions.number = $2`,
     [personId, number],
   )
   return rows[0]
@@ -41,8 +53,7 @@ export async function lastOwn(
   formId: string,
 ): Promise<Own | undefined> {
   const { rows } = await database.query<Own>(
-    `select number, submitted_at as "submittedAt" from submissions
-    where form_id = $2 and person_id = $1 order by submitted_at desc limit 1`,
+    `select ${own} ${ofPerson} and submissions.form_id = $2 order by submitted_at desc limit 1`,
     [personId, formId],
   )
   return rows[0]

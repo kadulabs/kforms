@@ -1,6 +1,7 @@
-import { Outlet, replace, type RouteObject, ScrollRestoration } from 'react-router'
+import { type LoaderFunctionArgs, Outlet, replace, type RouteObject, ScrollRestoration } from 'react-router'
 import {
   getAllowlist,
+  getChangeable,
   getDraft,
   getForm,
   getForms,
@@ -13,10 +14,11 @@ import {
   getOwnSubmissions,
   getSubmission,
   getSubmissions,
+  statusOf,
 } from './api.ts'
 import { moveDraft, placeOf } from './fill/draft.ts'
 import type { Trial } from './fill/filling.ts'
-import { FormPage, TrialPage } from './fill/form-page.tsx'
+import { ChangePage, FormPage, TrialPage } from './fill/form-page.tsx'
 import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
 import type * as ManagePages from './manage/pages.ts'
 import type * as OwnPages from './own/pages.ts'
@@ -44,10 +46,20 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
     getManagedForm(slug, request),
     getSession(request),
   ])
-  const { closesAt, needsAccount, isAnonymous, isOnce, finalMessage, offersAnother, sendsCopy, notified } =
-    managed
+  const {
+    closesAt,
+    needsAccount,
+    isAnonymous,
+    isOnce,
+    allowsChanges,
+    finalMessage,
+    offersAnother,
+    sendsCopy,
+    notified,
+  } = managed
   const finish = {
     isNamed: needsAccount && !isAnonymous,
+    canChange: needsAccount && !isAnonymous && allowsChanges,
     ...(finalMessage && { message: finalMessage }),
     offersAnother: offersAnother && !(needsAccount && isOnce),
     ...(sendsCopy && notified !== undefined && needsAccount && !isAnonymous && { copyTo: person.email }),
@@ -63,6 +75,16 @@ async function openManagedForm(slug: string, request: Request) {
 
 const page = (name: keyof typeof ManagePages) => async () => (await import('./manage/pages.ts'))[name]
 const ownPage = (name: keyof typeof OwnPages) => async () => (await import('./own/pages.ts'))[name]
+
+/** If it cannot be changed, its own page says it. */
+async function openToChange({ params, request }: LoaderFunctionArgs) {
+  try {
+    return await getChangeable(params.number!, request)
+  } catch (error) {
+    if (![404, 409, 410].includes(statusOf(error) ?? 0)) throw error
+    throw replace(`/sent/${params.number}`)
+  }
+}
 
 export const routes: RouteObject[] = [
   {
@@ -174,6 +196,12 @@ export const routes: RouteObject[] = [
                 ],
               },
             ],
+          },
+          {
+            path: 'sent/:number/change',
+            loader: openToChange,
+            Component: ChangePage,
+            lazy: { ErrorBoundary: ownPage('SignInProblem') },
           },
           // It goes inside its preview, without what is around the other ones.
           {

@@ -69,12 +69,12 @@ function whatToSay(form: RefusedForm): {
   return { title, detail: message ?? (hasContact ? askContact : detail) }
 }
 
-const alreadyOwn = ({ number, submittedAt }: NonNullable<RefusedForm['own']>) => ({
+const alreadyOwn = ({ number, submittedAt, canChange }: NonNullable<RefusedForm['own']>) => ({
   title: text.already.title,
-  detail: text.already.detailWhen(atTime(new Date(submittedAt))),
+  detail: text.already.detailWhen(atTime(new Date(submittedAt)), canChange),
   action: (
     <Link className="button button--primary" to={`/sent/${number}`}>
-      {text.already.action}
+      {canChange ? text.already.seeOrChange : text.already.see}
     </Link>
   ),
 })

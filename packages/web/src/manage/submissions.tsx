@@ -1,6 +1,7 @@
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
    In a narrow window the table is seen as a list, and then some browsers forget that it is a table. */
 import {
+  byChange,
   byDate,
   byNumber,
   byPersonEmail,
@@ -96,16 +97,19 @@ interface TableProps {
 }
 
 /** Who has sent each one, if it is known of any of them. */
-const personColumns = ({ hasPeople }: SubmissionTable) =>
-  hasPeople
+/** The ones that are only there if they have something. */
+const extraColumns = ({ hasChanges, hasPeople }: SubmissionTable) => [
+  ...(hasChanges ? [{ id: byChange, label: text.changedAt }] : []),
+  ...(hasPeople
     ? [
         { id: byPersonName, label: text.personName },
         { id: byPersonEmail, label: text.personEmail },
       ]
-    : []
+    : []),
+]
 
 function Table({ table, view }: TableProps) {
-  const { columns, hasPeople, submissions } = table
+  const { columns, hasChanges, hasPeople, submissions } = table
   useEffect(() => {
     const seen = takeSeen()
     const link = seen && document.getElementById(seen)
@@ -121,7 +125,7 @@ function Table({ table, view }: TableProps) {
           <tr role="row">
             <SortHeader view={view} column={byNumber} label={text.number} />
             <SortHeader view={view} column={byDate} label={text.date} />
-            {personColumns(table).map(({ id, label }) => (
+            {extraColumns(table).map(({ id, label }) => (
               <SortHeader key={id} view={view} column={id} label={label} />
             ))}
             {columns.map(({ id, label, kind }) => (
@@ -134,6 +138,7 @@ function Table({ table, view }: TableProps) {
             <Row
               key={submission.number}
               submission={submission}
+              hasChanges={hasChanges}
               hasPeople={hasPeople}
               columns={columns}
               view={view}
@@ -181,7 +186,7 @@ function SortSelect({ table, view }: TableProps) {
   const options = [
     { value: `${byDate} desc`, label: text.newest },
     { value: `${byDate} asc`, label: text.oldest },
-    ...[...personColumns(table), ...table.columns].flatMap(({ id, label }) => [
+    ...[...extraColumns(table), ...table.columns].flatMap(({ id, label }) => [
       { value: `${id} asc`, label: text.by(label) },
       { value: `${id} desc`, label: text.byReversed(label) },
     ]),
@@ -212,13 +217,14 @@ function SortSelect({ table, view }: TableProps) {
 
 interface RowProps {
   submission: SubmissionRow
+  hasChanges: boolean
   hasPeople: boolean
   columns: SubmissionTable['columns']
   view: View
 }
 
-function Row({ submission, hasPeople, columns, view }: RowProps) {
-  const { number, submittedAt, person, texts } = submission
+function Row({ submission, hasChanges, hasPeople, columns, view }: RowProps) {
+  const { number, submittedAt, changedAt, person, texts } = submission
   const navigate = useNavigate()
   const { slug } = useManagedForm()
   const address = `/manage/${slug}/submissions/${number}${writeView({ ...view, page: 1 })}`
@@ -236,6 +242,14 @@ function Row({ submission, hasPeople, columns, view }: RowProps) {
       <td role="cell" className="table__date">
         <time dateTime={submittedAt}>{tableDate(new Date(submittedAt))}</time>
       </td>
+      {hasChanges &&
+        (changedAt ? (
+          <td role="cell" className="table__changed">
+            <time dateTime={changedAt}>{tableDate(new Date(changedAt))}</time>
+          </td>
+        ) : (
+          <Answer text="" none={text.neverChanged} />
+        ))}
       {hasPeople && (
         <>
           <Answer text={person?.name ?? ''} none={text.nobody} />

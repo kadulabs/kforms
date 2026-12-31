@@ -29,6 +29,7 @@ export const Receipt = Type.Object({
   isNamed: Type.Boolean({
     description: 'Whether it has the name of who has sent it, that can read it again',
   }),
+  canChange: Type.Boolean({ description: 'Whether that person can also change it, while the form is open' }),
   copyTo: Type.Optional(
     Type.String({ description: 'The address where a copy is going to arrive, if there is one' }),
   ),

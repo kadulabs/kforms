@@ -1,4 +1,4 @@
-import { type Form, questionsOf } from '@kforms/core'
+import { type Answers, checkAnswer, type Form, questionsOf } from '@kforms/core'
 
 /** What there is in each field, by the identifier of its question. It is kept as it is, also half done. */
 export type Written = Record<string, unknown>
@@ -9,6 +9,15 @@ export function toValues(form: Form, written: Written): Record<string, unknown> 
     .filter(({ id }) => Object.hasOwn(written, id))
     .map(({ id, type }) => [id, type === 'number' ? toNumber(written[id]) : written[id]] as const)
   return Object.fromEntries(values)
+}
+
+/** The other way round, with what was answered to a version of the form. What can no longer be answered is left out. */
+export function toWritten(form: Form, answers: Answers): Written {
+  const written = questionsOf(form.pages)
+    .map((question) => [question.id, checkAnswer(question, answers[question.id]).answer] as const)
+    .filter(([, answer]) => answer !== undefined)
+    .map(([id, answer]) => [id, typeof answer === 'number' ? `${answer}`.replace('.', ',') : answer])
+  return Object.fromEntries(written)
 }
 
 /** With a comma or a dot, but not with both: it would not be known which one is of the decimals. */

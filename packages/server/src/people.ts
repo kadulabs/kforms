@@ -29,3 +29,12 @@ export async function keepPerson(
   if (isEmailVerified) await acceptInvitations(database, id, email)
   return id
 }
+
+/** The address of somebody, if the identity service has checked that it is its own. */
+export async function verifiedEmail(database: Database, personId: string): Promise<string | undefined> {
+  const { rows } = await database.query<{ email: string }>(
+    'select email from users where id = $1 and is_email_verified',
+    [personId],
+  )
+  return rows[0]?.email
+}

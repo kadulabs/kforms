@@ -92,7 +92,7 @@ test('who answers with its account receives a copy', async ({ page, browser }) =
 
   await choose(page, 'Respuestas anónimas')
   await expect(copy).not.toBeChecked()
-  await expect(page.getByText('Con respuestas anónimas no se puede')).toBeVisible()
+  await expect(page.getByText('Con respuestas anónimas no se puede', { exact: true })).toBeVisible()
   await page.getByRole('checkbox', { name: /^Respuestas anónimas/ }).click()
   await expect(copy).toBeChecked()
 })

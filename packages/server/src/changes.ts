@@ -1,0 +1,107 @@
+import { type Answers, checkAnswers, type Form } from '@kforms/core'
+import { isAllowed } from './allowlist.ts'
+import type { Database } from './database.ts'
+import { state } from './forms.ts'
+import { verifiedEmail } from './people.ts'
+
+/** Whether what somebody has sent can be changed: the form does not let it, it can be done now, or not any more. */
+export type Changes = 'never' | 'open' | 'over'
+
+const isPermitted = 'allows_changes and needs_account and not is_anonymous'
+const isOpen = `(${state} = 'open' and (not is_limited or ${isAllowed('forms.id', 'person_id')}))`
+
+/** A `Changes`, in a query that has the submission and its form. */
+export const changes = `case when not (${isPermitted}) then 'never' when ${isOpen} then 'open' else 'over' end`
+
+export interface Changeable {
+  /** The address of the form. */
+  slug: string
+  number: string
+  submittedAt: Date
+  closesAt: Date | null
+  /** The one that is published now, that is the one that is answered. */
+  version: number
+  form: Form
+  /** Whether it is not the one that was answered. */
+  isNewVersion: boolean
+  answers: Answers
+}
+
+type Refusal = 'not_found' | 'not_changeable' | 'closed'
+
+const refusals = { never: 'not_changeable', over: 'closed' } as const
+
+/** What is needed to change it. */
+export async function openToChange(
+  database: Database,
+  personId: string,
+  number: string,
+): Promise<Changeable | { refused: Refusal }> {
+  const { rows } = await database.query<Changeable & { changes: Changes }>(
+    `select slug, submissions.number, submitted_at as "submittedAt", closes_at as "closesAt",
+      form_versions.number as version, definition as form, form_versions.number <> version as "isNewVersion", answers,
+      ${changes} as changes
+    from submissions join forms on forms.id = form_id
+      join form_versions on form_versions.form_id = forms.id and form_versions.number = published_version
+    where submissions.number = $2 and person_id = $1`,
+    [personId, number],
+  )
+  if (!rows[0]) return { refused: 'not_found' }
+  const { changes: when, ...found } = rows[0]
+  return when === 'open' ? found : { refused: refusals[when] }
+}
+
+export interface Change {
+  /** The version that was open. */
+  version: number
+  answers: Record<string, unknown>
+}
+
+/** Keep the new answers in the place of the ones that there were. To send the same thing twice changes it once. */
+export async function changeSubmission(
+  database: Database,
+  personId: string,
+  number: string,
+  change: Change,
+  sendsEmail = false,
+): Promise<{ copyTo?: string } | { refused: Refusal | 'invalid_answers' }> {
+  const { rows } = await database.query<{
+    id: string
+    form: Form
+    sendsCopy: boolean
+    changes: Changes
+  }>(
+    `select submissions.id, definition as form, sends_copy as "sendsCopy", ${changes} as changes
+    from submissions join forms on forms.id = form_id
+      join form_versions on form_versions.form_id = forms.id and form_versions.number = $3
+    where submissions.number = $2 and person_id = $1`,
+    [personId, number, change.version],
+  )
+  const [found] = rows
+  if (!found) return { refused: 'not_found' }
+  if (found.changes !== 'open') return { refused: refusals[found.changes] }
+  const { answers, problems } = checkAnswers(found.form, change.answers)
+  if (problems.length > 0) return { refused: 'invalid_answers' }
+
+  const copyTo = sendsEmail && found.sendsCopy ? await verifiedEmail(database, personId) : undefined
+  // Its owner can have closed it just now.
+  const kept = await database.query<{ isChanged: boolean }>(
+    `with target as (
+      select submissions.id, (version, answers) is distinct from ($2, $3::jsonb) as is_changed
+      from submissions join forms on forms.id = form_id
+      where submissions.id = $1 and ${changes} = 'open' for update of submissions
+    ), changed as (
+      update submissions set version = $2, answers = $3, changed_at = now() from target
+      where submissions.id = target.id and is_changed returning submissions.id, form_id
+    ), counted as (
+      update notices set changes = changes + 1 from changed where notices.form_id = changed.form_id
+    ), copied as (
+      insert into copies (submission_id) select id from changed where $4
+      on conflict (submission_id) do update set send_at = now(), attempts = 0
+    )
+    select is_changed as "isChanged" from target`,
+    [found.id, change.version, JSON.stringify(answers), Boolean(copyTo)],
+  )
+  if (!kept.rows[0]) return { refused: 'closed' }
+  return kept.rows[0].isChanged && copyTo ? { copyTo } : {}
+}

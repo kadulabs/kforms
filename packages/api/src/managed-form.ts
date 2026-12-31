@@ -18,6 +18,10 @@ export const ManagedForm = Type.Object({
     description: 'Who has sent each submission is not kept. Only if it asks for the account',
   }),
   isOnce: Type.Boolean({ description: 'One submission from each person. Only if it asks for the account' }),
+  allowsChanges: Type.Boolean({
+    description:
+      'Who has answered can change it, while it is open. Only if it asks for the account and is not anonymous',
+  }),
   finalMessage: Type.Optional(Type.String({ description: 'For who has just answered' })),
   offersAnother: Type.Boolean({
     description: 'After sending one, another. Not if it takes one from each person',
@@ -60,6 +64,7 @@ export const FormSettings = Type.Partial(
         'isLimited',
         'isAnonymous',
         'isOnce',
+        'allowsChanges',
         'offersAnother',
         'sendsCopy',
       ]).properties,

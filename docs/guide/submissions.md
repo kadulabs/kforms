@@ -55,6 +55,11 @@ programa la tome por una fórmula.
 Cada respuesta se lee con las preguntas que tenía el formulario cuando se rellenó. En la tabla están las de ahora y, después, las que ya se han
 quitado: no se pierde nada de lo respondido.
 
+## Si alguien cambia la suya
+
+Sólo pasa si lo has permitido en [los ajustes](settings.md#cambiar-lo-enviado). En la tabla y en las descargas aparece la columna **Cambiada**, con la fecha de la
+última vez. Pulsa su título para ver primero las que han cambiado. Lo que lees es siempre lo último que se ha enviado; lo que ponía antes no se guarda.
+
 ## Compartirlas
 
 Al principio, las respuestas sólo las ve quien creó el formulario. Si es tuyo, tienes al lado de **Respuestas** la página **Personas**, donde
@@ -75,7 +80,7 @@ Al principio no se avisa a nadie. Si el formulario es tuyo, marca **Avisar por c
 que pueda ver las respuestas.
 
 - El primer correo sale en cuanto llega una respuesta. Si llegan más, van juntas en otro, un cuarto de hora después.
-- Dice cuántas han llegado, y lleva a ellas. **No dice lo que han respondido**, para que esos datos no se queden en un buzón.
+- Dice cuántas han llegado y si alguien ha cambiado la suya, y lleva a ellas. **No dice lo que han respondido**, para que esos datos no se queden en un buzón.
 - A quien aún no ha entrado no se le puede avisar. Podrás marcarlo cuando entre.
 - Para dejar de recibirlos, quita la marca. Si el formulario es de otra persona, pídeselo a ella: el correo dice quién es.
 

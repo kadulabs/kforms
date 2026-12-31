@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from 'fflate'
-import { type Download, headingsOf, personOf } from './index.ts'
+import { changeOf, type Download, headingsOf, personOf } from './index.ts'
 
 // The least that a spreadsheet needs: https://ecma-international.org/publications-and-standards/standards/ecma-376/
 
@@ -26,6 +26,7 @@ export function writeSpreadsheet({ table, submissions, localTime }: Download): U
   const letters = headings.map((_, index) => lettersOf(index))
   const row = (index: number, cells: (Cell | undefined)[]) =>
     `<row r="${index}">${cells.map((cell, column) => cell?.(`${letters[column]}${index}`) ?? '').join('')}</row>`
+  const momentCell = (date: Date) => numberCell(daysTo(localTime(date).replace(' ', 'T')), styles.moment)
   const rows = [
     row(
       1,
@@ -34,7 +35,8 @@ export function writeSpreadsheet({ table, submissions, localTime }: Download): U
     ...submissions.map((submission, index) =>
       row(index + 2, [
         textCell(submission.number),
-        numberCell(daysTo(localTime(submission.submittedAt).replace(' ', 'T')), styles.moment),
+        momentCell(submission.submittedAt),
+        ...changeOf(table, submission).map((date) => (date ? momentCell(date) : undefined)),
         ...personOf(table, submission).map((text) => (text ? textCell(text) : undefined)),
         ...columns.map(({ id, kind }, column) => {
           const answer = submission.answers[id]

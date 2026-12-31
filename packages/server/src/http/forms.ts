@@ -80,7 +80,13 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
           slug,
           reason,
           ...(reason === 'not_signed_in' && { isAnonymous }),
-          ...(own && { own: { ...own, submittedAt: own.submittedAt.toISOString() } }),
+          ...(own && {
+            own: {
+              number: own.number,
+              submittedAt: own.submittedAt.toISOString(),
+              canChange: own.changes === 'open',
+            },
+          }),
           ...(reason === 'not_allowed' && { account: signedIn!.email }),
           ...(reason === 'not_open_yet' && termOf(found)),
           ...(reason === 'closed' && message !== null && { message }),

@@ -3,6 +3,7 @@ import { Type, type Static } from 'typebox'
 
 /** What they can be put in order by, besides the questions. No question has a capital letter in its identifier. */
 export const byDate = 'submittedAt'
+export const byChange = 'changedAt'
 export const byNumber = 'submissionNumber'
 export const byPersonName = 'personName'
 export const byPersonEmail = 'personEmail'
@@ -14,7 +15,7 @@ export const SubmissionQuery = Type.Object({
     Type.String({
       maxLength: 64,
       description:
-        '`submittedAt`, `submissionNumber`, `personName`, `personEmail` or the identifier of a question',
+        '`submittedAt`, `changedAt`, `submissionNumber`, `personName`, `personEmail` or the identifier of a question',
     }),
   ),
   order: Type.Optional(Type.Union([Type.Literal('asc'), Type.Literal('desc')])),
@@ -28,12 +29,16 @@ export const SubmissionColumn = Type.Object({
 })
 export type SubmissionColumn = Static<typeof SubmissionColumn>
 
+/** When it was changed for the last time. Nothing if it never was. */
+const changedAt = Type.Optional(Type.String({ format: 'date-time' }))
+
 /** Who has sent it. Nothing if the form did not ask for the account, or if it was anonymous. */
 const person = Type.Optional(Type.Object({ name: Type.String(), email: Type.String() }))
 
 export const SubmissionRow = Type.Object({
   number: Type.String(),
   submittedAt: Type.String({ format: 'date-time' }),
+  changedAt,
   person,
   texts: Type.Array(Type.String(), { description: 'What is read in each column. Blank without an answer' }),
 })
@@ -43,6 +48,7 @@ export const SubmissionTable = Type.Object({
   columns: Type.Array(SubmissionColumn, {
     description: 'The questions of all the versions. First, the ones of the last one',
   }),
+  hasChanges: Type.Boolean({ description: 'Some of them have been changed' }),
   hasPeople: Type.Boolean({ description: 'It is known who has sent some of them' }),
   submissions: Type.Array(SubmissionRow),
   total: Type.Integer({ description: 'All that the form has received' }),
@@ -56,6 +62,7 @@ export type SubmissionTable = Static<typeof SubmissionTable>
 export const ManagedSubmission = Type.Object({
   number: Type.String(),
   submittedAt: Type.String({ format: 'date-time' }),
+  changedAt,
   person,
   form: Form,
   answers: Type.Record(Type.String(), Type.Unknown()),

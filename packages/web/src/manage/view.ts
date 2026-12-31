@@ -1,4 +1,4 @@
-import { byDate, type SubmissionQuery } from '@kforms/api'
+import { byChange, byDate, type SubmissionQuery } from '@kforms/api'
 
 /** What is being seen of the submissions. It is in the address, so that going back works, and it can be kept. */
 export interface View extends SubmissionQuery {
@@ -29,8 +29,9 @@ export function writeView({ search, sort, order, page }: View): string {
   return params.size > 0 ? `?${params}` : ''
 }
 
-/** The last ones first. In the other columns, from the smallest one. */
-export const usualOrder = (sort: string | undefined = byDate) => (sort === byDate ? 'desc' : 'asc')
+/** Of the dates, the last ones first. In the other columns, from the smallest one. */
+export const usualOrder = (sort: string | undefined = byDate) =>
+  sort === byDate || sort === byChange ? 'desc' : 'asc'
 
 /** What is seen after pressing the title of a column: if it is already the one that says the order, the other way round. */
 export function sortedBy({ search, sort = byDate, order = usualOrder(sort) }: View, column: string): View {

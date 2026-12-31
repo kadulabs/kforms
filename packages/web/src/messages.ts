@@ -70,8 +70,17 @@ export const messages = {
   review: {
     title: 'Revisar y enviar',
     note: 'Todavía no se ha enviado nada.',
+    changeNote: 'Todavía no se ha cambiado nada.',
     change: 'Cambiar',
     changeWhat: (page: string) => `Cambiar «${page}»`,
+  },
+  /** To change what was sent. */
+  change: {
+    start: 'Estás cambiando tu respuesta',
+    until: (when: string) => `Hasta que pulses «Enviar», vale la que enviaste ${when}.`,
+    isNewVersion: 'El formulario ha cambiado desde entonces: repásalo entero.',
+    leave: 'Dejarla como estaba',
+    confirmLeave: '¿Dejar tu respuesta como estaba? Se pierde lo que has escrito ahora.',
   },
   send: {
     send: 'Enviar',
@@ -89,6 +98,11 @@ export const messages = {
         title: 'Este formulario ya no recibe respuestas',
         detail:
           'Se ha cerrado antes de que enviaras la tuya, y no se ha enviado. Lo que has escrito sigue en este navegador, por si se vuelve a abrir.',
+      },
+      'not-changed': {
+        title: 'Ya no se puede cambiar',
+        detail:
+          'Quien gestiona el formulario lo ha cerrado o ha cambiado quién puede responder. Sigue valiendo lo que habías enviado.',
       },
       refused: {
         title: 'No se ha aceptado la respuesta',
@@ -125,7 +139,11 @@ export const messages = {
     note: 'Guarda este número o imprime esta página. Te hará falta si preguntas por tu respuesta.',
     noteWithAnswers: 'Guarda este número, o imprime esta página con todo lo que has respondido.',
     copy: (email: string) => `Te enviamos una copia a ${email}.`,
-    own: { start: 'La tienes en', end: 'para leerla cuando quieras.' },
+    own: {
+      start: 'La tienes en',
+      read: 'para leerla cuando quieras.',
+      change: 'y ahí puedes cambiarla mientras el formulario reciba respuestas.',
+    },
     another: 'Enviar otra respuesta',
     print: 'Imprimir',
     goHome: 'Ir al inicio',
@@ -134,9 +152,26 @@ export const messages = {
   },
   own: {
     title: 'Mis envíos',
-    columns: { form: 'Formulario', number: 'Número', when: 'Enviado', actions: 'Qué puedes hacer' },
+    columns: {
+      form: 'Formulario',
+      number: 'Número',
+      when: 'Enviado',
+      changes: 'Cambios',
+      actions: 'Qué puedes hacer',
+    },
     sent: 'Enviado: ',
+    changes: {
+      never: 'No se puede cambiar',
+      open: 'Se puede cambiar',
+      over: 'Ya no se puede cambiar',
+      until: (when: string) => `Se puede cambiar hasta ${when}`,
+    },
     see: 'Ver',
+    change: 'Cambiar',
+    changeWhat: (title: string, number: string) => `Cambiar ${title}, ${number}`,
+    changedAt: (when: string) => `Cambiada el ${when}`,
+    changeUntil: (when: string) => `Puedes cambiarla hasta ${when}.`,
+    justChanged: 'Hemos recibido los cambios. Esta es ahora tu respuesta.',
     seeWhat: (title: string, number: string) => `Ver ${title}, ${number}`,
     note: 'Las respuestas anónimas no salen aquí: no se guarda cuál es la tuya.',
     empty: {
@@ -217,6 +252,8 @@ export const messages = {
     search: 'Buscar en las respuestas',
     number: 'Número',
     date: 'Fecha',
+    changedAt: 'Cambiada',
+    neverChanged: 'No se ha cambiado',
     personName: 'Enviado por',
     personEmail: 'Correo de la cuenta',
     nobody: 'No se sabe',
@@ -323,8 +360,10 @@ export const messages = {
     already: {
       title: 'Ya has respondido',
       detail: 'Sólo se admite una respuesta por persona, y ya tenemos la tuya.',
-      detailWhen: (when: string) => `Enviaste tu respuesta ${when}, y sólo se puede una vez.`,
-      action: 'Ver mi respuesta',
+      detailWhen: (when: string, canChange: boolean) =>
+        `Enviaste tu respuesta ${when}, y sólo se puede una vez.${canChange ? ' Pero la puedes cambiar.' : ''}`,
+      see: 'Ver mi respuesta',
+      seeOrChange: 'Ver o cambiar mi respuesta',
     },
   },
   preview: {
@@ -449,6 +488,9 @@ export const messages = {
       anonymous: 'Respuestas anónimas',
       anonymousDetail: 'No se guarda quién responde, y se le dice antes de empezar',
       anonymousLater: 'No se guarda quién responde. Las que tenían nombre lo conservan',
+      changes: 'Se puede cambiar lo enviado',
+      changesDetail: 'Mientras el formulario reciba respuestas',
+      noChanges: 'Con respuestas anónimas no se puede: no se sabe cuál es de cada persona',
     },
     when: {
       title: 'Cuándo',

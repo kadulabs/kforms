@@ -126,7 +126,7 @@ export function buildApp({
   app.register(installationRoutes, { database, institution, color })
   app.register(formRoutes, { database, limits, sendsEmail })
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
-  app.register(ownRoutes, { database })
+  app.register(ownRoutes, { database, limits, sendsEmail })
   app.register(manageRoutes, { database, sendsEmail })
   app.register(editingRoutes, { database })
 

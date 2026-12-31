@@ -4,7 +4,7 @@ import type { OwnSubmission, OwnSubmissionList } from '@kforms/api'
 import { Link, useLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
 import { EmptyMessage, useInstitution } from '../pages/parts.tsx'
-import { shortDate } from '../when.ts'
+import { shortDate, shortDeadline } from '../when.ts'
 
 const text = messages.own
 
@@ -35,27 +35,41 @@ export function OwnSubmissions() {
   )
 }
 
-const Submissions = ({ submissions }: OwnSubmissionList) => (
-  <table className="forms forms--sent" role="table" aria-label={text.title}>
-    <thead role="rowgroup">
-      <tr role="row">
-        <th role="columnheader">{text.columns.form}</th>
-        <th role="columnheader">{text.columns.number}</th>
-        <th role="columnheader">{text.columns.when}</th>
-        <th role="columnheader">
-          <span className="visually-hidden">{text.columns.actions}</span>
-        </th>
-      </tr>
-    </thead>
-    <tbody role="rowgroup">
-      {submissions.map((each) => (
-        <Row key={each.number} {...each} />
-      ))}
-    </tbody>
-  </table>
-)
+function Submissions({ submissions }: OwnSubmissionList) {
+  // If nothing can ever be changed, to say it in every line helps nobody.
+  const hasChanges = submissions.some(({ changes }) => changes !== 'never')
+  return (
+    <table
+      className={`forms forms--sent${hasChanges ? ' forms--changes' : ''}`}
+      role="table"
+      aria-label={text.title}
+    >
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader">{text.columns.form}</th>
+          <th role="columnheader">{text.columns.number}</th>
+          <th role="columnheader">{text.columns.when}</th>
+          {hasChanges && <th role="columnheader">{text.columns.changes}</th>}
+          <th role="columnheader">
+            <span className="visually-hidden">{text.columns.actions}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {submissions.map((each) => (
+          <Row key={each.number} submission={each} hasChanges={hasChanges} />
+        ))}
+      </tbody>
+    </table>
+  )
+}
 
-const Row = ({ title, number, submittedAt }: OwnSubmission) => (
+interface RowProps {
+  submission: OwnSubmission
+  hasChanges: boolean
+}
+
+const Row = ({ submission: { title, number, submittedAt, changes, closesAt }, hasChanges }: RowProps) => (
   <tr role="row">
     <th role="rowheader">{title}</th>
     <td role="cell" className="forms__number">
@@ -65,10 +79,22 @@ const Row = ({ title, number, submittedAt }: OwnSubmission) => (
       <span className="forms__unit">{text.sent}</span>
       <time dateTime={submittedAt}>{shortDate(new Date(submittedAt))}</time>
     </td>
+    {hasChanges && (
+      <td role="cell" className="forms__change">
+        {changes === 'open' && closesAt
+          ? text.changes.until(shortDeadline(new Date(closesAt)))
+          : text.changes[changes]}
+      </td>
+    )}
     <td role="cell" className="forms__actions">
       <Link className="forms__main" to={number} aria-label={text.seeWhat(title, number)}>
         {text.see}
       </Link>
+      {changes === 'open' && (
+        <Link to={`${number}/change`} aria-label={text.changeWhat(title, number)}>
+          {text.change}
+        </Link>
+      )}
     </td>
   </tr>
 )
