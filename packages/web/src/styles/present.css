@@ -133,6 +133,9 @@
 }
 .show__head .tally__note .icon {
   flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0;
   color: var(--ok);
 }
 .show__answered {

@@ -301,6 +301,9 @@ leer se decide en `present-page.tsx` y en `questions.ts` ([D43](decisions.md)).
 guarda en `public_results` una foto: las preguntas elegidas como estaban, y sus cantidades con lo que no se dice ya quitado. La página pública sólo lee esa foto, así que no tiene de dónde sacar otra cosa. Si se cambia qué se
 ve y han llegado menos de tres respuestas desde la foto, la nueva se hace con las de entonces.
 
+De un cuestionario, la foto lleva además lo que decide `safe-quiz.ts` ([D71](decisions.md)): el reparto de las notas y cuántas personas aciertan cada pregunta. Cuál es la correcta sólo va en el formulario que recibe la página pública si se ha
+elegido, y sin el resto de su clave.
+
 Los gráficos son los del resumen, que saben dibujar una cantidad que no se dice. Las páginas están en `packages/web/src/results`, y hay otra debajo de `/embed/` para otras webs. Ninguna la guardan los buscadores
 (`X-Robots-Tag`).
 

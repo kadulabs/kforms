@@ -1,4 +1,4 @@
-import { Outline, SafeSummary } from '@kforms/core'
+import { Outline, QuizPart, SafeQuiz, SafeSummary } from '@kforms/core'
 import { Type, type Static } from 'typebox'
 import { WrittenForm } from './written-form.ts'
 
@@ -21,12 +21,13 @@ const message = Type.Optional(
   Type.String({ maxLength: 10_000, description: 'What who publishes them wants to say before them' }),
 )
 
-/** The results of a form, for anybody. */
+/** The results of a form, for anybody. If the form says that it is a questionnaire, it says which answers are right. */
 export const PublicResults = Type.Object({
   slug: Type.String(),
   form: WrittenForm,
   message,
   ...seen,
+  quiz: Type.Optional(SafeQuiz),
 })
 export type PublicResults = Static<typeof PublicResults>
 
@@ -37,15 +38,29 @@ export const RetiredResults = Type.Object({
 })
 export type RetiredResults = Static<typeof RetiredResults>
 
+/** What can be told of the scores of a questionnaire. */
+export const QuizPicture = Type.Object({
+  told: SafeQuiz,
+  complete: Type.Integer({ description: 'How many scores have nothing to be corrected' }),
+  pending: Type.Integer({ description: 'How many have something. Then, the scores are not told' }),
+})
+export type QuizPicture = Static<typeof QuizPicture>
+
+const quizParts = Type.Optional(
+  Type.Array(QuizPart, { maxItems: 3, description: 'Of a questionnaire, what else is seen' }),
+)
+
 /** What there is to choose from. */
 export const ResultsToPublish = Type.Object({
   form: WrittenForm,
   ...seen,
+  quiz: Type.Optional(QuizPicture),
   chosen: Type.Optional(
     Type.Array(Type.String(), {
       description: 'The questions that were chosen the last time, if there was one',
     }),
   ),
+  quizParts,
   message,
   isPublished: Type.Boolean({ description: 'Anybody can read them now' }),
   arrived: Type.Integer({
@@ -56,7 +71,8 @@ export type ResultsToPublish = Static<typeof ResultsToPublish>
 
 /** What is seen of the results, by the identifiers of their questions. */
 export const ChosenResults = Type.Object({
-  questions: Type.Array(Type.String(), { minItems: 1, maxItems: 1000 }),
+  questions: Type.Array(Type.String(), { maxItems: 1000 }),
+  quizParts,
   message,
 })
 export type ChosenResults = Static<typeof ChosenResults>

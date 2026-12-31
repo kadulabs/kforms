@@ -54,7 +54,7 @@ export function Columns({ kind, labelledBy, heading, columns }: ColumnsProps) {
 }
 
 /** The name of the first one, or of the last one, can say that it puts together several. Then it is longer than the others. */
-const columnsOf = (
+export const columnsOf = (
   ranges: { from?: string | number; to?: string | number; count: Amount }[],
   labels: ReactNode[],
 ): Column[] =>

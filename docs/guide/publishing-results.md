@@ -19,6 +19,20 @@ buscadores no los guardan.
 
 ![Los resultados publicados: el título, cuántas respuestas son, el texto de quien los publica y un gráfico por pregunta](../images/public-results.png)
 
+## Si es un cuestionario
+
+De un [cuestionario](quizzes.md) puedes enseñar tres cosas más. Empiezan sin marcar, en **Las notas**:
+
+- **El reparto de las notas:** la media y cuántas personas hay en cada nota. Hacen falta diez, todas terminadas de [corregir](correcting.md).
+- **Los aciertos de cada pregunta:** cuántas personas la aciertan. También salen las preguntas que se responden escribiendo, sin lo que se ha escrito.
+- **Cuál es la correcta,** señalada en cada pregunta que hayas elegido. Si el formulario sigue abierto, quien no haya respondido la sabrá antes: [ciérralo](settings.md#dejar-de-recibir-respuestas) primero.
+
+Nunca sale la nota de una persona, ni la más alta ni la más baja. Tampoco las explicaciones ni lo que has escrito para quien corrige.
+
+![Los resultados publicados de un cuestionario: arriba, el reparto de las notas y los aciertos de cada pregunta; debajo, una pregunta con la correcta señalada](../images/quiz-public-results.png)
+
+Si corriges algo después de publicarlos, pulsa **Cambiar qué se ve** y vuelve a publicar: las notas salen como estén en ese momento.
+
 ## Lo que no se dice de nadie
 
 Kadu Forms no publica nada con lo que se pueda saber qué ha respondido una persona. No hay que hacer nada, y no se puede quitar.

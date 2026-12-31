@@ -61,7 +61,7 @@ export async function readResults(database: Database, formId: string): Promise<R
 }
 
 /** Nothing if none of the answers is of a questionnaire. */
-function quizResultsOf(versions: Map<number, Form>, submissions: Answered[]): QuizResults | undefined {
+export function quizResultsOf(versions: Map<number, Form>, submissions: Answered[]): QuizResults | undefined {
   // Of a form without points there is nothing to calculate, and this is asked every few seconds.
   if (![...versions.values()].some((form) => scoredIn(form).length > 0)) return undefined
   const all = submissions

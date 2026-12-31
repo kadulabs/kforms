@@ -158,7 +158,7 @@ describe('to publish the results', () => {
   test('at least one of the chosen ones has to be able to be told', async () => {
     await answer('daily', 6)
     expect(await publish(['why'])).toEqual({ status: 422, body: { error: 'nothing_to_tell' } })
-    expect((await publish([])).status).toBe(400)
+    expect((await publish([])).status).toBe(422)
     expect((await read()).status).toBe(404)
   })
 
@@ -282,4 +282,113 @@ test('no search engine keeps the page of some results', async () => {
   for (const url of ['/canteen/results', '/embed/canteen/results', '/canteen/results?x'])
     expect(await robots(url), url).toBe('noindex')
   for (const url of ['/canteen', '/results', '/']) expect(await robots(url), url).toBeUndefined()
+})
+
+/** So many people with all the points, with one, and with none. */
+async function receive(all: number, one: number, none: number, version = 2) {
+  const people = [
+    ...Array.from({ length: all }, () => ['tell', 'agua']),
+    ...Array.from({ length: one }, () => ['water', 'agua']),
+    ...Array.from({ length: none }, () => ['water', 'nada']),
+  ]
+  for (const [spill, burn] of people) {
+    const answers = { spill: { option: spill }, burn, ...(version === 3 && { essay: 'Pues eso' }) }
+    const result = await submit(database, 'canteen', { version, key: randomUUID(), answers })
+    if ('refused' in result) throw new Error(result.refused)
+  }
+}
+const publishParts = (quizParts: string[], seen = ['spill']) =>
+  ask('PUT', { body: { questions: seen, quizParts } })
+
+describe('of a questionnaire', () => {
+  const questions: Question[] = [
+    {
+      id: 'spill',
+      type: 'choice',
+      label: '¿Qué haces primero?',
+      points: 2,
+      options: [
+        { id: 'tell', label: 'Avisar' },
+        { id: 'water', label: 'Echar agua' },
+      ],
+      answerKey: { right: ['tell'], explanation: 'El agua salpica' },
+    },
+    { id: 'burn', type: 'text', label: '¿Y si te quemas?', points: 1, answerKey: { right: ['Agua'] } },
+  ]
+  const essay: Question = { id: 'essay', type: 'text', label: 'Cuenta', points: 1, multiline: true }
+  beforeEach(async () => {
+    await publishForm(database, 'canteen', { ...formWith(...questions), quiz: true })
+  })
+
+  test('nothing of it is told if nobody chooses it', async () => {
+    await receive(6, 4, 4)
+    const { quiz, quizParts } = await toChoose()
+    expect(quizParts).toBeUndefined()
+    expect(quiz).toMatchObject({ complete: 14, pending: 0 })
+    await publish(['spill'])
+    const { body, text } = await read()
+    expect(body.quiz).toEqual({})
+    for (const secret of ['answerKey', 'points', 'salpica', '¿Y si te quemas?'])
+      expect(text).not.toContain(secret)
+  })
+
+  test('the scores and how many have each one right, also of what is not told of the questions', async () => {
+    await receive(6, 4, 4)
+    expect((await publishParts(['scores', 'hits'])).status).toBe(200)
+    expect((await state()).quizParts).toEqual(['scores', 'hits'])
+    const { body, text } = await read()
+    expect(body.quiz.scores).toMatchObject({ most: 3, complete: 14, median: 1 })
+    expect(body.quiz.hits).toEqual([
+      { id: 'spill', label: '¿Qué haces primero?', answered: 14, right: 6 },
+      { id: 'burn', label: '¿Y si te quemas?', answered: 14, right: 10 },
+    ])
+    expect(text).not.toContain('answerKey')
+  })
+
+  test('which one is right, without the rest of its key', async () => {
+    await receive(6, 4, 4)
+    await publishParts(['right'])
+    const { body, text } = await read()
+    expect(body.form.quiz).toBe(true)
+    expect(text).toContain('"answerKey":{"right":["tell"]}')
+    expect(text).not.toContain('salpica')
+  })
+
+  test('they can be told without any question, but not without anything', async () => {
+    await receive(6, 4, 4)
+    expect((await publishParts(['right'], [])).status).toBe(422)
+    expect((await publishParts(['scores'], [])).status).toBe(200)
+    expect((await read()).body).toMatchObject({ questions: [], quiz: { scores: { complete: 14 } } })
+  })
+
+  test('the scores wait until all of them are finished, and then the picture does not have to be another one', async () => {
+    await publishForm(database, 'canteen', { ...formWith(...questions, essay), quiz: true })
+    await receive(6, 4, 4, 3)
+    const before = (await toChoose()).quiz!
+    expect(before).toMatchObject({ complete: 0, pending: 14 })
+    expect(before.told).not.toHaveProperty('scores')
+    expect(before.told.hits!.map(({ id }) => id)).toEqual(['spill', 'burn'])
+    await publishParts(['scores'])
+    expect((await read()).body.quiz).toEqual({})
+    await database.query(
+      `insert into marks (submission_id, question, points) select id, 'essay', 1 from submissions`,
+    )
+    // Nobody has answered since then, so the answers are the same ones.
+    expect((await state()).canUpdate).toBe(false)
+    const after = (await toChoose()).quiz!
+    expect(after).toMatchObject({ complete: 14, pending: 0, told: { scores: { most: 4 } } })
+    await publishParts(['scores'])
+    expect((await read()).body.quiz.scores).toMatchObject({ complete: 14 })
+  })
+
+  test('with what one person changes, they are the ones that there were', async () => {
+    await receive(6, 4, 4)
+    await publishParts(['scores', 'hits'])
+    const { quiz } = (await read()).body
+    await receive(1, 0, 0)
+    await database.query(
+      `update submissions set changed_at = now(), answers = '{}' where id = (select id from submissions order by submitted_at limit 1)`,
+    )
+    expect((await toChoose()).quiz!.told).toEqual(quiz)
+  })
 })

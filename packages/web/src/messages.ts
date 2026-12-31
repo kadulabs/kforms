@@ -632,6 +632,25 @@ export const messages = {
       all: 'Marcar todas',
       none: 'Quitar todas',
       missing: 'Marca al menos una pregunta.',
+      /** Of a questionnaire. */
+      quiz: {
+        title: 'Las notas',
+        scores: 'Reparto de las notas',
+        scoresHelp: 'Cuántas personas hay en cada nota, sin decir quién.',
+        hits: 'Aciertos de cada pregunta',
+        hitsHelp: 'Cuántas personas la aciertan.',
+        right: 'Cuál es la correcta',
+        rightHelp: 'Señalada en cada pregunta que elijas.',
+        rightOpen: 'El formulario sigue abierto: quien no haya respondido la sabrá antes.',
+        pending: (scores: number) =>
+          scores === 1
+            ? 'Todavía no: a 1 nota le falta algo por corregir.'
+            : `Todavía no: a ${written(scores)} notas les falta algo por corregir.`,
+        few: (least: number) =>
+          `No se puede: hacen falta ${least} notas, para que no se sepa cuál es de cada persona.`,
+        alike: 'No se puede: casi todas las notas son iguales, y se sabría la de cada persona.',
+        noHits: 'No se puede: ninguna pregunta tiene 5 respuestas ya corregidas.',
+      },
       other: (option: string) => `Lo escrito en «${option}» no sale, sólo cuántos.`,
       numbers: 'Sin el mínimo ni el máximo: serían de una sola persona.',
       days: {

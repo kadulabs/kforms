@@ -166,6 +166,15 @@ export {
 export { type Gathered, gatherAnswers, summaryOf, writtenIn } from './summarize.ts'
 export { Summary } from './questions/summary.ts'
 export {
+  enoughForScores,
+  QuizPart,
+  SafeHits,
+  safeHitsOf,
+  SafeQuiz,
+  SafeScores,
+  safeScoresOf,
+} from './safe-quiz.ts'
+export {
   type Amount,
   canBePublished,
   enoughToPublish,

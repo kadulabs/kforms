@@ -1,5 +1,5 @@
 import type { ChosenResults, ResultsToPublish } from '@kforms/api'
-import { type Question, questionsOf, type SafeSummary } from '@kforms/core'
+import { enoughForScores, type Question, questionsOf, type QuizPart, type SafeSummary } from '@kforms/core'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useLoaderData, useNavigate } from 'react-router'
 import { publishResults, statusOf } from '../api.ts'
@@ -21,9 +21,20 @@ const longestText = 10_000
 export function ChoosePage() {
   const institution = useInstitution()
   const { slug, title } = useManagedForm()
-  const { form, questions, chosen, message = '', isPublished, ...picture } = useLoaderData<ResultsToPublish>()
+  const {
+    form,
+    questions,
+    quiz,
+    chosen,
+    quizParts = [],
+    message = '',
+    isPublished,
+    ...picture
+  } = useLoaderData<ResultsToPublish>()
   const navigate = useNavigate()
   const [marked, setMarked] = useState(() => new Set(chosen ?? questions.filter(isUsual).map(({ id }) => id)))
+  // None of them at the beginning: not everybody wants to tell them.
+  const [parts, setParts] = useState(quizParts)
   const [said, setSaid] = useState(message)
   const [problem, setProblem] = useState<string>()
   const [isMissing, setIsMissing] = useState(false)
@@ -39,14 +50,16 @@ export function ChoosePage() {
   const publish = async (event: FormEvent) => {
     event.preventDefault()
     if (isPublishing) return
-    if (seen.length === 0) {
+    const isAny =
+      quiz && ((parts.includes('scores') && quiz.told.scores) || (parts.includes('hits') && quiz.told.hits))
+    if (seen.length === 0 && !isAny) {
       setIsMissing(true)
       list.current!.querySelector<HTMLElement>('input:not([aria-disabled])')?.focus()
       return
     }
     setIsPublishing(true)
     try {
-      await publishResults(slug, { questions: seen, message: said })
+      await publishResults(slug, { questions: seen, quizParts: parts, message: said })
       sayNext({ text: isPublished ? text.done.changed : text.done.published })
       await navigate(`/manage/${slug}/results`)
     } catch (error) {
@@ -81,6 +94,16 @@ export function ChoosePage() {
             {isMissing && <FieldProblem id="missing">{choose.missing}</FieldProblem>}
           </div>
           <div className="releasing__pages" ref={list}>
+            {quiz && (
+              <QuizParts
+                quiz={quiz}
+                parts={parts}
+                onChange={(next) => {
+                  setParts(next)
+                  setIsMissing(false)
+                }}
+              />
+            )}
             {form.pages.map((page) => (
               <fieldset key={page.id} className="prop">
                 <legend className="question__label">{page.title.trim() || messages.fill.questions}</legend>
@@ -132,7 +155,7 @@ export function ChoosePage() {
             </div>
           </div>
         </section>
-        <Preview chosen={{ questions: seen, message: said }} />
+        <Preview chosen={{ questions: seen, quizParts: parts, message: said }} />
         <div>
           <div role="alert">{problem && <p className="notice notice--problem">{problem}</p>}</div>
           <div className="releasing__do">
@@ -148,6 +171,53 @@ export function ChoosePage() {
         </div>
       </form>
     </main>
+  )
+}
+
+interface QuizPartsProps {
+  quiz: NonNullable<ResultsToPublish['quiz']>
+  parts: QuizPart[]
+  onChange: (parts: QuizPart[]) => void
+}
+
+/** Of a questionnaire, what can be told besides what has been answered. */
+function QuizParts({ quiz: { told, complete, pending }, parts, onChange }: QuizPartsProps) {
+  const { state } = useManagedForm()
+  const isOver = state === 'closed'
+  const own = choose.quiz
+  const why: Partial<Record<QuizPart, string>> = {
+    ...(!told.scores && {
+      scores:
+        pending > 0
+          ? own.pending(pending)
+          : complete < enoughForScores
+            ? own.few(enoughForScores)
+            : own.alike,
+    }),
+    ...(!told.hits && { hits: own.noHits }),
+  }
+  const help = {
+    scores: own.scoresHelp,
+    hits: own.hitsHelp,
+    right: isOver ? own.rightHelp : own.rightOpen,
+  }
+  return (
+    <fieldset className="prop">
+      <legend className="question__label">{own.title}</legend>
+      <div className="options">
+        {(['scores', 'hits', 'right'] as const).map((part) => (
+          <CheckProperty
+            key={part}
+            label={own[part]}
+            {...(why[part] ? { whyNot: why[part] } : { help: help[part] })}
+            isChecked={parts.includes(part)}
+            onChange={(isChecked) =>
+              onChange(isChecked ? [...parts, part] : parts.filter((each) => each !== part))
+            }
+          />
+        ))}
+      </div>
+    </fieldset>
   )
 }
 
