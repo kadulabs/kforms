@@ -20,6 +20,8 @@ export const es: Words = {
     'too-big': (limit) => `El máximo es ${limit}.`,
     'too-early': (limit) => `La primera fecha posible es el ${limit}.`,
     'too-late': (limit) => `La última fecha posible es el ${limit}.`,
+    'before-time': (limit) => `La hora mínima es ${limit}.`,
+    'after-time': (limit) => `La hora máxima es ${limit}.`,
     'too-few': (limit) => `Elige al menos ${limit}.`,
     'too-many': (limit) => `Elige como mucho ${limit}.`,
     'too-many-files': (limit, isOne) => `Adjunta como mucho ${limit} ${isOne ? 'fichero' : 'ficheros'}.`,
@@ -30,6 +32,7 @@ export const es: Words = {
     missing: 'Falta responder esta pregunta.',
     'not-a-number': 'Escribe un número.',
     'not-a-date': 'Esa fecha no existe.',
+    'not-a-time': 'Escribe una hora, como 09:30.',
     'not-an-email': 'Escribe un correo completo, como nombre@example.org.',
     'not-a-phone':
       'Escribe un teléfono completo, como 600 123 456. Si es de otro país, empieza por + y su prefijo.',

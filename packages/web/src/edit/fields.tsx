@@ -91,18 +91,26 @@ interface TextProps extends Common {
   rows?: number
   /** What is said in several lines, or only in one, that can still take several when it does not fit. */
   isLong?: boolean
+  maxLength?: number
   isRequired?: boolean
   problem?: string | undefined
 }
 
-export function TextProperty({ value = '', onChange, rows = 1, isLong = false, ...common }: TextProps) {
+export function TextProperty({
+  value = '',
+  onChange,
+  rows = 1,
+  isLong = false,
+  maxLength = isLong ? 10_000 : 500,
+  ...common
+}: TextProps) {
   return (
     <Property {...common}>
       <textarea
         {...described(common)}
         className="input"
         rows={rows}
-        maxLength={isLong ? 10_000 : 500}
+        maxLength={maxLength}
         value={value}
         onChange={({ target }) =>
           onChange(isLong ? target.value : target.value.replace(/\s*[\r\n]+\s*/g, ' '))
@@ -186,21 +194,28 @@ const toNumber = (written: string) =>
   // With only the comma, somebody is still writing it.
   /^-?\d{1,15}([.,]\d{0,6})?$/.test(written.trim()) ? Number(written.trim().replace(',', '.')) : undefined
 
-interface DateProps extends Common {
+interface PickedProps extends Common {
   value: string | undefined
   onChange: (value: string | undefined) => void
 }
 
-export const DateProperty = ({ value = '', onChange, ...common }: DateProps) => (
+export const DateProperty = (props: PickedProps) => <PickedProperty {...props} type="date" />
+export const TimeProperty = (props: PickedProps) => <PickedProperty {...props} type="time" />
+
+const PickedProperty = ({
+  type,
+  value = '',
+  onChange,
+  ...common
+}: PickedProps & { type: 'date' | 'time' }) => (
   <Property {...common}>
     <input
       {...described(common)}
       className="input"
-      type="date"
-      min="1000-01-01"
-      max="9999-12-31"
+      type={type}
+      {...(type === 'date' && { min: '1000-01-01', max: '9999-12-31' })}
       value={value}
-      // Half written, the browser says that it is blank, and nothing changes until it is a day.
+      // Half written, the browser says that it is blank, and nothing changes until it is whole.
       onChange={({ target }) => {
         if (!target.validity.badInput) onChange(target.value || undefined)
       }}

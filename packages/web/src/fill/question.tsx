@@ -72,6 +72,7 @@ export function QuestionField(props: Props) {
     [
       question.help && `${id}-help`,
       question.image && altOf(question.image) && `${id}-image`,
+      question.type === 'number' && question.unit && `${id}-unit`,
       problem && !isInAFile && `${id}-error`,
     ]
       .filter(Boolean)
@@ -222,9 +223,9 @@ function Field(props: FieldProps) {
   switch (question.type) {
     case 'text':
       return question.multiline ? <textarea {...input} rows={2} /> : <input {...input} type="text" />
-    case 'number':
+    case 'number': {
       // Not `type="number"`: the wheel of the mouse changes it, and what it does not understand is lost.
-      return (
+      const amount = (
         <input
           {...input}
           value={asTyped(written, question.decimals, decimalSign)}
@@ -234,6 +235,16 @@ function Field(props: FieldProps) {
           autoComplete="off"
         />
       )
+      if (!question.unit) return amount
+      return (
+        <span className="amount">
+          {amount}
+          <span id={`${id}-unit`} lang={langOf(question.unit)}>
+            {question.unit}
+          </span>
+        </span>
+      )
+    }
     case 'email':
       return <input {...input} type="email" autoComplete="email" />
     case 'phone':
@@ -249,7 +260,8 @@ function Field(props: FieldProps) {
         <input {...input} type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} />
       )
     case 'date':
-      return <DateField {...common} value={written} onChange={onChange} />
+    case 'time':
+      return <PickedField {...common} type={question.type} value={written} onChange={onChange} />
     case 'choice': {
       const chosen = asChoice(value)
       return (
@@ -276,12 +288,12 @@ function Field(props: FieldProps) {
   }
 }
 
-/** The browser says that a date is blank when it is half written. It would be lost without saying it. */
-function DateField({
+/** The browser says that a date or a time is blank when it is half written. It would be lost without saying it. */
+function PickedField({
   value,
   onChange,
   ...common
-}: { value: string; onChange: (value: string) => void } & Record<string, unknown>) {
+}: { type: 'date' | 'time'; value: string; onChange: (value: string) => void } & Record<string, unknown>) {
   const read = ({ target }: { target: HTMLInputElement }) => {
     const next = target.validity.badInput ? '?' : target.value
     if (next !== value) onChange(next)
@@ -290,7 +302,6 @@ function DateField({
     <input
       {...common}
       className="input"
-      type="date"
       // The browser keeps what is half written: with `value`, React would take it away.
       defaultValue={value}
       onChange={read}

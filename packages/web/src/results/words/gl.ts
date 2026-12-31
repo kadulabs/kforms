@@ -58,6 +58,11 @@ export const gl: ResultWords = {
   before: (when, isDay) => `Antes ${isDay ? 'do' : 'de'} ${when}`,
   since: (when, isDay) => `Desde ${isDay ? 'o ' : ''}${when}`,
   noDays: 'Con estas datas non se pode ensinar nada sen dicir a dunha persoa.',
+  time: 'Hora',
+  eachTime: 'Debaixo de cada columna, a hora na que empeza.',
+  untilTime: (time) => `${time} ou antes`,
+  sinceTime: (time) => `${time} ou despois`,
+  noTimes: 'Con estas horas non se pode ensinar nada sen dicir a dunha persoa.',
   eachWeek: 'Cada columna é unha semana, desde o luns.',
   eachMonth: (year) => (year ? `Cada columna é un mes de ${year}.` : 'Cada columna é un mes.'),
   quiz: {

@@ -14,7 +14,7 @@ type Counted = Static<typeof Counted>
 
 const levels = Type.Array(Type.Object({ level: Type.Integer(), count: Count }))
 
-/** The numbers, or the days, that are counted together. Both ends are in. */
+/** The numbers, the days or the times that are counted together. Both ends are in. */
 const groupsOf = <End extends TSchema>(End: End) =>
   Type.Array(Type.Object({ from: End, to: End, count: Count }))
 
@@ -72,6 +72,12 @@ export const Summary = Type.Union([
       [Type.Literal('day'), Type.Literal('week'), Type.Literal('month'), Type.Literal('year')],
       { description: 'A week begins on Monday' },
     ),
+    groups: groupsOf(Type.String()),
+  }),
+  Type.Object({
+    kind: Type.Literal('times'),
+    min: Type.String(),
+    max: Type.String(),
     groups: groupsOf(Type.String()),
   }),
   Type.Object({ kind: Type.Literal('files'), files: Count, size: Count }),
@@ -265,6 +271,38 @@ export function summarizeDays(given: string[]): SummaryOf<'days'> {
     groups: Array.from({ length: placeOf(max) - first + 1 }, (_, index) => ({
       from: dayAt(startOf(first + index)),
       to: dayAt(startOf(first + index + 1) - aDay),
+      count: counts.get(first + index) ?? 0,
+    })),
+  }
+}
+
+/** How many minutes people round a time to, and how many can be put together. */
+const minutes = [120, 60, 30, 15, 10, 5, 1]
+const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3))
+const timeAt = (minute: number) =>
+  [Math.floor(minute / 60), minute % 60].map((part) => `${part}`.padStart(2, '0')).join(':')
+
+const placeIn = (step: number, minute: number) => Math.floor(minute / step)
+
+/** One by one if there are only a few. If not, by quarters, by half hours, by hours or by two hours. */
+export function summarizeTimes(given: string[]): SummaryOf<'times'> {
+  const times = given.toSorted()
+  const [min, max] = [times[0]!, times.at(-1)!]
+  const values = times.map(minutesOf)
+  // The smallest difference that there can be between two of them.
+  const smallest = minutes.find((each) => each <= 60 && values.every((value) => value % each === 0))!
+  const step = minutes.findLast(
+    (each) => each % smallest === 0 && placeIn(each, values.at(-1)!) - placeIn(each, values[0]!) < mostGroups,
+  )!
+  const first = placeIn(step, values[0]!)
+  const counts = countOf(values.map((value) => placeIn(step, value)))
+  return {
+    kind: 'times',
+    min,
+    max,
+    groups: Array.from({ length: placeIn(step, values.at(-1)!) - first + 1 }, (_, index) => ({
+      from: timeAt((first + index) * step),
+      to: timeAt((first + index + 1) * step - smallest),
       count: counts.get(first + index) ?? 0,
     })),
   }

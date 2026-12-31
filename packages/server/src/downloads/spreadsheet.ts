@@ -11,14 +11,14 @@ const packages = 'http://schemas.openxmlformats.org/package/2006'
 const contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml'
 
 /** The position of each one in `cellXfs`. The dates are written as in the country of who opens it. */
-const styles = { heading: 1, day: 2, moment: 3 }
+const styles = { heading: 1, day: 2, moment: 3, time: 4 }
 
 const files = {
   '[Content_Types].xml': `${xml}<Types xmlns="${packages}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${contentType}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${contentType}.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${contentType}.styles+xml"/></Types>`,
   '_rels/.rels': `${xml}<Relationships xmlns="${packages}/relationships"><Relationship Id="rId1" Type="${relationships}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
   'xl/workbook.xml': `${xml}<workbook xmlns="${spreadsheet}" xmlns:r="${relationships}"><sheets><sheet name="Respuestas" sheetId="1" r:id="rId1"/></sheets></workbook>`,
   'xl/_rels/workbook.xml.rels': `${xml}<Relationships xmlns="${packages}/relationships"><Relationship Id="rId1" Type="${relationships}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${relationships}/styles" Target="styles.xml"/></Relationships>`,
-  'xl/styles.xml': `${xml}<styleSheet xmlns="${spreadsheet}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" numFmtId="14" applyNumberFormat="1"/><xf xfId="0" numFmtId="22" applyNumberFormat="1"/></cellXfs></styleSheet>`,
+  'xl/styles.xml': `${xml}<styleSheet xmlns="${spreadsheet}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" numFmtId="14" applyNumberFormat="1"/><xf xfId="0" numFmtId="22" applyNumberFormat="1"/><xf xfId="0" numFmtId="20" applyNumberFormat="1"/></cellXfs></styleSheet>`,
 }
 
 export function writeSpreadsheet({ table, submissions, localTime }: Download): Uint8Array {
@@ -30,9 +30,10 @@ export function writeSpreadsheet({ table, submissions, localTime }: Download): U
     if (value === undefined || value === '') return undefined
     if (typeof value === 'string') return textCell(value)
     if (typeof value === 'number') return numberCell(value)
-    return value instanceof Date
-      ? numberCell(daysTo(localTime(value).replace(' ', 'T')), styles.moment)
-      : numberCell(daysTo(`${value.day}T00:00:00`), styles.day)
+    if (value instanceof Date) return numberCell(daysTo(localTime(value).replace(' ', 'T')), styles.moment)
+    return 'day' in value
+      ? numberCell(daysTo(`${value.day}T00:00:00`), styles.day)
+      : numberCell(partOfDay(value.time), styles.time)
   }
   const rows = [
     row(
@@ -89,3 +90,9 @@ const lettersOf = (index: number): string =>
 
 /** Since the last day of 1899, which is how a spreadsheet counts. */
 const daysTo = (moment: string) => Date.parse(`${moment}Z`) / 86_400_000 + 25_569
+
+/** From `06:00` to 0.25. */
+function partOfDay(time: string): number {
+  const [hours = 0, minutes = 0] = time.split(':').map(Number)
+  return (hours * 60 + minutes) / 1440
+}

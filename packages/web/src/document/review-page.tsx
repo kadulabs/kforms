@@ -42,7 +42,7 @@ interface Section {
 
 /** In the order in which the editor offers them. */
 const groups: [keyof typeof text.groups, Kind[]][] = [
-  ['write', ['text', 'long-text', 'number', 'date']],
+  ['write', ['text', 'long-text', 'number', 'date', 'time']],
   ['choose', ['choice', 'choices', 'yes-no']],
   ['rate', ['rating', 'nps', 'matrix', 'ranking']],
   ['person', ['email', 'phone', 'web', 'identity', 'postcode', 'iban']],

@@ -2,7 +2,7 @@ import type { Question, SafeSummary } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { OnlyFormulas } from '../pages/answer-parts.tsx'
 import { Bars, manyOptions } from './bars.tsx'
-import { Days, Levels, Numbers, Recommendation } from './columns.tsx'
+import { Days, Levels, Numbers, Recommendation, Times } from './columns.tsx'
 import { Places } from './places.tsx'
 import { Splits } from './splits.tsx'
 
@@ -35,6 +35,8 @@ export function Chart({ summary, ...own }: ChartProps<SafeSummary['kind']>): Rea
       return <Numbers summary={summary} {...own} />
     case 'days':
       return <Days summary={summary} {...own} />
+    case 'times':
+      return <Times summary={summary} {...own} />
   }
 }
 

@@ -59,6 +59,11 @@ export const eu: ResultWords = {
   before: (when) => `${when} baino lehen`,
   since: (when) => `${when} edo geroago`,
   noDays: 'Data hauekin ezin da ezer erakutsi pertsona baten data esan gabe.',
+  time: 'Ordua',
+  eachTime: 'Zutabe bakoitzaren azpian, hasten den ordua.',
+  untilTime: (time) => `${time} edo lehenago`,
+  sinceTime: (time) => `${time} edo geroago`,
+  noTimes: 'Ordu hauekin ezin da ezer erakutsi pertsona baten ordua esan gabe.',
   eachWeek: 'Zutabe bakoitza aste bat da, astelehenetik hasita.',
   eachMonth: (year) =>
     year ? `Zutabe bakoitza hilabete bat da (${year}).` : 'Zutabe bakoitza hilabete bat da.',

@@ -239,9 +239,9 @@ function whatIsPublished({
   return isPublished ? choose.again(count) : choose.first
 }
 
-/** The numbers and the dates say more of each person: they are only published if somebody wants to. */
+/** The numbers, the dates and the times say more of each person: they are only published if somebody wants to. */
 const isUsual = ({ summary: { kind } }: ResultsToPublish['questions'][number]) =>
-  kind !== 'numbers' && kind !== 'days'
+  kind !== 'numbers' && kind !== 'days' && kind !== 'times'
 
 const hasUntold = (summary: SafeSummary): boolean => {
   switch (summary.kind) {
@@ -256,6 +256,7 @@ const hasUntold = (summary: SafeSummary): boolean => {
       )
     case 'numbers':
     case 'days':
+    case 'times':
       return summary.groups.some(isHidden)
     case 'order':
       return false
@@ -271,6 +272,7 @@ function whatIsNotSeen(question: Question, summary: SafeSummary): string {
     ...(other ? [choose.other(other.label)] : []),
     ...(summary.kind === 'numbers' ? [choose.numbers] : []),
     ...(summary.kind === 'days' ? [choose.days[summary.unit]] : []),
+    ...(summary.kind === 'times' ? [choose.times] : []),
     ...(hasUntold(summary) ? [choose.untold] : []),
   ].join(' ')
 }

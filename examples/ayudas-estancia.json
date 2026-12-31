@@ -76,13 +76,22 @@
         },
         {
           "id": "account",
-          "title": "Dónde ingresamos la ayuda",
+          "title": "El dinero",
           "questions": [
+            {
+              "id": "trip",
+              "type": "number",
+              "label": "¿Cuánto cuesta el viaje?",
+              "help": "De ida y vuelta.",
+              "min": 0,
+              "decimals": 2,
+              "unit": "€"
+            },
             {
               "id": "iban",
               "type": "iban",
               "label": "IBAN",
-              "help": "De una cuenta a tu nombre.",
+              "help": "De una cuenta a tu nombre. Ahí te ingresamos la ayuda.",
               "required": true
             }
           ]

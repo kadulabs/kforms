@@ -1,6 +1,6 @@
 import type { AnswerProblem } from './answers.ts'
 import { schemaVersion } from './form.ts'
-import { formatDay, formatNumber } from './format.ts'
+import { formatAmount, formatDay, formatNumber } from './format.ts'
 import { backdrops, covers, focuses, themes } from './look.ts'
 import { fileKinds, kindsOf, largestFileOf, mostFilesOf } from './questions/file.ts'
 import { inks } from './questions/format.ts'
@@ -21,9 +21,7 @@ export function problemText({ code, limit }: AnswerProblem, question?: Question,
   if (limitText && limit !== undefined) {
     if (question?.message) return question.message
     if (code === 'too-many-decimals' && Number(limit) === 0) return noDecimals
-    const isDay = code === 'too-early' || code === 'too-late'
-    const written = isDay ? formatDay(limit, language) : formatNumber(limit, language)
-    return limitText(written, Number(limit) === 1)
+    return limitText(limitOf(code, limit, question, language), Number(limit) === 1)
   }
   // As it is, it looks as if it were already done.
   if (code === 'missing' && question?.type === 'ranking') return unsorted
@@ -33,6 +31,18 @@ export function problemText({ code, limit }: AnswerProblem, question?: Question,
     if (kinds) return onlyKinds(and(kinds))
   }
   return (code !== 'unknown-question' && problems[code]) || problem
+}
+
+function limitOf(
+  code: AnswerProblem['code'],
+  limit: number | string,
+  question: Question | undefined,
+  language: string | undefined,
+): string {
+  if (code === 'too-early' || code === 'too-late') return formatDay(limit, language)
+  if (code === 'before-time' || code === 'after-time') return `${limit}`
+  const isAmount = question?.type === 'number' && (code === 'too-small' || code === 'too-big')
+  return formatAmount(limit, isAmount ? question.unit : undefined, language)
 }
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
@@ -66,6 +76,7 @@ const values: Record<string, string> = {
   schemaVersion: `${schemaVersion}`,
   min: 'una fecha, como 2027-03-15',
   max: 'una fecha, como 2027-03-15',
+  time: 'una hora, como 09:30',
   goTo: 'el identificador de una página, o «#end»',
   kinds: `uno de estos: ${fileKinds.join(', ')}`,
   ink: `uno de estos: ${inks.join(', ')}`,

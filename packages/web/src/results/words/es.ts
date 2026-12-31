@@ -58,6 +58,11 @@ export const es = {
   before: (when: string, isDay: boolean) => `Antes ${isDay ? 'del' : 'de'} ${when}`,
   since: (when: string, isDay: boolean) => `Desde ${isDay ? 'el ' : ''}${when}`,
   noDays: 'Con estas fechas no se puede enseñar nada sin decir la de una persona.',
+  time: 'Hora',
+  eachTime: 'Debajo de cada columna, la hora en la que empieza.',
+  untilTime: (time: string) => `${time} o antes`,
+  sinceTime: (time: string) => `${time} o después`,
+  noTimes: 'Con estas horas no se puede enseñar nada sin decir la de una persona.',
   eachWeek: 'Cada columna es una semana, desde el lunes.',
   eachMonth: (year: string | undefined) =>
     year ? `Cada columna es un mes de ${year}.` : 'Cada columna es un mes.',

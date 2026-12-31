@@ -161,7 +161,7 @@ test('what is written is there after closing, also half done, and it can be eras
 }) => {
   await page.goto('/material-audiovisual')
   await page.getByLabel('Correo').fill('ines@')
-  await expect(page.getByText(/Guardado en este navegador a las/)).toBeVisible()
+  await expect(page.getByText(/Guardado en este navegador a las? /)).toBeVisible()
   await page.close()
 
   const later = await context.newPage()

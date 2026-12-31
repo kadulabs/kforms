@@ -1,4 +1,4 @@
-import { formatNumber, mostFilesOf, type Question } from '@kaduforms/core'
+import { formatAmount, mostFilesOf, type Question } from '@kaduforms/core'
 import type { Words } from '../words/words.ts'
 import type { PaperWords } from './words/es.ts'
 
@@ -34,8 +34,8 @@ export function instructionsOf(
       ]
     }
     case 'number': {
-      const { min, max, decimals = 0 } = question
-      const written = (value: number) => formatNumber(value, language)
+      const { min, max, decimals = 0, unit } = question
+      const written = (value: number) => formatAmount(value, unit, language)
       return [
         ...(min !== undefined && max !== undefined
           ? [text.number.between(written(min), written(max))]
@@ -56,6 +56,16 @@ export function instructionsOf(
           ? [text.days.since(written(min))]
           : max !== undefined
             ? [text.days.until(written(max))]
+            : []
+    }
+    case 'time': {
+      const { min, max } = question
+      return min !== undefined && max !== undefined
+        ? [text.times.between(min, max)]
+        : min !== undefined
+          ? [text.times.since(min)]
+          : max !== undefined
+            ? [text.times.until(max)]
             : []
     }
     case 'ranking':
@@ -85,5 +95,5 @@ export const isShort = (question: Question): boolean =>
   !question.showIf &&
   // A formula on its own line can be as wide as all of it.
   !question.format?.label?.some(({ ownLine }) => ownLine) &&
-  (['date', 'number', 'yes-no', 'phone', 'identity', 'postcode'].includes(question.type) ||
+  (['date', 'time', 'number', 'yes-no', 'phone', 'identity', 'postcode'].includes(question.type) ||
     (question.type === 'text' && !question.multiline && (question.maxLength ?? Infinity) <= 40))

@@ -54,12 +54,13 @@ Pulsa **Descargar** y elige:
 
 | Formato | Para qué |
 |---|---|
-| Hoja de cálculo, `.xlsx` | Abrirla con Excel, LibreOffice o Google Sheets. Los números y las fechas se pueden sumar, filtrar y ordenar |
+| Hoja de cálculo, `.xlsx` | Abrirla con Excel, LibreOffice o Google Sheets. Los números, las fechas y las horas se pueden sumar, filtrar y ordenar |
 | Texto separado por comas, `.csv` | Llevarla a otro programa que lo pida |
 | Datos para programas, `.json` | Que la use quien programa. Lleva también las preguntas |
 | Los ficheros, `.zip` | Tener a la vez todo lo que han adjuntado. Sólo sale si hay alguno, con lo que ocupan entre todos |
 
-En los tres primeros van también cuándo se envió cada respuesta, cuándo la **empezó** quien la envió y, si se saben, su nombre y su correo. De los ficheros adjuntos van sólo los nombres.
+En los tres primeros van también cuándo se envió cada respuesta, cuándo la **empezó** quien la envió y, si se saben, su nombre y su correo. De los ficheros adjuntos van sólo los nombres. Si un número es de algo, como euros, lo dice el título de su columna:
+**El viaje (€)**.
 
 Se descargan todas las respuestas, y no sólo las de la página que estás viendo. **Si hay algo escrito en el buscador, sólo las encontradas.**
 

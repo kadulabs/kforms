@@ -3,7 +3,8 @@ export { canJump, deciderOf, isBranched, jumpsOf, outcomesOf, routeOf, seenWith 
 export { canWrite, colourOf, over, readColour, themeColours, toWrite, usualColour } from './colour.ts'
 export * from './compare-forms.ts'
 export * from './edit.ts'
-export { formatNumber, formatSize, formatYesNo } from './format.ts'
+export { formatAmount, formatNumber, formatSize, formatYesNo, isMoney, withUnit } from './format.ts'
+export { longestUnit } from './questions/number.ts'
 export * from './form.ts'
 export { type ImageContents, imagesOf, isImageData } from './images.ts'
 export {

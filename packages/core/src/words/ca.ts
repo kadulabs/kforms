@@ -20,6 +20,8 @@ export const ca: Words = {
     'too-big': (limit) => `El màxim és ${limit}.`,
     'too-early': (limit) => `La primera data possible és el ${limit}.`,
     'too-late': (limit) => `L’última data possible és el ${limit}.`,
+    'before-time': (limit) => `L’hora mínima és ${limit}.`,
+    'after-time': (limit) => `L’hora màxima és ${limit}.`,
     'too-few': (limit) => `Tria almenys ${limit}.`,
     'too-many': (limit) => `Tria com a màxim ${limit}.`,
     'too-many-files': (limit, isOne) => `Adjunta com a màxim ${limit} ${isOne ? 'fitxer' : 'fitxers'}.`,
@@ -30,6 +32,7 @@ export const ca: Words = {
     missing: 'Falta respondre aquesta pregunta.',
     'not-a-number': 'Escriu un nombre.',
     'not-a-date': 'Aquesta data no existeix.',
+    'not-a-time': 'Escriu una hora, com ara 09:30.',
     'not-an-email': 'Escriu un correu complet, com ara nom@example.org.',
     'not-a-phone':
       'Escriu un telèfon complet, com ara 600 123 456. Si és d’un altre país, comença per + i el seu prefix.',

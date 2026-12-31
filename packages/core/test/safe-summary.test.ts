@@ -237,6 +237,27 @@ describe('what can be told of the answers to a question', () => {
     })
   })
 
+  it('does not say the first time nor the last one', () => {
+    const times: Summary = {
+      kind: 'times',
+      min: '09:00',
+      max: '12:00',
+      groups: [
+        { from: '09:00', to: '09:00', count: 1 },
+        { from: '10:00', to: '10:00', count: 5 },
+        { from: '11:00', to: '11:00', count: 2 },
+        { from: '12:00', to: '12:00', count: 2 },
+      ],
+    }
+    expect(safeSummaryOf(times, 10)).toEqual({
+      kind: 'times',
+      groups: [
+        { to: '10:00', count: 6 },
+        { from: '11:00', count: 4 },
+      ],
+    })
+  })
+
   it('is nothing if it is what people have written, or files', () => {
     expect(safeSummaryOf({ kind: 'texts' }, 50)).toBeUndefined()
     expect(safeSummaryOf({ kind: 'files', files: 60, size: 1 }, 50)).toBeUndefined()

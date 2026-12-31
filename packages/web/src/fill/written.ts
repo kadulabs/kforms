@@ -16,8 +16,15 @@ export function toValues(form: Form, written: Written): Record<string, unknown> 
 function toValue(question: Question, value: unknown): unknown {
   if (question.type === 'matrix') return chosenIn(question, value)
   if (question.type === 'ranking') return orderIn(question, value)
-  if (question.type === 'number') return toNumber(value, question.decimals)
+  if (question.type === 'number') return toNumber(withoutUnit(value, question.unit), question.decimals)
   return kindOf(question) === 'number' ? toNumber(value) : value
+}
+
+/** Somebody can write it also, although it is already there. */
+function withoutUnit(value: unknown, unit = ''): unknown {
+  if (typeof value !== 'string' || !unit) return value
+  const text = value.trim()
+  return text.toLowerCase().endsWith(unit.toLowerCase()) ? text.slice(0, -unit.length) : value
 }
 
 export type Matrix = Extract<Question, { type: 'matrix' }>

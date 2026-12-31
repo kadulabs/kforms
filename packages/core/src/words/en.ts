@@ -26,6 +26,8 @@ export const en: Words = {
     'too-big': (limit) => `The maximum is ${limit}.`,
     'too-early': (limit) => `The earliest date you can choose is ${limit}.`,
     'too-late': (limit) => `The latest date you can choose is ${limit}.`,
+    'before-time': (limit) => `The earliest time you can choose is ${limit}.`,
+    'after-time': (limit) => `The latest time you can choose is ${limit}.`,
     'too-few': (limit) => `Choose at least ${limit}.`,
     'too-many': (limit) => `Choose no more than ${limit}.`,
     'too-many-files': (limit, isOne) => `Attach no more than ${limit} ${isOne ? 'file' : 'files'}.`,
@@ -36,6 +38,7 @@ export const en: Words = {
     missing: 'This question still needs an answer.',
     'not-a-number': 'Write a number.',
     'not-a-date': 'That date does not exist.',
+    'not-a-time': 'Enter a time, such as 09:30.',
     'not-an-email': 'Write a full email address, such as name@example.org.',
     'not-a-phone':
       'Write a full phone number, such as 600 123 456. If it is not Spanish, start with + and its country code.',

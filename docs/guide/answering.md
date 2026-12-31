@@ -14,7 +14,7 @@ Al enviarlo lees un número y la fecha. Apunta el número, o pulsa **Imprimir** 
 preguntas por tu respuesta. Con lo que has respondido va también cuánto has tardado, desde que abriste el formulario.
 
 **Los números** se pueden escribir con el punto de los miles o sin él: 1.500 y 1500 son lo mismo. Los decimales van detrás de una coma. Si lo estás leyendo en inglés es al revés, como se escribe
-en ese idioma: 1,500 y 2.5.
+en ese idioma: 1,500 y 2.5. Si al lado del hueco pone de qué es, como `€`, no hace falta que lo escribas.
 
 **Si algo ya está respondido** al abrirlo, venía en el enlace que te han dado. La página lo dice. Compruébalo, y cámbialo si no es así.
 

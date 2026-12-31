@@ -61,6 +61,11 @@ export const ca: ResultWords = {
   before: (when, isDay) => `Abans ${isDay ? withThe('de', when) : `de ${when}`}`,
   since: (when, isDay) => `Des ${isDay ? withThe('de', when) : `de ${when}`}`,
   noDays: 'Amb aquestes dates no es pot ensenyar res sense dir la d’una persona.',
+  time: 'Hora',
+  eachTime: 'Sota de cada columna, l’hora en què comença.',
+  untilTime: (time) => `${time} o abans`,
+  sinceTime: (time) => `${time} o després`,
+  noTimes: 'Amb aquestes hores no es pot ensenyar res sense dir la d’una persona.',
   eachWeek: 'Cada columna és una setmana, des de dilluns.',
   eachMonth: (year) => (year ? `Cada columna és un mes de ${year}.` : 'Cada columna és un mes.'),
   quiz: {

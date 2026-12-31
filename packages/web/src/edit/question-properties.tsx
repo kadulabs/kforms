@@ -4,6 +4,7 @@ import {
   type Question,
   type QuestionTypeName,
   longestText,
+  longestUnit,
   mostColumns,
   newOption,
   newRow,
@@ -23,6 +24,7 @@ import {
   PickProperty,
   SelectProperty,
   TextProperty,
+  TimeProperty,
 } from './fields.tsx'
 import { FileProperties } from './file-properties.tsx'
 import { ids } from './ids.ts'
@@ -115,6 +117,14 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
           onChange={(value) => onChange({ max: value }, 'max')}
         />
       </Pair>
+      <TextProperty
+        id="unit"
+        label={text.unit}
+        help={text.unitHelp}
+        maxLength={longestUnit}
+        value={question.unit}
+        onChange={(unit) => onChange({ unit: unit || undefined }, 'unit')}
+      />
       <NumberProperty
         id="decimals"
         label={text.decimals}
@@ -286,6 +296,22 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       </>
     )
   },
+  time: ({ question, onChange }) => (
+    <Pair help={text.timeHelp}>
+      <TimeProperty
+        id="min"
+        label={text.from}
+        value={question.min}
+        onChange={(value) => onChange({ min: value }, 'min')}
+      />
+      <TimeProperty
+        id="max"
+        label={text.to}
+        value={question.max}
+        onChange={(value) => onChange({ max: value }, 'max')}
+      />
+    </Pair>
+  ),
   identity: ({ question, onChange }) => (
     <CheckProperty
       label={text.passport}

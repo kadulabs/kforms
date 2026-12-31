@@ -28,8 +28,8 @@ export function checkAnswer(question: Question, value: unknown): { answer?: Answ
 export const answerLines = (question: Question, answer: Answer, language?: string): string[] =>
   typeOf(question).lines(answer, question, language)
 
-/** What an answer is for a program: a number, a day such as `2027-03-15`, or a text. The one of a file is its name. */
-export type AnswerKind = 'number' | 'day' | 'text' | 'file'
+/** What an answer is for a program: a number, a day such as `2027-03-15`, a time such as `09:30`, or a text. The one of a file is its name. */
+export type AnswerKind = 'number' | 'day' | 'time' | 'text' | 'file'
 export const kindOf = (question: Question): AnswerKind => typeOf(question).kind ?? 'text'
 
 /** What is answered says who somebody is: it is not for a wall, nor for anybody to read. What is written in a text can also say it. */
@@ -40,12 +40,15 @@ export interface Column {
   id: string
   label: string
   kind: AnswerKind
+  /** What its numbers are of. */
+  unit?: string
 }
 
 export function columnsOf(question: Question): Column[] {
   const { id, label } = question
   const columns = typeOf(question).columns?.(question) ?? [{ id, label }]
-  return columns.map((column) => ({ ...column, kind: kindOf(question) }))
+  const unit = question.type === 'number' ? question.unit : undefined
+  return columns.map((column) => ({ ...column, kind: kindOf(question), ...(unit && { unit }) }))
 }
 
 /** What is read in each one of its columns. */

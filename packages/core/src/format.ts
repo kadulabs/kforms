@@ -3,15 +3,35 @@ import { type Words, wordsOf } from './words/index.ts'
 // How numbers and dates are read, in the language of who reads them. Without it, in Spanish.
 
 const formats = new Map<string, Intl.NumberFormat>()
-function numbersOf({ locale }: Words, maximumFractionDigits: number): Intl.NumberFormat {
-  const key = `${locale} ${maximumFractionDigits}`
-  const format = formats.get(key) ?? new Intl.NumberFormat(locale, { maximumFractionDigits })
+function numbersOf(
+  { locale }: Words,
+  maximumFractionDigits: number,
+  minimumFractionDigits = 0,
+): Intl.NumberFormat {
+  const key = `${locale} ${minimumFractionDigits} ${maximumFractionDigits}`
+  const format =
+    formats.get(key) ?? new Intl.NumberFormat(locale, { minimumFractionDigits, maximumFractionDigits })
   formats.set(key, format)
   return format
 }
 
 export const formatNumber = (value: number | string, language?: string): string =>
   numbersOf(wordsOf(language), 6).format(Number(value))
+
+/** With a space that does not leave the unit alone in the next line. */
+export const withUnit = (amount: string, unit: string | undefined): string =>
+  unit ? `${amount}\u00A0${unit}` : amount
+
+export const isMoney = (unit: string | undefined): boolean => /^[€$£]$/.test(unit ?? '')
+
+/** A number and what it is of. Some money has two decimals, or more, or none: `1200,50 €` and `1200 €`. */
+export function formatAmount(value: number | string, unit: string | undefined, language?: string): string {
+  const hasCents = isMoney(unit) && !Number.isInteger(Number(value))
+  const amount = hasCents
+    ? numbersOf(wordsOf(language), 6, 2).format(Number(value))
+    : formatNumber(value, language)
+  return withUnit(amount, unit)
+}
 
 /** From `2027-03-15` to `15/03/2027`. */
 export function formatDay(written: number | string, language?: string): string {

@@ -32,6 +32,11 @@ export const en: PaperWords = {
     since: (first) => `${first} or later.`,
     until: (last) => `${last} or earlier.`,
   },
+  times: {
+    between: (first, last) => `From ${first} to ${last}.`,
+    since: (first) => `${first} or later.`,
+    until: (last) => `${last} or earlier.`,
+  },
   date: [
     ['day', 'day'],
     ['month', 'month'],

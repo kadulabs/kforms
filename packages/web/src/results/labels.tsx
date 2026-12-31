@@ -57,6 +57,17 @@ export function numberLabels(
   }
 }
 
+/** `09:30`, `16:00 o después`. */
+export function timeLabels(groups: SummaryOf<'times'>['groups'], { text }: Reader): Labels {
+  const isEach = groups.every(({ from, to }) => !from || !to || from === to)
+  return {
+    labels: groups.map(({ from, to }) =>
+      from === undefined ? text.untilTime(to!) : to === undefined ? text.sinceTime(from) : from,
+    ),
+    ...(!isEach && { note: text.eachTime }),
+  }
+}
+
 const yearOf = (day: string) => Number(day.slice(0, 4))
 const dateOf = (day: string) => new Date(`${day}T12:00:00Z`)
 /** The one after a day. */

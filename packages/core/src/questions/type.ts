@@ -9,7 +9,7 @@ import { Video, videoSourceOf } from './video.ts'
 /** Something that is wrong with an answer. It never has what the person wrote: it can end in a log. */
 export interface Problem {
   code: ProblemCode
-  /** The limit that was passed: a number, or a date. */
+  /** The limit that was passed: a number, a date or a time. */
   limit?: number | string
 }
 export type ProblemCode =
@@ -24,6 +24,9 @@ export type ProblemCode =
   | 'not-a-date'
   | 'too-early'
   | 'too-late'
+  | 'not-a-time'
+  | 'before-time'
+  | 'after-time'
   | 'not-an-email'
   | 'not-a-phone'
   | 'not-a-web'
@@ -100,8 +103,8 @@ export type Reading<Answer> = { answer: Answer } | { problem: Problem; answer?: 
 export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown> {
   /** What can be written in the form. */
   schema: Schema
-  /** If the answer itself is a number or a day, to put several in order and for a spreadsheet. If not, or if it is a file, it is its text. */
-  kind?: 'number' | 'day' | 'file'
+  /** If the answer itself is a number, a day or a time, to put several in order and for a spreadsheet. If not, or if it is a file, it is its text. */
+  kind?: 'number' | 'day' | 'time' | 'file'
   /** Its answer says who somebody is, or how to find them: it is not for a wall, nor for anybody to read. */
   isOfSomebody?: true
   /** What a new question of this type has. Without it, only what all of them have. */

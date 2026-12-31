@@ -10,7 +10,7 @@ Hacen falta **cinco respuestas**. Con menos se podría adivinar quién ha respon
 ![La página para publicar los resultados: a la izquierda, las preguntas que se pueden marcar; a la derecha, cómo quedan](../images/publish-results.png)
 
 1. En el resumen, pulsa **Publicar los resultados**.
-2. Marca las **preguntas que se ven**. Al empezar están todas las que se pueden publicar menos los números y las fechas, que dicen más de cada persona.
+2. Marca las **preguntas que se ven**. Al empezar están todas las que se pueden publicar menos los números, las fechas y las horas, que dicen más de cada persona.
 3. Escribe, si quieres, un **texto del principio**: para qué era la encuesta y qué vais a hacer con las respuestas.
 4. Mira cómo quedan, a la derecha, y pulsa **Publicar los resultados**.
 
@@ -40,7 +40,7 @@ Kadu Forms no publica nada con lo que se pueda saber qué ha respondido una pers
 - **Los textos, los ficheros y los datos de una persona, como su correo o su teléfono, no se publican nunca.** De «Otro» se dice cuántas personas lo han elegido, y no lo que han escrito.
 - **Donde hay menos de tres respuestas pone «menos de 3»,** también si no hay ninguna.
 - **A veces también se calla otro número:** pone «no se dice». Es porque, restando, se sabrían los pocos que faltan.
-- **De los números no se da el más bajo ni el más alto,** y de las fechas, ni la primera ni la última, que suelen ser de una sola persona. Los de los extremos van juntos: «15 o más».
+- **De los números no se da el más bajo ni el más alto,** y de las fechas y las horas, ni la primera ni la última, que suelen ser de una sola persona. Los de los extremos van juntos: «15 o más».
 - **La media sólo sale si con ella no se puede calcular** lo que está escondido.
 - **Una pregunta con menos de cinco respuestas** no se puede publicar.
 

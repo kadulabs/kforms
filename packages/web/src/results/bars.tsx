@@ -1,5 +1,5 @@
 import {
-  formatNumber,
+  formatAmount,
   formatYesNo,
   isUntold,
   type Option,
@@ -102,7 +102,7 @@ interface OptionNameProps {
 /** Nobody has written a yes, a no nor a number in the form: they are in the language of who reads them. */
 function labelOf({ id, label }: OptionNameProps['option'], question: Question | undefined, language: string) {
   if (question?.type === 'yes-no') return formatYesNo(id === 'yes', language)
-  return question?.type === 'number' ? formatNumber(Number(label), language) : label
+  return question?.type === 'number' ? formatAmount(label, question.unit, language) : label
 }
 
 function OptionName({ option, question, isRight }: OptionNameProps) {

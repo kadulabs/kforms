@@ -40,6 +40,10 @@ describe('what a screen would not let anybody do', () => {
     expect(said('number', { min: 1, max: 6 })).toBe('Un número del 1 al 6.')
     expect(said('number', { min: 18, decimals: 1 })).toBe('Un número, 18 o más. Con 1 decimal como mucho.')
     expect(said('number', { max: 12_000.5 })).toBe('Un número, 12.000,5 o menos.')
+    expect(said('number', { min: 1, max: 6, unit: 'km' })).toBe('Un número del 1\u00a0km al 6\u00a0km.')
+    expect(said('time', { min: '09:00', max: '18:30' })).toBe('De 09:00 a 18:30.')
+    expect(said('time', { min: '09:00' })).toBe('09:00 o más tarde.')
+    expect(said('time', { max: '18:30' })).toBe('18:30 o más temprano.')
     expect(said('date', { min: '2027-03-01', max: '2027-04-30' })).toBe(
       'Del 1 de marzo de 2027 al 30 de abril de 2027.',
     )

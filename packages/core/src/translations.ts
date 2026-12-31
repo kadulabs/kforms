@@ -65,6 +65,7 @@ export type TextKind =
   | 'row'
   | 'low'
   | 'high'
+  | 'unit'
   | 'message'
   | 'said'
   | 'explanation'
@@ -104,7 +105,7 @@ const ofQuestion: Texts = {
   label: { kind: 'question', format: 'line' },
   help: { kind: 'help', format: 'lines' },
 }
-const ofEnds: Texts = { lowLabel: { kind: 'low' }, highLabel: { kind: 'high' } }
+const ofEnds: Texts = { lowLabel: { kind: 'low' }, highLabel: { kind: 'high' }, unit: { kind: 'unit' } }
 const ofLimits: Texts = { message: { kind: 'message' } }
 const ofOption: Texts = {
   label: { kind: 'option', format: 'option' },

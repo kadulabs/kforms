@@ -111,8 +111,9 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
 | `type` | Qué se responde | Propiedades | La respuesta que se guarda |
 |---|---|---|---|
 | `text` | Un texto. Con `multiline`, de varias líneas | `multiline`, `minLength`, `maxLength` | `"Muestra de cortos"` |
-| `number` | Un número, sin decimales si no se dice cuántos | `min`, `max`, `decimals` | `25` |
+| `number` | Un número, sin decimales si no se dice cuántos | `min`, `max`, `decimals`, `unit` | `25` |
 | `date` | Un día | `min`, `max` | `"2027-03-15"` |
+| `time` | Una hora del día, de `00:00` a `23:59` | `min`, `max` | `"09:30"` |
 | `email` | Una dirección de correo | | `"ines@example.org"` |
 | `phone` | Un teléfono: de España, o de otro país con su prefijo | | `"600123456"`, `"+351912345678"` |
 | `web` | La dirección de una página | | `"https://www.example.org"` |
@@ -129,6 +130,8 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
 | `file` | Uno o varios ficheros | `kinds`, `maxFiles`, `maxSize` | `[{ "id": "0b9c…", "name": "carta.pdf", "size": 318000 }]` |
 
 Un texto sin `maxLength` admite 10 000 caracteres.
+
+En `number`, `unit` es lo que se lee detrás del número, como `€`, `%` u `horas`, con 20 caracteres como máximo. No forma parte de la respuesta, que sigue siendo un número.
 
 **`phone`, `web`, `identity`, `postcode` e `iban`** se pueden escribir con espacios, puntos o guiones, y en minúsculas. Se guardan siempre igual: sin esos signos, en mayúsculas, y la página con su `https://`. Se comprueba la letra del
 documento y los dos dígitos de control del IBAN. Con `passport`, `identity` admite también el número de un pasaporte, del que sólo se mira que lo pueda ser.

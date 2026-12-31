@@ -32,6 +32,11 @@ export const ca: PaperWords = {
     since: (first) => `Aquesta data o una de posterior: ${first}.`,
     until: (last) => `Aquesta data o una d’anterior: ${last}.`,
   },
+  times: {
+    between: (first, last) => `De ${first} a ${last}.`,
+    since: (first) => `${first} o més tard.`,
+    until: (last) => `${last} o més d’hora.`,
+  },
   date: [
     ['day', 'dia'],
     ['month', 'mes'],

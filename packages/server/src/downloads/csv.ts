@@ -8,7 +8,8 @@ export function writeCsv({ table, submissions, localTime }: Download): string {
     if (value === undefined) return ''
     if (typeof value === 'string') return textCell(value)
     if (typeof value === 'number') return `${value}`
-    return value instanceof Date ? localTime(value) : value.day
+    if (value instanceof Date) return localTime(value)
+    return 'day' in value ? value.day : value.time
   }
   const rows = [
     columns.map(({ heading }) => textCell(heading)),
