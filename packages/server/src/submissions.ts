@@ -22,6 +22,8 @@ interface Kept {
 export interface Receipt extends Kept {
   message?: string
   offersAnother: boolean
+  /** Who has sent it can read it again. */
+  isNamed: boolean
   /** Where a copy is going to arrive. */
   copyTo?: string
 }
@@ -79,6 +81,7 @@ export async function submit(
     submittedAt,
     ...(found.finalMessage !== null && { message: found.finalMessage }),
     offersAnother: found.offersAnother && !(needsAccount && found.isOnce),
+    isNamed: Boolean(keptPerson),
     ...(copyTo && { copyTo }),
   })
 

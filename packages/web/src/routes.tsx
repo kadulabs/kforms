@@ -9,6 +9,8 @@ import {
   getManagedForms,
   getMembers,
   getSession,
+  getOwnSubmission,
+  getOwnSubmissions,
   getSubmission,
   getSubmissions,
 } from './api.ts'
@@ -17,6 +19,7 @@ import type { Trial } from './fill/filling.ts'
 import { FormPage, TrialPage } from './fill/form-page.tsx'
 import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
 import type * as ManagePages from './manage/pages.ts'
+import type * as OwnPages from './own/pages.ts'
 import { Home } from './pages/home.tsx'
 import { Loading, LoadError, NotFound, Problem } from './pages/problem.tsx'
 
@@ -44,6 +47,7 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
   const { closesAt, needsAccount, isAnonymous, isOnce, finalMessage, offersAnother, sendsCopy, notified } =
     managed
   const finish = {
+    isNamed: needsAccount && !isAnonymous,
     ...(finalMessage && { message: finalMessage }),
     offersAnother: offersAnother && !(needsAccount && isOnce),
     ...(sendsCopy && notified !== undefined && needsAccount && !isAnonymous && { copyTo: person.email }),
@@ -58,6 +62,7 @@ async function openManagedForm(slug: string, request: Request) {
 }
 
 const page = (name: keyof typeof ManagePages) => async () => (await import('./manage/pages.ts'))[name]
+const ownPage = (name: keyof typeof OwnPages) => async () => (await import('./own/pages.ts'))[name]
 
 export const routes: RouteObject[] = [
   {
@@ -80,71 +85,91 @@ export const routes: RouteObject[] = [
           { index: true, loader: ({ request }) => getForms(request.signal), Component: Home },
           {
             id: 'session',
-            path: 'manage',
             loader: ({ request }) => getSession(request),
-            lazy: { Component: page('ManageLayout'), ErrorBoundary: page('SignInProblem') },
+            lazy: { Component: ownPage('SignedInLayout'), ErrorBoundary: ownPage('SignInProblem') },
             children: [
               {
-                index: true,
-                loader: ({ request }) => getManagedForms(request),
-                lazy: { Component: page('MyForms') },
-              },
-              {
-                path: 'new',
-                loader: ({ request }) => getManagedForms(request),
-                lazy: { Component: page('NewForm') },
-              },
-              {
-                id: 'managed-form',
-                path: ':slug',
-                loader: ({ params, request }) => openManagedForm(params.slug!, request),
-                // To search does not change the form, and what is done in another of its pages can.
-                shouldRevalidate: ({ currentUrl, nextUrl }) =>
-                  currentUrl.pathname !== nextUrl.pathname || currentUrl.search === nextUrl.search,
-                lazy: { ErrorBoundary: page('ManageProblem') },
+                path: 'manage',
                 children: [
                   {
-                    path: 'edit',
-                    loader: ({ params, request }) => getDraft(params.slug!, request),
-                    lazy: { Component: page('EditPage') },
+                    index: true,
+                    loader: ({ request }) => getManagedForms(request),
+                    lazy: { Component: page('MyForms') },
                   },
                   {
-                    lazy: { Component: page('FormLayout') },
+                    path: 'new',
+                    loader: ({ request }) => getManagedForms(request),
+                    lazy: { Component: page('NewForm') },
+                  },
+                  {
+                    id: 'managed-form',
+                    path: ':slug',
+                    loader: ({ params, request }) => openManagedForm(params.slug!, request),
+                    // To search does not change the form, and what is done in another of its pages can.
+                    shouldRevalidate: ({ currentUrl, nextUrl }) =>
+                      currentUrl.pathname !== nextUrl.pathname || currentUrl.search === nextUrl.search,
+                    lazy: { ErrorBoundary: page('ManageProblem') },
                     children: [
                       {
-                        lazy: { ErrorBoundary: page('ManageProblem') },
+                        path: 'edit',
+                        loader: ({ params, request }) => getDraft(params.slug!, request),
+                        lazy: { Component: page('EditPage') },
+                      },
+                      {
+                        lazy: { Component: page('FormLayout') },
                         children: [
                           {
-                            index: true,
-                            loader: ({ params, request }) => getSubmissions(params.slug!, request),
-                            lazy: { Component: page('Submissions') },
+                            lazy: { ErrorBoundary: page('ManageProblem') },
+                            children: [
+                              {
+                                index: true,
+                                loader: ({ params, request }) => getSubmissions(params.slug!, request),
+                                lazy: { Component: page('Submissions') },
+                              },
+                              {
+                                path: 'submissions/:number',
+                                loader: ({ params, request }) =>
+                                  getSubmission(params.slug!, params.number!, request),
+                                lazy: { Component: page('SubmissionPage') },
+                              },
+                              { path: 'preview', lazy: { Component: page('PreviewPage') } },
+                              {
+                                path: 'settings',
+                                loader: ({ params, request }) => getAllowlist(params.slug!, request),
+                                lazy: { Component: page('SettingsPage') },
+                              },
+                              {
+                                path: 'publish',
+                                loader: ({ params, request }) => getDraft(params.slug!, request),
+                                lazy: { Component: page('PublishPage') },
+                              },
+                              {
+                                path: 'members',
+                                loader: ({ params, request }) => getMembers(params.slug!, request),
+                                lazy: { Component: page('Members') },
+                              },
+                              { path: '*', lazy: { Component: page('SubmissionNotFound') } },
+                            ],
                           },
-                          {
-                            path: 'submissions/:number',
-                            loader: ({ params, request }) =>
-                              getSubmission(params.slug!, params.number!, request),
-                            lazy: { Component: page('SubmissionPage') },
-                          },
-                          { path: 'preview', lazy: { Component: page('PreviewPage') } },
-                          {
-                            path: 'settings',
-                            loader: ({ params, request }) => getAllowlist(params.slug!, request),
-                            lazy: { Component: page('SettingsPage') },
-                          },
-                          {
-                            path: 'publish',
-                            loader: ({ params, request }) => getDraft(params.slug!, request),
-                            lazy: { Component: page('PublishPage') },
-                          },
-                          {
-                            path: 'members',
-                            loader: ({ params, request }) => getMembers(params.slug!, request),
-                            lazy: { Component: page('Members') },
-                          },
-                          { path: '*', lazy: { Component: page('SubmissionNotFound') } },
                         ],
                       },
                     ],
+                  },
+                ],
+              },
+              {
+                path: 'sent',
+                lazy: { ErrorBoundary: ownPage('OwnProblem') },
+                children: [
+                  {
+                    index: true,
+                    loader: ({ request }) => getOwnSubmissions(request),
+                    lazy: { Component: ownPage('OwnSubmissions') },
+                  },
+                  {
+                    path: ':number',
+                    loader: ({ params, request }) => getOwnSubmission(params.number!, request),
+                    lazy: { Component: ownPage('OwnSubmissionPage') },
                   },
                 ],
               },

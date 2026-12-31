@@ -1,0 +1,104 @@
+import { expect, type Page, test } from '@playwright/test'
+import { expectAccessible } from './accessible.ts'
+import { emailTo } from './mailbox.ts'
+import { askForAccount, choose, openAsMarcos, openSettings, send } from './settings.ts'
+import { openAs, writeAccount } from './sign-in.ts'
+
+const row = (page: Page, name: string) => page.getByRole('row').filter({ hasText: name })
+
+test('who has answered with its account reads it another day, and prints it', async ({ page, browser }) => {
+  const { slug, title } = await openSettings(page)
+  await askForAccount(page)
+  await choose(page, 'Enviar una copia por correo')
+  const other = await openAsMarcos(browser, slug)
+  await other.getByLabel('Aula').fill('La del fondo')
+  await send(other)
+  const number = (await other.locator('.receipt__number').textContent())!
+  await other.getByRole('link', { name: 'Mis envíos' }).click()
+  await expect(other).toHaveURL(`/sent/${number}`)
+  await other.getByRole('link', { name: 'Mis envíos', exact: true }).last().click()
+
+  await expect(other).toHaveURL('/sent')
+  await expect(other.getByRole('heading', { level: 1 })).toContainText('Mis envíos')
+  await expect(other.getByText('Las respuestas anónimas no salen aquí')).toBeVisible()
+  await expect(row(other, title)).toContainText(number)
+  await expectAccessible(other)
+  await other.getByRole('link', { name: `Ver ${title}, ${number}` }).focus()
+  await other.keyboard.press('Enter')
+  await expect(other).toHaveURL(`/sent/${number}`)
+  await expect(other.getByRole('heading', { level: 1 })).toHaveText(title)
+  await expect(other.getByText('La del fondo')).toBeVisible()
+  await expectAccessible(other)
+  await other.emulateMedia({ media: 'print' })
+  await expect(other.getByText('La del fondo')).toBeVisible()
+  await expect(other.getByRole('button', { name: 'Imprimir' })).toBeHidden()
+
+  const { Text } = await emailTo('marcos@example.org', title)
+  expect(Text).toContain(`/sent/${number}`)
+  // Not even who manages the form reads it from here.
+  await page.goto(`/sent/${number}`)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('No hay ningún envío tuyo con ese número')
+  await expectAccessible(page)
+  await page.getByRole('link', { name: 'Ver mis envíos' }).click()
+  await expect(page).toHaveURL('/sent')
+})
+
+test('who has already answered goes from the form to its answer, without signing in first', async ({
+  page,
+  browser,
+}) => {
+  const { slug, title } = await openSettings(page)
+  await askForAccount(page)
+  await choose(page, 'Una respuesta por persona')
+  const other = await openAsMarcos(browser, slug)
+  await other.getByLabel('Aula').fill('La del fondo')
+  await send(other)
+  const number = (await other.locator('.receipt__number').textContent())!
+
+  await other.goto(`/${slug}`)
+  await expect(other.getByText(/^Enviaste tu respuesta a las? .*, y sólo se puede una vez\.$/)).toBeVisible()
+  await expectAccessible(other)
+  await other.getByRole('link', { name: 'Ver mi respuesta' }).click()
+  await expect(other.getByText('La del fondo')).toBeVisible()
+
+  const later = await (await browser.newContext()).newPage()
+  await openAs(later, 'marcos', `/sent/${number}`)
+  await expect(later.getByRole('heading', { level: 1 })).toHaveText(title)
+})
+
+test('what is anonymous is not there, and nothing leads to it', async ({ page, browser }) => {
+  const { slug, title } = await openSettings(page)
+  await askForAccount(page)
+  await choose(page, 'Una respuesta por persona')
+  await choose(page, 'Respuestas anónimas')
+  const other = await openAsMarcos(browser, slug)
+  await other.getByLabel('Aula').fill('La del fondo')
+  await send(other)
+  await expect(other.getByRole('heading', { name: 'Hemos recibido tu respuesta' })).toBeVisible()
+  await expect(other.getByRole('link', { name: 'Mis envíos' })).toHaveCount(0)
+  await other.goto(`/${slug}`)
+  await expect(other.getByText('ya tenemos la tuya')).toBeVisible()
+  await expect(other.getByRole('link', { name: 'Ver mi respuesta' })).toHaveCount(0)
+  await other.goto('/sent')
+  await expect(other.getByRole('heading', { level: 1 })).toContainText('Mis envíos')
+  await expect(row(other, title)).toHaveCount(0)
+})
+
+test('who only answers has only that page, and reads what there will be in it', async ({ page }) => {
+  await page.route('/api/session', async (route) => {
+    const response = await route.fetch()
+    const json = response.ok() ? { ...(await response.json()), managesForms: false } : undefined
+    await route.fulfill({ response, ...(json && { json }) })
+  })
+  await page.route('/api/submissions', async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({ response, ...(response.ok() && { json: { submissions: [] } }) })
+  })
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Lo tienes en Mis envíos' }).click()
+  await writeAccount(page, 'marcos')
+  await expect(page).toHaveURL('/sent')
+  await expect(page.getByText('Todavía no has enviado nada')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Mis formularios' })).toHaveCount(0)
+  await expectAccessible(page)
+})

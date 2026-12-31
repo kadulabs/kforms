@@ -34,11 +34,11 @@ async function take(database: Database): Promise<Taken | undefined> {
 
 /** Send what people have answered to who has answered it. If the server does not accept one, it stops there. */
 export async function sendCopies(sender: Sender): Promise<void> {
-  const { database, email, institution, timeZone } = sender
+  const { database, email, institution, publicUrl, timeZone } = sender
   const taken = await take(database)
   if (!taken) return
   const { id, to, ...copy } = taken
-  await email.send({ to, ...copyOf(copy, institution, timeZone) })
+  await email.send({ to, ...copyOf(copy, institution, publicUrl, timeZone) })
   await database.query('delete from copies where submission_id = $1', [id])
   return sendCopies(sender)
 }

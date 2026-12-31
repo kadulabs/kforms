@@ -1,5 +1,6 @@
 import type {
   Allowlist,
+  AnsweredForm,
   Draft,
   FormAddress,
   FormList,
@@ -12,6 +13,7 @@ import type {
   MemberSettings,
   NewAllowed,
   Next,
+  OwnSubmissionList,
   PublishedForm,
   Receipt,
   RefusedForm,
@@ -88,6 +90,11 @@ export const signInAddress = (page: string) => {
 export const getSession = (request: Request) => getSignedIn<Session>('/api/session', request)
 export const getManagedForms = (request: Request) =>
   getSignedIn<ManagedFormList>('/api/manage/forms', request)
+
+export const getOwnSubmissions = (request: Request) =>
+  getSignedIn<OwnSubmissionList>('/api/submissions', request)
+export const getOwnSubmission = (number: string, request: Request) =>
+  getSignedIn<AnsweredForm>(`/api/submissions/${encodeURIComponent(number)}`, request)
 
 const addressOf = (slug: string) => `/api/manage/forms/${encodeURIComponent(slug)}`
 export const getManagedForm = (slug: string, request: Request) =>

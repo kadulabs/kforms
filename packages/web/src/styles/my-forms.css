@@ -95,6 +95,21 @@
   }
 }
 
+/* What somebody has sent: the same table, with less in it. */
+.forms--sent {
+  grid-template-columns: minmax(14rem, 1fr) repeat(3, auto);
+}
+.forms__number {
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.list-note {
+  margin-block-start: 0.5rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  text-wrap: pretty;
+}
+
 @media (max-width: 59.99em) {
   .forms {
     display: block;

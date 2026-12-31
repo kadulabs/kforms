@@ -43,7 +43,8 @@ A nadie le llega un aviso al añadirlo: díselo tú. Y si tú también tienes qu
 
 ### Una respuesta por persona
 
-Sólo se puede elegir si pides la cuenta. Quien ya ha respondido y vuelve a la dirección lee que ya tenemos su respuesta.
+Sólo se puede elegir si pides la cuenta. Quien ya ha respondido y vuelve a la dirección lee que ya tenemos su respuesta y,
+si no era anónima, puede [volver a leerla](answering.md#volver-a-leer-lo-que-enviaste).
 
 Si lo marcas cuando ya han llegado respuestas, quienes las enviaron con su nombre tampoco pueden repetir. Las anónimas no se pueden contar: en
 esas, vale desde que lo marcas.
@@ -106,7 +107,8 @@ decir otra cosa, como cuándo es la próxima convocatoria.
 ## Al terminar
 
 Quien envía el formulario lee «Hemos recibido tu respuesta», con un número y la fecha. Si imprime esa página, o la guarda en PDF, sale también todo lo que ha
-respondido. Al salir de ella ya no está en el navegador, por si es un ordenador que usan más personas.
+respondido. Al salir de ella ya no está en el navegador, por si es un ordenador que usan más personas. Quien ha respondido con su cuenta lo tiene además en
+[Mis envíos](answering.md#volver-a-leer-lo-que-enviaste), si no era anónimo.
 
 ![La página de después de enviar, con el mensaje de quien pregunta, el número y la fecha](../images/sent.png)
 

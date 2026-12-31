@@ -60,3 +60,13 @@ Quien creó un formulario debe (MUST) poder ir a editarlo desde la lista. En los
 - **GIVEN** una persona que ha creado un formulario y puede ver las respuestas de otro
 - **WHEN** abre «Mis formularios»
 - **THEN** sólo el suyo se puede editar
+
+### Requirement: Cada persona ve sus páginas
+
+A quien no puede crear formularios ni ver las respuestas de ninguno no se le debe (MUST NOT) ofrecer **Mis formularios** entre sus páginas.
+
+#### Scenario: Alguien que sólo responde
+
+- **GIVEN** alguien sin permiso para crear formularios, con quien no se ha compartido ninguno
+- **WHEN** entra en **Mis envíos**
+- **THEN** esa es la única página que se le ofrece

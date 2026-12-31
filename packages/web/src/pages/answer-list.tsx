@@ -2,15 +2,24 @@ import { type Answers, answerLines, type Form, type Page, questionsOf } from '@k
 import { messages } from '../messages.ts'
 
 /** All the answers of a form, with a block for each page. */
-export const AnswerPages = ({ form, answers }: { form: Pick<Form, 'pages'>; answers: Answers }) =>
-  form.pages.map((page) => (
+export function AnswerPages({ form, answers, level = 3 }: AnswerPagesProps) {
+  const Heading = `h${level}` as const
+  return form.pages.map((page) => (
     <section key={page.id} className="block" aria-labelledby={`page-${page.id}`}>
-      <h3 className="block__title" id={`page-${page.id}`}>
+      <Heading className="block__title" id={`page-${page.id}`}>
         {page.title.trim() || messages.fill.questions}
-      </h3>
+      </Heading>
       <AnswerList page={page} answers={answers} />
     </section>
   ))
+}
+
+interface AnswerPagesProps {
+  form: Pick<Form, 'pages'>
+  answers: Answers
+  /** Of its headings. */
+  level?: 2 | 3
+}
 
 /** The questions of a page, each one with what was answered. */
 export function AnswerList({ page, answers }: { page: Page; answers: Answers }) {

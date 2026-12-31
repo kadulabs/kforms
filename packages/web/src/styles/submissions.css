@@ -310,6 +310,32 @@
   white-space: nowrap;
 }
 
+/* One's own: which form it is, with what can be done; under it, its number and its date. */
+.submission-head--own {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.submission-head--own h1 {
+  font-size: var(--size-title);
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+}
+.submission-head--own p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+.submission-head__actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: end;
+}
+.submission-head__number {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+}
+
 @media (pointer: coarse) {
   .back {
     min-block-size: var(--control);
@@ -318,6 +344,17 @@
 @media (max-width: 59.99em) {
   .submission-head > p {
     order: 1;
+  }
+  .submission-head--own {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .submission-head--own p {
+    order: 0;
+  }
+  .submission-head__actions {
+    order: 1;
+    justify-content: start;
+    margin-block: 0.25rem;
   }
   .submission-head__move {
     flex: 0 0 100%;
@@ -340,6 +377,7 @@
   .form-bar .state,
   .back,
   .submission-head > .button,
+  .submission-head__actions,
   .submission-head__move {
     display: none;
   }

@@ -26,6 +26,9 @@ export const Receipt = Type.Object({
   submittedAt: Type.String({ format: 'date-time' }),
   message: Type.Optional(Type.String({ description: 'What the owner of the form says to who has answered' })),
   offersAnother: Type.Boolean({ description: 'Whether to offer to send another one' }),
+  isNamed: Type.Boolean({
+    description: 'Whether it has the name of who has sent it, that can read it again',
+  }),
   copyTo: Type.Optional(
     Type.String({ description: 'The address where a copy is going to arrive, if there is one' }),
   ),

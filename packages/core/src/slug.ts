@@ -1,7 +1,7 @@
 import { unnamed } from './messages.ts'
 
 /** The first part of the addresses of the application. `manage` is for the pages of who creates forms, and `new` is one of them. */
-const reserved = new Set(['api', 'assets', 'auth', 'brand', 'healthz', 'mail', 'manage', 'new'])
+const reserved = new Set(['api', 'assets', 'auth', 'brand', 'healthz', 'mail', 'manage', 'new', 'sent'])
 
 /** The address of a form: what goes after the name of the server. */
 export const isSlug = (value: string) =>

@@ -2,6 +2,7 @@ import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebo
 import { ApiError, Next, Session } from '@kforms/api'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
+import { hasForms } from '../forms.ts'
 import type { Identity, PendingSignIn } from '../identity.ts'
 import { closeSession, openSession, sessionLength } from '../sessions.ts'
 import { cookiesOf, personOf } from './access.ts'
@@ -37,7 +38,10 @@ export const sessionRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.get(
     '/api/session',
     { config: { access: 'signed-in' }, schema: { response: { 200: Session, 401: ApiError } } },
-    (request) => ({ person: personOf(request) }),
+    async (request) => {
+      const person = personOf(request)
+      return { person, managesForms: person.mayCreateForms || (await hasForms(database, person.id)) }
+    },
   )
 
   app.get(

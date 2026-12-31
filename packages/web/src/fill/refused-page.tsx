@@ -1,7 +1,9 @@
 import type { RefusedForm } from '@kforms/api'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import { signInAddress } from '../api.ts'
 import { messages } from '../messages.ts'
+import { atTime } from '../when.ts'
 import { ChangeAccount } from './change-account.tsx'
 import { Deadline, FormCard } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
@@ -39,7 +41,7 @@ function whatToSay(form: RefusedForm): {
   detail: ReactNode
   action?: ReactNode
 } {
-  const { slug, reason, isAnonymous, account, contact, message } = form
+  const { slug, reason, own, isAnonymous, account, contact, message } = form
   if (reason === 'not_signed_in')
     return {
       title: text.signIn.title,
@@ -50,7 +52,7 @@ function whatToSay(form: RefusedForm): {
         </a>
       ),
     }
-  if (reason === 'already_answered') return text.already
+  if (reason === 'already_answered') return own ? alreadyOwn(own) : text.already
   if (reason === 'not_open_yet') return { title: text.notYet.title, detail: <Term {...form} /> }
   const { title, detail, askContact } = text.closed
   const hasContact = Boolean(contact?.trim())
@@ -66,6 +68,16 @@ function whatToSay(form: RefusedForm): {
     }
   return { title, detail: message ?? (hasContact ? askContact : detail) }
 }
+
+const alreadyOwn = ({ number, submittedAt }: NonNullable<RefusedForm['own']>) => ({
+  title: text.already.title,
+  detail: text.already.detailWhen(atTime(new Date(submittedAt))),
+  action: (
+    <Link className="button button--primary" to={`/sent/${number}`}>
+      {text.already.action}
+    </Link>
+  ),
+})
 
 function Term({ opensAt, closesAt }: RefusedForm) {
   return (

@@ -17,11 +17,12 @@ import { Problem } from '../pages/problem.tsx'
 const text = messages.manage
 
 /** Who has signed in. */
-export const usePerson = () => (useRouteLoaderData('session') as Session).person
+const useSession = () => useRouteLoaderData('session') as Session
+export const usePerson = () => useSession().person
 
-/** What is around the pages of who manages the forms. */
-export function ManageLayout() {
-  const { name } = usePerson()
+/** What is around the pages of who has signed in. */
+export function SignedInLayout() {
+  const { person, managesForms } = useSession()
   const [isLeaving, setIsLeaving] = useState(false)
   const leave = async () => {
     setIsLeaving(true)
@@ -34,12 +35,17 @@ export function ManageLayout() {
           <Identity />
         </Link>
         <nav className="tabs" aria-label={text.navigation}>
-          <NavLink to="/manage" end>
-            {text.myForms}
+          {managesForms && (
+            <NavLink to="/manage" end>
+              {text.myForms}
+            </NavLink>
+          )}
+          <NavLink to="/sent" end>
+            {messages.own.title}
           </NavLink>
         </nav>
         <div className="app-bar__person">
-          <span>{name}</span>
+          <span>{person.name}</span>
           <button
             type="button"
             className="link-button"

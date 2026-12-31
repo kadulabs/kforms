@@ -8,7 +8,10 @@ export const Person = Type.Object({
 })
 export type Person = Static<typeof Person>
 
-export const Session = Type.Object({ person: Person })
+export const Session = Type.Object({
+  person: Person,
+  managesForms: Type.Boolean({ description: 'It can create forms, or see what others have received' }),
+})
 export type Session = Static<typeof Session>
 
 /** Where the browser has to go. */

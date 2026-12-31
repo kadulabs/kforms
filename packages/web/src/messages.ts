@@ -13,6 +13,8 @@ export const messages = {
       'Aquí encontrarás los formularios y trámites de la universidad, para rellenarlos desde el móvil o el ordenador.',
     manage: '¿Creas o gestionas formularios?',
     goToManage: 'Entra en Mis formularios',
+    own: '¿Has respondido con tu cuenta?',
+    goToOwn: 'Lo tienes en Mis envíos',
     empty: {
       title: 'Aquí todavía no hay formularios',
       detail: 'Si te han dado la dirección de uno, ábrela tal como te la han dado.',
@@ -123,11 +125,29 @@ export const messages = {
     note: 'Guarda este número o imprime esta página. Te hará falta si preguntas por tu respuesta.',
     noteWithAnswers: 'Guarda este número, o imprime esta página con todo lo que has respondido.',
     copy: (email: string) => `Te enviamos una copia a ${email}.`,
+    own: { start: 'La tienes en', end: 'para leerla cuando quieras.' },
     another: 'Enviar otra respuesta',
     print: 'Imprimir',
     goHome: 'Ir al inicio',
     /** Only when it was a trial. */
     again: 'Volver a empezar',
+  },
+  own: {
+    title: 'Mis envíos',
+    columns: { form: 'Formulario', number: 'Número', when: 'Enviado', actions: 'Qué puedes hacer' },
+    sent: 'Enviado: ',
+    see: 'Ver',
+    seeWhat: (title: string, number: string) => `Ver ${title}, ${number}`,
+    note: 'Las respuestas anónimas no salen aquí: no se guarda cuál es la tuya.',
+    empty: {
+      title: 'Todavía no has enviado nada',
+      detail: 'Aquí estará lo que envíes después de entrar con tu cuenta, menos lo anónimo.',
+    },
+    notFound: {
+      title: 'No hay ningún envío tuyo con ese número',
+      detail: 'Puede que esté mal escrito, o que lo enviaras con otra cuenta.',
+      goBack: 'Ver mis envíos',
+    },
   },
   manage: {
     navigation: 'Principal',
@@ -303,6 +323,8 @@ export const messages = {
     already: {
       title: 'Ya has respondido',
       detail: 'Sólo se admite una respuesta por persona, y ya tenemos la tuya.',
+      detailWhen: (when: string) => `Enviaste tu respuesta ${when}, y sólo se puede una vez.`,
+      action: 'Ver mi respuesta',
     },
   },
   preview: {

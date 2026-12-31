@@ -86,6 +86,7 @@ describe('what is said after sending', () => {
       number: expect.any(String),
       submittedAt: expect.any(String),
       offersAnother: false,
+      isNamed: false,
     })
   })
 
@@ -133,6 +134,9 @@ Trae agua.
 Número: ${number}
 Fecha y hora: 29 de enero de 2027 a las 14:05
 Contacto: salidas@example.org
+
+Para volver a leerla, entra en:
+https://forms.example.org/sent/${number}
 
 Esto es lo que has respondido:
 

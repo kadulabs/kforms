@@ -116,6 +116,15 @@ export async function findMembership(
   return rows[0]
 }
 
+/** Whether there is any that somebody has created or can see. */
+export async function hasForms(database: Database, personId: string): Promise<boolean> {
+  const { rowCount } = await database.query(
+    `select from form_members join forms on forms.id = form_id where user_id = $1 and ${isKnown} limit 1`,
+    [personId],
+  )
+  return rowCount === 1
+}
+
 /** The ones that somebody has created or can see, or only one. First, the ones that have changed or received something later. */
 export async function listFormsOf(
   database: Database,
