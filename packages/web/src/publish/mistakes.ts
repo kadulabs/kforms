@@ -57,6 +57,13 @@ export const toCorrect = (form: Form): ToCorrect[] =>
         part: (question ?? block ?? page).id,
         ...ofBranch(rest, question),
       }
+    if (page && code === 'no-image-text')
+      return {
+        what: text.noImageText,
+        where: whereInPage(form, page, block, question),
+        part: (question ?? block ?? page).id,
+        field: ids.imageText,
+      }
     if (question) return ofQuestion(mistake, question, page!, rest)
     const field = fields[rest]
     if (page)

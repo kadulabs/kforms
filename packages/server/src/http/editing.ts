@@ -14,6 +14,7 @@ import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { changeAddress, createForm, readDraft, saveDraft } from '../editing.ts'
 import type { Attachments } from '../files.ts'
+import { hasImages } from '../images.ts'
 import { publishDraft, readPublished } from '../publishing.ts'
 import { formOf, personOf } from './access.ts'
 
@@ -42,6 +43,7 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
     async (request, reply) => {
       const read = readForm(request.body.form)
       if (!('form' in read)) return reply.code(422).send({ error: 'invalid_form' })
+      if (!(await hasImages(database, read.form))) return reply.code(422).send({ error: 'missing_image' })
       const slug = await createForm(database, read.form, personOf(request).id)
       return reply.code(201).send({ slug })
     },
@@ -74,6 +76,7 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
     async (request, reply) => {
       const read = readForm(request.body.form)
       if (!('form' in read)) return reply.code(422).send({ error: 'invalid_form' })
+      if (!(await hasImages(database, read.form))) return reply.code(422).send({ error: 'missing_image' })
       const saved = await saveDraft(database, formOf(request), read.form, request.body.revision)
       if (!saved) return reply.code(409).send({ error: 'changed_elsewhere' })
       return reply.send({ revision: saved.revision, savedAt: saved.savedAt.toISOString() })

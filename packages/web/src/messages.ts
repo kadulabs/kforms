@@ -179,6 +179,7 @@ export const messages = {
       rows: 'Filas',
       inEachRow: 'Opciones para cada fila',
       toOrder: 'Para poner en orden',
+      image: 'Imagen',
       levels: (first: number, last: number) => `Del ${first} al ${last}`,
     },
   },
@@ -570,6 +571,7 @@ export const messages = {
       block: (title: string) => `bloque «${title}»`,
       ofForm: { title: 'No tiene título', empty: 'No tiene ninguna pregunta' },
       ofPage: { title: 'Le falta el título', empty: 'No tiene ninguna pregunta' },
+      noImageText: 'No dice qué se ve en su imagen',
       ofBranches: {
         'no-source': 'Depende de una pregunta que ya no existe',
         'source-not-before': 'Depende de una pregunta que está después',
@@ -611,6 +613,7 @@ export const messages = {
       required: 'ahora es obligatoria',
       notRequired: 'ya no es obligatoria',
       help: 'cambia su ayuda',
+      image: 'cambia su imagen',
       rest: 'cambia lo que se puede responder',
       branches: 'cambia cuándo aparece o a dónde lleva',
       options: {
@@ -653,8 +656,9 @@ export const messages = {
     file: {
       title: 'La definición, en un fichero',
       detail:
-        'Las páginas y las preguntas, sin respuestas. Sirve para guardarla o para crear otro formulario.',
+        'Las páginas y las preguntas, con sus imágenes y sin respuestas. Sirve para guardarla o para crear otro formulario.',
       download: 'Descargar la definición',
+      failed: 'No se ha podido descargar. Comprueba tu conexión y vuelve a intentarlo.',
     },
   },
   settings: {
@@ -788,6 +792,7 @@ export const messages = {
       notJson: 'Ese fichero no es la definición de un formulario, o le falta un trozo.',
       other: 'Ese fichero no es la definición de un formulario.',
       wrong: 'Esa definición tiene algo mal escrito.',
+      image: 'Una de sus imágenes no se puede abrir, o pesa más de 5 MB.',
       more: (total: number) => (total === 1 ? 'Y una cosa más.' : `Y ${total} cosas más.`),
     },
     notAllowed: {
@@ -929,6 +934,37 @@ export const messages = {
       description: 'Descripción',
       where: 'Está en',
       pageNumber: (number: number, title: string) => `${number}. ${title}`,
+      image: {
+        title: 'Imagen',
+        add: 'Añadir imagen',
+        change: 'Cambiar',
+        remove: 'Quitar',
+        cancel: 'Cancelar',
+        addIt: 'Añadir una imagen',
+        changeIt: 'Cambiar la imagen',
+        addTo: (option: string) => `Añadir una imagen a «${option}»`,
+        ofOption: (option: string) => `Imagen de «${option}»`,
+        sending: (percentage: number) => `Subiendo, ${percentage} %`,
+        sendingWhat: (name: string) => `Subiendo «${name}»`,
+        measures: (width: number, height: number) => `${width} × ${height}`,
+        pixels: 'píxeles',
+        alt: 'Qué se ve',
+        altHelp: 'Se le lee en voz alta a quien no puede verla.',
+        optionAltHelp: (option: string) =>
+          `Se lee después de «${option}». Vacío si no añade nada a ese nombre.`,
+        decorative: 'Es sólo un adorno',
+        decorativeHelp: 'No hace falta verla para responder',
+        size: 'Tamaño',
+        small: 'Pequeña',
+        wide: 'A lo ancho',
+        problems: {
+          other: 'Aquí sólo valen imágenes JPG, PNG y WebP.',
+          broken: 'Esa imagen no se puede abrir. Puede que le falte un trozo.',
+          heavy: 'Pesa demasiado. Prueba con otra más pequeña.',
+          tooMany: 'Has subido muchas en poco tiempo. Espera unos minutos.',
+          failed: 'No se ha podido subir. Comprueba tu conexión y vuelve a intentarlo.',
+        },
+      },
       form: {
         address: 'Dirección',
         addressHelp: (host: string) => `Lo que va detrás de ${host}/`,

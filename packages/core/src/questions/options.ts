@@ -1,5 +1,6 @@
 import { type Static, Type } from 'typebox'
 import { Id, newId } from './id.ts'
+import { OptionImage } from './image.ts'
 import { cleanText, lengthOf } from './text.ts'
 import { Label, type Mistake, type Outcome, type Reading } from './type.ts'
 
@@ -8,6 +9,8 @@ export const Option = Type.Object(
     id: Id,
     label: Label,
     description: Type.Optional(Label),
+    /** In a list that is closed until somebody opens it, it is not seen. */
+    image: Type.Optional(OptionImage),
     /** «Other»: who chooses it has to write which one. */
     asksWhich: Type.Optional(Type.Boolean()),
     /** «None of the above» or «all of the above»: it cannot be chosen with another one. */

@@ -1,12 +1,12 @@
 import type { ManagedForm, ManagedFormList } from '@kforms/api'
-import { type Form, newForm } from '@kforms/core'
+import { type Form, type ImageContents, newForm } from '@kforms/core'
 import { type FormEvent, useRef, useState } from 'react'
 import { Link, useLoaderData, useNavigate } from 'react-router'
 import { createForm, getDraftAgain } from '../api.ts'
 import { described, OptionText, Property } from '../edit/fields.tsx'
 import { messages } from '../messages.ts'
 import { MessagePage, useInstitution } from '../pages/parts.tsx'
-import { readFile } from '../publish/definition-file.ts'
+import { readFile, sendImages } from '../publish/definition-file.ts'
 import { usePerson } from './layout.tsx'
 
 const text = messages.newForm
@@ -39,7 +39,7 @@ function Creation({ own }: { own: ManagedForm[] }) {
   const starts = (['blank', 'copy', 'file'] as const).filter((each) => each !== 'copy' || own.length > 0)
 
   /** The one that is chosen, without its title. */
-  const readStart = async (): Promise<{ form: Form } | { problem: string }> => {
+  const readStart = async (): Promise<{ form: Form; images?: ImageContents } | { problem: string }> => {
     if (start === 'copy') return getDraftAgain(original.current!.value)
     if (start === 'blank') return { form: newForm('') }
     const chosen = file.current!.files?.[0]
@@ -61,6 +61,8 @@ function Creation({ own }: { own: ManagedForm[] }) {
     try {
       const read = await readStart()
       if ('problem' in read) return refuse(start, read.problem)
+      const wrong = read.images && (await sendImages(read.images))
+      if (wrong) return refuse(start, wrong)
       const { slug } = await createForm({ ...read.form, title: written })
       // To go back does not come here, where it would be created again.
       await navigate(`/manage/${slug}/edit`, { replace: true })

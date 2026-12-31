@@ -7,6 +7,7 @@ export const ids = {
   /** The one that is written first. */
   firstProperty: 'property-first',
   condition: 'condition',
+  imageText: 'image-alt',
   end: 'end',
   jump: (answer: string) => `jump-${answer}`,
   row: (row: string) => `edited-row-${row}`,

@@ -4,6 +4,10 @@ import { shapeOf } from '../src/fill/width.ts'
 
 const options = (total: number, length: number) =>
   Array.from({ length: total }, (_, index) => ({ id: `o${index}`, label: 'x'.repeat(length) }))
+const image = { sha256: 'a'.repeat(64), width: 800, height: 600, alt: 'Un plano' }
+/** The last one has none. */
+const withImages = (total: number) =>
+  options(total, 10).map((option, index) => (index < total - 1 ? { ...option, image } : option))
 const label = 'Mostrador'
 const date = (title: number, help?: number) =>
   shapeOf({
@@ -31,6 +35,12 @@ test.each<[string, Omit<Question, 'id'>, string, string?]>([
   ['long options', { type: 'choice', label, options: options(2, 51) }, 'full', 'long'],
   ['a scale by rows', { type: 'matrix', label, rows: options(3, 20), options: options(5, 10) }, 'full'],
   ['a file', { type: 'file', label }, 'half'],
+  ['two images to choose from', { type: 'choice', label, options: withImages(2) }, 'half', 'images'],
+  ['three images', { type: 'choices', label, options: withImages(3) }, 'wide', 'images'],
+  ['four images', { type: 'choice', label, options: withImages(4) }, 'full', 'images'],
+  ['images that are not seen', { type: 'choice', label, dropdown: true, options: withImages(4) }, 'quarter'],
+  ['yes or no with an image', { type: 'yes-no', label, image }, 'half'],
+  ['a wide image', { type: 'date', label, image: { ...image, wide: true } }, 'full'],
   ['something to put in order', { type: 'ranking', label, options: options(4, 20) }, 'half'],
 ])('%s', (_, question, width, size) => {
   expect(shapeOf({ id: 'one', ...question } as Question)).toEqual({

@@ -122,11 +122,16 @@ export async function findMembership(
   return rows[0]
 }
 
-/** Whether there is any that somebody has created or can see. */
-export async function hasForms(database: Database, personId: string): Promise<boolean> {
+/** Whether there is any that somebody has created, or also that can see. */
+export async function hasForms(
+  database: Database,
+  personId: string,
+  { onlyOwn = false } = {},
+): Promise<boolean> {
   const { rowCount } = await database.query(
-    `select from form_members join forms on forms.id = form_id where user_id = $1 and ${isKnown} limit 1`,
-    [personId],
+    `select from form_members join forms on forms.id = form_id where user_id = $1 and ${isKnown}
+      and (not $2 or role = 'owner') limit 1`,
+    [personId, onlyOwn],
   )
   return rowCount === 1
 }

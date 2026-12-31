@@ -115,6 +115,7 @@ const values: Record<string, string> = {
   max: 'una fecha, como 2027-03-15',
   goTo: 'el identificador de una página, o «#end»',
   kinds: `uno de estos: ${fileKinds.join(', ')}`,
+  sha256: 'la huella SHA-256 de una imagen: 64 cifras y letras de la «a» a la «f»',
 }
 
 const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> = {
@@ -147,6 +148,8 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'target-not-after': (detail) => `la página «${detail}» no va después.`,
   'two-deciders': (detail) => `en su página ya decide «${detail}» a dónde se va.`,
   unreachable: () => 'nadie puede llegar a esta página.',
+  'no-image-text': () => 'falta decir qué se ve, o que es sólo un adorno.',
+  'no-image-file': () => 'el fichero no trae esa imagen, o no es un JPG, un PNG o un WebP.',
 }
 
 /** What is said to the person who writes the form. */

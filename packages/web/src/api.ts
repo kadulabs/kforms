@@ -9,6 +9,7 @@ import type {
   FormList,
   FormSettings,
   Installation,
+  KeptImage,
   ManagedForm,
   ManagedFormList,
   ManagedSubmission,
@@ -210,14 +211,15 @@ export const filesReceived = (slug: string, number: string) =>
 /** A file can take a long time, but not without anything moving. */
 const longestSilence = 90_000
 
+interface SendOptions {
+  /** From 0 to 1. */
+  onProgress: (part: number) => void
+  signal: AbortSignal
+}
+
 /** `fetch` does not say how much has already gone. It fails if there is no answer. */
-export const sendFile = (
-  address: string,
-  query: Record<string, string>,
-  file: File,
-  { onProgress, signal }: { onProgress: (part: number) => void; signal: AbortSignal },
-) =>
-  new Promise<ArrivedFile | Refusal>((resolve, reject) => {
+const sendContent = <Arrived>(address: string, content: Blob, { onProgress, signal }: SendOptions) =>
+  new Promise<Arrived | Refusal>((resolve, reject) => {
     const request = new XMLHttpRequest()
     const stop = () => request.abort()
     let silence: ReturnType<typeof setTimeout> | undefined
@@ -235,15 +237,27 @@ export const sendFile = (
       signal.removeEventListener('abort', stop)
       const { status, response } = request
       if (status === 0) reject(new Error('There was no answer.'))
-      else if (status === 201 && response) resolve(response as ArrivedFile)
+      else if (status === 201 && response) resolve(response as Arrived)
       else resolve({ status, error: (response as { error?: string } | null)?.error })
     })
-    request.open('POST', `${address}?${new URLSearchParams({ ...query, name: file.name })}`)
+    request.open('POST', address)
     request.setRequestHeader('content-type', 'application/octet-stream')
     request.responseType = 'json'
     listen()
-    request.send(file)
+    request.send(content)
   })
+
+export const sendFile = (address: string, query: Record<string, string>, file: File, options: SendOptions) =>
+  sendContent<ArrivedFile>(`${address}?${new URLSearchParams({ ...query, name: file.name })}`, file, options)
+
+/** The one of a form. Then the form only says which one it is. */
+export const sendImage = (image: Blob, options: SendOptions) =>
+  sendContent<KeptImage>('/api/manage/images', image, options)
+export const getImage = async (sha256: string): Promise<Blob> => {
+  const response = await fetch(`/api/images/${sha256}`, { signal: AbortSignal.timeout(longestWait) })
+  if (!response.ok) throw data(null, { status: response.status })
+  return response.blob()
+}
 
 /** Nobody waits for it: if it does not arrive, the file goes by itself some days later. */
 export const forgetFile = (id: string): void =>

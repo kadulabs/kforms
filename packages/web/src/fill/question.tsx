@@ -1,9 +1,19 @@
-import { type AnswerProblem, lengthOf, type Option, problemText, type Question, scaleOf } from '@kforms/core'
+import {
+  type AnswerProblem,
+  lengthOf,
+  type Option,
+  type OptionImage,
+  problemText,
+  type Question,
+  scaleOf,
+} from '@kforms/core'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { altOf } from './alt.ts'
 import { Files } from './files.tsx'
 import { Levels } from './levels.tsx'
 import { Matrix } from './matrix.tsx'
+import { OptionPicture, Picture } from './picture.tsx'
 import { Ranking } from './ranking.tsx'
 import { isClearable, isGroup, type OptionSize, shapeOf } from './width.ts'
 
@@ -40,8 +50,13 @@ export function QuestionField(props: Props) {
   // What is wrong is said in its line.
   const isInAFile = question.type === 'file' && problem?.code === 'wrong-kind'
   const describedBy =
-    [question.help && `${id}-help`, problem && !isInAFile && `${id}-error`].filter(Boolean).join(' ') ||
-    undefined
+    [
+      question.help && `${id}-help`,
+      question.image && altOf(question.image) && `${id}-image`,
+      problem && !isInAFile && `${id}-error`,
+    ]
+      .filter(Boolean)
+      .join(' ') || undefined
   const classes = [
     'question',
     `question--${width}`,
@@ -99,6 +114,7 @@ export function QuestionField(props: Props) {
         </p>
       )}
       <div className="question__field">
+        {question.image && <Picture image={question.image} id={`${id}-image`} />}
         {scale ? (
           <Levels scale={scale} id={id} value={value} onChange={onChange} />
         ) : question.type === 'matrix' ? (
@@ -272,6 +288,7 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
             id={index === 0 ? id : `${id}-${option.id}`}
             label={option.label}
             description={option.description}
+            image={size === 'images' ? (option.image ?? null) : undefined}
             checked={chosen?.option === option.id}
             onChange={() => onChange({ option: option.id })}
           />
@@ -301,6 +318,7 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
           id={index === 0 ? id : `${id}-${option.id}`}
           label={option.label}
           description={option.description}
+          image={size === 'images' ? (option.image ?? null) : undefined}
           isAlone={alone.has(option.id)}
           checked={chosen.some((each) => each.option === option.id)}
           onChange={(checked) => change(option.id, checked ? { option: option.id } : undefined)}
@@ -323,6 +341,7 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
 export function Mark({
   label,
   description,
+  image,
   isAlone = false,
   onChange,
   ...input
@@ -332,13 +351,15 @@ export function Mark({
   id: string
   label: string
   description?: string | undefined
+  /** `null` if it has none, but the others do. */
+  image?: OptionImage | null | undefined
   /** The others are no longer checked when it is. */
   isAlone?: boolean
   checked: boolean
   onChange: (checked: boolean) => void
 }) {
   return (
-    <label className="option">
+    <label className={image === undefined ? 'option' : 'option option--image'}>
       <input {...input} className="option__mark" onChange={({ target }) => onChange(target.checked)} />
       <span className="option__text">
         <span className="option__name" data-name={label}>
@@ -347,6 +368,8 @@ export function Mark({
         {description && <span className="option__description">{description}</span>}
         {isAlone && <span className="visually-hidden">{text.alone}</span>}
       </span>
+      {/* It is seen first, and read after the name. */}
+      {image !== undefined && <OptionPicture image={image ?? undefined} />}
     </label>
   )
 }

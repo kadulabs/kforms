@@ -26,6 +26,8 @@ export type Action =
   | { type: 'select'; part: string | undefined }
   /** Without `select`, what was selected still is. */
   | { type: 'change'; form: Form; select?: string; field?: string | undefined }
+  /** With what comes later, when the form can already be another one. */
+  | { type: 'update'; next: (form: Form) => Form }
   | { type: 'undo' }
   | { type: 'redo' }
 
@@ -52,6 +54,8 @@ export function edit(state: Editing, action: Action): Editing {
       const steps = [...(isSameStep ? done.slice(0, -1) : done), step].slice(-longest)
       return { ...at(state, after), done: steps, undone: [], field }
     }
+    case 'update':
+      return edit(state, { type: 'change', form: action.next(form) })
     case 'undo': {
       const step = done.at(-1)
       if (!step) return state

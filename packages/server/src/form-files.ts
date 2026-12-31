@@ -1,9 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { type Form, isSlug, mistakeText, readForm, reviewForm } from '@kforms/core'
+import { type Form, type ImageContents, isSlug, mistakeText, readFormFile, reviewForm } from '@kforms/core'
 
-/** Each form with its address. */
-export type Forms = ReadonlyMap<string, Form>
+/** Each form with its address, and with the content of its images. */
+export type Forms = ReadonlyMap<string, FormFile>
+export interface FormFile {
+  form: Form
+  images: ImageContents
+}
 
 /** The forms of a directory. The name of each file is its address: `encuesta.json` is `/encuesta`. */
 export function readForms(directory: string): Forms {
@@ -11,7 +15,7 @@ export function readForms(directory: string): Forms {
   return new Map(files.map((file) => [file.slice(0, -'.json'.length), readFile(directory, file)]))
 }
 
-function readFile(directory: string, file: string): Form {
+function readFile(directory: string, file: string): FormFile {
   const fail = (...problems: string[]) => {
     throw new Error(problems.map((problem) => `${file}: ${problem}`).join('\n'))
   }
@@ -22,7 +26,7 @@ function readFile(directory: string, file: string): Form {
   } catch (error) {
     return fail((error as Error).message)
   }
-  const result = readForm(content)
+  const result = readFormFile(content)
   const mistakes = 'form' in result ? reviewForm(result.form) : result.mistakes
-  return 'form' in result && mistakes.length === 0 ? result.form : fail(...mistakes.map(mistakeText))
+  return 'form' in result && mistakes.length === 0 ? result : fail(...mistakes.map(mistakeText))
 }

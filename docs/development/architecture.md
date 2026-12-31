@@ -117,6 +117,7 @@ Kadu Forms usan ese mismo registro.
 | `files` | Los ficheros que se adjuntan: de qué formulario y de qué respuesta, su nombre, su tamaño y cuándo llegaron. Antes de enviar no tienen respuesta |
 | `file_pieces` | Lo que llevan dentro, en trozos de 1 MB |
 | `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
+| `images` | Las imágenes de los formularios, cada una una sola vez, con su huella y cuándo se supo por última vez que hacía falta |
 | `logo` | El logotipo de la universidad, su forma y si es para fondo oscuro. Una fila, o ninguna |
 | `copies` | Las copias que faltan por enviar a quien ha respondido. Al enviar una, su fila se borra |
 | `notices` | A quién se avisa de las respuestas de cada formulario, cuántas han llegado y cuántas veces se ha cambiado alguna desde el último correo, y cuándo se puede enviar el siguiente |
@@ -225,6 +226,15 @@ que el navegador marca como locales ([D28](decisions.md)).
 Se descargan con las mismas comprobaciones que la respuesta en la que están, y siempre como algo que guardar (`Content-Disposition: attachment`): el navegador no abre nunca, con la
 dirección de la universidad, lo que ha mandado un desconocido.
 
+**Imágenes (RF-DIS-17 y RF-CAM-04).** Una definición dice qué imagen es, con la huella de su contenido (SHA-256), y el contenido está aparte ([D31](decisions.md)):
+
+1. El navegador de quien edita la reduce, y vuelve a escribir las fotos, con lo que pierden los datos ocultos que llevan. Después la sube, y el servidor contesta con su huella y su tamaño.
+2. El servidor sólo admite JPG, PNG y WebP, de 5 MB como máximo, y lo sabe por su contenido. Un dibujo SVG puede llevar programas dentro, y no se admite.
+3. Su dirección es `/api/images/` y la huella. Lo que hay en ella no cambia nunca, así que el navegador no la vuelve a pedir. La puede ver cualquiera que la tenga, como el propio formulario.
+4. Las que no están en ningún borrador ni en ninguna versión publicada se borran a los siete días: hasta entonces se puede deshacer.
+
+La definición que se descarga sí las lleva dentro. Al cargarla, el navegador las sube una a una y crea el formulario al final. Al crear o guardar uno, el servidor comprueba que tiene todas las suyas.
+
 **Una respuesta por persona (RF-CUM-05).** Lo primero que hace el envío es apuntar a la persona en `respondents`, donde sólo cabe una vez en cada formulario.
 Si ya estaba, la respuesta no se guarda. Dos envíos a la vez esperan ahí, y sólo pasa uno.
 
@@ -251,7 +261,7 @@ El identificador pasa a ser la clave para no duplicar, así que pedirlo dos vece
 navegador. Si es anónimo, en la fila no pone de quién es, y sólo puede seguir el navegador que tiene el identificador; por eso no se escribe en los registros.
 Si además es de una respuesta por persona, se apunta en `respondents` al empezar: al enviar sería tarde.
 
-**Abusos (RF-CUM-26).** Hay un límite de envíos desde cada red y otro a cada formulario, que se cuentan en memoria, y otro de lo que ocupan los ficheros que
+**Abusos (RF-CUM-26).** Hay un límite de envíos desde cada red y otro a cada formulario, que se cuentan en memoria, y otro de lo que ocupan los ficheros y las imágenes que
 sube cada red. Son altos, porque un campus entero puede salir a Internet con una sola dirección. Sin servicios de terceros, y sin guardar desde dónde se envía. Por qué no hay un campo
 oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs/kforms/tree/main/openspec/changes/archive/2026-12-31-send-a-form).
 

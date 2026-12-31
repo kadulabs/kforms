@@ -16,6 +16,7 @@ import { useEditor } from './context.ts'
 import { ConditionProperty } from './condition.tsx'
 import { CheckProperty, FinishedProperty, SelectProperty, TextProperty } from './fields.tsx'
 import { ids } from './ids.ts'
+import { ImageProperty } from './image-property.tsx'
 import { nameOf, nameOfPage } from './names.ts'
 import { hasLimits, OwnProperties } from './question-properties.tsx'
 import { EndProperty, OutcomesProperty } from './routes.tsx'
@@ -218,6 +219,7 @@ function BlockProperties({ block, page }: { block: Block; page: Page }) {
         onChange={(title) => write(block.id, { title: title || undefined }, 'title')}
       />
       <Description part={block} help={text.block.descriptionHelp} />
+      <ImageProperty part={block} />
       <CheckProperty
         label={text.block.shuffle}
         help={text.block.shuffleHelp}
@@ -283,6 +285,7 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
           onChange={(isFixed) => write(id, { fixed: isFixed || undefined })}
         />
       )}
+      <ImageProperty part={question} />
       <OwnProperties question={question} onChange={(changes, field) => write(id, changes, field)} />
       {hasLimits(question) && (
         <TextProperty

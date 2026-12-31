@@ -13,8 +13,8 @@ import { headersOf, ines, marcos, startApp } from './start-app.ts'
 
 const fromRoot = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.meta.url))
 const examples = readForms(fromRoot('examples'))
-const survey = examples.get('encuesta-comedor')!
-const run = examples.get('carrera-popular')!
+const { form: survey } = examples.get('encuesta-comedor')!
+const { form: run } = examples.get('carrera-popular')!
 
 let created: Awaited<ReturnType<typeof createDatabase>>
 let database: Database

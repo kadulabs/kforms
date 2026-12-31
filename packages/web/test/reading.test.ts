@@ -80,6 +80,26 @@ describe('what is said of a block', () => {
       '¿Qué va antes? Para poner en orden: No. Sí.',
       'Carta. Un PDF, de 10 MB como máximo.',
     ])
+    // What is seen in an image, if it can be seen and it says something.
+    const image = { sha256: 'a'.repeat(64), width: 800, height: 600, alt: 'Un plano' }
+    const withImage = [{ ...options[0]!, image: { ...image, alt: 'Una mesa' } }, options[1]!]
+    expect(
+      spoken({
+        id: 'block',
+        title: 'La planta',
+        image,
+        questions: [
+          { id: 'a', type: 'choice', label: 'A', image, options: withImage },
+          { id: 'b', type: 'choice', label: 'B', options: withImage, dropdown: true },
+          { id: 'c', type: 'text', label: 'C', image: { ...image, decorative: true } },
+        ],
+      }).map(({ text }) => text),
+    ).toEqual([
+      'La planta. Imagen: Un plano.',
+      'A. Imagen: Un plano. Opciones: No. Una mesa. Sí.',
+      'B. Opciones: No. Sí.',
+      'C.',
+    ])
     expect(spoken({ id: 'block', questions: [] }, ['Encuesta', undefined, ' '])).toEqual([
       { block: 'block', text: 'Encuesta.' },
     ])

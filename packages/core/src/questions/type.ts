@@ -1,6 +1,7 @@
 import { type Static, type TProperties, type TSchema, Type } from 'typebox'
 import { showIf } from './branches.ts'
 import { Id } from './id.ts'
+import { Image } from './image.ts'
 
 /** Something that is wrong with an answer. It never has what the person wrote: it can end in a log. */
 export interface Problem {
@@ -69,6 +70,8 @@ export type MistakeCode =
   | 'target-not-after'
   | 'two-deciders'
   | 'unreachable'
+  | 'no-image-text'
+  | 'no-image-file'
 
 /** An answer that can be named: the option, a level, yes or no. */
 export interface Outcome {
@@ -123,6 +126,7 @@ export const questionSchema = <const Name extends string, Properties extends TPr
       label: Label,
       /** It is seen before answering, and says the limits. */
       help: Type.Optional(LongText),
+      image: Type.Optional(Image),
       required: Type.Optional(Type.Boolean()),
       /** What is said when a limit is passed, in place of the usual text. */
       message: Type.Optional(Label),
@@ -133,6 +137,10 @@ export const questionSchema = <const Name extends string, Properties extends TPr
     },
     { additionalProperties: false },
   )
+
+/** Who does not see it has to know what is in it, or that nothing is lost. */
+export const reviewImage = (image: Image | undefined): Mistake[] =>
+  image && !image.decorative && !image.alt?.trim() ? [{ path: 'image.alt', code: 'no-image-text' }] : []
 
 /** For two limits that go together. */
 export const greaterThan = <Name extends string>(
