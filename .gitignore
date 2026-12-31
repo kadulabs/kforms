@@ -10,6 +10,7 @@ playwright-report/
 test-results*/
 /site/
 /.cache/
+__pycache__/
 
 # Editors and systems
 .idea/
