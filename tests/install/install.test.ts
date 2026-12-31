@@ -1,97 +1,29 @@
-import { type SpawnSyncReturns, spawnSync } from 'node:child_process'
-import {
-  appendFileSync,
-  copyFileSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs'
-import { tmpdir } from 'node:os'
+import { spawnSync } from 'node:child_process'
+import { appendFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Installation } from '../../packages/api/src/index.ts'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
+import type { Installation } from '../../packages/api/src/index.ts'
+import { buildImages, expectOk, expectRefused, left, newDirectory } from './script.ts'
 
 const version = '0.0.0-test'
 const url = 'http://localhost:18080'
+const project = 'kforms-trial'
 /** Kadu Forms, for Keycloak. */
 const client = '00000000-0000-4000-8000-000000000000'
-const directory = mkdtempSync(join(tmpdir(), 'kforms-'))
-
-type Result = SpawnSyncReturns<string>
-const run = (command: string, args: string[], input = '', cwd = directory): Result =>
-  spawnSync(command, args, {
-    cwd,
-    input,
-    encoding: 'utf8',
-    env: { ...process.env, KFORMS_VERSION: version, E2E_URL: url },
-  })
-const kforms = (args: string[], input?: string) => run('./kforms', args, input)
+const { directory, run, kforms, read, files, inDatabase, inKeycloak } = newDirectory(url, version)
 /** As a person does it: with a terminal. */
 const kformsInTerminal = (args: string, input: string) =>
   run('script', ['--quiet', '--return', '--command', `./kforms ${args}`, '/dev/null'], input)
 
-const read = (file: string) => readFileSync(join(directory, file), 'utf8')
-const files = () => readdirSync(directory).toSorted()
 const institution = async () =>
   ((await (await fetch(`${url}/api/installation`)).json()) as Installation).institution
 const brand = async () => (await fetch(`${url}/brand/style.css`)).text()
-const inDatabase = (query: string) =>
-  run('docker', [
-    'compose',
-    'exec',
-    '--no-TTY',
-    'database',
-    'psql',
-    '--username=kforms',
-    '-Atc',
-    query,
-  ]).stdout.trim()
-/** As its administrator would do it. */
-const inKeycloak = (...args: string[]) =>
-  run('docker', [
-    'compose',
-    'exec',
-    '--no-TTY',
-    'keycloak',
-    'bash',
-    '-c',
-    `/opt/keycloak/bin/kcadm.sh ${args.join(' ')} --target-realm kforms --no-config --server http://localhost:8080/auth \
-      --realm master --user admin --password "$KC_BOOTSTRAP_ADMIN_PASSWORD"`,
-  ])
 const signInPage = async () => (await fetch(`${url}/api/sign-in`)).text()
-const left = (kind: 'container' | 'volume' | 'network') =>
-  run('docker', [
-    kind,
-    'ls',
-    ...(kind === 'container' ? ['--all'] : []),
-    '--quiet',
-    '--filter',
-    'label=com.docker.compose.project=kforms-trial',
-  ]).stdout.trim()
-
-function expectOk(result: Result) {
-  expect(result.status, result.stdout + result.stderr).toBe(0)
-}
-function expectRefused(result: Result, ...words: string[]) {
-  expect(result.status).not.toBe(0)
-  for (const word of words) expect(result.stdout + result.stderr).toContain(word)
-}
 
 beforeAll(() => {
   // A test that stopped in the middle, or a person that is trying it: it is not known, so nothing is deleted.
-  expect(left('container'), 'there is already a trial in this machine').toBe('')
-  for (const [image, file] of [
-    ['kforms', 'Dockerfile'],
-    ['kforms-keycloak', 'deploy/keycloak/Dockerfile'],
-  ] as const) {
-    const tag = `ghcr.io/kadulabs/${image}:${version}`
-    const args = ['build', '--quiet', '--build-arg', `RELEASE=${version}`, '--file', file, '--tag', tag, '.']
-    expectOk(run('docker', args, '', process.cwd()))
-  }
-  copyFileSync('kforms', join(directory, 'kforms'))
+  expect(left('container', project), 'there is already a trial in this machine').toBe('')
+  buildImages(version)
 })
 afterAll(() => {
   if (files().includes('compose.yaml')) expectOk(kforms(['uninstall', '--data'], 'sí\n'))
@@ -129,7 +61,17 @@ describe('before installing', () => {
   })
 
   test('the other commands say that it is not installed', () => {
-    for (const command of ['start', 'stop', 'status', 'logs', 'logo', 'try-email', 'uninstall'])
+    for (const command of [
+      'start',
+      'stop',
+      'status',
+      'logs',
+      'backup',
+      'upgrade',
+      'logo',
+      'try-email',
+      'uninstall',
+    ])
       expectRefused(kforms([command]), './kforms install')
     expectRefused(kforms(['delete']), 'delete')
   })
@@ -160,7 +102,8 @@ describe('installed', () => {
   test('the tests of the browser pass here too', () => {
     // In its own directory: the usual one can be in use at the same time. With the image, a phone sees nothing else.
     const options = ['--output=test-results-install', '--project=computer']
-    expectOk(run('pnpm', ['exec', 'playwright', 'test', ...options], '', process.cwd()))
+    const env = { ...process.env, E2E_URL: url }
+    expectOk(spawnSync('pnpm', ['exec', 'playwright', 'test', ...options], { encoding: 'utf8', env }))
   }, 300_000)
 
   test('its accounts are in its own address, and what is not needed outside is not there', async () => {
@@ -260,11 +203,10 @@ describe('installed', () => {
   })
 
   test('a second trial does not take the containers of the first one', () => {
-    const other = mkdtempSync(join(tmpdir(), 'kforms-'))
-    copyFileSync('kforms', join(other, 'kforms'))
-    expectRefused(run('./kforms', ['install', 'DEPLOYMENT=trial'], '', other), directory)
-    expect(readdirSync(other)).toEqual(['kforms'])
-    rmSync(other, { recursive: true })
+    const other = newDirectory(url, version)
+    expectRefused(other.kforms(['install', 'DEPLOYMENT=trial']), directory)
+    expect(other.files()).toEqual(['kforms'])
+    rmSync(other.directory, { recursive: true })
   })
 
   test('stopped, and removed without its data, it starts again as it was', async () => {
@@ -275,7 +217,7 @@ describe('installed', () => {
     await expect(institution()).rejects.toThrow()
     expectOk(kforms(['start']))
     expectOk(kforms(['uninstall']))
-    expect(left('container')).toBe('')
+    expect(left('container', project)).toBe('')
     expectOk(kforms(['start']))
     expect(await institution()).toBe("Universitat d'Exemple")
     expect(inDatabase('select count(*) from submissions')).toBe(sent)
@@ -311,6 +253,10 @@ describe('installed', () => {
     expect(await institution()).toBe("Universitat d'Exemple")
     expectOk(kforms(['uninstall', '--data'], 'sí\n'))
     expect(files()).toEqual(['kforms'])
-    expect([left('container'), left('volume'), left('network')]).toEqual(['', '', ''])
+    expect((['container', 'volume', 'network'] as const).map((kind) => left(kind, project))).toEqual([
+      '',
+      '',
+      '',
+    ])
   })
 })
