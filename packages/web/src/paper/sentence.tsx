@@ -1,6 +1,6 @@
 import { type Marked, type Option, type Question, scaleOf, type Stop, wordsOf } from '@kforms/core'
 import { Fragment } from 'react'
-import { OnlyFormulas } from '../pages/answer-list.tsx'
+import { OnlyFormulas } from '../pages/answer-parts.tsx'
 import { useWords } from '../words/reading-in.tsx'
 import type { Words } from '../words/words.ts'
 import type { PaperWords } from './words/es.ts'

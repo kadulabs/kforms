@@ -1,5 +1,6 @@
 import type { FormSettings } from '@kforms/api'
-import { type Form, questionsOf } from '@kforms/core'
+import type { AnsweredForm, Receipt, SentAttempt } from '@kforms/api'
+import { type Form, questionsOf, type Told } from '@kforms/core'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest'
@@ -9,7 +10,8 @@ import { publishForm } from '../src/publishing.ts'
 import { createDatabase } from './database.ts'
 import { headersOf, ines, lorena, marcos, pretendEmail, startApp } from './start-app.ts'
 
-// A questionnaire has its right answers in it. Who can still answer never receives them, wherever they look.
+// A questionnaire has its right answers in it. Who can still answer never receives them, wherever they look. Who has answered
+// knows of them only what its owner says.
 
 const file = new URL('../../../examples/seguridad-laboratorio.json', import.meta.url)
 const example = JSON.parse(readFileSync(file, 'utf8')) as Form
@@ -113,7 +115,7 @@ test('neither with a time, nor when it is changed, nor when it is already sent',
     id: string
   }
   await expectNothing(`/api/attempts/${id}`)
-  await set({ timeLimit: null, needsAccount: true, allowsChanges: true })
+  await set({ timeLimit: null, needsAccount: true, allowsChanges: true, told: 'nothing' })
   const payload = { version: 1, key: randomUUID(), answers, isAnonymous: false }
   const sent = await expectNothing('/api/forms/lab/submissions', marcos, 'POST', payload)
   const { number } = JSON.parse(sent) as { number: string }
@@ -149,4 +151,121 @@ test('who receives its template has them', async () => {
   }
   const { body } = await ask(`/api/templates/${code}`, marcos)
   expect(secrets.filter((secret) => !body.includes(secret))).toEqual([])
+})
+
+const send = async (account: Account, sent: object = answers) => {
+  const payload = { version: 1, key: randomUUID(), answers: sent, isAnonymous: false }
+  return (await ask('/api/forms/lab/submissions', account, 'POST', payload)).json() as Receipt
+}
+const read = async (number: string) =>
+  (await ask(`/api/submissions/${number}`, marcos)).json() as AnsweredForm
+const keysOf = (form: Form | undefined) =>
+  Object.fromEntries(
+    questionsOf(form?.pages ?? []).flatMap((question) =>
+      'answerKey' in question && question.answerKey ? [[question.id, question.answerKey]] : [],
+    ),
+  )
+
+test('before answering, how many points there are and what is going to be told', async () => {
+  const scoreOf = async (told: Told) => {
+    await set({ told })
+    return ((await ask('/api/forms/lab')).json() as { score: object }).score
+  }
+  expect(await scoreOf('nothing')).toEqual({ total: 9, told: 'nothing' })
+  expect(await scoreOf('everything')).toEqual({ total: 9, told: 'everything' })
+  await set({ timeLimit: 10 })
+  expect(await scoreOf('score')).toEqual({ total: 9, told: 'score' })
+  const running = await ask('/api/forms/lab/attempts', undefined, 'POST', {})
+  expect(running.json()).toMatchObject({ score: { total: 9, told: 'score' } })
+})
+
+test('nothing of it, or only the points', async () => {
+  await set({ needsAccount: true, told: 'nothing' })
+  const { number, result } = await send(marcos)
+  expect(result).toBeUndefined()
+  expect(await read(number)).not.toHaveProperty('score')
+  // It is not kept anywhere: what is decided later is also for what was sent before.
+  await set({ told: 'score' })
+  // «wear», one of the two; «alarm», none in its place; «bins», two of the three. «burn» has to be read.
+  const score = { points: 2, of: 8, pending: { questions: 1, points: 1 } }
+  expect((await read(number)).score).toEqual(score)
+  const other = await send(marcos)
+  expect(other.result).toEqual({ score })
+  expect(keysOf((await read(other.number)).form)).toEqual({})
+})
+
+test('which ones are right, and what is said to who has chosen them', async () => {
+  await set({ needsAccount: true })
+  const { number, result } = await send(marcos)
+  const { form, score } = await read(number)
+  expect(result?.score).toEqual(score)
+  expect(score?.questions?.map(({ id, verdict, points }) => [id, verdict, points])).toEqual([
+    ['spill', 'wrong', 0],
+    ['wear', 'partly', 1],
+    ['drink', 'wrong', 0],
+    ['sheet', 'wrong', 0],
+    ['acid', 'wrong', 0],
+    ['bins', 'partly', 1],
+    ['alarm', 'wrong', 0],
+    ['burn', 'pending', undefined],
+  ])
+  for (const told of [form, result?.form]) {
+    expect(keysOf(told)).toEqual({ spill: { messages: { water: expect.any(String) } } })
+  }
+})
+
+test('or everything, but not what is for who corrects', async () => {
+  await set({ needsAccount: true, told: 'everything' })
+  const { number } = await send(marcos)
+  const { form } = await read(number)
+  expect(keysOf(form)).toMatchObject({ spill: { right: ['tell'] }, acid: { right: 4.2 } })
+  expect(Object.keys(keysOf(form))).not.toContain('burn')
+  const guides = questionsOf(quiz.pages).flatMap((question) =>
+    'answerKey' in question && question.answerKey && 'guide' in question.answerKey
+      ? [question.answerKey.guide!]
+      : [],
+  )
+  expect(guides).not.toEqual([])
+  expect(guides.filter((guide) => JSON.stringify(form).includes(guide))).toEqual([])
+  // Who has not answered still knows nothing.
+  await expectNothing('/api/forms/lab', marcos)
+})
+
+test('who has seen which ones are right cannot change what it has sent', async () => {
+  await set({ needsAccount: true, allowsChanges: true })
+  const { number, canChange } = await send(marcos)
+  expect(canChange).toBe(false)
+  expect(await read(number)).toMatchObject({ changes: 'never' })
+  const headers = await headersOf(database, marcos)
+  const payload = { version: 1, answers }
+  const url = `/api/submissions/${number}`
+  expect((await app.inject({ url: `${url}/change`, headers })).statusCode).toBe(409)
+  expect((await app.inject({ url, method: 'PUT', headers, payload })).statusCode).toBe(409)
+  await set({ told: 'nothing' })
+  expect(await read(number)).toMatchObject({ changes: 'open' })
+  expect((await send(marcos)).canChange).toBe(true)
+  await ask(url, marcos, 'PUT', payload)
+})
+
+test('with a time, what there was when it was over', async () => {
+  await set({ timeLimit: 10 })
+  const { id } = (await ask('/api/forms/lab/attempts', undefined, 'POST', {})).json() as { id: string }
+  await ask(`/api/attempts/${id}`, undefined, 'PUT', { answers: { drink: false, burn: 'Llamar' } })
+  await database.query(`update attempts set started_at = now() - interval '1 hour'`)
+  const finished = (await ask(`/api/attempts/${id}/finish`, undefined, 'POST', { answers: {} })).json()
+  const { receipt } = finished as SentAttempt
+  expect(receipt.result?.score).toMatchObject({ points: 0.5, of: 8, pending: { questions: 1 } })
+  expect(receipt.result?.score.questions?.[0]).toMatchObject({ id: 'spill', verdict: 'blank', points: 0 })
+  expect((await ask(`/api/attempts/${id}`)).json()).toEqual(finished)
+})
+
+test('a form that is not a questionnaire has nothing of this', async () => {
+  const { quiz: _quiz, ...form } = quiz
+  await publishForm(database, 'survey', form, await keepPerson(database, ines))
+  expect((await ask('/api/forms/survey')).json()).not.toHaveProperty('score')
+  const payload = { version: 1, key: randomUUID(), answers }
+  const receipt = (await ask('/api/forms/survey/submissions', undefined, 'POST', payload)).json()
+  expect(receipt).not.toHaveProperty('result')
+  expect((await ask('/api/manage/forms/survey', ines)).json()).toMatchObject({ isQuiz: false })
+  expect((await ask('/api/manage/forms/lab', ines)).json()).toMatchObject({ isQuiz: true, told: 'marks' })
 })

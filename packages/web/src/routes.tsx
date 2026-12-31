@@ -41,7 +41,7 @@ import {
   getWritten,
   statusOf,
 } from './api.ts'
-import { type Form, languagesOf, withoutKeys, wordLanguageOf } from '@kforms/core'
+import { type Form, languagesOf, offeredScore, type Told, withoutKeys, wordLanguageOf } from '@kforms/core'
 import { moveDraft, placeOf } from './fill/draft.ts'
 import {
   EmbeddedFormPage,
@@ -158,10 +158,13 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
     offersAnother,
     sendsCopy,
     notified,
+    told,
   } = managed
+  const score = offeredScore(written, told)
+  const isTold = score && told !== 'nothing'
   const finish = {
     isNamed: needsAccount && !isAnonymous,
-    canChange: needsAccount && !isAnonymous && allowsChanges && !minutes,
+    canChange: needsAccount && !isAnonymous && allowsChanges && !minutes && !isTold,
     ...(finalMessage && { message: finalMessage, messageIn: finalMessageIn }),
     offersAnother: offersAnother && !(needsAccount && isOnce),
     ...(sendsCopy && notified !== undefined && needsAccount && !isAnonymous && { copyTo: person.email }),
@@ -169,10 +172,15 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
   const form = withoutKeys(written)
   await prepareLanguage(form, { isTrial: true })
   const respondent = needsAccount && { id: '', ...person, isAnonymous, isOnce }
-  const said = { ...(closesAt && { closesAt }), ...(respondent && { respondent }) }
+  const said = {
+    ...(closesAt && { closesAt }),
+    ...(respondent && { respondent }),
+    ...(score && { score }),
+  }
   return {
     address: trialAddress(slug),
     form,
+    quiz: { form: written, told },
     finish,
     ...said,
     ...(minutes && { timed: { ...form, slug, ...said, minutes, available: minutes } }),
@@ -199,12 +207,14 @@ async function openTemplateTrial(args: LoaderFunctionArgs): Promise<Trial> {
   return toTry(form, templateTrialAddress(name))
 }
 
-/** It has no settings: nobody has decided yet who is going to answer it. */
-async function toTry(form: Form, address: string): Promise<Trial> {
+/** It has no settings: nobody has decided yet who is going to answer it, nor what it is told then. */
+async function toTry(form: Form, address: string, told: Told = 'marks'): Promise<Trial> {
   await prepareLanguage(form, { isTrial: true })
   return {
     address,
     form: withoutKeys(form),
+    quiz: { form, told },
+    score: offeredScore(form, told),
     finish: { isNamed: false, canChange: false, offersAnother: false },
   }
 }
@@ -233,7 +243,8 @@ async function openHandover({ params, request }: LoaderFunctionArgs) {
 /** What anybody can answer, for who has to decide whether there is something wrong with it. */
 async function openReportedTrial({ params, request }: LoaderFunctionArgs): Promise<Trial> {
   const { slug, form } = await getFormToReview(params.slug!, request)
-  return toTry(form, reportedTrialAddress(slug))
+  // Its right answers do not come: nobody has to know them to decide it.
+  return toTry(form, reportedTrialAddress(slug), 'nothing')
 }
 
 /** It can be told of one that cannot be answered now. */

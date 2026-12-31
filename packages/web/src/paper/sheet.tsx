@@ -5,6 +5,7 @@ import {
   directionsOf,
   type Form,
   markedFor,
+  offeredScore,
   type Page,
   questionsOf,
   type Stop,
@@ -38,7 +39,8 @@ export function Sheet({ form: whole }: { form: Form }) {
         <p className="sheet__university">{institution}</p>
         <h1 lang={langOf(title)}>{title}</h1>
         {description && <LongText className="sheet__about" text={description} marks={format?.description} />}
-        <FormCard form={form} className="sheet__card" />
+        {/* On paper nothing is said of it later. */}
+        <FormCard form={form} score={offeredScore(form, 'nothing')} className="sheet__card" />
         <How pages={pages} isRequired={isRequired} />
       </header>
       {pages.map((page) => (

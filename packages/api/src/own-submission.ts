@@ -1,3 +1,4 @@
+import { Score } from '@kforms/core'
 import { Type, type Static } from 'typebox'
 import { PublishedForm, Term } from './form.ts'
 import { Submission } from './submission.ts'
@@ -35,7 +36,9 @@ const language = Type.Optional(Type.String({ description: 'The one in which it w
 export const AnsweredForm = Type.Object({
   ...Own.properties,
   changedAt: Type.Optional(Type.String({ format: 'date-time', description: 'The last time' })),
+  /** With what it can know of the right answers, if it has a score. */
   form: WrittenForm,
+  score: Type.Optional(Score),
   answers,
   language,
 })

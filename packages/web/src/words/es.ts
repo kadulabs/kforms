@@ -80,6 +80,14 @@ export const es = {
     required: 'obligatoria',
     /** What a question is worth. */
     points: (points: string, isOne: boolean) => `${points}\u00a0${isOne ? 'punto' : 'puntos'}`,
+    /** What is said of the score before answering. */
+    score: {
+      title: 'Nota',
+      total: (points: string) => `${points} en total.`,
+      /** It is not the same for everybody. */
+      each: 'Cada pregunta dice sus puntos.',
+      onSending: 'Al enviar ves la tuya.',
+    },
     requiredNote: 'son obligatorias.',
     requiredNoteStart: 'Las preguntas con',
     chooseOne: 'Elige una opción',
@@ -349,6 +357,40 @@ export const es = {
     goHome: 'Ir al inicio',
     /** Only when it was a trial. */
     again: 'Volver a empezar',
+  },
+  /** The score of who has answered a questionnaire, and which of its answers are right. */
+  marks: {
+    title: 'Tu nota',
+    answers: 'Tus respuestas',
+    /** After the points that it has, that are bigger. */
+    of: (most: string) => `de ${most}`,
+    soFar: (most: string) => `de ${most} por ahora`,
+    /** Of one question. */
+    given: (points: string, most: string, isOne: boolean) =>
+      `${points} de ${most}\u00a0${isOne ? 'punto' : 'puntos'}`,
+    pending: (questions: number, points: string) =>
+      questions === 1
+        ? `Falta una pregunta, de ${points}, que corrige una persona.`
+        : `Faltan ${questions} preguntas, de ${points} en total, que corrige una persona.`,
+    verdicts: {
+      right: 'Acertada',
+      partly: 'En parte',
+      wrong: 'No acertada',
+      blank: 'Sin responder',
+      pending: 'Por corregir',
+    },
+    counts: {
+      right: (total: number) => `${total} ${total === 1 ? 'acertada' : 'acertadas'}`,
+      partly: (total: number) => `${total} en parte`,
+      wrong: (total: number) => `${total} ${total === 1 ? 'no acertada' : 'no acertadas'}`,
+      blank: (total: number) => `${total} sin responder`,
+    },
+    /** After a part of an answer, only read aloud. */
+    isRight: '(acertada)',
+    isNotRight: '(no acertada)',
+    right: 'Correcta:',
+    rights: 'Correctas:',
+    keep: 'Imprime esta página si quieres guardar tu nota: cuando salgas no la podrás volver a ver.',
   },
   /** What somebody has sent with its account. */
   own: {

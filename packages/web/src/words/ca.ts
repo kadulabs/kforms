@@ -66,6 +66,12 @@ export const ca: Words = {
     required: 'obligatòria',
     /** What a question is worth. */
     points: (points: string, isOne: boolean) => `${points}\u00a0${isOne ? 'punt' : 'punts'}`,
+    score: {
+      title: 'Nota',
+      total: (points) => `${points} en total.`,
+      each: 'Cada pregunta diu els seus punts.',
+      onSending: 'Quan l’enviïs veuràs la teva.',
+    },
     requiredNoteStart: 'Les preguntes amb',
     requiredNote: 'són obligatòries.',
     chooseOne: 'Tria una opció',
@@ -323,6 +329,35 @@ export const ca: Words = {
     print: 'Imprimeix',
     goHome: 'Ves a l’inici',
     again: 'Torna a començar',
+  },
+  marks: {
+    title: 'La teva nota',
+    answers: 'Les teves respostes',
+    of: (most) => `de ${most}`,
+    soFar: (most) => `de ${most} per ara`,
+    given: (points, most, isOne) => `${points} de ${most}\u00a0${isOne ? 'punt' : 'punts'}`,
+    pending: (questions, points) =>
+      questions === 1
+        ? `Falta una pregunta, de ${points}, que corregeix una persona.`
+        : `Falten ${questions} preguntes, de ${points} en total, que corregeix una persona.`,
+    verdicts: {
+      right: 'Encertada',
+      partly: 'En part',
+      wrong: 'No encertada',
+      blank: 'Sense respondre',
+      pending: 'Per corregir',
+    },
+    counts: {
+      right: (total) => `${total} ${total === 1 ? 'encertada' : 'encertades'}`,
+      partly: (total) => `${total} en part`,
+      wrong: (total) => `${total} ${total === 1 ? 'no encertada' : 'no encertades'}`,
+      blank: (total) => `${total} sense respondre`,
+    },
+    isRight: '(encertada)',
+    isNotRight: '(no encertada)',
+    right: 'Correcta:',
+    rights: 'Correctes:',
+    keep: 'Imprimeix aquesta pàgina si vols guardar la teva nota: quan en surtis no la podràs tornar a veure.',
   },
   own: {
     title: 'Els meus enviaments',

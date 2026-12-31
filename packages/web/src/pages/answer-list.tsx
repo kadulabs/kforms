@@ -3,33 +3,35 @@ import {
   type Answer,
   answerLines,
   type Form,
-  formatSize,
-  type Mark,
   type Page,
   type Question,
   questionsOf,
   scaleOf,
+  type Score,
   seenWith,
   type SentFile,
 } from '@kforms/core'
 import { endsText } from '../fill/ends.ts'
-import { iconOf } from '../fill/files.tsx'
-import { RichText } from '../fill/rich-text.tsx'
 import { chosenIn, type Matrix } from '../fill/written.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'
-import { Icon } from './parts.tsx'
+import { FileList, OnlyFormulas, optionThatSays } from './answer-parts.tsx'
+import { MarkedAnswer } from './marked-answer.tsx'
 
 /** All the answers of a form, with a block for each page. What did not appear is not here either. */
-export function AnswerPages({ form, answers, filesAt, level = 3 }: AnswerPagesProps) {
+export function AnswerPages({ form, answers, score, filesAt, level = 3 }: AnswerPagesProps) {
   const { fill: text } = useWords()
   const langOf = useLang()
   const Heading = `h${level}` as const
   return seenWith(form, answers).pages.map((page) => (
-    <section key={page.id} className="block" aria-labelledby={`page-${page.id}`}>
+    <section
+      key={page.id}
+      className={score?.questions ? 'block block--marked' : 'block'}
+      aria-labelledby={`page-${page.id}`}
+    >
       <Heading className="block__title" id={`page-${page.id}`} lang={langOf(page.title)}>
         {page.title.trim() || text.questions}
       </Heading>
-      <AnswerList page={page} answers={answers} filesAt={filesAt} />
+      <AnswerList page={page} answers={answers} score={score} filesAt={filesAt} />
     </section>
   ))
 }
@@ -37,6 +39,8 @@ export function AnswerPages({ form, answers, filesAt, level = 3 }: AnswerPagesPr
 interface AnswerPagesProps {
   form: Form
   answers: Answers
+  /** Of a questionnaire. With its questions, it is said whether each answer is right. */
+  score?: Score | undefined
   /** Where its files are, if they can be downloaded. */
   filesAt?: string | undefined
   /** The ones that are still on their way. */
@@ -45,23 +49,26 @@ interface AnswerPagesProps {
   level?: 2 | 3
 }
 
-interface AnswerListProps extends Pick<AnswerPagesProps, 'answers' | 'filesAt' | 'pending'> {
+interface AnswerListProps extends Pick<AnswerPagesProps, 'answers' | 'score' | 'filesAt' | 'pending'> {
   page: Page
 }
 
 /** The questions of a page, each one with what was answered. */
-export function AnswerList({ page, answers, filesAt, pending }: AnswerListProps) {
+export function AnswerList({ page, answers, score, filesAt, pending }: AnswerListProps) {
   const { unanswered, language } = useWords()
   return (
     <dl>
       {questionsOf([page]).map((question) => {
         const answer = answers[question.id]
+        const mark = score?.questions?.find(({ id }) => id === question.id)
         return (
           <div key={question.id} className="answer">
             <dt>
               <OnlyFormulas text={question.label} marks={question.format?.label} />
             </dt>
-            {answer === undefined ? (
+            {mark ? (
+              <MarkedAnswer question={question} answer={answer} mark={mark} filesAt={filesAt} />
+            ) : answer === undefined ? (
               <dd className="answer__none">{unanswered}</dd>
             ) : question.type === 'matrix' ? (
               <dd>
@@ -85,48 +92,6 @@ export function AnswerList({ page, answers, filesAt, pending }: AnswerListProps)
         )
       })}
     </dl>
-  )
-}
-
-/** Here the text is as any other one, but a formula is not understood if it is not seen. */
-export const OnlyFormulas = ({ text, marks }: { text: string; marks: Mark[] | undefined }) => (
-  <RichText text={text} marks={marks?.flatMap(({ from, to, math }) => (math ? [{ from, to, math }] : []))} />
-)
-
-const optionThatSays = (question: Question, line: string) =>
-  'options' in question && question.type !== 'matrix'
-    ? question.options.find(({ label }) => label === line)
-    : undefined
-
-interface FileListProps extends Pick<AnswerPagesProps, 'pending'> {
-  files: SentFile[]
-  at: string | undefined
-}
-
-/** They are downloaded, and never opened here: nobody knows what they have inside. */
-function FileList({ files, at, pending }: FileListProps) {
-  const { download, fill, language, quoted } = useWords()
-  return (
-    <ul className="answer__files">
-      {files.map(({ id, name, size }) => (
-        <li key={id} className="answer__file">
-          <Icon name={iconOf(name)} />
-          <span className="answer__name">
-            <span>{name}</span>{' '}
-            <span className="answer__size">
-              {pending?.has(id) ? fill.files.sendingName : formatSize(size, language)}
-            </span>
-          </span>
-          {at && (
-            <a href={`${at}/${id}`} download>
-              <Icon name="download" />
-              {download}
-              <span className="visually-hidden"> {quoted(name)}</span>
-            </a>
-          )}
-        </li>
-      ))}
-    </ul>
   )
 }
 

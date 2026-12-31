@@ -1,5 +1,5 @@
 import { Type } from 'typebox'
-import { amongOutcomes, keyed, rightAmong } from './answer-key.ts'
+import { amongOutcomes, isRight, keyed, rightAmong } from './answer-key.ts'
 import { jumps } from './branches.ts'
 import { choiceLine, newOption, Option, optionsOf, readChoice, reviewOptions, toOutcome } from './options.ts'
 import { summarizeOptions, withGone } from './summary.ts'
@@ -26,5 +26,9 @@ export const choice = defineType({
       given.map(({ option }) => [option]),
     ),
   written: ({ text }) => text,
-  scoring: { right: ({ options, answerKey }) => rightAmong(options, answerKey), isAnyRight: true },
+  scoring: {
+    right: ({ options, answerKey }) => rightAmong(options, answerKey),
+    isAnyRight: true,
+    share: ({ option }, { answerKey }) => isRight(option, answerKey),
+  },
 })

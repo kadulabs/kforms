@@ -5,7 +5,7 @@ Un cuestionario es un formulario en el que las preguntas tienen puntos y una res
 Todo lo demás es igual: se escribe en el mismo editor, se publica y se comparte de la misma manera, y puede tener páginas, condiciones y [un tiempo máximo](settings.md#un-tiempo-máximo-para-responder).
 
 > [!NOTE]
-> Por ahora se pueden escribir los puntos, las respuestas correctas y las explicaciones, y quien responde ve cuánto vale cada pregunta. Kadu Forms todavía no calcula la nota.
+> Las preguntas que corrige una persona se quedan «Por corregir»: por ahora no se les pueden poner los puntos. Tampoco se ve todavía la nota de cada persona en **Respuestas**.
 
 ## Convertir un formulario en cuestionario
 
@@ -72,9 +72,44 @@ La página de publicar dice lo que quizá no has pensado: a qué preguntas les f
 
 Sólo hay dos cosas que lo impiden: que ninguna pregunta tenga puntos, y que nadie pueda dar la respuesta correcta, por ejemplo porque es 12 y el máximo es 10.
 
+## Cómo se calcula la nota
+
+La nota es la suma de los puntos de cada pregunta: «6,5 de 8». Se calcula sola al enviar.
+
+- **Lo que no se responde vale 0,** también si lo iba a corregir una persona.
+- **Lo que corrige una persona no se cuenta todavía.** Mientras falte, la nota es «por ahora», y dice cuántas preguntas quedan y cuántos puntos suman.
+- **Sólo cuentan las preguntas que le han salido a cada persona.** Con [condiciones](branching.md), dos personas pueden tener un total distinto.
+- **Un texto** se compara sin mirar las mayúsculas, las tildes, los espacios de más ni los signos que tenga alrededor. La ñ y la ç sí cuentan: «ano» no es «año».
+
+Si cambias una respuesta correcta y vuelves a publicar, vale para quien responda desde entonces. Quien ya había enviado conserva la nota con la que tenía la versión que respondió.
+
+## Qué ve quien responde
+
+Antes de empezar, lee cuántos puntos hay en total y si verá su nota. Lo que ve al enviar lo eliges en **Ajustes**, en **Qué ve quien responde, al enviar**:
+
+| Si eliges | Qué ve |
+|---|---|
+| **Nada** | Que ha llegado su respuesta |
+| **Su nota** | Los puntos que tiene, en total |
+| **Su nota y sus aciertos** | También si ha acertado cada pregunta, con sus puntos, y los mensajes de las opciones que ha elegido. Es lo que hay al principio |
+| **Todo** | También cuál era la correcta, y la explicación |
+
+![Lo que lee quien envía un cuestionario: su nota y, debajo, cada una de sus respuestas, con si es la correcta, los puntos que tiene y por qué](../images/score.png)
+
+Se puede cambiar en cualquier momento, y vale también para lo que ya se ha enviado. Si pides la cuenta y las respuestas no son anónimas, cada persona vuelve a ver su nota en
+[Mis envíos](answering.md#volver-a-leer-lo-que-enviaste), con lo que hayas elegido entonces. Si no, sólo la ve al enviar, y la página le dice que la imprima si la quiere guardar.
+
+**Si es un examen,** elige **Nada** o **Su nota** mientras quede alguien por responder: quien termina el primero puede contar lo que ha visto. Cuando acaben todos, cambia a **Todo**.
+
+**Pide la cuenta, y una respuesta por persona.** Si no, cualquiera puede enviar una para ver qué ha fallado y después enviar la buena.
+
+Si se ve la nota, no se puede [cambiar lo enviado](settings.md#cambiar-lo-enviado). [La copia por correo](settings.md#al-terminar) lleva lo respondido, y no la nota.
+
+**En la vista previa** también sale una nota al terminar, con lo que escribas. Sirve para comprobar que las correctas son las que querías.
+
 ## Quién ve las respuestas correctas
 
-- **Quien responde, no.** Ve cuántos puntos vale cada pregunta, y nada más. Las correctas ni siquiera llegan a su navegador, así que tampoco las puede encontrar quien sepa buscar en él.
-- **En la vista previa y [en papel](printing.md)** no salen. Puedes imprimir el cuestionario y repartirlo.
+- **Quien responde, sólo después de enviar, y si eliges «Todo».** Antes ve cuántos puntos vale cada pregunta, y nada más. Hasta entonces las correctas ni siquiera llegan a su navegador, así que tampoco las puede encontrar quien sepa buscar en él.
+- **[En papel](printing.md)** no salen. Puedes imprimir el cuestionario y repartirlo.
 - **Quien puede [editar el formulario](people.md)** las ve y las puede cambiar.
 - **Quien abre su [enlace de plantilla](sharing.md#como-plantilla)** también las ve, porque se lleva una copia entera. No lo compartas con quien vaya a responder.

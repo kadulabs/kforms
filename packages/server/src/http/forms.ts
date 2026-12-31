@@ -1,6 +1,6 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
 import { ApiError, FormList, PublishedForm, Receipt, RefusedForm, Submission, TimedForm } from '@kforms/api'
-import { asOffered, type Form } from '@kforms/core'
+import { asOffered, type Form, offeredScore } from '@kforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { runningAttempt } from '../attempts.ts'
@@ -91,6 +91,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
         })
       const respondent = needsAccount && signedIn && { ...signedIn, isAnonymous, isOnce }
       const { closesAt } = termOf(found)
+      const score = offeredScore(form, found.told)
       if (minutes !== null) {
         const attempt = respondent && (await runningAttempt(database, found.formId, signedIn!.id))
         return reply.send({
@@ -100,6 +101,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
           ...(closesAt && { closesAt }),
           ...(respondent && { respondent }),
           ...(attempt && { attempt }),
+          ...(score && { score }),
           ...outlineOf(form),
         })
       }
@@ -107,6 +109,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
         slug,
         version,
         form: asOffered(form),
+        ...(score && { score }),
         ...(closesAt && { closesAt }),
         ...(respondent && { respondent }),
       })

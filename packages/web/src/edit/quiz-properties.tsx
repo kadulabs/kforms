@@ -12,6 +12,8 @@ import {
   totalOf,
 } from '@kforms/core'
 import { useId, useState } from 'react'
+import { Link } from 'react-router'
+import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { useEditor } from './context.ts'
@@ -36,13 +38,32 @@ export function QuizProperties() {
         onChange={(isQuiz) => writeForm({ quiz: isQuiz || undefined })}
       />
       {quiz ? (
-        <div className="props__own">
-          <Points form={state.form} />
-        </div>
+        <>
+          <div className="props__own">
+            <Points form={state.form} />
+          </div>
+          <div className="props__own">
+            <AtTheEnd />
+          </div>
+        </>
       ) : (
         <p className="prop__help">{text.whatFor}</p>
       )}
     </>
+  )
+}
+
+/** What who answers sees then, that is not in the form. */
+function AtTheEnd() {
+  const { slug, told } = useManagedForm()
+  return (
+    <div className="prop">
+      <h3 className="question__label">{text.atTheEnd}</h3>
+      <p>{text.told[told]}</p>
+      <Link className="link-button points__link" to={`/manage/${slug}/settings#quiz`}>
+        {text.changeTold}
+      </Link>
+    </div>
   )
 }
 

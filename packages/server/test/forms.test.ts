@@ -1,5 +1,5 @@
 import type { Submission } from '@kforms/api'
-import { asOffered, type Form } from '@kforms/core'
+import { asOffered, offeredScore, type Form } from '@kforms/core'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
@@ -72,7 +72,12 @@ describe('the forms', () => {
     const response = await app.inject(`/api/forms/${slug}`)
     expect(response.statusCode).toBe(200)
     // Except what is only for who translates.
-    expect(response.json()).toEqual({ slug, version: 1, form: asOffered(form) })
+    expect(response.json()).toEqual({
+      slug,
+      version: 1,
+      form: asOffered(form),
+      score: offeredScore(form, 'marks'),
+    })
   })
 
   test('without forms the list is empty, and one that does not exist is a 404', async () => {

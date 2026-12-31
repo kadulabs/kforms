@@ -34,8 +34,36 @@ export const text = defineType({
     right: ({ answerKey: { right = [] } = {} }) => right.map(cleanText).filter(Boolean),
     isAnyRight: true,
     isByHand: ({ multiline = false, answerKey }) => multiline || !answerKey?.right,
+    share(answer, { answerKey: { right = [], inside } = {} }) {
+      const said = withoutDetails(answer)
+      const ways = right.map(withoutDetails).filter(Boolean)
+      return Number(ways.some((way) => (inside ? hasWords(said, way) : said === way)))
+    },
   },
 })
+
+/** What does not matter to say the same: capital letters, accents, spaces, and the signs around it. */
+function withoutDetails(value: string): string {
+  const letters = cleanText(value)
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .replace(/[‘’´`]/g, "'")
+    .replace(/[‐-―−]/g, '-')
+    // An «ñ» or a «ç» are other letters, and not one with an accent.
+    .normalize('NFD')
+    .replace(/[\u0300-\u0302\u0308]/g, '')
+    .normalize('NFC')
+  const inner = letters.replace(/^[\s"'«»“”¿¡(]+|[\s"'«»“”.,;:!?…)]+$/g, '')
+  return inner || letters
+}
+
+/** As whole words: «sal» is not in «salir». */
+function hasWords(said: string, words: string): boolean {
+  for (let at = said.indexOf(words); at >= 0; at = said.indexOf(words, at + 1))
+    if (!isInWord(said[at - 1]) && !isInWord(said[at + words.length])) return true
+  return false
+}
+const isInWord = (sign = ' ') => /[\p{L}\p{N}]/u.test(sign)
 
 /** As people count: an emoji or an accent is one, and not two. The counter of the browser uses it too. */
 export const lengthOf = (value: string) => [...value].length

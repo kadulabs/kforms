@@ -72,7 +72,7 @@ export const file = defineType({
     files: given.flat().length,
     size: sum(given.flat().map(({ size }) => size)),
   }),
-  scoring: { right: () => [], isByHand: () => true },
+  scoring: { right: () => [], isByHand: () => true, share: () => 0 },
 })
 
 type FileQuestion = { kinds?: string[]; maxFiles?: number; maxSize?: number }

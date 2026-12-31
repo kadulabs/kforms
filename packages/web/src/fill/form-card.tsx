@@ -1,24 +1,26 @@
-import { type Form, readEmail } from '@kforms/core'
+import { type Form, formatNumber, type OfferedScore, readEmail } from '@kforms/core'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { deadline } from '../when.ts'
 
 interface Props {
   form: Pick<Form, 'audience' | 'responsible' | 'contact'>
   closesAt?: string | undefined
+  /** Of a questionnaire. */
+  score?: OfferedScore | undefined
   className?: string
 }
 
 const factsOf = ({ audience, responsible, contact }: Props['form']) =>
   Object.entries({ audience, responsible, contact }).filter(([, fact]) => fact?.trim())
-export const hasCard = (form: Props['form'], closesAt?: string): boolean =>
-  Boolean(closesAt) || factsOf(form).length > 0
+export const hasCard = ({ form, closesAt, score }: Props): boolean =>
+  Boolean(closesAt ?? score) || factsOf(form).length > 0
 
-/** Until when it can be answered, who should do it, whose it is and where to ask. */
-export function FormCard({ form, closesAt, className = 'form-intro__card' }: Props) {
+/** Until when it can be answered, who should do it, whose it is, where to ask, and what is said of its score. */
+export function FormCard({ form, closesAt, score, className = 'form-intro__card' }: Props) {
   const { fill: text } = useWords()
   const langOf = useLang()
   const facts = factsOf(form)
-  if (facts.length === 0 && !closesAt) return null
+  if (!hasCard({ form, closesAt, score })) return null
   return (
     <dl className={className}>
       {closesAt && (
@@ -35,8 +37,26 @@ export function FormCard({ form, closesAt, className = 'form-intro__card' }: Pro
           <dd lang={langOf(fact)}>{name === 'contact' ? <Contact contact={fact!} /> : fact}</dd>
         </div>
       ))}
+      {score && (
+        <div>
+          <dt>{text.score.title}</dt>
+          <dd>
+            <AboutScore score={score} />
+          </dd>
+        </div>
+      )}
     </dl>
   )
+}
+
+/** How many points there are, and whether it will see its own ones. */
+function AboutScore({ score: { total, told } }: { score: OfferedScore }) {
+  const { fill: text, language } = useWords()
+  const most =
+    total === undefined
+      ? text.score.each
+      : text.score.total(text.points(formatNumber(total, language), total === 1))
+  return `${most}${told === 'nothing' ? '' : ` ${text.score.onSending}`}`
 }
 
 export function Deadline({ date }: { date: string }) {

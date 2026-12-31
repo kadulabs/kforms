@@ -48,6 +48,10 @@ export const number = defineType({
       // The first number that can be written from there on.
       return tidy(Math.ceil(tidy(Math.max(from, min) * unit)) / unit) <= Math.min(to, max)
     },
+    share(answer, question) {
+      const [from, to] = rightRange(question) ?? []
+      return Number(from !== undefined && to !== undefined && from <= answer && answer <= to)
+    },
   },
 })
 

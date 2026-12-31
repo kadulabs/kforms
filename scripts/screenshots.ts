@@ -746,6 +746,30 @@ async function ofFiles(page: Page) {
   await takePart(page.locator('form section').first(), 'files')
 }
 
+/** What somebody reads when it has sent a questionnaire that says everything. */
+async function ofScore(page: Page) {
+  await database.query(`update forms set told = 'everything' where slug = 'seguridad-laboratorio'`)
+  await page.goto('/seguridad-laboratorio')
+  for (const name of ['Grupo B', 'Recogerlo con papel']) await page.getByRole('radio', { name }).check()
+  for (const name of ['Bata abrochada', 'Gafas de seguridad'])
+    await page.getByRole('checkbox', { name }).check()
+  await page.getByRole('radio', { name: 'No', exact: true }).check()
+  await page.getByRole('button', { name: 'Siguiente' }).click()
+  await page.getByRole('textbox', { name: '¿Cómo se llama' }).fill('FDS')
+  await page.getByRole('textbox', { name: '¿Cuántos mililitros' }).fill('4,2')
+  for (const row of await page.getByRole('radiogroup').all()) await row.getByRole('radio').first().check()
+  await page.getByRole('button', { name: 'Me vale este orden' }).click()
+  await page.getByRole('textbox', { name: 'Alguien se quema' }).fill('Ponerle agua un buen rato y avisar.')
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'mesa.png', mimeType: 'image/png', buffer: readFileSync(`${directory}/fill.png`) })
+  await page.getByText('Subido,').waitFor()
+  await page.getByRole('button', { name: 'Siguiente' }).click()
+  await page.getByRole('button', { name: 'Enviar' }).click()
+  await page.getByText('Tus respuestas').waitFor()
+  await take(page, 'score', 762)
+}
+
 async function ofWhoAnswers(page: Page, name: string, height: number) {
   await page.goto('/material-audiovisual')
   await page.getByLabel('Nombre y apellidos').fill('Lucía Marín')
@@ -880,6 +904,7 @@ try {
   await ofWhoManages(await open(1180))
   await ofOwnSubmissions(await open(1180))
   await ofReports(await open(1180), await open(1180), await open(1180))
+  await ofScore(await open(1180))
   await ofAnotherUniversity(await open(1180))
 } finally {
   await browser.close()

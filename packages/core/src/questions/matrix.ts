@@ -1,5 +1,5 @@
 import { type Static, Type } from 'typebox'
-import { keyed, whole } from './answer-key.ts'
+import { keyed, shareOf, whole } from './answer-key.ts'
 import { Id, idPattern, newId } from './id.ts'
 import { newOption, optionsOf, reviewOptions } from './options.ts'
 import { summarizeRows, withGone } from './summary.ts'
@@ -76,8 +76,15 @@ export const matrix = defineType({
       // With a row that nobody has thought of, somebody would lose points for nothing.
       return lines.every((line) => line !== undefined) ? lines : []
     },
+    share: (answer, question) => shareOf(rightRows(answer, question), question.answerKey),
+    parts: rightRows,
   },
 })
+
+type Rows = { rows: Item[]; answerKey?: { right?: Record<string, string> } }
+function rightRows(answer: Record<string, string>, { rows, answerKey: { right = {} } = {} }: Rows) {
+  return Object.fromEntries(rows.map(({ id }) => [id, Object.hasOwn(answer, id) && answer[id] === right[id]]))
+}
 
 const chosenIn = ({ options }: { options: Item[] }, answer: Record<string, string>, row: string) =>
   Object.hasOwn(answer, row) ? options.find(({ id }) => id === answer[row]) : undefined

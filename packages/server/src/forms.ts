@@ -1,5 +1,5 @@
 import type { FormState, Role } from '@kforms/api'
-import { type Form, languagesOf } from '@kforms/core'
+import { type Form, languagesOf, type Told } from '@kforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
 
@@ -56,8 +56,10 @@ interface Finish {
   offersAnother: boolean
   /** Only to who answers with its account, if it is not anonymous. */
   sendsCopy: boolean
+  /** What it is told of its score, if it is a questionnaire. */
+  told: Told
 }
-const finish = `final_message as "finalMessage", final_message_in as "finalMessageIn", offers_another as "offersAnother", sends_copy as "sendsCopy"`
+const finish = `final_message as "finalMessage", final_message_in as "finalMessageIn", offers_another as "offersAnother", sends_copy as "sendsCopy", told`
 
 export interface FormVersion extends AnswerSettings, Term, Finish {
   formId: string
@@ -121,6 +123,8 @@ export interface ManagedForm extends AnswerSettings, Term, Finish, Stopped {
   state: FormState
   /** Whether it is in the home page, while it is open. */
   isListed: boolean
+  /** Also if it is still not published as one. */
+  isQuiz: boolean
   /** How many people and groups are in its list. */
   allowed: number
   submissions: number
@@ -196,6 +200,7 @@ export async function listFormsOf(
     `select slug, short, template_code as template, coalesce(definition, draft) ->> 'title' as title, submissions, "lastSubmissionAt",
       ${state} as state, ${stopped}, ${term}, ${finish},
       is_listed as "isListed", ${answerSettings},
+      coalesce((definition -> 'quiz')::boolean, (draft -> 'quiz')::boolean, false) as "isQuiz",
       (select count(*)::integer from form_allowlist where form_allowlist.form_id = forms.id) as allowed,
       form_access.role, form_owners.name as owner, form_owners.email as "ownerEmail", is_group as "isOfGroup",
       array[draft ->> 'language'] || array(select jsonb_object_keys(draft -> 'translations')) as languages,

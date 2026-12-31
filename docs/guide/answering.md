@@ -20,6 +20,9 @@ correo a otra persona para que responda ella: contaría como si fueras tú. Para
 
 **Si el formulario está dentro de otra web,** lo que respondes lo recibe la universidad cuyo nombre sale arriba, y no la web en la que estás. **Abrir en otra pestaña** te lleva a él solo.
 
+**Si es un cuestionario,** cada pregunta dice cuántos puntos vale, y al principio pone si verás tu nota. La lees al enviar. Si no has entrado con tu cuenta, sólo sale esa vez: imprime la página si la quieres guardar.
+Con «Por corregir» están las preguntas que tiene que leer una persona, y sus puntos todavía no se han sumado.
+
 ## Leerlo en otro idioma
 
 Si el formulario está en varios idiomas, se abre en el de tu navegador. Para cambiarlo, púlsalo arriba, junto a **Ayudas de lectura**. No se pierde nada de lo que has escrito.
@@ -95,7 +98,7 @@ Si respondiste con tu cuenta, lo tienes en **Mis envíos**. Se llega desde la p�
 ![La página Mis envíos: una tabla con el formulario, el número y la fecha de cada envío](../images/own-submissions.png)
 
 Pulsa **Ver**, o cualquier parte de la fila, para leer tus respuestas, imprimirlas o descargar los ficheros que adjuntaste. Siguen ahí aunque el formulario se haya cerrado o tenga ahora otras preguntas:
-lees las que respondiste tú.
+lees las que respondiste tú. En un cuestionario está también tu nota, si se puede ver.
 
 Sólo ves los tuyos, y nadie más los ve desde ahí. A quien creó el formulario le llegan tus respuestas en su propia página.
 

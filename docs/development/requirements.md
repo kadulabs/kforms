@@ -79,7 +79,9 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | Requisito | Qué | Prioridad |
 |---|---|---|
 | RF-CUE-01 | Convertir un formulario en un cuestionario: puntos en cada pregunta, y su respuesta o sus respuestas correctas. Nada de eso llega a quien responde, salvo los puntos | Base |
+| RF-CUE-02 | Calcular la nota al enviar. Cada pregunta puede dar sólo una parte de sus puntos. Lo que no se puede corregir solo queda por corregir | Base |
 | RF-CUE-03 | Un mensaje propio al elegir cada opción, y una explicación de la respuesta correcta | Base |
+| RF-CUE-04 | Quien creó el cuestionario elige qué ve al enviar quien responde: nada, su nota, sus aciertos o todo | Base |
 
 ## Ficheros
 

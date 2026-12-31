@@ -8,7 +8,7 @@ import { wordsOf } from './words/index.ts'
 /** Whether a question can be worth points. */
 export const canScore = (question: Question): boolean => Boolean(typeOf(question).scoring)
 /** Without what a computer adds: ten times 0.1 is 1. */
-const rounded = (points: number) => Number(points.toFixed(2))
+export const rounded = (points: number) => Number(points.toFixed(2))
 /** What it is worth. Zero is not to count for the score. */
 export const pointsOf = (question: Question): number =>
   (canScore(question) && 'points' in question && rounded(question.points ?? 0)) || 0
@@ -52,7 +52,7 @@ export const withoutQuiz = (form: Form): Form => {
 export const withoutKeys = (form: Form): Form =>
   form.quiz ? withQuestions(form, withoutKey) : withoutQuiz(form)
 
-const withQuestions = (form: Form, change: (question: Question) => Question): Form => ({
+export const withQuestions = (form: Form, change: (question: Question) => Question): Form => ({
   ...form,
   pages: form.pages.map((page) => ({
     ...page,
@@ -64,7 +64,7 @@ const without = (question: Question, names: string[]) =>
   Object.fromEntries(Object.entries(question).filter(([name]) => !names.includes(name))) as Question
 /** A question as if it was not of a questionnaire. */
 export const withoutPoints = (question: Question): Question => without(question, ['points', 'answerKey'])
-const withoutKey = (question: Question): Question =>
+export const withoutKey = (question: Question): Question =>
   without(
     question.type === 'ranking' && pointsOf(question) > 0
       ? { ...question, options: mixed(question.options), shuffleOptions: true }

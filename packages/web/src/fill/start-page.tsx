@@ -22,7 +22,7 @@ export function StartPage({ form: whole, isTrial = false, isInvited = false, onS
   const words = useWords()
   const { start: text } = words
   const form = useTranslated(whole)
-  const { slug, respondent, closesAt, minutes, available } = form
+  const { slug, respondent, closesAt, score, minutes, available } = form
   const [isStarting, setIsStarting] = useState(false)
   const [problem, setProblem] = useState<StartProblem>()
   const start = async () => {
@@ -57,7 +57,7 @@ export function StartPage({ form: whole, isTrial = false, isInvited = false, onS
       {isStarting ? text.starting : text.start}
     </button>
   )
-  const common = { form, closesAt, isTrial }
+  const common = { form, closesAt, score, isTrial }
   // It is already a page before the questions.
   if (form.look?.cover === 'page')
     return (

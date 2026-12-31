@@ -1,3 +1,4 @@
+import { Told } from '@kforms/core'
 import { Type, type Static } from 'typebox'
 import { Collection } from './collection.ts'
 import { MessageIn, Term } from './form.ts'
@@ -52,6 +53,10 @@ export const ManagedForm = Type.Object({
     description:
       'What has been sent, by email to who sends it. Only if it asks for the account and is not anonymous',
   }),
+  isQuiz: Type.Boolean({
+    description: 'It is a questionnaire, or it is going to be one when it is published',
+  }),
+  told: Told,
   allowed: Type.Integer({ description: 'How many people and groups are in its list' }),
   submissions: Type.Integer({ description: 'How many it has received' }),
   lastSubmissionAt: Type.Optional(Type.String({ format: 'date-time' })),
@@ -110,6 +115,7 @@ export const FormSettings = Type.Partial(
         'allowsChanges',
         'offersAnother',
         'sendsCopy',
+        'told',
       ]).properties,
     },
     { additionalProperties: false, minProperties: 1 },

@@ -85,6 +85,12 @@ export const eu: Words = {
     required: 'nahitaezkoa',
     /** What a question is worth. */
     points: (points: string, isOne: boolean) => (isOne ? 'puntu\u00a01' : `${points}\u00a0puntu`),
+    score: {
+      title: 'Nota',
+      total: (points) => `${points} guztira.`,
+      each: 'Galdera bakoitzak bere puntuak ditu idatzita.',
+      onSending: 'Bidaltzean zurea ikusiko duzu.',
+    },
     requiredNoteStart: '',
     requiredNote: 'duten galderak nahitaezkoak dira.',
     chooseOne: 'Aukeratu bat',
@@ -347,6 +353,35 @@ export const eu: Words = {
     print: 'Inprimatu',
     goHome: 'Joan hasierara',
     again: 'Hasi berriro',
+  },
+  marks: {
+    title: 'Zure nota',
+    answers: 'Zure erantzunak',
+    of: (most) => `/ ${most}`,
+    soFar: (most) => `/ ${most}, oraingoz`,
+    given: (points, most) => `${points} / ${most}\u00a0puntu`,
+    pending: (questions, points) =>
+      questions === 1
+        ? `Galdera bat falta da (${points}), pertsona batek zuzentzekoa.`
+        : `${questions} galdera falta dira (${points} guztira), pertsona batek zuzentzekoak.`,
+    verdicts: {
+      right: 'Zuzena',
+      partly: 'Zati batean zuzena',
+      wrong: 'Okerra',
+      blank: 'Erantzun gabe',
+      pending: 'Zuzentzeke',
+    },
+    counts: {
+      right: (total) => `${total} zuzen`,
+      partly: (total) => `${total} zati batean zuzen`,
+      wrong: (total) => `${total} oker`,
+      blank: (total) => `${total} erantzun gabe`,
+    },
+    isRight: '(zuzena)',
+    isNotRight: '(okerra)',
+    right: 'Erantzun zuzena:',
+    rights: 'Erantzun zuzenak:',
+    keep: 'Inprimatu orri hau zure nota gorde nahi baduzu: hemendik irtetean ezin izango duzu berriro ikusi.',
   },
   own: {
     title: 'Nire bidalketak',

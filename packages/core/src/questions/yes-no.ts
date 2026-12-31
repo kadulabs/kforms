@@ -1,5 +1,5 @@
 import { formatYesNo } from '../format.ts'
-import { amongOutcomes, keyed, rightAmong } from './answer-key.ts'
+import { amongOutcomes, isRight, keyed, rightAmong } from './answer-key.ts'
 import { jumps } from './branches.ts'
 import { summarizeOptions } from './summary.ts'
 import { defineType, questionSchema } from './type.ts'
@@ -20,5 +20,9 @@ export const yesNo = defineType({
       all(),
       given.map((answer) => [idOf(answer)]),
     ),
-  scoring: { right: ({ answerKey }, language) => rightAmong(all(language), answerKey), isAnyRight: true },
+  scoring: {
+    right: ({ answerKey }, language) => rightAmong(all(language), answerKey),
+    isAnyRight: true,
+    share: (answer, { answerKey }) => isRight(idOf(answer), answerKey),
+  },
 })

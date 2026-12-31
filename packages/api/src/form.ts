@@ -1,4 +1,4 @@
-import { languagePattern, Outline } from '@kforms/core'
+import { languagePattern, OfferedScore, Outline } from '@kforms/core'
 import { Type, type Static } from 'typebox'
 import { WrittenForm } from './written-form.ts'
 
@@ -37,11 +37,15 @@ export const Term = Type.Object({
 })
 export type Term = Static<typeof Term>
 
+/** What is said of the score before answering. Nothing if it is not a questionnaire. */
+export const score = Type.Optional(OfferedScore)
+
 /** A form to answer it. */
 export const PublishedForm = Type.Object({
   slug: Type.String(),
   version: Type.Integer(),
   form: WrittenForm,
+  score,
   closesAt: Type.Optional(Term.properties.closesAt),
   respondent: Type.Optional(Respondent),
 })
@@ -72,6 +76,7 @@ export const TimedForm = Type.Object({
   attempt: Type.Optional(
     Type.String({ description: 'The one that this person has begun with its name, in any browser' }),
   ),
+  score,
   ...About.properties,
 })
 export type TimedForm = Static<typeof TimedForm>

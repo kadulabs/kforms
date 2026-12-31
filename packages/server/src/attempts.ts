@@ -1,4 +1,13 @@
-import { answeredIn, type Answers, asOffered, checkAnswers, type Form } from '@kforms/core'
+import {
+  answeredIn,
+  type Answers,
+  asOffered,
+  checkAnswers,
+  type Form,
+  offeredScore,
+  type OfferedScore,
+  type Told,
+} from '@kforms/core'
 import { type Database, inTransaction } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
 import { findForm, state } from './forms.ts'
@@ -108,6 +117,7 @@ export interface RunningAttempt {
   slug: string
   version: number
   form: Form
+  score?: OfferedScore
   minutes: number
   /** Less than nothing, if it is about to be sent. */
   secondsLeft: number
@@ -130,16 +140,18 @@ export async function readAttempt(
   id: string,
   sendsEmail: boolean,
 ): Promise<RunningAttempt | SentAttempt | undefined> {
-  const { rows } = await database.query<RunningAttempt>(
+  const { rows } = await database.query<RunningAttempt & { told: Told }>(
     `select attempts.id, slug, version, definition as form, minutes, ${secondsLeft} as "secondsLeft", answers,
-      needs_account as "needsAccount", is_anonymous or person_id is null as "isAnonymous", is_once as "isOnce"
+      needs_account as "needsAccount", is_anonymous or person_id is null as "isAnonymous", is_once as "isOnce", told
     from attempts join forms on forms.id = form_id
       join form_versions on form_versions.form_id = forms.id and number = version
     where attempts.id = $1`,
     [id],
   )
   if (!rows[0]) return sentAttempt(database, id, sendsEmail)
-  return { ...rows[0], form: asOffered(rows[0].form) }
+  const { told, form, ...found } = rows[0]
+  const score = offeredScore(form, told)
+  return { ...found, form: asOffered(form), ...(score && { score }) }
 }
 
 async function sentAttempt(
@@ -162,7 +174,12 @@ async function sentAttempt(
   if (!form) return undefined
   const copyTo =
     sendsEmail && form.sendsCopy && personId ? await verifiedEmail(database, personId) : undefined
-  return { slug, form: asOffered(form.form), answers, receipt: receiptOf(form, kept, { personId, copyTo }) }
+  return {
+    slug,
+    form: asOffered(form.form),
+    answers,
+    receipt: receiptOf(form, answers, kept, { personId, copyTo }),
+  }
 }
 
 /** Keep what is being written. It returns the seconds that are left, or nothing if there is no time. */

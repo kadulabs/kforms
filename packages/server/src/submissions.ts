@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto'
 import type { RefusedForm } from '@kforms/api'
-import { answeredIn, checkAnswers } from '@kforms/core'
+import { answeredIn, type Answers, checkAnswers, type Result as Told, resultOf } from '@kforms/core'
 import { isAllowed, mayAnswer } from './allowlist.ts'
 import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
@@ -42,6 +42,8 @@ export interface Receipt extends Kept {
   canChange: boolean
   /** Where a copy is going to arrive. */
   copyTo?: string
+  /** What it can know of its score. */
+  result?: Told
 }
 
 interface Sender {
@@ -100,19 +102,23 @@ export function receiptOf(
     offersAnother,
     allowsChanges,
     timeLimit,
+    told,
   }: FormVersion,
+  answers: Answers,
   { number, submittedAt, isTimeOver }: Kept,
   { personId, copyTo }: { personId?: string | null | undefined; copyTo?: string | undefined },
 ): Receipt {
+  const result = resultOf(form, answers, told)
   return {
     number,
     submittedAt,
     ...messageOf(form, finalMessage, finalMessageIn),
     offersAnother: offersAnother && !(needsAccount && isOnce),
     isNamed: Boolean(personId),
-    canChange: Boolean(personId && allowsChanges && timeLimit === null),
+    canChange: Boolean(personId && allowsChanges && timeLimit === null && !result),
     ...(copyTo && { copyTo }),
     ...(isTimeOver && { isTimeOver }),
+    ...(result && { result }),
   }
 }
 
@@ -141,7 +147,7 @@ export async function submit(
 
   const copyTo =
     sendsEmail && found.sendsCopy && keptPerson ? await verifiedEmail(database, keptPerson) : undefined
-  const receipt = (kept: Kept) => receiptOf(found, kept, { personId: keptPerson, copyTo })
+  const receipt = (kept: Kept) => receiptOf(found, answers, kept, { personId: keptPerson, copyTo })
 
   const values = [sent.key, found.formId, found.version, JSON.stringify(answers)]
   // If it only takes one from each person, the first thing is to know that this is the first one: two at the same time wait here.

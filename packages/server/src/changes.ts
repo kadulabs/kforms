@@ -8,7 +8,10 @@ import { verifiedEmail } from './people.ts'
 /** Whether what somebody has sent can be changed: the form does not let it, it can be done now, or not any more. */
 export type Changes = 'never' | 'open' | 'over'
 
-const isPermitted = 'allows_changes and needs_account and not is_anonymous and time_limit is null'
+/** Who has seen which ones were right would only have to correct them. */
+const hasScore = `(told <> 'nothing' and exists (select from form_versions as answered
+  where answered.form_id = forms.id and answered.number = submissions.version and (answered.definition -> 'quiz')::boolean))`
+const isPermitted = `allows_changes and needs_account and not is_anonymous and time_limit is null and not ${hasScore}`
 const isOpen = `(${state} = 'open' and (not is_limited or ${isAllowed('forms.id', 'person_id')}))`
 
 /** A `Changes`, in a query that has the submission and its form. */

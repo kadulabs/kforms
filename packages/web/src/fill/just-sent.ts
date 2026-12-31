@@ -1,10 +1,11 @@
-import type { Answers, Form } from '@kforms/core'
+import type { Answers, Form, Score } from '@kforms/core'
 
-/** What has just been sent, to print it. */
+/** What has just been sent, to print it and, if it is a questionnaire, to see its score. */
 export interface JustSent {
   number: string
   form: Form
   answers: Answers
+  score?: Score | undefined
 }
 
 // Only in the memory of the page, and until it is left: in a computer of several people, the next one cannot read it.
