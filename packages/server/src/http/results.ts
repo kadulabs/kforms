@@ -16,7 +16,7 @@ export const resultRoutes: FastifyPluginCallbackTypebox<{ database: Database }> 
   app.get(
     '/api/manage/forms/:slug/results',
     {
-      config: { access: 'viewer' },
+      config: { access: 'viewer', readsSubmissions: true },
       schema: { params: Type.Object({ slug: Type.String() }), response: { 200: Results, ...refused } },
     },
     (request) => readResults(database, formOf(request)),
@@ -25,7 +25,7 @@ export const resultRoutes: FastifyPluginCallbackTypebox<{ database: Database }> 
   app.get(
     '/api/manage/forms/:slug/results/:question',
     {
-      config: { access: 'viewer' },
+      config: { access: 'viewer', readsSubmissions: true },
       schema: {
         params: Type.Object({ slug: Type.String(), question: Type.String() }),
         querystring: Type.Object({ page: Type.Optional(Type.Integer({ minimum: 1 })) }),

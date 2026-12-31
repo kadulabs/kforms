@@ -9,6 +9,7 @@ import { Confirm } from './confirm.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { isGroup, nameOf, waysOf } from './member-names.ts'
 import { sayNext } from './notice-line.tsx'
+import { useIsHeld } from './stopped.tsx'
 
 const text = messages.members
 
@@ -23,7 +24,9 @@ interface OwnerProps {
 
 /** Whose it is, and what only it can do. For the others, how to leave it. */
 export function Owner({ members, handover, onCancel, everyone }: OwnerProps) {
-  const { slug, role, title, owner, isOfGroup, ownerEmail } = useManagedForm()
+  const { slug, role, title, owner, isOfGroup, ownerEmail, stopped } = useManagedForm()
+  const isHeld = useIsHeld()
+  const { notHandedOver, notHandedOverForGood } = messages.managedForm.stopped
   const { yours, ofGroup, is, theirs, theirsAll, write } = text.owner
   return (
     <section className="block block--short" aria-labelledby="owner">
@@ -42,6 +45,8 @@ export function Owner({ members, handover, onCancel, everyone }: OwnerProps) {
               <button type="button" className="button" onClick={() => void onCancel()}>
                 {text.handover.cancel}
               </button>
+            ) : isHeld ? (
+              <p className="prop__help">{stopped?.isForGood ? notHandedOverForGood : notHandedOver}</p>
             ) : (
               <Link className="button" to={`/manage/${slug}/members/handover`}>
                 <Icon name="person" />

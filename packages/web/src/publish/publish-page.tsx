@@ -46,7 +46,7 @@ export function PublishPage() {
 function Publication({ draft, people }: ToPublish) {
   const { form, published, authors } = draft
   const managed = useManagedForm()
-  const { slug, state, submissions, needsAccount, isLimited } = managed
+  const { slug, state, stopped, submissions, needsAccount, isLimited } = managed
   const { revalidate } = useRevalidator()
   const [problem, setProblem] = useState<string>()
   const [isPublishing, setIsPublishing] = useState(false)
@@ -96,9 +96,11 @@ function Publication({ draft, people }: ToPublish) {
           <p className="page__text">
             {!isJustNow
               ? text.nothingNew.detail(atTime(new Date(published.publishedAt)))
-              : state === 'scheduled'
-                ? `${termOf(managed)} ${text.done.scheduled}`
-                : text.done[state === 'open' ? 'open' : 'closed']}
+              : stopped
+                ? text.done[stopped.isForGood ? 'stopped' : 'suspended']
+                : state === 'scheduled'
+                  ? `${termOf(managed)} ${text.done.scheduled}`
+                  : text.done[state === 'open' ? 'open' : 'closed']}
           </p>
           {changes.length > 0 && <p className="page__text">{text.done.more(changes.length)}</p>}
           <ShareAddress />

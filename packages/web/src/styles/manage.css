@@ -95,6 +95,9 @@
 .state--open .icon {
   color: var(--ok);
 }
+.state--suspended .icon {
+  color: var(--ink-orange);
+}
 .form-bar .state {
   color: var(--text-soft);
   font-size: var(--size-small);

@@ -1,16 +1,26 @@
 import type { Database } from './database.ts'
 import { refusalOf } from './mailings.ts'
-import { type AccessGiven, accessOf, handoverMessages, type HandoverNews } from './messages.ts'
+import { state } from './forms.ts'
+import {
+  type AccessGiven,
+  accessOf,
+  handoverMessages,
+  type HandoverNews,
+  type Review,
+  reviewMessages,
+} from './messages.ts'
 import type { Sender } from './outbox.ts'
 
 /** After these, in some four days, nobody tries again. */
 const mostAttempts = 15
 
-interface Taken extends Omit<AccessGiven, 'role'>, Omit<HandoverNews, 'until' | 'other'> {
+interface Taken extends Omit<AccessGiven, 'role'>, Omit<HandoverNews, 'until' | 'other'>, Review {
   id: string
   to: string
   attempts: number
-  about: 'added' | keyof typeof handoverMessages
+  about: 'added' | keyof typeof handoverMessages | keyof typeof reviewMessages
+  isStopped: boolean
+  isStoppedForGood: boolean
   /** What it can do. Nothing if it has been taken out meanwhile. */
   role: AccessGiven['role'] | null
   /** If it can accept a form. Nothing if it cannot any more. */
@@ -38,7 +48,9 @@ async function take(database: Database): Promise<Taken | undefined> {
         (select role from form_access where form_id = taken.form_id and user_id = person.id),
         (select role from form_invitations where form_id = taken.form_id and form_invitations.email = taken.email)
       ) as role,
-      form_owners.name as owner, is_group as "isOfGroup",
+      form_owners.name as owner, is_group as "isOfGroup", ${state} as state, stopped_at is not null as "isStopped",
+      is_stopped_for_good as "isStoppedForGood", hides_submissions as "hidesSubmissions", stopped_message as message,
+      (select count(*)::integer from submissions where form_id = forms.id) as submissions,
       case when handovers.email = taken.email and ended is null and until >= now() then until end as until,
       case when ended is not null then coalesce(asked.name, handovers.group_name, handovers.email) end as other
     from taken
@@ -53,7 +65,7 @@ async function take(database: Database): Promise<Taken | undefined> {
   return rows[0]
 }
 
-/** Tell people that they can enter in a form, or what happens with the ones that are handed over. If the server does not work, it stops there: the rest waits for the next time. */
+/** Tell people that they can enter in a form, or what happens with the ones that are handed over or reviewed. If the server does not work, it stops there: the rest waits for the next time. */
 export async function sendAccess(sender: Sender): Promise<void> {
   const { database, email } = sender
   const taken = await take(database)
@@ -74,9 +86,13 @@ export async function sendAccess(sender: Sender): Promise<void> {
 
 /** Nothing if it is not true any more. */
 function messageOf(
-  { about, role, until, other, ...news }: Taken,
-  { institution, publicUrl, timeZone }: Sender,
+  { about, role, until, other, isStopped, isStoppedForGood, ...news }: Taken,
+  { institution, publicUrl, timeZone, contact }: Sender,
 ) {
+  if (about === 'suspended' || about === 'opened' || about === 'closed') {
+    const now = !isStopped ? 'opened' : isStoppedForGood ? 'closed' : 'suspended'
+    return now === about ? reviewMessages[about](news, institution, publicUrl, contact) : null
+  }
   if (about === 'added') return role && accessOf({ ...news, role }, institution, publicUrl)
   if ((about === 'asked' && !until) || ((about === 'declined' || about === 'expired') && !other)) return null
   const day = until?.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone }) ?? ''

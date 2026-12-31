@@ -131,6 +131,12 @@ const drawings = {
       <path d="M7.25 10h5.5" />
     </>
   ),
+  suspended: (
+    <>
+      <circle cx="10" cy="10" r="7" />
+      <path d="M8.25 7.25v5.5M11.75 7.25v5.5" />
+    </>
+  ),
   computer: (
     <>
       <rect x="3" y="4" width="14" height="9" rx="1" />

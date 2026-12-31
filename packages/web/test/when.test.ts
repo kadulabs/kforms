@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest'
 import {
   atTime,
+  dayAndTime,
   daysUntil,
   deadline,
   duration,
@@ -36,6 +37,12 @@ test('something goes on since then', () => {
   expect(sinceTime(new Date(2027, 0, 1, 8, 5), now)).toBe('las 8:05')
   expect(sinceTime(new Date(2027, 0, 1, 1, 5), now)).toBe('la 1:05')
   expect(sinceTime(new Date(2026, 11, 31, 8, 5), now)).toMatch(/^el 31 de diciembre/)
+})
+
+test('something that is read some other day says its day', () => {
+  expect(dayAndTime(new Date(2027, 0, 1, 8, 5), now)).toBe('hoy a las 8:05')
+  expect(dayAndTime(new Date(2027, 0, 1, 1, 5), now)).toBe('hoy a la 1:05')
+  expect(dayAndTime(new Date(2026, 11, 31, 8, 5), now)).toMatch(/^el 31 de diciembre/)
 })
 
 test('in the same year, the hour is there and the year is not', () => {

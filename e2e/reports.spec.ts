@@ -1,33 +1,10 @@
-import { type Browser, expect, type Page, test } from '@playwright/test'
-import { newForm, newQuestion } from '../packages/core/src/index.ts'
+import { expect, type Page, test } from '@playwright/test'
 import { expectAccessible } from './accessible.ts'
 import { openInAnotherWeb } from './another-web.ts'
 import { emailTo } from './mailbox.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
+import { publish, somebody, tell } from './reported.ts'
 import { openAs } from './sign-in.ts'
 
-/** A form that Inés has published, with a question that it should not have. */
-async function publish(page: Page) {
-  const form = newForm(aTitle())
-  form.pages[0]!.blocks[0]!.questions = [
-    { ...newQuestion('text'), label: 'Contraseña actual', required: true },
-    { ...newQuestion('text'), label: 'Teléfono' },
-  ]
-  await openAs(page, 'ines', '/manage')
-  await expect(page.getByRole('heading', { name: 'Mis formularios' })).toBeVisible()
-  const slug = await createForm(page, form)
-  await page.request.post(`/api/manage/forms/${slug}/versions`, {
-    data: { revision: 1 },
-    headers: origin(page),
-  })
-  return { slug, title: form.title }
-}
-/** Somebody who has not signed in, in its own browser. */
-const somebody = async (browser: Browser) => await (await browser.newContext()).newPage()
-const tell = async (page: Page, slug: string, report: object) =>
-  await page.request.post(`/api/forms/${slug}/reports`, {
-    data: { key: crypto.randomUUID(), reasons: ['passwords'], ...report },
-  })
 const reason = (page: Page, name: string) => page.getByRole('checkbox', { name })
 const row = (page: Page, title: string) => page.getByRole('row').filter({ hasText: title })
 
@@ -153,7 +130,7 @@ test('who runs the installation reviews what has been told', async ({ page, brow
   // Another one arrives while it was reading.
   await tell(page, slug, { reasons: ['impostor'] })
   await lorena.getByRole('button', { name: 'No tiene nada malo' }).click()
-  await expect(lorena.getByText('Acaba de llegar otra denuncia')).toBeVisible()
+  await expect(lorena.getByText('Algo ha cambiado mientras lo mirabas')).toBeVisible()
   await lorena.getByRole('button', { name: 'No tiene nada malo' }).click()
   await expect(lorena.getByText(`«${title}» sigue abierto. Está en «Sin problemas».`)).toBeVisible()
   await expect(row(lorena, title)).toHaveCount(0)

@@ -1,6 +1,6 @@
 import type { FormState, GivenRole } from '@kforms/api'
 import { type Connection, type Database, inTransaction } from './database.ts'
-import { state } from './forms.ts'
+import { isHeld, state } from './forms.ts'
 import { mostAccessEmails } from './sharing.ts'
 
 // To hand over a form to another person or to a group. It is whose it was until it is accepted, and then only that changes.
@@ -170,7 +170,7 @@ const offered = `from handovers
     join users asker on asker.id = asked_by
     join users person on (person.is_email_verified and lower(person.email) = handovers.email) or group_name = any(person.groups)
     left join form_versions on form_versions.form_id = forms.id and number = published_version
-  where person.id = $1 and trashed_at is null and ${isPending}`
+  where person.id = $1 and trashed_at is null and not ${isHeld} and ${isPending}`
 const whatIsOffered = `slug, coalesce(definition, draft) ->> 'title' as title, asker.name as by, group_name as "group", until`
 
 export async function listHandovers(database: Database, personId: string): Promise<Offered[]> {

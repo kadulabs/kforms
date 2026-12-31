@@ -48,7 +48,7 @@ export function Confirm({
     // What cannot be undone is not what Enter does.
     shown
       .querySelector<HTMLElement>(
-        startsAtCancel || isForm ? 'input, .confirm__actions button' : '[type=submit]',
+        startsAtCancel || isForm ? 'input, textarea, .confirm__actions button' : '[type=submit]',
       )!
       .focus()
     return () => shown.close()

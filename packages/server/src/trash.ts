@@ -107,6 +107,7 @@ const belongings = [
   'removals',
   'reports',
   'reviews',
+  'review_actions',
   'report_emails',
   'public_results',
 ]

@@ -15,7 +15,8 @@ const text = messages.share.template
 
 /** For others to make their own copy of the form, and not to answer it. */
 export function TemplateLink({ published }: { published: PublishedDraft }) {
-  const { slug, template } = useManagedForm()
+  const { slug, template, stopped } = useManagedForm()
+  const { notUsed, notUsedForGood } = messages.managedForm.stopped
   const { revalidate } = useRevalidator()
   const [notice, setNotice] = useState<Notice>()
   const [state, setState] = useState<'creating' | 'created' | 'asking'>()
@@ -53,6 +54,7 @@ export function TemplateLink({ published }: { published: PublishedDraft }) {
         <p className="sharing__text">{text.detail}</p>
         {template ? (
           <>
+            {stopped && <p>{stopped.isForGood ? notUsedForGood : notUsed}</p>}
             <AddressField
               label={text.link}
               value={addressOf(`template/${template}`)}

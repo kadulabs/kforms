@@ -80,7 +80,7 @@ export const publicResultRoutes: FastifyPluginCallbackTypebox<{ database: Databa
   app.get(
     '/api/manage/forms/:slug/public-results/new',
     {
-      config: { access: 'editor' },
+      config: { access: 'editor', readsSubmissions: true },
       schema: { params, response: { 200: ResultsToPublish, 409: ApiError, ...refused } },
     },
     async (request, reply) => {
@@ -106,7 +106,7 @@ export const publicResultRoutes: FastifyPluginCallbackTypebox<{ database: Databa
   app.put(
     '/api/manage/forms/:slug/public-results',
     {
-      config: { access: 'editor' },
+      config: { access: 'editor', readsSubmissions: true },
       schema: {
         params,
         body: ChosenResults,

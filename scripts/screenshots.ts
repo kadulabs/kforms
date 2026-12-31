@@ -804,6 +804,26 @@ async function ofReports(creator: Page, visitor: Page, administrator: Page) {
   await openAs(administrator, 'lorena', `/reports/${slug}`)
   await administrator.getByRole('heading', { name: 'Qué dicen' }).waitFor()
   await take(administrator, 'reports', 590)
+
+  // Most of the times it is only a question that nobody understands.
+  const usual = 'material-audiovisual'
+  await visitor.request.post(`/api/forms/${usual}/reports`, {
+    data: { key: crypto.randomUUID(), reasons: ['personal'] },
+  })
+  const decide = (decision: object) =>
+    administrator.request.put(`/api/reports/${usual}`, {
+      data: decision,
+      headers: origin(administrator),
+    })
+  await decide({
+    status: 'suspended',
+    from: 'pending',
+    message: 'Di para qué hace falta el teléfono, o quita esa pregunta.',
+  })
+  await creator.goto(`/manage/${usual}/settings`)
+  await creator.getByText('Cuando lo vuelvan a abrir').waitFor()
+  await take(creator, 'suspended', 420)
+  await decide({ status: 'fine', from: 'suspended' })
 }
 
 async function startServer(): Promise<ChildProcess> {

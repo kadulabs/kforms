@@ -13,6 +13,10 @@ declare module 'fastify' {
      * An administrator runs the installation, and that lets it do nothing in the forms of the others.
      */
     access?: 'public' | 'respondent' | 'signed-in' | 'creator' | 'administrator' | Role
+    /** It says what somebody has answered. Nobody can use it while who runs the installation hides it. */
+    readsSubmissions?: true
+    /** It removes something, or gives the form to somebody else. Nobody can while who runs the installation holds it. */
+    needsRelease?: true
   }
   interface FastifyRequest {
     /** Who asks. Only in the routes that look at it. */
@@ -90,5 +94,9 @@ export function checkAccess(
     // The same if it does not exist: who cannot see it does not know which ones there are.
     if (!request.membership || roles.indexOf(request.membership.role) < roles.indexOf(access))
       return refuse(reply, 403, 'not_shared')
+    const { readsSubmissions, needsRelease } = request.routeOptions.config
+    if (readsSubmissions && request.membership.hidesSubmissions)
+      return refuse(reply, 403, 'submissions_hidden')
+    if (needsRelease && request.membership.isHeld) return refuse(reply, 409, 'under_review')
   })
 }

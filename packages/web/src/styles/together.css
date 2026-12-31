@@ -243,9 +243,28 @@ p.here__item:hover {
 }
 @media (max-width: 59.99em) {
   .here,
-  .strip {
+  .strip:not(.strip--form) {
     display: none;
   }
+}
+
+/* Under the bar of all its pages, also in a phone: who runs the installation has stopped it. */
+.strip--form {
+  padding-block: 0.4375rem;
+}
+.strip--form > p:first-child {
+  flex: 1 1 24rem;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.strip--form .strip__actions {
+  flex-wrap: wrap;
+  gap: 0 0.375rem;
+}
+.strip--form a {
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 0.2em;
 }
 
 /* Between the two, the bar has more in it than room: saved is its mark, and who reads the page aloud still hears the word. */

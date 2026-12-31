@@ -259,6 +259,11 @@ export const en: Words = {
         detail:
           'It was closed before you sent your answers, and they have not been sent. What you have written is still in this browser, in case it opens again.',
       },
+      suspended: {
+        title: 'You cannot answer right now',
+        detail:
+          'This form is being reviewed, and your answers have not been sent. What you have written is not lost: try again later.',
+      },
       'not-changed': {
         title: 'It can no longer be changed',
         detail:
@@ -375,6 +380,18 @@ export const en: Words = {
     again: 'Receive emails again',
   },
   refused: {
+    suspended: {
+      title: 'You cannot answer right now',
+      detail: (institution) =>
+        `${institution} is reviewing this form. It does so whenever someone reports one, and it does not mean that anything is wrong with it.`,
+      later: 'Try again later.',
+      laterOrWrite: ['Try again later or write to', '.'],
+    },
+    stopped: {
+      title: 'This form has been closed',
+      detail: (institution) => `${institution} has closed it, and it can no longer be answered.`,
+      write: ['If you have any questions, write to', '.'],
+    },
     notYet: {
       title: 'It is not open yet',
       opens: 'It opens on',

@@ -156,7 +156,9 @@ function WhoCanAnswer() {
   )
 }
 
-function NotNow({ state, opensAt, settings }: ManagedForm & { settings: string }) {
+function NotNow({ state, stopped, opensAt, settings }: ManagedForm & { settings: string }) {
+  // It is already said under its bar, and there is nothing to do.
+  if (stopped) return null
   if (state === 'scheduled')
     return (
       <Warning to={settings} action={text.changeDate}>

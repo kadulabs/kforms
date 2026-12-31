@@ -276,6 +276,11 @@ export const eu: Words = {
         detail:
           'Zurea bidali aurretik itxi da, eta ez da bidali. Idatzi duzuna nabigatzaile honetan dago oraindik, berriro irekitzen bada ere.',
       },
+      suspended: {
+        title: 'Orain ezin da erantzun',
+        detail:
+          'Formulario hau berrikusten ari dira, eta zure erantzuna ez da bidali. Idatzi duzuna ez da galdu: saiatu geroago.',
+      },
       'not-changed': {
         title: 'Jada ezin da aldatu',
         detail:
@@ -392,6 +397,18 @@ export const eu: Words = {
     again: 'Jaso berriro mezuak',
   },
   refused: {
+    suspended: {
+      title: 'Orain ezin da erantzun',
+      detail: (institution) =>
+        `Formulario hau berrikusten ari dira (${institution}). Norbaitek abisua ematen duen guztietan egiten dute, eta horrek ez du esan nahi ezer txarrik duenik.`,
+      later: 'Saiatu geroago.',
+      laterOrWrite: ['Saiatu geroago edo idatzi hona:', '.'],
+    },
+    stopped: {
+      title: 'Formulario hau itxi egin da',
+      detail: (institution) => `Unibertsitateak itxi du (${institution}), eta jada ezin da erantzun.`,
+      write: ['Zalantzarik baduzu, idatzi hona:', '.'],
+    },
     notYet: {
       title: 'Oraindik ezin da erantzun',
       opens: 'Irekiera:',

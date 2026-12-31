@@ -89,6 +89,10 @@ export const atTime = (date: Date, { when }: Reader = es, now = new Date()) =>
     ? timeOf(date, when)
     : when.onDay(dayOf(date, when, now), timeOf(date, when))
 
+/** The same, when it is going to be read some other day: `hoy a las 10:48`, `el 31 de diciembre a las 10:48`. */
+export const dayAndTime = (date: Date, now = new Date()) =>
+  `${date.toDateString() === now.toDateString() ? 'hoy ' : ''}${atTime(date, es, now)}`
+
 /** To say it after «desde»: `las 10:48`, `el 31 de diciembre a las 10:48`. */
 export const sinceTime = (date: Date, now = new Date()) => atTime(date, es, now).replace(/^a /, '')
 

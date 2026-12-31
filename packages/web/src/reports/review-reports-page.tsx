@@ -1,15 +1,15 @@
 import type { FormToReview, Report } from '@kforms/api'
 import { type Form, questionsOf } from '@kforms/core'
 import { type ReactNode, useState } from 'react'
-import { Link, useLoaderData, useNavigate, useRevalidator } from 'react-router'
-import { decide, statusOf } from '../api.ts'
+import { Link, useLoaderData } from 'react-router'
 import { reportedTrialAddress } from '../fill/filling.ts'
 import { FormState } from '../manage/form-state.tsx'
-import { type Notice, NoticeLine, sayNext } from '../manage/notice-line.tsx'
+import { type Notice, NoticeLine } from '../manage/notice-line.tsx'
 import { mailTo } from '../manage/owner.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { atTime, shortDate } from '../when.ts'
+import { Decide } from './decide.tsx'
 import { reportsAddress } from './reports-page.tsx'
 
 const text = messages.reports
@@ -106,66 +106,6 @@ const Asked = ({ slug, form }: { slug: string; form: Form }) => (
     </div>
   </section>
 )
-
-interface DecideProps {
-  form: FormToReview
-  say: (notice: Notice | undefined) => void
-}
-
-function Decide({ form: { slug, title, state, status, reports }, say }: DecideProps) {
-  const navigate = useNavigate()
-  const { revalidate } = useRevalidator()
-  const [isDeciding, setIsDeciding] = useState(false)
-  const failed: Notice = { text: messages.members.failed, isProblem: true }
-  const leaveAsItIs = async () => {
-    if (isDeciding) return
-    setIsDeciding(true)
-    say(undefined)
-    try {
-      await decide(slug, { status: 'fine', seen: reports })
-    } catch (error) {
-      setIsDeciding(false)
-      if (statusOf(error) !== 409) return say(failed)
-      await revalidate()
-      return say({ text: text.moreReports })
-    }
-    sayNext({
-      text: text.isFine(title, state === 'open'),
-      undo: async (sayThen) => {
-        try {
-          await decide(slug, { status: 'pending' })
-          await revalidate()
-          sayThen({ text: text.pendingAgain(title) })
-        } catch {
-          sayThen(failed)
-        }
-      },
-    })
-    await navigate('/reports')
-  }
-  return (
-    <section className="block block--short" aria-labelledby="decide">
-      <h2 className="block__title" id="decide">
-        {text.whatToDo}
-      </h2>
-      <div className="sharing__part">
-        <p className="sharing__text">{text.decide[status]}</p>
-        {status === 'pending' && (
-          <div className="decide__do">
-            <button
-              type="button"
-              className="button"
-              aria-disabled={isDeciding || undefined}
-              onClick={() => void leaveAsItIs()}
-            >
-              {text.fine}
-            </button>
-          </div>
-        )}
-      </div>
-    </section>
-  )
-}
 
 function Facts({ form }: { form: FormToReview }) {
   const { slug, title, owner, isOfGroup, ownerEmail, createdAt, needsAccount, isLimited, others } = form

@@ -55,9 +55,21 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     languages,
     ownerEmail,
     isOfGroup,
+    stoppedAt,
+    isStoppedForGood,
+    hidesSubmissions,
+    stoppedMessage,
     ...form
   }: Listed): ManagedForm => ({
     ...form,
+    ...(stoppedAt && {
+      stopped: {
+        at: stoppedAt.toISOString(),
+        isForGood: isStoppedForGood,
+        hidesSubmissions,
+        ...(stoppedMessage !== null && { message: stoppedMessage }),
+      },
+    }),
     ...(form.role !== 'owner' && ownerEmail !== null && { ownerEmail }),
     ...(isOfGroup && { isOfGroup }),
     ...(short !== null && { short }),
@@ -121,7 +133,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
   app.get(
     '/api/manage/forms/:slug/submissions',
     {
-      config: { access: 'viewer' },
+      config: { access: 'viewer', readsSubmissions: true },
       schema: {
         params,
         querystring: Type.Interface([SubmissionQuery], {
@@ -162,7 +174,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
   app.get(
     '/api/manage/forms/:slug/submissions/:number',
     {
-      config: { access: 'viewer' },
+      config: { access: 'viewer', readsSubmissions: true },
       schema: {
         params: Type.Object({ slug: Type.String(), number: Type.String() }),
         querystring: SubmissionQuery,
@@ -206,7 +218,10 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
   const DownloadQuery = Type.Interface([SubmissionQuery], {
     timeZone: Type.Optional(Type.String({ description: 'Such as `Europe/Madrid`' })),
   })
-  const asDownload = { config: { access: 'viewer' }, schema: { params, querystring: DownloadQuery } } as const
+  const asDownload = {
+    config: { access: 'viewer', readsSubmissions: true },
+    schema: { params, querystring: DownloadQuery },
+  } as const
   const download = async (request: FastifyRequest): Promise<Omit<Download, 'slug'> | undefined> => {
     const query = request.query as SubmissionQuery & { timeZone?: string }
     const localTime = timeIn(query.timeZone)
@@ -231,7 +246,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
   })
   app.get(
     '/api/manage/forms/:slug/submissions.zip',
-    { config: { access: 'viewer' }, schema: { params, querystring: FileQuery } },
+    { config: { access: 'viewer', readsSubmissions: true }, schema: { params, querystring: FileQuery } },
     async (request, reply) => {
       const asked = await download(request)
       if (!asked) return reply.code(400).send({ error: 'invalid_request' } satisfies ApiError)

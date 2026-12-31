@@ -22,12 +22,14 @@ export function Property({
   label,
   hiddenLabel,
   help,
+  isRequired = false,
   problem,
   className = '',
   children,
 }: Common & {
   /** What is only said to who does not see what is around. */
   hiddenLabel?: string
+  isRequired?: boolean
   problem?: string | undefined
   className?: string
   children: ReactNode
@@ -39,6 +41,14 @@ export function Property({
         <label className="question__label" htmlFor={id}>
           {hiddenLabel && <span className="visually-hidden">{hiddenLabel}: </span>}
           {label}
+          {isRequired && (
+            <>
+              <span className="question__required" aria-hidden="true">
+                {' *'}
+              </span>
+              <span className="visually-hidden"> ({messages.fill.required})</span>
+            </>
+          )}
         </label>
       </PropertyTop>
       <div>
@@ -81,6 +91,8 @@ interface TextProps extends Common {
   rows?: number
   /** What is said in several lines, or only in one, that can still take several when it does not fit. */
   isLong?: boolean
+  isRequired?: boolean
+  problem?: string | undefined
 }
 
 export function TextProperty({ value = '', onChange, rows = 1, isLong = false, ...common }: TextProps) {

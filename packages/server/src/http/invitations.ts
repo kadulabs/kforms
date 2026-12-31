@@ -75,7 +75,7 @@ export const invitationRoutes: FastifyPluginCallbackTypebox<Options> = (
   /** What is published, that is what they are invited to. Nothing if nobody can answer it any more, or yet. */
   const openForm = async ({ slug }: { slug: string }): Promise<FormVersion | undefined> => {
     const form = await findForm(database, slug)
-    return form && form.state !== 'closed' ? form : undefined
+    return form?.state === 'open' || form?.state === 'scheduled' ? form : undefined
   }
 
   const tableOf = async (

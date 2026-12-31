@@ -21,6 +21,15 @@ export const marcos: Account = {
   groups: [],
 }
 
+/** Who runs the installation. */
+export const lorena: Account = {
+  subject: 'lorena',
+  name: 'Lorena Pastor',
+  email: 'Lorena@example.org',
+  isEmailVerified: true,
+  groups: [],
+}
+
 /** An identity service where nobody writes a password: the code that comes back is who it is. */
 export const pretendIdentity: Identity = {
   start: async () => ({

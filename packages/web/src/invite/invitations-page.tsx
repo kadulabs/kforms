@@ -137,10 +137,10 @@ const awaited = ({ isAnonymous, states }: InvitationTable) =>
   (isAnonymous ? states.sent : states.unanswered) ?? 0
 
 function WhatNext(table: InvitationTable) {
-  const { slug, state } = useManagedForm()
+  const { slug, state, stopped } = useManagedForm()
   const { canRemind, toRemind, isAnonymous, invited, states } = table
   const { next } = text
-  if (!useSendsEmail() || state === 'closed') return null
+  if (!useSendsEmail() || stopped || state === 'closed') return null
   const remind =
     isAnonymous || toRemind === undefined
       ? next.remindUnknown
@@ -171,9 +171,10 @@ function WhatNext(table: InvitationTable) {
 }
 
 function WhyNotNow(table: InvitationTable) {
-  const { slug, state } = useManagedForm()
+  const { slug, state, stopped } = useManagedForm()
   const { next } = text
   if (!useSendsEmail()) return <p className="page__text">{next.noServer}</p>
+  if (stopped) return <p className="page__text">{text.block.stopped}</p>
   if (state === 'closed')
     return (
       <div className="notice notice--changed">

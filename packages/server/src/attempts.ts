@@ -14,7 +14,10 @@ const grace = 30
 /** The clock of the browser is not exactly this one. In seconds. */
 const margin = 2
 
-/** The minutes that there were when it began, or less if the form is closed before that, on its date or by hand. */
+/**
+ * The minutes that there were when it began, or less if the form is closed before that, on its date or by hand. While who runs
+ * the installation has it stopped, it waits: it is sent when it is opened again.
+ */
 const endsAt = `least(started_at + minutes * interval '1 minute', closes_at, closed_at)`
 const secondsLeft = `extract(epoch from ${endsAt} - now())::float`
 
@@ -192,7 +195,7 @@ export async function finishAttempt(
   database: Database,
   id: string,
   { answers, language, sendsEmail }: Finish,
-): Promise<SentAttempt | { refused: 'not_found' | 'invalid_answers' | 'files_gone' }> {
+): Promise<SentAttempt | { refused: 'not_found' | 'suspended' | 'invalid_answers' | 'files_gone' }> {
   const refused = await inTransaction(database, async (connection) => {
     // If two arrive at the same time, the second one waits here, and finds nothing.
     const { rows } = await connection.query<{
@@ -201,8 +204,9 @@ export async function finishAttempt(
       saved: Unchecked
       savedLanguage: string | null
       secondsLeft: number
+      isStopped: boolean
     }>(
-      `select definition as form, forms.id as "formId", answers as saved, language as "savedLanguage", ${secondsLeft} as "secondsLeft"
+      `select stopped_at is not null as "isStopped", definition as form, forms.id as "formId", answers as saved, language as "savedLanguage", ${secondsLeft} as "secondsLeft"
       from attempts join forms on forms.id = form_id
         join form_versions on form_versions.form_id = forms.id and number = version
       where attempts.id = $1 for update of attempts`,
@@ -210,6 +214,7 @@ export async function finishAttempt(
     )
     const [found] = rows
     if (!found) return undefined
+    if (found.isStopped) return 'suspended'
     const isTimeOver = found.secondsLeft <= margin
     const isLate = found.secondsLeft <= -grace
     const attached = await withFiles(
@@ -274,7 +279,7 @@ export async function finishOverdue(
 ): Promise<void> {
   const { rows } = await database.query<{ id: string }>(
     `select attempts.id from attempts join forms on forms.id = form_id
-    where ${secondsLeft} <= -${grace} order by started_at limit 100`,
+    where ${secondsLeft} <= -${grace} and stopped_at is null order by started_at limit 100`,
   )
   // One that cannot be sent does not stop the others.
   for (const { id } of rows) await finishAttempt(database, id, { sendsEmail }).catch(onError)

@@ -1,7 +1,10 @@
+import type { ManagedForm } from '@kforms/api'
 import { isRouteErrorResponse, Link, useParams, useRouteError } from 'react-router'
 import { messages } from '../messages.ts'
 import { MessagePage } from '../pages/parts.tsx'
+import { useManagedForm } from './form-layout.tsx'
 import { usePerson } from './layout.tsx'
+import { HiddenSubmissions } from './stopped.tsx'
 
 const text = messages.managedForm
 
@@ -9,8 +12,10 @@ const text = messages.managedForm
 export function ManageProblem() {
   const error = useRouteError()
   const { email } = usePerson()
+  const form = useManagedForm() as ManagedForm | undefined
   const status = isRouteErrorResponse(error) ? error.status : undefined
   if (status === 404) return <SubmissionNotFound />
+  if (status === 403 && form?.stopped?.hidesSubmissions) return <HiddenSubmissions />
   if (status === 403)
     return (
       <MessagePage title={text.notShared.title} detail={text.notShared.detail(email)}>

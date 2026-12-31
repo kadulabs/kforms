@@ -1,3 +1,4 @@
+import type { FormState } from '@kforms/api'
 import { es as ofResults } from './results/words/es.ts'
 import { es } from './words/es.ts'
 
@@ -15,6 +16,8 @@ const someOf = (pieces: string[], most = 6) =>
       : pieces,
   )
 const written = (total: number) => total.toLocaleString('es-ES')
+/** «What somebody has written.» */
+const quoted = (said: string) => `«${said}»${/[.!?…]$/.test(said) ? '' : '.'}`
 const ofPeople = (people: number) => `Grupo de ${people === 1 ? '1 persona' : `${written(people)} personas`}.`
 const formsOf = (total: number) => (total === 1 ? '1 formulario' : `${written(total)} formularios`)
 const someCollections = (names: string[]) =>
@@ -22,6 +25,12 @@ const someCollections = (names: string[]) =>
 const allOf = (submissions: number) => {
   if (submissions === 0) return 'las respuestas que lleguen'
   return submissions === 1 ? 'la respuesta que hay' : `las ${written(submissions)} respuestas`
+}
+
+/** Who created a form, or its group. */
+interface Whose {
+  owner: string
+  isOfGroup: boolean
 }
 
 /** The text that people read. It is never written inside the components. */
@@ -267,7 +276,35 @@ export const messages = {
       draft: 'Borrador',
       scheduled: 'Programado',
       open: 'Recibe respuestas',
+      suspended: 'Suspendido',
       closed: 'Cerrado',
+    },
+    /** Who runs the installation has done it. */
+    stopped: {
+      suspended: (when: string) => `Está suspendido desde ${when}.`,
+      meanwhile: 'Nadie puede responder mientras lo revisa la universidad.',
+      closed: (when: string) => `La universidad lo ha cerrado ${when}.`,
+      forGood: 'No se puede volver a abrir.',
+      kept: (total: number, isYours: boolean) =>
+        total === 1
+          ? 'La respuesta que hay sigue aquí.'
+          : `${isYours ? 'Tus' : 'Las'} ${written(total)} respuestas siguen aquí.`,
+      says: (message: string) => `Te dicen: ${quoted(message)}`,
+      doubts: '¿Dudas?',
+      hidden: {
+        title: 'Ahora no puedes ver las respuestas',
+        meanwhile: 'Podrás cuando la universidad termine de revisar el formulario.',
+        forGood: 'La universidad ha cerrado el formulario y no deja verlas.',
+      },
+      notRemoved: 'Mientras está suspendido no se puede eliminar, ni eliminar sus respuestas.',
+      notRemovedForGood: 'No se puede eliminar, ni eliminar sus respuestas.',
+      toRemove: 'Para eliminarlo, o eliminar sus respuestas, escribe a',
+      notHandedOver: 'Mientras está suspendido no se puede pasar a nadie.',
+      notHandedOverForGood: 'Tal como lo ha cerrado la universidad, no se puede pasar a nadie.',
+      notSeen: 'Ahora no los puede ver nadie: el formulario está suspendido.',
+      notSeenForGood: 'No los puede ver nadie: la universidad ha cerrado el formulario.',
+      notUsed: 'Ahora no funciona: el formulario está suspendido.',
+      notUsedForGood: 'No funciona: la universidad ha cerrado el formulario.',
     },
     navigation: 'Este formulario',
     edit: 'Editar',
@@ -290,7 +327,12 @@ export const messages = {
     title: 'Denuncias',
     which: 'Qué denuncias ver',
     waiting: 'por revisar',
-    statuses: { pending: 'Por revisar', fine: 'Sin problemas' },
+    statuses: {
+      pending: 'Por revisar',
+      suspended: 'Suspendidos',
+      closed: 'Cerrados',
+      fine: 'Sin problemas',
+    },
     columns: {
       title: 'Formulario',
       state: 'Estado',
@@ -307,6 +349,14 @@ export const messages = {
         title: 'No hay nada por revisar',
         detail: 'Aquí estarán los formularios de los que avise alguien porque le parezcan un engaño.',
       },
+      suspended: {
+        title: 'No hay ninguno suspendido',
+        detail: 'Aquí estarán los que suspendas, hasta que los abras o los dejes cerrados.',
+      },
+      closed: {
+        title: 'No has cerrado ninguno',
+        detail: 'Aquí estarán los que dejes cerrados.',
+      },
       fine: {
         title: 'Todavía no hay ninguno',
         detail: 'Aquí estarán los que hayas mirado y no tengan nada malo.',
@@ -318,14 +368,70 @@ export const messages = {
     whatToDo: 'Qué hacer',
     decide: {
       pending:
-        'Mira qué pregunta y de quién es. Si hay algo que cambiar, escríbele, sin decirle quién ha avisado.',
+        'Si lo suspendes, nadie puede responder mientras lo revisas. Luego lo abres o lo dejas cerrado.',
       fine: 'Está en «Sin problemas». Si alguien vuelve a avisar, volverá a «Por revisar».',
+      since: (when: string, by: string) => `Desde ${when}, por ${by}.`,
+      /** Whose it is, or who is in its group. */
+      hidden: ({ owner, isOfGroup }: Whose) =>
+        isOfGroup ? `Nadie de «${owner}» puede ver las respuestas.` : `${owner} no puede ver las respuestas.`,
+      seen: ({ owner, isOfGroup }: Whose) =>
+        isOfGroup ? `En «${owner}» pueden ver las respuestas.` : `${owner} puede ver las respuestas.`,
+      closed: ({ owner, isOfGroup }: Whose, hidesSubmissions: boolean) =>
+        [
+          isOfGroup ? `Nadie de «${owner}» puede abrirlo` : `${owner} no puede abrirlo`,
+          ...(hidesSubmissions ? ['ver las respuestas.'] : []),
+        ].join(' ni ') + (hidesSubmissions ? '' : '.'),
+    },
+    suspend: {
+      action: 'Suspender',
+      ask: '¿Suspender este formulario?',
+      detail: 'Nadie podrá responder hasta que lo abras.',
+      /** Who is told by email. With nobody, it has to be done in another way. */
+      told: (names: string[]) =>
+        names.length === 0
+          ? 'No podemos escribir a quien lo creó: díselo tú.'
+          : `A ${list.format(names)} le${names.length > 1 ? 's' : ''} llegará un correo.`,
+      hide: ({ owner, isOfGroup }: Whose) =>
+        isOfGroup ? `Que nadie de «${owner}» vea las respuestas` : `Que ${owner} no vea las respuestas`,
+      hideHelp: 'Tampoco las demás personas con las que se comparte.',
+      say: 'Qué decirle',
+      sayHelp: (isTold: boolean) =>
+        isTold
+          ? 'Si quieres. Lo leerá en el correo y en su formulario.'
+          : 'Si quieres. Lo leerá en su formulario.',
+      done: 'El formulario está suspendido.',
+    },
+    open: {
+      action: 'Volver a abrirlo',
+      done: 'El formulario vuelve a estar como lo tenía.',
+    },
+    close: {
+      action: 'Dejarlo cerrado',
+      ask: '¿Dejarlo cerrado?',
+      detail: ({ owner, isOfGroup }: Whose, hidesSubmissions: boolean) =>
+        `${isOfGroup ? `Nadie de «${owner}»` : owner} ${isOfGroup ? '' : 'no '}podrá abrirlo${hidesSubmissions ? ' ni ver las respuestas' : ''}. Tú sí podrás volver a abrirlo.`,
+      why: 'Por qué',
+      whyHelp: 'Lo leerá quien lo creó. No digas quién ha avisado.',
+      missing: 'Escribe por qué.',
+      done: 'El formulario está cerrado.',
+    },
+    haveWritten: (names: string[]) =>
+      names.length === 0 ? 'Díselo a quien lo creó.' : `Hemos escrito a ${list.format(names)}.`,
+    hasChanged: 'Algo ha cambiado mientras lo mirabas, y no se ha guardado nada. Mira cómo está ahora.',
+    done: {
+      title: 'Qué se ha hecho',
+      what: {
+        fine: 'vio que no tenía nada malo',
+        suspended: 'lo suspendió',
+        opened: 'lo volvió a abrir',
+        closed: 'lo dejó cerrado',
+      },
+      saying: (message: string) => `: ${quoted(message)}`,
     },
     fine: 'No tiene nada malo',
     isFine: (title: string, isOpen: boolean) =>
       `«${title}»${isOpen ? ' sigue abierto.' : ''} ${isOpen ? 'Está' : 'está'} en «Sin problemas».`,
     pendingAgain: (title: string) => `«${title}» vuelve a estar en «Por revisar».`,
-    moreReports: 'Acaba de llegar otra denuncia, y no se ha guardado nada. Mírala antes de decidir.',
     facts: {
       title: 'El formulario',
       created: 'Creado',
@@ -607,7 +713,7 @@ export const messages = {
       title: (isGroup: boolean) => (isGroup ? 'Qué pasa cuando lo acepten' : 'Qué pasa cuando lo acepte'),
       now: 'Qué pasa al pasarlo',
       address: 'La dirección, el código QR y los enlaces siguen valiendo.',
-      submissions: (total: number, state: 'draft' | 'scheduled' | 'open' | 'closed') => {
+      submissions: (total: number, state: FormState) => {
         if (state === 'draft') return 'Sigue siendo un borrador.'
         const stay =
           total === 0
@@ -1020,6 +1126,7 @@ export const messages = {
       noServer:
         'No se puede: falta un servidor de correo, que pone quien administra Kadu Forms. Mientras tanto, copia la dirección y mándala desde tu correo.',
       closed: 'Está cerrado: ábrelo antes de invitar a nadie.',
+      stopped: 'Ahora no se puede invitar a nadie.',
     },
     /** What is written in an email. */
     mailing: {
@@ -1334,6 +1441,8 @@ export const messages = {
       open: 'Ya se puede responder. Comparte la dirección con quien tenga que hacerlo.',
       scheduled: 'Todavía no se puede responder, pero ya puedes compartir la dirección.',
       closed: 'El formulario está cerrado. Para que se pueda responder, ábrelo en Ajustes.',
+      suspended: 'Se verá cuando la universidad vuelva a abrir el formulario.',
+      stopped: 'No se puede responder, porque la universidad ha cerrado el formulario.',
       more: (total: number) =>
         total === 1
           ? 'Mientras tanto se ha cambiado otra cosa, que todavía no está publicada.'
@@ -1502,6 +1611,8 @@ export const messages = {
       willClose: (closes: string) => `Se cerrará ${closes}.`,
       isLate: 'La fecha de cierre ya ha pasado.',
       closed: 'Quien entre verá que ya no se puede responder.',
+      suspended: 'Cuando lo vuelvan a abrir, estará como lo tenías.',
+      stopped: 'Lo ha cerrado la universidad.',
       change: {
         scheduled: 'Empezar a recibir respuestas',
         open: 'Dejar de recibir respuestas',

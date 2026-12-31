@@ -34,6 +34,8 @@ export const refusals = {
   conditions_changed: 409,
   not_started: 409,
   closed: 410,
+  closed_by_institution: 410,
+  suspended: 410,
   not_open_yet: 410,
   invalid_answers: 422,
   files_gone: 422,
@@ -152,9 +154,14 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
 const minutesUntil = (date: Date | null) =>
   date ? Math.max(Math.floor((date.getTime() - Date.now()) / 60_000), 0) : Infinity
 
-/** What is said of a form without its questions. Of a closed one, what it was for can be of another time. */
+/**
+ * What is said of a form without its questions. Of a closed one, what it was for can be of another time. Of one that has been
+ * stopped, all the rest can be a part of the trick.
+ */
 export function outlineOf(form: Form, reason?: RefusedForm['reason']) {
   const { language, title, responsible, contact, description, format, audience, look, translations } = form
+  if (reason === 'suspended' || reason === 'closed_by_institution')
+    return asOffered({ language, title, ...(translations && { translations }) })
   // In the other languages, only what is here.
   return asOffered({
     language,

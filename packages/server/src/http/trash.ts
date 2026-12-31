@@ -33,7 +33,7 @@ export const trashRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.delete(
     '/api/manage/forms/:slug',
     {
-      config: { access: 'owner' },
+      config: { access: 'owner', needsRelease: true },
       schema: {
         params: Type.Object({ slug: Type.String() }),
         response: { 200: TrashedForm, 409: ApiError, ...refused },

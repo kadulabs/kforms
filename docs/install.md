@@ -169,7 +169,7 @@ recibe avise. Hace falta decir quién va a leer esos avisos:
   ese mismo correo y [verificado](accounts.md#añadir-una-persona). Un buzón compartido recibe los correos, pero para decidir hace falta entrar con una cuenta.
 - **`CONTACT_EMAIL`** es el correo al que puede escribir quien tiene dudas. Lo ve quien avisa de que un formulario pide contraseñas, para que cuente si ya la había escrito. Mejor un buzón que atienda alguien siempre que el de una persona.
 
-Quien administra no ve las respuestas de nadie, sólo cuántas hay. Mientras `ADMINISTRATORS` esté vacío, al pie de los formularios no pone nada y no se puede avisar.
+Quien administra puede [suspender un formulario](guide/reports.md#suspender-un-formulario) mientras lo revisa, y dejarlo cerrado. No ve las respuestas de nadie, sólo cuántas hay. Mientras `ADMINISTRATORS` esté vacío, al pie de los formularios no pone nada y no se puede avisar.
 
 > [!IMPORTANT]
 > En producción empieza vacío. Rellénalo antes de que cualquiera pueda crear formularios.

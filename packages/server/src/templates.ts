@@ -25,14 +25,14 @@ export async function cancelTemplateLink(database: Database, formId: string): Pr
   await database.query('update forms set template_code = null where id = $1', [formId])
 }
 
-/** What is published now, also if the form is closed. The same nothing if the code has been cancelled as if it has never been one. */
+/** What is published now, also if its owner has closed the form. The same nothing if the code has been cancelled as if it has never been one. */
 export async function findTemplate(database: Database, code: string): Promise<SharedTemplate | undefined> {
   const { rows } = await database.query<SharedTemplate>(
     `select definition as form, form_owners.name as owner
     from forms
       join form_versions on form_versions.form_id = forms.id and number = published_version
       join form_owners on form_owners.form_id = forms.id
-    where template_code = upper($1) and trashed_at is null`,
+    where template_code = upper($1) and trashed_at is null and stopped_at is null`,
     [code],
   )
   return rows[0]

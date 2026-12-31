@@ -18,6 +18,8 @@ export interface Sender {
   color?: string | undefined
   /** The addresses of who runs the installation. */
   administrators?: string[]
+  /** Where who has a doubt writes. */
+  contact?: string | undefined
 }
 
 /** Send the emails that are waiting, while the server is running. What it returns stops it, after the one that is being sent. */

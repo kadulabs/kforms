@@ -20,7 +20,7 @@ import { shortDate } from '../when.ts'
 const text = messages.reports
 
 /** What the address says for each part of the list. Without it, the ones that are waiting. */
-const statuses: ReviewStatus[] = ['pending', 'fine']
+const statuses: ReviewStatus[] = ['pending', 'suspended', 'closed', 'fine']
 export const reportsAddress = (status: ReviewStatus) =>
   status === 'pending' ? '/reports' : `/reports?show=${status}`
 

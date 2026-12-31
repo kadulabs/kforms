@@ -78,7 +78,18 @@ export type TimedForm = Static<typeof TimedForm>
 /** What is said of a form to who cannot answer it now. */
 export const RefusedForm = Type.Object({
   slug: Type.String(),
-  reason: Type.Enum(['closed', 'not_open_yet', 'not_signed_in', 'not_allowed', 'already_answered']),
+  reason: Type.Enum(
+    [
+      'suspended',
+      'closed_by_institution',
+      'closed',
+      'not_open_yet',
+      'not_signed_in',
+      'not_allowed',
+      'already_answered',
+    ],
+    { description: 'In the first two, who runs the installation has stopped it: only its title is said' },
+  ),
   isAnonymous: Type.Optional(
     Type.Boolean({ description: 'For who has not signed in yet: whether its name will be kept' }),
   ),
