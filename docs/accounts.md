@@ -18,12 +18,12 @@ Arriba a la izquierda, en **Administrar realms**, elige **kaduforms**. Ahí est�
 quien administra Keycloak.
 
 > [!TIP]
-> Keycloak avisa de que ese usuario es temporal. Crea otro en **master** con tu nombre, dale el rol `admin` y borra el primero. El
-> guion no lo necesita.
+> Keycloak avisa de que ese usuario es temporal. En **master**, crea otro con tu nombre y [su contraseña](#añadir-una-persona). En **Mapeo de roles → Asignar rol → Roles de realm**, marca `admin` y pulsa **Asignar**.
+> Después, entra con él y borra el primero. El guion no lo necesita.
 
 ## Añadir una persona
 
-En **Usuarios → Crear nuevo usuario**:
+En **Usuarios**, pulsa **Crear nuevo usuario**, o **Agregar usuario** si ya hay alguien:
 
 1. Escribe el nombre de usuario, el correo, el nombre y el apellido.
 2. Marca **Correo electrónico verificado**, si sabes que esa dirección es suya. Sin eso, nadie puede
@@ -78,9 +78,9 @@ identidad**, con OpenID Connect o con SAML. Si la universidad sólo tiene un dir
 
    Te dará un identificador, un secreto y la dirección de su configuración, que termina en `/.well-known/openid-configuration`.
 2. En **Proveedores de identidad**, elige **OpenID Connect v1.0** y escribe el alias, `university`; el nombre para mostrar, `la cuenta de la
-   universidad`, que en el botón se lee «Entrar con la cuenta de la universidad»; y lo que te han dado.
-3. En sus configuraciones avanzadas, activa **Confianza en el correo electrónico**, para que se puedan compartir respuestas con esas
-   personas, y en **Modo de sincronización** elige **Forzar**. Así, el nombre y los grupos se actualizan cada vez que alguien entra.
+   universidad`, que en el botón se lee «Entrar con la cuenta de la universidad»; y lo que te han dado. Pulsa **Agregar**.
+3. Más abajo salen entonces sus **Configuraciones avanzadas**. Activa **Confianza en el correo electrónico**, para que se puedan compartir respuestas con esas
+   personas, y en **Modo de sincronización** elige **Forzar** y pulsa **Guardar**. Así, el nombre y los grupos se actualizan cada vez que alguien entra.
 
 Para que los grupos de la universidad valgan aquí, añade en la pestaña **Mapeadores** uno de tipo **Advanced Claim to Group** por cada grupo: di
 qué dato y qué valor manda la universidad, y elige el grupo de Keycloak. Con el grupo `form-creators` dices quién puede crear formularios.
