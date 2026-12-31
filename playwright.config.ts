@@ -26,6 +26,8 @@ export default defineConfig({
       command: 'node e2e/server.ts',
       env: { PORT: String(port) },
       url: `${baseURL}/healthz`,
+      // The first time it has to download the images of the database and of the sign-on.
+      timeout: 5 * 60_000,
     },
   }),
 })
