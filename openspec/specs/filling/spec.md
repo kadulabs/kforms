@@ -1,0 +1,123 @@
+# filling Specification
+
+## Purpose
+
+Cómo se rellena un formulario en el navegador: abrirlo con su dirección, ir paso a paso, corregir lo que está mal, dejarlo a medias y
+revisarlo antes de enviarlo.
+
+## Requirements
+
+### Requirement: Abrir un formulario con su dirección
+
+Un formulario se debe (MUST) poder abrir con su dirección y sin tener cuenta. Se ven su título, su descripción y sus preguntas, en el orden en
+que están escritas.
+
+#### Scenario: Alguien recibe la dirección
+
+- **GIVEN** un formulario con la dirección `material-audiovisual`
+- **WHEN** alguien abre `/material-audiovisual`
+- **THEN** ve el título del formulario y las preguntas de su primera página
+
+#### Scenario: Ese formulario no existe
+
+- **WHEN** alguien abre `/no-esta`
+- **THEN** la página dice que no existe, con un camino al inicio
+
+### Requirement: Rellenar por pasos
+
+Cada página de un formulario es un paso, y el último es revisar. Se debe (MUST) ver en qué paso se está y cuántos hay. Volver atrás no debe
+(MUST NOT) perder nada, tampoco con el botón del navegador. Un formulario de una sola página no tiene pasos: se envía desde ella.
+
+#### Scenario: Ir y volver
+
+- **GIVEN** alguien que ha rellenado la primera página y está en la segunda
+- **WHEN** pulsa el botón de atrás del navegador
+- **THEN** vuelve a la primera, con lo que había puesto
+
+#### Scenario: Saltarse un paso
+
+- **WHEN** alguien abre la dirección del último paso sin haber respondido lo obligatorio del primero
+- **THEN** llega al primero
+
+#### Scenario: Una sola página
+
+- **GIVEN** un formulario con una página
+- **WHEN** alguien lo abre
+- **THEN** ve cuántas preguntas tiene, y el botón de enviar
+
+### Requirement: Cada error, junto a su pregunta
+
+Al salir de una pregunta con una respuesta que no vale, se debe (MUST) decir junto a ella cómo corregirla. Al avanzar con algo mal, no se
+debe (MUST NOT) pasar al paso siguiente, y un resumen debe (MUST) llevar a cada pregunta.
+
+#### Scenario: Un número que se pasa
+
+- **GIVEN** una pregunta con máximo 200
+- **WHEN** alguien escribe 250 y pasa a la siguiente pregunta
+- **THEN** junto a la pregunta dice «El máximo es 200.»
+- **AND** al escribir 25 desaparece
+
+#### Scenario: Pulsar otra cosa después de equivocarse
+
+- **GIVEN** alguien que ha escrito 250 y sigue en ese campo
+- **WHEN** pulsa con el ratón una opción de la pregunta siguiente
+- **THEN** la opción queda elegida, aunque el error que aparece la haya movido
+
+#### Scenario: Pasar por una pregunta sin responderla
+
+- **WHEN** alguien pasa con el teclado por una pregunta obligatoria sin escribir nada
+- **THEN** todavía no se dice nada
+
+#### Scenario: Avanzar con dos preguntas mal
+
+- **WHEN** alguien pulsa «Siguiente» con dos preguntas mal
+- **THEN** sigue en el mismo paso, y el foco va a un resumen que nombra las dos
+- **AND** al pulsar una del resumen, el foco va a su campo
+
+### Requirement: Seguir más tarde
+
+Lo escrito se debe (MUST) guardar en el navegador en cuanto se escribe, también si está a medias, y se debe (MUST) poder borrar. Al enviarlo, se
+borra solo. Hasta entonces, no debe (MUST NOT) salir de él.
+
+#### Scenario: Cerrar y volver
+
+- **GIVEN** alguien que ha rellenado parte de un formulario
+- **WHEN** cierra el navegador y vuelve a abrir la dirección
+- **THEN** encuentra lo que había escrito
+
+#### Scenario: Empezar de nuevo
+
+- **WHEN** alguien pide borrar lo que ha escrito, y lo confirma
+- **THEN** el formulario está en blanco, y en el navegador no queda nada
+
+#### Scenario: Después de enviar
+
+- **WHEN** alguien envía el formulario y lo vuelve a abrir
+- **THEN** está en blanco
+
+#### Scenario: El navegador no deja guardar
+
+- **WHEN** el navegador no permite guardar nada
+- **THEN** el formulario se puede rellenar igual, y no dice que esté guardado
+
+### Requirement: Revisar antes de enviar
+
+El último paso debe (MUST) enseñar todas las respuestas, página a página, como las lee una persona. Desde cada página se debe (MUST) poder volver a
+cambiarla. Lo que no se ha respondido, también se ve.
+
+#### Scenario: Cambiar algo desde la revisión
+
+- **GIVEN** alguien que está revisando
+- **WHEN** pulsa «Cambiar» en la primera página y corrige su nombre
+- **THEN** un solo botón lo devuelve a la revisión, con el nombre corregido y el resto igual
+
+### Requirement: Se rellena sin ratón y en el móvil
+
+Las páginas de rellenar y de revisar no deben (MUST NOT) incumplir nada del nivel AA de las WCAG 2.2 que pueda encontrar una comprobación
+automática. Se deben (MUST) poder completar sólo con el teclado y en una ventana de 320 píxeles de ancho.
+
+#### Scenario: Sólo con el teclado
+
+- **WHEN** alguien rellena el formulario de ejemplo sin tocar el ratón
+- **THEN** llega a la revisión
+- **AND** en cada paso el foco empieza en su título

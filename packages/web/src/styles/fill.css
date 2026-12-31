@@ -1,0 +1,613 @@
+/* To fill in a form: what is around the questions, and the review. */
+
+/* ---------------------------------------------------------------- The university, the form and the steps */
+
+/* In a narrow window, the steps and whether it is saved are a thin strip that stays in sight. */
+.layout__side--form {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+
+.identity--small {
+  display: flex;
+  align-items: center;
+  font-size: var(--size-body);
+  letter-spacing: normal;
+  line-height: 1.25;
+}
+
+.identity--small:any-link {
+  margin-block: 0;
+  padding-block: 0.5rem 0.125rem;
+}
+
+.form-intro h1 {
+  font-size: var(--size-title);
+  letter-spacing: -0.018em;
+  line-height: 1.18;
+}
+
+.form-intro__about {
+  margin-block-start: 0.375rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  text-wrap: pretty;
+}
+
+.steps__count,
+.facts {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
+.step > * {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-block-size: 1.75rem;
+  text-decoration: none;
+}
+
+.step__mark {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 1.5px solid var(--field-line);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.step__mark .icon {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  stroke-width: 2.75;
+}
+
+.step--done .step__mark {
+  border-color: var(--accent-line);
+  background: var(--accent-line);
+  color: #fff;
+}
+
+.step a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.step[aria-current] > * {
+  font-weight: var(--weight-semibold);
+}
+
+.step[aria-current] .step__mark {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.step[aria-current] .step__mark::after {
+  inline-size: 0.4375rem;
+  block-size: 0.4375rem;
+  border-radius: 50%;
+  background: var(--accent-line);
+  content: '';
+}
+
+.saved {
+  display: flex;
+  gap: 0.375rem;
+  align-items: flex-start;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.saved .icon--saved {
+  color: var(--ok);
+}
+
+.saved .icon--alert {
+  color: var(--danger);
+}
+
+@media (min-width: 60em) {
+  .layout__side--form > *,
+  .progress > * {
+    flex: none;
+    padding-inline: max(1rem, 100% - 13.5rem) 0.75rem;
+  }
+
+  .layout__side--form > .progress {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    padding: 0;
+  }
+
+  .identity--small:any-link {
+    min-block-size: 2.75rem;
+    padding-block: 0.5rem;
+  }
+
+  .form-intro {
+    padding-block: 0.75rem;
+    border-block-start: 1px solid var(--line-soft);
+  }
+
+  .steps,
+  .facts {
+    padding-block: 0.625rem;
+    border-block-start: 1px solid var(--line-soft);
+  }
+
+  .steps__list {
+    margin-block-start: 0.125rem;
+  }
+
+  .step {
+    position: relative;
+  }
+
+  /* The line that joins each step with the next one. */
+  .step:not(:last-child)::before {
+    position: absolute;
+    inset-block: 0.875rem -0.875rem;
+    inset-inline-start: calc(0.5rem - 0.75px);
+    border-inline-start: 1.5px solid var(--line);
+    content: '';
+  }
+
+  .step--done:not(:last-child)::before {
+    border-color: var(--accent-line);
+  }
+
+  .saved {
+    margin-block-start: auto;
+    padding-block: 0.625rem;
+    border-block-start: 1px solid var(--line-soft);
+  }
+}
+
+@media (max-width: 59.99em) {
+  /* Without a box of its own: the strip stays for the whole page, and not only for the header. */
+  .layout__side--form {
+    display: contents;
+  }
+
+  .layout__side--form > * {
+    background: var(--surface);
+  }
+
+  .identity--small {
+    padding-inline: var(--gutter);
+    font-weight: var(--weight-medium);
+  }
+
+  .form-intro {
+    padding: 0.375rem var(--gutter) 0.25rem;
+  }
+
+  /* When there is nothing more after it, as with the number of what was sent. */
+  .form-intro:last-child {
+    padding-block-end: 0.625rem;
+    border-block-end: 1px solid var(--line);
+  }
+
+  /* What the form is about is read on its first page. */
+  .form-intro--later .form-intro__about {
+    display: none;
+  }
+
+  .progress {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    min-block-size: 2.25rem;
+    padding-inline: var(--gutter);
+    border-block-end: 1px solid var(--line);
+  }
+
+  .steps {
+    display: flex;
+    flex: 1;
+    gap: 0.625rem;
+    align-items: center;
+  }
+
+  .steps__count {
+    flex: none;
+    color: var(--text);
+    font-weight: var(--weight-medium);
+  }
+
+  .steps__list {
+    display: grid;
+    flex: 1;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 0.1875rem;
+    max-inline-size: 16rem;
+  }
+
+  /* Too narrow for a finger: they only show how far one is. */
+  .step > * {
+    pointer-events: none;
+  }
+
+  .step__mark {
+    flex: 1;
+    block-size: 0.375rem;
+    border: 0;
+    border-radius: 3px;
+    background: var(--line);
+  }
+
+  .step[aria-current] .step__mark {
+    background: var(--accent-line);
+    box-shadow: none;
+  }
+
+  .step__mark .icon,
+  .step[aria-current] .step__mark::after {
+    display: none;
+  }
+
+  .saved {
+    flex: none;
+    align-items: center;
+    margin-inline-start: auto;
+  }
+
+  /* As `visually-hidden`. */
+  .step__name,
+  .saved__detail {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* What gets the focus is not left under the strip. */
+  html:has(.progress) {
+    scroll-padding-block-start: 3.25rem;
+  }
+}
+
+/* ---------------------------------------------------------------- A page of the form */
+
+.page--form {
+  display: block;
+  padding-block-start: 0.625rem;
+}
+
+.page__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-block-end: 0.375rem;
+}
+
+.page__head h2 {
+  font-size: var(--size-heading);
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+}
+
+.page__note,
+.page__description {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
+.page__description {
+  max-inline-size: 48rem;
+  margin-block-end: var(--gap);
+  text-wrap: pretty;
+}
+
+.page--form .block + .block {
+  margin-block-start: var(--gap);
+}
+
+.block__description {
+  max-inline-size: 48rem;
+  padding: 0.5rem var(--pad) 0;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  text-wrap: pretty;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-start: var(--gap);
+}
+
+.form-actions .button:has(.icon:first-child) {
+  padding-inline-start: 0.5rem;
+}
+
+.form-actions .button:has(.icon:last-child) {
+  padding-inline-end: 0.5rem;
+}
+
+.form-actions .button--primary {
+  min-inline-size: 7.5rem;
+  margin-inline-start: auto;
+}
+
+@media (max-width: 59.99em) {
+  .page__head {
+    margin-block-end: 0.5rem;
+  }
+
+  .form-actions .button--primary {
+    flex: 1;
+  }
+}
+
+/* It is pressed seldom, so it looks like a link and not like a button. */
+.link-button {
+  min-block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.erase {
+  margin-block-start: 0.25rem;
+}
+
+@media (pointer: coarse) {
+  .erase {
+    min-block-size: var(--control);
+  }
+}
+
+/* What has to be corrected in the page, with a link to each question. */
+.error-summary {
+  margin-block-end: var(--gap);
+  padding: 0.375rem var(--pad) 0.4375rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, #fff);
+  border-inline-start: 0.25rem solid var(--danger);
+  border-radius: var(--radius-large);
+  background: var(--danger-soft);
+}
+
+.error-summary h3 {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  color: var(--danger);
+  font-size: var(--size-body);
+  line-height: 1.35;
+}
+
+.error-summary ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  padding-inline-start: 1.5rem;
+}
+
+.error-summary p {
+  padding-inline-start: 1.5rem;
+}
+
+/* It is beside the button that has failed, after the questions. */
+.error-summary--send {
+  margin-block: var(--gap) 0;
+}
+
+.error-summary a {
+  display: flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+  text-underline-offset: 0.2em;
+}
+
+.error-summary a:hover {
+  text-decoration-thickness: 2px;
+}
+
+@media (pointer: coarse) {
+  .error-summary ul {
+    display: block;
+  }
+
+  .error-summary a {
+    min-block-size: var(--control);
+  }
+}
+
+/* ---------------------------------------------------------------- The review */
+
+/* A block for each page, with its answers and a link to change them. */
+.block__bar {
+  display: flex;
+  align-items: stretch;
+  border-block-end: 1px solid var(--line-soft);
+  border-radius: calc(var(--radius-large) - 1px) calc(var(--radius-large) - 1px) 0 0;
+  background: var(--muted);
+}
+
+.block__bar .block__title {
+  flex: 1;
+  align-self: center;
+  border: 0;
+  background: none;
+}
+
+.block__change {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--pad);
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.block__change:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (pointer: coarse) {
+  .block__change {
+    min-block-size: var(--control);
+  }
+}
+
+.answer {
+  padding: 0.4375rem var(--pad);
+}
+
+.answer + .answer {
+  border-block-start: 1px solid var(--line-soft);
+}
+
+.answer dt,
+.answer__none {
+  color: var(--text-soft);
+}
+
+.answer dd {
+  white-space: pre-line;
+}
+
+@container (min-width: 42rem) {
+  .answer {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: 1.5rem;
+    padding-block: 0.1875rem;
+  }
+
+  .answer dd {
+    grid-column: 2;
+  }
+}
+
+/* ---------------------------------------------------------------- The number of what was sent */
+
+.receipt {
+  padding: var(--pad);
+}
+
+.receipt h2 {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: var(--size-title);
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+}
+
+.receipt__mark {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  fill: var(--ok);
+}
+
+.receipt__mark path {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.receipt__facts {
+  margin-block: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--muted);
+}
+
+.receipt__facts > div {
+  padding: 0.375rem 0.625rem;
+}
+
+.receipt__facts > div + div {
+  border-block-start: 1px solid var(--line-soft);
+}
+
+.receipt dt {
+  color: var(--text-soft);
+}
+
+.receipt__number {
+  font-size: var(--size-title);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  user-select: all;
+}
+
+.receipt__note {
+  text-wrap: pretty;
+}
+
+.receipt__actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+
+@media (max-width: 29.99em) {
+  .receipt__actions .button {
+    flex: 1;
+  }
+}
+
+@media (min-width: 30em) {
+  .receipt__facts > div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    align-items: baseline;
+  }
+}
+
+@media print {
+  body {
+    background: none;
+  }
+  .layout,
+  .layout__side--form {
+    display: block;
+    block-size: auto;
+    border: 0;
+  }
+  .layout__side--form > * {
+    padding-inline: var(--gutter);
+  }
+
+  .receipt__actions,
+  .site-footer {
+    display: none;
+  }
+}

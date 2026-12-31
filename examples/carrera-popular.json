@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Inscripción en la carrera popular",
+  "summary": "Cinco o diez kilómetros por el campus norte. Abierta a todo el mundo.",
+  "description": "Se corre por el campus norte, y puede venir cualquiera, sea o no de la universidad.",
+  "pages": [
+    {
+      "id": "runner",
+      "title": "Quién corre",
+      "blocks": [
+        {
+          "id": "person",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "required": true,
+              "maxLength": 120
+            },
+            {
+              "id": "birth",
+              "type": "date",
+              "label": "Fecha de nacimiento",
+              "help": "Hay que tener 16 años el día de la carrera.",
+              "required": true,
+              "max": "2011-04-24",
+              "message": "Para esta carrera hay que tener 16 años."
+            },
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Correo",
+              "help": "Te enviaremos el dorsal.",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "race",
+      "title": "La carrera",
+      "blocks": [
+        {
+          "id": "details",
+          "questions": [
+            {
+              "id": "distance",
+              "type": "choice",
+              "label": "Distancia",
+              "required": true,
+              "options": [
+                { "id": "five", "label": "5 kilómetros", "description": "Sale a las 10:00" },
+                { "id": "ten", "label": "10 kilómetros", "description": "Sale a las 11:00" }
+              ]
+            },
+            {
+              "id": "shirt",
+              "type": "choice",
+              "label": "Talla de la camiseta",
+              "required": true,
+              "dropdown": true,
+              "options": [
+                { "id": "s", "label": "S" },
+                { "id": "m", "label": "M" },
+                { "id": "l", "label": "L" },
+                { "id": "xl", "label": "XL" }
+              ]
+            },
+            { "id": "first-time", "type": "yes-no", "label": "¿Es tu primera carrera?" }
+          ]
+        }
+      ]
+    }
+  ]
+}

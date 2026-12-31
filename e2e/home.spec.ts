@@ -1,35 +1,44 @@
-import { AxeBuilder } from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
-
-/** What an automatic check can find of the level AA of WCAG 2.2, and that nothing is wider than the window. */
-async function expectAccessible(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
-    .analyze()
-  expect(violations.map(({ id, nodes }) => ({ id, where: nodes.map(({ target }) => target) }))).toEqual([])
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  )
-  expect(overflow).toBe(0)
-}
+import { expect, test } from '@playwright/test'
+import { expectAccessible } from './accessible.ts'
 
 test('the home page is of the university', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle('Formularios · Universidad de Ejemplo')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Universidad de Ejemplo')
+  await expectAccessible(page)
+})
+
+test('the list leads to each form', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('listitem').getByRole('link')).toHaveText([
+    'Encuesta sobre el comedor',
+    'Inscripción en la carrera popular',
+    'Préstamo de material audiovisual',
+  ])
+  await expect(page.getByText('Cámaras, sonido y proyección para una actividad.')).toBeVisible()
+  await page.getByRole('link', { name: 'Préstamo de material audiovisual' }).click()
+  await expect(page).toHaveURL('/material-audiovisual')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Préstamo de material audiovisual')
+})
+
+test('without forms, it says that there are none yet', async ({ page }) => {
+  await page.route('/api/forms', (route) => route.fulfill({ json: { forms: [] } }))
+  await page.goto('/')
   await expect(page.getByText('Todavía no hay formularios publicados')).toBeVisible()
   await expectAccessible(page)
 })
 
-test('an address that does not exist leads to the home page', async ({ page }) => {
-  await page.goto('/does/not/exist')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Esta página no existe')
-  await expect(page).toHaveTitle('Esta página no existe · Universidad de Ejemplo')
-  await expectAccessible(page)
-  await page.getByRole('main').getByRole('link', { name: 'Ir al inicio' }).click()
-  await expect(page).toHaveURL('/')
-  await expect(page.getByText('Todavía no hay formularios publicados')).toBeVisible()
-})
+// The first one has the shape of the address of a form.
+for (const address of ['/does-not-exist', '/does/not/exist'])
+  test(`${address} does not exist, and leads to the home page`, async ({ page }) => {
+    await page.goto(address)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Esta página no existe')
+    await expect(page).toHaveTitle('Esta página no existe · Universidad de Ejemplo')
+    await expectAccessible(page)
+    await page.getByRole('main').getByRole('link', { name: 'Ir al inicio' }).click()
+    await expect(page).toHaveURL('/')
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText('Formularios')
+  })
 
 test('if it cannot be loaded, it can be tried again', async ({ page }) => {
   await page.route('/api/installation', (route) =>
@@ -40,7 +49,7 @@ test('if it cannot be loaded, it can be tried again', async ({ page }) => {
   await expectAccessible(page)
   await page.unroute('/api/installation')
   await page.getByRole('button', { name: 'Volver a intentarlo' }).click()
-  await expect(page.getByText('Todavía no hay formularios publicados')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Formularios')
 })
 
 test('nothing comes from another server, and the browser refuses nothing', async ({ page, baseURL }) => {

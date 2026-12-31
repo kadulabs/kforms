@@ -11,8 +11,10 @@
   },
   "dependencies": {
     "@kforms/api": "workspace:*",
+    "@kforms/core": "workspace:*",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "react-router": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",

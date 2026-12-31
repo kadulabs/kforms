@@ -212,7 +212,7 @@ jobs:
           name: playwright-install
           path: |
             playwright-report/
-            test-results/
+            test-results-install/
           retention-days: 7
 
   # The only check required by the branch rules.

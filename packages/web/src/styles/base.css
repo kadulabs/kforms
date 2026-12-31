@@ -28,12 +28,24 @@ body {
 
 h1,
 h2,
-p {
+h3,
+p,
+ul,
+ol,
+dl,
+dd {
   margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
 }
 
 h1,
-h2 {
+h2,
+h3 {
   font-weight: var(--weight-semibold);
   text-wrap: balance;
 }
@@ -42,7 +54,30 @@ a {
   color: inherit;
 }
 
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* The focus goes there so that it is read. It cannot be pressed. */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+/* For who does not see the page. */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

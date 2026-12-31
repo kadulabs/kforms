@@ -2,6 +2,9 @@ import fastifyStatic from '@fastify/static'
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox'
 import type { ApiError } from '@kforms/api'
 import fastify, { type FastifyError, type FastifyReply } from 'fastify'
+import type { Database } from '../database.ts'
+import { createLimit } from '../limits.ts'
+import { formRoutes, type SubmissionLimits } from './forms.ts'
 import { installationRoutes } from './installation.ts'
 
 declare module 'fastify' {
@@ -15,6 +18,9 @@ export interface AppOptions {
   institution: string
   /** Directory of the compiled web application. */
   web: string
+  database: Database
+  /** How much can be sent. By default, what lets a whole classroom answer at the same time. */
+  limits?: SubmissionLimits
   /** Where the log is written. By default, the standard output. */
   log?: { write: (line: string) => void }
 }
@@ -35,14 +41,29 @@ const securityHeaders = {
   'x-content-type-options': 'nosniff',
 }
 
-export function buildApp({ institution, web, log }: AppOptions) {
+const tenMinutes = 600
+const usualLimits = (): SubmissionLimits => ({
+  network: createLimit(300, tenMinutes),
+  form: createLimit(6000, tenMinutes),
+})
+
+export function buildApp({ institution, web, database, limits = usualLimits(), log }: AppOptions) {
   const app = fastify({
+    // The entry is always in front, and it says who asks. What came written before that could be invented.
+    trustProxy: (_address, hop) => hop === 0,
     logger: {
       ...(log && { stream: log }),
       // Without the network address, the headers and what goes after `?`: they are data of people.
       serializers: {
         req: (request) => ({ method: request.method, path: request.url.split('?', 1)[0] }),
         res: (reply) => ({ status: reply.statusCode }),
+        // PostgreSQL adds a part of what it could not keep, that can be what somebody has answered.
+        err: ({ name, code, message, stack }: FastifyError) => ({
+          type: name,
+          code,
+          message,
+          stack: stack ?? '',
+        }),
       },
     },
   }).withTypeProvider<TypeBoxTypeProvider>()
@@ -75,8 +96,12 @@ export function buildApp({ institution, web, log }: AppOptions) {
       reply.header('cache-control', hasHash ? 'public, max-age=31536000, immutable' : 'no-cache')
     },
   })
-  app.get('/healthz', { logLevel: 'warn' }, () => ({ status: 'ok' }))
+  app.get('/healthz', { logLevel: 'warn' }, async () => {
+    await database.query('select 1')
+    return { status: 'ok' }
+  })
   app.register(installationRoutes, { institution })
+  app.register(formRoutes, { database, limits })
 
   return app
 }

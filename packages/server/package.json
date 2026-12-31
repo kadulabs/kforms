@@ -5,18 +5,21 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "dev": "INSTITUTION_NAME=\"${INSTITUTION_NAME:-Universidad de Ejemplo}\" node --watch src/main.ts",
+    "dev": "DEPLOYMENT=trial INSTITUTION_NAME=\"${INSTITUTION_NAME:-Universidad de Ejemplo}\" DATABASE_URL=postgres://postgres@127.0.0.1:5480/postgres node --watch src/main.ts",
     "types": "tsc"
   },
   "dependencies": {
     "@fastify/static": "catalog:",
     "@fastify/type-provider-typebox": "catalog:",
     "@kforms/api": "workspace:*",
+    "@kforms/core": "workspace:*",
     "fastify": "catalog:",
+    "pg": "catalog:",
     "typebox": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
     "typescript": "catalog:"
   }
 }

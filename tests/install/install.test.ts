@@ -25,6 +25,17 @@ const read = (file: string) => readFileSync(join(directory, file), 'utf8')
 const files = () => readdirSync(directory).toSorted()
 const institution = async () =>
   ((await (await fetch(`${url}/api/installation`)).json()) as { institution: string }).institution
+const inDatabase = (query: string) =>
+  run('docker', [
+    'compose',
+    'exec',
+    '--no-TTY',
+    'database',
+    'psql',
+    '--username=kforms',
+    '-Atc',
+    query,
+  ]).stdout.trim()
 const left = (kind: 'container' | 'volume' | 'network') =>
   run('docker', [
     kind,
@@ -121,7 +132,9 @@ describe('installed', () => {
   })
 
   test('the tests of the browser pass here too', () => {
-    expectOk(run('pnpm', ['exec', 'playwright', 'test'], '', process.cwd()))
+    // In its own directory: the usual one can be in use at the same time.
+    const output = '--output=test-results-install'
+    expectOk(run('pnpm', ['exec', 'playwright', 'test', output], '', process.cwd()))
   })
 
   test('to install it again changes nothing', () => {
@@ -158,6 +171,8 @@ describe('installed', () => {
   })
 
   test('stopped, and removed without its data, it starts again as it was', async () => {
+    const sent = inDatabase('select count(*) from submissions')
+    expect(Number(sent), 'the tests of the browser send some').toBeGreaterThan(0)
     expectOk(kforms(['stop']))
     await expect(institution()).rejects.toThrow()
     expectOk(kforms(['start']))
@@ -165,6 +180,16 @@ describe('installed', () => {
     expect(left('container')).toBe('')
     expectOk(kforms(['start']))
     expect(await institution()).toBe("Universitat d'Exemple")
+    expect(inDatabase('select count(*) from submissions')).toBe(sent)
+  })
+
+  test('if the database stops, the status says it, and it works again when it comes back', async () => {
+    expectOk(run('docker', ['compose', 'stop', 'database']))
+    await expect
+      .poll(() => kforms(['status']).stdout, { timeout: 60_000, interval: 1000 })
+      .toContain('unhealthy')
+    expectOk(kforms(['start']))
+    expect(inDatabase('select 1')).toBe('1')
   })
 
   test('with a doubt nothing is deleted, and with a yes nothing is left', async () => {

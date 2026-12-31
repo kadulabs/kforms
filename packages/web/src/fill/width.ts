@@ -1,0 +1,82 @@
+import type { Question } from '@kforms/core'
+
+/** The part of the line that a question takes, in a wide window. In a narrower one, the styles give it more. */
+export type Width = 'quarter' | 'half' | 'wide' | 'full'
+
+/** How much room each option needs. */
+export type OptionSize = 'short' | 'medium' | 'long'
+
+interface Shape {
+  width: Width
+  options?: OptionSize
+  /** The title and the help fit on the same line. */
+  isHelpBeside: boolean
+}
+
+const widths: Width[] = ['quarter', 'half', 'wide', 'full']
+/** How many characters fit on one line, more or less: enough to choose a width, and nothing breaks if it is not right. */
+const fits: Record<Width, number> = { quarter: 37, half: 76, wide: 116, full: 130 }
+
+/** The one that asks for it does not choose it: it comes from the type of the question and from what it says. */
+export function shapeOf(question: Question): Shape {
+  const options =
+    question.type === 'choices' || isRadio(question) ? sizeOf(longestOption(question)) : undefined
+  const title = question.label.length + (question.required ? 2 : 0) + roomAtTheEnd(question)
+  const help = question.help?.length ?? 0
+  const both = title + 1 + help
+
+  let width = widthOf(question, options)
+  if (title > fits[width]) width = title <= fits.half ? 'half' : 'full'
+  if (help > 0 && both > fits[width] && both <= fits.half) width = atLeast(width, 'half')
+  return { width, ...(options && { options }), isHelpBeside: help > 0 && both <= fits[width] }
+}
+
+function widthOf(question: Question, size: OptionSize | undefined): Width {
+  switch (question.type) {
+    case 'text':
+      if (question.multiline) return 'full'
+      return (question.maxLength ?? Infinity) <= 20 ? 'quarter' : 'half'
+    case 'email':
+      return 'half'
+    case 'number':
+    case 'date':
+    case 'yes-no':
+      return 'quarter'
+    case 'choice':
+    case 'choices': {
+      if (!size) return longestOption(question) <= 26 ? 'quarter' : 'half'
+      if (size !== 'short') return size === 'medium' ? 'wide' : 'full'
+      // So that the lines of options are full: two by two, or three by three.
+      const total = question.options.length
+      if (total <= 2 || total === 4) return 'half'
+      return total <= 6 ? 'wide' : 'full'
+    }
+  }
+}
+
+const isRadio = (question: Question) => question.type === 'choice' && !question.dropdown
+
+const longestOption = (question: Question) =>
+  'options' in question
+    ? Math.max(
+        0,
+        ...question.options.map(({ label, description }) =>
+          description === undefined ? label.length : label.length + 1 + description.length,
+        ),
+      )
+    : 0
+
+const sizeOf = (length: number): OptionSize => (length <= 30 ? 'short' : length <= 50 ? 'medium' : 'long')
+
+/** What goes at the end of the title: how many characters are left, or the button to leave it without answer. */
+function roomAtTheEnd(question: Question): number {
+  if (question.type === 'text') return question.multiline && question.maxLength !== undefined ? 32 : 0
+  return isClearable(question) ? 12 : 0
+}
+
+/** The browser has no way to leave without mark a group of this kind. */
+export const isClearable = (question: Question) =>
+  !question.required && (question.type === 'yes-no' || isRadio(question))
+
+const atLeast = (one: Width, other: Width) =>
+  widths[Math.max(widths.indexOf(one), widths.indexOf(other))] as Width

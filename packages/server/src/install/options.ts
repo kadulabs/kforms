@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto'
 import { isIPv4 } from 'node:net'
 import { parseEnv } from 'node:util'
 
@@ -71,6 +72,9 @@ const options: Record<string, Option> = {
 const isPort = (value = '') => /^[1-9]\d{0,4}$/.test(value) && Number(value) < 65536
 const localAddress = ({ PUBLIC_URL = '' }: Values) => `127.0.0.1:${PUBLIC_URL.split(':')[2]}`
 
+/** Each installation has its own, and nobody has to see them. They are only written the first time. */
+const secrets = ['DATABASE_PASSWORD']
+
 /** What Compose needs to know, from the options. A person does not change it. */
 const calculated = (values: Values): Values => ({
   INSTALLED_AS: values.DEPLOYMENT ?? '',
@@ -106,6 +110,13 @@ export function updateOptions(env: string, changes: Values): string {
   let result = env || '# Las opciones de Kadu Forms. Después de un cambio, ejecuta: ./kforms start\n'
   for (const [name, { explanation }] of Object.entries(options))
     result = writeLine(result, name, values[name] ?? '', `\n# ${explanation}\n`)
+  for (const name of secrets)
+    result = writeLine(
+      result,
+      name,
+      before[name] ?? randomBytes(24).toString('base64url'),
+      '\n# Generada al instalar. No la cambies aquí: la base de datos seguiría con la anterior.\n',
+    )
   let explanation = '\n# Calculado a partir de las opciones: se vuelve a escribir cada vez.\n'
   for (const [name, value] of Object.entries(calculated(values))) {
     result = writeLine(result, name, value, explanation)

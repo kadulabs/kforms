@@ -22,14 +22,36 @@ services:
   server:
     <<: *service
     image: ghcr.io/kadulabs/kforms:edge
-    environment: { INSTITUTION_NAME: '${INSTITUTION_NAME:?}' }
+    environment:
+      DEPLOYMENT: ${DEPLOYMENT:?}
+      INSTITUTION_NAME: ${INSTITUTION_NAME:?}
+      DATABASE_URL: postgres://kforms:${DATABASE_PASSWORD:?}@database/kforms
+    depends_on: { database: { condition: service_healthy } }
     healthcheck:
       test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:3000/healthz']
       interval: 5s
+      timeout: 3s
+      retries: 2
       start_period: 20s
       start_interval: 1s
     stop_grace_period: 30s
     # Without `ports`: only the entry has them.
+
+  database:
+    <<: *service
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    # Its program starts as root only to change to this one.
+    user: postgres
+    environment: { POSTGRES_USER: kforms, POSTGRES_PASSWORD: '${DATABASE_PASSWORD:?}' }
+    volumes: ['database:/var/lib/postgresql']
+    tmpfs: [/run/postgresql, /tmp]
+    healthcheck:
+      # With the address: while it is being prepared it already answers, but only inside.
+      test: [CMD, pg_isready, --quiet, --host=127.0.0.1, --username=kforms]
+      interval: 5s
+      start_period: 60s
+      start_interval: 1s
+    stop_grace_period: 1m
 
   # One of these two starts: COMPOSE_PROFILES says which one, and it is calculated from HTTPS.
   entry-http:
@@ -40,10 +62,17 @@ services:
         {
           admin off
           auto_https off
+          servers {
+            trusted_proxies static private_ranges
+            trusted_proxies_strict
+          }
         }
         :80 {
           encode
-          reverse_proxy server:3000
+          reverse_proxy server:3000 {
+            # Who asks, as the proxy of the university says it.
+            header_up X-Forwarded-For {client_ip}
+          }
         }
     tmpfs: [/config, /data, /tmp]
     ports: ['${LISTEN:?}:80']
@@ -77,3 +106,4 @@ services:
 
 volumes:
   certificates:
+  database:

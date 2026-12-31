@@ -1,0 +1,28 @@
+import { isIPv6 } from 'node:net'
+
+/** How many times each one can do something in a while. It says how many seconds to wait, or nothing if it can. */
+export type Limit = (who: string) => number | undefined
+
+/** It is only in memory: nothing is kept about who did it, and when the time ends all is forgotten. */
+export function createLimit(most: number, seconds: number, now: () => number = Date.now): Limit {
+  const counts = new Map<string, number>()
+  let end = 0
+  return (who) => {
+    if (now() >= end) {
+      counts.clear()
+      end = now() + seconds * 1000
+    }
+    const count = (counts.get(who) ?? 0) + 1
+    if (count > most) return Math.ceil((end - now()) / 1000)
+    counts.set(who, count)
+    return undefined
+  }
+}
+
+/** With IPv6, a single device can change its address as it wants, but not the first half, that is of its network. */
+export function networkOf(address: string): string {
+  const [, old] = /^::ffff:([\d.]+)$/i.exec(address) ?? []
+  if (old || !isIPv6(address)) return old ?? address
+  const [start = ''] = address.split('::')
+  return [...start.split(':'), '0', '0', '0', '0'].slice(0, 4).join(':')
+}

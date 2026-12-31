@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Encuesta sobre el comedor",
+  "summary": "Cuatro preguntas, en un minuto. No hace falta decir quién eres.",
+  "description": "Queremos saber qué mejorar del comedor el curso que viene. No hace falta decir quién eres.",
+  "pages": [
+    {
+      "id": "opinion",
+      "title": "",
+      "blocks": [
+        {
+          "id": "questions",
+          "questions": [
+            {
+              "id": "how-often",
+              "type": "choice",
+              "label": "¿Cuántos días vas en una semana normal?",
+              "required": true,
+              "options": [
+                { "id": "never", "label": "Ninguno" },
+                { "id": "one-two", "label": "Uno o dos" },
+                { "id": "three-five", "label": "De tres a cinco" }
+              ]
+            },
+            {
+              "id": "improve",
+              "type": "choices",
+              "label": "¿Qué cambiarías primero?",
+              "help": "Elige una o dos cosas.",
+              "maxChoices": 2,
+              "options": [
+                { "id": "menu", "label": "El menú" },
+                { "id": "price", "label": "El precio" },
+                { "id": "queue", "label": "Las colas" },
+                { "id": "hours", "label": "El horario" },
+                { "id": "other", "label": "Otra cosa", "asksWhich": true }
+              ]
+            },
+            {
+              "id": "minutes",
+              "type": "number",
+              "label": "¿Cuántos minutos sueles esperar?",
+              "min": 0,
+              "max": 120
+            },
+            { "id": "idea", "type": "text", "label": "¿Alguna idea?", "multiline": true, "maxLength": 500 }
+          ]
+        }
+      ]
+    }
+  ]
+}

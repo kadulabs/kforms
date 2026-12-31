@@ -8,7 +8,13 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL, locale: 'es-ES', trace: 'retain-on-failure' },
+  use: {
+    baseURL,
+    locale: 'es-ES',
+    trace: 'retain-on-failure',
+    // The field of a date asks for the day or the month first as the browser does, and not as the page says.
+    launchOptions: { env: { ...process.env, LANGUAGE: 'es' } },
+  },
   projects: [
     { name: 'computer', use: { ...devices['Desktop Chrome'] } },
     // The narrowest window that has to work: WCAG asks for 320, and phones start in 360.
@@ -17,8 +23,8 @@ export default defineConfig({
   // With E2E_URL, the tests go to a system that is already running.
   ...(!process.env.E2E_URL && {
     webServer: {
-      command: 'node packages/server/src/main.ts',
-      env: { INSTITUTION_NAME: 'Universidad de Ejemplo', PORT: String(port) },
+      command: 'node e2e/server.ts',
+      env: { PORT: String(port) },
       url: `${baseURL}/healthz`,
     },
   }),
