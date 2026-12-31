@@ -116,7 +116,7 @@ describe('to stop receiving submissions', () => {
     expect(await set({ state: 'closed' })).toMatchObject({ status: 200, body: { slug, state: 'closed' } })
     const closed = { slug, isClosed: true, language: 'es', title: form.title, contact: form.contact }
     expect(await open()).toEqual(closed)
-    expect(await answer()).toEqual(refused(409, 'closed'))
+    expect(await answer()).toEqual(refused(410, 'closed'))
 
     // What is published in the meantime does not open it, and nobody sees it yet.
     await save(1, { ...form, title: 'Salida de otoño' })

@@ -21,7 +21,7 @@ interface Options {
 const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 const access = 'public' as const
 const params = Type.Object({ slug: Type.String() })
-const refusals = { not_found: 404, invalid_answers: 422, closed: 409, key_already_used: 409 } as const
+const refusals = { not_found: 404, invalid_answers: 422, closed: 410, key_already_used: 409 } as const
 
 export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { database, limits }, done) => {
   app.get('/api/forms', { config: { access }, schema: { response: { 200: FormList } } }, async () => ({
@@ -58,7 +58,15 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databas
       schema: {
         params,
         body: Submission,
-        response: { 200: Receipt, 201: Receipt, 404: ApiError, 409: ApiError, 422: ApiError, 429: ApiError },
+        response: {
+          200: Receipt,
+          201: Receipt,
+          404: ApiError,
+          409: ApiError,
+          410: ApiError,
+          422: ApiError,
+          429: ApiError,
+        },
       },
     },
     async ({ params: { slug }, body, ip }, reply) => {
