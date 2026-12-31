@@ -1,0 +1,76 @@
+# correcting Specification
+
+## Purpose
+
+Que quien recibe las respuestas de un cuestionario corrija lo que no se corrige solo, y sepa la nota de cada persona.
+
+## Requirements
+
+### Requirement: Ver la nota de cada persona
+
+En la tabla de respuestas de un cuestionario se debe (MUST) leer la nota de cada persona y, en cada pregunta con puntos, si está acertada, en parte, no acertada o por corregir. Mientras falte algo por corregir, la nota debe (MUST) decir que es por ahora. Se debe (MUST) poder ordenar por la nota.
+
+#### Scenario: No todas las personas tienen las mismas preguntas
+
+- **GIVEN** un cuestionario en el que una persona ha respondido preguntas que suman 10 puntos, y otra, preguntas que suman 5
+- **WHEN** alguien ordena por la nota
+- **THEN** quien tiene 4 de 5 va antes que quien tiene 6 de 10
+
+### Requirement: Ver sólo lo que falta por corregir
+
+Si una persona corrige alguna pregunta, se debe (MUST) decir cuántas respuestas faltan por corregir y cuántas están corregidas, y se debe (MUST) poder ver sólo unas u otras. En cada una se debe (MUST) leer cuántas preguntas le faltan.
+
+#### Scenario: Se corrige la última
+
+- **GIVEN** una tabla en la que se ven sólo las que faltan, y queda una
+- **WHEN** alguien la corrige y vuelve a la tabla
+- **THEN** lee que no queda ninguna por corregir, y puede verlas todas
+
+### Requirement: Poner los puntos
+
+Quien ve las respuestas de un cuestionario debe (MUST) poder poner los puntos de cada pregunta, de 0 a los que vale y con dos decimales como mucho, también en las que se corrigen solas y en las que están sin responder. Esos puntos deben (MUST) contar en lugar de los que tendría sola. Se deben (MUST) guardar sin pulsar ningún botón.
+
+#### Scenario: Una respuesta buena que no estaba prevista
+
+- **GIVEN** una pregunta que se corrige sola, con 0 puntos
+- **WHEN** alguien le pone la mitad
+- **THEN** la nota cuenta esa mitad, se lee quién lo ha cambiado y que antes tenía 0, y se puede volver a 0
+
+#### Scenario: Más de los que vale
+
+- **WHEN** alguien escribe 2 puntos en una pregunta que vale 1
+- **THEN** lee entre qué números tiene que estar, y la nota sigue como estaba
+
+#### Scenario: Sin conexión
+
+- **WHEN** no se pueden guardar los puntos que alguien ha puesto
+- **THEN** lo lee junto a la nota, y puede probar otra vez sin volver a escribirlos
+
+### Requirement: Comentar lo que se corrige
+
+Quien corrige debe (MUST) poder escribir un comentario en cada pregunta con puntos, y otro de todo el cuestionario. Si en la pregunta se escribió qué mirar al corregirla, debe (MUST) leerlo junto a la respuesta.
+
+#### Scenario: Dice por qué
+
+- **WHEN** alguien pone la mitad de los puntos y escribe por qué
+- **THEN** al volver a abrir esa respuesta, quien corrige lee los dos
+
+### Requirement: Corregir una detrás de otra
+
+Desde una respuesta se debe (MUST) poder pasar a la siguiente que falta por corregir, en el orden de la tabla y sin salir de la búsqueda. Después de la última debe (MUST) ir la primera que quede. Con el teclado, se debe (MUST) poder ir de unos puntos a otros y a la respuesta siguiente.
+
+#### Scenario: Sólo con el teclado
+
+- **GIVEN** alguien que escribe los puntos de la última pregunta de una respuesta
+- **WHEN** pulsa Intro dos veces
+- **THEN** está en la siguiente respuesta por corregir, con el cursor en los puntos de la primera pregunta que falta
+
+### Requirement: Lo que se cambia después de corregirlo
+
+Si quien respondió cambia lo que envió, las preguntas que ha cambiado deben (MUST) perder los puntos y el comentario que les hubiera puesto una persona. Las demás deben (MUST) conservarlos.
+
+#### Scenario: Cambia un texto ya corregido
+
+- **GIVEN** una respuesta con dos preguntas corregidas a mano
+- **WHEN** quien la envió cambia una de las dos
+- **THEN** ésa vuelve a estar por corregir, y la otra tiene los puntos que tenía

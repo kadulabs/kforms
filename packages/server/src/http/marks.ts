@@ -1,0 +1,48 @@
+import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
+import { ApiError, MarkChange, SubmissionComment } from '@kforms/api'
+import { Type } from 'typebox'
+import type { Database } from '../database.ts'
+import { commentSubmission, markAnswer } from '../marks.ts'
+import { formOf, personOf } from './access.ts'
+
+const refused = { 400: ApiError, 401: ApiError, 403: ApiError, 404: ApiError }
+
+/** To correct what somebody has answered to a questionnaire. Who can see the answers can do it. */
+export const markRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (app, { database }, done) => {
+  app.patch(
+    '/api/manage/forms/:slug/submissions/:number/marks/:question',
+    {
+      config: { access: 'viewer', readsSubmissions: true },
+      schema: {
+        params: Type.Object({ slug: Type.String(), number: Type.String(), question: Type.String() }),
+        body: MarkChange,
+        response: { 200: MarkChange, 422: ApiError, ...refused },
+      },
+    },
+    async (request, reply) => {
+      const { number, question } = request.params
+      const place = { formId: formOf(request), number, question, personId: personOf(request).id }
+      const problem = await markAnswer(database, place, request.body)
+      if (problem) return reply.code(problem === 'not_found' ? 404 : 422).send({ error: problem })
+      return reply.send(request.body)
+    },
+  )
+
+  app.patch(
+    '/api/manage/forms/:slug/submissions/:number',
+    {
+      config: { access: 'viewer', readsSubmissions: true },
+      schema: {
+        params: Type.Object({ slug: Type.String(), number: Type.String() }),
+        body: SubmissionComment,
+        response: { 200: SubmissionComment, ...refused },
+      },
+    },
+    async (request, reply) => {
+      const { comment } = request.body
+      const isKept = await commentSubmission(database, formOf(request), request.params.number, comment)
+      return isKept ? reply.send({ comment }) : reply.code(404).send({ error: 'not_found' })
+    },
+  )
+  done()
+}

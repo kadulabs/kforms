@@ -98,12 +98,15 @@ export async function changeSubmission(
   // Its owner can have closed it just now.
   const kept = await database.query<{ isChanged: boolean }>(
     `with target as (
-      select submissions.id, (version, answers) is distinct from ($2, $3::jsonb) as is_changed
+      select submissions.id, (version, answers) is distinct from ($2, $3::jsonb) as is_changed, answers as before
       from submissions join forms on forms.id = form_id
       where submissions.id = $1 and ${changes} = 'open' for update of submissions
     ), changed as (
       update submissions set version = $2, answers = $3, changed_at = now(), language = $6 from target
-      where submissions.id = target.id and is_changed returning submissions.id, form_id
+      where submissions.id = target.id and is_changed returning submissions.id, form_id, before
+    ), unmarked as (
+      delete from marks using changed
+      where submission_id = changed.id and changed.before -> question is distinct from $3::jsonb -> question
     ), counted as (
       update notices set changes = changes + 1 from changed where notices.form_id = changed.form_id
     ), copied as (

@@ -787,6 +787,58 @@ async function ofPractice(page: Page) {
   await take(page, 'practice', 640)
 }
 
+/** What several people have answered to a questionnaire, and what is needed to correct it. */
+async function ofCorrecting(page: Page) {
+  const slug = 'seguridad-laboratorio'
+  await database.query('delete from submissions using forms where forms.id = form_id and slug = $1', [slug])
+  const said = [
+    'Pondría la mano debajo del grifo un buen rato, sin frotar, y luego iría a la enfermería.',
+    'Le pondría una crema para quemaduras.',
+    'Agua templada quince minutos y avisar al responsable.',
+  ]
+  for (const [index, name] of names.entries()) {
+    const wear = ['coat', 'goggles', 'lenses'].slice(0, pick([2, 1, 2, 3], index))
+    const answers = {
+      labs: { option: pick(['b', 'c', 'c', 'a'], index) },
+      spill: { option: pick(['paper', 'tell', 'tell', 'tell', 'water'], index) },
+      wear: wear.map((option) => ({ option })),
+      drink: index % 4 === 3,
+      sheet: pick(['fds', 'Ficha de seguridad', 'La etiqueta'], index),
+      acid: pick([4.17, 4.2, 41.7], index),
+      bins: { glass: 'glass', gloves: pick(['glass', 'dirty'], index), solvent: 'liquid' },
+      alarm: ['stop', 'gas', 'leave', 'meet'],
+      burn: pick(said, index),
+      photo: [{ id: crypto.randomUUID(), name: `mesa-${index + 3}.jpg`, size: 1_840_000 + index * 91_000 }],
+    }
+    const number = `${pick(['6WTR', '66H9', '5MRB', 'MFXR'], index)}-${pick(['2KJN', 'QJ6N', '958D'], index)}`
+    const { rows } = await database.query<{ id: string }>(
+      `with who as (
+        insert into users (subject, name, email) values ($1, $1, $2) returning id
+      )
+      insert into submissions (key, form_id, version, answers, number, person_id, submitted_at)
+      select $3, forms.id, published_version, $4, $5, who.id, now() - $6 * interval '9 hours 41 minutes'
+      from forms, who where slug = $7 returning id`,
+      [name, answersOf(index).email, crypto.randomUUID(), JSON.stringify(answers), number, index + 1, slug],
+    )
+    // The first ones are still to be corrected.
+    if (index < 2 || index % 4 === 0) continue
+    await database.query(
+      `insert into marks (submission_id, question, points) values ($1, 'burn', $2), ($1, 'photo', 1)`,
+      [rows[0]!.id, pick([0.5, 0, 1], index)],
+    )
+  }
+  await openAs(page, 'ines', `/manage/${slug}`)
+  await page.getByText('Lucía Marín').waitFor()
+  await take(page, 'quiz-submissions', 480)
+  await page.getByRole('link', { name: '6WTR-2KJN' }).click()
+  await page.getByRole('button', { name: 'Faltan 2 por corregir' }).click()
+  await page.getByRole('radio', { name: '0,5' }).first().check()
+  await page.getByRole('button', { name: 'Añadir comentario a «Alguien se quema' }).click()
+  await page.keyboard.type('Bien el agua. Falta avisar al responsable mientras tanto.')
+  await page.getByText('Guardado', { exact: true }).waitFor()
+  await take(page, 'correcting', 640)
+}
+
 async function ofWhoAnswers(page: Page, name: string, height: number) {
   await page.goto('/material-audiovisual')
   await page.getByLabel('Nombre y apellidos').fill('Lucía Marín')
@@ -923,6 +975,7 @@ try {
   await ofReports(await open(1180), await open(1180), await open(1180))
   await ofScore(await open(1180))
   await ofPractice(await open(1180))
+  await ofCorrecting(await open(1180))
   await ofAnotherUniversity(await open(1180))
 } finally {
   await browser.close()

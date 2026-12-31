@@ -1,15 +1,31 @@
-import { byChange, byDate, byLanguage, byNumber, byPersonEmail, byPersonName } from '@kforms/api'
+import {
+  byChange,
+  byDate,
+  byLanguage,
+  byNumber,
+  byPersonEmail,
+  byPersonName,
+  byScore,
+  type SubmissionQuery,
+} from '@kforms/api'
 import {
   type Answers,
   cellsOf,
   type Column,
   columnsOf,
+  correctorOf,
   type Form,
   languageName,
+  type Question,
   questionsOf,
+  scoredIn,
+  type Score,
+  scoreOf,
   type SentFile,
+  type Verdict,
 } from '@kforms/core'
 import type { Database } from './database.ts'
+import { type Mark, marksOf, pointsIn } from './marks.ts'
 
 export interface Received {
   number: string
@@ -28,6 +44,14 @@ export interface Received {
   answers: Answers
   /** What people read in each column. Blank, if it has no answer. */
   texts: string[]
+  /** If it is of a questionnaire. */
+  score?: Score
+  /** Whether what there is in each column is right, by its identifier. Only of the questions with points. */
+  verdicts: Record<string, Verdict>
+  /** What people have said of its answers, by question. */
+  marks: Record<string, Mark>
+  /** What they have said of all of it. */
+  comment: string | null
 }
 
 /** All that a form has received. */
@@ -42,24 +66,28 @@ export interface Table {
   /** It is known who has sent some of them. */
   hasPeople: boolean
   hasLanguages: boolean
+  /** Some questions are corrected by a person. */
+  isByPerson: boolean
   /** From the last one to the first one. */
   submissions: Received[]
 }
 
 export interface Order {
-  /** One of the six that are always there, such as `byDate`, or the identifier of a column. */
+  /** One of the seven that are always there, such as `byDate`, or the identifier of a column. */
   by: string
   isDescending: boolean
 }
 
 export async function readTable(database: Database, formId: string): Promise<Table> {
   const { rows } = await database.query<
-    Omit<Received, 'texts' | 'person' | 'language'> & {
+    Omit<Received, 'texts' | 'person' | 'language' | 'marks' | 'score' | 'verdicts'> & {
       person: Received['person'] | null
       language: string | null
+      marks: Received['marks'] | null
     }
   >(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
+      submissions.comment, ${marksOf} as marks,
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
     from submissions left join users on users.id = person_id
     where form_id = $1 order by submitted_at desc, submissions.id desc`,
@@ -69,7 +97,9 @@ export async function readTable(database: Database, formId: string): Promise<Tab
   const forms = await readVersions(database, formId)
   const columns = columnsOfAll([...forms.values()])
   const questions = new Map([...forms].map(([version, { pages }]) => [version, questionsOf(pages)]))
-  const submissions = rows.map(({ person, language, ...row }) => {
+  const submissions = rows.map(({ person, language, marks: said, ...row }) => {
+    const marks = said ?? {}
+    const score = scoreOf(forms.get(row.version)!, row.answers, pointsIn(marks))
     const cells = new Map(
       questions.get(row.version)!.flatMap((question) => {
         const answer = row.answers[question.id]
@@ -78,7 +108,15 @@ export async function readTable(database: Database, formId: string): Promise<Tab
       }),
     )
     const texts = columns.map(({ id }) => cells.get(id) ?? '')
-    return { ...row, ...(person && { person }), ...(language && { language }), texts }
+    return {
+      ...row,
+      ...(person && { person }),
+      ...(language && { language }),
+      texts,
+      ...(score.questions.length > 0 && { score }),
+      verdicts: verdictsIn(score, questions.get(row.version)!),
+      marks,
+    }
   })
   return {
     versions: forms,
@@ -87,8 +125,23 @@ export async function readTable(database: Database, formId: string): Promise<Tab
     hasChanges: submissions.some(({ changedAt }) => changedAt),
     hasPeople: submissions.some(({ person }) => person),
     hasLanguages: submissions.some(({ language }) => language),
+    isByPerson: [...forms.values()].some((form) =>
+      scoredIn(form).some((question) => correctorOf(question) !== 'itself'),
+    ),
     submissions,
   }
+}
+
+/** In a scale, each row has its own. */
+function verdictsIn({ questions = [] }: Score, all: Question[]): Record<string, Verdict> {
+  const byId = new Map(all.map((question) => [question.id, question]))
+  return Object.fromEntries(
+    questions.flatMap(({ id, verdict, parts }) => {
+      const question = byId.get(id)!
+      if (question.type !== 'matrix' || !parts) return [[id, verdict]]
+      return question.rows.map((row) => [`${id}.${row.id}`, parts[row.id] ? 'right' : 'wrong'])
+    }),
+  )
 }
 
 /** The definition of each version, from the last one to the first one. */
@@ -124,6 +177,13 @@ export const filesOf = (
       return (answers[id] as SentFile[]).map((file) => ({ question: id, label, file }))
     })
 
+/** Whether somebody still has to correct something of it. */
+export const isPending = ({ score }: Received): boolean => Boolean(score?.pending)
+
+/** The ones that are in one of the two piles. Without a pile, all of them. */
+export const inPile = (submissions: Received[], pile: SubmissionQuery['pile']): Received[] =>
+  pile ? submissions.filter((each) => isPending(each) === (pile === 'pending')) : submissions
+
 /** The submissions that have all the words, in any place. */
 export function search({ columns, submissions }: Table, text: string, order: Order): Received[] {
   const words = plain(text).split(/\s+/).filter(Boolean)
@@ -142,13 +202,18 @@ const plain = (text: string) => text.normalize('NFD').replaceAll(/\p{M}/gu, '').
 const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 
 /** What they are put in order by, when it is not a question. */
-const usualKeys: Record<string, (each: Received) => string | undefined> = {
+const usualKeys: Record<string, (each: Received) => string | number | undefined> = {
   [byNumber]: ({ number }) => number,
   [byChange]: ({ changedAt }) => changedAt?.toISOString(),
   [byPersonName]: ({ person }) => person?.name,
   [byPersonEmail]: ({ person }) => person?.email,
   [byLanguage]: ({ language }) => language && languageName(language),
+  // Not all of them have been asked the same: what counts is how much they have of what they could have.
+  [byScore]: ({ score }) => score && score.points / worthOf(score),
 }
+
+/** With what is still to be corrected. */
+export const worthOf = ({ of, pending }: Score) => of + (pending?.points ?? 0)
 
 function inOrder(found: Received[], columns: Column[], { by, isDescending }: Order): Received[] {
   const index = columns.findIndex(({ id }) => id === by)
@@ -156,7 +221,8 @@ function inOrder(found: Received[], columns: Column[], { by, isDescending }: Ord
   // An old address can ask for something that does not exist: then, the usual order.
   if (index === -1 && !usual) return by === byDate && !isDescending ? found.toReversed() : found
   // The number of a submission is a code, and not an amount: `2678-3N8Q` goes before `5J8R-GK3R`.
-  const isText = index === -1 ? by !== byNumber : ['text', 'file'].includes(columns[index]!.kind)
+  const isText =
+    index === -1 ? ![byNumber, byScore].includes(by) : ['text', 'file'].includes(columns[index]!.kind)
   const keyOf = (each: Received) =>
     (index === -1
       ? usual!(each)

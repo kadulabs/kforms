@@ -12,6 +12,9 @@ export const rounded = (points: number) => Number(points.toFixed(2))
 /** What it is worth. Zero is not to count for the score. */
 export const pointsOf = (question: Question): number =>
   (canScore(question) && 'points' in question && rounded(question.points ?? 0)) || 0
+/** Whether a person can give them to an answer that is worth `most`. */
+export const canBeGiven = (points: number, most: number): boolean =>
+  points >= 0 && points <= most && points === rounded(points)
 /** The ones that count for the score, in order. */
 export const scoredIn = ({ quiz, pages }: Form): Question[] =>
   quiz ? questionsOf(pages).filter((question) => pointsOf(question) > 0) : []

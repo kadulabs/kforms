@@ -81,6 +81,7 @@ export { type Blank, blanksOf } from './blanks.ts'
 export { withNumber, withNumbers } from './numbers.ts'
 export { readForm, readFormFile } from './read-form.ts'
 export {
+  canBeGiven,
   canBeRight,
   canScore,
   type Corrector,
@@ -93,6 +94,7 @@ export {
   withoutPoints,
 } from './quiz.ts'
 export {
+  type GivenPoints,
   offeredScore,
   OfferedScore,
   QuestionScore,
@@ -103,7 +105,7 @@ export {
   Told,
   type Tried,
   tryAnswer,
-  type Verdict,
+  Verdict,
 } from './score.ts'
 export { mostPoints } from './questions/answer-key.ts'
 export { rightRange } from './questions/number.ts'

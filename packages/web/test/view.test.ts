@@ -32,4 +32,12 @@ test('to press the title of a column, and to press it again', () => {
   // It is also a date: the last ones first.
   expect(sortedBy({}, 'changedAt')).toEqual({ sort: 'changedAt' })
   expect(writeView({ sort: 'changedAt', order: 'desc' })).toBe('?sort=changedAt')
+  // And of the scores, the best ones first.
+  expect(sortedBy({}, 'quizScore')).toEqual({ sort: 'quizScore' })
+})
+
+test('only the ones that are still to be corrected, also in another order', () => {
+  expect(read('?pile=pending')).toEqual({ pile: 'pending' })
+  expect(read('?pile=other')).toEqual({})
+  expect(writeView(sortedBy({ pile: 'pending', page: 2 }, 'people'))).toBe('?sort=people&pile=pending')
 })

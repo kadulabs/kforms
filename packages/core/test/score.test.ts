@@ -2,7 +2,9 @@ import { describe, expect, test } from 'vitest'
 import {
   type Answer,
   type Answers,
+  canBeGiven,
   type Form,
+  type GivenPoints,
   newForm,
   offeredScore,
   type Question,
@@ -274,6 +276,44 @@ describe('what is told of it', () => {
     expect(question(told.form, 'how')).not.toHaveProperty('answerKey')
     const blank = resultOf(exam, { spill: { option: 'tell' } }, 'everything')!
     expect(question(blank.form, 'how').answerKey).toEqual({ explanation: 'Se avisa siempre' })
+  })
+})
+
+describe('the points that a person gives', () => {
+  const form = formOf([
+    { id: 'read', type: 'text', label: 'Una', multiline: true, points: 2 },
+    { id: 'drink', type: 'yes-no', label: 'Otra', points: 1, answerKey: { right: ['no'] } },
+  ])
+  const verdicts = (sent: Answers, given: GivenPoints) =>
+    scoreOf(form, sent, given).questions.map(({ verdict, points }) => [verdict, points])
+
+  test('count instead of the ones that it has by itself, and nothing is left to correct', () => {
+    const sent = { read: 'Algo', drink: true }
+    expect(scoreOf(form, sent)).toMatchObject({ points: 0, of: 1, pending: { questions: 1, points: 2 } })
+    const score = scoreOf(form, sent, { read: 1.5, drink: 1 })
+    expect(score).toMatchObject({ points: 2.5, of: 3 })
+    expect(score).not.toHaveProperty('pending')
+    expect(verdicts(sent, { read: 1.5, drink: 1 })).toEqual([
+      ['partly', 1.5],
+      ['right', 1],
+    ])
+    expect(verdicts(sent, { read: 0 })).toEqual([
+      ['wrong', 0],
+      ['wrong', 0],
+    ])
+  })
+
+  test('also to what has not been answered, and never more than what it is worth', () => {
+    expect(verdicts({}, { read: 0, drink: 0.5 })).toEqual([
+      ['blank', 0],
+      ['partly', 0.5],
+    ])
+    expect(verdicts({}, { read: 5 })[0]).toEqual(['right', 2])
+  })
+
+  test('with two decimals at most', () => {
+    expect([0, 0.25, 0.29, 2].map((points) => canBeGiven(points, 2))).toEqual([true, true, true, true])
+    expect([-1, 0.333, 2.01].map((points) => canBeGiven(points, 2))).toEqual([false, false, false])
   })
 })
 

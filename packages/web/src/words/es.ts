@@ -394,7 +394,6 @@ export const es = {
     rights: 'Correctas:',
     keep: 'Imprime esta página si quieres guardar tu nota: cuando salgas no la podrás volver a ver.',
   },
-  /** What somebody has sent with its account. */
   /** To try each answer before sending them. */
   practice: {
     note: 'Es un cuestionario para practicar: puedes comprobar cada respuesta y cambiarla antes de enviar.',
@@ -414,6 +413,7 @@ export const es = {
     canChange: 'Puedes cambiarla y comprobarla otra vez.',
     seeRight: 'Ver la correcta',
   },
+  /** What somebody has sent with its account. */
   own: {
     title: 'Mis envíos',
     change: 'Cambiar',

@@ -183,7 +183,8 @@ export const decimalsOf = (value: number) => `${value}`.split('.')[1]?.length ??
 
 const toText = (value: number | undefined) => (value === undefined ? '' : `${value}`.replace('.', ','))
 const toNumber = (written: string) =>
-  /^-?\d{1,15}([.,]\d{1,6})?$/.test(written.trim()) ? Number(written.trim().replace(',', '.')) : undefined
+  // With only the comma, somebody is still writing it.
+  /^-?\d{1,15}([.,]\d{0,6})?$/.test(written.trim()) ? Number(written.trim().replace(',', '.')) : undefined
 
 interface DateProps extends Common {
   value: string | undefined

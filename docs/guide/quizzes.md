@@ -4,8 +4,7 @@ Un cuestionario es un formulario en el que las preguntas tienen puntos y una res
 
 Todo lo demás es igual: se escribe en el mismo editor, se publica y se comparte de la misma manera, y puede tener páginas, condiciones y [un tiempo máximo](settings.md#un-tiempo-máximo-para-responder).
 
-> [!NOTE]
-> Las preguntas que corrige una persona se quedan «Por corregir»: por ahora no se les pueden poner los puntos. Tampoco se ve todavía la nota de cada persona en **Respuestas**.
+La nota de cada persona se ve en **Respuestas**. Lo que no se puede corregir solo [lo corriges tú](correcting.md).
 
 ## Convertir un formulario en cuestionario
 
@@ -77,7 +76,7 @@ Sólo hay dos cosas que lo impiden: que ninguna pregunta tenga puntos, y que nad
 La nota es la suma de los puntos de cada pregunta: «6,5 de 8». Se calcula sola al enviar.
 
 - **Lo que no se responde vale 0,** también si lo iba a corregir una persona.
-- **Lo que corrige una persona no se cuenta todavía.** Mientras falte, la nota es «por ahora», y dice cuántas preguntas quedan y cuántos puntos suman.
+- **Lo que [corrige una persona](correcting.md) no se cuenta hasta que lo corrige.** Mientras falte, la nota es «por ahora», y dice cuántas preguntas quedan y cuántos puntos suman.
 - **Sólo cuentan las preguntas que le han salido a cada persona.** Con [condiciones](branching.md), dos personas pueden tener un total distinto.
 - **Un texto** se compara sin mirar las mayúsculas, las tildes, los espacios de más ni los signos que tenga alrededor. La ñ y la ç sí cuentan: «ano» no es «año».
 
