@@ -201,6 +201,10 @@ que alguien entra.
 guarda en el navegador hasta que se envía, y no llega al servidor. Con tiempo máximo es el identificador de lo que se ha empezado, para que en otro navegador el orden
 sea el mismo.
 
+**Ayudas de lectura (RF-CUM-15).** Están en `packages/web/src/reading`. Lo elegido se guarda en el navegador y se pone en clases de `<html>`, sólo en las páginas de
+quien responde: de ahí salen el tamaño de la letra y los colores, que son las mismas variables con otros valores. Para escuchar se usa `speechSynthesis`, y sólo las voces
+que el navegador marca como locales ([D28](decisions.md)).
+
 **Una respuesta por persona (RF-CUM-05).** Lo primero que hace el envío es apuntar a la persona en `respondents`, donde sólo cabe una vez en cada formulario.
 Si ya estaba, la respuesta no se guarda. Dos envíos a la vez esperan ahí, y sólo pasa uno.
 

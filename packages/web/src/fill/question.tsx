@@ -16,13 +16,15 @@ interface Props {
   onChange: (value: unknown) => void
   /** The focus is no longer in any of its fields. */
   onLeave: () => void
+  /** The voice is saying it. */
+  isAloud?: boolean
   /** Only to see it, in the editor. */
   isSample?: boolean
 }
 
 /** A question with its field, its help and its error. */
 export function QuestionField(props: Props) {
-  const { question, value, problem, onChange, onLeave, isSample = false } = props
+  const { question, value, problem, onChange, onLeave, isAloud, isSample = false } = props
   const id = fieldId(question)
   const { width, options, isHelpBeside } = shapeOf(question)
   const hasOptions = options !== undefined || question.type === 'yes-no'
@@ -36,6 +38,7 @@ export function QuestionField(props: Props) {
     isHelpBeside && 'question--help-beside',
     isClearable(question) && 'question--clearable',
     problem && 'question--error',
+    isAloud && 'question--aloud',
     // Then it is not the option what is wrong.
     isWhichWrong(props) && 'question--which-error',
   ]
@@ -279,7 +282,8 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
   )
 }
 
-function Mark({
+/** One of the options, with its mark. All of it can be pressed. */
+export function Mark({
   label,
   description,
   onChange,

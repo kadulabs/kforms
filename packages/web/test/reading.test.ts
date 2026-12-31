@@ -1,0 +1,91 @@
+import type { Block } from '@kforms/core'
+import { describe, expect, test } from 'vitest'
+import { asItWas, isAsItWas, classesOf, readChoice } from '../src/reading/choice.ts'
+import { spoken, voiceFor } from '../src/reading/speech.ts'
+
+describe('what somebody has chosen to read better', () => {
+  test('is as it was if there is nothing, or if it is not ours', () => {
+    for (const kept of [null, '', 'no', '[]', '3', '{"size":"huge","isSpaced":"yes","ground":7}'])
+      expect(readChoice(kept)).toEqual(asItWas)
+  })
+
+  test('is what was kept', () => {
+    const choice = { size: 'larger', isSpaced: true, ground: 'dark', hasLine: true, hasVoice: true } as const
+    expect(readChoice(JSON.stringify(choice))).toEqual(choice)
+  })
+
+  test('keeps what is still offered of an older one', () => {
+    expect(readChoice('{"ground":"cream","size":"tiny"}')).toEqual({ ...asItWas, ground: 'cream' })
+  })
+
+  test('leaves no mark in the page when it is as it was', () => {
+    expect(isAsItWas(asItWas)).toBe(true)
+    expect(classesOf(asItWas)).toEqual([])
+    expect(isAsItWas({ ...asItWas, hasLine: true })).toBe(false)
+    expect(classesOf({ ...asItWas, size: 'large', isSpaced: true, ground: 'cream' })).toEqual([
+      'text--large',
+      'text--spaced',
+      'ground--cream',
+    ])
+  })
+})
+
+describe('what is said of a block', () => {
+  const block: Block = {
+    id: 'block',
+    title: 'Tus datos',
+    questions: [
+      { id: 'name', type: 'text', label: '¿Cómo te llamas?', required: true, help: 'Con apellidos' },
+      { id: 'comes', type: 'yes-no', label: 'Vienes', required: false },
+      {
+        id: 'days',
+        type: 'choices',
+        label: 'Días',
+        required: false,
+        options: [
+          { id: 'one', label: 'Lunes', description: 'Por la tarde' },
+          { id: 'two', label: 'Martes' },
+        ],
+      },
+    ],
+  }
+
+  test('is all that is read, in order, and nothing for what is blank', () => {
+    expect(spoken(block)).toEqual([
+      { block: 'block', text: 'Tus datos.' },
+      { block: 'block', question: 'name', text: '¿Cómo te llamas? Obligatoria. Con apellidos.' },
+      { block: 'block', question: 'comes', text: 'Vienes. Opciones: Sí. No.' },
+      {
+        block: 'block',
+        question: 'days',
+        text: 'Días. Se pueden elegir varias: Lunes. Por la tarde. Martes.',
+      },
+    ])
+    expect(spoken({ id: 'block', questions: [] }, ['Encuesta', undefined, ' '])).toEqual([
+      { block: 'block', text: 'Encuesta.' },
+    ])
+  })
+})
+
+const voice = (lang: string, localService = true, isDefault = false) => ({
+  lang,
+  localService,
+  default: isDefault,
+})
+
+describe('the voice', () => {
+  test('is never one that sends what it says to another company', () => {
+    expect(voiceFor([voice('es-ES', false), voice('es-MX', false, true)], 'es', ['es-ES'])).toBeUndefined()
+  })
+
+  test('speaks the language of the form', () => {
+    expect(voiceFor([voice('en-US', true, true)], 'es', ['en-US'])).toBeUndefined()
+    expect(voiceFor([voice('en-US', true, true), voice('es_ES')], 'es', ['en-US'])?.lang).toBe('es_ES')
+  })
+
+  test('is as the person speaks, if there is one', () => {
+    const voices = [voice('es-ES', true, true), voice('es-MX'), voice('es-AR')]
+    expect(voiceFor(voices, 'es', ['es-AR', 'es'])?.lang).toBe('es-AR')
+    expect(voiceFor(voices, 'es', ['es-CL', 'es'])?.lang).toBe('es-ES')
+  })
+})

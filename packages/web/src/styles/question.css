@@ -74,6 +74,13 @@
   How wide each one is, that `width.ts` decides. In a narrow block, each question has its own line. In a medium one, the
   quarters and the halves go two by two. In a wide one, as they are.
 */
+@container (max-width: 31.99rem) {
+  /* Eleven gaps of a big letter would be wider than a phone. */
+  .questions {
+    column-gap: 0;
+  }
+}
+
 @container (min-width: 32rem) {
   .question--quarter,
   .question--half {
@@ -223,7 +230,7 @@ select.input {
 }
 
 .option:has(:checked) {
-  border-color: color-mix(in srgb, var(--accent-line) 45%, #fff);
+  border-color: color-mix(in srgb, var(--accent-line) 45%, var(--surface));
   background: var(--accent-soft);
 }
 
@@ -266,7 +273,7 @@ select.input {
 .option__mark:checked::after {
   inline-size: 0.5rem;
   block-size: 0.28125rem;
-  border: solid #fff;
+  border: solid var(--surface);
   border-width: 0 0 2px 2px;
   content: '';
   transform: translateY(-1px) rotate(-45deg);
@@ -274,7 +281,7 @@ select.input {
 
 .option__mark[type='radio']:checked {
   border-width: 0.3125rem;
-  background: #fff;
+  background: var(--surface);
 }
 
 .option__mark[type='radio']:checked::after {
@@ -377,7 +384,7 @@ select.input {
 
 /* Many options are not one field: the borders and the marks of all of them are red. */
 .question--error:not(.question--which-error) .option:not(:has(:checked)) {
-  border-color: color-mix(in srgb, var(--danger) 50%, #fff);
+  border-color: color-mix(in srgb, var(--danger) 50%, var(--surface));
 }
 
 .question--error:not(.question--which-error) .option__mark:not(:checked) {
