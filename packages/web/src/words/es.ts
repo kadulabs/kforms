@@ -402,6 +402,10 @@ export const es = {
     readThere: 'y ahí podrás leer tu nota.',
     /** What who has corrected it says. */
     comment: 'Comentario',
+    /** The address is the one that has just been written. */
+    sendTo: (address: string) =>
+      `Cuando se publique tu nota, te pueden enviar a ${address} un enlace para leerla.`,
+    onlyYours: 'Este enlace es sólo tuyo: quien lo tenga puede leer tu nota y tus respuestas.',
   },
   /** To try each answer before sending them. */
   practice: {

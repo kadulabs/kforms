@@ -4,13 +4,17 @@ import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { commentSubmission, markAnswer } from '../marks.ts'
 import { readTable } from '../received.ts'
-import { release } from '../release.ts'
+import { hide, release } from '../release.ts'
 import { formOf, personOf } from './access.ts'
 
 const refused = { 400: ApiError, 401: ApiError, 403: ApiError, 404: ApiError }
 
 /** To correct what somebody has answered to a questionnaire, that who can see the answers can do, and to publish the scores. */
-export const markRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (app, { database }, done) => {
+export const markRoutes: FastifyPluginCallbackTypebox<{ database: Database; sendsEmail: boolean }> = (
+  app,
+  { database, sendsEmail },
+  done,
+) => {
   app.patch(
     '/api/manage/forms/:slug/submissions/:number/marks/:question',
     {
@@ -58,18 +62,22 @@ export const markRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = 
       },
     },
     async (request) => {
-      const { isReleased, numbers } = request.body
+      const { isReleased, numbers, isTold = false } = request.body
       const formId = formOf(request)
       const asked = new Set(numbers)
       // A score without all its points would be another one tomorrow.
       const { submissions } = await readTable(database, formId)
-      const chosen = submissions
-        .filter(
-          ({ number, release: now, canChangeRelease }) =>
-            asked.has(number) && canChangeRelease && (now === 'released') !== isReleased,
-        )
-        .map(({ number }) => number)
-      return { changed: await release(database, formId, chosen, isReleased) }
+      const chosen = submissions.filter(
+        ({ number, release: now, canChangeRelease }) =>
+          asked.has(number) && canChangeRelease && (now === 'released') !== isReleased,
+      )
+      const found = chosen.map(({ number }) => number)
+      if (!isReleased) return { changed: await hide(database, formId, found), told: 0 }
+      const toTell = isTold && sendsEmail ? chosen : []
+      return release(database, formId, found, {
+        toTell: toTell.flatMap(({ number, email }) => (email ? [{ number, email }] : [])),
+        by: personOf(request).id,
+      })
     },
   )
   done()

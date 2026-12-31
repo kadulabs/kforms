@@ -5,6 +5,8 @@ import { pointsOf, receive, scoreIn } from './corrected.ts'
 import { origin } from './new-form.ts'
 import { choose, openAsMarcos } from './settings.ts'
 
+/** Not a number: the one of a submission can also have it. */
+const kinds = ['fría', 'templada', 'corriente', 'limpia']
 /** Marcos answers so many times to a questionnaire of Inés, whose scores are for later. */
 async function answerAsMarcos(page: Page, browser: Browser, total: number) {
   const slug = await receive(page, [])
@@ -21,7 +23,7 @@ async function answerAsMarcos(page: Page, browser: Browser, total: number) {
       data: {
         version: 1,
         key: randomUUID(),
-        answers: { first: { option: 'water' }, burn: `Pondría agua ${index + 1}` },
+        answers: { first: { option: 'water' }, burn: `Pondría agua ${kinds[index]}` },
         isAnonymous: false,
       },
     })
@@ -135,9 +137,9 @@ test('only the ones that have been found are published', async ({ page, browser 
   const { slug, numbers, correct } = await answerAsMarcos(page, browser, 2)
   await correct(numbers[0]!, 1)
   await correct(numbers[1]!, 2)
-  await page.goto(`/manage/${slug}?search=agua+2`)
+  await page.goto(`/manage/${slug}?search=agua+templada`)
   await page.getByRole('button', { name: 'Publicar las notas' }).click()
-  await expect(dialog(page)).toContainText('Es la que contiene «agua 2».')
+  await expect(dialog(page)).toContainText('Es la que contiene «agua templada».')
   await dialog(page).getByRole('button', { name: 'Publicar su nota' }).click()
   await expect(page.getByText('Nota publicada.')).toBeVisible()
   await page.goto(`/manage/${slug}`)

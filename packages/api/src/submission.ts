@@ -66,5 +66,11 @@ export const Receipt = Type.Object({
   isScoreLater: Type.Optional(
     Type.Boolean({ description: 'Its score will be known when somebody publishes it' }),
   ),
+  scoreTo: Type.Optional(
+    Type.String({
+      description:
+        'The address that it has written, if a link to read its score can arrive there: without an account there is no other way',
+    }),
+  ),
 })
 export type Receipt = Static<typeof Receipt>

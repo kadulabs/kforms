@@ -20,7 +20,7 @@ correo a otra persona para que responda ella: contaría como si fueras tú. Para
 
 **Si el formulario está dentro de otra web,** lo que respondes lo recibe la universidad cuyo nombre sale arriba, y no la web en la que estás. **Abrir en otra pestaña** te lleva a él solo.
 
-**Si es un cuestionario,** cada pregunta dice cuántos puntos vale, y al principio pone si verás tu nota, y si es al enviar o más adelante. Si no has entrado con tu cuenta, sólo sale al enviar: imprime la página si la quieres guardar.
+**Si es un cuestionario,** cada pregunta dice cuántos puntos vale, y al principio pone si verás tu nota, y si es al enviar o más adelante. Si no has entrado con tu cuenta, sólo sale al enviar: imprime la página si la quieres guardar. La que se publica más adelante te puede llegar con [un enlace por correo](#si-respondiste-sin-cuenta).
 Con «Por corregir» están las preguntas que tiene que leer una persona, y sus puntos todavía no se han sumado. [Cuando estén](#si-es-un-cuestionario), lo ves en **Mis envíos**.
 
 **Si es para practicar,** lo dice al principio, y debajo de cada pregunta hay un botón **Comprobar**. Si no has acertado, puedes cambiarla y comprobarla otra vez, o pulsar **Ver la correcta**. Cuenta lo que envíes
@@ -122,9 +122,15 @@ Al lado de cada uno pone cómo está tu nota:
 |---|---|
 | **Ya está tu nota** | Pulsa **Ver** para leerla. Si quien lo ha corregido ha escrito comentarios, están ahí |
 | **Falta corregir una parte** | Hay preguntas que tiene que leer una persona. Lo que lees es tu nota por ahora |
-| **Tu nota todavía no se ha publicado** | Vuelve más adelante. No se avisa por correo |
+| **Tu nota todavía no se ha publicado** | Vuelve más adelante. Cuando se publique, puede que te llegue un correo |
 
 Si no pone nada, es un cuestionario en el que no se ve la nota. Pregúntasela a quien lo creó.
+
+#### Si respondiste sin cuenta
+
+Tu nota no está en «Mis envíos». Si escribiste tu correo en el cuestionario, cuando se publique te puede llegar un enlace para leerla. **Ese enlace es sólo tuyo:** quien lo tenga puede leer tu nota y lo que respondiste, así que no lo reenvíes.
+
+En el correo no va la nota. Si al abrir el enlace pone que no se puede ver ahora, puede que la hayan ocultado: pregunta a quien te pidió que respondieras.
 
 ## Cambiar lo que enviaste
 

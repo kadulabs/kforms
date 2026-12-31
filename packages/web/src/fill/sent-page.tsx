@@ -62,6 +62,7 @@ function Sent({ form: whole, address, isTrial }: Props) {
     copyTo,
     isTimeOver,
     isScoreLater,
+    scoreTo,
   } = receipt
   const title = isTimeOver ? text.timeOver.title : text.title
   return (
@@ -76,7 +77,11 @@ function Sent({ form: whole, address, isTrial }: Props) {
         </h2>
         {isTimeOver && <p className="receipt__message">{text.timeOver.detail}</p>}
         {sent?.score && <ScoreText score={sent.score} />}
-        {isScoreLater && <p className="receipt__message">{words.marks.later}</p>}
+        {scoreTo ? (
+          <p className="receipt__message">{words.marks.sendTo(scoreTo)}</p>
+        ) : (
+          isScoreLater && <p className="receipt__message">{words.marks.later}</p>
+        )}
         {message && <OwnerMessage className="receipt__message" message={message} messageIn={messageIn} />}
         <dl className="receipt__facts">
           <div>
@@ -105,7 +110,7 @@ function Sent({ form: whole, address, isTrial }: Props) {
               {isTrial ? words.own.title : <Link to={`/sent/${number}`}>{words.own.title}</Link>},{' '}
               {canChange ? text.own.change : isScoreLater ? words.marks.readThere : text.own.read}
             </>
-          ) : sent?.score ? (
+          ) : sent?.score && !scoreTo ? (
             words.marks.keep
           ) : sent ? (
             text.noteWithAnswers

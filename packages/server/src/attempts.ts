@@ -178,7 +178,7 @@ async function sentAttempt(
     slug,
     form: asOffered(form.form),
     answers,
-    receipt: receiptOf(form, answers, kept, { personId, copyTo }),
+    receipt: receiptOf(form, answers, kept, { personId, copyTo, sendsEmail }),
   }
 }
 

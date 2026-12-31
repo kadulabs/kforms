@@ -14,6 +14,7 @@ const reserved = new Set([
   'manage',
   'new',
   'reports',
+  'score',
   'sent',
   'template',
   'trash',

@@ -5,13 +5,14 @@ import {
   ChangeableForm,
   ChangeReceipt,
   OwnSubmissionList,
+  PublishedScore,
   SubmissionChange,
 } from '@kforms/api'
 import { Type } from 'typebox'
 import { changeSubmission, openToChange } from '../changes.ts'
 import type { Database } from '../database.ts'
 import { networkOf } from '../limits.ts'
-import { findOwn, listOwn, type Own } from '../own-submissions.ts'
+import { findByCode, findOwn, listOwn, type Own, type OwnWithAnswers } from '../own-submissions.ts'
 import { personOf } from './access.ts'
 import type { SubmissionLimits } from './forms.ts'
 
@@ -32,6 +33,28 @@ export const changeRefusals = {
 const datesOf = ({ submittedAt, closesAt }: Pick<Own, 'submittedAt' | 'closesAt'>) => ({
   submittedAt: submittedAt.toISOString(),
   ...(closesAt && { closesAt: closesAt.toISOString() }),
+})
+
+const answered = ({
+  number,
+  submittedAt,
+  changedAt,
+  form,
+  score,
+  comment,
+  comments,
+  answers,
+  language,
+}: OwnWithAnswers): PublishedScore => ({
+  number,
+  submittedAt: submittedAt.toISOString(),
+  ...(changedAt && { changedAt: changedAt.toISOString() }),
+  form,
+  ...(score && { score }),
+  ...(comment && { comment }),
+  ...(comments && { comments }),
+  answers,
+  ...(language && { language }),
 })
 
 /** What each person has sent. */
@@ -66,21 +89,29 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
     async (request, reply) => {
       const found = await findOwn(database, personOf(request).id, request.params.number)
       if (!found) return reply.code(404).send({ error: 'not_found' })
-      const { number, changes, changedAt, form, score, scoreState, comment, comments, answers, language } =
-        found
+      const { changes, scoreState } = found
       return reply.send({
-        number,
-        changes,
-        form,
-        ...(score && { score }),
-        ...(scoreState && { scoreState }),
-        ...(comment && { comment }),
-        ...(comments && { comments }),
-        answers,
+        ...answered(found),
         ...datesOf(found),
-        ...(changedAt && { changedAt: changedAt.toISOString() }),
-        ...(language && { language }),
+        changes,
+        ...(scoreState && { scoreState }),
       })
+    },
+  )
+
+  // It arrives by email, and it does not ask for any account: who has it can read it.
+  app.get(
+    '/api/scores/:code',
+    {
+      config: { access: 'public' },
+      schema: {
+        params: Type.Object({ code: Type.String() }),
+        response: { 200: PublishedScore, 404: ApiError },
+      },
+    },
+    async (request, reply) => {
+      const found = await findByCode(database, request.params.code)
+      return found ? reply.send(answered(found)) : reply.code(404).send({ error: 'not_found' })
     },
   )
 

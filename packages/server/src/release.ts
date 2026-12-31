@@ -1,5 +1,6 @@
 import type { OwnScore, Release } from '@kforms/api'
 import { type Answers, type Form, isCorrectedAlone, type Result, resultOf, type Told } from '@kforms/core'
+import { newCode } from './codes.ts'
 import type { Database } from './database.ts'
 import { type Mark, pointsIn } from './marks.ts'
 
@@ -67,17 +68,57 @@ export function knownOf({
   }
 }
 
-/** Who has sent them knows from now on what people have said of them, or no longer does. It returns how many have changed. */
+/** Where who has sent something is told that its score is published. */
+export interface ToTell {
+  number: string
+  email: string
+}
+
+/** Who has sent them knows from now on what people have said of them. It says how many have changed, and how many are told by email. */
 export async function release(
   database: Database,
   formId: string,
   numbers: string[],
-  isReleased: boolean,
-): Promise<number> {
-  const { rowCount } = await database.query(
-    `update submissions set is_released = $3, released_at = case when $3 then coalesce(released_at, now()) else released_at end
-    where form_id = $1 and number = any($2) and is_released <> $3`,
-    [formId, numbers, isReleased],
+  { toTell, by }: { toTell: ToTell[]; by: string },
+): Promise<{ changed: number; told: number }> {
+  const { rows } = await database.query<{ changed: number; told: number }>(
+    `with told as (
+      select * from unnest($3::text[], $4::text[], $5::text[]) as told (number, email, code)
+    ), changed as (
+      update submissions set is_released = true, released_at = coalesce(released_at, now()),
+        score_code = coalesce(score_code, (select code from told where told.number = submissions.number))
+      where form_id = $1 and number = any($2) and not is_released returning id, number
+    ), waiting as (
+      insert into score_emails (submission_id, email, sent_by)
+      select id, email, $6 from changed join told on told.number = changed.number
+      on conflict (submission_id) do update
+      set email = excluded.email, sent_by = excluded.sent_by, send_at = now(), attempts = 0
+      returning submission_id
+    )
+    select (select count(*)::integer from changed) as changed, (select count(*)::integer from waiting) as told`,
+    [
+      formId,
+      numbers,
+      toTell.map(({ number }) => number),
+      toTell.map(({ email }) => email),
+      toTell.map(() => newCode()),
+      by,
+    ],
   )
-  return rowCount!
+  return rows[0]!
+}
+
+/** They no longer do. What was still going to be told is not. */
+export async function hide(database: Database, formId: string, numbers: string[]): Promise<number> {
+  const { rows } = await database.query<{ changed: number }>(
+    `with changed as (
+      update submissions set is_released = false
+      where form_id = $1 and number = any($2) and is_released returning id
+    ), silent as (
+      delete from score_emails using changed where submission_id = changed.id
+    )
+    select count(*)::integer as changed from changed`,
+    [formId, numbers],
+  )
+  return rows[0]!.changed
 }

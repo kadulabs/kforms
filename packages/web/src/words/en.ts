@@ -371,6 +371,8 @@ export const en: Words = {
     waiting: 'Your score has not been published yet.',
     readThere: 'and you will be able to read your score there.',
     comment: 'Comment',
+    sendTo: (address) => `When your score is published, you may receive a link to read it at ${address}.`,
+    onlyYours: 'This link is only yours: anyone who has it can read your score and your answers.',
   },
   practice: {
     note: 'This quiz is for practice: you can check each answer and change it before you send it.',

@@ -46,16 +46,34 @@ formulario](people.md#qué-puede-hacer-cada-persona). Quien sólo ve las respues
 
 ![La tabla con las casillas de dos personas marcadas; abajo, «2 elegidas» y los botones para elegir todas las que están sin publicar, cancelar y publicar 2 notas](../images/release-scores.png)
 
-Antes de hacerlo te dice cuántas son y qué va a ver cada persona.
+Antes de hacerlo te dice cuántas son, qué va a ver cada persona y si alguna no la va a poder leer.
 
-Quien respondió la lee en [Mis envíos](answering.md#volver-a-leer-lo-que-enviaste), donde pone **Ya está tu nota**. No sale ningún aviso por correo: díselo tú. Los comentarios no llevan el nombre de quien ha corregido.
+Los comentarios no llevan el nombre de quien ha corregido.
+
+### Cómo se entera cada persona
+
+Si dejas marcado **Decírselo por correo**, a cada una le llega un correo con un enlace para leer su nota. En el correo no va la nota, ni nada de lo que respondió. Si alguien lo contesta, le llega a quien ha publicado las notas.
+
+![El diálogo para publicar 2 notas: dice qué va a ver cada persona, y tiene marcada la casilla «Decírselo por correo»](../images/tell-scores.png)
+
+| Cómo respondió | A qué dirección le llega | Cómo lee su nota |
+|---|---|---|
+| Con su cuenta | A la de su cuenta, si está [verificada](../accounts.md#añadir-una-persona) | Entra con su cuenta. También la tiene en [Mis envíos](answering.md#volver-a-leer-lo-que-enviaste), aunque no le llegue el correo |
+| Sin cuenta, o de forma anónima | A la que escribió en la primera pregunta que pide un correo | Con el enlace, sin entrar con ninguna cuenta |
+| Sin cuenta y sin escribir su correo | A ninguna | No puede leerla |
 
 > [!IMPORTANT]
-> Sólo la puede leer quien respondió con su cuenta. Si va a corregir una persona, [pide la cuenta](settings.md#quién-puede-responder) y no hagas anónimas las respuestas.
+> Si no pides la cuenta, pon una pregunta de tipo **Correo electrónico** y hazla obligatoria. Sin ella, quien responda no podrá leer lo que corrijas.
+
+El enlace sólo abre la nota de esa persona. Quien lo tenga la puede leer: si alguien escribió mal su dirección, le llegará a otra persona. Deja de abrirse si ocultas la nota.
+
+**Si se te olvidó marcarlo,** oculta las notas y publícalas otra vez.
+
+### Cambiarlas u ocultarlas
 
 **Después de publicarla** puedes seguir cambiando los puntos y los comentarios: esa persona lo ve en el momento. Lo dice una franja encima de la respuesta.
 
-**Si te has equivocado,** pulsa **Ocultar su nota** en la respuesta, o marca las casillas de varias y pulsa **Ocultar … notas**. Deja de verse, pero puede que alguien ya la haya leído.
+**Si te has equivocado,** pulsa **Ocultar su nota** en la respuesta, o marca las casillas de varias y pulsa **Ocultar … notas**. Deja de verse, pero puede que alguien ya la haya leído. Si el correo todavía no ha salido, ya no sale.
 
 Si ninguna pregunta la corrige una persona, y la nota se ve al enviar, no hay nada que publicar. Lo que cambies a mano se ve también en el momento.
 

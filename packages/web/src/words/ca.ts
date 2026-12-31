@@ -364,6 +364,9 @@ export const ca: Words = {
     waiting: 'La teva nota encara no s’ha publicat.',
     readThere: 'i allà podràs llegir la teva nota.',
     comment: 'Comentari',
+    sendTo: (address) =>
+      `Quan es publiqui la teva nota, et poden enviar a ${address} un enllaç per llegir-la.`,
+    onlyYours: 'Aquest enllaç és només teu: qui el tingui pot llegir la teva nota i les teves respostes.',
   },
   practice: {
     note: 'És un qüestionari per practicar: pots comprovar cada resposta i canviar-la abans d’enviar.',

@@ -119,7 +119,7 @@ estando arriba en todos.
 ### El correo
 
 Kadu Forms avisa por correo de las respuestas nuevas y envía a quien responde una copia de la suya, si el formulario lo pide. También se lo dice a la persona con la que se [comparte un formulario](guide/people.md), y envía las invitaciones de quien
-crea un formulario, y sus recordatorios. Keycloak envía el enlace para
+crea un formulario, sus recordatorios, y el aviso de que ya está la nota de un cuestionario. Keycloak envía el enlace para
 recuperar la contraseña. Los dos usan el servidor de correo de la universidad:
 
 ```bash
@@ -143,16 +143,16 @@ Si no se puede enviar, dice por qué y qué opción hay que mirar.
 | 465 | Cifrado desde el principio |
 | Otro, como el 25 | Con contraseña, cifrado siempre. Sin ella, Kadu Forms lo cifra si el servidor puede, y Keycloak no lo cifra |
 
-**Las invitaciones pueden ser cientos en un rato.** Antes de poner esto en marcha, cuéntaselo a quien lleva el correo de la universidad:
+**Las invitaciones, y los avisos de que ya está la nota, pueden ser cientos en un rato.** Antes de poner esto en marcha, cuéntaselo a quien lleva el correo de la universidad:
 
 - **Que el servidor pueda enviar en nombre de `EMAIL_FROM`,** con el SPF y el DKIM de ese dominio. Si no, muchas irán a la carpeta del correo no deseado.
 - **Que alguien lea ese buzón,** o que sea uno que ya se atiende: ahí llegan los correos que otro servidor devuelve más tarde. Las respuestas de las personas le llegan a quien las invitó, si su correo
   está comprobado.
 - **Que no haya un límite por minuto demasiado bajo.** Se envían de uno en uno. Si el servidor deja de aceptarlos, se espera y se vuelve a probar, y no se pierde ninguno.
 
-Cada persona puede invitar a 2000 en un día, entre todos sus formularios. Se cambia con `INVITATIONS_PER_DAY`. Los recordatorios no cuentan.
+Cada persona puede invitar a 2000 en un día, entre todos sus formularios. Se cambia con `INVITATIONS_PER_DAY`. Los recordatorios no cuentan, ni los avisos de una nota.
 
-Sin servidor de correo todo lo demás funciona. Quien gestiona un formulario ve que ahí no se envían avisos ni se puede invitar, y quien olvida su contraseña tiene
+Sin servidor de correo todo lo demás funciona. Quien gestiona un formulario ve que ahí no se envían avisos ni se puede invitar, quien responde un cuestionario sin cuenta no puede leer la nota que se publica después, y quien olvida su contraseña tiene
 que pedir otra a quien administra las cuentas.
 
 ### Quién revisa las denuncias

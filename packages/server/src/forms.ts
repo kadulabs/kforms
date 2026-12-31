@@ -130,6 +130,8 @@ export interface ManagedForm extends AnswerSettings, Term, Finish, Stopped {
   isListed: boolean
   /** Also if it is still not published as one. */
   isQuiz: boolean
+  /** What the first question that asks for an email says. */
+  emailQuestion: string | null
   /** How many people and groups are in its list. */
   allowed: number
   submissions: number
@@ -206,6 +208,7 @@ export async function listFormsOf(
       ${state} as state, ${stopped}, ${term}, ${finish},
       is_listed as "isListed", ${answerSettings},
       coalesce((definition -> 'quiz')::boolean, (draft -> 'quiz')::boolean, false) as "isQuiz",
+      jsonb_path_query_first(coalesce(definition, draft), '$.pages[*].blocks[*].questions[*] ? (@.type == "email").label') #>> '{}' as "emailQuestion",
       (select count(*)::integer from form_allowlist where form_allowlist.form_id = forms.id) as allowed,
       form_access.role, form_owners.name as owner, form_owners.email as "ownerEmail", is_group as "isOfGroup",
       array[draft ->> 'language'] || array(select jsonb_object_keys(draft -> 'translations')) as languages,

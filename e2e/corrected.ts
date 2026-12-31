@@ -5,7 +5,7 @@ import { aTitle, createForm, origin } from './new-form.ts'
 import { openAs } from './sign-in.ts'
 
 export const guide = 'Un punto por el agua y otro por avisar'
-const burns = (): Form => ({
+const burns = (asksEmail: boolean): Form => ({
   ...newForm(aTitle()),
   quiz: true,
   pages: [
@@ -35,6 +35,7 @@ const burns = (): Form => ({
               points: 2,
               answerKey: { guide },
             },
+            ...(asksEmail ? [{ id: 'email', type: 'email' as const, label: 'Tu correo' }] : []),
           ],
         },
       ],
@@ -42,10 +43,13 @@ const burns = (): Form => ({
   ],
 })
 
-/** With an answer for each text, the last one first. Only the ones that say «agua» have the first question right. */
-export async function receive(page: Page, texts: string[]) {
+/**
+ * With an answer for each text, the last one first. Only the ones that say «agua» have the first question right. If it is
+ * told, it also asks for an email, that nobody has written in these answers.
+ */
+export async function receive(page: Page, texts: string[], { asksEmail = false } = {}) {
   await openAs(page, 'ines', '/manage')
-  const slug = await createForm(page, burns())
+  const slug = await createForm(page, burns(asksEmail))
   const headers = origin(page)
   const published = await page.request.post(`/api/manage/forms/${slug}/versions`, {
     headers,

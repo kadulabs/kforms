@@ -1,6 +1,6 @@
 import { randomInt } from 'node:crypto'
 import type { RefusedForm } from '@kforms/api'
-import { answeredIn, type Answers, checkAnswers, type Result as Told, resultOf } from '@kforms/core'
+import { answeredIn, type Answers, checkAnswers, emailIn, type Result as Told, resultOf } from '@kforms/core'
 import { isAllowed, mayAnswer } from './allowlist.ts'
 import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
@@ -46,6 +46,8 @@ export interface Receipt extends Kept {
   result?: Told
   /** Nothing yet, but it will be told. */
   isScoreLater?: boolean
+  /** Where the link to read it can arrive, if it has no account. */
+  scoreTo?: string
 }
 
 interface Sender {
@@ -109,10 +111,16 @@ export function receiptOf(
   }: FormVersion,
   answers: Answers,
   { number, submittedAt, isTimeOver }: Kept,
-  { personId, copyTo }: { personId?: string | null | undefined; copyTo?: string | undefined },
+  {
+    personId,
+    copyTo,
+    sendsEmail,
+  }: Omit<Sender, 'personId'> & { personId?: string | null | undefined; copyTo?: string | undefined },
 ): Receipt {
   const known = resultOf(form, answers, told)
   const result = isToldLater ? undefined : known
+  const isMissing = known && (!result || result.score.pending)
+  const scoreTo = isMissing && sendsEmail && !personId ? emailIn(form, answers) : undefined
   return {
     number,
     submittedAt,
@@ -124,6 +132,7 @@ export function receiptOf(
     ...(isTimeOver && { isTimeOver }),
     ...(result && { result }),
     ...(known && !result && { isScoreLater: true }),
+    ...(scoreTo && { scoreTo }),
   }
 }
 
@@ -152,7 +161,8 @@ export async function submit(
 
   const copyTo =
     sendsEmail && found.sendsCopy && keptPerson ? await verifiedEmail(database, keptPerson) : undefined
-  const receipt = (kept: Kept) => receiptOf(found, answers, kept, { personId: keptPerson, copyTo })
+  const receipt = (kept: Kept) =>
+    receiptOf(found, answers, kept, { personId: keptPerson, copyTo, sendsEmail })
 
   const values = [sent.key, found.formId, found.version, JSON.stringify(answers)]
   // If it only takes one from each person, the first thing is to know that this is the first one: two at the same time wait here.

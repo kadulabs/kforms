@@ -378,6 +378,8 @@ export const gl: Words = {
     waiting: 'A túa nota aínda non se publicou.',
     readThere: 'e aí poderás ler a túa nota.',
     comment: 'Comentario',
+    sendTo: (address) => `Cando se publique a túa nota, pódenche enviar a ${address} unha ligazón para lela.`,
+    onlyYours: 'Esta ligazón é só túa: quen a teña pode ler a túa nota e as túas respostas.',
   },
   practice: {
     note: 'É un cuestionario para practicar: podes comprobar cada resposta e cambiala antes de enviar.',

@@ -79,16 +79,20 @@ const isFile = (path: string) => /^\/(assets|brand)\//.test(path)
 const pathOf = (url: string) =>
   url
     .replace(/\?.*/s, '')
-    .replace(/^(\/api\/(attempts|files|invitations|join|templates)|\/(join|template))\/[^/]+/, '$1/-')
+    .replace(
+      /^(\/api\/(attempts|files|invitations|join|scores|templates)|\/(join|score|template))\/[^/]+/,
+      '$1/-',
+    )
 
 /** The page of a form to go inside one of another web. It never has anybody's account: see `embedded-pages.tsx` in `web`. */
 const isEmbedded = (path: string) => path.startsWith('/embed/')
 
-/** The page of some results. Its address is for who receives it: nobody finds it with a search. */
-const isOfResults = (path: string) => /^(\/embed)?\/[^/]+\/results\/?(\?|$)/.test(path)
+/** The page of some results, or of the score of somebody. Its address is for who receives it: nobody finds it with a search. */
+const isForWhoHasIt = (path: string) =>
+  /^(\/embed)?\/[^/]+\/results\/?(\?|$)/.test(path) || path.startsWith('/score/')
 
 const headersOf = (path: string) => ({
-  ...(isOfResults(path) && { 'x-robots-tag': 'noindex' }),
+  ...(isForWhoHasIt(path) && { 'x-robots-tag': 'noindex' }),
   'content-security-policy': [
     "default-src 'self'",
     "base-uri 'none'",
@@ -207,7 +211,7 @@ export function buildApp({
   app.register(inviteeRoutes, { database })
   app.register(removalRoutes, { database, keepsSubmissions })
   app.register(reportRoutes, { database, administrators, sendsEmail, limit: limits.reports })
-  app.register(markRoutes, { database })
+  app.register(markRoutes, { database, sendsEmail })
   app.register(resultRoutes, { database })
   app.register(publicResultRoutes, { database, timeZone })
   app.register(templateRoutes, { database })
