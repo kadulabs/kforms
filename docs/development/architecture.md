@@ -263,6 +263,9 @@ oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs/kform
 
 Una descarga hace lo mismo y lo devuelve todo. La hoja de cálculo es la más lenta: 0,4 s y 2 s. Cada formato es un módulo de `server/src/downloads`.
 
+El `.zip` con los ficheros es distinto, porque puede ocupar gigabytes: se envía según se lee de la base de datos, trozo a trozo. No se comprime, así que se sabe cuánto va a ocupar antes de
+empezar, y el navegador enseña cuánto falta. Si uno se borra a medias, la descarga se corta en vez de dar un fichero roto.
+
 La búsqueda, el orden y la página van en la dirección, detrás de `?`, que es la parte que no se escribe en los registros.
 
 ## Enviar correos

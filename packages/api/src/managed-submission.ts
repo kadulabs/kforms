@@ -65,6 +65,11 @@ export const SubmissionTable = Type.Object({
   found: Type.Integer({ description: 'The ones that have what is searched' }),
   page: Type.Integer({ description: 'The last one, if the one that was asked for does not exist' }),
   pageSize: Type.Integer(),
+  filesSize: Type.Optional(
+    Type.Integer({
+      description: 'What the files of the ones found take up, in bytes. Nothing if they have none',
+    }),
+  ),
 })
 export type SubmissionTable = Static<typeof SubmissionTable>
 

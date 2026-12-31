@@ -1,3 +1,4 @@
+import { crc32 } from 'node:zlib'
 import {
   type Answers,
   type Form,
@@ -45,10 +46,10 @@ export async function receiveFile(
   const { id, until } = rows[0]!
   let isKept = false
   try {
-    let size = 0
-    let place = 0
+    let [size, place, crc] = [0, 0, 0]
     for await (const piece of inPieces(content)) {
       size += piece.length
+      crc = crc32(piece, crc)
       if (size > largest) return { refused: 'too_heavy' }
       await database.query('insert into file_pieces (file_id, place, content) values ($1, $2, $3)', [
         id,
@@ -65,7 +66,7 @@ export async function receiveFile(
       return { refused: 'not_scanned', error }
     }
     if (virus) return { refused: 'infected', virus }
-    await database.query('update files set size = $2 where id = $1', [id, size])
+    await database.query('update files set size = $2, crc = $3 where id = $1', [id, size, crc])
     isKept = true
     return { id, name, size, until }
   } finally {
@@ -115,6 +116,15 @@ export async function findFile(
     [id, of.submission, owner],
   )
   return rows[0]
+}
+
+/** Of all the ones that a form has received. It says whether a file is whole. */
+export async function crcsOf(database: Database, formId: string): Promise<Map<string, number>> {
+  const { rows } = await database.query<{ id: string; crc: string }>(
+    'select id, crc from files where form_id = $1 and submission_id is not null',
+    [formId],
+  )
+  return new Map(rows.map(({ id, crc }) => [id, Number(crc)]))
 }
 
 /** Its person has thought better of it. One that was sent is not touched. */

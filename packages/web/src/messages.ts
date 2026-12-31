@@ -422,6 +422,7 @@ export const messages = {
         : `Las ${total.toLocaleString('es-ES')} respuestas, no sólo las de esta página.`,
     downloadFound: (found: number) =>
       found === 1 ? 'La respuesta encontrada.' : `Las ${found.toLocaleString('es-ES')} encontradas.`,
+    attached: 'Los ficheros',
     formats: { xlsx: 'Hoja de cálculo', csv: 'Texto separado por comas', json: 'Datos para programas' },
     pages: 'Páginas',
     range: (first: number, last: number, found: number) =>

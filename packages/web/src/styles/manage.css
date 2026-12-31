@@ -323,7 +323,8 @@
   z-index: 3;
   inline-size: max-content;
   min-inline-size: 100%;
-  max-inline-size: 20rem;
+  /* In a phone, no wider than what there is above and below. */
+  max-inline-size: min(20rem, 100vw - 2 * var(--gutter));
   margin-block-start: 0.25rem;
   padding-block: 0.25rem;
   border: 1px solid var(--line);
