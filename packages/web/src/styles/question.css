@@ -62,7 +62,7 @@
 /* At the end of the title, whose room is always kept: when it appears, nothing moves. */
 .question__clear {
   position: absolute;
-  inset-block-start: -0.1875rem;
+  inset-block-start: -0.3125rem;
   inset-inline-end: 0;
 }
 

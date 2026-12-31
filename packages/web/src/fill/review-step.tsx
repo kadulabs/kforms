@@ -3,15 +3,28 @@ import { Link } from 'react-router'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { titleOf } from './form-page.tsx'
+import { SendButton, SendProblemText, type Sending } from './send-button.tsx'
 import { toValues, type Written } from './written.ts'
 
 const text = messages.review
 
+interface Props {
+  form: Form
+  written: Written
+  sending: Sending
+  onSend: () => void
+}
+
 /** All the answers, as they will be kept. */
-export function ReviewStep({ form, written }: { form: Form; written: Written }) {
+export function ReviewStep({ form, written, sending, onSend }: Props) {
   const { answers } = checkAnswers(form, toValues(form, written))
   return (
-    <>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault()
+        onSend()
+      }}
+    >
       {form.pages.map((page, index) => (
         <section key={page.id} className="block" aria-labelledby={`page-${page.id}`}>
           <div className="block__bar">
@@ -44,13 +57,14 @@ export function ReviewStep({ form, written }: { form: Form; written: Written }) 
           </dl>
         </section>
       ))}
+      <SendProblemText {...sending} />
       <div className="form-actions">
         <Link className="button" to={`?step=${form.pages.length}`}>
           <Icon name="left" />
           {messages.fill.back}
         </Link>
-        <p className="form-actions__note">{text.cannotSend}</p>
+        <SendButton {...sending} />
       </div>
-    </>
+    </form>
   )
 }

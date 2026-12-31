@@ -52,6 +52,11 @@ describe('the steps', () => {
     expect(furthestStep(form, { ...first, ...second, ...third })).toBe(4)
   })
 
+  test('with only one page, there is nothing after it', () => {
+    const short = { ...form, pages: form.pages.slice(0, 1) }
+    expect([furthestStep(short, {}), furthestStep(short, first)]).toEqual([1, 1])
+  })
+
   test.each([
     [null, 1],
     ['2', 2],
@@ -77,10 +82,13 @@ describe('the draft', () => {
   })
 
   test('it is as it was left, and each form has its own', () => {
-    const savedAt = saveDraft('one', { people: '25 o' })
-    expect(savedAt).toBeInstanceOf(Date)
-    expect(readDraft('one')).toEqual({ written: { people: '25 o' }, savedAt })
-    expect(readDraft('two')).toEqual({ written: {}, savedAt: undefined })
+    const draft = saveDraft('one', { people: '25 o' }, 'the-key')
+    expect(draft).toEqual({ written: { people: '25 o' }, savedAt: expect.any(Date), key: 'the-key' })
+    expect(readDraft('one')).toEqual(draft)
+    expect(readDraft('two')).toEqual({ written: {} })
+    // After writing something, it is no longer the same submission.
+    saveDraft('one', { people: '25' })
+    expect(readDraft('one').key).toBeUndefined()
     clearDraft('one')
     expect(store.size).toBe(0)
   })
@@ -90,7 +98,7 @@ describe('the draft', () => {
     (content) => {
       saveDraft('one', {})
       store.set([...store.keys()][0]!, content)
-      expect(readDraft('one')).toEqual({ written: {}, savedAt: undefined })
+      expect(readDraft('one')).toEqual({ written: {} })
     },
   )
 
@@ -106,8 +114,8 @@ describe('the draft', () => {
         throw new Error('denied')
       },
     } as unknown as Storage
-    expect(readDraft('one')).toEqual({ written: {}, savedAt: undefined })
-    expect(saveDraft('one', { a: 'b' })).toBeUndefined()
+    expect(readDraft('one')).toEqual({ written: {} })
+    expect(saveDraft('one', { a: 'b' }).savedAt).toBeUndefined()
     expect(() => clearDraft('one')).not.toThrow()
   })
 })

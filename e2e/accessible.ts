@@ -3,6 +3,8 @@ import { expect, type Page } from '@playwright/test'
 
 /** What an automatic check can find of the level AA of WCAG 2.2, and that nothing is wider than the window. */
 export async function expectAccessible(page: Page) {
+  // Before that, what is measured can move.
+  await page.evaluate(() => document.fonts.ready)
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
     .analyze()

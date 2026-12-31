@@ -5,6 +5,8 @@ import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { useAfterPress } from './after-press.ts'
 import { fieldId, QuestionField } from './question.tsx'
+import { SendButton, SendProblemText, type Sending } from './send-button.tsx'
+import { hasReview, lastStep } from './steps.ts'
 import { toValues, type Written } from './written.ts'
 
 const text = messages.fill
@@ -15,9 +17,11 @@ interface Props {
   step: number
   written: Written
   onWrite: (written: Written) => void
+  sending: Sending
+  onSend: () => void
 }
 
-export function PageStep({ form, page, step, written, onWrite }: Props) {
+export function PageStep({ form, page, step, written, onWrite, sending, onSend }: Props) {
   const navigate = useNavigate()
   // Who comes from the review to change something goes back to it.
   const toReview = (useLocation().state as { toReview?: boolean } | null)?.toReview === true
@@ -45,7 +49,8 @@ export function PageStep({ form, page, step, written, onWrite }: Props) {
   const next = (event: FormEvent) => {
     event.preventDefault()
     if (problems.size > 0) setAttempts(attempts + 1)
-    else void navigate(`?step=${toReview ? form.pages.length + 1 : step + 1}`)
+    else if (hasReview(form)) void navigate(`?step=${toReview ? lastStep(form) : step + 1}`)
+    else onSend()
   }
   const leave = ({ id }: Question) =>
     afterPress(() => {
@@ -117,6 +122,7 @@ export function PageStep({ form, page, step, written, onWrite }: Props) {
           </div>
         </section>
       ))}
+      <SendProblemText {...sending} />
       <div className="form-actions">
         {step > 1 && !toReview && (
           <Link className="button" to={`?step=${step - 1}`}>
@@ -124,10 +130,14 @@ export function PageStep({ form, page, step, written, onWrite }: Props) {
             {text.back}
           </Link>
         )}
-        <button className="button button--primary" type="submit">
-          {toReview ? text.toReview : text.next}
-          <Icon name="right" />
-        </button>
+        {hasReview(form) ? (
+          <button className="button button--primary" type="submit">
+            {toReview ? text.toReview : text.next}
+            <Icon name="right" />
+          </button>
+        ) : (
+          <SendButton {...sending} />
+        )}
       </div>
     </form>
   )

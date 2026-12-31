@@ -30,7 +30,7 @@ async function fillSecond(page: Page) {
 async function fillThird(page: Page) {
   await page.getByRole('checkbox', { name: 'Me hago cargo del material' }).check()
   await next(page)
-  await expect(heading(page)).toHaveText('Revisar')
+  await expect(heading(page)).toHaveText('Revisar y enviar')
 }
 
 test('a form is filled in from its address to the review', async ({ page }) => {
@@ -145,15 +145,14 @@ test('«other» without saying which one leads to the field where it is written'
   await page.goto('/encuesta-comedor')
   await page.getByRole('radio', { name: 'Uno o dos' }).check()
   await page.getByRole('checkbox', { name: 'Otra cosa' }).check()
-  await next(page)
+  await page.getByRole('button', { name: 'Enviar' }).click()
   await page.getByRole('link', { name: '¿Qué cambiarías primero?' }).click()
   const which = page.getByLabel('Otra cosa: escribe cuál')
   await expect(which).toBeFocused()
   await expect(which).toHaveAccessibleDescription(/Escribe cuál\./)
   await expectAccessible(page)
   await which.fill('La música')
-  await next(page)
-  await expect(page.getByText('Otra cosa: La música')).toBeVisible()
+  await expect(which).toHaveAccessibleDescription('')
 })
 
 test('what is written is there after closing, also half done, and it can be erased', async ({
@@ -189,23 +188,13 @@ test('a browser that saves nothing can fill in the form, and it is said', async 
   await expect(page.getByText(/Guardado en/)).toHaveCount(0)
 })
 
-test('nothing of what is written leaves the browser', async ({ page }) => {
+test('nothing of what is written leaves the browser before sending it', async ({ page }) => {
   const sent: string[] = []
   page.on('request', (request) => void sent.push(`${request.url()} ${request.postData() ?? ''}`))
   await page.goto('/material-audiovisual')
   await fillFirst(page)
   await fillSecond(page)
   expect(sent.join('\n')).not.toMatch(/In%C3%A9s|Inés|ines@|Muestra/)
-})
-
-test('a form with only one page has two steps', async ({ page }) => {
-  await page.goto('/encuesta-comedor')
-  await expect(page).toHaveTitle('Encuesta sobre el comedor · Universidad de Ejemplo')
-  await expect(page.getByText('Paso 1 de 2')).toBeVisible()
-  await expectAccessible(page)
-  await page.getByRole('radio', { name: 'Uno o dos' }).check()
-  await next(page)
-  await expect(heading(page)).toHaveText('Revisar')
 })
 
 test('an answer that is not needed can be taken away', async ({ page }) => {
@@ -278,7 +267,10 @@ test('the whole form, only with the keyboard', async ({ page }) => {
   await press('Space')
   await tabTo('Siguiente')
   await press('Enter')
-  await expect(heading(page)).toHaveText('Revisar')
+  await expect(heading(page)).toHaveText('Revisar y enviar')
   await expect(heading(page)).toBeFocused()
   await expect(page.getByText('15/03/2027')).toBeVisible()
+  await tabTo('Enviar')
+  await press('Enter')
+  await expect(heading(page)).toHaveText('Hemos recibido tu respuesta')
 })

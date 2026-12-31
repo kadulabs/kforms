@@ -1,14 +1,16 @@
 import type { PublishedForm } from '@kforms/api'
-import { type Form, type Page } from '@kforms/core'
+import { type Form, type Page, questionsOf } from '@kforms/core'
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useLoaderData, useSearchParams } from 'react-router'
+import { Link, Navigate, useLoaderData, useNavigate, useSearchParams } from 'react-router'
+import { sendSubmission } from '../api.ts'
 import { messages } from '../messages.ts'
 import { Footer, Icon, useInstitution } from '../pages/parts.tsx'
 import { clearDraft, readDraft, saveDraft } from './draft.ts'
 import { PageStep } from './page-step.tsx'
 import { ReviewStep } from './review-step.tsx'
-import { furthestStep, stepOf } from './steps.ts'
-import type { Written } from './written.ts'
+import type { Sending, SendProblem } from './send-button.tsx'
+import { furthestStep, hasReview, lastStep, stepOf } from './steps.ts'
+import { toValues, type Written } from './written.ts'
 
 const text = messages.fill
 
@@ -17,16 +19,18 @@ export const titleOf = (page: Page) => page.title.trim() || text.questions
 
 /** A form, from the first page to the review. */
 export function FormPage() {
-  const { slug, form } = useLoaderData<PublishedForm>()
-  return <Fill key={slug} slug={slug} form={form} />
+  const published = useLoaderData<PublishedForm>()
+  return <Fill key={published.slug} {...published} />
 }
 
-function Fill({ slug, form }: PublishedForm) {
+function Fill({ slug, version, form }: PublishedForm) {
+  const navigate = useNavigate()
   const institution = useInstitution()
   const [draft, setDraft] = useState(() => readDraft(slug))
   // It changes when all is erased, to start with new fields.
   const [round, setRound] = useState(0)
   const [params] = useSearchParams()
+  const [sending, setSending] = useState<Sending>({ isSending: false })
 
   const { written, savedAt } = draft
   const furthest = furthestStep(form, written)
@@ -38,11 +42,30 @@ function Fill({ slug, form }: PublishedForm) {
   const hasTitle = page?.title.trim() !== ''
   const heading = useFocusOnChange(step)
 
-  const write = (next: Written) => setDraft({ written: next, savedAt: saveDraft(slug, next) })
+  // What is being sent does not change in the meantime.
+  const write = (next: Written) => {
+    if (!sending.isSending) setDraft(saveDraft(slug, next))
+  }
+  const send = async () => {
+    if (sending.isSending) return
+    setSending({ isSending: true })
+    // It is saved before: if the answer does not arrive, and the page is closed, the next time it is the same one.
+    const key = draft.key ?? crypto.randomUUID()
+    setDraft(saveDraft(slug, written, key))
+    try {
+      const receipt = await sendSubmission(slug, { version, key, answers: toValues(form, written) })
+      if (typeof receipt === 'object') {
+        clearDraft(slug)
+        await navigate(`/${slug}/sent`, { replace: true, state: { receipt } })
+      } else setSending({ isSending: false, problem: problemOf(receipt) })
+    } catch {
+      setSending({ isSending: false, problem: 'failed' })
+    }
+  }
   const erase = () => {
     if (!confirm(text.confirmErase)) return
     clearDraft(slug)
-    setDraft({ written: {}, savedAt: undefined })
+    setDraft({ written: {} })
     setRound(round + 1)
   }
 
@@ -62,7 +85,11 @@ function Fill({ slug, form }: PublishedForm) {
           {form.description && <p className="form-intro__about">{form.description}</p>}
         </div>
         <div className="progress">
-          <Steps form={form} step={step} furthest={furthest} />
+          {hasReview(form) ? (
+            <Steps form={form} step={step} furthest={furthest} />
+          ) : (
+            <p className="facts">{text.total(questionsOf(form.pages).length)}</p>
+          )}
           {!isBlank && <Saved at={savedAt} />}
         </div>
       </header>
@@ -90,9 +117,11 @@ function Fill({ slug, form }: PublishedForm) {
               step={step}
               written={written}
               onWrite={write}
+              sending={sending}
+              onSend={send}
             />
           ) : (
-            <ReviewStep form={form} written={written} />
+            <ReviewStep form={form} written={written} sending={sending} onSend={send} />
           )}
           {!isBlank && (
             <button type="button" className="link-button erase" onClick={erase}>
@@ -107,11 +136,10 @@ function Fill({ slug, form }: PublishedForm) {
 }
 
 function Steps({ form, step, furthest }: { form: Form; step: number; furthest: number }) {
-  const total = form.pages.length + 1
   const names = [...form.pages.map((page) => titleOf(page)), messages.review.title]
   return (
     <nav className="steps" aria-label={text.steps}>
-      <p className="steps__count">{text.step(step, total)}</p>
+      <p className="steps__count">{text.step(step, lastStep(form))}</p>
       <ol className="steps__list">
         {names.map((name, index) => {
           const number = index + 1
@@ -166,6 +194,12 @@ function useFocusOnChange(step: number) {
     last.current = step
   }, [step])
   return heading
+}
+
+/** From the status that the server has answered. */
+function problemOf(status: number): SendProblem {
+  if (status === 429) return 'too-many'
+  return status < 500 ? 'refused' : 'failed'
 }
 
 /** Today, the hour is enough. */

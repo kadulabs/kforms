@@ -25,6 +25,7 @@ export const messages = {
     steps: 'Pasos del formulario',
     done: 'completo',
     questions: 'Preguntas',
+    total: (total: number) => (total === 1 ? 'Una pregunta' : `${total} preguntas`),
     required: 'obligatoria',
     requiredNote: 'son obligatorias.',
     requiredNoteStart: 'Las preguntas con',
@@ -49,12 +50,38 @@ export const messages = {
     confirmErase: '¿Borrar todo lo que has escrito en este formulario? No se puede recuperar.',
   },
   review: {
-    title: 'Revisar',
+    title: 'Revisar y enviar',
     note: 'Todavía no se ha enviado nada.',
     change: 'Cambiar',
     changeWhat: (page: string) => `Cambiar «${page}»`,
     unanswered: 'Sin responder',
-    cannotSend: 'Kadu Forms está empezando, y todavía no se puede enviar: es lo siguiente que llegará.',
+  },
+  send: {
+    send: 'Enviar',
+    sending: 'Enviando…',
+    problems: {
+      failed: {
+        title: 'No se ha podido enviar',
+        detail: 'Lo que has escrito sigue aquí. Comprueba tu conexión y vuelve a pulsar «Enviar».',
+      },
+      'too-many': {
+        title: 'Hay demasiados envíos a la vez',
+        detail: 'Lo que has escrito sigue aquí. Espera unos minutos y vuelve a pulsar «Enviar».',
+      },
+      refused: {
+        title: 'No se ha aceptado la respuesta',
+        detail:
+          'Puede que el formulario haya cambiado. Lo que has escrito sigue aquí: recarga la página y revísalo.',
+      },
+    },
+  },
+  sent: {
+    title: 'Hemos recibido tu respuesta',
+    number: 'Número',
+    when: 'Fecha y hora',
+    note: 'Guarda este número o imprime esta página. Te hará falta si preguntas por tu respuesta.',
+    print: 'Imprimir',
+    goHome: 'Ir al inicio',
   },
   madeWith: 'Hecho con Kadu Forms, software libre.',
 }

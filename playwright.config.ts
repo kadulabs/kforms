@@ -17,8 +17,8 @@ export default defineConfig({
   // With E2E_URL, the tests go to a system that is already running.
   ...(!process.env.E2E_URL && {
     webServer: {
-      command: 'node packages/server/src/main.ts',
-      env: { DEPLOYMENT: 'trial', INSTITUTION_NAME: 'Universidad de Ejemplo', PORT: String(port) },
+      command: 'node e2e/server.ts',
+      env: { PORT: String(port) },
       url: `${baseURL}/healthz`,
     },
   }),
