@@ -770,6 +770,23 @@ async function ofScore(page: Page) {
   await take(page, 'score', 762)
 }
 
+/** The same questionnaire, when it is to practise. */
+async function ofPractice(page: Page) {
+  await database.query(
+    `update forms set told = 'everything', is_practice = true where slug = 'seguridad-laboratorio'`,
+  )
+  await page.goto('/seguridad-laboratorio')
+  for (const name of ['Grupo B', 'Avisar a quien tengas cerca'])
+    await page.getByRole('radio', { name }).check()
+  for (const name of ['Bata abrochada', 'Gafas de seguridad', 'Lentillas'])
+    await page.getByRole('checkbox', { name }).check()
+  await page.getByRole('button', { name: 'Comprobar' }).nth(0).click()
+  await page.getByText('Acertada').waitFor()
+  await page.getByRole('button', { name: 'Comprobar' }).nth(1).click()
+  await page.getByText('En parte').waitFor()
+  await take(page, 'practice', 640)
+}
+
 async function ofWhoAnswers(page: Page, name: string, height: number) {
   await page.goto('/material-audiovisual')
   await page.getByLabel('Nombre y apellidos').fill('Lucía Marín')
@@ -905,6 +922,7 @@ try {
   await ofOwnSubmissions(await open(1180))
   await ofReports(await open(1180), await open(1180), await open(1180))
   await ofScore(await open(1180))
+  await ofPractice(await open(1180))
   await ofAnotherUniversity(await open(1180))
 } finally {
   await browser.close()

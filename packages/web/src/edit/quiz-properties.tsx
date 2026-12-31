@@ -14,6 +14,7 @@ import {
 import { useId, useState } from 'react'
 import { Link } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'
+import { isToPractise } from '../manage/practice.ts'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { useEditor } from './context.ts'
@@ -55,11 +56,15 @@ export function QuizProperties() {
 
 /** What who answers sees then, that is not in the form. */
 function AtTheEnd() {
-  const { slug, told } = useManagedForm()
+  const form = useManagedForm()
+  const { slug, told } = form
   return (
     <div className="prop">
       <h3 className="question__label">{text.atTheEnd}</h3>
-      <p>{text.told[told]}</p>
+      <p>
+        {text.told[told]}
+        {isToPractise(form) && ` ${text.practice}`}
+      </p>
       <Link className="link-button points__link" to={`/manage/${slug}/settings#quiz`}>
         {text.changeTold}
       </Link>

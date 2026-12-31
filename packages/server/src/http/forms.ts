@@ -1,10 +1,20 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, FormList, PublishedForm, Receipt, RefusedForm, Submission, TimedForm } from '@kforms/api'
-import { asOffered, type Form, offeredScore } from '@kforms/core'
+import {
+  AnswerToCheck,
+  ApiError,
+  CheckedAnswer,
+  FormList,
+  PublishedForm,
+  Receipt,
+  RefusedForm,
+  Submission,
+  TimedForm,
+} from '@kforms/api'
+import { asOffered, type Form, offeredScore, tryAnswer } from '@kforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { runningAttempt } from '../attempts.ts'
-import { findForm, listForms, messageOf } from '../forms.ts'
+import { findForm, type FormVersion, listForms, messageOf } from '../forms.ts'
 import { termOf } from './term.ts'
 import { type Limit, networkOf } from '../limits.ts'
 import { lastOwn } from '../own-submissions.ts'
@@ -91,7 +101,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
         })
       const respondent = needsAccount && signedIn && { ...signedIn, isAnonymous, isOnce }
       const { closesAt } = termOf(found)
-      const score = offeredScore(form, found.told)
+      const score = scoreIn(found)
       if (minutes !== null) {
         const attempt = respondent && (await runningAttempt(database, found.formId, signedIn!.id))
         return reply.send({
@@ -113,6 +123,35 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
         ...(closesAt && { closesAt }),
         ...(respondent && { respondent }),
       })
+    },
+  )
+
+  app.post(
+    '/api/forms/:slug/checks',
+    {
+      config: { access: 'respondent' },
+      schema: {
+        params,
+        body: AnswerToCheck,
+        response: {
+          200: CheckedAnswer,
+          401: ApiError,
+          403: ApiError,
+          404: ApiError,
+          409: ApiError,
+          410: ApiError,
+          422: ApiError,
+        },
+      },
+    },
+    async ({ params: { slug }, body: { version, question, answer }, signedIn }, reply) => {
+      const found = await findForm(database, slug, version)
+      if (!found) return reply.code(404).send({ error: 'not_found' })
+      const reason = await whyNot(database, found, signedIn?.id)
+      if (reason) return reply.code(refusals[reason]).send({ error: reason })
+      // Until it is sent, only who practises can know which one is right.
+      if (!scoreIn(found)?.practice) return reply.code(409).send({ error: 'conditions_changed' })
+      return tryAnswer(found.form, question, answer) ?? reply.code(422).send({ error: 'invalid_answers' })
     },
   )
 
@@ -153,6 +192,10 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
   )
   done()
 }
+
+/** What is said of its score before sending it. With a time limit it is not to practise. */
+const scoreIn = ({ form, told, isPractice, timeLimit }: FormVersion) =>
+  offeredScore(form, told, isPractice && timeLimit === null)
 
 const minutesUntil = (date: Date | null) =>
   date ? Math.max(Math.floor((date.getTime() - Date.now()) / 60_000), 0) : Infinity

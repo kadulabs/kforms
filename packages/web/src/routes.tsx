@@ -1,4 +1,5 @@
 import type { Allowlist, RemovalList } from '@kforms/api'
+import { isToPractise } from './manage/practice.ts'
 import {
   type LoaderFunctionArgs,
   Outlet,
@@ -160,7 +161,7 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
     notified,
     told,
   } = managed
-  const score = offeredScore(written, told)
+  const score = offeredScore(written, told, isToPractise(managed))
   const isTold = score && told !== 'nothing'
   const finish = {
     isNamed: needsAccount && !isAnonymous,

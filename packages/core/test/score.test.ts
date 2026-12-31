@@ -3,6 +3,7 @@ import {
   type Answer,
   type Answers,
   type Form,
+  newForm,
   offeredScore,
   type Question,
   questionsOf,
@@ -10,6 +11,7 @@ import {
   resultOf,
   scoreOf,
   translated,
+  tryAnswer,
 } from '../src/index.ts'
 
 const formOf = (questions: unknown[], rest: object = {}): Form => {
@@ -272,5 +274,75 @@ describe('what is told of it', () => {
     expect(question(told.form, 'how')).not.toHaveProperty('answerKey')
     const blank = resultOf(exam, { spill: { option: 'tell' } }, 'everything')!
     expect(question(blank.form, 'how').answerKey).toEqual({ explanation: 'Se avisa siempre' })
+  })
+})
+
+describe('to practise', () => {
+  const water = {
+    id: 'water',
+    type: 'choice',
+    label: 'Agua',
+    options: [
+      { id: 'liquid', label: 'Líquida' },
+      { id: 'solid', label: 'Sólida' },
+    ],
+    points: 1,
+    answerKey: { right: ['liquid'], messages: { solid: 'Eso es el hielo' }, explanation: 'A 20 grados' },
+  } as const
+  const form = {
+    ...newForm('Física'),
+    quiz: true,
+    translations: {
+      en: {
+        offered: true,
+        texts: {
+          title: { text: 'Physics' },
+          'water.answerKey.messages.solid': { text: 'That is ice' },
+        },
+      },
+    },
+    pages: [
+      {
+        id: 'page',
+        title: 'Los estados',
+        blocks: [
+          {
+            id: 'block',
+            questions: [
+              { id: 'sure', type: 'yes-no', label: '¿Seguro?' },
+              { ...water, showIf: { question: 'sure', answers: ['yes'] } },
+              { id: 'why', type: 'text', label: '¿Por qué?', points: 1, multiline: true },
+            ],
+          },
+        ],
+      },
+    ],
+  } as unknown as Form
+
+  test('one answer is enough, also of a question that depends on others', () => {
+    const { mark: found, form: said } = tryAnswer(form, 'water', { option: 'solid' })!
+    expect(found).toEqual({ id: 'water', verdict: 'wrong', points: 0, of: 1 })
+    expect(questionsOf(said.pages)).toEqual([water])
+    // Nothing of the rest of the form, in no language.
+    expect(said.translations!['en']!.texts).toEqual({
+      title: { text: 'Physics' },
+      'water.answerKey.messages.solid': { text: 'That is ice' },
+    })
+  })
+
+  test.each([
+    ['blank', 'water', undefined],
+    ['that is not one of its options', 'water', { option: 'gas' }],
+    ['that a person corrects', 'why', 'Porque sí'],
+    ['without points', 'sure', true],
+    ['of another form', 'fire', true],
+  ])('nothing is said of one %s', (_name, id, value) => {
+    expect(tryAnswer(form, id, value)).toBeUndefined()
+  })
+
+  test('which ones cannot be checked is known from the beginning, and only if everything is told', () => {
+    expect(offeredScore(form, 'everything', true)?.practice).toEqual({ byPerson: ['why'] })
+    expect(offeredScore(form, 'marks', true)?.practice).toBeUndefined()
+    expect(offeredScore(form, 'everything')?.practice).toBeUndefined()
   })
 })

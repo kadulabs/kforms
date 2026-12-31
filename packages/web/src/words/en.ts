@@ -71,6 +71,7 @@ export const en: Words = {
       total: (points) => `${points} in total.`,
       each: 'Each question says how many points it is worth.',
       onSending: 'You will see yours when you send it.',
+      atTheEnd: 'What you send at the end is what counts.',
     },
     requiredNoteStart: 'Questions marked with',
     requiredNote: 'are required.',
@@ -365,6 +366,23 @@ export const en: Words = {
     right: 'Correct answer:',
     rights: 'Correct answers:',
     keep: 'Print this page if you want to keep your score: once you leave, you will not be able to see it again.',
+  },
+  practice: {
+    note: 'This quiz is for practice: you can check each answer and change it before you send it.',
+    check: 'Check',
+    again: 'Check again',
+    blank: 'Answer first, and then check it.',
+    changed: 'You have changed your answer.',
+    failed: 'We could not check it. Try again.',
+    byPerson: 'It cannot be checked: a person will mark it once you send it.',
+    chosen: (hits, all, extra) =>
+      `You have chosen ${hits < all ? `${hits} of the ${all} correct answers` : all === 1 ? 'the correct answer' : `the ${all} correct answers`}${extra === 0 ? '' : extra === 1 ? ', and 1 that is not correct' : `, and ${extra} that are not correct`}.`,
+    rows: (hits, all) => `You have ${hits} of ${all} right.`,
+    places: (hits, all) =>
+      hits === 1 ? `1 of ${all} is in its place.` : `${hits} of ${all} are in their place.`,
+    lookAgain: (rows) => `Look again at ${rows}.`,
+    canChange: 'You can change it and check it again.',
+    seeRight: 'Show the correct answer',
   },
   own: {
     title: 'My submissions',

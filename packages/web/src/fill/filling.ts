@@ -1,5 +1,6 @@
 import type {
   ChangeableForm,
+  CheckedAnswer,
   PublishedForm,
   Receipt,
   Respondent,
@@ -14,8 +15,10 @@ import {
   type OfferedScore,
   resultOf,
   type Told,
+  tryAnswer,
 } from '@kforms/core'
 import {
+  checkAnswer,
   filesOfAttempt,
   filesOfForm,
   filesOfSubmission,
@@ -82,12 +85,16 @@ export interface Filling {
   clear: () => void
   /** With a time limit. When it is over, what there is has to be sent. */
   clock?: Clock
+  /** Whether an answer is right, in a questionnaire to practise. Nothing if it could not be known. */
+  check?: Check
   attach: Attach
   /** One that was attached, and is not going to be sent. */
   forgetFile: (id: string) => void
   /** What is wrong, if something is. It fails if there is no answer. */
   send: (finished: Finished) => Promise<Arrived | Refusal>
 }
+
+export type Check = (question: string, answer: unknown) => Promise<CheckedAnswer | undefined>
 
 /** In the browser, until it is sent. */
 const keptIn = (place: string) => ({
@@ -130,6 +137,10 @@ export function forReal(
     seed: isShuffled(form) ? seedIn(place) : '',
     ...prefilled(slug, place, form),
     ...filesTo(filesOfForm(slug), { version: `${version}` }),
+    check: async (question, answer) => {
+      const found = await checkAnswer(slug, { version, question, answer })
+      return 'status' in found ? undefined : found
+    },
     send: async (finished) => {
       const told = respondent && { isAnonymous: respondent.isAnonymous }
       const receipt = await sendSubmission(slug, {
@@ -199,6 +210,7 @@ export function asTrial({ address, form, quiz, finish, timed }: Trial): Filling 
     read: () => ({ written: {}, isUntouched: true }),
     save: (written, key) => ({ written, key }),
     clear: () => undefined,
+    check: async (question, answer) => quiz && tryAnswer(quiz.form, question, answer),
     attach: pretendToAttach,
     forgetFile: () => undefined,
     send: async ({ answers }) => {

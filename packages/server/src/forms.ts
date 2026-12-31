@@ -58,8 +58,11 @@ interface Finish {
   sendsCopy: boolean
   /** What it is told of its score, if it is a questionnaire. */
   told: Told
+  /** Each answer can be checked before sending them, if everything is told and there is no time limit. */
+  isPractice: boolean
 }
-const finish = `final_message as "finalMessage", final_message_in as "finalMessageIn", offers_another as "offersAnother", sends_copy as "sendsCopy", told`
+const finish = `final_message as "finalMessage", final_message_in as "finalMessageIn", offers_another as "offersAnother", sends_copy as "sendsCopy", told,
+  is_practice as "isPractice"`
 
 export interface FormVersion extends AnswerSettings, Term, Finish {
   formId: string

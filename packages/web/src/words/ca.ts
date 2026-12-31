@@ -71,6 +71,7 @@ export const ca: Words = {
       total: (points) => `${points} en total.`,
       each: 'Cada pregunta diu els seus punts.',
       onSending: 'Quan l’enviïs veuràs la teva.',
+      atTheEnd: 'Compta el que enviïs al final.',
     },
     requiredNoteStart: 'Les preguntes amb',
     requiredNote: 'són obligatòries.',
@@ -358,6 +359,23 @@ export const ca: Words = {
     right: 'Correcta:',
     rights: 'Correctes:',
     keep: 'Imprimeix aquesta pàgina si vols guardar la teva nota: quan en surtis no la podràs tornar a veure.',
+  },
+  practice: {
+    note: 'És un qüestionari per practicar: pots comprovar cada resposta i canviar-la abans d’enviar.',
+    check: 'Comprova',
+    again: 'Torna a comprovar',
+    blank: 'Primer respon, i després ho comproves.',
+    changed: 'Has canviat la resposta.',
+    failed: 'No s’ha pogut comprovar. Torna-ho a provar.',
+    byPerson: 'No es pot comprovar: la corregeix una persona quan ho envies.',
+    chosen: (hits, all, extra) =>
+      `Has marcat ${hits < all ? `${hits} de les ${all} correctes` : all === 1 ? 'la correcta' : `les ${all} correctes`}${extra === 0 ? '' : extra === 1 ? ' i 1 que no ho és' : ` i ${extra} que no ho són`}.`,
+    rows: (hits, all) => `En tens bé ${hits} de ${all}.`,
+    places: (hits, all) =>
+      hits === 1 ? `1 de ${all} és al seu lloc.` : `${hits} de ${all} són al seu lloc.`,
+    lookAgain: (rows) => `Torna a mirar ${rows}.`,
+    canChange: 'La pots canviar i tornar a comprovar.',
+    seeRight: 'Mostra la correcta',
   },
   own: {
     title: 'Els meus enviaments',

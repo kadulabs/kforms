@@ -7,6 +7,7 @@ import { placeOfLanguage } from '../edit/history.ts'
 import { nameOf } from '../edit/names.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { FormState } from '../manage/form-state.tsx'
+import { isToPractise } from '../manage/practice.ts'
 import { messages } from '../messages.ts'
 import { Icon, useInstallation, useInstitution } from '../pages/parts.tsx'
 import { termOf } from '../settings/term.ts'
@@ -341,6 +342,7 @@ function Answering({ form }: { form: Form }) {
           {term && <li>{term}</li>}
           {form.quiz && <li>{answering.quiz(totalOf(scoredIn(form)))}</li>}
           {form.quiz && <li>{answering.told[managed.told]}</li>}
+          {form.quiz && isToPractise(managed) && <li>{answering.practice}</li>}
           <li>{isListed ? answering.listed : answering.notListed}</li>
         </ul>
         <Link className="button" to={`/manage/${slug}/settings`}>

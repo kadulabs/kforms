@@ -171,3 +171,5 @@ respondido. Al salir de ella ya no está en el navegador, por si es un ordenador
 ## Si es un cuestionario
 
 En un [cuestionario](quizzes.md) hay un grupo más, **Cuestionario**, para elegir [qué ve quien responde](quizzes.md#qué-ve-quien-responde) al enviar: nada, su nota, también sus aciertos, o también las respuestas correctas.
+
+Con **Todo** se puede marcar además **Modo práctica**, para [practicar antes de enviar](quizzes.md#practicar-antes-de-enviar).
