@@ -19,6 +19,7 @@ interface Tool {
   'aria-pressed'?: boolean
   'aria-haspopup'?: 'dialog' | 'menu'
   'aria-expanded'?: boolean
+  'aria-disabled'?: boolean
 }
 
 interface Props {
@@ -51,6 +52,8 @@ export function RichBar({ ref, name, kind, tools, box, onBox, onLeave }: Props) 
     'aria-expanded': box === its,
     onPress: () => onBox(box === its ? undefined : its),
   })
+  /** A formula has no other look: to write it is all that can be done. */
+  const isFormula = chosen.formula !== undefined
   const groups: Tool[][] = [
     [format('bold', 'B'), format('italic', 'I'), format('underline', 'U')],
     [
@@ -63,6 +66,7 @@ export function RichBar({ ref, name, kind, tools, box, onBox, onLeave }: Props) 
     ...(kind === 'option'
       ? []
       : [[{ ...opens('link', 'link', text.link), shortcut: 'K', isOn: chosen.link !== undefined }]]),
+    [{ ...opens('formula', 'formula', text.formula.name), isOn: isFormula }],
   ]
   const goTo = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
@@ -90,21 +94,25 @@ export function RichBar({ ref, name, kind, tools, box, onBox, onLeave }: Props) 
     >
       {groups.map((group) => (
         <span className="format__group" key={group[0]!.icon}>
-          {group.map(({ icon, label, shortcut, isOn, className = '', onPress, ...state }) => (
-            <button
-              key={icon}
-              type="button"
-              className={`format__button ${isOn ? 'format__button--on' : ''} ${className}`}
-              title={shortcut ? `${label} (${isMac ? '⌘' : 'Ctrl+'}${shortcut})` : label}
-              aria-label={label}
-              {...state}
-              tabIndex={stop === label ? 0 : -1}
-              onFocus={() => setStop(label)}
-              onClick={onPress}
-            >
-              <Icon name={icon} />
-            </button>
-          ))}
+          {group.map(({ icon, label, shortcut, isOn, className = '', onPress, ...state }) => {
+            const isOff = isFormula && icon !== 'formula'
+            return (
+              <button
+                key={icon}
+                type="button"
+                className={`format__button ${isOn ? 'format__button--on' : ''} ${className}`}
+                title={shortcut ? `${label} (${isMac ? '⌘' : 'Ctrl+'}${shortcut})` : label}
+                aria-label={label}
+                {...state}
+                aria-disabled={isOff || undefined}
+                tabIndex={stop === label ? 0 : -1}
+                onFocus={() => setStop(label)}
+                onClick={isOff ? undefined : onPress}
+              >
+                <Icon name={icon} />
+              </button>
+            )
+          })}
         </span>
       ))}
     </div>

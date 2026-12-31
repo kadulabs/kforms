@@ -10,9 +10,9 @@ import type { RichKind } from './use-rich-text.ts'
 
 const text = messages.edit.properties.rich
 
-export type BoxName = 'look' | 'list' | 'link'
+export type BoxName = 'look' | 'list' | 'link' | 'formula'
 
-interface Props {
+export interface ToolBoxProps {
   kind: RichKind
   tools: LookTools
   /** To close it and go on writing. */
@@ -58,7 +58,7 @@ function Box({ role, label, className = '', onDone, onKeyDown, children }: BoxPr
 const sizes = { small: 'small', normal: undefined, large: 'large' } as const
 
 /** With the mouse, to choose is to finish. With the arrows of the keyboard, each one is seen in the text and it goes on. */
-export function LookBox({ kind, tools, onDone }: Props) {
+export function LookBox({ kind, tools, onDone }: ToolBoxProps) {
   const { chosen, setInk, setSize, clear } = tools
   const isPressed = useRef(false)
   const choose = (change: () => void) => {
@@ -166,7 +166,7 @@ const lists: { list: ListKind | undefined; icon: IconName; label: string }[] = [
   { list: undefined, icon: 'text', label: text.lists.none },
 ]
 
-export function ListBox({ tools, onDone }: Props) {
+export function ListBox({ tools, onDone }: ToolBoxProps) {
   const { chosen, setList } = tools
   return (
     <Box
@@ -208,7 +208,7 @@ export function ListBox({ tools, onDone }: Props) {
   )
 }
 
-export function LinkBox({ tools, onDone }: Props) {
+export function LinkBox({ tools, onDone }: ToolBoxProps) {
   const { chosen, setLink, removeLink } = tools
   // As it was when it was opened: what is selected in the text does not change while it is open.
   const [before] = useState(chosen)

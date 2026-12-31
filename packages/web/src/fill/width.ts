@@ -1,4 +1,4 @@
-import type { Form, Option, Question } from '@kforms/core'
+import { type Form, type Mark, type Option, type Question, runsOf } from '@kforms/core'
 
 /** The part of the line that a question takes, in a wide window. In a narrower one, the styles give it more. */
 export type Width = 'quarter' | 'half' | 'wide' | 'full'
@@ -25,12 +25,14 @@ export function shapeOf(question: Question): Shape {
         ? 'images'
         : sizeOf(longestOption(question))
       : undefined
-  const title = question.label.length + (question.required ? 2 : 0) + roomAtTheEnd(question)
-  const help = question.help?.length ?? 0
+  const title =
+    seenLength(question.label, question.format?.label) + (question.required ? 2 : 0) + roomAtTheEnd(question)
+  const help = question.help ? seenLength(question.help, question.format?.help) : 0
   const both = title + 1 + help
 
   let width = widthOf(question, options)
   if (question.video) width = atLeast(width, 'half')
+  if (question.format?.label?.some(({ ownLine }) => ownLine)) width = 'full'
   if (question.image) width = question.image.wide ? 'full' : atLeast(width, 'half')
   if (title > fits[width]) width = title <= fits.half ? 'half' : 'full'
   if (help > 0 && both > fits[width] && both <= fits.half) width = atLeast(width, 'half')
@@ -84,11 +86,23 @@ const longestOption = (question: Question) =>
   'options' in question
     ? Math.max(
         0,
-        ...question.options.map(({ label, description }: Option) =>
-          description === undefined ? label.length : label.length + 1 + description.length,
+        ...question.options.map(
+          ({ label, description, format }: Option) =>
+            seenLength(label, format?.label) +
+            (description === undefined ? 0 : 1 + seenLength(description, format?.description)),
         ),
       )
     : 0
+
+/** The text of a formula is how it is read, that is much longer than what is seen. */
+const seenLength = (text: string, marks: Mark[] | undefined) =>
+  runsOf(text, marks).reduce(
+    (total, run) =>
+      total +
+      (run.math?.replaceAll(/\\[a-z]+|[\s{}^_]+/gi, (part) => (part.startsWith('\\') ? '.' : '')) ?? run.text)
+        .length,
+    0,
+  )
 
 const sizeOf = (length: number): OptionSize => (length <= 30 ? 'short' : length <= 50 ? 'medium' : 'long')
 

@@ -24,6 +24,20 @@ test.each<[string, Omit<Question, 'id'>, string, string?]>([
   ['a very short text', { type: 'text', label, maxLength: 20 }, 'quarter'],
   ['an email', { type: 'email', label }, 'half'],
   ['a number', { type: 'number', label }, 'quarter'],
+  [
+    'a formula, that is shorter than how it is read',
+    {
+      type: 'number',
+      label: 'x'.repeat(200),
+      format: { label: [{ from: 0, to: 200, math: '\\sqrt{x+1}' }] },
+    },
+    'quarter',
+  ],
+  [
+    'a formula in its own line',
+    { type: 'number', label, format: { label: [{ from: 0, to: 4, math: 'x', ownLine: true }] } },
+    'full',
+  ],
   ['a date', { type: 'date', label }, 'quarter'],
   ['yes or no', { type: 'yes-no', label }, 'quarter'],
   ['a short list', { type: 'choice', label, dropdown: true, options: options(9, 26) }, 'quarter'],

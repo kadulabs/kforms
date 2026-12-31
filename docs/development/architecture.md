@@ -23,6 +23,7 @@ tiene que hacer está en los [requisitos](requirements.md), y por qué se eligi�
 | Inicio de sesión | `openid-client` | En uso |
 | Descargas | `fflate`, que comprime la hoja de cálculo | En uso |
 | Escribir textos con formato | Lexical, que sólo se descarga con el editor | En uso |
+| Dibujar fórmulas | Temml, que sólo se descarga si hay alguna | En uso |
 | Correo | `nodemailer`. En una instalación de prueba lo recibe Mailpit, y no sale de ella | En uso |
 | Pruebas | Vitest, y Playwright con axe | En uso |
 | Estilo del código | oxlint, Prettier | En uso |

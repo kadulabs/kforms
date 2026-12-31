@@ -13,6 +13,7 @@ import {
   type LexicalNode,
   type TextNode,
 } from 'lexical'
+import { $isFormulaNode, FormulaNode } from './formula-node.ts'
 
 // Between a text with its marks, which is what a form has, and what the library to write it has.
 
@@ -61,7 +62,8 @@ export function $write({ text, marks }: Written) {
   }
 }
 
-function $nodeOf({ text, bold, italic, underline, ink, size, link }: Run): LexicalNode {
+function $nodeOf({ text, bold, italic, underline, ink, size, link, math, ownLine }: Run): LexicalNode {
+  if (math !== undefined) return new FormulaNode({ math, text, ...(ownLine && { ownLine }) })
   const node = $createTextNode(text)
   if (bold) node.toggleFormat('bold')
   if (italic) node.toggleFormat('italic')
@@ -77,7 +79,11 @@ export function $read(): Written {
   const readInside = (inside: ElementNode, link?: string) => {
     for (const node of inside.getChildren()) {
       if ($isLineBreakNode(node)) text += '\n'
-      else if ($isLinkNode(node)) readInside(node, node.getURL())
+      else if ($isFormulaNode(node)) {
+        const { text: aloud, ...look } = node.getFormula()
+        marks.push({ from: text.length, to: text.length + aloud.length, ...look })
+        text += aloud
+      } else if ($isLinkNode(node)) readInside(node, node.getURL())
       else if ($isElementNode(node)) readInside(node, link)
       else if ($isTextNode(node)) {
         const from = text.length

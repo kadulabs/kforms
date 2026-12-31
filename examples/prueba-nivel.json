@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Prueba de nivel de Matemáticas",
+  "summary": "Para saber qué repasar antes del primer curso.",
+  "description": "No cuenta para la nota. Haz las cuentas en papel y, si no sabes una, déjala vacía: también nos sirve.",
+  "responsible": "Departamento de Matemáticas",
+  "audience": "Estudiantes de primer curso",
+  "contact": "matematicas@example.org",
+  "pages": [
+    {
+      "id": "algebra",
+      "title": "Ecuaciones y funciones",
+      "blocks": [
+        {
+          "id": "equations",
+          "title": "Ecuaciones",
+          "questions": [
+            {
+              "id": "solutions",
+              "type": "choice",
+              "label": "¿Cuántas soluciones reales tiene x al cuadrado menos 4 x más 5 igual a 0?",
+              "format": {
+                "label": [
+                  {
+                    "from": 20,
+                    "to": 26,
+                    "bold": true
+                  },
+                  {
+                    "from": 33,
+                    "to": 72,
+                    "math": "x^2 - 4x + 5 = 0"
+                  }
+                ]
+              },
+              "options": [
+                {
+                  "id": "none",
+                  "label": "Ninguna"
+                },
+                {
+                  "id": "one",
+                  "label": "Una"
+                },
+                {
+                  "id": "two",
+                  "label": "Dos"
+                }
+              ]
+            },
+            {
+              "id": "inside",
+              "type": "number",
+              "label": "Las ecuaciones de segundo grado se resuelven así: x igual a menos b más menos la raíz cuadrada de b al cuadrado menos 4 a c, todo entre 2 a ¿Cuánto vale lo de dentro de la raíz si a igual a 1, b igual a menos 3 y c igual a 2?",
+              "format": {
+                "label": [
+                  {
+                    "from": 50,
+                    "to": 139,
+                    "math": "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}",
+                    "ownLine": true
+                  },
+                  {
+                    "from": 180,
+                    "to": 191,
+                    "math": "a = 1"
+                  },
+                  {
+                    "from": 193,
+                    "to": 210,
+                    "math": "b = -3"
+                  },
+                  {
+                    "from": 213,
+                    "to": 224,
+                    "math": "c = 2"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "functions",
+          "title": "Funciones",
+          "questions": [
+            {
+              "id": "derivative",
+              "type": "choice",
+              "label": "¿Cuál es la derivada de f de x igual a x al cuadrado por logaritmo neperiano de x?",
+              "format": {
+                "label": [
+                  {
+                    "from": 24,
+                    "to": 81,
+                    "math": "f(x) = x^2 \\ln x"
+                  }
+                ]
+              },
+              "options": [
+                {
+                  "id": "a",
+                  "label": "2 x por logaritmo neperiano de x",
+                  "format": {
+                    "label": [
+                      {
+                        "from": 0,
+                        "to": 32,
+                        "math": "2x \\ln x"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "b",
+                  "label": "2 x por logaritmo neperiano de x, más x",
+                  "format": {
+                    "label": [
+                      {
+                        "from": 0,
+                        "to": 39,
+                        "math": "2x \\ln x + x"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "c",
+                  "label": "2 x entre x",
+                  "format": {
+                    "label": [
+                      {
+                        "from": 0,
+                        "to": 11,
+                        "math": "\\frac{2x}{x}"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "d",
+                  "label": "2 x más 1 entre x",
+                  "format": {
+                    "label": [
+                      {
+                        "from": 0,
+                        "to": 17,
+                        "math": "2x + \\frac{1}{x}"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "id": "limit",
+              "type": "number",
+              "label": "¿Cuánto vale el límite, cuando x tiende a 0, de seno de x entre x?",
+              "format": {
+                "label": [
+                  {
+                    "from": 13,
+                    "to": 65,
+                    "math": "\\lim_{x \\to 0} \\frac{\\sen x}{x}"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "sum",
+              "type": "number",
+              "label": "La suma de los primeros cuadrados es suma desde k igual a 1 hasta n de k al cuadrado, igual a 1 más 4 más 9, y así hasta n al cuadrado, igual a n por n más 1 por 2 n más 1, todo entre 6 ¿Cuánto vale para n igual a 10?",
+              "format": {
+                "label": [
+                  {
+                    "from": 37,
+                    "to": 185,
+                    "math": "\\sum_{k=1}^{n} k^2 = 1 + 4 + 9 + \\dots + n^2 = \\frac{n(n+1)(2n+1)}{6}",
+                    "ownLine": true
+                  },
+                  {
+                    "from": 204,
+                    "to": 216,
+                    "math": "n = 10"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "title": "Para terminar",
+      "blocks": [
+        {
+          "id": "you",
+          "title": "Sobre ti",
+          "questions": [
+            {
+              "id": "studied",
+              "type": "choice",
+              "label": "¿Qué Matemáticas has estudiado?",
+              "options": [
+                {
+                  "id": "science",
+                  "label": "Las de Ciencias"
+                },
+                {
+                  "id": "social",
+                  "label": "Las de Ciencias Sociales"
+                },
+                {
+                  "id": "neither",
+                  "label": "Ninguna de las dos"
+                }
+              ]
+            },
+            {
+              "id": "hardest",
+              "type": "text",
+              "label": "¿Qué te ha costado más?",
+              "multiline": true,
+              "maxLength": 500
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

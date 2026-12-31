@@ -59,6 +59,7 @@ describe('the forms', () => {
       'Encuesta sobre las prácticas de laboratorio',
       'Inscripción en la carrera popular',
       'Préstamo de material audiovisual',
+      'Prueba de nivel de Matemáticas',
       'Visita al observatorio',
     ])
     expect(Object.keys(forms[0])).toEqual(['slug', 'title', 'summary'])

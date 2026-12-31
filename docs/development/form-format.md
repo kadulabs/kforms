@@ -176,12 +176,35 @@ Un texto sólo tiene lo que dice. Cómo se ve va aparte, en `format`: para cada 
 | `ink` | El color: `gray`, `red`, `orange`, `green`, `blue` o `purple`. Es un nombre porque cambia con el fondo, para que siempre se lea |
 | `size` | `small` o `large`. En una opción no se admite |
 | `link` | A dónde lleva: una dirección que empieza por `https://`, `http://` o `mailto:`. En una opción no se admite |
+| `math` | Una fórmula, en LaTeX. Está explicado en [Las fórmulas](#las-fórmulas) |
+| `ownLine` | Con `true`, la fórmula va en su propia línea. En una opción no se admite |
 
 Las marcas no se pisan: si dos lo hacen, vale la que empieza antes. Lo que quede fuera del texto no cuenta.
 
 **Las listas están en el texto.** En `description` de un formulario, una página o un bloque, y en `help`, las líneas que empiezan por `-` y un espacio salen con puntos, y las que empiezan por `1.` y un espacio, con números.
 
 **Una dirección completa** se puede pulsar aunque no tenga marca.
+
+### Las fórmulas
+
+Una fórmula es una marca con `math`. Se dibuja en el lugar del trozo de texto que cubre, y ese trozo es cómo se lee:
+
+```json
+{
+  "label": "¿Cuánto es 1 entre 2 más 1 entre 3?",
+  "format": {
+    "label": [{ "from": 11, "to": 34, "math": "\\frac{1}{2} + \\frac{1}{3}" }]
+  }
+}
+```
+
+Quien no la ve oye «1 entre 2 más 1 entre 3», que es también lo que sale en la tabla de respuestas, en las descargas y en los correos. Por eso el texto no puede quedarse vacío, y tiene que decir lo mismo que la fórmula.
+
+- El LaTeX tiene 1000 caracteres como máximo, y va sin `$`. Se admite lo que entiende [Temml](https://temml.org/docs/en/supported), menos los enlaces y lo que carga cosas de fuera.
+- Se añaden los nombres en castellano: `\sen`, `\tg`, `\arcsen`, `\arctg`, `\senh`, `\tgh`, `\cotg`, `\cosec`, `\mcd` y `\mcm`. `\lim`, `\max`, `\min` e `\inf` salen con su tilde.
+- Un `%` es un tanto por ciento, y no el comienzo de un comentario.
+- Una marca con `math` no tiene más propiedades que `ownLine`: las demás se ignoran.
+- Si algo está mal escrito, el fichero se admite, y en lugar de la fórmula se ve cómo se lee.
 
 ## Las imágenes
 

@@ -1,6 +1,7 @@
 import { type Mark, paragraphsOf, type Run, runsOf } from '@kforms/core'
 import { Fragment, type ReactNode } from 'react'
 import { Icon } from '../pages/parts.tsx'
+import { Formula } from '../formulas/formula.tsx'
 
 interface Props {
   text: string
@@ -51,7 +52,14 @@ function byLink(runs: Run[]): Run[][] {
 
 function linked(runs: Run[]): ReactNode {
   const { link } = runs[0]!
-  if (link === undefined) return withKeys(runs, (run) => seen(run, run.text))
+  if (link === undefined)
+    return withKeys(withEnds(runs), ([run, end]) =>
+      run.math === undefined ? (
+        seen(run, run.text)
+      ) : (
+        <Formula math={run.math} text={run.text} ownLine={run.ownLine} end={end} />
+      ),
+    )
   if (link.startsWith('mailto:'))
     return (
       <a className="link" href={link}>
@@ -64,6 +72,23 @@ function linked(runs: Run[]): ReactNode {
       {withKeys(runs, (run) => seen(run, run === runs.at(-1) ? withIcon(run.text) : run.text))}
     </a>
   )
+}
+
+/** Each one with the signs that go just after it, if it is a formula. They are taken from the next one. */
+function withEnds(runs: Run[]): [Run, string][] {
+  const all: [Run, string][] = []
+  let taken = 0
+  for (const [index, run] of runs.entries()) {
+    const text = run.text.slice(taken)
+    const next = runs[index + 1]
+    const end =
+      run.math !== undefined && !run.ownLine && next && next.math === undefined
+        ? (/^[.,;:!?…)\]}»”"']+/.exec(next.text)?.[0] ?? '')
+        : ''
+    taken = end.length
+    if (text) all.push([{ ...run, text }, end])
+  }
+  return all
 }
 
 /** With its last letter, so that it is never alone in the next line. */

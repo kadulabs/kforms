@@ -5,6 +5,7 @@ import { $getSelectionStyleValueForProperty, $patchStyleText } from '@lexical/se
 import {
   $findMatchingParent,
   $getSelection,
+  $insertNodes,
   $isRangeSelection,
   $isTextNode,
   HISTORY_PUSH_TAG,
@@ -13,6 +14,7 @@ import {
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical'
 import { useMemo, useSyncExternalStore } from 'react'
+import { $chosenFormula, type FormulaLook, FormulaNode } from './formula-node.ts'
 import { inkOf, sizeOf, styleOfInk, styleOfSize } from './rich-nodes.ts'
 
 export type ListKind = 'dots' | 'numbers'
@@ -27,6 +29,8 @@ export interface Chosen {
   size?: Look['size'] | undefined
   link?: string | undefined
   list?: ListKind | undefined
+  /** It is one piece, that has no other look. */
+  formula?: FormulaLook | undefined
 }
 
 const nothing: Chosen = { text: '', formats: [] }
@@ -62,6 +66,20 @@ export function useLook(editor: LexicalEditor) {
         },
       )
     }
+    /** Back in the text, after it. */
+    const changeFormula = (next: FormulaLook | undefined) =>
+      editor.update(
+        () => {
+          const before = $chosenFormula()
+          if (!next) before?.selectNext(0, 0)
+          if (!next) return before?.remove()
+          const node = new FormulaNode(next)
+          if (before) before.replace(node)
+          else $insertNodes([node])
+          node.selectNext(0, 0)
+        },
+        { discrete: true, tag: HISTORY_PUSH_TAG },
+      )
     return {
       chosen,
       toggle: (format: Format) => change((selection) => selection.formatText(format)),
@@ -84,6 +102,8 @@ export function useLook(editor: LexicalEditor) {
           $toggleLink(link)
         }),
       removeLink: () => change(() => $toggleLink(null)),
+      setFormula: changeFormula,
+      removeFormula: () => changeFormula(undefined),
     }
   }, [editor, chosen])
 }
@@ -92,7 +112,10 @@ export type LookTools = ReturnType<typeof useLook>
 
 function $chosen(): Chosen {
   const selection = $getSelection()
-  if (!$isRangeSelection(selection)) return nothing
+  if (!$isRangeSelection(selection)) {
+    const formula = $chosenFormula()
+    return formula ? { ...nothing, formula: formula.getFormula() } : nothing
+  }
   const list = $findMatchingParent(selection.anchor.getNode(), $isListNode)
   const link = $linkIn(selection)
   return {
