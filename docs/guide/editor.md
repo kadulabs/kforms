@@ -99,6 +99,27 @@ Si al publicar pone que **aquí no se pueden adjuntar ficheros**, a tu universid
 - **Opciones en orden aleatorio** las saca en un orden distinto para cada persona, para que no se marquen más las primeras. «Otro», «Ninguna…» y «Todas…» se quedan
   donde están. No lo marques si tienen un orden propio, como los meses o de menos a más.
 
+## Poner imágenes
+
+Una imagen puede ir en un bloque, en una pregunta o en cada opción:
+
+![Una encuesta con el plano de un edificio en el bloque, cuatro dibujos para elegir cómo se ponen las mesas y una señal en una pregunta](../images/images.png)
+
+- **En un bloque o en una pregunta,** elígelo y pulsa **Añadir imagen**. Puede ser **Pequeña** o ir **A lo ancho**, que es mejor para un plano o un gráfico.
+- **En una opción,** pulsa el botón con el dibujo de una imagen que hay junto a su descripción. Con que una la tenga, todas se ven como en la captura, una junto a otra. Si lo que
+  has elegido es que la lista salga al desplegar, no hay dónde verlas.
+
+Sirven las imágenes JPG, PNG y WebP. Las grandes se reducen al subirlas, y a las fotos se les quitan los datos que no se ven, como el lugar donde se hicieron.
+
+**Escribe qué se ve en ella.** Hay quien rellena el formulario sin verla, con un programa que se lo lee en voz alta:
+
+- Di lo que hace falta para responder, y no cómo es la imagen: «Plano de la planta baja, con la entrada a la izquierda» sirve más que «Plano azul y blanco».
+- Si no aporta nada, marca **Es sólo un adorno**, y no se lee. Hay que hacer una cosa o la otra para poder publicar.
+- En una opción puedes dejarlo vacío si con su nombre basta.
+
+> [!IMPORTANT]
+> Quien tenga la dirección de una imagen puede verla, también antes de publicar el formulario. No pongas ninguna que sea confidencial.
+
 ## Mover, duplicar y eliminar
 
 Lo que está elegido lleva una barra con cuatro botones: **Subir**, **Bajar**, **Duplicar** y **Eliminar**. Para llevar una pregunta a otro

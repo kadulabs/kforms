@@ -8,12 +8,16 @@ import {
   questionsOf,
   questionTypes,
   readForm,
+  readFormFile,
   reviewForm,
 } from '../src/index.ts'
 
 const examples = new URL('../../../examples/', import.meta.url)
-const example = (name = 'material-audiovisual.json') =>
-  JSON.parse(readFileSync(new URL(name, examples), 'utf8')) as Form
+const example = (name = 'material-audiovisual.json'): Form => {
+  const read = readFormFile(JSON.parse(readFileSync(new URL(name, examples), 'utf8')))
+  if ('mistakes' in read) throw new Error(read.mistakes.map(mistakeText).join('\n'))
+  return read.form
+}
 
 /** A form with one question, to change only what each test needs. */
 const withQuestion = (question: object) => ({

@@ -26,7 +26,9 @@ const form = {
 
 describe('the forms of a directory', () => {
   test('the name of each file is its address', () => {
-    expect([...readForms(directoryOf({ 'one.json': form, 'notes.txt': 'x' }))]).toEqual([['one', form]])
+    expect([...readForms(directoryOf({ 'one.json': form, 'notes.txt': 'x' }))]).toEqual([
+      ['one', { form, images: {} }],
+    ])
   })
 
   test.each([

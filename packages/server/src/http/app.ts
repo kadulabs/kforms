@@ -12,6 +12,7 @@ import { attemptRoutes } from './attempts.ts'
 import { editingRoutes } from './editing.ts'
 import { fileRoutes } from './files.ts'
 import { formRoutes, type SubmissionLimits } from './forms.ts'
+import { imageRoutes } from './images.ts'
 import { installationRoutes } from './installation.ts'
 import { manageRoutes } from './manage.ts'
 import { ownRoutes } from './own.ts'
@@ -147,6 +148,7 @@ export function buildApp({
   app.register(manageRoutes, { database, sendsEmail })
   app.register(editingRoutes, { database, attachments })
   app.register(fileRoutes, { database, attachments, limit: limits.files })
+  app.register(imageRoutes, { database, limit: limits.files })
 
   return app
 }

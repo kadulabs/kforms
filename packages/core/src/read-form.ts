@@ -1,6 +1,7 @@
 import type { TSchema } from 'typebox'
 import { Value } from 'typebox/value'
 import { type Form, Outline, schemaVersion } from './form.ts'
+import { type ImageContents, imagesOf, isImageData } from './images.ts'
 import { questionTypes } from './questions/index.ts'
 import type { Mistake } from './questions/type.ts'
 
@@ -13,6 +14,25 @@ export function readForm(value: unknown): { form: Form } | { mistakes: Mistake[]
   const mistakes = [...mistakesIn(Outline, value, ''), ...mistakesInQuestions(value)]
   if (mistakes.length === 0) mistakes.push(...repeatedIds(value as Form))
   return mistakes.length > 0 ? { mistakes } : { form: value as Form }
+}
+
+/** The same with a file, that also has the content of the images. The ones that nobody uses are not read. */
+export function readFormFile(
+  value: unknown,
+): { form: Form; images: ImageContents } | { mistakes: Mistake[] } {
+  const isObject = typeof value === 'object' && value !== null && !Array.isArray(value)
+  const { images: written, ...definition } = (isObject ? value : {}) as { images?: unknown }
+  const read = readForm(isObject ? definition : value)
+  if ('mistakes' in read) return read
+  const contents = new Map(Object.entries(Object(written) as Record<string, unknown>))
+  const images: ImageContents = {}
+  const mistakes = imagesOf(read.form).flatMap(({ path, image: { sha256 } }): Mistake[] => {
+    const content = contents.get(sha256)
+    if (!isImageData(content)) return [{ path, code: 'no-image-file' }]
+    images[sha256] = content
+    return []
+  })
+  return mistakes.length > 0 ? { mistakes } : { form: read.form, images }
 }
 
 const list = (owner: unknown, name: string): unknown[] => {

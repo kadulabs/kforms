@@ -16,6 +16,7 @@ import { ListenButton } from '../reading/listen-button.tsx'
 import { hush, useAloud, useCanSpeak } from '../reading/speech.ts'
 import { useAfterPress } from './after-press.ts'
 import { useArrivals } from './arrivals.ts'
+import { Picture } from './picture.tsx'
 import { fieldId, QuestionField } from './question.tsx'
 import { SendButton, SendProblemText, type Sending, Waiting } from './send-button.tsx'
 import type { Way } from './steps.ts'
@@ -167,6 +168,7 @@ export function PageStep({ whole, way, page, step, written, seen, onWrite, sendi
             )}
           </BlockHead>
           {block.description && <p className="block__description">{block.description}</p>}
+          {block.image && <Picture image={block.image} />}
           <div className="questions">
             {block.questions.map((question) => (
               <QuestionField

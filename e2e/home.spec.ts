@@ -14,6 +14,7 @@ test('the list leads to each form', async ({ page }) => {
   await expect(page.getByRole('listitem').getByRole('link')).toContainText([
     'Ayudas para una estancia en otra universidad',
     'Encuesta sobre el comedor',
+    'Encuesta sobre el edificio nuevo',
     'Encuesta sobre las prácticas de laboratorio',
     'Inscripción en la carrera popular',
     'Préstamo de material audiovisual',

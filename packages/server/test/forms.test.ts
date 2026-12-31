@@ -12,7 +12,7 @@ import { createDatabase } from './database.ts'
 import { startApp } from './start-app.ts'
 
 const examples = readForms(fileURLToPath(new URL('../../../examples', import.meta.url)))
-const survey = examples.get('encuesta-comedor')!
+const { form: survey } = examples.get('encuesta-comedor')!
 const answers = { 'how-often': { option: 'never' }, idea: 'Más  fruta \r\n' }
 
 let created: Awaited<ReturnType<typeof createDatabase>>
@@ -50,11 +50,12 @@ const kept = async () =>
 
 describe('the forms', () => {
   test('the list has what is needed to choose one, in the order of the alphabet', async () => {
-    for (const [slug, form] of examples) await publishForm(database, slug, form)
+    for (const [slug, { form }] of examples) await publishForm(database, slug, form)
     const { forms } = (await app.inject('/api/forms')).json()
     expect(forms.map(({ title }: { title: string }) => title)).toEqual([
       'Ayudas para una estancia en otra universidad',
       'Encuesta sobre el comedor',
+      'Encuesta sobre el edificio nuevo',
       'Encuesta sobre las prácticas de laboratorio',
       'Inscripción en la carrera popular',
       'Préstamo de material audiovisual',
@@ -63,7 +64,7 @@ describe('the forms', () => {
     expect(Object.keys(forms[0])).toEqual(['slug', 'title', 'summary'])
   })
 
-  test.each([...examples])('%s arrives as it is written, with nothing lost', async (slug, form) => {
+  test.each([...examples])('%s arrives as it is written, with nothing lost', async (slug, { form }) => {
     await publishForm(database, slug, form)
     const response = await app.inject(`/api/forms/${slug}`)
     expect(response.statusCode).toBe(200)

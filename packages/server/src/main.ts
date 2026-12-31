@@ -7,6 +7,7 @@ import { readForms } from './form-files.ts'
 import { connectEmail, reasonOf } from './email.ts'
 import { removeUnsent } from './files.ts'
 import { buildApp } from './http/app.ts'
+import { removeUnused } from './images.ts'
 import { connectIdentity } from './identity.ts'
 import { finishOverdue } from './attempts.ts'
 import { startSending } from './outbox.ts'
@@ -52,6 +53,10 @@ app.addHook(
 app.addHook(
   'onClose',
   repeat(() => removeUnsent(database), onError),
+)
+app.addHook(
+  'onClose',
+  repeat(() => removeUnused(database), onError),
 )
 
 if (config.email) {

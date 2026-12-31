@@ -223,6 +223,11 @@ function Answering() {
 
 function DefinitionFile({ draft: { form } }: { draft: Draft }) {
   const { slug } = useManagedForm()
+  const [problem, setProblem] = useState<string>()
+  const save = () => {
+    setProblem(undefined)
+    saveFile(slug, form).catch(() => setProblem(text.file.failed))
+  }
   return (
     <section className="block block--short" aria-labelledby="definition">
       <h3 className="block__title" id="definition">
@@ -230,10 +235,11 @@ function DefinitionFile({ draft: { form } }: { draft: Draft }) {
       </h3>
       <div className="publish__part">
         <p>{text.file.detail}</p>
-        <button type="button" className="button" onClick={() => saveFile(slug, form)}>
+        <button type="button" className="button" onClick={save}>
           <Icon name="download" />
           {text.file.download}
         </button>
+        <Problem problem={problem} />
       </div>
     </section>
   )

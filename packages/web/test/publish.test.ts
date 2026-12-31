@@ -99,6 +99,18 @@ describe('what there is to correct, and where', () => {
     expect(toCorrect(form)).toEqual([{ what, where, part: question.id, ...(field && { field }) }])
   })
 
+  test('an image that does not say what is seen, in a question or in a block', () => {
+    const image = { sha256: 'a'.repeat(64), width: 800, height: 600 }
+    const [what, field] = ['No dice qué se ve en su imagen', 'image-alt']
+    expect(toCorrect(change(example, 'people', { image }))).toEqual([
+      { what, where: 'El préstamo, «¿Cuántas personas participan?»', part: 'people', field },
+    ])
+    expect(toCorrect(change(example, 'activity', { image }))).toEqual([
+      { what, where: 'El préstamo, bloque «La actividad»', part: 'activity', field },
+    ])
+    expect(toCorrect(change(example, 'activity', { image: { ...image, decorative: true } }))).toEqual([])
+  })
+
   test('with the name of its page, if it has one', () => {
     const [{ where }] = toCorrect(change(example, 'people', { label: '' })) as [{ where: string }]
     expect(where).toBe('El préstamo, «Pregunta sin texto»')
@@ -132,6 +144,12 @@ describe('what changes for who answers', () => {
     ])
   })
 
+  test('an image', () => {
+    const image = { sha256: 'a'.repeat(64), width: 800, height: 600, alt: 'Un plano' }
+    const [{ detail }] = changesOf(example, change(example, 'people', { image }), 0) as [{ detail: string }]
+    expect(detail).toBe('cambia su imagen.')
+  })
+
   test('the options', () => {
     const before = newForm('Título')
     const options = ['Norte', 'Sur'].map((label) => ({ ...newOption(), label }))
@@ -161,7 +179,7 @@ const problemOf = (written: string) => (readFile(written) as { problem: string }
 
 describe('a form that comes in a file', () => {
   test('is the one that was written', () => {
-    expect(readFile(writeForm(example))).toEqual({ form: example })
+    expect(readFile(writeForm(example))).toEqual({ form: example, images: {} })
   })
 
   test('something that is not a form', () => {

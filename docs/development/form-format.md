@@ -70,6 +70,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `hideSteps` | Formulario | Con `true`, quien responde no ve qué páginas hay, sólo cuántas preguntas. Se puede omitir |
 | `shuffle` | Bloque | Con `true`, cada persona ve sus preguntas en un orden distinto. Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
+| `image` | Bloque, pregunta y opción | Una imagen. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
 | `showIf` | Página, bloque y pregunta | Lo que hay que responder antes para que aparezca. Se puede omitir |
 | `goTo` | Página | La página a la que se va al acabar esta, en lugar de la siguiente. Se puede omitir |
 | `id` | Páginas, bloques, preguntas y opciones | Su identificador |
@@ -88,6 +89,7 @@ Todas tienen estas propiedades:
 | `type` | El tipo, de los de la tabla siguiente |
 | `label` | La pregunta |
 | `help` | Una explicación que se ve antes de responder. Se puede omitir |
+| `image` | Una imagen, que se ve antes de responder. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
 | `required` | Con `true`, hay que responderla |
 | `message` | Lo que se dice cuando la respuesta se pasa de un límite, en lugar del texto habitual |
 | `showIf` | Lo que hay que responder antes para que aparezca. Está explicado en [Lo que ve cada persona](#lo-que-ve-cada-persona). Se puede omitir |
@@ -117,7 +119,7 @@ En `rating`, `levels` va de 2 a 10, y son 5 si no se dice. `symbol` puede ser `s
 
 **Las opciones** tienen `id`, `label` y, si hace falta, `description`. En `choice` y `choices` pueden tener dos propiedades más. Con `asksWhich`, quien la elige tiene que escribir cuál, y la respuesta
 lleva ese texto: `{ "option": "other", "text": "Un trípode" }`. Con `above` a `none` es «Ninguna de las anteriores», y a `all`, «Todas las anteriores»: en `choices` no se
-puede marcar con otra.
+puede marcar con otra. También pueden tener una `image`, que no se ve si la pregunta lleva `dropdown`.
 
 Con `shuffleOptions`, cada persona ve las opciones en un orden distinto. Las que llevan `asksWhich` o `above` no se mueven de su sitio.
 
@@ -140,6 +142,51 @@ En `file`, `kinds` dice de qué tipo pueden ser los ficheros. Sin ella vale cual
 
 `maxFiles` es cuántos ficheros se admiten: 1 si no se dice, y hasta 10. `maxSize` es lo que puede ocupar cada uno, en megabytes: 10 si no se dice, y hasta 100. Cada instalación
 puede tener un máximo más bajo. La respuesta lleva el identificador de cada fichero, que ya está en el servidor, su nombre y su tamaño en bytes.
+
+## Las imágenes
+
+`image` dice qué imagen es y cómo se ve:
+
+```json
+{
+  "id": "room",
+  "type": "text",
+  "label": "¿Dónde pondrías la zona de estudio?",
+  "image": {
+    "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    "width": 1600,
+    "height": 900,
+    "alt": "Plano de la planta baja, con la entrada a la izquierda"
+  }
+}
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `sha256` | La huella SHA-256 de su contenido. Dice cuál es, así que la misma imagen sólo se guarda una vez |
+| `width`, `height` | Su tamaño, en píxeles. Con él se le guarda el sitio mientras llega |
+| `alt` | Lo que se ve en ella, para quien no la ve |
+| `decorative` | Con `true` es sólo un adorno: quien no la ve no se pierde nada, y no hace falta `alt` |
+| `wide` | Con `true` se ve de lado a lado. Sin ella, pequeña |
+
+En un bloque y en una pregunta hace falta `alt` o `decorative`. En una opción no están `decorative` ni `wide`, y `alt` se puede omitir, porque la opción ya
+tiene su texto.
+
+**El contenido** no está ahí: está en la base de datos, con su huella. En el fichero que se descarga sí va, al final, en `images`, para que el
+fichero valga en otra instalación:
+
+```json
+{
+  "schemaVersion": 1,
+  "title": "…",
+  "pages": [],
+  "images": {
+    "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08": "data:image/webp;base64,…"
+  }
+}
+```
+
+Pueden ser JPG, PNG o WebP, de 5 MB como máximo. Al cargar un fichero se comprueba que no falte ninguna y que cada una sea la de su huella.
 
 ## Lo que ve cada persona
 

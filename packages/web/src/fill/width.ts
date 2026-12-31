@@ -4,7 +4,7 @@ import type { Form, Option, Question } from '@kforms/core'
 export type Width = 'quarter' | 'half' | 'wide' | 'full'
 
 /** How much room each option needs. */
-export type OptionSize = 'short' | 'medium' | 'long'
+export type OptionSize = 'short' | 'medium' | 'long' | 'images'
 
 interface Shape {
   width: Width
@@ -20,12 +20,17 @@ const fits: Record<Width, number> = { quarter: 37, half: 76, wide: 116, full: 13
 /** The one that asks for it does not choose it: it comes from the type of the question and from what it says. */
 export function shapeOf(question: Question): Shape {
   const options =
-    question.type === 'choices' || isRadio(question) ? sizeOf(longestOption(question)) : undefined
+    question.type === 'choices' || isRadio(question)
+      ? hasImages(question)
+        ? 'images'
+        : sizeOf(longestOption(question))
+      : undefined
   const title = question.label.length + (question.required ? 2 : 0) + roomAtTheEnd(question)
   const help = question.help?.length ?? 0
   const both = title + 1 + help
 
   let width = widthOf(question, options)
+  if (question.image) width = question.image.wide ? 'full' : atLeast(width, 'half')
   if (title > fits[width]) width = title <= fits.half ? 'half' : 'full'
   if (help > 0 && both > fits[width] && both <= fits.half) width = atLeast(width, 'half')
   return { width, ...(options && { options }), isHelpBeside: help > 0 && both <= fits[width] }
@@ -49,9 +54,11 @@ function widthOf(question: Question, size: OptionSize | undefined): Width {
     case 'choice':
     case 'choices': {
       if (!size) return longestOption(question) <= 26 ? 'quarter' : 'half'
+      const total = question.options.length
+      // One beside another, as many as fit.
+      if (size === 'images') return total <= 2 ? 'half' : total === 3 ? 'wide' : 'full'
       if (size !== 'short') return size === 'medium' ? 'wide' : 'full'
       // So that the lines of options are full: two by two, or three by three.
-      const total = question.options.length
       if (total <= 2 || total === 4) return 'half'
       return total <= 6 ? 'wide' : 'full'
     }
@@ -61,6 +68,10 @@ function widthOf(question: Question, size: OptionSize | undefined): Width {
 }
 
 const isRadio = (question: Question) => question.type === 'choice' && !question.dropdown
+
+/** What is seen before choosing. In a list that is closed there is nowhere to see it. */
+const hasImages = (question: Question) =>
+  (question.type === 'choice' || question.type === 'choices') && question.options.some(({ image }) => image)
 
 /** It has several things to press, and not only a field. */
 export const isGroup = (question: Question) =>

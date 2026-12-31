@@ -1,10 +1,19 @@
 import { type Form, Outline } from './form.ts'
+import { type ImageContents, imagesOf } from './images.ts'
 import { questionTypes } from './questions/index.ts'
+import { Image } from './questions/image.ts'
 import { Option } from './questions/options.ts'
 
 const { items: Page } = Outline.properties.pages
 const { items: Block } = Page.properties.blocks
-const schemas = [Outline, Page, Block, ...Object.values(questionTypes).map(({ schema }) => schema), Option]
+const schemas = [
+  Outline,
+  Page,
+  Block,
+  ...Object.values(questionTypes).map(({ schema }) => schema),
+  Option,
+  Image,
+]
 /** What says which one it is goes first. The rest, as the format describes it. */
 const names = [
   ...new Set(['id', 'type', 'label', ...schemas.flatMap(({ properties }) => Object.keys(properties))]),
@@ -20,5 +29,17 @@ export function inOrder<Value>(value: Value): Value {
   return Object.fromEntries(properties.map(([name, inside]) => [name, inOrder(inside)])) as Value
 }
 
-/** What goes to a file. Two that say the same thing are the same text, and `readForm` reads it. */
-export const writeForm = (form: Form): string => `${JSON.stringify(inOrder(form), null, 2)}\n`
+/** What goes to a file. Two that say the same thing are the same text, and `readFormFile` reads it. */
+export function writeForm(form: Form, images: ImageContents = {}): string {
+  const used = new Set(imagesOf(form).map(({ image }) => image.sha256))
+  const contents = [...used].toSorted().flatMap((sha256) => {
+    const content = images[sha256]
+    return content ? [[sha256, content]] : []
+  })
+  // They take a lot of room, so they go after what a person can read.
+  const file = {
+    ...inOrder(form),
+    ...(contents.length > 0 && { images: Object.fromEntries(contents) as ImageContents }),
+  }
+  return `${JSON.stringify(file, null, 2)}\n`
+}

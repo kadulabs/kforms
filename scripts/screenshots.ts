@@ -115,7 +115,7 @@ async function ofWhoManages(page: Page) {
 
   await page.goto('/manage')
   await page.getByText('Visita al jardín botánico').waitFor()
-  await take(page, 'my-forms', 428)
+  await take(page, 'my-forms', 458)
 
   await page.goto('/manage/material-audiovisual')
   await page.getByText('Lucía Marín').waitFor()
@@ -302,6 +302,20 @@ async function ofMatrix(page: Page) {
   await takePart(page.locator('form section').nth(1), 'matrix')
 }
 
+/** What is chosen by looking at it. */
+async function ofImages(page: Page) {
+  await page.goto('/encuesta-edificio')
+  await page.getByRole('radio', { name: 'En U' }).check()
+  await page.getByRole('checkbox', { name: 'Árboles' }).check()
+  // They are asked for when they are about to be seen.
+  for (const image of await page.locator('img').all()) {
+    await image.scrollIntoViewIfNeeded()
+    await image.evaluate((drawing: HTMLImageElement) => drawing.decode())
+  }
+  await page.evaluate(() => scrollTo(0, 0))
+  await take(page, 'images', 930)
+}
+
 /** Files that have arrived, one that is still arriving and one that is not of the kind. */
 async function ofFiles(page: Page) {
   await page.goto('/ayudas-estancia')
@@ -399,6 +413,7 @@ try {
   await ofWhoAnswers(await open(360, true), 'fill-phone', 672)
   await ofReadingAids(await open(360, true))
   await ofMatrix(await open(1180))
+  await ofImages(await open(1180))
   await ofFiles(await open(1180))
   await ofWhoManages(await open(1180))
   await ofOwnSubmissions(await open(1180))

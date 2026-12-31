@@ -88,6 +88,8 @@ export function useEditing(start: Form, to: Destination = {}) {
         form: change(form, part, changes),
         field: field && `${part} ${field}`,
       }),
+    /** For something that takes a while to arrive: it is written in what there is then. */
+    update: (next: (form: Form) => Form) => dispatch({ type: 'update', next }),
     addQuestion(type: QuestionTypeName, place: { after: string } | { inside: string }) {
       const question = newQuestion(type)
       add(

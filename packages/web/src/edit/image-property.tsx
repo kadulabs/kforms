@@ -1,0 +1,304 @@
+import { type Block, change, findPart, type Image, type OptionImage, type Question } from '@kforms/core'
+import { type ReactNode, type RefObject, useId, useLayoutEffect, useRef, useState } from 'react'
+import { imageAddress } from '../fill/picture.tsx'
+import { messages } from '../messages.ts'
+import { Icon } from '../pages/parts.tsx'
+import { useEditor } from './context.ts'
+import { CheckProperty, EitherProperty, TextProperty } from './fields.tsx'
+import { ids } from './ids.ts'
+import { accepted, longestSide, useSendImage } from './images.ts'
+
+const text = messages.edit.properties.image
+
+/** The image of a question, or of a block. */
+export function ImageProperty({ part }: { part: Question | Block }) {
+  const { write, update } = useEditor()
+  const { id, image } = part
+  const label = useId()
+  const buttons = buttonsOf(label)
+  const focusOn = useFocus()
+  const chooser = useRef<HTMLInputElement>(null)
+  const sender = useSendImage(longestSide.ofQuestion, (kept) => {
+    focusOn(ids.imageText, buttons.cancel)
+    update((form) => {
+      const before = findPart(form, id)?.part as Question | Block | undefined
+      // What was seen in the other one is not what is seen in this one.
+      const { alt: _, ...rest } = before?.image ?? { wide: 'questions' in part }
+      return change(form, id, { image: { ...rest, ...kept } })
+    })
+  })
+  const set = (changes: Partial<{ [Name in keyof Image]: Image[Name] | undefined }>, field?: string) => {
+    const next = Object.entries({ ...image!, ...changes }).filter(([, value]) => value !== undefined)
+    write(id, { image: Object.fromEntries(next) as Image }, field)
+  }
+  return (
+    <div className="props__own" role="group" aria-labelledby={label}>
+      <p className="question__label" id={label}>
+        {text.title}
+      </p>
+      <Chooser
+        chooser={chooser}
+        onChoose={(file) => {
+          focusOn(buttons.cancel)
+          sender.send(file)
+        }}
+      />
+      <Sent
+        image={image}
+        sender={sender}
+        buttons={buttons}
+        focusOn={focusOn}
+        onChange={() => chooser.current?.click()}
+        onRemove={() => write(id, { image: undefined })}
+      >
+        <div className="media__add">
+          <button
+            type="button"
+            className="choices__add"
+            id={buttons.add}
+            onClick={() => chooser.current?.click()}
+          >
+            <Icon name="picture" />
+            {text.add}
+          </button>
+        </div>
+      </Sent>
+      {image && !sender.sending && (
+        <>
+          {!image.decorative && (
+            <TextProperty
+              id={ids.imageText}
+              label={text.alt}
+              help={text.altHelp}
+              rows={2}
+              value={image.alt}
+              onChange={(alt) => set({ alt: alt || undefined }, 'image')}
+            />
+          )}
+          <CheckProperty
+            label={text.decorative}
+            help={text.decorativeHelp}
+            isChecked={image.decorative ?? false}
+            onChange={(isDecorative) => set({ decorative: isDecorative || undefined })}
+          />
+          <EitherProperty
+            id="image-size"
+            label={text.size}
+            names={[text.small, text.wide]}
+            value={image.wide ?? false}
+            onChange={(isWide) => set({ wide: isWide || undefined })}
+          />
+        </>
+      )}
+    </div>
+  )
+}
+
+interface OptionProps {
+  /** The identifiers of the question and of its option. */
+  question: string
+  option: string
+  /** What the option says. */
+  name: string
+  image: OptionImage | undefined
+  onChange: (image: OptionImage | undefined, field?: string) => void
+}
+
+/** The image of an option: a button beside its description, and under it what can be done with the one that it has. */
+export function OptionImageProperty({ question, option, name, image, onChange }: OptionProps) {
+  const { update } = useEditor()
+  const [isOpen, setIsOpen] = useState(false)
+  const label = useId()
+  const buttons = buttonsOf(label)
+  const alt = `${label}-alt`
+  const focusOn = useFocus()
+  const chooser = useRef<HTMLInputElement>(null)
+  const sender = useSendImage(longestSide.ofOption, (kept) => {
+    setIsOpen(true)
+    focusOn(alt, buttons.cancel)
+    update((form) => {
+      const part = findPart(form, question)?.part
+      if (!part || !('type' in part) || (part.type !== 'choice' && part.type !== 'choices')) return form
+      const options = part.options.map((each) => (each.id === option ? { ...each, image: kept } : each))
+      return change(form, question, { options })
+    })
+  })
+  const isUsed = Boolean((isOpen && image) || sender.sending || sender.problem)
+  return (
+    <>
+      <button
+        type="button"
+        className="choice__image"
+        id={buttons.add}
+        title={image ? text.changeIt : text.addIt}
+        aria-label={image ? text.ofOption(name) : text.addTo(name)}
+        aria-expanded={image ? isUsed : undefined}
+        onClick={() => (image ? setIsOpen(!isOpen) : chooser.current?.click())}
+      >
+        {image ? <img src={imageAddress(image)} alt="" /> : <Icon name="picture" />}
+      </button>
+      <Chooser
+        chooser={chooser}
+        onChoose={(file) => {
+          focusOn(buttons.cancel)
+          sender.send(file)
+        }}
+      />
+      {isUsed && (
+        <div className="choice__panel" role="group" aria-labelledby={label}>
+          <p className="question__label" id={label}>
+            {text.ofOption(name)}
+          </p>
+          <Sent
+            image={image}
+            sender={sender}
+            buttons={buttons}
+            focusOn={focusOn}
+            onChange={() => chooser.current?.click()}
+            onRemove={() => {
+              setIsOpen(false)
+              onChange(undefined)
+            }}
+          />
+          {image && !sender.sending && (
+            <TextProperty
+              id={alt}
+              label={text.alt}
+              help={text.optionAltHelp(name)}
+              rows={2}
+              value={image.alt}
+              onChange={(value) => {
+                const { alt: _, ...rest } = image
+                onChange({ ...rest, ...(value && { alt: value }) }, 'image')
+              }}
+            />
+          )}
+        </div>
+      )}
+    </>
+  )
+}
+
+/** The identifiers of the buttons that take the place of each other. */
+const buttonsOf = (id: string) => ({ add: `${id}-add`, change: `${id}-change`, cancel: `${id}-cancel` })
+
+/** Something is going to take the place of what has the focus. It goes to it as soon as it is there. */
+function useFocus() {
+  const next = useRef<string>(undefined)
+  useLayoutEffect(() => {
+    const target = next.current && document.getElementById(next.current)
+    if (!target) return
+    next.current = undefined
+    target.focus()
+  })
+  /** With `from`, only if the focus is still there, or nowhere: meanwhile somebody can be writing in another field. */
+  return (id: string, from?: string) => {
+    const { activeElement } = document
+    if (!from || !activeElement || activeElement === document.body || activeElement.id === from)
+      next.current = id
+  }
+}
+
+interface ChooserProps {
+  chooser: RefObject<HTMLInputElement | null>
+  onChoose: (file: File) => void
+}
+
+/** The window of the browser to choose one. */
+const Chooser = ({ chooser, onChoose }: ChooserProps) => (
+  <input
+    ref={chooser}
+    type="file"
+    hidden
+    accept={accepted.join(',')}
+    onChange={({ target }) => {
+      const file = target.files?.[0]
+      if (file) onChoose(file)
+      // To choose the same one again is also a change.
+      target.value = ''
+    }}
+  />
+)
+
+interface SentProps {
+  image: OptionImage | undefined
+  sender: ReturnType<typeof useSendImage>
+  buttons: ReturnType<typeof buttonsOf>
+  focusOn: (id: string) => void
+  onChange: () => void
+  onRemove: () => void
+  /** What there is when there is none. */
+  children?: ReactNode
+}
+
+/** The one that there is, or the one that is on its way. */
+function Sent({ image, sender, buttons, focusOn, onChange, onRemove, children }: SentProps) {
+  const { sending, problem, cancel } = sender
+  return (
+    <>
+      {sending ? (
+        <div className="media__one">
+          <span className="media__thumb">
+            <Icon name="picture" />
+          </span>
+          <span className="media__name">
+            {sending.name}
+            <small>{text.sending(Math.round(sending.part * 100))}</small>
+          </span>
+          <button
+            type="button"
+            className="link-button"
+            id={buttons.cancel}
+            onClick={() => {
+              focusOn(image ? buttons.change : buttons.add)
+              cancel()
+            }}
+          >
+            {text.cancel}
+          </button>
+          <progress
+            className="file__bar"
+            value={sending.part}
+            max={1}
+            aria-label={text.sendingWhat(sending.name)}
+          />
+        </div>
+      ) : image ? (
+        <div className="media__one">
+          <img className="media__thumb" src={imageAddress(image)} alt="" />
+          <span className="media__name">
+            {text.measures(image.width, image.height)}
+            <small>{text.pixels}</small>
+          </span>
+          <span className="media__actions">
+            <button type="button" className="link-button" id={buttons.change} onClick={onChange}>
+              {text.change}
+            </button>
+            <button
+              type="button"
+              className="link-button"
+              onClick={() => {
+                focusOn(buttons.add)
+                onRemove()
+              }}
+            >
+              {text.remove}
+            </button>
+          </span>
+        </div>
+      ) : (
+        children
+      )}
+      <div role="alert">
+        {problem && (
+          <p className="question__error">
+            <Icon name="alert" />
+            <span>
+              <span className="visually-hidden">{messages.fill.error}</span> {problem}
+            </span>
+          </p>
+        )}
+      </div>
+    </>
+  )
+}

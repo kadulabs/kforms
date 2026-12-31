@@ -58,6 +58,16 @@ describe('to undo and to redo', () => {
     expect(edit(start, { type: 'redo' })).toBe(start)
   })
 
+  test('what comes later is written in what there is then', () => {
+    const state = run([
+      write('Uno'),
+      { type: 'update', next: (each) => change(each, 'q2', { help: 'Tarde' }) },
+    ])
+    expect(labelOf(state)).toBe('Uno')
+    expect(state.form.pages[0]!.blocks[0]!.questions[1]).toHaveProperty('help', 'Tarde')
+    expect(edit(state, { type: 'undo' }).form).toEqual(run([write('Uno')]).form)
+  })
+
   test('it does not grow without end', () => {
     let state = startEditing(form)
     for (let step = 0; step < 300; step++)

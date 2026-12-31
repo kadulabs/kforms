@@ -102,9 +102,14 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       />
     </Pair>
   ),
-  choice: ({ question: { options, dropdown, shuffleOptions }, onChange }) => (
+  choice: ({ question: { id, options, dropdown, shuffleOptions }, onChange }) => (
     <>
-      <OptionsProperty options={options} onChange={(next, field) => onChange({ options: next }, field)} />
+      <OptionsProperty
+        question={id}
+        options={options}
+        areClosed={dropdown ?? false}
+        onChange={(next, field) => onChange({ options: next }, field)}
+      />
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
       <EitherProperty
         id="dropdown"
@@ -115,9 +120,10 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       />
     </>
   ),
-  choices: ({ question: { options, minChoices, maxChoices, shuffleOptions }, onChange }) => (
+  choices: ({ question: { id, options, minChoices, maxChoices, shuffleOptions }, onChange }) => (
     <>
       <OptionsProperty
+        question={id}
         options={options}
         areSeveral
         onChange={(next, field) => onChange({ options: next }, field)}

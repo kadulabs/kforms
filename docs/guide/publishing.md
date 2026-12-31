@@ -48,5 +48,5 @@ Publicar no cambia los ajustes: si el formulario [está cerrado](settings.md#dej
 
 ## Guardar la definición en un fichero
 
-**Descargar la definición**, también en **Publicar**, da un fichero con las páginas y las preguntas, sin respuestas. Sirve para guardarlo, o para
+**Descargar la definición**, también en **Publicar**, da un fichero con las páginas y las preguntas, con sus imágenes y sin respuestas. Sirve para guardarlo, o para
 [crear otro formulario](editor.md#crear-uno) con él, en este Kadu Forms o en el de otra universidad.
