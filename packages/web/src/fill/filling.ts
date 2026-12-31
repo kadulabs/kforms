@@ -12,7 +12,7 @@ import {
 } from '../api.ts'
 import type { Attempt } from './attempt.ts'
 import { type Clock, startClock } from './clock.ts'
-import { clearDraft, type Draft, placeOf, readDraft, saveDraft } from './draft.ts'
+import { clearDraft, type Draft, placeOf, readDraft, saveDraft, secondsSinceBegun } from './draft.ts'
 import { languageToSend } from '../words/choice.ts'
 import { keepJustSent } from './just-sent.ts'
 import { attempts, seeds } from './kept.ts'
@@ -98,7 +98,12 @@ export function forReal(slug: string, version: number, form: Form, respondent?: 
     ...filesTo(filesOfForm(slug), { version: `${version}` }),
     send: async (finished) => {
       const told = respondent && { isAnonymous: respondent.isAnonymous }
-      const receipt = await sendSubmission(slug, { ...finished, ...told, language: languageToSend(form) })
+      const receipt = await sendSubmission(slug, {
+        ...finished,
+        ...told,
+        seconds: secondsSinceBegun(place),
+        language: languageToSend(form),
+      })
       if ('status' in receipt) return receipt
       seeds.forget(place)
       return arrived(address, form, finished.answers, receipt)

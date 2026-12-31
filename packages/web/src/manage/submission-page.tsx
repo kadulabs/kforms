@@ -6,19 +6,20 @@ import { filesReceived } from '../api.ts'
 import { messages } from '../messages.ts'
 import { AnswerPages } from '../pages/answer-list.tsx'
 import { Icon, useInstitution } from '../pages/parts.tsx'
-import { longDate } from '../when.ts'
+import { duration, longDate } from '../when.ts'
 import { useManagedForm } from './form-layout.tsx'
 import { rememberSeen } from './last-seen.ts'
 import { MoveButton } from './move-button.tsx'
 import { readView, writeView } from './view.ts'
 
 const text = messages.submission
+const secondsBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 1000
 
 /** One submission, with the questions of the version that was answered. */
 export function SubmissionPage() {
   const institution = useInstitution()
   const { slug, title } = useManagedForm()
-  const { number, submittedAt, changedAt, isTimeOver, person, language, form, answers, place } =
+  const { number, submittedAt, startedAt, changedAt, isTimeOver, person, language, form, answers, place } =
     useLoaderData<ManagedSubmission>()
   const view = readView(useSearchParams()[0])
   useEffect(() => rememberSeen(number), [number])
@@ -35,6 +36,7 @@ export function SubmissionPage() {
         <h2 aria-live="polite">{number}</h2>
         <p>
           <time dateTime={submittedAt}>{longDate(new Date(submittedAt))}</time>
+          {startedAt && ` · ${text.took(duration(secondsBetween(startedAt, submittedAt)))}`}
           {changedAt && (
             <>
               {' · '}

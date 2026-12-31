@@ -14,6 +14,8 @@ import type { Database } from './database.ts'
 export interface Received {
   number: string
   submittedAt: Date
+  /** When its person began. Nothing if it is not known. */
+  startedAt: Date | null
   /** The last time. Nothing if it never was. */
   changedAt: Date | null
   /** Something that has to be answered can be missing. */
@@ -34,6 +36,8 @@ export interface Table {
   versions: Map<number, Form>
   /** Of all the versions of the form. */
   columns: Column[]
+  /** It is known when some of them began. */
+  hasStarts: boolean
   hasChanges: boolean
   /** It is known who has sent some of them. */
   hasPeople: boolean
@@ -55,7 +59,7 @@ export async function readTable(database: Database, formId: string): Promise<Tab
       language: string | null
     }
   >(
-    `select number, submitted_at as "submittedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
+    `select number, submitted_at as "submittedAt", started_at as "startedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
     from submissions left join users on users.id = person_id
     where form_id = $1 order by submitted_at desc, submissions.id desc`,
@@ -83,6 +87,7 @@ export async function readTable(database: Database, formId: string): Promise<Tab
   return {
     versions: forms,
     columns,
+    hasStarts: submissions.some(({ startedAt }) => startedAt),
     hasChanges: submissions.some(({ changedAt }) => changedAt),
     hasPeople: submissions.some(({ person }) => person),
     hasLanguages: submissions.some(({ language }) => language),

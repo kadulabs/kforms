@@ -12,6 +12,8 @@ export interface Sent {
   /** The browser chooses it, and repeats it if it does not know whether it arrived. */
   key: string
   answers: Record<string, unknown>
+  /** How long ago it was begun. */
+  seconds?: number
   /** The one in which it has been read. */
   language?: string
   /** What its person has been told. Nothing if it has not been told anything. */
@@ -147,8 +149,8 @@ export async function submit(
       where is_once and not exists (select from submissions where key = $1 or number = $5)
       on conflict do nothing returning form_id
     ), created as (
-      insert into submissions (key, form_id, version, answers, number, person_id, language)
-      select $1, id, $3, $4, $5, $9, $12 from form where not is_once or exists (select from respondent)
+      insert into submissions (key, form_id, version, answers, number, person_id, language, started_at)
+      select $1, id, $3, $4, $5, $9, $12, now() - make_interval(secs => $13) from form where not is_once or exists (select from respondent)
       on conflict do nothing returning id, form_id, number, submitted_at
     ), counted as (
       update notices set pending = pending + 1 from created where notices.form_id = created.form_id
@@ -168,6 +170,7 @@ export async function submit(
       Boolean(copyTo),
       idsIn(found.form, answers),
       answeredIn(found.form, sent.language),
+      sent.seconds,
     ],
   )
   if (created.rows[0]) return { receipt: receipt(created.rows[0]), isNew: true }

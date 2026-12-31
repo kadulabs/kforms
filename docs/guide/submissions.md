@@ -28,6 +28,9 @@ final. En el móvil, elige el orden en la lista que hay debajo del buscador.
 Pulsa su número, o cualquier parte de la fila. Con **Anterior** y **Siguiente** pasas a las que tiene al lado, en el mismo orden y sin salir
 de la búsqueda. **Imprimir** la prepara para el papel, o para guardarla en PDF.
 
+Debajo del número pone cuándo se envió y cuánto **tardó** esa persona. Se cuenta desde que abrió el formulario hasta que lo envió, con las pausas: si lo dejó a medias y lo terminó al día
+siguiente, tardó un día.
+
 ![Una respuesta entera: su número, su fecha y lo que se respondió a cada pregunta](../images/submission.png)
 
 ## Los ficheros que han adjuntado
@@ -52,7 +55,7 @@ Pulsa **Descargar** y elige:
 | Datos para programas, `.json` | Que la use quien programa. Lleva también las preguntas |
 | Los ficheros, `.zip` | Tener a la vez todo lo que han adjuntado. Sólo sale si hay alguno, con lo que ocupan entre todos |
 
-El nombre y el correo de quien ha enviado cada una también van, si se saben. De los ficheros adjuntos, en los tres primeros van sólo los nombres.
+En los tres primeros van también cuándo se envió cada respuesta, cuándo la **empezó** quien la envió y, si se saben, su nombre y su correo. De los ficheros adjuntos van sólo los nombres.
 
 Se descargan todas las respuestas, y no sólo las de la página que estás viendo. **Si hay algo escrito en el buscador, sólo las encontradas.**
 

@@ -62,6 +62,22 @@ test('what somebody has sent is found, opened and downloaded', async ({ page, re
   await expect(page.getByText('Las 3 encontradas.')).toBeHidden()
 })
 
+test('how long somebody has taken, since the form was opened', async ({ page, browser }) => {
+  const person = await (await browser.newContext({ locale: 'es-ES' })).newPage()
+  await person.clock.install()
+  await person.goto('/encuesta-comedor')
+  await person.getByRole('radio', { name: 'Uno o dos' }).check()
+  await person.clock.fastForward('04:10')
+  // It is left, and it goes on another time.
+  await person.reload()
+  await person.clock.fastForward('02:00')
+  await person.getByRole('button', { name: 'Enviar' }).click()
+  const number = (await person.locator('.receipt__number').textContent())!
+  await openAs(page, 'ines', `/manage/encuesta-comedor/submissions/${number}`)
+  await expect(page.getByText(/ · Tardó 6 min$/)).toBeVisible()
+  await person.context().close()
+})
+
 test('by the title of a column, and in a narrow window with a list', async ({ page, request, isMobile }) => {
   const word = aWord()
   await sendSurveys(request, [`${word} b`, `${word} a`, `${word} c`])

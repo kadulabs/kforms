@@ -13,6 +13,14 @@ export const Submission = Type.Object({
     description: 'It is chosen before sending. If it is repeated, there is only one submission',
   }),
   answers: Type.Record(Type.String(), Type.Unknown(), { description: 'By the identifier of each question' }),
+  seconds: Type.Optional(
+    Type.Integer({
+      minimum: 0,
+      maximum: 1_000_000_000,
+      description:
+        'How long ago it was begun. The clock of the browser can be wrong, so it does not say when',
+    }),
+  ),
   language: Type.Optional(
     Type.String({
       maxLength: 20,

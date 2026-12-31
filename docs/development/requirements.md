@@ -105,6 +105,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-GES-02 | Tabla con una fila por respuesta | Imprescindible |
 | RF-GES-03 | Buscar, y ordenar por cualquier columna | Imprescindible |
 | RF-GES-08 | Descargar las respuestas en hoja de cálculo, CSV o JSON | Imprescindible |
+| RF-GES-09 | La descarga incluye cuándo se empezó y cuándo se envió cada respuesta, quién la envió (si no es anónima) y el idioma | Base |
 | RF-AVI-05 | Elegir en cada formulario si se avisa por correo de cada respuesta, y a quién | Imprescindible |
 | RF-POR-04 | Una página con los formularios que una persona ha creado o puede ver, para editarlos, abrirlos o ver sus respuestas | Imprescindible |
 
