@@ -1,4 +1,6 @@
 import { type Static, type TProperties, type TSchema, Type } from 'typebox'
+import { showIf } from './branches.ts'
+import { Id } from './id.ts'
 
 /** Something that is wrong with an answer. It never has what the person wrote: it can end in a log. */
 export interface Problem {
@@ -53,6 +55,21 @@ export type MistakeCode =
   | 'greater-than'
   | 'more-than-options'
   | 'too-many-options'
+  | 'no-source'
+  | 'source-not-before'
+  | 'source-moves'
+  | 'no-answers'
+  | 'unknown-answer'
+  | 'no-target'
+  | 'target-not-after'
+  | 'two-deciders'
+  | 'unreachable'
+
+/** An answer that can be named: the option, a level, yes or no. */
+export interface Outcome {
+  id: string
+  label: string
+}
 
 /** When it is only half done, it has both: what is right, and what is missing. */
 export type Reading<Answer> = { answer: Answer } | { problem: Problem; answer?: Answer }
@@ -71,6 +88,12 @@ export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown
   read(value: unknown, question: Static<Schema>): Reading<Answer> | undefined
   /** The answer as a person reads it. Several, if there are several. */
   lines(answer: Answer, question: Static<Schema>): string[]
+  /** Only for the ones with a few answers, that can decide what is seen later. */
+  outcomes?: {
+    all(question: Static<Schema>): Outcome[]
+    /** The ones that an answer has. */
+    of(answer: Answer): string[]
+  }
   /** Only for the ones that take several columns of a table. Its identifiers are not the one of any question. */
   columns?(question: Static<Schema>): { id: string; label: string }[]
   /** What goes in each one of its `columns`. Blank, if it has no answer. */
@@ -80,8 +103,6 @@ export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown
 /** Only to have the types of each one. */
 export const defineType = <const Schema extends TSchema, Answer>(type: QuestionType<Schema, Answer>) => type
 
-/** Lowercase letters, numbers and hyphens. People can choose it, and it does not change. */
-export const Id = Type.String({ pattern: '^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$' })
 /** A text that people read. A draft can have it blank. */
 export const Label = Type.String({ maxLength: 500 })
 export const LongText = Type.String({ maxLength: 10_000 })
@@ -100,6 +121,7 @@ export const questionSchema = <const Name extends string, Properties extends TPr
       required: Type.Optional(Type.Boolean()),
       /** What is said when a limit is passed, in place of the usual text. */
       message: Type.Optional(Label),
+      showIf,
       /** In a block that is shuffled, it stays in its place. */
       fixed: Type.Optional(Type.Boolean()),
       ...properties,

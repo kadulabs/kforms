@@ -1,0 +1,89 @@
+import { deciderOf, isDecider, jumpsOf, outcomesOf, placeOf } from './branching.ts'
+import { type Block, type Form, type Page, questionsOf } from './form.ts'
+import type { Condition } from './questions/branches.ts'
+import type { Question } from './questions/index.ts'
+import type { Mistake, MistakeCode } from './questions/type.ts'
+
+/** The conditions and the jumps that cannot be. */
+export function reviewBranches({ pages }: Form): Mistake[] {
+  const mistakes: Mistake[] = []
+  const questions = questionsOf(pages)
+  const places = new Map(questions.map((question, index) => [question.id, { question, index }]))
+  /** `before` is how many questions there are before it. */
+  const reviewCondition = (condition: Condition | undefined, path: string, before: number, block?: Block) => {
+    if (!condition) return
+    const say = (code: MistakeCode, detail?: string) =>
+      mistakes.push({ path: `${path}.showIf`, code, ...(detail !== undefined && { detail }) })
+    const source = places.get(condition.question)
+    const outcomes = source ? outcomesOf(source.question) : []
+    if (!source || outcomes.length === 0) return say('no-source', condition.question)
+    if (source.index >= before) return say('source-not-before', condition.question)
+    if (block && canComeBefore(block, questions[before]!, source.question))
+      return say('source-moves', condition.question)
+    if (condition.answers.length === 0) return say('no-answers')
+    const unknown = condition.answers.find((answer) => !outcomes.some(({ id }) => id === answer))
+    return unknown === undefined ? undefined : say('unknown-answer', unknown)
+  }
+  const reviewTarget = (target: string | undefined, path: string, index: number) => {
+    if (target === undefined) return
+    const place = placeOf(pages, target)
+    if (place > index) return
+    mistakes.push({ path, code: place < 0 ? 'no-target' : 'target-not-after', detail: target })
+  }
+
+  let before = 0
+  for (const [p, page] of pages.entries()) {
+    reviewCondition(page.showIf, `pages[${p}]`, before)
+    reviewTarget(page.goTo, `pages[${p}].goTo`, p)
+    const decider = deciderOf(page)
+    for (const [b, block] of page.blocks.entries()) {
+      reviewCondition(block.showIf, `pages[${p}].blocks[${b}]`, before)
+      for (const [q, question] of block.questions.entries()) {
+        const path = `pages[${p}].blocks[${b}].questions[${q}]`
+        reviewCondition(question.showIf, path, before, block)
+        // It would not be known which one of the two to obey.
+        if (isDecider(question) && question !== decider)
+          mistakes.push({ path: `${path}.goTo`, code: 'two-deciders', detail: decider!.id })
+        const outcomes = outcomesOf(question)
+        for (const [answer, target] of jumpsOf(question))
+          if (outcomes.some(({ id }) => id === answer)) reviewTarget(target, `${path}.goTo.${answer}`, p)
+          else mistakes.push({ path: `${path}.goTo.${answer}`, code: 'unknown-answer', detail: answer })
+        before += 1
+      }
+    }
+  }
+  // Without the right places it cannot be known.
+  return mistakes.length > 0 ? mistakes : unreachable(pages)
+}
+
+/** The pages where nobody arrives, whatever they answer. */
+function unreachable(pages: Page[]): Mistake[] {
+  const reached = new Set([0])
+  for (const [index, page] of pages.entries()) {
+    if (!reached.has(index)) continue
+    const decider = deciderOf(page)
+    const jumps = decider ? jumpsOf(decider) : new Map<string, string>()
+    for (const target of jumps.values()) reached.add(placeOf(pages, target))
+    const isDecided =
+      decider?.required === true &&
+      isAlwaysSeen(page, decider) &&
+      outcomesOf(decider).every(({ id }) => jumps.has(id))
+    if (!isDecided) reached.add(page.goTo === undefined ? index + 1 : placeOf(pages, page.goTo))
+    if (!questionsOf([page]).some((question) => isAlwaysSeen(page, question))) reached.add(index + 1)
+  }
+  return pages.flatMap((_, index) =>
+    reached.has(index) ? [] : [{ path: `pages[${index}]`, code: 'unreachable' as const }],
+  )
+}
+
+const isAlwaysSeen = (page: Page, question: Question) =>
+  !page.showIf &&
+  !question.showIf &&
+  !page.blocks.some(({ showIf, questions }) => showIf && questions.includes(question))
+
+/** In a block that is shuffled, whether somebody can see a question before the one that decides if it appears. */
+function canComeBefore({ shuffle, questions }: Block, question: Question, source: Question): boolean {
+  const place = questions.indexOf(source)
+  if (!shuffle || place < 0) return false
+  return !source.fixed || (!question.fixed && questions.slice(0, place).some(({ fixed }) => !fixed))
+}

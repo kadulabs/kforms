@@ -1,5 +1,13 @@
 import { Type } from 'typebox'
-import { type Choice, choiceLine, newOption, Option, readChoice, reviewOptions } from './options.ts'
+import {
+  type Choice,
+  choiceLine,
+  newOption,
+  Option,
+  readChoice,
+  reviewOptions,
+  toOutcome,
+} from './options.ts'
 import { defineType, greaterThan, type Problem, questionSchema } from './type.ts'
 
 export const choices = defineType({
@@ -40,4 +48,8 @@ export const choices = defineType({
     return { answer: options.flatMap(({ id }) => chosen.get(id) ?? []) }
   },
   lines: (answer, { options }) => answer.map((each) => choiceLine(each, options)),
+  outcomes: {
+    all: ({ options }) => options.map(toOutcome),
+    of: (answer) => answer.map(({ option }) => option),
+  },
 })

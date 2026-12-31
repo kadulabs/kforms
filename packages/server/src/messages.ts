@@ -1,5 +1,5 @@
 import { byChange } from '@kforms/api'
-import { type Answers, answerLines, type Form, type Page, questionsOf } from '@kforms/core'
+import { type Answers, answerLines, type Form, type Page, questionsOf, seenWith } from '@kforms/core'
 
 // What the server writes to people. What it writes in the terminal is next to what checks it.
 
@@ -98,7 +98,7 @@ export function copyOf(
       facts.join('\n'),
       `Para volver a leerla, entra en:\n${publicUrl}/sent/${number}`,
       'Esto es lo que has respondido:',
-      ...form.pages.flatMap((page) => [
+      ...seenWith(form, answers).pages.flatMap((page) => [
         ...(page.title.trim() ? [`— ${page.title.trim()} —`] : []),
         ...answersOf(page),
       ]),

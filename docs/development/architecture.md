@@ -197,6 +197,10 @@ a medias se guarda en el navegador con el identificador de la persona, para que 
 consulta que guarda la respuesta, así que quitar a alguien vale al momento. Kadu Forms no pregunta a Keycloak por los grupos: guarda los que llegan cada vez
 que alguien entra.
 
+**Condiciones y saltos (RF-LOG-05, 06 y 09).** `seenWith`, en `core`, recibe el formulario y lo respondido, y devuelve el formulario que ve esa persona. Sólo eso se
+comprueba, se revisa, se guarda y va en la copia por correo, así que lo demás no sabe nada de condiciones. `routeOf` dice por qué páginas va mientras responde, y hasta dónde se sabe.
+Cada tipo de pregunta declara con `outcomes` las respuestas de las que se puede depender.
+
 **Preguntas y opciones en orden aleatorio (RF-CUM-14 y RF-CAM-04).** Las ordena el navegador, con una función de `core` que da siempre el mismo orden con la misma semilla. La semilla se
 guarda en el navegador hasta que se envía, y no llega al servidor. Con tiempo máximo es el identificador de lo que se ha empezado, para que en otro navegador el orden
 sea el mismo.

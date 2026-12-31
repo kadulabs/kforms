@@ -17,8 +17,11 @@ export interface QuestionComparison {
   after: Question
   addedOptions: Option[]
   removedOptions: Option[]
-  /** `options` is what the ones that stay say, or their order; `rest`, everything that the others are not. */
-  different: ('label' | 'help' | 'required' | 'options' | 'rest')[]
+  /**
+   * `options` is what the ones that stay say, or their order; `branches`, when it appears and where it goes; `rest`, everything
+   * that the others are not.
+   */
+  different: ('label' | 'help' | 'required' | 'options' | 'branches' | 'rest')[]
 }
 
 export function compareForms(before: Form, after: Form): FormComparison {
@@ -54,18 +57,22 @@ function compareQuestions(before: Question, after: Question): QuestionComparison
         options.kept.map(([option]) => option),
         optionsOf(after).filter((option) => !options.added.includes(option)),
       ),
+      branches: !isSame(branchesOf(before), branchesOf(after)),
       rest: !isSame(restOf(before), restOf(after)),
     }),
   }
 }
 
 const optionsOf = (question: Question): Option[] => ('options' in question ? question.options : [])
+const branchesOf = (question: Question) => [question.showIf ?? null, 'goTo' in question && question.goTo]
 const restOf = (question: Question) => ({
   ...question,
   label: '',
   help: undefined,
   required: undefined,
   options: undefined,
+  showIf: undefined,
+  goTo: undefined,
 })
 
 const partsOf = ({ pages }: Form) =>

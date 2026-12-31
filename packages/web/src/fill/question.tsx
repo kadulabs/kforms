@@ -21,13 +21,17 @@ interface Props {
   onLeave: () => void
   /** The voice is saying it. */
   isAloud?: boolean
+  /** It has just appeared. */
+  isNew?: boolean
+  /** Without anything at its side. */
+  hasOwnLine?: boolean
   /** Only to see it, in the editor. */
   isSample?: boolean
 }
 
 /** A question with its field, its help and its error. */
 export function QuestionField(props: Props) {
-  const { question, value, problem, onChange, onLeave, isAloud, isSample = false } = props
+  const { question, value, problem, onChange, onLeave, isAloud, isNew, hasOwnLine, isSample = false } = props
   const id = fieldId(question)
   const { width, options, isHelpBeside } = shapeOf(question)
   const scale = scaleOf(question)
@@ -43,6 +47,8 @@ export function QuestionField(props: Props) {
     isClearable(question) && 'question--clearable',
     problem && 'question--error',
     isAloud && 'question--aloud',
+    isNew && 'question--new',
+    hasOwnLine && 'question--line',
     // Then it is not the option what is wrong.
     isWhichWrong(props) && 'question--which-error',
   ]

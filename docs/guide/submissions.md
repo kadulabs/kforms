@@ -1,7 +1,8 @@
 # Las respuestas
 
 En **Mis formularios**, pulsa **Ver respuestas**. Hay una fila por cada respuesta, con las más recientes primero, y una columna por cada
-pregunta. Una escala por filas tiene una columna por cada fila.
+pregunta. Una escala por filas tiene una columna por cada fila. Un hueco vacío es una pregunta sin responder, o que a esa persona [no le ha
+aparecido](branching.md).
 
 ![Las respuestas de un formulario, en una tabla, con el buscador y el botón Descargar encima](../images/submissions.png)
 

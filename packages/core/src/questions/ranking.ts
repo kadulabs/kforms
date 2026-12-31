@@ -1,6 +1,7 @@
 import { Type } from 'typebox'
+import { Id } from './id.ts'
 import { newOption, reviewOptions } from './options.ts'
-import { defineType, Id, Label, questionSchema } from './type.ts'
+import { defineType, Label, questionSchema } from './type.ts'
 
 const Ranked = Type.Object(
   { id: Id, label: Label, description: Type.Optional(Label) },

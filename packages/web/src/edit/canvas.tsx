@@ -3,11 +3,13 @@ import { QuestionField } from '../fill/question.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { AddMenu, QuestionTypes } from './add-menu.tsx'
+import { When } from './condition.tsx'
 import { useEditor } from './context.ts'
 import { pageOf } from './history.ts'
 import { ids } from './ids.ts'
 import { ItemBar } from './item-bar.tsx'
 import { nameOf, nameOfPage, untitled } from './names.ts'
+import { PageEnd } from './routes.tsx'
 
 const text = messages.edit
 
@@ -31,6 +33,7 @@ export function Canvas() {
             {messages.fill.requiredNote}
           </p>
         </div>
+        <When part={page} />
         {page.description && <p className="page__description">{page.description}</p>}
         <Pick id={page.id} name={`${text.page}: ${nameOfPage(page)}`} />
       </div>
@@ -41,6 +44,7 @@ export function Canvas() {
         <Icon name="plus" />
         {text.addBlock}
       </button>
+      <PageEnd page={page} />
     </section>
   )
 }
@@ -61,12 +65,15 @@ function Pick({ id, name }: { id: string; name: string }) {
 }
 
 function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
-  const { addQuestion } = useEditor()
+  const { problems, addQuestion } = useEditor()
   const { id, title, description, shuffle, questions } = block
   const name = nameOf({ kind: 'block', part: block })
   const last = questions.length - 1
   return (
-    <section className="block" aria-labelledby={`title-${id}`}>
+    <section
+      className={`block${block.showIf || problems.has(id) ? ' block--when' : ''}`}
+      aria-labelledby={`title-${id}`}
+    >
       <div className="pickable">
         <h3 className={`block__title ${untitled(title)}`} id={`title-${id}`}>
           {name}
@@ -77,6 +84,7 @@ function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
             {text.shuffled}
           </p>
         )}
+        <When part={block} />
         {description && <p className="block__description">{description}</p>}
         <Pick id={id} name={`${text.block}: ${name}`} />
       </div>
@@ -105,15 +113,21 @@ function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
 }
 
 function QuestionPart({ question, isLast }: { question: Question; isLast: boolean }) {
-  const { state, addQuestion } = useEditor()
+  const { state, problems, addQuestion } = useEditor()
   const { id, type } = question
   const { form } = state
   const isSelected = state.selected === id
   const named = withNames(question)
   const name = nameOf({ kind: 'question', part: question })
-  const classes = ['slot', isSelected && 'slot--chosen', untitled(question.label) && 'slot--untitled']
+  const classes = [
+    'slot',
+    isSelected && 'slot--chosen',
+    untitled(question.label) && 'slot--untitled',
+    (question.showIf || problems.has(id)) && 'slot--when',
+  ]
   return (
     <div className={classes.filter(Boolean).join(' ')}>
+      <When part={question} />
       <QuestionField
         question={form.numbered ? withNumber(named, questionsOf(form.pages).indexOf(question) + 1) : named}
         value={undefined}

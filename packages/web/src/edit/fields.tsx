@@ -271,6 +271,7 @@ export const PickProperty = <Name extends string>({
 
 interface PlaceProps extends Common {
   className?: string
+  problem?: string | undefined
   value: string
   onChange: (value: string) => void
   /** `<option>` and `<optgroup>`. */

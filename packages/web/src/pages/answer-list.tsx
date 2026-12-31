@@ -7,15 +7,16 @@ import {
   type Question,
   questionsOf,
   scaleOf,
+  seenWith,
 } from '@kforms/core'
 import { endsText } from '../fill/ends.ts'
 import { chosenIn, type Matrix } from '../fill/written.ts'
 import { messages } from '../messages.ts'
 
-/** All the answers of a form, with a block for each page. */
+/** All the answers of a form, with a block for each page. What did not appear is not here either. */
 export function AnswerPages({ form, answers, level = 3 }: AnswerPagesProps) {
   const Heading = `h${level}` as const
-  return form.pages.map((page) => (
+  return seenWith(form, answers).pages.map((page) => (
     <section key={page.id} className="block" aria-labelledby={`page-${page.id}`}>
       <Heading className="block__title" id={`page-${page.id}`}>
         {page.title.trim() || messages.fill.questions}
@@ -26,7 +27,7 @@ export function AnswerPages({ form, answers, level = 3 }: AnswerPagesProps) {
 }
 
 interface AnswerPagesProps {
-  form: Pick<Form, 'pages'>
+  form: Form
   answers: Answers
   /** Of its headings. */
   level?: 2 | 3

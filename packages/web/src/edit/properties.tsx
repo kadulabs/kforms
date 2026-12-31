@@ -13,10 +13,12 @@ import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { Icon, type IconName } from '../pages/parts.tsx'
 import { useEditor } from './context.ts'
+import { ConditionProperty } from './condition.tsx'
 import { CheckProperty, FinishedProperty, SelectProperty, TextProperty } from './fields.tsx'
 import { ids } from './ids.ts'
 import { nameOf, nameOfPage } from './names.ts'
 import { hasLimits, OwnProperties } from './question-properties.tsx'
+import { EndProperty, OutcomesProperty } from './routes.tsx'
 
 const text = messages.edit.properties
 const types = messages.edit.types
@@ -75,7 +77,7 @@ function PartProperties({ found }: { found: Found }) {
     case 'block':
       return <BlockProperties block={found.part} page={found.page} />
     case 'question':
-      return <QuestionProperties question={found.part} block={found.block} />
+      return <QuestionProperties question={found.part} block={found.block} page={found.page} />
   }
 }
 
@@ -183,6 +185,8 @@ function PageProperties({ page, total }: { page: Page; total: number }) {
         onChange={(title) => write(page.id, { title }, 'title')}
       />
       <Description part={page} help={text.page.descriptionHelp} />
+      <EndProperty page={page} />
+      {total > 1 && <ConditionProperty part={page} />}
     </>
   )
 }
@@ -220,6 +224,7 @@ function BlockProperties({ block, page }: { block: Block; page: Page }) {
         isChecked={block.shuffle ?? false}
         onChange={(isShuffled) => write(block.id, { shuffle: isShuffled || undefined })}
       />
+      <ConditionProperty part={block} />
       {pages.length > 1 && (
         <SelectProperty
           id="where"
@@ -238,7 +243,13 @@ function BlockProperties({ block, page }: { block: Block; page: Page }) {
   )
 }
 
-function QuestionProperties({ question, block }: { question: Question; block: Block }) {
+interface QuestionPropertiesProps {
+  question: Question
+  block: Block
+  page: Page
+}
+
+function QuestionProperties({ question, block, page: ownPage }: QuestionPropertiesProps) {
   const { state, write, moveInside } = useEditor()
   const { pages } = state.form
   const { id } = question
@@ -282,6 +293,8 @@ function QuestionProperties({ question, block }: { question: Question; block: Bl
           onChange={(message) => write(id, { message: message || undefined }, 'message')}
         />
       )}
+      <OutcomesProperty question={question} page={ownPage} />
+      <ConditionProperty part={question} />
       {pages.flatMap(({ blocks }) => blocks).length > 1 && (
         <SelectProperty
           id="where"

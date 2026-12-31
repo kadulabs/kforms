@@ -1,6 +1,7 @@
-import type { Block, Form, Page } from './form.ts'
+import { jumpsOf, outcomesOf } from './branching.ts'
+import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import type { Question } from './questions/index.ts'
-import { newId } from './questions/new-id.ts'
+import { newId } from './questions/id.ts'
 
 // How a form is changed. Each function returns another one, and the one that there was stays as it is: to undo is to go back
 // to it.
@@ -42,8 +43,41 @@ export type FormChanges = Omit<Changes<Form>, 'schemaVersion' | 'pages'>
 
 export const changeForm = (form: Form, changes: FormChanges): Form => withChanges(form, changes)
 
-export const change = (form: Form, id: string, changes: PartChanges): Form =>
-  inItsList(form, id, (list, index) => list.with(index, withChanges(list[index]!, changes)))
+export function change(form: Form, id: string, changes: PartChanges): Form {
+  const next = inItsList(form, id, (list, index) => list.with(index, withChanges(list[index]!, changes)))
+  const question = questionsOf(next.pages).find((each) => each.id === id)
+  const before = questionsOf(form.pages).find((each) => each.id === id)
+  if (!question || !before) return next
+  const answers = new Set(outcomesOf(question).map((outcome) => outcome.id))
+  const gone = outcomesOf(before).filter((outcome) => !answers.has(outcome.id))
+  return gone.length > 0 ? withoutAnswers(next, id, new Set(gone.map((outcome) => outcome.id))) : next
+}
+
+/** An answer that goes away takes its jump with it, and nothing appears with it any more. */
+function withoutAnswers(form: Form, id: string, gone: Set<string>): Form {
+  const without = <Each extends Part>(part: Each): Each =>
+    part.showIf?.question === id
+      ? {
+          ...part,
+          showIf: { ...part.showIf, answers: part.showIf.answers.filter((each) => !gone.has(each)) },
+        }
+      : part
+  const ofQuestion = (question: Question): Question => {
+    if (question.id !== id) return without(question)
+    const goTo = [...jumpsOf(question)].filter(([answer]) => !gone.has(answer))
+    return withChanges(question, { goTo: goTo.length > 0 ? Object.fromEntries(goTo) : undefined })
+  }
+  return {
+    ...form,
+    pages: form.pages.map((page) => ({
+      ...without(page),
+      blocks: page.blocks.map((block) => ({
+        ...without(block),
+        questions: block.questions.map(ofQuestion),
+      })),
+    })),
+  }
+}
 
 const withChanges = <Each extends object>(each: Each, changes: object): Each =>
   Object.fromEntries(
@@ -68,13 +102,35 @@ export const addInside = (form: Form, id: string, part: Block | Question): Form 
 export const duplicate = (form: Form, id: string): Form =>
   inItsList(form, id, (list, index) => list.toSpliced(index + 1, 0, copyOf(list[index]!)))
 
-/** What it has inside too. The identifiers of the options only have to be different in their question. */
-function copyOf<Each extends Part>(part: Each): Each
+/**
+ * What it has inside too. The identifiers of the options only have to be different in their question. What depends on a
+ * question that is also copied depends on the copy.
+ */
 function copyOf(part: Part): Part {
-  if ('blocks' in part) return { ...part, id: newId('p'), blocks: part.blocks.map(copyOf) }
-  if ('questions' in part) return { ...part, id: newId('b'), questions: part.questions.map(copyOf) }
-  return { ...part, id: newId('q') }
+  const copies = new Map<string, string>()
+  const ofQuestion = (question: Question): Question => {
+    const id = newId('q')
+    copies.set(question.id, id)
+    return withCondition({ ...question, id })
+  }
+  const ofBlock = (block: Block): Block => ({
+    ...withCondition(block),
+    id: newId('b'),
+    questions: block.questions.map(ofQuestion),
+  })
+  const withCondition = <Each extends Part>(each: Each): Each => {
+    const { showIf } = each
+    const question = showIf && copies.get(showIf.question)
+    return question ? { ...each, showIf: { ...showIf, question } } : each
+  }
+  if ('blocks' in part) return { ...part, id: newId('p'), blocks: part.blocks.map(ofBlock) }
+  // In a page only one question decides where to go, and it is already there.
+  if ('questions' in part) return withoutJumps(ofBlock(part))
+  return withoutJump(ofQuestion(part))
 }
+
+const withoutJumps = (block: Block): Block => ({ ...block, questions: block.questions.map(withoutJump) })
+const withoutJump = (question: Question): Question => withChanges(question, { goTo: undefined })
 
 /** One place before or after, in the same list. */
 export const move = (form: Form, id: string, by: -1 | 1): Form =>

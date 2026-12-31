@@ -1,6 +1,8 @@
 import { type Static, type TSchema, Type } from 'typebox'
+import { showIf, Target } from './questions/branches.ts'
 import { type Question, questionTypes } from './questions/index.ts'
-import { Id, Label, LongText } from './questions/type.ts'
+import { Id } from './questions/id.ts'
+import { Label, LongText } from './questions/type.ts'
 
 /** The version of the format. When it changes, what is written with the previous ones is converted when it is read. */
 export const schemaVersion = 1
@@ -33,12 +35,15 @@ const formWith = <Question extends TSchema>(Question: Question) =>
             id: Id,
             title: Label,
             description: Type.Optional(LongText),
+            showIf,
+            goTo: Type.Optional(Target),
             blocks: Type.Array(
               Type.Object(
                 {
                   id: Id,
                   title: Type.Optional(Label),
                   description: Type.Optional(LongText),
+                  showIf,
                   /** Each person sees its questions in another order. */
                   shuffle: Type.Optional(Type.Boolean()),
                   questions: Type.Array(Question),

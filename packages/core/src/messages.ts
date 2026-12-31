@@ -62,6 +62,7 @@ const values: Record<string, string> = {
   schemaVersion: `${schemaVersion}`,
   min: 'una fecha, como 2027-03-15',
   max: 'una fecha, como 2027-03-15',
+  goTo: 'el identificador de una página, o «#end»',
 }
 
 const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> = {
@@ -85,6 +86,15 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'greater-than': (detail) => `es mayor que ${detail}.`,
   'more-than-options': () => 'es mayor que el número de opciones.',
   'too-many-options': (detail) => `el máximo es de ${detail}.`,
+  'no-source': (detail) => `«${detail}» no es una pregunta con respuestas para elegir.`,
+  'source-not-before': (detail) => `«${detail}» no va antes.`,
+  'source-moves': (detail) => `«${detail}» puede salir después, porque su bloque cambia de orden.`,
+  'no-answers': () => 'falta decir con qué respuestas.',
+  'unknown-answer': (detail) => `«${detail}» no es una respuesta de esa pregunta.`,
+  'no-target': (detail) => `no hay ninguna página «${detail}».`,
+  'target-not-after': (detail) => `la página «${detail}» no va después.`,
+  'two-deciders': (detail) => `en su página ya decide «${detail}» a dónde se va.`,
+  unreachable: () => 'nadie puede llegar a esta página.',
 }
 
 /** What is said to the person who writes the form. */

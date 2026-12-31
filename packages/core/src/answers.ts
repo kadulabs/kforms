@@ -1,3 +1,4 @@
+import { seenWith } from './branching.ts'
 import { type Form, type Page, questionsOf } from './form.ts'
 import { type Answer, type Question, typeOf } from './questions/index.ts'
 import type { Problem, ProblemCode } from './questions/type.ts'
@@ -52,11 +53,13 @@ export const cellsOf = (question: Question, answer: Answer): string[] =>
 export const checkPage = (page: Page, values: Record<string, unknown>): Checked =>
   check(questionsOf([page]), values)
 
-/** The whole form. The browser and the server use this one, and only what it returns is kept. */
+/**
+ * The whole form. The browser and the server use this one, and only what it returns is kept. What somebody with these answers
+ * does not see is not checked, and is left out.
+ */
 export function checkAnswers(form: Form, values: Record<string, unknown>): Checked {
-  const questions = questionsOf(form.pages)
-  const known = new Set(questions.map(({ id }) => id))
-  const { answers, problems } = check(questions, values)
+  const known = new Set(questionsOf(form.pages).map(({ id }) => id))
+  const { answers, problems } = check(questionsOf(seenWith(form, values).pages), values)
   return {
     answers,
     problems: Object.keys(values).every((id) => known.has(id))

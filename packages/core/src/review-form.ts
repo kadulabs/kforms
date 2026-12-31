@@ -2,6 +2,7 @@ import type { Form } from './form.ts'
 import { questionsOf } from './form.ts'
 import { typeOf } from './questions/index.ts'
 import type { Mistake } from './questions/type.ts'
+import { reviewBranches } from './review-branches.ts'
 
 /** Everything that does not let anybody answer the form. A form that is published has nothing here. */
 export function reviewForm(form: Form): Mistake[] {
@@ -24,7 +25,7 @@ export function reviewForm(form: Form): Mistake[] {
           mistakes.push({ ...mistake, path: `${path}.${mistake.path}` })
       }
   }
-  return mistakes
+  return [...mistakes, ...reviewBranches(form)]
 }
 
 const needsText = (path: string, value: string): Mistake[] =>

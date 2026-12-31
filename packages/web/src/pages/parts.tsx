@@ -169,6 +169,22 @@ const drawings = {
   listen: 'M3.5 8v4H6l4 3.25V4.75L6 8zM13 7.75c1 1.3 1 3.2 0 4.5M15.25 5.5c2.25 2.6 2.25 6.4 0 9',
   stop: <rect className="icon__fill" x="5" y="5" width="10" height="10" rx="1" />,
   move: 'M10 3.5v13M6.5 7 10 3.5 13.5 7M6.5 13l3.5 3.5 3.5-3.5',
+  /** Only with an answer. */
+  when: (
+    <>
+      <path d="M6.75 10h1.5c3 0 2.5-4.5 5-4.5M8.25 10c3 0 2.5 4.5 5 4.5" />
+      <circle className="icon__fill" cx="4.75" cy="10" r="2" />
+      <circle className="icon__fill" cx="15.25" cy="5.5" r="2" />
+      <circle cx="15.25" cy="14.5" r="1.5" />
+    </>
+  ),
+  /** To a page that is not the next one. */
+  jump: (
+    <>
+      <path d="M3.5 11.5a6 6 0 0 1 11.5-1.75M15.5 5.5V10H11" />
+      <circle className="icon__fill" cx="9.25" cy="14" r="1.75" />
+    </>
+  ),
   print: 'M6.5 8V4h7v4M6.5 13.5H4V8h12v5.5h-2.5M6.5 11.5h7V16h-7z',
 }
 

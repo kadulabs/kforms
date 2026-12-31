@@ -1,3 +1,8 @@
+/** «A, B y C». */
+const list = new Intl.ListFormat('es')
+/** «A, B o C». */
+const alternatives = new Intl.ListFormat('es', { type: 'disjunction' })
+
 /** The text that people read. It is never written inside the components. */
 export const messages = {
   loading: 'Cargando…',
@@ -27,10 +32,24 @@ export const messages = {
   },
   fill: {
     step: (step: number, total: number) => `Paso ${step} de ${total}`,
+    /** While what comes after depends on what is answered. */
+    stepSoFar: (step: number) => `Paso ${step}`,
+    unknownStep: 'Depende de lo que respondas',
     steps: 'Pasos del formulario',
     done: 'completo',
     questions: 'Preguntas',
     total: (total: number) => (total === 1 ? 'Una pregunta' : `${total} preguntas`),
+    /** Not everybody sees all of them. */
+    atMost: (total: number) => `Hasta ${total} preguntas`,
+    /** What appears with an answer. */
+    arrivals: {
+      block: (title: string | undefined, questions: number) =>
+        `Aparece un bloque más${title ? `: ${title}` : ''}, con ${questions === 1 ? 'una pregunta' : `${questions} preguntas`}.`,
+      questions: (labels: string[]) =>
+        labels.length === 1
+          ? `Aparece una pregunta más: ${labels[0]}`
+          : `Aparecen ${labels.length} preguntas más: ${list.format(labels)}`,
+    },
     required: 'obligatoria',
     requiredNote: 'son obligatorias.',
     requiredNoteStart: 'Las preguntas con',
@@ -147,6 +166,8 @@ export const messages = {
     changeNote: 'Todavía no se ha cambiado nada.',
     change: 'Cambiar',
     changeWhat: (page: string) => `Cambiar «${page}»`,
+    short: 'Con lo que has respondido no hace falta más.',
+    shortDetail: 'Las demás páginas ni se rellenan ni se envían.',
   },
   /** To change what was sent. */
   change: {
@@ -497,8 +518,20 @@ export const messages = {
       page: (title: string) => `Página «${title}»`,
       pageNumber: (number: number) => `Página ${number}`,
       inPage: (page: string, question: string) => `${page}, «${question}»`,
+      block: (title: string) => `bloque «${title}»`,
       ofForm: { title: 'No tiene título', empty: 'No tiene ninguna pregunta' },
       ofPage: { title: 'Le falta el título', empty: 'No tiene ninguna pregunta' },
+      ofBranches: {
+        'no-source': 'Depende de una pregunta que ya no existe',
+        'source-not-before': 'Depende de una pregunta que está después',
+        'source-moves': 'Depende de una pregunta que cambia de sitio',
+        'no-answers': 'No dice con qué respuestas aparece',
+        'unknown-answer': 'Depende de una respuesta que ya no existe',
+        'no-target': 'Va a una página que ya no existe',
+        'target-not-after': 'Va a una página que está antes',
+        'two-deciders': 'En su página ya hay otra pregunta que decide a dónde se va',
+        unreachable: 'Nadie puede llegar a esta página',
+      },
       ofQuestion: {
         'no-text': 'Le falta el texto',
         'greater-than': 'El mínimo es mayor que el máximo',
@@ -529,6 +562,7 @@ export const messages = {
       notRequired: 'ya no es obligatoria',
       help: 'cambia su ayuda',
       rest: 'cambia lo que se puede responder',
+      branches: 'cambia cuándo aparece o a dónde lleva',
       options: {
         added: (total: number, first: string) =>
           total === 1 ? `tiene una opción más, «${first}»` : `tiene ${total} opciones más`,
@@ -538,7 +572,7 @@ export const messages = {
       },
       outside: {
         card: 'Los datos del formulario',
-        parts: 'Los títulos, los textos o el orden aleatorio de sus páginas y bloques',
+        parts: 'Los títulos, los textos, el orden o cuándo aparecen sus páginas y bloques',
         order: 'El orden de las preguntas',
       },
       kept: (submissions: number) =>
@@ -760,6 +794,43 @@ export const messages = {
       question: 'Pregunta sin texto',
       option: 'Opción sin texto',
       row: 'Fila sin texto',
+    },
+    /** What only appears with an answer, and where each page goes. */
+    branches: {
+      onlyIf: 'Sólo si',
+      is: 'es',
+      has: 'incluye',
+      either: (answers: string[]) => alternatives.format(answers),
+      fromTo: (first: string, last: string) => `de ${first} a ${last}`,
+      condition: 'Aparece sólo si…',
+      noSources: 'Antes no hay ninguna pregunta con respuestas para elegir',
+      source: 'La pregunta',
+      chooseSource: 'Elige una pregunta',
+      sourceGone: 'La que había ya no existe, o está después. Elige otra, o quita la marca.',
+      halfDone: 'Falta decir con qué respuestas aparece',
+      answers: 'tiene una de estas respuestas',
+      conditionHelp: 'Si no aparece, no se pregunta ni se envía.',
+      end: 'Terminar',
+      noPage: 'Una página que ya no existe',
+      whenEnds: 'Al acabar, ir a',
+      nextPage: 'La página siguiente',
+      endHelp: 'Terminar lleva a revisar y enviar.',
+      endDepends: 'Al acabar, según',
+      endGoes: 'Al acabar, va a',
+      endDiffers: 'Al acabar no siempre va a la siguiente',
+      otherwise: 'Lo demás',
+      except: 'Salvo según',
+      outcomes: 'Según la respuesta',
+      changes: 'Cambia algo',
+      changesNothing: 'Siempre igual',
+      withAnswer: 'Con esta respuesta',
+      atTheEnd: 'Al acabar la página',
+      atTheEndWith: (answer: string) => `Al acabar la página, con «${answer}»`,
+      goOn: 'Seguir',
+      appears: (total: number) => (total === 1 ? 'Aparece' : 'Aparecen'),
+      and: ' y ',
+      outcomesHelp: 'Para que algo aparezca con una respuesta, elígelo y marca «Aparece sólo si…».',
+      otherDecides: 'A dónde se va al acabar esta página lo decide',
     },
     bar: {
       what: (name: string) => `Qué hacer con «${name}»`,
