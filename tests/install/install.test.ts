@@ -1,11 +1,21 @@
 import { type SpawnSyncReturns, spawnSync } from 'node:child_process'
-import { appendFileSync, copyFileSync, mkdtempSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import {
+  appendFileSync,
+  copyFileSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 
 const version = '0.0.0-test'
 const url = 'http://localhost:18080'
+/** Kadu Forms, for Keycloak. */
+const client = '00000000-0000-4000-8000-000000000000'
 const directory = mkdtempSync(join(tmpdir(), 'kforms-'))
 
 type Result = SpawnSyncReturns<string>
@@ -81,7 +91,8 @@ beforeAll(() => {
   copyFileSync('kforms', join(directory, 'kforms'))
 })
 afterAll(() => {
-  if (files().includes('compose.yaml')) kforms(['uninstall', '--data'], 'sí\n')
+  if (files().includes('compose.yaml')) expectOk(kforms(['uninstall', '--data'], 'sí\n'))
+  rmSync(directory, { recursive: true })
 })
 
 describe('before installing', () => {
@@ -201,6 +212,11 @@ describe('installed', () => {
     expect(await institution()).toBe("Universitat d'Exemple")
     expect(await signInPage()).toContain('Universitat d&#39;Exemple')
     expect(read('.env')).toBe(before.replace('Universidad de Ejemplo', "Universitat d'Exemple"))
+    // Who may create forms is still known.
+    const { stdout } = inKeycloak(`get clients/${client}/protocol-mappers/models`)
+    expect(JSON.parse(stdout)).toMatchObject([
+      { config: { 'claim.name': 'groups', 'id.token.claim': 'true' } },
+    ])
   })
 
   test('a wrong value changes nothing, and what runs goes on', async () => {
@@ -220,6 +236,7 @@ describe('installed', () => {
     copyFileSync('kforms', join(other, 'kforms'))
     expectRefused(run('./kforms', ['install', 'DEPLOYMENT=trial'], '', other), directory)
     expect(readdirSync(other)).toEqual(['kforms'])
+    rmSync(other, { recursive: true })
   })
 
   test('stopped, and removed without its data, it starts again as it was', async () => {

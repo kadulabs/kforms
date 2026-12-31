@@ -19,7 +19,8 @@ export interface Email {
   send: (message: Message) => Promise<void>
 }
 
-const implicitTls = 465
+const tlsPort = 465
+const startTlsPort = 587
 const seconds = 1000
 
 /** It connects when there is something to send. `name` is who sends it, for who reads it. */
@@ -28,9 +29,9 @@ export function connectEmail({ server, from, user, password }: EmailOptions, nam
   const transport = createTransport({
     host,
     port: Number(port),
-    secure: Number(port) === implicitTls,
-    // Without a password, only if the server offers it.
-    requireTLS: Boolean(password),
+    secure: Number(port) === tlsPort,
+    // In another port and without a password, only if the server offers it.
+    requireTLS: Number(port) === startTlsPort || Boolean(password),
     ...(user && password && { auth: { user, pass: password } }),
     // Less than what `notices` waits to try it again.
     dnsTimeout: 5 * seconds,
