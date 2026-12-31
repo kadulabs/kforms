@@ -16,8 +16,10 @@ import { Icon, type IconName } from '../pages/parts.tsx'
 import { useEditor } from './context.ts'
 import { ConditionProperty } from './condition.tsx'
 import { CheckProperty, FinishedProperty, SelectProperty, TextProperty } from './fields.tsx'
-import { theLook } from './history.ts'
+import { languageOf, theLanguages, theLook } from './history.ts'
 import { ids } from './ids.ts'
+import { titleOfLanguage } from './language-names.ts'
+import { LanguageProperties, LanguagesProperties } from './language-properties.tsx'
 import { LookProperties } from './look-properties.tsx'
 import { MediaProperties } from './media-properties.tsx'
 import { nameOf, nameOfPage } from './names.ts'
@@ -36,10 +38,8 @@ export function Properties({ onChangeAddress }: { onChangeAddress: ChangeAddress
   const { state } = useEditor()
   const { form, selected } = state
   const found = selected === undefined ? undefined : findPart(form, selected)
-  const isLook = selected === theLook
-  const { icon, title } = isLook
-    ? ({ icon: 'look', title: messages.edit.look.title } as const)
-    : headingOf(found)
+  const language = languageOf(selected)
+  const { icon, title } = found ? headingOfPart(found) : headingOfPlace(selected)
   return (
     // Another one for each thing, that starts at the top: what is half written in a field is not of the next thing.
     <section
@@ -56,8 +56,12 @@ export function Properties({ onChangeAddress }: { onChangeAddress: ChangeAddress
       <div className="props">
         {found ? (
           <PartProperties found={found} />
-        ) : isLook ? (
+        ) : selected === theLook ? (
           <LookProperties />
+        ) : selected === theLanguages ? (
+          <LanguagesProperties />
+        ) : language ? (
+          <LanguageProperties language={language} />
         ) : (
           <FormProperties form={form} onChangeAddress={onChangeAddress} />
         )}
@@ -73,8 +77,18 @@ export function Properties({ onChangeAddress }: { onChangeAddress: ChangeAddress
   )
 }
 
-const headingOf = (found: Found | undefined): { icon: IconName; title: string } => {
-  if (!found) return { icon: 'form', title: messages.edit.formData }
+interface Heading {
+  icon: IconName
+  title: string
+}
+const headingOfPlace = (place: string | undefined): Heading => {
+  const { formData, look, languages } = messages.edit
+  const language = languageOf(place)
+  if (language) return { icon: 'languages', title: titleOfLanguage(language) }
+  if (place === theLanguages) return { icon: 'languages', title: languages.title }
+  return place === theLook ? { icon: 'look', title: look.title } : { icon: 'form', title: formData }
+}
+const headingOfPart = (found: Found): Heading => {
   if (found.kind === 'question') return { icon: found.part.type, title: types[found.part.type].title }
   return { icon: found.kind === 'page' ? 'form' : 'block', title: messages.edit[found.kind] }
 }

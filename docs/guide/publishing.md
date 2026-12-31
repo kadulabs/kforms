@@ -21,6 +21,9 @@ Con **Ordenador** y **Móvil** ves cómo queda en cada uno. Mucha gente responde
 
 La dirección es la misma siempre, aunque publiques el formulario más veces.
 
+Si está [en varios idiomas](editor.md#traducirlo-a-otros-idiomas), con esa dirección cada persona lo ve en el de su navegador. Para que se abra en uno concreto, por ejemplo en un correo escrito en inglés,
+añade al final `?lang=en`. Si a un idioma le falta algo, la página de publicar te lo dice, pero puedes publicar igual.
+
 En la misma página, a la derecha, pone quién va a poder responder, si el formulario sale en la página de inicio y si se avisa a alguien por correo
 de cada respuesta. Lo primero se cambia en [Ajustes](settings.md), y los avisos, en [Personas](submissions.md#recibir-un-aviso-cuando-lleguen).
 

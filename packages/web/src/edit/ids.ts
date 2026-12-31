@@ -10,6 +10,7 @@ export const ids = {
   imageText: 'image-alt',
   videoAddress: 'video-url',
   videoTitle: 'video-title',
+  translation: (key: string) => `translation-${key}`,
   end: 'end',
   jump: (answer: string) => `jump-${answer}`,
   row: (row: string) => `edited-row-${row}`,

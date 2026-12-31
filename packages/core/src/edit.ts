@@ -1,6 +1,7 @@
 import { jumpsOf, outcomesOf } from './branching.ts'
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import type { FormLook } from './look.ts'
+import { copyTranslations, idsIn, isOfPart, placesInside, removeTranslations } from './translate.ts'
 import type { Question } from './questions/index.ts'
 import { newId } from './questions/id.ts'
 
@@ -58,7 +59,12 @@ export function change(form: Form, id: string, changes: PartChanges): Form {
   if (!question || !before) return next
   const answers = new Set(outcomesOf(question).map((outcome) => outcome.id))
   const gone = outcomesOf(before).filter((outcome) => !answers.has(outcome.id))
-  return gone.length > 0 ? withoutAnswers(next, id, new Set(gone.map((outcome) => outcome.id))) : next
+  const places = placesInside(before).filter((place) => !placesInside(question).includes(place))
+  const kept =
+    places.length > 0
+      ? removeTranslations(next, (key) => places.some((place) => key.startsWith(place)))
+      : next
+  return gone.length > 0 ? withoutAnswers(kept, id, new Set(gone.map((outcome) => outcome.id))) : kept
 }
 
 /** An answer that goes away takes its jump with it, and nothing appears with it any more. */
@@ -107,23 +113,28 @@ export const addInside = (form: Form, id: string, part: Block | Question): Form 
   })
 
 /** The copy goes after it. */
-export const duplicate = (form: Form, id: string): Form =>
-  inItsList(form, id, (list, index) => list.toSpliced(index + 1, 0, copyOf(list[index]!)))
+export function duplicate(form: Form, id: string): Form {
+  const copies = new Map<string, string>()
+  const next = inItsList(form, id, (list, index) =>
+    list.toSpliced(index + 1, 0, copyOf(list[index]!, copies)),
+  )
+  return copyTranslations(next, copies)
+}
 
 /**
  * What it has inside too. The identifiers of the options only have to be different in their question. What depends on a
- * question that is also copied depends on the copy.
+ * question that is also copied depends on the copy. `copies` receives the identifier of the copy of each part.
  */
-function copyOf(part: Part): Part {
-  const copies = new Map<string, string>()
-  const ofQuestion = (question: Question): Question => {
-    const id = newId('q')
-    copies.set(question.id, id)
-    return withCondition({ ...question, id })
+function copyOf(part: Part, copies: Map<string, string>): Part {
+  const idOf = (kind: 'p' | 'b' | 'q', { id }: Part) => {
+    const copy = newId(kind)
+    copies.set(id, copy)
+    return copy
   }
+  const ofQuestion = (question: Question): Question => withCondition({ ...question, id: idOf('q', question) })
   const ofBlock = (block: Block): Block => ({
     ...withCondition(block),
-    id: newId('b'),
+    id: idOf('b', block),
     questions: block.questions.map(ofQuestion),
   })
   const withCondition = <Each extends Part>(each: Each): Each => {
@@ -131,7 +142,7 @@ function copyOf(part: Part): Part {
     const question = showIf && copies.get(showIf.question)
     return question ? { ...each, showIf: { ...showIf, question } } : each
   }
-  if ('blocks' in part) return { ...part, id: newId('p'), blocks: part.blocks.map(ofBlock) }
+  if ('blocks' in part) return { ...part, id: idOf('p', part), blocks: part.blocks.map(ofBlock) }
   // In a page only one question decides where to go, and it is already there.
   if ('questions' in part) return withoutJumps(ofBlock(part))
   return withoutJump(ofQuestion(part))
@@ -150,14 +161,18 @@ export const move = (form: Form, id: string, by: -1 | 1): Form =>
 /** To the end of another page, or of another block. */
 export function moveInside(form: Form, id: string, into: string): Form {
   const found = findPart(form, id)
-  return !found || found.kind === 'page' ? form : addInside(remove(form, id), into, found.part)
+  return !found || found.kind === 'page' ? form : addInside(without(form, id), into, found.part)
 }
 
 /** There is always a page. */
-export const remove = (form: Form, id: string): Form =>
-  form.pages.length === 1 && form.pages[0]!.id === id
+export function remove(form: Form, id: string): Form {
+  const found = findPart(form, id)
+  return !found || (found.kind === 'page' && found.total === 1)
     ? form
-    : inItsList(form, id, (list, index) => list.toSpliced(index, 1))
+    : removeTranslations(without(form, id), isOfPart(idsIn(found.part)))
+}
+const without = (form: Form, id: string): Form =>
+  inItsList(form, id, (list, index) => list.toSpliced(index, 1))
 
 /** Change the list where something is: the pages, the blocks of a page or the questions of a block. */
 function inItsList(form: Form, id: string, next: (list: Part[], index: number) => Part[]): Form {

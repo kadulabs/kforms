@@ -65,9 +65,25 @@ export { withNumber, withNumbers } from './numbers.ts'
 export { readForm, readFormFile } from './read-form.ts'
 export { reviewBranches } from './review-branches.ts'
 export { reviewForm } from './review-form.ts'
+export { diffOf, type Piece } from './diff.ts'
+export {
+  addLanguage,
+  confirmTranslation,
+  offerLanguage,
+  type PlacedText,
+  type Progress,
+  progressOf,
+  removeLanguage,
+  repeatedOf,
+  type Said,
+  stateOf,
+  textsByPage,
+  translate,
+  type TranslationState,
+} from './translate.ts'
 export { isShuffled, shuffled } from './shuffle.ts'
 export { isSlug, slugFrom } from './slug.ts'
-export { directionOf, languageFor, languageName, ownLanguageName } from './languages.ts'
+export { directionOf, languageFor, languageName, languagePattern, ownLanguageName } from './languages.ts'
 export {
   answeredIn,
   asOffered,

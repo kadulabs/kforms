@@ -2,11 +2,16 @@ import { findPart, type Form, type Page } from '@kforms/core'
 
 /** What is selected while the look of the form is chosen. It cannot be the identifier of a part. */
 export const theLook = '/look'
+/** The same, while its languages are seen, or one of them. */
+export const theLanguages = '/languages'
+export const placeOfLanguage = (language: string) => `${theLanguages}/${language}`
+export const languageOf = (place: string | undefined) =>
+  place?.startsWith(`${theLanguages}/`) ? place.slice(theLanguages.length + 1) : undefined
 
 /** What is seen in the editor at a moment. */
 interface Moment {
   form: Form
-  /** The identifier of a page, a block or a question, or `theLook`. Nothing for the data of the form. */
+  /** The identifier of a page, a block or a question, or one of the places of above. Nothing for the data of the form. */
   selected: string | undefined
 }
 
@@ -76,10 +81,15 @@ const at = ({ pageId }: Pick<Editing, 'pageId'>, { form, selected }: Moment) => 
   const found = selected === undefined ? undefined : findPart(form, selected)
   return {
     form,
-    selected: found || selected === theLook ? selected : undefined,
+    selected: found || isPlace(form, selected) ? selected : undefined,
     pageId: found?.page.id ?? pageId,
   }
 }
+
+const isPlace = ({ translations = {} }: Form, selected: string | undefined) =>
+  selected === theLook ||
+  selected === theLanguages ||
+  Object.keys(translations).some((language) => selected === placeOfLanguage(language))
 
 /** The page that is seen. */
 export const pageOf = ({ form, pageId }: Editing): Page =>

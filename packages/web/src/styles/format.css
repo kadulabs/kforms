@@ -22,6 +22,11 @@
 .rich > p + p {
   margin-block-start: 0;
 }
+/* What is written from the right. The library to write takes `dir` away, and gives each line the one of what it says. */
+.rich--rtl,
+.rich--rtl > * {
+  direction: rtl;
+}
 /* Without the caret in it, but with its bar or its box: it is still the one that is being written. */
 .rich-area:focus-within > .rich {
   border-color: var(--accent-line);

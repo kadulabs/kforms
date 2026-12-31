@@ -1,29 +1,37 @@
 import {
   addAfter,
   addInside,
+  addLanguage,
   change,
   changeForm,
   changeLook,
+  confirmTranslation,
   duplicate,
   findPart,
   type Form,
   type FormChanges,
+  type FormText,
+  languageName,
   type LookChanges,
   move,
   moveInside,
   newBlock,
   newPage,
   newQuestion,
+  offerLanguage,
   type Page,
   type Part,
   type PartChanges,
   type QuestionTypeName,
   remove,
+  removeLanguage,
+  type Said,
+  translate,
 } from '@kforms/core'
 import { useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { messages } from '../messages.ts'
 import { branchProblems } from './branches.ts'
-import { edit, startEditing } from './history.ts'
+import { edit, placeOfLanguage, startEditing, theLanguages } from './history.ts'
 import { ids } from './ids.ts'
 import { nameOf } from './names.ts'
 
@@ -68,7 +76,8 @@ export function useEditing(start: Form, to: Destination = {}) {
     select: (part: string | undefined) => dispatch({ type: 'select', part }),
     /** From another part of the editor, that then has what it says of this one. */
     show(part: string) {
-      focusNext.current = ids.pick(part)
+      // What is of the whole form has nothing that is pressed to choose it.
+      focusNext.current = part.startsWith('/') ? ids.form : ids.pick(part)
       dispatch({ type: 'select', part })
     },
     /** All of it at once, such as the one of another window. */
@@ -97,6 +106,35 @@ export function useEditing(start: Form, to: Destination = {}) {
         form: change(form, part, changes),
         field: field && `${part} ${field}`,
       }),
+    addLanguage(language: string) {
+      focusNext.current = ids.form
+      dispatch({
+        type: 'change',
+        form: addLanguage(form, language),
+        select: placeOfLanguage(language),
+      })
+      say(text.languages.added(languageName(language)))
+    },
+    removeLanguage(language: string) {
+      focusNext.current = ids.form
+      dispatch({ type: 'change', form: removeLanguage(form, language), select: theLanguages })
+      say(text.languages.removed(languageName(language)))
+    },
+    offerLanguage: (language: string, isOffered: boolean) =>
+      dispatch({ type: 'change', form: offerLanguage(form, language, isOffered) }),
+    /** With what is written in its field, that is undone as in any other. */
+    translate: (language: string, one: FormText, said: Said) =>
+      dispatch({
+        type: 'change',
+        form: translate(form, language, one, said),
+        field: `${language} ${one.key}`,
+      }),
+    confirmTranslation(language: string, one: FormText) {
+      focusNext.current = ids.translation(one.key)
+      dispatch({ type: 'change', form: confirmTranslation(form, language, one) })
+      say(text.languages.confirmed)
+    },
+    say,
     /** For something that takes a while to arrive: it is written in what there is then. */
     update: (next: (form: Form) => Form) => dispatch({ type: 'update', next }),
     addQuestion(type: QuestionTypeName, place: { after: string } | { inside: string }) {

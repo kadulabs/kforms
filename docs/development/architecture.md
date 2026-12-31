@@ -258,6 +258,9 @@ se ve al momento, sin esperar a que se guarde.
 3. El componente `InLanguage` pone el idioma y el sentido de la escritura en `<html>`. Lo que no está traducido lleva su propio `lang`, para que un lector de pantalla cambie de voz.
 4. Con la respuesta va el idioma en que se leía. Se guarda en su fila, y en él se escriben la copia por correo y la página de «Mis envíos».
 
+En el editor, cada traducción guarda lo que decía entonces el original. Si ahora dice otra cosa, el texto sale como antiguo, con las diferencias (`diffOf`, en `core`). Al duplicar una pregunta van con
+ella sus traducciones, y al eliminarla se quitan.
+
 Los mismos identificadores sirven para todos los idiomas: por eso una opción elegida en inglés cae en la misma columna que una elegida en castellano.
 
 **Una respuesta por persona (RF-CUM-05).** Lo primero que hace el envío es apuntar a la persona en `respondents`, donde sólo cabe una vez en cada formulario.

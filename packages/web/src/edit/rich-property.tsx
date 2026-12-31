@@ -22,6 +22,10 @@ interface FieldProps {
   onChange: (written: Written) => void
   /** How many lines are seen when it is blank. */
   rows?: number
+  /** An option that does have a line for its bar, over it. */
+  hasRoom?: boolean
+  /** If it is not the one of the page. */
+  lang?: string
   className?: string
   placeholder?: string
   onEnter?: () => void
@@ -45,6 +49,7 @@ export function RichField(props: FieldProps) {
     value = '',
     marks,
     rows = 1,
+    hasRoom = kind !== 'option',
     className = '',
     placeholder,
     onChange,
@@ -65,7 +70,7 @@ export function RichField(props: FieldProps) {
   const bar = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState<BoxName>()
   const [isAsked, setIsAsked] = useState(false)
-  const hasBar = kind !== 'option' || isAsked
+  const hasBar = hasRoom || isAsked
   const goToText = () => {
     setBox(undefined)
     editor.focus()
@@ -78,7 +83,7 @@ export function RichField(props: FieldProps) {
   const Opened = box && boxes[box]
   return (
     <div
-      className={`rich-area${kind === 'option' ? ' rich-area--option' : ''}`}
+      className={`rich-area${hasRoom ? '' : ' rich-area--option'}`}
       role="presentation"
       onBlur={({ currentTarget, relatedTarget }) => {
         // Also if it is only the window that loses it: then it still is where it was.
@@ -94,7 +99,7 @@ export function RichField(props: FieldProps) {
         event.preventDefault()
       }}
     >
-      {kind === 'option' && (
+      {!hasRoom && (
         <button
           type="button"
           className="icon-button format-open"

@@ -22,7 +22,7 @@ El formulario nace como **borrador**: sólo lo ves tú, hasta que [lo publicas](
 
 | Dónde | Qué hay |
 |---|---|
-| A la izquierda | Los datos del formulario, su aspecto y sus partes: las páginas y, dentro de cada una, sus bloques |
+| A la izquierda | Los datos del formulario, su aspecto, sus idiomas y sus partes: las páginas y, dentro de cada una, sus bloques |
 | En el centro | La página que has elegido, como la verá quien responda |
 | A la derecha | Las propiedades de lo que está elegido |
 
@@ -252,6 +252,34 @@ El aspecto se publica como lo demás: lo que cambies no se ve hasta que vuelves 
 
 > [!NOTE]
 > Quien responde puede cambiar el fondo y el tamaño de la letra con las [ayudas de lectura](answering.md#leerlo-mejor). Si lo hace, se ve como esa persona ha elegido, y no con tu tema.
+
+## Traducirlo a otros idiomas
+
+Con un solo formulario puede responder gente que habla idiomas distintos. Cada persona [lo lee en el suyo](answering.md#leerlo-en-otro-idioma), y todas las respuestas llegan a la misma tabla.
+
+1. Pulsa **Idiomas**, a la izquierda, y **Añadir idioma**.
+2. Escribe cada texto a la derecha de su original. Las traducciones las pones tú: Kadu Forms no traduce nada ni envía los textos a ningún sitio.
+3. Marca **Ofrecerlo a quien responde**. Compruébalo en **Vista previa**, donde se puede cambiar de idioma, y vuelve a [publicar](publishing.md).
+
+![El editor en «Idiomas»: cada texto del formulario en castellano y, a su derecha, su traducción al inglés. El resumen está sin traducir, y en la descripción pone que el original cambió](../images/translate.png)
+
+**Los textos que se repiten,** como «De acuerdo» en diez preguntas, se traducen una vez: al salir del campo se ponen en los demás. Si en uno tiene que decir otra cosa, pulsa **Sólo aquí**.
+
+**Si cambias el original después,** su traducción sigue ahí, y pone **El original cambió**, con lo que es nuevo y lo que ya no está. Corrígela o, si te vale como está, pulsa **Sigue valiendo**.
+
+**Lo que falta por hacer** se ve pulsando **Sin traducir** o **Antiguos**, arriba. A la izquierda, junto a cada idioma, pone cuántos textos quedan. No hace falta terminarlo para publicar: lo que no esté
+traducido se ve en el idioma original.
+
+| Idioma | Los botones y los mensajes, como «Siguiente» o «Falta la respuesta» |
+|---|---|
+| Castellano, catalán, euskera, gallego e inglés | También salen en ese idioma |
+| Valenciano | Salen en catalán |
+| Cualquier otro | Salen en el idioma original del formulario |
+
+**El idioma original** es en el que escribes el formulario. Si no es el castellano, elígelo en **Idiomas**, a la derecha: los botones y los mensajes salen en él.
+
+> [!NOTE]
+> Los mensajes que escribes en [Ajustes](settings.md), como el de después de enviar, de momento sólo están en un idioma.
 
 ## Se guarda solo
 

@@ -6,16 +6,24 @@ interface Props {
   label: string
   /** The name for who does not see what is around, if it needs to say more. */
   longLabel?: string
+  className?: string
   /** It keeps the focus: with `disabled`, who uses the keyboard would lose its place at the last step. */
   isDisabled?: boolean
   onPress: () => void
 }
 
 /** A button with only a drawing. */
-export const IconButton = ({ icon, label, longLabel = label, isDisabled = false, onPress }: Props) => (
+export const IconButton = ({
+  icon,
+  label,
+  longLabel = label,
+  className = '',
+  isDisabled = false,
+  onPress,
+}: Props) => (
   <button
     type="button"
-    className="icon-button"
+    className={`icon-button ${className}`}
     title={label}
     aria-label={longLabel}
     aria-disabled={isDisabled || undefined}
