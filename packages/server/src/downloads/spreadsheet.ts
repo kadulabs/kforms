@@ -1,0 +1,88 @@
+import { strToU8, zipSync } from 'fflate'
+import { type Download, headings } from './index.ts'
+
+// The least that a spreadsheet needs: https://ecma-international.org/publications-and-standards/standards/ecma-376/
+
+const xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+const spreadsheet = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+const relationships = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
+const packages = 'http://schemas.openxmlformats.org/package/2006'
+const contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml'
+
+/** The position of each one in `cellXfs`. The dates are written as in the country of who opens it. */
+const styles = { heading: 1, day: 2, moment: 3 }
+
+const files = {
+  '[Content_Types].xml': `${xml}<Types xmlns="${packages}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${contentType}.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="${contentType}.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="${contentType}.styles+xml"/></Types>`,
+  '_rels/.rels': `${xml}<Relationships xmlns="${packages}/relationships"><Relationship Id="rId1" Type="${relationships}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+  'xl/workbook.xml': `${xml}<workbook xmlns="${spreadsheet}" xmlns:r="${relationships}"><sheets><sheet name="Respuestas" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+  'xl/_rels/workbook.xml.rels': `${xml}<Relationships xmlns="${packages}/relationships"><Relationship Id="rId1" Type="${relationships}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${relationships}/styles" Target="styles.xml"/></Relationships>`,
+  'xl/styles.xml': `${xml}<styleSheet xmlns="${spreadsheet}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" numFmtId="14" applyNumberFormat="1"/><xf xfId="0" numFmtId="22" applyNumberFormat="1"/></cellXfs></styleSheet>`,
+}
+
+export function writeSpreadsheet({ table: { columns }, submissions, localTime }: Download): Uint8Array {
+  const letters = ['', '', ...columns].map((_, index) => lettersOf(index))
+  const row = (index: number, cells: (Cell | undefined)[]) =>
+    `<row r="${index}">${cells.map((cell, column) => cell?.(`${letters[column]}${index}`) ?? '').join('')}</row>`
+  const rows = [
+    row(
+      1,
+      [...headings, ...columns.map(({ label }) => label)].map((label) => textCell(label, styles.heading)),
+    ),
+    ...submissions.map(({ number, submittedAt, answers, texts }, index) =>
+      row(index + 2, [
+        textCell(number),
+        numberCell(daysTo(localTime(submittedAt).replace(' ', 'T')), styles.moment),
+        ...columns.map(({ id, kind }, column) => {
+          const answer = answers[id]
+          if (answer === undefined) return undefined
+          if (kind === 'number') return numberCell(answer as number)
+          if (kind === 'day') return numberCell(daysTo(`${answer as string}T00:00:00`), styles.day)
+          return textCell(texts[column]!)
+        }),
+      ]),
+    ),
+  ]
+  const last = `${letters.at(-1)}${rows.length}`
+  // The titles and the number stay in sight, and each column can be filtered.
+  const sheet = `${xml}<worksheet xmlns="${spreadsheet}"><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="1" topLeftCell="B2" activePane="bottomRight" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="${letters.length}" width="22" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`
+  const contents = Object.entries({ ...files, 'xl/worksheets/sheet1.xml': sheet })
+  // With more compression it takes twice as long, and it is almost as big.
+  return zipSync(Object.fromEntries(contents.map(([path, text]) => [path, strToU8(text)])), { level: 1 })
+}
+
+/** What is written in a place, such as `B2`. */
+type Cell = (place: string) => string
+
+const numberCell =
+  (value: number, style = 0): Cell =>
+  (place) =>
+    `<c r="${place}" s="${style}"><v>${value}</v></c>`
+
+const textCell =
+  (text: string, style = 0): Cell =>
+  (place) =>
+    `<c r="${place}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${escape(text)}</t></is></c>`
+
+/** Nothing that somebody writes can leave its cell, nor make a file that does not open. */
+function escape(text: string): string {
+  return (
+    text
+      // The most that fits in a cell.
+      .slice(0, 32_767)
+      .toWellFormed()
+      .replaceAll(/[\uFFFE\uFFFF]/g, '')
+      // `_x0041_` is a way to write an A.
+      .replaceAll(/_(?=x[\da-f]{4}_)/gi, '_x005F_')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+  )
+}
+
+/** From 0 to `A`, and from 26 to `AA`. */
+const lettersOf = (index: number): string =>
+  (index < 26 ? '' : lettersOf(Math.floor(index / 26) - 1)) + String.fromCodePoint(65 + (index % 26))
+
+/** Since the last day of 1899, which is how a spreadsheet counts. */
+const daysTo = (moment: string) => Date.parse(`${moment}Z`) / 86_400_000 + 25_569

@@ -1,10 +1,25 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, ManagedFormList } from '@kforms/api'
+import {
+  ApiError,
+  byDate,
+  ManagedForm,
+  ManagedFormList,
+  ManagedSubmission,
+  SubmissionQuery,
+  SubmissionTable,
+} from '@kforms/api'
+import { Type } from 'typebox'
 import type { Database } from '../database.ts'
-import { listFormsOf } from '../forms.ts'
-import { personOf } from './access.ts'
+import { formats, localTimeIn } from '../downloads/index.ts'
+import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
+import { readTable, search } from '../received.ts'
+import { formOf, personOf } from './access.ts'
 
-/** What somebody can do with its forms. */
+const params = Type.Object({ slug: Type.String() })
+const refused = { 401: ApiError, 403: ApiError }
+const pageSize = 50
+
+/** What somebody can do with its forms, and with the ones that others have shared with it. */
 export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (
   app,
   { database },
@@ -13,15 +28,137 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database }> 
   app.get(
     '/api/manage/forms',
     { config: { access: 'signed-in' }, schema: { response: { 200: ManagedFormList, 401: ApiError } } },
+    async (request) => ({ forms: (await listFormsOf(database, personOf(request).id)).map(toManagedForm) }),
+  )
+
+  app.get(
+    '/api/manage/forms/:slug',
+    { config: { access: 'viewer' }, schema: { params, response: { 200: ManagedForm, ...refused } } },
     async (request) => {
-      const forms = await listFormsOf(database, personOf(request).id)
+      const [form] = await listFormsOf(database, personOf(request).id, request.params.slug)
+      return toManagedForm(form!)
+    },
+  )
+
+  app.get(
+    '/api/manage/forms/:slug/submissions',
+    {
+      config: { access: 'viewer' },
+      schema: {
+        params,
+        querystring: Type.Interface([SubmissionQuery], {
+          page: Type.Optional(Type.Integer({ minimum: 1 })),
+        }),
+        response: { 200: SubmissionTable, 400: ApiError, ...refused },
+      },
+    },
+    async (request) => {
+      const table = await readTable(database, formOf(request))
+      const found = searchAs(table, request.query)
+      const page = Math.min(request.query.page ?? 1, pageOf(Math.max(found.length - 1, 0)))
       return {
-        forms: forms.map(({ lastSubmissionAt, ...form }) => ({
-          ...form,
-          ...(lastSubmissionAt && { lastSubmissionAt: lastSubmissionAt.toISOString() }),
-        })),
+        columns: table.columns,
+        submissions: found
+          .slice((page - 1) * pageSize, page * pageSize)
+          .map(({ number, submittedAt, texts }) => ({
+            number,
+            submittedAt: submittedAt.toISOString(),
+            texts,
+          })),
+        total: table.submissions.length,
+        found: found.length,
+        page,
+        pageSize,
       }
     },
   )
+
+  app.get(
+    '/api/manage/forms/:slug/submissions/:number',
+    {
+      config: { access: 'viewer' },
+      schema: {
+        params: Type.Object({ slug: Type.String(), number: Type.String() }),
+        querystring: SubmissionQuery,
+        response: { 200: ManagedSubmission, 400: ApiError, 404: ApiError, ...refused },
+      },
+    },
+    async (request, reply) => {
+      const table = await readTable(database, formOf(request))
+      const isIt = ({ number }: { number: string }) => number === request.params.number
+      const submission = table.submissions.find(isIt)
+      if (!submission) {
+        reply.code(404)
+        return { error: 'not_found' }
+      }
+      const found = searchAs(table, request.query)
+      const index = found.findIndex(isIt)
+      const [previous, next] = [found[index - 1]?.number, found[index + 1]?.number]
+      return {
+        number: submission.number,
+        submittedAt: submission.submittedAt.toISOString(),
+        form: table.versions.get(submission.version)!,
+        answers: submission.answers,
+        ...(index >= 0 && {
+          place: {
+            position: index + 1,
+            found: found.length,
+            page: pageOf(index),
+            ...(previous && { previous }),
+            ...(next && { next }),
+          },
+        }),
+      }
+    },
+  )
+
+  for (const [extension, { type, write }] of Object.entries(formats))
+    app.get(
+      `/api/manage/forms/:slug/submissions.${extension}`,
+      {
+        config: { access: 'viewer' },
+        schema: {
+          params,
+          querystring: Type.Interface([SubmissionQuery], {
+            timeZone: Type.Optional(Type.String({ description: 'Such as `Europe/Madrid`' })),
+          }),
+        },
+      },
+      async (request, reply) => {
+        const { query } = request
+        const { slug } = request.params
+        const localTime = timeIn(query.timeZone)
+        if (!localTime) return reply.code(400).send({ error: 'invalid_request' } satisfies ApiError)
+        const table = await readTable(database, formOf(request))
+        const submissions = searchAs(table, query)
+        return reply
+          .type(type)
+          .header('content-disposition', `attachment; filename="${slug}.${extension}"`)
+          .send(write({ slug, table, submissions, localTime }))
+      },
+    )
   done()
+}
+
+const toManagedForm = ({ lastSubmissionAt, ...form }: Listed): ManagedForm => ({
+  ...form,
+  ...(lastSubmissionAt && { lastSubmissionAt: lastSubmissionAt.toISOString() }),
+})
+
+/** The page of what is in a position, that begins in 0. */
+const pageOf = (index: number) => Math.floor(index / pageSize) + 1
+
+/** Without saying the order, the last ones first. */
+const searchAs = (table: Parameters<typeof search>[0], { search: text = '', sort, order }: SubmissionQuery) =>
+  search(table, text, {
+    by: sort ?? byDate,
+    isDescending: order ? order === 'desc' : (sort ?? byDate) === byDate,
+  })
+
+function timeIn(timeZone = 'UTC') {
+  try {
+    return localTimeIn(timeZone)
+  } catch {
+    return undefined
+  }
 }

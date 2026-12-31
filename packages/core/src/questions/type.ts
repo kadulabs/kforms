@@ -56,6 +56,8 @@ export type Reading<Answer> = { answer: Answer } | { problem: Problem }
 export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown> {
   /** What can be written in the form. */
   schema: Schema
+  /** If the answer itself is a number or a day, to put several in order and for a spreadsheet. If not, it is its text. */
+  kind?: 'number' | 'day'
   /** What does not let anybody answer it well. The paths start in the question. */
   review?(question: Static<Schema>): Mistake[]
   /** The answer as it is kept, or what is wrong. Nothing, if it is blank. It can receive anything. */

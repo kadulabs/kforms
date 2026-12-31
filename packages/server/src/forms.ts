@@ -40,8 +40,32 @@ export interface ManagedForm {
   owner: string
 }
 
-/** The ones that somebody has created or can see. First, the ones that have received something later. */
-export async function listFormsOf(database: Database, personId: string): Promise<ManagedForm[]> {
+export interface Membership {
+  formId: string
+  /** The owner created it. A viewer can see its submissions. */
+  role: 'owner' | 'viewer'
+}
+
+/** What somebody can do with a form. Nothing if it does not exist, or is not its own nor shared with it. */
+export async function findMembership(
+  database: Database,
+  slug: string,
+  personId: string,
+): Promise<Membership | undefined> {
+  const { rows } = await database.query<Membership>(
+    `select form_id as "formId", role from form_members join forms on forms.id = form_id
+    where slug = $1 and user_id = $2`,
+    [slug, personId],
+  )
+  return rows[0]
+}
+
+/** The ones that somebody has created or can see, or only one. First, the ones that have received something later. */
+export async function listFormsOf(
+  database: Database,
+  personId: string,
+  slug?: string,
+): Promise<ManagedForm[]> {
   const { rows } = await database.query<ManagedForm>(
     `select slug, definition ->> 'title' as title, submissions, "lastSubmissionAt",
       member.role = 'owner' as "isOwn", users.name as owner
@@ -54,9 +78,9 @@ export async function listFormsOf(database: Database, personId: string): Promise
         select count(*)::integer as submissions, max(submitted_at) as "lastSubmissionAt"
         from submissions where submissions.form_id = forms.id
       ) received
-    where member.user_id = $1
+    where member.user_id = $1 and slug = coalesce($2, slug)
     order by "lastSubmissionAt" desc nulls last, forms.id desc`,
-    [personId],
+    [personId, slug],
   )
   return rows
 }
