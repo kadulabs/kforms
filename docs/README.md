@@ -9,7 +9,7 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 
 ## Para quien lo usa
 
-- [Responder un formulario](guide/answering.md), y volver a leer lo que enviaste.
+- [Responder un formulario](guide/answering.md), y volver a leer o cambiar lo que enviaste.
 - [Entrar y encontrar tus formularios](guide/README.md).
 - [Crear y editar un formulario](guide/editor.md): páginas, preguntas y opciones.
 - [Probar y publicar](guide/publishing.md): la vista previa y las versiones.

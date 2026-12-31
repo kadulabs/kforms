@@ -6,6 +6,7 @@ export type SendProblem =
   | 'failed'
   | 'too-many'
   | 'closed'
+  | 'not-changed'
   | 'refused'
   | 'signed-out'
   | 'not-allowed'

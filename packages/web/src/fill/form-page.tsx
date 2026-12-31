@@ -1,5 +1,5 @@
-import type { PublishedForm, RefusedForm, Respondent } from '@kforms/api'
-import { checkAnswers, type Form, type Page, questionsOf } from '@kforms/core'
+import type { ChangeableForm, PublishedForm, RefusedForm, Respondent } from '@kforms/api'
+import { type Form, type Page, questionsOf } from '@kforms/core'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLoaderData, useNavigate, useParams, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
@@ -7,14 +7,14 @@ import { Icon } from '../pages/parts.tsx'
 import type { Refusal } from '../api.ts'
 import { atTime } from '../when.ts'
 import { AsWho } from './as-who.tsx'
-import { asTrial, type Filling, forReal, type Trial } from './filling.ts'
+import { ChangeNote, LeaveAsItWas } from './change-note.tsx'
+import { asTrial, type Filling, forReal, toChange, type Trial } from './filling.ts'
 import { FormCard } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 import { PageStep } from './page-step.tsx'
 import { RefusedPage } from './refused-page.tsx'
 import { ReviewStep } from './review-step.tsx'
 import type { Sending, SendProblem } from './send-button.tsx'
-import { keepJustSent } from './just-sent.ts'
 import { furthestStep, hasReview, lastStep, stepOf } from './steps.ts'
 import { toValues, type Written } from './written.ts'
 
@@ -28,7 +28,7 @@ export function FormPage() {
   const found = useLoaderData<PublishedForm | RefusedForm>()
   if ('reason' in found) return <RefusedPage form={found} />
   const { slug, version, form, respondent, closesAt } = found
-  const filling = forReal(slug, respondent)
+  const filling = forReal(slug, form, respondent)
   return (
     <Fill
       key={slug}
@@ -41,10 +41,18 @@ export function FormPage() {
   )
 }
 
+/** The same, to change what was sent. */
+export function ChangePage() {
+  const found = useLoaderData<ChangeableForm>()
+  const { number, form, version, closesAt } = found
+  return <Fill key={number} form={form} version={version} closesAt={closesAt} filling={toChange(found)} />
+}
+
 /** The same, with what its owner is writing. It goes inside another page. */
 export function TrialPage() {
-  const { form, respondent, closesAt, finish } = useLoaderData<Trial>()
-  const filling = asTrial(useParams().slug!, finish)
+  const trial = useLoaderData<Trial>()
+  const { form, respondent, closesAt } = trial
+  const filling = asTrial(useParams().slug!, trial)
   return <Fill form={form} version={1} closesAt={closesAt} respondent={respondent} filling={filling} />
 }
 
@@ -53,7 +61,7 @@ interface FillProps {
   version: number
   closesAt: string | undefined
   /** Who answers, if the form asks for the account. */
-  respondent: Respondent | undefined
+  respondent?: Respondent | undefined
   filling: Filling
 }
 
@@ -65,7 +73,8 @@ function Fill({ form, version, closesAt, respondent, filling }: FillProps) {
   const [params] = useSearchParams()
   const [sending, setSending] = useState<Sending>({ isSending: false })
 
-  const { written, savedAt } = draft
+  const { written, savedAt, isUntouched } = draft
+  const { change } = filling
   const furthest = furthestStep(form, written)
   const asked = params.get('step')
   const step = stepOf(asked, furthest)
@@ -81,18 +90,16 @@ function Fill({ form, version, closesAt, respondent, filling }: FillProps) {
   }
   const send = async () => {
     if (sending.isSending) return
-    const answers = toValues(form, written)
     setSending({ isSending: true })
     // It is saved before: if the answer does not arrive, and the page is closed, the next time it is the same one.
     const key = draft.key ?? crypto.randomUUID()
     setDraft(filling.save(written, key))
     try {
-      const receipt = await filling.send({ version, key, answers })
-      if ('number' in receipt) {
+      const result = await filling.send({ version, key, answers: toValues(form, written) })
+      if ('to' in result) {
         filling.clear()
-        keepJustSent({ number: receipt.number, form, answers: checkAnswers(form, answers).answers })
-        await navigate(`${filling.address}/sent`, { replace: true, state: { receipt } })
-      } else setSending({ isSending: false, problem: problemOf(receipt) })
+        await navigate(result.to, { replace: true, state: result.state })
+      } else setSending({ isSending: false, problem: problemOf(result, Boolean(change)) })
     } catch {
       setSending({ isSending: false, problem: 'failed' })
     }
@@ -100,14 +107,13 @@ function Fill({ form, version, closesAt, respondent, filling }: FillProps) {
   const erase = () => {
     if (!confirm(text.confirmErase)) return
     filling.clear()
-    setDraft({ written: {} })
+    setDraft(filling.read())
     setRound(round + 1)
   }
 
   // The address says the step where one is, also when it asked for one that cannot be seen yet.
   if (asked !== null && asked !== `${step}`) return <Navigate to={`?step=${step}`} replace />
 
-  const isBlank = Object.keys(written).length === 0
   return (
     <FormFrame
       form={form}
@@ -126,7 +132,7 @@ function Fill({ form, version, closesAt, respondent, filling }: FillProps) {
             ) : (
               <p className="facts">{text.total(questionsOf(form.pages).length)}</p>
             )}
-            {!isBlank && !filling.isTrial && <Saved at={savedAt} />}
+            {!isUntouched && !filling.isTrial && <Saved at={savedAt} />}
           </div>
         </>
       }
@@ -134,13 +140,14 @@ function Fill({ form, version, closesAt, respondent, filling }: FillProps) {
       {respondent && step === 1 && (
         <AsWho respondent={respondent} address={filling.isTrial ? undefined : filling.address} />
       )}
+      {change && (step === 1 || isReview) && <ChangeNote {...change} />}
       <div className="page__head">
         <h2 ref={heading} tabIndex={-1} className={hasTitle ? undefined : 'visually-hidden'}>
           {title}
         </h2>
         <p className="page__note">
           {isReview ? (
-            messages.review.note
+            messages.review[change ? 'changeNote' : 'note']
           ) : (
             <>
               {text.requiredNoteStart} <span className="question__required">*</span> {text.requiredNote}
@@ -162,10 +169,14 @@ function Fill({ form, version, closesAt, respondent, filling }: FillProps) {
       ) : (
         <ReviewStep form={form} written={written} sending={sending} onSend={send} />
       )}
-      {!isBlank && (
-        <button type="button" className="link-button erase" onClick={erase}>
-          {text.erase}
-        </button>
+      {change ? (
+        <LeaveAsItWas number={change.number} isUntouched={isUntouched} onLeave={filling.clear} />
+      ) : (
+        !isUntouched && (
+          <button type="button" className="link-button erase" onClick={erase}>
+            {text.erase}
+          </button>
+        )
       )}
     </FormFrame>
   )
@@ -233,9 +244,10 @@ function useFocusOnChange(step: number) {
 }
 
 /** From what the server has answered. */
-function problemOf({ status, error }: Refusal): SendProblem {
+function problemOf({ status, error }: Refusal, isChange: boolean): SendProblem {
   if (status === 401) return 'signed-out'
   if (status === 429) return 'too-many'
+  if (isChange && (status === 410 || error === 'not_changeable')) return 'not-changed'
   if (status === 410) return 'closed'
   if (error === 'not_allowed') return 'not-allowed'
   if (error === 'already_answered') return 'already-answered'

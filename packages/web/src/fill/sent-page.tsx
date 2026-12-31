@@ -5,7 +5,7 @@ import { Link, Navigate, useLoaderData, useLocation, useParams } from 'react-rou
 import { messages } from '../messages.ts'
 import { AnswerPages } from '../pages/answer-list.tsx'
 import { longDate } from '../when.ts'
-import { asTrial, forReal, type Trial } from './filling.ts'
+import { type Trial, trialAddress } from './filling.ts'
 import { Contact } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 import { findJustSent, forgetJustSent, type JustSent } from './just-sent.ts'
@@ -15,12 +15,12 @@ const text = messages.sent
 /** The number of what was sent. The form may have been closed since then. */
 export function SentPage() {
   const found = useLoaderData<PublishedForm | RefusedForm>()
-  return <Sent form={'form' in found ? found.form : found} {...forReal(found.slug)} />
+  return <Sent form={'form' in found ? found.form : found} address={`/${found.slug}`} isTrial={false} />
 }
 
 export function TrialSentPage() {
-  const { form, finish } = useLoaderData<Trial>()
-  return <Sent form={form} {...asTrial(useParams().slug!, finish)} />
+  const { form } = useLoaderData<Trial>()
+  return <Sent form={form} address={trialAddress(useParams().slug!)} isTrial />
 }
 
 interface Props {
@@ -37,7 +37,7 @@ function Sent({ form, address, isTrial }: Props) {
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   if (!receipt) return <Navigate to={address} replace />
 
-  const { number, submittedAt, message, offersAnother, isNamed, copyTo } = receipt
+  const { number, submittedAt, message, offersAnother, isNamed, canChange, copyTo } = receipt
   return (
     <FormFrame
       form={form}
@@ -83,7 +83,7 @@ function Sent({ form, address, isTrial }: Props) {
             <>
               {text.own.start}{' '}
               {isTrial ? messages.own.title : <Link to={`/sent/${number}`}>{messages.own.title}</Link>},{' '}
-              {text.own.end}
+              {canChange ? text.own.change : text.own.read}
             </>
           ) : sent ? (
             text.noteWithAnswers

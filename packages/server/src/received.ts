@@ -1,4 +1,4 @@
-import { byDate, byNumber, byPersonEmail, byPersonName } from '@kforms/api'
+import { byChange, byDate, byNumber, byPersonEmail, byPersonName } from '@kforms/api'
 import { type AnswerKind, type Answers, answerLines, type Form, kindOf, questionsOf } from '@kforms/core'
 import type { Database } from './database.ts'
 
@@ -12,6 +12,8 @@ export interface Column {
 export interface Received {
   number: string
   submittedAt: Date
+  /** The last time. Nothing if it never was. */
+  changedAt: Date | null
   /** Who has sent it. Nothing if it is not known. */
   person?: { name: string; email: string }
   version: number
@@ -25,6 +27,7 @@ export interface Table {
   /** The definition of each version, from the last one to the first one. */
   versions: Map<number, Form>
   columns: Column[]
+  hasChanges: boolean
   /** It is known who has sent some of them. */
   hasPeople: boolean
   /** From the last one to the first one. */
@@ -32,7 +35,7 @@ export interface Table {
 }
 
 export interface Order {
-  /** One of the four that are always there, such as `byDate`, or the identifier of a question. */
+  /** One of the five that are always there, such as `byDate`, or the identifier of a question. */
   by: string
   isDescending: boolean
 }
@@ -41,7 +44,7 @@ export async function readTable(database: Database, formId: string): Promise<Tab
   const { rows } = await database.query<
     Omit<Received, 'texts' | 'person'> & { person: Received['person'] | null }
   >(
-    `select number, submitted_at as "submittedAt", version, answers,
+    `select number, submitted_at as "submittedAt", changed_at as "changedAt", version, answers,
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
     from submissions left join users on users.id = person_id
     where form_id = $1 order by submitted_at desc, submissions.id desc`,
@@ -65,7 +68,13 @@ export async function readTable(database: Database, formId: string): Promise<Tab
     })
     return { ...row, ...(person && { person }), texts }
   })
-  return { versions: forms, columns, hasPeople: submissions.some(({ person }) => person), submissions }
+  return {
+    versions: forms,
+    columns,
+    hasChanges: submissions.some(({ changedAt }) => changedAt),
+    hasPeople: submissions.some(({ person }) => person),
+    submissions,
+  }
 }
 
 /** First the questions of the last version, as they are there. Then the ones that are no longer in it. */
@@ -102,6 +111,7 @@ const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 /** What they are put in order by, when it is not a question. */
 const usualKeys: Record<string, (each: Received) => string | undefined> = {
   [byNumber]: ({ number }) => number,
+  [byChange]: ({ changedAt }) => changedAt?.toISOString(),
   [byPersonName]: ({ person }) => person?.name,
   [byPersonEmail]: ({ person }) => person?.email,
 }

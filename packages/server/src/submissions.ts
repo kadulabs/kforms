@@ -3,6 +3,7 @@ import { checkAnswers } from '@kforms/core'
 import { isAllowed, mayAnswer } from './allowlist.ts'
 import type { Database } from './database.ts'
 import { findForm, state } from './forms.ts'
+import { verifiedEmail } from './people.ts'
 
 export interface Sent {
   /** The version that was open. It can be other than the one that is published now. */
@@ -24,6 +25,8 @@ export interface Receipt extends Kept {
   offersAnother: boolean
   /** Who has sent it can read it again. */
   isNamed: boolean
+  /** And change it. */
+  canChange: boolean
   /** Where a copy is going to arrive. */
   copyTo?: string
 }
@@ -82,6 +85,7 @@ export async function submit(
     ...(found.finalMessage !== null && { message: found.finalMessage }),
     offersAnother: found.offersAnother && !(needsAccount && found.isOnce),
     isNamed: Boolean(keptPerson),
+    canChange: Boolean(keptPerson && found.allowsChanges),
     ...(copyTo && { copyTo }),
   })
 
@@ -127,15 +131,6 @@ export async function submit(
     return { refused: 'not_allowed' }
   // Then it was the number that somebody had, or its owner has just changed something.
   return submit(database, slug, sent, { personId, sendsEmail })
-}
-
-/** The address of somebody, if the identity service has checked that it is its own. */
-async function verifiedEmail(database: Database, personId: string): Promise<string | undefined> {
-  const { rows } = await database.query<{ email: string }>(
-    'select email from users where id = $1 and is_email_verified',
-    [personId],
-  )
-  return rows[0]?.email
 }
 
 /** Without vowels, so that it is never a word, and without the signs that are confused when they are read aloud or written. */

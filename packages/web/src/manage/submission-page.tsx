@@ -17,7 +17,7 @@ const text = messages.submission
 export function SubmissionPage() {
   const institution = useInstitution()
   const { slug, title } = useManagedForm()
-  const { number, submittedAt, person, form, answers, place } = useLoaderData<ManagedSubmission>()
+  const { number, submittedAt, changedAt, person, form, answers, place } = useLoaderData<ManagedSubmission>()
   const view = readView(useSearchParams()[0])
   useEffect(() => rememberSeen(number), [number])
   const addressOf = (other: string | undefined) =>
@@ -33,6 +33,12 @@ export function SubmissionPage() {
         <h2 aria-live="polite">{number}</h2>
         <p>
           <time dateTime={submittedAt}>{longDate(new Date(submittedAt))}</time>
+          {changedAt && (
+            <>
+              {' · '}
+              <time dateTime={changedAt}>{messages.own.changedAt(longDate(new Date(changedAt)))}</time>
+            </>
+          )}
         </p>
         <button type="button" className="button" onClick={() => print()}>
           <Icon name="print" />

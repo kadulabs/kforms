@@ -72,6 +72,7 @@ describe('to create a form', () => {
         needsAccount: false,
         isAnonymous: false,
         isOnce: false,
+        allowsChanges: false,
         offersAnother: false,
         sendsCopy: false,
         isLimited: false,

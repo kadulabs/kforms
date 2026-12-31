@@ -34,6 +34,7 @@
   white-space: nowrap;
 }
 .table__date,
+.table__changed,
 .table__number {
   font-variant-numeric: tabular-nums;
 }
@@ -336,6 +337,12 @@
   letter-spacing: 0.04em;
 }
 
+/* With when it is closed on the other side, if it is known. */
+.submission-head--own .submission-head__until {
+  align-self: start;
+  justify-content: end;
+}
+
 @media (pointer: coarse) {
   .back {
     min-block-size: var(--control);
@@ -355,6 +362,9 @@
     order: 1;
     justify-content: start;
     margin-block: 0.25rem;
+  }
+  .submission-head--own .submission-head__until {
+    justify-content: start;
   }
   .submission-head__move {
     flex: 0 0 100%;
@@ -378,6 +388,7 @@
   .back,
   .submission-head > .button,
   .submission-head__actions,
+  .submission-head--own .submission-head__until,
   .submission-head__move {
     display: none;
   }

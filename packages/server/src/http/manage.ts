@@ -2,6 +2,7 @@ import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebo
 import {
   Allowlist,
   ApiError,
+  byChange,
   byDate,
   FormSettings,
   ManagedForm,
@@ -108,12 +109,14 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
       const page = Math.min(request.query.page ?? 1, pageOf(Math.max(found.length - 1, 0)))
       return {
         columns: table.columns,
+        hasChanges: table.hasChanges,
         hasPeople: table.hasPeople,
         submissions: found
           .slice((page - 1) * pageSize, page * pageSize)
-          .map(({ number, submittedAt, person, texts }) => ({
+          .map(({ number, submittedAt, changedAt, person, texts }) => ({
             number,
             submittedAt: submittedAt.toISOString(),
+            ...(changedAt && { changedAt: changedAt.toISOString() }),
             ...(person && { person }),
             texts,
           })),
@@ -149,6 +152,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
       return {
         number: submission.number,
         submittedAt: submission.submittedAt.toISOString(),
+        ...(submission.changedAt && { changedAt: submission.changedAt.toISOString() }),
         ...(submission.person && { person: submission.person }),
         form: table.versions.get(submission.version)!,
         answers: submission.answers,
@@ -326,7 +330,7 @@ const pageOf = (index: number) => Math.floor(index / pageSize) + 1
 const searchAs = (table: Parameters<typeof search>[0], { search: text = '', sort, order }: SubmissionQuery) =>
   search(table, text, {
     by: sort ?? byDate,
-    isDescending: order ? order === 'desc' : (sort ?? byDate) === byDate,
+    isDescending: order ? order === 'desc' : [byDate, byChange].includes(sort ?? byDate),
   })
 
 function timeIn(timeZone = 'UTC') {

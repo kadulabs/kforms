@@ -1,6 +1,8 @@
 import type {
   Allowlist,
   AnsweredForm,
+  ChangeableForm,
+  ChangeReceipt,
   Draft,
   FormAddress,
   FormList,
@@ -20,6 +22,7 @@ import type {
   SavedDraft,
   Session,
   Submission,
+  SubmissionChange,
   SubmissionTable,
   Version,
 } from '@kforms/api'
@@ -96,6 +99,9 @@ export const getOwnSubmissions = (request: Request) =>
 export const getOwnSubmission = (number: string, request: Request) =>
   getSignedIn<AnsweredForm>(`/api/submissions/${encodeURIComponent(number)}`, request)
 
+export const getChangeable = (number: string, request: Request) =>
+  getSignedIn<ChangeableForm>(`/api/submissions/${encodeURIComponent(number)}/change`, request)
+
 const addressOf = (slug: string) => `/api/manage/forms/${encodeURIComponent(slug)}`
 export const getManagedForm = (slug: string, request: Request) =>
   getSignedIn<ManagedForm>(addressOf(slug), request)
@@ -158,9 +164,14 @@ export async function signOut(to = '/'): Promise<string> {
 }
 
 /** The receipt, or what is wrong. It fails if there is no answer. */
-export async function sendSubmission(slug: string, submission: Submission): Promise<Receipt | Refusal> {
-  const response = await send('POST', `/api/forms/${encodeURIComponent(slug)}/submissions`, submission)
-  if (response.ok) return (await response.json()) as Receipt
-  const body = (await response.json().catch(() => ({}))) as { error?: string }
-  return { status: response.status, error: body.error }
+export const sendSubmission = (slug: string, submission: Submission) =>
+  sendAnswers<Receipt>('POST', `/api/forms/${encodeURIComponent(slug)}/submissions`, submission)
+export const sendChange = (number: string, answers: SubmissionChange) =>
+  sendAnswers<ChangeReceipt>('PUT', `/api/submissions/${encodeURIComponent(number)}`, answers)
+
+async function sendAnswers<Body>(method: string, path: string, body: object): Promise<Body | Refusal> {
+  const response = await send(method, path, body)
+  if (response.ok) return (await response.json()) as Body
+  const { error } = (await response.json().catch(() => ({}))) as { error?: string }
+  return { status: response.status, error }
 }

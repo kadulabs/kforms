@@ -20,7 +20,7 @@ async function take(database: Database): Promise<Taken | undefined> {
       update copies set attempts = attempts + 1, send_at = now() + least(interval '1 minute' * 2 ^ attempts, interval '1 day')
       from next where copies.submission_id = next.submission_id returning copies.submission_id as id
     )
-    select taken.id, email as to, name, submissions.number, submitted_at as "submittedAt", final_message as message,
+    select taken.id, email as to, name, submissions.number, submitted_at as "submittedAt", changed_at as "changedAt", final_message as message,
       definition as form, answers
     from taken
       join submissions on submissions.id = taken.id
@@ -39,6 +39,7 @@ export async function sendCopies(sender: Sender): Promise<void> {
   if (!taken) return
   const { id, to, ...copy } = taken
   await email.send({ to, ...copyOf(copy, institution, publicUrl, timeZone) })
-  await database.query('delete from copies where submission_id = $1', [id])
+  // If it has been changed meanwhile, there is another one to send.
+  await database.query('delete from copies where submission_id = $1 and attempts > 0', [id])
   return sendCopies(sender)
 }

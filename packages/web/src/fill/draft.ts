@@ -4,6 +4,8 @@ import type { Written } from './written.ts'
 
 export interface Draft {
   written: Written
+  /** Nobody has written anything here yet. */
+  isUntouched?: boolean
   /** Nothing if it is not saved. */
   savedAt?: Date | undefined
   /** The one of a submission that failed: it could have arrived. If something is written after that, it is another one. */
@@ -27,7 +29,7 @@ export function readDraft(place: string): Draft {
   } catch {
     // There is nothing, it is not ours or the browser does not let us look: the form starts blank.
   }
-  return { written: {} }
+  return { written: {}, isUntouched: true }
 }
 
 /** With when it was saved. Without it if the browser does not let us, as in some private windows. */

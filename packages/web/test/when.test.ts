@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { atTime, deadline, fromField, shortDate, toField } from '../src/when.ts'
+import { atTime, deadline, fromField, shortDate, shortDeadline, toField } from '../src/when.ts'
 
 const now = new Date(2027, 0, 1, 9, 30)
 
@@ -10,6 +10,15 @@ test.each([
   [new Date(2026, 11, 30, 12, 0), '30 dic 2026'],
 ])('%s is read as %s', (date, expected) => {
   expect(shortDate(date, now)).toBe(expected)
+})
+
+test.each([
+  [new Date(2027, 0, 1, 14, 0), 'hoy, 14:00'],
+  [new Date(2027, 0, 2, 0, 5), 'mañana, 0:05'],
+  [new Date(2027, 0, 29, 14, 0), 'el 29 ene, 14:00'],
+  [new Date(2028, 0, 2, 14, 0), 'el 2 ene 2028, 14:00'],
+])('%s is still to come: %s', (date, expected) => {
+  expect(shortDeadline(date, now)).toBe(expected)
 })
 
 test('in the same year, the hour is there and the year is not', () => {

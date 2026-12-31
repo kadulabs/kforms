@@ -238,6 +238,12 @@ async function ofOwnSubmissions(page: Page) {
       row_number() over (order by form_id, id) as place from submissions) places
     where submissions.id = which and nth <= 2 and email = 'marcos@example.org'`,
   )
+  await database.query(
+    `update forms set needs_account = true, allows_changes = true,
+      closes_at = case when slug = 'carrera-popular' then '2027-01-29T13:00Z'::timestamptz end,
+      closed_at = case when slug = 'encuesta-comedor' then now() end
+    where slug in ('carrera-popular', 'encuesta-comedor')`,
+  )
   await page.reload()
   await page.getByText('Inscripción en la carrera popular').waitFor()
   await take(page, 'own-submissions', 344)

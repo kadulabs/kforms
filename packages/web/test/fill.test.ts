@@ -3,7 +3,7 @@ import { checkAnswers, type Form } from '@kforms/core'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { clearDraft, readDraft, saveDraft } from '../src/fill/draft.ts'
 import { furthestStep, stepOf } from '../src/fill/steps.ts'
-import { toValues } from '../src/fill/written.ts'
+import { toValues, toWritten } from '../src/fill/written.ts'
 
 const form = JSON.parse(
   readFileSync(new URL('../../../examples/material-audiovisual.json', import.meta.url), 'utf8'),
@@ -40,6 +40,25 @@ describe('from what is written to an answer', () => {
   test('the rest is as it is, and what is not of the form is left out', () => {
     expect(toValues(form, { ...first, 'old-question': 'x' })).toEqual(first)
     expect(checkAnswers(form, toValues(form, { ...first, ...second, ...third })).problems).toEqual([])
+  })
+})
+
+describe('from what was answered to what is written', () => {
+  const { answers } = checkAnswers(form, toValues(form, { ...first, ...second, ...third }))
+
+  test('it is the same thing, also the numbers', () => {
+    expect(toWritten(form, answers)).toEqual({ ...first, ...second, ...third })
+    expect(toWritten(form, { people: 2 }).people).toBe('2')
+  })
+
+  test('what can no longer be answered is left out, and the rest is there', () => {
+    const later = structuredClone(form)
+    for (const question of later.pages.flatMap(({ blocks }) => blocks.flatMap(({ questions }) => questions)))
+      if (question.id === 'items' && 'options' in question)
+        question.options = question.options.filter(({ id }) => id !== 'camera')
+    const { items, ...rest } = { ...first, ...second, ...third }
+    expect(items).toBeDefined()
+    expect(toWritten(later, { ...answers, 'old-question': 'x' })).toEqual(rest)
   })
 })
 
@@ -85,7 +104,7 @@ describe('the draft', () => {
     const draft = saveDraft('one', { people: '25 o' }, 'the-key')
     expect(draft).toEqual({ written: { people: '25 o' }, savedAt: expect.any(Date), key: 'the-key' })
     expect(readDraft('one')).toEqual(draft)
-    expect(readDraft('two')).toEqual({ written: {} })
+    expect(readDraft('two')).toEqual({ written: {}, isUntouched: true })
     // After writing something, it is no longer the same submission.
     saveDraft('one', { people: '25' })
     expect(readDraft('one').key).toBeUndefined()
@@ -98,7 +117,7 @@ describe('the draft', () => {
     (content) => {
       saveDraft('one', {})
       store.set([...store.keys()][0]!, content)
-      expect(readDraft('one')).toEqual({ written: {} })
+      expect(readDraft('one')).toEqual({ written: {}, isUntouched: true })
     },
   )
 
@@ -114,7 +133,7 @@ describe('the draft', () => {
         throw new Error('denied')
       },
     } as unknown as Storage
-    expect(readDraft('one')).toEqual({ written: {} })
+    expect(readDraft('one')).toEqual({ written: {}, isUntouched: true })
     expect(saveDraft('one', { a: 'b' }).savedAt).toBeUndefined()
     expect(() => clearDraft('one')).not.toThrow()
   })

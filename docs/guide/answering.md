@@ -29,6 +29,18 @@ Sólo ves los tuyos, y nadie más los ve desde ahí. A quien creó el formulario
 
 Si el ordenador no es tuyo, pulsa **Salir** al terminar.
 
+## Cambiar lo que enviaste
+
+Si quien creó el formulario lo permite, en **Mis envíos** pone **Se puede cambiar** y hasta cuándo.
+
+1. Pulsa **Cambiar**. Se abre el formulario con lo que habías respondido.
+2. Corrige lo que haga falta y pulsa **Enviar**. El número es el mismo.
+
+Hasta que pulsas **Enviar** vale lo que ya habías enviado. Si cierras la página a medias, en ese navegador sigues donde estabas; con **Dejarla como estaba**
+se olvida lo que has escrito.
+
+Si el formulario tiene ahora otras preguntas, las respondes también. Quien recibe las respuestas ve lo último que envías, y que lo has cambiado.
+
 ## Si no puedes responder
 
 | Qué pone | Qué hacer |
@@ -37,4 +49,4 @@ Si el ordenador no es tuyo, pulsa **Salir** al terminar.
 | Todavía no se puede responder | Vuelve en la fecha que pone |
 | Ya no recibe respuestas | El plazo ha terminado. Si crees que es un error, escribe al contacto que aparece en la página |
 | No estás entre quienes pueden responder | Si tienes otra cuenta, pulsa **Entrar con otra cuenta** |
-| Ya has respondido | Sólo se admite una respuesta por persona. Con **Ver mi respuesta** lees la que enviaste, si no era anónima |
+| Ya has respondido | Sólo se admite una respuesta por persona. Si no era anónima, puedes leer la que enviaste y, si se permite, cambiarla |

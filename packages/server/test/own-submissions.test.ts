@@ -63,8 +63,8 @@ describe('what somebody has sent', () => {
     const [first, last] = [await send('Soria'), await send('Teruel')]
     await send('Un secreto', ines)
     expect(await own()).toEqual([
-      { number: last.number, submittedAt: last.submittedAt, title: 'Salida' },
-      { number: first.number, submittedAt: first.submittedAt, title: 'Salida' },
+      { number: last.number, submittedAt: last.submittedAt, title: 'Salida', changes: 'never' },
+      { number: first.number, submittedAt: first.submittedAt, title: 'Salida', changes: 'never' },
     ])
   })
 

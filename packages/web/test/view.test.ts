@@ -29,4 +29,7 @@ test('to press the title of a column, and to press it again', () => {
   expect(sortedBy(sortedBy(byPeople, 'people'), 'people')).toEqual(byPeople)
   expect(sortedBy(byPeople, 'submittedAt')).toEqual({ search: 'café' })
   expect(sortedBy({}, 'submittedAt')).toEqual({ order: 'asc' })
+  // It is also a date: the last ones first.
+  expect(sortedBy({}, 'changedAt')).toEqual({ sort: 'changedAt' })
+  expect(writeView({ sort: 'changedAt', order: 'desc' })).toBe('?sort=changedAt')
 })

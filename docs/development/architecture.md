@@ -104,17 +104,17 @@ Kadu Forms usan ese mismo registro.
 |---|---|
 | `users` | Identificador de Keycloak, nombre, correo y grupos, como estaban la última vez que entró. Sin contraseñas |
 | `sessions` | Quién ha entrado, hasta cuándo, y si puede crear formularios. De lo que guarda el navegador, sólo su resumen |
-| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo, si admite una respuesta por persona, y qué pasa al terminar |
+| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo, si admite una respuesta por persona, si se puede cambiar lo enviado, y qué pasa al terminar |
 | `form_addresses` | La dirección de cada formulario, y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
 | `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
 | `form_invitations` | Correos con los que se ha compartido un formulario, y con los que nadie ha entrado todavía |
 | `form_allowlist` | La lista de cada formulario limitado: correos y nombres de grupos |
-| `submissions` | Versión del formulario, número público, respuestas, inicio y envío, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo |
+| `submissions` | Versión del formulario, número público, respuestas, inicio, envío y último cambio, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo |
 | `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
 | `logo` | El logotipo de la universidad, su forma y si es para fondo oscuro. Una fila, o ninguna |
 | `copies` | Las copias que faltan por enviar a quien ha respondido. Al enviar una, su fila se borra |
-| `notices` | A quién se avisa de las respuestas de cada formulario, cuántas han llegado desde el último correo, y cuándo se puede enviar el siguiente |
+| `notices` | A quién se avisa de las respuestas de cada formulario, cuántas han llegado y cuántas veces se ha cambiado alguna desde el último correo, y cuándo se puede enviar el siguiente |
 
 - Las definiciones y las respuestas se guardan como `jsonb`. Lo demás son columnas normales, con sus restricciones.
 - Lo que hay que avisar se apunta en `notices` y en `copies` en la misma transacción que la respuesta: si falla el servidor de correo, no se pierde ni la
@@ -205,6 +205,10 @@ escrito las dos tablas: está dicho en [la guía](../guide/settings.md#respuesta
 
 **Mis envíos (RF-POR-02, RF-POR-08).** Son las filas de `submissions` que tienen el identificador de la persona. Cada consulta lo lleva, y no hay ninguna que
 busque sólo por el número: el de otra persona y uno que no existe dan el mismo 404. Lo anónimo no tiene identificador, así que no puede salir.
+
+**Cambiar un envío (RF-CUM-21).** El navegador recibe la versión publicada ahora y lo que se había respondido, y al terminar lo envía todo. El servidor lo comprueba
+igual que una respuesta nueva, lo escribe encima ([D26](decisions.md)) y anota la fecha en `changed_at`. Las condiciones se miran dentro de la consulta que lo guarda.
+Si llega lo mismo que ya había, no cambia nada: por eso se puede repetir después de un fallo de conexión.
 
 **Abusos (RF-CUM-26).** Hay un límite de envíos desde cada red y otro a cada formulario, que se cuentan en memoria. Son altos, porque un
 campus entero puede salir a Internet con una sola dirección. Sin servicios de terceros, y sin guardar desde dónde se envía. Por qué no hay un
