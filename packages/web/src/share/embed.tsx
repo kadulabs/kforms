@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
-import { CopyButton } from './copy.tsx'
+import { CodeField } from './copy.tsx'
 import { addressOf } from './share-address.tsx'
 
 const text = messages.share.embed
@@ -10,15 +10,14 @@ const text = messages.share.embed
 const escaped = (value: string) =>
   value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 
-/** What goes in the page of the other web. */
-export const codeFor = (slug: string, title: string, height: number) =>
-  `<iframe src="${addressOf(`embed/${slug}`)}" title="${escaped(title)}" width="100%" height="${height}" style="border: 1px solid #cfd3db" allow="fullscreen" loading="lazy"></iframe>`
+/** What goes in the page of the other web. `path` is what goes after `/embed`. */
+export const codeFor = (path: string, title: string, height: number) =>
+  `<iframe src="${addressOf(`embed/${path}`)}" title="${escaped(title)}" width="100%" height="${height}" style="border: 1px solid #cfd3db" allow="fullscreen" loading="lazy"></iframe>`
 
 /** The form, inside the page of another web. */
 export function Embed({ title }: { title: string }) {
   const { slug, needsAccount } = useManagedForm()
   const [isSeen, setIsSeen] = useState(false)
-  const field = useRef<HTMLTextAreaElement>(null)
   // With the account, there is only a button.
   const code = codeFor(slug, title, needsAccount ? 360 : 900)
   return (
@@ -33,21 +32,7 @@ export function Embed({ title }: { title: string }) {
           </div>
         )}
         <p className="sharing__text">{text.detail}</p>
-        <div className="code">
-          <label className="share__label" htmlFor="code">
-            {text.code}
-          </label>
-          <textarea
-            ref={field}
-            className="input"
-            id="code"
-            rows={4}
-            readOnly
-            spellCheck={false}
-            value={code}
-          />
-        </div>
-        <CopyButton value={code} field={field} />
+        <CodeField label={text.code} value={code} />
         <details
           className="fold"
           open={isSeen}

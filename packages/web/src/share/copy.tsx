@@ -44,6 +44,23 @@ interface FieldProps {
   children?: ReactNode
 }
 
+/** The code of a frame, that goes in the page of another web. */
+export function CodeField({ label, value }: { label: string; value: string }) {
+  const id = useId()
+  const field = useRef<HTMLTextAreaElement>(null)
+  return (
+    <>
+      <div className="code">
+        <label className="share__label" htmlFor={id}>
+          {label}
+        </label>
+        <textarea ref={field} className="input" id={id} rows={4} readOnly spellCheck={false} value={value} />
+      </div>
+      <CopyButton value={value} field={field} />
+    </>
+  )
+}
+
 /** An address that is only to copy it. */
 export function AddressField({ label, value, done, help, field, children }: FieldProps) {
   const id = useId()

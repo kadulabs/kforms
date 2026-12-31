@@ -4,13 +4,9 @@ import type { ReactNode } from 'react'
 import { filesOfQuestion } from '../api.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
-import { OnlyFormulas } from '../pages/answer-list.tsx'
 import { Icon } from '../pages/parts.tsx'
-import { amount } from './amounts.ts'
-import { Bars, manyOptions } from './bars.tsx'
-import { Days, Levels, Numbers, Recommendation } from './columns.tsx'
-import { Places } from './places.tsx'
-import { Splits } from './splits.tsx'
+import { Chart, TallyBox } from './chart.tsx'
+import { useReader } from './reader.tsx'
 import { Others, Texts } from './written.tsx'
 
 const text = messages.results
@@ -23,31 +19,22 @@ export interface TallyProps {
   labelledBy: string
 }
 
-export interface ChartProps<Kind extends Summary['kind']> extends Pick<
-  TallyProps,
-  'question' | 'labelledBy'
-> {
-  summary: Extract<Summary, { kind: Kind }>
-  /** How many people have answered the question. */
-  answered: number
-}
-
-/** What has been answered to a question. Not a region: there would be too many, and two questions can have the same text. */
+/** What has been answered to a question, for who can see the submissions. */
 export function Tally(props: TallyProps) {
   const { results, question, labelledBy } = props
   const { label, answered, summary } = results
-  const isWide =
-    summary?.kind === 'rows' || (summary?.kind === 'options' && summary.options.length > manyOptions)
+  const { text: words } = useReader()
   return (
-    <article className={isWide ? 'tally tally--wide' : 'tally'} aria-labelledby={labelledBy}>
-      <div className="tally__head">
-        <h4 className="tally__title" id={labelledBy}>
-          <OnlyFormulas text={label} marks={question?.format?.label} />
-        </h4>
-        {answered > 0 && <p className="tally__count">{text.count(answered)}</p>}
-      </div>
+    <TallyBox
+      label={label}
+      question={question}
+      level={4}
+      count={answered > 0 ? words.count(answered) : undefined}
+      summary={summary}
+      labelledBy={labelledBy}
+    >
       {summary ? <All {...props} summary={summary} /> : <p className="tally__none">{text.nobody}</p>}
-    </article>
+    </TallyBox>
   )
 }
 
@@ -64,33 +51,13 @@ function All({ summary, ...props }: TallyProps & { summary: Summary }): ReactNod
   )
 }
 
-/** What can be drawn. */
-export type Drawn = Exclude<Summary, { kind: 'files' | 'texts' }>
-
-export function Chart({ summary, ...own }: ChartProps<Drawn['kind']>): ReactNode {
-  switch (summary.kind) {
-    case 'options':
-      return <Bars summary={summary} {...own} />
-    case 'levels':
-      return <Levels summary={summary} {...own} />
-    case 'recommendation':
-      return <Recommendation summary={summary} {...own} />
-    case 'order':
-      return <Places summary={summary} {...own} />
-    case 'rows':
-      return <Splits summary={summary} {...own} />
-    case 'numbers':
-      return <Numbers summary={summary} {...own} />
-    case 'days':
-      return <Days summary={summary} {...own} />
-  }
+interface FilesProps extends Pick<TallyProps, 'results'> {
+  summary: Extract<Summary, { kind: 'files' }>
 }
 
-function Files({
-  summary: { files, size },
-  results: { id, label },
-}: Pick<ChartProps<'files'>, 'summary'> & Pick<TallyProps, 'results'>) {
+function Files({ summary: { files, size }, results: { id, label } }: FilesProps) {
   const { slug } = useManagedForm()
+  const { amount } = useReader()
   return (
     <div className="tally__files">
       <dl className="figures">

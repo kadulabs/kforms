@@ -22,6 +22,7 @@ nav = [
     { "Los ajustes" = "guide/settings.md" },
     { "Las respuestas" = "guide/submissions.md" },
     { "El resumen de las respuestas" = "guide/summary.md" },
+    { "Publicar los resultados" = "guide/publishing-results.md" },
   ] },
   { "Instalar" = [
     "install.md",

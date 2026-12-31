@@ -98,6 +98,7 @@ const belongings = [
   'form_invitations',
   'form_allowlist',
   'removals',
+  'public_results',
 ]
 
 /** One of the ones in the trash. All or nothing. It returns false if there is none. */

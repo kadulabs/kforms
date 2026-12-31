@@ -1,15 +1,13 @@
-import { messages } from '../messages.ts'
-import { most } from './amounts.ts'
 import { Gone } from './bars.tsx'
 import { Cell, ChartTable, Heading, Row, RowName } from './chart-table.tsx'
-import type { ChartProps } from './tally.tsx'
-
-const text = messages.results
+import type { ChartProps } from './chart.tsx'
+import { useReader } from './reader.tsx'
+import { UntoldNote, UntoldSign } from './untold.tsx'
 
 /** In what place each option was put, on average. It is a dot in a line, and not a bar: here less is better. */
 export function Places({ summary, answered, labelledBy }: ChartProps<'order'>) {
-  const { options } = summary
-  const last = most(options.map(({ places }) => places.length))
+  const { text, amount } = useReader()
+  const { options, last } = summary
   const at = (place: number) => `${Number((((place - 1) / Math.max(last - 1, 1)) * 100).toFixed(2))}%`
   return (
     <>
@@ -26,15 +24,15 @@ export function Places({ summary, answered, labelledBy }: ChartProps<'order'>) {
             <Heading>
               <span className="visually-hidden">{text.option}</span>
               <span className="places__ends" aria-hidden="true">
-                <span>1.º</span>
-                <span>{last}.º</span>
+                <span>{text.ordinal(1)}</span>
+                <span>{text.ordinal(last)}</span>
               </span>
             </Heading>
             <Heading>{text.average}</Heading>
           </>
         }
       >
-        {options.map(({ id, label, isGone, count, average }, index) => (
+        {options.map(({ id, label, isGone, average }, index) => (
           <Row key={id}>
             <Cell>{index + 1}</Cell>
             <RowName>
@@ -47,21 +45,14 @@ export function Places({ summary, answered, labelledBy }: ChartProps<'order'>) {
                 {Array.from({ length: last }, (_, place) => at(place + 1)).map((x) => (
                   <line key={x} x1={x} x2={x} y1="30%" y2="70%" />
                 ))}
-                {count > 0 && <circle cx={at(average)} cy="50%" r="6" />}
+                {average !== undefined && <circle cx={at(average)} cy="50%" r="6" />}
               </svg>
             </RowName>
-            <Cell>{count > 0 ? average.toLocaleString('es-ES', oneDecimal) : <NoAverage />}</Cell>
+            <Cell>{average === undefined ? <UntoldSign why="kept" /> : amount(average, 1, 1)}</Cell>
           </Row>
         ))}
       </ChartTable>
+      <UntoldNote of={options.map(({ average }) => average ?? 'kept')} />
     </>
   )
 }
-const oneDecimal = { minimumFractionDigits: 1, maximumFractionDigits: 1 }
-
-const NoAverage = () => (
-  <>
-    <span aria-hidden="true">–</span>
-    <span className="visually-hidden">{messages.unanswered}</span>
-  </>
-)

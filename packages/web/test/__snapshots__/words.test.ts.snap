@@ -7,6 +7,20 @@ exports[`the words in ca > write the dates 1`] = `
     "dissabte 11 de maig del 2030 a les 14:00",
     "divendres 1 de gener a les 14:00",
   ],
+  "ends": [
+    [
+      "4",
+      "29 de gener del 2027",
+    ],
+    [
+      "4 de gener del 2027",
+      "4 de gener del 2027",
+    ],
+    [
+      "3 de novembre del 2026",
+      "29 de gener del 2027",
+    ],
+  ],
   "lasts": [
     "1 minut",
     "1 hora",
@@ -27,6 +41,20 @@ exports[`the words in en > write the dates 1`] = `
     "Friday 29 January at 1:05",
     "Saturday 11 May 2030 at 14:00",
     "Friday 1 January at 14:00",
+  ],
+  "ends": [
+    [
+      "4",
+      "29 January 2027",
+    ],
+    [
+      "4 January 2027",
+      "4 January 2027",
+    ],
+    [
+      "3 November 2026",
+      "29 January 2027",
+    ],
   ],
   "lasts": [
     "1 minute",
@@ -49,6 +77,20 @@ exports[`the words in eu > write the dates 1`] = `
     "2030eko maiatzaren 11, larunbata, 14:00",
     "urtarrilaren 1a, ostirala, 14:00",
   ],
+  "ends": [
+    [
+      "2027ko urtarrilaren 4a",
+      "2027ko urtarrilaren 29a",
+    ],
+    [
+      "2027ko urtarrilaren 4a",
+      "2027ko urtarrilaren 4a",
+    ],
+    [
+      "2026ko azaroaren 3a",
+      "2027ko urtarrilaren 29a",
+    ],
+  ],
   "lasts": [
     "minutu 1",
     "ordu 1",
@@ -69,6 +111,20 @@ exports[`the words in gl > write the dates 1`] = `
     "venres 29 de xaneiro á 1:05",
     "sábado 11 de maio de 2030 ás 14:00",
     "venres 1 de xaneiro ás 14:00",
+  ],
+  "ends": [
+    [
+      "4",
+      "29 de xaneiro de 2027",
+    ],
+    [
+      "4 de xaneiro de 2027",
+      "4 de xaneiro de 2027",
+    ],
+    [
+      "3 de novembro de 2026",
+      "29 de xaneiro de 2027",
+    ],
   ],
   "lasts": [
     "1 minuto",

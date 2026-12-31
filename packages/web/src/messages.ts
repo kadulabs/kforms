@@ -1,3 +1,4 @@
+import { es as ofResults } from './results/words/es.ts'
 import { es } from './words/es.ts'
 
 /** In the middle of a sentence. */
@@ -230,55 +231,10 @@ export const messages = {
     summary: 'Resumen',
     print: 'Imprimir',
     usual: (time: string) => `Suelen tardar ${time}`,
-    count: (total: number) => `${total.toLocaleString('es-ES')} ${total === 1 ? 'respuesta' : 'respuestas'}`,
+    count: ofResults.count,
     nobody: 'Nadie la ha respondido.',
     goneTitle: 'Ya no están en el formulario',
     goneDetail: 'Se quitaron, o ahora se responden de otra forma, pero hay quien las respondió antes.',
-    option: 'Opción',
-    answers: 'Respuestas',
-    percentage: 'Porcentaje',
-    several: 'Se podían marcar varias: los porcentajes pueden sumar más de 100.',
-    gone: '(ya no está)',
-    level: 'Nivel',
-    ofLevels: (last: number, answered: number) => (answered === 1 ? `de ${last}` : `de ${last}, de media`),
-    mark: 'Nota',
-    score: 'Índice,',
-    scoreRange: 'de −100 a 100',
-    group: 'Grupo',
-    groups: {
-      detractors: { name: 'Detractores', marks: '0 a 6' },
-      passives: { name: 'Pasivos', marks: '7 y 8' },
-      promoters: { name: 'Promotores', marks: '9 y 10' },
-    },
-    aboutScore:
-      'El índice es el porcentaje de promotores menos el de detractores. Por encima de 0, son más quienes lo recomiendan.',
-    fewForScore: 'Con tan pocas respuestas, todavía dice poco.',
-    aboutPlaces: 'El puesto medio en el que se ha colocado cada una. Arriba, las que han quedado antes.',
-    place: 'Puesto',
-    average: 'Media',
-    row: 'Fila',
-    people: 'Personas',
-    unitOfPeople: (count: number) => (count === 1 ? 'persona' : 'personas'),
-    others: 'Otras que ya no están',
-    value: 'Valor',
-    onAverage: 'de media',
-    median: 'Mediana',
-    min: 'Mínimo',
-    max: 'Máximo',
-    range: (from: string, to: string) => `De ${from} a ${to}`,
-    eachBegins: 'Debajo de cada columna, el número en el que empieza.',
-    date: 'Fecha',
-    from: 'Desde',
-    to: 'Hasta',
-    units: {
-      day: { heading: 'Día' },
-      week: { heading: 'Semana del' },
-      month: { heading: 'Mes' },
-      year: { heading: 'Año' },
-    },
-    eachWeek: 'Cada columna es una semana, desde el lunes.',
-    eachMonth: (year: string | undefined) =>
-      year ? `Cada columna es un mes de ${year}.` : 'Cada columna es un mes.',
     files: (total: number) => (total === 1 ? 'Fichero' : 'Ficheros'),
     size: (total: number) => (total === 1 ? 'Ocupa' : 'Ocupan'),
     download: (total: number) => (total === 1 ? 'Descargar el fichero' : 'Descargar los ficheros'),
@@ -288,6 +244,73 @@ export const messages = {
     seeAllTexts: (total: number) => `Ver los ${total.toLocaleString('es-ES')}`,
     answersTo: (question: string) => ` respuestas a «${question}»`,
     back: 'Volver al resumen',
+  },
+  /** The results that anybody can read. */
+  publicResults: {
+    publish: 'Publicar los resultados',
+    few: 'Los resultados se pueden publicar con 5 respuestas o más: con menos se podría adivinar quién ha respondido qué.',
+    title: 'Resultados publicados',
+    /** Before and after when they were as they are seen, and how many answers they have. */
+    seen: ['Los ve cualquiera que tenga la dirección, como estaban', ', con'] as [string, string],
+    arrived: (total: number) => ['Desde entonces', total === 1 ? 'ha llegado' : 'han llegado'].join(' '),
+    more: (total: number) => `${written(total)} más`,
+    update: 'Actualizar',
+    wait: 'Podrás actualizarlos cuando lleguen 3. Con menos, comparando, se sabría qué ha respondido cada persona.',
+    change: 'Cambiar qué se ve',
+    retire: 'Retirar',
+    address: 'Dirección de los resultados',
+    open: 'Abrir',
+    openHeard: 'los resultados (en otra pestaña)',
+    embed: 'Ponerlos dentro de otra web',
+    code: 'Pega este código en la página donde quieras que salgan',
+    frame: (title: string) => `Resultados de «${title}»`,
+    askRetire: '¿Retirar los resultados?',
+    retireDetail:
+      'Su dirección dejará de funcionar, también en las webs donde los hayas puesto. Las respuestas no se borran, y podrás publicarlos otra vez con la misma dirección.',
+    done: {
+      published: 'Publicados. Ya los puede ver cualquiera que tenga la dirección.',
+      changed: 'Publicados los cambios. La dirección es la misma.',
+      updated: (count: string) => `Actualizados. Ahora tienen ${count}.`,
+      retired: 'Has retirado los resultados. Su dirección ya no funciona.',
+      restored: 'Los resultados vuelven a estar publicados.',
+    },
+    failed: 'No se ha podido guardar. Comprueba tu conexión y vuelve a intentarlo.',
+    /** With what there is now, none of the questions can be told. */
+    nothing: 'Ninguna de las preguntas marcadas tiene ya bastantes respuestas. Marca otras.',
+    choose: {
+      which: 'Qué preguntas se ven',
+      all: 'Marcar todas',
+      none: 'Quitar todas',
+      missing: 'Marca al menos una pregunta.',
+      other: (option: string) => `Lo escrito en «${option}» no sale, sólo cuántos.`,
+      numbers: 'Sin el mínimo ni el máximo: serían de una sola persona.',
+      days: {
+        day: 'Por días, sin el primero ni el último.',
+        week: 'Por semanas, sin el primer día ni el último.',
+        month: 'Por meses, sin el primer día ni el último.',
+        year: 'Por años, sin el primer día ni el último.',
+      },
+      untold: 'Algo tiene menos de 3 respuestas: saldrá sin número.',
+      cannot: {
+        text: 'No se puede: lo que alguien escribe puede decir quién es.',
+        email: 'No se puede: un correo dice de quién es.',
+        file: 'No se puede: un fichero puede llevar datos personales.',
+        few: 'No se puede: tiene menos de 5 respuestas.',
+      },
+      say: 'Qué quieres contar',
+      message: 'Texto del principio',
+      messageHelp:
+        'Puedes dejarlo vacío. Por ejemplo, para qué era la encuesta y qué vais a hacer con las respuestas.',
+      seen: 'Cómo quedan',
+      frame: 'Los resultados, como se verán',
+      publishChanges: 'Publicar los cambios',
+      publishing: 'Publicando…',
+      first: 'Los verá cualquiera que tenga la dirección. Puedes retirarlos cuando quieras.',
+      again: (count: string) => `Saldrán con las ${count} que hay ahora. La dirección es la misma.`,
+      /** It is still too early for others. */
+      asBefore: (count: string, when: string) =>
+        `Saldrán con las ${count} que había ${when}, porque desde entonces han cambiado menos de 3.`,
+    },
   },
   submission: {
     title: (number: string) => `Respuesta ${number}`,
@@ -309,7 +332,7 @@ export const messages = {
   },
   confirm: {
     cancel: 'Cancelar',
-    failed: 'No se ha podido eliminar. Comprueba tu conexión y vuelve a intentarlo.',
+    failed: 'No se ha podido hacer. Comprueba tu conexión y vuelve a intentarlo.',
   },
   removal: {
     remove: 'Eliminar',
@@ -363,7 +386,7 @@ export const messages = {
       removeDraft: 'Eliminar el borrador',
       ask: (title: string) => `¿Eliminar «${title}»?`,
       askDetail: (total: number, days: number) =>
-        `Estará ${days} días en la papelera${total === 0 ? '' : total === 1 ? ', con su respuesta' : `, con sus ${total.toLocaleString('es-ES')} respuestas`}, y podrás recuperarlo. Mientras tanto, nadie puede responder ni ver las respuestas.`,
+        `Estará ${days} días en la papelera${total === 0 ? '' : total === 1 ? ', con su respuesta' : `, con sus ${total.toLocaleString('es-ES')} respuestas`}, y podrás recuperarlo. Mientras tanto, nadie puede responder, ni ver las respuestas o sus resultados.`,
     },
     log: {
       title: 'Respuestas eliminadas',

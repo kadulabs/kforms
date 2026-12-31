@@ -101,7 +101,7 @@ export function CoverIntro({
 const About = ({ form: { description, format } }: { form: AboutForm }) =>
   description && <LongText className="form-intro__about" text={description} marks={format?.description} />
 
-const Logo = ({ logo }: { logo: FormLogo }) => (
+export const Logo = ({ logo }: { logo: FormLogo }) => (
   <img
     className={`form-logo${logo.onDark ? ' form-logo--on-dark' : ''}`}
     src={imageAddress(logo)}

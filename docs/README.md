@@ -20,6 +20,7 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 - [Los ajustes](guide/settings.md): quién puede responder, si es anónimo, y dejar de recibir respuestas.
 - [Las respuestas](guide/submissions.md): buscarlas, leerlas, descargarlas y recibir un aviso cuando lleguen.
 - [El resumen de las respuestas](guide/summary.md): qué dicen todas juntas, con un gráfico para cada pregunta.
+- [Publicar los resultados](guide/publishing-results.md), en una página que puede ver cualquiera y que no señala a nadie.
 
 ## Para quien lo instala
 

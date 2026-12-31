@@ -21,8 +21,11 @@ import {
   getManagedForm,
   getManagedForms,
   getMembers,
+  getPublicResults,
+  getPublicResultsState,
   getRemovals,
   getResults,
+  getResultsToPublish,
   getSession,
   getOwnSubmission,
   getOwnSubmissions,
@@ -32,6 +35,7 @@ import {
   getWritten,
   statusOf,
 } from './api.ts'
+import { wordLanguageOf } from '@kforms/core'
 import { moveDraft, placeOf } from './fill/draft.ts'
 import {
   EmbeddedFormPage,
@@ -51,7 +55,10 @@ import type { Presentation } from './present/present-page.tsx'
 import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
 import type * as ManagePages from './manage/pages.ts'
 import type * as OwnPages from './own/pages.ts'
+import type * as PublicPages from './results/public-pages.ts'
+import type { OpenedResults } from './results/results-page.tsx'
 import { Home } from './pages/home.tsx'
+import { loadResultWords } from './results/words/load.ts'
 import { prepareLanguage, takeLanguage, wordLanguageIn } from './words/choice.ts'
 import { loadWords } from './words/load.ts'
 import { Loading, LoadError, NotFound, Problem } from './pages/problem.tsx'
@@ -157,6 +164,8 @@ async function openManagedForm(slug: string, request: Request) {
 }
 
 const page = (name: keyof typeof ManagePages) => async () => (await import('./manage/pages.ts'))[name]
+const publicPage = (name: keyof typeof PublicPages) => async () =>
+  (await import('./results/public-pages.ts'))[name]
 const ownPage = (name: keyof typeof OwnPages) => async () => (await import('./own/pages.ts'))[name]
 
 /** It is read in the language in which it was answered. */
@@ -226,6 +235,35 @@ async function openSettings({ params, request }: LoaderFunctionArgs): Promise<Op
     getRemovals(params.slug!, request),
   ])
   return { allowlist, removed }
+}
+
+async function openResults({ params, request }: LoaderFunctionArgs): Promise<OpenedResults> {
+  const [results, { state }] = await Promise.all([
+    getResults(params.slug!, request),
+    getPublicResultsState(params.slug!, request),
+  ])
+  return { results, ...(state && { state }) }
+}
+
+/** With too few submissions there is nothing to choose, and the page before says it. */
+async function openToPublish({ params, request }: LoaderFunctionArgs) {
+  try {
+    const found = await getResultsToPublish(params.slug!, request)
+    await loadResultWords(wordLanguageOf(found.form.language))
+    return found
+  } catch (error) {
+    if (statusOf(error) !== 409) throw error
+    throw replace(`/manage/${params.slug}/results`)
+  }
+}
+
+/** The results that anybody can read. As a form, with the address that it has now. */
+async function openPublicResults({ params, request }: LoaderFunctionArgs, before = '') {
+  const results = await getPublicResults(params.slug!, request.signal)
+  if ('slug' in results && results.slug !== params.slug) throw replace(`${before}/${results.slug}/results`)
+  const { language } = 'form' in results ? results.form : results
+  await Promise.all([loadWords, loadResultWords].map((load) => load(wordLanguageOf(language))))
+  return results
 }
 
 /** Nobody has written its address: if it does not exist, it is from another time. */
@@ -316,13 +354,18 @@ export const routes: RouteObject[] = [
                               },
                               {
                                 path: 'results',
-                                loader: ({ params, request }) => getResults(params.slug!, request),
+                                loader: openResults,
                                 lazy: { Component: page('ResultsPage') },
                               },
                               {
                                 path: 'results/:question',
                                 loader: openWritten,
                                 lazy: { Component: page('WrittenPage') },
+                              },
+                              {
+                                path: 'public-results',
+                                loader: openToPublish,
+                                lazy: { Component: page('ChoosePage') },
                               },
                               { path: 'preview', lazy: { Component: page('PreviewPage') } },
                               {
@@ -400,6 +443,12 @@ export const routes: RouteObject[] = [
             shouldRevalidate: () => false,
             Component: TrialPage,
           },
+          // Also this one, inside the page where what is published is chosen.
+          {
+            path: 'manage/:slug/public-results/preview',
+            loader: openToPublish,
+            lazy: { Component: publicPage('ResultsPreview') },
+          },
           {
             path: 'manage/:slug/present',
             loader: openPresentation,
@@ -423,6 +472,11 @@ export const routes: RouteObject[] = [
             loader: (args) => inItsLanguage(openForm, args),
             Component: SentPage,
           },
+          {
+            path: ':slug/results',
+            loader: (args) => openPublicResults(args),
+            lazy: { Component: publicPage('PublicResultsPage') },
+          },
           { path: ':slug/no-more-emails', loader: openInvitation, Component: NoMoreEmails },
           {
             ErrorBoundary: EmbeddedProblem,
@@ -437,6 +491,11 @@ export const routes: RouteObject[] = [
                 path: `${embedded}/:slug/sent`,
                 loader: (args) => inItsLanguage(openForm, args, embedded),
                 Component: EmbeddedSentPage,
+              },
+              {
+                path: `${embedded}/:slug/results`,
+                loader: (args) => openPublicResults(args, embedded),
+                lazy: { Component: publicPage('EmbeddedResultsPage') },
               },
               { path: `${embedded}/*`, Component: EmbeddedNotFound },
             ],
