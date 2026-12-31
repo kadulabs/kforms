@@ -1,15 +1,21 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { Database } from '../database.ts'
+import { findMembership, type Membership } from '../forms.ts'
 import { findSession, type Person } from '../sessions.ts'
 
 declare module 'fastify' {
   interface FastifyContextConfig {
-    /** Who can use the route. The ones of the API have to say it. */
-    access?: 'public' | 'signed-in'
+    /**
+     * Who can use the route. The ones of the API have to say it. A viewer has signed in, and can see the submissions of the
+     * form of the address, that is called `slug`; its owner is also one.
+     */
+    access?: 'public' | 'signed-in' | 'viewer' | 'owner'
   }
   interface FastifyRequest {
     /** Who asks. Only in the routes that need somebody who has signed in. */
     signedIn: Person | undefined
+    /** What it can do with the form of the address. Only in the routes that need it. */
+    membership: Membership | undefined
   }
 }
 
@@ -31,6 +37,12 @@ export function personOf({ signedIn, routeOptions }: FastifyRequest): Person {
   return signedIn
 }
 
+/** The form of the address, that who asks can see. */
+export function formOf({ membership, routeOptions }: FastifyRequest): string {
+  if (!membership) throw new Error(`The route ${routeOptions.url} does not ask for who can see a form.`)
+  return membership.formId
+}
+
 interface Options {
   database: Database
   publicUrl: string
@@ -42,13 +54,21 @@ export function checkAccess(app: FastifyInstance, { database, publicUrl, refuse 
   const { session } = cookiesOf(publicUrl)
   const { origin } = new URL(publicUrl)
   app.decorateRequest('signedIn', undefined)
+  app.decorateRequest('membership', undefined)
   app.addHook('preValidation', async (request, reply) => {
-    if (request.routeOptions.config.access !== 'signed-in') return
+    const { access } = request.routeOptions.config
+    if (access === undefined || access === 'public') return
     const token = request.cookies[session]
     request.signedIn = token ? await findSession(database, token) : undefined
     if (!request.signedIn) return refuse(reply, 401, 'not_signed_in')
     // The browser says from which page it is asked. Another one could be using the session of who is looking at it.
     if (request.method !== 'GET' && request.headers.origin !== origin)
       return refuse(reply, 403, 'other_origin')
+    if (access === 'signed-in') return
+    const { slug } = request.params as { slug: string }
+    request.membership = await findMembership(database, slug, request.signedIn.id)
+    // The same if it does not exist: who cannot see it does not know which ones there are.
+    if (!request.membership || (access === 'owner' && request.membership.role !== 'owner'))
+      return refuse(reply, 403, 'not_shared')
   })
 }

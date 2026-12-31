@@ -1,6 +1,7 @@
-import { answerLines, checkAnswers, type Form, questionsOf } from '@kforms/core'
+import { checkAnswers, type Form } from '@kforms/core'
 import { Link } from 'react-router'
 import { messages } from '../messages.ts'
+import { AnswerList } from '../pages/answer-list.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { titleOf } from './form-page.tsx'
 import { SendButton, SendProblemText, type Sending } from './send-button.tsx'
@@ -40,21 +41,7 @@ export function ReviewStep({ form, written, sending, onSend }: Props) {
               {text.change}
             </Link>
           </div>
-          <dl>
-            {questionsOf([page]).map((question) => {
-              const answer = answers[question.id]
-              return (
-                <div key={question.id} className="answer">
-                  <dt>{question.label}</dt>
-                  {answer === undefined ? (
-                    <dd className="answer__none">{text.unanswered}</dd>
-                  ) : (
-                    answerLines(question, answer).map((line) => <dd key={line}>{line}</dd>)
-                  )}
-                </div>
-              )
-            })}
-          </dl>
+          <AnswerList page={page} answers={answers} />
         </section>
       ))}
       <SendProblemText {...sending} />

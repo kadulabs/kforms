@@ -18,10 +18,10 @@ tiene que hacer está en los [requisitos](requirements.md), y por qué se eligi�
 | Documentación | [Zensical](https://zensical.org) | En uso |
 | Espacio de trabajo y compilación | pnpm workspaces, Vite | En uso |
 | Direcciones de las páginas | React Router, en modo *data* | En uso |
-| Otras bibliotecas del navegador | TanStack Query, TanStack Table, React Aria Components | Propuesto |
 | Esquemas de los formularios y de la API | TypeBox | En uso |
 | Acceso a la base de datos | `pg`, con las consultas y las migraciones escritas en SQL | En uso |
 | Inicio de sesión | `openid-client` | En uso |
+| Descargas | `fflate`, que comprime la hoja de cálculo | En uso |
 | Pruebas | Vitest, y Playwright con axe | En uso |
 | Estilo del código | oxlint, Prettier | En uso |
 | Proxy de entrada | Caddy | En uso |
@@ -152,11 +152,22 @@ aceptando respuestas.
 campus entero puede salir a Internet con una sola dirección. Sin servicios de terceros, y sin guardar desde dónde se envía. Por qué no hay un
 campo oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs/kforms/tree/main/openspec/changes/archive/2026-12-31-send-a-form).
 
+## Ver las respuestas
+
+1. El servidor comprueba en cada petición que la persona puede ver ese formulario. Si no puede, o si no existe, contesta lo mismo.
+2. Lee todas las respuestas del formulario, y las convierte en textos con el código de `core`, cada una con la versión que se respondió.
+3. Busca, ordena y devuelve cincuenta. Con 10 000 respuestas tarda 0,1 s, y con 50 000, 0,5 s.
+
+Una descarga hace lo mismo y lo devuelve todo. La hoja de cálculo es la más lenta: 0,4 s y 2 s. Cada formato es un módulo de `server/src/downloads`.
+
+La búsqueda, el orden y la página van en la dirección, detrás de `?`, que es la parte que no se escribe en los registros.
+
 ## La API
 
 - Cada ruta declara lo que recibe y lo que devuelve. Fastify rechaza cualquier otra cosa y
   [quita de la respuesta lo que no se ha declarado](https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/).
-- Cada ruta declara el permiso que necesita. Si a una le falta, falla, y las públicas lo dicen expresamente.
+- Cada ruta declara quién puede usarla: cualquiera, quien ha entrado, quien puede ver el formulario o quien lo creó. Si a una le falta, el
+  servidor no arranca.
 - La descripción OpenAPI sale de los mismos esquemas. De momento la API es interna y puede cambiar sin aviso.
 
 ## Los textos de la interfaz
@@ -203,10 +214,6 @@ de definición que ya funcione.
 
 Cada una se publica cuando lo dice la persona responsable. Así, instalar y actualizar se practican desde el principio, y no sólo al final. La
 1.0 es la primera etapa completa.
-
-## Preguntas abiertas
-
-1. **¿Qué biblioteca escribe las hojas de cálculo?** La más conocida, ExcelJS, no publica una versión desde 2023. Se compararán para la 0.4.
 
 ## Glosario
 

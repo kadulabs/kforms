@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { isRouteErrorResponse, Link, NavLink, Outlet, useRouteError, useRouteLoaderData } from 'react-router'
 import { signInAddress, signOut } from '../api.ts'
 import { messages } from '../messages.ts'
-import { Footer, useInstitution } from '../pages/parts.tsx'
+import { Footer, MessagePage, useInstitution } from '../pages/parts.tsx'
 import { Problem } from '../pages/problem.tsx'
 
 const text = messages.manage
@@ -56,24 +56,17 @@ export function SignInProblem() {
   const { title, detail, retry } = text.signInFailed
   return (
     <div className="layout">
-      <title>{`${title} · ${institution}`}</title>
       <header className="layout__side">
         <Link className="identity" to="/">
           {institution}
         </Link>
       </header>
       <div className="layout__main">
-        <main className="page">
-          <div className="block block--fit">
-            <div className="message">
-              <h1 className="message__title">{title}</h1>
-              <p className="message__text">{detail}</p>
-              <a className="button button--primary" href={signInAddress('/manage')}>
-                {retry}
-              </a>
-            </div>
-          </div>
-        </main>
+        <MessagePage title={title} detail={detail}>
+          <a className="button button--primary" href={signInAddress('/manage')}>
+            {retry}
+          </a>
+        </MessagePage>
         <Footer />
       </div>
     </div>

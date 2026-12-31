@@ -1,9 +1,22 @@
 import { Outlet, type RouteObject, ScrollRestoration } from 'react-router'
-import { getForm, getForms, getInstallation, getManagedForms, getSession } from './api.ts'
+import {
+  getForm,
+  getForms,
+  getInstallation,
+  getManagedForm,
+  getManagedForms,
+  getSession,
+  getSubmission,
+  getSubmissions,
+} from './api.ts'
 import { FormPage } from './fill/form-page.tsx'
 import { SentPage } from './fill/sent-page.tsx'
+import { FormLayout } from './manage/form-layout.tsx'
 import { ManageLayout, SignInProblem } from './manage/layout.tsx'
 import { MyForms } from './manage/my-forms.tsx'
+import { ManageProblem, SubmissionNotFound } from './manage/problem.tsx'
+import { SubmissionPage } from './manage/submission-page.tsx'
+import { Submissions } from './manage/submissions.tsx'
 import { Home } from './pages/home.tsx'
 import { Loading, LoadError, NotFound, Problem } from './pages/problem.tsx'
 
@@ -34,7 +47,33 @@ export const routes: RouteObject[] = [
             ErrorBoundary: SignInProblem,
             children: [
               { index: true, loader: ({ request }) => getManagedForms(request), Component: MyForms },
-              { path: '*', Component: NotFound },
+              {
+                id: 'managed-form',
+                path: ':slug',
+                loader: ({ params, request }) => getManagedForm(params.slug!, request),
+                // Neither to search nor to go from an answer to another changes the form.
+                shouldRevalidate: ({ currentParams, nextParams }) => currentParams.slug !== nextParams.slug,
+                Component: FormLayout,
+                ErrorBoundary: ManageProblem,
+                children: [
+                  {
+                    ErrorBoundary: ManageProblem,
+                    children: [
+                      {
+                        index: true,
+                        loader: ({ params, request }) => getSubmissions(params.slug!, request),
+                        Component: Submissions,
+                      },
+                      {
+                        path: 'submissions/:number',
+                        loader: ({ params, request }) => getSubmission(params.slug!, params.number!, request),
+                        Component: SubmissionPage,
+                      },
+                      { path: '*', Component: SubmissionNotFound },
+                    ],
+                  },
+                ],
+              },
             ],
           },
           {

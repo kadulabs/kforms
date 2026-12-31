@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { Link, Navigate, useLoaderData, useLocation } from 'react-router'
 import { messages } from '../messages.ts'
 import { Footer, useInstitution } from '../pages/parts.tsx'
+import { longDate } from '../when.ts'
 
 const text = messages.sent
 
@@ -15,10 +16,6 @@ export function SentPage() {
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   if (!receipt) return <Navigate to={`/${slug}`} replace />
 
-  const when = new Date(receipt.submittedAt).toLocaleString('es-ES', {
-    dateStyle: 'long',
-    timeStyle: 'short',
-  })
   return (
     <div className="layout" lang={form.language}>
       <title>{`${text.title} · ${form.title} · ${institution}`}</title>
@@ -48,7 +45,7 @@ export function SentPage() {
               <div>
                 <dt>{text.when}</dt>
                 <dd>
-                  <time dateTime={receipt.submittedAt}>{when}</time>
+                  <time dateTime={receipt.submittedAt}>{longDate(new Date(receipt.submittedAt))}</time>
                 </dd>
               </div>
             </dl>

@@ -7,6 +7,7 @@ const Day = Type.String({ pattern: '^[1-9]\\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d
 
 export const date = defineType({
   schema: questionSchema('date', { min: Type.Optional(Day), max: Type.Optional(Day) }),
+  kind: 'day',
   review: (question) => greaterThan(question, 'min', 'max'),
   read(value, { min, max }) {
     if (value === '') return undefined

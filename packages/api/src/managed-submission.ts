@@ -1,0 +1,66 @@
+import { Form } from '@kforms/core'
+import { Type, type Static } from 'typebox'
+
+/** What they can be put in order by, besides the questions. No question has a capital letter in its identifier. */
+export const byDate = 'submittedAt'
+export const byNumber = 'submissionNumber'
+
+/** What is seen of the submissions of a form: all of these together, and by default all of them, the last ones first. */
+export const SubmissionQuery = Type.Object({
+  search: Type.Optional(Type.String({ maxLength: 200, description: 'Words that have to be in them' })),
+  sort: Type.Optional(
+    Type.String({
+      maxLength: 64,
+      description: '`submittedAt`, `submissionNumber` or the identifier of a question',
+    }),
+  ),
+  order: Type.Optional(Type.Union([Type.Literal('asc'), Type.Literal('desc')])),
+})
+export type SubmissionQuery = Static<typeof SubmissionQuery>
+
+export const SubmissionColumn = Type.Object({
+  id: Type.String(),
+  label: Type.String(),
+  kind: Type.Union([Type.Literal('number'), Type.Literal('day'), Type.Literal('text')]),
+})
+export type SubmissionColumn = Static<typeof SubmissionColumn>
+
+export const SubmissionRow = Type.Object({
+  number: Type.String(),
+  submittedAt: Type.String({ format: 'date-time' }),
+  texts: Type.Array(Type.String(), { description: 'What is read in each column. Blank without an answer' }),
+})
+export type SubmissionRow = Static<typeof SubmissionRow>
+
+export const SubmissionTable = Type.Object({
+  columns: Type.Array(SubmissionColumn, {
+    description: 'The questions of all the versions. First, the ones of the last one',
+  }),
+  submissions: Type.Array(SubmissionRow),
+  total: Type.Integer({ description: 'All that the form has received' }),
+  found: Type.Integer({ description: 'The ones that have what is searched' }),
+  page: Type.Integer({ description: 'The last one, if the one that was asked for does not exist' }),
+  pageSize: Type.Integer(),
+})
+export type SubmissionTable = Static<typeof SubmissionTable>
+
+/** One, with what is needed to read it as it was answered. */
+export const ManagedSubmission = Type.Object({
+  number: Type.String(),
+  submittedAt: Type.String({ format: 'date-time' }),
+  form: Form,
+  answers: Type.Record(Type.String(), Type.Unknown()),
+  place: Type.Optional(
+    Type.Object(
+      {
+        position: Type.Integer({ description: 'It begins in 1' }),
+        found: Type.Integer(),
+        page: Type.Integer({ description: 'Where it is in the table' }),
+        previous: Type.Optional(Type.String()),
+        next: Type.Optional(Type.String()),
+      },
+      { description: 'Among the ones that have what is searched, if it is one of them' },
+    ),
+  ),
+})
+export type ManagedSubmission = Static<typeof ManagedSubmission>

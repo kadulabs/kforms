@@ -9,6 +9,7 @@ export const number = defineType({
     /** How many are accepted. If it is not said, none. */
     decimals: Type.Optional(Type.Integer({ minimum: 0, maximum: 6 })),
   }),
+  kind: 'number',
   review: (question) => greaterThan(question, 'min', 'max'),
   read(value, { min = -Infinity, max = Infinity, decimals = 0 }) {
     if (value === '') return undefined

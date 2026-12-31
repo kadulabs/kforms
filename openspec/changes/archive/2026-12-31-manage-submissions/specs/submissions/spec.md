@@ -1,0 +1,93 @@
+# submissions
+
+## ADDED Requirements
+
+### Requirement: Las respuestas de un formulario
+
+Quien puede ver un formulario debe (MUST) ver sus respuestas en una tabla: una fila por respuesta, con su número, su fecha y una columna por pregunta. Al
+principio, las más recientes primero. Se ven de cincuenta en cincuenta.
+
+#### Scenario: Las últimas
+
+- **GIVEN** un formulario con 60 respuestas
+- **WHEN** quien lo creó abre sus respuestas
+- **THEN** ve las 50 más recientes y cuántas hay en total
+- **AND** en la página siguiente están las otras 10
+
+#### Scenario: Una pregunta que ya no está
+
+- **GIVEN** un formulario que ha tenido otra versión, con una pregunta que se quitó
+- **WHEN** alguien ve sus respuestas
+- **THEN** esa pregunta tiene su columna, después de las actuales
+- **AND** cada respuesta se lee como se respondió
+
+#### Scenario: Ninguna todavía
+
+- **WHEN** alguien abre las respuestas de un formulario que no tiene ninguna
+- **THEN** la página lo dice, y enseña la dirección para compartirla
+
+#### Scenario: En un móvil
+
+- **WHEN** la página se abre en una ventana de 320 píxeles
+- **THEN** cada respuesta se ve con su número, su fecha y lo primero que se respondió, sin desplazarse hacia los lados
+
+### Requirement: Buscar y ordenar
+
+Se debe (MUST) poder buscar en todas las respuestas, y ordenarlas por cualquier columna en los dos sentidos. Buscar no debe (MUST NOT) distinguir mayúsculas
+ni acentos. Un número o una fecha se ordenan por lo que valen. Lo que se queda sin responder va siempre al final.
+
+#### Scenario: Varias palabras
+
+- **WHEN** alguien busca «garcia biblioteca»
+- **THEN** quedan las respuestas que tienen las dos palabras, aunque sean de preguntas distintas, y también si pone «García»
+
+#### Scenario: Una pregunta con números
+
+- **WHEN** alguien ordena por una pregunta donde se ha respondido 9, 100 y nada
+- **THEN** el orden es 9, 100 y sin responder, y al revés es 100, 9 y sin responder
+
+#### Scenario: Nada encontrado
+
+- **WHEN** lo que se busca no está en ninguna respuesta
+- **THEN** la página lo dice, y deja quitar la búsqueda
+
+### Requirement: Abrir una respuesta
+
+Se debe (MUST) poder abrir una respuesta y verla entera, con las preguntas de la versión que se respondió. Se debe (MUST) poder pasar a la anterior y a la
+siguiente de lo que se estaba viendo, e imprimirla.
+
+#### Scenario: Desde una búsqueda
+
+- **GIVEN** una búsqueda con siete resultados
+- **WHEN** alguien abre el segundo
+- **THEN** ve que es el 2 de 7, puede ir al 1 y al 3, y volver a la búsqueda
+
+### Requirement: Descargar las respuestas
+
+Las respuestas se deben (MUST) poder descargar en hoja de cálculo, CSV y JSON. Si hay una búsqueda, sólo las encontradas, y en el mismo orden. Lo que ha
+escrito quien responde no se debe (MUST NOT) poder ejecutar como una fórmula.
+
+#### Scenario: Una hoja de cálculo
+
+- **WHEN** alguien descarga la hoja de cálculo
+- **THEN** tiene una fila por respuesta y una columna por pregunta, con los números como números y las fechas como fechas
+
+#### Scenario: Una fórmula en una respuesta
+
+- **GIVEN** una respuesta que empieza por el signo igual
+- **WHEN** se descarga y se abre con un programa de hojas de cálculo
+- **THEN** se ve lo que se escribió, y no se calcula nada
+
+### Requirement: Quién ve las respuestas
+
+Las respuestas de un formulario sólo las debe (MUST) ver quien lo creó y con quien se hayan compartido. Se debe (MUST) comprobar en cada petición.
+
+#### Scenario: De otra persona
+
+- **WHEN** alguien abre la dirección de las respuestas de un formulario que no puede ver
+- **THEN** no recibe ninguna, y la página dice con qué cuenta ha entrado y a quién pedírselo
+
+#### Scenario: Uno que no existe
+
+- **WHEN** alguien abre las respuestas de un formulario que no existe
+- **THEN** recibe lo mismo que si no lo pudiera ver

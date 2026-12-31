@@ -26,6 +26,10 @@ export function checkAnswer(question: Question, value: unknown): { answer?: Answ
 export const answerLines = (question: Question, answer: Answer): string[] =>
   typeOf(question).lines(answer, question)
 
+/** What an answer is for a program: a number, a day such as `2027-03-15`, or a text. */
+export type AnswerKind = 'number' | 'day' | 'text'
+export const kindOf = (question: Question): AnswerKind => typeOf(question).kind ?? 'text'
+
 /** What the browser checks before going to the next page. */
 export const checkPage = (page: Page, values: Record<string, unknown>): Checked =>
   check(questionsOf([page]), values)
