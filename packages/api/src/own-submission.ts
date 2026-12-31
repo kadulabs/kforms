@@ -57,6 +57,10 @@ export const AnsweredForm = Type.Object({
 })
 export type AnsweredForm = Static<typeof AnsweredForm>
 
+/** One whose score is published, for who opens the link that arrived by email. */
+export const PublishedScore = Type.Omit(AnsweredForm, ['changes', 'closesAt', 'scoreState'])
+export type PublishedScore = Static<typeof PublishedScore>
+
 /** One, with what is needed to answer it again. */
 export const ChangeableForm = Type.Object({
   ...Type.Omit(PublishedForm, ['respondent']).properties,

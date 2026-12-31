@@ -60,6 +60,12 @@ export const ManagedForm = Type.Object({
   isToldLater: Type.Boolean({
     description: 'It is told when somebody publishes the scores, and not as soon as it is sent',
   }),
+  emailQuestion: Type.Optional(
+    Type.String({
+      description:
+        'What it says where who answers writes its email. There arrives the link to read its score, if it is not known who it is',
+    }),
+  ),
   isPractice: Type.Boolean({
     description:
       'Each answer can be checked before sending them. Only if everything is told at once and there is no time limit',

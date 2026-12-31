@@ -10,6 +10,7 @@ import type {
 import {
   type Answers,
   checkAnswers,
+  emailIn,
   type Form,
   isShuffled,
   type OfferedScore,
@@ -50,6 +51,8 @@ export interface Trial {
   respondent?: Respondent
   /** What would be said after sending it. */
   finish: Finish
+  /** Whether there is a server of email, to send a link to who answers without its account. */
+  sendsEmail?: boolean
   /** What would be read before beginning, with a time limit. */
   timed?: TimedForm
 }
@@ -200,7 +203,7 @@ export const sharedTrialAddress = (code: string) => `/template/${code}/form`
 export const reportedTrialAddress = (slug: string) => `/reports/${slug}/form`
 
 /** Nothing leaves the page, and nothing is there the next time. */
-export function asTrial({ address, form, quiz, finish, timed }: Trial): Filling {
+export function asTrial({ address, form, quiz, finish, sendsEmail, timed }: Trial): Filling {
   const clock = timed && startClock(timed.available)
   return {
     ...(clock && { clock }),
@@ -215,13 +218,17 @@ export function asTrial({ address, form, quiz, finish, timed }: Trial): Filling 
     forgetFile: () => undefined,
     send: async ({ answers }) => {
       const isTimeOver = clock && clock.read().endsAt <= Date.now()
-      const result = quiz && resultOf(quiz.form, checkAnswers(quiz.form, answers).answers, quiz.told)
+      const checked = quiz && checkAnswers(quiz.form, answers).answers
+      const result = quiz && resultOf(quiz.form, checked!, quiz.told)
+      const isMissing = finish.isScoreLater || result?.score.pending
+      const scoreTo = isMissing && sendsEmail && !finish.isNamed ? emailIn(form, checked!) : undefined
       const receipt = {
         number: 'K7QM-2VXD',
         submittedAt: new Date().toISOString(),
         ...finish,
         ...(isTimeOver && { isTimeOver }),
         ...(result && { result }),
+        ...(scoreTo && { scoreTo }),
       }
       return arrived(address, form, answers, receipt)
     },

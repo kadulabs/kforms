@@ -1,6 +1,6 @@
-import type { AnsweredForm, ChangeReceipt } from '@kforms/api'
+import type { AnsweredForm, ChangeReceipt, PublishedScore } from '@kforms/api'
 import type { Answers } from '@kforms/core'
-import { useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 import { Link, useLoaderData, useLocation } from 'react-router'
 import { filesOfSubmission } from '../api.ts'
 import { InLanguage, useLang, useReadingIn, useTranslated, useWords } from '../words/reading-in.tsx'
@@ -19,65 +19,111 @@ export function OwnSubmissionPage() {
   )
 }
 
-function OwnSubmission({
+function OwnSubmission(found: AnsweredForm) {
+  const { number, changes, closesAt, scoreState } = found
+  const words = useWords()
+  const { own: text } = words
+  return (
+    <AnsweredWithScore
+      {...found}
+      filesAt={filesOfSubmission(number)}
+      head={
+        <>
+          <Link className="back" to="/sent">
+            <Icon name="back" />
+            {text.title}
+          </Link>
+          <JustChanged />
+          <AnsweredHead
+            {...found}
+            action={
+              changes === 'open' && (
+                <Link className="button" to="change">
+                  {text.change}
+                </Link>
+              )
+            }
+          >
+            {changes !== 'never' && (
+              <p className="submission-head__until">
+                {changes === 'over'
+                  ? text.over
+                  : closesAt && text.changeUntil(deadline(new Date(closesAt), words))}
+              </p>
+            )}
+          </AnsweredHead>
+        </>
+      }
+      note={scoreState === 'waiting' && <p className="notice notice--changed">{words.marks.waiting}</p>}
+    />
+  )
+}
+
+interface HeadProps extends PublishedScore {
+  /** What else can be done with it. */
+  action?: ReactNode
+  children?: ReactNode
+}
+
+/** Which one it is, and when it was sent. */
+export function AnsweredHead({ form: whole, number, submittedAt, changedAt, action, children }: HeadProps) {
+  const words = useWords()
+  const langOf = useLang()
+  const { title } = useTranslated(whole)
+  return (
+    <div className="submission-head submission-head--own">
+      <h1 lang={langOf(title)}>{title}</h1>
+      <div className="submission-head__actions">
+        {action}
+        <button type="button" className="button" onClick={() => print()}>
+          <Icon name="print" />
+          {words.sent.print}
+        </button>
+      </div>
+      <p>
+        <strong className="submission-head__number">{number}</strong>
+        <time dateTime={submittedAt}>{longDate(new Date(submittedAt), words)}</time>
+        {changedAt && (
+          <time dateTime={changedAt}>{words.own.changedAt(longDate(new Date(changedAt), words))}</time>
+        )}
+      </p>
+      {children}
+    </div>
+  )
+}
+
+interface AnsweredProps extends PublishedScore {
+  head: ReactNode
+  /** What is said before its score. */
+  note: ReactNode
+  /** Where its files are. Without it, only their names are seen. */
+  filesAt?: string
+}
+
+/** What somebody answered and, if it is a questionnaire, what can be known of its score. */
+export function AnsweredWithScore({
   number,
-  submittedAt,
-  changedAt,
-  changes,
-  closesAt,
   form: whole,
   answers,
   score,
-  scoreState,
   comment,
   comments,
-}: AnsweredForm) {
+  head,
+  note,
+  filesAt,
+}: AnsweredProps) {
   const institution = useInstitution()
-  const words = useWords()
-  const { own: text } = words
-  const langOf = useLang()
+  const { marks: text } = useWords()
   const form = useTranslated(whole)
   return (
     <main className="page page--form" lang={useReadingIn().ofPage}>
       <title>{`${form.title} · ${number} · ${institution}`}</title>
-      <Link className="back" to="/sent">
-        <Icon name="back" />
-        {text.title}
-      </Link>
-      <JustChanged />
-      <div className="submission-head submission-head--own">
-        <h1 lang={langOf(form.title)}>{form.title}</h1>
-        <div className="submission-head__actions">
-          {changes === 'open' && (
-            <Link className="button" to="change">
-              {text.change}
-            </Link>
-          )}
-          <button type="button" className="button" onClick={() => print()}>
-            <Icon name="print" />
-            {words.sent.print}
-          </button>
-        </div>
-        <p>
-          <strong className="submission-head__number">{number}</strong>
-          <time dateTime={submittedAt}>{longDate(new Date(submittedAt), words)}</time>
-          {changedAt && (
-            <time dateTime={changedAt}>{text.changedAt(longDate(new Date(changedAt), words))}</time>
-          )}
-        </p>
-        {changes !== 'never' && (
-          <p className="submission-head__until">
-            {changes === 'over'
-              ? text.over
-              : closesAt && text.changeUntil(deadline(new Date(closesAt), words))}
-          </p>
-        )}
-      </div>
-      {scoreState === 'waiting' && <p className="notice notice--changed">{words.marks.waiting}</p>}
+      {head}
+      {note}
       {score && (
         <section className="block block--fit grade" aria-labelledby="grade">
           <h2 className="block__title" id="grade">
-            {words.marks.title}
+            {text.title}
           </h2>
           <div className="grade__body">
             <ScoreText score={score} />
@@ -90,7 +136,7 @@ function OwnSubmission({
         answers={answers as Answers}
         score={score}
         comments={comments}
-        filesAt={filesOfSubmission(number)}
+        filesAt={filesAt}
         level={2}
       />
     </main>

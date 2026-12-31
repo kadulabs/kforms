@@ -35,7 +35,7 @@ interface Props {
 export function Correcting({ submission, addressOf }: Props) {
   const managed = useManagedForm()
   const { slug } = managed
-  const { number, form, nextPending, release, canChangeRelease } = submission
+  const { number, form, nextPending, release, canChangeRelease, reader } = submission
   const answers = submission.answers as Answers
   const marking = useMarking(submission)
   const { marks, comment, status, say, keep } = marking
@@ -138,7 +138,14 @@ export function Correcting({ submission, addressOf }: Props) {
                 aria-haspopup="dialog"
                 // What has just been written has to be kept before.
                 disabled={status === 'saving' || status === 'failed'}
-                onClick={() => setReleasing({ isReleased: true, numbers: [number] })}
+                onClick={() =>
+                  setReleasing({
+                    isReleased: true,
+                    numbers: [number],
+                    byLink: reader === 'link' ? 1 : 0,
+                    notRead: reader === 'nobody' ? 1 : 0,
+                  })
+                }
               >
                 {messages.release.publish.action(1)}
               </button>

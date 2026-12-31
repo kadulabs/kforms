@@ -1,6 +1,7 @@
 import { CheckProperty, PickProperty } from '../edit/fields.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { isToPractise, whyNoPractice } from '../manage/practice.ts'
+import { readsWithoutName } from '../manage/score-reach.ts'
 import { messages } from '../messages.ts'
 import { Group, useSettings } from './group.tsx'
 
@@ -9,9 +10,10 @@ const text = messages.settings.quiz
 /** What who answers a questionnaire knows of its score. */
 export function Quiz() {
   const form = useManagedForm()
-  const { told, isToldLater, isPractice, needsAccount, isAnonymous } = form
+  const { told, isToldLater, isPractice, emailQuestion } = form
   const { status, set } = useSettings()
   const whyNot = whyNoPractice(form)
+  const reads = told !== 'nothing' && isToldLater ? readsWithoutName(form, emailQuestion) : undefined
   return (
     <Group id="quiz" title={text.title} status={status}>
       <PickProperty
@@ -34,9 +36,7 @@ export function Quiz() {
           onChange={(chosen) => void set({ isToldLater: chosen === 'later' })}
         />
       )}
-      {told !== 'nothing' && isToldLater && !(needsAccount && !isAnonymous) && (
-        <p className="notice notice--changed">{needsAccount ? text.when.anonymous : text.when.noAccount}</p>
-      )}
+      {reads && <p className="notice notice--changed">{reads.says}</p>}
       <CheckProperty
         label={text.practice.name}
         help={text.practice.help}

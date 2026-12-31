@@ -21,6 +21,9 @@ const written = (total: number) => total.toLocaleString('es-ES')
 const quoted = (said: string) => `«${said}»${/[.!?…]$/.test(said) ? '' : '.'}`
 const ofPeople = (people: number) => `Grupo de ${people === 1 ? '1 persona' : `${written(people)} personas`}.`
 /** «0,5 puntos», with two decimals at most. */
+/** What is only known when somebody publishes the scores: all of it, or what a person corrects. */
+const whatIsLater = (isLater: boolean) => (isLater ? 'su nota' : 'después lo que corrijas')
+
 /** What who answers a questionnaire sees of its score. */
 const whatIsTold: Record<Exclude<Told, 'nothing'>, string> = {
   score: 'su nota',
@@ -107,6 +110,12 @@ export const messages = {
       title: 'No hay ningún envío tuyo con ese número',
       detail: 'Puede que esté mal escrito, o que lo enviaras con otra cuenta.',
       goBack: 'Ver mis envíos',
+    },
+    /** For who opens the link of an email. */
+    scoreGone: {
+      title: 'Esta nota no se puede ver ahora',
+      detail:
+        'Puede que la hayan ocultado, o que falte una parte del enlace. Ábrelo desde el correo o, si sigue sin verse, pregunta a quien te lo pidió.',
     },
   },
   manage: {
@@ -692,8 +701,26 @@ export const messages = {
         total === 1
           ? 'La que falta por corregir no se publica.'
           : `Las ${total.toLocaleString('es-ES')} que faltan por corregir no se publican.`,
-      done: (total: number) =>
-        total === 1 ? 'Nota publicada.' : `${total.toLocaleString('es-ES')} notas publicadas.`,
+      done: (total: number, told: number) =>
+        [
+          total === 1 ? 'Nota publicada.' : `${total.toLocaleString('es-ES')} notas publicadas.`,
+          ...(told > 0
+            ? [`Se lo decimos por correo${told < total ? ` a ${told.toLocaleString('es-ES')}` : ''}.`]
+            : []),
+        ].join(' '),
+      /** With an email, that some people need to read it. */
+      tell: {
+        name: 'Decírselo por correo',
+        help: 'Con un enlace para leerla. La nota no va en el correo.',
+        only: (byLink: number, total: number) =>
+          total === 1
+            ? 'Sólo se puede leer con el enlace del correo.'
+            : `${byLink.toLocaleString('es-ES')} sólo se ${byLink === 1 ? 'puede' : 'pueden'} leer con el enlace del correo.`,
+      },
+      notRead: (notRead: number, total: number, sendsEmail: boolean) =>
+        `${
+          notRead < total ? `${notRead.toLocaleString('es-ES')} no` : 'No'
+        } ${notRead === 1 ? 'la' : 'las'} podrá leer nadie: no se sabe quién ${notRead === 1 ? 'la' : 'las'} envió${sendsEmail ? ', ni su correo' : ''}.`,
     },
     hide: {
       ask: (total: number) =>
@@ -1789,9 +1816,17 @@ export const messages = {
           sent: 'Lo que corrige una persona, cuando publiques su nota',
           later: 'En «Respuestas», todas a la vez o una a una',
         },
-        noAccount:
-          'Sólo podrá leer su nota quien haya respondido con su cuenta. Pídela en «Quién puede responder».',
-        anonymous: 'Con respuestas anónimas nadie podrá leer su nota: no se sabe cuál es de cada persona.',
+        /** What is said if it is not known who has answered. */
+        link: (isAnonymous: boolean, question: string) =>
+          `${
+            isAnonymous
+              ? 'Con respuestas anónimas no se sabe de quién es cada nota: se lee con un enlace que llega'
+              : 'No hace falta la cuenta para responder, así que cada persona leerá su nota con un enlace que le llega'
+          } al correo que escriba en «${question}».`,
+        noAccount: (canAsk: boolean, isLater: boolean) =>
+          `No hace falta la cuenta para responder, así que nadie podrá leer ${whatIsLater(isLater)}. Pide ${canAsk ? 'el correo en una pregunta, o ' : ''}que entren con su cuenta.`,
+        anonymous: (isLater: boolean) =>
+          `Con respuestas anónimas nadie podrá leer ${whatIsLater(isLater)}: no se sabe de quién es.`,
       },
       practice: {
         name: 'Modo práctica',

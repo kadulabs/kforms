@@ -388,6 +388,9 @@ export const eu: Words = {
     waiting: 'Zure nota oraindik ez da argitaratu.',
     readThere: 'eta bertan irakurri ahal izango duzu zure nota.',
     comment: 'Iruzkina',
+    sendTo: (address) =>
+      `Zure nota argitaratzen denean, hura irakurtzeko esteka bat bidal diezazukete helbide honetara: ${address}.`,
+    onlyYours: 'Esteka hau zurea bakarrik da: daukan edonork irakur ditzake zure nota eta zure erantzunak.',
   },
   practice: {
     note: 'Praktikatzeko galdetegia da: erantzun bakoitza egiaztatu eta alda dezakezu, bidali aurretik.',

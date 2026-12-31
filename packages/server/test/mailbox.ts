@@ -9,6 +9,7 @@ interface Received {
   To: { Address: string }[]
   Subject: string
   Text: string
+  HTML: string
 }
 
 /** The last email that somebody has received, with some words in its subject. All the tests have the same mailbox. */

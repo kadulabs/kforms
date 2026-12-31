@@ -78,6 +78,7 @@ describe('the forms of a person', () => {
         owner: 'Marcos Vidal',
         languages: ['es'],
         closedMessageIn: {},
+        emailQuestion: 'Correo',
         finalMessageIn: {},
       },
     ])

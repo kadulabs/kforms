@@ -108,6 +108,7 @@ export {
   tryAnswer,
   Verdict,
 } from './score.ts'
+export { emailIn, emailQuestionOf } from './written-email.ts'
 export { mostPoints } from './questions/answer-key.ts'
 export { rightRange } from './questions/number.ts'
 export { reviewBranches } from './review-branches.ts'

@@ -52,6 +52,16 @@ export function Submissions() {
     toRelease: toRelease.filter((number) => picked.includes(number)),
     toHide: toHide.filter((number) => picked.includes(number)),
   }
+  /** What is asked before publishing them. */
+  const toPublish = (numbers: string[]): Release => {
+    const countOf = (some: string[] = []) => some.filter((number) => numbers.includes(number)).length
+    return {
+      isReleased: true,
+      numbers,
+      byLink: countOf(table.readByLink),
+      notRead: countOf(table.notRead),
+    }
+  }
   const isPicking = chosen.toRelease.length + chosen.toHide.length > 0
   const pageAt = (other: number) => `/manage/${slug}${writeView({ ...view, page: other })}`
   return (
@@ -82,8 +92,7 @@ export function Submissions() {
                 aria-haspopup="dialog"
                 onClick={() =>
                   setReleasing({
-                    isReleased: true,
-                    numbers: toRelease,
+                    ...toPublish(toRelease),
                     pending: piles?.pending,
                     search: view.search,
                   })
@@ -143,7 +152,9 @@ export function Submissions() {
               {...chosen}
               all={toRelease}
               setPicked={setPicked}
-              onRelease={(isReleased, numbers) => setReleasing({ isReleased, numbers })}
+              onRelease={(isReleased, numbers) =>
+                setReleasing(isReleased ? toPublish(numbers) : { isReleased, numbers })
+              }
             />
           )}
           {releasing && (

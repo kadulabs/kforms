@@ -1,5 +1,15 @@
 import type { Draft, ManagedForm, OtherEditor } from '@kforms/api'
-import { findPart, type Form, languageName, languagesOf, progressOf, scoredIn, totalOf } from '@kforms/core'
+import {
+  correctorOf,
+  emailQuestionOf,
+  findPart,
+  type Form,
+  languageName,
+  languagesOf,
+  progressOf,
+  scoredIn,
+  totalOf,
+} from '@kforms/core'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router'
 import { publishDraft, statusOf } from '../api.ts'
@@ -8,6 +18,7 @@ import { nameOf } from '../edit/names.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { FormState } from '../manage/form-state.tsx'
 import { isToPractise } from '../manage/practice.ts'
+import { readsWithoutName } from '../manage/score-reach.ts'
 import { messages } from '../messages.ts'
 import { Icon, useInstallation, useInstitution } from '../pages/parts.tsx'
 import { termOf } from '../settings/term.ts'
@@ -328,6 +339,9 @@ function Answering({ form }: { form: Form }) {
   const { slug, state, needsAccount, isLimited, allowed, isAnonymous, isOnce, isListed, notified } = managed
   const term = state !== 'closed' && termOf(managed)
   const who = whoOf({ needsAccount, isLimited })
+  const isByPerson = scoredIn(form).some((question) => correctorOf(question) !== 'itself')
+  const isPublishing = form.quiz && managed.told !== 'nothing' && (managed.isToldLater || isByPerson)
+  const reads = isPublishing ? readsWithoutName(managed, emailQuestionOf(form)?.label) : undefined
   const { answering } = text
   return (
     <section className="block block--short" aria-labelledby="answering">
@@ -342,6 +356,7 @@ function Answering({ form }: { form: Form }) {
           {term && <li>{term}</li>}
           {form.quiz && <li>{answering.quiz(totalOf(scoredIn(form)))}</li>}
           {form.quiz && <li>{answering.told(managed.told, managed.isToldLater)}</li>}
+          {reads && !reads.canRead && <li>{reads.says}</li>}
           {form.quiz && isToPractise(managed) && <li>{answering.practice}</li>}
           <li>{isListed ? answering.listed : answering.notListed}</li>
         </ul>

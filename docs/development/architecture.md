@@ -106,6 +106,8 @@ en [su formato](form-format.md).
   lo que se había dicho de ella se borra ([D62](decisions.md)).
 - **Publicar una nota** es una marca en cada envío (RF-CUE-07). `releaseOf` dice si quien lo envió ya la conoce, y `knownOf` es el único sitio donde se decide qué se le manda: los puntos y los comentarios de una persona no salen hasta entonces.
   `released_at` apunta la primera vez, y desde ahí ese envío ya no se cambia, aunque la nota se oculte ([D63](decisions.md)).
+- **El aviso de que ya está la nota** va en la misma cola que los demás correos, en `score_emails`, y se apunta en la misma operación que publica. Al enviarlo se vuelve a mirar si la nota sigue publicada, y al ocultarla se borra lo que quedaba por salir.
+  Quien no tiene cuenta la lee en `/score/:code`. El código se crea la primera vez que hace falta (`score_code`) y no sale nunca en los registros. `readerOf` dice cómo puede leerla cada persona: con su cuenta, con el enlace o de ninguna manera ([D64](decisions.md))
 - **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
   ellas se hacen deshacer, rehacer y el guardado automático.
 

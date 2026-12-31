@@ -11,6 +11,7 @@ import {
   ManagedFormList,
   ManagedSubmission,
   NewAllowed,
+  type Reader,
   SubmissionQuery,
   SubmissionTable,
 } from '@kforms/api'
@@ -65,6 +66,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     timeLimit,
     languages,
     ownerEmail,
+    emailQuestion,
     isOfGroup,
     stoppedAt,
     isStoppedForGood,
@@ -83,6 +85,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     }),
     ...(form.role !== 'owner' && ownerEmail !== null && { ownerEmail }),
     ...(isOfGroup && { isOfGroup }),
+    ...(emailQuestion !== null && { emailQuestion }),
     ...(short !== null && { short }),
     ...(form.role !== 'viewer' && template !== null && { template }),
     ...termOf({ opensAt, closesAt }),
@@ -93,6 +96,16 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     ...(form.role !== 'viewer' && { languages }),
     ...(sendsEmail && form.role !== 'viewer' && { notified }),
   })
+  /** How who has sent it reads its score. */
+  const readerOf = ({ person, email }: Received): Reader =>
+    person ? 'account' : email && sendsEmail ? 'link' : 'nobody'
+  /** The ones whose score can be published, or hidden. */
+  const numbersOf = (submissions: Received[], what: Received['release'], reader?: Reader) =>
+    submissions
+      .filter(
+        (each) => each.release === what && each.canChangeRelease && (!reader || readerOf(each) === reader),
+      )
+      .map(({ number }) => number)
   const readForm = async (request: FastifyRequest) => {
     const [form] = await listFormsOf(database, personOf(request).id, formOf(request))
     return toManagedForm(form!)
@@ -171,6 +184,8 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
         ...(table.isReleasing && {
           toRelease: numbersOf(matching, 'unreleased'),
           toHide: numbersOf(matching, 'released'),
+          readByLink: numbersOf(matching, 'unreleased', 'link'),
+          notRead: numbersOf(matching, 'unreleased', 'nobody'),
         }),
         submissions: found
           .slice((page - 1) * pageSize, page * pageSize)
@@ -237,6 +252,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
         ...(submission.score && { marks: marksFor(submission.marks, personOf(request).id) }),
         ...(submission.comment !== null && { comment: submission.comment }),
         ...releaseIn(submission),
+        ...(submission.release && { reader: readerOf(submission) }),
         ...(nextPending && { nextPending: nextPending.number }),
         ...(index >= 0 && {
           place: {
@@ -362,12 +378,6 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
 
 /** The page of what is in a position, that begins in 0. */
 const pageOf = (index: number) => Math.floor(index / pageSize) + 1
-
-/** The ones whose score can be published, or hidden. */
-const numbersOf = (submissions: Received[], what: Received['release']) =>
-  submissions
-    .filter(({ release, canChangeRelease }) => release === what && canChangeRelease)
-    .map(({ number }) => number)
 
 const releaseIn = ({ release, canChangeRelease }: Pick<Received, 'release' | 'canChangeRelease'>) => ({
   ...(release && { release }),

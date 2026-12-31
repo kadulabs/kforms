@@ -6,6 +6,7 @@ import { sendInvitations } from './mailings.ts'
 import { sendNotices } from './notices.ts'
 import { sendReports } from './reports.ts'
 import { repeat } from './repeat.ts'
+import { sendScores } from './score-emails.ts'
 
 export interface Sender {
   database: Database
@@ -25,7 +26,7 @@ export interface Sender {
 /** Send the emails that are waiting, while the server is running. What it returns stops it, after the one that is being sent. */
 export function startSending(sender: Sender, onError: (error: unknown) => void): () => Promise<void> {
   // What cannot be sent in one of them does not stop the others, and they do not wait for all the invitations.
-  const kinds = [sendNotices, sendAccess, sendCopies, sendInvitations, sendReports]
+  const kinds = [sendNotices, sendAccess, sendCopies, sendInvitations, sendReports, sendScores]
   const stops = kinds.map((kind) => repeat((isStopped) => kind(sender, isStopped), onError))
   return async () => {
     await Promise.all(stops.map((stop) => stop()))

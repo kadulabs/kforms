@@ -17,7 +17,7 @@ interface OwnWithTitle extends Own {
   title: string
   scoreState?: OwnScore
 }
-interface OwnWithAnswers extends Own {
+export interface OwnWithAnswers extends Own {
   changedAt: Date | null
   /** With what can be known of the right answers. */
   form: Form
@@ -32,12 +32,13 @@ interface OwnWithAnswers extends Own {
 }
 
 const own = `submissions.number, submitted_at as "submittedAt", ${changes} as changes, closes_at as "closesAt"`
-const ofPerson = `from submissions join forms on forms.id = form_id
-  join form_versions on form_versions.form_id = forms.id and form_versions.number = version
-  where person_id = $1`
+const inForm = `from submissions join forms on forms.id = form_id
+  join form_versions on form_versions.form_id = forms.id and form_versions.number = version`
 
 /** What is needed to know its score. */
 const corrected = `answers, told, is_told_later as "isToldLater", is_released as "isReleased", submissions.comment, coalesce(${marksOf}, '{}') as marks`
+type Row = Omit<OwnWithAnswers, 'comment'> & Corrected
+const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${corrected} ${inForm}`
 
 /** What somebody has sent with its name, from the last one to the first one. */
 export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {
@@ -45,7 +46,7 @@ export async function listOwn(database: Database, personId: string): Promise<Own
     `select ${own}, definition ->> 'title' as title,
       case when told <> 'nothing' and (definition -> 'quiz')::boolean then
         (select to_jsonb(quiz) from (select definition as form, ${corrected}) as quiz) end as quiz
-      ${ofPerson} order by submitted_at desc, submissions.id desc`,
+      ${inForm} where person_id = $1 order by submitted_at desc, submissions.id desc`,
     [personId],
   )
   return rows.map(({ quiz, ...found }) => {
@@ -60,16 +61,27 @@ export async function findOwn(
   personId: string,
   number: string,
 ): Promise<OwnWithAnswers | undefined> {
-  const { rows } = await database.query<Omit<OwnWithAnswers, 'comment'> & Corrected>(
-    `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${corrected} ${ofPerson} and submissions.number = $2`,
-    [personId, number],
-  )
-  if (!rows[0]) return undefined
-  const { form, told, isToldLater, isReleased, marks, comment, ...found } = rows[0]
+  const { rows } = await database.query<Row>(`${one} where person_id = $1 and submissions.number = $2`, [
+    personId,
+    number,
+  ])
+  return rows[0] && withScore(rows[0])
+}
+
+function withScore({ form, told, isToldLater, isReleased, marks, comment, ...found }: Row): OwnWithAnswers {
   const { answers } = found
   const known = knownOf({ form, answers, told, isToldLater, isReleased, marks, comment })
   const { result, ...said } = known ?? {}
   return { ...found, ...said, form: result?.form ?? asOffered(form), ...(result && { score: result.score }) }
+}
+
+/** The one of a link, if its score is published. Not if nobody can open the form now. */
+export async function findByCode(database: Database, code: string): Promise<OwnWithAnswers | undefined> {
+  const { rows } = await database.query<Row>(
+    `${one} where score_code = $1 and is_released and told <> 'nothing' and trashed_at is null and stopped_at is null`,
+    [code],
+  )
+  return rows[0] && withScore(rows[0])
 }
 
 /** The last one that somebody has sent to a form. Nothing if it was anonymous. */
@@ -79,7 +91,7 @@ export async function lastOwn(
   formId: string,
 ): Promise<Own | undefined> {
   const { rows } = await database.query<Own>(
-    `select ${own} ${ofPerson} and submissions.form_id = $2 order by submitted_at desc limit 1`,
+    `select ${own} ${inForm} where person_id = $1 and submissions.form_id = $2 order by submitted_at desc limit 1`,
     [personId, formId],
   )
   return rows[0]

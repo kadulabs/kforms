@@ -1,4 +1,14 @@
-import { colourOf, type Form, over, toWrite } from '@kforms/core'
+import { colourOf, type Form } from '@kforms/core'
+import {
+  emailPage,
+  type EmailPage,
+  escaped,
+  imageOf,
+  linkTo,
+  table,
+  withBold,
+  withoutBold,
+} from './email-page.ts'
 import type { Message } from './email.ts'
 import { type InvitationWords, invitationWordsOf } from './invitation-words.ts'
 
@@ -67,7 +77,7 @@ interface Said {
   institution: string
   title: string
   subject: string
-  image: { address: string; alt: string } | undefined
+  image: EmailPage['image']
   invites: string
   about: string
   message: string
@@ -113,16 +123,6 @@ const aboutOf = ({ summary, description = '' }: Form) =>
     .split(/\n\s*\n/)[0]!
     .trim()
 
-/** The one over the title, if it is wide: here it cannot be cut, and another one would take all the window. */
-function imageOf({ look }: Form, publicUrl: string): Said['image'] {
-  const { banner, cover } = look ?? {}
-  if (!banner || cover === 'title' || banner.width < 2 * banner.height) return undefined
-  return {
-    address: `${publicUrl}/api/images/${banner.sha256}`,
-    alt: banner.decorative ? '' : (banner.alt ?? ''),
-  }
-}
-
 function termOf(
   { opensAt, closesAt }: Pick<Invitation, 'opensAt' | 'closesAt'>,
   words: InvitationWords,
@@ -151,82 +151,31 @@ function written(
   return isWholeDay ? said : at(said, time)
 }
 
-const plain = (text: string) => text.replaceAll('**', '')
-
 const textOf = ({ words, institution, title, invites, about, message, address, term, notes, noMore }: Said) =>
   [
     `${institution}\n${title}`,
     [invites, about].filter(Boolean).join(' '),
     ...(message ? [message] : []),
     `${words.answer}:\n${address}`,
-    ...(term ? [plain(term)] : []),
+    ...(term ? [withoutBold(term)] : []),
     `--\n${notes.join('\n')}`,
     ...(noMore ? [`${words.noMore}:\n${noMore}`] : []),
   ].join('\n\n')
 
-const signs: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
-const escaped = (text: string) => text.replaceAll(/[&<>"]/g, (sign) => signs[sign]!)
 const inLines = (text: string) => escaped(text).replaceAll(/\r?\n/g, '<br>')
-const withBold = (text: string) => escaped(text).replaceAll(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
 
-const font = `system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif`
-const table = 'role="presentation" cellpadding="0" cellspacing="0" border="0"'
-
-/** With tables, and each style in its place: many programs of email do not know anything more modern. */
 function htmlOf(said: Said, colour: string): string {
-  const { words, language, institution, title, subject, image, invites, about, message, address, term } = said
-  const { notes, noMore } = said
-  const link = `color:${toWrite(colour)}`
-  // It can be cut after these signs, if it does not fit.
-  const shown = escaped(address.replace(/^https?:\/\//, '')).replaceAll(/[/?]/g, '$&<wbr>')
-  const top = image ? '' : `border-top:4px solid ${colour};`
-  return `<!doctype html>
-<html lang="${escaped(language)}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
-<title>${escaped(subject)}</title>
-<style>
-@media (max-width: 480px) {
-  .mail { padding: 0 !important }
-  .card { border-left: 0 !important; border-right: 0 !important }
-  .part { padding-left: 16px !important; padding-right: 16px !important }
-  .press { display: block !important }
-}
-</style>
-</head>
-<body style="margin:0;background:#f2f3f6">
-${term ? `<div style="display:none;max-height:0;overflow:hidden">${escaped(plain(term))}</div>` : ''}
-<table ${table} width="100%" style="background:#f2f3f6"><tr><td class="mail" align="center" style="padding:24px 16px">
-<table class="card" ${table} width="100%" style="max-width:600px;border:1px solid #cfd3db;${top}background:#ffffff;font-family:${font};font-size:16px;line-height:24px;color:#1a1c22;text-align:left">
-${
-  image
-    ? `<tr><td style="border-bottom:1px solid #cfd3db;font-size:0;line-height:0"><img src="${escaped(image.address)}" width="600" alt="${escaped(image.alt)}" style="display:block;width:100%;height:auto;border:0"></td></tr>`
-    : ''
-}
-<tr><td class="part" style="padding:20px 28px 0">
-<p style="margin:0;font-size:14px;line-height:20px;font-weight:600;color:#555a66">${escaped(institution)}</p>
-<h1 style="margin:2px 0 0;font-size:24px;line-height:30px;font-weight:700">${escaped(title)}</h1>
-<p style="margin:0;padding-top:8px"><strong>${escaped(invites)}</strong> ${inLines(about)}</p>
-</td></tr>
-<tr><td class="part" style="padding:16px 28px 0">
+  const { words, invites, about, message, address, term, notes, noMore } = said
+  return emailPage({
+    ...said,
+    colour,
+    preview: term && withoutBold(term),
+    lead: `<p style="margin:0;padding-top:8px"><strong>${escaped(invites)}</strong> ${inLines(about)}</p>`,
+    before: `<tr><td class="part" style="padding:16px 28px 0">
 <table ${table} width="100%"><tr><td style="padding:2px 0 2px 14px;border-left:3px solid #cfd3db"><p id="message" style="margin:0">${inLines(message)}</p></td></tr></table>
 </td></tr>
-<tr><td class="part" style="padding:20px 28px 0">
-<table class="press" ${table}><tr><td style="border-radius:3px;background:${colour}"><a class="press" href="${escaped(address)}" style="display:inline-block;padding:11px 28px;border:1px solid ${colour};border-radius:3px;font-size:16px;line-height:20px;font-weight:600;text-align:center;text-decoration:none;color:${over(colour)}">${words.answer}</a></td></tr></table>
-${term ? `<p style="margin:0;padding-top:10px">${withBold(term)}</p>` : ''}
-<p style="margin:0;padding-top:6px;font-size:14px;line-height:20px;color:#555a66">${words.otherwise}<br><a href="${escaped(address)}" style="${link};overflow-wrap:anywhere">${shown}</a></p>
-</td></tr>
-<tr><td class="part" style="padding:20px 28px 24px">
-<table ${table} width="100%"><tr><td style="padding-top:14px;border-top:1px solid #e2e5ea;font-size:13px;line-height:19px;color:#555a66">
-${notes.map((note, index) => `<p style="margin:0${index > 0 ? ';padding-top:6px' : ''}">${escaped(note)}</p>`).join('\n')}
-${noMore ? `<p style="margin:0;padding-top:6px"><a href="${escaped(noMore)}" style="${link}">${words.noMore}</a></p>` : ''}
-</td></tr></table>
-</td></tr>
-</table>
-</td></tr></table>
-</body>
-</html>
-`
+`,
+    button: { says: words.answer, address, under: term && withBold(term), otherwise: words.otherwise },
+    notes: [...notes.map(escaped), ...(noMore ? [linkTo(noMore, words.noMore, colour)] : [])],
+  })
 }

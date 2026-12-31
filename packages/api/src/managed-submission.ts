@@ -66,6 +66,13 @@ export const Release = Type.Enum(['released', 'unreleased'], {
 })
 export type Release = Static<typeof Release>
 
+/** How who has sent something reads its score. */
+export const Reader = Type.Enum(['account', 'link', 'nobody'], {
+  description:
+    'With its account, only with the link that arrives by email, or in no way: it is not known who it is, nor its email',
+})
+export type Reader = Static<typeof Reader>
+
 export const SubmissionRow = Type.Object({
   number: Type.String(),
   submittedAt: Type.String({ format: 'date-time' }),
@@ -124,6 +131,17 @@ export const SubmissionTable = Type.Object({
   ),
   toHide: Type.Optional(
     Type.Array(Type.String(), { description: 'The ones whose score is published, and can be hidden' }),
+  ),
+  readByLink: Type.Optional(
+    Type.Array(Type.String(), {
+      description:
+        'Of the ones whose score can be published, the ones of who can only read it with the link that arrives by email',
+    }),
+  ),
+  notRead: Type.Optional(
+    Type.Array(Type.String(), {
+      description: 'And the ones of who will not be able to: it is not known who it is, nor its email',
+    }),
   ),
   submissions: Type.Array(SubmissionRow),
   total: Type.Integer({ description: 'All that the form has received' }),
@@ -186,6 +204,7 @@ export const ManagedSubmission = Type.Object({
   comment: Type.Optional(Type.String({ description: 'Of all of it together' })),
   release: Type.Optional(Release),
   canChangeRelease: SubmissionRow.properties.canChangeRelease,
+  reader: Type.Optional(Reader),
   nextPending: Type.Optional(
     Type.String({
       description:
@@ -215,8 +234,14 @@ export const ScoreRelease = Type.Object({
     maxItems: 50_000,
     description: 'The ones that are still to be corrected are not published',
   }),
+  isTold: Type.Optional(
+    Type.Boolean({ description: 'Who has sent them receives an email, that does not say the score' }),
+  ),
 })
 export type ScoreRelease = Static<typeof ScoreRelease>
 
-export const ReleasedScores = Type.Object({ changed: Type.Integer({ description: 'How many scores' }) })
+export const ReleasedScores = Type.Object({
+  changed: Type.Integer({ description: 'How many scores' }),
+  told: Type.Integer({ description: 'How many emails are going to be sent' }),
+})
 export type ReleasedScores = Static<typeof ReleasedScores>

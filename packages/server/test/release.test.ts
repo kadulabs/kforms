@@ -106,7 +106,7 @@ describe('to publish it', () => {
     const number = await send()
     await mark(number, 'burn', { points: 0.5, comment: 'Falta el agua.' })
     await ask(`${manage}/submissions/${number}`, ines, 'PATCH', { comment: 'Muy bien.' })
-    expect(await release([number])).toEqual({ status: 200, body: { changed: 1 } })
+    expect(await release([number])).toEqual({ status: 200, body: { changed: 1, told: 0 } })
     const found = await own(number)
     expect(found).toMatchObject({
       scoreState: 'ready',
@@ -126,13 +126,13 @@ describe('to publish it', () => {
     await publishForm(database, 'other', quiz, await keepPerson(database, ines))
     const [corrected, pending] = [await send(), await send()]
     await mark(corrected, 'burn', { points: 0 })
-    expect((await release([corrected, pending, '8KQ4-TM2P'])).body).toEqual({ changed: 1 })
-    expect((await release([corrected])).body).toEqual({ changed: 0 })
+    expect((await release([corrected, pending, '8KQ4-TM2P'])).body).toEqual({ changed: 1, told: 0 })
+    expect((await release([corrected])).body).toEqual({ changed: 0, told: 0 })
     const other = await ask('/api/manage/forms/other/scores', ines, 'PUT', {
       isReleased: false,
       numbers: [corrected],
     })
-    expect(other.body).toEqual({ changed: 0 })
+    expect(other.body).toEqual({ changed: 0, told: 0 })
     expect((await own(corrected)).scoreState).toBe('ready')
     expect((await own(pending)).scoreState).toBe('waiting')
   })
@@ -141,7 +141,7 @@ describe('to publish it', () => {
     const number = await send()
     await mark(number, 'burn', { points: 1 })
     await release([number])
-    expect((await release([number], false)).body).toEqual({ changed: 1 })
+    expect((await release([number], false)).body).toEqual({ changed: 1, told: 0 })
     expect(await own(number)).toMatchObject({ scoreState: 'waiting' })
   })
 
@@ -156,7 +156,7 @@ describe('to publish it', () => {
     await database.query(`update forms set told = 'nothing'`)
     const number = await send()
     await mark(number, 'burn', { points: 1 })
-    expect((await release([number])).body).toEqual({ changed: 0 })
+    expect((await release([number])).body).toEqual({ changed: 0, told: 0 })
     const found = await table()
     expect(found.piles).toEqual({ all: 1, pending: 0, corrected: 1 })
     expect(found).not.toHaveProperty('toRelease')
@@ -202,7 +202,7 @@ describe('in the table', () => {
     expect(submissions).toMatchObject([{ release: 'unreleased' }, { release: 'released' }])
     expect([toRelease, toHide]).toEqual([[byPerson], []])
     // Then there is nothing to hide: it was told when it was sent.
-    expect((await release([alone], false)).body).toEqual({ changed: 0 })
+    expect((await release([alone], false)).body).toEqual({ changed: 0, told: 0 })
   })
 })
 

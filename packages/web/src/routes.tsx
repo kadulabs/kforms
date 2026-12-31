@@ -1,4 +1,4 @@
-import type { Allowlist, RemovalList } from '@kforms/api'
+import type { Allowlist, PublishedScore, RemovalList } from '@kforms/api'
 import { isToPractise } from './manage/practice.ts'
 import {
   type LoaderFunctionArgs,
@@ -27,6 +27,7 @@ import {
   getManagedForms,
   getMembers,
   getPublicResults,
+  getPublishedScore,
   getPublicResultsState,
   getRemovals,
   getReportedForms,
@@ -185,6 +186,7 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
     form,
     // What is told later is not told now, although who tries it knows it.
     quiz: { form: written, told: score?.isLater ? 'nothing' : told },
+    sendsEmail: notified !== undefined,
     finish,
     ...said,
     ...(minutes && { timed: { ...form, slug, ...said, minutes, available: minutes } }),
@@ -282,11 +284,14 @@ const publicPage = (name: keyof typeof PublicPages) => async () =>
 const ownPage = (name: keyof typeof OwnPages) => async () => (await import('./own/pages.ts'))[name]
 
 /** It is read in the language in which it was answered. */
-async function openOwn({ params, request }: LoaderFunctionArgs) {
-  const found = await getOwnSubmission(params.number!, request)
+async function inItsOwnLanguage<Found extends PublishedScore>(found: Found): Promise<Found> {
   await loadWords(wordLanguageIn(found.form, found.language ?? found.form.language))
   return found
 }
+const openOwn = async ({ params, request }: LoaderFunctionArgs) =>
+  inItsOwnLanguage(await getOwnSubmission(params.number!, request))
+const openScore = async ({ params, request }: LoaderFunctionArgs) =>
+  inItsOwnLanguage(await getPublishedScore(params.code!, request.signal))
 
 /** If it cannot be changed, its own page says it. */
 async function openToChange({ params, request }: LoaderFunctionArgs) {
@@ -601,6 +606,17 @@ export const routes: RouteObject[] = [
                     lazy: { Component: ownPage('OwnSubmissionPage') },
                   },
                 ],
+              },
+            ],
+          },
+          {
+            path: 'score',
+            lazy: { Component: ownPage('ScoreLayout') },
+            children: [
+              {
+                path: ':code',
+                loader: openScore,
+                lazy: { Component: ownPage('ScorePage'), ErrorBoundary: ownPage('ScoreProblem') },
               },
             ],
           },

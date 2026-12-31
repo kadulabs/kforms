@@ -15,6 +15,7 @@ import {
   type Column,
   columnsOf,
   correctorOf,
+  emailIn,
   type Form,
   isCorrectedAlone,
   languageName,
@@ -59,6 +60,8 @@ export interface Received {
   release: Release | undefined
   /** It can be published, or hidden if it already is. */
   canChangeRelease: boolean
+  /** The one of its account, if it has been checked, or the one that it wrote if it answered without it. */
+  email: string | undefined
 }
 
 /** All that a form has received. */
@@ -89,8 +92,9 @@ export interface Order {
 
 export async function readTable(database: Database, formId: string): Promise<Table> {
   const { rows } = await database.query<
-    Omit<Received, 'texts' | 'person' | 'language' | 'marks' | 'score' | 'verdicts' | 'release'> & {
+    Omit<Received, 'texts' | 'person' | 'language' | 'marks' | 'score' | 'verdicts' | 'release' | 'email'> & {
       isReleased: boolean
+      accountEmail: string | null
       person: Received['person'] | null
       language: string | null
       marks: Received['marks'] | null
@@ -98,6 +102,7 @@ export async function readTable(database: Database, formId: string): Promise<Tab
   >(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
       submissions.comment, ${marksOf} as marks, is_released as "isReleased",
+      case when is_email_verified then email end as "accountEmail",
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
     from submissions left join users on users.id = person_id
     where form_id = $1 order by submitted_at desc, submissions.id desc`,
@@ -107,7 +112,7 @@ export async function readTable(database: Database, formId: string): Promise<Tab
   const [forms, telling] = await Promise.all([readVersions(database, formId), readTelling(database, formId)])
   const columns = columnsOfAll([...forms.values()])
   const questions = new Map([...forms].map(([version, { pages }]) => [version, questionsOf(pages)]))
-  const submissions = rows.map(({ person, language, marks: said, isReleased, ...row }) => {
+  const submissions = rows.map(({ person, language, marks: said, isReleased, accountEmail, ...row }) => {
     const marks = said ?? {}
     const form = forms.get(row.version)!
     const score = scoreOf(form, row.answers, pointsIn(marks))
@@ -135,6 +140,7 @@ export async function readTable(database: Database, formId: string): Promise<Tab
         release === 'released'
           ? isReleased && (telling.isToldLater || !isAlone)
           : Boolean(release && !score.pending),
+      email: person ? (accountEmail ?? undefined) : emailIn(form, row.answers),
     }
   })
   const isByPerson = [...forms.values()].some((form) =>

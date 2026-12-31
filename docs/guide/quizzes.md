@@ -107,7 +107,7 @@ En **Cuándo lo ve**, debajo, eliges entre dos:
 - **Al enviar.** Es lo que hay al principio. Lo que corrige una persona sale como «Por corregir», y lo ve cuando [publicas su nota](correcting.md#publicar-las-notas).
 - **Cuando publiques las notas.** Al enviar sólo lee que su nota se publicará más adelante. Elígelo **si es un examen**: si no, quien termina el primero puede contar las correctas a quien todavía está respondiendo.
 
-Para leer una nota que se publica después hay que haber respondido con la cuenta, y que las respuestas no sean anónimas. Si no es así, los ajustes te avisan.
+Quien respondió con su cuenta lee la nota que publicas en «Mis envíos». Si no pides la cuenta, o las respuestas son anónimas, la lee con [un enlace que le llega por correo](correcting.md#cómo-se-entera-cada-persona), y para eso hace falta una pregunta donde escriba su dirección. Si falta, los ajustes y la página de publicar te avisan.
 
 Si la nota se ve al enviar, no se puede [cambiar lo enviado](settings.md#cambiar-lo-enviado). Si se publica más adelante, sí, hasta que la publiques. [La copia por correo](settings.md#al-terminar) lleva lo respondido, y no la nota.
 
