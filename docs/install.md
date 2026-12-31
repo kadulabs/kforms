@@ -20,7 +20,7 @@ En un directorio vacío, con el fichero `kaduforms`:
 ./kaduforms install DEPLOYMENT=trial
 ```
 
-Tarda uno o dos minutos la primera vez, y al terminar dice la dirección, que es <http://localhost:8080>. Ahí hay unos formularios de
+Tarda uno o dos minutos la primera vez, y al terminar dice la dirección, que es <http://localhost:8080>, y con qué usuario entrar. Ahí hay unos formularios de
 ejemplo para rellenar. Para ver el otro lado, el de quien los gestiona, entra en «Mis formularios» como una de estas personas:
 
 | Usuario | Contraseña | Quién es |
@@ -73,7 +73,7 @@ Con opciones no pregunta nada, para que lo pueda ejecutar otro programa:
   PUBLIC_URL=https://forms.example.org
 ```
 
-Al terminar, sigue con [las cuentas](accounts.md): todavía no hay ninguna, así que nadie puede entrar.
+Al terminar dice dónde se añaden [las cuentas](accounts.md), que es lo siguiente: todavía no hay ninguna, así que nadie puede entrar.
 
 ### El certificado
 

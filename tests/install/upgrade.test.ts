@@ -61,23 +61,25 @@ const copies = () => readdirSync(join(directory, 'backups')).map((name) => join(
 /** What it had when the copy was made. */
 let kept: string[]
 let attachment: string
+/** What it said when it was installed. */
+let said: string
 
 beforeAll(async () => {
   expect(left('container', project), 'Kadu Forms is already installed in this machine').toBe('')
   expect(left('volume', project), 'there is data of Kadu Forms in this machine').toBe('')
   buildImages(older)
   buildImages(newer)
-  expectOk(
-    kaduforms([
-      'install',
-      'DEPLOYMENT=production',
-      'INSTITUTION_NAME=Universidad de Ejemplo',
-      'INSTITUTION_COLOR=#7b1e3a',
-      'PUBLIC_URL=https://forms.example.org',
-      'HTTPS=external',
-      `LISTEN=${address}`,
-    ]),
-  )
+  const installed = kaduforms([
+    'install',
+    'DEPLOYMENT=production',
+    'INSTITUTION_NAME=Universidad de Ejemplo',
+    'INSTITUTION_COLOR=#7b1e3a',
+    'PUBLIC_URL=https://forms.example.org',
+    'HTTPS=external',
+    `LISTEN=${address}`,
+  ])
+  expectOk(installed)
+  said = installed.stdout + installed.stderr
   expectOk(
     run('docker', ['compose', 'exec', '--no-TTY', 'server', 'node', '--input-type=module', '-e', code]),
   )
@@ -92,6 +94,13 @@ afterAll(() => {
   for (const { directory: used } of [first, second]) rmSync(used, { recursive: true })
   for (const image of ['kaduforms', 'kaduforms-keycloak'])
     spawnSync('docker', ['image', 'rm', `ghcr.io/kadulabs/${image}:${broken}`])
+})
+
+test('it says where the accounts are added, and not the password', () => {
+  expect(said).toContain('https://forms.example.org/auth/admin')
+  expect(said).toContain('KEYCLOAK_ADMIN_PASSWORD')
+  const password = /^KEYCLOAK_ADMIN_PASSWORD="(.+)"$/m.exec(read('.env'))![1]!
+  expect(said).not.toContain(password)
 })
 
 test('in production, the emails of a trial are nowhere', async () => {

@@ -97,8 +97,9 @@ installed_version() {
 # Compose does not touch what an option has just taken away, such as the antivirus: it would go on working.
 remove_unused() {
   local unused
+  # With no container, Compose says an empty line.
   mapfile -t unused < <(compose ps --all --services \
-    | grep --invert-match --line-regexp --fixed-strings --regexp="$(compose config --services)")
+    | grep --invert-match --line-regexp --fixed-strings --regexp="$(compose config --services)" --regexp='')
   [ ${#unused[@]} -eq 0 ] || compose --profile '*' rm --stop --force "${unused[@]}"
 }
 
@@ -162,6 +163,11 @@ install() {
   write_files "$version" "$@"
   start
   apply_options
+  if [ "$(option DEPLOYMENT)" = trial ]; then
+    echo "Hay formularios de ejemplo. Para gestionarlos, entra en «Mis formularios» con el usuario ines y la contraseña ines."
+  else
+    echo "Todavía no hay ninguna cuenta. Añádelas en $(option PUBLIC_URL)/auth/admin con el usuario admin y la contraseña que está en .env, en KEYCLOAK_ADMIN_PASSWORD."
+  fi
 }
 
 # With only the database: it can be stopped, or not work.

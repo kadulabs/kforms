@@ -93,6 +93,9 @@ describe('installed', () => {
     const result = kaduforms(['install', 'DEPLOYMENT=trial', `PUBLIC_URL=${url}`])
     expectOk(result)
     expect(result.stdout).toContain(url)
+    expect(result.stdout).toContain('con el usuario ines y la contraseña ines')
+    // What Compose says when it is asked to remove nothing.
+    expect(result.stdout + result.stderr).not.toContain('No stopped containers')
     expect(await institution()).toBe('Universidad de Ejemplo')
     expect(statSync(join(directory, '.env')).mode & 0o777).toBe(0o600)
     expect(kaduforms(['status']).stdout).toContain(version)
