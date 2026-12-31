@@ -15,6 +15,8 @@ import { sessionRoutes } from './session.ts'
 
 export interface AppOptions {
   institution: string
+  /** The colour of the university, such as `#7b1e3a`. Without it, the one of Kadu Forms. */
+  color?: string | undefined
   /** What is written in the browser to arrive here, without a slash at the end. */
   publicUrl: string
   identity: Identity
@@ -32,6 +34,8 @@ export interface AppOptions {
 }
 
 const isApi = (path: string) => /^\/api(\/|\?|$)/.test(path)
+/** Nobody writes it in the browser: it is a part of a page. */
+const isFile = (path: string) => /^\/(assets|brand)\//.test(path)
 
 const securityHeaders = {
   'content-security-policy': [
@@ -56,6 +60,7 @@ const usualLimits = (): SubmissionLimits => ({
 
 export function buildApp({
   institution,
+  color,
   web,
   database,
   limits = usualLimits(),
@@ -101,8 +106,7 @@ export function buildApp({
   // The application of the browser has its own addresses, and also the page of the ones that do not exist.
   app.setNotFoundHandler((request, reply) => {
     const isPage = request.method === 'GET' || request.method === 'HEAD'
-    if (!isPage || isApi(request.url) || request.url.startsWith('/assets/'))
-      return sendError(reply, 404, 'not_found')
+    if (!isPage || isApi(request.url) || isFile(request.url)) return sendError(reply, 404, 'not_found')
     return reply.sendFile('index.html')
   })
 
@@ -118,7 +122,7 @@ export function buildApp({
     await database.query('select 1')
     return { status: 'ok' }
   })
-  app.register(installationRoutes, { institution })
+  app.register(installationRoutes, { database, institution, color })
   app.register(formRoutes, { database, limits })
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
   app.register(manageRoutes, { database, sendsEmail })

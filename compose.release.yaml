@@ -25,6 +25,7 @@ services:
     environment:
       DEPLOYMENT: ${DEPLOYMENT:?}
       INSTITUTION_NAME: ${INSTITUTION_NAME:?}
+      INSTITUTION_COLOR: ${INSTITUTION_COLOR-}
       DATABASE_URL: postgres://kforms:${DATABASE_PASSWORD:?}@database/kforms
       PUBLIC_URL: ${PUBLIC_URL:?}
       # The browser goes to the public address, and the server asks inside.

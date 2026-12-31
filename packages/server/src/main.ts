@@ -21,6 +21,7 @@ const fromHere = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 const database = openDatabase(config.databaseUrl, (error) => app.log.error(error))
 const app = buildApp({
   institution: config.institution,
+  color: config.color,
   publicUrl: config.publicUrl,
   identity: connectIdentity({ ...config.identity, publicUrl: config.publicUrl }),
   creatorsGroup: config.creatorsGroup,

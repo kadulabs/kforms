@@ -15,6 +15,7 @@ test('a trial needs nothing more, and only listens on the machine itself', () =>
   expect(parseEnv(updateOptions('', trial))).toEqual({
     DEPLOYMENT: 'trial',
     INSTITUTION_NAME: 'Universidad de Ejemplo',
+    INSTITUTION_COLOR: '',
     PUBLIC_URL: 'http://localhost:8080',
     HTTPS: 'external',
     LISTEN: '127.0.0.1:8080',
@@ -71,6 +72,8 @@ test.each([
 test.each([
   ['DEPLOYMENT', 'demo'],
   ['INSTITUTION_NAME', ''],
+  ['INSTITUTION_COLOR', 'granate'],
+  ['INSTITUTION_COLOR', '#7b1'],
   ['INSTITUTION_NAME', 'A $NAME'],
   ['INSTITUTION_NAME', 'Two "words"'],
   ['INSTITUTION_NAME', 'Two\nlines'],

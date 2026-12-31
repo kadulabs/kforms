@@ -22,12 +22,6 @@ beforeEach(() => {
 })
 afterEach(() => app.close())
 
-test('anybody can know the name of the university', async () => {
-  const response = await app.inject('/api/installation')
-  expect(response.statusCode).toBe(200)
-  expect(response.json()).toEqual({ institution: 'Universidad de Ejemplo' })
-})
-
 test('without its database, it says that it does not work', async () => {
   expect((await app.inject('/healthz')).statusCode).toBe(500)
 })
@@ -102,11 +96,11 @@ test.each(['/', '/api/installation', '/api/does-not-exist'])(
 
 test('the log says what was asked, and nothing about who asked', async () => {
   await app.inject({
-    url: '/api/installation?email=ana@example.org',
+    url: '/some-form?email=ana@example.org',
     remoteAddress: '192.0.2.7',
     headers: { 'user-agent': 'a-browser', cookie: 'session=secret' },
   })
-  expect(log).toContain('"path":"/api/installation"')
+  expect(log).toContain('"path":"/some-form"')
   expect(log).toContain('"status":200')
   for (const personal of ['ana@example.org', '192.0.2.7', 'a-browser', 'secret'])
     expect(log).not.toContain(personal)

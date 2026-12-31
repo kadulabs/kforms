@@ -39,6 +39,14 @@ const options: Record<string, Option> = {
         ? undefined
         : 'un nombre de hasta 120 letras, números y signos habituales, que empiece por letra o número',
   },
+  INSTITUTION_COLOR: {
+    explanation: 'Color de la universidad, como #7b1e3a. Si está vacío, el de Kadu Forms.',
+    initial: () => '',
+    problem: (value) =>
+      /^(#[0-9a-f]{6})?$/i.test(value)
+        ? undefined
+        : '# y seis cifras o letras de la A a la F, como #7b1e3a, o nada',
+  },
   PUBLIC_URL: {
     explanation: 'Dirección que se escribe en el navegador.',
     initial: (values) => (isTrial(values) ? 'http://localhost:8080' : undefined),
