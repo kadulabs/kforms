@@ -36,6 +36,19 @@ const inDatabase = (query: string) =>
     '-Atc',
     query,
   ]).stdout.trim()
+/** As its administrator would do it. */
+const inKeycloak = (...args: string[]) =>
+  run('docker', [
+    'compose',
+    'exec',
+    '--no-TTY',
+    'keycloak',
+    'bash',
+    '-c',
+    `/opt/keycloak/bin/kcadm.sh ${args.join(' ')} --target-realm kforms --no-config --server http://localhost:8080/auth \
+      --realm master --user admin --password "$KC_BOOTSTRAP_ADMIN_PASSWORD"`,
+  ])
+const signInPage = async () => (await fetch(`${url}/api/sign-in`)).text()
 const left = (kind: 'container' | 'volume' | 'network') =>
   run('docker', [
     kind,
@@ -57,15 +70,14 @@ function expectRefused(result: Result, ...words: string[]) {
 beforeAll(() => {
   // A test that stopped in the middle, or a person that is trying it: it is not known, so nothing is deleted.
   expect(left('container'), 'there is already a trial in this machine').toBe('')
-  const image = `ghcr.io/kadulabs/kforms:${version}`
-  expectOk(
-    run(
-      'docker',
-      ['build', '--quiet', '--build-arg', `RELEASE=${version}`, '--tag', image, '.'],
-      '',
-      process.cwd(),
-    ),
-  )
+  for (const [image, file] of [
+    ['kforms', 'Dockerfile'],
+    ['kforms-keycloak', 'deploy/keycloak/Dockerfile'],
+  ] as const) {
+    const tag = `ghcr.io/kadulabs/${image}:${version}`
+    const args = ['build', '--quiet', '--build-arg', `RELEASE=${version}`, '--file', file, '--tag', tag, '.']
+    expectOk(run('docker', args, '', process.cwd()))
+  }
   copyFileSync('kforms', join(directory, 'kforms'))
 })
 afterAll(() => {
@@ -137,6 +149,33 @@ describe('installed', () => {
     expectOk(run('pnpm', ['exec', 'playwright', 'test', output], '', process.cwd()))
   })
 
+  test('its accounts are in its own address, and what is not needed outside is not there', async () => {
+    expect((await fetch(`${url}/api/sign-in`, { redirect: 'manual' })).headers.get('location')).toMatch(
+      new RegExp(`^${url}/auth/realms/kforms/`),
+    )
+    for (const path of ['/auth/health', '/auth/metrics'])
+      expect((await fetch(url + path)).status, path).toBe(404)
+  })
+
+  test('a production has nobody of example', () => {
+    const image = `ghcr.io/kadulabs/kforms-keycloak:${version}`
+    // In place of starting, it says what it would import.
+    const script = String.raw`printf '#!/bin/bash\nls data/import\n' > bin/kc.sh && exec kforms/start.sh start`
+    const importedBy = (deployment: string) =>
+      run('docker', [
+        'run',
+        '--rm',
+        '--workdir=/opt/keycloak',
+        `--env=DEPLOYMENT=${deployment}`,
+        '--entrypoint=bash',
+        image,
+        '-c',
+        script,
+      ]).stdout.trim()
+    expect(importedBy('production')).toBe('kforms-realm.json')
+    expect(importedBy('trial').split('\n')).toEqual(['kforms-realm.json', 'kforms-users-0.json'])
+  })
+
   test('to install it again changes nothing', () => {
     const before = read('.env')
     expectRefused(kforms(['install', 'DEPLOYMENT=trial']), 'Ya está instalado')
@@ -148,6 +187,7 @@ describe('installed', () => {
     const before = read('.env')
     expectOk(kforms(['start', "INSTITUTION_NAME=Universitat d'Exemple"]))
     expect(await institution()).toBe("Universitat d'Exemple")
+    expect(await signInPage()).toContain('Universitat d&#39;Exemple')
     expect(read('.env')).toBe(before.replace('Universidad de Ejemplo', "Universitat d'Exemple"))
   })
 
@@ -173,6 +213,7 @@ describe('installed', () => {
   test('stopped, and removed without its data, it starts again as it was', async () => {
     const sent = inDatabase('select count(*) from submissions')
     expect(Number(sent), 'the tests of the browser send some').toBeGreaterThan(0)
+    expectOk(inKeycloak('create users --set username=nuria'))
     expectOk(kforms(['stop']))
     await expect(institution()).rejects.toThrow()
     expectOk(kforms(['start']))
@@ -181,6 +222,22 @@ describe('installed', () => {
     expectOk(kforms(['start']))
     expect(await institution()).toBe("Universitat d'Exemple")
     expect(inDatabase('select count(*) from submissions')).toBe(sent)
+    expect(inKeycloak('get users --query username=nuria').stdout).toContain('"nuria"')
+  })
+
+  test('without the service of the accounts, the forms are still answered', async () => {
+    expectOk(run('docker', ['compose', 'stop', 'keycloak']))
+    const response = await fetch(`${url}/api/forms/encuesta-comedor/submissions`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        version: 1,
+        key: crypto.randomUUID(),
+        answers: { 'how-often': { option: 'never' } },
+      }),
+    })
+    expect(response.status).toBe(201)
+    expect((await fetch(`${url}/api/sign-in`)).url).toBe(`${url}/manage?sign-in=failed`)
   })
 
   test('if the database stops, the status says it, and it works again when it comes back', async () => {

@@ -15,9 +15,15 @@ interface Service {
 const options = {
   DATABASE_PASSWORD: 'x',
   DEPLOYMENT: 'production',
+  IDENTITY_SECRET: 'x',
   INSTITUTION_NAME: 'X',
+  KEYCLOAK_ADMIN_PASSWORD: 'x',
+  KEYCLOAK_DATABASE_PASSWORD: 'x',
+  KEYCLOAK_SETUP_SECRET: 'x',
   LISTEN: '127.0.0.1:8080',
   PUBLIC_HOST: 'forms.example.org',
+  PUBLIC_SCHEME: 'https',
+  PUBLIC_URL: 'https://forms.example.org',
 }
 const { stdout, stderr } = spawnSync(
   'docker',
@@ -39,7 +45,7 @@ test.each(services)('%s has only the privileges that it needs', (_, service) => 
 
 test.each(services)('%s uses nothing of the machine, and an image that does not change', (_, service) => {
   expect((service.volumes ?? []).filter(({ type }) => type === 'bind')).toEqual([])
-  expect(service.image).toMatch(/^ghcr\.io\/kadulabs\/kforms:edge$|@sha256:[0-9a-f]{64}$/)
+  expect(service.image).toMatch(/^ghcr\.io\/kadulabs\/kforms(-keycloak)?:edge$|@sha256:[0-9a-f]{64}$/)
 })
 
 test('only the entry listens outside', () => {
@@ -50,6 +56,7 @@ test('only the entry listens outside', () => {
   expect(Object.fromEntries(open)).toEqual({
     server: [],
     database: [],
+    keycloak: [],
     'entry-http': ['127.0.0.1:8080'],
     'entry-https': ['80', '443'],
   })

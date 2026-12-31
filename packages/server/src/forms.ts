@@ -30,11 +30,55 @@ export async function findForm(
   return rows[0]
 }
 
+export interface ManagedForm {
+  slug: string
+  title: string
+  submissions: number
+  lastSubmissionAt: Date | null
+  isOwn: boolean
+  /** The name of who has created it. */
+  owner: string
+}
+
+/** The ones that somebody has created or can see. First, the ones that have received something later. */
+export async function listFormsOf(database: Database, personId: string): Promise<ManagedForm[]> {
+  const { rows } = await database.query<ManagedForm>(
+    `select slug, definition ->> 'title' as title, submissions, "lastSubmissionAt",
+      member.role = 'owner' as "isOwn", users.name as owner
+    from form_members member
+      join forms on forms.id = member.form_id
+      join form_versions on form_versions.form_id = forms.id and number = published_version
+      join form_members ownership on ownership.form_id = forms.id and ownership.role = 'owner'
+      join users on users.id = ownership.user_id
+      cross join lateral (
+        select count(*)::integer as submissions, max(submitted_at) as "lastSubmissionAt"
+        from submissions where submissions.form_id = forms.id
+      ) received
+    where member.user_id = $1
+    order by "lastSubmissionAt" desc nulls last, forms.id desc`,
+    [personId],
+  )
+  return rows
+}
+
 /** A form that is the same as the one that is published does not create another version. */
-export async function publishForm(database: Database, slug: string, form: Form): Promise<number> {
+export async function publishForm(
+  database: Database,
+  slug: string,
+  form: Form,
+  ownerId?: string,
+): Promise<number> {
   const definition = JSON.stringify(form)
   return inTransaction(database, async (connection) => {
-    await connection.query('insert into forms (slug) values ($1) on conflict do nothing', [slug])
+    const created = await connection.query<{ id: string }>(
+      'insert into forms (slug) values ($1) on conflict do nothing returning id',
+      [slug],
+    )
+    if (created.rows[0] && ownerId)
+      await connection.query(`insert into form_members (form_id, user_id, role) values ($1, $2, 'owner')`, [
+        created.rows[0].id,
+        ownerId,
+      ])
     const { rows } = await connection.query<{ id: string; version: number | null }>(
       'select id, published_version as version from forms where slug = $1 for update',
       [slug],

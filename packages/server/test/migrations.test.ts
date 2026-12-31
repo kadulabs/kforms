@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test } from 'vitest'
@@ -22,6 +22,7 @@ function directoryWith(files: Record<string, string>) {
   for (const [name, content] of Object.entries(files)) writeFileSync(join(directory, name), content)
   return directory
 }
+const own = readdirSync(new URL('../migrations', import.meta.url)).toSorted()
 const tables = async () =>
   (
     await database.query(
@@ -32,14 +33,14 @@ const tables = async () =>
     .toSorted()
 
 test('an empty database is prepared once', async () => {
-  expect(await migrate(database)).toEqual(['0001-forms-and-submissions.sql'])
-  expect(await tables()).toEqual(['form_versions', 'forms', 'migrations', 'submissions'])
+  expect(await migrate(database)).toEqual(own)
+  expect(await tables()).toContain('submissions')
   expect(await migrate(database)).toEqual([])
 })
 
 test('two servers that start at the same time prepare it once', async () => {
   const both = await Promise.all([migrate(database), migrate(database)])
-  expect(both.flat()).toHaveLength(1)
+  expect(both.flat()).toEqual(own)
 })
 
 test('they are run in order, and only the ones that are missing', async () => {

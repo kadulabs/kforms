@@ -5,11 +5,12 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 
 > [!NOTE]
 > El proyecto está empezando y todavía no hay una versión publicada. De momento se pueden rellenar y enviar
-> unos formularios de ejemplo, pero todavía no ver las respuestas ni crear otros.
+> unos formularios de ejemplo, y entrar para ver cuántas respuestas tienen, pero todavía no leerlas ni crear otros.
 
 ## Para quien lo instala
 
-- [Instalar](install.md): qué hace falta, probarlo en un minuto y ponerlo en producción.
+- [Instalar](install.md): qué hace falta, probarlo en dos minutos y ponerlo en producción.
+- [Las cuentas](accounts.md): añadir personas, conectar la cuenta de la universidad y decidir quién puede crear formularios.
 
 ## Para quien lo desarrolla
 

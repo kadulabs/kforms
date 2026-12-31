@@ -7,6 +7,7 @@
 !compose.release.yaml
 !packages
 !examples
+!deploy/keycloak
 **/node_modules
 **/dist
 **/test

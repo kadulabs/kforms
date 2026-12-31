@@ -3,12 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { openDatabase } from '../src/database.ts'
-import { buildApp } from '../src/http/app.ts'
+import { startApp } from './start-app.ts'
 
 // Nothing listens there. What needs the database is in the other tests.
 const database = openDatabase('postgres://127.0.0.1:1/none', () => undefined)
 let log: string
-let app: ReturnType<typeof buildApp>
+let app: ReturnType<typeof startApp>
 
 function start() {
   const web = mkdtempSync(join(tmpdir(), 'kforms-web-'))
@@ -16,12 +16,7 @@ function start() {
   writeFileSync(join(web, 'index.html'), '<!doctype html><title>Page</title>')
   writeFileSync(join(web, 'assets', 'app-1a2b.js'), 'export {}')
   log = ''
-  return buildApp({
-    institution: 'Universidad de Ejemplo',
-    web,
-    database,
-    log: { write: (line) => void (log += line) },
-  })
+  return startApp(database, { web, log: { write: (line) => void (log += line) } })
 }
 
 beforeEach(() => {
@@ -59,6 +54,10 @@ test('what fails inside is written in the log, and not in the answer', async () 
   expect(response.statusCode).toBe(500)
   expect(response.json()).toEqual({ error: 'internal' })
   expect(log).toContain('the password is 1234')
+})
+
+test('what comes from the API is not kept by anybody on the way', async () => {
+  expect((await app.inject('/api/installation')).headers['cache-control']).toBe('no-store')
 })
 
 test('a request that cannot be read is an error of who sends it', async () => {

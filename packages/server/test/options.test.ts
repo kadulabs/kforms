@@ -2,6 +2,7 @@ import { parseEnv } from 'node:util'
 import { expect, test } from 'vitest'
 import { updateOptions } from '../src/install/options.ts'
 
+const secret = expect.stringMatching(/^[\w-]{32}$/)
 const passwordOf = (env: string) => parseEnv(env).DATABASE_PASSWORD
 const trial = { DEPLOYMENT: 'trial' }
 const production = {
@@ -17,11 +18,17 @@ test('a trial needs nothing more, and only listens on the machine itself', () =>
     PUBLIC_URL: 'http://localhost:8080',
     HTTPS: 'external',
     LISTEN: '127.0.0.1:8080',
-    DATABASE_PASSWORD: expect.stringMatching(/^[\w-]{32}$/),
+    FORM_CREATORS_GROUP: 'form-creators',
+    KEYCLOAK_ADMIN_PASSWORD: secret,
+    DATABASE_PASSWORD: secret,
+    KEYCLOAK_DATABASE_PASSWORD: secret,
+    KEYCLOAK_SETUP_SECRET: secret,
+    IDENTITY_SECRET: secret,
     INSTALLED_AS: 'trial',
     COMPOSE_PROJECT_NAME: 'kforms-trial',
     COMPOSE_PROFILES: 'http',
     PUBLIC_HOST: 'localhost',
+    PUBLIC_SCHEME: 'http',
   })
 })
 

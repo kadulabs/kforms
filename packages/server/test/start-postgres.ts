@@ -1,3 +1,3 @@
-import { startPostgres } from './database.ts'
+import { startServices } from './database.ts'
 
-export const setup = startPostgres
+export const setup = () => startServices('database')

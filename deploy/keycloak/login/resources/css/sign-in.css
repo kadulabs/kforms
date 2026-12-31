@@ -1,0 +1,217 @@
+/*
+  To sign in, and the other pages of Keycloak before it, such as to change a password. They are its own, and only this
+  sheet is ours: after tokens and base, that are the ones of the application, and without the ones of Keycloak.
+*/
+
+body {
+  display: grid;
+  grid-template-rows: minmax(1rem, 2fr) auto minmax(1rem, 3fr);
+  justify-items: center;
+  min-block-size: 100dvh;
+  padding-inline: var(--gutter);
+}
+body > * {
+  grid-row: 2;
+  inline-size: 100%;
+  max-inline-size: 22rem;
+}
+
+#kc-header {
+  margin-block-end: 0.75rem;
+  font-size: var(--size-title);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+}
+#kc-page-title {
+  margin-block-end: 0.75rem;
+  font-size: var(--size-heading);
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+}
+
+form {
+  display: grid;
+  gap: 0.75rem;
+}
+label {
+  display: block;
+  margin-block-end: var(--label-gap);
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+input:not([type='checkbox'], [type='hidden']) {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 2.25rem;
+  padding: 0.1875rem 0.5rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+input:hover {
+  border-color: var(--text-soft);
+}
+input:focus-visible {
+  border-color: var(--accent-line);
+  outline: 2px solid var(--accent-line);
+  outline-offset: -1px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-line) 18%, transparent);
+}
+input[aria-invalid='true'] {
+  border-color: var(--danger);
+  outline: 1px solid var(--danger);
+  outline-offset: -2px;
+}
+input[aria-invalid='true']:focus-visible {
+  outline-width: 2px;
+  outline-offset: -1px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+/* To see the password: over the end of its field. */
+.pf-v5-c-input-group {
+  position: relative;
+}
+.pf-v5-c-input-group input:not([type='checkbox']) {
+  padding-inline-end: 2.5rem;
+}
+[data-password-toggle] {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-end: 1px;
+  inline-size: 2.25rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: url('./icons/eye.svg') center / 1.125rem no-repeat;
+  cursor: pointer;
+}
+[data-password-toggle]:hover {
+  background-color: var(--hover);
+}
+[data-password-toggle] i {
+  display: none;
+}
+
+[id^='input-error-container'] > * {
+  display: block;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.pf-v5-c-button:not([data-password-toggle]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--quick);
+}
+.pf-v5-c-button:not([data-password-toggle]):hover {
+  background: var(--hover);
+}
+.pf-v5-c-button.pf-m-primary {
+  border-color: transparent;
+  background: var(--brand);
+  color: var(--on-accent);
+}
+.pf-v5-c-button.pf-m-primary:hover {
+  background: var(--accent-hover);
+}
+#kc-login {
+  margin-block-start: 0.25rem;
+}
+
+/* What Keycloak says about what has happened. */
+.pf-v5-c-alert {
+  margin-block-end: 0.75rem;
+  padding: 0.375rem var(--pad);
+  border: 1px solid var(--line);
+  border-inline-start: 0.25rem solid var(--accent-line);
+  border-radius: var(--radius-large);
+}
+.pf-v5-c-alert.pf-m-danger {
+  border-inline-start-color: var(--danger);
+}
+.pf-v5-c-alert.pf-m-success {
+  border-inline-start-color: var(--ok);
+}
+
+/* The account of the university goes first: it is what almost everybody uses. Then, the other button is the second one. */
+.pf-v5-c-login__main-body {
+  display: flex;
+  flex-direction: column;
+}
+.pf-v5-c-login__main-footer:has(#kc-social-providers) {
+  display: flex;
+  flex-direction: column-reverse;
+  order: -1;
+}
+#kc-social-providers ul {
+  display: grid;
+  gap: 0.5rem;
+}
+#kc-social-providers img {
+  display: none;
+}
+#kc-social-providers a.pf-v5-c-button {
+  border-color: transparent;
+  background: var(--brand);
+  color: var(--on-accent);
+}
+#kc-social-providers a.pf-v5-c-button:hover {
+  background: var(--accent-hover);
+}
+.pf-v5-c-login__main-footer > div:has(+ #kc-social-providers) {
+  margin-block: 0.875rem 0.625rem;
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 0.625rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  text-align: center;
+}
+main:has(#kc-social-providers) #kc-login.pf-m-primary {
+  border-color: var(--field-line);
+  background: var(--surface);
+  color: var(--text);
+}
+main:has(#kc-social-providers) #kc-login.pf-m-primary:hover {
+  background: var(--hover);
+}
+
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='hidden']),
+  .pf-v5-c-button:not([data-password-toggle]) {
+    min-block-size: 2.75rem;
+  }
+  [data-password-toggle] {
+    inline-size: 2.75rem;
+  }
+}

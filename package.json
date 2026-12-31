@@ -8,8 +8,8 @@
   },
   "packageManager": "pnpm@12.31.0",
   "scripts": {
-    "database": "docker compose --file compose.dev.yaml up --detach --wait",
-    "dev": "pnpm database && pnpm --parallel --filter \"./packages/*\" dev",
+    "services": "docker compose --file compose.dev.yaml up --detach --wait",
+    "dev": "pnpm services && pnpm --parallel --filter \"./packages/*\" dev",
     "build": "pnpm --filter @kforms/web build",
     "check": "pnpm lint && pnpm types && pnpm licenses:check && pnpm test",
     "format": "prettier --write . && oxlint --fix",

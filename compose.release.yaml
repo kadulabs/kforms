@@ -1,4 +1,4 @@
-# To deploy. The image of each version has this file inside, with its number in place of `edge`.
+# To deploy. The image of each version has this file inside, with its number in place of `edge`, also in the one of Keycloak.
 # What each installation changes is in .env, or in a compose.override.yaml, which no upgrade touches.
 name: kforms
 
@@ -26,6 +26,11 @@ services:
       DEPLOYMENT: ${DEPLOYMENT:?}
       INSTITUTION_NAME: ${INSTITUTION_NAME:?}
       DATABASE_URL: postgres://kforms:${DATABASE_PASSWORD:?}@database/kforms
+      PUBLIC_URL: ${PUBLIC_URL:?}
+      # The browser goes to the public address, and the server asks inside.
+      IDENTITY_URL: http://keycloak:8080/auth/realms/kforms
+      IDENTITY_SECRET: ${IDENTITY_SECRET:?}
+      FORM_CREATORS_GROUP: ${FORM_CREATORS_GROUP-}
     depends_on: { database: { condition: service_healthy } }
     healthcheck:
       test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:3000/healthz']
@@ -42,9 +47,19 @@ services:
     image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     # Its program starts as root only to change to this one.
     user: postgres
-    environment: { POSTGRES_USER: kforms, POSTGRES_PASSWORD: '${DATABASE_PASSWORD:?}' }
+    environment:
+      POSTGRES_USER: kforms
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?}
+      # It is only run the first time, when there is nothing.
+      FIRST: |
+        create role keycloak login password '${KEYCLOAK_DATABASE_PASSWORD:?}';
+        create database keycloak owner keycloak;
+    command:
+      - sh
+      - -c
+      - 'printf %s "$$FIRST" > /docker-entrypoint-initdb.d/keycloak.sql && exec docker-entrypoint.sh postgres'
     volumes: ['database:/var/lib/postgresql']
-    tmpfs: [/run/postgresql, /tmp]
+    tmpfs: [/run/postgresql, /tmp, '/docker-entrypoint-initdb.d:mode=1777']
     healthcheck:
       # With the address: while it is being prepared it already answers, but only inside.
       test: [CMD, pg_isready, --quiet, --host=127.0.0.1, --username=kforms]
@@ -52,6 +67,45 @@ services:
       start_period: 60s
       start_interval: 1s
     stop_grace_period: 1m
+
+  # Who each person is. Without it nobody can sign in, but the forms are still answered.
+  keycloak:
+    <<: *service
+    image: ghcr.io/kadulabs/kforms-keycloak:edge
+    environment:
+      DEPLOYMENT: ${DEPLOYMENT:?}
+      PUBLIC_URL: ${PUBLIC_URL:?}
+      IDENTITY_SECRET: ${IDENTITY_SECRET:?}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
+      KC_BOOTSTRAP_ADMIN_CLIENT_ID: kforms-setup
+      KC_BOOTSTRAP_ADMIN_CLIENT_SECRET: ${KEYCLOAK_SETUP_SECRET:?}
+      KC_DB_URL: jdbc:postgresql://database/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DATABASE_PASSWORD:?}
+      KC_HOSTNAME: ${PUBLIC_URL:?}/auth
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: 'true'
+      KC_HTTP_ENABLED: 'true'
+      KC_PROXY_HEADERS: xforwarded
+      KC_LOG_LEVEL: warn
+    # Java takes 70% of it, and what the rest needs is less than that.
+    mem_limit: 1g
+    tmpfs: [/tmp, '/opt/keycloak/data:mode=1777']
+    depends_on: { database: { condition: service_healthy } }
+    healthcheck:
+      # Its image has neither wget nor curl.
+      test:
+        - CMD
+        - bash
+        - -c
+        - '{ printf "HEAD /health/ready HTTP/1.0\r\n\r\n" >&0; grep "HTTP/1.0 200"; } 0<>/dev/tcp/127.0.0.1/9000'
+      interval: 5s
+      timeout: 3s
+      retries: 2
+      # The first time it creates its tables.
+      start_period: 180s
+      start_interval: 1s
+    stop_grace_period: 30s
 
   # One of these two starts: COMPOSE_PROFILES says which one, and it is calculated from HTTPS.
   entry-http:
@@ -69,8 +123,12 @@ services:
         }
         :80 {
           encode
+          # Who asks, as the proxy of the university says it.
+          reverse_proxy /auth/* keycloak:8080 {
+            header_up X-Forwarded-For {client_ip}
+            header_up X-Forwarded-Proto ${PUBLIC_SCHEME:?}
+          }
           reverse_proxy server:3000 {
-            # Who asks, as the proxy of the university says it.
             header_up X-Forwarded-For {client_ip}
           }
         }
@@ -93,6 +151,7 @@ services:
         ${PUBLIC_HOST:?} {
           encode
           header Strict-Transport-Security "max-age=31536000"
+          reverse_proxy /auth/* keycloak:8080
           reverse_proxy server:3000
         }
         http://127.0.0.1:80 {

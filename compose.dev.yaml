@@ -1,9 +1,10 @@
-# PostgreSQL to develop and for the tests: `pnpm database` starts it, and `pnpm dev` too.
-# It only listens on this machine, without a password, and prefers to be fast than to survive a power cut.
+# What the server needs, to develop and for the tests. `pnpm services` starts both, and `pnpm dev` too.
+# They only listen on this machine, and have nothing to protect: that is why their passwords are written here.
 name: kforms-dev
 services:
   database:
     image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    # It prefers to be fast than to survive a power cut.
     command: [postgres, -c, fsync=off]
     environment: { POSTGRES_HOST_AUTH_METHOD: trust }
     ports: ['127.0.0.1:5480:5432']
@@ -12,6 +13,32 @@ services:
       test: [CMD, pg_isready, -h, 127.0.0.1, -U, postgres]
       interval: 5s
       start_period: 30s
+      start_interval: 1s
+
+  # Without its realm: who starts the server creates one, with the same file as an installation (e2e/identity.ts).
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
+    command: [start-dev]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: 'true'
+    ports: ['127.0.0.1:5481:8080']
+    volumes:
+      - ./deploy/keycloak/login/theme.properties:/opt/keycloak/themes/kforms/login/theme.properties:ro
+      - ./deploy/keycloak/login/messages:/opt/keycloak/themes/kforms/login/messages:ro
+      - ./deploy/keycloak/login/resources/css:/opt/keycloak/themes/kforms/login/resources/css:ro
+      - ./packages/web/src/styles:/opt/keycloak/themes/kforms/login/resources/shared:ro
+    healthcheck:
+      test:
+        [
+          CMD,
+          bash,
+          -c,
+          '{ printf "HEAD /health/ready HTTP/1.0\r\n\r\n" >&0; grep "HTTP/1.0 200"; } 0<>/dev/tcp/127.0.0.1/9000',
+        ]
+      interval: 5s
+      start_period: 90s
       start_interval: 1s
 volumes:
   database:

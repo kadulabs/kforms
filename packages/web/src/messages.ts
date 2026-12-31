@@ -10,6 +10,8 @@ export const messages = {
     name: 'Formularios',
     intro:
       'Aquí encontrarás los formularios y trámites de la universidad, para rellenarlos desde el móvil o el ordenador.',
+    manage: '¿Creas o gestionas formularios?',
+    goToManage: 'Entra en Mis formularios',
     empty: {
       title: 'Todavía no hay formularios publicados',
       detail: 'Cuando se publique el primero, aparecerá en esta página.',
@@ -82,6 +84,37 @@ export const messages = {
     note: 'Guarda este número o imprime esta página. Te hará falta si preguntas por tu respuesta.',
     print: 'Imprimir',
     goHome: 'Ir al inicio',
+  },
+  manage: {
+    navigation: 'Principal',
+    myForms: 'Mis formularios',
+    signOut: 'Salir',
+    signInFailed: {
+      title: 'No se ha podido entrar',
+      detail: 'Puede que hayas tardado demasiado, o que el servicio de cuentas no responda en este momento.',
+      retry: 'Volver a intentarlo',
+    },
+  },
+  myForms: {
+    columns: {
+      title: 'Formulario',
+      address: 'Dirección',
+      submissions: 'Respuestas',
+      last: 'La última',
+      owner: 'De quién es',
+      actions: 'Qué puedes hacer',
+    },
+    submissions: (total: number) => (total === 1 ? ' respuesta' : ' respuestas'),
+    last: 'Última: ',
+    own: 'Tuyo',
+    of: (owner: string) => `De ${owner}`,
+    open: 'Abrir',
+    openWhat: (title: string) => `Abrir ${title}`,
+    empty: {
+      title: 'Todavía no tienes formularios',
+      creator: 'Aquí estarán los que crees y los que otras personas compartan contigo.',
+      viewer: 'Aquí estarán los que otras personas compartan contigo.',
+    },
   },
   madeWith: 'Hecho con Kadu Forms, software libre.',
 }
