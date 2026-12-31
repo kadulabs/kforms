@@ -1,6 +1,7 @@
 import { type Form, questionsOf } from './form.ts'
 import type { Question } from './questions/index.ts'
 import type { Option } from './questions/options.ts'
+import { asOffered, textsOf } from './translations.ts'
 import { inOrder } from './write-form.ts'
 
 /** What there is in a form that was not in another one. Something is the same one if it has the same identifier. */
@@ -8,8 +9,11 @@ export interface FormComparison {
   added: Question[]
   removed: Question[]
   changed: QuestionComparison[]
-  /** `card` is what the form says of itself; `parts`, its pages and its blocks without their questions. */
-  different: ('card' | 'look' | 'parts' | 'order')[]
+  /**
+   * `card` is what the form says of itself; `parts`, its pages and its blocks without their questions; `languages`, the ones that
+   * who answers can choose, and what the texts that were already there say in them.
+   */
+  different: ('card' | 'look' | 'languages' | 'parts' | 'order')[]
 }
 
 export interface QuestionComparison {
@@ -27,8 +31,8 @@ export interface QuestionComparison {
 }
 
 export function compareForms(before: Form, after: Form): FormComparison {
-  const { pages: pagesBefore, look: lookBefore, ...cardBefore } = before
-  const { pages, look, ...card } = after
+  const { pages: pagesBefore, look: lookBefore, translations: _before, ...cardBefore } = before
+  const { pages, look, translations: _after, ...card } = after
   const questions = matchById(questionsOf(pagesBefore), questionsOf(pages))
   return {
     added: questions.added,
@@ -39,6 +43,7 @@ export function compareForms(before: Form, after: Form): FormComparison {
     different: namesOf({
       card: !isSame(cardBefore, card),
       look: !isSame(lookBefore ?? null, look ?? null),
+      languages: !isSame(offeredOf(before, after), offeredOf(after, before)),
       parts: !isSame(partsOf(before), partsOf(after)),
       order: !isSame(placesOf(before, questions.removed), placesOf(after, questions.added)),
     }),
@@ -71,6 +76,15 @@ function compareQuestions(before: Question, after: Question): QuestionComparison
       rest: !isSame(restOf(before), restOf(after)),
     }),
   }
+}
+
+/** What is said in each language of the texts that are also in the other form. */
+function offeredOf(form: Form, other: Form) {
+  const keys = new Set(textsOf(other).map(({ key }) => key))
+  return Object.entries(asOffered(form).translations ?? {}).map(([language, { texts }]) => [
+    language,
+    Object.entries(texts).filter(([key]) => keys.has(key)),
+  ])
 }
 
 const optionsOf = (question: Question): Option[] => ('options' in question ? question.options : [])

@@ -210,3 +210,14 @@ En una instalación de producción sin antivirus no se debe (MUST NOT) poder pub
 - **GIVEN** una instalación de producción con `ANTIVIRUS=no`
 - **WHEN** alguien va a publicar un formulario con una pregunta de fichero
 - **THEN** lee que ahí no se pueden adjuntar, con el enlace a la pregunta, y no puede publicar
+
+### Requirement: Un idioma a medias no impide publicar
+
+Si a un idioma que se ofrece le faltan textos, o tiene alguno antiguo, la página de publicar lo debe (MUST) decir y llevar a él. Se debe (MUST) poder publicar igual.
+
+#### Scenario: Faltan ocho textos
+
+- **GIVEN** un formulario que se ofrece en inglés y al que le faltan ocho textos
+- **WHEN** alguien va a publicarlo
+- **THEN** pone que faltan ocho, y que saldrán en el idioma original
+- **AND** lo puede publicar sin tocarlos

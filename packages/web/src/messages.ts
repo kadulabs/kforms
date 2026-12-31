@@ -324,11 +324,24 @@ export const messages = {
         look: 'Su aspecto',
         parts: 'Los títulos, los textos, el orden o cuándo aparecen sus páginas y bloques',
         order: 'El orden de las preguntas',
+        languages: 'Los idiomas en los que se puede leer, o lo que dice en ellos',
       },
       kept: (submissions: number) =>
         submissions === 1
           ? 'La respuesta que ya ha llegado se queda como está.'
           : `Las ${submissions.toLocaleString('es-ES')} respuestas que ya han llegado se quedan como están. Nadie tiene que volver a responder.`,
+    },
+    halfTranslated: {
+      title: 'Idiomas a medias',
+      what: (name: string, missing: number, old: number) =>
+        [
+          missing > 0
+            ? `Al ${name} ${missing === 1 ? 'le falta 1 texto' : `le faltan ${missing} textos`}`
+            : `El ${name}`,
+          ...(old > 0 ? [`tiene ${old === 1 ? '1 antiguo' : `${old} antiguos`}`] : []),
+        ].join(missing > 0 ? ' y ' : ' '),
+      missing: (original: string) => `Se puede publicar igual: lo que falta sale en ${original}.`,
+      old: 'Se puede publicar igual, pero puede que no digan lo mismo que el original.',
     },
     answering: {
       title: 'Ajustes',
@@ -528,6 +541,99 @@ export const messages = {
     },
     parts: 'Partes del formulario',
     formData: 'Datos del formulario',
+    languages: {
+      title: 'Idiomas',
+      ofForm: 'Idiomas del formulario',
+      texts: (total: number) => (total === 1 ? '1 texto' : `${total} textos`),
+      original: 'El original: en el que lo escribes',
+      progress: (done: number, total: number) => `${done} de ${total}`,
+      missing: (count: number) => (count === 1 ? 'Falta 1' : `Faltan ${count}`),
+      old: (count: number) => (count === 1 ? '1 antiguo' : `${count} antiguos`),
+      pending: (count: number) => (count === 1 ? 'pendiente' : 'pendientes'),
+      upToDate: 'Al día',
+      offered: 'Se ofrece',
+      notOffered: 'Aún no se ofrece',
+      add: 'Añadir idioma',
+      withWords: 'También en los botones y los mensajes',
+      withoutWords: (words: string) => `Sólo en tus textos: los botones salen en ${words}`,
+      another: 'Otro…',
+      anotherName: 'Otro idioma',
+      choose: 'Elige un idioma',
+      addOther: 'Añadir',
+      added: (name: string) => `Añadido el ${name}. Todavía no se ofrece a quien responde.`,
+      removed: (name: string) => `Quitado el ${name}. Se puede deshacer.`,
+      originalLanguage: 'Idioma original',
+      originalHelp: 'En el que escribes el formulario. Lo que falte en los demás sale en éste.',
+      howItWorks: [
+        'Quien responde lo ve en el idioma de su navegador, si está, y puede cambiarlo.',
+        'Las respuestas llegan todas juntas, sea cual sea el idioma.',
+      ],
+      offer: 'Ofrecerlo a quien responde',
+      offerPartly: (original: string) => `Lo que falta saldrá en ${original}`,
+      offerWhole: 'Sale arriba, para elegirlo',
+      words: {
+        also: (words: string) => `Los botones y los mensajes también salen en ${words}.`,
+        similar: (words: string) => `Los botones y los mensajes salen en ${words}.`,
+        original: (words: string, name: string) =>
+          `Los botones y los mensajes salen en ${words}: la aplicación no está en ${name}.`,
+      },
+      remove: (name: string) => `Quitar el ${name}`,
+      removeAsk: (name: string) => `¿Quitar el ${name}?`,
+      removeDetail: (total: number, name: string) =>
+        `${total === 1 ? 'Se borra su única traducción' : `Se borran sus ${total} traducciones`}. Las respuestas que hayan llegado en ${name} se quedan.`,
+      removeNow: 'Quitar',
+      cancel: 'Cancelar',
+      translation: (name: string) => `Traducción al ${name}`,
+      filter: 'Qué textos se ven',
+      filters: { all: 'Todos', missing: 'Sin traducir', old: 'Antiguos' },
+      noneMissing: 'Está todo traducido',
+      noneOld: 'No hay ninguno antiguo',
+      allDone: (total: number, name: string) =>
+        total === 1
+          ? `El único texto está en ${name} y al día.`
+          : `Los ${total} textos están en ${name} y al día.`,
+      stillOld: (count: number) =>
+        count === 1
+          ? 'Queda 1 antiguo: su original ha cambiado desde que se tradujo.'
+          : `Quedan ${count} antiguos: sus originales han cambiado desde que se tradujeron.`,
+      stillMissing: (count: number) =>
+        count === 1 ? 'Queda 1 sin traducir.' : `Quedan ${count} sin traducir.`,
+      seeAll: 'Ver todos',
+      kinds: {
+        title: 'Título',
+        summary: 'Resumen',
+        description: 'Descripción',
+        audience: 'Dirigido a',
+        responsible: 'Responsable',
+        contact: 'Contacto',
+        banner: 'Imagen de cabecera',
+        logo: 'Logotipo',
+        page: 'Página',
+        block: 'Bloque',
+        question: 'Pregunta',
+        help: 'Ayuda',
+        image: 'Imagen',
+        video: 'Vídeo',
+        transcript: 'Lo que se dice',
+        option: 'Opción',
+        detail: 'Descripción',
+        row: 'Fila',
+        low: 'Mínimo',
+        high: 'Máximo',
+        message: 'Mensaje de error',
+      },
+      several: { option: 'Opciones', row: 'Filas' },
+      notTranslated: 'Sin traducir',
+      withFormat: 'Con formato',
+      copy: 'Copiar el original',
+      changed: 'El original cambió',
+      before: (from: string) => `(antes decía «${from}»)`,
+      stillFine: 'Sigue valiendo',
+      confirmed: 'La traducción sigue valiendo.',
+      repeated: (count: number) =>
+        count === 1 ? 'Puesto en otra igual' : `Puesto en otras ${count} iguales`,
+      onlyHere: 'Sólo aquí',
+    },
     look: {
       title: 'Aspecto',
       stage: 'Cómo queda',

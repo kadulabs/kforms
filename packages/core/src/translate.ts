@@ -1,0 +1,164 @@
+import type { Block, Form, Page } from './form.ts'
+import type { Mark } from './questions/format.ts'
+import type { Question } from './questions/index.ts'
+import {
+  type FormText,
+  type InLanguage,
+  textsOf,
+  type Translation,
+  translationOf,
+  type Translations,
+} from './translations.ts'
+
+// How a form is translated. As in `edit.ts`, each function returns another form.
+
+/** `old`: the original says something else since it was translated. */
+export type TranslationState = 'missing' | 'old' | 'done'
+
+export const stateOf = ({ text }: Pick<FormText, 'text'>, translation: Translation | undefined) =>
+  (!translation ? 'missing' : (translation.from ?? text) === text ? 'done' : 'old') satisfies TranslationState
+
+/** How much of a form there is in one of its languages. */
+export interface Progress {
+  total: number
+  missing: number
+  old: number
+}
+export function progressOf(form: Form, language: string): Progress {
+  const states = textsOf(form).map((text) => stateOf(text, translationOf(form, language, text.key)))
+  const count = (state: TranslationState) => states.filter((each) => each === state).length
+  return { total: states.length, missing: count('missing'), old: count('old') }
+}
+
+const inOne = (form: Form, language: string, change: (inLanguage: InLanguage) => InLanguage): Form => ({
+  ...form,
+  translations: {
+    ...form.translations,
+    [language]: change(form.translations?.[language] ?? { texts: {} }),
+  },
+})
+
+/** Nobody can choose it yet. */
+export const addLanguage = (form: Form, language: string): Form =>
+  inOne(form, language, (inLanguage) => inLanguage)
+
+export function removeLanguage(form: Form, language: string): Form {
+  const { translations, ...original } = form
+  const { [language]: _, ...others } = translations ?? {}
+  return Object.keys(others).length > 0 ? { ...original, translations: others } : original
+}
+
+export const offerLanguage = (form: Form, language: string, isOffered: boolean): Form =>
+  inOne(form, language, ({ texts }) => ({ ...(isOffered && { offered: true }), texts }))
+
+/** What is written for a text. */
+export interface Said {
+  text: string
+  marks?: Mark[] | undefined
+}
+
+/** Blank, it is not translated. */
+export const translate = (form: Form, language: string, { key, text: from }: FormText, said: Said): Form =>
+  inOne(form, language, (inLanguage) => {
+    const { [key]: _, ...others } = inLanguage.texts
+    const { text, marks = [] } = said
+    const texts =
+      text.trim() === ''
+        ? others
+        : // In its place, so that the others do not move.
+          { ...inLanguage.texts, [key]: { text, ...(marks.length > 0 && { format: marks }), from } }
+    return { ...inLanguage, texts }
+  })
+
+/** What the original says now is also said by what there is. */
+export function confirmTranslation(form: Form, language: string, text: FormText): Form {
+  const { text: said, format } = translationOf(form, language, text.key) ?? {}
+  return said === undefined ? form : translate(form, language, text, { text: said, marks: format })
+}
+
+/**
+ * The other texts that say the same thing, such as the options of several questions, and still are not translated or say what
+ * this one said `before`.
+ */
+export function repeatedOf(form: Form, language: string, one: FormText, before?: Said): FormText[] {
+  const isSame = (said: Said, other: Said | undefined) =>
+    said.text === other?.text && JSON.stringify(said.marks ?? []) === JSON.stringify(other.marks ?? [])
+  return textsOf(form).filter((text) => {
+    if (text.key === one.key || !isSame(text, one)) return false
+    const there = translationOf(form, language, text.key)
+    return !there || isSame({ text: there.text, marks: there.format }, before)
+  })
+}
+
+/** What goes with a part of the form when it is copied or removed: the texts of `ids`, that are pages, blocks or questions. */
+const inEachLanguage = (form: Form, change: (texts: InLanguage['texts']) => InLanguage['texts']): Form =>
+  form.translations
+    ? {
+        ...form,
+        translations: Object.fromEntries(
+          Object.entries(form.translations).map(([language, { texts, ...rest }]) => [
+            language,
+            { ...rest, texts: change(texts) },
+          ]),
+        ) satisfies Translations,
+      }
+    : form
+
+/** The part of the form where a text is. Nothing if it is of the form itself, as the ones of its look are. */
+const ownerOf = (key: string) =>
+  /^look\.(banner|logo)\./.test(key) ? '' : key.slice(0, Math.max(key.indexOf('.'), 0))
+
+/** A text with the name of the block or the question where it is, unless it is that name or it is not in any of them. */
+export interface PlacedText extends FormText {
+  heading?: FormText | undefined
+}
+
+/** The texts of a form by where they are: the ones of the form itself, without a page, and then the ones of each page. */
+export function textsByPage(form: Form): { page?: Page; texts: PlacedText[] }[] {
+  const texts = textsOf(form)
+  const pages = new Map(form.pages.flatMap((page) => idsIn(page).map((id) => [id, page] as const)))
+  const names = new Map(
+    texts
+      .filter(({ kind }) => kind === 'block' || kind === 'question')
+      .map((text) => [ownerOf(text.key), text]),
+  )
+  const placed = texts.map((text) => {
+    const heading = names.get(ownerOf(text.key))
+    return { page: pages.get(ownerOf(text.key)), text: heading === text ? text : { ...text, heading } }
+  })
+  return [undefined, ...form.pages].map((page) => ({
+    ...(page && { page }),
+    texts: placed.filter((each) => each.page === page).map(({ text }) => text),
+  }))
+}
+
+/** `copies` says the identifier of the copy of each part. */
+export const copyTranslations = (form: Form, copies: ReadonlyMap<string, string>): Form =>
+  inEachLanguage(form, (texts) => ({
+    ...texts,
+    ...Object.fromEntries(
+      Object.entries(texts).flatMap(([key, translation]) => {
+        const copy = copies.get(ownerOf(key))
+        return copy ? [[`${copy}${key.slice(ownerOf(key).length)}`, translation]] : []
+      }),
+    ),
+  }))
+
+/** Without the ones of something that is not in the form any more. */
+export const removeTranslations = (form: Form, isGone: (key: string) => boolean): Form =>
+  inEachLanguage(form, (texts) => Object.fromEntries(Object.entries(texts).filter(([key]) => !isGone(key))))
+
+/** Of a part and of everything that is inside. */
+export function idsIn(part: Page | Block | Question): string[] {
+  const inside = 'blocks' in part ? part.blocks : 'questions' in part ? part.questions : []
+  return [part.id, ...inside.flatMap(idsIn)]
+}
+/** Such as `q.options.a.` and `q.rows.b.`. */
+export const placesInside = (question: Question): string[] => [
+  ...('options' in question ? question.options.map(({ id }) => `${question.id}.options.${id}.`) : []),
+  ...('rows' in question ? question.rows.map(({ id }) => `${question.id}.rows.${id}.`) : []),
+]
+export const isOfPart = (ids: string[]) => {
+  const gone = new Set(ids)
+  return (key: string) => gone.has(ownerOf(key))
+}

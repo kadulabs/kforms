@@ -7,12 +7,14 @@ import { messages } from '../messages.ts'
 import { useInstitution } from '../pages/parts.tsx'
 import { Canvas } from './canvas.tsx'
 import { EditorContext } from './context.ts'
-import { theLook } from './history.ts'
+import { languageOf, theLanguages, theLook } from './history.ts'
+import { LanguagesStage } from './languages-stage.tsx'
 import { LookStage } from './look-stage.tsx'
 import { IconButton } from '../pages/icon-button.tsx'
 import { Outline } from './outline.tsx'
 import { type ChangeAddress, Properties } from './properties.tsx'
 import { SaveProblem, SaveState } from './save-state.tsx'
+import { TextsStage } from './texts-stage.tsx'
 import { useEditing } from './use-editing.ts'
 import { useSaver } from './use-saver.ts'
 
@@ -80,12 +82,20 @@ function FormEditor({ draft }: { draft: Draft }) {
       </p>
       <main className="editor">
         <Outline />
-        {editor.state.selected === theLook ? <LookStage /> : <Canvas />}
+        <Stage selected={editor.state.selected} />
         <Properties onChangeAddress={rename} />
       </main>
       <Narrow slug={slug} />
     </EditorContext>
   )
+}
+
+/** In the middle. */
+function Stage({ selected }: { selected: string | undefined }) {
+  const language = languageOf(selected)
+  if (language) return <TextsStage key={language} language={language} />
+  if (selected === theLanguages) return <LanguagesStage />
+  return selected === theLook ? <LookStage /> : <Canvas />
 }
 
 /** In place of the editor, where it does not fit. Only one of the two is there for who reads the page, so each one is its main part. */

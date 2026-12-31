@@ -1,0 +1,399 @@
+/*
+  A form in several languages, in the editor. What is translated is always two columns, the original and its translation, on the
+  same line. A text that is not translated has its field empty, and one whose original has changed says how it was before.
+*/
+
+/* ---------------------------------------------------------------- On the left: a line for each language, under the one of all of them */
+
+.outline__form .outline__item--block {
+  color: var(--text-soft);
+}
+.outline__form .outline__item--block[aria-current] {
+  color: var(--text);
+}
+/* What is pending, in a number. When there is nothing, a check. */
+.outline__count .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  color: var(--ok);
+  vertical-align: -0.1875rem;
+}
+
+/* ---------------------------------------------------------------- How much is done */
+
+.done {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.done__bar {
+  flex: 1;
+  min-inline-size: 3rem;
+  max-inline-size: 7rem;
+  block-size: 0.375rem;
+  appearance: none;
+  border: 0;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+.done__bar::-webkit-progress-bar {
+  background: none;
+}
+.done__bar::-webkit-progress-value {
+  background: var(--accent-line);
+}
+.done__bar::-moz-progress-bar {
+  background: var(--accent-line);
+}
+
+/* ---------------------------------------------------------------- The languages that there are */
+
+.language {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  align-items: center;
+  min-block-size: 2.25rem;
+  padding: 0.25rem calc(var(--pad) + 1.5rem) 0.25rem var(--pad);
+}
+.language + .language {
+  border-block-start: 1px solid var(--line-soft);
+}
+.language:has(.language__name:is(button)) {
+  background: url('./icons/right.svg') right calc(var(--pad) - 0.375rem) center / 1.125rem no-repeat;
+}
+.language__name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  text-align: start;
+}
+button.language__name {
+  color: var(--accent-text);
+  cursor: pointer;
+}
+/* All the line can be pressed. */
+button.language__name::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+button.language__name:focus-visible {
+  outline: none;
+}
+button.language__name:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.language:has(button.language__name):hover {
+  background-color: var(--accent-soft);
+}
+.language__state {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.language__state strong {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+.languages-add {
+  position: relative;
+  border-block-start: 1px solid var(--line-soft);
+}
+.languages-add > .menu__panel {
+  inline-size: 24rem;
+  max-inline-size: calc(100% - var(--pad));
+}
+.languages-add ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-inline: 0.25rem;
+}
+.languages-add .menu__item {
+  inline-size: 100%;
+  padding-inline: 0.5rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.languages-add .menu__note {
+  border: 0;
+  padding: 0.25rem 0.75rem 0.125rem;
+}
+.languages-add ul + .menu__note {
+  margin-block-start: 0.25rem;
+  padding-block-start: 0.375rem;
+  border-block-start: 1px solid var(--line-soft);
+}
+
+/* ---------------------------------------------------------------- To translate: a line for each text */
+
+.editor__texts {
+  padding-block-start: 0;
+}
+.texts__head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 0.5rem var(--gutter) 0;
+  border-block-end: 1px solid var(--line);
+  background: var(--ground);
+}
+.texts__bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  align-items: center;
+}
+.texts__bar h2 {
+  font-size: var(--size-heading);
+  letter-spacing: -0.012em;
+}
+.texts__bar .switch {
+  margin-inline-start: auto;
+}
+.texts__bar .switch__item {
+  padding-inline: 0.625rem;
+  font-weight: var(--weight-medium);
+}
+.texts__bar .switch__item[aria-pressed='true'] {
+  font-weight: var(--weight-semibold);
+}
+.texts__bar .switch__item span {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The name of what it is, the original and the translation. The same columns above, in the names. */
+.text,
+.texts__names {
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 0 0.75rem;
+}
+.texts__names {
+  padding: 0.375rem calc(var(--pad) + 1px) 0.25rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-weight: var(--weight-medium);
+}
+.texts__names > :first-child {
+  grid-column: 2;
+}
+.texts {
+  margin-block-start: var(--gap);
+}
+.texts > .block__title {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+}
+.texts__count {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-weight: var(--weight-normal);
+}
+.text {
+  align-items: start;
+  padding: 0.125rem var(--pad);
+}
+/* A question and what is inside it go together. */
+.text--first {
+  margin-block-start: 0.1875rem;
+  padding-block-start: 0.3125rem;
+  border-block-start: 1px solid var(--line-soft);
+}
+.block__title + .text {
+  margin-block-start: 0;
+  padding-block-start: 0.4375rem;
+  border: 0;
+}
+.text:last-child {
+  padding-block-end: 0.4375rem;
+}
+/* With only what is pending in sight, the question of an option that is not translated is there to be read. */
+.text--context :is(.text__original, .text__done) {
+  padding-block: 0.25rem;
+  color: var(--text-soft);
+  font-weight: var(--weight-normal);
+}
+.text--context .text__done {
+  padding-inline-start: calc(0.5rem + 1px);
+}
+.text__kind {
+  padding-block: 0.3125rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.text__original {
+  padding-block: 0.25rem;
+  text-wrap: pretty;
+}
+.text--strong .text__original {
+  font-weight: var(--weight-semibold);
+}
+/* A list or several paragraphs, when they are only text. */
+.text__original > span {
+  white-space: pre-line;
+}
+.text__field {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+}
+.text textarea.input {
+  resize: none;
+}
+@supports (field-sizing: content) {
+  .text textarea.input {
+    field-sizing: content;
+  }
+}
+.text__field ::placeholder {
+  color: var(--text-soft);
+  font-style: italic;
+  opacity: 1;
+}
+
+/* Not translated yet: the field is empty, says it, and has at hand the original to start from it or because it is the same. */
+.text--missing .input {
+  padding-inline-end: 2rem;
+  border-style: dashed;
+}
+.text--missing .rich[data-placeholder]::before {
+  font-style: italic;
+}
+.text__copy {
+  position: absolute;
+  inset-block-end: 0.125rem;
+  inset-inline-end: 0.1875rem;
+  block-size: 1.625rem;
+  color: var(--text-soft);
+}
+/* At the end of what is written, that is on the left if it is written from the right. */
+.text__field--rtl > .text__copy {
+  inset-inline: 0.1875rem auto;
+}
+.text__copy .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+/* The original has changed after it was translated. */
+.text--old .input {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+.text__old {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.0625rem 0.5rem 0.0625rem 0.4375rem;
+  border: 1px solid var(--field-line);
+  border-block-start: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--accent-soft);
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+.text__old > p {
+  display: flex;
+  gap: 0.375rem;
+}
+.text__old .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--accent-text);
+}
+.text__old .link-button {
+  min-block-size: 1.5rem;
+}
+/* What has changed is marked on the original itself: what is new, and what is no longer there. */
+.text__original ins {
+  border-block-end: 2px solid var(--accent-line);
+  background: var(--accent-soft);
+  text-decoration: none;
+}
+.text__original del {
+  color: var(--text-soft);
+}
+.text__original del + ins {
+  margin-inline-start: 0.1875rem;
+}
+.text__note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  align-items: center;
+  margin-block-start: 0.125rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+
+/* A text with format has its bar, on a line that is always kept for it: when it appears, nothing moves. */
+.text--rich .text__field {
+  padding-block-start: 1.625rem;
+}
+.text__rich {
+  position: absolute;
+  inset-block-start: 0.1875rem;
+  inset-inline-start: 0;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.text__field:focus-within > .text__rich {
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------------------- On the right: how is the one that is chosen */
+
+.language-remove {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem 0.625rem;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--danger);
+  border-radius: var(--radius);
+}
+.language-remove strong {
+  font-weight: var(--weight-semibold);
+}
+.language-remove__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.button--danger {
+  border-color: transparent;
+  background: var(--danger);
+  color: #fff;
+}
+.button--danger:hover {
+  background: color-mix(in srgb, var(--danger) 86%, #000);
+}
+.props__line {
+  display: flex;
+  gap: 0.375rem;
+  align-items: flex-start;
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+.props__line .icon {
+  color: var(--text-soft);
+}

@@ -1,11 +1,12 @@
-import { type Block, findPart, type Page } from '@kforms/core'
+import { type Block, findPart, type Page, progressOf } from '@kforms/core'
 import { messages } from '../messages.ts'
 import { Icon, type IconName } from '../pages/parts.tsx'
 import { conditionOf, routesOf } from './branches.ts'
 import { useEditor } from './context.ts'
-import { pageOf, theLook } from './history.ts'
+import { pageOf, placeOfLanguage, theLanguages, theLook } from './history.ts'
 import { ids } from './ids.ts'
 import { ItemBar } from './item-bar.tsx'
+import { titleOfLanguage, translatedTo } from './language-names.ts'
 import { nameOf, nameOfPage, untitled } from './names.ts'
 
 const text = messages.edit
@@ -14,6 +15,7 @@ const text = messages.edit
 const ofForm = [
   { part: undefined, icon: 'form', name: text.formData },
   { part: theLook, icon: 'look', name: text.look.title },
+  { part: theLanguages, icon: 'languages', name: text.languages.title },
 ] as const
 
 /** On the left: the data of the form, its pages, and inside them their blocks. */
@@ -38,6 +40,7 @@ export function Outline() {
                   <Icon name={icon} />
                   <span className="outline__name">{name}</span>
                 </button>
+                {part === theLanguages && <Languages />}
               </li>
             ))}
           </ul>
@@ -87,6 +90,42 @@ export function Outline() {
         {text.addPage}
       </button>
     </nav>
+  )
+}
+
+/** Each one with what there is still to do in it. */
+function Languages() {
+  const { state, select } = useEditor()
+  const { form, selected } = state
+  const languages = translatedTo(form)
+  if (languages.length === 0) return null
+  return (
+    <ul>
+      {languages.map((language) => {
+        const { missing, old } = progressOf(form, language)
+        const pending = missing + old
+        const place = placeOfLanguage(language)
+        return (
+          <li key={language}>
+            <button
+              type="button"
+              className="outline__item outline__item--block"
+              aria-current={selected === place ? 'true' : undefined}
+              onClick={() => select(place)}
+            >
+              <span className="outline__name">{titleOfLanguage(language)}</span>
+              <span className="outline__count">
+                {pending > 0 ? pending : <Icon name="check" />}
+                <span className="visually-hidden">
+                  {' '}
+                  {pending > 0 ? text.languages.pending(pending) : text.languages.upToDate}
+                </span>
+              </span>
+            </button>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 

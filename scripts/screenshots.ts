@@ -2,8 +2,9 @@
 // It starts the server of the browser tests, so not at the same time, and fills it with people that do not exist.
 import { type ChildProcess, spawn } from 'node:child_process'
 import { once } from 'node:events'
+import { readFileSync } from 'node:fs'
 import { chromium, type Locator, type Page } from '@playwright/test'
-import { newForm, newQuestion } from '../packages/core/src/index.ts'
+import { type Form, newForm, newQuestion } from '../packages/core/src/index.ts'
 import { createForm } from '../e2e/new-form.ts'
 import { openAs } from '../e2e/sign-in.ts'
 import { openDatabase } from '../packages/server/src/database.ts'
@@ -214,9 +215,32 @@ async function ofLook(page: Page) {
   await take(page, 'look', 690)
 }
 
+/** What there is of the example, and then its original has changed and it has more options. */
+function halfTranslated(): Form {
+  const { images: _, ...example } = JSON.parse(
+    readFileSync('examples/ciencia-calle.json', 'utf8'),
+  ) as Form & {
+    images: unknown
+  }
+  const { en } = example.translations!
+  const texts = { ...en!.texts }
+  texts['description'] = {
+    text: texts['description']!.text.replace(', but you have to sign up', ''),
+    from: example.description!.replace(', pero hay que apuntarse', ''),
+  }
+  for (const key of Object.keys(texts)) if (key.startsWith('source.options.')) delete texts[key]
+  delete texts['summary']
+  const { look: _look, ...form } = example
+  return { ...form, translations: { ...example.translations, en: { texts } } }
+}
+
 /** And then in Spanish, as all the others. */
 async function ofLanguages(page: Page) {
   const example = '/ciencia-calle'
+  await page.goto('/manage')
+  await page.goto(`/manage/${await createForm(page, halfTranslated())}/edit#/languages/en`)
+  await page.getByText('El original cambió').first().waitFor()
+  await take(page, 'translate', 690)
   await page.goto(`${example}?lang=en`)
   await page.getByRole('heading', { name: 'Street Science Days' }).waitFor()
   await take(page, 'languages', 690)

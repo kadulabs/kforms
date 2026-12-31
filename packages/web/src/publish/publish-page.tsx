@@ -1,7 +1,9 @@
 import type { Draft, ManagedForm } from '@kforms/api'
+import { type Form, languageName, languagesOf, progressOf } from '@kforms/core'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router'
 import { publishDraft, statusOf } from '../api.ts'
+import { placeOfLanguage } from '../edit/history.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { FormState } from '../manage/form-state.tsx'
 import { ShareAddress } from '../manage/share-address.tsx'
@@ -125,6 +127,7 @@ function Publication({ draft: { form, revision, published } }: { draft: Draft })
       </p>
       <Problem problem={problem} />
       {changes && <Changes changes={changes} submissions={submissions} />}
+      <HalfTranslated slug={slug} form={form} />
       <div className="publish__actions">
         <button
           type="button"
@@ -161,6 +164,36 @@ const Mistakes = ({ slug, mistakes }: { slug: string; mistakes: ToCorrect[] }) =
     </ul>
   </div>
 )
+
+/** The languages that are offered and where something is still to be done. It can be published without it. */
+function HalfTranslated({ slug, form }: { slug: string; form: Form }) {
+  const [, ...others] = languagesOf(form)
+  const pending = others
+    .map((language) => ({ language, ...progressOf(form, language) }))
+    .filter(({ missing, old }) => missing + old > 0)
+  if (pending.length === 0) return null
+  return (
+    <section className="block block--short" aria-label={text.halfTranslated.title}>
+      <ul className="form-list">
+        {pending.map(({ language, missing, old }) => (
+          <li key={language} className="form-list__item">
+            <Link
+              className="form-list__link"
+              to={{ pathname: `/manage/${slug}/edit`, hash: placeOfLanguage(language) }}
+            >
+              {text.halfTranslated.what(languageName(language), missing, old)}
+            </Link>
+            <p className="form-list__summary">
+              {missing > 0
+                ? text.halfTranslated.missing(languageName(form.language))
+                : text.halfTranslated.old}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
 const Changes = ({ changes, submissions }: { changes: Change[]; submissions: number }) => (
   <section className="block block--short" aria-labelledby="changes">

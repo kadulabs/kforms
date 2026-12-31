@@ -1,6 +1,15 @@
-import { addAfter, change, type Form, newForm, newPage, newQuestion, remove } from '@kforms/core'
+import { addAfter, addLanguage, change, type Form, newForm, newPage, newQuestion, remove } from '@kforms/core'
 import { describe, expect, test } from 'vitest'
-import { type Editing, edit, pageOf, startEditing, type Action } from '../src/edit/history.ts'
+import {
+  type Action,
+  edit,
+  type Editing,
+  languageOf,
+  pageOf,
+  placeOfLanguage,
+  startEditing,
+  theLanguages,
+} from '../src/edit/history.ts'
 
 const question = (id: string) => ({ ...newQuestion('text'), id })
 const form: Form = {
@@ -73,6 +82,30 @@ describe('to undo and to redo', () => {
     for (let step = 0; step < 300; step++)
       state = edit(state, { type: 'change', form: change(form, 'q1', { label: `${step}` }) })
     expect(state.done).toHaveLength(200)
+  })
+})
+
+describe('the places that are of the whole form', () => {
+  test('a language is one of them only while the form has it', () => {
+    const place = placeOfLanguage('en')
+    expect([languageOf(place), languageOf(theLanguages), languageOf('q1')]).toEqual([
+      'en',
+      undefined,
+      undefined,
+    ])
+    expect(startEditing(form, place).selected).toBeUndefined()
+    expect(startEditing(form, theLanguages).selected).toBe(theLanguages)
+
+    const added = run([
+      { type: 'select', part: theLanguages },
+      { type: 'change', form: addLanguage(form, 'en'), select: place },
+    ])
+    expect(added.selected).toBe(place)
+    const undone = edit(added, { type: 'undo' })
+    expect(undone.selected).toBe(theLanguages)
+    expect(edit(undone, { type: 'redo' }).selected).toBe(place)
+    // Another window can have removed it.
+    expect(edit(added, { type: 'change', form }).selected).toBeUndefined()
   })
 })
 

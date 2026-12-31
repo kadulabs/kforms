@@ -379,6 +379,8 @@ El sitio de un texto es el identificador de lo que lo tiene y el nombre de la pr
 | `who.rows.food.label` | El de una fila |
 | `who.image.alt`, `who.video.title`, `who.video.transcript` | Los de la imagen y el vídeo de una pregunta o de un bloque |
 
+Todo esto se escribe en el editor, en [Idiomas](../guide/editor.md#traducirlo-a-otros-idiomas). También se puede traducir el fichero de la definición con otro programa y crear con él el formulario.
+
 Un texto que no está traducido se ve en el idioma del original. Uno de un sitio que ya no existe no se ve, y no es un error.
 
 ## Lo que ve cada persona

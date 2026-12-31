@@ -134,7 +134,7 @@
 .table tbody tr {
   cursor: pointer;
 }
-.table tbody tr:has(:focus-visible) > * {
+.table tbody tr:has(:focus-visible) > :is(td, th) {
   background: var(--accent-soft);
 }
 @media (hover: hover) {
