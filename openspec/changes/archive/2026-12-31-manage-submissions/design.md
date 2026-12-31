@@ -8,7 +8,7 @@ las opciones pueden cambiar de una versión a otra, y puede haber preguntas nuev
 ## Decisions
 
 - **El servidor lee todas las respuestas del formulario en cada petición**, las convierte en textos con las mismas reglas que las enseñan, y después busca,
-  ordena y devuelve cincuenta. Medido con catorce preguntas: 0,15 s con 10 000 respuestas y 0,6 s con 50 000. Si algún formulario necesita más, se guardará
+  ordena y devuelve cincuenta. Medido con catorce preguntas: 0,1 s con 10 000 respuestas y 0,5 s con 50 000. La hoja de cálculo es lo más lento: 0,4 s y 2 s. Si algún formulario necesita más, se guardará
   el texto ya hecho junto a la respuesta.
 - **Las columnas son todas las preguntas que ha tenido el formulario.** Primero las de la última versión, en su orden y con sus nombres; después, las que ya
   no están. Así no desaparece nada de lo respondido.

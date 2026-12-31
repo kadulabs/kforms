@@ -27,3 +27,12 @@ dirección, cuántas respuestas tiene, cuándo llegó la última y de quién es.
 
 - **WHEN** la página se abre en una ventana de 320 píxeles
 - **THEN** se lee todo sin desplazarse hacia los lados
+
+### Requirement: Ir a las respuestas
+
+Desde cada formulario de la lista se debe (MUST) poder ir a sus respuestas, y también abrirlo como quien lo responde.
+
+#### Scenario: Ver las respuestas
+
+- **WHEN** alguien pulsa «Ver respuestas» en uno de sus formularios
+- **THEN** ve la tabla con sus respuestas

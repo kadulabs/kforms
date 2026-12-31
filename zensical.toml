@@ -10,8 +10,14 @@ copyright = "Copyright 2026 The Kadu Forms Authors. Licencia Apache 2.0"
 
 nav = [
   { "Inicio" = "README.md" },
-  { "Instalar" = "install.md" },
-  { "Las cuentas" = "accounts.md" },
+  { "Usar" = [
+    "guide/README.md",
+    { "Las respuestas" = "guide/submissions.md" },
+  ] },
+  { "Instalar" = [
+    "install.md",
+    { "Las cuentas" = "accounts.md" },
+  ] },
   { "Desarrollo" = [
     "development/README.md",
     { "Requisitos" = "development/requirements.md" },

@@ -4,7 +4,7 @@
 
 Quien crea un formulario ya sabe cuántas respuestas tiene, pero no puede leerlas. Sin eso, Kadu Forms no sirve para nada todavía.
 
-Es la segunda mitad de la versión 0.4, según el [orden de trabajo](../../../docs/development/architecture.md#el-orden-de-trabajo).
+Es la segunda mitad de la versión 0.4, según el [orden de trabajo](../../../../docs/development/architecture.md#el-orden-de-trabajo).
 
 ## What Changes
 

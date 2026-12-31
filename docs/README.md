@@ -5,7 +5,12 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 
 > [!NOTE]
 > El proyecto está empezando y todavía no hay una versión publicada. De momento se pueden rellenar y enviar
-> unos formularios de ejemplo, y entrar para ver cuántas respuestas tienen, pero todavía no leerlas ni crear otros.
+> unos formularios de ejemplo, y entrar para leer y descargar las respuestas, pero todavía no crear otros.
+
+## Para quien lo usa
+
+- [Entrar y encontrar tus formularios](guide/README.md).
+- [Las respuestas](guide/submissions.md): buscarlas, leerlas y descargarlas.
 
 ## Para quien lo instala
 
