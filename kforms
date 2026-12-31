@@ -15,6 +15,7 @@ Uso: ./kforms <comando>
   start [NOMBRE=valor]    Lo arranca, o aplica un cambio en las opciones, que están en .env
   stop                    Lo para, sin borrar nada
   status, logs            Qué está funcionando, y qué dice
+  try-email <dirección>   Envía un correo de prueba, y dice qué falla
   uninstall [--data]      Lo quita. Con --data, también borra las opciones y los datos
 
 Para probarlo en esta máquina:  ./kforms install DEPLOYMENT=trial
@@ -148,12 +149,13 @@ command=${1:-help}
 [ $# -eq 0 ] || shift
 case $command in
   install | start | stop | uninstall) needs_docker && lock ;;
-  status | logs) needs_docker ;;
+  status | logs | try-email) needs_docker ;;
 esac
 case $command in
   install) install "$@" ;;
   start) needs_installation && write_files "$(installed_version)" "$@" && start && apply_options ;;
   stop) needs_installation && compose stop && echo "Parado. Para volver a arrancarlo: ./kforms start" ;;
+  try-email) needs_installation && compose exec --no-TTY server node packages/server/src/install/try-email.ts "$@" ;;
   status) needs_installation && echo "Versión $(installed_version)" && compose ps "$@" ;;
   logs) needs_installation && compose logs "$@" ;;
   uninstall) needs_installation && uninstall "$@" ;;
