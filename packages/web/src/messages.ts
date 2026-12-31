@@ -390,6 +390,7 @@ export const messages = {
       noChanges: 'Con respuestas anónimas no se puede: no se sabe cuál es de cada persona',
       noChangesInTime: 'Con un tiempo máximo no se puede: se podría seguir después',
     },
+    inLanguage: (name: string) => `En ${name}`,
     when: {
       title: 'Cuándo',
       draft: 'Se podrá responder cuando lo publiques.',
@@ -583,6 +584,9 @@ export const messages = {
         `${total === 1 ? 'Se borra su única traducción' : `Se borran sus ${total} traducciones`}. Las respuestas que hayan llegado en ${name} se quedan.`,
       removeNow: 'Quitar',
       cancel: 'Cancelar',
+      messagesApart: (name: string) =>
+        `Los mensajes de Ajustes se traducen allí. Todavía no están en ${name}.`,
+      goToSettings: 'Ir a Ajustes',
       translation: (name: string) => `Traducción al ${name}`,
       filter: 'Qué textos se ven',
       filters: { all: 'Todos', missing: 'Sin traducir', old: 'Antiguos' },

@@ -40,7 +40,9 @@ export function When() {
         label={text.message}
         help={text.messageHelp}
         value={form.closedMessage}
+        inLanguages={form.closedMessageIn}
         onChange={(closedMessage) => set({ closedMessage })}
+        onTranslate={(closedMessageIn) => set({ closedMessageIn })}
       />
     </Group>
   )

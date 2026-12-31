@@ -278,8 +278,7 @@ traducido se ve en el idioma original.
 
 **El idioma original** es en el que escribes el formulario. Si no es el castellano, elígelo en **Idiomas**, a la derecha: los botones y los mensajes salen en él.
 
-> [!NOTE]
-> Los mensajes que escribes en [Ajustes](settings.md), como el de después de enviar, de momento sólo están en un idioma.
+**Los mensajes que escribes en Ajustes,** como el de después de enviar, se traducen [allí mismo](settings.md#los-mensajes-en-otros-idiomas). Si falta alguno, lo pone a la derecha, en cada idioma.
 
 ## Se guarda solo
 

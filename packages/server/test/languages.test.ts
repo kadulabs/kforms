@@ -76,6 +76,11 @@ const ask = async (
 }
 const set = async (payload: FormSettings) =>
   expect((await ask('/api/manage/forms/trip', { account: ines, method: 'PATCH', payload })).status).toBe(200)
+/** It returns the status of the answer. */
+const sayInLanguages = async (finalMessageIn: Record<string, string>) =>
+  (await ask('/api/manage/forms/trip', { account: ines, method: 'PATCH', payload: { finalMessageIn } }))
+    .status
+const managed = async (account = ines) => (await ask('/api/manage/forms', { account })).body.forms[0]
 const send = async (language?: string, account?: typeof ines) => {
   const payload = {
     version: 1,
@@ -162,6 +167,51 @@ describe('who answers receives', () => {
   })
 })
 
+describe('what its owner says in the settings', () => {
+  const thanks = { finalMessage: 'Gracias', finalMessageIn: { en: 'Thank you', fr: 'Merci' } }
+
+  test('is received in the languages that are offered', async () => {
+    await set({
+      ...thanks,
+      closedMessage: 'Hasta otra',
+      closedMessageIn: { de: 'Bis bald', fr: 'Au revoir' },
+    })
+    expect(await send('en')).toMatchObject({ message: 'Gracias', messageIn: { en: 'Thank you' } })
+    await set({ state: 'closed' })
+    const { body } = await ask('/api/forms/trip')
+    expect(body).toMatchObject({ message: 'Hasta otra', messageIn: { de: 'Bis bald' } })
+  })
+
+  test('changes one language at a time, and without anything written it is not there', async () => {
+    await set(thanks)
+    await set({ finalMessageIn: { de: ' Danke ' } })
+    await set({ finalMessageIn: { fr: '  ' } })
+    expect(await managed()).toMatchObject({ finalMessageIn: { en: 'Thank you', de: 'Danke' } })
+    // Without the one that is translated there is nothing to say.
+    await set({ finalMessage: '' })
+    const receipt = await send('en')
+    expect(receipt).not.toHaveProperty('message')
+    expect(receipt).not.toHaveProperty('messageIn')
+  })
+
+  test('is asked in the languages to which the form is translated, only to its owner', async () => {
+    expect((await managed()).languages.toSorted()).toEqual(['de', 'en', 'es', 'fr'])
+    expect((await managed()).languages[0]).toBe('es')
+    await keepPerson(database, marcos)
+    await database.query(
+      `insert into form_members select forms.id, users.id, 'viewer' from forms, users where subject = 'marcos'`,
+    )
+    expect(await managed(marcos)).not.toHaveProperty('languages')
+  })
+
+  test('is not kept in something that is not a language, nor if it is too long', async () => {
+    expect(await sayInLanguages({ Inglés: 'Thanks', en: 'Thanks' })).toBe(200)
+    expect(await sayInLanguages({ en: 'a'.repeat(1001) })).toBe(400)
+    expect(await managed()).toMatchObject({ finalMessageIn: { en: 'Thanks' } })
+    expect(Object.keys((await managed()).finalMessageIn)).toEqual(['en'])
+  })
+})
+
 describe('the language of each submission', () => {
   test('is seen in the table and in the files, if some of them has one', async () => {
     await send('en')
@@ -241,6 +291,14 @@ describe('who has answered with its account', () => {
     expect(text).toContain(
       '— About you —\n\nWhat is your name?\n  Marcos\n\nWhen were you born?\n  5 March 2004\n\nTeléfono\n  Not answered',
     )
+  })
+
+  test('is told in its language what the owner says', async () => {
+    await set({ finalMessage: 'Trae agua', finalMessageIn: { en: 'Bring some water' } })
+    const { text } = await copyIn('en')
+    expect(text).toContain('Bring some water')
+    expect(text).not.toContain('Trae agua')
+    expect((await copyIn('de')).text).toContain('Trae agua')
   })
 
   test('is told the rest in the one of the form if there are no words in its own', async () => {

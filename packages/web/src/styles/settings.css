@@ -126,3 +126,19 @@
   min-block-size: var(--control);
   max-block-size: 10rem;
 }
+
+/* The same message in the other languages of the form: smaller, and each one on its line. */
+.message-property {
+  display: grid;
+  gap: 0.375rem;
+}
+.prop--language {
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0 0.5rem;
+}
+.prop--language .question__label {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-weight: var(--weight-medium);
+}

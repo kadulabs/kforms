@@ -246,6 +246,24 @@ async function ofLanguages(page: Page) {
   await take(page, 'languages', 690)
   await page.goto(`${example}?lang=es`)
   await page.getByRole('heading', { name: 'Jornadas de ciencia en la calle' }).waitFor()
+  await ofMessages(page, `/manage${example}/settings`)
+}
+
+/** The same message in the languages of a form. */
+async function ofMessages(page: Page, settings: string) {
+  await page.goto(settings)
+  const messages = {
+    'Mensaje al terminar': 'Te esperamos. Si llueve, será en el pabellón.',
+    'Mensaje al terminar: En inglés': 'See you there. If it rains, it will be in the sports hall.',
+  }
+  for (const [name, message] of Object.entries(messages)) {
+    const field = page.getByRole('textbox', { name, exact: true })
+    await field.fill(message)
+    await field.press('Tab')
+  }
+  await page.getByRole('region', { name: 'Al terminar' }).getByText('Guardado').waitFor()
+  await page.mouse.click(0, 0)
+  await takeGroup(page, 'Al terminar', 'messages')
 }
 
 /** Then the form is again for anybody. */

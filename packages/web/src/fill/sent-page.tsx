@@ -10,7 +10,7 @@ import { Contact } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 import type { AboutForm } from './form-intro.tsx'
 import { findJustSent, forgetJustSent, type JustSent } from './just-sent.ts'
-import { LongText } from './rich-text.tsx'
+import { OwnerMessage } from './owner-message.tsx'
 
 /** The number of what was sent. The form may have been closed since then. */
 export function SentPage() {
@@ -50,7 +50,8 @@ function Sent({ form: whole, address, isTrial }: Props) {
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   if (!receipt) return <Navigate to={address} replace />
 
-  const { number, submittedAt, message, offersAnother, isNamed, canChange, copyTo, isTimeOver } = receipt
+  const { number, submittedAt, message, messageIn, offersAnother, isNamed, canChange, copyTo, isTimeOver } =
+    receipt
   const title = isTimeOver ? text.timeOver.title : text.title
   return (
     <FormFrame form={form} part={title} isTrial={isTrial} moment="end">
@@ -63,7 +64,7 @@ function Sent({ form: whole, address, isTrial }: Props) {
           {title}
         </h2>
         {isTimeOver && <p className="receipt__message">{text.timeOver.detail}</p>}
-        {message && <LongText className="receipt__message" text={message} />}
+        {message && <OwnerMessage className="receipt__message" message={message} messageIn={messageIn} />}
         <dl className="receipt__facts">
           <div>
             <dt>{text.number}</dt>

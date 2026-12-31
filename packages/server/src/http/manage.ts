@@ -52,6 +52,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     closedMessage,
     finalMessage,
     timeLimit,
+    languages,
     ...form
   }: Listed): ManagedForm => ({
     ...form,
@@ -60,6 +61,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     ...(finalMessage !== null && { finalMessage }),
     ...(timeLimit !== null && { timeLimit }),
     ...(lastSubmissionAt && { lastSubmissionAt: lastSubmissionAt.toISOString() }),
+    ...(form.isOwn && { languages }),
     ...(sendsEmail && form.isOwn && { notified }),
   })
   const readForm = async (request: FastifyRequest) => {

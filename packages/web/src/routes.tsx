@@ -82,6 +82,7 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
     isOnce,
     allowsChanges,
     finalMessage,
+    finalMessageIn,
     offersAnother,
     sendsCopy,
     notified,
@@ -89,7 +90,7 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
   const finish = {
     isNamed: needsAccount && !isAnonymous,
     canChange: needsAccount && !isAnonymous && allowsChanges && !minutes,
-    ...(finalMessage && { message: finalMessage }),
+    ...(finalMessage && { message: finalMessage, messageIn: finalMessageIn }),
     offersAnother: offersAnother && !(needsAccount && isOnce),
     ...(sendsCopy && notified !== undefined && needsAccount && !isAnonymous && { copyTo: person.email }),
   }

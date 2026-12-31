@@ -80,6 +80,9 @@ describe('to create a form', () => {
         submissions: 0,
         isOwn: true,
         owner: 'Inés Robledo',
+        languages: ['es'],
+        closedMessageIn: {},
+        finalMessageIn: {},
       },
     ])
     expect(await isOpen('solicitud-de-aulas')).toBe(false)

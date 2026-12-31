@@ -1,4 +1,5 @@
 import { Type, type Static } from 'typebox'
+import { MessageIn } from './form.ts'
 
 /** What is sent when a form is finished. */
 export const Submission = Type.Object({
@@ -32,6 +33,7 @@ export const Receipt = Type.Object({
   number: Type.String({ description: 'To ask about the submission' }),
   submittedAt: Type.String({ format: 'date-time' }),
   message: Type.Optional(Type.String({ description: 'What the owner of the form says to who has answered' })),
+  messageIn: Type.Optional(MessageIn),
   offersAnother: Type.Boolean({ description: 'Whether to offer to send another one' }),
   isNamed: Type.Boolean({
     description: 'Whether it has the name of who has sent it, that can read it again',

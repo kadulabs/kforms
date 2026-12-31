@@ -3,7 +3,7 @@ import { answeredIn, checkAnswers } from '@kforms/core'
 import { isAllowed, mayAnswer } from './allowlist.ts'
 import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
-import { findForm, type FormVersion, state } from './forms.ts'
+import { findForm, type FormVersion, messageOf, state } from './forms.ts'
 import { verifiedEmail } from './people.ts'
 
 export interface Sent {
@@ -27,6 +27,8 @@ export interface Kept {
 
 export interface Receipt extends Kept {
   message?: string
+  /** In the other languages of the form. */
+  messageIn?: Record<string, string>
   offersAnother: boolean
   /** Who has sent it can read it again. */
   isNamed: boolean
@@ -81,14 +83,23 @@ export async function whyNot(
 
 /** What is said to who has sent something. Its person is only there if its name is kept. */
 export function receiptOf(
-  { needsAccount, isOnce, finalMessage, offersAnother, allowsChanges, timeLimit }: FormVersion,
+  {
+    form,
+    needsAccount,
+    isOnce,
+    finalMessage,
+    finalMessageIn,
+    offersAnother,
+    allowsChanges,
+    timeLimit,
+  }: FormVersion,
   { number, submittedAt, isTimeOver }: Kept,
   { personId, copyTo }: { personId?: string | null | undefined; copyTo?: string | undefined },
 ): Receipt {
   return {
     number,
     submittedAt,
-    ...(finalMessage !== null && { message: finalMessage }),
+    ...messageOf(form, finalMessage, finalMessageIn),
     offersAnother: offersAnother && !(needsAccount && isOnce),
     isNamed: Boolean(personId),
     canChange: Boolean(personId && allowsChanges && timeLimit === null),

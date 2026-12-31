@@ -1,5 +1,5 @@
 import { Type, type Static } from 'typebox'
-import { Term } from './form.ts'
+import { MessageIn, Term } from './form.ts'
 
 /** A form for who has created it, or can see its submissions. */
 export const ManagedForm = Type.Object({
@@ -11,6 +11,7 @@ export const ManagedForm = Type.Object({
   }),
   ...Term.properties,
   closedMessage: Type.Optional(Type.String({ description: 'For who arrives when it is closed' })),
+  closedMessageIn: MessageIn,
   timeLimit: Type.Optional(Type.Integer({ description: 'The minutes that there are to answer it' })),
   isListed: Type.Boolean({ description: 'Whether it is in the home page, while it is open' }),
   needsAccount: Type.Boolean({ description: 'Only who has signed in can answer it' }),
@@ -24,6 +25,7 @@ export const ManagedForm = Type.Object({
       'Who has answered can change it, while it is open. Only if it asks for the account, is not anonymous and has no time limit',
   }),
   finalMessage: Type.Optional(Type.String({ description: 'For who has just answered' })),
+  finalMessageIn: MessageIn,
   offersAnother: Type.Boolean({
     description: 'After sending one, another. Not if it takes one from each person',
   }),
@@ -35,6 +37,12 @@ export const ManagedForm = Type.Object({
   submissions: Type.Integer({ description: 'How many it has received' }),
   lastSubmissionAt: Type.Optional(Type.String({ format: 'date-time' })),
   isOwn: Type.Boolean(),
+  languages: Type.Optional(
+    Type.Array(Type.String(), {
+      description:
+        'The one in which it is being written, and then the ones to which it is translated. Only for its owner',
+    }),
+  ),
   owner: Type.String({ description: 'The name of who has created it' }),
   notified: Type.Optional(
     Type.Integer({
@@ -60,8 +68,11 @@ export const FormSettings = Type.Partial(
       opensAt: dateOrNothing,
       closesAt: dateOrNothing,
       closedMessage: Type.String({ maxLength: 1000 }),
+      // The languages that do not come stay as they are.
+      closedMessageIn: MessageIn,
       timeLimit: Type.Union([Type.Null(), Type.Integer({ minimum: 1, maximum: longestTime })]),
       finalMessage: Type.String({ maxLength: 1000 }),
+      finalMessageIn: MessageIn,
       ...Type.Pick(ManagedForm, [
         'isListed',
         'needsAccount',

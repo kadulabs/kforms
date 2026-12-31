@@ -76,9 +76,12 @@ export interface FormSettings extends Partial<AnswerSettings> {
   opensAt?: string | null
   closesAt?: string | null
   closedMessage?: string
+  /** Only the ones that change. */
+  closedMessageIn?: Record<string, string>
   /** In minutes. */
   timeLimit?: number | null
   finalMessage?: string
+  finalMessageIn?: Record<string, string>
   offersAnother?: boolean
   sendsCopy?: boolean
 }
@@ -99,6 +102,11 @@ const columns = {
   offersAnother: 'offers_another',
   sendsCopy: 'sends_copy',
 } as const
+/** By language: the ones that do not come stay as they are. */
+const inLanguages = { closedMessageIn: 'closed_message_in', finalMessageIn: 'final_message_in' } as const
+
+/** A text that says nothing is not there. */
+const written = (text: string) => text.trim() || null
 
 /**
  * It returns why it has not been changed, if it has not. To open it or to close it is now, whatever its dates say. To give it a
@@ -114,10 +122,15 @@ export async function changeSettings(
   const rest = Object.entries(columns).flatMap(([name, column]) => {
     const value = settings[name as keyof typeof columns]
     if (value === undefined) return []
-    // A text that says nothing is not there.
-    values.push(typeof value === 'string' ? value.trim() || null : value)
+    values.push(typeof value === 'string' ? written(value) : value)
     return [`, ${column} = $${values.length}`]
   })
+  for (const [name, column] of Object.entries(inLanguages)) {
+    const messages = settings[name as keyof typeof inLanguages]
+    if (!messages) continue
+    values.push(Object.fromEntries(Object.entries(messages).map(([key, message]) => [key, written(message)])))
+    rest.push(`, ${column} = jsonb_strip_nulls(${column} || $${values.length}::jsonb)`)
+  }
   try {
     const { rowCount } = await database.query(
       `update forms set
