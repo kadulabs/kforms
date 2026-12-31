@@ -1,5 +1,5 @@
 import type { ManagedForm } from '@kforms/api'
-import { type ReactNode, useEffect, useRef } from 'react'
+import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation, useRouteLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
@@ -49,6 +49,12 @@ export const PublishLink = () => (
   </Link>
 )
 
+/** In a narrow window the tabs do not all fit, and the current one has to be seen. */
+function showCurrent(tab: HTMLAnchorElement | null) {
+  const tabs = tab?.parentElement
+  if (tabs) tabs.scrollLeft = tab.offsetLeft - tabs.offsetLeft
+}
+
 interface FormBarProps {
   title: string
   /** What goes at the end. */
@@ -59,12 +65,6 @@ interface FormBarProps {
 export function FormBar({ title, children }: FormBarProps) {
   const { slug, state, isOwn } = useManagedForm()
   const page = pageAt(useLocation().pathname)
-  const nav = useRef<HTMLElement>(null)
-  // In a narrow window they do not all fit, and the current one has to be seen.
-  useEffect(() => {
-    const current = nav.current?.querySelector<HTMLElement>('[aria-current]')
-    if (nav.current && current) nav.current.scrollLeft = current.offsetLeft - nav.current.offsetLeft
-  }, [page])
   const tabs = [
     ...(isOwn
       ? [
@@ -88,13 +88,13 @@ export function FormBar({ title, children }: FormBarProps) {
         </h1>
         <FormState state={state} />
       </div>
-      <nav ref={nav} className="tabs" aria-label={text.navigation}>
+      <nav className="tabs" aria-label={text.navigation}>
         {tabs.map(({ name, to }) => (
           <Link
             key={name}
             className={name === 'edit' ? 'tabs__wide' : undefined}
             to={to}
-            aria-current={name === page ? 'page' : undefined}
+            {...(name === page && { ref: showCurrent, 'aria-current': 'page' })}
           >
             {text[name]}
           </Link>
