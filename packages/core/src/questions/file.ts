@@ -1,4 +1,5 @@
 import { Type } from 'typebox'
+import { sum } from './summary.ts'
 import { defineType, type Problem, questionSchema } from './type.ts'
 
 /** What each kind of file is, by the end of its name: before it is sent, nothing else is known of it. */
@@ -64,6 +65,11 @@ export const file = defineType({
   lines: (answer) => answer.map(({ name }) => name),
   // No name has a bar.
   cells: (answer) => [answer.map(({ name }) => name).join(' / ')],
+  summarize: (given) => ({
+    kind: 'files',
+    files: given.flat().length,
+    size: sum(given.flat().map(({ size }) => size)),
+  }),
 })
 
 type FileQuestion = { kinds?: string[]; maxFiles?: number; maxSize?: number }

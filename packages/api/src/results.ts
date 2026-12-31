@@ -1,0 +1,50 @@
+import { Form, Summary } from '@kforms/core'
+import { Type, type Static } from 'typebox'
+
+const Written = Type.Object({
+  number: Type.String({ description: 'The one of its submission' }),
+  submittedAt: Type.String({ format: 'date-time' }),
+  text: Type.String(),
+})
+
+export const QuestionResults = Type.Object({
+  id: Type.String(),
+  label: Type.String({ description: 'As it was the last time that it was in the form' }),
+  isGone: Type.Optional(
+    Type.Boolean({ description: 'It is not in the last version, or there it is answered in another way' }),
+  ),
+  answered: Type.Integer({ description: 'How many submissions have an answer to it' }),
+  summary: Type.Optional(Summary),
+  written: Type.Optional(
+    Type.Object(
+      { total: Type.Integer(), latest: Type.Array(Written) },
+      { description: 'What people have written with their own words' },
+    ),
+  ),
+})
+export type QuestionResults = Static<typeof QuestionResults>
+
+/** What all the submissions of a form say together. */
+export const Results = Type.Object({
+  total: Type.Integer(),
+  first: Type.Optional(Type.String({ format: 'date-time' })),
+  last: Type.Optional(Type.String({ format: 'date-time' })),
+  usualSeconds: Type.Optional(
+    Type.Number({ description: 'How long half of the people take, or less. Not with only one' }),
+  ),
+  form: Type.Optional(Form),
+  questions: Type.Array(QuestionResults, {
+    description: 'The ones of the last version, and then the ones that are gone, if somebody answered them',
+  }),
+})
+export type Results = Static<typeof Results>
+
+/** All that people have written in a question, the last ones first. */
+export const WrittenAnswers = Type.Object({
+  label: Type.String(),
+  answers: Type.Array(Written),
+  total: Type.Integer(),
+  page: Type.Integer({ description: 'The last one, if the one that was asked for does not exist' }),
+  pageSize: Type.Integer(),
+})
+export type WrittenAnswers = Static<typeof WrittenAnswers>

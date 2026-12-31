@@ -1,6 +1,7 @@
 import { type Static, Type } from 'typebox'
 import { Id, newId } from './id.ts'
-import { newOption, reviewOptions } from './options.ts'
+import { newOption, optionsOf, reviewOptions } from './options.ts'
+import { summarizeRows, withGone } from './summary.ts'
 import { defineType, Label, type Mistake, questionSchema } from './type.ts'
 
 /** A row, or an option. */
@@ -51,6 +52,15 @@ export const matrix = defineType({
     // What is different goes first: a long title is cut.
     rows.map((row) => ({ id: `${id}.${row.id}`, label: `${row.label} · ${label}` })),
   cells: (answer, question) => question.rows.map(({ id }) => chosenIn(question, answer, id)?.label ?? ''),
+  summarize: (given, { rows, options }, before) =>
+    summarizeRows(
+      withGone(
+        rows,
+        before.map((each) => each.rows),
+      ),
+      withGone(options, before.map(optionsOf)),
+      given,
+    ),
 })
 
 const chosenIn = ({ options }: { options: Item[] }, answer: Record<string, string>, row: string) =>

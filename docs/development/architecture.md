@@ -98,8 +98,8 @@ en [su formato](form-format.md).
 - **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
   ellas se hacen deshacer, rehacer y el guardado automático.
 
-**Los tipos de pregunta** son el primer punto de ampliación. Un tipo es un módulo en `core` (propiedades, comprobaciones y texto para las
-descargas) y otro en `web` (tarjeta del editor, campo y vista de sólo lectura), los dos en un registro. Los tipos que trae
+**Los tipos de pregunta** son el primer punto de ampliación. Un tipo es un módulo en `core` (propiedades, comprobaciones, texto para las
+descargas y resumen de lo respondido) y otro en `web` (tarjeta del editor, campo y vista de sólo lectura), los dos en un registro. Los tipos que trae
 Kadu Forms usan ese mismo registro.
 
 ## Los datos
@@ -303,6 +303,13 @@ Una descarga hace lo mismo y lo devuelve todo. La hoja de cálculo es la más le
 
 El `.zip` con los ficheros es distinto, porque puede ocupar gigabytes: se envía según se lee de la base de datos, trozo a trozo. No se comprime, así que se sabe cuánto va a ocupar antes de
 empezar, y el navegador enseña cuánto falta. Si uno se borra a medias, la descarga se corta en vez de dar un fichero roto.
+
+**El resumen** también se calcula cada vez que se pide, con todas las respuestas: 0,1 s con 10 000, y 0,5 s con 50 000. Cada tipo de pregunta dice en `core` cómo se resumen las suyas, y devuelve
+sólo cantidades; `web` tiene un gráfico para cada forma de resumirlas. Las preguntas se reconocen por su identificador, así que cambiar un texto no las separa. Si cambia lo que se mide, como
+los niveles de una valoración, se cuentan aparte.
+
+Los gráficos son tablas de HTML con una barra SVG en cada fila, sin ninguna biblioteca: con un lector de pantalla son una tabla, y se imprimen. Sus tonos salen del color de la universidad, de claro a
+oscuro, y el número siempre está escrito.
 
 La búsqueda, el orden y la página van en la dirección, detrás de `?`, que es la parte que no se escribe en los registros.
 

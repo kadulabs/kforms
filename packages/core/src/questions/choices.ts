@@ -4,10 +4,12 @@ import {
   choiceLine,
   newOption,
   Option,
+  optionsOf,
   readChoice,
   reviewOptions,
   toOutcome,
 } from './options.ts'
+import { summarizeOptions, withGone } from './summary.ts'
 import { defineType, greaterThan, type Problem, questionSchema } from './type.ts'
 
 export const choices = defineType({
@@ -52,4 +54,11 @@ export const choices = defineType({
     all: ({ options }) => options.map(toOutcome),
     of: (answer) => answer.map(({ option }) => option),
   },
+  summarize: (given, { options }, before) =>
+    summarizeOptions(
+      withGone(options, before.map(optionsOf)),
+      given.map((answer) => answer.map(({ option }) => option)),
+      true,
+    ),
+  written: (answer) => answer.find(({ text }) => text !== undefined)?.text,
 })

@@ -1,5 +1,6 @@
 import { Type } from 'typebox'
 import { formatDay } from '../format.ts'
+import { summarizeDays } from './summary.ts'
 import { defineType, greaterThan, questionSchema } from './type.ts'
 
 /** Year, month and day, without time zone: it is the same day for everybody. */
@@ -18,6 +19,7 @@ export const date = defineType({
     return { answer: value }
   },
   lines: (answer, _question, language) => [formatDay(answer, language)],
+  summarize: summarizeDays,
 })
 
 function isDay(value: string): boolean {

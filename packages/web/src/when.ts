@@ -30,6 +30,41 @@ export const tableDate = (date: Date) =>
     minute: '2-digit',
   })
 
+/** Of what has arrived: `28 dic`, or `28 dic 2025` if it is of another year. */
+export const dayAndMonth = (date: Date, now = new Date()) =>
+  date.toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'short',
+    ...(date.getFullYear() !== now.getFullYear() && { year: 'numeric' }),
+  })
+
+/** Of a day that has no hour, as somebody has answered it: `30 nov 2026`. */
+export const shortDay = (answered: string) =>
+  new Date(`${answered}T12:00:00Z`).toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+
+/** `El 1 de diciembre de 2026`, `Del 1 al 30 de diciembre de 2026`, `Del 3 de noviembre al 30 de diciembre de 2026`. */
+export function dayRange(first: Date, last: Date): string {
+  const end = wholeDay(last)
+  if (wholeDay(first) === end) return `El ${end}`
+  const isSameYear = first.getFullYear() === last.getFullYear()
+  const isSameMonth = isSameYear && first.getMonth() === last.getMonth()
+  const start = isSameMonth
+    ? `${first.getDate()}`
+    : first.toLocaleDateString('es-ES', {
+        day: 'numeric',
+        month: 'long',
+        ...(!isSameYear && { year: 'numeric' }),
+      })
+  return `Del ${start} al ${end}`
+}
+const wholeDay = (date: Date) =>
+  date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
+
 type Reader = Pick<Words, 'when'>
 
 /** `31 de diciembre de 2026 a las 10:48`. */

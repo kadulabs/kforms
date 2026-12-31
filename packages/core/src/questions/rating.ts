@@ -2,6 +2,7 @@ import { Type } from 'typebox'
 import { jumps } from './branches.ts'
 import type { Question } from './index.ts'
 import { wordsOf } from '../words/index.ts'
+import { sum, summarizeLevels } from './summary.ts'
 import { defineType, Label, type Outcome, questionSchema, type Reading } from './type.ts'
 
 /** What one of each end means, such as «Nada claro» and «Muy claro». */
@@ -24,6 +25,12 @@ export const rating = defineType({
     wordsOf(language).levelOf(`${answer}`, `${levels}`),
   ],
   outcomes: { all: ({ levels = usual.levels }) => levelsFrom(1, levels), of: (answer) => [`${answer}`] },
+  measure: ({ levels = usual.levels }) => `${levels}`,
+  summarize: (given, { levels = usual.levels }) => ({
+    kind: 'levels',
+    average: sum(given) / given.length,
+    levels: summarizeLevels(given, 1, levels),
+  }),
 })
 
 /** How likely somebody is to recommend something: https://en.wikipedia.org/wiki/Net_promoter_score */
@@ -34,6 +41,20 @@ export const nps = defineType({
   read: (value) => readLevel(value, 0, 10),
   lines: (answer, _question, language) => [wordsOf(language).levelOf(`${answer}`, '10')],
   outcomes: { all: () => levelsFrom(0, 10), of: (answer) => [`${answer}`] },
+  summarize(given) {
+    const [promoters, detractors] = [
+      given.filter((level) => level >= 9).length,
+      given.filter((level) => level <= 6).length,
+    ]
+    return {
+      kind: 'recommendation',
+      score: Math.round((100 * (promoters - detractors)) / given.length) + 0,
+      detractors,
+      passives: given.length - promoters - detractors,
+      promoters,
+      levels: summarizeLevels(given, 0, 10),
+    }
+  },
 })
 
 const levelsFrom = (first: number, last: number): Outcome[] =>

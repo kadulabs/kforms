@@ -23,6 +23,7 @@ import type {
   PublishedForm,
   Receipt,
   RefusedForm,
+  Results,
   RunningAttempt,
   SavedAttempt,
   SavedDraft,
@@ -33,6 +34,7 @@ import type {
   SubmissionTable,
   TimedForm,
   Version,
+  WrittenAnswers,
 } from '@kforms/api'
 import type { Form } from '@kforms/core'
 import { data, redirectDocument } from 'react-router'
@@ -123,6 +125,14 @@ export const getSubmission = (slug: string, number: string, request: Request) =>
     `${addressOf(slug)}/submissions/${encodeURIComponent(number)}${viewOf(request)}`,
     request,
   )
+export const getResults = (slug: string, request: Request) =>
+  getSignedIn<Results>(`${addressOf(slug)}/results`, request)
+/** Its page, if it says one that can be. */
+export const getWritten = (slug: string, question: string, request: Request) =>
+  getSignedIn<WrittenAnswers>(
+    `${addressOf(slug)}/results/${encodeURIComponent(question)}${writeView({ page: readView(new URL(request.url).searchParams).page ?? 1 })}`,
+    request,
+  )
 export const getMembers = (slug: string, request: Request) =>
   getSignedIn<MemberList>(`${addressOf(slug)}/members`, request)
 export const addMember = (slug: string, email: string) =>
@@ -164,6 +174,11 @@ export function downloadAddress(slug: string, extension: string, view: View): st
   const query = new URLSearchParams(writeView({ ...view, page: 1 }))
   query.set('timeZone', Intl.DateTimeFormat().resolvedOptions().timeZone)
   return `${addressOf(slug)}/submissions.${extension}?${query}`
+}
+
+/** Only the files of a question, from all the submissions. */
+export function filesOfQuestion(slug: string, question: string): string {
+  return `${downloadAddress(slug, 'zip', {})}&${new URLSearchParams({ question })}`
 }
 
 /** Where to go now: the identity service, to close its session too, that then leads to the page that is asked for. */

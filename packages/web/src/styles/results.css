@@ -1,0 +1,926 @@
+/*
+  The summary of what a form has received: a piece for each question, with its chart. After the sheet of the submissions.
+
+  Each chart is a table. Its bars are SVG, inside the first cell of each row, with their length in an attribute: without inline
+  styles, and a printer draws them even if it does not print backgrounds. The numbers are always written, so nothing depends on
+  the colour, on the length or on passing over it with the mouse.
+*/
+
+/* ---------------------------------------------------------------- Colour */
+
+/*
+  With only one series, the brand as a line, that is over 3:1. With several, one tone for each one, from light to dark: they are
+  different by how light they are, so they are told apart with any brand, with any colour blindness and without colour. The edge,
+  that is the darkest one, is what makes the light ones be over 3:1.
+*/
+.tallies {
+  --bar: var(--accent-line);
+  --bar-rest: var(--line-soft);
+  --tone-first: #b9bcc6;
+  --tone-last: #26282f;
+}
+@supports (color: oklch(from red l c h)) {
+  .tallies {
+    --tone-first: oklch(from var(--brand) 0.88 min(c, 0.075) h);
+    --tone-last: oklch(from var(--brand) 0.3 min(c, 0.1) h);
+  }
+}
+/* How many there are, in what is around them. */
+.tones--2 {
+  --tones: 2;
+}
+.tones--3 {
+  --tones: 3;
+}
+.tones--4 {
+  --tones: 4;
+}
+.tones--5 {
+  --tones: 5;
+}
+.tones--6 {
+  --tones: 6;
+}
+.tones--7 {
+  --tones: 7;
+}
+.tones--8 {
+  --tones: 8;
+}
+/* Which one it is. */
+.tone--1 {
+  --tone-at: 0;
+}
+.tone--2 {
+  --tone-at: 1;
+}
+.tone--3 {
+  --tone-at: 2;
+}
+.tone--4 {
+  --tone-at: 3;
+}
+.tone--5 {
+  --tone-at: 4;
+}
+.tone--6 {
+  --tone-at: 5;
+}
+.tone--7 {
+  --tone-at: 6;
+}
+.tone--8 {
+  --tone-at: 7;
+}
+[class*='tone--'] {
+  --tone: color-mix(
+    in oklab,
+    var(--tone-last) calc(var(--tone-at) / (var(--tones) - 1) * 100%),
+    var(--tone-first)
+  );
+}
+.swatch {
+  display: inline-block;
+  flex: none;
+  inline-size: 0.6875rem;
+  block-size: 0.6875rem;
+  border: 1px solid var(--tone-last);
+  background: var(--tone);
+  print-color-adjust: exact;
+}
+
+/* ---------------------------------------------------------------- The table or the summary */
+
+/* Beside how many there are, that is the same in both, so it does not move. What is only of one of them goes at the other end. */
+.toolbar--views > .toolbar__title {
+  flex: none;
+}
+.toolbar--views > .search {
+  margin-inline-start: auto;
+}
+.views {
+  display: flex;
+  margin-inline: 0.25rem 0.5rem;
+}
+.views a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-block-size: var(--control);
+  padding-inline: 0.625rem;
+  border: 1px solid var(--field-line);
+  background: var(--surface);
+  color: var(--text-soft);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+.views a:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+.views a:last-child {
+  margin-inline-start: -1px;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.views a:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.views a[aria-current] {
+  z-index: 1;
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  box-shadow: inset 0 -2px var(--accent-line);
+  color: var(--text);
+}
+.views a:focus-visible {
+  z-index: 2;
+}
+.toolbar__facts {
+  display: flex;
+  flex: 1 1 10rem;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  color: var(--text-soft);
+}
+
+@media (max-width: 59.99em) {
+  .views {
+    margin-inline: auto 0;
+  }
+  .views a {
+    font-size: var(--size-small);
+  }
+  .toolbar--views > .search {
+    flex: 1 1 10rem;
+  }
+  .toolbar--views > .menu {
+    order: 1;
+  }
+  .toolbar__facts {
+    flex-direction: column;
+    line-height: 1.3;
+  }
+}
+
+/* ---------------------------------------------------------------- The pieces */
+
+.block--tallies {
+  flex: none;
+}
+.block--tallies + .block--tallies {
+  margin-block-start: var(--gap);
+}
+.block__description + .tallies {
+  margin-block-start: 0.375rem;
+  border-block-start: 1px solid var(--line-soft);
+}
+/* The lines between them are what is seen of what is under them. One that is alone in its line takes all of it. */
+.tallies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  overflow: hidden;
+  border-radius: 0 0 calc(var(--radius-large) - 1px) calc(var(--radius-large) - 1px);
+  background: var(--line);
+}
+.tally {
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  padding: 0.5rem var(--pad) 0.625rem;
+  background: var(--surface);
+  container-type: inline-size;
+}
+@container (min-width: 56rem) {
+  .tally:not(.tally--wide) {
+    flex-basis: calc(50% - 1px);
+  }
+}
+
+.tally__head {
+  margin-block-end: 0.375rem;
+}
+@container (min-width: 25rem) {
+  .tally__head {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+}
+.tally__title {
+  margin: 0;
+  font-size: var(--size-body);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.tally__count,
+.tally__note,
+.tally__more {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+.tally__count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.tally__note {
+  margin-block-start: 0.375rem;
+  text-wrap: pretty;
+}
+.tally__head + .tally__note {
+  margin-block: -0.25rem 0.375rem;
+}
+.tally__none {
+  color: var(--text-soft);
+}
+
+/* The numbers that say the most, beside their chart, or over it when there is no room. */
+.tally__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
+}
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: baseline;
+  align-content: start;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.figures > div {
+  display: flex;
+  gap: 0.375rem;
+  align-items: baseline;
+}
+.figures dd {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.figures .figures__main {
+  flex-basis: 100%;
+}
+.figures__main dt {
+  order: 1;
+}
+.figures__main dd {
+  font-size: 1.75rem;
+  font-variant-numeric: normal;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+@container (min-width: 25rem) {
+  .tally__body {
+    grid-template-columns: 8rem minmax(0, 1fr);
+  }
+  .tally__body > .figures {
+    display: grid;
+    gap: 0.0625rem;
+  }
+  .tally__body > .figures > .figures__main {
+    flex-direction: column;
+    gap: 0;
+    margin-block-end: 0.125rem;
+  }
+  .tally__body > .figures > div:not(.figures__main) {
+    justify-content: space-between;
+  }
+}
+
+/* ---------------------------------------------------------------- A line for each thing: options, places and sentences */
+
+.bars,
+.places,
+.splits {
+  display: grid;
+  inline-size: 100%;
+  border-spacing: 0;
+}
+:is(.bars, .places, .splits) :is(thead:not(.visually-hidden), tbody) {
+  display: contents;
+}
+:is(.bars, .places, .splits) tr {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-block-size: 1.375rem;
+}
+:is(.bars, .places, .splits) :is(th, td) {
+  padding: 0;
+  font-weight: var(--weight-normal);
+  line-height: 1.25;
+  text-align: start;
+}
+:is(.bars, .places, .splits) td {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+/* What it is, and its bar: under it, or beside it when there is room. */
+:is(.bars, .places, .splits) tbody th {
+  display: grid;
+  grid-template-columns: subgrid;
+  gap: 0.1875rem 0;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+:is(.bars__bar, .places__line, .splits__bar) {
+  display: block;
+  inline-size: 100%;
+}
+
+.bars {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 0.625rem;
+}
+.bars tbody tr {
+  padding-block: 0.1875rem;
+}
+.bars td:last-child {
+  font-weight: var(--weight-semibold);
+}
+.bars td:nth-child(2) {
+  color: var(--text-soft);
+}
+.bars__bar {
+  block-size: 0.5rem;
+  fill: var(--bar);
+}
+.bars__rest {
+  fill: var(--bar-rest);
+}
+.bars__image {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: center;
+}
+.bars__image img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 4 / 3;
+  border: 1px solid var(--line-soft);
+  border-radius: 1px;
+  background: #fff;
+  object-fit: contain;
+}
+.gone {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  white-space: nowrap;
+}
+@container (min-width: 25rem) {
+  .bars {
+    grid-template-columns: fit-content(44%) minmax(4rem, 1fr) auto auto;
+  }
+  .bars tbody tr {
+    padding-block: 0.125rem;
+  }
+  .bars tbody th {
+    grid-column: span 2;
+    column-gap: 0.625rem;
+  }
+  .bars__bar {
+    block-size: 0.75rem;
+  }
+}
+/* Alone in its line, as in half of it: longer bars could not be compared with the others. */
+@container (min-width: 50rem) {
+  .bars:not(.bars--many),
+  .places,
+  .tally > .quotes,
+  .tally__body {
+    max-inline-size: 44rem;
+  }
+}
+/*
+  A long list, in columns. It goes down each one, in the order of the form. With so many, all the parts are small, so the longest bar
+  is the most chosen one and not the whole, and the rest is not drawn.
+*/
+@container (min-width: 42rem) {
+  .bars--many {
+    display: block;
+    columns: 19rem;
+    column-gap: 2rem;
+    column-rule: 1px solid var(--line-soft);
+  }
+  .bars--many tr {
+    grid-template-columns: 9.5rem minmax(0, 1fr) 1.75rem 2.5rem;
+    break-inside: avoid;
+  }
+}
+
+/* What was written in «Otro». */
+.others {
+  margin-block-start: 0.375rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  line-height: 1.5;
+}
+.others ul {
+  display: inline;
+}
+.others li {
+  display: inline-block;
+  margin-inline-end: 0.5rem;
+  color: var(--text);
+}
+.others li::before {
+  content: '«';
+}
+.others li::after {
+  content: '»';
+}
+.others .tally__more {
+  display: inline;
+}
+
+/* An average place, as a dot between the first one and the last one. It is not a bar: here less is better. */
+.places {
+  grid-template-columns: 1rem minmax(0, 1fr) auto;
+  column-gap: 0.625rem;
+}
+.places thead {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.places thead tr {
+  min-block-size: 0;
+}
+.places tbody td:first-child {
+  color: var(--text-soft);
+}
+.places tbody td:last-child {
+  font-weight: var(--weight-semibold);
+}
+.places__line {
+  block-size: 0.875rem;
+  overflow: visible;
+  stroke: var(--field-line);
+}
+.places__line circle {
+  fill: var(--bar);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.places__ends {
+  display: flex;
+  justify-content: space-between;
+}
+@container (min-width: 25rem) {
+  .places {
+    grid-template-columns: 1rem fit-content(44%) minmax(4rem, 1fr) auto;
+  }
+  .places :is(tbody, thead) th:nth-child(2) {
+    display: grid;
+    grid-column: span 2;
+    grid-template-columns: subgrid;
+    column-gap: 0.875rem;
+  }
+  .places__ends {
+    grid-column: 2;
+  }
+}
+
+/* Each sentence with all its answers, one beside the other. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1rem;
+  margin-block-end: 0.375rem;
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+.legend li {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+}
+.splits {
+  grid-template-columns: repeat(var(--tones), minmax(0, 1fr));
+}
+.splits thead tr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  min-block-size: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.splits tbody tr {
+  padding-block: 0.375rem;
+}
+.splits tbody tr + tr {
+  border-block-start: 1px solid var(--line-soft);
+}
+.splits tbody th {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+}
+.splits td {
+  display: flex;
+  gap: 0.1875rem;
+  align-items: center;
+  padding-block-start: 0.1875rem;
+  font-size: var(--size-small);
+}
+.splits__bar {
+  block-size: 0.875rem;
+  overflow: visible;
+  shape-rendering: crispedges;
+  stroke: var(--tone-last);
+}
+.splits__bar rect {
+  fill: var(--tone);
+}
+/* Each number under its square: six or seven do not fit in a phone, and in a very narrow place, or with a big letter, neither do five. */
+:is(.tones--6, .tones--7) .splits td {
+  flex-direction: column;
+  gap: 0.0625rem;
+  align-items: start;
+}
+@container (max-width: 17rem) {
+  .splits td {
+    flex-direction: column;
+    gap: 0.0625rem;
+    align-items: start;
+  }
+}
+/* How many have answered each sentence, when it is not the same in all of them. */
+.tallies .splits--people td:last-child {
+  flex-direction: row;
+  grid-column: 1 / -1;
+  gap: 0.25rem;
+  color: var(--text-soft);
+}
+@container (min-width: 36rem) {
+  .splits {
+    grid-template-columns: fit-content(38%) minmax(6rem, 1fr) repeat(
+        var(--tones),
+        minmax(0, var(--number, 3.375rem))
+      );
+  }
+  .splits--people {
+    grid-template-columns:
+      fit-content(38%) minmax(6rem, 1fr) repeat(var(--tones), minmax(0, var(--number, 3.375rem)))
+      4rem;
+  }
+  .splits--people thead th:last-child {
+    color: var(--text-soft);
+    font-size: var(--size-small);
+  }
+  .splits--people .splits__unit {
+    display: none;
+  }
+  .splits thead tr {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+  }
+  .splits thead th {
+    text-align: end;
+  }
+  .splits thead th:first-child {
+    grid-column: span 2;
+  }
+  .splits tbody tr {
+    padding-block: 0.125rem;
+  }
+  .splits tbody th {
+    grid-column: span 2;
+    grid-template-columns: subgrid;
+    column-gap: 1rem;
+  }
+  .tallies .splits td,
+  .tallies .splits--people td:last-child {
+    flex-direction: row;
+    grid-column: auto;
+    align-items: center;
+    justify-content: end;
+    padding: 0;
+    font-size: inherit;
+  }
+  .splits td .swatch {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- A column for each thing: levels, numbers and dates */
+
+.columns {
+  display: block;
+  border-spacing: 0;
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+.columns tbody {
+  display: flex;
+}
+.columns tr {
+  display: flex;
+  flex-direction: column;
+  inline-size: 3.5rem;
+  min-inline-size: 0;
+}
+.columns :is(th, td) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  text-align: center;
+}
+/* The number goes over its column, so there is always room for it. */
+.columns td {
+  justify-content: end;
+  block-size: 4.75rem;
+  padding-block-start: 1.125rem;
+}
+.columns th {
+  order: 1;
+  padding-block-start: 0.125rem;
+  border-block-start: 1px solid var(--field-line);
+  color: var(--text-soft);
+  font-weight: var(--weight-normal);
+}
+.columns__bar {
+  display: block;
+  flex: none;
+  inline-size: calc(100% - 0.25rem);
+  max-inline-size: 1.75rem;
+  fill: var(--bar);
+}
+/* One after the other, as what they count. Their names do not touch either. */
+.columns--joined th {
+  padding-inline: 0.125rem;
+}
+.columns--joined .columns__bar {
+  inline-size: calc(100% - 2px);
+  max-inline-size: none;
+}
+/* With more than ten and with words, one name of every two. The others are still there for who hears them. */
+@container (max-width: 24.99rem) {
+  .columns__less {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* What the two ends mean, as wide as the columns that it is under. */
+.columns__chart {
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+.columns__ends {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+.columns__ends > :last-child {
+  text-align: end;
+}
+
+/* A recommendation: its columns in three tones, and under them what each group is. */
+.columns--groups .columns__bar {
+  overflow: visible;
+  shape-rendering: crispedges;
+  stroke: var(--tone-last);
+  fill: var(--tone);
+}
+.groups {
+  display: block;
+  max-inline-size: 38.5rem;
+  margin-block-start: 0.25rem;
+  border-spacing: 0;
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+.groups tbody {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+.groups tr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.375rem;
+  align-content: start;
+}
+.groups tr::before {
+  flex: 0 0 100%;
+  block-size: 0.375rem;
+  margin-block-end: 0.125rem;
+  border: 1px solid var(--tone-last);
+  background: var(--tone);
+  content: '';
+  print-color-adjust: exact;
+}
+.groups :is(th, td) {
+  padding: 0;
+  font-weight: var(--weight-normal);
+  text-align: start;
+  white-space: nowrap;
+}
+.groups th {
+  flex: 0 0 100%;
+  white-space: normal;
+}
+.groups th > span,
+.groups td {
+  color: var(--text-soft);
+}
+.groups th > span {
+  display: block;
+}
+.groups td:nth-child(2) {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+@container (min-width: 32rem) {
+  .groups tbody {
+    grid-template-columns: 7fr 2fr 2fr;
+    gap: 0;
+  }
+  .groups tr {
+    padding-inline: 2px;
+  }
+  /* Each one is under its own columns, that already say it. */
+  .groups th > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ---------------------------------------------------------------- What was written, and the files */
+
+.quotes li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-block: 0.1875rem;
+  line-height: 1.35;
+}
+.quotes li + li {
+  border-block-start: 1px solid var(--line-soft);
+}
+/* A long text, three lines. It is read whole in the page with all of them. */
+.quotes__text {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.quotes time {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+}
+.tally__more {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  min-block-size: 1.5rem;
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+.tally__more:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.tally__more .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.tally__files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  align-items: center;
+}
+/* All of them, in their own page: whole, with the number of each submission. */
+.quotes--all {
+  padding: 0.125rem var(--pad);
+}
+.quotes--all li {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.quotes--all .quotes__text {
+  display: block;
+  white-space: pre-line;
+}
+.quotes--all a {
+  margin-block: -0.1875rem;
+  padding-block: 0.1875rem;
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+.quotes--all a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@container (max-width: 31.99rem) {
+  .quotes--all li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.75rem;
+    padding-block: 0.375rem;
+  }
+  .quotes--all .quotes__text {
+    grid-column: 1 / -1;
+  }
+}
+@media (pointer: coarse) {
+  .quotes--all a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control);
+  }
+  .tally__more {
+    min-block-size: var(--control);
+  }
+}
+
+/* ---------------------------------------------------------------- Without the colours of the page */
+
+@media (forced-colors: active) {
+  .tallies {
+    --bar: CanvasText;
+    --bar-rest: Canvas;
+    --tone-last: CanvasText;
+    --tone-first: Canvas;
+    background: CanvasText;
+  }
+  .swatch,
+  .groups tr::before {
+    forced-color-adjust: none;
+  }
+  .views a[aria-current] {
+    border: 2px solid Highlight;
+  }
+}
+
+/* ---------------------------------------------------------------- On paper */
+
+@media print {
+  /* A sheet is narrower than a window, so it would have the letter of a phone. */
+  .app:has(.tallies) {
+    --size-title: 1.125rem;
+    --size-heading: 1rem;
+    --size-body: 0.8125rem;
+    --size-small: 0.75rem;
+    --gutter: 0;
+    --pad: 0.5rem;
+
+    font-size: var(--size-body);
+  }
+  .views,
+  .toolbar :is(.button, .search, .menu),
+  .tally .tally__more,
+  .tally__files .button {
+    display: none;
+  }
+  .toolbar__facts {
+    flex-direction: row;
+  }
+  /* One under the other, and never one between two sheets. */
+  .tallies {
+    display: block;
+    overflow: visible;
+    background: none;
+  }
+  .tally {
+    break-inside: avoid;
+  }
+  .tally + .tally {
+    border-block-start: 1px solid var(--line);
+  }
+  .block__title,
+  .block__description {
+    break-after: avoid;
+  }
+  .splits {
+    --number: 2.75rem;
+  }
+  :is(.splits, .bars) tr {
+    break-inside: avoid;
+  }
+}

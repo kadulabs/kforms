@@ -19,10 +19,11 @@ import { tableDate } from '../when.ts'
 import { DownloadMenu } from './download-menu.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { takeSeen } from './last-seen.ts'
-import { MoveButton } from './move-button.tsx'
+import { NothingYet } from './nothing-yet.tsx'
+import { Pager } from './pager.tsx'
 import { SearchBox } from './search-box.tsx'
-import { ShareAddress } from './share-address.tsx'
 import { readView, sortedBy, usualOrder, type View, writeView } from './view.ts'
+import { Views } from './views.tsx'
 
 const text = messages.submissions
 const headingId = 'submissions'
@@ -30,35 +31,23 @@ const headingId = 'submissions'
 /** All that a form has received. */
 export function Submissions() {
   const institution = useInstitution()
-  const { slug, title, state } = useManagedForm()
+  const { slug, title } = useManagedForm()
   const table = useLoaderData<SubmissionTable>()
   const view = readView(useSearchParams()[0])
   const { total, found, page, pageSize } = table
   const pageAt = (other: number) => `/manage/${slug}${writeView({ ...view, page: other })}`
-  const first = (page - 1) * pageSize + 1
   return (
     <main className="page page--table">
       <title>{`${messages.managedForm.submissions} · ${title} · ${institution}`}</title>
       {total === 0 ? (
-        <div className="block">
-          {state === 'draft' ? (
-            <EmptyMessage icon="inbox" title={text.draft.title} detail={text.draft.detail}>
-              <Link className="button button--primary" to="edit">
-                {text.draft.edit}
-              </Link>
-            </EmptyMessage>
-          ) : (
-            <EmptyMessage icon="inbox" title={text.none.title} detail={text.none.detail}>
-              <ShareAddress slug={slug} />
-            </EmptyMessage>
-          )}
-        </div>
+        <NothingYet />
       ) : (
         <>
-          <div className="toolbar">
+          <div className="toolbar toolbar--views">
             <h2 className="toolbar__title" id={headingId} aria-live="polite">
               {text.count(found, total, Boolean(view.search))}
             </h2>
+            <Views current="table" />
             <SearchBox view={view} />
             <DownloadMenu slug={slug} view={view} found={found} filesSize={table.filesSize} />
             {found > 0 && <SortSelect table={table} view={view} />}
@@ -78,13 +67,7 @@ export function Submissions() {
           ) : (
             <div className="block block--table">
               <Table table={table} view={view} />
-              {found > pageSize && (
-                <nav className="pager" aria-label={text.pages}>
-                  <p>{text.range(first, Math.min(first + pageSize - 1, found), found)}</p>
-                  <MoveButton to={page > 1 ? pageAt(page - 1) : undefined} direction="previous" />
-                  <MoveButton to={page * pageSize < found ? pageAt(page + 1) : undefined} direction="next" />
-                </nav>
-              )}
+              <Pager page={page} pageSize={pageSize} total={found} pageAt={pageAt} />
             </div>
           )}
         </>

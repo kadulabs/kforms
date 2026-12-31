@@ -89,7 +89,7 @@ export function AnswerList({ page, answers, filesAt, pending }: AnswerListProps)
 }
 
 /** Here the text is as any other one, but a formula is not understood if it is not seen. */
-const OnlyFormulas = ({ text, marks }: { text: string; marks: Mark[] | undefined }) => (
+export const OnlyFormulas = ({ text, marks }: { text: string; marks: Mark[] | undefined }) => (
   <RichText text={text} marks={marks?.flatMap(({ from, to, math }) => (math ? [{ from, to, math }] : []))} />
 )
 

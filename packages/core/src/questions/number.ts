@@ -1,5 +1,6 @@
 import { Type } from 'typebox'
 import { formatNumber } from '../format.ts'
+import { summarizeNumbers } from './summary.ts'
 import { defineType, greaterThan, questionSchema } from './type.ts'
 
 export const number = defineType({
@@ -23,4 +24,5 @@ export const number = defineType({
     return { answer: value === 0 ? 0 : value }
   },
   lines: (answer, _question, language) => [formatNumber(answer, language)],
+  summarize: summarizeNumbers,
 })

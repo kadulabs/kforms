@@ -3,6 +3,7 @@ import { showIf } from './branches.ts'
 import { formatOf } from './format.ts'
 import { Id } from './id.ts'
 import { Image } from './image.ts'
+import type { Summary } from './summary.ts'
 import { Video, videoSourceOf } from './video.ts'
 
 /** Something that is wrong with an answer. It never has what the person wrote: it can end in a log. */
@@ -110,6 +111,15 @@ export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown
   columns?(question: Static<Schema>): { id: string; label: string }[]
   /** What goes in each one of its `columns`. Blank, if it has no answer. */
   cells?(answer: Answer, question: Static<Schema>): string[]
+  /**
+   * What several answers say together: at least one. `before` is the same question in the versions that are not the last one.
+   * Without it, they are only read one by one.
+   */
+  summarize?(given: Answer[], question: Static<Schema>, before: Static<Schema>[]): Summary
+  /** The answers with different ones cannot be counted together: 4 is not the same out of 5 as out of 10. */
+  measure?(question: Static<Schema>): string
+  /** What a person has written with its own words. */
+  written?(answer: Answer): string | undefined
 }
 
 /** Only to have the types of each one. */

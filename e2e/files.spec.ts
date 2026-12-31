@@ -207,6 +207,13 @@ test('who changes what was sent keeps some files and adds others', async ({ page
   expect(await readFile(await download.path(), 'utf8')).toBe('c')
   await page.goto(`/manage/${slug}`)
   await expect(page.getByRole('row').filter({ hasText: number })).toContainText('2 ficheros')
+  await page.getByRole('link', { name: 'Resumen' }).click()
+  await expect(page.getByRole('article', { name: 'Fotos' })).toContainText('Ficheros2')
+  const [all] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('link', { name: 'Descargar los ficheros de «Fotos»' }).click(),
+  ])
+  expect(all.suggestedFilename()).toBe(`${slug}-ficheros.zip`)
 })
 
 test('without files in an installation, it is said to who asks for them and to who answers', async ({
