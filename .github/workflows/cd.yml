@@ -1,0 +1,140 @@
+name: CD
+
+# Each change that is merged publishes `edge`. The pull request of the next version is always open, and merging it publishes
+# that version. How to do it is in docs/development/releases.md.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Changed files
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.classify.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: classify
+        env:
+          BASE: ${{ github.event.before }}
+        run: |
+          set -o pipefail
+          range=("$BASE..HEAD")
+          # The first push of a branch has no previous commit: everything has changed.
+          git cat-file -e "$BASE^{commit}" || range=("$(git hash-object -t tree /dev/null)" HEAD)
+          git diff --name-only --no-renames -z "${range[@]}" \
+            | python3 scripts/classify_changes.py | tee -a "$GITHUB_OUTPUT"
+
+  edge:
+    name: Publish edge
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # for ghcr.io
+    # A newer commit supersedes this one, so that `edge` never goes back.
+    concurrency:
+      group: edge
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - run: scripts/images.sh edge --push
+
+  release-please:
+    name: Release pull request
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    concurrency:
+      group: release-please
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      version: ${{ steps.release.outputs.version }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      # The checks of the pull request that this opens wait for an approval.
+      - id: release
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+
+  release:
+    name: Publish release
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      packages: write # for ghcr.io
+    env:
+      VERSION: ${{ needs.release-please.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.sha }}
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - run: scripts/images.sh "$VERSION" --push
+      # The last one, because it is what installs the images.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "v$VERSION" kaduforms --clobber
+
+  docs:
+    name: Publish the documentation
+    # After the images: the site always explains the last version that can be installed.
+    needs: [release-please, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      pages: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.release-please.outputs.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.14.0
+          enable-cache: false
+      # In the repository, the links to the code go to `main`, which changes. Here, to this version.
+      - env:
+          TAG: v${{ needs.release-please.outputs.version }}
+        run: |
+          grep -rlE "$GITHUB_REPOSITORY/(blob|tree)/main/" docs --include='*.md' \
+            | xargs sed -i -E "s#($GITHUB_REPOSITORY/(blob|tree))/main/#\1/${TAG:?}/#g"
+      - run: scripts/docs.sh build
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

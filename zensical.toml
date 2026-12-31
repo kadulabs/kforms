@@ -43,6 +43,7 @@ nav = [
     { "El formato de un formulario" = "development/form-format.md" },
     { "Decisiones" = "development/decisions.md" },
     { "Proceso" = "development/process.md" },
+    { "Publicar una versión" = "development/releases.md" },
   ] },
 ]
 
