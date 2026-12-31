@@ -92,7 +92,17 @@ const fill = async () => {
   await startAttempt(database, id, { personId: owner })
   await database.query(`insert into form_members values ($1, $2, 'viewer')`, [id, person])
   await database.query('insert into notices (form_id, user_id) values ($1, $2)', [id, person])
-  await database.query(`insert into form_invitations (form_id, email) values ($1, 'a@example.org')`, [id])
+  await database.query(
+    `insert into form_invitations (form_id, email, role) values ($1, 'a@example.org', 'viewer')`,
+    [id],
+  )
+  await database.query(`insert into form_groups (form_id, name, role) values ($1, 'teachers', 'editor')`, [
+    id,
+  ])
+  await database.query(
+    `insert into access_emails (form_id, email, sent_by) values ($1, 'a@example.org', $2)`,
+    [id, owner],
+  )
   await database.query(`insert into form_allowlist (form_id, email) values ($1, 'a@example.org')`, [id])
   await database.query('insert into removals (form_id, user_id, total) values ($1, $2, 1)', [id, owner])
   await database.query(

@@ -303,7 +303,7 @@ No hay ningún botón para guardar. Arriba a la derecha pone **Guardado** cuando
 |---|---|
 | **No se ha podido guardar** | Comprueba tu conexión y pulsa **Reintentar**. No cierres la página: lo último que has cambiado sólo está ahí |
 | **Tu sesión ha terminado** | Entra en otra pestaña, vuelve a esta y pulsa **Reintentar** |
-| **Lo has cambiado en otra ventana** | Lo tenías abierto dos veces. Elige con cuál sigues; lo de la otra se pierde |
+| **Se ha cambiado en otra ventana** | Lo tienes abierto dos veces, o lo está cambiando [otra persona](people.md). Elige con cuál sigues; lo de la otra se pierde |
 
 Lo que cambias se queda en tu borrador. Si el formulario ya recibe respuestas, quien lo abre sigue viendo el de antes hasta que
 [lo vuelves a publicar](publishing.md#cambiarlo-después).

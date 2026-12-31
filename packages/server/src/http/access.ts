@@ -1,3 +1,4 @@
+import type { Role } from '@kforms/api'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { Database } from '../database.ts'
 import { findMembership, type Membership } from '../forms.ts'
@@ -8,9 +9,9 @@ declare module 'fastify' {
     /**
      * Who can use the route. The ones of the API have to say it. A respondent is anybody, and it is known who if it has signed
      * in. The ones after it have to sign in: a creator can create forms, a viewer can see the submissions of the form of the
-     * address, that is called `slug`, and its owner also changes it.
+     * address, that is called `slug`, an editor also changes it, and its owner also removes it and decides who else can enter.
      */
-    access?: 'public' | 'respondent' | 'signed-in' | 'creator' | 'viewer' | 'owner'
+    access?: 'public' | 'respondent' | 'signed-in' | 'creator' | Role
   }
   interface FastifyRequest {
     /** Who asks. Only in the routes that look at it. */
@@ -31,6 +32,9 @@ export function cookiesOf(publicUrl: string) {
     options: { path: '/', httpOnly: true, secure: isSecure, sameSite: 'lax' } as const,
   }
 }
+
+/** From less to more. */
+const roles: Role[] = ['viewer', 'editor', 'owner']
 
 /** Who asks. A route that uses it without needing it is a mistake of the program. */
 export function personOf({ signedIn, routeOptions }: FastifyRequest): Person {
@@ -71,7 +75,7 @@ export function checkAccess(app: FastifyInstance, { database, publicUrl, refuse 
     const { slug } = request.params as { slug: string }
     request.membership = await findMembership(database, slug, request.signedIn.id)
     // The same if it does not exist: who cannot see it does not know which ones there are.
-    if (!request.membership || (access === 'owner' && request.membership.role !== 'owner'))
+    if (!request.membership || roles.indexOf(request.membership.role) < roles.indexOf(access))
       return refuse(reply, 403, 'not_shared')
   })
 }

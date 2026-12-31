@@ -14,7 +14,7 @@ interface Options {
   keepsSubmissions: boolean
 }
 
-/** What is removed for ever, and who has done it. Only for the owner of the form. */
+/** What is removed for ever, and who has done it. Only the owner of the form does it. */
 export const removalRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
   { database, keepsSubmissions },
@@ -31,7 +31,7 @@ export const removalRoutes: FastifyPluginCallbackTypebox<Options> = (
 
   app.get(
     '/api/manage/forms/:slug/removals',
-    { config: { access: 'owner' }, schema: { params, response: { 200: RemovalList, ...refused } } },
+    { config: { access: 'editor' }, schema: { params, response: { 200: RemovalList, ...refused } } },
     (request) => removalsOf(formOf(request)),
   )
 

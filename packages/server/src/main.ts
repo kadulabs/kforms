@@ -13,6 +13,7 @@ import { forgetRemoved } from './invitees.ts'
 import { finishOverdue } from './attempts.ts'
 import { startSending } from './outbox.ts'
 import { repeat } from './repeat.ts'
+import { forgetTold } from './sharing.ts'
 import { emptyTrash } from './trash.ts'
 
 let config: Config
@@ -67,6 +68,10 @@ app.addHook(
 app.addHook(
   'onClose',
   repeat(() => forgetRemoved(database), onError),
+)
+app.addHook(
+  'onClose',
+  repeat(() => forgetTold(database), onError),
 )
 app.addHook(
   'onClose',

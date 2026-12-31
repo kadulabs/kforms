@@ -23,7 +23,7 @@ import { outlineOf } from './forms.ts'
 const params = Type.Object({ slug: Type.String() })
 const refused = { 401: ApiError, 403: ApiError }
 
-/** The results of a form that anybody can read, and what its owner decides about them. */
+/** The results of a form that anybody can read, and what is decided about them. */
 export const publicResultRoutes: FastifyPluginCallbackTypebox<{ database: Database; timeZone: string }> = (
   app,
   { database, timeZone },
@@ -80,7 +80,7 @@ export const publicResultRoutes: FastifyPluginCallbackTypebox<{ database: Databa
   app.get(
     '/api/manage/forms/:slug/public-results/new',
     {
-      config: { access: 'owner' },
+      config: { access: 'editor' },
       schema: { params, response: { 200: ResultsToPublish, 409: ApiError, ...refused } },
     },
     async (request, reply) => {
@@ -106,7 +106,7 @@ export const publicResultRoutes: FastifyPluginCallbackTypebox<{ database: Databa
   app.put(
     '/api/manage/forms/:slug/public-results',
     {
-      config: { access: 'owner' },
+      config: { access: 'editor' },
       schema: {
         params,
         body: ChosenResults,
@@ -126,7 +126,7 @@ export const publicResultRoutes: FastifyPluginCallbackTypebox<{ database: Databa
   app.patch(
     '/api/manage/forms/:slug/public-results',
     {
-      config: { access: 'owner' },
+      config: { access: 'editor' },
       schema: {
         params,
         body: Type.Object({ isRetired: Type.Boolean() }),

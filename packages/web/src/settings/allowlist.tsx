@@ -8,6 +8,7 @@ import { type Notice, NoticeLine } from '../manage/notice-line.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import type { OpenedSettings } from '../routes.tsx'
+import { simplified } from '../simplified.ts'
 
 const text = messages.settings.allowlist
 /** The ones that are seen without asking for the rest, and the ones that can be added at once. */
@@ -15,7 +16,6 @@ const firstOnes = 10
 const mostAtOnce = 2000
 
 const nameOf = ({ name, email }: Allowed) => name ?? email!
-const simplified = (value: string) => value.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
 const isGroup = ({ email }: Allowed) => email === undefined
 
 /** Who can answer the form, if it is not for everybody. */
@@ -92,7 +92,7 @@ export function Allowlist() {
             </div>
             <button type="button" className="link-button member__last" onClick={() => void remove(one)}>
               {messages.members.remove}
-              <span className="visually-hidden">{messages.members.who(nameOf(one))}</span>
+              <span className="visually-hidden">{messages.members.whom(nameOf(one))}</span>
             </button>
           </li>
         ))}

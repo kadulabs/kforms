@@ -1,7 +1,7 @@
 # El resumen de las respuestas
 
 En **Respuestas**, pulsa **Resumen**. Está lo que dicen todas juntas, pregunta por pregunta y en el orden del formulario. No hay que preparar nada, y lo ve
-cualquiera que [pueda ver las respuestas](submissions.md#compartirlas).
+cualquiera que [pueda ver las respuestas](people.md).
 
 ![El resumen de una encuesta: la media de cada valoración, cuántas personas están de acuerdo con cada frase y en qué orden mejorarían cada cosa](../images/summary.png)
 

@@ -112,9 +112,11 @@ Kadu Forms usan ese mismo registro.
 | `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo, si admite una respuesta por persona, si se puede cambiar lo enviado, cuántos minutos hay para responder, y qué pasa al terminar |
 | `form_addresses` | La dirección de cada formulario, la corta y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
-| `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
-| `form_invitations` | Correos con los que se ha compartido un formulario, y con los que nadie ha entrado todavía |
-| `mailings` | Lo que quien creó un formulario escribe a quienes invita: asunto, mensaje, y si es un recordatorio |
+| `form_members` | De quién es cada formulario, quién más lo puede editar y quién ver sus respuestas |
+| `form_invitations` | Lo mismo, para los correos con los que nadie ha entrado todavía |
+| `form_groups` | Lo mismo, para todas las personas de un grupo |
+| `access_emails` | A quién hay que decirle por correo que puede entrar en un formulario, y a quién se le ha dicho en el último día |
+| `mailings` | Lo que se escribe a quienes se invita a un formulario: quién, el asunto, el mensaje, y si es un recordatorio |
 | `invitees` | A quién se ha invitado, el código de su enlace, si ha respondido, sin la fecha ni cuál es su respuesta, si no quiere más correos, y cuándo hay que enviarle el siguiente |
 | `form_allowlist` | La lista de cada formulario limitado: correos y nombres de grupos |
 | `submissions` | Versión del formulario, número público, respuestas, inicio, envío y último cambio, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo |
@@ -151,7 +153,8 @@ Una petición que cambia algo tiene que venir de una página de la propia instal
 **Quién hace qué.** Keycloak responde a «¿quién es?». Kadu Forms responde a «¿qué puede hacer?»: los permisos sobre los formularios y las
 respuestas están en su propia base de datos.
 
-**Quién ve las respuestas (RF-ADM-06).** Quien creó el formulario, y las personas que añade por su correo. Sólo vale un correo que Keycloak dé por
+**Quién entra en un formulario (RF-ADM-06 y RF-DIS-31).** Quien lo creó, y las personas y los grupos que añade, para editarlo o para ver sus respuestas. La vista `form_access` reúne lo que puede hacer cada
+persona por todos los caminos, y vale el que más le deja: es lo único que miran las consultas ([D49](decisions.md)). A una persona se la añade por su correo, y sólo vale un correo que Keycloak dé por
 comprobado: si no, bastaría con escribir el de otra persona en la propia cuenta.
 
 **Quién puede crear formularios (RF-ADM-05).** Una opción dice el grupo cuyos miembros pueden crearlos. El grupo llega del inicio de sesión
@@ -163,7 +166,7 @@ Kadu Forms sólo habla OpenID Connect. Conectar el directorio de una universidad
 
 ## Editar un formulario
 
-1. El navegador pide el borrador, que sólo puede leer quien creó el formulario.
+1. El navegador pide el borrador, que sólo puede leer quien puede editar el formulario.
 2. Cada cambio es una función de `core` que recibe un formulario y devuelve otro. Se guardan los dos, y con eso se deshace y se rehace. Lo que
    se escribe seguido en un campo es un solo cambio.
 3. Un segundo después del último cambio, el navegador envía el formulario entero, con la revisión de la que partía.
@@ -381,7 +384,7 @@ La búsqueda, el orden y la página van en la dirección, detrás de `?`, que es
 2. Si sale, el siguiente a esa persona sobre ese formulario espera un cuarto de hora. Lo que llega mientras tanto va junto.
 3. Si no sale, la hora que se escribió es la del siguiente intento: un minuto, dos, cuatro, hasta un día.
 
-Las copias a quien responde siguen el mismo camino, de una en una y sin esperar el cuarto de hora. Si en cuatro días no ha salido, una copia ya no se
+Las copias a quien responde, y el correo a quien se añade a un formulario, siguen el mismo camino, de una en una y sin esperar el cuarto de hora. Si en cuatro días no ha salido, ya no se
 intenta más. Un fallo en los avisos no detiene las copias, ni al revés.
 
 **Las invitaciones** se buscan cada cinco segundos, y salen también de una en una. Mientras el formulario está cerrado, esperan. Hay dos clases de fallo:
@@ -399,7 +402,7 @@ fallo, y no la dirección de la persona.
 
 - Cada ruta declara lo que recibe y lo que devuelve. Fastify rechaza cualquier otra cosa y
   [quita de la respuesta lo que no se ha declarado](https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/).
-- Cada ruta declara quién puede usarla: cualquiera, quien puede responder el formulario, quien ha entrado, quien puede ver sus respuestas o quien lo creó. Si a una le falta, el
+- Cada ruta declara quién puede usarla: cualquiera, quien puede responder el formulario, quien ha entrado, quien puede ver sus respuestas, quien lo puede editar o quien lo creó. Si a una le falta, el
   servidor no arranca.
 - La descripción OpenAPI sale de los mismos esquemas. De momento la API es interna y puede cambiar sin aviso.
 

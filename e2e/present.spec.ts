@@ -147,7 +147,7 @@ test('who sees the submissions of a form can also present it', async ({ page, br
   const slug = await publish(page, aSurvey())
   await answer(page, slug, { comes: { option: 'yes' } })
   const added = await page.request.post(`/api/manage/forms/${slug}/members`, {
-    data: { email: 'marcos@example.org' },
+    data: { email: 'marcos@example.org', role: 'viewer' },
     headers: origin(page),
   })
   expect(added.ok()).toBe(true)

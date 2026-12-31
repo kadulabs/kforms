@@ -27,7 +27,7 @@ Si está [en varios idiomas](editor.md#traducirlo-a-otros-idiomas), con esa dire
 añade al final `?lang=en`. Si a un idioma le falta algo, la página de publicar te lo dice, pero puedes publicar igual.
 
 En la misma página, a la derecha, pone quién va a poder responder, si el formulario sale en la página de inicio y si se avisa a alguien por correo
-de cada respuesta. Lo primero se cambia en [Ajustes](settings.md), y los avisos, en [Personas](submissions.md#recibir-un-aviso-cuando-lleguen).
+de cada respuesta. Lo primero se cambia en [Ajustes](settings.md), y los avisos, en [Personas](people.md#recibir-un-aviso-cuando-lleguen-respuestas).
 
 ## Cambiarlo después
 

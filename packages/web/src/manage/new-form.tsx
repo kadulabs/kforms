@@ -25,7 +25,7 @@ export function NewForm() {
   const { mayCreateForms } = usePerson()
   const { forms, templates } = useLoaderData<Beginnings>()
   if (!mayCreateForms) return <MayNotCreate />
-  const own = forms.filter(({ isOwn }) => isOwn)
+  const own = forms.filter(({ role }) => role !== 'viewer')
   return (
     <main className="page page--list">
       <title>{`${text.title} · ${institution}`}</title>

@@ -189,7 +189,7 @@ describe('who is invited', () => {
 
 describe('what cannot be done', () => {
   test('only its owner invites, and sees who it has invited', async () => {
-    await ask('POST', '/api/manage/forms/fair/members', { email: marcos.email })
+    await ask('POST', '/api/manage/forms/fair/members', { email: marcos.email, role: 'viewer' })
     for (const [method, url] of [
       ['GET', address],
       ['POST', address],

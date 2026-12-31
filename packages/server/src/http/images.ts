@@ -40,7 +40,7 @@ export const imageRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databa
     },
     async (request, reply) => {
       const { id, mayCreateForms } = personOf(request)
-      if (!mayCreateForms && !(await hasForms(database, id, { onlyOwn: true })))
+      if (!mayCreateForms && !(await hasForms(database, id, 'editor')))
         return reply.code(403).send({ error: 'may_not_create' })
       const content = request.body
       const file = Buffer.isBuffer(content) ? readImage(content) : undefined

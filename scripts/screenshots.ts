@@ -200,13 +200,7 @@ async function ofWhoManages(page: Page) {
   await take(page, 'summary', 682)
   await ofPublicResults(page)
 
-  await page.goto('/manage/material-audiovisual/members')
-  await page.getByLabel('Añadir a alguien por su correo').fill('marcos@example.org')
-  await page.getByRole('button', { name: 'Añadir' }).click()
-  await page.getByText('Aún no ha entrado').waitFor()
-  await page.goto('/manage/material-audiovisual/members')
-  await page.getByRole('checkbox').first().click()
-  await take(page, 'members', 400)
+  await ofMembers(page)
 
   await shorten()
   await ofShare(page)
@@ -419,18 +413,44 @@ async function ofInvitations(page: Page) {
 
   await database.query(
     `with mailing as (
-      insert into mailings (form_id, subject, message, is_reminder)
-      select form_id, '', '', false from form_addresses where slug = 'practicas-laboratorio' returning id, form_id)
-    insert into invitees (form_id, email, code, mailing_id, send_at, invited_at, reminded_at, has_answered, has_opted_out, failure)
+      insert into mailings (form_id, subject, message, is_reminder, sent_by)
+      select form_id, '', '', false, user_id from form_addresses join form_members using (form_id)
+      where slug = 'practicas-laboratorio' and role = 'owner' returning id, form_id, sent_by)
+    insert into invitees (form_id, email, code, mailing_id, send_at, invited_at, reminded_at, has_answered, has_opted_out, failure, added_by)
     select form_id, email, email, id, null, case when nth <> 5 then now() - interval '6 days' end,
       case when nth % 3 = 1 then now() - interval '2 days 3 hours' end, nth % 3 <> 1 and nth <> 5, nth = 7,
-      case when nth = 5 then 'unknown' end
+      case when nth = 5 then 'unknown' end, sent_by
     from mailing, unnest($1::text[]) with ordinality as asked (email, nth)`,
     [students.toSorted()],
   )
   await page.goto(`${address}/invitations`)
   await page.getByText('Esa dirección no existe').waitFor()
   await take(page, 'invitations', 620)
+}
+
+/** Somebody of each kind: who has entered, a group, and who has not entered yet. */
+async function ofMembers(page: Page) {
+  await database.query(
+    `insert into users (subject, name, email, is_email_verified, groups)
+    select 'person-' || nth, case nth when 1 then 'Nuria Casal' else 'Persona ' || nth end,
+      case nth when 1 then 'nuria' else 'person-' || nth end || '@example.org', true,
+      case when nth > 1 then array['Servicio de Audiovisuales'] else '{}' end
+    from generate_series(1, 15) as nth`,
+  )
+  await page.goto('/manage/material-audiovisual/members')
+  for (const [who, role] of [
+    ['nuria@example.org', 'editor'],
+    ['Servicio de Audiovisuales', 'viewer'],
+    ['marcos@example.org', 'viewer'],
+  ] as const) {
+    await page.getByLabel('Añadir a una persona o a un grupo').fill(who)
+    await page.getByRole('combobox', { name: 'Qué podrá hacer' }).selectOption(role)
+    await page.getByRole('button', { name: 'Añadir' }).click()
+    await page.getByRole('group', { name: /pued|podrá/ }).waitFor()
+  }
+  await page.goto('/manage/material-audiovisual/members')
+  await page.getByRole('checkbox').first().click()
+  await take(page, 'members', 470)
 }
 
 /** Three that were removed on different days. */

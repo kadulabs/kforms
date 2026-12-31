@@ -18,11 +18,11 @@ test('who is chosen receives an email with each submission, that leads to it', a
   await expect(page.getByText('Nadie recibe avisos por correo.')).toBeVisible()
   await page.getByRole('link', { name: 'Elegir a quién' }).click()
 
-  const own = page.getByRole('checkbox', { name: 'Avisar por correo a Inés Robledo' })
+  const own = page.getByRole('checkbox', { name: 'Avisar por correo a ti' })
   await expect(own).not.toBeChecked()
   await own.click()
   await expect(own).toBeChecked()
-  await page.getByLabel('Añadir a alguien por su correo').fill('nuria@example.org')
+  await page.getByLabel('Añadir a una persona o a un grupo').fill('nuria@example.org')
   await page.getByRole('button', { name: 'Añadir' }).click()
   await expect(page.getByText('Podrás avisarle cuando entre')).toBeVisible()
   await expectAccessible(page)

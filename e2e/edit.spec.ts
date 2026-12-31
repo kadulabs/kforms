@@ -222,7 +222,7 @@ test.describe('in a computer', () => {
 
     await pick(page, 'Uno').click()
     await page.getByLabel('Pregunta', { exact: true }).fill('De esta')
-    const alert = page.getByRole('alert').filter({ hasText: 'Lo has cambiado en otra ventana' })
+    const alert = page.getByRole('alert').filter({ hasText: 'Se ha cambiado en otra ventana' })
     await expect(alert).toBeVisible()
     await expectAccessible(page)
     await alert.getByRole('button', { name: 'Con lo de la otra ventana' }).click()

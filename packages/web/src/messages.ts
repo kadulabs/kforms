@@ -99,7 +99,23 @@ export const messages = {
     create: 'Crear formulario',
     untitled: 'Formulario sin título',
     own: 'Tuyo',
-    of: (owner: string) => `De ${owner}`,
+    of: 'De ',
+    can: { editor: 'Puedes editar', viewer: 'Sólo puedes ver' },
+    kinds: {
+      label: 'Qué formularios ver',
+      all: 'Todos',
+      owner: 'Míos',
+      editor: 'Puedo editar',
+      viewer: 'Sólo puedo ver',
+      forms: (total: number) => (total === 1 ? ' formulario' : ' formularios'),
+    },
+    search: 'Buscar un formulario',
+    found: (total: number) => (total === 1 ? '1 formulario' : `${total.toLocaleString('es-ES')} formularios`),
+    none: {
+      title: 'No hay ninguno',
+      detail: (search: string) => `Ningún formulario tiene «${search}» en su título ni en su dirección.`,
+      see: 'Ver todos',
+    },
     seeSubmissions: 'Ver respuestas',
     submissionsOf: (title: string) => `Ver respuestas de ${title}`,
     open: 'Abrir',
@@ -336,6 +352,11 @@ export const messages = {
   },
   removal: {
     remove: 'Eliminar',
+    onlyOwner: {
+      is: 'Este formulario es de ',
+      can: ', que es quien puede eliminarlo y eliminar respuestas.',
+      write: (owner: string) => `Escribir a ${owner}`,
+    },
     askOne: (number: string) => `¿Eliminar la respuesta ${number}?`,
     removedOne: 'Se ha eliminado la respuesta',
     isFinalOne: 'No se puede recuperar',
@@ -402,29 +423,88 @@ export const messages = {
     },
   },
   members: {
-    title: 'Quién puede ver las respuestas',
-    detail: 'Las ven y las descargan. No pueden cambiar el formulario ni añadir a nadie.',
+    title: 'Personas',
+    detail: {
+      owner: 'Quién trabaja contigo en este formulario. Entran con su cuenta, desde «Mis formularios».',
+      others: 'Quién trabaja en este formulario.',
+    },
+    who: 'Quién puede entrar',
+    roles: {
+      given: { viewer: 'Ver las respuestas', editor: 'Editar y ver las respuestas' },
+      seen: { viewer: 'Ve las respuestas', editor: 'Edita y ve las respuestas' },
+      can: { viewer: 'ver las respuestas', editor: 'editar el formulario y ver las respuestas' },
+      of: (who: string) => `Qué puede hacer ${who}`,
+      ofNew: 'Qué podrá hacer',
+      yours: 'Es tuyo',
+      theirs: 'Es suyo',
+    },
+    explained: {
+      editor: ['Quien edita', ' cambia el formulario y sus ajustes, lo publica y lo comparte. '],
+      viewer: ['Quien ve las respuestas', ' también las descarga.'],
+    },
     notices:
-      'Marca a quién avisar por correo cuando lleguen respuestas. Será un correo cada cuarto de hora, como mucho, con un enlace y sin lo que han respondido.',
+      'Los avisos por correo dicen que han llegado respuestas, con un enlace y sin lo que ponen. Llega uno cada cuarto de hora, como mucho.',
     noEmail:
       'No se puede avisar por correo de las respuestas nuevas: falta un servidor de correo, que pone quien administra Kadu Forms.',
     notify: 'Avisar por correo',
     notifyWhen: 'Podrás avisarle cuando entre',
     notChecked: { you: 'Falta comprobar tu correo', other: 'Falta comprobar su correo' },
-    owner: 'Lo creaste tú',
+    group: (people: number) =>
+      people === 0
+        ? 'Grupo. Aún no ha entrado nadie'
+        : `Grupo de la universidad, ${people === 1 ? '1 persona' : `${people.toLocaleString('es-ES')} personas`}`,
     invited: 'Aún no ha entrado',
     remove: 'Quitar',
-    who: (who: string) => ` a ${who}`,
-    email: 'Añadir a alguien por su correo',
+    whom: (who: string) => ` a ${who}`,
+    you: ' a ti',
+    new: {
+      label: 'Añadir a una persona o a un grupo',
+      help: 'El correo de una persona, o el nombre de un grupo de la universidad.',
+      told: 'A las personas les llegará un correo con el enlace.',
+      notTold: 'No les llegará ningún aviso: díselo tú.',
+      missing: 'Escribe el correo de una persona, o el nombre de un grupo.',
+      tooMany: 'Hoy ya has añadido a muchas personas. Sigue mañana, o añade un grupo.',
+    },
     add: 'Añadir',
     notAnEmail: 'Escribe un correo completo, como nombre@example.org.',
+    isYours: 'El formulario ya es tuyo.',
     alreadyThere: (who: string) => `${who} ya está en la lista.`,
-    added: (who: string) => `${who} ya puede ver las respuestas. No le llega ningún aviso: díselo tú.`,
-    invitedNow: (who: string) =>
-      `${who} podrá ver las respuestas cuando entre con ese correo. No le llega ningún aviso: díselo tú.`,
-    removed: (who: string) => `${who} ya no puede ver las respuestas.`,
+    added: (who: string, can: string, isTold: boolean) =>
+      `${who} ya puede ${can}. ${isTold ? 'Le llegará un correo con el enlace.' : 'No le llega ningún aviso: díselo tú.'}`,
+    invitedNow: (who: string, can: string, isTold: boolean) =>
+      `${who} podrá ${can} cuando entre con ese correo. ${isTold ? 'Le llegará uno con el enlace.' : 'No le llega ningún aviso: díselo tú.'}`,
+    addedGroup: (group: string, can: string) =>
+      `Quienes están en «${group}» ya pueden ${can}. No les llega ningún aviso: díselo tú.`,
+    unknownGroup: (group: string) =>
+      `Todavía no ha entrado nadie de un grupo que se llame «${group}». Si es una persona, quítalo y escribe su correo.`,
+    changed: (who: string, can: string) => `${who} ahora puede ${can}.`,
+    removed: (who: string) => `${who} ya no puede entrar en el formulario.`,
+    removedGroup: (group: string) => `Quienes están en «${group}» ya no pueden entrar en el formulario.`,
+    stillIn: (who: string, groups: string[]) =>
+      `${who} ya no está en la lista, pero sigue entrando por ${list.format(groups)}.`,
     undo: 'Deshacer',
     failed: 'No se ha podido guardar el cambio. Comprueba tu conexión y vuelve a intentarlo.',
+    owner: {
+      title: 'De quién es',
+      yours: 'Es tuyo. Sólo tú puedes eliminarlo, eliminar respuestas y decidir quién entra aquí.',
+      is: 'Es de ',
+      theirs: ', que es quien puede eliminarlo, eliminar respuestas y decidir quién entra aquí.',
+      write: ['Si necesitas algo de eso, ', 'escríbele', '.'],
+    },
+    leave: {
+      action: 'Dejar este formulario',
+      detail: 'Saldrá de tu lista. Para volver, te tendrán que añadir otra vez.',
+      ask: (title: string) => `¿Dejar «${title}»?`,
+      what: {
+        editor: 'Ya no podrás editarlo ni ver sus respuestas.',
+        viewer: 'Ya no podrás ver sus respuestas.',
+      },
+      confirm: 'Dejarlo',
+      done: (title: string) => `Has dejado «${title}».`,
+      stillIn: (title: string, groups: string[]) =>
+        `Ya no estás en la lista de «${title}», pero sigues entrando por ${list.format(groups)}.`,
+      byGroup: (groups: string[]) => `Entras por ${list.format(groups)}.`,
+    },
   },
   preview: {
     title: 'Vista previa',
@@ -866,7 +946,7 @@ export const messages = {
     toCorrectDetail: 'Pulsa cada una para ir a su sitio.',
     meanwhile: (version: number) => `Mientras, sigue publicada la versión ${version}.`,
     changedElsewhere:
-      'No se ha publicado: lo has cambiado en otra ventana. Aquí tienes cómo está ahora. Míralo y vuelve a pulsar.',
+      'No se ha publicado: se ha cambiado en otra ventana. Aquí tienes cómo está ahora. Míralo y vuelve a pulsar.',
     failed: 'No se ha podido publicar. Comprueba tu conexión y vuelve a intentarlo.',
     done: {
       title: (version: number) => `Publicada la versión ${version}`,
@@ -1304,8 +1384,9 @@ export const messages = {
       signIn: 'Entrar en otra pestaña',
     },
     conflict: {
-      title: (when: string) => `Lo has cambiado en otra ventana ${when}.`,
-      detail: 'Lo que has cambiado en esta desde entonces no se ha guardado. Elige con qué sigues.',
+      title: (when: string) => `Se ha cambiado en otra ventana ${when}.`,
+      detail:
+        'Puede ser tuya, o de otra persona que lo edita. Lo que has cambiado en esta desde entonces no se ha guardado. Elige con qué sigues.',
       takeTheirs: 'Con lo de la otra ventana',
       keepMine: 'Con lo de esta',
     },

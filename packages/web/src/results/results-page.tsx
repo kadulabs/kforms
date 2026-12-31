@@ -23,7 +23,8 @@ export interface OpenedResults {
 /** What all the submissions of a form say together. */
 export function ResultsPage() {
   const institution = useInstitution()
-  const { title, slug, isOwn } = useManagedForm()
+  const { title, slug, role } = useManagedForm()
+  const mayPublish = role !== 'viewer'
   const {
     results: { total, form, questions },
     state,
@@ -52,13 +53,13 @@ export function ResultsPage() {
               <Icon name="present" />
               {messages.present.present}
             </Link>
-            {isOwn && !isPublished && <PublishResults isEnough={isEnough} />}
+            {mayPublish && !isPublished && <PublishResults isEnough={isEnough} />}
             <button type="button" className="button" onClick={() => print()}>
               <Icon name="print" />
               {text.print}
             </button>
           </div>
-          {isOwn && !isPublished && !isEnough && (
+          {mayPublish && !isPublished && !isEnough && (
             <p className="page__text" id="few">
               {messages.publicResults.few}
             </p>

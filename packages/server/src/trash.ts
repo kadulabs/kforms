@@ -96,6 +96,8 @@ const belongings = [
   'mailings',
   'form_members',
   'form_invitations',
+  'form_groups',
+  'access_emails',
   'form_allowlist',
   'removals',
   'public_results',

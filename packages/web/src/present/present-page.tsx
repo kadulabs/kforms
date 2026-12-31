@@ -180,10 +180,10 @@ function useLeaveTo(slug: string): string {
 }
 
 /** Nothing if it is closed. The short address is made the first time that somebody who can presents it. */
-function useWhere({ slug, short, isOwn, state }: ManagedForm): Where | undefined {
+function useWhere({ slug, short, role, state }: ManagedForm): Where | undefined {
   const [made, setMade] = useState(short)
   const isClosed = state === 'closed'
-  const hasToMake = isOwn && !made && !isClosed
+  const hasToMake = role !== 'viewer' && !made && !isClosed
   const asked = useRef(false)
   useEffect(() => {
     if (!hasToMake || asked.current) return

@@ -70,7 +70,7 @@ describe('the forms of a person', () => {
         isLimited: false,
         allowed: 0,
         submissions: 0,
-        isOwn: true,
+        role: 'owner',
         owner: 'Marcos Vidal',
         languages: ['es'],
         closedMessageIn: {},
@@ -85,8 +85,14 @@ describe('the forms of a person', () => {
     await answer()
     await answer()
     expect(await formsOf(marcos)).toMatchObject([
-      { slug: 'survey', submissions: 2, isOwn: false, owner: 'Inés Robledo' },
-      { slug: 'run', submissions: 0, isOwn: true },
+      {
+        slug: 'survey',
+        submissions: 2,
+        role: 'viewer',
+        owner: 'Inés Robledo',
+        ownerEmail: 'ines@example.org',
+      },
+      { slug: 'run', submissions: 0, role: 'owner' },
     ])
     const [{ lastSubmissionAt }] = await formsOf(ines)
     expect(Date.now() - Date.parse(lastSubmissionAt)).toBeLessThan(60_000)

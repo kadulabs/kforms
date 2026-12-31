@@ -162,12 +162,12 @@ describe('to publish the results', () => {
     expect((await read()).status).toBe(404)
   })
 
-  test('only who has created it does it, and who can see the submissions knows it', async () => {
+  test('only who can change it does it, and who can see the submissions knows it', async () => {
     await answer('daily', 6)
     await keepPerson(database, marcos)
     const asMarcos = { account: marcos }
     expect((await ask('GET', asMarcos)).status).toBe(403)
-    await share(database, formId, marcos.email)
+    await share(database, formId, marcos.email, { role: 'viewer', by: owner, isTold: false })
     expect(await ask('GET', asMarcos)).toEqual({ status: 200, body: {} })
     await publish()
     expect((await ask('GET', asMarcos)).body.state).toMatchObject({ total: 6 })

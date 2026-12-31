@@ -169,7 +169,7 @@ describe('the list', () => {
   })
 
   test('only who has created the form sees it and changes it', async () => {
-    await ask('POST', '/members', { email: marcos.email })
+    await ask('POST', '/members', { email: marcos.email, role: 'viewer' })
     expect((await ask('GET', '/allowlist', undefined, marcos)).status).toBe(403)
     expect((await ask('POST', '/allowlist', { group: 'Química' }, marcos)).status).toBe(403)
     expect((await ask('DELETE', `/allowlist/${randomUUID()}`, undefined, marcos)).status).toBe(403)

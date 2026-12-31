@@ -79,7 +79,7 @@ describe('to create a form', () => {
         isLimited: false,
         allowed: 0,
         submissions: 0,
-        isOwn: true,
+        role: 'owner',
         owner: 'Inés Robledo',
         languages: ['es'],
         closedMessageIn: {},
@@ -165,7 +165,7 @@ describe('to keep the draft', () => {
   test('only who created it, and also to read it', async () => {
     await publish('trip')
     await keepPerson(database, marcos)
-    await ask('POST', `${forms}/trip/members`, { email: 'marcos@example.org' })
+    await ask('POST', `${forms}/trip/members`, { email: 'marcos@example.org', role: 'viewer' })
     const refused = { status: 403, body: { error: 'not_shared' } }
     expect((await ask('GET', `${forms}/trip`, undefined, marcos)).status).toBe(200)
     expect(await ask('GET', `${forms}/trip/draft`, undefined, marcos)).toEqual(refused)
@@ -176,7 +176,7 @@ describe('to keep the draft', () => {
   test('nobody knows about a draft until it is published, also if it is shared', async () => {
     await create('Encuesta')
     await keepPerson(database, marcos)
-    await ask('POST', `${forms}/encuesta/members`, { email: 'marcos@example.org' })
+    await ask('POST', `${forms}/encuesta/members`, { email: 'marcos@example.org', role: 'viewer' })
     expect((await ask('GET', forms, undefined, marcos)).body).toEqual({ forms: [], trashed: 0 })
     expect((await ask('GET', `${forms}/encuesta`, undefined, marcos)).status).toBe(403)
     await publish('encuesta')

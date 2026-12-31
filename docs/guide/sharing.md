@@ -1,7 +1,7 @@
 # Compartir un formulario
 
 Cómo llevarlo a quien tiene que responderlo: con su dirección, con un código QR, por correo, en papel, con un enlace que ya trae algo respondido o dentro de otra web. Y a quien quiera hacer uno igual, [como plantilla](#como-plantilla). Está todo en la pestaña **Compartir**, que
-sólo ve quien creó el formulario.
+sólo ve quien [puede editar](people.md) el formulario.
 
 ![La página Compartir: arriba, la dirección, la dirección corta y el código QR; debajo, un enlace con una pregunta ya respondida, las invitaciones por correo, la hoja en blanco, el código para otra web, el modo presentación y el enlace de plantilla](../images/share.png)
 

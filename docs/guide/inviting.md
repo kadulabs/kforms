@@ -1,7 +1,7 @@
 # Invitar por correo
 
 Escribe a quien quieras que responda, mira cuántas personas lo han hecho y recuérdaselo a las demás. Cada una recibe su propio enlace. Está en la pestaña **Compartir**, en **Invitar por
-correo**, y sólo lo puede hacer quien creó el formulario.
+correo**, y lo puede hacer quien [puede editar](people.md) el formulario.
 
 Hace falta que el formulario esté [publicado](publishing.md) y abierto, o con una [fecha de apertura](settings.md#abrir-y-cerrar-en-una-fecha). Si pone que falta un servidor de correo, pídeselo a
 quien administra Kadu Forms.

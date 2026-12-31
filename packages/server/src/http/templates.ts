@@ -17,7 +17,7 @@ export const templateRoutes: FastifyPluginCallbackTypebox<{ database: Database }
   app.put(
     '/api/manage/forms/:slug/template',
     {
-      config: { access: 'owner' },
+      config: { access: 'editor' },
       schema: { params, response: { 200: TemplateLink, 409: ApiError, ...refused } },
     },
     async (request, reply) => {
@@ -28,7 +28,7 @@ export const templateRoutes: FastifyPluginCallbackTypebox<{ database: Database }
 
   app.delete(
     '/api/manage/forms/:slug/template',
-    { config: { access: 'owner' }, schema: { params, response: { 200: TemplateLink, ...refused } } },
+    { config: { access: 'editor' }, schema: { params, response: { 200: TemplateLink, ...refused } } },
     async (request) => {
       await cancelTemplateLink(database, formOf(request))
       return {}

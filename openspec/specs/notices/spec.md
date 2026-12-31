@@ -8,7 +8,7 @@ A quién se avisa por correo de que ha llegado una respuesta, qué dice ese corr
 
 ### Requirement: Elegir a quién se avisa
 
-Quien creó un formulario debe (MUST) poder elegir a quién se avisa por correo de cada respuesta, entre las personas que pueden verlas y han entrado alguna vez.
+Quien entra en un formulario debe (MUST) poder elegir si se le avisa por correo de cada respuesta. Quien lo creó debe (MUST) poder elegirlo también para las demás personas que han entrado alguna vez.
 Al principio no se debe (MUST NOT) avisar a nadie.
 
 #### Scenario: A sí mismo y a otra persona
@@ -31,8 +31,8 @@ Al principio no se debe (MUST NOT) avisar a nadie.
 
 #### Scenario: Quien sólo puede ver las respuestas
 
-- **WHEN** una persona con la que se ha compartido intenta cambiar un aviso
-- **THEN** el servidor no lo acepta
+- **WHEN** una persona con la que se ha compartido abre «Personas»
+- **THEN** puede cambiar su aviso, y no ve los de las demás
 
 #### Scenario: Sin servidor de correo
 
@@ -42,8 +42,7 @@ Al principio no se debe (MUST NOT) avisar a nadie.
 
 ### Requirement: Qué dice el correo
 
-El correo debe (MUST) decir el título del formulario, cuántas respuestas han llegado y quién lo decidió, y llevar a ellas. No debe (MUST NOT) contener nada de lo
-que se ha respondido.
+El correo debe (MUST) decir el título del formulario y cuántas respuestas han llegado, llevar a ellas, y decir dónde se deja de recibir. No debe (MUST NOT) contener nada de lo que se ha respondido.
 
 #### Scenario: Una respuesta
 

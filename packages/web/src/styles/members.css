@@ -1,9 +1,5 @@
-/* Who can see the submissions of a form. */
+/* Who can enter in a form. */
 
-.page--narrow {
-  max-inline-size: calc(44rem + var(--gutter) * 2);
-  padding-block-start: 0.625rem;
-}
 .page__text {
   margin-block: 0.125rem 0.5rem;
   color: var(--text-soft);
@@ -83,6 +79,82 @@
     grid-column: 1 / -1;
     justify-self: start;
     margin-block-start: 0.25rem;
+  }
+}
+
+/* The list, and at its side the ways to let in many people at once. */
+.team {
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+}
+.team > * {
+  min-inline-size: 0;
+}
+@media (min-width: 60em) {
+  .team {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  }
+}
+
+/* Who, what can be done, whether an email is received and the button to take out. */
+.members--team {
+  grid-template-columns: minmax(0, 1fr) 13.5rem auto auto;
+}
+.members--team .member__name {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.members--team .member__name .icon {
+  color: var(--text-soft);
+}
+.members--team .member__mail {
+  overflow-wrap: anywhere;
+}
+.members--team .member__note {
+  font-size: var(--size-small);
+  text-wrap: balance;
+}
+.members--team p.member__notice {
+  max-inline-size: 10rem;
+}
+.team__add .input:first-child {
+  flex: 1 1 12rem;
+}
+.team__add select.input {
+  flex: 0 1 13.5rem;
+}
+.team .list-note strong {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+@media (max-width: 59.99em) {
+  .members--team {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .members--team .member__can {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    margin-block-start: 0.25rem;
+  }
+  .members--team p.member__can {
+    margin-block-start: 0;
+  }
+  .members--team .member__notice {
+    grid-row: 3;
+    max-inline-size: none;
+  }
+  .members--team .member__notice:empty {
+    display: none;
+  }
+  .team__add {
+    flex-wrap: wrap;
+  }
+  .team__add .input:first-child,
+  .team__add select.input {
+    flex: 1 1 100%;
   }
 }
 

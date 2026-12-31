@@ -5,6 +5,7 @@ import { downloadAddress, removeSubmissions, statusOf, trashForm } from '../api.
 import { described, Property } from '../edit/fields.tsx'
 import { Confirm } from '../manage/confirm.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
+import { mailTo } from '../manage/members.tsx'
 import { type Notice, sayNext } from '../manage/notice-line.tsx'
 import { trashedNotice } from '../manage/trash.tsx'
 import { messages } from '../messages.ts'
@@ -22,7 +23,7 @@ interface Props {
 
 /** What cannot be undone goes at the end, apart from what is chosen. */
 export function Removal({ onDone }: Props) {
-  const { state } = useManagedForm()
+  const { state, role } = useManagedForm()
   const { removals } = useLoaderData<OpenedSettings>().removed
   return (
     <section className="block block--removal" aria-labelledby="remove">
@@ -30,11 +31,39 @@ export function Removal({ onDone }: Props) {
         {text.remove}
       </h3>
       <div className="removals">
-        {state !== 'draft' && <Submissions onDone={onDone} />}
-        <Form />
+        {role === 'owner' ? (
+          <>
+            {state !== 'draft' && <Submissions onDone={onDone} />}
+            <Form />
+          </>
+        ) : (
+          <OnlyOwner />
+        )}
       </div>
       {removals.length > 0 && <Before removals={removals} />}
     </section>
+  )
+}
+
+/** Who can change the form does not remove it. */
+function OnlyOwner() {
+  const { title, owner, ownerEmail } = useManagedForm()
+  const { is, can, write } = text.onlyOwner
+  return (
+    <div className="removal">
+      <div className="removal__what">
+        <p>
+          {is}
+          <strong>{owner}</strong>
+          {can}
+        </p>
+      </div>
+      {ownerEmail && (
+        <a className="button" href={mailTo(ownerEmail, title)}>
+          {write(owner)}
+        </a>
+      )}
+    </div>
   )
 }
 

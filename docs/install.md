@@ -117,7 +117,7 @@ estando arriba en todos.
 
 ### El correo
 
-Kadu Forms avisa por correo de las respuestas nuevas y envía a quien responde una copia de la suya, si el formulario lo pide. También envía las invitaciones de quien
+Kadu Forms avisa por correo de las respuestas nuevas y envía a quien responde una copia de la suya, si el formulario lo pide. También se lo dice a la persona con la que se [comparte un formulario](guide/people.md), y envía las invitaciones de quien
 crea un formulario, y sus recordatorios. Keycloak envía el enlace para
 recuperar la contraseña. Los dos usan el servidor de correo de la universidad:
 

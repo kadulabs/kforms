@@ -1,7 +1,7 @@
 # Los ajustes de un formulario
 
 En **Ajustes** decides quién puede responder un formulario, cuándo, qué pasa al terminar y si sale en la página de inicio. Al final de la página puedes [eliminar las
-respuestas](submissions.md#eliminarlas) o [el formulario](README.md#eliminar-un-formulario). Sólo los ve y los cambia quien lo creó.
+respuestas](submissions.md#eliminarlas) o [el formulario](README.md#eliminar-un-formulario). Los ve y los cambia quien [puede editarlo](people.md), menos eliminar, que es de quien lo creó.
 
 **Lo que cambias vale al momento, sin publicar otra vez.** Al copiar un formulario, o al descargar su definición, los ajustes no van: el nuevo empieza
 como cualquier otro.

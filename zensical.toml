@@ -18,6 +18,7 @@ nav = [
     { "Que aparezca sólo lo que toca" = "guide/branching.md" },
     { "Probar y publicar" = "guide/publishing.md" },
     { "Compartir" = "guide/sharing.md" },
+    { "Trabajar con otras personas" = "guide/people.md" },
     { "Invitar por correo" = "guide/inviting.md" },
     { "Imprimirlo en blanco" = "guide/printing.md" },
     { "Presentarlo en una clase" = "guide/presenting.md" },
