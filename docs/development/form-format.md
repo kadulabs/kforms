@@ -66,6 +66,8 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `responsible` | Formulario | La unidad que lo gestiona. Se puede omitir |
 | `audience` | Formulario | A quién va dirigido. Se puede omitir |
 | `contact` | Formulario | Dónde preguntar: un correo, un teléfono… Se puede omitir |
+| `numbered` | Formulario | Con `true`, quien responde ve el número de cada pregunta delante de su texto. Se puede omitir |
+| `hideSteps` | Formulario | Con `true`, quien responde no ve qué páginas hay, sólo cuántas preguntas. Se puede omitir |
 | `shuffle` | Bloque | Con `true`, cada persona ve sus preguntas en un orden distinto. Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
 | `id` | Páginas, bloques, preguntas y opciones | Su identificador |

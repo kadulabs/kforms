@@ -1,4 +1,4 @@
-import { type Block, findPart, type Question, questionsOf } from '@kforms/core'
+import { type Block, findPart, type Question, questionsOf, withNumber } from '@kforms/core'
 import { QuestionField } from '../fill/question.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
@@ -107,13 +107,15 @@ function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
 function QuestionPart({ question, isLast }: { question: Question; isLast: boolean }) {
   const { state, addQuestion } = useEditor()
   const { id, type } = question
+  const { form } = state
   const isSelected = state.selected === id
+  const named = withNames(question)
   const name = nameOf({ kind: 'question', part: question })
   const classes = ['slot', isSelected && 'slot--chosen', untitled(question.label) && 'slot--untitled']
   return (
     <div className={classes.filter(Boolean).join(' ')}>
       <QuestionField
-        question={withNames(question)}
+        question={form.numbered ? withNumber(named, questionsOf(form.pages).indexOf(question) + 1) : named}
         value={undefined}
         problem={undefined}
         isSample
@@ -121,7 +123,7 @@ function QuestionPart({ question, isLast }: { question: Question; isLast: boolea
         onLeave={() => undefined}
       />
       <Pick id={id} name={`${name}. ${text.types[type].name}`} />
-      {isSelected && <ItemBar found={findPart(state.form, id)!} />}
+      {isSelected && <ItemBar found={findPart(form, id)!} />}
       {!isLast && (
         <AddMenu
           className="insert"
