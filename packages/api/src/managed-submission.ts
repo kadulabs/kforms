@@ -1,5 +1,5 @@
-import { Form } from '@kforms/core'
 import { Type, type Static } from 'typebox'
+import { WrittenForm } from './written-form.ts'
 
 /** What they can be put in order by, besides the questions. No question has a capital letter in its identifier. */
 export const byDate = 'submittedAt'
@@ -91,7 +91,7 @@ export const ManagedSubmission = Type.Object({
   isTimeOver,
   person,
   language,
-  form: Form,
+  form: WrittenForm,
   answers: Type.Record(Type.String(), Type.Unknown()),
   place: Type.Optional(
     Type.Object(

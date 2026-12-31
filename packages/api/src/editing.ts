@@ -1,5 +1,6 @@
-import { Form } from '@kforms/core'
+import type { Form } from '@kforms/core'
 import { Type, type Static } from 'typebox'
+import { WrittenForm } from './written-form.ts'
 
 /** It is read with `core`, that says everything that is wrong. */
 const Definition = Type.Unsafe<Form>(Type.Unknown({ description: 'A form, that can be half done' }))
@@ -19,7 +20,7 @@ export const Version = Type.Object({
 })
 export type Version = Static<typeof Version>
 
-export const PublishedDraft = Type.Object({ ...Version.properties, form: Form })
+export const PublishedDraft = Type.Object({ ...Version.properties, form: WrittenForm })
 export type PublishedDraft = Static<typeof PublishedDraft>
 
 /** Somebody that has changed a part of a draft. */
@@ -38,7 +39,7 @@ export type DraftAuthor = Static<typeof DraftAuthor>
 /** What who edits it is writing, and what it had said when it was published, if it has been. */
 export const Draft = Type.Object({
   id: Type.String({ description: 'It does not change, and the address can' }),
-  form: Form,
+  form: WrittenForm,
   revision: Type.Integer(),
   savedAt: Type.String({ format: 'date-time' }),
   published: Type.Optional(PublishedDraft),

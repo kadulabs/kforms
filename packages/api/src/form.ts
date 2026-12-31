@@ -1,5 +1,6 @@
-import { Form, languagePattern, Outline } from '@kforms/core'
+import { languagePattern, Outline } from '@kforms/core'
 import { Type, type Static } from 'typebox'
+import { WrittenForm } from './written-form.ts'
 
 /** What the owner of a form says apart from it, in the other languages that it has. What is not here is not translated. */
 export const MessageIn = Type.Record(
@@ -40,7 +41,7 @@ export type Term = Static<typeof Term>
 export const PublishedForm = Type.Object({
   slug: Type.String(),
   version: Type.Integer(),
-  form: Form,
+  form: WrittenForm,
   closesAt: Type.Optional(Term.properties.closesAt),
   respondent: Type.Optional(Respondent),
 })

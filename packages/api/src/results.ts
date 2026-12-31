@@ -1,5 +1,6 @@
-import { Form, Summary } from '@kforms/core'
+import { Summary } from '@kforms/core'
 import { Type, type Static } from 'typebox'
+import { WrittenForm } from './written-form.ts'
 
 const Written = Type.Object({
   number: Type.String({ description: 'The one of its submission' }),
@@ -32,7 +33,7 @@ export const Results = Type.Object({
   usualSeconds: Type.Optional(
     Type.Number({ description: 'How long half of the people take, or less. Not with only one' }),
   ),
-  form: Type.Optional(Form),
+  form: Type.Optional(WrittenForm),
   questions: Type.Array(QuestionResults, {
     description: 'The ones of the last version, and then the ones that are gone, if somebody answered them',
   }),

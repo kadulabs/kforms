@@ -581,3 +581,13 @@ Quien abre un enlace con respuestas debe (MUST) encontrarlas puestas, saber cuá
 - **GIVEN** un enlace con una opción que se ha quitado del formulario
 - **WHEN** alguien lo abre
 - **THEN** la pregunta está sin responder, y el resto de lo que traía el enlace, puesto
+
+### Requirement: Nadie espera por ser el primero
+
+La primera vez que se pide un formulario después de arrancar el servidor no debe (MUST NOT) tardar mucho más que las siguientes.
+
+#### Scenario: Recién actualizado
+
+- **GIVEN** un servidor que acaba de arrancar
+- **WHEN** alguien abre un formulario de cualquier tamaño
+- **THEN** el servidor lo manda en menos de 200 ms
