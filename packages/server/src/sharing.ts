@@ -47,20 +47,20 @@ export async function share(database: Database, formId: string, email: string): 
     )
 }
 
-/** By its identifier in the list. Who created it always stays. */
+/** By its identifier in the list, also if it has entered since the list was read. Who created it always stays. */
 export async function stopSharing(database: Database, formId: string, id: string): Promise<void> {
-  await database.query(`delete from form_members where form_id = $1 and user_id = $2 and role = 'viewer'`, [
-    formId,
-    id,
-  ])
+  await database.query(
+    `delete from form_members where form_id = $1 and $2 in (user_id, invitation_id) and role = 'viewer'`,
+    [formId, id],
+  )
   await database.query('delete from form_invitations where form_id = $1 and id = $2', [formId, id])
 }
 
 /** What was waiting for somebody that has just entered, with an address that has been checked. */
 export async function acceptInvitations(database: Database, userId: string, email: string): Promise<void> {
   await database.query(
-    `with accepted as (delete from form_invitations where email = lower($2) returning form_id)
-    insert into form_members (form_id, user_id, role) select form_id, $1, 'viewer' from accepted
+    `with accepted as (delete from form_invitations where email = lower($2) returning id, form_id)
+    insert into form_members (form_id, user_id, role, invitation_id) select form_id, $1, 'viewer', id from accepted
     on conflict do nothing`,
     [userId, email],
   )

@@ -122,6 +122,13 @@ describe('to stop sharing them', () => {
     expect(await canSee(marcos)).toBe(false)
   })
 
+  test('also with who has entered since the list was read', async () => {
+    const { members: list } = (await add('marcos@example.org')).json() as MemberList
+    expect(await canSee(marcos)).toBe(true)
+    expect(roles((await ask('DELETE', `${members}/${list[1]!.id}`)).json())).toHaveLength(1)
+    expect(await canSee(marcos)).toBe(false)
+  })
+
   test('only in its own form', async () => {
     await publishForm(database, 'other', form, await keepPerson(database, marcos))
     const { members: list } = (await add('marcos@example.org')).json() as MemberList
