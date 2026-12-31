@@ -283,3 +283,8 @@
     min-block-size: var(--control);
   }
 }
+
+/* What has just happened with the link of the template, where it was. */
+.sharing__part > .notice {
+  margin: 0;
+}

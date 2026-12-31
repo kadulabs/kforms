@@ -1,4 +1,4 @@
-import { randomInt } from 'node:crypto'
+import { newCode } from './codes.ts'
 import { type Database, inTransaction } from './database.ts'
 import { isAllowed } from './allowlist.ts'
 
@@ -53,11 +53,6 @@ const state = `case when has_answered and not ${isAnonymous} then 'answered' whe
 /** It could receive a reminder. Whether it has answered is apart. */
 const isAwaited = `(removed_at is null and not has_opted_out and failure is null and send_at is null
   and greatest(invited_at, reminded_at) <= now() - ${rest})`
-
-const alphabet = '23456789BCDFGHJKMNPQRSTVWXYZ'
-/** `8KQ4-TM2P-XW3D`: it cannot be guessed. */
-const newCode = () => Array.from({ length: 3 }, partOfCode).join('-')
-const partOfCode = () => Array.from({ length: 4 }, () => alphabet[randomInt(alphabet.length)]).join('')
 
 export interface Mailing {
   subject: string

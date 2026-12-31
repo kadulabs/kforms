@@ -14,13 +14,16 @@ export const Version = Type.Object({
 })
 export type Version = Static<typeof Version>
 
+export const PublishedDraft = Type.Object({ ...Version.properties, form: Form })
+export type PublishedDraft = Static<typeof PublishedDraft>
+
 /** What its owner is writing, and what it had said when it was published, if it has been. */
 export const Draft = Type.Object({
   id: Type.String({ description: 'It does not change, and the address can' }),
   form: Form,
   revision: Type.Integer(),
   savedAt: Type.String({ format: 'date-time' }),
-  published: Type.Optional(Type.Object({ ...Version.properties, form: Form })),
+  published: Type.Optional(PublishedDraft),
 })
 export type Draft = Static<typeof Draft>
 

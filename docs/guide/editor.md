@@ -28,6 +28,8 @@ plantilla**. Se crea un borrador tuyo, y puedes cambiar, quitar o añadir lo que
 
 > La de **Cuestionario con consentimiento informado** explica el estudio y pide permiso antes de preguntar nada. Es un punto de partida: antes de usarla, comprueba con el comité de ética de tu universidad qué tiene que decir en tu caso.
 
+Si lo que quieres es un formulario como el de otra persona de tu universidad, pídele que lo [comparta como plantilla](sharing.md#como-plantilla).
+
 ## Cómo es el editor
 
 ![El editor: las partes a la izquierda, la página en el centro y las propiedades de la pregunta elegida a la derecha](../images/editor.png)

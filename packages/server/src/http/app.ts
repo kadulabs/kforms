@@ -24,6 +24,7 @@ import { publicResultRoutes } from './public-results.ts'
 import { removalRoutes } from './removals.ts'
 import { resultRoutes } from './results.ts'
 import { sessionRoutes } from './session.ts'
+import { templateRoutes } from './templates.ts'
 import { trashRoutes } from './trash.ts'
 
 export interface AppOptions {
@@ -63,9 +64,11 @@ const isApi = (path: string) => /^\/api(\/|\?|$)/.test(path)
 /** Nobody writes it in the browser: it is a part of a page. */
 const isFile = (path: string) => /^\/(assets|brand)\//.test(path)
 
-/** What is written of an address. Who has the identifier of an attempt, of a file or of an invitation, can use it. */
+/** What is written of an address. Who has the identifier of an attempt, of a file, of an invitation or of a template, can use it. */
 const pathOf = (url: string) =>
-  url.replace(/\?.*/s, '').replace(/^(\/api\/(attempts|files|invitations))\/[^/]+/, '$1/-')
+  url
+    .replace(/\?.*/s, '')
+    .replace(/^(\/api\/(attempts|files|invitations|templates)|\/template)\/[^/]+/, '$1/-')
 
 /** The page of a form to go inside one of another web. It never has anybody's account: see `embedded-pages.tsx` in `web`. */
 const isEmbedded = (path: string) => path.startsWith('/embed/')
@@ -180,6 +183,7 @@ export function buildApp({
   app.register(removalRoutes, { database, keepsSubmissions })
   app.register(resultRoutes, { database })
   app.register(publicResultRoutes, { database, timeZone })
+  app.register(templateRoutes, { database })
   app.register(trashRoutes, { database, keepsSubmissions })
   app.register(editingRoutes, { database, attachments })
   app.register(fileRoutes, { database, attachments, limit: limits.files })

@@ -1,5 +1,4 @@
-import type { Draft, InvitationTable, ManagedForm } from '@kforms/api'
-import type { Form } from '@kforms/core'
+import type { Draft, InvitationTable, ManagedForm, PublishedDraft } from '@kforms/api'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router'
 import { createShort } from '../api.ts'
@@ -14,6 +13,7 @@ import { PrefilledLink } from './prefilled-link.tsx'
 import { qrOf } from './qr.ts'
 import { QrCode } from './qr-code.tsx'
 import { addressOf } from './share-address.tsx'
+import { TemplateLink } from './template-link.tsx'
 
 const text = messages.share
 
@@ -34,7 +34,7 @@ export function SharePage() {
       {state === 'draft' || !published ? (
         <NotYet />
       ) : (
-        <Ways form={published.form} invitations={invitations} />
+        <Ways published={published} invitations={invitations} />
       )}
     </main>
   )
@@ -59,7 +59,13 @@ function NotYet() {
 }
 
 /** What is shared is what is published, and not what is being written. */
-function Ways({ form, invitations }: { form: Form; invitations: InvitationTable }) {
+interface WaysProps {
+  published: PublishedDraft
+  invitations: InvitationTable
+}
+
+function Ways({ published, invitations }: WaysProps) {
+  const { form } = published
   return (
     <>
       <WhoCanAnswer />
@@ -73,6 +79,7 @@ function Ways({ form, invitations }: { form: Form; invitations: InvitationTable 
         <div className="settings__side">
           <Embed title={form.title} />
           <Room />
+          <TemplateLink published={published} />
         </div>
       </div>
     </>

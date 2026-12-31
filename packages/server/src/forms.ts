@@ -101,6 +101,8 @@ export interface ManagedForm extends AnswerSettings, Term, Finish {
   slug: string
   /** Another one, with a few letters. Only if somebody has asked for it. */
   short: string | null
+  /** The code of the link with which others copy it, if there is one. */
+  template: string | null
   title: string
   /** Only its owner knows that there is a draft. */
   state: State
@@ -162,7 +164,7 @@ export async function listFormsOf(
   formId?: string,
 ): Promise<ManagedForm[]> {
   const { rows } = await database.query<ManagedForm>(
-    `select slug, short, coalesce(definition, draft) ->> 'title' as title, submissions, "lastSubmissionAt",
+    `select slug, short, template_code as template, coalesce(definition, draft) ->> 'title' as title, submissions, "lastSubmissionAt",
       ${state} as state, ${term}, ${finish},
       is_listed as "isListed", ${answerSettings},
       (select count(*)::integer from form_allowlist where form_allowlist.form_id = forms.id) as allowed,

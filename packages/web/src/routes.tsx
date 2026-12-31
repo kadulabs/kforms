@@ -27,6 +27,7 @@ import {
   getResults,
   getResultsToPublish,
   getSession,
+  getSharedTemplate,
   getOwnSubmission,
   getOwnSubmissions,
   getSubmission,
@@ -35,7 +36,7 @@ import {
   getWritten,
   statusOf,
 } from './api.ts'
-import { languagesOf, wordLanguageOf } from '@kforms/core'
+import { type Form, languagesOf, wordLanguageOf } from '@kforms/core'
 import { moveDraft, placeOf } from './fill/draft.ts'
 import {
   EmbeddedFormPage,
@@ -43,7 +44,7 @@ import {
   EmbeddedProblem,
   EmbeddedSentPage,
 } from './fill/embedded-pages.tsx'
-import { templateTrialAddress, type Trial, trialAddress } from './fill/filling.ts'
+import { sharedTrialAddress, templateTrialAddress, type Trial, trialAddress } from './fill/filling.ts'
 import type { ToRemind } from './invite/remind-page.tsx'
 import type { OpenedShare } from './share/share-page.tsx'
 import { ChangePage, formOf, FormPage, type Opened, TrialPage } from './fill/form-page.tsx'
@@ -63,6 +64,7 @@ import type { OpenedResults } from './results/results-page.tsx'
 import { Home } from './pages/home.tsx'
 import { loadResultWords } from './results/words/load.ts'
 import type { Template } from './templates/index.ts'
+import type { OpenedTemplate } from './templates/template-page.tsx'
 import { prepareLanguage, takeLanguage, wordLanguageIn } from './words/choice.ts'
 import { loadWords } from './words/load.ts'
 import { Loading, LoadError, NotFound, Problem } from './pages/problem.tsx'
@@ -180,9 +182,29 @@ async function openTemplate({ params }: LoaderFunctionArgs): Promise<Template> {
 
 async function openTemplateTrial(args: LoaderFunctionArgs): Promise<Trial> {
   const { name, form } = await openTemplate(args)
+  return toTry(form, templateTrialAddress(name))
+}
+
+/** It has no settings: nobody has decided yet who is going to answer it. */
+async function toTry(form: Form, address: string): Promise<Trial> {
   await prepareLanguage(form, { isTrial: true })
-  const finish = { isNamed: false, canChange: false, offersAnother: false }
-  return { address: templateTrialAddress(name), form, finish }
+  return { address, form, finish: { isNamed: false, canChange: false, offersAnother: false } }
+}
+
+/** If its link has been cancelled, the page says it. */
+async function openShared({ params, request }: LoaderFunctionArgs): Promise<OpenedTemplate> {
+  const code = params.code!
+  try {
+    return { code, shared: await getSharedTemplate(code, request) }
+  } catch (error) {
+    if (statusOf(error) !== 404) throw error
+    return { code }
+  }
+}
+
+async function openSharedTrial({ params, request }: LoaderFunctionArgs): Promise<Trial> {
+  const { form } = await getSharedTemplate(params.code!, request)
+  return toTry(form, sharedTrialAddress(params.code!))
 }
 
 async function openManagedForm(slug: string, request: Request) {
@@ -461,6 +483,11 @@ export const routes: RouteObject[] = [
                 ],
               },
               {
+                path: 'template/:code',
+                loader: openShared,
+                lazy: { Component: page('SharedTemplatePage') },
+              },
+              {
                 path: 'sent',
                 lazy: { ErrorBoundary: ownPage('OwnProblem') },
                 children: [
@@ -500,6 +527,17 @@ export const routes: RouteObject[] = [
           {
             path: 'manage/new/:template/form/sent',
             loader: openTemplateTrial,
+            Component: TrialSentPage,
+          },
+          {
+            path: 'template/:code/form',
+            loader: openSharedTrial,
+            shouldRevalidate: () => false,
+            Component: TrialPage,
+          },
+          {
+            path: 'template/:code/form/sent',
+            loader: openSharedTrial,
             Component: TrialSentPage,
           },
           // Also this one, inside the page where what is published is chosen.

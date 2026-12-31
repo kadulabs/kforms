@@ -1,7 +1,8 @@
-import { expect, test } from '@playwright/test'
+import { expect, type Page, test } from '@playwright/test'
+import { type Form, newForm, newQuestion } from '../packages/core/src/index.ts'
 import { templates } from '../packages/web/src/templates/index.ts'
 import { expectAccessible } from './accessible.ts'
-import { aTitle } from './new-form.ts'
+import { aTitle, createForm, origin } from './new-form.ts'
 import { openAs } from './sign-in.ts'
 
 test('a form that begins with a template', async ({ page }) => {
@@ -71,4 +72,77 @@ test('who may not create forms does not see the templates', async ({ page }) => 
   await openAs(page, 'marcos', '/manage/new/activity')
   await expect(page.getByRole('heading', { name: 'No puedes crear formularios' })).toBeVisible()
   await expect(page.locator('iframe')).toHaveCount(0)
+})
+
+/** The link to copy a form of Inés, that is published. */
+async function shareAsTemplate(page: Page) {
+  const form: Form = { ...newForm(aTitle()), responsible: 'Servicio de aulas', contact: 'aulas@example.org' }
+  form.pages[0]!.blocks[0]!.questions = [{ ...newQuestion('text'), id: 'room', label: 'Aula' }]
+  await openAs(page, 'ines', '/manage')
+  const slug = await createForm(page, form)
+  const versions = `/api/manage/forms/${slug}/versions`
+  await page.request.post(versions, { data: { revision: 1 }, headers: origin(page) })
+  await page.goto(`/manage/${slug}/share`)
+  const part = page.getByRole('region', { name: 'Como plantilla' })
+  await part.getByRole('button', { name: 'Crear el enlace' }).click()
+  const link = part.getByLabel('Enlace de la plantilla')
+  await expect(link).toBeFocused()
+  return { form, slug, part, address: await link.inputValue() }
+}
+
+test('to copy the form of somebody else, that shares it as a template', async ({ page }) => {
+  const { form, slug, address } = await shareAsTemplate(page)
+  await expectAccessible(page)
+
+  await page.goto(address)
+  await expect(page.getByText('Te la comparte Inés Robledo. Una pregunta, en una página.')).toBeVisible()
+  await expectAccessible(page)
+  const inside = page.frameLocator('iframe')
+  await inside.getByLabel('Aula').fill('B12')
+  await inside.getByRole('button', { name: 'Enviar' }).click()
+  await expect(inside.getByText('K7QM-2VXD')).toBeVisible()
+
+  const title = aTitle()
+  await page.getByLabel('Título de tu formulario').fill(title)
+  await page.getByRole('button', { name: 'Hacer mi copia' }).click()
+  await expect(page).toHaveURL(/\/edit$/)
+  const copy = new URL(page.url()).pathname.split('/')[2]
+  expect(copy).not.toBe(slug)
+  const { form: copied } = await (await page.request.get(`/api/manage/forms/${copy}/draft`)).json()
+  expect(copied).toEqual({ ...form, title, responsible: '[Tu unidad]', contact: '[tu correo]' })
+})
+
+test('who may not create forms sees it, and is told why it cannot be copied', async ({ page, browser }) => {
+  const { form, address } = await shareAsTemplate(page)
+  const other = await (await browser.newContext()).newPage()
+  // The link brings to the same page after signing in.
+  await openAs(other, 'marcos', address)
+  await expect(other).toHaveURL(address)
+  await expect(other.getByRole('heading', { level: 1 })).toHaveText(form.title)
+  await expect(other.getByText(/^Con tu cuenta no puedes crear formularios/)).toBeVisible()
+  await expect(other.getByRole('button', { name: 'Hacer mi copia' })).toHaveCount(0)
+  await expect(other.frameLocator('iframe').getByLabel('Aula')).toBeVisible()
+  await expectAccessible(other)
+  await other.context().close()
+})
+
+test('a link that is cancelled is never worth again', async ({ page }) => {
+  const { part, slug, address } = await shareAsTemplate(page)
+  await part.getByRole('button', { name: 'Anular el enlace' }).click()
+  const ask = page.getByRole('alertdialog', { name: '¿Anular el enlace de la plantilla?' })
+  await expect(ask.getByRole('button', { name: 'Cancelar' })).toBeFocused()
+  await expectAccessible(page)
+  await ask.getByRole('button', { name: 'Anular el enlace' }).click()
+  await expect(ask).toHaveCount(0)
+  await expect(part.getByRole('group', { name: /^El enlace ya no vale/ })).toBeFocused()
+  await part.getByRole('button', { name: 'Crear el enlace' }).click()
+  await expect(part.getByLabel('Enlace de la plantilla')).not.toHaveValue(address)
+
+  await page.goto(address)
+  await expect(page.getByRole('heading', { name: 'Este enlace ya no vale' })).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('link', { name: 'Ir a mis formularios' }).click()
+  await expect(page).toHaveURL('/manage')
+  await page.goto(`/manage/${slug}/share`)
+  await expect(part.getByRole('button', { name: 'Anular el enlace' })).toBeVisible()
 })
