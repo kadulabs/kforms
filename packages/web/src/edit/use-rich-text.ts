@@ -5,7 +5,12 @@ import { $isListItemNode, ListItemNode, ListNode, registerList } from '@lexical/
 import { registerRichText } from '@lexical/rich-text'
 import { $trimTextContentFromAnchor } from '@lexical/selection'
 import {
+  $createNodeSelection,
   $createParagraphNode,
+  $getNearestNodeFromDOMNode,
+  $onUpdate,
+  CLICK_COMMAND,
+  COMMAND_PRIORITY_CRITICAL,
   $createTextNode,
   $getSelection,
   $isElementNode,
@@ -26,6 +31,7 @@ import {
   TextNode,
 } from 'lexical'
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { $chosenFormula, $isFormulaNode, FormulaNode } from './formula-node.ts'
 import { $lookOf, $read, $write, styleOf, type Written } from './rich-nodes.ts'
 
 /** `long` can have several lines and lists; `line`, only one line; `option` is also pressed, so it has no links. */
@@ -41,15 +47,26 @@ interface Options {
   onEnter?: (() => void) | undefined
   /** Several lines, in a field where they do not fit. It says whether it knows what to do with them. */
   onPasteLines?: ((text: string) => boolean) | undefined
+  /** The formula that is chosen has to be changed. */
+  onFormula: () => void
 }
 
 /** A field that shows what is written in it as it will be seen. */
-export function useRichText({ kind, text, marks, most, onChange, onEnter, onPasteLines }: Options) {
+export function useRichText({
+  kind,
+  text,
+  marks,
+  most,
+  onChange,
+  onEnter,
+  onPasteLines,
+  onFormula,
+}: Options) {
   const field = useRef<HTMLDivElement>(null)
   const [editor] = useState(() =>
     createEditor({
       namespace: 'kforms',
-      nodes: [LinkNode, ListNode, ListItemNode],
+      nodes: [LinkNode, ListNode, ListItemNode, FormulaNode],
       onError(error) {
         throw error
       },
@@ -59,6 +76,7 @@ export function useRichText({ kind, text, marks, most, onChange, onEnter, onPast
   const last = useRef<Written>(undefined)
   const change = useEffectEvent(onChange)
   const enter = useEffectEvent(() => onEnter?.())
+  const openFormula = useEffectEvent(onFormula)
   const pasteLines = useEffectEvent((pasted: string) => onPasteLines?.(pasted) ?? false)
 
   // The page is the last thing that it has: with it, each change would measure the whole page, and there can be hundreds of fields.
@@ -68,6 +86,7 @@ export function useRichText({ kind, text, marks, most, onChange, onEnter, onPast
         registerRichText(editor),
         registerHistory(editor, createEmptyHistoryState(), 500),
         registerList(editor),
+        ...formulasArePressed(editor, openFormula),
         ...(kind === 'long' ? [] : keepInOneLine(editor, enter, pasteLines)),
         ...onlyWhatIsKept(editor, kind),
         keepShort(editor, most),
@@ -153,6 +172,40 @@ const $textsIn = (block: ElementNode): LexicalNode[] =>
     .getChildren()
     .flatMap((node) => ($isElementNode(node) && !(node instanceof LinkNode) ? $textsIn(node) : [node]))
 
+/** With the mouse, or with Enter once the arrows have arrived at one. */
+const formulasArePressed = (editor: LexicalEditor, onPress: () => void) => [
+  editor.registerCommand(
+    CLICK_COMMAND,
+    ({ target }) => {
+      const node = target instanceof Node ? $getNearestNodeFromDOMNode(target) : null
+      if (!$isFormulaNode(node)) return false
+      const chosen = $createNodeSelection()
+      chosen.add(node.getKey())
+      $setSelection(chosen)
+      $onUpdate(onPress)
+      return true
+    },
+    COMMAND_PRIORITY_HIGH,
+  ),
+  editor.registerCommand(
+    KEY_ENTER_COMMAND,
+    (event) => {
+      if (!$chosenFormula()) return false
+      event?.preventDefault()
+      onPress()
+      return true
+    },
+    COMMAND_PRIORITY_CRITICAL,
+  ),
+  editor.registerUpdateListener(({ editorState }) => {
+    const chosen = editorState.read($chosenFormula)?.getKey()
+    const root = editor.getRootElement()
+    for (const each of root?.querySelectorAll('.formula--chosen') ?? [])
+      each.classList.remove('formula--chosen')
+    if (chosen) editor.getElementByKey(chosen)?.classList.add('formula--chosen')
+  }),
+]
+
 /** What comes from another program can have many other things, that would be seen here and not in the form. */
 const onlyWhatIsKept = (editor: LexicalEditor, kind: RichKind) => [
   // A list inside another one goes on with it.
@@ -167,6 +220,10 @@ const onlyWhatIsKept = (editor: LexicalEditor, kind: RichKind) => [
     if (kind !== 'option' && linkOf(link.getURL()) === link.getURL()) return
     for (const each of link.getChildren()) link.insertBefore(each)
     link.remove()
+  }),
+  editor.registerNodeTransform(FormulaNode, (node) => {
+    const { ownLine, ...formula } = node.getFormula()
+    if (kind === 'option' && ownLine) node.replace(new FormulaNode(formula))
   }),
   editor.registerNodeTransform(TextNode, (node) => {
     const { ink, size, ...formats } = $lookOf(node)

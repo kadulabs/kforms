@@ -1,0 +1,134 @@
+/* A formula: as it is drawn in a text. The library that draws it only says what each part is. */
+
+@font-face {
+  font-family: 'Fira Math';
+  font-display: swap;
+  src: url('./fonts/fira-math.woff2') format('woff2');
+}
+
+math {
+  font-family: 'Fira Math', math;
+  font-weight: var(--weight-normal);
+  font-style: normal;
+  /* Firefox breaks the long ones in two lines, and Chrome does not. */
+  white-space: nowrap;
+}
+/* In the middle of a sentence. When it is wider than its place, only it moves sideways. */
+.formula {
+  position: relative;
+  display: inline-flex;
+  max-inline-size: 100%;
+  overflow: auto hidden;
+  overflow-wrap: normal;
+  padding-block: 0.125rem;
+  margin-block: -0.125rem;
+  scrollbar-width: thin;
+}
+/* Its small numbers are at 70 %: a little bigger, they can still be read. */
+.formula math {
+  font-size: 1.1em;
+}
+/* When it is the option, its fractions are of the size of the rest. */
+.option__name--rich > .formula:only-child math {
+  math-style: normal;
+}
+/* With the sign that follows it, that never goes alone to the next line. */
+.formula-end {
+  white-space: nowrap;
+}
+/* In its own line. The shadow of an edge says that there is more on that side, and goes when there is not. */
+.formula--line {
+  --shade: color-mix(in srgb, var(--text) 24%, transparent);
+
+  display: flex;
+  margin-block: 0.375rem;
+  background:
+    linear-gradient(90deg, var(--surface) 65%, transparent) -1px 50% / 0.75rem calc(100% + 2px) no-repeat
+      local,
+    linear-gradient(-90deg, var(--surface) 65%, transparent) calc(100% + 1px) 50% / 0.75rem calc(100% + 2px)
+      no-repeat local,
+    linear-gradient(90deg, var(--shade), transparent) 1px 50% / 0.375rem calc(100% - 4px) no-repeat scroll,
+    linear-gradient(-90deg, var(--shade), transparent) calc(100% - 1px) 50% / 0.375rem calc(100% - 4px)
+      no-repeat scroll;
+}
+.formula--line math {
+  font-size: 1.2em;
+}
+.formula__drawing {
+  flex: none;
+}
+.formula:focus-visible {
+  outline-offset: 1px;
+}
+@media print {
+  .formula {
+    overflow: visible;
+    background: none;
+  }
+}
+
+/* ---------------------------------------------------------------- What the browsers do not do by themselves */
+
+.tml-left {
+  text-align: start;
+  text-align: -webkit-left;
+}
+.tml-right {
+  text-align: end;
+  text-align: -webkit-right;
+}
+mtable.tml-jot > mtr > mtd {
+  padding-block: 0.7ex;
+}
+/* The line of \overline and \underline, that Chrome does not make longer. */
+@supports (not (-webkit-backdrop-filter: blur(1px))) and (not (-moz-appearance: none)) {
+  .tml-overline {
+    padding-block-start: 0.1em;
+    border-block-start: 0.065em solid;
+  }
+  .tml-underline {
+    padding-block-end: 0.1em;
+    border-block-end: 0.065em solid;
+  }
+  menclose {
+    position: relative;
+    display: inline-block;
+  }
+  .tml-cancel {
+    position: absolute;
+    inset: 0;
+    background: currentcolor;
+  }
+  .upstrike {
+    clip-path: polygon(0.05em 100%, 0 calc(100% - 0.05em), calc(100% - 0.05em) 0, 100% 0.05em);
+  }
+  .downstrike {
+    clip-path: polygon(0 0.05em, 0.05em 0, 100% calc(100% - 0.05em), calc(100% - 0.05em) 100%);
+  }
+}
+/* A sign over a letter: Safari puts it too high, and none of them leans it with the letter. */
+@supports (-webkit-backdrop-filter: blur(1px)) {
+  .wbk-acc {
+    transform: translateY(0.431em);
+  }
+  .wbk-sml-acc {
+    transform: translate(0.07em, 0.431em);
+  }
+  .wbk-med-acc {
+    transform: translate(0.14em, 0.431em);
+  }
+  .wbk-lrg-acc {
+    transform: translate(0.21em, 0.431em);
+  }
+}
+@supports (not (-webkit-backdrop-filter: blur(1px))) and (not (-moz-appearance: none)) {
+  .chr-sml {
+    transform: translateX(0.07em);
+  }
+  .chr-med {
+    transform: translateX(0.14em);
+  }
+  .chr-lrg {
+    transform: translateX(0.21em);
+  }
+}

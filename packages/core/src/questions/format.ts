@@ -19,6 +19,8 @@ const styles = {
   italic: yes,
   underline: yes,
   ink: Type.Optional(Type.Unsafe<Ink>(Type.String({ pattern: `^(${inks.join('|')})$` }))),
+  /** In LaTeX. It is seen instead of the text, that is how it is read aloud. */
+  math: Type.Optional(Type.String({ minLength: 1, maxLength: 1000 })),
 }
 const strict = { additionalProperties: false }
 /** Any other thing could be a program. */
@@ -30,6 +32,8 @@ export const Mark = Type.Object(
     ...styles,
     size: Type.Optional(Type.Unsafe<'small' | 'large'>(Type.String({ pattern: '^(small|large)$' }))),
     link: Type.Optional(Type.String({ maxLength: 2000, pattern: canBeLink.source })),
+    /** For a formula, that is then not in the middle of the sentence. */
+    ownLine: yes,
   },
   strict,
 )
@@ -69,8 +73,8 @@ export function tidyMarks(text: string, marks: readonly Mark[] = []): Mark[] {
   const tidy: Mark[] = []
   for (const { from, to, ...all } of marks.toSorted((one, other) => one.from - other.from)) {
     const last = tidy.at(-1)
-    const look: Look = Object.fromEntries(Object.entries(all).filter(([, value]) => value))
     const [start, end] = [Math.max(from, last?.to ?? 0), Math.min(to, text.length)]
+    const look = lookOf(all, text.slice(start, end))
     if (start >= end || Object.keys(look).length === 0) continue
     if (last?.to === start && isAlike(last, look)) last.to = end
     else tidy.push({ from: start, to: end, ...look })
@@ -78,7 +82,16 @@ export function tidyMarks(text: string, marks: readonly Mark[] = []): Mark[] {
   return tidy
 }
 
+/** A formula is seen in its own way, and it is always in one line. */
+function lookOf({ math, ownLine, ...look }: Look, text: string): Look {
+  if (math && !text.includes('\n')) return { math, ...(ownLine && { ownLine }) }
+  return Object.fromEntries(Object.entries(look).filter(([, value]) => value))
+}
+
+/** Two formulas are still two, even if they are the same one. */
 const isAlike = (one: Look, other: Look) =>
+  one.math === undefined &&
+  other.math === undefined &&
   one.bold === other.bold &&
   one.italic === other.italic &&
   one.underline === other.underline &&
@@ -116,7 +129,7 @@ function asWritten(text: string, start: number, marks: readonly Mark[]): Run[] {
 const address = /https?:\/\/[^\s<>"'«»“”()]*[^\s<>"'«»“”().,;:!?…]/g
 
 function withLinks(run: Run): Run[] {
-  if (run.link !== undefined) return [run]
+  if (run.link !== undefined || run.math !== undefined) return [run]
   const runs: Run[] = []
   let done = 0
   for (const { 0: link, index } of run.text.matchAll(address)) {

@@ -3,6 +3,7 @@ import { type CSSProperties, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { FormulaBox } from './formula-box.tsx'
 import { RichBar } from './rich-bar.tsx'
 import { type BoxName, LinkBox, ListBox, LookBox } from './rich-box.tsx'
 import type { Written } from './rich-nodes.ts'
@@ -30,7 +31,7 @@ interface FieldProps {
   'aria-describedby'?: string | undefined
 }
 
-const boxes = { look: LookBox, list: ListBox, link: LinkBox }
+const boxes = { look: LookBox, list: ListBox, link: LinkBox, formula: FormulaBox }
 
 /**
  * Where a text with its own look is written. While somebody writes in it, it has a bar with what can be done. In an option,
@@ -58,6 +59,7 @@ export function RichField(props: FieldProps) {
     onChange,
     onEnter,
     onPasteLines,
+    onFormula: () => setBox('formula'),
   })
   const tools = useLook(editor)
   const bar = useRef<HTMLDivElement>(null)

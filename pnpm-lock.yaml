@@ -261,6 +261,9 @@ catalogs:
     react-router:
       specifier: 8.5.5
       version: 8.5.5
+    temml:
+      specifier: 0.14.1
+      version: 0.14.1
     typebox:
       specifier: 1.4.13
       version: 1.4.13
@@ -404,6 +407,9 @@ importers:
       react-router:
         specifier: 'catalog:'
         version: 8.5.5(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      temml:
+        specifier: 'catalog:'
+        version: 0.14.1
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -1495,6 +1501,10 @@ packages:
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
+  temml@0.14.1:
+    resolution: {integrity: sha512-g4mi74qfAvLPLxI6QRnIIxOVhy3q7cZPMrXFWyh0JOVM47yYWpz5zd7n+Sk+aPDEue/t9rvSnxSW7KKvYPJHRg==}
+    engines: {node: '>=18.13.0'}
+
   thread-stream@4.2.1:
     resolution: {integrity: sha512-Stg6edJXC/6/xqGwSXwFokrUhChJ18amEjpKH89WrQQ0oVFDF+pUUcTpiwWhFUrE89Vf16FBOlwhaw+lescxMQ==}
     engines: {node: '>=20'}
@@ -2462,6 +2472,8 @@ snapshots:
   statuses@2.0.2: {}
 
   std-env@4.3.0: {}
+
+  temml@0.14.1: {}
 
   thread-stream@4.2.1:
     dependencies:

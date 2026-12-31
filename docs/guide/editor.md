@@ -111,6 +111,7 @@ Las descripciones, las preguntas, su ayuda y las opciones pueden llevar negrita,
 | La letra con una línea debajo | El color y el tamaño |
 | La lista | Con puntos o con números. En una pregunta y en una opción, que son una sola línea, no está |
 | La cadena | Un enlace a una web o a un correo. En una opción no está, porque se pulsa para elegirla |
+| La raíz con una x | Una [fórmula](#escribir-fórmulas) |
 
 - **En una opción,** los botones salen al pulsar el que hay al final de su campo.
 - **Para quitarlo todo de una vez,** selecciona el texto y elige **Quitar el formato**, donde los colores.
@@ -119,6 +120,23 @@ Las descripciones, las preguntas, su ayuda y las opciones pueden llevar negrita,
 
 El formato es para quien responde. En la tabla de respuestas, en las descargas, en los correos y al escucharlo en voz alta sólo está el texto, así que **no digas nada sólo con un color**: «las que están en rojo
 son obligatorias» no lo entiende quien no lo ve.
+
+## Escribir fórmulas
+
+Pulsa el botón de la raíz con una x, el último de los que salen al escribir. Se abre un cuadro que enseña cómo queda la fórmula mientras la haces:
+
+![El cuadro de una fórmula: arriba, cómo queda la de las ecuaciones de segundo grado; debajo, dónde se escribe, los botones con los símbolos, cómo se lee en voz alta y dónde va](../images/formula.png)
+
+- **Con los botones.** Cada uno pone un símbolo o una parte con huecos, que se ven como □. Escribe en el que está marcado y pulsa la tecla del tabulador para ir al siguiente. Si antes de pulsar un botón seleccionas algo,
+  va dentro: con «a + b» seleccionado, el de la fracción lo pone arriba.
+- **Escribiéndola,** si conoces LaTeX: `\frac{1}{2}`, `x^2`, `\sqrt{3}`… Al pasar por un botón con el ratón se ve lo que escribe. En castellano están `\sen`, `\tg`, `\arcsen`, `\arctg`, `\mcd` y `\mcm`.
+- **Dónde va.** En la frase, como «si *x* = 2, ¿cuánto vale…?», o en su propia línea, que es mejor para las que tienen fracciones o sumas con límites. En una opción va siempre en la frase.
+
+**Mira cómo se lee en voz alta.** Se propone solo, y es lo que oye quien no ve la fórmula. También es lo que sale donde no se puede dibujar: la tabla de respuestas, las descargas y los correos. Cámbialo si en clase se dice de otra manera.
+
+Dentro del texto, la fórmula es una sola pieza: púlsala para cambiarla, o llega hasta ella con las flechas y pulsa **Intro**. Con **Supr** se borra entera.
+
+Hay un formulario de ejemplo con varias, «Prueba de nivel de Matemáticas». Es una encuesta: todavía no se puede decir cuál es la respuesta buena.
 
 ## Poner imágenes
 

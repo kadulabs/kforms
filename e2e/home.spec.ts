@@ -18,6 +18,7 @@ test('the list leads to each form', async ({ page }) => {
     'Encuesta sobre las prácticas de laboratorio',
     'Inscripción en la carrera popular',
     'Préstamo de material audiovisual',
+    'Prueba de nivel de Matemáticas',
   ])
   await expect(page.getByText('Cámaras, sonido y proyección para una actividad.')).toBeVisible()
   await page.getByRole('link', { name: 'Préstamo de material audiovisual' }).click()

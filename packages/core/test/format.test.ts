@@ -55,6 +55,30 @@ describe('the marks of a text', () => {
     ])
   })
 
+  test('a formula is one piece, and what it covers is how it is read', () => {
+    const text = '¿Cuánto es 1 entre 2? Míralo en https://example.org'
+    const half = { from: 11, to: 20, math: String.raw`\frac{1}{2}` }
+    expect(tidyMarks(text, [{ ...half, bold: true, ownLine: false }])).toEqual([half])
+    expect(tidyMarks(text, [{ from: 0, to: 7, ownLine: true, italic: true }])).toEqual([
+      { from: 0, to: 7, italic: true },
+    ])
+    expect(runsOf(text, [{ ...half, ownLine: true }])).toEqual([
+      { text: '¿Cuánto es ' },
+      { text: '1 entre 2', math: half.math, ownLine: true },
+      { text: '? Míralo en ' },
+      { text: 'https://example.org', link: 'https://example.org' },
+    ])
+    // Even if they are the same one, they are two.
+    const twice = [
+      { from: 0, to: 1, math: 'x' },
+      { from: 1, to: 2, math: 'x' },
+    ]
+    expect(tidyMarks('xx', twice)).toEqual(twice)
+    expect(runsOf('https://example.org', [{ from: 0, to: 19, math: 'x' }])).toHaveLength(1)
+    // It cannot be cut in two.
+    expect(tidyMarks('uno\ndos', [{ from: 0, to: 7, math: 'x' }])).toEqual([])
+  })
+
   test('an address that is only written is a link, without the end of its sentence', () => {
     expect(runsOf('Lee https://example.org/bases?a=1.', [{ from: 0, to: 3, bold: true }])).toEqual([
       { text: 'Lee', bold: true },

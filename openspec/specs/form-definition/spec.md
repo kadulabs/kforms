@@ -292,3 +292,19 @@ deben (MUST) poder tener además partes de otro tamaño y enlaces. El texto no d
 - **GIVEN** un formulario publicado
 - **WHEN** quien edita pone en negrita una parte de una pregunta y va a publicar
 - **THEN** lee que ha cambiado el formato de esa pregunta, y no su texto
+
+### Requirement: Fórmulas en la definición
+
+Una parte de un texto que puede llevar formato debe (MUST) poder ser una fórmula, escrita en LaTeX. El texto de esa parte debe (MUST) ser cómo se lee, y es lo que sale donde no se puede dibujar.
+
+#### Scenario: La tabla de respuestas
+
+- **GIVEN** una opción que es la fórmula de «2 x más 1»
+- **WHEN** alguien la elige
+- **THEN** en la tabla de respuestas y en las descargas está «2 x más 1»
+
+#### Scenario: Está mal escrita en un fichero
+
+- **GIVEN** un fichero con una fórmula a la que le falta una llave
+- **WHEN** alguien lo carga
+- **THEN** se admite, y en el formulario se ve cómo se lee

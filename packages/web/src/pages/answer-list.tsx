@@ -4,6 +4,7 @@ import {
   answerLines,
   type Form,
   formatSize,
+  type Mark,
   type Page,
   type Question,
   questionsOf,
@@ -13,6 +14,7 @@ import {
 } from '@kforms/core'
 import { endsText } from '../fill/ends.ts'
 import { iconOf } from '../fill/files.tsx'
+import { RichText } from '../fill/rich-text.tsx'
 import { chosenIn, type Matrix } from '../fill/written.ts'
 import { messages } from '../messages.ts'
 import { Icon } from './parts.tsx'
@@ -53,7 +55,9 @@ export function AnswerList({ page, answers, filesAt, pending }: AnswerListProps)
         const answer = answers[question.id]
         return (
           <div key={question.id} className="answer">
-            <dt>{question.label}</dt>
+            <dt>
+              <OnlyFormulas text={question.label} marks={question.format?.label} />
+            </dt>
             {answer === undefined ? (
               <dd className="answer__none">{messages.unanswered}</dd>
             ) : question.type === 'matrix' ? (
@@ -67,7 +71,9 @@ export function AnswerList({ page, answers, filesAt, pending }: AnswerListProps)
             ) : (
               <>
                 {answerLines(question, answer).map((line) => (
-                  <dd key={line}>{line}</dd>
+                  <dd key={line}>
+                    <OnlyFormulas text={line} marks={optionThatSays(question, line)?.format?.label} />
+                  </dd>
                 ))}
                 <Ends question={question} />
               </>
@@ -78,6 +84,16 @@ export function AnswerList({ page, answers, filesAt, pending }: AnswerListProps)
     </dl>
   )
 }
+
+/** Here the text is as any other one, but a formula is not understood if it is not seen. */
+const OnlyFormulas = ({ text, marks }: { text: string; marks: Mark[] | undefined }) => (
+  <RichText text={text} marks={marks?.flatMap(({ from, to, math }) => (math ? [{ from, to, math }] : []))} />
+)
+
+const optionThatSays = (question: Question, line: string) =>
+  'options' in question && question.type !== 'matrix'
+    ? question.options.find(({ label }) => label === line)
+    : undefined
 
 interface FileListProps extends Pick<AnswerPagesProps, 'pending'> {
   files: SentFile[]

@@ -144,7 +144,7 @@ test.describe('in the editor', () => {
     // It is still where it was, to press another one.
     await expect(tool(page, 'Cursiva')).toBeFocused()
     await page.keyboard.press('End')
-    await expect(tool(page, 'Enlace')).toBeFocused()
+    await expect(tool(page, 'Fórmula')).toBeFocused()
     await page.keyboard.press('ArrowRight')
     await expect(tool(page, 'Negrita')).toBeFocused()
     await page.keyboard.press('Escape')
@@ -160,6 +160,7 @@ test.describe('in the editor', () => {
     await page.keyboard.press('Control+a')
     await page.keyboard.press('Alt+F10')
     await page.keyboard.press('End')
+    await page.keyboard.press('ArrowLeft')
     await page.keyboard.press('Enter')
     const colours = page.getByRole('dialog', { name: 'Color' })
     await expect(colours.getByRole('radio', { name: 'Normal' })).toBeFocused()

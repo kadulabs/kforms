@@ -280,3 +280,185 @@
 .format-item[aria-checked='true'] {
   font-weight: var(--weight-semibold);
 }
+
+/* ---------------------------------------------------------------- A formula, in the text */
+
+/* It is one piece: it is removed at once, and to press it opens its box. */
+.rich .formula {
+  overflow: visible;
+  margin: 0 0.0625rem;
+  padding-inline: 0.1875rem;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-line) 30%, transparent);
+  cursor: pointer;
+}
+.rich .formula--line {
+  overflow: auto hidden;
+  margin-block: 0.1875rem;
+  padding-block: 0.25rem;
+}
+.rich .formula--line math {
+  font-size: 1em;
+}
+.rich .formula:hover,
+.rich .formula--chosen {
+  box-shadow: inset 0 0 0 1.5px var(--accent-line);
+}
+.format__button[aria-disabled] {
+  background: none;
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------- The box of the formula */
+
+/* Beside the panel, over the form: what is being written is still in sight. What is behind is dimmed, because it waits. */
+.formula-box {
+  position: fixed;
+  inset: 5.5rem 18.5rem auto auto;
+  inline-size: min(27rem, 100vw - 1rem);
+  max-block-size: calc(100dvh - 6rem);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0 0 0.75rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  color: inherit;
+  box-shadow: 0 16px 32px -8px rgb(26 28 34 / 35%);
+}
+@media (min-width: 75em) {
+  .formula-box {
+    inset-inline-end: 20.5rem;
+  }
+}
+/* There the panel is under the form. */
+@media (max-width: 59.99em) {
+  .formula-box {
+    inset-inline: auto 0.5rem;
+  }
+}
+.formula-box::backdrop {
+  background: rgb(26 28 34 / 22%);
+}
+.formula-box > form {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.625rem var(--pad) 0;
+}
+.formula-box .options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* Always as high, so that the buttons under it do not move while it is written. */
+.formula-view {
+  display: grid;
+  align-items: safe center;
+  justify-items: safe center;
+  block-size: 5.75rem;
+  overflow: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--muted);
+  font-size: 1.25rem;
+}
+.formula-view p {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.formula-view .formula {
+  --surface: var(--muted);
+
+  max-inline-size: none;
+  overflow: visible;
+  background: none;
+}
+/* What it was before what is wrong. */
+.formula-view--old {
+  align-content: safe center;
+  gap: 0.25rem;
+  color: var(--text-soft);
+}
+.prop .formula-code.input {
+  --lines: 2;
+
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: var(--size-small);
+}
+/* What there is still to write. */
+.gap {
+  color: var(--accent-text);
+}
+
+/* The symbols, by groups. All the groups are as high as the one with more, so that nothing moves. */
+.keys {
+  display: grid;
+  gap: 0.25rem;
+}
+.keys__groups {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-block-end: 1px solid var(--line);
+}
+.keys__group {
+  min-block-size: 1.75rem;
+  margin-block-end: -1px;
+  padding-inline: 0.25rem;
+  border: 0;
+  border-block-end: 2px solid transparent;
+  background: none;
+  color: var(--text-soft);
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+.keys__group:hover {
+  color: var(--text);
+}
+.keys__group[aria-selected='true'] {
+  border-block-end-color: var(--accent-line);
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+/* Also the ones where only the arrows go. */
+:is(.keys__group, .key):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.keys__items {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: 2.125rem;
+  align-content: start;
+  min-block-size: 6.375rem;
+}
+.key {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+.key:hover {
+  background: var(--accent-soft);
+}
+/* The ones with several parts, that do not fit in the place of a letter. */
+.key--wide {
+  grid-column: span 2;
+  font-size: 0.875rem;
+}
+.key--small {
+  font-size: 0.75rem;
+}
+.key .gap {
+  opacity: 0.75;
+}

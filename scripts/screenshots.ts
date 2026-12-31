@@ -158,6 +158,7 @@ async function ofWhoManages(page: Page) {
 
   await ofVideos(page)
   await ofFormat(page)
+  await ofFormula(page)
 
   await page.goto('/manage/material-audiovisual/preview')
   await page.getByText('Móvil', { exact: true }).click()
@@ -192,6 +193,15 @@ async function ofFormat(page: Page) {
   await description.getByText('en PDF').click()
   await description.evaluate((field) => field.closest('.prop')!.scrollIntoView({ block: 'center' }))
   await take(page, 'format', 690)
+}
+
+/** With its box open, that is beside what is being written. */
+async function ofFormula(page: Page) {
+  await page.goto('/manage/prueba-nivel/edit')
+  await page.getByRole('button', { name: /^Las ecuaciones de segundo grado/ }).click()
+  await page.getByRole('textbox', { name: 'Pregunta', exact: true }).locator('.formula--line').click()
+  await page.getByRole('dialog').locator('.formula-view math').waitFor()
+  await take(page, 'formula', 690)
 }
 
 /** Then the form is again for anybody. */
