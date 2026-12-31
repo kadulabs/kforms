@@ -1,4 +1,5 @@
 export * from './answers.ts'
+export * from './compare-forms.ts'
 export * from './edit.ts'
 export { formatNumber } from './format.ts'
 export * from './form.ts'
@@ -12,3 +13,4 @@ export type { Mistake, MistakeCode, Problem, ProblemCode } from './questions/typ
 export { readForm } from './read-form.ts'
 export { reviewForm } from './review-form.ts'
 export { isSlug, slugFrom } from './slug.ts'
+export { writeForm } from './write-form.ts'

@@ -42,6 +42,7 @@ export type MistakeCode =
   | 'longer-than'
   | 'unknown-type'
   | 'repeated-id'
+  | 'no-pages'
   | 'no-text'
   | 'no-questions'
   | 'empty-page'

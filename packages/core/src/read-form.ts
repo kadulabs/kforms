@@ -61,6 +61,9 @@ function mistakesIn(schema: TSchema, value: unknown, start: string): Mistake[] {
         return [{ path, code: 'above-maximum', detail: `${error.params.limit}` }]
       case 'maxLength':
         return [{ path, code: 'longer-than', detail: `${error.params.limit}` }]
+      // The pages are the only list that cannot be empty, not even in a draft.
+      case 'minItems':
+        return [{ path, code: 'no-pages' }]
       case 'type':
         return [{ path, code: 'wrong-value', detail: `${error.params.type}` }]
       default:
