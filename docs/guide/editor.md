@@ -9,7 +9,7 @@ En **Mis formularios**, pulsa **Crear formulario**, escribe el título, elige el
 | Punto de partida | Qué tiene |
 |---|---|
 | En blanco | Una página, sin preguntas |
-| Una copia de otro formulario tuyo | Sus páginas y sus preguntas. Las respuestas no se copian |
+| Una copia de otro formulario tuyo | Sus páginas y sus preguntas. No se copian ni las respuestas ni los [ajustes](settings.md) |
 | Un fichero | Lo que dice una [definición que alguien ha descargado](publishing.md#guardar-la-definición-en-un-fichero) |
 
 Si no te aparece el botón, tu cuenta no tiene permiso para crear formularios. Pídeselo a quien se ocupa de Kadu Forms en tu universidad.

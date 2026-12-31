@@ -14,6 +14,7 @@ nav = [
     "guide/README.md",
     { "Crear y editar un formulario" = "guide/editor.md" },
     { "Probar y publicar" = "guide/publishing.md" },
+    { "Los ajustes" = "guide/settings.md" },
     { "Las respuestas" = "guide/submissions.md" },
   ] },
   { "Instalar" = [

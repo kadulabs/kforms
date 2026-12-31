@@ -2,9 +2,9 @@
 
 La única fuente de lo que tiene que hacer Kadu Forms. Los cambios citan los códigos.
 
-Esta página recoge los requisitos de la **primera etapa**: crear un formulario, compartirlo, responderlo y ver las respuestas. Los de
-las etapas siguientes se añadirán cuando se empiece cada una. Los códigos no cambian ni se vuelven a usar, y hay saltos entre ellos
-porque el resto todavía no está aquí.
+Esta página recoge los requisitos de la **primera etapa**, que es crear un formulario, compartirlo, responderlo y ver las respuestas; y los que ya se han
+empezado de la **segunda**, que es decidir quién responde, cuándo y cuántas veces. Los demás se añadirán cuando se empiece cada uno. Los códigos no cambian
+ni se vuelven a usar, y hay saltos entre ellos porque el resto todavía no está aquí.
 
 ## El recorrido
 
@@ -47,6 +47,9 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | Requisito | Qué | Prioridad |
 |---|---|---|
 | RF-CUM-02 | Responder sin tener cuenta, si el formulario lo permite: basta con la dirección | Imprescindible |
+| RF-CUM-03 | Elegir quién puede responder: cualquiera que tenga la dirección, o quien entre con su cuenta | Imprescindible |
+| RF-CUM-05 | Una sola respuesta por persona, si el formulario lo pide | Imprescindible |
+| RF-CUM-06 | Respuestas anónimas también cuando se entra con la cuenta: no se guarda quién responde, se le dice antes de empezar, y se puede seguir limitando a una por persona | Imprescindible |
 | RF-CUM-07 | Dejar de aceptar respuestas en cualquier momento, y volver a aceptarlas | Imprescindible |
 | RF-CUM-10 | Rellenar por pasos, con el progreso a la vista, y volver atrás sin perder nada | Imprescindible |
 | RF-CUM-11 | Lo respondido se guarda en el navegador, para seguir más tarde | Imprescindible |

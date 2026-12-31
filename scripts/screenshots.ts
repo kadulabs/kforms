@@ -75,6 +75,8 @@ async function prepare(page: Page) {
   const slug = await createForm(page, visit)
   await page.goto(`/manage/${slug}/publish`)
   await page.getByRole('main').getByRole('button', { name: 'Publicar' }).click()
+  await page.getByText('Publicada la versión 1').waitFor()
+  await page.goto(`/manage/${slug}/settings`)
   await page.getByRole('button', { name: 'Dejar de recibir respuestas' }).click()
   await page.getByRole('button', { name: 'Volver a recibir respuestas' }).waitFor()
 }
@@ -121,6 +123,8 @@ async function ofWhoManages(page: Page) {
   await page.getByRole('checkbox').first().click()
   await take(page, 'members', 400)
 
+  await ofSettings(page)
+
   await page.goto('/manage/material-audiovisual/edit')
   await page.getByRole('button', { name: /^2 / }).click()
   await page.getByRole('button', { name: /^¿Qué necesitas\?/ }).click()
@@ -137,6 +141,24 @@ async function ofWhoManages(page: Page) {
   await page.getByText('Móvil', { exact: true }).click()
   await page.frameLocator('iframe').getByRole('button', { name: 'Siguiente' }).waitFor()
   await take(page, 'preview', 700)
+}
+
+/** Then the form is again for anybody. */
+async function ofSettings(page: Page) {
+  const set = async (role: 'radio' | 'checkbox', name: string) => {
+    await page.getByRole(role, { name }).click()
+    await page.getByText('Guardado', { exact: true }).waitFor()
+  }
+  const settings = '/manage/material-audiovisual/settings'
+  await page.goto(settings)
+  await set('radio', 'Quien entre con su cuenta')
+  await set('checkbox', 'Una respuesta por persona')
+  await take(page, 'settings', 500)
+  await page.goto('/material-audiovisual')
+  await page.getByText('Respondes como').waitFor()
+  await take(page, 'fill-account', 412)
+  await page.goto(settings)
+  await set('radio', 'Cualquiera que tenga la dirección')
 }
 
 async function ofWhoAnswers(page: Page, name: string, height: number) {

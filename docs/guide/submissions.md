@@ -5,9 +5,13 @@ pregunta.
 
 ![Las respuestas de un formulario, en una tabla, con el buscador y el botón Descargar encima](../images/submissions.png)
 
+Si el formulario [pide la cuenta](settings.md#quién-puede-responder), las primeras columnas son **Enviado por** y **Correo de la cuenta**. En las
+respuestas anónimas esos huecos están vacíos y, si lo son todas, no hay columnas.
+
 ## Buscar una respuesta
 
-Escribe en **Buscar en las respuestas**. Se busca en todo lo que se ha respondido y también en el número que recibió la persona al enviarla.
+Escribe en **Buscar en las respuestas**. Se busca en todo lo que se ha respondido, en el número que recibió la persona al enviarla y,
+si se sabe, en su nombre y en su correo.
 
 - Da igual escribir con acentos o sin ellos, y con mayúsculas o minúsculas.
 - Si escribes varias palabras, salen las respuestas que las tienen todas, aunque estén en preguntas distintas. «garcía biblioteca» encuentra
@@ -34,6 +38,8 @@ Pulsa **Descargar** y elige:
 | Hoja de cálculo, `.xlsx` | Abrirla con Excel, LibreOffice o Google Sheets. Los números y las fechas se pueden sumar, filtrar y ordenar |
 | Texto separado por comas, `.csv` | Llevarla a otro programa que lo pida |
 | Datos para programas, `.json` | Que la use quien programa. Lleva también las preguntas |
+
+El nombre y el correo de quien ha enviado cada una también van, si se saben.
 
 Se descargan todas las respuestas, y no sólo las de la página que estás viendo. **Si hay algo escrito en el buscador, sólo las encontradas.**
 

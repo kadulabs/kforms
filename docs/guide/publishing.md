@@ -1,6 +1,7 @@
 # Probar y publicar un formulario
 
-Mientras es un borrador, un formulario sólo lo ves tú. Al publicarlo, puede responder cualquiera que tenga su dirección.
+Mientras es un borrador, un formulario sólo lo ves tú. Al publicarlo, puede responder cualquiera que tenga su dirección o, si lo decides en
+[Ajustes](settings.md), sólo quien entre con su cuenta.
 
 ## Probarlo
 
@@ -20,8 +21,8 @@ Con **Ordenador** y **Móvil** ves cómo queda en cada uno. Mucha gente responde
 
 La dirección es la misma siempre, aunque publiques el formulario más veces.
 
-En la misma página pone si se avisa a alguien por correo cuando llega una respuesta, y se puede
-[elegir a quién](submissions.md#recibir-un-aviso-cuando-lleguen).
+En la misma página, a la derecha, pone quién va a poder responder, si el formulario sale en la página de inicio y si se avisa a alguien por correo
+de cada respuesta. Lo primero se cambia en [Ajustes](settings.md), y los avisos, en [Personas](submissions.md#recibir-un-aviso-cuando-lleguen).
 
 ## Cambiarlo después
 
@@ -40,23 +41,10 @@ tienes se quedan como están, y nadie tiene que volver a responder.
 
 Quien esté rellenando el formulario en ese momento puede terminar con las preguntas que tiene delante.
 
+Publicar no cambia los ajustes: si el formulario [está cerrado](settings.md#dejar-de-recibir-respuestas), sigue cerrado.
+
 > [!TIP]
 > Si vas a preguntar otra cosa, no cambies el texto de una pregunta que ya tiene respuestas: elimínala y añade una nueva. Así no se mezclan.
-
-## Dejar de recibir respuestas
-
-En **Publicar**, pulsa **Dejar de recibir respuestas**. Desde ese momento:
-
-- Quien abre la dirección ve que ya no se puede responder y, si lo has escrito en los datos del formulario, tu contacto.
-- Si alguien lo estaba rellenando, no puede enviarlo, y se le dice.
-- Tú sigues teniendo las respuestas, y en **Mis formularios** pone **Cerrado**.
-
-Con **Volver a recibir respuestas** se abre otra vez, en la misma dirección. Publicar una versión nueva no lo abre.
-
-## Que salga en la página de inicio
-
-Al principio, un formulario sólo lo encuentra quien tiene la dirección. Si es para todo el mundo, marca en **Publicar** la casilla **Que salga
-en la página de inicio**. Ahí se leen su título y su resumen, mientras recibe respuestas.
 
 ## Guardar la definición en un fichero
 

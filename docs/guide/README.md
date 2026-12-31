@@ -1,7 +1,7 @@
 # Usar Kadu Forms
 
 Para quien prepara formularios en la universidad o se ocupa de sus respuestas. Para rellenar uno no hace falta ninguna guía: basta con
-abrir su dirección.
+abrir su dirección y, si lo pide, entrar con la cuenta.
 
 ## Entrar
 
@@ -33,9 +33,10 @@ En **Estado** pone cómo está cada uno:
 | Estado | Qué significa |
 |---|---|
 | Borrador | No se ha publicado nunca. Sólo lo ve quien lo está haciendo |
-| Recibe respuestas | Puede responder cualquiera que tenga su dirección |
+| Recibe respuestas | Puede responder quien tenga su dirección. En [Ajustes](settings.md) se puede pedir también que entre con su cuenta |
 | Cerrado | Ya no se puede responder. Las respuestas siguen ahí |
 
 Si falta uno que esperabas, pídele a quien lo creó que lo comparta contigo, y dile el correo con el que entras.
 
-Sigue con [crear y editar un formulario](editor.md), con [probarlo y publicarlo](publishing.md) o con [las respuestas](submissions.md).
+Sigue con [crear y editar un formulario](editor.md), con [probarlo y publicarlo](publishing.md), con [sus ajustes](settings.md) o con [las
+respuestas](submissions.md).
