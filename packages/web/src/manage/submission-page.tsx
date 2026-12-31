@@ -7,6 +7,7 @@ import { messages } from '../messages.ts'
 import { AnswerPages } from '../pages/answer-list.tsx'
 import { Icon, useInstallation, useInstitution } from '../pages/parts.tsx'
 import { duration, longDate } from '../when.ts'
+import { Correcting } from './correcting.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { rememberSeen } from './last-seen.ts'
 import { MoveButton } from './move-button.tsx'
@@ -23,12 +24,13 @@ export function SubmissionPage() {
   const { slug, title, role } = useManagedForm()
   const { keepsSubmissions } = useInstallation()
   const isHeld = useIsHeld()
+  const submission = useLoaderData<ManagedSubmission>()
   const { number, submittedAt, startedAt, changedAt, isTimeOver, person, language, form, answers, place } =
-    useLoaderData<ManagedSubmission>()
+    submission
   const view = readView(useSearchParams()[0])
   useEffect(() => rememberSeen(number), [number])
-  const addressOf = (other: string | undefined) =>
-    other && `/manage/${slug}/submissions/${other}${writeView({ ...view, page: 1 })}`
+  const addressOf = (other: string) =>
+    `/manage/${slug}/submissions/${other}${writeView({ ...view, page: 1 })}`
   const table = `/manage/${slug}${writeView({ ...view, page: place?.page ?? 1 })}`
   return (
     <main className="page page--form">
@@ -59,8 +61,8 @@ export function SubmissionPage() {
         {place && place.found > 1 && (
           <nav className="submission-head__move" aria-label={text.others}>
             <p>{text.place(place.position, place.found)}</p>
-            <MoveButton to={addressOf(place.previous)} direction="previous" />
-            <MoveButton to={addressOf(place.next)} direction="next" />
+            <MoveButton to={place.previous && addressOf(place.previous)} direction="previous" />
+            <MoveButton to={place.next && addressOf(place.next)} direction="next" />
           </nav>
         )}
       </div>
@@ -72,7 +74,11 @@ export function SubmissionPage() {
       )}
       {language && <p className="submission-who">{text.answeredIn(languageName(language))}</p>}
       {isTimeOver && <p className="submission-who">{text.isTimeOver}</p>}
-      <AnswerPages form={form} answers={answers as Answers} filesAt={filesReceived(slug, number)} />
+      {submission.marks ? (
+        <Correcting key={number} submission={submission} addressOf={addressOf} />
+      ) : (
+        <AnswerPages form={form} answers={answers as Answers} filesAt={filesReceived(slug, number)} />
+      )}
     </main>
   )
 }

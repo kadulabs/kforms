@@ -98,6 +98,7 @@ describe('the table', () => {
       hasChanges: false,
       hasPeople: false,
       hasLanguages: false,
+      hasScores: false,
       total: 2,
       found: 2,
       page: 1,

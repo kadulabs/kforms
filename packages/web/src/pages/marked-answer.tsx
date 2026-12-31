@@ -10,13 +10,14 @@ import {
   type Verdict,
   wordsOf,
 } from '@kforms/core'
+import type { ReactNode } from 'react'
 import { LongText } from '../fill/rich-text.tsx'
 import { chosenIn, type Matrix } from '../fill/written.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { FileList, OnlyFormulas, optionThatSays } from './answer-parts.tsx'
 import { Icon, type IconName } from './parts.tsx'
 
-const drawings: Record<Verdict, IconName> = {
+export const verdictIcons: Record<Verdict, IconName> = {
   right: 'hit',
   partly: 'partly',
   wrong: 'missed',
@@ -50,31 +51,49 @@ export function ScoreText({ score: { points, of, pending, questions } }: { score
   )
 }
 
+/** What who corrects an answer has instead of its points and of what is said of it. */
+interface Giving {
+  points: ReactNode
+  /** Under them. */
+  by: ReactNode
+  /** At the end. */
+  notes: ReactNode
+  /** By itself it was right, although it has been given fewer points: which one was right is already said. */
+  isRight: boolean
+}
+export type GivingOf = (question: Question, mark: QuestionScore) => Giving
+
 interface MarkedProps {
   /** With what can be known of its right answer. */
   question: Question
   answer: Answer | undefined
   mark: QuestionScore
+  giving?: Giving | undefined
   filesAt: string | undefined
 }
 
 /** Whether it is right and its points, what was answered, what is said of it, which one was right, and why. */
-export function MarkedAnswer({ question, answer, mark, filesAt }: MarkedProps) {
+export function MarkedAnswer({ question, answer, mark, giving, filesAt }: MarkedProps) {
   const { language, marks: text } = useWords()
   const { verdict, points, of } = mark
   const number = (value: number) => formatNumber(value, language)
   return (
     <dd className="result">
-      <p className="result__head">
+      <div className="result__head">
         <VerdictName verdict={verdict} />
-        <span className="result__points">
-          {points === undefined ? <Worth points={of} /> : text.given(number(points), number(of), of === 1)}
-        </span>
-      </p>
+        {giving?.points ?? (
+          <span className="result__points">
+            {points === undefined ? <Worth points={of} /> : text.given(number(points), number(of), of === 1)}
+          </span>
+        )}
+      </div>
+      {giving?.by}
       {answer !== undefined && <Given question={question} answer={answer} mark={mark} filesAt={filesAt} />}
-      <Said question={question} />
-      {verdict !== 'right' && <RightAnswer question={question} hasAnswer={answer !== undefined} />}
-      <WhyRight question={question} />
+      {!giving && <Said question={question} />}
+      {verdict !== 'right' && !giving?.isRight && (
+        <RightAnswer question={question} hasAnswer={answer !== undefined} />
+      )}
+      {giving ? giving.notes : <WhyRight question={question} />}
     </dd>
   )
 }
@@ -84,7 +103,7 @@ export function VerdictName({ verdict }: { verdict: Verdict }) {
   const { marks: text } = useWords()
   return (
     <span className={`verdict verdict--${verdict}`}>
-      <Icon name={drawings[verdict]} />
+      <Icon name={verdictIcons[verdict]} />
       {text.verdicts[verdict]}
     </span>
   )
@@ -116,7 +135,12 @@ function Worth({ points }: { points: number }) {
 }
 
 /** What was answered. When a part of it is right, which one. */
-function Given({ question, answer, mark: { verdict, parts }, filesAt }: MarkedProps & { answer: Answer }) {
+function Given({
+  question,
+  answer,
+  mark: { verdict, parts },
+  filesAt,
+}: Omit<MarkedProps, 'giving'> & { answer: Answer }) {
   const { language } = useWords()
   const langOf = useLang()
   const shown = verdict === 'right' ? undefined : parts

@@ -18,6 +18,7 @@ nav = [
     { "Crearlo con un documento" = "guide/from-document.md" },
     { "Que aparezca sólo lo que toca" = "guide/branching.md" },
     { "Hacer un cuestionario" = "guide/quizzes.md" },
+    { "Corregir un cuestionario" = "guide/correcting.md" },
     { "Probar y publicar" = "guide/publishing.md" },
     { "Compartir" = "guide/sharing.md" },
     { "Trabajar con otras personas" = "guide/people.md" },

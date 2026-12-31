@@ -53,11 +53,20 @@ export const Told = Type.Enum(['nothing', 'score', 'marks', 'everything'], {
 })
 export type Told = Static<typeof Told>
 
+/** The points that a person has given, by question. They count instead of the ones that the answer has by itself. */
+export type GivenPoints = Readonly<Record<string, number>>
+
 /** Only of what it has been asked: with other answers, there can be other questions. */
-export function scoreOf(form: Form, answers: Answers): Score & { questions: QuestionScore[] } {
-  const questions = scoredIn(seenWith(form, answers)).map((question) =>
-    markOf(question, answers[question.id]),
-  )
+export function scoreOf(
+  form: Form,
+  answers: Answers,
+  given: GivenPoints = {},
+): Score & { questions: QuestionScore[] } {
+  const questions = scoredIn(seenWith(form, answers)).map((question) => {
+    const mark = markOf(question, answers[question.id])
+    const instead = given[question.id]
+    return instead === undefined ? mark : withPoints(mark, instead)
+  })
   const isPending = ({ verdict }: QuestionScore) => verdict === 'pending'
   const sum = (some: QuestionScore[], name: 'points' | 'of') =>
     rounded(some.reduce((total, each) => total + (each[name] ?? 0), 0))
@@ -86,6 +95,13 @@ function markOf(question: Question, answer: Answer | undefined): QuestionScore {
     of,
     ...(parts && { parts }),
   }
+}
+
+/** Nobody can have more than what the question is worth. What has not been answered stays so, unless it has some. */
+function withPoints(mark: QuestionScore, given: number): QuestionScore {
+  const most = Math.min(given, mark.of)
+  const verdict = most === mark.of ? 'right' : most > 0 ? 'partly' : 'wrong'
+  return { ...mark, verdict: mark.verdict === 'blank' && most === 0 ? 'blank' : verdict, points: most }
 }
 
 /** What somebody can know of what it has sent. The form has what is said of its answers, and only that. */

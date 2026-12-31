@@ -7,15 +7,19 @@ import {
   byNumber,
   byPersonEmail,
   byPersonName,
+  byScore,
   type SubmissionRow,
   type SubmissionTable,
 } from '@kforms/api'
-import { languageName } from '@kforms/core'
+import { formatNumber, languageName, type Verdict } from '@kforms/core'
 import { type MouseEvent, useEffect } from 'react'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
 import { tableDate } from '../when.ts'
+import { verdictIcons } from '../pages/marked-answer.tsx'
+import { useWords } from '../words/reading-in.tsx'
+import { Count } from './count.tsx'
 import { DownloadMenu } from './download-menu.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { takeSeen } from './last-seen.ts'
@@ -35,7 +39,7 @@ export function Submissions() {
   const { slug, title } = useManagedForm()
   const table = useLoaderData<SubmissionTable>()
   const view = readView(useSearchParams()[0])
-  const { total, found, page, pageSize } = table
+  const { total, found, page, pageSize, piles } = table
   const [notice] = useNotice()
   const pageAt = (other: number) => `/manage/${slug}${writeView({ ...view, page: other })}`
   return (
@@ -50,7 +54,7 @@ export function Submissions() {
         <>
           <div className="toolbar toolbar--views">
             <h2 className="toolbar__title" id={headingId} aria-live="polite">
-              {text.count(found, total, Boolean(view.search))}
+              {text.count(found, total, Boolean(view.search ?? view.pile))}
             </h2>
             <Views current="table" />
             <SearchBox
@@ -62,7 +66,19 @@ export function Submissions() {
             {found > 0 && <SortSelect table={table} view={view} />}
           </div>
           <NoticeLine notice={notice} />
-          {found === 0 ? (
+          {piles && <Piles {...piles} view={view} />}
+          {found === 0 && view.pile && (!view.search || (piles && piles.pending + piles.corrected > 0)) ? (
+            <div className="block">
+              <EmptyMessage
+                icon={view.pile === 'pending' ? 'hit' : 'pending'}
+                {...text.piles.none[view.pile]}
+              >
+                <Link className="button" to={{ search: writeView({ ...view, pile: undefined }) }}>
+                  {text.piles.seeAll}
+                </Link>
+              </EmptyMessage>
+            </div>
+          ) : found === 0 ? (
             <div className="block">
               <EmptyMessage
                 icon="search"
@@ -86,6 +102,22 @@ export function Submissions() {
   )
 }
 
+/** Of a questionnaire that a person has to correct, the ones that are still to be corrected, and the others. */
+function Piles({ pending, corrected, view }: { pending: number; corrected: number; view: View }) {
+  const { label, all, pending: toCorrect, corrected: done } = text.piles
+  const only = (pile: View['pile']) => ({
+    isCurrent: view.pile === pile,
+    to: `?${writeView({ ...view, pile, page: 1 }).slice(1)}`,
+  })
+  return (
+    <nav className="counts" aria-label={label}>
+      <Count total={pending + corrected} name={all} {...only(undefined)} />
+      <Count total={pending} name={toCorrect} {...only('pending')} />
+      <Count total={corrected} name={done(corrected)} {...only('corrected')} />
+    </nav>
+  )
+}
+
 interface TableProps {
   table: SubmissionTable
   view: View
@@ -103,8 +135,15 @@ const extraColumns = ({ hasChanges, hasPeople, hasLanguages }: SubmissionTable) 
   ...(hasLanguages ? [{ id: byLanguage, label: text.language }] : []),
 ]
 
+/** The most that they can have, if it is the same for all the ones that are seen. */
+function mostIn({ submissions }: SubmissionTable): number | undefined {
+  const [most, ...others] = new Set(submissions.flatMap(({ score }) => (score ? [score.of] : [])))
+  return others.length > 0 ? undefined : most
+}
+
 function Table({ table, view }: TableProps) {
-  const { columns, submissions } = table
+  const { columns, submissions, hasScores, piles } = table
+  const most = mostIn(table)
   useEffect(() => {
     const seen = takeSeen()
     const link = seen && document.getElementById(seen)
@@ -115,7 +154,7 @@ function Table({ table, view }: TableProps) {
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- To move it with the arrows.
     <div className="table-scroll" role="region" aria-labelledby={headingId} tabIndex={0}>
-      <table className="table" role="table" aria-labelledby={headingId}>
+      <table className={hasScores ? 'table table--marked' : 'table'} role="table" aria-labelledby={headingId}>
         <thead role="rowgroup">
           <tr role="row">
             <SortHeader view={view} column={byNumber} label={text.number} />
@@ -123,6 +162,19 @@ function Table({ table, view }: TableProps) {
             {extraColumns(table).map(({ id, label }) => (
               <SortHeader key={id} view={view} column={id} label={label} />
             ))}
+            {hasScores && (
+              <SortHeader
+                view={view}
+                column={byScore}
+                label={text.score(most === undefined ? undefined : formatNumber(most))}
+                isNumber
+              />
+            )}
+            {hasScores && piles && (
+              <th role="columnheader" scope="col">
+                <span className="table__plain">{text.state}</span>
+              </th>
+            )}
             {columns.map(({ id, label, kind }) => (
               <SortHeader key={id} view={view} column={id} label={label} isNumber={kind === 'number'} />
             ))}
@@ -130,7 +182,7 @@ function Table({ table, view }: TableProps) {
         </thead>
         <tbody role="rowgroup">
           {submissions.map((submission) => (
-            <Row key={submission.number} submission={submission} table={table} view={view} />
+            <Row key={submission.number} submission={submission} table={table} most={most} view={view} />
           ))}
         </tbody>
       </table>
@@ -174,6 +226,12 @@ function SortSelect({ table, view }: TableProps) {
   const options = [
     { value: `${byDate} desc`, label: text.newest },
     { value: `${byDate} asc`, label: text.oldest },
+    ...(table.hasScores
+      ? [
+          { value: `${byScore} desc`, label: text.best },
+          { value: `${byScore} asc`, label: text.worst },
+        ]
+      : []),
     ...[...extraColumns(table), ...table.columns].flatMap(({ id, label }) => [
       { value: `${id} asc`, label: text.by(label) },
       { value: `${id} desc`, label: text.byReversed(label) },
@@ -205,11 +263,13 @@ function SortSelect({ table, view }: TableProps) {
 
 interface RowProps extends TableProps {
   submission: SubmissionRow
+  /** Said once, in the title of the column. */
+  most: number | undefined
 }
 
-function Row({ submission, table, view }: RowProps) {
-  const { number, submittedAt, changedAt, person, language, texts } = submission
-  const { columns, hasChanges, hasPeople, hasLanguages } = table
+function Row({ submission, table, most, view }: RowProps) {
+  const { number, submittedAt, changedAt, person, language, texts, score, verdicts } = submission
+  const { columns, hasChanges, hasPeople, hasLanguages, hasScores, piles } = table
   const navigate = useNavigate()
   const { slug } = useManagedForm()
   const address = `/manage/${slug}/submissions/${number}${writeView({ ...view, page: 1 })}`
@@ -242,25 +302,80 @@ function Row({ submission, table, view }: RowProps) {
         </>
       )}
       {hasLanguages && <Answer text={language ? languageName(language) : ''} none={text.nobody} />}
+      {hasScores && <ScoreCells score={score} most={most} isByPerson={Boolean(piles)} />}
       {columns.map(({ id, kind }, index) => (
-        <Answer key={id} text={texts[index]!} kind={kind} />
+        <Answer key={id} text={texts[index]!} kind={kind} verdict={verdicts?.[id]} />
       ))}
     </tr>
   )
 }
 
+interface ScoreProps {
+  score: SubmissionRow['score']
+  most: number | undefined
+  isByPerson: boolean
+}
+
+function ScoreCells({ score, most, isByPerson }: ScoreProps) {
+  if (!score)
+    return (
+      <>
+        <Answer text="" />
+        {isByPerson && <Answer text="" />}
+      </>
+    )
+  const { points, of, pending } = score
+  const said =
+    most === undefined ? text.scoreOf(formatNumber(points), formatNumber(of)) : formatNumber(points)
+  return (
+    <>
+      <td role="cell" className="table__number table__score">
+        {pending ? (
+          <span className="table__soft">
+            {said}
+            <span className="visually-hidden"> {text.soFar}</span>
+          </span>
+        ) : (
+          <b>{said}</b>
+        )}
+      </td>
+      {isByPerson && (
+        <td role="cell" className="table__state">
+          {pending ? (
+            <span className="table__todo">
+              <Icon name="pending" />
+              {text.missing(pending)}
+            </span>
+          ) : (
+            text.corrected
+          )}
+        </td>
+      )}
+    </>
+  )
+}
+
 interface AnswerProps {
   text: string
+  /** Whether it is right, if it is known. */
+  verdict?: Verdict | undefined
   kind?: SubmissionTable['columns'][number]['kind']
   /** What is read if there is nothing. */
   none?: string
 }
 
-function Answer({ text: answer, kind, none = messages.unanswered }: AnswerProps) {
+function Answer({ text: answer, verdict, kind, none = messages.unanswered }: AnswerProps) {
+  const { marks } = useWords()
   const type = kind === 'number' ? 'table__number' : ''
   if (answer)
     return (
       <td role="cell" className={`table__answer ${type}`}>
+        {verdict && (
+          <>
+            <Icon name={verdictIcons[verdict]} />
+            <span className="visually-hidden">{marks.verdicts[verdict]}: </span>
+          </>
+        )}
         {kind === 'file' ? <FileNames names={answer.split(' / ')} /> : answer}
       </td>
     )

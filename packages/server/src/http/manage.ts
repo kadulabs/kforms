@@ -5,6 +5,7 @@ import {
   ApiError,
   byChange,
   byDate,
+  byScore,
   FormSettings,
   ManagedForm,
   ManagedFormList,
@@ -25,7 +26,8 @@ import { writeZip } from '../downloads/zip.ts'
 import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
 import { listHandovers } from '../handovers.ts'
 import { changeSettings } from '../publishing.ts'
-import { filesOf, readTable, search } from '../received.ts'
+import type { Mark } from '../marks.ts'
+import { filesOf, inPile, isPending, readTable, search, worthOf } from '../received.ts'
 import { listTrash } from '../trash.ts'
 import { formOf, personOf } from './access.ts'
 import { toHandover } from './handovers.ts'
@@ -144,7 +146,10 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     },
     async (request) => {
       const table = await readTable(database, formOf(request))
-      const found = searchAs(table, request.query)
+      const { pile } = request.query
+      const matching = searchAs(table, request.query)
+      const found = inPile(matching, pile)
+      const pending = matching.filter(isPending).length
       const page = Math.min(request.query.page ?? 1, pageOf(Math.max(found.length - 1, 0)))
       const files = found.flatMap((each) => filesOf(table, each))
       return {
@@ -152,15 +157,25 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
         hasChanges: table.hasChanges,
         hasPeople: table.hasPeople,
         hasLanguages: table.hasLanguages,
+        hasScores: table.submissions.some(({ score }) => score),
+        ...(table.isByPerson && { piles: { pending, corrected: matching.length - pending } }),
         submissions: found
           .slice((page - 1) * pageSize, page * pageSize)
-          .map(({ number, submittedAt, changedAt, person, language, texts }) => ({
+          .map(({ number, submittedAt, changedAt, person, language, texts, score, verdicts }) => ({
             number,
             submittedAt: submittedAt.toISOString(),
             ...(changedAt && { changedAt: changedAt.toISOString() }),
             ...(person && { person }),
             ...(language && { language }),
             texts,
+            ...(score && {
+              score: {
+                points: score.points,
+                of: worthOf(score),
+                ...(score.pending && { pending: score.pending.questions }),
+              },
+              verdicts,
+            }),
           })),
         total: table.submissions.length,
         found: found.length,
@@ -192,6 +207,9 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
       const found = searchAs(table, request.query)
       const index = found.findIndex(isIt)
       const [previous, next] = [found[index - 1]?.number, found[index + 1]?.number]
+      const nextPending = [...found.slice(index + 1), ...found.slice(0, Math.max(index, 0))].find(isPending)
+      // The place is the one that it has in all of them: when it is corrected, it is no longer in the same pile.
+      const inTable = inPile(found, request.query.pile).findIndex(isIt)
       return {
         number: submission.number,
         submittedAt: submission.submittedAt.toISOString(),
@@ -202,11 +220,14 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
         ...(submission.language && { language: submission.language }),
         form: table.versions.get(submission.version)!,
         answers: submission.answers,
+        ...(submission.score && { marks: marksFor(submission.marks, personOf(request).id) }),
+        ...(submission.comment !== null && { comment: submission.comment }),
+        ...(nextPending && { nextPending: nextPending.number }),
         ...(index >= 0 && {
           place: {
             position: index + 1,
             found: found.length,
-            page: pageOf(index),
+            page: pageOf(Math.max(inTable, 0)),
             ...(previous && { previous }),
             ...(next && { next }),
           },
@@ -227,7 +248,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     const localTime = timeIn(query.timeZone)
     if (!localTime) return undefined
     const table = await readTable(database, formOf(request))
-    return { table, submissions: searchAs(table, query), localTime }
+    return { table, submissions: inPile(searchAs(table, query), query.pile), localTime }
   }
 
   for (const [extension, { type, write }] of Object.entries(formats))
@@ -327,11 +348,20 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
 /** The page of what is in a position, that begins in 0. */
 const pageOf = (index: number) => Math.floor(index / pageSize) + 1
 
+/** What is said of its answers, for one of the people who correct them. */
+const marksFor = (marks: Record<string, Mark>, personId: string) =>
+  Object.fromEntries(
+    Object.entries(marks).map(([question, { givenBy, ...mark }]) => [
+      question,
+      { ...mark, ...(givenBy && { givenBy: { name: givenBy.name, isYou: givenBy.id === personId } }) },
+    ]),
+  )
+
 /** Without saying the order, the last ones first. */
 const searchAs = (table: Parameters<typeof search>[0], { search: text = '', sort, order }: SubmissionQuery) =>
   search(table, text, {
     by: sort ?? byDate,
-    isDescending: order ? order === 'desc' : [byDate, byChange].includes(sort ?? byDate),
+    isDescending: order ? order === 'desc' : [byDate, byChange, byScore].includes(sort ?? byDate),
   })
 
 function timeIn(timeZone = 'UTC') {

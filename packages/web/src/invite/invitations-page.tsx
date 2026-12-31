@@ -4,6 +4,7 @@ import type { InvitationTable, Invitee, InviteeState } from '@kforms/api'
 import { useEffect, useState } from 'react'
 import { Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router'
 import { inviteAgain, removeInvitee, restoreInvitee } from '../api.ts'
+import { Count } from '../manage/count.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { type Notice, NoticeLine, useNotice } from '../manage/notice-line.tsx'
 import { Pager } from '../manage/pager.tsx'
@@ -245,39 +246,6 @@ function Counts({ table, current }: { table: InvitationTable; current: InviteeSt
         )
       })}
     </nav>
-  )
-}
-
-interface CountProps {
-  total: number
-  /** Of all of them. */
-  part?: number
-  name: string
-  isCurrent: boolean
-  /** Nothing if who they are is not said. */
-  to: string | undefined
-}
-
-function Count({ total, part, name, isCurrent, to }: CountProps) {
-  const inside = (
-    <>
-      <b>
-        {total.toLocaleString('es-ES')}
-        {part !== undefined && total > 0 && (
-          <>
-            {' '}
-            <small>{part.toLocaleString('es-ES', { style: 'percent' })}</small>
-          </>
-        )}
-      </b>
-      <span>{name}</span>
-    </>
-  )
-  if (to === undefined) return <div>{inside}</div>
-  return (
-    <Link to={to} aria-current={isCurrent || undefined}>
-      {inside}
-    </Link>
   )
 }
 

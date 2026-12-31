@@ -15,10 +15,10 @@ import { endsText } from '../fill/ends.ts'
 import { chosenIn, type Matrix } from '../fill/written.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { FileList, OnlyFormulas, optionThatSays } from './answer-parts.tsx'
-import { MarkedAnswer } from './marked-answer.tsx'
+import { type GivingOf, MarkedAnswer } from './marked-answer.tsx'
 
 /** All the answers of a form, with a block for each page. What did not appear is not here either. */
-export function AnswerPages({ form, answers, score, filesAt, level = 3 }: AnswerPagesProps) {
+export function AnswerPages({ form, answers, score, givingOf, filesAt, level = 3 }: AnswerPagesProps) {
   const { fill: text } = useWords()
   const langOf = useLang()
   const Heading = `h${level}` as const
@@ -31,7 +31,7 @@ export function AnswerPages({ form, answers, score, filesAt, level = 3 }: Answer
       <Heading className="block__title" id={`page-${page.id}`} lang={langOf(page.title)}>
         {page.title.trim() || text.questions}
       </Heading>
-      <AnswerList page={page} answers={answers} score={score} filesAt={filesAt} />
+      <AnswerList page={page} answers={answers} score={score} givingOf={givingOf} filesAt={filesAt} />
     </section>
   ))
 }
@@ -41,6 +41,8 @@ interface AnswerPagesProps {
   answers: Answers
   /** Of a questionnaire. With its questions, it is said whether each answer is right. */
   score?: Score | undefined
+  /** For who corrects it. */
+  givingOf?: GivingOf | undefined
   /** Where its files are, if they can be downloaded. */
   filesAt?: string | undefined
   /** The ones that are still on their way. */
@@ -49,12 +51,15 @@ interface AnswerPagesProps {
   level?: 2 | 3
 }
 
-interface AnswerListProps extends Pick<AnswerPagesProps, 'answers' | 'score' | 'filesAt' | 'pending'> {
+interface AnswerListProps extends Pick<
+  AnswerPagesProps,
+  'answers' | 'score' | 'givingOf' | 'filesAt' | 'pending'
+> {
   page: Page
 }
 
 /** The questions of a page, each one with what was answered. */
-export function AnswerList({ page, answers, score, filesAt, pending }: AnswerListProps) {
+export function AnswerList({ page, answers, score, givingOf, filesAt, pending }: AnswerListProps) {
   const { unanswered, language } = useWords()
   return (
     <dl>
@@ -62,12 +67,18 @@ export function AnswerList({ page, answers, score, filesAt, pending }: AnswerLis
         const answer = answers[question.id]
         const mark = score?.questions?.find(({ id }) => id === question.id)
         return (
-          <div key={question.id} className="answer">
+          <div key={question.id} className={mark && givingOf ? 'answer answer--giving' : 'answer'}>
             <dt>
               <OnlyFormulas text={question.label} marks={question.format?.label} />
             </dt>
             {mark ? (
-              <MarkedAnswer question={question} answer={answer} mark={mark} filesAt={filesAt} />
+              <MarkedAnswer
+                question={question}
+                answer={answer}
+                mark={mark}
+                giving={givingOf?.(question, mark)}
+                filesAt={filesAt}
+              />
             ) : answer === undefined ? (
               <dd className="answer__none">{unanswered}</dd>
             ) : question.type === 'matrix' ? (

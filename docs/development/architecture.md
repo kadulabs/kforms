@@ -102,6 +102,8 @@ en [su formato](form-format.md).
   añade a la definición sólo lo que esa persona puede saber de la correcta (RF-CUE-04, [D60](decisions.md)). La vista previa usa lo mismo, en el navegador.
 - **Para practicar** (RF-CUE-05), el navegador pregunta por una sola respuesta, en `POST /api/forms/:slug/checks`. `tryAnswer` devuelve su nota y esa pregunta, con lo que se dice de ella. Si el cuestionario no es para practicar, no contesta
   ([D61](decisions.md)).
+- **Lo que corrige una persona** va aparte de lo respondido, en `marks`: los puntos de una pregunta, quién los ha puesto y un comentario (RF-CUE-06). `scoreOf` los recibe y cuentan en lugar de los que tendría sola. Si quien respondió cambia una respuesta,
+  lo que se había dicho de ella se borra ([D62](decisions.md)).
 - **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
   ellas se hacen deshacer, rehacer y el guardado automático.
 

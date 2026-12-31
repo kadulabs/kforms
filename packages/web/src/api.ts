@@ -63,8 +63,10 @@ import type {
   Session,
   SharedTemplate,
   ShortAddress,
+  MarkChange,
   Submission,
   SubmissionChange,
+  SubmissionComment,
   SubmissionTable,
   TemplateLink,
   TimedForm,
@@ -373,6 +375,19 @@ export const publishDraft = (slug: string, { form, revision, published }: Draft)
   })
 export const changeSettings = (slug: string, settings: FormSettings) =>
   change<ManagedForm>('PATCH', addressOf(slug), settings)
+
+/** What a person says of an answer of a questionnaire. */
+export const markAnswer = (slug: string, number: string, question: string, mark: MarkChange) =>
+  change<MarkChange>(
+    'PATCH',
+    `${addressOf(slug)}/submissions/${encodeURIComponent(number)}/marks/${encodeURIComponent(question)}`,
+    mark,
+  )
+/** And of all of it together. */
+export const commentSubmission = (slug: string, number: string, comment: string) =>
+  change<SubmissionComment>('PATCH', `${addressOf(slug)}/submissions/${encodeURIComponent(number)}`, {
+    comment,
+  })
 
 /** What the server has answered, from what is thrown when it says no. Nothing if there was no answer. */
 export const statusOf = (error: unknown) => (error as { init?: { status?: number } | null }).init?.status
