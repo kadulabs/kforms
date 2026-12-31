@@ -1,7 +1,9 @@
 import { languageName, progressOf } from '@kforms/core'
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { useManagedForm } from '../manage/form-layout.tsx'
 import { useEditor } from './context.ts'
 import { CheckProperty, SelectProperty } from './fields.tsx'
 import { ids } from './ids.ts'
@@ -59,10 +61,29 @@ export function LanguageProperties({ language }: { language: string }) {
         <Icon name="languages" />
         <span>{text.words[words.are](words.name, languageName(language))}</span>
       </p>
+      <MessagesApart language={language} />
       <div className="props__own">
         <Remove language={language} total={progress.total - progress.missing} />
       </div>
     </>
+  )
+}
+
+/** What is said in the settings is not in the form, and it would be forgotten. */
+function MessagesApart({ language }: { language: string }) {
+  const { slug, closedMessage, closedMessageIn, finalMessage, finalMessageIn } = useManagedForm()
+  const isMissing =
+    (closedMessage !== undefined && closedMessageIn[language] === undefined) ||
+    (finalMessage !== undefined && finalMessageIn[language] === undefined)
+  if (!isMissing) return null
+  return (
+    <p className="props__line">
+      <Icon name="alert" />
+      <span>
+        {text.messagesApart(languageName(language))}{' '}
+        <Link to={`/manage/${slug}/settings`}>{text.goToSettings}</Link>
+      </span>
+    </p>
   )
 }
 

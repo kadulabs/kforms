@@ -19,14 +19,22 @@ interface Common {
 export function Property({
   id,
   label,
+  hiddenLabel,
   help,
   problem,
   className = '',
   children,
-}: Common & { problem?: string | undefined; className?: string; children: ReactNode }) {
+}: Common & {
+  /** What is only said to who does not see what is around. */
+  hiddenLabel?: string
+  problem?: string | undefined
+  className?: string
+  children: ReactNode
+}) {
   return (
     <div className={`prop ${className}`}>
       <label className="question__label" htmlFor={id}>
+        {hiddenLabel && <span className="visually-hidden">{hiddenLabel}: </span>}
         {label}
       </label>
       <div>

@@ -281,6 +281,9 @@ describe('who can see them', () => {
       submissions: 0,
       isOwn: true,
       owner: 'Inés Robledo',
+      languages: ['es'],
+      closedMessageIn: {},
+      finalMessageIn: {},
     })
   })
 })

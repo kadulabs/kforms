@@ -16,11 +16,18 @@ export function RichText({ text, marks }: Props) {
   return lang ? <span lang={lang}>{runs}</span> : runs
 }
 
+interface LongProps extends Props {
+  className: string
+  id?: string
+  /** If it is not one of the texts of the form. */
+  lang?: string | undefined
+}
+
 /** A long one, that can have lists. */
-export function LongText({ text, marks, className, id }: Props & { className: string; id?: string }) {
+export function LongText({ text, marks, className, id, lang }: LongProps) {
   const langOf = useLang()
   return (
-    <div className={`long-text ${className}`} id={id} lang={langOf(text)}>
+    <div className={`long-text ${className}`} id={id} lang={lang ?? langOf(text)}>
       {withKeys(paragraphsOf(text, marks), ({ kind, first, lines }) => {
         const Line = kind === 'text' ? 'span' : 'li'
         const content = withKeys(lines, (runs) => (

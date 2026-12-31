@@ -11,7 +11,8 @@ const others =
     ' ',
   )
 
-const byName = (one: string, other: string) => languageName(one).localeCompare(languageName(other), 'es')
+export const byName = (one: string, other: string) =>
+  languageName(one).localeCompare(languageName(other), 'es')
 
 /** To begin a line with it. */
 export function titleOfLanguage(language: string): string {

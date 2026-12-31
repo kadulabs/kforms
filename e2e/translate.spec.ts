@@ -99,6 +99,33 @@ test('a form is translated and offered', async ({ page }) => {
   await expect(page.getByRole('group', { name: 'More fruit?' })).toContainText('De acuerdo')
 })
 
+test('the messages of the settings are remembered, and are translated there', async ({ page }) => {
+  const slug = await openLanguages(page)
+  await page.request.patch(`/api/manage/forms/${slug}`, {
+    data: { finalMessage: 'Gracias por opinar.' },
+    headers: origin(page),
+  })
+  await page.reload()
+  await outline(page).getByRole('button', { name: 'Idiomas' }).click()
+  await add(page, 'Inglés')
+  const notice = page.getByText('Los mensajes de Ajustes se traducen allí. Todavía no están en inglés.')
+  await expect(notice).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('link', { name: 'Ir a Ajustes' }).click()
+  const message = page.getByRole('textbox', { name: 'Mensaje al terminar: En inglés' })
+  await message.fill('Thank you.')
+  await message.press('Tab')
+  await expect(page.getByRole('region', { name: 'Al terminar' }).getByText('Guardado')).toBeVisible()
+
+  await page.getByRole('link', { name: 'Editar' }).click()
+  await outline(page).getByRole('button', { name: 'Idiomas' }).click()
+  await outline(page)
+    .getByRole('button', { name: /^Inglés/ })
+    .click()
+  await expect(stage(page)).toBeVisible()
+  await expect(notice).toHaveCount(0)
+})
+
 test('what is repeated is translated once', async ({ page }) => {
   await openLanguages(page)
   await add(page, 'Inglés')

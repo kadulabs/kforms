@@ -141,6 +141,15 @@ Con un tiempo máximo no se puede permitir que [se cambie lo enviado](#cambiar-l
 Quien llega tarde lee «Ya no recibe respuestas» y que escriba a tu contacto, si está en los datos del formulario. En **Mensaje para cuando esté cerrado** puedes
 decir otra cosa, como cuándo es la próxima convocatoria.
 
+### Los mensajes, en otros idiomas
+
+Si has [traducido el formulario](editor.md#traducirlo-a-otros-idiomas), debajo de cada mensaje hay un campo para cada idioma. Escribe ahí su traducción. Se guarda sola y vale
+desde ese momento, sin volver a publicar.
+
+![El grupo Al terminar: el mensaje en castellano y, debajo, un campo para el catalán, sin traducir, y otro para el inglés](../images/messages.png)
+
+El que dejes vacío se lee en el idioma original.
+
 ## Al terminar
 
 Quien envía el formulario lee «Hemos recibido tu respuesta», con un número y la fecha. Si imprime esa página, o la guarda en PDF, sale también todo lo que ha
@@ -149,7 +158,7 @@ respondido. Al salir de ella ya no está en el navegador, por si es un ordenador
 
 ![La página de después de enviar, con el mensaje de quien pregunta, el número y la fecha](../images/sent.png)
 
-- **Mensaje al terminar.** Di qué pasa después: cuándo contestarás, o dónde se recoge algo. Sólo lo lee quien ya lo ha enviado.
+- **Mensaje al terminar.** Di qué pasa después: cuándo contestarás, o dónde se recoge algo. Sólo lo lee quien ya lo ha enviado. También se puede [traducir](#los-mensajes-en-otros-idiomas).
 - **Ofrecer enviar otra respuesta.** Pone un botón para volver a empezar, útil si cada persona suele enviar varias. Con una respuesta por persona no se puede.
 - **Enviar una copia por correo.** A quien responde le llega el número, la fecha, tu mensaje y lo que ha escrito. Sólo se puede si pides la cuenta, porque de ahí sale
   la dirección, y si las respuestas no son anónimas.

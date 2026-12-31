@@ -8,7 +8,7 @@ import { atTime } from '../when.ts'
 import { ChangeAccount } from './change-account.tsx'
 import { Deadline } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
-import { LongText } from './rich-text.tsx'
+import { OwnerMessage } from './owner-message.tsx'
 
 /** Who cannot answer has to know that it is this form, why, and what can be done. */
 export function RefusedPage({ form: whole }: { form: RefusedForm }) {
@@ -22,7 +22,7 @@ export function RefusedPage({ form: whole }: { form: RefusedForm }) {
           {message === undefined ? (
             <p className="message__text">{detail}</p>
           ) : (
-            <LongText className="message__text" text={message} />
+            <OwnerMessage className="message__text" message={message} messageIn={form.messageIn} />
           )}
           {action}
         </div>

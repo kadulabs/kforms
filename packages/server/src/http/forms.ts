@@ -4,7 +4,7 @@ import { asOffered, type Form } from '@kforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { runningAttempt } from '../attempts.ts'
-import { findForm, listForms } from '../forms.ts'
+import { findForm, listForms, messageOf } from '../forms.ts'
 import { termOf } from './term.ts'
 import { type Limit, networkOf } from '../limits.ts'
 import { lastOwn } from '../own-submissions.ts'
@@ -65,7 +65,6 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
       const found = await findForm(database, asked)
       if (!found) return reply.code(404).send({ error: 'not_found' })
       const { slug, version, form, needsAccount, isAnonymous, isOnce, timeLimit: minutes } = found
-      const { closedMessage: message } = found
       const reason = await whyNot(database, found, signedIn?.id)
       const own =
         reason === 'already_answered' ? await lastOwn(database, signedIn!.id, found.formId) : undefined
@@ -85,7 +84,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
           ...(reason === 'already_answered' && isAnonymous && minutes !== null && { isMaybeRunning: true }),
           ...(reason === 'not_allowed' && { account: signedIn!.email }),
           ...(reason === 'not_open_yet' && termOf(found)),
-          ...(reason === 'closed' && message !== null && { message }),
+          ...(reason === 'closed' && messageOf(form, found.closedMessage, found.closedMessageIn)),
           ...outlineOf(form, reason),
         })
       const respondent = needsAccount && signedIn && { ...signedIn, isAnonymous, isOnce }

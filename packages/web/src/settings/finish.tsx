@@ -11,7 +11,7 @@ const text = messages.settings.finish
 export function Finish() {
   const form = useManagedForm()
   const { status, set } = useSettings()
-  const { finalMessage, offersAnother, sendsCopy, needsAccount, isOnce } = form
+  const { finalMessage, finalMessageIn, offersAnother, sendsCopy, needsAccount, isOnce } = form
   return (
     <Group id="finish" title={text.title} status={status}>
       <MessageProperty
@@ -19,7 +19,9 @@ export function Finish() {
         label={text.message}
         help={text.messageHelp}
         value={finalMessage}
+        inLanguages={finalMessageIn}
         onChange={(message) => set({ finalMessage: message })}
+        onTranslate={(messageIn) => set({ finalMessageIn: messageIn })}
       />
       <div className="options">
         <CheckProperty

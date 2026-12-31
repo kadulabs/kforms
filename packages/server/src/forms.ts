@@ -1,4 +1,4 @@
-import type { Form } from '@kforms/core'
+import { type Form, languagesOf } from '@kforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
 
@@ -22,25 +22,30 @@ export const state = `case when published_version is null then 'draft'
   when closed_at is not null or closes_at <= now() then 'closed'
   when opens_at > now() then 'scheduled' else 'open' end`
 
+/** A message in the other languages of the form, by their code. */
+type MessageIn = Record<string, string>
+
 interface Term {
   opensAt: Date | null
   closesAt: Date | null
   /** For who arrives when it is closed. */
   closedMessage: string | null
+  closedMessageIn: MessageIn
   /** In minutes, since somebody begins. */
   timeLimit: number | null
 }
 const term = `opens_at as "opensAt", closes_at as "closesAt", closed_message as "closedMessage",
-  time_limit as "timeLimit"`
+  closed_message_in as "closedMessageIn", time_limit as "timeLimit"`
 
 interface Finish {
   /** For who has just answered. */
   finalMessage: string | null
+  finalMessageIn: MessageIn
   offersAnother: boolean
   /** Only to who answers with its account, if it is not anonymous. */
   sendsCopy: boolean
 }
-const finish = `final_message as "finalMessage", offers_another as "offersAnother", sends_copy as "sendsCopy"`
+const finish = `final_message as "finalMessage", final_message_in as "finalMessageIn", offers_another as "offersAnother", sends_copy as "sendsCopy"`
 
 export interface FormVersion extends AnswerSettings, Term, Finish {
   formId: string
@@ -49,6 +54,16 @@ export interface FormVersion extends AnswerSettings, Term, Finish {
   version: number
   form: Form
   state: Exclude<State, 'draft'>
+}
+
+/** A message of its owner, for who can read the form in all the languages that it offers. */
+export function messageOf(form: Form, message: string | null, messageIn: MessageIn) {
+  if (message === null) return {}
+  const [, ...others] = languagesOf(form)
+  const offered = others.flatMap((language) =>
+    messageIn[language] === undefined ? [] : [[language, messageIn[language]]],
+  )
+  return { message, ...(offered.length > 0 && { messageIn: Object.fromEntries(offered) as MessageIn }) }
 }
 
 /** The form of the first parameter, that can be an address that it had before. */
@@ -96,6 +111,8 @@ export interface ManagedForm extends AnswerSettings, Term, Finish {
   isOwn: boolean
   /** The name of who has created it. */
   owner: string
+  /** The one in which it is being written, and then the others that it has, also the ones that are not offered yet. */
+  languages: string[]
   /** How many people receive an email with each submission. */
   notified: number
 }
@@ -148,6 +165,7 @@ export async function listFormsOf(
       is_listed as "isListed", ${answerSettings},
       (select count(*)::integer from form_allowlist where form_allowlist.form_id = forms.id) as allowed,
       form_members.role = 'owner' as "isOwn", users.name as owner,
+      array[draft ->> 'language'] || array(select jsonb_object_keys(draft -> 'translations')) as languages,
       (select count(*)::integer from notices where notices.form_id = forms.id) as notified
     from form_members
       join forms on forms.id = form_members.form_id

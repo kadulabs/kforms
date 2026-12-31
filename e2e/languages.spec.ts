@@ -152,6 +152,46 @@ test('its copy, and what it reads and changes another day, are in the same langu
   await expect(other.getByLabel('Room')).toHaveValue('The one at the end')
 })
 
+test('the messages of its owner are in the languages of the form', async ({ page, browser }) => {
+  const both = {
+    en: { offered: true, texts: { 'room.label': { text: 'Room' } } },
+    ca: { offered: true, texts: { 'room.label': { text: 'Aula' } } },
+  }
+  const { slug } = await openSettings(page, { translations: both })
+  const field = (name: string) => page.getByRole('textbox', { name, exact: true })
+  // Without a message there is nothing to translate.
+  await expect(field('Mensaje al terminar: En inglés')).toHaveCount(0)
+  await field('Mensaje al terminar').fill('Trae tu carné.')
+  await field('Mensaje al terminar').press('Tab')
+  await field('Mensaje al terminar: En inglés').fill('Bring your card.')
+  await field('Mensaje para cuando esté cerrado').fill('Hasta septiembre.')
+  await field('Mensaje para cuando esté cerrado').press('Tab')
+  await field('Mensaje para cuando esté cerrado: En inglés').fill('See you in September.')
+  await field('Mensaje para cuando esté cerrado: En inglés').press('Tab')
+  await expect(page.getByRole('region', { name: 'Cuándo' }).getByText('Guardado')).toBeVisible()
+  await expectAccessible(page)
+  await page.reload()
+  await expect(field('Mensaje al terminar: En inglés')).toHaveValue('Bring your card.')
+  await expect(field('Mensaje al terminar: En catalán')).toHaveValue('')
+
+  const english = await openIn(browser, 'en-GB', `/${slug}`)
+  await english.getByRole('button', { name: 'Send' }).click()
+  await expect(english.getByText('Bring your card.')).toBeVisible()
+  const catalan = await openIn(browser, 'ca-ES', `/${slug}`)
+  await catalan.getByRole('button', { name: 'Envia' }).click()
+  // Who listens to it hears it with the voice of its language.
+  const message = catalan.locator('.receipt__message')
+  await expect(message).toHaveText('Trae tu carné.')
+  await expect(message).toHaveAttribute('lang', 'es')
+  await expectAccessible(catalan)
+
+  await page.getByRole('button', { name: 'Dejar de recibir respuestas' }).click()
+  await expect(page.getByText('Quien entre verá que ya no se puede responder.')).toBeVisible()
+  await english.goto(`/${slug}`)
+  await expect(english.getByText('See you in September.')).toBeVisible()
+  await expectAccessible(english)
+})
+
 test('a language that is written from the right', async ({ page }) => {
   const texts = { title: { text: 'حجز قاعة' }, 'room.label': { text: 'القاعة' } }
   const { slug, title: original } = await openSettings(page, {

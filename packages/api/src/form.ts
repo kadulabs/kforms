@@ -1,5 +1,12 @@
-import { Form, Outline } from '@kforms/core'
+import { Form, languagePattern, Outline } from '@kforms/core'
 import { Type, type Static } from 'typebox'
+
+/** What the owner of a form says apart from it, in the other languages that it has. What is not here is not translated. */
+export const MessageIn = Type.Record(
+  Type.String({ pattern: languagePattern }),
+  Type.String({ maxLength: 1000 }),
+  { additionalProperties: false, description: 'The same message in other languages, by their code' },
+)
 
 /** What is read in a list. */
 export const FormSummary = Type.Object({
@@ -77,6 +84,7 @@ export const RefusedForm = Type.Object({
   ),
   ...Term.properties,
   message: Type.Optional(Type.String({ description: 'Of a closed one, what its owner says' })),
+  messageIn: Type.Optional(MessageIn),
   own: Type.Optional(
     Type.Object(
       {
