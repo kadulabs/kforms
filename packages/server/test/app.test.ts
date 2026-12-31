@@ -89,6 +89,10 @@ test.each(['/', '/api/installation', '/api/does-not-exist'])(
     const { headers } = await app.inject(url)
     expect(headers['content-security-policy']).toContain("default-src 'self'")
     expect(headers['content-security-policy']).toContain("frame-ancestors 'self'")
+    // Besides the videos of the forms.
+    expect(headers['content-security-policy']).toContain(
+      "frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com; media-src 'self' https:",
+    )
     expect(headers['x-content-type-options']).toBe('nosniff')
     expect(headers['referrer-policy']).toBe('no-referrer')
   },

@@ -17,6 +17,7 @@ import { hush, useAloud, useCanSpeak } from '../reading/speech.ts'
 import { useAfterPress } from './after-press.ts'
 import { useArrivals } from './arrivals.ts'
 import { Picture } from './picture.tsx'
+import { VideoFigure } from './video.tsx'
 import { fieldId, QuestionField } from './question.tsx'
 import { SendButton, SendProblemText, type Sending, Waiting } from './send-button.tsx'
 import type { Way } from './steps.ts'
@@ -169,6 +170,7 @@ export function PageStep({ whole, way, page, step, written, seen, onWrite, sendi
           </BlockHead>
           {block.description && <p className="block__description">{block.description}</p>}
           {block.image && <Picture image={block.image} />}
+          {block.video && <VideoFigure video={block.video} />}
           <div className="questions">
             {block.questions.map((question) => (
               <QuestionField

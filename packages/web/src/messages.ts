@@ -40,6 +40,14 @@ export const messages = {
     done: 'completo',
     questions: 'Preguntas',
     total: (total: number) => (total === 1 ? 'Una pregunta' : `${total} preguntas`),
+    video: {
+      play: (title: string) => `Ver el vídeo «${title}»`,
+      open: (title: string) => `Ver el vídeo «${title}» en otra pestaña`,
+      here: (site: string) => `Está en ${site}. Al verlo te conectas con esa web.`,
+      apart: (site: string) => `Está en ${site}. Se abre en otra pestaña.`,
+      failed: 'Aquí no se puede ver. Prueba a abrirlo.',
+      transcript: 'Leer lo que se dice',
+    },
     /** Not everybody sees all of them. */
     atMost: (total: number) => `Hasta ${total} preguntas`,
     /** What appears with an answer. */
@@ -180,6 +188,7 @@ export const messages = {
       inEachRow: 'Opciones para cada fila',
       toOrder: 'Para poner en orden',
       image: 'Imagen',
+      video: 'Vídeo',
       levels: (first: number, last: number) => `Del ${first} al ${last}`,
     },
   },
@@ -571,7 +580,11 @@ export const messages = {
       block: (title: string) => `bloque «${title}»`,
       ofForm: { title: 'No tiene título', empty: 'No tiene ninguna pregunta' },
       ofPage: { title: 'Le falta el título', empty: 'No tiene ninguna pregunta' },
-      noImageText: 'No dice qué se ve en su imagen',
+      ofMedia: {
+        'no-image-text': 'No dice qué se ve en su imagen',
+        'no-video': 'A su vídeo le falta la dirección, o no empieza por «https://»',
+        'no-video-title': 'No dice de qué trata su vídeo',
+      },
       ofBranches: {
         'no-source': 'Depende de una pregunta que ya no existe',
         'source-not-before': 'Depende de una pregunta que está después',
@@ -614,6 +627,7 @@ export const messages = {
       notRequired: 'ya no es obligatoria',
       help: 'cambia su ayuda',
       image: 'cambia su imagen',
+      video: 'cambia su vídeo',
       rest: 'cambia lo que se puede responder',
       branches: 'cambia cuándo aparece o a dónde lleva',
       options: {
@@ -934,7 +948,23 @@ export const messages = {
       description: 'Descripción',
       where: 'Está en',
       pageNumber: (number: number, title: string) => `${number}. ${title}`,
+      video: {
+        title: 'Vídeo',
+        add: 'Añadir vídeo',
+        remove: 'Quitar',
+        nowhere: 'Sin dirección todavía',
+        here: 'Se ve en el formulario',
+        apart: 'Se abre en otra pestaña',
+        notWhole: 'Tiene que empezar por «https://»',
+        url: 'Dirección',
+        urlHelp: 'Copia la de YouTube, la de Vimeo o la de la web donde esté.',
+        about: 'De qué trata',
+        aboutHelp: 'Se lee junto al vídeo.',
+        transcript: 'Lo que se dice',
+        transcriptHelp: 'Para quien no puede oírlo. Se despliega debajo del vídeo.',
+      },
       image: {
+        titleOfBoth: 'Imagen o vídeo',
         title: 'Imagen',
         add: 'Añadir imagen',
         change: 'Cambiar',

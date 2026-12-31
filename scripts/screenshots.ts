@@ -156,10 +156,32 @@ async function ofWhoManages(page: Page) {
   await page.getByText('¿Qué material necesitas?').waitFor()
   await take(page, 'publish', 584)
 
+  await ofVideos(page)
+
   await page.goto('/manage/material-audiovisual/preview')
   await page.getByText('Móvil', { exact: true }).click()
   await page.frameLocator('iframe').getByRole('button', { name: 'Siguiente' }).waitFor()
   await take(page, 'preview', 700)
+}
+
+/** One that is in another web, in a block. */
+async function ofVideos(page: Page) {
+  const form = newForm('El edificio nuevo')
+  Object.assign(form.pages[0]!.blocks[0]!, {
+    title: 'Cómo será',
+    video: {
+      url: 'https://video.example.org/edificio.mp4',
+      title: 'Un paseo por el edificio',
+      transcript:
+        'El edificio nuevo abre en septiembre. En la planta baja están la biblioteca, dos aulas y la cafetería.',
+    },
+    questions: [{ ...newQuestion('text'), label: '¿Qué echas en falta?', multiline: true }],
+  })
+  await page.goto('/manage')
+  await page.goto(`/manage/${await createForm(page, form)}/edit`)
+  await page.getByRole('button', { name: 'Bloque: Cómo será' }).click()
+  await page.locator('.media__one').evaluate((video) => video.scrollIntoView({ block: 'center' }))
+  await take(page, 'video', 690)
 }
 
 /** Then the form is again for anybody. */

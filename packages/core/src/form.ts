@@ -3,6 +3,7 @@ import { showIf, Target } from './questions/branches.ts'
 import { type Question, questionTypes } from './questions/index.ts'
 import { Id } from './questions/id.ts'
 import { Image } from './questions/image.ts'
+import { Video } from './questions/video.ts'
 import { Label, LongText } from './questions/type.ts'
 
 /** The version of the format. When it changes, what is written with the previous ones is converted when it is read. */
@@ -45,6 +46,7 @@ const formWith = <Question extends TSchema>(Question: Question) =>
                   title: Type.Optional(Label),
                   description: Type.Optional(LongText),
                   image: Type.Optional(Image),
+                  video: Type.Optional(Video),
                   showIf,
                   /** Each person sees its questions in another order. */
                   shuffle: Type.Optional(Type.Boolean()),

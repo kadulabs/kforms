@@ -235,6 +235,10 @@ dirección de la universidad, lo que ha mandado un desconocido.
 
 La definición que se descarga sí las lleva dentro. Al cargarla, el navegador las sube una a una y crea el formulario al final. Al crear o guardar uno, el servidor comprueba que tiene todas las suyas.
 
+**Vídeos (RF-DIS-17).** Están en otras webs, y la definición sólo dice su dirección ([D32](decisions.md)). `videoSourceOf`, en `core`, decide cómo se ve cada uno: con el reproductor de YouTube o de Vimeo dentro
+de un marco, con el del navegador, o en otra pestaña. Antes de que se pulse no se pide nada a nadie, tampoco una portada. La política de seguridad de la página (`Content-Security-Policy`) sólo deja poner marcos
+de esas dos webs, y el marco va con `sandbox`. Al reproductor se le dice en qué web está, porque YouTube no funciona sin ese dato, pero no en qué página.
+
 **Una respuesta por persona (RF-CUM-05).** Lo primero que hace el envío es apuntar a la persona en `respondents`, donde sólo cabe una vez en cada formulario.
 Si ya estaba, la respuesta no se guarda. Dos envíos a la vez esperan ahí, y sólo pasa uno.
 

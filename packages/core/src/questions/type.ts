@@ -2,6 +2,7 @@ import { type Static, type TProperties, type TSchema, Type } from 'typebox'
 import { showIf } from './branches.ts'
 import { Id } from './id.ts'
 import { Image } from './image.ts'
+import { Video, videoSourceOf } from './video.ts'
 
 /** Something that is wrong with an answer. It never has what the person wrote: it can end in a log. */
 export interface Problem {
@@ -72,6 +73,8 @@ export type MistakeCode =
   | 'unreachable'
   | 'no-image-text'
   | 'no-image-file'
+  | 'no-video'
+  | 'no-video-title'
 
 /** An answer that can be named: the option, a level, yes or no. */
 export interface Outcome {
@@ -127,6 +130,7 @@ export const questionSchema = <const Name extends string, Properties extends TPr
       /** It is seen before answering, and says the limits. */
       help: Type.Optional(LongText),
       image: Type.Optional(Image),
+      video: Type.Optional(Video),
       required: Type.Optional(Type.Boolean()),
       /** What is said when a limit is passed, in place of the usual text. */
       message: Type.Optional(Label),
@@ -138,9 +142,14 @@ export const questionSchema = <const Name extends string, Properties extends TPr
     { additionalProperties: false },
   )
 
-/** Who does not see it has to know what is in it, or that nothing is lost. */
-export const reviewImage = (image: Image | undefined): Mistake[] =>
-  image && !image.decorative && !image.alt?.trim() ? [{ path: 'image.alt', code: 'no-image-text' }] : []
+/** Who does not see an image has to know what is in it, or that nothing is lost. A video has to say what it is about. */
+export const reviewMedia = ({ image, video }: { id: string; image?: Image; video?: Video }): Mistake[] => [
+  ...(image && !image.decorative && !image.alt?.trim()
+    ? [{ path: 'image.alt', code: 'no-image-text' } as const]
+    : []),
+  ...(video && !videoSourceOf(video.url) ? [{ path: 'video.url', code: 'no-video' } as const] : []),
+  ...(video && !video.title.trim() ? [{ path: 'video.title', code: 'no-video-title' } as const] : []),
+]
 
 /** For two limits that go together. */
 export const greaterThan = <Name extends string>(

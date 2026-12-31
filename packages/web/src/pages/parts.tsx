@@ -125,6 +125,8 @@ const drawings = {
       <circle className="icon__fill" cx="12.5" cy="7.75" r="1.25" />
     </>
   ),
+  video: 'M4 5h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1M8.5 7.75v4.5L12.25 10z',
+  play: <path className="icon__fill" d="M7 4.75v10.5L15.5 10z" />,
   attach:
     'M14.75 9.25 9.4 14.6a3.05 3.05 0 0 1-4.3-4.3l5.75-5.75a2.05 2.05 0 0 1 2.9 2.9l-5.5 5.5a1 1 0 0 1-1.45-1.45l4.9-4.9',
   download: 'M10 4v8.5M6.5 9l3.5 3.5L13.5 9M4.5 16h11',

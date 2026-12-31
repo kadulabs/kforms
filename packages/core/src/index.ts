@@ -26,6 +26,7 @@ export {
   type SentFile,
 } from './questions/file.ts'
 export type { Image, OptionImage } from './questions/image.ts'
+export { type Video, type VideoSource, videoSites, videoSourceOf } from './questions/video.ts'
 export { mostColumns, newRow } from './questions/matrix.ts'
 export { type Scale, scaleOf } from './questions/rating.ts'
 export { lengthOf, longestText } from './questions/text.ts'

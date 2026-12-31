@@ -46,6 +46,13 @@ export const withFiles = (form: Form): ToCorrect[] =>
       })),
   )
 
+/** The field where each one is corrected. */
+const ofMedia = {
+  'no-image-text': ids.imageText,
+  'no-video': ids.videoAddress,
+  'no-video-title': ids.videoTitle,
+}
+
 export const toCorrect = (form: Form): ToCorrect[] =>
   reviewForm(form).map((mistake) => {
     const { page, block, question, rest } = partAt(form, mistake.path)
@@ -57,12 +64,12 @@ export const toCorrect = (form: Form): ToCorrect[] =>
         part: (question ?? block ?? page).id,
         ...ofBranch(rest, question),
       }
-    if (page && code === 'no-image-text')
+    if (page && code in ofMedia)
       return {
-        what: text.noImageText,
+        what: text.ofMedia[code as keyof typeof ofMedia],
         where: whereInPage(form, page, block, question),
         part: (question ?? block ?? page).id,
-        field: ids.imageText,
+        field: ofMedia[code as keyof typeof ofMedia],
       }
     if (question) return ofQuestion(mistake, question, page!, rest)
     const field = fields[rest]

@@ -1,4 +1,12 @@
-import { acceptedText, type Block, type Image, type Option, type Question, scaleOf } from '@kforms/core'
+import {
+  acceptedText,
+  type Block,
+  type Image,
+  type Option,
+  type Question,
+  scaleOf,
+  type Video,
+} from '@kforms/core'
 import { useSyncExternalStore } from 'react'
 import { altOf } from '../fill/alt.ts'
 import { endsText } from '../fill/ends.ts'
@@ -18,12 +26,12 @@ export interface Piece {
 
 /** A block of a form, from the beginning to the end. Before the first one, what is above it in the page. */
 export const spoken = (
-  { id: block, title, description, image, questions }: Block,
+  { id: block, title, description, image, video, questions }: Block,
   before: (string | undefined)[] = [],
 ): Piece[] =>
   [
     { block, text: sentences(...before) },
-    { block, text: sentences(title, description, spokenImage(image)) },
+    { block, text: sentences(title, description, spokenImage(image), spokenVideo(video)) },
     ...questions.map((question) => ({ block, question: question.id, text: spokenQuestion(question) })),
   ].filter((piece) => piece.text !== '')
 
@@ -51,6 +59,7 @@ function spokenQuestion(question: Question): string {
     question.required ? text.required : undefined,
     question.help,
     spokenImage(question.image),
+    spokenVideo(question.video),
     // Its real limit is in the page.
     question.type === 'file' ? acceptedText(question) : undefined,
     ...(rows.length > 0 ? [`${text.rows}:`, ...rows] : []),
@@ -63,6 +72,8 @@ const spokenImage = (image: Image | undefined) => {
   const alt = image && altOf(image)
   return alt ? `${text.image}: ${alt}` : undefined
 }
+const spokenVideo = (video: Video | undefined) => video && `${text.video}: ${video.title}`
+
 /** Its images are not seen. */
 const isClosed = (question: Question) => question.type === 'choice' && question.dropdown === true
 
