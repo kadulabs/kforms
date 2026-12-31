@@ -9,6 +9,8 @@ exclude_loopback = true
 exclude = [
   # The tag of a version does not exist until its pull request is merged.
   "^https://github\\.com/kadulabs/kforms/(tree|blob|releases/download)/v",
+  # Nobody sees the list of versions until the repository is public.
+  "^https://github\\.com/kadulabs/kforms/releases$",
 ]
 # CHANGELOG.md is generated, and compares with a tag that does not exist yet.
 exclude_path = ["CHANGELOG.md", ".agents", ".claude"]
