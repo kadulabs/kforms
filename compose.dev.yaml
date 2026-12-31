@@ -28,6 +28,7 @@ services:
       - ./deploy/keycloak/login/theme.properties:/opt/keycloak/themes/kforms/login/theme.properties:ro
       - ./deploy/keycloak/login/messages:/opt/keycloak/themes/kforms/login/messages:ro
       - ./deploy/keycloak/login/resources/css:/opt/keycloak/themes/kforms/login/resources/css:ro
+      - ./deploy/keycloak/email:/opt/keycloak/themes/kforms/email:ro
       - ./packages/web/src/styles:/opt/keycloak/themes/kforms/login/resources/shared:ro
     healthcheck:
       test:
