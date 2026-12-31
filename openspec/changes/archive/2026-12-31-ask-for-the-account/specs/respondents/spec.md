@@ -60,7 +60,7 @@ poder saber desde la aplicación.
 - **WHEN** alguien entra con su cuenta y lo envía
 - **THEN** quien lo creó ve la respuesta sin nombre ni correo, tampoco en lo que descarga
 
-#### Scenario: Se decide más tarde
+#### Scenario: Se decide más tarde que sea anónimo
 
 - **GIVEN** un formulario con respuestas que tienen nombre
 - **WHEN** quien lo creó decide que sea anónimo
@@ -82,7 +82,7 @@ debe (MUST NOT) contar como otra respuesta.
 - **WHEN** la misma persona envía dos respuestas distintas a la vez
 - **THEN** se guarda una, y la otra se rechaza
 
-#### Scenario: Se decide más tarde
+#### Scenario: Se limita más tarde
 
 - **GIVEN** un formulario que alguien ha respondido con su nombre
 - **WHEN** quien lo creó lo limita a una por persona
