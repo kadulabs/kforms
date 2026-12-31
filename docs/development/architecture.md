@@ -418,7 +418,7 @@ oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs/kform
 2. Lee todas las respuestas del formulario, y las convierte en textos con el código de `core`, cada una con la versión que se respondió.
 3. Busca, ordena y devuelve cincuenta. Con 10 000 respuestas tarda 0,1 s, y con 50 000, 0,5 s.
 
-Una descarga hace lo mismo y lo devuelve todo. La hoja de cálculo es la más lenta: 0,4 s y 2 s. Cada formato es un módulo de `server/src/downloads`.
+Una descarga hace lo mismo y lo devuelve todo. La hoja de cálculo es la más lenta: 0,4 s y 2 s. Qué columnas lleva lo dice `sheet.ts`, y cada formato es un módulo de `server/src/downloads` que las escribe a su manera.
 
 El `.zip` con los ficheros es distinto, porque puede ocupar gigabytes: se envía según se lee de la base de datos, trozo a trozo. No se comprime, así que se sabe cuánto va a ocupar antes de
 empezar, y el navegador enseña cuánto falta. Si uno se borra a medias, la descarga se corta en vez de dar un fichero roto.

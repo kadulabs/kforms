@@ -1,3 +1,4 @@
+import type { Received } from '../received.ts'
 import type { Download } from './index.ts'
 
 /** All that is kept, as it is kept, with what is needed to understand it. */
@@ -6,8 +7,10 @@ export function writeJson({ slug, table: { versions }, submissions }: Download):
     {
       slug,
       versions: [...versions].map(([version, form]) => ({ version, form })),
-      submissions: submissions.map(
-        ({ number, submittedAt, startedAt, changedAt, isTimeOver, person, language, version, answers }) => ({
+      submissions: submissions.map((submission) => {
+        const { number, submittedAt, startedAt, changedAt, isTimeOver, person, language, version, answers } =
+          submission
+        return {
           number,
           submittedAt,
           ...(startedAt && { startedAt }),
@@ -17,10 +20,25 @@ export function writeJson({ slug, table: { versions }, submissions }: Download):
           language,
           version,
           answers,
-        }),
-      ),
+          ...correctionOf(submission),
+        }
+      }),
     },
     undefined,
     2,
   )
+}
+
+/** Of a questionnaire, what its answers are worth and what has been said of them, and not who has said it. */
+function correctionOf({ score, marks, comment, release }: Received) {
+  if (!score) return {}
+  const comments = Object.entries(marks).flatMap(([question, mark]) =>
+    mark.comment ? [[question, mark.comment]] : [],
+  )
+  return {
+    score,
+    ...(comments.length > 0 && { comments: Object.fromEntries(comments) }),
+    ...(comment && { comment }),
+    ...(release && { isReleased: release === 'released' }),
+  }
 }

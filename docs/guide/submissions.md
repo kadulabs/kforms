@@ -67,6 +67,13 @@ Se descargan todas las respuestas, y no sólo las de la página que estás viend
 > El fichero tiene los datos de las personas que han respondido, y ya no está protegido por tu cuenta. Guárdalo donde sólo lo vea quien
 > tenga que verlo, y bórralo cuando no haga falta.
 
+En un [cuestionario](quizzes.md), los tres primeros llevan también lo que se ha corregido:
+
+- **Nota y nota máxima** de cada persona. Si a la suya le falta algo por corregir, la nota va en blanco, para que no cuente en una media como si estuviera terminada.
+- **Estado:** por corregir, corregida, sin publicar o publicada. Sólo sale si hay algo que corregir a mano o que publicar.
+- **Puntos** de cada pregunta, en una columna detrás de lo que se respondió.
+- **Comentarios,** si has escrito alguno: el de todo el cuestionario, al lado de la nota; el de una pregunta, detrás de sus puntos.
+
 En el `.zip` hay una carpeta por cada respuesta, con su número, y cada fichero lleva delante el nombre de su pregunta: `K9TR-4WLC/Carta de aceptación - carta.pdf`. Con el número
 encuentras su fila en la hoja de cálculo. Si ocupa mucho, escribe algo en el buscador y descárgalo por partes.
 

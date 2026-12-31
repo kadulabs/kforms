@@ -123,6 +123,11 @@ También puedes dar puntos a algo que está sin responder, por ejemplo si te lo 
 
 Cada una ve lo que ha corregido la otra al abrir la respuesta, con su nombre. Si dos escriben a la vez los puntos de la misma respuesta, se quedan los últimos: repartíos las preguntas antes de empezar, y [corregid cada una las suyas](#corregir-por-pregunta).
 
+## Pasar las notas a otro sitio
+
+[Descarga las respuestas](submissions.md#descargarlas): en la hoja de cálculo están la nota de cada persona, los puntos de cada pregunta y tus comentarios. Escribe algo en el buscador, o pulsa **Publicadas** encima de la tabla, para
+descargar sólo ésas.
+
 ## Si alguien cambia lo que envió
 
 Sólo pasa si [lo has permitido](settings.md#cambiar-lo-enviado), y nunca después de publicar su nota. Las preguntas que haya cambiado vuelven a estar por corregir, sin los puntos ni el comentario que tenían. Las demás se quedan como estaban.

@@ -1,21 +1,18 @@
-import { type Download, headingsOf, momentsOf, personOf } from './index.ts'
+import type { Download } from './index.ts'
+import { sheetOf, type Value } from './sheet.ts'
 
 /** Separated by commas, with the numbers and the dates as programs write them: https://www.rfc-editor.org/rfc/rfc4180 */
 export function writeCsv({ table, submissions, localTime }: Download): string {
-  const { columns } = table
+  const columns = sheetOf(table)
+  const cell = (value: Value): string => {
+    if (value === undefined) return ''
+    if (typeof value === 'string') return textCell(value)
+    if (typeof value === 'number') return `${value}`
+    return value instanceof Date ? localTime(value) : value.day
+  }
   const rows = [
-    [...headingsOf(table), ...columns.map(({ label }) => textCell(label))],
-    ...submissions.map((submission) => [
-      submission.number,
-      localTime(submission.submittedAt),
-      ...momentsOf(table, submission).map((date) => (date ? localTime(date) : '')),
-      ...personOf(table, submission).map(textCell),
-      ...columns.map(({ id, kind }, index) =>
-        kind === 'number' || kind === 'day'
-          ? `${submission.answers[id] ?? ''}`
-          : textCell(submission.texts[index]!),
-      ),
-    ]),
+    columns.map(({ heading }) => textCell(heading)),
+    ...submissions.map((submission) => columns.map(({ valueOf }) => cell(valueOf(submission)))),
   ]
   // The mark at the beginning says to the spreadsheets that the accents are in UTF-8.
   return `\uFEFF${rows.map((row) => `${row.join(',')}\r\n`).join('')}`
