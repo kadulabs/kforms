@@ -1,4 +1,4 @@
-import type { Found } from '@kforms/core'
+import type { Found } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 import { useEditor } from './context.ts'
 import { IconButton } from '../pages/icon-button.tsx'

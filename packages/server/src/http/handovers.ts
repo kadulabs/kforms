@@ -6,8 +6,8 @@ import {
   HandoverChoices,
   NewHandover,
   OpenedHandover,
-} from '@kforms/api'
-import { readEmail } from '@kforms/core'
+} from '@kaduforms/api'
+import { readEmail } from '@kaduforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import {

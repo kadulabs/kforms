@@ -1,4 +1,4 @@
-import type { Cover, OfferedScore } from '@kforms/core'
+import type { Cover, OfferedScore } from '@kaduforms/core'
 import type { ReactNode, Ref } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAppliedLook } from '../look/apply.ts'

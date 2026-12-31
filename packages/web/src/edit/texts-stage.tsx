@@ -8,7 +8,7 @@ import {
   stateOf,
   textsByPage,
   translationOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { useState } from 'react'
 import { messages } from '../messages.ts'
 import { useEditor } from './context.ts'

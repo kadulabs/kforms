@@ -1,5 +1,5 @@
-import type { Collection, ManagedForm, Role } from '@kforms/api'
-import { simplified } from '@kforms/core'
+import type { Collection, ManagedForm, Role } from '@kaduforms/api'
+import { simplified } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 
 /** What is being seen of the forms. It is in the address, so that going back works. */

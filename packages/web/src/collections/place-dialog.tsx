@@ -1,4 +1,9 @@
-import { type Collection, longestCollectionName, type ManagedForm, type PlacementChange } from '@kforms/api'
+import {
+  type Collection,
+  longestCollectionName,
+  type ManagedForm,
+  type PlacementChange,
+} from '@kaduforms/api'
 import { useId, useRef, useState } from 'react'
 import { Confirm } from '../manage/confirm.tsx'
 import { titleOf } from '../manage/my-forms-view.ts'

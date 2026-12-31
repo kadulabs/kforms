@@ -1,5 +1,5 @@
-import type { Allowed, NewAllowed } from '@kforms/api'
-import { readEmails, simplified } from '@kforms/core'
+import type { Allowed, NewAllowed } from '@kaduforms/api'
+import { readEmails, simplified } from '@kaduforms/core'
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { useLoaderData, useRevalidator } from 'react-router'
 import { allow, stopAllowing } from '../api.ts'

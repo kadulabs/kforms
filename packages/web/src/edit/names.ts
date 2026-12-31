@@ -1,4 +1,4 @@
-import type { Found, Page } from '@kforms/core'
+import type { Found, Page } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 
 const text = messages.edit.untitled

@@ -1,4 +1,4 @@
-import type { Form } from '@kforms/core'
+import type { Form } from '@kaduforms/core'
 import activity from './activity.json' with { type: 'json' }
 import agreement from './agreement.json' with { type: 'json' }
 import conference from './conference.json' with { type: 'json' }

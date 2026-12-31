@@ -6,12 +6,12 @@ import { buildImages, expectOk, expectRefused, left, newDirectory } from './scri
 
 // One of production, behind the proxy of the university. It can be at the same time as the trial of the other tests.
 const [older, newer, broken] = ['0.0.0-test', '0.0.1-test', '0.0.2-test']
-const project = 'kforms'
+const project = 'kaduforms'
 const address = '127.0.0.1:18081'
 const url = `http://${address}`
 const first = newDirectory(url, older)
 const second = newDirectory(url, older)
-const { directory, run, kforms, read, files } = first
+const { directory, run, kaduforms, read, files } = first
 /** Where it is installed now. */
 let place = first
 
@@ -68,7 +68,7 @@ beforeAll(async () => {
   buildImages(older)
   buildImages(newer)
   expectOk(
-    kforms([
+    kaduforms([
       'install',
       'DEPLOYMENT=production',
       'INSTITUTION_NAME=Universidad de Ejemplo',
@@ -88,9 +88,9 @@ beforeAll(async () => {
   expect(attachment).toMatch(/^3\|/)
 })
 afterAll(() => {
-  if (place.files().includes('compose.yaml')) expectOk(place.kforms(['uninstall', '--data'], 'sí\n'))
+  if (place.files().includes('compose.yaml')) expectOk(place.kaduforms(['uninstall', '--data'], 'sí\n'))
   for (const { directory: used } of [first, second]) rmSync(used, { recursive: true })
-  for (const image of ['kforms', 'kforms-keycloak'])
+  for (const image of ['kaduforms', 'kaduforms-keycloak'])
     spawnSync('docker', ['image', 'rm', `ghcr.io/kadulabs/${image}:${broken}`])
 })
 
@@ -101,18 +101,18 @@ test('in production, the emails of a trial are nowhere', async () => {
 
 describe('a copy', () => {
   test('is a single file, that only its owner can read', () => {
-    const result = kforms(['backup'])
+    const result = kaduforms(['backup'])
     expectOk(result)
     expect(copies()).toHaveLength(1)
     expect(result.stdout).toContain(copies()[0])
     expect(statSync(copies()[0]!).mode & 0o777).toBe(0o600)
-    expect(files()).toEqual(['.env', 'backups', 'compose.yaml', 'kforms'])
+    expect(files()).toEqual(['.env', 'backups', 'compose.yaml', 'kaduforms'])
   })
 
   test('is not written over another file, nor left in the middle', () => {
-    expectRefused(kforms(['backup', 'kforms']), 'Ya existe')
-    expectRefused(kforms(['backup', 'nowhere/copy.tar']), 'No se ha podido guardar')
-    expect(files()).toEqual(['.env', 'backups', 'compose.yaml', 'kforms'])
+    expectRefused(kaduforms(['backup', 'kaduforms']), 'Ya existe')
+    expectRefused(kaduforms(['backup', 'nowhere/copy.tar']), 'No se ha podido guardar')
+    expect(files()).toEqual(['.env', 'backups', 'compose.yaml', 'kaduforms'])
   })
 })
 
@@ -120,14 +120,18 @@ describe('to restore it', () => {
   test('without a yes, or with what is not a copy, nothing changes', async () => {
     await answer()
     const [before, options] = [numbers(), read('.env')]
-    expectRefused(kforms(['restore', copies()[0]!], 'no\n'), 'No se ha cambiado nada')
-    expectRefused(kforms(['restore', 'kforms'], 'sí\n'), 'no es una copia')
+    expectRefused(kaduforms(['restore', copies()[0]!], 'no\n'), 'No se ha cambiado nada')
+    expectRefused(kaduforms(['restore', 'kaduforms'], 'sí\n'), 'no es una copia')
     // It has all its parts, but one of them is cut.
     const [parts, cut] = [join(directory, 'parts'), join(directory, 'cut.tar')]
     expectOk(run('sh', ['-c', `mkdir parts && tar -xf ${copies()[0]} -C parts`]))
-    expectOk(run('sh', ['-c', 'head -c 9000 parts/kforms.dump > parts/x && mv parts/x parts/kforms.dump']))
-    expectOk(run('sh', ['-c', 'cd parts && tar -cf ../cut.tar .env compose.yaml kforms.dump keycloak.dump']))
-    expectRefused(kforms(['restore', cut], 'sí\n'), 'No se ha podido leer la copia')
+    expectOk(
+      run('sh', ['-c', 'head -c 9000 parts/kaduforms.dump > parts/x && mv parts/x parts/kaduforms.dump']),
+    )
+    expectOk(
+      run('sh', ['-c', 'cd parts && tar -cf ../cut.tar .env compose.yaml kaduforms.dump keycloak.dump']),
+    )
+    expectRefused(kaduforms(['restore', cut], 'sí\n'), 'No se ha podido leer la copia')
     rmSync(parts, { recursive: true })
     rmSync(cut)
     expect(numbers()).toEqual(before)
@@ -136,25 +140,25 @@ describe('to restore it', () => {
   })
 
   test('it is as it was: the options, the answers and the accounts', async () => {
-    expectOk(kforms(['start', 'INSTITUTION_COLOR=#1f4e5f']))
+    expectOk(kaduforms(['start', 'INSTITUTION_COLOR=#1f4e5f']))
     expect(await color()).toBe('#1f4e5f')
     expectOk(first.inKeycloak('create users --set username=pablo'))
-    expectOk(kforms(['restore', copies()[0]!], 'sí\n'))
+    expectOk(kaduforms(['restore', copies()[0]!], 'sí\n'))
     expect(numbers()).toEqual(kept)
     expect(accounts()).toEqual(['nuria'])
     expect(attached()).toBe(attachment)
     expect(await color()).toBe('#7b1e3a')
-    expect(files()).toEqual(['.env', 'backups', 'compose.yaml', 'kforms'])
+    expect(files()).toEqual(['.env', 'backups', 'compose.yaml', 'kaduforms'])
   })
 })
 
 describe('to upgrade', () => {
   test('nothing is lost, and there is a copy of just before', async () => {
-    expect(kforms(['upgrade']).stdout).toContain(`Ya tiene la versión ${older}`)
-    const result = kforms(['upgrade'], '', newer)
+    expect(kaduforms(['upgrade']).stdout).toContain(`Ya tiene la versión ${older}`)
+    const result = kaduforms(['upgrade'], '', newer)
     expectOk(result)
     expect(result.stdout).toContain(`Actualizado de la versión ${older} a la ${newer}`)
-    expect(kforms(['status']).stdout).toContain(`kforms:${newer}`)
+    expect(kaduforms(['status']).stdout).toContain(`kaduforms:${newer}`)
     expect(numbers()).toEqual(kept)
     expect(accounts()).toEqual(['nuria'])
     expect(copies().filter((copy) => copy.includes(`before-${newer}`))).toHaveLength(1)
@@ -162,44 +166,47 @@ describe('to upgrade', () => {
   })
 
   test('to an older one is refused', () => {
-    expectRefused(kforms(['upgrade']), newer, older)
+    expectRefused(kaduforms(['upgrade']), newer, older)
   })
 
   test('if the new one does not start, it says how to go back', async () => {
     const file = join(directory, 'Dockerfile')
     writeFileSync(
       file,
-      `FROM ghcr.io/kadulabs/kforms:${newer}
+      `FROM ghcr.io/kadulabs/kaduforms:${newer}
       USER root
       RUN sed -i 's/${newer}/${broken}/' /release/compose.yaml
       USER node
       CMD ["node", "-e", "process.exit(1)"]`,
     )
-    expectOk(run('docker', ['build', '--quiet', '--tag', `ghcr.io/kadulabs/kforms:${broken}`, '.']))
+    expectOk(run('docker', ['build', '--quiet', '--tag', `ghcr.io/kadulabs/kaduforms:${broken}`, '.']))
     rmSync(file)
-    const [from, to] = [newer, broken].map((version) => `ghcr.io/kadulabs/kforms-keycloak:${version}`)
+    const [from, to] = [newer, broken].map((version) => `ghcr.io/kadulabs/kaduforms-keycloak:${version}`)
     expectOk(run('docker', ['tag', from!, to!]))
 
     const copy = `before-${broken}`
-    expectRefused(kforms(['upgrade'], '', broken), `./kforms restore ${join(directory, 'backups', copy)}`)
-    expectOk(kforms(['restore', copies().find((name) => name.includes(copy))!], 'sí\n'))
-    expect(kforms(['status']).stdout).toContain(`kforms:${newer}`)
+    expectRefused(
+      kaduforms(['upgrade'], '', broken),
+      `./kaduforms restore ${join(directory, 'backups', copy)}`,
+    )
+    expectOk(kaduforms(['restore', copies().find((name) => name.includes(copy))!], 'sí\n'))
+    expect(kaduforms(['status']).stdout).toContain(`kaduforms:${newer}`)
     expect(numbers()).toEqual(kept)
   })
 })
 
 test('a copy works in another place, with nothing else', async () => {
-  expectOk(kforms(['stop']))
-  expectOk(kforms(['backup', 'last.tar']))
+  expectOk(kaduforms(['stop']))
+  expectOk(kaduforms(['backup', 'last.tar']))
   expect(run('docker', ['compose', 'ps', '--quiet']).stdout, 'it was stopped, and it still is').toBe('')
   copyFileSync(join(directory, 'last.tar'), join(second.directory, 'last.tar'))
-  expectRefused(second.kforms(['restore', 'last.tar'], 'sí\n'), directory)
-  expectOk(kforms(['uninstall', '--data'], 'sí\n'))
-  expect(files()).toEqual(['backups', 'kforms', 'last.tar'])
+  expectRefused(second.kaduforms(['restore', 'last.tar'], 'sí\n'), directory)
+  expectOk(kaduforms(['uninstall', '--data'], 'sí\n'))
+  expect(files()).toEqual(['backups', 'kaduforms', 'last.tar'])
 
   place = second
   // There is nothing to lose, so it does not ask.
-  expectOk(second.kforms(['restore', 'last.tar']))
+  expectOk(second.kaduforms(['restore', 'last.tar']))
   expect(numbers()).toEqual(kept)
   expect(accounts()).toEqual(['nuria'])
   expect(attached()).toBe(attachment)

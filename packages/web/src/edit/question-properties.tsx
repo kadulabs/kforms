@@ -9,7 +9,7 @@ import {
   newRow,
   type Scale,
   scaleOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'

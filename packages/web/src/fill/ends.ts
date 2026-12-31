@@ -1,4 +1,4 @@
-import type { Scale } from '@kforms/core'
+import type { Scale } from '@kaduforms/core'
 import { es } from '../words/es.ts'
 import type { Words } from '../words/words.ts'
 

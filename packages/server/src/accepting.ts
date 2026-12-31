@@ -7,7 +7,7 @@ import {
   scoreOf,
   withAccepted,
   withoutAccepted,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { type Connection, type Database, inTransaction } from './database.ts'
 import { asJson, replaceDraft } from './editing.ts'
 

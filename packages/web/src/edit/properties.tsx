@@ -9,7 +9,7 @@ import {
   type Page,
   type Question,
   slugFrom,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { type ReactNode, useRef, useState } from 'react'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'

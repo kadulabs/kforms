@@ -1,5 +1,5 @@
-import type { FormSettings } from '@kforms/api'
-import { type Form, newForm, type SentFile } from '@kforms/core'
+import type { FormSettings } from '@kaduforms/api'
+import { type Form, newForm, type SentFile } from '@kaduforms/core'
 import { randomUUID } from 'node:crypto'
 import { request } from 'node:http'
 import type { AddressInfo } from 'node:net'

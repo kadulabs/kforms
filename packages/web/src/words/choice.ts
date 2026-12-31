@@ -5,14 +5,14 @@ import {
   type Translatable,
   type WordLanguage,
   wordLanguageOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { useSyncExternalStore } from 'react'
 import { replace } from 'react-router'
 import { loadWords } from './load.ts'
 
 // The language in which somebody reads the forms. What it chooses in one is for all of them, in this browser.
 
-const place = 'kforms.language'
+const place = 'kaduforms.language'
 
 /** Who tries its own form begins with it as it was written, and what it chooses there is only for that page. */
 let tried: string | undefined

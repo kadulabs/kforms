@@ -1,4 +1,4 @@
-import { blanksOf, type Form } from '@kforms/core'
+import { blanksOf, type Form } from '@kaduforms/core'
 import { theLook } from '../edit/history.ts'
 import { messages } from '../messages.ts'
 import { whereInPage } from './mistakes.ts'

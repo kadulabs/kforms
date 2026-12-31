@@ -37,7 +37,7 @@ test('a trial needs nothing more, and only listens on the machine itself', () =>
     KEYCLOAK_SETUP_SECRET: secret,
     IDENTITY_SECRET: secret,
     INSTALLED_AS: 'trial',
-    COMPOSE_PROJECT_NAME: 'kforms-trial',
+    COMPOSE_PROJECT_NAME: 'kaduforms-trial',
     COMPOSE_PROFILES: 'http,trial',
     ANTIVIRUS_SERVER: '',
     PUBLIC_HOST: 'localhost',
@@ -60,7 +60,7 @@ test('the port of a trial is the one of its address', () => {
 test('production obtains its certificate, or stays behind another proxy', () => {
   expect(parseEnv(updateOptions('', production))).toMatchObject({
     HTTPS: 'automatic',
-    COMPOSE_PROJECT_NAME: 'kforms',
+    COMPOSE_PROJECT_NAME: 'kaduforms',
     COMPOSE_PROFILES: 'https,antivirus',
     ANTIVIRUS_SERVER: 'antivirus:3310',
     PUBLIC_HOST: 'forms.example.org',

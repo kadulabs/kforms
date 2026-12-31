@@ -1,4 +1,4 @@
-import type { Banner, Form, FormLogo, OfferedScore } from '@kforms/core'
+import type { Banner, Form, FormLogo, OfferedScore } from '@kaduforms/core'
 import type { Ref } from 'react'
 import { cropOf } from '../look/apply.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'

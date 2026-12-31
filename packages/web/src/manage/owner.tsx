@@ -1,4 +1,4 @@
-import type { AskedHandover, GivenRole, Member } from '@kforms/api'
+import type { AskedHandover, GivenRole, Member } from '@kaduforms/api'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { leaveForm } from '../api.ts'

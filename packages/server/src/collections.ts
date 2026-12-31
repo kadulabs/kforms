@@ -1,5 +1,5 @@
-import type { Collection, NewCollection, Placement, PlacementChange } from '@kforms/api'
-import { type Form, simplified } from '@kforms/core'
+import type { Collection, NewCollection, Placement, PlacementChange } from '@kaduforms/api'
+import { type Form, simplified } from '@kaduforms/core'
 import { type Connection, type Database, inTransaction } from './database.ts'
 import { createForm } from './editing.ts'
 

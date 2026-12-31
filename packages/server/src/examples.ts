@@ -5,7 +5,7 @@ import { keepImage, readImage } from './images.ts'
 import { keepPerson } from './people.ts'
 import { publishForm } from './publishing.ts'
 
-/** The people of a trial, as they are in deploy/keycloak/realm/kforms-users-0.json. They can be used before they enter. */
+/** The people of a trial, as they are in deploy/keycloak/realm/kaduforms-users-0.json. They can be used before they enter. */
 export const examplePeople = {
   ines: {
     subject: '00000000-0000-4000-8000-000000000001',

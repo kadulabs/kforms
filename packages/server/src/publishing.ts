@@ -1,5 +1,5 @@
-import type { PublishedVersion } from '@kforms/api'
-import { type Form, questionsOf, reviewForm, type Told } from '@kforms/core'
+import type { PublishedVersion } from '@kaduforms/api'
+import { type Form, questionsOf, reviewForm, type Told } from '@kaduforms/core'
 import { type Database, inTransaction } from './database.ts'
 import { addForm, asJson } from './editing.ts'
 import type { AnswerSettings } from './forms.ts'

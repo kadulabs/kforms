@@ -1,4 +1,4 @@
-import { type Form, readPrefill } from '@kforms/core'
+import { type Form, readPrefill } from '@kaduforms/core'
 import { clearDraft, type Draft, readDraft, saveDraft } from './draft.ts'
 import { links, taken } from './kept.ts'
 import { fromValues, type Written } from './written.ts'

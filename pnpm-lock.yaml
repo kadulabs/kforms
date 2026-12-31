@@ -314,7 +314,7 @@ importers:
 
   packages/api:
     dependencies:
-      '@kforms/core':
+      '@kaduforms/core':
         specifier: workspace:*
         version: link:../core
       typebox:
@@ -346,10 +346,10 @@ importers:
       '@fastify/type-provider-typebox':
         specifier: 'catalog:'
         version: 6.3.1(ajv-formats@3.0.1)(typebox@1.4.13)
-      '@kforms/api':
+      '@kaduforms/api':
         specifier: workspace:*
         version: link:../api
-      '@kforms/core':
+      '@kaduforms/core':
         specifier: workspace:*
         version: link:../core
       fastify:
@@ -383,10 +383,10 @@ importers:
 
   packages/web:
     dependencies:
-      '@kforms/api':
+      '@kaduforms/api':
         specifier: workspace:*
         version: link:../api
-      '@kforms/core':
+      '@kaduforms/core':
         specifier: workspace:*
         version: link:../core
       '@lexical/history':

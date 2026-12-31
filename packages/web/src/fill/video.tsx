@@ -1,4 +1,4 @@
-import { type Video, videoSourceOf } from '@kforms/core'
+import { type Video, videoSourceOf } from '@kaduforms/core'
 import { useState } from 'react'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'

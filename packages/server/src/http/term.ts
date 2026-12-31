@@ -1,4 +1,4 @@
-import type { Term } from '@kforms/api'
+import type { Term } from '@kaduforms/api'
 
 /** The dates of a form, as they are sent. */
 export const termOf = ({ opensAt, closesAt }: { opensAt: Date | null; closesAt: Date | null }): Term => ({

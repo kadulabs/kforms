@@ -1,5 +1,5 @@
-import type { DraftAuthor } from '@kforms/api'
-import { type Form, questionsOf } from '@kforms/core'
+import type { DraftAuthor } from '@kaduforms/api'
+import { type Form, questionsOf } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 import { type Change, changesOf } from './changes.ts'
 

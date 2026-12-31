@@ -1,5 +1,5 @@
-import type { AnsweredForm, ChangeReceipt, PublishedScore } from '@kforms/api'
-import type { Answers } from '@kforms/core'
+import type { AnsweredForm, ChangeReceipt, PublishedScore } from '@kaduforms/api'
+import type { Answers } from '@kaduforms/core'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Link, useLoaderData, useLocation } from 'react-router'
 import { filesOfSubmission } from '../api.ts'

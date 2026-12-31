@@ -1,4 +1,4 @@
-import type { Receipt } from '@kforms/api'
+import type { Receipt } from '@kaduforms/api'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLoaderData, useLocation } from 'react-router'
 import { InLanguage, useTranslated, useWords } from '../words/reading-in.tsx'

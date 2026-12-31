@@ -7,7 +7,7 @@ import {
   newQuestion,
   newRow,
   type Question,
-} from '@kforms/core'
+} from '@kaduforms/core'
 
 /** What can be chosen for something of the document. A text is short or long, and the last one is not asked. */
 export const kinds = [

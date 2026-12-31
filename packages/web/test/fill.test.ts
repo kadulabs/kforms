@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { checkAnswers, type Form, questionsOf } from '@kforms/core'
+import { checkAnswers, type Form, questionsOf } from '@kaduforms/core'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { clearDraft, readDraft, saveDraft, secondsSinceBegun } from '../src/fill/draft.ts'
 import { stepOf, wayOf } from '../src/fill/steps.ts'
@@ -214,7 +214,7 @@ describe('the draft', () => {
     expect(secondsSinceBegun('one')).toBe(0)
     // Somebody has moved the clock, or it was being answered before this was known.
     expect(secondsSinceBegun('one', 0)).toBeUndefined()
-    store.set('kforms.draft.one', '{"written":{"a":"b"},"savedAt":"2027-03-14T10:00:00Z"}')
+    store.set('kaduforms.draft.one', '{"written":{"a":"b"},"savedAt":"2027-03-14T10:00:00Z"}')
     expect(readDraft('one').isUntouched).toBeUndefined()
     expect(secondsSinceBegun('one')).toBeUndefined()
     vi.useRealTimers()

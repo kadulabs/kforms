@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { type Form, type ImageContents, isSlug, mistakeText, readFormFile, reviewForm } from '@kforms/core'
+import { type Form, type ImageContents, isSlug, mistakeText, readFormFile, reviewForm } from '@kaduforms/core'
 
 /** Each form with its address, and with the content of its images. */
 export type Forms = ReadonlyMap<string, FormFile>

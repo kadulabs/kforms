@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { type Form, newForm } from '@kforms/core'
+import { type Form, newForm } from '@kaduforms/core'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
 import { addExamples } from '../src/examples.ts'

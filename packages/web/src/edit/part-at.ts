@@ -1,4 +1,4 @@
-import type { Block, Form, Page, Question } from '@kforms/core'
+import type { Block, Form, Page, Question } from '@kaduforms/core'
 
 interface PartAt {
   page?: Page | undefined

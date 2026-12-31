@@ -1,4 +1,4 @@
-import { type Form, over, toWrite } from '@kforms/core'
+import { type Form, over, toWrite } from '@kaduforms/core'
 
 // How the emails to who answers look, with the colours of the form. What has no look is only text: see `messages.ts`.
 

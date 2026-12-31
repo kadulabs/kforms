@@ -1,4 +1,4 @@
-import { addLanguage, languagePattern, newForm } from '@kforms/core'
+import { addLanguage, languagePattern, newForm } from '@kaduforms/core'
 import { describe, expect, test } from 'vitest'
 import {
   languagesToAdd,

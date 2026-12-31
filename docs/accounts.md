@@ -14,7 +14,7 @@ Las cuentas se administran en la dirección de la instalación, seguida de `/aut
 - El usuario es `admin`.
 - La contraseña se generó al instalar. Está en el fichero `.env`, en `KEYCLOAK_ADMIN_PASSWORD`.
 
-Arriba a la izquierda, en **Administrar realms**, elige **kforms**. Ahí están las cuentas de Kadu Forms. El otro, **master**, es sólo para
+Arriba a la izquierda, en **Administrar realms**, elige **kaduforms**. Ahí están las cuentas de Kadu Forms. El otro, **master**, es sólo para
 quien administra Keycloak.
 
 > [!TIP]
@@ -42,7 +42,7 @@ La opción `FORM_CREATORS_GROUP` del fichero `.env` dice qué grupo puede crear 
 entre, y con la cuenta de la universidad eso incluye al alumnado.
 
 ```bash
-./kforms start FORM_CREATORS_GROUP=form-creators
+./kaduforms start FORM_CREATORS_GROUP=form-creators
 ```
 
 El grupo `form-creators` ya existe, sin nadie. Los cambios de grupo se notan la próxima vez que la persona entra.
@@ -73,7 +73,7 @@ identidad**, con OpenID Connect o con SAML. Si la universidad sólo tiene un dir
    alias que elijas en el paso 2:
 
    ```text
-   https://forms.example.org/auth/realms/kforms/broker/university/endpoint
+   https://forms.example.org/auth/realms/kaduforms/broker/university/endpoint
    ```
 
    Te dará un identificador, un secreto y la dirección de su configuración, que termina en `/.well-known/openid-configuration`.
@@ -100,7 +100,7 @@ recuperar la contraseña puede haberse puesto una aquí. Si en ese momento estab
 echar a todo el mundo, y que cada persona tenga que entrar otra vez:
 
 ```bash
-docker compose exec database psql --username=kforms --command='delete from sessions'
+docker compose exec database psql --username=kaduforms --command='delete from sessions'
 ```
 
 ## Cerrar la administración a Internet

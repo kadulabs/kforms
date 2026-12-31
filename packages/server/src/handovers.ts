@@ -1,4 +1,4 @@
-import type { FormState, GivenRole } from '@kforms/api'
+import type { FormState, GivenRole } from '@kaduforms/api'
 import { type Connection, type Database, inTransaction } from './database.ts'
 import { isHeld, state } from './forms.ts'
 import { mostAccessEmails } from './sharing.ts'

@@ -7,7 +7,7 @@ import {
   type Page,
   type Question,
   theEnd,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { Fragment, useState } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'

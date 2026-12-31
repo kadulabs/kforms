@@ -1,4 +1,4 @@
-import { type Amount, isUntold, scaleOf } from '@kforms/core'
+import { type Amount, isUntold, scaleOf } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { shortDay } from '../when.ts'
 import { barLength, known, most } from './amounts.ts'

@@ -1,4 +1,4 @@
-import type { QuestionToCorrect } from '@kforms/api'
+import type { QuestionToCorrect } from '@kaduforms/api'
 import { Link, useNavigate } from 'react-router'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'

@@ -1,4 +1,4 @@
-import type { OtherEditor } from '@kforms/api'
+import type { OtherEditor } from '@kaduforms/api'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { leaveEditor, stayInEditor } from '../api.ts'
 import type { Saver } from './saver.ts'

@@ -30,7 +30,7 @@ export function forbiddenImports(file: string, code: string): string[] {
       const target = posix.join(posix.dirname(path), imported)
       return target.startsWith('..') || (name === 'server' && !knowsHttp(path) && knowsHttp(target))
     }
-    if (imported.startsWith('@kforms/')) return !rule.own.includes(imported.slice('@kforms/'.length))
+    if (imported.startsWith('@kaduforms/')) return !rule.own.includes(imported.slice('@kaduforms/'.length))
     if (name === 'server' && /^(@fastify\/|fastify)/.test(imported)) return !knowsHttp(path)
     return !rule.others && !allowedInBoth.includes(imported)
   }

@@ -1,4 +1,4 @@
-import { type Form, newForm, newPage, type Question } from '@kforms/core'
+import { type Form, newForm, newPage, type Question } from '@kaduforms/core'
 import { expect, test } from 'vitest'
 import { askedIn, choicesOf, isShown, nextOf, previousOf, search } from '../src/present/questions.ts'
 

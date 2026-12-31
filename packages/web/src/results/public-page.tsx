@@ -1,5 +1,5 @@
-import type { PublicResults, RetiredResults } from '@kforms/api'
-import { questionsOf, readEmail, scoredIn, wordLanguageOf } from '@kforms/core'
+import type { PublicResults, RetiredResults } from '@kaduforms/api'
+import { questionsOf, readEmail, scoredIn, wordLanguageOf } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { useLoaderData } from 'react-router'
 import { FormFrame, PlainFrame } from '../fill/form-frame.tsx'

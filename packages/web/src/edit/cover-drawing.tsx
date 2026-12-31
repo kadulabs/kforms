@@ -1,4 +1,4 @@
-import type { Cover } from '@kforms/core'
+import type { Cover } from '@kaduforms/core'
 
 /** What each piece is, and where: from the left, from the top, how wide and how high. */
 type Piece = [

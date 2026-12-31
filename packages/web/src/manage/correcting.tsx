@@ -1,4 +1,4 @@
-import type { ManagedSubmission, MarkChange } from '@kforms/api'
+import type { ManagedSubmission, MarkChange } from '@kaduforms/api'
 import {
   type Answers,
   correctorOf,
@@ -7,7 +7,7 @@ import {
   type QuestionScore,
   questionsOf,
   scoreOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { commentSubmission, filesReceived, markAnswer } from '../api.ts'

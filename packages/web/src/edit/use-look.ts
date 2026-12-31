@@ -1,4 +1,4 @@
-import type { Ink, Look } from '@kforms/core'
+import type { Ink, Look } from '@kaduforms/core'
 import { $isLinkNode, $toggleLink, type LinkNode } from '@lexical/link'
 import { $insertList, $isListNode, $removeList } from '@lexical/list'
 import { $getSelectionStyleValueForProperty, $patchStyleText } from '@lexical/selection'

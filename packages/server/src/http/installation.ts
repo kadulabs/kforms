@@ -1,5 +1,5 @@
 import { type FastifyPluginCallbackTypebox, Type } from '@fastify/type-provider-typebox'
-import { Installation } from '@kforms/api'
+import { Installation } from '@kaduforms/api'
 import type { Database } from '../database.ts'
 import type { Attachments } from '../files.ts'
 import { contentOfLogo, findLogo, type Logo } from '../logo.ts'

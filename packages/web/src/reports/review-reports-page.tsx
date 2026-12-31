@@ -1,5 +1,5 @@
-import type { FormToReview, Report } from '@kforms/api'
-import { type Form, questionsOf } from '@kforms/core'
+import type { FormToReview, Report } from '@kaduforms/api'
+import { type Form, questionsOf } from '@kaduforms/core'
 import { type ReactNode, useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
 import { reportedTrialAddress } from '../fill/filling.ts'

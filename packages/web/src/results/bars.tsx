@@ -5,7 +5,7 @@ import {
   type Option,
   type Question,
   type SafeSummary,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { imageAddress } from '../fill/picture.tsx'
 import { OnlyFormulas } from '../pages/answer-parts.tsx'
 import { barLength, known, most } from './amounts.ts'

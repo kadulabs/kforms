@@ -1,4 +1,4 @@
-import { type Amount, isUntold } from '@kforms/core'
+import { type Amount, isUntold } from '@kaduforms/core'
 import { barLength, known } from './amounts.ts'
 import { Gone } from './bars.tsx'
 import { Cell, ChartTable, Heading, Row, RowName } from './chart-table.tsx'

@@ -1,4 +1,4 @@
-import type { Role } from '@kforms/api'
+import type { Role } from '@kaduforms/api'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { Database } from '../database.ts'
 import { findMembership, type Membership } from '../forms.ts'
@@ -32,8 +32,8 @@ export function cookiesOf(publicUrl: string) {
   // With this prefix, the browser refuses them if they come from another server of the same domain.
   const prefix = isSecure ? '__Host-' : ''
   return {
-    session: `${prefix}kforms-session`,
-    signIn: `${prefix}kforms-sign-in`,
+    session: `${prefix}kaduforms-session`,
+    signIn: `${prefix}kaduforms-sign-in`,
     options: { path: '/', httpOnly: true, secure: isSecure, sameSite: 'lax' } as const,
   }
 }

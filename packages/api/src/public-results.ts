@@ -1,4 +1,4 @@
-import { Outline, QuizPart, SafeQuiz, SafeSummary } from '@kforms/core'
+import { Outline, QuizPart, SafeQuiz, SafeSummary } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { WrittenForm } from './written-form.ts'
 

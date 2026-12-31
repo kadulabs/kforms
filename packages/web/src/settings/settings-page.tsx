@@ -1,4 +1,4 @@
-import type { ManagedForm } from '@kforms/api'
+import type { ManagedForm } from '@kaduforms/api'
 import { useState } from 'react'
 import { CheckProperty, OptionText } from '../edit/fields.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'

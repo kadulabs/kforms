@@ -1,4 +1,4 @@
-import type { Joined } from '@kforms/api'
+import type { Joined } from '@kaduforms/api'
 import { Link, type LoaderFunctionArgs, replace } from 'react-router'
 import { joinForm, statusOf } from '../api.ts'
 import { messages } from '../messages.ts'

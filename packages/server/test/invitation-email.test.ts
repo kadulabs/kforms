@@ -1,4 +1,4 @@
-import { type Form, newForm } from '@kforms/core'
+import { type Form, newForm } from '@kaduforms/core'
 import { expect, test } from 'vitest'
 import { type Invitation, invitationOf } from '../src/invitation-email.ts'
 

@@ -1,4 +1,4 @@
-import type { RunningAttempt } from '@kforms/api'
+import type { RunningAttempt } from '@kaduforms/api'
 import { finishAttempt, type Refusal, saveAttempt } from '../api.ts'
 import type { Clock, ClockState } from './clock.ts'
 import { languageToSend } from '../words/choice.ts'

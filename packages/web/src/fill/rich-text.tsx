@@ -1,4 +1,4 @@
-import { type Mark, paragraphsOf, type Run, runsOf } from '@kforms/core'
+import { type Mark, paragraphsOf, type Run, runsOf } from '@kaduforms/core'
 import { Fragment, type ReactNode } from 'react'
 import { Icon } from '../pages/parts.tsx'
 import { useLang } from '../words/reading-in.tsx'

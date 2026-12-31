@@ -11,7 +11,7 @@ import {
   questionsOf,
   remove,
   writeForm,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { describe, expect, test } from 'vitest'
 import { changesOf } from '../src/publish/changes.ts'
 import { readFile } from '../src/publish/definition-file.ts'
@@ -383,7 +383,7 @@ describe('a form that comes in a file', () => {
 
   test('something that is not a form', () => {
     expect(problemOf(content.slice(0, 200))).toContain('le falta un trozo')
-    for (const written of ['{"name": "kforms"}', '[]', 'null', '3'])
+    for (const written of ['{"name": "kaduforms"}', '[]', 'null', '3'])
       expect(problemOf(written)).toBe('Ese fichero no es la definición de un formulario.')
   })
 

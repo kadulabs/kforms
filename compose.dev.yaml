@@ -1,6 +1,6 @@
 # What the server needs, to develop and for the tests. `pnpm services` starts them, and `pnpm dev` too.
 # They only listen on this machine, and have nothing to protect: that is why their passwords are written here.
-name: kforms-dev
+name: kaduforms-dev
 services:
   database:
     image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
@@ -25,11 +25,11 @@ services:
       KC_HEALTH_ENABLED: 'true'
     ports: ['127.0.0.1:5481:8080']
     volumes:
-      - ./deploy/keycloak/login/theme.properties:/opt/keycloak/themes/kforms/login/theme.properties:ro
-      - ./deploy/keycloak/login/messages:/opt/keycloak/themes/kforms/login/messages:ro
-      - ./deploy/keycloak/login/resources/css:/opt/keycloak/themes/kforms/login/resources/css:ro
-      - ./deploy/keycloak/email:/opt/keycloak/themes/kforms/email:ro
-      - ./packages/web/src/styles:/opt/keycloak/themes/kforms/login/resources/shared:ro
+      - ./deploy/keycloak/login/theme.properties:/opt/keycloak/themes/kaduforms/login/theme.properties:ro
+      - ./deploy/keycloak/login/messages:/opt/keycloak/themes/kaduforms/login/messages:ro
+      - ./deploy/keycloak/login/resources/css:/opt/keycloak/themes/kaduforms/login/resources/css:ro
+      - ./deploy/keycloak/email:/opt/keycloak/themes/kaduforms/email:ro
+      - ./packages/web/src/styles:/opt/keycloak/themes/kaduforms/login/resources/shared:ro
     healthcheck:
       test:
         [

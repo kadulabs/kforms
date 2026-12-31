@@ -7,7 +7,7 @@ import {
   largestSize,
   mostFiles,
   mostFilesOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import type { FileQuestion } from '../fill/uploads.ts'
 import { messages } from '../messages.ts'
 import { useInstallation } from '../pages/parts.tsx'

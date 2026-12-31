@@ -1,4 +1,4 @@
-import type { WrittenAnswers } from '@kforms/api'
+import type { WrittenAnswers } from '@kaduforms/api'
 import { useEffect, useState } from 'react'
 import { getWrittenAgain } from '../api.ts'
 import { messages } from '../messages.ts'

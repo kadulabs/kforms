@@ -1,5 +1,5 @@
-import type { DraftAuthor } from '@kforms/api'
-import { change, changeForm, type Form, newForm, readText, remove, touchedIn } from '@kforms/core'
+import type { DraftAuthor } from '@kaduforms/api'
+import { change, changeForm, type Form, newForm, readText, remove, touchedIn } from '@kaduforms/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { type Arrival, createSaver, type SaveStatus, type Unsaved } from '../src/edit/saver.ts'
 

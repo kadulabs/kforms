@@ -1,4 +1,4 @@
-import type { InvitationTable, MailingProposal } from '@kforms/api'
+import type { InvitationTable, MailingProposal } from '@kaduforms/api'
 import { Navigate, useLoaderData, useNavigate, useRevalidator } from 'react-router'
 import { remind, statusOf } from '../api.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'

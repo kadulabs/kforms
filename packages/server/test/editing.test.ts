@@ -1,4 +1,4 @@
-import { type Form, newForm } from '@kforms/core'
+import { type Form, newForm } from '@kaduforms/core'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
 import { publishForm } from '../src/publishing.ts'

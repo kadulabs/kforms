@@ -1,5 +1,5 @@
 {
-  "name": "@kforms/server",
+  "name": "@kaduforms/server",
   "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
@@ -12,8 +12,8 @@
     "@fastify/cookie": "catalog:",
     "@fastify/static": "catalog:",
     "@fastify/type-provider-typebox": "catalog:",
-    "@kforms/api": "workspace:*",
-    "@kforms/core": "workspace:*",
+    "@kaduforms/api": "workspace:*",
+    "@kaduforms/core": "workspace:*",
     "fastify": "catalog:",
     "fflate": "catalog:",
     "nodemailer": "catalog:",

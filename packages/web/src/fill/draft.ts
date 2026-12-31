@@ -16,7 +16,7 @@ export interface Draft {
 /** Where it is saved. With an account, each person has its own one: the browser can be of several. */
 export const placeOf = (slug: string, personId?: string) => (personId ? `${slug}.${personId}` : slug)
 
-const keyOf = (place: string) => `kforms.draft.${place}`
+const keyOf = (place: string) => `kaduforms.draft.${place}`
 
 /** When each one was opened, before writing anything: it is kept with the rest from the first time that it is saved. */
 const beginnings = new Map<string, number>()

@@ -1,4 +1,4 @@
-import { newOption, type Option, placeAtTheEnd } from '@kforms/core'
+import { newOption, type Option, placeAtTheEnd } from '@kaduforms/core'
 import { type ClipboardEvent, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'

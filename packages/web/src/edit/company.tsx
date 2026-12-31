@@ -1,5 +1,5 @@
-import type { OtherEditor } from '@kforms/api'
-import { type Block, findPart, type Form, languageName, type Page } from '@kforms/core'
+import type { OtherEditor } from '@kaduforms/api'
+import { type Block, findPart, type Form, languageName, type Page } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { RichText } from '../fill/rich-text.tsx'
 import { Menu } from '../manage/menu.tsx'

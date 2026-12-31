@@ -1,5 +1,5 @@
-import type { FormState, Role } from '@kforms/api'
-import { type Form, languagesOf, type Told } from '@kforms/core'
+import type { FormState, Role } from '@kaduforms/api'
+import { type Form, languagesOf, type Told } from '@kaduforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
 

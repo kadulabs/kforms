@@ -7,7 +7,7 @@ import {
   OwnSubmissionList,
   PublishedScore,
   SubmissionChange,
-} from '@kforms/api'
+} from '@kaduforms/api'
 import { Type } from 'typebox'
 import { changeSubmission, openToChange } from '../changes.ts'
 import type { Database } from '../database.ts'

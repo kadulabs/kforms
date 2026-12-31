@@ -1,4 +1,4 @@
-import type { ManagedForm } from '@kforms/api'
+import type { ManagedForm } from '@kaduforms/api'
 import { CheckProperty } from '../edit/fields.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'

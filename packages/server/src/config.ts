@@ -1,4 +1,4 @@
-import { largestSize } from '@kforms/core'
+import { largestSize } from '@kaduforms/core'
 import type { EmailOptions } from './email.ts'
 
 export const usualTimeZone = 'Europe/Madrid'
@@ -138,7 +138,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     databaseUrl,
     publicUrl,
     identity: {
-      issuer: env.IDENTITY_ISSUER ?? `${publicUrl}/auth/realms/kforms`,
+      issuer: env.IDENTITY_ISSUER ?? `${publicUrl}/auth/realms/kaduforms`,
       url: env.IDENTITY_URL,
       secret,
     },

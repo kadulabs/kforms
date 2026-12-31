@@ -8,7 +8,7 @@ import {
   type FormLogo,
   readColour,
   themes,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { type ReactNode, useId, useRef } from 'react'
 import { BannerImage } from '../fill/form-intro.tsx'
 import { imageAddress } from '../fill/picture.tsx'

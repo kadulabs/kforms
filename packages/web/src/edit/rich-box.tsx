@@ -1,4 +1,4 @@
-import { type Ink, inks, linkOf, type Look } from '@kforms/core'
+import { type Ink, inks, linkOf, type Look } from '@kaduforms/core'
 import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react'
 import { messages } from '../messages.ts'
 import { Icon, type IconName } from '../pages/parts.tsx'

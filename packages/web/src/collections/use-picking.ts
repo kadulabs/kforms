@@ -1,4 +1,4 @@
-import type { ManagedForm } from '@kforms/api'
+import type { ManagedForm } from '@kaduforms/api'
 import { useEffect, useRef, useState } from 'react'
 
 /** To choose several. In another view there is none chosen, but what is looked for does not change it. */

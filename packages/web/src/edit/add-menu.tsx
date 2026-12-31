@@ -1,4 +1,4 @@
-import type { QuestionTypeName } from '@kforms/core'
+import type { QuestionTypeName } from '@kaduforms/core'
 import { Menu } from '../manage/menu.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'

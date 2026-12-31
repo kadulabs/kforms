@@ -1,4 +1,4 @@
-import { byChange, type FormState, type ReportReason, type Role } from '@kforms/api'
+import { byChange, type FormState, type ReportReason, type Role } from '@kaduforms/api'
 import {
   type Answers,
   answerLines,
@@ -7,7 +7,7 @@ import {
   questionsOf,
   seenWith,
   translated,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { copyWordsOf } from './copy-words.ts'
 
 // What the server writes to people. What it writes in the terminal is next to what checks it.

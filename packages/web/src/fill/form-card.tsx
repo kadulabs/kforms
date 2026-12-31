@@ -1,4 +1,4 @@
-import { type Form, formatNumber, type OfferedScore, readEmail } from '@kforms/core'
+import { type Form, formatNumber, type OfferedScore, readEmail } from '@kaduforms/core'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { deadline } from '../when.ts'
 

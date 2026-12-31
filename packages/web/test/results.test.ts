@@ -1,4 +1,4 @@
-import { type Answer, type Question, type Summary, summaryOf } from '@kforms/core'
+import { type Answer, type Question, type Summary, summaryOf } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'

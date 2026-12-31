@@ -1,4 +1,4 @@
-import type { Draft, InvitationTable, ManagedForm, PublishedDraft } from '@kforms/api'
+import type { Draft, InvitationTable, ManagedForm, PublishedDraft } from '@kaduforms/api'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router'
 import { createShort } from '../api.ts'

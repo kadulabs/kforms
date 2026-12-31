@@ -1,4 +1,4 @@
-import type { Question } from '@kforms/core'
+import type { Question } from '@kaduforms/core'
 import { expect, test } from 'vitest'
 import { shapeOf } from '../src/fill/width.ts'
 

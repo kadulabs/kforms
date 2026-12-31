@@ -1,4 +1,4 @@
-import type { InviteeQuery, InviteeState } from '@kforms/api'
+import type { InviteeQuery, InviteeState } from '@kaduforms/api'
 import { longestSearch } from '../manage/view.ts'
 
 /** In the order in which they are counted. The first ones are only of a form that is not anonymous, or only of one that is. */

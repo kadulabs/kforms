@@ -5,7 +5,7 @@ import {
   type Translatable,
   translated,
   untranslatedIn,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { createContext, type ReactNode, use, useLayoutEffect, useMemo } from 'react'
 import { chooseLanguage, type Reader, useLanguageOf, wordLanguageIn } from './choice.ts'
 import { es } from './es.ts'

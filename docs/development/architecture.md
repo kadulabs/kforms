@@ -66,7 +66,7 @@ packages/
 examples/    Formularios de ejemplo, que se ven en una instalación de prueba
 e2e/         Pruebas de Playwright de todo el recorrido
 deploy/      La imagen de Keycloak: su configuración inicial, el aspecto de la página de entrar y las personas de ejemplo
-kforms       El guion que lo instala y lo opera
+kaduforms    El guion que lo instala y lo opera
 ```
 
 **Quién puede usar a quién.** Lo comprueba una prueba.
@@ -497,7 +497,7 @@ días y las listas los escribe el navegador, menos en euskera y en gallego: Chro
 
 ## La instalación
 
-- **Un guion**, `./kforms`, lo instala, lo arranca, lo copia, lo restaura y lo actualiza. Sólo necesita Docker, y trae el fichero de Compose
+- **Un guion**, `./kaduforms`, lo instala, lo arranca, lo copia, lo restaura y lo actualiza. Sólo necesita Docker, y trae el fichero de Compose
   de su versión.
 - **Un fichero de opciones**, `.env`, que escribe la instalación: dirección pública, nombre y color de la universidad, servidor de
   correo y quién puede crear formularios. Los secretos se generan, y son distintos en cada instalación.

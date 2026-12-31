@@ -1,5 +1,5 @@
-import type { ChosenResults, ResultsToPublish } from '@kforms/api'
-import { formOfResults, type QuizPart } from '@kforms/core'
+import type { ChosenResults, ResultsToPublish } from '@kaduforms/api'
+import { formOfResults, type QuizPart } from '@kaduforms/core'
 import { useEffect, useState } from 'react'
 import { useLoaderData, useParams } from 'react-router'
 import { SeenResults } from './public-page.tsx'

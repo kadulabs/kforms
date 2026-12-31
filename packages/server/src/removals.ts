@@ -1,4 +1,4 @@
-import { mostRemovals } from '@kforms/api'
+import { mostRemovals } from '@kaduforms/api'
 import { type Connection, type Database, inTransaction, withoutHurry } from './database.ts'
 
 // To remove submissions is forever: only who has done it, and when, is kept.

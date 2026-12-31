@@ -1,4 +1,4 @@
-import { daysInTrash } from '@kforms/api'
+import { daysInTrash } from '@kaduforms/api'
 import { type Database, inTransaction, withoutHurry } from './database.ts'
 
 // A form that its owner removes is in the trash for some days. Meanwhile nobody finds it, and its address is of nobody else.

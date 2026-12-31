@@ -1,4 +1,4 @@
-import type { AnswerToCorrect, Corrections, QuestionToCorrect, SameAnswers } from '@kforms/api'
+import type { AnswerToCorrect, Corrections, QuestionToCorrect, SameAnswers } from '@kaduforms/api'
 import {
   type Answer,
   commonest,
@@ -11,7 +11,7 @@ import {
   scoredIn,
   scoreOf,
   type Verdict,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { createHash } from 'node:crypto'
 import { readAccepted } from './accepting.ts'
 import type { Database } from './database.ts'

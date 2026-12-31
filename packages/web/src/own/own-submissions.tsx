@@ -1,6 +1,6 @@
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
    In a narrow window the table is seen as a list, and then some browsers forget that it is a table. */
-import type { OwnSubmission, OwnSubmissionList } from '@kforms/api'
+import type { OwnSubmission, OwnSubmissionList } from '@kaduforms/api'
 import { Link, useLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'

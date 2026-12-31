@@ -1,4 +1,4 @@
-import type { ManagedForm, ReleasedScores } from '@kforms/api'
+import type { ManagedForm, ReleasedScores } from '@kaduforms/api'
 import { useState } from 'react'
 import { useRevalidator } from 'react-router'
 import { releaseScores } from '../api.ts'

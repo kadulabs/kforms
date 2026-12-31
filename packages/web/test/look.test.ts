@@ -8,7 +8,7 @@ import {
   themeColours,
   themes,
   toWrite,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { readFile } from 'node:fs/promises'
 import { describe, expect, test } from 'vitest'
 import { classesOf, cropOf } from '../src/look/apply.ts'

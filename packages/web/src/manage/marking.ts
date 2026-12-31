@@ -1,4 +1,4 @@
-import type { Mark, MarkChange } from '@kforms/api'
+import type { Mark, MarkChange } from '@kaduforms/api'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRevalidator } from 'react-router'
 

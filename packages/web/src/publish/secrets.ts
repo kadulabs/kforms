@@ -1,4 +1,4 @@
-import { type Form, simplified } from '@kforms/core'
+import { type Form, simplified } from '@kaduforms/core'
 import { whereInPage } from './mistakes.ts'
 
 /** A question that seems to ask for what nobody should write in a form. */

@@ -1,4 +1,4 @@
-import type { WrittenAnswers } from '@kforms/api'
+import type { WrittenAnswers } from '@kaduforms/api'
 import { useLoaderData, useParams } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { Pager } from '../manage/pager.tsx'

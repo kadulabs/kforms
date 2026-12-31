@@ -11,7 +11,7 @@ import {
   reviewBranches,
   scaleOf,
   theEnd,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { messages } from '../messages.ts'
 import { nameOf, nameOfPage } from './names.ts'
 import { partAt } from './part-at.ts'

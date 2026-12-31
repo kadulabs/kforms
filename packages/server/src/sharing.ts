@@ -1,4 +1,4 @@
-import type { GivenRole, Joined, MemberLink, Remaining, Role } from '@kforms/api'
+import type { GivenRole, Joined, MemberLink, Remaining, Role } from '@kaduforms/api'
 import { newCode } from './codes.ts'
 import type { Database } from './database.ts'
 

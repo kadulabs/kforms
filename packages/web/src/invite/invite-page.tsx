@@ -1,5 +1,5 @@
-import { type EmailCheck, type MailingProposal, mostEmails } from '@kforms/api'
-import { readEmails, withoutEmails } from '@kforms/core'
+import { type EmailCheck, type MailingProposal, mostEmails } from '@kaduforms/api'
+import { readEmails, withoutEmails } from '@kaduforms/core'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useLoaderData, useNavigate, useRevalidator } from 'react-router'
 import { allow, checkEmails, invite, statusOf } from '../api.ts'

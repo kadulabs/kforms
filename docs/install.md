@@ -14,10 +14,10 @@ Una instalación es para una sola universidad, y se queda en sus propios servido
 
 ## Probarlo
 
-En un directorio vacío, con el fichero `kforms`:
+En un directorio vacío, con el fichero `kaduforms`:
 
 ```bash
-./kforms install DEPLOYMENT=trial
+./kaduforms install DEPLOYMENT=trial
 ```
 
 Tarda uno o dos minutos la primera vez, y al terminar dice la dirección, que es <http://localhost:8080>. Ahí hay unos formularios de
@@ -34,14 +34,14 @@ Una instalación de prueba no envía correos: los que enviaría se leen en <http
 Si ese puerto está ocupado, elige otro:
 
 ```bash
-./kforms install DEPLOYMENT=trial PUBLIC_URL=http://localhost:9000
+./kaduforms install DEPLOYMENT=trial PUBLIC_URL=http://localhost:9000
 ```
 
 Una instalación de prueba sólo se ve desde la propia máquina y **no se puede convertir en una de producción**. Para quitarla sin dejar
 rastro:
 
 ```bash
-./kforms uninstall --data
+./kaduforms uninstall --data
 ```
 
 ### Desde el código
@@ -50,9 +50,9 @@ Para tener lo último sin esperar a una versión, hace falta además Git. Constr
 guion en un directorio vacío:
 
 ```bash
-git clone https://github.com/kadulabs/kforms.git
-kforms/scripts/images.sh
-mkdir forms && cp kforms/kforms forms/ && cd forms
+git clone https://github.com/kadulabs/kforms.git kaduforms
+kaduforms/scripts/images.sh
+mkdir forms && cp kaduforms/kaduforms forms/ && cd forms
 ```
 
 Desde ahí, todo es igual que con una versión publicada.
@@ -62,13 +62,13 @@ Desde ahí, todo es igual que con una versión publicada.
 Hace falta un nombre, como `forms.example.org`, que lleve a la máquina. Sin opciones, el guion pregunta lo que necesita:
 
 ```bash
-./kforms install
+./kaduforms install
 ```
 
 Con opciones no pregunta nada, para que lo pueda ejecutar otro programa:
 
 ```bash
-./kforms install DEPLOYMENT=production \
+./kaduforms install DEPLOYMENT=production \
   INSTITUTION_NAME="Universidad de Ejemplo" \
   PUBLIC_URL=https://forms.example.org
 ```
@@ -92,8 +92,8 @@ Al terminar, sigue con [las cuentas](accounts.md): todavía no hay ninguna, así
 Con ellos, quien abre un formulario reconoce que es de su universidad. Se ven en todas las páginas, también en la de entrar.
 
 ```bash
-./kforms start INSTITUTION_COLOR=#7b1e3a
-./kforms logo logotipo.svg
+./kaduforms start INSTITUTION_COLOR=#7b1e3a
+./kaduforms logo logotipo.svg
 ```
 
 ![El formulario de una universidad que ha puesto su escudo y su color, un granate](images/brand.png)
@@ -109,8 +109,8 @@ depende cómo se enseña:
 | Apaisado: al menos dos veces y media más ancho que alto | Sólo el logotipo, así que tiene que llevar escrito el nombre |
 | Cualquier otra, como un escudo | El logotipo y el nombre de la universidad |
 
-- Si es blanco o muy claro, pon el que esté hecho para fondo oscuro: `./kforms logo logotipo-blanco.svg --dark`. Se ve sobre una placa oscura.
-- Para cambiarlo, repite el comando con otro fichero. Para quitarlo, `./kforms logo --none`. Se nota al recargar la página.
+- Si es blanco o muy claro, pon el que esté hecho para fondo oscuro: `./kaduforms logo logotipo-blanco.svg --dark`. Se ve sobre una placa oscura.
+- Para cambiarlo, repite el comando con otro fichero. Para quitarlo, `./kaduforms logo --none`. Se nota al recargar la página.
 - Se guarda con los datos. El fichero no hace falta después.
 
 Quien crea un formulario puede darle [otros colores, imágenes y un logotipo suyo](guide/editor.md#darle-un-aspecto-propio). El de la universidad, o su nombre, sigue
@@ -123,7 +123,7 @@ crea un formulario, sus recordatorios, y el aviso de que ya está la nota de un 
 recuperar la contraseña. Los dos usan el servidor de correo de la universidad:
 
 ```bash
-./kforms start EMAIL_SERVER=smtp.example.org:587 EMAIL_FROM=formularios@example.org
+./kaduforms start EMAIL_SERVER=smtp.example.org:587 EMAIL_FROM=formularios@example.org
 ```
 
 Si el servidor pide usuario y contraseña, escríbelos en `EMAIL_USER` y `EMAIL_PASSWORD`, dentro del fichero `.env`. En la orden también
@@ -132,7 +132,7 @@ funcionan, pero la contraseña se quedaría en el historial de la terminal.
 Después, comprueba que sale:
 
 ```bash
-./kforms try-email nombre@example.org
+./kaduforms try-email nombre@example.org
 ```
 
 Si no se puede enviar, dice por qué y qué opción hay que mirar.
@@ -161,7 +161,7 @@ Cualquiera que entre puede hacer un formulario que se parezca a los de la univer
 recibe avise. Hace falta decir quién va a leer esos avisos:
 
 ```bash
-./kforms start ADMINISTRATORS=ana@example.org,seguridad@example.org \
+./kaduforms start ADMINISTRATORS=ana@example.org,seguridad@example.org \
   CONTACT_EMAIL=formularios@example.org
 ```
 
@@ -180,9 +180,9 @@ Un formulario puede pedir ficheros. En producción, un antivirus, [ClamAV](https
 prepararlo: se instala con lo demás.
 
 - **Usa 1 GB de memoria.** Si la máquina no lo tiene, instala con `ANTIVIRUS=no`. Entonces no se pueden publicar formularios que pidan ficheros. Se cambia cuando haga falta:
-  `./kforms start ANTIVIRUS=yes`.
+  `./kaduforms start ANTIVIRUS=yes`.
 - **Se actualiza solo** cada cuatro horas, desde `database.clamav.net` por el puerto 443. Si la máquina no sale a Internet, se queda con los virus que conocía cuando salió esa versión.
-  `./kforms logs antivirus` dice si puede.
+  `./kaduforms logs antivirus` dice si puede.
 - **No ve dentro de un fichero cifrado** con contraseña, y ningún antivirus los conoce todos. Quien abre un fichero que ha mandado alguien necesita también el de su ordenador.
 - **Si deja de funcionar**, no se puede adjuntar nada hasta que vuelva, y el resto de los formularios sigue igual.
 
@@ -200,8 +200,8 @@ minutos, para que nadie llene el disco.
 Están en el fichero `.env`, cada una con su explicación. Se cambian de dos formas:
 
 ```bash
-./kforms start INSTITUTION_NAME="Instituto Superior de Muestra"   # en un paso
-./kforms start                                                    # después de editar .env
+./kaduforms start INSTITUTION_NAME="Instituto Superior de Muestra"   # en un paso
+./kaduforms start                                                    # después de editar .env
 ```
 
 Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué opción es, y lo que estaba funcionando sigue igual.
@@ -235,7 +235,7 @@ Para lo que no está en esta lista, crea un fichero `compose.override.yaml` junt
 ## Copias de seguridad
 
 ```bash
-./kforms backup
+./kaduforms backup
 ```
 
 Guarda en un solo fichero, dentro de `backups/`, todo lo que hace falta para tener lo mismo otra vez: las opciones, la versión, los formularios, las
@@ -251,7 +251,7 @@ Kadu Forms no las hace solo, ni las lleva a otra máquina: usa lo que ya tenga l
 mañana en un disco de red, donde se borran las de hace más de un mes:
 
 ```text
-0 3 * * * /srv/kforms/kforms backup /mnt/copias/kforms-$(date +\%F).tar && find /mnt/copias -name 'kforms-*.tar' -mtime +31 -delete
+0 3 * * * /srv/kaduforms/kaduforms backup /mnt/copias/kaduforms-$(date +\%F).tar && find /mnt/copias -name 'kaduforms-*.tar' -mtime +31 -delete
 ```
 
 Si el comando falla, devuelve un error y no deja un fichero a medias. Prueba de vez en cuando a recuperar una: una copia que nadie ha probado puede
@@ -270,23 +270,23 @@ formulario que las tenga. Se cambia cuando haga falta.
 ### Recuperar una copia
 
 ```bash
-./kforms restore backups/kforms-2027-01-15-030000.tar
+./kaduforms restore backups/kaduforms-2027-01-15-030000.tar
 ```
 
 Deja todo como estaba en la copia, también la versión. **Se pierde lo que haya cambiado o llegado después**, y por eso pregunta antes. Si el fichero
 está roto, lo que había sigue igual.
 
-Para llevar la instalación a otra máquina, copia en un directorio vacío el fichero `kforms` y la copia, y ejecuta ahí ese mismo comando. Antes, para o
+Para llevar la instalación a otra máquina, copia en un directorio vacío el fichero `kaduforms` y la copia, y ejecuta ahí ese mismo comando. Antes, para o
 quita la de la primera máquina, y cambia adónde lleva el nombre.
 
 ## Pasar a una versión nueva
 
 1. Lee qué cambia en las [notas de la versión](https://github.com/kadulabs/kforms/releases).
-2. Descarga el `kforms` de esa versión y ponlo en lugar del que tienes. Sin eso, el comando no sabe a cuál pasar.
+2. Descarga el `kaduforms` de esa versión y ponlo en lugar del que tienes. Sin eso, el comando no sabe a cuál pasar.
 3. Ejecuta:
 
    ```bash
-   ./kforms upgrade
+   ./kaduforms upgrade
    ```
 
 Primero guarda una copia. Después cambia de versión, con las mismas opciones, los formularios, las respuestas y las cuentas. Mientras arranca, uno o
@@ -299,13 +299,13 @@ forma.
 
 | Comando | Qué hace |
 |---|---|
-| `./kforms status` | Dice la versión y qué está funcionando |
-| `./kforms logs` | Enseña lo que dice cada servicio. No tiene respuestas. Si alguien no consigue entrar, dice con qué usuario y desde dónde |
-| `./kforms logo <fichero>` | Pone o cambia [el logotipo](#el-color-y-el-logotipo) |
-| `./kforms try-email <dirección>` | Envía un correo de prueba, o dice por qué no se puede |
-| `./kforms stop` y `./kforms start` | Lo para y lo arranca. No se pierde nada |
-| `./kforms backup` | Guarda [una copia de todo](#copias-de-seguridad) |
-| `./kforms restore <copia>` | Lo deja [como estaba en esa copia](#recuperar-una-copia) |
-| `./kforms upgrade` | Pasa a [la versión del guion](#pasar-a-una-versión-nueva) |
-| `./kforms uninstall` | Lo quita, y conserva las opciones y los datos |
-| `./kforms uninstall --data` | Lo quita y lo borra todo, menos las copias, después de preguntar |
+| `./kaduforms status` | Dice la versión y qué está funcionando |
+| `./kaduforms logs` | Enseña lo que dice cada servicio. No tiene respuestas. Si alguien no consigue entrar, dice con qué usuario y desde dónde |
+| `./kaduforms logo <fichero>` | Pone o cambia [el logotipo](#el-color-y-el-logotipo) |
+| `./kaduforms try-email <dirección>` | Envía un correo de prueba, o dice por qué no se puede |
+| `./kaduforms stop` y `./kaduforms start` | Lo para y lo arranca. No se pierde nada |
+| `./kaduforms backup` | Guarda [una copia de todo](#copias-de-seguridad) |
+| `./kaduforms restore <copia>` | Lo deja [como estaba en esa copia](#recuperar-una-copia) |
+| `./kaduforms upgrade` | Pasa a [la versión del guion](#pasar-a-una-versión-nueva) |
+| `./kaduforms uninstall` | Lo quita, y conserva las opciones y los datos |
+| `./kaduforms uninstall --data` | Lo quita y lo borra todo, menos las copias, después de preguntar |

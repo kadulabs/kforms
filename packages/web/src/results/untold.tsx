@@ -1,4 +1,4 @@
-import { type Amount, isUntold, type Untold } from '@kforms/core'
+import { type Amount, isUntold, type Untold } from '@kaduforms/core'
 import { useReader } from './reader.tsx'
 
 /** Where there is no room for more than a sign. */

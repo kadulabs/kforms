@@ -1,4 +1,4 @@
-import { withoutKeys } from '@kforms/core'
+import { withoutKeys } from '@kaduforms/core'
 import { useMemo, useRef, useState } from 'react'
 import { useTellWhatIsWritten } from '../fill/being-written.ts'
 import { trialAddress } from '../fill/filling.ts'

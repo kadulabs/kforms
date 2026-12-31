@@ -1,5 +1,5 @@
-import type { Mark } from '@kforms/api'
-import { formatNumber, type Question, type QuestionScore } from '@kforms/core'
+import type { Mark } from '@kaduforms/api'
+import { formatNumber, type Question, type QuestionScore } from '@kaduforms/core'
 import { type KeyboardEvent, type RefObject, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { described, useNumber } from '../edit/fields.tsx'

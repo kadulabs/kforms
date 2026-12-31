@@ -1,4 +1,4 @@
-import type { QuestionResults, QuizResults, Results, WrittenAnswers } from '@kforms/api'
+import type { QuestionResults, QuizResults, Results, WrittenAnswers } from '@kaduforms/api'
 import {
   type Answers,
   countHits,
@@ -11,7 +11,7 @@ import {
   summarizeScores,
   summaryOf,
   writtenIn,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import type { Database } from './database.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
 import { readVersions } from './received.ts'

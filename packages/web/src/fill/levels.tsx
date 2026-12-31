@@ -1,4 +1,4 @@
-import type { Scale } from '@kforms/core'
+import type { Scale } from '@kaduforms/core'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 

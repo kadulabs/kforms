@@ -1,5 +1,5 @@
-import type { ReviewStatus } from '@kforms/api'
-import { type Form, newForm } from '@kforms/core'
+import type { ReviewStatus } from '@kaduforms/api'
+import { type Form, newForm } from '@kaduforms/core'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { finishOverdue } from '../src/attempts.ts'
 import { type Database, migrate, openDatabase } from '../src/database.ts'

@@ -1,4 +1,4 @@
-import { languagePattern, OfferedScore, Outline } from '@kforms/core'
+import { languagePattern, OfferedScore, Outline } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { WrittenForm } from './written-form.ts'
 

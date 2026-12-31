@@ -1,4 +1,4 @@
-import type { Mailing, MailingProposal } from '@kforms/api'
+import type { Mailing, MailingProposal } from '@kaduforms/api'
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { emailAddress, sendTrial, statusOf } from '../api.ts'

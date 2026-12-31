@@ -6,7 +6,7 @@ import {
   PublicResultsState,
   ResultsToPublish,
   RetiredResults,
-} from '@kforms/api'
+} from '@kaduforms/api'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import {

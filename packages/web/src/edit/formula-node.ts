@@ -1,4 +1,4 @@
-import type { Mark } from '@kforms/core'
+import type { Mark } from '@kaduforms/core'
 import {
   $getSelection,
   $isNodeSelection,

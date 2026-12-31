@@ -1,6 +1,6 @@
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
    In a narrow window the table is seen as a list, and then some browsers forget that it is a table. */
-import { daysInTrash, type Trash as TrashList, type TrashedForm } from '@kforms/api'
+import { daysInTrash, type Trash as TrashList, type TrashedForm } from '@kaduforms/api'
 import { useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router'
 import { deleteTrashed, restoreForm, statusOf } from '../api.ts'

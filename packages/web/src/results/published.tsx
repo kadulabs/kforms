@@ -1,4 +1,4 @@
-import type { PublicResultsState } from '@kforms/api'
+import type { PublicResultsState } from '@kaduforms/api'
 import { type ReactNode, useState } from 'react'
 import { Link, useRevalidator } from 'react-router'
 import { publishResults, retireResults, statusOf } from '../api.ts'

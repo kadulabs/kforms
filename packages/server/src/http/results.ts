@@ -1,5 +1,5 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, Results, WrittenAnswers } from '@kforms/api'
+import { ApiError, Results, WrittenAnswers } from '@kaduforms/api'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { readResults, readWritten } from '../results.ts'

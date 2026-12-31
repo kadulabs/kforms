@@ -1,4 +1,4 @@
-import type { PublishedScore } from '@kforms/api'
+import type { PublishedScore } from '@kaduforms/api'
 import { isRouteErrorResponse, Link, Outlet, useLoaderData, useRouteError } from 'react-router'
 import { messages } from '../messages.ts'
 import { Footer, Icon, Identity, MessagePage } from '../pages/parts.tsx'

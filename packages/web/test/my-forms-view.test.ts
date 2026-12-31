@@ -1,4 +1,4 @@
-import type { Collection, ManagedForm, Role } from '@kforms/api'
+import type { Collection, ManagedForm, Role } from '@kaduforms/api'
 import { expect, test } from 'vitest'
 import { findForms, kindsOf, readFormsView, writeFormsView } from '../src/manage/my-forms-view.ts'
 

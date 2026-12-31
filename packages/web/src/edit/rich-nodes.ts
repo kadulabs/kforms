@@ -1,4 +1,4 @@
-import { dashOf, type Ink, inks, linesOf, type Look, type Mark, type Run, tidyMarks } from '@kforms/core'
+import { dashOf, type Ink, inks, linesOf, type Look, type Mark, type Run, tidyMarks } from '@kaduforms/core'
 import { $createLinkNode, $isLinkNode } from '@lexical/link'
 import { $createListItemNode, $createListNode, $isListNode, type ListNode } from '@lexical/list'
 import { getStyleObjectFromCSS } from '@lexical/selection'

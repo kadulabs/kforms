@@ -5,23 +5,23 @@ import { forbiddenImports, importsOf } from './architecture.ts'
 test('the imports of a file are found, however they are written', () => {
   const code = `
     import fastify, { type FastifyReply } from 'fastify'
-    import type { Form } from "@kforms/core"
+    import type { Form } from "@kaduforms/core"
     import './styles.css'
     export * from './form.ts'
     const pg = await import('pg')
   `
-  expect(importsOf(code)).toEqual(['fastify', '@kforms/core', './styles.css', './form.ts', 'pg'])
+  expect(importsOf(code)).toEqual(['fastify', '@kaduforms/core', './styles.css', './form.ts', 'pg'])
 })
 
 test.each([
   ['packages/core/src/form.ts', 'node:fs'],
   ['packages/core/src/form.ts', 'react'],
   ['packages/core/src/form.ts', 'typebox/compile'],
-  ['packages/core/src/form.ts', '@kforms/api'],
+  ['packages/core/src/form.ts', '@kaduforms/api'],
   ['packages/api/src/form.ts', 'fastify'],
-  ['packages/web/src/main.tsx', '@kforms/server'],
+  ['packages/web/src/main.tsx', '@kaduforms/server'],
   ['packages/web/src/main.tsx', '../../server/src/config.ts'],
-  ['packages/server/src/http/app.ts', '@kforms/web'],
+  ['packages/server/src/http/app.ts', '@kaduforms/web'],
   ['packages/server/src/forms/publish.ts', 'fastify'],
   ['packages/server/src/forms/publish.ts', '@fastify/static'],
   ['packages/server/src/forms/publish.ts', '../http/app.ts'],
@@ -32,7 +32,7 @@ test.each([
 test.each([
   ['packages/core/src/form.ts', './question.ts'],
   ['packages/core/src/form.ts', 'typebox'],
-  ['packages/api/src/form.ts', '@kforms/core'],
+  ['packages/api/src/form.ts', '@kaduforms/core'],
   ['packages/web/src/main.tsx', 'react'],
   ['packages/server/src/http/app.ts', 'fastify'],
   ['packages/server/src/main.ts', './http/app.ts'],

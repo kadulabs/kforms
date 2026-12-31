@@ -8,7 +8,7 @@ import {
   byScore,
   type Release,
   type SubmissionQuery,
-} from '@kforms/api'
+} from '@kaduforms/api'
 import {
   type Answers,
   cellsOf,
@@ -26,7 +26,7 @@ import {
   scoreOf,
   type SentFile,
   type Verdict,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import type { Connection } from './database.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
 import { releaseOf, type Telling } from './release.ts'

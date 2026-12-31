@@ -1,4 +1,4 @@
-import { type Form, textsOf } from '@kforms/core'
+import { type Form, textsOf } from '@kaduforms/core'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { signInAddress } from '../api.ts'

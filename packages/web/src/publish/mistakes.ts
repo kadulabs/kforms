@@ -7,7 +7,7 @@ import {
   type Question,
   questionsOf,
   reviewForm,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { theLook, theQuiz } from '../edit/history.ts'
 import { ids } from '../edit/ids.ts'
 import { nameOf, nameOfPage } from '../edit/names.ts'

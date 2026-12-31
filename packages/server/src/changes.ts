@@ -1,4 +1,4 @@
-import { answeredIn, type Answers, asOffered, checkAnswers, type Form } from '@kforms/core'
+import { answeredIn, type Answers, asOffered, checkAnswers, type Form } from '@kaduforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'

@@ -1,5 +1,5 @@
-import type { ManagedSubmission, SubmissionTable } from '@kforms/api'
-import { questionsOf } from '@kforms/core'
+import type { ManagedSubmission, SubmissionTable } from '@kaduforms/api'
+import { questionsOf } from '@kaduforms/core'
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'

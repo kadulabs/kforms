@@ -1,4 +1,4 @@
-import type { Form } from '@kforms/core'
+import type { Form } from '@kaduforms/core'
 import { randomUUID } from 'node:crypto'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'

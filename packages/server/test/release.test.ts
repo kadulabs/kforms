@@ -1,4 +1,4 @@
-import type { AnsweredForm, OwnSubmissionList, Receipt, SubmissionTable } from '@kforms/api'
+import type { AnsweredForm, OwnSubmissionList, Receipt, SubmissionTable } from '@kaduforms/api'
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'

@@ -8,7 +8,7 @@ import {
   questionsOf,
   type Scale,
   scaleOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { imageAddress } from '../fill/picture.tsx'
 import { LongText, RichText } from '../fill/rich-text.tsx'

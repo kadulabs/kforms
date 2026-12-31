@@ -1,4 +1,4 @@
-import type { Image, OptionImage } from '@kforms/core'
+import type { Image, OptionImage } from '@kaduforms/core'
 import { Icon } from '../pages/parts.tsx'
 import { altOf } from './alt.ts'
 

@@ -7,13 +7,13 @@ import { buildImages, expectOk, expectRefused, left, newDirectory } from './scri
 
 const version = '0.0.0-test'
 const url = 'http://localhost:18080'
-const project = 'kforms-trial'
+const project = 'kaduforms-trial'
 /** Kadu Forms, for Keycloak. */
 const client = '00000000-0000-4000-8000-000000000000'
-const { directory, run, kforms, read, files, inDatabase, inKeycloak } = newDirectory(url, version)
+const { directory, run, kaduforms, read, files, inDatabase, inKeycloak } = newDirectory(url, version)
 /** As a person does it: with a terminal. */
-const kformsInTerminal = (args: string, input: string) =>
-  run('script', ['--quiet', '--return', '--command', `./kforms ${args}`, '/dev/null'], input)
+const kaduformsInTerminal = (args: string, input: string) =>
+  run('script', ['--quiet', '--return', '--command', `./kaduforms ${args}`, '/dev/null'], input)
 
 const institution = async () =>
   ((await (await fetch(`${url}/api/installation`)).json()) as Installation).institution
@@ -34,21 +34,24 @@ beforeAll(() => {
   buildImages(version)
 })
 afterAll(() => {
-  if (files().includes('compose.yaml')) expectOk(kforms(['uninstall', '--data'], 'sí\n'))
+  if (files().includes('compose.yaml')) expectOk(kaduforms(['uninstall', '--data'], 'sí\n'))
   rmSync(directory, { recursive: true })
 })
 
 describe('before installing', () => {
   test('without a terminal it does not ask: it says what is missing, and installs nothing', () => {
-    expectRefused(kforms(['install']), 'DEPLOYMENT')
-    expectRefused(kforms(['install', 'DEPLOYMENT=production']), 'INSTITUTION_NAME', 'PUBLIC_URL')
-    expect(files()).toEqual(['kforms'])
+    expectRefused(kaduforms(['install']), 'DEPLOYMENT')
+    expectRefused(kaduforms(['install', 'DEPLOYMENT=production']), 'INSTITUTION_NAME', 'PUBLIC_URL')
+    expect(files()).toEqual(['kaduforms'])
   })
 
   test('a trial open to the network and a production without HTTPS are refused', () => {
-    expectRefused(kforms(['install', 'DEPLOYMENT=trial', 'PUBLIC_URL=http://192.0.2.7:8080']), 'PUBLIC_URL')
     expectRefused(
-      kforms([
+      kaduforms(['install', 'DEPLOYMENT=trial', 'PUBLIC_URL=http://192.0.2.7:8080']),
+      'PUBLIC_URL',
+    )
+    expectRefused(
+      kaduforms([
         'install',
         'DEPLOYMENT=production',
         'INSTITUTION_NAME=X',
@@ -56,16 +59,16 @@ describe('before installing', () => {
       ]),
       'PUBLIC_URL',
     )
-    expect(files()).toEqual(['kforms'])
+    expect(files()).toEqual(['kaduforms'])
   })
 
   test('in a terminal it asks, and another answer installs nothing', () => {
-    expectRefused(kformsInTerminal('install', 'demo\n'), '¿Para qué es?', 'No se ha instalado nada')
+    expectRefused(kaduformsInTerminal('install', 'demo\n'), '¿Para qué es?', 'No se ha instalado nada')
     expectRefused(
-      kformsInTerminal('install', 'producción\nUniversidad de Ejemplo\nforms.example.org\n'),
+      kaduformsInTerminal('install', 'producción\nUniversidad de Ejemplo\nforms.example.org\n'),
       'PUBLIC_URL',
     )
-    expect(files()).toEqual(['kforms'])
+    expect(files()).toEqual(['kaduforms'])
   })
 
   test('the other commands say that it is not installed', () => {
@@ -80,26 +83,26 @@ describe('before installing', () => {
       'try-email',
       'uninstall',
     ])
-      expectRefused(kforms([command]), './kforms install')
-    expectRefused(kforms(['delete']), 'delete')
+      expectRefused(kaduforms([command]), './kaduforms install')
+    expectRefused(kaduforms(['delete']), 'delete')
   })
 })
 
 describe('installed', () => {
   test('one command leaves it working, and says its address', async () => {
-    const result = kforms(['install', 'DEPLOYMENT=trial', `PUBLIC_URL=${url}`])
+    const result = kaduforms(['install', 'DEPLOYMENT=trial', `PUBLIC_URL=${url}`])
     expectOk(result)
     expect(result.stdout).toContain(url)
     expect(await institution()).toBe('Universidad de Ejemplo')
     expect(statSync(join(directory, '.env')).mode & 0o777).toBe(0o600)
-    expect(kforms(['status']).stdout).toContain(version)
+    expect(kaduforms(['status']).stdout).toContain(version)
   })
 
   test('it only listens on the machine itself', () => {
     const { stdout } = run('docker', [
       'ps',
       '--filter',
-      'label=com.docker.compose.project=kforms-trial',
+      'label=com.docker.compose.project=kaduforms-trial',
       '--format',
       '{{.Ports}}',
     ])
@@ -123,16 +126,16 @@ describe('installed', () => {
 
   test('its accounts are in its own address, and what is not needed outside is not there', async () => {
     expect((await fetch(`${url}/api/sign-in`, { redirect: 'manual' })).headers.get('location')).toMatch(
-      new RegExp(`^${url}/auth/realms/kforms/`),
+      new RegExp(`^${url}/auth/realms/kaduforms/`),
     )
     for (const path of ['/auth/health', '/auth/metrics'])
       expect((await fetch(url + path)).status, path).toBe(404)
   })
 
   test('a production has nobody of example', () => {
-    const image = `ghcr.io/kadulabs/kforms-keycloak:${version}`
+    const image = `ghcr.io/kadulabs/kaduforms-keycloak:${version}`
     // In place of starting, it says what it would import.
-    const script = String.raw`printf '#!/bin/bash\nls data/import\n' > bin/kc.sh && exec kforms/start.sh start`
+    const script = String.raw`printf '#!/bin/bash\nls data/import\n' > bin/kc.sh && exec kaduforms/start.sh start`
     const importedBy = (deployment: string) =>
       run('docker', [
         'run',
@@ -144,18 +147,18 @@ describe('installed', () => {
         '-c',
         script,
       ]).stdout.trim()
-    expect(importedBy('production')).toBe('kforms-realm.json')
-    expect(importedBy('trial').split('\n')).toEqual(['kforms-realm.json', 'kforms-users-0.json'])
+    expect(importedBy('production')).toBe('kaduforms-realm.json')
+    expect(importedBy('trial').split('\n')).toEqual(['kaduforms-realm.json', 'kaduforms-users-0.json'])
   })
 
   test('to install it again changes nothing', () => {
     const before = read('.env')
-    expectRefused(kforms(['install', 'DEPLOYMENT=trial']), 'Ya está instalado')
+    expectRefused(kaduforms(['install', 'DEPLOYMENT=trial']), 'Ya está instalado')
     expect(read('.env')).toBe(before)
   })
 
   test('its emails stay in it, also the one to try', async () => {
-    const result = kforms(['try-email', 'ines@example.org'])
+    const result = kaduforms(['try-email', 'ines@example.org'])
     expectOk(result)
     expect(result.stdout).toContain(`${url}/mail/`)
     expect((await fetch(`${url}/mail/`)).status).toBe(200)
@@ -163,13 +166,13 @@ describe('installed', () => {
       messages: { Subject: string }[]
     }
     expect(messages.map(({ Subject }) => Subject)).toContain('Correo de prueba de Kadu Forms')
-    expectRefused(kforms(['try-email', 'ines']), './kforms try-email')
+    expectRefused(kaduforms(['try-email', 'ines']), './kaduforms try-email')
   })
 
   test('the logo and the colour are seen in all the pages, also in the one to sign in', async () => {
     const logo = join(directory, 'logo.svg')
     writeFileSync(logo, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16"></svg>')
-    expectOk(kforms(['logo', logo, '--dark']))
+    expectOk(kaduforms(['logo', logo, '--dark']))
     const { address } = ((await (await fetch(`${url}/api/installation`)).json()) as Installation).logo!
     expect((await fetch(url + address)).headers.get('content-type')).toBe('image/svg+xml')
     expect(await brand()).toContain(address)
@@ -177,10 +180,10 @@ describe('installed', () => {
     expect(await (await fetch(new URL(sheet, url))).text()).toContain("@import '/brand/style.css'")
 
     writeFileSync(logo, 'A photograph')
-    expectRefused(kforms(['logo', logo]), 'SVG', 'PNG')
-    expectRefused(kforms(['logo', `${logo}.old`]), 'No se puede leer')
+    expectRefused(kaduforms(['logo', logo]), 'SVG', 'PNG')
+    expectRefused(kaduforms(['logo', `${logo}.old`]), 'No se puede leer')
     expect(await brand()).toContain(address)
-    expectOk(kforms(['logo', '--none']))
+    expectOk(kaduforms(['logo', '--none']))
     expect(await brand()).not.toContain('logo')
     rmSync(logo)
   })
@@ -188,7 +191,7 @@ describe('installed', () => {
   test('an option is changed with one command, and the rest of the file is the same', async () => {
     appendFileSync(join(directory, '.env'), '# Ask Ana before changing this\n')
     const before = read('.env')
-    expectOk(kforms(['start', "INSTITUTION_NAME=Universitat d'Exemple", 'INSTITUTION_COLOR=#7b1e3a']))
+    expectOk(kaduforms(['start', "INSTITUTION_NAME=Universitat d'Exemple", 'INSTITUTION_COLOR=#7b1e3a']))
     expect(await institution()).toBe("Universitat d'Exemple")
     expect(await signInPage()).toContain('Universitat d&#39;Exemple')
     expect(await brand()).toContain('--brand: #7b1e3a')
@@ -207,13 +210,22 @@ describe('installed', () => {
 
   test('a wrong value changes nothing, and what runs goes on', async () => {
     const before = read('.env')
-    expectRefused(kforms(['start', 'INSTITUTION_NAME=$HOME']), 'INSTITUTION_NAME', 'No se ha cambiado nada')
     expectRefused(
-      kforms(['start', 'DEPLOYMENT=production', 'PUBLIC_URL=https://forms.example.org', 'HTTPS=automatic']),
+      kaduforms(['start', 'INSTITUTION_NAME=$HOME']),
+      'INSTITUTION_NAME',
+      'No se ha cambiado nada',
+    )
+    expectRefused(
+      kaduforms([
+        'start',
+        'DEPLOYMENT=production',
+        'PUBLIC_URL=https://forms.example.org',
+        'HTTPS=automatic',
+      ]),
       'DEPLOYMENT',
     )
     expect(read('.env')).toBe(before)
-    expect(files()).toEqual(['.env', 'compose.yaml', 'kforms'])
+    expect(files()).toEqual(['.env', 'compose.yaml', 'kaduforms'])
     expect(await institution()).toBe("Universitat d'Exemple")
   })
 
@@ -224,18 +236,18 @@ describe('installed', () => {
       '',
     )
     expect(await attach(virus)).toEqual([201, undefined])
-    expectOk(kforms(['start', 'ANTIVIRUS=yes']))
+    expectOk(kaduforms(['start', 'ANTIVIRUS=yes']))
     expect(await attach('nada')).toEqual([201, undefined])
     expect(await attach(virus)).toEqual([422, 'infected'])
-    expect(kforms(['logs', 'server']).stdout).toMatch(/"virus":"[^"]*eicar/i)
-    expectOk(kforms(['start', 'ANTIVIRUS=no']))
-    expect(kforms(['status']).stdout).not.toContain('antivirus')
+    expect(kaduforms(['logs', 'server']).stdout).toMatch(/"virus":"[^"]*eicar/i)
+    expectOk(kaduforms(['start', 'ANTIVIRUS=no']))
+    expect(kaduforms(['status']).stdout).not.toContain('antivirus')
   }, 300_000)
 
   test('a second trial does not take the containers of the first one', () => {
     const other = newDirectory(url, version)
-    expectRefused(other.kforms(['install', 'DEPLOYMENT=trial']), directory)
-    expect(other.files()).toEqual(['kforms'])
+    expectRefused(other.kaduforms(['install', 'DEPLOYMENT=trial']), directory)
+    expect(other.files()).toEqual(['kaduforms'])
     rmSync(other.directory, { recursive: true })
   })
 
@@ -243,12 +255,12 @@ describe('installed', () => {
     const sent = inDatabase('select count(*) from submissions')
     expect(Number(sent), 'the tests of the browser send some').toBeGreaterThan(0)
     expectOk(inKeycloak('create users --set username=nuria'))
-    expectOk(kforms(['stop']))
+    expectOk(kaduforms(['stop']))
     await expect(institution()).rejects.toThrow()
-    expectOk(kforms(['start']))
-    expectOk(kforms(['uninstall']))
+    expectOk(kaduforms(['start']))
+    expectOk(kaduforms(['uninstall']))
     expect(left('container', project)).toBe('')
-    expectOk(kforms(['start']))
+    expectOk(kaduforms(['start']))
     expect(await institution()).toBe("Universitat d'Exemple")
     expect(inDatabase('select count(*) from submissions')).toBe(sent)
     expect(inKeycloak('get users --query username=nuria').stdout).toContain('"nuria"')
@@ -272,9 +284,9 @@ describe('installed', () => {
   test('if the database stops, the status says it, and it works again when it comes back', async () => {
     expectOk(run('docker', ['compose', 'stop', 'database']))
     await expect
-      .poll(() => kforms(['status']).stdout, { timeout: 60_000, interval: 1000 })
+      .poll(() => kaduforms(['status']).stdout, { timeout: 60_000, interval: 1000 })
       .toContain('unhealthy')
-    expectOk(kforms(['start']))
+    expectOk(kaduforms(['start']))
     expect(inDatabase('select 1')).toBe('1')
   })
 
@@ -286,14 +298,14 @@ describe('installed', () => {
     await expect.poll(failed, { timeout: 60_000, interval: 500 }).toBe(2)
     // It asks every five seconds: the third time, when it says that it fails, would be while it starts.
     await new Promise((resolve) => setTimeout(resolve, 3500))
-    expectOk(kforms(['start']))
+    expectOk(kaduforms(['start']))
   })
 
   test('with a doubt nothing is deleted, and with a yes nothing is left', async () => {
-    expectRefused(kforms(['uninstall', '--data'], 'no\n'), 'No se ha borrado nada')
+    expectRefused(kaduforms(['uninstall', '--data'], 'no\n'), 'No se ha borrado nada')
     expect(await institution()).toBe("Universitat d'Exemple")
-    expectOk(kforms(['uninstall', '--data'], 'sí\n'))
-    expect(files()).toEqual(['kforms'])
+    expectOk(kaduforms(['uninstall', '--data'], 'sí\n'))
+    expect(files()).toEqual(['kaduforms'])
     expect((['container', 'volume', 'network'] as const).map((kind) => left(kind, project))).toEqual([
       '',
       '',

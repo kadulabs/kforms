@@ -1,4 +1,4 @@
-import { newForm, type WordLanguage, wordLanguages } from '@kforms/core'
+import { newForm, type WordLanguage, wordLanguages } from '@kaduforms/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { asTyped, asWritten, toValues } from '../src/fill/written.ts'
 import { es as ofPaper } from '../src/paper/words/es.ts'

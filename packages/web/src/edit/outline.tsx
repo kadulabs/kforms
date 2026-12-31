@@ -1,4 +1,4 @@
-import { type Block, findPart, type Page, progressOf, scoredIn, totalOf } from '@kforms/core'
+import { type Block, findPart, type Page, progressOf, scoredIn, totalOf } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 import { Icon, type IconName } from '../pages/parts.tsx'
 import { conditionOf, routesOf } from './branches.ts'

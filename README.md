@@ -24,14 +24,14 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 Con Linux, Git y [Docker](https://docs.docker.com/engine/install/):
 
 ```bash
-git clone https://github.com/kadulabs/kforms.git
-kforms/scripts/images.sh                              # construye las imágenes: unos minutos, la primera vez
-mkdir forms && cp kforms/kforms forms/ && cd forms
-./kforms install DEPLOYMENT=trial
+git clone https://github.com/kadulabs/kforms.git kaduforms
+kaduforms/scripts/images.sh                          # construye las imágenes: unos minutos, la primera vez
+mkdir forms && cp kaduforms/kaduforms forms/ && cd forms
+./kaduforms install DEPLOYMENT=trial
 ```
 
 Al terminar, abre <http://localhost:8080>. Hay formularios de ejemplo y una persona que los gestiona: usuario `ines`, contraseña `ines`.
-Para quitarlo todo, `./kforms uninstall --data`.
+Para quitarlo todo, `./kaduforms uninstall --data`.
 
 ## Documentación
 

@@ -1,4 +1,4 @@
-import type { Invitation } from '@kforms/api'
+import type { Invitation } from '@kaduforms/api'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
 import { optOut } from '../api.ts'

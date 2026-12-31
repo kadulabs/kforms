@@ -1015,7 +1015,7 @@ async function startServer(): Promise<ChildProcess> {
 }
 
 const server = await startServer()
-const database = openDatabase(addressOf('kforms_e2e'), () => undefined)
+const database = openDatabase(addressOf('kaduforms_e2e'), () => undefined)
 const browser = await chromium.launch({ env: { ...process.env, LANGUAGE: 'es' } })
 try {
   const usual = { baseURL, locale: 'es-ES', deviceScaleFactor: 1.5 }

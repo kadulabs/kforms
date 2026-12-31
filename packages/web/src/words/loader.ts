@@ -1,4 +1,4 @@
-import type { WordLanguage } from '@kforms/core'
+import type { WordLanguage } from '@kaduforms/core'
 
 /** Some words in each language. The ones in Spanish are always there, and the others are only downloaded by who reads them. */
 export function loaderOf<Words>(es: Words, files: Record<Exclude<WordLanguage, 'es'>, () => Promise<Words>>) {

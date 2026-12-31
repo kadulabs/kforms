@@ -9,7 +9,7 @@ import {
   type SentFile,
   type Verdict,
   wordsOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { LongText } from '../fill/rich-text.tsx'
 import { chosenIn, type Matrix } from '../fill/written.ts'

@@ -7,7 +7,7 @@ import {
   offeredScore,
   type OfferedScore,
   type Told,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { type Database, inTransaction } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
 import { findForm, state } from './forms.ts'

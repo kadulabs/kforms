@@ -1,4 +1,4 @@
-import type { FormList } from '@kforms/api'
+import type { FormList } from '@kaduforms/api'
 import { Link, useLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
 import { Footer, Icon, Identity, useInstitution } from './parts.tsx'

@@ -1,5 +1,5 @@
-import type { Corrections } from '@kforms/api'
-import type { Form } from '@kforms/core'
+import type { Corrections } from '@kaduforms/api'
+import type { Form } from '@kaduforms/core'
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'

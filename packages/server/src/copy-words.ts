@@ -1,4 +1,4 @@
-import { type WordLanguage, wordLanguageOf } from '@kforms/core'
+import { type WordLanguage, wordLanguageOf } from '@kaduforms/core'
 
 /** What a copy of what somebody has sent says, besides what the form says. */
 interface CopyWords {

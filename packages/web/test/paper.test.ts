@@ -1,4 +1,4 @@
-import type { Question } from '@kforms/core'
+import type { Question } from '@kaduforms/core'
 import { describe, expect, test } from 'vitest'
 import { instructionsOf, isShort, linesOf } from '../src/paper/instructions.ts'
 import { loadPaperWords, paperWordsIn } from '../src/paper/words/load.ts'

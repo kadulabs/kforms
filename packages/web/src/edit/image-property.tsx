@@ -1,4 +1,4 @@
-import { type Block, change, findPart, type Image, type OptionImage, type Question } from '@kforms/core'
+import { type Block, change, findPart, type Image, type OptionImage, type Question } from '@kaduforms/core'
 import { type ReactNode, type RefObject, useId, useRef, useState } from 'react'
 import { imageAddress } from '../fill/picture.tsx'
 import { messages } from '../messages.ts'

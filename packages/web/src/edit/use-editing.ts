@@ -37,7 +37,7 @@ import {
   translate,
   writeText,
   type Written,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { messages } from '../messages.ts'
 import { branchProblems } from './branches.ts'

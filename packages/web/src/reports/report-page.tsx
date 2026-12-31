@@ -1,5 +1,5 @@
-import type { ReportReason } from '@kforms/api'
-import { type AnswerProblem, problemText, readEmail } from '@kforms/core'
+import type { ReportReason } from '@kaduforms/api'
+import { type AnswerProblem, problemText, readEmail } from '@kaduforms/core'
 import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
 import { reportForm, statusOf } from '../api.ts'

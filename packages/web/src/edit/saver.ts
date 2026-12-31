@@ -1,4 +1,4 @@
-import type { Draft, DraftAuthor, SavedDraft } from '@kforms/api'
+import type { Draft, DraftAuthor, SavedDraft } from '@kaduforms/api'
 import {
   type Clash,
   type Form,
@@ -8,7 +8,7 @@ import {
   partOfPlace,
   stillClashing,
   withTheirs,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { hasField } from './text-places.ts'
 
 export type SaveStatus =

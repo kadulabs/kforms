@@ -10,7 +10,7 @@ import {
   questionsOf,
   scoredIn,
   totalOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { useId, useState } from 'react'
 import { Link } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'

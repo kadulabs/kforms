@@ -1,5 +1,5 @@
-import type { Collection, ManagedFormList, Placement } from '@kforms/api'
-import { type Form, newForm, newQuestion } from '@kforms/core'
+import type { Collection, ManagedFormList, Placement } from '@kaduforms/api'
+import { type Form, newForm, newQuestion } from '@kaduforms/core'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
 import { createForm } from '../src/editing.ts'

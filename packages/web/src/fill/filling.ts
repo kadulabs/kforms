@@ -6,7 +6,7 @@ import type {
   Respondent,
   RunningAttempt,
   TimedForm,
-} from '@kforms/api'
+} from '@kaduforms/api'
 import {
   type Answers,
   checkAnswers,
@@ -17,7 +17,7 @@ import {
   resultOf,
   type Told,
   tryAnswer,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import {
   checkAnswer,
   filesOfAttempt,

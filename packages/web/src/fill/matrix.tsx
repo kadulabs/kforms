@@ -1,4 +1,4 @@
-import type { AnswerProblem } from '@kforms/core'
+import type { AnswerProblem } from '@kaduforms/core'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { chosenIn, type Matrix as MatrixQuestion } from './written.ts'

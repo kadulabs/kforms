@@ -1,5 +1,5 @@
-import type { ManagedSubmission } from '@kforms/api'
-import { type Answers, languageName } from '@kforms/core'
+import type { ManagedSubmission } from '@kaduforms/api'
+import { type Answers, languageName } from '@kaduforms/core'
 import { useEffect } from 'react'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { filesReceived } from '../api.ts'

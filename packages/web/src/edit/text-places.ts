@@ -1,4 +1,4 @@
-import { type Form, findPart, partOfPlace } from '@kforms/core'
+import { type Form, findPart, partOfPlace } from '@kaduforms/core'
 import { placeOfLanguage, theLook } from './history.ts'
 import { ids } from './ids.ts'
 import { hasLimits } from './limits.ts'

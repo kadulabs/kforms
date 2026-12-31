@@ -1,4 +1,4 @@
-import type { Respondent } from '@kforms/api'
+import type { Respondent } from '@kaduforms/api'
 import { useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { ChangeAccount } from './change-account.tsx'

@@ -8,7 +8,7 @@ import {
   ReleasedScores,
   ScoreRelease,
   SubmissionComment,
-} from '@kforms/api'
+} from '@kaduforms/api'
 import { Type } from 'typebox'
 import { accept } from '../accepting.ts'
 import { readCorrections } from '../corrections.ts'

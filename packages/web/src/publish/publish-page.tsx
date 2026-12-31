@@ -1,4 +1,4 @@
-import type { Draft, ManagedForm, OtherEditor, PublishedVersion, Regraded } from '@kforms/api'
+import type { Draft, ManagedForm, OtherEditor, PublishedVersion, Regraded } from '@kaduforms/api'
 import {
   correctorOf,
   emailQuestionOf,
@@ -10,7 +10,7 @@ import {
   progressOf,
   scoredIn,
   totalOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router'
 import { publishDraft, statusOf } from '../api.ts'

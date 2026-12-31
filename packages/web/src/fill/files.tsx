@@ -6,7 +6,7 @@ import {
   kindsOf,
   mostFilesOf,
   problemText,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import {
   createContext,
   type DragEvent,

@@ -1,4 +1,4 @@
-import { type Form, type Mark, type Option, type Question, runsOf } from '@kforms/core'
+import { type Form, type Mark, type Option, type Question, runsOf } from '@kaduforms/core'
 
 /** The part of the line that a question takes, in a wide window. In a narrower one, the styles give it more. */
 export type Width = 'quarter' | 'half' | 'wide' | 'full'

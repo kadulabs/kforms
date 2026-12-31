@@ -1,4 +1,4 @@
-import { readForm } from '@kforms/core'
+import { readForm } from '@kaduforms/core'
 import type { Unsaved } from './saver.ts'
 
 // What could not be sent, in this browser, for when there is a connection again. Each person has its own: the browser can be of
@@ -9,7 +9,7 @@ export interface UnsavedPlace {
   formId: string
   email: string
 }
-const keyOf = ({ formId, email }: UnsavedPlace) => `kforms.editing.${formId}.${email}`
+const keyOf = ({ formId, email }: UnsavedPlace) => `kaduforms.editing.${formId}.${email}`
 
 export function readUnsaved(place: UnsavedPlace): Unsaved | undefined {
   try {

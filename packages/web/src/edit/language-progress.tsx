@@ -1,4 +1,4 @@
-import type { Progress } from '@kforms/core'
+import type { Progress } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 
 const text = messages.edit.languages

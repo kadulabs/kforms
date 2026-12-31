@@ -1,4 +1,4 @@
-import type { AnswerToCorrect, Corrections, MarkChange, SameAnswers } from '@kforms/api'
+import type { AnswerToCorrect, Corrections, MarkChange, SameAnswers } from '@kaduforms/api'
 import {
   type Answer,
   formatNumber,
@@ -7,7 +7,7 @@ import {
   type QuestionScore,
   type SentFile,
   withPoints,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useLocation, useRevalidator } from 'react-router'
 import { acceptAnswer, filesReceived, markAnswer } from '../api.ts'

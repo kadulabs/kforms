@@ -1,4 +1,4 @@
-import type { Handover, ManagedFormList } from '@kforms/api'
+import type { Handover, ManagedFormList } from '@kaduforms/api'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { EmptyCollection, OpenCollection } from '../collections/open-collection.tsx'
 import { Picked } from '../collections/picked.tsx'

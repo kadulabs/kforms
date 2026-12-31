@@ -1,4 +1,4 @@
-import { type Form, languagesOf, ownLanguageName, translated } from '@kforms/core'
+import { type Form, languagesOf, ownLanguageName, translated } from '@kaduforms/core'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'

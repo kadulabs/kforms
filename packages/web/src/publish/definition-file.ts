@@ -1,4 +1,11 @@
-import { type Form, type ImageContents, imagesOf, mistakeText, readFormFile, writeForm } from '@kforms/core'
+import {
+  type Form,
+  type ImageContents,
+  imagesOf,
+  mistakeText,
+  readFormFile,
+  writeForm,
+} from '@kaduforms/core'
 import { getImage, sendImage } from '../api.ts'
 import { messages } from '../messages.ts'
 import { saveAs } from '../save-as.ts'

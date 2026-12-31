@@ -1,4 +1,4 @@
-import { ownLanguageName } from '@kforms/core'
+import { ownLanguageName } from '@kaduforms/core'
 import type { MouseEvent } from 'react'
 import { useReadingIn } from '../words/reading-in.tsx'
 

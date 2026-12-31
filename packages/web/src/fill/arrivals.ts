@@ -1,4 +1,4 @@
-import type { Page } from '@kforms/core'
+import type { Page } from '@kaduforms/core'
 import { useState } from 'react'
 import { useWords } from '../words/reading-in.tsx'
 

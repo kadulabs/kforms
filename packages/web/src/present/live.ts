@@ -1,4 +1,4 @@
-import type { Results } from '@kforms/api'
+import type { Results } from '@kaduforms/api'
 import { useEffect, useState } from 'react'
 import { getResultsAgain } from '../api.ts'
 

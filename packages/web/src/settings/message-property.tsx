@@ -1,4 +1,4 @@
-import { directionOf, languageName } from '@kforms/core'
+import { directionOf, languageName } from '@kaduforms/core'
 import { described, Property } from '../edit/fields.tsx'
 import { byName } from '../edit/language-names.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'

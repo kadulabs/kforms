@@ -1,5 +1,5 @@
-import type { OwnScore, Release } from '@kforms/api'
-import { type Answers, type Form, isCorrectedAlone, type Result, resultOf, type Told } from '@kforms/core'
+import type { OwnScore, Release } from '@kaduforms/api'
+import { type Answers, type Form, isCorrectedAlone, type Result, resultOf, type Told } from '@kaduforms/core'
 import { newCode } from './codes.ts'
 import type { Connection, Database } from './database.ts'
 import { type Mark, pointsIn } from './marks.ts'

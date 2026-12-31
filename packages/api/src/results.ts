@@ -1,4 +1,4 @@
-import { Hits, SaidAnswers, ScoreSummary, Summary } from '@kforms/core'
+import { Hits, SaidAnswers, ScoreSummary, Summary } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { WrittenForm } from './written-form.ts'
 

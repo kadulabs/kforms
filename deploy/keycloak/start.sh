@@ -3,6 +3,6 @@
 set -euo pipefail
 cd /opt/keycloak
 mkdir -p data/import
-cp kforms/realm/kforms-realm.json data/import/
-if [ "${DEPLOYMENT:?}" = trial ]; then cp kforms/realm/kforms-users-0.json data/import/; fi
+cp kaduforms/realm/kaduforms-realm.json data/import/
+if [ "${DEPLOYMENT:?}" = trial ]; then cp kaduforms/realm/kaduforms-users-0.json data/import/; fi
 exec bin/kc.sh "$@" --import-realm

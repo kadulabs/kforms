@@ -2,7 +2,7 @@
 """Fail if the repository contains terms from a private blocklist.
 
 The list (one term per line) is read from the CONTENT_BLOCKLIST environment
-variable or, if it is not set, from ~/.config/kforms/blocklist. It is never
+variable or, if it is not set, from ~/.config/kaduforms/blocklist. It is never
 stored in the repository, and a matching term is never printed: only where it is.
 
 Matching ignores case, accents and line breaks. Terms of up to three characters
@@ -36,7 +36,7 @@ def load_blocklist() -> re.Pattern[str] | None:
     text = os.environ.get("CONTENT_BLOCKLIST", "")
     if not text.strip():
         config_home = os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
-        path = Path(config_home) / "kforms" / "blocklist"
+        path = Path(config_home) / "kaduforms" / "blocklist"
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
     terms = [line.strip() for line in text.splitlines() if line.strip()]
     return re.compile("|".join(map(term_pattern, terms))) if terms else None

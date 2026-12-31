@@ -1,4 +1,4 @@
-import type { GivenRole, Member, MemberList } from '@kforms/api'
+import type { GivenRole, Member, MemberList } from '@kaduforms/api'
 import { useState } from 'react'
 import { useLoaderData } from 'react-router'
 import { addMember, cancelHandover, changeMember, removeMember } from '../api.ts'

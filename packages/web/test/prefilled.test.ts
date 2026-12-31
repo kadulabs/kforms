@@ -1,4 +1,4 @@
-import { newForm } from '@kforms/core'
+import { newForm } from '@kaduforms/core'
 import { beforeEach, expect, test } from 'vitest'
 import { moveDraft } from '../src/fill/draft.ts'
 import { prefilled, takeLink } from '../src/fill/prefilled.ts'
