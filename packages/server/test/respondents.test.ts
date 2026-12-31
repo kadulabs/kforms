@@ -69,6 +69,10 @@ const read = async (path: string, who = ines) =>
   app.inject({ url: `/api/manage/forms/labs${path}`, ...(await as(who)) })
 const table = async (query = '') => (await read(`/submissions${query}`)).json()
 
+/** The names of who has sent each one, in the order of the table. */
+const people = async (query: string) =>
+  (await table(query)).submissions.map(({ person }: { person: { name: string } }) => person.name)
+
 describe('a form that asks for the account', () => {
   beforeEach(async () => {
     await set({ needsAccount: true })
@@ -78,6 +82,7 @@ describe('a form that asks for the account', () => {
     expect(await open(undefined)).toEqual({
       slug: 'labs',
       reason: 'not_signed_in',
+      isAnonymous: false,
       language: 'es',
       title: form.title,
       description: form.description,
@@ -94,7 +99,7 @@ describe('a form that asks for the account', () => {
       slug: 'labs',
       version: 1,
       form,
-      respondent: { id, name: ines.name, email: ines.email, isAnonymous: false },
+      respondent: { id, name: ines.name, email: ines.email, isAnonymous: false, isOnce: false },
     })
     expect((await send(marcos, named)).status).toBe(201)
     expect(await table()).toMatchObject({
@@ -243,8 +248,6 @@ describe('who has sent each one', () => {
     await send(marcos, { ...named, answers: { hours: 2 } })
     await send(ines, { ...named, answers: { hours: 3 } })
   })
-  const people = async (query: string) =>
-    (await table(query)).submissions.map(({ person }: { person: { name: string } }) => person.name)
 
   test('it can be searched, and put in order', async () => {
     expect(await people('?search=vidal')).toEqual([marcos.name])

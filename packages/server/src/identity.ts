@@ -22,8 +22,8 @@ export interface Identity {
   start: () => Promise<{ url: string; pending: PendingSignIn }>
   /** Who has signed in, from the address where the browser comes back. It fails if it is not the answer to that sign-in. */
   finish: (address: URL, pending: PendingSignIn) => Promise<{ account: Account; idToken: string }>
-  /** Where the browser has to go to sign out. */
-  end: (idToken: string) => Promise<string>
+  /** Where the browser has to go to sign out, and to come back to a page of this server. */
+  end: (idToken: string, to: string) => Promise<string>
 }
 
 export interface IdentityOptions {
@@ -103,10 +103,10 @@ export function connectIdentity({ issuer, url = issuer, secret, publicUrl }: Ide
       }
     },
 
-    async end(idToken) {
+    async end(idToken, to) {
       return oidc.buildEndSessionUrl(await configuration(), {
         id_token_hint: idToken,
-        post_logout_redirect_uri: `${publicUrl}/`,
+        post_logout_redirect_uri: to,
       }).href
     },
   }

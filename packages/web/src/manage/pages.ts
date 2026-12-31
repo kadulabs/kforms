@@ -2,6 +2,7 @@
 export { EditPage } from '../edit/edit-page.tsx'
 export { PreviewPage } from '../publish/preview-page.tsx'
 export { PublishPage } from '../publish/publish-page.tsx'
+export { SettingsPage } from '../settings/settings-page.tsx'
 export { FormLayout } from './form-layout.tsx'
 export { ManageLayout, SignInProblem } from './layout.tsx'
 export { Members } from './members.tsx'

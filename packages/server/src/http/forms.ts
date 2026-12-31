@@ -55,13 +55,19 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databas
       config: { access: 'respondent' },
       schema: { params, response: { 200: Type.Union([PublishedForm, RefusedForm]), 404: ApiError } },
     },
-    async ({ params, signedIn }, reply) => {
-      const found = await findForm(database, params.slug)
+    async ({ params: { slug: asked }, signedIn }, reply) => {
+      const found = await findForm(database, asked)
       if (!found) return reply.code(404).send({ error: 'not_found' })
-      const { slug, version, form, needsAccount, isAnonymous } = found
+      const { slug, version, form, needsAccount, isAnonymous, isOnce } = found
       const reason = await whyNot(found, signedIn)
-      if (reason) return reply.send({ slug, reason, ...outlineOf(form, reason) })
-      const respondent = needsAccount && signedIn && { ...signedIn, isAnonymous }
+      if (reason)
+        return reply.send({
+          slug,
+          reason,
+          ...(reason === 'not_signed_in' && { isAnonymous }),
+          ...outlineOf(form, reason),
+        })
+      const respondent = needsAccount && signedIn && { ...signedIn, isAnonymous, isOnce }
       return reply.send({ slug, version, form, ...(respondent && { respondent }) })
     },
   )

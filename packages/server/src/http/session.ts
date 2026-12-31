@@ -16,6 +16,8 @@ interface Options {
 
 /** Where somebody goes if it is not known where it was going. */
 const usualPage = '/manage'
+/** What is asked with where to go then. */
+const querystring = Type.Object({ to: Type.Optional(Type.String({ maxLength: 1000 })) })
 /** In seconds. Then it has to begin again. */
 const signInLength = 600
 
@@ -25,6 +27,12 @@ export const sessionRoutes: FastifyPluginCallbackTypebox<Options> = (
   done,
 ) => {
   const cookies = cookiesOf(publicUrl)
+  /** The page that says so. From there it can be tried again, to go where it was going. */
+  const failed = (to = publicUrl + usualPage) => {
+    const page = to.slice(publicUrl.length)
+    const query = new URLSearchParams({ 'sign-in': 'failed', ...(page !== usualPage && { to: page }) })
+    return `${publicUrl}${usualPage}?${query}`
+  }
 
   app.get(
     '/api/session',
@@ -34,52 +42,56 @@ export const sessionRoutes: FastifyPluginCallbackTypebox<Options> = (
 
   app.get(
     '/api/sign-in',
-    {
-      config: { access: 'public' },
-      schema: { querystring: Type.Object({ to: Type.Optional(Type.String({ maxLength: 1000 })) }) },
-    },
-    async ({ query: { to }, log }, reply) => {
+    { config: { access: 'public' }, schema: { querystring } },
+    async ({ query, log }, reply) => {
+      const to = addressHere(publicUrl, query.to ?? usualPage)
       try {
         const { url, pending } = await identity.start()
-        const kept: Kept = { ...pending, to: addressHere(publicUrl, to) }
+        const kept: Kept = { ...pending, to }
         reply.setCookie(cookies.signIn, encode(kept), { ...cookies.options, maxAge: signInLength })
         return reply.redirect(url, 303)
       } catch (error) {
         log.error(error)
-        return reply.redirect(`${publicUrl}${usualPage}?sign-in=failed`, 303)
+        return reply.redirect(failed(to), 303)
       }
     },
   )
 
   app.get('/api/sign-in/callback', { config: { access: 'public' } }, async (request, reply) => {
     reply.clearCookie(cookies.signIn, cookies.options)
+    let to: string | undefined
     try {
-      const { to, ...pending } = decode(request.cookies[cookies.signIn])
+      const { to: page, ...pending } = decode(request.cookies[cookies.signIn])
+      to = page
       const { account, idToken } = await identity.finish(new URL(request.url, publicUrl), pending)
       const earlier = request.cookies[cookies.session]
       if (earlier) await closeSession(database, earlier)
       const mayCreateForms = !creatorsGroup || account.groups.includes(creatorsGroup)
       const token = await openSession(database, account, idToken, mayCreateForms)
       reply.setCookie(cookies.session, token, { ...cookies.options, maxAge: sessionLength })
-      return reply.redirect(to, 303)
+      return reply.redirect(page, 303)
     } catch (error) {
       request.log.warn(error)
-      return reply.redirect(`${publicUrl}${usualPage}?sign-in=failed`, 303)
+      return reply.redirect(failed(to), 303)
     }
   })
 
   app.post(
     '/api/sign-out',
-    { config: { access: 'signed-in' }, schema: { response: { 200: Next, 401: ApiError, 403: ApiError } } },
+    {
+      config: { access: 'signed-in' },
+      schema: { querystring, response: { 200: Next, 401: ApiError, 403: ApiError } },
+    },
     async (request, reply) => {
       const idToken = await closeSession(database, request.cookies[cookies.session]!)
       reply.clearCookie(cookies.session, cookies.options)
+      const to = addressHere(publicUrl, request.query.to ?? '/')
       try {
-        return { next: idToken ? await identity.end(idToken) : '/' }
+        return { next: idToken ? await identity.end(idToken, to) : to }
       } catch (error) {
         // Without the identity service nobody can enter again either.
         request.log.error(error)
-        return { next: '/' }
+        return { next: to }
       }
     },
   )
@@ -97,7 +109,7 @@ function decode(value: string | undefined): Kept {
 }
 
 /** Always whole, so that the browser cannot understand another server. */
-function addressHere(publicUrl: string, to = usualPage): string {
+function addressHere(publicUrl: string, to: string): string {
   const url = URL.parse(to, publicUrl)
   const { origin } = new URL(publicUrl)
   return url?.origin === origin ? `${origin}${url.pathname}${url.search}` : `${origin}${usualPage}`

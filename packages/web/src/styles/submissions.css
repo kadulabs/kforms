@@ -294,6 +294,10 @@
 .submission-head > .button {
   margin-inline-start: auto;
 }
+.submission-who {
+  margin-block-end: 0.5rem;
+  overflow-wrap: anywhere;
+}
 .submission-head__move {
   display: flex;
   gap: 0.5rem;

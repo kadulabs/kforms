@@ -1,7 +1,14 @@
-import type { Receipt, Submission } from '@kforms/api'
-import { sendSubmission } from '../api.ts'
-import { clearDraft, type Draft, readDraft, saveDraft } from './draft.ts'
+import type { Receipt, Respondent, Submission } from '@kforms/api'
+import type { Form } from '@kforms/core'
+import { type Refusal, sendSubmission } from '../api.ts'
+import { clearDraft, type Draft, placeOf, readDraft, saveDraft } from './draft.ts'
 import type { Written } from './written.ts'
+
+/** A form that is only tried. */
+export interface Trial {
+  form: Form
+  respondent?: Respondent
+}
 
 /** Where a form is being answered: for real, or only to try it. */
 export interface Filling {
@@ -11,18 +18,22 @@ export interface Filling {
   read: () => Draft
   save: (written: Written, key?: string) => Draft
   clear: () => void
-  /** The receipt, or the status of what is wrong. It fails if there is no answer. */
-  send: (submission: Submission) => Promise<Receipt | number>
+  /** The receipt, or what is wrong. It fails if there is no answer. */
+  send: (submission: Submission) => Promise<Receipt | Refusal>
 }
 
-export const forReal = (slug: string): Filling => ({
-  address: `/${slug}`,
-  isTrial: false,
-  read: () => readDraft(slug),
-  save: (written, key) => saveDraft(slug, written, key),
-  clear: () => clearDraft(slug),
-  send: (submission) => sendSubmission(slug, submission),
-})
+export function forReal(slug: string, respondent?: Respondent): Filling {
+  const place = placeOf(slug, respondent?.id)
+  return {
+    address: `/${slug}`,
+    isTrial: false,
+    read: () => readDraft(place),
+    save: (written, key) => saveDraft(place, written, key),
+    clear: () => clearDraft(place),
+    send: (submission) =>
+      sendSubmission(slug, { ...submission, ...(respondent && { isAnonymous: respondent.isAnonymous }) }),
+  }
+}
 
 /** Nothing leaves the page, and nothing is there the next time. */
 export const asTrial = (slug: string): Filling => ({

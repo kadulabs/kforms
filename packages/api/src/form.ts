@@ -18,6 +18,7 @@ export const Respondent = Type.Object({
   name: Type.String(),
   email: Type.String(),
   isAnonymous: Type.Boolean({ description: 'Then its name is not kept with the submission' }),
+  isOnce: Type.Boolean({ description: 'Then it is kept that it has answered, apart from the submission' }),
 })
 export type Respondent = Static<typeof Respondent>
 
@@ -34,6 +35,9 @@ export type PublishedForm = Static<typeof PublishedForm>
 export const RefusedForm = Type.Object({
   slug: Type.String(),
   reason: Type.Enum(['closed', 'not_signed_in', 'already_answered']),
+  isAnonymous: Type.Optional(
+    Type.Boolean({ description: 'For who has not signed in yet: whether its name will be kept' }),
+  ),
   ...Type.Pick(Outline, ['language', 'title', 'description', 'audience', 'responsible', 'contact'])
     .properties,
 })

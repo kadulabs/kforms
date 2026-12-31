@@ -36,5 +36,5 @@ fi
 update realms/kforms "{ \"displayName\": $(quoted "$1"), $email }"
 update clients/00000000-0000-4000-8000-000000000000 "{ \"baseUrl\": \"$PUBLIC_URL/manage\",
   \"redirectUris\": [\"$PUBLIC_URL/api/sign-in/callback\"], \"webOrigins\": [],
-  \"attributes\": { \"post.logout.redirect.uris\": \"$PUBLIC_URL/\" } }"
+  \"attributes\": { \"post.logout.redirect.uris\": \"$PUBLIC_URL/*\" } }"
 update realms/master '{ "internationalizationEnabled": true, "supportedLocales": ["es", "en"], "defaultLocale": "es" }'

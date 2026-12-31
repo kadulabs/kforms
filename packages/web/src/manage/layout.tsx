@@ -1,6 +1,14 @@
 import type { Session } from '@kforms/api'
 import { useState } from 'react'
-import { isRouteErrorResponse, Link, NavLink, Outlet, useRouteError, useRouteLoaderData } from 'react-router'
+import {
+  isRouteErrorResponse,
+  Link,
+  NavLink,
+  Outlet,
+  useRouteError,
+  useRouteLoaderData,
+  useSearchParams,
+} from 'react-router'
 import { signInAddress, signOut } from '../api.ts'
 import { messages } from '../messages.ts'
 import { Footer, Identity, MessagePage } from '../pages/parts.tsx'
@@ -51,6 +59,7 @@ export function ManageLayout() {
 /** Somebody that wanted to sign in and could not. The other problems have the usual page. */
 export function SignInProblem() {
   const error = useRouteError()
+  const to = useSearchParams()[0].get('to') ?? '/manage'
   if (!isRouteErrorResponse(error) || error.status !== 401) return <Problem />
   const { title, detail, retry } = text.signInFailed
   return (
@@ -62,7 +71,7 @@ export function SignInProblem() {
       </header>
       <div className="layout__main">
         <MessagePage title={title} detail={detail}>
-          <a className="button button--primary" href={signInAddress('/manage')}>
+          <a className="button button--primary" href={signInAddress(to)}>
             {retry}
           </a>
         </MessagePage>

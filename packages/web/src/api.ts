@@ -1,5 +1,4 @@
 import type {
-  ClosedForm,
   Draft,
   FormAddress,
   FormList,
@@ -13,6 +12,7 @@ import type {
   Next,
   PublishedForm,
   Receipt,
+  RefusedForm,
   SavedDraft,
   Session,
   Submission,
@@ -39,7 +39,7 @@ const get = async <Body>(path: string, signal: AbortSignal) => bodyOf<Body>(awai
 export const getInstallation = (signal: AbortSignal) => get<Installation>('/api/installation', signal)
 export const getForms = (signal: AbortSignal) => get<FormList>('/api/forms', signal)
 export const getForm = (slug: string, signal: AbortSignal) =>
-  get<PublishedForm | ClosedForm>(`/api/forms/${encodeURIComponent(slug)}`, signal)
+  get<PublishedForm | RefusedForm>(`/api/forms/${encodeURIComponent(slug)}`, signal)
 
 /** What needs somebody who has signed in. Without it, the browser goes to sign in, and comes back to the same page. */
 async function getSignedIn<Body>(path: string, { signal, url }: Request): Promise<Body> {
@@ -62,6 +62,13 @@ async function change<Body>(method: string, path: string, body?: object): Promis
   const response = await send(method, path, body)
   if (response.status === 401) location.assign(signInAddress(location.href))
   return bodyOf(response)
+}
+
+/** What the server says when it does not accept something. */
+export interface Refusal {
+  status: number
+  /** Its code. Nothing if it is not the server that has answered. */
+  error?: string | undefined
 }
 
 /** The same, without leaving the page. It returns the status of what is wrong, and only fails if there is no answer. */
@@ -128,12 +135,16 @@ export function downloadAddress(slug: string, extension: string, view: View): st
   return `${addressOf(slug)}/submissions.${extension}?${query}`
 }
 
-/** Where to go then: the identity service, to close its session too. */
-export async function signOut(): Promise<string> {
-  const response = await fetch('/api/sign-out', { method: 'POST' })
-  return response.ok ? ((await response.json()) as Next).next : '/'
+/** Where to go now: the identity service, to close its session too, that then leads to the page that is asked for. */
+export async function signOut(to = '/'): Promise<string> {
+  const response = await fetch(`/api/sign-out?${new URLSearchParams({ to })}`, { method: 'POST' })
+  return response.ok ? ((await response.json()) as Next).next : to
 }
 
-/** The receipt, or the status of what is wrong. It fails if there is no answer. */
-export const sendSubmission = (slug: string, submission: Submission) =>
-  tryToChange<Receipt>('POST', `/api/forms/${encodeURIComponent(slug)}/submissions`, submission)
+/** The receipt, or what is wrong. It fails if there is no answer. */
+export async function sendSubmission(slug: string, submission: Submission): Promise<Receipt | Refusal> {
+  const response = await send('POST', `/api/forms/${encodeURIComponent(slug)}/submissions`, submission)
+  if (response.ok) return (await response.json()) as Receipt
+  const body = (await response.json().catch(() => ({}))) as { error?: string }
+  return { status: response.status, error: body.error }
+}

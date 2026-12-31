@@ -1,6 +1,13 @@
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
    In a narrow window the table is seen as a list, and then some browsers forget that it is a table. */
-import { byDate, byNumber, type SubmissionRow, type SubmissionTable } from '@kforms/api'
+import {
+  byDate,
+  byNumber,
+  byPersonEmail,
+  byPersonName,
+  type SubmissionRow,
+  type SubmissionTable,
+} from '@kforms/api'
 import { type MouseEvent, useEffect } from 'react'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
@@ -88,7 +95,17 @@ interface TableProps {
   view: View
 }
 
-function Table({ table: { columns, submissions }, view }: TableProps) {
+/** Who has sent each one, if it is known of any of them. */
+const personColumns = ({ hasPeople }: SubmissionTable) =>
+  hasPeople
+    ? [
+        { id: byPersonName, label: text.personName },
+        { id: byPersonEmail, label: text.personEmail },
+      ]
+    : []
+
+function Table({ table, view }: TableProps) {
+  const { columns, hasPeople, submissions } = table
   useEffect(() => {
     const seen = takeSeen()
     const link = seen && document.getElementById(seen)
@@ -104,6 +121,9 @@ function Table({ table: { columns, submissions }, view }: TableProps) {
           <tr role="row">
             <SortHeader view={view} column={byNumber} label={text.number} />
             <SortHeader view={view} column={byDate} label={text.date} />
+            {personColumns(table).map(({ id, label }) => (
+              <SortHeader key={id} view={view} column={id} label={label} />
+            ))}
             {columns.map(({ id, label, kind }) => (
               <SortHeader key={id} view={view} column={id} label={label} isNumber={kind === 'number'} />
             ))}
@@ -111,7 +131,13 @@ function Table({ table: { columns, submissions }, view }: TableProps) {
         </thead>
         <tbody role="rowgroup">
           {submissions.map((submission) => (
-            <Row key={submission.number} submission={submission} columns={columns} view={view} />
+            <Row
+              key={submission.number}
+              submission={submission}
+              hasPeople={hasPeople}
+              columns={columns}
+              view={view}
+            />
           ))}
         </tbody>
       </table>
@@ -149,13 +175,13 @@ function SortHeader({ view, column, label, isNumber = false }: SortHeaderProps) 
 }
 
 /** In a narrow window there are no titles to press. */
-function SortSelect({ table: { columns }, view }: TableProps) {
+function SortSelect({ table, view }: TableProps) {
   const navigate = useNavigate()
   const { sort = byDate, order = usualOrder(sort) } = view
   const options = [
     { value: `${byDate} desc`, label: text.newest },
     { value: `${byDate} asc`, label: text.oldest },
-    ...columns.flatMap(({ id, label }) => [
+    ...[...personColumns(table), ...table.columns].flatMap(({ id, label }) => [
       { value: `${id} asc`, label: text.by(label) },
       { value: `${id} desc`, label: text.byReversed(label) },
     ]),
@@ -186,11 +212,13 @@ function SortSelect({ table: { columns }, view }: TableProps) {
 
 interface RowProps {
   submission: SubmissionRow
+  hasPeople: boolean
   columns: SubmissionTable['columns']
   view: View
 }
 
-function Row({ submission: { number, submittedAt, texts }, columns, view }: RowProps) {
+function Row({ submission, hasPeople, columns, view }: RowProps) {
+  const { number, submittedAt, person, texts } = submission
   const navigate = useNavigate()
   const { slug } = useManagedForm()
   const address = `/manage/${slug}/submissions/${number}${writeView({ ...view, page: 1 })}`
@@ -208,6 +236,12 @@ function Row({ submission: { number, submittedAt, texts }, columns, view }: RowP
       <td role="cell" className="table__date">
         <time dateTime={submittedAt}>{tableDate(new Date(submittedAt))}</time>
       </td>
+      {hasPeople && (
+        <>
+          <Answer text={person?.name ?? ''} none={text.nobody} />
+          <Answer text={person?.email ?? ''} none={text.nobody} />
+        </>
+      )}
       {columns.map(({ id, kind }, index) => (
         <Answer key={id} text={texts[index]!} isNumber={kind === 'number'} />
       ))}
@@ -215,7 +249,14 @@ function Row({ submission: { number, submittedAt, texts }, columns, view }: RowP
   )
 }
 
-function Answer({ text: answer, isNumber }: { text: string; isNumber: boolean }) {
+interface AnswerProps {
+  text: string
+  isNumber?: boolean
+  /** What is read if there is nothing. */
+  none?: string
+}
+
+function Answer({ text: answer, isNumber = false, none = messages.unanswered }: AnswerProps) {
   const type = isNumber ? 'table__number' : ''
   if (answer)
     return (
@@ -228,7 +269,7 @@ function Answer({ text: answer, isNumber }: { text: string; isNumber: boolean })
       <span className="table__none" aria-hidden="true">
         –
       </span>
-      <span className="visually-hidden">{messages.unanswered}</span>
+      <span className="visually-hidden">{none}</span>
     </td>
   )
 }

@@ -32,7 +32,7 @@ export const pretendIdentity: Identity = {
     if (!account || state !== pending.state) throw new Error('It is not the answer to that sign-in')
     return { account, idToken: `token-of-${code}` }
   },
-  end: async (idToken) => `https://id.example.org/sign-out?token=${idToken}`,
+  end: async (idToken, to) => `https://id.example.org/sign-out?token=${idToken}&to=${to}`,
 }
 
 /** The server of the tests, with what each one changes. */

@@ -1,7 +1,14 @@
 import type { Form } from '@kforms/core'
 import type { Database } from './database.ts'
 
-export interface FormVersion {
+/** What its owner decides, apart from what it says. The last two have no effect without the first one. */
+export interface AnswerSettings {
+  needsAccount: boolean
+  isAnonymous: boolean
+  isOnce: boolean
+}
+
+export interface FormVersion extends AnswerSettings {
   formId: string
   /** The one that it has now: it can be found with one that it had before. */
   slug: string
@@ -9,10 +16,6 @@ export interface FormVersion {
   form: Form
   /** Then nobody can answer it. */
   isClosed: boolean
-  /** Only who has signed in can answer it. */
-  needsAccount: boolean
-  /** Who has sent each submission is not kept. */
-  isAnonymous: boolean
 }
 
 /** The form of the first parameter, that can be an address that it had before. */
@@ -35,19 +38,13 @@ export async function findForm(
 ): Promise<FormVersion | undefined> {
   const { rows } = await database.query<FormVersion>(
     `select form_id as "formId", slug, number as version, definition as form,
-      closed_at is not null as "isClosed", needs_account as "needsAccount", is_anonymous as "isAnonymous"
+      closed_at is not null as "isClosed",
+      needs_account as "needsAccount", is_anonymous as "isAnonymous", is_once as "isOnce"
     from forms join form_versions on form_id = forms.id and number = coalesce($2, published_version)
     where forms.id = ${withAddress} and published_version is not null`,
     [slug, version],
   )
   return rows[0]
-}
-
-/** What its owner decides, apart from what it says. The last two have no effect without the first one. */
-export interface AnswerSettings {
-  needsAccount: boolean
-  isAnonymous: boolean
-  isOnce: boolean
 }
 
 export interface ManagedForm extends AnswerSettings {

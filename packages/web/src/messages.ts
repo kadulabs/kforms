@@ -54,6 +54,15 @@ export const messages = {
     contact: 'Contacto',
     erase: 'Borrar lo que he escrito',
     confirmErase: '¿Borrar todo lo que has escrito en este formulario? No se puede recuperar.',
+    /** What is kept of who answers. */
+    asWho: {
+      start: 'Respondes como',
+      end: ', y se guardará tu nombre.',
+      change: 'Cambiar de cuenta',
+      anonymous: 'Tu respuesta es anónima.',
+      anonymousDetail: 'Hace falta tu cuenta para responder, pero no se guarda con lo que escribes.',
+      anonymousOnce: 'Se apunta que has respondido, para que sea una por persona, pero no cuál es la tuya.',
+    },
   },
   review: {
     title: 'Revisar y enviar',
@@ -83,7 +92,23 @@ export const messages = {
         detail:
           'Puede que el formulario haya cambiado. Lo que has escrito sigue aquí: recarga la página y revísalo.',
       },
+      'signed-out': {
+        title: 'Para enviarlo tienes que entrar con tu cuenta',
+        detail:
+          'Todavía no se ha enviado. Lo que has escrito sigue en este navegador: entra y vuelve a pulsar «Enviar».',
+      },
+      'already-answered': {
+        title: 'Ya habías respondido',
+        detail: 'Sólo se admite una respuesta por persona, y ya tenemos la tuya. Esta no se ha enviado.',
+      },
+      'conditions-changed': {
+        title: 'Ahora se guarda tu nombre, y antes no',
+        detail:
+          'Quien gestiona el formulario lo ha cambiado mientras respondías. No se ha enviado nada, y lo que has escrito sigue aquí. Recarga la página y decide si quieres enviarlo.',
+      },
     },
+    signIn: 'Entrar',
+    reload: 'Recargar la página',
   },
   sent: {
     title: 'Hemos recibido tu respuesta',
@@ -140,6 +165,7 @@ export const messages = {
     preview: 'Vista previa',
     submissions: 'Respuestas',
     members: 'Personas',
+    settings: 'Ajustes',
     open: 'Abrir el formulario',
     newTab: '(en otra pestaña)',
     notShared: {
@@ -157,6 +183,9 @@ export const messages = {
     search: 'Buscar en las respuestas',
     number: 'Número',
     date: 'Fecha',
+    personName: 'Enviado por',
+    personEmail: 'Correo de la cuenta',
+    nobody: 'No se sabe',
     sort: 'Ordenar',
     newest: 'Las más recientes primero',
     oldest: 'Las más antiguas primero',
@@ -195,6 +224,7 @@ export const messages = {
   },
   submission: {
     title: (number: string) => `Respuesta ${number}`,
+    by: 'Enviado por',
     back: 'Volver a las respuestas',
     backToSearch: (search: string) => `Volver a la búsqueda «${search}»`,
     others: 'Otras respuestas',
@@ -232,11 +262,23 @@ export const messages = {
     undo: 'Deshacer',
     failed: 'No se ha podido guardar el cambio. Comprueba tu conexión y vuelve a intentarlo.',
   },
-  /** A form that does not receive submissions, for who arrives late. */
-  closed: {
-    title: 'Ya no recibe respuestas',
-    detail: 'Si crees que todavía deberías poder responder, pregunta a quien te dio la dirección.',
-    askContact: 'Si crees que todavía deberías poder responder, escribe al contacto del formulario.',
+  /** A form, for who cannot answer it. */
+  refused: {
+    closed: {
+      title: 'Ya no recibe respuestas',
+      detail: 'Si crees que todavía deberías poder responder, pregunta a quien te dio la dirección.',
+      askContact: 'Si crees que todavía deberías poder responder, escribe al contacto del formulario.',
+    },
+    signIn: {
+      title: 'Entra con tu cuenta para responder',
+      named: 'Con tu respuesta se guardará tu nombre.',
+      anonymous: 'Tu respuesta será anónima: tu nombre no se guarda con ella.',
+      action: 'Entrar',
+    },
+    already: {
+      title: 'Ya has respondido',
+      detail: 'Sólo se admite una respuesta por persona, y ya tenemos la tuya.',
+    },
   },
   preview: {
     title: 'Vista previa',
@@ -250,8 +292,8 @@ export const messages = {
     publish: 'Publicar',
     publishing: 'Publicando…',
     publishVersion: (version: number) => `Publicar la versión ${version}`,
-    firstTime: (address: string) =>
-      `Quien tenga la dirección, ${address}, podrá responder. Después lo podrás seguir cambiando: hasta que no vuelvas a publicar, nadie lo verá.`,
+    firstTime: (address: string, needsAccount: boolean) =>
+      `${needsAccount ? 'Quien entre con su cuenta podrá responder, en la dirección' : 'Quien tenga la dirección podrá responder:'} ${address}. Después lo podrás seguir cambiando: hasta que no vuelvas a publicar, nadie lo verá.`,
     replaces: (version: number, when: string) =>
       `Sustituye a la versión ${version}, publicada ${when}. La dirección es la misma.`,
     toCorrect: (total: number) =>
@@ -263,11 +305,10 @@ export const messages = {
     changedElsewhere:
       'No se ha publicado: lo has cambiado en otra ventana. Aquí tienes cómo está ahora. Míralo y vuelve a pulsar.',
     failed: 'No se ha podido publicar. Comprueba tu conexión y vuelve a intentarlo.',
-    notChanged: 'No se ha podido cambiar. Comprueba tu conexión y vuelve a intentarlo.',
     done: {
       title: (version: number) => `Publicada la versión ${version}`,
       open: 'Ya se puede responder. Comparte la dirección con quien tenga que hacerlo.',
-      closed: 'El formulario está cerrado. Para que se pueda responder, vuelve a recibir respuestas.',
+      closed: 'El formulario está cerrado. Para que se pueda responder, ábrelo en Ajustes.',
     },
     nothingNew: {
       title: (version: number) => `La versión ${version} está publicada`,
@@ -319,12 +360,14 @@ export const messages = {
           ? 'La respuesta que ya ha llegado se queda como está.'
           : `Las ${submissions.toLocaleString('es-ES')} respuestas que ya han llegado se quedan como están. Nadie tiene que volver a responder.`,
     },
-    receiving: {
-      title: 'Recibir respuestas',
-      open: 'Quien tenga la dirección puede responder.',
-      closed: 'Quien entre verá que ya no se puede responder.',
-      close: 'Dejar de recibir respuestas',
-      openAgain: 'Volver a recibir respuestas',
+    answering: {
+      title: 'Ajustes',
+      anyone: 'Responde cualquiera que tenga la dirección.',
+      account: (isAnonymous: boolean, isOnce: boolean) =>
+        `Responde quien entre con su cuenta${isOnce ? ', una vez' : ''}. ${isAnonymous ? 'Las respuestas son anónimas.' : 'Se guarda quién es.'}`,
+      listed: 'Sale en la página de inicio.',
+      notListed: 'No sale en la página de inicio.',
+      change: 'Cambiar los ajustes',
       notified: (people: number) =>
         people === 0
           ? 'Nadie recibe avisos por correo.'
@@ -332,18 +375,41 @@ export const messages = {
             ? 'Se avisa por correo a una persona.'
             : `Se avisa por correo a ${people} personas.`,
       choose: 'Elegir a quién',
-      change: 'Cambiar',
-    },
-    home: {
-      title: 'Página de inicio',
-      show: 'Que salga en la página de inicio',
-      detail: 'Cualquiera que entre verá su título y su resumen, mientras reciba respuestas.',
+      changeNotified: 'Cambiar',
     },
     file: {
       title: 'La definición, en un fichero',
       detail:
         'Las páginas y las preguntas, sin respuestas. Sirve para guardarla o para crear otro formulario.',
       download: 'Descargar la definición',
+    },
+  },
+  settings: {
+    title: 'Ajustes',
+    detail: 'Lo que cambies aquí vale al momento, sin publicar.',
+    failed: 'No se ha podido cambiar. Comprueba tu conexión y vuelve a intentarlo.',
+    who: {
+      title: 'Quién puede responder',
+      anyone: { name: 'Cualquiera que tenga la dirección', detail: 'Sin entrar con ninguna cuenta' },
+      account: { name: 'Quien entre con su cuenta', detail: 'Se guarda quién responde, y se le dice' },
+      once: 'Una respuesta por persona',
+      onceAnonymous: 'Si son anónimas, cuenta desde que lo marcas',
+      anonymous: 'Respuestas anónimas',
+      anonymousDetail: 'No se guarda quién responde, y se le dice antes de empezar',
+      anonymousLater: 'No se guarda quién responde. Las que tenían nombre lo conservan',
+    },
+    when: {
+      title: 'Cuándo',
+      draft: 'Se podrá responder cuando lo publiques.',
+      open: 'Hasta que lo cierres.',
+      closed: 'Quien entre verá que ya no se puede responder.',
+      close: 'Dejar de recibir respuestas',
+      openAgain: 'Volver a recibir respuestas',
+    },
+    home: {
+      title: 'Página de inicio',
+      show: 'Que salga en la página de inicio',
+      detail: 'Cualquiera que entre verá su título y su resumen, mientras reciba respuestas',
     },
   },
   newForm: {
@@ -363,7 +429,7 @@ export const messages = {
     },
     copy: {
       which: 'Qué formulario',
-      help: 'Se copian las páginas y las preguntas, no las respuestas.',
+      help: 'Se copian las páginas y las preguntas, no las respuestas ni los ajustes.',
     },
     file: {
       which: 'Qué fichero',

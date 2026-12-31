@@ -1,7 +1,9 @@
+import { signInAddress } from '../api.ts'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 
-export type SendProblem = 'failed' | 'too-many' | 'closed' | 'refused'
+export type SendProblem =
+  'failed' | 'too-many' | 'closed' | 'refused' | 'signed-out' | 'already-answered' | 'conditions-changed'
 
 export interface Sending {
   isSending: boolean
@@ -21,6 +23,16 @@ export function SendProblemText({ problem }: Sending) {
             {text.problems[problem].title}
           </h3>
           <p>{text.problems[problem].detail}</p>
+          {problem === 'signed-out' && (
+            <a className="button" href={signInAddress(location.href)}>
+              {text.signIn}
+            </a>
+          )}
+          {problem === 'conditions-changed' && (
+            <button type="button" className="button" onClick={() => location.reload()}>
+              {text.reload}
+            </button>
+          )}
         </div>
       )}
     </div>
