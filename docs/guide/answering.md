@@ -10,6 +10,16 @@ estabas. En otro ordenador o en el móvil empezarías de nuevo.
 Al enviarlo lees un número y la fecha. Apunta el número, o pulsa **Imprimir** para guardarlo en papel o en PDF con todo lo que has respondido: te hará falta si
 preguntas por tu respuesta.
 
+## Si hay un tiempo máximo
+
+Algunos formularios, como una prueba, se tienen que responder en unos minutos. La primera página dice cuántos, y las preguntas no salen hasta que pulsas **Empezar**.
+
+- **El tiempo corre aunque cierres la página.** Lo que te queda está siempre a la vista, y se avisa cuando faltan cinco minutos y cuando falta uno.
+- **Al acabarse, se envía lo que hayas respondido.** No tienes que hacer nada, aunque te falten preguntas.
+- **Si se te apaga el ordenador,** vuelve a abrir la misma dirección y sigue. Si has entrado con tu cuenta y no es anónimo, puede ser en otro ordenador; si no, tiene que
+  ser en el mismo navegador.
+- **Si pone «Sin guardar»,** no hay conexión. Sigue respondiendo: se vuelve a intentar cada pocos segundos. Al acabarse el tiempo se envía lo último que se guardó.
+
 ## Volver a leer lo que enviaste
 
 Si respondiste con tu cuenta, lo tienes en **Mis envíos**. Se llega desde la página de inicio, o desde el correo con la copia si el formulario la envía.
@@ -49,4 +59,5 @@ Si el formulario tiene ahora otras preguntas, las respondes también. Quien reci
 | Todavía no se puede responder | Vuelve en la fecha que pone |
 | Ya no recibe respuestas | El plazo ha terminado. Si crees que es un error, escribe al contacto que aparece en la página |
 | No estás entre quienes pueden responder | Si tienes otra cuenta, pulsa **Entrar con otra cuenta** |
+| Ya has empezado a responder | Es anónimo y de una respuesta por persona. Si no la has enviado, sigue en el navegador donde empezaste |
 | Ya has respondido | Sólo se admite una respuesta por persona. Si no era anónima, puedes leer la que enviaste y, si se permite, cambiarla |

@@ -33,5 +33,8 @@ export const Receipt = Type.Object({
   copyTo: Type.Optional(
     Type.String({ description: 'The address where a copy is going to arrive, if there is one' }),
   ),
+  isTimeOver: Type.Optional(
+    Type.Boolean({ description: 'It was sent because the time was over, with what there was' }),
+  ),
 })
 export type Receipt = Static<typeof Receipt>

@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto'
 import { checkAnswers } from '@kforms/core'
 import { isAllowed, mayAnswer } from './allowlist.ts'
 import type { Database } from './database.ts'
-import { findForm, state } from './forms.ts'
+import { findForm, type FormVersion, state } from './forms.ts'
 import { verifiedEmail } from './people.ts'
 
 export interface Sent {
@@ -15,9 +15,11 @@ export interface Sent {
   isAnonymous?: boolean
 }
 
-interface Kept {
+export interface Kept {
   number: string
   submittedAt: Date
+  /** It was not its person who sent it. */
+  isTimeOver?: boolean
 }
 
 export interface Receipt extends Kept {
@@ -47,6 +49,7 @@ type Refusal =
   | 'not_allowed'
   | 'already_answered'
   | 'conditions_changed'
+  | 'not_started'
 type Result = { receipt: Receipt; isNew: boolean } | { refused: Refusal }
 
 /** Whether somebody cannot answer a form again, because it only takes one submission from each person. */
@@ -57,6 +60,37 @@ export async function hasAnswered(database: Database, formId: string, personId: 
     [formId, personId],
   )
   return rowCount === 1
+}
+
+/** Why somebody cannot answer a form now. Nothing if it can. */
+export async function whyNot(
+  database: Database,
+  { formId, state: now, needsAccount }: FormVersion,
+  personId: string | undefined,
+): Promise<'closed' | 'not_open_yet' | 'not_signed_in' | 'already_answered' | 'not_allowed' | undefined> {
+  if (now !== 'open') return now === 'closed' ? 'closed' : 'not_open_yet'
+  if (!needsAccount) return undefined
+  if (!personId) return 'not_signed_in'
+  if (await hasAnswered(database, formId, personId)) return 'already_answered'
+  return (await mayAnswer(database, formId, personId)) ? undefined : 'not_allowed'
+}
+
+/** What is said to who has sent something. Its person is only there if its name is kept. */
+export function receiptOf(
+  { needsAccount, isOnce, finalMessage, offersAnother, allowsChanges, timeLimit }: FormVersion,
+  { number, submittedAt, isTimeOver }: Kept,
+  { personId, copyTo }: { personId?: string | null | undefined; copyTo?: string | undefined },
+): Receipt {
+  return {
+    number,
+    submittedAt,
+    ...(finalMessage !== null && { message: finalMessage }),
+    offersAnother: offersAnother && !(needsAccount && isOnce),
+    isNamed: Boolean(personId),
+    canChange: Boolean(personId && allowsChanges && timeLimit === null),
+    ...(copyTo && { copyTo }),
+    ...(isTimeOver && { isTimeOver }),
+  }
 }
 
 /** Check the answers again and keep them. To send the same thing twice gives the same number. */
@@ -79,22 +113,14 @@ export async function submit(
 
   const copyTo =
     sendsEmail && found.sendsCopy && keptPerson ? await verifiedEmail(database, keptPerson) : undefined
-  const receiptOf = ({ number, submittedAt }: Kept): Receipt => ({
-    number,
-    submittedAt,
-    ...(found.finalMessage !== null && { message: found.finalMessage }),
-    offersAnother: found.offersAnother && !(needsAccount && found.isOnce),
-    isNamed: Boolean(keptPerson),
-    canChange: Boolean(keptPerson && found.allowsChanges),
-    ...(copyTo && { copyTo }),
-  })
+  const receipt = (kept: Kept) => receiptOf(found, kept, { personId: keptPerson, copyTo })
 
   const values = [sent.key, found.formId, found.version, JSON.stringify(answers)]
   // If it only takes one from each person, the first thing is to know that this is the first one: two at the same time wait here.
   const created = await database.query<Kept>(
     `with form as (
       select id, needs_account and is_once as is_once from forms
-      where id = $2 and ${state} = 'open' and needs_account = $6 and is_anonymous = $7
+      where id = $2 and ${state} = 'open' and needs_account = $6 and is_anonymous = $7 and time_limit is null
         and (not (needs_account and is_limited) or ${isAllowed('$2', '$8')})
     ), respondent as (
       insert into respondents (form_id, user_id) select id, $8 from form
@@ -112,7 +138,7 @@ export async function submit(
     select number, submitted_at as "submittedAt" from created`,
     [...values, newNumber(), needsAccount, isAnonymous, personId, keptPerson, Boolean(copyTo)],
   )
-  if (created.rows[0]) return { receipt: receiptOf(created.rows[0]), isNew: true }
+  if (created.rows[0]) return { receipt: receipt(created.rows[0]), isNew: true }
 
   // If it had already arrived, it has its number, also when the form has been closed since then.
   const earlier = await database.query<Kept & { isSame: boolean }>(
@@ -122,13 +148,14 @@ export async function submit(
     values,
   )
   const [first] = earlier.rows
-  if (first?.isSame) return { receipt: receiptOf(first), isNew: false }
+  if (first?.isSame) return { receipt: receipt(first), isNew: false }
   if (first) return { refused: 'key_already_used' }
   if (!isOpen) return { refused: 'closed' }
   if (personId && (await hasAnswered(database, found.formId, personId)))
     return { refused: 'already_answered' }
   if (needsAccount && personId && !(await mayAnswer(database, found.formId, personId)))
     return { refused: 'not_allowed' }
+  if (found.timeLimit !== null) return { refused: 'not_started' }
   // Then it was the number that somebody had, or its owner has just changed something.
   return submit(database, slug, sent, { personId, sendsEmail })
 }
@@ -137,7 +164,7 @@ export async function submit(
 const alphabet = '23456789BCDFGHJKMNPQRSTVWXYZ'
 
 /** `K7QM-2VXD`: it can be said on the phone, and it does not tell how many there are. */
-function newNumber(): string {
+export function newNumber(): string {
   const signs = Array.from({ length: 8 }, () => alphabet[randomInt(alphabet.length)])
   return `${signs.slice(0, 4).join('')}-${signs.slice(4).join('')}`
 }

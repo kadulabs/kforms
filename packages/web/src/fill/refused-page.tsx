@@ -41,7 +41,7 @@ function whatToSay(form: RefusedForm): {
   detail: ReactNode
   action?: ReactNode
 } {
-  const { slug, reason, own, isAnonymous, account, contact, message } = form
+  const { slug, reason, own, isAnonymous, isMaybeRunning, account, contact, message } = form
   if (reason === 'not_signed_in')
     return {
       title: text.signIn.title,
@@ -52,7 +52,8 @@ function whatToSay(form: RefusedForm): {
         </a>
       ),
     }
-  if (reason === 'already_answered') return own ? alreadyOwn(own) : text.already
+  if (reason === 'already_answered')
+    return own ? alreadyOwn(own) : isMaybeRunning ? text.already.elsewhere : text.already
   if (reason === 'not_open_yet') return { title: text.notYet.title, detail: <Term {...form} /> }
   const { title, detail, askContact } = text.closed
   const hasContact = Boolean(contact?.trim())

@@ -48,12 +48,14 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     closesAt,
     closedMessage,
     finalMessage,
+    timeLimit,
     ...form
   }: Listed): ManagedForm => ({
     ...form,
     ...termOf({ opensAt, closesAt }),
     ...(closedMessage !== null && { closedMessage }),
     ...(finalMessage !== null && { finalMessage }),
+    ...(timeLimit !== null && { timeLimit }),
     ...(lastSubmissionAt && { lastSubmissionAt: lastSubmissionAt.toISOString() }),
     ...(sendsEmail && form.isOwn && { notified }),
   })
@@ -153,6 +155,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
         number: submission.number,
         submittedAt: submission.submittedAt.toISOString(),
         ...(submission.changedAt && { changedAt: submission.changedAt.toISOString() }),
+        ...(submission.isTimeOver && { isTimeOver: true }),
         ...(submission.person && { person: submission.person }),
         form: table.versions.get(submission.version)!,
         answers: submission.answers,

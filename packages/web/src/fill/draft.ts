@@ -1,3 +1,4 @@
+import { moveAttempt } from './kept-attempt.ts'
 import type { Written } from './written.ts'
 
 // What somebody has written, to go on later. It only leaves the browser when it is sent.
@@ -45,6 +46,7 @@ export function saveDraft(place: string, written: Written, key?: string): Draft 
 
 /** The form has another address now, or it asks for the account since then. */
 export function moveDraft(from: string, to: string): void {
+  moveAttempt(from, to)
   try {
     const kept = localStorage.getItem(keyOf(from))
     if (kept && !localStorage.getItem(keyOf(to))) localStorage.setItem(keyOf(to), kept)

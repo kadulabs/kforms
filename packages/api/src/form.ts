@@ -39,7 +39,26 @@ export const PublishedForm = Type.Object({
 })
 export type PublishedForm = Static<typeof PublishedForm>
 
-/** What is said of a form to who cannot answer it now. Its questions, no. */
+/** What is said of a form without its questions. */
+const About = Type.Pick(Outline, ['language', 'title', 'description', 'audience', 'responsible', 'contact'])
+
+/** A form that has to be answered in some minutes, for who has not begun yet, or not in this browser. */
+export const TimedForm = Type.Object({
+  slug: Type.String(),
+  minutes: Type.Integer({ description: 'Since somebody begins' }),
+  available: Type.Integer({
+    description: 'The ones that there are if it is now: less, if the form is closed before that',
+  }),
+  closesAt: Type.Optional(Term.properties.closesAt),
+  respondent: Type.Optional(Respondent),
+  attempt: Type.Optional(
+    Type.String({ description: 'The one that this person has begun with its name, in any browser' }),
+  ),
+  ...About.properties,
+})
+export type TimedForm = Static<typeof TimedForm>
+
+/** What is said of a form to who cannot answer it now. */
 export const RefusedForm = Type.Object({
   slug: Type.String(),
   reason: Type.Enum(['closed', 'not_open_yet', 'not_signed_in', 'not_allowed', 'already_answered']),
@@ -58,10 +77,18 @@ export const RefusedForm = Type.Object({
       { description: 'For who has already answered, what it sent. Not if it was anonymous' },
     ),
   ),
+  personId: Type.Optional(
+    Type.String({ description: 'Who asks for it, if it has signed in and the form asks for the account' }),
+  ),
+  isMaybeRunning: Type.Optional(
+    Type.Boolean({
+      description:
+        'For who has already answered: with a time limit and without its name, it can be half done in another browser',
+    }),
+  ),
   account: Type.Optional(
     Type.String({ description: 'For who is not in its list: the address that it has signed in with' }),
   ),
-  ...Type.Pick(Outline, ['language', 'title', 'description', 'audience', 'responsible', 'contact'])
-    .properties,
+  ...About.properties,
 })
 export type RefusedForm = Static<typeof RefusedForm>

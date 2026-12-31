@@ -53,6 +53,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CUM-06 | Respuestas anónimas también cuando se entra con la cuenta: no se guarda quién responde, se le dice antes de empezar, y se puede seguir limitando a una por persona | Imprescindible |
 | RF-CUM-07 | Dejar de aceptar respuestas en cualquier momento y volver a aceptarlas, o abrir y cerrar en una fecha y hora | Imprescindible |
 | RF-CUM-08 | Fuera de plazo no se puede enviar, y se explica con un mensaje que puede ser propio | Imprescindible |
+| RF-CUM-09 | Tiempo máximo para responder, a la vista. Al agotarse se envía lo respondido hasta entonces | Imprescindible |
 | RF-CUM-10 | Rellenar por pasos, con el progreso a la vista, y volver atrás sin perder nada | Imprescindible |
 | RF-CUM-11 | Lo respondido se guarda en el navegador, para seguir más tarde | Imprescindible |
 | RF-CUM-12 | Cada error aparece junto a su pregunta al salir de ella. Al avanzar, un resumen lleva a cada uno | Imprescindible |

@@ -1,15 +1,14 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, FormList, PublishedForm, Receipt, RefusedForm, Submission } from '@kforms/api'
+import { ApiError, FormList, PublishedForm, Receipt, RefusedForm, Submission, TimedForm } from '@kforms/api'
 import type { Form } from '@kforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
-import { mayAnswer } from '../allowlist.ts'
-import { findForm, type FormVersion, listForms } from '../forms.ts'
+import { runningAttempt } from '../attempts.ts'
+import { findForm, listForms } from '../forms.ts'
 import { termOf } from './term.ts'
 import { type Limit, networkOf } from '../limits.ts'
-import type { Person } from '../sessions.ts'
 import { lastOwn } from '../own-submissions.ts'
-import { hasAnswered, submit } from '../submissions.ts'
+import { submit, whyNot } from '../submissions.ts'
 
 export interface SubmissionLimits {
   /** For all that comes from the same network, that can be a whole campus. */
@@ -26,14 +25,16 @@ interface Options {
 
 const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 const params = Type.Object({ slug: Type.String() })
-const refusals = {
+export const refusals = {
   not_signed_in: 401,
   not_allowed: 403,
   not_found: 404,
   key_already_used: 409,
   already_answered: 409,
   conditions_changed: 409,
+  not_started: 409,
   closed: 410,
+  not_open_yet: 410,
   invalid_answers: 422,
 } as const
 
@@ -50,29 +51,21 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
     }),
   )
 
-  /** Nothing if who asks can answer it. */
-  const whyNot = async (
-    { formId, state, needsAccount }: FormVersion,
-    person?: Person,
-  ): Promise<RefusedForm['reason'] | undefined> => {
-    if (state !== 'open') return state === 'closed' ? 'closed' : 'not_open_yet'
-    if (!needsAccount) return undefined
-    if (!person) return 'not_signed_in'
-    if (await hasAnswered(database, formId, person.id)) return 'already_answered'
-    return (await mayAnswer(database, formId, person.id)) ? undefined : 'not_allowed'
-  }
-
   app.get(
     '/api/forms/:slug',
     {
       config: { access: 'respondent' },
-      schema: { params, response: { 200: Type.Union([PublishedForm, RefusedForm]), 404: ApiError } },
+      schema: {
+        params,
+        response: { 200: Type.Union([PublishedForm, TimedForm, RefusedForm]), 404: ApiError },
+      },
     },
     async ({ params: { slug: asked }, signedIn }, reply) => {
       const found = await findForm(database, asked)
       if (!found) return reply.code(404).send({ error: 'not_found' })
-      const { slug, version, form, needsAccount, isAnonymous, isOnce, closedMessage: message } = found
-      const reason = await whyNot(found, signedIn)
+      const { slug, version, form, needsAccount, isAnonymous, isOnce, timeLimit: minutes } = found
+      const { closedMessage: message } = found
+      const reason = await whyNot(database, found, signedIn?.id)
       const own =
         reason === 'already_answered' ? await lastOwn(database, signedIn!.id, found.formId) : undefined
       if (reason)
@@ -87,6 +80,8 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
               canChange: own.changes === 'open',
             },
           }),
+          ...(needsAccount && signedIn && { personId: signedIn.id }),
+          ...(reason === 'already_answered' && isAnonymous && minutes !== null && { isMaybeRunning: true }),
           ...(reason === 'not_allowed' && { account: signedIn!.email }),
           ...(reason === 'not_open_yet' && termOf(found)),
           ...(reason === 'closed' && message !== null && { message }),
@@ -94,6 +89,18 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
         })
       const respondent = needsAccount && signedIn && { ...signedIn, isAnonymous, isOnce }
       const { closesAt } = termOf(found)
+      if (minutes !== null) {
+        const attempt = respondent && (await runningAttempt(database, found.formId, signedIn!.id))
+        return reply.send({
+          slug,
+          minutes,
+          available: Math.min(minutes, minutesUntil(found.closesAt)),
+          ...(closesAt && { closesAt }),
+          ...(respondent && { respondent }),
+          ...(attempt && { attempt }),
+          ...outlineOf(form),
+        })
+      }
       return reply.send({
         slug,
         version,
@@ -142,8 +149,11 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
   done()
 }
 
+const minutesUntil = (date: Date | null) =>
+  date ? Math.max(Math.floor((date.getTime() - Date.now()) / 60_000), 0) : Infinity
+
 /** What is said of a form without its questions. Of a closed one, what it was for can be of another time. */
-function outlineOf(form: Form, reason: RefusedForm['reason']) {
+function outlineOf(form: Form, reason?: RefusedForm['reason']) {
   const { language, title, responsible, contact, description, audience } = form
   return {
     language,

@@ -92,7 +92,8 @@ Escribe la fecha y la hora en **Se abre**, en **Se cierra** o en las dos. Lo que
 - **Antes de que se abra,** el formulario está **Programado**. Ya puedes compartir la dirección: quien la abre lee cuándo se podrá responder, y no ve las
   preguntas. En la página de inicio sale cuando se abre.
 - **Mientras se puede responder,** hasta cuándo está a la vista desde el principio.
-- **A la hora de cierre,** se cierra solo. Lo que se envía después no se guarda, aunque alguien lo hubiera empezado antes.
+- **A la hora de cierre,** se cierra solo. Lo que se envía después no se guarda, aunque alguien lo hubiera empezado antes. Si el formulario tiene
+  [tiempo máximo](#un-tiempo-máximo-para-responder), se envía lo que cada uno llevaba.
 
 La hora es la de tu ordenador. Quien está en otro país lee la suya.
 
@@ -104,10 +105,36 @@ fecha se borra: escribe otra si hace falta.
 Pulsa **Dejar de recibir respuestas**. Desde ese momento:
 
 - Quien abre la dirección ve que ya no se puede responder.
-- Si alguien lo estaba rellenando, no puede enviarlo, y se le dice.
+- Si alguien lo estaba rellenando, no puede enviarlo, y se le dice. Con [tiempo máximo](#un-tiempo-máximo-para-responder), se le acaba el tiempo y se envía lo
+  que llevaba.
 - Tú sigues teniendo las respuestas, y en **Mis formularios** pone **Cerrado**.
 
 Con **Volver a recibir respuestas** se abre otra vez, en la misma dirección. Publicar una versión nueva no lo abre.
+
+### Un tiempo máximo para responder
+
+Para una prueba, o para que nadie se eternice, escribe los minutos en **Tiempo máximo para responder, en minutos**. Puede ser hasta un día, 1440. Vacío, no hay
+límite.
+
+![La página de antes de empezar: tienes 30 minutos, corren aunque cierres la página, y al acabarse se envía lo que hayas respondido](../images/time-limit.png)
+
+- **Antes de empezar,** cada persona lee cuánto tiempo tiene. No ve las preguntas hasta que pulsa **Empezar**.
+- **Mientras responde,** ve siempre cuánto le queda. El tiempo corre aunque cierre la página, y si vuelve sigue donde estaba.
+- **Al acabarse,** se envía lo que haya respondido, también si cerró la página o se quedó sin conexión. Pueden faltar preguntas obligatorias, o todas: en la página de
+  esa respuesta pone que se envió sola.
+
+Si el formulario se cierra antes, el tiempo se acaba con él, y se dice en la página de antes de empezar. Si cambias los minutos, valen para quien empiece después.
+
+**Pide la cuenta, y una respuesta por persona.** Si no, cualquiera puede empezar, leer las preguntas y volver a empezar en otro navegador.
+
+**Si alguien necesita más tiempo,** [crea una copia](editor.md#crear-uno) del formulario con más minutos y dale esa dirección. Los minutos de la copia los pones tú: los
+ajustes no se copian.
+
+Con un tiempo máximo no se puede permitir que [se cambie lo enviado](#cambiar-lo-enviado).
+
+> [!NOTE]
+> Lo que se está respondiendo se guarda en el servidor, para poder enviarlo cuando se acabe el tiempo. Hasta entonces no lo ves, ni en la tabla ni en las
+> descargas.
 
 ### Un mensaje para cuando esté cerrado
 

@@ -1,4 +1,4 @@
-import type { PublishedForm, Receipt, RefusedForm } from '@kforms/api'
+import type { Receipt } from '@kforms/api'
 import type { Form } from '@kforms/core'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLoaderData, useLocation, useParams } from 'react-router'
@@ -6,6 +6,7 @@ import { messages } from '../messages.ts'
 import { AnswerPages } from '../pages/answer-list.tsx'
 import { longDate } from '../when.ts'
 import { type Trial, trialAddress } from './filling.ts'
+import type { Opened } from './form-page.tsx'
 import { Contact } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 import { findJustSent, forgetJustSent, type JustSent } from './just-sent.ts'
@@ -14,7 +15,7 @@ const text = messages.sent
 
 /** The number of what was sent. The form may have been closed since then. */
 export function SentPage() {
-  const found = useLoaderData<PublishedForm | RefusedForm>()
+  const { form: found } = useLoaderData<Opened>()
   return <Sent form={'form' in found ? found.form : found} address={`/${found.slug}`} isTrial={false} />
 }
 
@@ -37,11 +38,12 @@ function Sent({ form, address, isTrial }: Props) {
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   if (!receipt) return <Navigate to={address} replace />
 
-  const { number, submittedAt, message, offersAnother, isNamed, canChange, copyTo } = receipt
+  const { number, submittedAt, message, offersAnother, isNamed, canChange, copyTo, isTimeOver } = receipt
+  const title = isTimeOver ? text.timeOver.title : text.title
   return (
     <FormFrame
       form={form}
-      part={text.title}
+      part={title}
       isTrial={isTrial}
       side={
         <div className="form-intro">
@@ -53,10 +55,11 @@ function Sent({ form, address, isTrial }: Props) {
         <h2 ref={heading} tabIndex={-1}>
           <svg className="receipt__mark" viewBox="0 0 20 20" aria-hidden="true">
             <circle cx="10" cy="10" r="8" />
-            <path d="m6.5 10.2 2.4 2.4 4.6-5" />
+            <path d={isTimeOver ? 'M10 5.5V10l3 2' : 'm6.5 10.2 2.4 2.4 4.6-5'} />
           </svg>
-          {text.title}
+          {title}
         </h2>
+        {isTimeOver && <p className="receipt__message">{text.timeOver.detail}</p>}
         {message && <p className="receipt__message">{message}</p>}
         <dl className="receipt__facts">
           <div>

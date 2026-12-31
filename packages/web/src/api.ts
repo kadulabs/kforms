@@ -19,11 +19,15 @@ import type {
   PublishedForm,
   Receipt,
   RefusedForm,
+  RunningAttempt,
+  SavedAttempt,
   SavedDraft,
+  SentAttempt,
   Session,
   Submission,
   SubmissionChange,
   SubmissionTable,
+  TimedForm,
   Version,
 } from '@kforms/api'
 import type { Form } from '@kforms/core'
@@ -46,7 +50,7 @@ const get = async <Body>(path: string, signal: AbortSignal) => bodyOf<Body>(awai
 export const getInstallation = (signal: AbortSignal) => get<Installation>('/api/installation', signal)
 export const getForms = (signal: AbortSignal) => get<FormList>('/api/forms', signal)
 export const getForm = (slug: string, signal: AbortSignal) =>
-  get<PublishedForm | RefusedForm>(`/api/forms/${encodeURIComponent(slug)}`, signal)
+  get<PublishedForm | TimedForm | RefusedForm>(`/api/forms/${encodeURIComponent(slug)}`, signal)
 
 /** What needs somebody who has signed in. Without it, the browser goes to sign in, and comes back to the same page. */
 async function getSignedIn<Body>(path: string, { signal, url }: Request): Promise<Body> {
@@ -57,9 +61,10 @@ async function getSignedIn<Body>(path: string, { signal, url }: Request): Promis
   return bodyOf(response)
 }
 
-const send = (method: string, path: string, body?: object) =>
+const send = (method: string, path: string, body?: object, options: RequestInit = {}) =>
   fetch(path, {
     method,
+    ...options,
     ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
     signal: AbortSignal.timeout(longestWait),
   })
@@ -169,8 +174,37 @@ export const sendSubmission = (slug: string, submission: Submission) =>
 export const sendChange = (number: string, answers: SubmissionChange) =>
   sendAnswers<ChangeReceipt>('PUT', `/api/submissions/${encodeURIComponent(number)}`, answers)
 
-async function sendAnswers<Body>(method: string, path: string, body: object): Promise<Body | Refusal> {
-  const response = await send(method, path, body)
+const attemptAddress = (id: string) => `/api/attempts/${encodeURIComponent(id)}`
+export const startAttempt = (slug: string, isAnonymous?: boolean) =>
+  sendAnswers<RunningAttempt>('POST', `/api/forms/${encodeURIComponent(slug)}/attempts`, {
+    ...(isAnonymous !== undefined && { isAnonymous }),
+  })
+/** Nothing if it is not there, or it is of somebody else that has used this browser. */
+export async function getAttempt(
+  id: string,
+  signal: AbortSignal,
+): Promise<RunningAttempt | SentAttempt | undefined> {
+  const response = await fetch(attemptAddress(id), { signal })
+  if (![400, 401, 404].includes(response.status)) return bodyOf(response)
+  await response.body?.cancel()
+  return undefined
+}
+/** What is sent when the page is being left arrives too, but nobody will read what is answered. */
+export const saveAttempt = (
+  id: string,
+  answers: Record<string, unknown>,
+  { isLeaving = false }: { isLeaving?: boolean } = {},
+) => sendAnswers<SavedAttempt>('PUT', attemptAddress(id), { answers }, { keepalive: isLeaving })
+export const finishAttempt = (id: string, answers: Record<string, unknown>) =>
+  sendAnswers<SentAttempt>('POST', `${attemptAddress(id)}/finish`, { answers })
+
+async function sendAnswers<Body>(
+  method: string,
+  path: string,
+  body: object,
+  options?: RequestInit,
+): Promise<Body | Refusal> {
+  const response = await send(method, path, body, options)
   if (response.ok) return (await response.json()) as Body
   const { error } = (await response.json().catch(() => ({}))) as { error?: string }
   return { status: response.status, error }

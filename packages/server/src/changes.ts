@@ -7,7 +7,7 @@ import { verifiedEmail } from './people.ts'
 /** Whether what somebody has sent can be changed: the form does not let it, it can be done now, or not any more. */
 export type Changes = 'never' | 'open' | 'over'
 
-const isPermitted = 'allows_changes and needs_account and not is_anonymous'
+const isPermitted = 'allows_changes and needs_account and not is_anonymous and time_limit is null'
 const isOpen = `(${state} = 'open' and (not is_limited or ${isAllowed('forms.id', 'person_id')}))`
 
 /** A `Changes`, in a query that has the submission and its form. */

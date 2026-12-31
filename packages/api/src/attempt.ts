@@ -1,0 +1,49 @@
+import { Form } from '@kforms/core'
+import { Type, type Static } from 'typebox'
+import { Respondent } from './form.ts'
+import { Receipt, Submission } from './submission.ts'
+
+// What is being answered with a time limit.
+
+/** To begin. The time runs since then. */
+export const NewAttempt = Type.Pick(Submission, ['isAnonymous'])
+export type NewAttempt = Static<typeof NewAttempt>
+
+export const AttemptId = Type.Object({
+  id: Type.String({
+    format: 'uuid',
+    description: 'It cannot be guessed: without a name, it is of who has it',
+  }),
+})
+export type AttemptId = Static<typeof AttemptId>
+
+const secondsLeft = Type.Number({ description: 'Less than nothing, if it is about to be sent' })
+
+/** What is written: all of it, each time. It can be half done. */
+export const AttemptAnswers = Type.Pick(Submission, ['answers'])
+export type AttemptAnswers = Static<typeof AttemptAnswers>
+
+export const SavedAttempt = Type.Object({ secondsLeft })
+export type SavedAttempt = Static<typeof SavedAttempt>
+
+/** While there is time. */
+export const RunningAttempt = Type.Object({
+  id: AttemptId.properties.id,
+  slug: Type.String(),
+  version: Type.Integer(),
+  form: Form,
+  minutes: Type.Integer({ description: 'The ones that there were when it began' }),
+  secondsLeft,
+  answers: AttemptAnswers.properties.answers,
+  respondent: Type.Optional(Respondent),
+})
+export type RunningAttempt = Static<typeof RunningAttempt>
+
+/** When it has been sent, by its person or because the time was over. */
+export const SentAttempt = Type.Object({
+  slug: Type.String(),
+  form: Form,
+  answers: AttemptAnswers.properties.answers,
+  receipt: Receipt,
+})
+export type SentAttempt = Static<typeof SentAttempt>
