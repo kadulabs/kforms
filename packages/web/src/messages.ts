@@ -259,6 +259,61 @@ export const messages = {
       goBack: 'Ver todas las respuestas',
     },
   },
+  confirm: {
+    cancel: 'Cancelar',
+    failed: 'No se ha podido eliminar. Comprueba tu conexión y vuelve a intentarlo.',
+  },
+  removal: {
+    remove: 'Eliminar',
+    askOne: (number: string) => `¿Eliminar la respuesta ${number}?`,
+    removedOne: 'Se ha eliminado la respuesta',
+    isFinalOne: 'No se puede recuperar',
+    canAnswerAgain: 'Quien la envió podrá volver a responder.',
+    cannotAnswerAgain: 'Como es anónima, no se sabe quién la envió: no podrá volver a responder.',
+    removeAll: (total: number) =>
+      total === 1 ? 'Eliminar la respuesta' : `Eliminar las ${total.toLocaleString('es-ES')} respuestas`,
+    askAll: (total: number) =>
+      total === 1
+        ? '¿Eliminar la única respuesta?'
+        : `¿Eliminar las ${total.toLocaleString('es-ES')} respuestas?`,
+    removedAll: (total: number) =>
+      total === 1
+        ? 'Se ha eliminado la respuesta.'
+        : `Se han eliminado las ${total.toLocaleString('es-ES')} respuestas.`,
+    areFinal: 'No se pueden recuperar',
+    norFiles: ', ni sus ficheros',
+    downloadBefore: 'Si te van a hacer falta, descarga antes',
+    theSubmission: 'la respuesta',
+    theSubmissions: 'las respuestas',
+    andFiles: { and: ' y ', files: 'los ficheros' },
+    write: (total: number) => `Escribe ${total.toLocaleString('es-ES')} para confirmarlo`,
+    wrongNumber: (total: number) =>
+      `Escribe ${total.toLocaleString('es-ES')}, el número de respuestas que se van a eliminar.`,
+    haveChanged: (more: number) =>
+      more > 0
+        ? `Mientras lo decidías ${more === 1 ? 'ha llegado 1 más' : `han llegado ${more.toLocaleString('es-ES')} más`}. Todavía no se ha eliminado ninguna.`
+        : 'Mientras lo decidías ha cambiado cuántas hay. Míralo y vuelve a pulsar.',
+    submissions: {
+      title: 'Las respuestas',
+      detail: 'Las que hay ahora. El formulario se queda como está.',
+      onlyOne: 'Sólo hay una. El formulario se queda como está.',
+      noneYet: 'Todavía no hay ninguna.',
+      noneLeft: 'Ya no queda ninguna.',
+      areKept: (institution: string) => `${institution} no permite eliminarlas.`,
+    },
+    log: {
+      title: 'Respuestas eliminadas',
+      all: 'Todas las veces',
+      removedOne: (who: string) => `${who} eliminó la respuesta`,
+      removedAll: (who: string, total: number) =>
+        total === 1
+          ? `${who} eliminó la única respuesta`
+          : `${who} eliminó ${total.toLocaleString('es-ES')} respuestas`,
+      seeAll: (total: number) => `Ver las ${total}`,
+      seeMost: (total: number) => `Ver las ${total} últimas`,
+      seeLast: 'Ver sólo las tres últimas',
+    },
+  },
   members: {
     title: 'Quién puede ver las respuestas',
     detail: 'Las ven y las descargan. No pueden cambiar el formulario ni añadir a nadie.',

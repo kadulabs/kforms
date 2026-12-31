@@ -288,6 +288,17 @@
   background: var(--accent-hover);
 }
 
+/* For what cannot be undone. */
+.button--danger {
+  border-color: transparent;
+  background: var(--danger);
+  color: #fff;
+}
+
+.button--danger:hover {
+  background: color-mix(in srgb, var(--danger) 86%, #000);
+}
+
 .button[aria-disabled] {
   opacity: 0.6;
   cursor: progress;

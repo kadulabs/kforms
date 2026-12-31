@@ -1,10 +1,13 @@
+import { useState } from 'react'
 import { CheckProperty, OptionText } from '../edit/fields.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
+import { type Notice, NoticeLine } from '../manage/notice-line.tsx'
 import { messages } from '../messages.ts'
 import { useInstitution } from '../pages/parts.tsx'
 import { Allowlist } from './allowlist.tsx'
 import { Finish } from './finish.tsx'
 import { Group, useSettings } from './group.tsx'
+import { Removal } from './removal.tsx'
 import { When } from './when.tsx'
 
 const text = messages.settings
@@ -12,7 +15,8 @@ const text = messages.settings
 /** What is decided of a form apart from what it says. It is so as soon as it is chosen. */
 export function SettingsPage() {
   const institution = useInstitution()
-  const { title } = useManagedForm()
+  const { title, state } = useManagedForm()
+  const [notice, setNotice] = useState<Notice>()
   return (
     <main className="page page--list">
       <title>{`${text.title} · ${title} · ${institution}`}</title>
@@ -20,6 +24,7 @@ export function SettingsPage() {
         <h2 className="toolbar__title">{text.title}</h2>
         <p className="page__text">{text.detail}</p>
       </div>
+      <NoticeLine notice={notice} />
       <div className="settings">
         <div className="settings__side">
           <Who />
@@ -29,6 +34,7 @@ export function SettingsPage() {
           <When />
           <Finish />
         </div>
+        {state !== 'draft' && <Removal onDone={setNotice} />}
       </div>
     </main>
   )

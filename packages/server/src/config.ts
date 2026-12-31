@@ -37,6 +37,8 @@ export interface Config {
   email?: EmailOptions | undefined
   /** What people can attach. Without it, nothing. */
   files?: { limit: number; antivirus?: string | undefined } | undefined
+  /** Nobody can remove what a form has received. */
+  keepsSubmissions: boolean
   host: string
   port: number
 }
@@ -90,6 +92,9 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   if (!isLargestFile(limit))
     problems.push(`LARGEST_FILE tiene que ser un número de megabytes entre 1 y ${largestSize}.`)
 
+  const deletes = env.DELETE_SUBMISSIONS || 'yes'
+  if (!['yes', 'no'].includes(deletes)) problems.push('DELETE_SUBMISSIONS tiene que ser yes o no.')
+
   const port = env.PORT ?? '3000'
   if (!/^\d{1,5}$/.test(port) || Number(port) > 65535)
     problems.push('PORT tiene que ser un número hasta 65535.')
@@ -111,6 +116,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     email: server ? { server, from, user, password } : undefined,
     // In a trial they are not of anybody, and an antivirus needs more memory than all the rest.
     files: antivirus || deployment === 'trial' ? { limit: Number(limit), antivirus } : undefined,
+    keepsSubmissions: deletes === 'no',
     host: env.HOST ?? '127.0.0.1',
     port: Number(port),
   }

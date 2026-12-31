@@ -39,6 +39,7 @@ services:
       EMAIL_PASSWORD: ${EMAIL_PASSWORD-}
       ANTIVIRUS_SERVER: ${ANTIVIRUS_SERVER-}
       LARGEST_FILE: ${LARGEST_FILE-}
+      DELETE_SUBMISSIONS: ${DELETE_SUBMISSIONS-}
     depends_on: { database: { condition: service_healthy } }
     healthcheck:
       test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:3000/healthz']

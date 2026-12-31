@@ -10,6 +10,7 @@ interface Options {
   /** Such as `#7b1e3a`. Without it, the one of Kadu Forms. */
   color: string | undefined
   attachments: Attachments | undefined
+  keepsSubmissions: boolean
 }
 
 /** From this shape on, the name of the university is already written in it. */
@@ -18,7 +19,7 @@ const hasName = ({ ratio }: Logo) => ratio >= wide
 
 export const installationRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, institution, color, attachments },
+  { database, institution, color, attachments, keepsSubmissions },
   done,
 ) => {
   app.get(
@@ -28,6 +29,7 @@ export const installationRoutes: FastifyPluginCallbackTypebox<Options> = (
       const logo = await findLogo(database)
       return {
         institution,
+        keepsSubmissions,
         ...(logo && { logo: { ...logo, hasName: hasName(logo) } }),
         ...(attachments && { files: { limit: attachments.limit, areScanned: Boolean(attachments.scan) } }),
       }

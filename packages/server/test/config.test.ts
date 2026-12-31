@@ -21,10 +21,12 @@ test('the rest has a usual value', () => {
     creatorsGroup: undefined,
     email: undefined,
     files: undefined,
+    keepsSubmissions: false,
     host: '127.0.0.1',
     port: 3000,
   })
   const trial = readConfig({ ...valid, DEPLOYMENT: 'trial' })
+  expect(readConfig({ ...valid, DELETE_SUBMISSIONS: 'no' }).keepsSubmissions).toBe(true)
   expect(trial.isTrial).toBe(true)
   expect(trial.files).toEqual({ limit: 50 })
 })
@@ -51,6 +53,7 @@ test.each([
   ['LARGEST_FILE', '0'],
   ['LARGEST_FILE', '101'],
   ['LARGEST_FILE', '10 MB'],
+  ['DELETE_SUBMISSIONS', 'sí'],
   ['PORT', 'http'],
   ['PORT', '70000'],
   ['PORT', '1e3'],

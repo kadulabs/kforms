@@ -1,4 +1,4 @@
-import type { Allowed, Allowlist as List, NewAllowed } from '@kforms/api'
+import type { Allowed, NewAllowed } from '@kforms/api'
 import { readEmails } from '@kforms/core'
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { useLoaderData, useRevalidator } from 'react-router'
@@ -7,6 +7,7 @@ import { useManagedForm } from '../manage/form-layout.tsx'
 import { type Notice, NoticeLine } from '../manage/notice-line.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import type { OpenedSettings } from '../routes.tsx'
 
 const text = messages.settings.allowlist
 /** The ones that are seen without asking for the rest, and the ones that can be added at once. */
@@ -20,7 +21,7 @@ const isGroup = ({ email }: Allowed) => email === undefined
 /** Who can answer the form, if it is not for everybody. */
 export function Allowlist() {
   const { slug } = useManagedForm()
-  const { allowed, groups } = useLoaderData<List>()
+  const { allowed, groups } = useLoaderData<OpenedSettings>().allowlist
   const { revalidate } = useRevalidator()
   const [notice, setNotice] = useState<Notice>()
   const [sought, setSought] = useState('')

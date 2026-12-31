@@ -97,6 +97,7 @@ Sólo ves los tuyos, y nadie más los ve desde ahí. A quien creó el formulario
 | Lo enviaste sin entrar con tu cuenta | No se sabe que es tuyo. Usa el número que te dio la página |
 | Las respuestas eran anónimas | No se guarda cuál es la tuya. Tampoco lo puede saber quien creó el formulario |
 | Lo enviaste con otra cuenta | Pulsa **Salir** y entra con esa |
+| Quien creó el formulario lo ha eliminado | Ya no está en ningún sitio. Si tienes dudas, pregúntaselo |
 
 Si el ordenador no es tuyo, pulsa **Salir** al terminar.
 

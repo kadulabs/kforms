@@ -34,6 +34,7 @@ const app = buildApp({
   sendsEmail: Boolean(config.email),
   web: fromHere('../../web/dist'),
   database,
+  keepsSubmissions: config.keepsSubmissions,
   attachments: files && {
     limit: files.limit,
     scan: files.antivirus ? connectAntivirus(files.antivirus) : undefined,

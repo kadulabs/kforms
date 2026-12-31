@@ -20,6 +20,7 @@ import { DownloadMenu } from './download-menu.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { takeSeen } from './last-seen.ts'
 import { NothingYet } from './nothing-yet.tsx'
+import { NoticeLine, useNotice } from './notice-line.tsx'
 import { Pager } from './pager.tsx'
 import { SearchBox } from './search-box.tsx'
 import { readView, sortedBy, usualOrder, type View, writeView } from './view.ts'
@@ -35,12 +36,16 @@ export function Submissions() {
   const table = useLoaderData<SubmissionTable>()
   const view = readView(useSearchParams()[0])
   const { total, found, page, pageSize } = table
+  const [notice] = useNotice()
   const pageAt = (other: number) => `/manage/${slug}${writeView({ ...view, page: other })}`
   return (
     <main className="page page--table">
       <title>{`${messages.managedForm.submissions} · ${title} · ${institution}`}</title>
       {total === 0 ? (
-        <NothingYet />
+        <>
+          <NoticeLine notice={notice} />
+          <NothingYet />
+        </>
       ) : (
         <>
           <div className="toolbar toolbar--views">
@@ -52,6 +57,7 @@ export function Submissions() {
             <DownloadMenu slug={slug} view={view} found={found} filesSize={table.filesSize} />
             {found > 0 && <SortSelect table={table} view={view} />}
           </div>
+          <NoticeLine notice={notice} />
           {found === 0 ? (
             <div className="block">
               <EmptyMessage

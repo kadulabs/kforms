@@ -38,6 +38,9 @@ export async function inTransaction<Result>(
   }
 }
 
+/** To delete a lot: the files of a whole form take longer than what somebody waits for. Only until the transaction ends. */
+export const withoutHurry = (connection: Connection) => connection.query('set local statement_timeout = 0')
+
 const migrations = fileURLToPath(new URL('../migrations', import.meta.url))
 /** Any number, as long as nobody else uses it in this database. */
 const migrationLock = 5_367_401
