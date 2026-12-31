@@ -62,6 +62,15 @@
   display: inline-flex;
 }
 
+/* It is always there, to be heard when something else is right. Without anything, it takes no room. */
+.key-changed:empty {
+  position: absolute;
+}
+.key-changed .notice {
+  margin: 0;
+  padding-block: 0.375rem;
+}
+
 /* ---------------------------------------------------------------- «Cuestionario», in the editor */
 
 /* The points of all the questions, one under the other, so that they are written without going one by one. */

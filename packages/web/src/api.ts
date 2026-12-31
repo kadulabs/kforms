@@ -46,6 +46,9 @@ import type {
   OpenedHandover,
   OwnSubmissionList,
   PublishedScore,
+  PublishedVersion,
+  Regraded,
+  NewVersion,
   PlacementChange,
   Presence,
   PublicResults,
@@ -79,7 +82,6 @@ import type {
   Trash,
   TrashedForm,
   TrialMailing,
-  Version,
   WrittenAnswers,
 } from '@kforms/api'
 import type { Form } from '@kforms/core'
@@ -383,11 +385,22 @@ export const getSharedTemplate = (code: string, request: Request) =>
 
 /** What has been seen of the draft is what is published. It fails with a 409 if there is something else since then. */
 /** What somebody has seen, although another person has gone on with it since then. */
-export const publishDraft = (slug: string, { form, revision, published }: Draft) =>
-  change<Version>('POST', `${addressOf(slug)}/versions`, {
+export const publishDraft = (
+  slug: string,
+  { form, revision, published }: Draft,
+  /** Something else is right, and what has already been answered is corrected again. */
+  regrades?: NewVersion['regrades'],
+) =>
+  change<PublishedVersion>('POST', `${addressOf(slug)}/versions`, {
     revision,
     seen: { form, ...(published && { version: published.version }) },
+    ...(regrades && { regrades }),
   })
+/** What would happen to what has already been answered. Nothing if it cannot be known, or if nobody has. */
+export async function previewRegrading(slug: string, form: Form): Promise<Regraded | undefined> {
+  const found = await tryToChange<Regraded>('POST', `${addressOf(slug)}/regrading`, { form })
+  return typeof found === 'object' && found.total > 0 ? found : undefined
+}
 export const changeSettings = (slug: string, settings: FormSettings) =>
   change<ManagedForm>('PATCH', addressOf(slug), settings)
 

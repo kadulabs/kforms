@@ -5,6 +5,7 @@ import { once } from 'node:events'
 import { Buffer } from 'node:buffer'
 import { readFileSync } from 'node:fs'
 import { chromium, type Locator, type Page } from '@playwright/test'
+import type { Draft } from '../packages/api/src/index.ts'
 import { change, type Form, newForm, newQuestion } from '../packages/core/src/index.ts'
 import { createForm, origin } from '../e2e/new-form.ts'
 import { openAs } from '../e2e/sign-in.ts'
@@ -883,6 +884,19 @@ async function ofCorrecting(page: Page) {
   await page.goto(`${new URL(page.url()).origin}/${slug}/results`)
   await page.getByText('Aciertos de cada pregunta').waitFor()
   await take(page, 'quiz-public-results', 900)
+  // To pick it up with a paper is also right.
+  const draft = `${new URL(page.url()).origin}/api/manage/forms/${slug}/draft`
+  const { form, revision } = (await (await page.request.get(draft)).json()) as Draft
+  const next = JSON.stringify(form).replace('"right":["tell"]', '"right":["tell","paper"]')
+  await page.request.put(draft, {
+    headers: origin(page),
+    data: { form: JSON.parse(next) as Form, revision },
+  })
+  await database.query('update users set is_email_verified = true')
+  await database.query('update submissions set is_released = true')
+  await page.goto(`${new URL(page.url()).origin}/manage/${slug}/publish`)
+  await page.getByRole('radio', { name: 'Corregirlas otra vez' }).waitFor()
+  await take(page, 'regrade', 560)
 }
 
 async function ofWhoAnswers(page: Page, name: string, height: number) {

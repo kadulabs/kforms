@@ -189,23 +189,37 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
         }),
         submissions: found
           .slice((page - 1) * pageSize, page * pageSize)
-          .map(({ number, submittedAt, changedAt, person, language, texts, score, verdicts, ...each }) => ({
-            number,
-            submittedAt: submittedAt.toISOString(),
-            ...(changedAt && { changedAt: changedAt.toISOString() }),
-            ...(person && { person }),
-            ...(language && { language }),
-            texts,
-            ...(score && {
-              score: {
-                points: score.points,
-                of: worthOf(score),
-                ...(score.pending && { pending: score.pending.questions }),
-              },
+          .map(
+            ({
+              number,
+              submittedAt,
+              changedAt,
+              person,
+              language,
+              texts,
+              score,
+              before,
               verdicts,
+              ...each
+            }) => ({
+              number,
+              submittedAt: submittedAt.toISOString(),
+              ...(changedAt && { changedAt: changedAt.toISOString() }),
+              ...(person && { person }),
+              ...(language && { language }),
+              texts,
+              ...(score && {
+                score: {
+                  points: score.points,
+                  of: worthOf(score),
+                  ...(score.pending && { pending: score.pending.questions }),
+                  ...(before !== undefined && { before }),
+                },
+                verdicts,
+              }),
+              ...releaseIn(each),
             }),
-            ...releaseIn(each),
-          })),
+          ),
         total: table.submissions.length,
         found: found.length,
         page,

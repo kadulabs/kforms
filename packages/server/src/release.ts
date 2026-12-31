@@ -1,7 +1,7 @@
 import type { OwnScore, Release } from '@kforms/api'
 import { type Answers, type Form, isCorrectedAlone, type Result, resultOf, type Told } from '@kforms/core'
 import { newCode } from './codes.ts'
-import type { Database } from './database.ts'
+import type { Connection, Database } from './database.ts'
 import { type Mark, pointsIn } from './marks.ts'
 
 /** What the owner of a questionnaire decides that who answers it knows, and when. */
@@ -92,7 +92,7 @@ export async function release(
       insert into score_emails (submission_id, email, sent_by)
       select id, email, $6 from changed join told on told.number = changed.number
       on conflict (submission_id) do update
-      set email = excluded.email, sent_by = excluded.sent_by, send_at = now(), attempts = 0
+      set email = excluded.email, sent_by = excluded.sent_by, is_change = false, send_at = now(), attempts = 0
       returning submission_id
     )
     select (select count(*)::integer from changed) as changed, (select count(*)::integer from waiting) as told`,
@@ -106,6 +106,37 @@ export async function release(
     ],
   )
   return rows[0]!
+}
+
+/**
+ * That a score that they could already read is another one. Who was going to be told that there is one, still is. It returns how many
+ * are told.
+ */
+export async function tellChange(
+  connection: Connection,
+  formId: string,
+  { toTell, by }: { toTell: ToTell[]; by: string },
+): Promise<number> {
+  if (toTell.length === 0) return 0
+  // Who has only seen it when it was sent needs the link: with it, it is published.
+  const { rowCount } = await connection.query(
+    `with told as (
+      update submissions set is_released = true, released_at = coalesce(released_at, now()),
+        score_code = coalesce(score_code, code)
+      from unnest($2::text[], $3::text[], $4::text[]) as next (number, email, code)
+      where form_id = $1 and submissions.number = next.number returning id, email
+    )
+    insert into score_emails (submission_id, email, sent_by, is_change) select id, email, $5, true from told
+    on conflict (submission_id) do nothing`,
+    [
+      formId,
+      toTell.map(({ number }) => number),
+      toTell.map(({ email }) => email),
+      toTell.map(() => newCode()),
+      by,
+    ],
+  )
+  return rowCount ?? 0
 }
 
 /** They no longer do. What was still going to be told is not. */

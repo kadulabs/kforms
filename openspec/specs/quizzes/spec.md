@@ -96,7 +96,7 @@ Al enviar un cuestionario se deben (MUST) sumar los puntos de cada pregunta, con
 #### Scenario: Se cambia la correcta y se vuelve a publicar
 
 - **GIVEN** alguien que ya ha enviado un cuestionario
-- **WHEN** quien lo creó cambia una respuesta correcta y lo publica
+- **WHEN** quien lo creó cambia una respuesta correcta y lo publica, sin pedir que se corrija otra vez
 - **THEN** esa persona tiene la nota que tenía
 
 ### Requirement: Lo que corrige una persona

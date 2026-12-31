@@ -8,6 +8,13 @@
 .table__soft {
   color: var(--text-soft);
 }
+/* The points that it had, if something else is right now. */
+.table__before {
+  display: block;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  white-space: nowrap;
+}
 /* As wide with a word as with the other: what is beside it does not move. */
 .toolbar__cover {
   min-inline-size: 9.5rem;

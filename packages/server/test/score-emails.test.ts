@@ -1,4 +1,11 @@
-import type { AnsweredForm, ManagedSubmission, Receipt, ReleasedScores, SubmissionTable } from '@kforms/api'
+import type {
+  AnsweredForm,
+  ManagedSubmission,
+  PublishedVersion,
+  Receipt,
+  ReleasedScores,
+  SubmissionTable,
+} from '@kforms/api'
 import type { Form } from '@kforms/core'
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
@@ -242,6 +249,70 @@ describe('with an account', () => {
     await sendScores(sender())
     expect(sent[0]!.subject).toMatch(/^Your score is ready: /)
     expect(sent[0]!.html).toContain('<html lang="en">')
+  })
+})
+
+/** Water goes first, that was wrong, and what had been answered is corrected again. */
+const publishWater = async (isTold = true) => {
+  const headers = await headersOf(database, ines)
+  const { form, revision } = (await ask(`${manage}/draft`)) as { form: Form; revision: number }
+  const text = JSON.stringify(form).replace('"right":["tell"]', '"right":["water"]')
+  const saved = await app.inject({
+    method: 'PUT',
+    url: `${manage}/draft`,
+    headers,
+    payload: { form: JSON.parse(text) as Form, revision },
+  })
+  const response = await app.inject({
+    method: 'POST',
+    url: `${manage}/versions`,
+    headers,
+    payload: { ...saved.json<object>(), regrades: { isTold } },
+  })
+  return response.json<PublishedVersion>().regraded!.told
+}
+
+describe('when something else is right', () => {
+  test('who could already read its score and has another one is told, and nobody else', async () => {
+    const [up, same, unpublished] = [
+      await receive({ email: 'up@example.org' }),
+      await receive({ email: 'same@example.org', spill: { option: 'paper' } }),
+      await receive({ email: 'unpublished@example.org' }),
+    ]
+    await release([up, same])
+    await sendScores(sender())
+    const code = codeIn(sent.find(({ to }) => to === 'up@example.org'))
+    sent = []
+    expect(await publishWater()).toBe(1)
+    await sendScores(sender())
+    expect(sent).toHaveLength(1)
+    const [message] = sent as [Message]
+    expect(message).toMatchObject({
+      to: 'up@example.org',
+      subject: 'Ha cambiado tu nota: Seguridad en el laboratorio',
+    })
+    expect(message.text).toContain('Se ha cambiado una respuesta correcta y tu nota es otra.')
+    expect(codeIn(message)).toBe(code)
+    expect((await open(code)).body.score).toMatchObject({ points: 4, of: 9 })
+    expect((await ask(`${manage}/submissions`)) as SubmissionTable).toMatchObject({
+      toRelease: [unpublished.number],
+    })
+  })
+
+  test('nobody is told if it is not asked', async () => {
+    await release([await receive({ email: 'up@example.org' })])
+    await sendScores(sender())
+    sent = []
+    expect(await publishWater(false)).toBe(0)
+    await sendScores(sender())
+    expect(sent).toEqual([])
+  })
+
+  test('who has not been told yet that there is a score is told that, and not that it is another one', async () => {
+    await release([await receive({ email: 'up@example.org' })])
+    expect(await publishWater()).toBe(0)
+    await sendScores(sender())
+    expect(sent.map(({ subject }) => subject)).toEqual(['Ya está tu nota: Seguridad en el laboratorio'])
   })
 })
 

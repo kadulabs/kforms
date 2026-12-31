@@ -31,7 +31,7 @@ async function take(database: Database): Promise<Taken | undefined> {
       submissions.comment is not null or exists (
         select from marks where marks.submission_id = submissions.id and marks.comment is not null
       ) as "hasComments",
-      sender.name as by, case when sender.is_email_verified then sender.email end as "byEmail"
+      is_change as "isChange", sender.name as by, case when sender.is_email_verified then sender.email end as "byEmail"
     from taken
       join submissions on submissions.id = submission_id
       join form_versions on form_versions.form_id = submissions.form_id and form_versions.number = version

@@ -89,6 +89,7 @@ export {
   gistOf,
   pointsOf,
   rightText,
+  rounded,
   scoredIn,
   totalOf,
   withoutKey,
@@ -112,6 +113,7 @@ export {
   withPoints,
 } from './score.ts'
 export { acceptedIn, withAccepted, withoutAccepted } from './accepted.ts'
+export { type KeyChange, keyChangesOf, regraded } from './regrade.ts'
 export { emailIn, emailQuestionOf } from './written-email.ts'
 export { mostPoints } from './questions/answer-key.ts'
 export { rightRange } from './questions/number.ts'
