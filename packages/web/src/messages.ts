@@ -496,6 +496,8 @@ export const messages = {
     nobody: 'No se sabe',
     language: 'Idioma',
     score: (most: string | undefined) => (most ? `Nota de ${most}` : 'Nota'),
+    /** So that who is beside does not read them. */
+    cover: { hide: 'Tapar', show: 'Ver', scores: 'las notas', isCovered: 'Tapada' },
     scoreOf: (points: string, most: string) => `${points} de ${most}`,
     soFar: 'por ahora',
     state: 'Estado',
