@@ -1,5 +1,5 @@
 import type { ManagedForm } from '@kforms/api'
-import { NavLink, Outlet, useRouteLoaderData } from 'react-router'
+import { Link, Outlet, useMatch, useRouteLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 
@@ -10,7 +10,8 @@ export const useManagedForm = () => useRouteLoaderData('managed-form') as Manage
 
 /** What is around all the pages of a form. */
 export function FormLayout() {
-  const { slug, title } = useManagedForm()
+  const { slug, title, isOwn } = useManagedForm()
+  const isMembers = Boolean(useMatch('/manage/:slug/members'))
   return (
     <>
       <section className="form-bar" aria-labelledby="form-title">
@@ -18,7 +19,14 @@ export function FormLayout() {
           <h1 id="form-title">{title}</h1>
         </div>
         <nav className="tabs" aria-label={text.navigation}>
-          <NavLink to={`/manage/${slug}`}>{text.submissions}</NavLink>
+          <Link to={`/manage/${slug}`} aria-current={isMembers ? undefined : 'page'}>
+            {text.submissions}
+          </Link>
+          {isOwn && (
+            <Link to={`/manage/${slug}/members`} aria-current={isMembers ? 'page' : undefined}>
+              {text.members}
+            </Link>
+          )}
         </nav>
         <a className="form-bar__open" href={`/${slug}`} target="_blank" rel="noreferrer">
           <span>

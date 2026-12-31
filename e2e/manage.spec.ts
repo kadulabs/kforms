@@ -38,6 +38,8 @@ test('the forms of who has created them', async ({ page }) => {
 })
 
 test('without any form, the page says it', async ({ page }) => {
+  // Another test shares one with this person.
+  await page.route('**/api/manage/forms', (route) => route.fulfill({ json: { forms: [] } }))
   await openAs(page, 'marcos', '/manage')
   await expect(page.getByRole('heading', { name: 'Todavía no tienes formularios' })).toBeVisible()
   await expect(page.getByText('Aquí estarán los que otras personas compartan contigo.')).toBeVisible()

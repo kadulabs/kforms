@@ -5,6 +5,7 @@ import {
   getInstallation,
   getManagedForm,
   getManagedForms,
+  getMembers,
   getSession,
   getSubmission,
   getSubmissions,
@@ -13,6 +14,7 @@ import { FormPage } from './fill/form-page.tsx'
 import { SentPage } from './fill/sent-page.tsx'
 import { FormLayout } from './manage/form-layout.tsx'
 import { ManageLayout, SignInProblem } from './manage/layout.tsx'
+import { Members } from './manage/members.tsx'
 import { MyForms } from './manage/my-forms.tsx'
 import { ManageProblem, SubmissionNotFound } from './manage/problem.tsx'
 import { SubmissionPage } from './manage/submission-page.tsx'
@@ -68,6 +70,11 @@ export const routes: RouteObject[] = [
                         path: 'submissions/:number',
                         loader: ({ params, request }) => getSubmission(params.slug!, params.number!, request),
                         Component: SubmissionPage,
+                      },
+                      {
+                        path: 'members',
+                        loader: ({ params, request }) => getMembers(params.slug!, request),
+                        Component: Members,
                       },
                       { path: '*', Component: SubmissionNotFound },
                     ],

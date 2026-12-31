@@ -4,6 +4,7 @@ import type {
   ManagedForm,
   ManagedFormList,
   ManagedSubmission,
+  MemberList,
   Next,
   PublishedForm,
   Receipt,
@@ -13,6 +14,9 @@ import type {
 } from '@kforms/api'
 import { data, redirectDocument } from 'react-router'
 import { readView, type View, writeView } from './manage/view.ts'
+
+/** Nobody should wait more than this without knowing what happens. */
+const longestWait = 30_000
 
 /** What is thrown arrives to the page of the problem, with its status. */
 async function bodyOf<Body>(response: Response): Promise<Body> {
@@ -38,6 +42,17 @@ async function getSignedIn<Body>(path: string, { signal, url }: Request): Promis
   return bodyOf(response)
 }
 
+/** What changes something. It fails if it could not be done. If the session has ended, the browser goes to sign in. */
+async function change<Body>(method: string, path: string, body?: object): Promise<Body> {
+  const response = await fetch(path, {
+    method,
+    ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+    signal: AbortSignal.timeout(longestWait),
+  })
+  if (response.status === 401) location.assign(signInAddress(location.href))
+  return bodyOf(response)
+}
+
 export const signInAddress = (page: string) => {
   const { pathname, search } = new URL(page, location.href)
   return `/api/sign-in?${new URLSearchParams({ to: pathname + search })}`
@@ -58,6 +73,13 @@ export const getSubmission = (slug: string, number: string, request: Request) =>
     `${addressOf(slug)}/submissions/${encodeURIComponent(number)}${viewOf(request)}`,
     request,
   )
+export const getMembers = (slug: string, request: Request) =>
+  getSignedIn<MemberList>(`${addressOf(slug)}/members`, request)
+export const addMember = (slug: string, email: string) =>
+  change<MemberList>('POST', `${addressOf(slug)}/members`, { email })
+export const removeMember = (slug: string, id: string) =>
+  change<MemberList>('DELETE', `${addressOf(slug)}/members/${id}`)
+
 /** The dates of the file are the ones that are seen in the page. */
 export function downloadAddress(slug: string, extension: string, view: View): string {
   const query = new URLSearchParams(writeView({ ...view, page: 1 }))
@@ -70,9 +92,6 @@ export async function signOut(): Promise<string> {
   const response = await fetch('/api/sign-out', { method: 'POST' })
   return response.ok ? ((await response.json()) as Next).next : '/'
 }
-
-/** Nobody should wait more than this without knowing what happens. */
-const longestWait = 30_000
 
 /** The receipt, or the status of what is wrong. It fails if there is no answer. */
 export async function sendSubmission(slug: string, submission: Submission): Promise<Receipt | number> {

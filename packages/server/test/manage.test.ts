@@ -97,10 +97,19 @@ describe('the examples of a trial', () => {
   test('its people are the ones of Keycloak', () => {
     const { users } = JSON.parse(
       readFileSync(fromRoot('deploy/keycloak/realm/kforms-users-0.json'), 'utf8'),
-    ) as { users: { id: string; username: string; firstName: string; lastName: string; email: string }[] }
-    const people = users.map(({ id, username, firstName, lastName, email }) => [
+    ) as {
+      users: {
+        id: string
+        username: string
+        firstName: string
+        lastName: string
+        email: string
+        emailVerified: boolean
+      }[]
+    }
+    const people = users.map(({ id, username, firstName, lastName, email, emailVerified }) => [
       username,
-      { subject: id, name: `${firstName} ${lastName}`, email },
+      { subject: id, name: `${firstName} ${lastName}`, email, isEmailVerified: emailVerified },
     ])
     expect(Object.fromEntries(people)).toEqual(examplePeople)
   })

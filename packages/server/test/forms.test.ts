@@ -32,7 +32,7 @@ afterAll(async () => {
   await created.drop()
 })
 beforeEach(async () => {
-  await database.query('truncate forms, form_versions, submissions, form_members')
+  await database.query('truncate forms, form_versions cascade')
   log = ''
 })
 
