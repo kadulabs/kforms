@@ -17,7 +17,7 @@ Con **Ordenador** y **Móvil** ves cómo queda en cada uno. Mucha gente responde
 1. Pulsa **Publicar**, arriba a la derecha en el editor y en la vista previa.
 2. Si hay algo que impide responder, sale una lista. Pulsa cada cosa para ir a su sitio, corrígela y vuelve a pulsar **Publicar**.
 3. Cuando no quede nada, pulsa **Publicar** debajo del título.
-4. Copia la dirección y dásela a quien tenga que responder: en un correo, en una página web o en un cartel.
+4. Copia la dirección y dásela a quien tenga que responder. Hay [más formas de compartirlo](sharing.md): con un código QR, con una dirección corta o dentro de otra web.
 
 La dirección es la misma siempre, aunque publiques el formulario más veces.
 

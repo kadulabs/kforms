@@ -167,6 +167,7 @@ const drawings = {
   ),
   left: 'M15.5 10h-11M9 5.5 4.5 10 9 14.5',
   right: 'M4.5 10h11M11 5.5l4.5 4.5-4.5 4.5',
+  close: 'm5.5 5.5 9 9M14.5 5.5l-9 9',
   back: 'M12 5 7 10l5 5',
   open: 'M8.5 5H5v10h10v-3.5M11.5 4.5h4v4M15.5 4.5 9.5 10.5',
   menu: 'm6 8 4 4 4-4',
@@ -174,6 +175,7 @@ const drawings = {
   search: 'M14 9A5 5 0 1 1 4 9a5 5 0 0 1 10 0m-1 4 3.5 3.5',
   inbox: 'M4 11.5 6 5h8l2 6.5V15H4zM4 11.5h3.5l1 1.75h3l1-1.75H16',
   copy: 'M9 7.5h5.5A1.5 1.5 0 0 1 16 9v5.5a1.5 1.5 0 0 1-1.5 1.5H9a1.5 1.5 0 0 1-1.5-1.5V9A1.5 1.5 0 0 1 9 7.5M12.5 7.5V4H4v8.5h3.5',
+  qr: 'M4 4h4.5v4.5H4zM11.5 4H16v4.5h-4.5zM4 11.5h4.5V16H4zM11.5 14v-2.5H13M16 11.5V16h-2.5',
   person: (
     <>
       <circle cx="10" cy="7" r="3" />
@@ -256,7 +258,7 @@ interface MessageProps {
   title: string
   detail: string
   /** What can be done about it. */
-  children: ReactNode
+  children?: ReactNode
 }
 
 /** A page that only says something. */

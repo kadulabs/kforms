@@ -43,7 +43,7 @@ export function ReadingAids({ language }: { language: string }) {
         onClick={() => setIsOpen(!isOpen)}
       >
         <Icon name="reading" />
-        {text.title}
+        <span className="reading__name">{text.title}</span>
         <Icon name="menu" />
       </button>
       <section className="reading__panel" id="reading" aria-label={text.title} hidden={!isOpen}>

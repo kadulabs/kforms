@@ -83,6 +83,15 @@ test('a file that is no longer there is a 404, and not the page', async () => {
   expect((await app.inject('/assets/app-old.js')).statusCode).toBe(404)
 })
 
+const policyOf = async (url: string) => (await app.inject(url)).headers['content-security-policy']
+
+test('only the page of a form to go inside another web can go inside it', async () => {
+  for (const url of ['/embed/some-form', '/embed/some-form/sent', '/embed/some-form?lang=en'])
+    expect(await policyOf(url), url).toContain('frame-ancestors *;')
+  for (const url of ['/some-form', '/some-form/embed/', '/embed', '/manage?embed/x', '/api/forms/embed/x'])
+    expect(await policyOf(url), url).toContain("frame-ancestors 'self';")
+})
+
 test.each(['/', '/api/installation', '/api/does-not-exist'])(
   '%s only allows what comes from this server',
   async (url) => {

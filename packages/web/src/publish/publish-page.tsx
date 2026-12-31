@@ -6,10 +6,10 @@ import { publishDraft, statusOf } from '../api.ts'
 import { placeOfLanguage } from '../edit/history.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { FormState } from '../manage/form-state.tsx'
-import { ShareAddress } from '../manage/share-address.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstallation, useInstitution } from '../pages/parts.tsx'
 import { termOf } from '../settings/term.ts'
+import { ShareAddress } from '../share/share-address.tsx'
 import { atTime } from '../when.ts'
 import { type Change, changesOf } from './changes.ts'
 import { saveFile } from './definition-file.ts'
@@ -89,7 +89,7 @@ function Publication({ draft: { form, revision, published } }: { draft: Draft })
                 ? `${termOf(managed)} ${text.done.scheduled}`
                 : text.done[state === 'open' ? 'open' : 'closed']}
           </p>
-          <ShareAddress slug={slug} />
+          <ShareAddress />
           <div className="receipt__actions">
             {state === 'open' && (
               <a className="button" href={`/${slug}`} target="_blank" rel="noreferrer">

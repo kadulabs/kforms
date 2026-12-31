@@ -58,13 +58,16 @@ const isFile = (path: string) => /^\/(assets|brand)\//.test(path)
 /** What is written of an address. Who has the identifier of an attempt, or of a file, can use it. */
 const pathOf = (url: string) => url.replace(/\?.*/s, '').replace(/^(\/api\/(attempts|files))\/[^/]+/, '$1/-')
 
-const securityHeaders = {
+/** The page of a form to go inside one of another web. It never has anybody's account: see `embedded-pages.tsx` in `web`. */
+const isEmbedded = (path: string) => path.startsWith('/embed/')
+
+const securityHeadersOf = (path: string) => ({
   'content-security-policy': [
     "default-src 'self'",
     "base-uri 'none'",
     "form-action 'self'",
     // The one of the form that is being written goes inside the page to try it.
-    "frame-ancestors 'self'",
+    `frame-ancestors ${isEmbedded(path) ? '*' : "'self'"}`,
     "object-src 'none'",
     // The videos of the forms, that are in other webs.
     `frame-src 'self' ${Object.values(videoSites).join(' ')}`,
@@ -74,7 +77,7 @@ const securityHeaders = {
   'cross-origin-resource-policy': 'same-origin',
   'referrer-policy': 'no-referrer',
   'x-content-type-options': 'nosniff',
-}
+})
 
 const tenMinutes = 600
 const usualLimits = (): Limits => ({
@@ -120,7 +123,7 @@ export function buildApp({
     if (isApi(url) && !config?.access) throw new Error(`The route ${url} does not say who can use it.`)
   })
   app.addHook('onRequest', async (request, reply) => {
-    reply.headers(securityHeaders)
+    reply.headers(securityHeadersOf(request.url))
     if (isApi(request.url)) reply.header('cache-control', 'no-store')
   })
   app.register(fastifyCookie)

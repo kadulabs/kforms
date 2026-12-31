@@ -1,4 +1,4 @@
-import { attempts, seeds } from './kept.ts'
+import { attempts, seeds, taken } from './kept.ts'
 import type { Written } from './written.ts'
 
 // What somebody has written, to go on later. It only leaves the browser when it is sent.
@@ -63,6 +63,7 @@ export function saveDraft(place: string, written: Written, key?: string): Draft 
 export function moveDraft(from: string, to: string): void {
   attempts.move(from, to)
   seeds.move(from, to)
+  taken.move(from, to)
   try {
     const kept = localStorage.getItem(keyOf(from))
     if (kept && !localStorage.getItem(keyOf(to))) localStorage.setItem(keyOf(to), kept)

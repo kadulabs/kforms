@@ -1,18 +1,16 @@
 import { type Form, type ImageContents, imagesOf, mistakeText, readFormFile, writeForm } from '@kforms/core'
 import { getImage, sendImage } from '../api.ts'
 import { messages } from '../messages.ts'
+import { saveAs } from '../save-as.ts'
 
 const text = messages.newForm.file
 
-/** The browser asks where to keep it, or leaves it with the other downloads. It has its images inside: it is worth anywhere. */
+/** It has its images inside: it is worth anywhere. */
 export async function saveFile(slug: string, form: Form): Promise<void> {
   const needed = new Set(imagesOf(form).map(({ image }) => image.sha256))
   const images: ImageContents = {}
   for (const sha256 of needed) images[sha256] = await asData(await getImage(sha256))
-  const address = URL.createObjectURL(new Blob([writeForm(form, images)], { type: 'application/json' }))
-  const link = Object.assign(document.createElement('a'), { href: address, download: `${slug}.json` })
-  link.click()
-  URL.revokeObjectURL(address)
+  saveAs(new Blob([writeForm(form, images)], { type: 'application/json' }), `${slug}.json`)
 }
 
 const asData = (content: Blob) =>

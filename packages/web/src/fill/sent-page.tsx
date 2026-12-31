@@ -9,6 +9,7 @@ import { formOf, type Opened } from './form-page.tsx'
 import { Contact } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 import type { AboutForm } from './form-intro.tsx'
+import { useIsInside } from './inside.tsx'
 import { findJustSent, forgetJustSent, type JustSent } from './just-sent.ts'
 import { OwnerMessage } from './owner-message.tsx'
 
@@ -18,7 +19,7 @@ export function SentPage() {
   const form = formOf(opened)
   return (
     <InLanguage form={form}>
-      <Sent form={form} address={`/${opened.form.slug}`} isTrial={false} />
+      <Sent form={form} address={opened.address} isTrial={false} />
     </InLanguage>
   )
 }
@@ -121,6 +122,7 @@ const SentAnswers = ({ form, answers }: JustSent) => (
 
 function Next({ address, isTrial, offersAnother }: Omit<Props, 'form'> & { offersAnother: boolean }) {
   const { sent: text } = useWords()
+  if (useIsInside() && !offersAnother) return null
   const [to, label] = offersAnother
     ? [address, text.another]
     : isTrial

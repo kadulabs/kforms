@@ -1,0 +1,80 @@
+import { newForm } from '@kforms/core'
+import { beforeEach, expect, test } from 'vitest'
+import { moveDraft } from '../src/fill/draft.ts'
+import { prefilled, takeLink } from '../src/fill/prefilled.ts'
+
+const form = newForm('Avería')
+form.pages[0]!.blocks[0]!.questions = [
+  { id: 'room', type: 'text', label: 'Aula' },
+  { id: 'people', type: 'number', label: 'Personas', decimals: 1 },
+  { id: 'what', type: 'text', label: 'Qué ha pasado' },
+]
+
+const storage = () => {
+  const store = new Map<string, string>()
+  return {
+    getItem: (key: string) => store.get(key) ?? null,
+    setItem: (key: string, value: string) => void store.set(key, value),
+    removeItem: (key: string) => void store.delete(key),
+  } as Storage
+}
+let slug: string
+let tests = 0
+beforeEach(() => {
+  globalThis.localStorage = storage()
+  globalThis.sessionStorage = storage()
+  // What the browser does not let us keep stays in the page, and all these tests are in one.
+  slug = `averia-${tests++}`
+})
+const open = (address: string, asked = address.replace(/#.*/, '')) => {
+  const { pathname, hash } = new URL(address, 'https://forms.example.org')
+  globalThis.location = { pathname, hash } as Location
+  takeLink(asked, slug)
+  return prefilled(slug, slug, form)
+}
+
+test('what the link brings is already written, and nobody has touched it', () => {
+  const { read } = open(`/${slug}#room=3.1&people=2.5&other=x`)
+  expect(read()).toEqual({ written: { room: '3.1', people: '2,5' }, isUntouched: true })
+  // In another step, or after signing in, the address no longer has it.
+  expect(open(`/${slug}?step=2`, `/${slug}`).read().written).toEqual({ room: '3.1', people: '2,5' })
+})
+
+test('without a link, or with one of a part of the page, there is nothing', () => {
+  expect(open(`/${slug}`).read()).toEqual({ written: {}, isUntouched: true })
+  expect(open(`/${slug}#main`).read()).toEqual({ written: {}, isUntouched: true })
+})
+
+test('it is taken from the address with which the form was opened, whatever it is now', () => {
+  expect(open('/k7m2p#room=3.1').read().written).toEqual({ room: '3.1' })
+  expect(open('/embed/averia/#room=3.2', '/embed/averia').read().written).toEqual({ room: '3.2' })
+})
+
+test('the address of the page from which it is opened is not the one of its link', () => {
+  expect(open('/manage/averia#room=3.1', '/averia').read().written).toEqual({})
+})
+
+test('what its person writes stays, also if it opens the same link again', () => {
+  open(`/${slug}#room=3.1`).save({ room: '3.2', what: 'No hay luz' })
+  expect(open(`/${slug}#room=3.1`).read()).toMatchObject({ written: { room: '3.2', what: 'No hay luz' } })
+})
+
+test('with another link, what it brings is what it says, and the rest stays', () => {
+  open(`/${slug}#room=3.1`).save({ room: '3.1', what: 'No hay luz' })
+  const { read } = open(`/${slug}#room=3.7`)
+  expect(read().written).toEqual({ room: '3.7', what: 'No hay luz' })
+  expect(read().written).toEqual({ room: '3.7', what: 'No hay luz' })
+})
+
+test('after erasing or sending, it begins again with the link', () => {
+  const { read, save, clear } = open(`/${slug}#room=3.1`)
+  save({ room: '3.2' })
+  clear()
+  expect(read()).toEqual({ written: { room: '3.1' }, isUntouched: true })
+})
+
+test('the draft goes to another place with its link', () => {
+  open(`/${slug}#room=3.1`).save({ room: '3.2' })
+  moveDraft(slug, `${slug}.ines`)
+  expect(prefilled(slug, `${slug}.ines`, form).read().written).toEqual({ room: '3.2' })
+})

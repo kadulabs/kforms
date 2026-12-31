@@ -81,6 +81,7 @@ export {
   translate,
   type TranslationState,
 } from './translate.ts'
+export { canPrefill, type Given, readPrefill, writePrefill } from './prefill.ts'
 export { isShuffled, shuffled } from './shuffle.ts'
 export { isSlug, slugFrom } from './slug.ts'
 export { directionOf, languageFor, languageName, languagePattern, ownLanguageName } from './languages.ts'

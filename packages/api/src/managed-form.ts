@@ -4,6 +4,9 @@ import { MessageIn, Term } from './form.ts'
 /** A form for who has created it, or can see its submissions. */
 export const ManagedForm = Type.Object({
   slug: Type.String(),
+  short: Type.Optional(
+    Type.String({ description: 'Another address, with a few letters. Only if it has been asked for' }),
+  ),
   title: Type.String(),
   state: Type.Enum(['draft', 'scheduled', 'open', 'closed'], {
     description:

@@ -1,4 +1,5 @@
 import { type Form, isSlug, slugFrom } from '@kforms/core'
+import { randomInt } from 'node:crypto'
 import { type Database, inTransaction } from './database.ts'
 
 // What who creates a form does with it, until it is published.
@@ -76,6 +77,33 @@ export async function saveDraft(
     [formId, definition],
   )
   return same.rows[0]
+}
+
+/** Without vowels, so that it is never a word, and without what is mistaken for another letter in a poster. */
+const shortLetters = '23456789bcdfghjkmnpqrstvwxz'
+const newShort = () => Array.from({ length: 5 }, () => shortLetters[randomInt(shortLetters.length)]).join('')
+
+/** The same one each time that it is asked for. Nothing if the form is not published yet: nobody could open it. */
+export async function shortAddress(database: Database, formId: string): Promise<string | undefined> {
+  return inTransaction(database, async (connection) => {
+    const { rows } = await connection.query<{ short: string | null }>(
+      'select short from forms where id = $1 and published_version is not null for update',
+      [formId],
+    )
+    if (!rows[0]) return undefined
+    if (rows[0].short) return rows[0].short
+    for (;;) {
+      const short = newShort()
+      const { rowCount } = await connection.query(
+        `with address as (
+          insert into form_addresses (slug, form_id) values ($2, $1) on conflict do nothing returning slug
+        )
+        update forms set short = address.slug from address where id = $1`,
+        [formId, short],
+      )
+      if (rowCount === 1) return short
+    }
+  })
 }
 
 /** The ones that it had while it was published still arrive to it. It returns false if the address is of another form. */

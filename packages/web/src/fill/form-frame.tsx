@@ -1,12 +1,14 @@
 import type { Cover } from '@kforms/core'
 import type { ReactNode, Ref } from 'react'
-import { Link } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { useAppliedLook } from '../look/apply.ts'
-import { Footer, Identity, useInstitution } from '../pages/parts.tsx'
+import { Footer, Icon, Identity, useInstitution } from '../pages/parts.tsx'
 import { ReadingAids } from '../reading/aids.tsx'
 import { useAppliedChoice } from '../reading/choice.ts'
 import { ReadingLine } from '../reading/line.tsx'
+import { useWords } from '../words/reading-in.tsx'
 import { type AboutForm, BannerImage, CoverIntro, FormIntro, type Moment } from './form-intro.tsx'
+import { useIsInside } from './inside.tsx'
 import { Languages } from './languages.tsx'
 import { imageAddress } from './picture.tsx'
 
@@ -65,7 +67,7 @@ export function FormFrame({
       </header>
       <div className="layout__main">
         <main className="page page--form">{children}</main>
-        <Footer />
+        <End />
       </div>
     </Window>
   )
@@ -90,7 +92,7 @@ export function FormCover({
         <CoverIntro form={form} closesAt={closesAt} heading={heading} />
         {children}
       </main>
-      <Footer />
+      <End />
     </Window>
   )
 }
@@ -116,18 +118,53 @@ function Window({ form: { title, look }, part, className, children }: WindowProp
 }
 
 /** The university, and what helps to read. No look of a form takes them away. */
-const Top = ({ language, isTrial }: { language: string; isTrial: boolean }) => (
-  <div className="form-top">
-    {isTrial ? (
-      <p className="identity identity--small">
-        <Identity />
+function Top({ language, isTrial }: { language: string; isTrial: boolean }) {
+  const isInside = useIsInside()
+  return (
+    <div className="form-top">
+      {isTrial || isInside ? (
+        <p className="identity identity--small">
+          <Identity />
+        </p>
+      ) : (
+        <Link className="identity identity--small" to="/">
+          <Identity />
+        </Link>
+      )}
+      <ReadingAids language={language} />
+      {isInside && <OpenApart />}
+      <Languages />
+    </div>
+  )
+}
+
+/** Out of the page where it is. What has been written stays in this one: most browsers do not share it. */
+function OpenApart() {
+  const { embedded: text } = useWords()
+  const { slug } = useParams()
+  return (
+    <a className="form-top__open" href={`/${slug}`} target="_blank" rel="noopener noreferrer">
+      <span>{text.open}</span>
+      <Icon name="open" />
+    </a>
+  )
+}
+
+/** Inside another web, whose it is matters more than what it is made with. */
+function End() {
+  const institution = useInstitution()
+  const {
+    embedded: {
+      whose: [before, after],
+    },
+  } = useWords()
+  if (!useIsInside()) return <Footer />
+  return (
+    <footer className="site-footer">
+      <p>
+        {before} <strong>{institution}</strong>
+        {after}
       </p>
-    ) : (
-      <Link className="identity identity--small" to="/">
-        <Identity />
-      </Link>
-    )}
-    <ReadingAids language={language} />
-    <Languages />
-  </div>
-)
+    </footer>
+  )
+}

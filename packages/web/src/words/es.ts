@@ -10,6 +10,19 @@ export const es = {
   unanswered: 'Sin responder',
   download: 'Descargar',
   madeWith: 'Hecho con Kadu Forms, software libre.',
+  /** Inside the page of another web. */
+  embedded: {
+    open: 'Abrir en otra pestaña',
+    openForm: 'Abrir el formulario',
+    newTab: 'en otra pestaña',
+    /** Before and after the name of the university. */
+    whose: ['Lo que respondas lo recibe', ', y no la web en la que estás.'] as [string, string],
+    account: {
+      title: 'Se responde con tu cuenta',
+      detail: (institution: string) =>
+        `Es la de ${institution}. Para protegerla, no se pide dentro de otra web: el formulario se abre en otra pestaña.`,
+    },
+  },
   /** To choose the one of the form. */
   languages: {
     title: 'Idioma',
@@ -133,6 +146,11 @@ export const es = {
     error: 'Error:',
     toCorrect: (total: number) =>
       total === 1 ? 'Hay una respuesta que corregir' : `Hay ${total} respuestas que corregir`,
+    /** What the link brought, in the page that is seen. */
+    prefilled: (total: number) =>
+      total === 1
+        ? 'Una respuesta de esta página venía ya puesta en el enlace. Compruébala, y cámbiala si hace falta.'
+        : `${total} respuestas de esta página venían ya puestas en el enlace. Compruébalas, y cámbialas si hace falta.`,
     saved: 'Guardado',
     savedDetail: (time: string) => `en este navegador ${time}`,
     notSaved: 'Sin guardar.',

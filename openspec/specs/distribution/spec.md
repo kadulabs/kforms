@@ -1,0 +1,103 @@
+# distribution Specification
+
+## Purpose
+
+Cómo llega un formulario a quien tiene que responderlo: su dirección, un código QR, un enlace con respuestas ya puestas o la página de otra web. Compartir las respuestas con otras personas está en `sharing`.
+
+## Requirements
+
+### Requirement: Compartir un formulario publicado
+
+Quien creó un formulario debe (MUST) poder copiar su dirección en una página que dice también quién va a poder responder. Un formulario que no se ha publicado nunca no se debe (MUST NOT) poder compartir.
+
+#### Scenario: Un borrador
+
+- **GIVEN** un formulario que no se ha publicado
+- **WHEN** quien lo creó abre «Compartir»
+- **THEN** lee que antes hay que publicarlo, y puede hacerlo o elegir cuándo se abre
+
+#### Scenario: Todavía no se ha abierto
+
+- **GIVEN** un formulario publicado que se abre dentro de una semana
+- **WHEN** quien lo creó abre «Compartir»
+- **THEN** puede compartirlo, y lee qué verá hasta entonces quien entre
+
+#### Scenario: Quien sólo ve las respuestas
+
+- **GIVEN** una persona con la que se han compartido las respuestas
+- **WHEN** abre el formulario
+- **THEN** no tiene la pestaña «Compartir»
+
+### Requirement: Dirección corta
+
+Quien creó un formulario debe (MUST) poder pedir una dirección corta, que lleve al formulario aunque después cambie la otra. No debe (MUST NOT) cambiar nunca, ni llevar signos que se confundan al leerlos.
+
+#### Scenario: Se dicta en clase
+
+- **GIVEN** un formulario con dirección corta
+- **WHEN** alguien la escribe en su navegador
+- **THEN** llega al formulario
+
+#### Scenario: Se pide dos veces
+
+- **GIVEN** un formulario que ya tiene dirección corta
+- **WHEN** se vuelve a pedir en otra ventana
+- **THEN** es la misma
+
+### Requirement: Código QR
+
+Quien creó un formulario debe (MUST) poder descargar un código QR que lleve a su dirección, como imagen para un documento y para imprenta. Debe (MUST) ser siempre el mismo mientras no cambie la dirección.
+
+#### Scenario: Se pide después la dirección corta
+
+- **GIVEN** un cartel impreso con el código
+- **WHEN** quien creó el formulario pide una dirección corta
+- **THEN** el código de la página sigue siendo el del cartel
+
+### Requirement: Un enlace con respuestas
+
+Quien creó un formulario debe (MUST) poder hacer un enlace que lleve respondidas las preguntas que elija, menos las de adjuntar un fichero. Las respuestas no deben (MUST NOT) llegar al servidor al abrirlo. Antes de copiarlo se debe (MUST) avisar de
+que lo que lleva se puede leer.
+
+#### Scenario: Uno para cada sitio
+
+- **GIVEN** un formulario que pregunta en qué mostrador se está
+- **WHEN** quien lo creó añade esa pregunta y elige «Norte»
+- **THEN** tiene un enlace y un código QR con el mostrador ya puesto
+
+#### Scenario: No cabe en un código
+
+- **GIVEN** un enlace con un texto de varias páginas
+- **WHEN** quien creó el formulario busca su código QR
+- **THEN** lee que es demasiado largo, y puede copiar el enlace
+
+### Requirement: Dentro de otra web
+
+Un formulario se debe (MUST) poder responder dentro de una página de otra web. Ninguna otra página de Kadu Forms se debe (MUST NOT) poder enseñar así.
+
+#### Scenario: En la web de un departamento
+
+- **GIVEN** una página que lleva el código que da «Compartir»
+- **WHEN** alguien responde el formulario y lo envía
+- **THEN** ve su número sin salir de esa página
+
+#### Scenario: De quién es
+
+- **WHEN** alguien ve el formulario dentro de otra web
+- **THEN** lee el nombre de la universidad, y que es ella quien recibe lo que responda
+
+#### Scenario: Pide la cuenta
+
+- **GIVEN** un formulario que sólo se responde con la cuenta
+- **WHEN** alguien lo ve dentro de otra web
+- **THEN** ve de qué es y un botón que lo abre en otra pestaña, y no se le pide la contraseña
+
+#### Scenario: Otra página
+
+- **WHEN** otra web intenta enseñar «Mis formularios» en un marco
+- **THEN** el navegador no la enseña
+
+#### Scenario: Se elige la muestra
+
+- **WHEN** quien creó el formulario abre «Cómo queda»
+- **THEN** ve el formulario, y no puede enviar desde ahí una respuesta de verdad

@@ -22,9 +22,11 @@
 @import './settings.css';
 @import './removal.css';
 @import './trash.css';
+@import './share.css';
 @import './identity.css';
 @import './reading.css';
 @import './look.css';
 @import './edit-look.css';
 @import './languages.css';
 @import './edit-languages.css';
+@import './embedded.css';

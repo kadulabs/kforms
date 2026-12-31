@@ -1,4 +1,11 @@
-import type { ChangeableForm, Receipt, Respondent, RunningAttempt, TimedForm } from '@kforms/api'
+import type {
+  ChangeableForm,
+  PublishedForm,
+  Receipt,
+  Respondent,
+  RunningAttempt,
+  TimedForm,
+} from '@kforms/api'
 import { type Answers, checkAnswers, type Form, isShuffled } from '@kforms/core'
 import {
   filesOfAttempt,
@@ -12,10 +19,11 @@ import {
 } from '../api.ts'
 import type { Attempt } from './attempt.ts'
 import { type Clock, startClock } from './clock.ts'
-import { clearDraft, type Draft, placeOf, readDraft, saveDraft, secondsSinceBegun } from './draft.ts'
+import { clearDraft, type Draft, readDraft, saveDraft, secondsSinceBegun } from './draft.ts'
 import { languageToSend } from '../words/choice.ts'
 import { keepJustSent } from './just-sent.ts'
 import { attempts, seeds } from './kept.ts'
+import { givenIn, prefilled } from './prefilled.ts'
 import type { Attach } from './uploads.ts'
 import { toWritten, type Written } from './written.ts'
 
@@ -52,6 +60,8 @@ export interface Filling {
   seed: string
   /** What was sent, if this is to change it. */
   change?: Pick<ChangeableForm, 'number' | 'submittedAt' | 'isNewVersion'>
+  /** What the link with which it was opened brought. */
+  given?: Written
   read: () => Draft
   save: (written: Written, key?: string) => Draft
   clear: () => void
@@ -87,14 +97,15 @@ export function arrived(
   return { to: `${address}/sent`, state: { receipt } }
 }
 
-export function forReal(slug: string, version: number, form: Form, respondent?: Respondent): Filling {
-  const address = `/${slug}`
-  const place = placeOf(slug, respondent?.id)
+export function forReal(
+  { slug, version, form, respondent }: PublishedForm,
+  { address, place }: { address: string; place: string },
+): Filling {
   return {
     address,
     isTrial: false,
     seed: isShuffled(form) ? seedIn(place) : '',
-    ...keptIn(place),
+    ...prefilled(slug, place, form),
     ...filesTo(filesOfForm(slug), { version: `${version}` }),
     send: async (finished) => {
       const told = respondent && { isAnonymous: respondent.isAnonymous }
@@ -119,12 +130,17 @@ function seedIn(place: string): string {
 }
 
 /** With a time limit. What is written is in the server, and not here. */
-export const inAttempt = ({ slug, form, id }: RunningAttempt, place: string, attempt: Attempt): Filling => ({
+export const inAttempt = (
+  { slug, form, id }: RunningAttempt,
+  { address, place }: { address: string; place: string },
+  attempt: Attempt,
+): Filling => ({
   // In another browser, the same one.
   seed: id,
-  address: `/${slug}`,
+  address,
   isTrial: false,
   clock: attempt,
+  given: givenIn(form, slug),
   read: () => ({
     written: attempt.written(),
     isUntouched: Object.keys(attempt.written()).length === 0,
@@ -139,7 +155,7 @@ export const inAttempt = ({ slug, form, id }: RunningAttempt, place: string, att
     const result = await attempt.finish(answers)
     if ('status' in result) return result
     attempts.forget(place)
-    return arrived(`/${slug}`, form, result.answers, result.receipt)
+    return arrived(address, form, result.answers, result.receipt)
   },
 })
 

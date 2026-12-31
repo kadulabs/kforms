@@ -17,6 +17,7 @@
     "@lexical/list": "catalog:",
     "@lexical/rich-text": "catalog:",
     "@lexical/selection": "catalog:",
+    "lean-qr": "catalog:",
     "lexical": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",

@@ -47,6 +47,7 @@ const draftOf = (slug: string) => ask('GET', `${forms}/${slug}/draft`)
 const save = (slug: string, revision: number, next: unknown = form) =>
   ask('PUT', `${forms}/${slug}/draft`, { form: next, revision })
 const rename = (slug: string, to: string) => ask('PUT', `${forms}/${slug}/address`, { slug: to })
+const shorten = (slug: string, account = ines) => ask('PUT', `${forms}/${slug}/short`, undefined, account)
 const publish = async (slug: string) => publishForm(database, slug, form, await keepPerson(database, ines))
 const isOpen = async (slug: string) => (await app.inject(`/api/forms/${slug}`)).statusCode === 200
 
@@ -228,6 +229,31 @@ describe('the address of a form', () => {
       expect(await rename('encuesta', slug)).toEqual({ status: 422, body: { error: 'not_an_address' } })
     },
   )
+
+  test('a short one, that does not change', async () => {
+    await publish('trip')
+    expect((await ask('GET', `${forms}/trip`)).body).not.toHaveProperty('short')
+    const both = await Promise.all([shorten('trip'), shorten('trip')])
+    const { short } = both[0].body
+    expect(both).toEqual([
+      { status: 200, body: { short } },
+      { status: 200, body: { short } },
+    ])
+    expect(short).toMatch(/^[2-9b-df-hjkmnp-tv-xz]{5}$/)
+    await rename('trip', 'jardin')
+    expect(await shorten('jardin')).toEqual({ status: 200, body: { short } })
+    expect((await ask('GET', `${forms}/jardin`)).body).toMatchObject({ slug: 'jardin', short })
+    expect((await app.inject(`/api/forms/${short}`)).json()).toMatchObject({ slug: 'jardin', form })
+    await create('Encuesta')
+    expect((await rename('encuesta', short)).status).toBe(409)
+  })
+
+  test('a draft has no short one yet, and only its owner asks for it', async () => {
+    await create('Encuesta')
+    expect(await shorten('encuesta')).toEqual({ status: 409, body: { error: 'not_published' } })
+    await publish('trip')
+    expect((await shorten('trip', marcos)).status).toBe(403)
+  })
 
   test('the same one, or two at the same time', async () => {
     await create('Uno')

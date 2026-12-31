@@ -11,9 +11,9 @@ const text = messages.managedForm
 export const useManagedForm = () => useRouteLoaderData('managed-form') as ManagedForm
 
 /** The pages of a form, by the end of their address. The one of its submissions has none. */
-type FormPage = 'edit' | 'preview' | 'submissions' | 'members' | 'settings' | 'publish'
+type FormPage = 'edit' | 'preview' | 'share' | 'submissions' | 'members' | 'settings' | 'publish'
 const pageAt = (address: string) =>
-  (/^\/manage\/[^/]+\/(edit|preview|members|settings|publish)/.exec(address)?.[1] ??
+  (/^\/manage\/[^/]+\/(edit|preview|share|members|settings|publish)/.exec(address)?.[1] ??
     'submissions') as FormPage
 
 /** What is around the pages of a form. The editor has its own bar. */
@@ -28,7 +28,7 @@ export function FormLayout() {
             <PublishLink />
           </div>
         )}
-        {state === 'open' && ['submissions', 'members', 'settings'].includes(page) && (
+        {state === 'open' && !['preview', 'publish'].includes(page) && (
           <a className="form-bar__open" href={`/${slug}`} target="_blank" rel="noreferrer">
             <span>
               {text.open} <span className="visually-hidden">{text.newTab}</span>
@@ -60,17 +60,19 @@ export function FormBar({ title, children }: FormBarProps) {
   const { slug, state, isOwn } = useManagedForm()
   const page = pageAt(useLocation().pathname)
   const navigation = useRef<HTMLElement>(null)
-  // In a narrow window the tabs do not all fit, and the current one has to be seen.
+  // In a narrow window the tabs do not all fit. With the current one in the middle, a piece of the ones at its sides is seen.
   useLayoutEffect(() => {
     const all = navigation.current
     const current = all?.querySelector<HTMLElement>(`[data-page='${page}']`)
-    if (all && current) all.scrollLeft = current.offsetLeft - all.offsetLeft
+    if (all && current)
+      all.scrollLeft = current.offsetLeft - all.offsetLeft - (all.clientWidth - current.offsetWidth) / 2
   }, [page])
   const tabs = [
     ...(isOwn
       ? [
           { name: 'edit', to: `/manage/${slug}/edit` },
           { name: 'preview', to: `/manage/${slug}/preview` },
+          { name: 'share', to: `/manage/${slug}/share` },
         ]
       : []),
     { name: 'submissions', to: `/manage/${slug}` },

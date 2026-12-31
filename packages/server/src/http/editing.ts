@@ -7,12 +7,13 @@ import {
   NewForm,
   NewVersion,
   SavedDraft,
+  ShortAddress,
   Version,
 } from '@kforms/api'
 import { isSlug, readForm } from '@kforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
-import { changeAddress, createForm, readDraft, saveDraft } from '../editing.ts'
+import { changeAddress, createForm, readDraft, saveDraft, shortAddress } from '../editing.ts'
 import type { Attachments } from '../files.ts'
 import { hasImages } from '../images.ts'
 import { publishDraft, readPublished } from '../publishing.ts'
@@ -123,6 +124,18 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
       if (!(await changeAddress(database, formOf(request), slug)))
         return reply.code(409).send({ error: 'address_taken' })
       return reply.send({ slug })
+    },
+  )
+
+  app.put(
+    '/api/manage/forms/:slug/short',
+    {
+      config: { access: 'owner' },
+      schema: { params, response: { 200: ShortAddress, 409: ApiError, ...refused } },
+    },
+    async (request, reply) => {
+      const short = await shortAddress(database, formOf(request))
+      return short ? reply.send({ short }) : reply.code(409).send({ error: 'not_published' })
     },
   )
   done()
