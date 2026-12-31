@@ -28,6 +28,8 @@ ejemplo para rellenar. Para ver el otro lado, el de quien los gestiona, entra en
 | `ines` | `ines` | Puede crear formularios, y los de ejemplo son suyos |
 | `marcos` | `marcos` | No puede crearlos |
 
+Una instalación de prueba no envía correos: los que enviaría se leen en <http://localhost:8080/mail/>.
+
 Si ese puerto está ocupado, elige otro:
 
 ```bash
@@ -70,6 +72,35 @@ Al terminar, sigue con [las cuentas](accounts.md): todavía no hay ninguna, así
 > [!WARNING]
 > El certificado de Let's Encrypt todavía no se ha probado con una dirección pública. Sólo se ha comprobado su configuración.
 
+### El correo
+
+Kadu Forms avisa por correo de las respuestas nuevas, y Keycloak envía el enlace para recuperar la contraseña. Los dos usan el servidor de
+correo de la universidad:
+
+```bash
+./kforms start EMAIL_SERVER=smtp.example.org:587 EMAIL_FROM=formularios@example.org
+```
+
+Si el servidor pide usuario y contraseña, escríbelos en `EMAIL_USER` y `EMAIL_PASSWORD`, dentro del fichero `.env`. En la orden también
+funcionan, pero la contraseña se quedaría en el historial de la terminal.
+
+Después, comprueba que sale:
+
+```bash
+./kforms try-email nombre@example.org
+```
+
+Si no se puede enviar, dice por qué y qué opción hay que mirar.
+
+| Puerto | Cómo va el correo hasta el servidor |
+|---|---|
+| 587 | Cifrado. Si el servidor no puede, no se envía |
+| 465 | Cifrado desde el principio |
+| Otro, como el 25 | Con contraseña, cifrado siempre. Sin ella, Kadu Forms lo cifra si el servidor puede, y Keycloak no lo cifra |
+
+Sin servidor de correo todo lo demás funciona. Quien gestiona un formulario ve que ahí no se envían avisos, y quien olvida su contraseña tiene
+que pedir otra a quien administra las cuentas.
+
 ## Las opciones
 
 Están en el fichero `.env`, cada una con su explicación. Se cambian de dos formas:
@@ -88,6 +119,9 @@ Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué
 | `PUBLIC_URL` | Dirección que se escribe en el navegador | En producción, hay que decirla |
 | `HTTPS` | `automatic`, con Let's Encrypt, o `external`, detrás de otro proxy | `automatic` en producción |
 | `LISTEN` | Con `HTTPS=external`, dirección y puerto donde escucha | `127.0.0.1:8080` |
+| `EMAIL_SERVER` | [Servidor de correo](#el-correo) y su puerto, como `smtp.example.org:587` | No se envía ninguno |
+| `EMAIL_FROM` | Dirección desde la que se envían los correos | Si hay servidor, hay que decirla |
+| `EMAIL_USER` y `EMAIL_PASSWORD` | Usuario y contraseña del servidor de correo | Entra sin ellos |
 | `FORM_CREATORS_GROUP` | [Grupo que puede crear formularios](accounts.md#quién-puede-crear-formularios) | Cualquiera que entre |
 
 El fichero tiene también cinco contraseñas que se generan al instalar. No las compartas. La única que vas a necesitar es
@@ -102,6 +136,7 @@ Para lo que no está en esta lista, crea un fichero `compose.override.yaml` junt
 |---|---|
 | `./kforms status` | Dice la versión y qué está funcionando |
 | `./kforms logs` | Enseña lo que dice cada servicio. No tiene respuestas. Si alguien no consigue entrar, dice con qué usuario y desde dónde |
+| `./kforms try-email <dirección>` | Envía un correo de prueba, o dice por qué no se puede |
 | `./kforms stop` y `./kforms start` | Lo para y lo arranca. No se pierde nada |
 | `./kforms uninstall` | Lo quita, y conserva las opciones y los datos |
 | `./kforms uninstall --data` | Lo quita y lo borra todo, después de preguntar |

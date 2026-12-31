@@ -5,18 +5,18 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 
 > [!NOTE]
 > El proyecto está empezando y todavía no hay una versión publicada. Ya se puede crear un formulario, publicarlo, y leer y descargar sus
-> respuestas. Faltan los avisos por correo, el aspecto de cada universidad y las copias de seguridad.
+> respuestas, con avisos por correo. Faltan el aspecto de cada universidad y las copias de seguridad.
 
 ## Para quien lo usa
 
 - [Entrar y encontrar tus formularios](guide/README.md).
 - [Crear y editar un formulario](guide/editor.md): páginas, preguntas y opciones.
 - [Probar y publicar](guide/publishing.md): la vista previa, las versiones, y dejar de recibir respuestas.
-- [Las respuestas](guide/submissions.md): buscarlas, leerlas y descargarlas.
+- [Las respuestas](guide/submissions.md): buscarlas, leerlas, descargarlas y recibir un aviso cuando lleguen.
 
 ## Para quien lo instala
 
-- [Instalar](install.md): qué hace falta, probarlo en dos minutos y ponerlo en producción.
+- [Instalar](install.md): qué hace falta, probarlo en dos minutos, ponerlo en producción y conectar el correo.
 - [Las cuentas](accounts.md): añadir personas, conectar la cuenta de la universidad y decidir quién puede crear formularios.
 
 ## Para quien lo desarrolla

@@ -19,7 +19,8 @@ cambiar la contraseña, si se le dice con qué servidor.
 - **El correo es sólo texto,** sin imágenes ni nada que diga si se ha abierto. No lleva la fecha: ya la pone el programa de correo, en la hora de quien lo lee.
 - **`nodemailer` habla con el servidor.** Licencia MIT-0, sin dependencias.
 - **Cuatro opciones: `EMAIL_SERVER`, `EMAIL_FROM`, `EMAIL_USER` y `EMAIL_PASSWORD`.** Sin la primera no se envía nada, y la interfaz lo dice. El puerto 465 va cifrado
-  desde el principio; en los demás se cifra si el servidor lo ofrece, y con contraseña es obligatorio.
+  desde el principio. En el 587, o con contraseña, cifrar es obligatorio. En los demás, Kadu Forms cifra si el servidor lo ofrece, y Keycloak, que no sabe hacer eso,
+  no cifra.
 - **`./kforms try-email <dirección>`** envía uno de prueba y dice qué ha fallado, para no descubrirlo cuando alguien se queda sin aviso.
 - **De un fallo se registra el código, y no la dirección** de la persona, que suele venir en el mensaje del servidor.
 - **En una instalación de prueba, Mailpit** recibe los correos de Kadu Forms y de Keycloak, y los enseña en `/mail`. Es otro contenedor, que sólo arranca ahí.

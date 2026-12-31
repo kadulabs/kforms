@@ -18,6 +18,9 @@ Con **Ordenador** y **Móvil** ves cómo queda en cada uno. Mucha gente responde
 
 La dirección es la misma siempre, aunque publiques el formulario más veces.
 
+En la misma página pone si se avisa a alguien por correo cuando llega una respuesta, y se puede
+[elegir a quién](submissions.md#recibir-un-aviso-cuando-lleguen).
+
 ## Cambiarlo después
 
 Puedes seguir editándolo cuando quieras. **Lo que cambias no se ve hasta que vuelves a publicar.**
