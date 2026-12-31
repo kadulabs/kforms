@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs'
 import { blanksOf, type Form, newForm, readForm, reviewForm } from '@kforms/core'
 import { describe, expect, test } from 'vitest'
+import { secretsAskedIn } from '../src/publish/secrets.ts'
 import { formFrom, templates, templateUses } from '../src/templates/index.ts'
 import { copyOf } from '../src/templates/shared.ts'
 
@@ -10,6 +11,7 @@ describe.each(templates)('the template $name', (template) => {
   test('is a form that could be published as it is', () => {
     expect(readForm(form)).toEqual({ form })
     expect(reviewForm(form)).toEqual([])
+    expect(secretsAskedIn(form)).toEqual([])
   })
 
   test('says what it is for, and what its person has to write', () => {

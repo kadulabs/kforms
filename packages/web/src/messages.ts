@@ -1535,6 +1535,11 @@ export const messages = {
           ? 'La respuesta que ya ha llegado se queda como está.'
           : `Las ${submissions.toLocaleString('es-ES')} respuestas que ya han llegado se quedan como están. Nadie tiene que volver a responder.`,
     },
+    secrets: {
+      title: '¿Pide una contraseña?',
+      detail:
+        'Nadie debería escribir una contraseña ni una clave en un formulario, y quien lo reciba puede pensar que es un engaño. Si no es eso lo que pides, publícalo igual.',
+    },
     toFill: {
       title: 'Queda algo entre corchetes',
       what: (first: string, others: number) => (others > 0 ? `${first} y ${others} más` : first),

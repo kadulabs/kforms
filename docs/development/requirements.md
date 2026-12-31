@@ -35,7 +35,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-DIS-18 | Elegir si se numeran las preguntas y si quien responde ve los pasos que hay | Imprescindible |
 | RF-DIS-19 | Aspecto propio de cada formulario: tema, colores, imagen de fondo, logotipo o imagen en la cabecera y distribución de la portada | Imprescindible |
 | RF-DIS-21 | Formularios en varios idiomas: se traducen sus textos, cada persona lo ve en el suyo y todas las respuestas llegan juntas, con el idioma en que se respondió | Imprescindible |
-| RF-DIS-24 | Comprobación antes de publicar. Dice qué está mal, lleva a cada problema y no deja publicar con errores | Imprescindible |
+| RF-DIS-24 | Comprobación antes de publicar. Dice qué está mal, lleva a cada problema y no deja publicar con errores. Avisa, sin impedirlo, si una pregunta parece pedir una contraseña | Imprescindible |
 | RF-DIS-25 | Vista previa como la verá quien responde, en ordenador y en móvil | Imprescindible |
 | RF-DIS-28 | Publicar crea una versión que no cambia nunca. El borrador se puede seguir cambiando sin afectarla, ni a las respuestas | Imprescindible |
 | RF-DIS-30 | Imprimir el formulario en blanco, para rellenarlo en papel. Dice en palabras lo que en la pantalla pasa solo: qué hay que responder, qué no es para todos y a qué pregunta se pasa | Base |
