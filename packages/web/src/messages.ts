@@ -819,6 +819,11 @@ export const messages = {
         descriptionHelp: 'Se lee al empezar a rellenarlo.',
         responsibleHelp: 'La unidad que lo gestiona.',
         contactHelp: 'Un correo o un teléfono para las dudas.',
+        numbered: 'Preguntas numeradas',
+        numberedHelp: 'Los números cambian solos al mover una',
+        hideSteps: 'Ocultar los pasos',
+        hideStepsHelp: 'Quien responde no ve qué páginas hay, sólo cuántas preguntas',
+        noSteps: 'Con una sola página no hay pasos',
       },
       page: {
         titleHelp: 'Es también el nombre del paso.',

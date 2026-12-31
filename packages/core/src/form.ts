@@ -23,6 +23,10 @@ const formWith = <Question extends TSchema>(Question: Question) =>
       audience: Type.Optional(Label),
       /** Where to ask: an address of mail, a telephone… */
       contact: Type.Optional(Label),
+      /** Who answers sees the number of each question. */
+      numbered: Type.Optional(Type.Boolean()),
+      /** Who answers does not see which pages there are, only how many questions. */
+      hideSteps: Type.Optional(Type.Boolean()),
       pages: Type.Array(
         Type.Object(
           {

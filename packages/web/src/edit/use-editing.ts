@@ -72,7 +72,7 @@ export function useEditing(start: Form, to: Destination = {}) {
       say(text.redone)
     },
     /** In a field, that is `field`: what is written there without a pause is undone at once. */
-    writeForm: (changes: FormChanges, field: string) =>
+    writeForm: (changes: FormChanges, field?: string) =>
       dispatch({ type: 'change', form: changeForm(form, changes), field }),
     write: (part: string, changes: PartChanges, field?: string) =>
       dispatch({

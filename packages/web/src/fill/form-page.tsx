@@ -7,7 +7,7 @@ import type {
   SentAttempt,
   TimedForm,
 } from '@kforms/api'
-import { type Form, type Page, questionsOf, shuffled } from '@kforms/core'
+import { type Form, type Page, questionsOf, shuffled, withNumbers } from '@kforms/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Link,
@@ -193,7 +193,7 @@ interface FillProps {
 function Fill({ form: definition, version, closesAt, respondent, filling, takesFocus = false }: FillProps) {
   const navigate = useNavigate()
   const [seed] = useState(filling.seed)
-  const form = useMemo(() => shuffled(definition, seed), [definition, seed])
+  const form = useMemo(() => withNumbers(shuffled(definition, seed)), [definition, seed])
   const [draft, setDraft] = useState(filling.read)
   // It changes when all is erased, to start with new fields.
   const [round, setRound] = useState(0)
@@ -264,7 +264,7 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
             {clock && time && !isTimeOver && (
               <TimeLeft minutes={clock.minutes} endsAt={time.endsAt} onOver={end} />
             )}
-            {hasReview(form) ? (
+            {hasReview(form) && !form.hideSteps ? (
               <Steps form={form} step={step} furthest={furthest} />
             ) : (
               <p className="facts">{text.total(questionsOf(form.pages).length)}</p>

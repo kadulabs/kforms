@@ -118,6 +118,19 @@ function FormProperties({ form, onChangeAddress }: { form: Form; onChangeAddress
       />
       <TextProperty {...optional('audience')} label={messages.fill.audience} />
       <TextProperty {...optional('contact')} label={messages.fill.contact} help={text.form.contactHelp} />
+      <CheckProperty
+        label={text.form.numbered}
+        help={text.form.numberedHelp}
+        isChecked={form.numbered ?? false}
+        onChange={(isNumbered) => writeForm({ numbered: isNumbered || undefined })}
+      />
+      <CheckProperty
+        label={text.form.hideSteps}
+        help={text.form.hideStepsHelp}
+        whyNot={form.pages.length === 1 ? text.form.noSteps : undefined}
+        isChecked={form.hideSteps ?? false}
+        onChange={(isHidden) => writeForm({ hideSteps: isHidden || undefined })}
+      />
     </>
   )
 }

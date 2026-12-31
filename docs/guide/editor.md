@@ -116,6 +116,14 @@ Es lo primero de la izquierda.
 | Descripción | Al empezar a rellenarlo |
 | Responsable, a quién va dirigido y contacto | También al empezar. Si el contacto es un correo, se puede pulsar para escribir |
 
+Al final hay dos casillas para cambiar cómo se ve:
+
+- **Preguntas numeradas** pone 1, 2, 3… delante de cada pregunta, seguidos de una página a otra. No los escribas en el texto: al mover una pregunta cambian solos.
+- **Ocultar los pasos** quita la lista de páginas. Quien responde sólo ve cuántas preguntas hay en total, y sigue yendo de una página a otra con los mismos botones.
+
+Los números son para quien responde: en la tabla de respuestas y en las descargas no salen. Si además las preguntas van en orden aleatorio, la 3 de una persona no es
+la 3 de otra, así que no digas «mira la 3».
+
 Una dirección que ya usa otro formulario no se puede elegir. Si cambias la de uno que ya recibe respuestas, **la de antes sigue llevando a
 él**, así que los carteles y los correos que ya la tengan siguen valiendo.
 
