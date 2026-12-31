@@ -105,6 +105,7 @@ Kadu Forms usan ese mismo registro.
 | `forms` | Dirección, propietario, borrador y su revisión, versión publicada, y si acepta respuestas |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
 | `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
+| `form_invitations` | Correos con los que se ha compartido un formulario, y con los que nadie ha entrado todavía |
 | `submissions` | Versión del formulario, número público, respuestas, inicio y envío, clave para no duplicar, y la persona, si ha entrado |
 | `outbox` | Correos pendientes, intentos y último error |
 
@@ -128,6 +129,9 @@ Una petición que cambia algo tiene que venir de una página de la propia instal
 
 **Quién hace qué.** Keycloak responde a «¿quién es?». Kadu Forms responde a «¿qué puede hacer?»: los permisos sobre los formularios y las
 respuestas están en su propia base de datos.
+
+**Quién ve las respuestas (RF-ADM-06).** Quien creó el formulario, y las personas que añade por su correo. Sólo vale un correo que Keycloak dé por
+comprobado: si no, bastaría con escribir el de otra persona en la propia cuenta.
 
 **Quién puede crear formularios (RF-ADM-05).** Una opción dice el grupo cuyos miembros pueden crearlos. El grupo llega del inicio de sesión
 de la universidad, a través de Keycloak. Si no se configura, puede cualquiera que entre.

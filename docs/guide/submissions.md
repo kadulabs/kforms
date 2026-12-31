@@ -45,6 +45,14 @@ programa la tome por una fórmula.
 Cada respuesta se lee con las preguntas que tenía el formulario cuando se rellenó. En la tabla están las de ahora y, después, las que ya se han
 quitado: no se pierde nada de lo respondido.
 
-## Quién las ve
+## Compartirlas
 
-Quien creó el formulario y las personas con quienes se haya compartido. Nadie más, aunque tenga cuenta y conozca la dirección.
+Al principio, las respuestas sólo las ve quien creó el formulario. Si es tuyo, tienes al lado de **Respuestas** la página **Personas**, donde
+está quién puede verlas:
+
+- **Para añadir a alguien,** escribe el correo con el que entra en Kadu Forms y pulsa **Añadir**. No le llega ningún aviso: díselo tú.
+- **Si pone «Aún no ha entrado»,** nadie ha entrado todavía con ese correo. Podrá verlas en cuanto lo haga. Si te dice que ya ha entrado,
+  comprueba que la dirección es la misma.
+- **Para que deje de verlas,** pulsa **Quitar**. Vale desde ese momento. Lo que ya se haya descargado, lo sigue teniendo.
+
+Quien añades ve las respuestas y las descarga. No puede cambiar el formulario, ni ver o cambiar esta lista.

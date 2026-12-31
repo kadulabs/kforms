@@ -25,7 +25,8 @@ quien administra Keycloak.
 En **Usuarios → Crear nuevo usuario**:
 
 1. Escribe el nombre de usuario, el correo, el nombre y el apellido.
-2. Marca **Correo electrónico verificado**, si sabes que esa dirección es suya.
+2. Marca **Correo electrónico verificado**, si sabes que esa dirección es suya. Sin eso, nadie puede
+   [compartir respuestas](guide/submissions.md#compartirlas) con esa persona.
 3. Si puede crear formularios y sólo lo puede hacer un grupo, pulsa **Unirse a Grupos** y elígelo.
 4. Después de crearla, en **Credenciales → Establecer contraseña**, escribe una. Si queda marcada como temporal, tendrá que cambiarla
    al entrar.
@@ -45,7 +46,8 @@ El grupo `form-creators` ya existe, sin nadie. Los cambios de grupo se notan la 
 
 Quien entra ve un botón con la cuenta de la universidad, y debajo, el usuario y la contraseña. Se conecta en **Proveedores de
 identidad**, con OpenID Connect o con SAML. Si la universidad sólo tiene un directorio LDAP o Active Directory, se conecta en
-**Federación de usuarios**: entonces no hay botón, y cada persona escribe su usuario y su contraseña de siempre.
+**Federación de usuarios**: entonces no hay botón, y cada persona escribe su usuario y su contraseña de siempre. También ahí hay que activar
+**Confianza en el correo electrónico**.
 
 ### Con OpenID Connect
 
@@ -59,8 +61,8 @@ identidad**, con OpenID Connect o con SAML. Si la universidad sólo tiene un dir
    Te dará un identificador, un secreto y la dirección de su configuración, que termina en `/.well-known/openid-configuration`.
 2. En **Proveedores de identidad**, elige **OpenID Connect v1.0** y escribe el alias, `university`; el nombre para mostrar, `la cuenta de la
    universidad`, que en el botón se lee «Entrar con la cuenta de la universidad»; y lo que te han dado.
-3. En sus configuraciones avanzadas, activa **Confianza en el correo electrónico**, y en **Modo de sincronización** elige **Forzar**. Así,
-   el nombre y los grupos se actualizan cada vez que alguien entra.
+3. En sus configuraciones avanzadas, activa **Confianza en el correo electrónico**, para que se puedan compartir respuestas con esas
+   personas, y en **Modo de sincronización** elige **Forzar**. Así, el nombre y los grupos se actualizan cada vez que alguien entra.
 
 Para que un grupo de la universidad pueda crear formularios, añade en la pestaña **Mapeadores** uno de tipo **Advanced Claim to
 Group**: di qué dato y qué valor manda la universidad, y elige el grupo `form-creators`.
