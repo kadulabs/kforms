@@ -22,7 +22,7 @@ interface ColumnsProps {
   columns: Column[]
 }
 
-function Columns({ kind, labelledBy, heading, columns }: ColumnsProps) {
+export function Columns({ kind, labelledBy, heading, columns }: ColumnsProps) {
   const { text, amount } = useReader()
   const highest = most(columns.map(({ count }) => count))
   return (
@@ -70,8 +70,16 @@ const columnsOf = (
   }))
 
 /** What says the most, beside its chart. */
-const Figures = ({ children }: { children: ReactNode }) => <dl className="figures">{children}</dl>
-const Figure = ({ name, isMain, children }: { name: ReactNode; isMain?: boolean; children: ReactNode }) => (
+export const Figures = ({ children }: { children: ReactNode }) => <dl className="figures">{children}</dl>
+export const Figure = ({
+  name,
+  isMain,
+  children,
+}: {
+  name: ReactNode
+  isMain?: boolean
+  children: ReactNode
+}) => (
   <div className={isMain ? 'figures__main' : undefined}>
     <dt>{name}</dt>
     <dd>{children}</dd>

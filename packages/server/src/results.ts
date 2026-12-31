@@ -1,6 +1,19 @@
-import type { QuestionResults, Results, WrittenAnswers } from '@kforms/api'
-import { type Answers, type Gathered, gatherAnswers, summaryOf, writtenIn } from '@kforms/core'
+import type { QuestionResults, QuizResults, Results, WrittenAnswers } from '@kforms/api'
+import {
+  type Answers,
+  countHits,
+  type Form,
+  type Gathered,
+  gatherAnswers,
+  saidIn,
+  scoredIn,
+  scoreOf,
+  summarizeScores,
+  summaryOf,
+  writtenIn,
+} from '@kforms/core'
 import type { Database } from './database.ts'
+import { type Mark, marksOf, pointsIn } from './marks.ts'
 import { readVersions } from './received.ts'
 
 interface Answered {
@@ -9,12 +22,15 @@ interface Answered {
   startedAt: Date | null
   version: number
   answers: Answers
+  /** What people have said of them, if somebody has. */
+  marks: Record<string, Mark> | null
 }
 
 /** From the last one to the first one. Without the ones that are later than `until`. */
 export async function readAnswers(database: Database, formId: string, until?: Date) {
   const { rows } = await database.query<Answered>(
-    `select number, submitted_at as "submittedAt", started_at as "startedAt", version, answers from submissions
+    `select number, submitted_at as "submittedAt", started_at as "startedAt", version, answers, ${marksOf} as marks
+    from submissions
     where form_id = $1 and submitted_at <= coalesce($2::timestamptz, 'infinity') order by submitted_at desc, id desc`,
     [formId, until],
   )
@@ -32,13 +48,33 @@ export async function readResults(database: Database, formId: string): Promise<R
   const [form] = versions.values()
   const [last, first] = [submissions[0], submissions.at(-1)]
   const usualSeconds = usualTime(submissions)
+  const quiz = quizResultsOf(versions, submissions)
   return {
     total: submissions.length,
     ...(first && { first: first.submittedAt.toISOString() }),
     ...(last && { last: last.submittedAt.toISOString() }),
     ...(usualSeconds !== undefined && { usualSeconds }),
     ...(form && { form }),
+    ...(quiz && { quiz }),
     questions: gathered.map(resultsOf),
+  }
+}
+
+/** Nothing if none of the answers is of a questionnaire. */
+function quizResultsOf(versions: Map<number, Form>, submissions: Answered[]): QuizResults | undefined {
+  // Of a form without points there is nothing to calculate, and this is asked every few seconds.
+  if (![...versions.values()].some((form) => scoredIn(form).length > 0)) return undefined
+  const all = submissions
+    .map(({ version, answers, marks }) => scoreOf(versions.get(version)!, answers, pointsIn(marks ?? {})))
+    .filter(({ questions }) => questions.length > 0)
+  if (all.length === 0) return undefined
+  const scores = summarizeScores(all)
+  const pending = all.filter((score) => score.pending).length
+  return {
+    ...(scores && { scores }),
+    complete: all.length - pending,
+    pending,
+    hits: countHits([...versions.values()], all),
   }
 }
 
@@ -56,12 +92,14 @@ function resultsOf(gathered: Gathered<Answered>): QuestionResults {
   const { question, isGone, given } = gathered
   const summary = summaryOf(gathered)
   const written = writtenIn(gathered)
+  const said = saidIn(gathered)
   return {
     id: question.id,
     label: question.label,
     ...(isGone && { isGone }),
     answered: given.length,
     ...(summary && { summary }),
+    ...(said && { said }),
     ...(written.length > 0 && {
       written: {
         total: written.length,

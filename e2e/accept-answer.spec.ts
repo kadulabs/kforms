@@ -1,43 +1,10 @@
 import { expect, type Page, test } from '@playwright/test'
-import { randomUUID } from 'node:crypto'
-import { newForm } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
-import { openAs } from './sign-in.ts'
+import { receiveSheets, sheetQuestion as question } from './corrected.ts'
 
-const question = '¿Qué documento explica los peligros?'
-
-/** A questionnaire with only one question, and what is answered to it. */
+/** At once in the page where all the answers to it are corrected. */
 async function receive(page: Page, texts: string[]) {
-  await openAs(page, 'ines', '/manage')
-  const slug = await createForm(page, {
-    ...newForm(aTitle()),
-    quiz: true,
-    pages: [
-      {
-        id: 'page',
-        title: 'Los productos',
-        blocks: [
-          {
-            id: 'block',
-            questions: [
-              { id: 'sheet', type: 'text', label: question, points: 2, answerKey: { right: ['Ficha'] } },
-            ],
-          },
-        ],
-      },
-    ],
-  })
-  const headers = origin(page)
-  await page.request.post(`/api/manage/forms/${slug}/versions`, { headers, data: { revision: 1 } })
-  for (const sheet of texts) {
-    // oxlint-disable-next-line no-await-in-loop -- One after another: their order is what is seen.
-    const sent = await page.request.post(`/api/forms/${slug}/submissions`, {
-      headers: { ...headers, 'x-forwarded-for': '198.51.131.1' },
-      data: { version: 1, key: randomUUID(), answers: { sheet } },
-    })
-    expect(sent.status()).toBe(201)
-  }
+  const slug = await receiveSheets(page, texts)
   await page.goto(`/manage/${slug}/correct`)
   return slug
 }

@@ -61,6 +61,29 @@ export const es = {
   eachWeek: 'Cada columna es una semana, desde el lunes.',
   eachMonth: (year: string | undefined) =>
     year ? `Cada columna es un mes de ${year}.` : 'Cada columna es un mes.',
+  /** Of a questionnaire. */
+  quiz: {
+    title: 'Las notas',
+    scores: 'Reparto de las notas',
+    score: 'Nota',
+    /** After the average one. */
+    of: (most: string) => `de ${most}, de media`,
+    ofShare: 'de los puntos, de media',
+    lowest: 'Más baja',
+    highest: 'Más alta',
+    /** With one of the columns, as an example. */
+    eachColumn: (from: string, to: string) =>
+      `Debajo de cada columna, la nota en la que empieza: en la de ${from} están de ${from} a ${to}.`,
+    hits: 'Aciertos de cada pregunta',
+    onlyCorrected: 'De las que corrige una persona, sólo cuentan las que ya están corregidas.',
+    question: 'Pregunta',
+    verdicts: { right: 'Acertada', partly: 'En parte', wrong: 'No acertada', blank: 'Sin responder' },
+    right: 'Correcta',
+    rightIs: (name: string) => `Correcta: ${name}`,
+    /** «Vale de 4,1 a 4,3.» */
+    range: (range: string) => `Vale ${range}.`,
+    order: (order: string) => `El orden correcto es ${order}.`,
+  },
   untold: {
     few: 'menos de 3',
     kept: 'no se dice',

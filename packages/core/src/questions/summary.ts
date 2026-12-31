@@ -168,7 +168,7 @@ export function summarizeRows(
 const mostTones = 8
 
 /** With as many decimals as they have, and no more: 0.1 + 0.2 is 0.3. */
-const tidy = (value: number) => Number(value.toFixed(6))
+export const tidy = (value: number) => Number(value.toFixed(6))
 const mostGroups = 12
 /** An enormous one is written as `1.7e+308`, and has none. */
 const decimalsOf = (value: number) => /\.(\d+)$/.exec(`${tidy(value)}`)?.[1]?.length ?? 0
@@ -199,8 +199,7 @@ function groupNumbers(values: number[], min: number, max: number) {
   let step = smallest
   if (max - min === Infinity) return [{ from: min, to: max, count: values.length }]
   if ((max - min) / step >= mostGroups) {
-    const power = 10 ** Math.floor(Math.log10((max - min) / mostGroups))
-    step = [1, 2, 5, 10, 20].map((times) => times * power).find((each) => fits(each, min, max))!
+    step = stepsFrom(max - min).find((each) => fitsIn(each, min, max))!
   }
   const first = Math.floor(tidy(min / step))
   const total = Math.floor(tidy(max / step)) - first + 1
@@ -211,7 +210,12 @@ function groupNumbers(values: number[], min: number, max: number) {
     count: counts.get(index) ?? 0,
   }))
 }
-const fits = (step: number, min: number, max: number) =>
+/** The ones that people would do, to put together what there is in a distance. */
+export const stepsFrom = (distance: number) => {
+  const power = 10 ** Math.floor(Math.log10(distance / mostGroups))
+  return [1, 2, 5, 10, 20].map((times) => times * power)
+}
+export const fitsIn = (step: number, min: number, max: number) =>
   Math.floor(tidy(max / step)) - Math.floor(tidy(min / step)) < mostGroups
 
 const aDay = 86_400_000
@@ -268,7 +272,7 @@ export function summarizeDays(given: string[]): SummaryOf<'days'> {
 
 export const sum = (values: number[]): number => values.reduce((total, value) => total + value, 0)
 
-function countOf<Value>(values: Value[]): Map<Value, number> {
+export function countOf<Value>(values: Value[]): Map<Value, number> {
   const counts = new Map<Value, number>()
   for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
   return counts

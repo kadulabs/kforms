@@ -152,6 +152,16 @@ export {
 } from './translations.ts'
 export { type Direction, directionsOf, type Marked, markedFor, type Stop, stopAfter } from './paper.ts'
 export { primaryOf, type WordLanguage, wordLanguageOf, wordLanguages, wordsOf } from './words/index.ts'
+export {
+  commonest,
+  countHits,
+  Hits,
+  hitsOf,
+  SaidAnswers,
+  saidIn,
+  ScoreSummary,
+  summarizeScores,
+} from './summarize-quiz.ts'
 export { type Gathered, gatherAnswers, summaryOf, writtenIn } from './summarize.ts'
 export { Summary } from './questions/summary.ts'
 export {
