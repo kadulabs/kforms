@@ -13,5 +13,5 @@ export const FormList = Type.Object({ forms: Type.Array(FormSummary) })
 export type FormList = Static<typeof FormList>
 
 /** A form to answer it. */
-export const PublishedForm = Type.Object({ slug: Type.String(), form: Form })
+export const PublishedForm = Type.Object({ slug: Type.String(), version: Type.Integer(), form: Form })
 export type PublishedForm = Static<typeof PublishedForm>

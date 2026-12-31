@@ -8,11 +8,13 @@ catalog:
   '@fastify/type-provider-typebox': 6.3.1
   '@playwright/test': 1.66.1
   '@types/node': 26.6.12
+  '@types/pg': 8.23.1
   '@types/react': 19.3.4
   '@types/react-dom': 19.3.0
   '@vitejs/plugin-react': 6.4.0
   fastify: 5.12.10
   oxlint: 1.100.0
+  pg: 8.23.1
   prettier: 3.10.3
   react: 19.3.1
   react-dom: 19.3.1

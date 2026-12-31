@@ -2,8 +2,11 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test } from 'vitest'
+import { openDatabase } from '../src/database.ts'
 import { buildApp } from '../src/http/app.ts'
 
+// Nothing listens there. What needs the database is in the other tests.
+const database = openDatabase('postgres://127.0.0.1:1/none', () => undefined)
 let log: string
 let app: ReturnType<typeof buildApp>
 
@@ -16,7 +19,7 @@ function start() {
   return buildApp({
     institution: 'Universidad de Ejemplo',
     web,
-    forms: new Map(),
+    database,
     log: { write: (line) => void (log += line) },
   })
 }
@@ -32,8 +35,8 @@ test('anybody can know the name of the university', async () => {
   expect(response.json()).toEqual({ institution: 'Universidad de Ejemplo' })
 })
 
-test('it says that it works', async () => {
-  expect((await app.inject('/healthz')).statusCode).toBe(200)
+test('without its database, it says that it does not work', async () => {
+  expect((await app.inject('/healthz')).statusCode).toBe(500)
 })
 
 test.each(['/api/does-not-exist', '/api', '/api/'])('%s is a 404 in JSON', async (url) => {
