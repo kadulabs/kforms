@@ -45,11 +45,12 @@ export function choiceLine({ option: id, text }: Choice, options: Option[]): str
   return text === undefined ? label : `${label}: ${text}`
 }
 
-export function reviewOptions(options: Option[]): Mistake[] {
-  if (options.length === 0) return [{ path: 'options', code: 'no-options' }]
+/** `list` is the property that has them. */
+export function reviewOptions(options: Option[], list = 'options'): Mistake[] {
+  if (options.length === 0) return [{ path: list, code: 'no-options' }]
   const labels = options.map(({ label }) => cleanText(label).toLowerCase())
   return labels.flatMap((label, index): Mistake[] => {
-    const path = `options[${index}].label`
+    const path = `${list}[${index}].label`
     if (label === '') return [{ path, code: 'no-text' }]
     return labels.indexOf(label) < index ? [{ path, code: 'repeated-label' }] : []
   })

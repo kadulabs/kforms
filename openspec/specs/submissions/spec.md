@@ -153,3 +153,13 @@ Las valoraciones y las recomendaciones se deben (MUST) poder ordenar y descargar
 - **GIVEN** una valoración de cinco niveles en la que el 5 es «Muy buena»
 - **WHEN** abre una respuesta en la que se marcó el 4
 - **THEN** ve «4 de 5», y que 5 es «Muy buena»
+
+### Requirement: Una columna por cada fila
+
+En la tabla y en las descargas, cada fila de una escala debe (MUST) ser una columna, que se puede ordenar como las demás.
+
+#### Scenario: Se quitó una fila
+
+- **GIVEN** una fila que estaba en la primera versión y ya no está en la segunda
+- **WHEN** alguien abre la tabla
+- **THEN** su columna sigue ahí, después de las que hay ahora, con lo que se respondió

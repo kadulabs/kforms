@@ -1,0 +1,134 @@
+/* Some options, to put them in order. After the sheet of the questions. */
+
+/* Whether it is already in order, and the other thing that can be done. */
+.rank__state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  align-items: center;
+  min-block-size: 1.75rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.rank__state .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-inline-end: 0.25rem;
+  vertical-align: -0.1875rem;
+  color: var(--ok);
+}
+
+.rank {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+}
+.rank__item,
+.rank__gap {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-block-size: calc(var(--control) + 0.25rem);
+  padding-inline: 0.125rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.rank__item:hover {
+  border-color: var(--field-line);
+}
+
+/* From here it is dragged. With a finger, the rest of the line still moves the page. */
+.rank__grip {
+  display: grid;
+  flex: none;
+  align-self: stretch;
+  place-items: center;
+  inline-size: 1.5rem;
+  margin-inline-end: -0.25rem;
+  color: var(--text-soft);
+  cursor: grab;
+  touch-action: none;
+}
+.rank__name {
+  flex: 1;
+  min-inline-size: 0;
+  padding-block: 0.1875rem;
+  line-height: 1.3;
+}
+.rank__buttons {
+  display: flex;
+  flex: none;
+}
+
+/* Its place. Before it is in order it has none, and there is only the room for it. */
+.rank__place {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.rank--unsorted .rank__place {
+  border: 1px dashed var(--field-line);
+  background: none;
+}
+
+/* The one that is being dragged goes over the others. `--rank-at` is where it is. It already has its new number, and where it will be left is seen under it. */
+.rank__item--dragged {
+  position: absolute;
+  inset-block-start: var(--rank-at);
+  inset-inline: 0.625rem -0.625rem;
+  z-index: 2;
+  border-color: var(--accent-line);
+  box-shadow:
+    0 0 0 1px var(--accent-line),
+    0 6px 18px rgb(0 0 0 / 22%);
+  cursor: grabbing;
+}
+.rank__item--dragged .rank__grip {
+  color: var(--accent-text);
+  cursor: grabbing;
+}
+.rank__gap {
+  border: 2px dashed var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.question--error .rank--unsorted :is(.rank__item, .rank__place) {
+  border-color: var(--danger);
+}
+
+@media (pointer: coarse) {
+  /* `--scale` is how bigger the letter is, when somebody has asked for it. What is pressed was already big. */
+  .rank__grip {
+    inline-size: calc(2rem / var(--scale, 1));
+  }
+  .rank__buttons .icon-button {
+    inline-size: calc(2.5rem / var(--scale, 1));
+    block-size: var(--control);
+  }
+  .rank__state .link-button {
+    min-block-size: var(--control);
+  }
+}
+/* With a big letter in a phone, the buttons go under the name. */
+@container (max-width: 17rem) {
+  .rank__item {
+    flex-wrap: wrap;
+  }
+  .rank__name {
+    flex-basis: 50%;
+  }
+  .rank__buttons {
+    flex: 1 0 100%;
+    justify-content: end;
+  }
+}

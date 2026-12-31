@@ -6,5 +6,6 @@ export const ids = {
   properties: 'properties',
   /** The one that is written first. */
   firstProperty: 'property-first',
+  row: (row: string) => `edited-row-${row}`,
   option: (option: string) => `edited-option-${option}`,
 }

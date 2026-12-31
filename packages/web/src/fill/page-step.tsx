@@ -46,8 +46,7 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
   const problems = new Map(
     checkPage(page, toValues(form, written)).problems.map((problem) => [problem.question!, problem]),
   )
-  const isSaid = (id: string, problem: AnswerProblem) =>
-    attempts > 0 || (left.has(id) && problem.code !== 'missing')
+  const isSaid = (id: string, problem: AnswerProblem) => attempts > 0 || (left.has(id) && isWrong(problem))
   const problemOf = ({ id }: Question) => {
     const problem = problems.get(id)
     return problem && isSaid(id, problem) ? problem : undefined
@@ -91,7 +90,10 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
   /** What is read before the first block. */
   const aboveIt = [...(step === 1 ? [form.title, form.description] : []), page.title, page.description]
   const questions = page.blocks.flatMap((block) => block.questions)
-  const toAnnounce = questions.find(({ id }) => id === lastLeft && problems.get(id)?.code !== 'missing')
+  const toAnnounce = questions.find(({ id }) => {
+    const problem = problems.get(id)
+    return id === lastLeft && problem && isWrong(problem)
+  })
   const announced = toAnnounce && problemOf(toAnnounce)
   const toCorrect = attempts > 0 ? questions.filter(({ id }) => problems.has(id)) : []
   return (
@@ -177,6 +179,9 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
   )
 }
 
+/** And not only missing: that can still be answered. */
+const isWrong = ({ code }: AnswerProblem) => code !== 'missing' && code !== 'missing-rows'
+
 /** Its title, and at its side the button to listen to it, if there is one. */
 function BlockHead({ block: { id, title }, children }: { block: Block; children: ReactNode }) {
   const heading = title && (
@@ -195,7 +200,9 @@ function BlockHead({ block: { id, title }, children }: { block: Block; children:
 
 function focusField(question: Question) {
   const field = document.getElementById(fieldId(question))
-  // It can be the one of «other», that is under the options.
-  const wrong = field?.closest('.question')?.querySelector<HTMLElement>('[aria-invalid]')
+  // It can be the one of «other», that is under the options, or a row that has no answer.
+  const wrong = field
+    ?.closest('.question')
+    ?.querySelector<HTMLElement>(':is(input, select, textarea)[aria-invalid], [aria-invalid] input')
   ;(wrong ?? field)?.focus()
 }

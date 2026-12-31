@@ -1,28 +1,5 @@
 /* To create a form and to change it. */
 
-/* A button with only a drawing. Its name is in `aria-label`, and in `title` for who uses a mouse. */
-.icon-button {
-  display: grid;
-  flex: none;
-  place-items: center;
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-.icon-button:hover {
-  background: var(--hover);
-}
-.icon-button[aria-disabled] {
-  background: none;
-  opacity: 0.4;
-  cursor: default;
-}
-
 /* The end of the bar of the form: whether it is saved, to undo and to publish. Its text grows to the left, so the buttons do not move. */
 .form-bar__end {
   display: flex;
@@ -630,6 +607,21 @@
 }
 .choice .input:focus-visible {
   z-index: 1;
+}
+/* Without a description it is a whole field. A row can take several lines. */
+.choice:not(:has(.choice__more)) .input:first-child {
+  border-radius: var(--radius);
+  font-weight: var(--weight-normal);
+}
+.choice textarea.input {
+  field-sizing: content;
+  resize: none;
+}
+.choice:has(textarea) {
+  align-items: start;
+}
+.choice:has(textarea) .icon-button {
+  block-size: var(--control);
 }
 .choice .choice__more {
   grid-column: 1;

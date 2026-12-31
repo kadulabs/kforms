@@ -42,6 +42,18 @@ export const messages = {
     end: (level: number, meaning: string) => `${level} es «${meaning}»`,
     ends: (low: [number, string], high: [number, string]) =>
       `${low[0]} es «${low[1]}» y ${high[0]}, «${high[1]}»`,
+    /** To put in order. */
+    ranking: {
+      unsorted: 'Sin ordenar todavía',
+      accept: 'Me vale este orden',
+      sorted: 'Ordenada',
+      undo: 'Quitar el orden',
+      noPlace: 'Sin puesto',
+      up: 'Subir',
+      down: 'Bajar',
+      placed: (option: string, place: number, total: number) =>
+        `«${option}», en el puesto ${place} de ${total}`,
+    },
     yes: 'Sí',
     no: 'No',
     left: (left: number, limit: number) =>
@@ -108,6 +120,9 @@ export const messages = {
       required: 'Obligatoria',
       one: 'Opciones',
       several: 'Se pueden elegir varias',
+      rows: 'Filas',
+      inEachRow: 'Opciones para cada fila',
+      toOrder: 'Para poner en orden',
       levels: (first: number, last: number) => `Del ${first} al ${last}`,
     },
   },
@@ -486,12 +501,20 @@ export const messages = {
       ofPage: { title: 'Le falta el título', empty: 'No tiene ninguna pregunta' },
       ofQuestion: {
         'no-text': 'Le falta el texto',
-        'no-options': 'No tiene opciones',
         'greater-than': 'El mínimo es mayor que el máximo',
         'more-than-options': 'Pide marcar más opciones de las que tiene',
         dates: 'La primera fecha es posterior a la última',
-        option: 'Una de sus opciones no tiene texto',
+        'too-many-options': 'Tiene más de siete opciones, y no caben',
+      },
+      ofOptions: {
+        none: 'No tiene opciones',
+        blank: 'Una de sus opciones no tiene texto',
         repeated: (option: string) => `La opción «${option}» está repetida`,
+      },
+      ofRows: {
+        none: 'No tiene filas',
+        blank: 'Una de sus filas no tiene texto',
+        repeated: (row: string) => `La fila «${row}» está repetida`,
       },
     },
     changes: {
@@ -736,6 +759,7 @@ export const messages = {
       block: 'Bloque sin título',
       question: 'Pregunta sin texto',
       option: 'Opción sin texto',
+      row: 'Fila sin texto',
     },
     bar: {
       what: (name: string) => `Qué hacer con «${name}»`,
@@ -770,6 +794,12 @@ export const messages = {
         title: 'Pregunta de valoración',
       },
       nps: { name: 'Recomendación', hint: 'Del 0 al 10', title: 'Pregunta de recomendación' },
+      matrix: {
+        name: 'Escala por filas',
+        hint: 'Varias frases, las mismas opciones',
+        title: 'Pregunta de escala por filas',
+      },
+      ranking: { name: 'Ordenar', hint: 'Una lista, por preferencia', title: 'Pregunta de ordenar' },
     },
     properties: {
       back: 'Volver al formulario',
@@ -826,12 +856,24 @@ export const messages = {
         atLeast: 'Como mínimo',
         atMost: 'Como máximo',
         choicesHelp: 'Cuántas se pueden marcar. Vacíos, las que se quiera.',
-        options: 'Opciones',
+        options: {
+          id: 'options',
+          title: 'Opciones',
+          one: (number: number) => `Opción ${number}`,
+          add: 'Añadir opción',
+        },
+        rows: {
+          id: 'rows',
+          title: 'Filas',
+          one: (number: number) => `Fila ${number}`,
+          add: 'Añadir fila',
+        },
+        columnsHelp: (most: number) => `Caben ${most} como máximo. Son las mismas en todas las filas.`,
+        rankingHelp: 'Salen en este orden hasta que cada persona las ordena.',
+        rankingShuffledHelp: 'Cada persona las encuentra en un orden distinto, y las ordena.',
         optionsHelp: 'Pega una lista para añadir varias a la vez.',
-        option: (number: number) => `Opción ${number}`,
         optionDescription: (number: number) => `Descripción de la opción ${number}`,
         optionDescriptionHint: 'Descripción, si hace falta',
-        addOption: 'Añadir opción',
         atTheEnd: {
           other: 'Otro',
           all: 'Todas las anteriores',

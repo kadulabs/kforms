@@ -74,6 +74,24 @@ const drawings = {
       <circle className="icon__fill" cx="12" cy="7" r="2.25" />
     </>
   ),
+  matrix: (
+    <>
+      <path d="M3.5 5h4M3.5 10h4M3.5 15h4" />
+      <circle className="icon__fill" cx="11.25" cy="5" r="1.75" />
+      <circle className="icon__fill" cx="16" cy="10" r="1.75" />
+      <circle className="icon__fill" cx="11.25" cy="15" r="1.75" />
+      <circle cx="16" cy="5" r="1.25" />
+      <circle cx="11.25" cy="10" r="1.25" />
+      <circle cx="16" cy="15" r="1.25" />
+    </>
+  ),
+  ranking: 'M5.5 4v12M3 6.5 5.5 4 8 6.5M3 13.5 5.5 16 8 13.5M11 5h6M11 10h4.5M11 15h3',
+  grip: [5.5, 10, 14.5].map((y) => (
+    <g key={y}>
+      <circle className="icon__fill" cx="7.5" cy={y} r="1.25" />
+      <circle className="icon__fill" cx="12.5" cy={y} r="1.25" />
+    </g>
+  )),
   draft: <circle cx="10" cy="10" r="6.5" strokeDasharray="3 2.84" />,
   'form-open': (
     <>

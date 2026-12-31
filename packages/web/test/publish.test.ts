@@ -58,6 +58,23 @@ describe('what there is to correct, and where', () => {
       'La opción «Norte» está repetida',
       'edited-option-b',
     ],
+    ['matrix', { rows: [], options: [{ id: 'a', label: 'Sí' }] }, 'No tiene filas', undefined],
+    ['matrix', { rows: [{ id: 'a', label: 'El aula' }], options: [] }, 'No tiene opciones', undefined],
+    [
+      'matrix',
+      { rows: [{ id: 'a', label: '' }], options: [{ id: 'a', label: 'Sí' }] },
+      'Una de sus filas no tiene texto',
+      'edited-row-a',
+    ],
+    [
+      'matrix',
+      {
+        rows: [{ id: 'a', label: 'El aula' }],
+        options: Array.from({ length: 8 }, (_, id) => ({ id: `${id}`, label: `${id}` })),
+      },
+      'Tiene más de siete opciones, y no caben',
+      undefined,
+    ],
     [
       'choices',
       { options: [{ id: 'a', label: 'Norte' }], minChoices: 2 },

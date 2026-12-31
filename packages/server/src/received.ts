@@ -1,13 +1,6 @@
 import { byChange, byDate, byNumber, byPersonEmail, byPersonName } from '@kforms/api'
-import { type AnswerKind, type Answers, answerLines, type Form, kindOf, questionsOf } from '@kforms/core'
+import { type Answers, cellsOf, type Column, columnsOf, type Form, questionsOf } from '@kforms/core'
 import type { Database } from './database.ts'
-
-/** A question, in any of the versions of the form. */
-export interface Column {
-  id: string
-  label: string
-  kind: AnswerKind
-}
 
 export interface Received {
   number: string
@@ -28,6 +21,7 @@ export interface Received {
 export interface Table {
   /** The definition of each version, from the last one to the first one. */
   versions: Map<number, Form>
+  /** Of all the versions of the form. */
   columns: Column[]
   hasChanges: boolean
   /** It is known who has sent some of them. */
@@ -37,7 +31,7 @@ export interface Table {
 }
 
 export interface Order {
-  /** One of the five that are always there, such as `byDate`, or the identifier of a question. */
+  /** One of the five that are always there, such as `byDate`, or the identifier of a column. */
   by: string
   isDescending: boolean
 }
@@ -58,17 +52,17 @@ export async function readTable(database: Database, formId: string): Promise<Tab
     [formId],
   )
   const forms = new Map(versions.rows.map(({ number, form }) => [number, form]))
-  const columns = columnsOf([...forms.values()])
-  const questions = new Map(
-    [...forms].map(([version, { pages }]) => [version, new Map(questionsOf(pages).map((q) => [q.id, q]))]),
-  )
+  const columns = columnsOfAll([...forms.values()])
+  const questions = new Map([...forms].map(([version, { pages }]) => [version, questionsOf(pages)]))
   const submissions = rows.map(({ person, ...row }) => {
-    const answered = questions.get(row.version)!
-    const texts = columns.map(({ id }) => {
-      const [question, answer] = [answered.get(id), row.answers[id]]
-      return question && answer !== undefined ? answerLines(question, answer).join(', ') : ''
-    })
-    return { ...row, ...(person && { person }), texts }
+    const cells = new Map(
+      questions.get(row.version)!.flatMap((question) => {
+        const answer = row.answers[question.id]
+        const texts = answer === undefined ? [] : cellsOf(question, answer)
+        return columnsOf(question).map(({ id }, index) => [id, texts[index] ?? ''] as const)
+      }),
+    )
+    return { ...row, ...(person && { person }), texts: columns.map(({ id }) => cells.get(id) ?? '') }
   })
   return {
     versions: forms,
@@ -80,15 +74,13 @@ export async function readTable(database: Database, formId: string): Promise<Tab
 }
 
 /** First the questions of the last version, as they are there. Then the ones that are no longer in it. */
-function columnsOf(forms: Form[]): Column[] {
+function columnsOfAll(forms: Form[]): Column[] {
   const columns = new Map<string, Column>()
-  for (const question of forms.flatMap(({ pages }) => questionsOf(pages))) {
-    const { id, label } = question
-    const kind = kindOf(question)
-    const column = columns.get(id)
-    if (!column) columns.set(id, { id, label, kind })
+  for (const found of forms.flatMap(({ pages }) => questionsOf(pages)).flatMap(columnsOf)) {
+    const column = columns.get(found.id)
+    if (!column) columns.set(found.id, { ...found })
     // It has been of two types: what both have is a text.
-    else if (column.kind !== kind) column.kind = 'text'
+    else if (column.kind !== found.kind) column.kind = 'text'
   }
   return [...columns.values()]
 }

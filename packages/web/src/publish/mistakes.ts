@@ -48,18 +48,24 @@ const whereIs = ({ pages }: Form, page: Page) =>
   page.title.trim() ? text.page(page.title.trim()) : text.pageNumber(pages.indexOf(page) + 1)
 
 function ofQuestion({ code }: Mistake, question: Question, page: Page, rest: string): ToCorrect {
-  const [, o] = /^options\[(\d+)\]/.exec(rest) ?? []
-  const option = o !== undefined && 'options' in question ? question.options[Number(o)] : undefined
-  const field = option ? ids.option(option.id) : fields[rest]
-  const label = option?.label.trim() ?? ''
+  const [, list, index] = /^(options|rows)\[(\d+)\]/.exec(rest) ?? []
+  const isRow = list === 'rows'
+  const items = isRow
+    ? 'rows' in question && question.rows
+    : list === 'options' && 'options' in question && question.options
+  const item = items ? items[Number(index)] : undefined
+  const field = item ? (isRow ? ids.row : ids.option)(item.id) : fields[rest]
+  const words = isRow || rest === 'rows' ? text.ofRows : text.ofOptions
   const what =
     code === 'greater-than' && question.type === 'date'
       ? text.ofQuestion.dates
-      : code === 'no-text' && option
-        ? text.ofQuestion.option
-        : code === 'repeated-label'
-          ? text.ofQuestion.repeated(label)
-          : text.ofQuestion[code as 'no-text' | 'no-options' | 'greater-than' | 'more-than-options']
+      : code === 'no-options'
+        ? words.none
+        : code === 'no-text' && item
+          ? words.blank
+          : code === 'repeated-label'
+            ? words.repeated(item?.label.trim() ?? '')
+            : text.ofQuestion[code as keyof typeof text.ofQuestion]
   const name = nameOf({ kind: 'question', part: question })
   return {
     what,

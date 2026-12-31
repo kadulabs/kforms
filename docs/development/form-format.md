@@ -88,7 +88,7 @@ Todas tienen estas propiedades:
 | `message` | Lo que se dice cuando la respuesta se pasa de un límite, en lugar del texto habitual |
 | `fixed` | Con `true`, se queda en su sitio aunque su bloque tenga `shuffle` |
 
-Y cada tipo añade las suyas, que se pueden omitir, salvo `options`:
+Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
 
 | `type` | Qué se responde | Propiedades | La respuesta que se guarda |
 |---|---|---|---|
@@ -101,17 +101,23 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options`:
 | `yes-no` | Sí o no | | `true` |
 | `rating` | Un nivel, del 1 al que se diga | `levels`, `symbol`, `lowLabel`, `highLabel` | `4` |
 | `nps` | Un número del 0 al 10: si se recomendaría | `lowLabel`, `highLabel` | `9` |
+| `matrix` | Una opción en cada fila, con las mismas opciones en todas | `rows`, `options` | `{ "sound": "good" }` |
+| `ranking` | Todas las opciones, en orden | `options`, `shuffleOptions` | `["evening", "morning"]` |
 
 Un texto sin `maxLength` admite 10 000 caracteres.
 
 En `rating`, `levels` va de 2 a 10, y son 5 si no se dice. `symbol` puede ser `star`, `heart` o `number`. `lowLabel` y `highLabel` dicen qué significan el primero y el
 último.
 
-**Las opciones** tienen `id`, `label` y, si hace falta, `description`. Con `asksWhich`, quien la elige tiene que escribir cuál, y la respuesta
+**Las opciones** tienen `id`, `label` y, si hace falta, `description`. En `choice` y `choices` pueden tener dos propiedades más. Con `asksWhich`, quien la elige tiene que escribir cuál, y la respuesta
 lleva ese texto: `{ "option": "other", "text": "Un trípode" }`. Con `above` a `none` es «Ninguna de las anteriores», y a `all`, «Todas las anteriores»: en `choices` no se
 puede marcar con otra.
 
 Con `shuffleOptions`, cada persona ve las opciones en un orden distinto. Las que llevan `asksWhich` o `above` no se mueven de su sitio.
+
+En `matrix`, `rows` y `options` sólo tienen `id` y `label`, y las opciones son 7 como máximo. La respuesta lleva, por cada fila, la opción elegida, con los
+identificadores de las dos. Con `required` hacen falta todas las filas; sin él, puede haber filas sin responder. En `ranking`, la respuesta lleva todos los
+identificadores, del primero al último.
 
 ## Qué se comprueba
 

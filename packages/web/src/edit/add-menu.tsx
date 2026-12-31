@@ -8,7 +8,7 @@ const text = messages.edit
 const groups: QuestionTypeName[][] = [
   ['text', 'number', 'date', 'email'],
   ['choice', 'choices', 'yes-no'],
-  ['rating', 'nps'],
+  ['rating', 'nps', 'matrix', 'ranking'],
 ]
 
 export function QuestionTypes({ onChoose }: { onChoose: (type: QuestionTypeName) => void }) {

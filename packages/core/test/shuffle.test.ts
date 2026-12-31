@@ -64,6 +64,13 @@ test('the options of a question, but the ones that go at the end', () => {
     { id: 'which', type: 'choices', label: 'Cuáles', options, shuffleOptions: true },
     { id: 'days', type: 'choice', label: 'Qué día', options, dropdown: true, shuffleOptions: true },
     { id: 'plain', type: 'choice', label: 'Cuál', options },
+    {
+      id: 'order',
+      type: 'ranking',
+      label: 'En qué orden',
+      options: options.slice(0, 2),
+      shuffleOptions: true,
+    },
   ]
   expect(readForm(many)).toEqual({ form: many })
   expect(isShuffled(many)).toBe(true)
@@ -79,6 +86,7 @@ test('the options of a question, but the ones that go at the end', () => {
     expect(plain).toBe(written)
   }
   expect(new Set(seeds.map((seed) => optionsWith(seed)[0])).size).toBe(24)
+  expect(new Set(seeds.map((seed) => optionsWith(seed)[3])).size).toBe(2)
   // Each question has its own order.
   expect(seeds.some((seed) => new Set(optionsWith(seed)).size === 3)).toBe(true)
 })

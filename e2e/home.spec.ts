@@ -13,6 +13,7 @@ test('the list leads to each form', async ({ page }) => {
   // There can be others, of the test that publishes one.
   await expect(page.getByRole('listitem').getByRole('link')).toContainText([
     'Encuesta sobre el comedor',
+    'Encuesta sobre las prácticas de laboratorio',
     'Inscripción en la carrera popular',
     'Préstamo de material audiovisual',
   ])

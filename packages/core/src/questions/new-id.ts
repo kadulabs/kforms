@@ -5,7 +5,7 @@ const alphabet = '0123456789bcdfghjklmnpqrstvwxyz'
  * Such as `q-x7k2m9pt`. At random, and not one after another: the number of something that was removed would be used again,
  * and its answers would be of another question.
  */
-export function newId(kind: 'p' | 'b' | 'q' | 'o'): string {
+export function newId(kind: 'p' | 'b' | 'q' | 'o' | 'r'): string {
   const signs = Array.from({ length: 8 }, () => alphabet[Math.floor(Math.random() * alphabet.length)])
   return `${kind}-${signs.join('')}`
 }

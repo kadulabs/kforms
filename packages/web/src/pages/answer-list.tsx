@@ -1,5 +1,6 @@
 import {
   type Answers,
+  type Answer,
   answerLines,
   type Form,
   type Page,
@@ -8,6 +9,7 @@ import {
   scaleOf,
 } from '@kforms/core'
 import { endsText } from '../fill/ends.ts'
+import { chosenIn, type Matrix } from '../fill/written.ts'
 import { messages } from '../messages.ts'
 
 /** All the answers of a form, with a block for each page. */
@@ -41,6 +43,10 @@ export function AnswerList({ page, answers }: { page: Page; answers: Answers }) 
             <dt>{question.label}</dt>
             {answer === undefined ? (
               <dd className="answer__none">{messages.unanswered}</dd>
+            ) : question.type === 'matrix' ? (
+              <dd>
+                <RowList question={question} answer={answer} />
+              </dd>
             ) : (
               <>
                 {answerLines(question, answer).map((line) => (
@@ -49,6 +55,24 @@ export function AnswerList({ page, answers }: { page: Page; answers: Answers }) 
                 <Ends question={question} />
               </>
             )}
+          </div>
+        )
+      })}
+    </dl>
+  )
+}
+
+/** Its rows, each one with its option. */
+function RowList({ question, answer }: { question: Matrix; answer: Answer }) {
+  const chosen = new Map(Object.entries(chosenIn(question, answer)))
+  return (
+    <dl className="answer__rows">
+      {question.rows.map(({ id, label }) => {
+        const option = question.options.find((each) => each.id === chosen.get(id))
+        return (
+          <div key={id}>
+            <dt>{label}</dt>
+            {option ? <dd>{option.label}</dd> : <dd className="answer__none">{messages.unanswered}</dd>}
           </div>
         )
       })}

@@ -1,5 +1,5 @@
 import type { Question, QuestionTypeName } from '@kforms/core'
-import { longestText, type Scale, scaleOf } from '@kforms/core'
+import { longestText, mostColumns, newOption, newRow, type Scale, scaleOf } from '@kforms/core'
 import type { ReactNode } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
@@ -13,7 +13,8 @@ import {
   SelectProperty,
   TextProperty,
 } from './fields.tsx'
-import { OptionsProperty } from './options.tsx'
+import { ids } from './ids.ts'
+import { ListProperty, OptionsProperty } from './options.tsx'
 
 const text = messages.edit.properties.question
 
@@ -170,6 +171,41 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
     )
   },
   nps: ({ question, onChange }) => <Ends scale={scaleOf(question)!} onChange={onChange} />,
+  matrix: ({ question: { rows, options }, onChange }) => (
+    <>
+      <ListProperty
+        names={text.rows}
+        items={rows}
+        newItem={newRow}
+        fieldOf={ids.row}
+        areLong
+        onChange={(next, field) => onChange({ rows: next }, field)}
+      />
+      <ListProperty
+        names={text.options}
+        items={options}
+        newItem={newOption}
+        fieldOf={ids.option}
+        help={text.columnsHelp(mostColumns)}
+        most={mostColumns}
+        onChange={(next, field) => onChange({ options: next }, field)}
+      />
+    </>
+  ),
+  ranking: ({ question: { options, shuffleOptions }, onChange }) => (
+    <>
+      <ListProperty
+        names={text.options}
+        items={options}
+        newItem={newOption}
+        fieldOf={ids.option}
+        help={shuffleOptions ? text.rankingShuffledHelp : text.rankingHelp}
+        hasDescriptions
+        onChange={(next, field) => onChange({ options: next }, field)}
+      />
+      <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
+    </>
+  ),
 }
 
 interface EndsProps {

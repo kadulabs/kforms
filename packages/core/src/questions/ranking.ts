@@ -1,0 +1,28 @@
+import { Type } from 'typebox'
+import { newOption, reviewOptions } from './options.ts'
+import { defineType, Id, Label, questionSchema } from './type.ts'
+
+const Ranked = Type.Object(
+  { id: Id, label: Label, description: Type.Optional(Label) },
+  { additionalProperties: false },
+)
+
+/** Some options, to put them in order. */
+export const ranking = defineType({
+  schema: questionSchema('ranking', {
+    options: Type.Array(Ranked),
+    /** Each person begins with them in another order. */
+    shuffleOptions: Type.Optional(Type.Boolean()),
+  }),
+  start: () => ({ options: [newOption(), newOption(), newOption()] }),
+  review: ({ options }) => reviewOptions(options),
+  /** The identifiers of all of them, from the first one to the last one. */
+  read(value, { options }) {
+    if (!Array.isArray(value)) return { problem: { code: 'wrong-kind' } }
+    if (value.length === 0) return undefined
+    const isWhole = value.length === options.length && options.every(({ id }) => value.includes(id))
+    return isWhole ? { answer: value as string[] } : { problem: { code: 'wrong-kind' } }
+  },
+  lines: (answer, { options }) =>
+    answer.map((id, index) => `${index + 1}. ${options.find((option) => option.id === id)?.label ?? id}`),
+})

@@ -2,7 +2,9 @@ import { type AnswerProblem, lengthOf, type Option, problemText, type Question, 
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { Levels } from './levels.tsx'
-import { isClearable, type OptionSize, shapeOf } from './width.ts'
+import { Matrix } from './matrix.tsx'
+import { Ranking } from './ranking.tsx'
+import { isClearable, isGroup, type OptionSize, shapeOf } from './width.ts'
 
 const text = messages.fill
 
@@ -29,7 +31,7 @@ export function QuestionField(props: Props) {
   const id = fieldId(question)
   const { width, options, isHelpBeside } = shapeOf(question)
   const scale = scaleOf(question)
-  const hasOptions = options !== undefined || scale !== undefined || question.type === 'yes-no'
+  const hasOptions = isGroup(question)
   const describedBy =
     [question.help && `${id}-help`, problem && `${id}-error`].filter(Boolean).join(' ') || undefined
   const classes = [
@@ -89,6 +91,10 @@ export function QuestionField(props: Props) {
       <div className="question__field">
         {scale ? (
           <Levels scale={scale} id={id} value={value} onChange={onChange} />
+        ) : question.type === 'matrix' ? (
+          <Matrix question={question} id={id} value={value} problem={problem} onChange={onChange} />
+        ) : question.type === 'ranking' ? (
+          <Ranking question={question} id={id} value={value} onChange={onChange} />
         ) : hasOptions ? (
           <Options {...props} id={id} size={options} />
         ) : (

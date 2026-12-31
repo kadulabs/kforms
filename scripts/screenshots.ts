@@ -115,7 +115,7 @@ async function ofWhoManages(page: Page) {
 
   await page.goto('/manage')
   await page.getByText('Visita al jardín botánico').waitFor()
-  await take(page, 'my-forms', 340)
+  await take(page, 'my-forms', 352)
 
   await page.goto('/manage/material-audiovisual')
   await page.getByText('Lucía Marín').waitFor()
@@ -269,6 +269,30 @@ async function ofOwnSubmissions(page: Page) {
   await take(page, 'own-submissions', 344)
 }
 
+/** A scale by rows, and something to put in order. */
+async function ofMatrix(page: Page) {
+  await page.goto('/practicas-laboratorio')
+  const choose = (row: string, option: string) =>
+    page.getByRole('radiogroup', { name: row }).getByRole('radio', { name: option, exact: true }).check()
+  await choose('El guion', 'De acuerdo')
+  await choose('Hay material', 'Muy de acuerdo')
+  await choose('Da tiempo', 'En desacuerdo')
+  // In the order that each person sees at the beginning there is something of chance.
+  for (const [place, label] of [
+    'Más tiempo en el laboratorio',
+    'Grupos más pequeños',
+    'Material más nuevo',
+  ].entries()) {
+    const up = page.getByRole('button', { name: `Subir «${label}»` })
+    const position = async () =>
+      (await page.locator('.rank__name').allTextContents()).findIndex((name) => name === label)
+    while ((await position()) > place) await up.click()
+  }
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await takePart(page.locator('form section').nth(1), 'matrix')
+}
+
 async function ofWhoAnswers(page: Page, name: string, height: number) {
   await page.goto('/material-audiovisual')
   await page.getByLabel('Nombre y apellidos').fill('Lucía Marín')
@@ -336,6 +360,7 @@ try {
   await ofWhoAnswers(await open(1180), 'fill', 452)
   await ofWhoAnswers(await open(360, true), 'fill-phone', 672)
   await ofReadingAids(await open(360, true))
+  await ofMatrix(await open(1180))
   await ofWhoManages(await open(1180))
   await ofOwnSubmissions(await open(1180))
   await ofAnotherUniversity(await open(1180))

@@ -3,14 +3,28 @@ import { choice } from './choice.ts'
 import { choices } from './choices.ts'
 import { date } from './date.ts'
 import { email } from './email.ts'
+import { matrix } from './matrix.ts'
 import { number } from './number.ts'
+import { ranking } from './ranking.ts'
 import { nps, rating } from './rating.ts'
 import { text } from './text.ts'
 import type { QuestionType } from './type.ts'
 import { yesNo } from './yes-no.ts'
 
 /** The only list of the types of question. Its names are the ones that a form writes in `type`. */
-export const questionTypes = { text, number, date, email, choice, choices, 'yes-no': yesNo, rating, nps }
+export const questionTypes = {
+  text,
+  number,
+  date,
+  email,
+  choice,
+  choices,
+  'yes-no': yesNo,
+  rating,
+  nps,
+  matrix,
+  ranking,
+}
 
 type Types = typeof questionTypes
 export type QuestionTypeName = keyof Types

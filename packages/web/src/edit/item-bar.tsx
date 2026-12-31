@@ -1,7 +1,7 @@
 import type { Found } from '@kforms/core'
 import { messages } from '../messages.ts'
 import { useEditor } from './context.ts'
-import { IconButton } from './icon-button.tsx'
+import { IconButton } from '../pages/icon-button.tsx'
 import { ids } from './ids.ts'
 import { nameOf } from './names.ts'
 
