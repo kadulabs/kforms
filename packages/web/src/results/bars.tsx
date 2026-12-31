@@ -1,16 +1,30 @@
-import { formatYesNo, isUntold, type Option, type Question, type SafeSummary } from '@kforms/core'
+import {
+  formatNumber,
+  formatYesNo,
+  isUntold,
+  type Option,
+  type Question,
+  type SafeSummary,
+} from '@kforms/core'
 import { imageAddress } from '../fill/picture.tsx'
 import { OnlyFormulas } from '../pages/answer-parts.tsx'
 import { barLength, known, most } from './amounts.ts'
 import { Cell, ChartTable, Heading, Row, RowName } from './chart-table.tsx'
 import type { ChartProps } from './chart.tsx'
 import { useReader } from './reader.tsx'
+import { rightOptions, RightOne } from './right.tsx'
 
 /** With more, they go in columns, and all the width is for them. */
 export const manyOptions = 12
 
+interface BarsProps extends ChartProps<'options'> {
+  /** The ones that are right, if the question does not say it. */
+  right?: string[]
+}
+
 /** How many people have chosen each option. */
-export function Bars({ summary, question, answered, labelledBy }: ChartProps<'options'>) {
+export function Bars({ summary, question, answered, labelledBy, showsRight = false, right }: BarsProps) {
+  const isRight = new Set(right ?? (showsRight ? rightOptions(question) : []))
   const { text, amount, percentage } = useReader()
   const { options, isSeveral } = summary
   const isMany = options.length > manyOptions
@@ -33,7 +47,7 @@ export function Bars({ summary, question, answered, labelledBy }: ChartProps<'op
         {options.map((option) => (
           <Row key={option.id}>
             <RowName>
-              <OptionName option={option} question={question} />
+              <OptionName option={option} question={question} isRight={isRight.has(option.id)} />
               <svg className="bars__bar" aria-hidden="true">
                 {isUntold(option.count) ? (
                   <line className="bars__untold" x2="100%" y1="50%" y2="50%" />
@@ -66,18 +80,25 @@ export function Bars({ summary, question, answered, labelledBy }: ChartProps<'op
 interface OptionNameProps {
   option: Extract<SafeSummary, { kind: 'options' }>['options'][number]
   question: Question | undefined
+  isRight: boolean
 }
 
-function OptionName({ option, question }: OptionNameProps) {
+/** Nobody has written a yes, a no nor a number in the form: they are in the language of who reads them. */
+function labelOf({ id, label }: OptionNameProps['option'], question: Question | undefined, language: string) {
+  if (question?.type === 'yes-no') return formatYesNo(id === 'yes', language)
+  return question?.type === 'number' ? formatNumber(Number(label), language) : label
+}
+
+function OptionName({ option, question, isRight }: OptionNameProps) {
   const { text } = useReader()
-  // Nobody has written a yes nor a no in the form: they are in the language of who reads them.
-  const label = question?.type === 'yes-no' ? formatYesNo(option.id === 'yes', text.language) : option.label
+  const label = labelOf(option, question, text.language)
   const own: Option | undefined =
     question && 'options' in question ? question.options.find(({ id }) => id === option.id) : undefined
   const name = (
     <span>
       <OnlyFormulas text={label} marks={own?.format?.label} />
       <Gone {...option} />
+      {isRight && <RightOne />}
     </span>
   )
   if (!own?.image) return name

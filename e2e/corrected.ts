@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
-import { type Form, newForm } from '../packages/core/src/index.ts'
+import { type Answers, type Form, newForm } from '../packages/core/src/index.ts'
 import { aTitle, createForm, origin } from './new-form.ts'
 import { openAs } from './sign-in.ts'
 
@@ -50,23 +50,62 @@ const burns = (asksEmail: boolean): Form => ({
 export async function receive(page: Page, texts: string[], { asksEmail = false } = {}) {
   await openAs(page, 'ines', '/manage')
   const slug = await createForm(page, burns(asksEmail))
+  await publishAndSend(
+    page,
+    slug,
+    texts.map((burn) => ({ first: { option: burn.includes('agua') ? 'water' : 'cream' }, burn })),
+  )
+  await page.goto(`/manage/${slug}`)
+  return slug
+}
+
+export const sheetQuestion = '¿Qué documento explica los peligros?'
+
+/** A questionnaire with only one question, that is corrected by itself, and what is answered to it. */
+export async function receiveSheets(page: Page, texts: string[]) {
+  await openAs(page, 'ines', '/manage')
+  const slug = await createForm(page, {
+    ...newForm(aTitle()),
+    quiz: true,
+    pages: [
+      {
+        id: 'page',
+        title: 'Los productos',
+        blocks: [
+          {
+            id: 'block',
+            questions: [
+              { id: 'sheet', type: 'text', label: sheetQuestion, points: 2, answerKey: { right: ['Ficha'] } },
+            ],
+          },
+        ],
+      },
+    ],
+  })
+  await publishAndSend(
+    page,
+    slug,
+    texts.map((sheet) => ({ sheet })),
+  )
+  return slug
+}
+
+/** One after another: their order is what is seen. */
+async function publishAndSend(page: Page, slug: string, all: Answers[]) {
   const headers = origin(page)
   const published = await page.request.post(`/api/manage/forms/${slug}/versions`, {
     headers,
     data: { revision: 1 },
   })
   expect(published.status()).toBe(201)
-  for (const burn of texts) {
-    const first = { option: burn.includes('agua') ? 'water' : 'cream' }
-    // oxlint-disable-next-line no-await-in-loop -- One after another: their order is what is seen.
+  for (const answers of all) {
+    // oxlint-disable-next-line no-await-in-loop -- As it is said above.
     const sent = await page.request.post(`/api/forms/${slug}/submissions`, {
       headers: { ...headers, 'x-forwarded-for': '198.51.125.1' },
-      data: { version: 1, key: randomUUID(), answers: { first, burn } },
+      data: { version: 1, key: randomUUID(), answers },
     })
     expect(sent.status()).toBe(201)
   }
-  await page.goto(`/manage/${slug}`)
-  return slug
 }
 
 export const pointsOf = (page: Page, question: string) =>

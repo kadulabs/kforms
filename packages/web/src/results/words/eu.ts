@@ -62,6 +62,25 @@ export const eu: ResultWords = {
   eachWeek: 'Zutabe bakoitza aste bat da, astelehenetik hasita.',
   eachMonth: (year) =>
     year ? `Zutabe bakoitza hilabete bat da (${year}).` : 'Zutabe bakoitza hilabete bat da.',
+  quiz: {
+    title: 'Notak',
+    scores: 'Noten banaketa',
+    score: 'Nota',
+    of: (most) => `${most} puntutik, batez beste`,
+    ofShare: 'puntuetatik, batez beste',
+    lowest: 'Baxuena',
+    highest: 'Altuena',
+    eachColumn: (from, to) =>
+      `Zutabe bakoitzaren azpian, hasierako nota: ${from} zutabean ${from} eta ${to} artekoak daude.`,
+    hits: 'Galdera bakoitzeko erantzun zuzenak',
+    onlyCorrected: 'Pertsona batek zuzentzen dituenetan, zuzenduta daudenak bakarrik zenbatzen dira.',
+    question: 'Galdera',
+    verdicts: { right: 'Zuzena', partly: 'Zati batean zuzena', wrong: 'Okerra', blank: 'Erantzun gabe' },
+    right: 'Zuzena',
+    rightIs: (name) => `Zuzena: ${name}`,
+    range: (range) => `Onartua: ${range}.`,
+    order: (order) => `Ordena zuzena hau da: ${order}.`,
+  },
   untold: {
     few: '3 baino gutxiago',
     kept: 'ez da esaten',

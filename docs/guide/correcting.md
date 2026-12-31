@@ -17,6 +17,8 @@ En **Respuestas**, la tabla tiene dos columnas más: la **Nota**, y el **Estado*
 
 Si ninguna pregunta la corrige una persona, sólo sale la nota.
 
+Para saber cómo le ha ido a todo el grupo y qué preguntas ha fallado más gente, abre el [resumen](summary.md#en-un-cuestionario).
+
 ### Tapar las notas
 
 Si alguien puede ver tu pantalla, pulsa **Tapar las notas**, encima de la tabla. En lugar de cada nota salen tres puntos, y desaparecen los dibujos de las respuestas. Se quedan así en este navegador, para todos tus cuestionarios, hasta que pulses **Ver las notas**.

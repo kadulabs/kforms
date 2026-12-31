@@ -15,6 +15,8 @@ export interface ChartProps<Kind extends SafeSummary['kind']> {
   answered: number
   /** The identifier of its heading. */
   labelledBy: string
+  /** Of a questionnaire: which one is right is also said. */
+  showsRight?: boolean | undefined
 }
 
 export function Chart({ summary, ...own }: ChartProps<SafeSummary['kind']>): ReactNode {
@@ -43,15 +45,24 @@ interface TallyBoxProps extends Pick<ChartProps<'days'>, 'question' | 'labelledB
   /** How many have answered it. Nothing if nobody has. */
   count: string | undefined
   /** To know how much room it needs. */
-  summary: { kind: string; options?: unknown[] } | undefined
+  summary?: { kind: string; options?: unknown[] } | undefined
+  /** All the width is for it. */
+  isWide?: boolean
   children: ReactNode
 }
 
 /** A question, and what has been answered. Not a region: there would be too many, and two questions can have the same text. */
-export function TallyBox({ label, question, level, count, summary, labelledBy, children }: TallyBoxProps) {
+export function TallyBox({
+  label,
+  question,
+  level,
+  count,
+  summary,
+  isWide = summary?.kind === 'rows' || (summary?.options?.length ?? 0) > manyOptions,
+  labelledBy,
+  children,
+}: TallyBoxProps) {
   const Title = level === 3 ? 'h3' : 'h4'
-  const isWide =
-    summary?.kind === 'rows' || (summary?.kind === 'options' && summary.options!.length > manyOptions)
   return (
     <article className={isWide ? 'tally tally--wide' : 'tally'} aria-labelledby={labelledBy}>
       <div className="tally__head">

@@ -1,4 +1,4 @@
-import { Summary } from '@kforms/core'
+import { Hits, SaidAnswers, ScoreSummary, Summary } from '@kforms/core'
 import { Type, type Static } from 'typebox'
 import { WrittenForm } from './written-form.ts'
 
@@ -16,6 +16,7 @@ export const QuestionResults = Type.Object({
   ),
   answered: Type.Integer({ description: 'How many submissions have an answer to it' }),
   summary: Type.Optional(Summary),
+  said: Type.Optional(SaidAnswers),
   written: Type.Optional(
     Type.Object(
       { total: Type.Integer(), latest: Type.Array(Written) },
@@ -24,6 +25,15 @@ export const QuestionResults = Type.Object({
   ),
 })
 export type QuestionResults = Static<typeof QuestionResults>
+
+/** Of the ones that are of a questionnaire. */
+export const QuizResults = Type.Object({
+  scores: Type.Optional(ScoreSummary),
+  complete: Type.Integer({ description: 'How many scores have nothing to be corrected' }),
+  pending: Type.Integer({ description: 'How many have something, and do not count yet' }),
+  hits: Type.Array(Hits),
+})
+export type QuizResults = Static<typeof QuizResults>
 
 /** What all the submissions of a form say together. */
 export const Results = Type.Object({
@@ -34,6 +44,7 @@ export const Results = Type.Object({
     Type.Number({ description: 'How long half of the people take, or less. Not with only one' }),
   ),
   form: Type.Optional(WrittenForm),
+  quiz: Type.Optional(QuizResults),
   questions: Type.Array(QuestionResults, {
     description: 'The ones of the last version, and then the ones that are gone, if somebody answered them',
   }),

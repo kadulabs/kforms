@@ -1,5 +1,5 @@
 import type { PublicResultsState, QuestionResults, Results } from '@kforms/api'
-import { enoughToPublish, type Page, type Question, questionsOf } from '@kforms/core'
+import { enoughToPublish, type Page, type Question, questionsOf, scoredIn } from '@kforms/core'
 import { Link, useLoaderData } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { NothingYet } from '../manage/nothing-yet.tsx'
@@ -10,6 +10,7 @@ import { Icon, useInstitution } from '../pages/parts.tsx'
 import { dayRange, duration } from '../when.ts'
 import { es } from '../words/es.ts'
 import { PublishedResults, PublishResults } from './published.tsx'
+import { Scores } from './scores.tsx'
 import { Tally } from './tally.tsx'
 
 const text = messages.results
@@ -26,12 +27,13 @@ export function ResultsPage() {
   const { title, slug, role } = useManagedForm()
   const mayPublish = role !== 'viewer'
   const {
-    results: { total, form, questions },
+    results: { total, form, questions, quiz },
     state,
   } = useLoaderData<OpenedResults>()
   const [notice, setNotice] = useNotice()
   const isPublished = state !== undefined && !state.isRetired
   const isEnough = total >= enoughToPublish
+  const scored = new Set(form && scoredIn(form).map(({ id }) => id))
   const gone = questions.filter(({ isGone }) => isGone)
   return (
     <main className="page page--list">
@@ -66,8 +68,10 @@ export function ResultsPage() {
           )}
           <NoticeLine notice={notice} say={setNotice} />
           {isPublished && <PublishedResults state={state} say={setNotice} />}
+          {quiz && quiz.pending > 0 && <Pending pending={quiz.pending} />}
+          {quiz && <Scores quiz={quiz} />}
           {form?.pages.map((page) => (
-            <PageOfTallies key={page.id} page={page} results={questions} />
+            <PageOfTallies key={page.id} page={page} results={questions} scored={scored} />
           ))}
           {gone.length > 0 && (
             <section className="block block--tallies" aria-labelledby="gone">
@@ -90,6 +94,19 @@ export function ResultsPage() {
   )
 }
 
+/** The scores that are not in the average, and the way to complete them. */
+function Pending({ pending }: { pending: number }) {
+  const { slug } = useManagedForm()
+  return (
+    <div className="notice notice--changed">
+      <p>{text.pending(pending)}</p>
+      <Link className="link-button" to={`/manage/${slug}/correct`}>
+        {text.correctThem(pending)}
+      </Link>
+    </div>
+  )
+}
+
 /** Since when they have arrived, and how long they take. */
 function Facts() {
   const { first, last, usualSeconds } = useLoaderData<OpenedResults>().results
@@ -104,10 +121,12 @@ function Facts() {
 interface PageOfTalliesProps {
   page: Page
   results: QuestionResults[]
+  /** The ones that count for the score, if it is a questionnaire. */
+  scored: Set<string>
 }
 
 /** The questions of a page of the form, two by two if there is room. */
-function PageOfTallies({ page, results }: PageOfTalliesProps) {
+function PageOfTallies({ page, results, scored }: PageOfTalliesProps) {
   const questions = questionsOf([page])
   if (questions.length === 0) return null
   const id = `page-${page.id}`
@@ -123,6 +142,7 @@ function PageOfTallies({ page, results }: PageOfTalliesProps) {
             key={question.id}
             results={resultsOf(question)}
             question={question}
+            isScored={scored.has(question.id)}
             labelledBy={`question-${question.id}`}
           />
         ))}

@@ -7,6 +7,7 @@ import { keepPerson } from '../src/people.ts'
 import { publishForm } from '../src/publishing.ts'
 import { submit } from '../src/submissions.ts'
 import { createDatabase } from './database.ts'
+import { answers as given, quiz } from './lab.ts'
 import { headersOf, ines, marcos, startApp } from './start-app.ts'
 
 const options = [
@@ -193,6 +194,52 @@ describe('what all the submissions say together', () => {
     await database.query('update forms set published_version = null')
     await database.query('delete from form_versions')
     expect(await results()).toEqual({ total: 0, questions: [] })
+  })
+})
+
+const correct = async (number: string, points: number) =>
+  app.inject({
+    method: 'PATCH',
+    url: `/api/manage/forms/canteen/submissions/${number}/marks/burn`,
+    headers: await headersOf(database, ines),
+    payload: { points },
+  })
+
+describe('of a questionnaire', () => {
+  test('its scores, without the ones that have something to be corrected', async () => {
+    await publishForm(database, 'canteen', quiz)
+    const numbers = [await answer(given, 2), await answer({ ...given, drink: false }, 2)]
+    await answer(given, 2)
+    expect((await results()).quiz).toMatchObject({ complete: 0, pending: 3 })
+    expect((await results()).quiz).not.toHaveProperty('scores')
+    for (const number of numbers) expect((await correct(number, 1)).statusCode).toBe(200)
+    const { scores, hits, ...rest } = (await results()).quiz!
+    expect(rest).toEqual({ complete: 2, pending: 1 })
+    expect(scores).toMatchObject({ most: 9, average: 3.25, median: 3.25, min: 3, max: 3.5 })
+    const counts = Object.fromEntries(hits.map(({ id, right, wrong }) => [id, [right, wrong]]))
+    expect(counts).toMatchObject({ drink: [1, 2], sheet: [0, 3], burn: [2, 0] })
+  })
+
+  test('what people have said, the ones that are right first', async () => {
+    await publishForm(database, 'canteen', quiz)
+    for (const sheet of ['La etiqueta', 'la etiqueta.', 'FDS']) await answer({ ...given, sheet }, 2)
+    const { questions } = await results()
+    expect(questions.find(({ id }) => id === 'sheet')!.said).toMatchObject({
+      options: [
+        { label: 'FDS', count: 1, isRight: true },
+        { label: 'La etiqueta', count: 2 },
+      ],
+      others: 0,
+    })
+    // A person corrects it, so there is no way to know which ones say the same.
+    expect(questions.find(({ id }) => id === 'burn')).not.toHaveProperty('said')
+  })
+
+  test('nothing of it in a form that is not one, or that nobody has answered as one', async () => {
+    await answer({ why: 'Está cerca' })
+    expect(await results()).not.toHaveProperty('quiz')
+    await publishForm(database, 'canteen', quiz)
+    expect(await results()).not.toHaveProperty('quiz')
   })
 })
 

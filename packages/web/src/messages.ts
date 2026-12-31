@@ -567,6 +567,14 @@ export const messages = {
   },
   results: {
     title: 'Resumen de las respuestas',
+    /** Of a questionnaire. */
+    pending: (scores: number) =>
+      scores === 1
+        ? 'Falta 1 nota: tiene algo por corregir. No cuenta en la media.'
+        : `Faltan ${written(scores)} notas: tienen algo por corregir. No cuentan en la media.`,
+    correctThem: (scores: number) => (scores === 1 ? 'Corregirla' : 'Corregirlas'),
+    others: (different: number) =>
+      different === 1 ? 'Ver también otra distinta' : `Ver también otras ${written(different)} distintas`,
     views: 'Cómo ver las respuestas',
     table: 'Tabla',
     summary: 'Resumen',

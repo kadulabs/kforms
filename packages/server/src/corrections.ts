@@ -1,6 +1,7 @@
 import type { AnswerToCorrect, Corrections, QuestionToCorrect, SameAnswers } from '@kforms/api'
 import {
   type Answer,
+  commonest,
   correctorOf,
   type Form,
   gistOf,
@@ -134,7 +135,7 @@ function oneByOne({ asked }: Gathered, personId: string): AnswerToCorrect[] {
 
 /** The ones that say the same, only once, as more people write it. */
 function together({ asked }: Gathered, accepted: Set<string>): SameAnswers[] {
-  const found = new Map<string, SameAnswers & { ways: Map<string, number> }>()
+  const found = new Map<string, SameAnswers & { ways: string[] }>()
   for (const { from, question, variant, answer, own } of asked) {
     if (answer === undefined) continue
     const points = from.marks[own.id]?.points
@@ -145,19 +146,15 @@ function together({ asked }: Gathered, accepted: Set<string>): SameAnswers[] {
       answer,
       own,
       total: 0,
-      ways: new Map(),
+      ways: [],
       ...(points !== undefined && { points }),
       ...(accepted.has(gist) && { isAccepted: true }),
     }
     same.total += 1
-    if (typeof answer === 'string') same.ways.set(answer, (same.ways.get(answer) ?? 0) + 1)
+    if (typeof answer === 'string') same.ways.push(answer)
     found.set(key, same)
   }
   return [...found.values()]
-    .map(({ ways, answer, ...same }) => ({ ...same, answer: commonest(ways) ?? answer }))
+    .map(({ ways, answer, ...same }) => ({ ...same, answer: ways.length > 0 ? commonest(ways) : answer }))
     .toSorted((a, b) => b.total - a.total)
 }
-
-/** If there are as many of each, the shortest one, that has no signs around it. */
-const commonest = (ways: Map<string, number>): string | undefined =>
-  [...ways].toSorted(([a, some], [b, others]) => others - some || a.length - b.length)[0]?.[0]

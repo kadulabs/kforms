@@ -76,6 +76,11 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+@media print {
+  .notice a.link-button {
+    display: none;
+  }
+}
 @media (max-width: 29.99em) {
   .notice:has(> a) {
     flex-wrap: wrap;

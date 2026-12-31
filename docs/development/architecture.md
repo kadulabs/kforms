@@ -427,6 +427,9 @@ empezar, y el navegador enseña cuánto falta. Si uno se borra a medias, la desc
 sólo cantidades; `web` tiene un gráfico para cada forma de resumirlas. Las preguntas se reconocen por su identificador, así que cambiar un texto no las separa. Si cambia lo que se mide, como
 los niveles de una valoración, se cuentan aparte.
 
+**El de un cuestionario** añade lo que sale de `summarize-quiz.ts`, en `core`: el reparto de las notas terminadas y los aciertos de cada pregunta ([D68](decisions.md)). Las notas se calculan ahí mismo, con la versión que respondió
+cada persona y los puntos puestos a mano, como en la tabla; con 10 000 respuestas son 0,2 s más. Cuál es la correcta va con el formulario que recibe quien gestiona, y los gráficos sólo la señalan si se lo pide quien los usa.
+
 Los gráficos son tablas de HTML con una barra SVG en cada fila, sin ninguna biblioteca: con un lector de pantalla son una tabla, y se imprimen. Sus tonos salen del color de la universidad, de claro a
 oscuro, y el número siempre está escrito.
 

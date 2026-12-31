@@ -858,6 +858,9 @@ async function ofCorrecting(page: Page) {
   await page.getByRole('button', { name: 'Dar por buena «hoja de seguridad»' }).click()
   await page.getByText('ya vale').waitFor()
   await take(page, 'accept-answer', 640)
+  await page.goto(`${new URL(page.url()).origin}/manage/${slug}/results`)
+  await page.getByText('Aciertos de cada pregunta').waitFor()
+  await take(page, 'quiz-summary', 760)
 }
 
 async function ofWhoAnswers(page: Page, name: string, height: number) {

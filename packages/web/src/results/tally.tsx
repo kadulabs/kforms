@@ -1,12 +1,16 @@
 import type { QuestionResults } from '@kforms/api'
-import { formatSize, type Question, type Summary } from '@kforms/core'
+import { formatSize, type Question, type SaidAnswers, type Summary } from '@kforms/core'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router'
 import { filesOfQuestion } from '../api.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
+import { addressOfQuestion } from '../manage/question-queue.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { Bars } from './bars.tsx'
 import { Chart, TallyBox } from './chart.tsx'
 import { useReader } from './reader.tsx'
+import { RightNote } from './right.tsx'
 import { Others, Texts } from './written.tsx'
 
 const text = messages.results
@@ -17,12 +21,14 @@ export interface TallyProps {
   question: Question | undefined
   /** The identifier of its heading. */
   labelledBy: string
+  /** It counts for the score of a questionnaire. */
+  isScored?: boolean
 }
 
 /** What has been answered to a question, for who can see the submissions. */
 export function Tally(props: TallyProps) {
   const { results, question, labelledBy } = props
-  const { label, answered, summary } = results
+  const { label, answered, summary, said } = results
   const { text: words } = useReader()
   return (
     <TallyBox
@@ -30,7 +36,7 @@ export function Tally(props: TallyProps) {
       question={question}
       level={4}
       count={answered > 0 ? words.count(answered) : undefined}
-      summary={summary}
+      summary={said ? undefined : summary}
       labelledBy={labelledBy}
     >
       {summary ? <All {...props} summary={summary} /> : <p className="tally__none">{text.nobody}</p>}
@@ -40,13 +46,45 @@ export function Tally(props: TallyProps) {
 
 /** Its chart, and what people have written or attached. */
 function All({ summary, ...props }: TallyProps & { summary: Summary }): ReactNode {
-  const { question, labelledBy, results } = props
+  const { question, labelledBy, results, isScored } = props
+  if (results.said && isScored) return <SaidByAll {...props} said={results.said} />
   if (summary.kind === 'files') return <Files summary={summary} results={results} />
   if (summary.kind === 'texts') return <Texts {...props} />
   return (
     <>
-      <Chart summary={summary} question={question} labelledBy={labelledBy} answered={results.answered} />
+      {isScored && <RightNote question={question} />}
+      <Chart
+        summary={summary}
+        question={question}
+        labelledBy={labelledBy}
+        answered={results.answered}
+        showsRight={isScored}
+      />
       {summary.kind === 'options' && <Others results={results} />}
+    </>
+  )
+}
+
+/** What people have answered to a question that is corrected by itself, although it does not have options. */
+function SaidByAll({ said, question, results, labelledBy }: TallyProps & { said: SaidAnswers }) {
+  const { slug } = useManagedForm()
+  const { options, others } = said
+  return (
+    <>
+      <RightNote question={question} />
+      <Bars
+        summary={{ kind: 'options', isSeveral: false, options }}
+        right={options.filter(({ isRight }) => isRight).map(({ id }) => id)}
+        question={question}
+        answered={results.answered}
+        labelledBy={labelledBy}
+      />
+      {others > 0 && (
+        <Link className="tally__more" to={addressOfQuestion(slug, results.id)}>
+          {text.others(others)}
+          <span className="visually-hidden">{text.answersTo(results.label)}</span>
+        </Link>
+      )}
     </>
   )
 }

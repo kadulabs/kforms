@@ -27,6 +27,20 @@ de 100.
 El **índice de recomendación** es el porcentaje de quienes ponen un 9 o un 10 menos el de quienes ponen de 0 a 6. Los que ponen un 7 o un 8 no suman ni restan. Con menos de diez respuestas, una
 sola persona lo mueve mucho.
 
+## En un cuestionario
+
+El resumen de un [cuestionario](quizzes.md) empieza por **Las notas**: qué nota tiene el grupo y qué preguntas se le han atragantado.
+
+![El resumen de un cuestionario: arriba, cuántas notas faltan; debajo, la nota media con el reparto de las notas, y una barra por pregunta con cuántas personas la aciertan, la aciertan en parte o no la aciertan](../images/quiz-summary.png)
+
+- **El reparto de las notas** tiene la media, la mediana, la más baja y la más alta, y cuántas personas hay en cada tramo. Sólo cuenta las notas terminadas: si falta algo por corregir, te lo dice arriba, con un enlace para
+  [corregirlo](correcting.md). Si no todas las personas han respondido las mismas preguntas, las notas salen en porcentaje.
+- **Los aciertos de cada pregunta** dicen qué parte de las personas la acierta, la acierta en parte, no la acierta o la deja sin responder. Una que casi nadie acierta puede ser difícil, o estar mal escrita.
+- **La respuesta correcta** está señalada en cada pregunta.
+- **Lo que se escribe y se corrige solo** sale junto si dice lo mismo, primero lo que vale. Si ves una respuesta buena que no contaba, [dala por buena](correcting.md#dar-por-buena-una-respuesta) en **Corregir**.
+
+No dice quién tiene cada nota. Eso está en la tabla.
+
 ## Leer todos los textos de una pregunta
 
 Pulsa **Ver las 65**, o el número que ponga. Los más recientes van primero. El código que hay al lado de cada uno abre la respuesta entera, por si hace falta saber qué más respondió esa persona.
