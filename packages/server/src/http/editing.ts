@@ -8,9 +8,11 @@ import {
   NewForm,
   NewVersion,
   Presence,
+  PublishedVersion,
+  Regraded,
+  RegradingPreview,
   SavedDraft,
   ShortAddress,
-  Version,
 } from '@kforms/api'
 import { isSlug, readForm } from '@kforms/core'
 import { Type } from 'typebox'
@@ -21,6 +23,7 @@ import { leaveEditor, otherEditors, stayInEditor } from '../editing-now.ts'
 import type { Attachments } from '../files.ts'
 import { hasImages } from '../images.ts'
 import { publishDraft, readPublished } from '../publishing.ts'
+import { previewRegrading } from '../regrading.ts'
 import { formOf, personOf } from './access.ts'
 
 const params = Type.Object({ slug: Type.String() })
@@ -31,12 +34,13 @@ const refusals = { changed_elsewhere: 409, no_files: 409, cannot_be_published: 4
 interface Options {
   database: Database
   attachments: Attachments | undefined
+  sendsEmail: boolean
 }
 
 /** To create a form, to change it and to publish it. */
 export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, attachments },
+  { database, attachments, sendsEmail },
   done,
 ) => {
   app.post(
@@ -127,11 +131,21 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
       schema: {
         params,
         body: NewVersion,
-        response: { 200: Version, 201: Version, 400: ApiError, 409: ApiError, 422: ApiError, ...refused },
+        response: {
+          200: PublishedVersion,
+          201: PublishedVersion,
+          400: ApiError,
+          409: ApiError,
+          422: ApiError,
+          ...refused,
+        },
       },
     },
     async (request, reply) => {
-      const { revision, seen } = request.body
+      const { revision, seen, regrades } = request.body
+      // Nobody that has it can know anything of what has been answered.
+      if (regrades && request.membership!.hidesSubmissions)
+        return reply.code(403).send({ error: 'submissions_hidden' })
       const read = seen && readForm(seen.form)
       if (read && !('form' in read)) return reply.code(422).send({ error: 'invalid_form' })
       if (read && !(await hasImages(database, read.form)))
@@ -143,10 +157,30 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
         personOf(request).id,
         Boolean(attachments),
         read && { form: read.form, version: seen.version },
+        regrades && { isTold: regrades.isTold && sendsEmail },
       )
       if ('refused' in result) return reply.code(refusals[result.refused]).send({ error: result.refused })
-      const { version, publishedAt, isNew } = result
-      return reply.code(isNew ? 201 : 200).send({ version, publishedAt: publishedAt.toISOString() })
+      const { publishedAt, isNew, ...published } = result
+      return reply.code(isNew ? 201 : 200).send({ ...published, publishedAt: publishedAt.toISOString() })
+    },
+  )
+
+  app.post(
+    '/api/manage/forms/:slug/regrading',
+    {
+      config: { access: 'editor', readsSubmissions: true },
+      schema: {
+        params,
+        body: RegradingPreview,
+        response: { 200: Regraded, 400: ApiError, 409: ApiError, 422: ApiError, ...refused },
+      },
+    },
+    async (request, reply) => {
+      const read = readForm(request.body.form)
+      if (!('form' in read)) return reply.code(422).send({ error: 'invalid_form' })
+      const published = await readPublished(database, formOf(request))
+      if (!published) return reply.code(409).send({ error: 'not_published' })
+      return previewRegrading(database, formOf(request), { before: published.form, after: read.form })
     },
   )
 

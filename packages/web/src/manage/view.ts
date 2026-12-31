@@ -1,7 +1,7 @@
 import { byChange, byDate, byScore, type SubmissionQuery } from '@kforms/api'
 
 type Pile = NonNullable<SubmissionQuery['pile']>
-const piles: Pile[] = ['pending', 'corrected', 'unreleased', 'released']
+const piles: Pile[] = ['pending', 'corrected', 'unreleased', 'released', 'changed']
 
 /** What is being seen of the submissions. It is in the address, so that going back works, and it can be kept. */
 export interface View extends Omit<SubmissionQuery, 'pile'> {

@@ -1,8 +1,10 @@
+import type { PublishedVersion } from '@kforms/api'
 import { type Form, questionsOf, reviewForm, type Told } from '@kforms/core'
 import { type Database, inTransaction } from './database.ts'
 import { addForm, asJson } from './editing.ts'
 import type { AnswerSettings } from './forms.ts'
 import { hasAnonymousInvitees } from './invitees.ts'
+import { regrade } from './regrading.ts'
 
 export interface Version {
   version: number
@@ -10,7 +12,8 @@ export interface Version {
 }
 
 type Publication =
-  (Version & { isNew: boolean }) | { refused: 'changed_elsewhere' | 'cannot_be_published' | 'no_files' }
+  | (Version & Pick<PublishedVersion, 'regraded'> & { isNew: boolean })
+  | { refused: 'changed_elsewhere' | 'cannot_be_published' | 'no_files' }
 
 /** Its draft is another version, that never changes. If it says the same as the one that is published, there is no other one. */
 export async function publishDraft(
@@ -23,21 +26,23 @@ export async function publishDraft(
   acceptsFiles = true,
   /** What it said then, and the version that there was. With it, that is published, also if somebody else has gone on. */
   seen?: { form: Form; version?: number | undefined },
+  /** What has already been answered is corrected again with what is right now. */
+  regrades?: { isTold: boolean },
 ): Promise<Publication> {
   return inTransaction(database, async (connection) => {
     const { rows } = await connection.query<
-      { form: Form; revision: number; isSame: boolean | null } & {
+      { form: Form; before: Form | null; revision: number; isSame: boolean | null } & {
         [Name in keyof Version]: Version[Name] | null
       }
     >(
       `select chosen.form, draft_revision as revision, number as version, published_at as "publishedAt",
-        definition = chosen.form as "isSame"
+        definition as before, definition = chosen.form as "isSame"
       from forms left join form_versions on form_id = forms.id and number = published_version,
         lateral (select case when draft_revision = $2 then draft else coalesce($3::jsonb, draft) end as form) as chosen
       where forms.id = $1 for update of forms`,
       [formId, revision, seen && asJson(seen.form)],
     )
-    const { form, version, publishedAt, isSame, revision: last } = rows[0]!
+    const { form, before, version, publishedAt, isSame, revision: last } = rows[0]!
     if (isSame) return { version: version!, publishedAt: publishedAt!, isNew: false }
     // If there is another version, what was seen could take away what is in it.
     if (last !== revision && (!seen || (seen.version ?? null) !== version))
@@ -46,6 +51,10 @@ export async function publishDraft(
     if (!acceptsFiles && questionsOf(form.pages).some(({ type }) => type === 'file'))
       return { refused: 'no_files' }
 
+    const regraded =
+      regrades && before && personId
+        ? await regrade(connection, formId, { before, after: form }, { ...regrades, personId })
+        : undefined
     const next = await connection.query<Version>(
       `insert into form_versions (form_id, number, definition, published_by)
       values ($1, $2, $4, $3) returning number as version, published_at as "publishedAt"`,
@@ -61,7 +70,7 @@ export async function publishDraft(
       formId,
       published.version,
     ])
-    return { ...published, isNew: true }
+    return { ...published, isNew: true, ...(regraded && { regraded }) }
   })
 }
 

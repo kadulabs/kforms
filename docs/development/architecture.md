@@ -108,6 +108,8 @@ en [su formato](form-format.md).
   y de la pregunta. `gistOf`, en `core`, dice qué respuestas se escriben distinto y son la misma ([D65](decisions.md))
 - **Dar por buena una respuesta** la añade a las correctas en todas las versiones y en el borrador, en una sola operación (`accepting.ts`). La primera vez, cada versión guarda en `original` cómo se publicó. Comparándolas se sabe qué se ha aceptado después,
   y si se quita todo vuelve a estar vacío ([D66](decisions.md))
+- **Volver a corregir** es parte de publicar una versión (RF-CUE-14, `regrading.ts`): en la misma operación, las versiones anteriores reciben la respuesta correcta de la nueva, y `original` guarda la que tenían. `regraded`, en `core`, dice cómo queda cada una:
+  con las opciones que tenía entonces y, si no se puede, igual que estaba. Como la nota no se guarda, no hay nada más que rehacer. `POST …/regrading` hace la misma cuenta sin cambiar nada, para decirlo antes ([D72](decisions.md))
 - **Publicar una nota** es una marca en cada envío (RF-CUE-07). `releaseOf` dice si quien lo envió ya la conoce, y `knownOf` es el único sitio donde se decide qué se le manda: los puntos y los comentarios de una persona no salen hasta entonces.
   `released_at` apunta la primera vez, y desde ahí ese envío ya no se cambia, aunque la nota se oculte ([D63](decisions.md)).
 - **El aviso de que ya está la nota** va en la misma cola que los demás correos, en `score_emails`, y se apunta en la misma operación que publica. Al enviarlo se vuelve a mirar si la nota sigue publicada, y al ocultarla se borra lo que quedaba por salir.

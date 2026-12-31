@@ -42,6 +42,7 @@ import {
   getSubmissions,
   getTrash,
   getWritten,
+  previewRegrading,
   statusOf,
 } from './api.ts'
 import { type Form, languagesOf, offeredScore, type Told, withoutKeys, wordLanguageOf } from '@kforms/core'
@@ -376,7 +377,10 @@ async function openPublishing({ params, request }: LoaderFunctionArgs): Promise<
     getDraft(params.slug!, request),
     getEditingNow(params.slug!, request),
   ])
-  return { draft, people }
+  // Something else can be right in a questionnaire that has already been answered.
+  const isQuiz = draft.form.quiz && draft.published?.form.quiz
+  const regraded = isQuiz ? await previewRegrading(params.slug!, draft.form) : undefined
+  return { draft, people, ...(regraded && { regraded }) }
 }
 
 /** If it is not a questionnaire, there is nothing to correct. */

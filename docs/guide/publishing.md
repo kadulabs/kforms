@@ -48,6 +48,7 @@ tienes se quedan como están, y nadie tiene que volver a responder. Si lo habéi
 | Añades una pregunta | Sale sin responder |
 | Cambias el texto de una pregunta | Lo respondido es lo mismo. En la tabla se lee el texto nuevo |
 | Quitas una pregunta | Se conserva lo que te respondieron |
+| Cambias la correcta, en un cuestionario | Lo respondido es lo mismo, y eliges si [se corrige otra vez](correcting.md#cambiar-la-respuesta-correcta) |
 
 Quien esté rellenando el formulario en ese momento puede terminar con las preguntas que tiene delante.
 

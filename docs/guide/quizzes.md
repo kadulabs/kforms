@@ -80,7 +80,7 @@ La nota es la suma de los puntos de cada pregunta: «6,5 de 8». Se calcula sola
 - **Sólo cuentan las preguntas que le han salido a cada persona.** Con [condiciones](branching.md), dos personas pueden tener un total distinto.
 - **Un texto** se compara sin mirar las mayúsculas, las tildes, los espacios de más ni los signos que tenga alrededor. La ñ y la ç sí cuentan: «ano» no es «año».
 
-Si cambias una respuesta correcta y vuelves a publicar, vale para quien responda desde entonces. Quien ya había enviado conserva la nota con la que tenía la versión que respondió. Para que una respuesta de texto que no habías pensado valga también para quien ya la ha puesto, [dala por buena](correcting.md#dar-por-buena-una-respuesta).
+Si después cambias una respuesta correcta, al publicar eliges si [lo que ya han respondido se corrige otra vez](correcting.md#cambiar-la-respuesta-correcta). Cambiar cuántos puntos vale una pregunta sólo cuenta para quien responda desde entonces.
 
 ## Qué ve quien responde
 

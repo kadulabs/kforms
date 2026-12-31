@@ -195,7 +195,13 @@ const CoverButton = ({ isCovered }: { isCovered: boolean }) => (
   </button>
 )
 
-const emptyIcons = { pending: 'hit', corrected: 'pending', unreleased: 'hit', released: 'hide' } as const
+const emptyIcons = {
+  pending: 'hit',
+  corrected: 'pending',
+  unreleased: 'hit',
+  released: 'hide',
+  changed: 'hit',
+} as const
 
 /** Of a questionnaire that a person has to correct, or whose scores are published, how many are in each moment. */
 function Piles({ all, view, ...piles }: NonNullable<SubmissionTable['piles']> & { view: View }) {
@@ -206,7 +212,7 @@ function Piles({ all, view, ...piles }: NonNullable<SubmissionTable['piles']> & 
   return (
     <nav className="counts" aria-label={text.piles.label}>
       <Count total={all} name={text.piles.all} {...only(undefined)} />
-      {(['pending', 'corrected', 'unreleased', 'released'] as const).map((pile) => {
+      {(['pending', 'corrected', 'unreleased', 'released', 'changed'] as const).map((pile) => {
         const [total, name] = [piles[pile], text.piles[pile]]
         if (total === undefined) return null
         const said = typeof name === 'string' ? name : name(total)
@@ -292,6 +298,10 @@ const extraColumns = ({ hasChanges, hasPeople, hasLanguages }: SubmissionTable) 
   ...(hasLanguages ? [{ id: byLanguage, label: text.language }] : []),
 ]
 
+/** Somebody corrects some of them, or publishes their scores. If not, all of them are the same. */
+const hasStates = ({ hasScores, piles }: SubmissionTable) =>
+  hasScores && (piles?.pending ?? piles?.unreleased) !== undefined
+
 /** The most that they can have, if it is the same for all the ones that are seen. */
 function mostIn({ submissions }: SubmissionTable): number | undefined {
   const [most, ...others] = new Set(submissions.flatMap(({ score }) => (score ? [score.of] : [])))
@@ -299,7 +309,7 @@ function mostIn({ submissions }: SubmissionTable): number | undefined {
 }
 
 function Table({ table, view, isCovered, picking }: TableProps & { picking?: Picking }) {
-  const { columns, submissions, hasScores, piles } = table
+  const { columns, submissions, hasScores } = table
   const pickable = submissions.filter(({ canChangeRelease }) => canChangeRelease).map(({ number }) => number)
   const pick = (numbers: string[], isPicked: boolean) => {
     const others = picking!.picked.filter((number) => !numbers.includes(number))
@@ -349,7 +359,7 @@ function Table({ table, view, isCovered, picking }: TableProps & { picking?: Pic
               ) : (
                 <SortHeader view={view} column={byScore} label={score} isNumber />
               ))}
-            {hasScores && piles && (
+            {hasStates(table) && (
               <th role="columnheader" scope="col">
                 <span className="table__plain">{text.state}</span>
               </th>
@@ -493,7 +503,7 @@ interface RowProps extends TableProps {
 
 function Row({ submission, table, most, view, isCovered, isPicked = false, onPick }: RowProps) {
   const { number, submittedAt, changedAt, person, language, texts, verdicts } = submission
-  const { columns, hasChanges, hasPeople, hasLanguages, hasScores, piles } = table
+  const { columns, hasChanges, hasPeople, hasLanguages, hasScores } = table
   const navigate = useNavigate()
   const { slug } = useManagedForm()
   const address = `/manage/${slug}/submissions/${number}${writeView({ ...view, page: 1 })}`
@@ -536,7 +546,7 @@ function Row({ submission, table, most, view, isCovered, isPicked = false, onPic
       )}
       {hasLanguages && <Answer text={language ? languageName(language) : ''} none={text.nobody} />}
       {hasScores && (
-        <ScoreCells submission={submission} most={most} hasState={Boolean(piles)} isCovered={isCovered} />
+        <ScoreCells submission={submission} most={most} hasState={hasStates(table)} isCovered={isCovered} />
       )}
       {columns.map(({ id, kind }, index) => (
         <Answer key={id} text={texts[index]!} kind={kind} verdict={isCovered ? undefined : verdicts?.[id]} />
@@ -560,7 +570,7 @@ function ScoreCells({ submission: { score, release }, most, hasState, isCovered 
         {hasState && <Answer text="" />}
       </>
     )
-  const { points, of, pending } = score
+  const { points, of, pending, before } = score
   const said =
     most === undefined ? text.scoreOf(formatNumber(points), formatNumber(of)) : formatNumber(points)
   return (
@@ -580,6 +590,9 @@ function ScoreCells({ submission: { score, release }, most, hasState, isCovered 
           </span>
         ) : (
           <b>{said}</b>
+        )}
+        {before !== undefined && !isCovered && (
+          <span className="table__before"> {text.before(formatNumber(before))}</span>
         )}
       </td>
       {hasState && (

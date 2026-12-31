@@ -216,7 +216,7 @@ export function buildApp({
   app.register(publicResultRoutes, { database, timeZone })
   app.register(templateRoutes, { database })
   app.register(trashRoutes, { database, keepsSubmissions })
-  app.register(editingRoutes, { database, attachments })
+  app.register(editingRoutes, { database, attachments, sendsEmail })
   app.register(fileRoutes, { database, attachments, limit: limits.files })
   app.register(imageRoutes, { database, limit: limits.files })
 

@@ -1,9 +1,10 @@
-import type { Draft, ManagedForm, OtherEditor } from '@kforms/api'
+import type { Draft, ManagedForm, OtherEditor, PublishedVersion, Regraded } from '@kforms/api'
 import {
   correctorOf,
   emailQuestionOf,
   findPart,
   type Form,
+  keyChangesOf,
   languageName,
   languagesOf,
   progressOf,
@@ -27,6 +28,7 @@ import { atTime } from '../when.ts'
 import { ChangeList, type SignedChange, signedChanges } from './change-list.tsx'
 import { saveFile } from './definition-file.ts'
 import { type ToCorrect, toCorrect, withFiles } from './mistakes.ts'
+import { type Again, Regrading } from './regrading.tsx'
 import { doubtsOfScore } from './score.ts'
 import { secretsAskedIn } from './secrets.ts'
 import { toFill } from './to-fill.ts'
@@ -37,17 +39,19 @@ export interface ToPublish {
   draft: Draft
   /** Who else is editing it now. */
   people: OtherEditor[]
+  /** What would happen to what has already been answered, if something else is right. */
+  regraded?: Regraded
 }
 
 /** To publish what has been written. */
 export function PublishPage() {
   const institution = useInstitution()
   const { title } = useManagedForm()
-  const { draft, people } = useLoaderData<ToPublish>()
+  const { draft, people, regraded } = useLoaderData<ToPublish>()
   return (
     <main className="page publish">
       <title>{`${text.publish} · ${title} · ${institution}`}</title>
-      <Publication draft={draft} people={people} />
+      <Publication draft={draft} people={people} {...(regraded && { regraded })} />
       <div className="publish__side">
         <Answering form={draft.form} />
         <DefinitionFile draft={draft} />
@@ -57,17 +61,18 @@ export function PublishPage() {
 }
 
 /** What there is to correct, what is going to change or what is already published: one of the three. */
-function Publication({ draft, people }: ToPublish) {
+function Publication({ draft, people, regraded }: ToPublish) {
   const { form, published, authors } = draft
   const managed = useManagedForm()
-  const { slug, state, stopped, submissions, needsAccount, isLimited } = managed
+  const { slug, state, stopped, submissions, needsAccount, isLimited, notified } = managed
   const { revalidate } = useRevalidator()
   const [problem, setProblem] = useState<string>()
   const [isPublishing, setIsPublishing] = useState(false)
   /** The version that has just been published here. */
-  const [justNow, setJustNow] = useState<number>()
+  const [justNow, setJustNow] = useState<PublishedVersion>()
+  const [again, setAgain] = useState<Again>({ isAgain: true, isTold: true })
   const heading = useRef<HTMLHeadingElement>(null)
-  const isJustNow = justNow !== undefined && justNow === published?.version
+  const isJustNow = justNow !== undefined && justNow.version === published?.version
   // The button that was pressed is no longer there.
   useEffect(() => {
     if (isJustNow) heading.current?.focus()
@@ -75,15 +80,19 @@ function Publication({ draft, people }: ToPublish) {
 
   const { files } = useInstallation()
   const mistakes = [...toCorrect(form), ...(files ? [] : withFiles(form))]
+  const keyChanges = published ? keyChangesOf(published.form, form) : []
+  // Without a server of email, nobody is told.
+  const found = regraded && { ...regraded, ...(notified === undefined && { tellable: 0 }) }
   const changes = published && signedChanges(published.form, form, submissions, authors)
   const publish = async () => {
     if (isPublishing) return
     setIsPublishing(true)
     setProblem(undefined)
     try {
-      const { version } = await publishDraft(slug, draft)
+      const isTold = again.isTold && Boolean(found?.tellable)
+      const done = await publishDraft(slug, draft, found && again.isAgain ? { isTold } : undefined)
       await revalidate()
-      setJustNow(version)
+      setJustNow(done)
     } catch (error) {
       const isOther = [409, 422].includes(statusOf(error) ?? 0)
       if (isOther) await revalidate()
@@ -116,6 +125,7 @@ function Publication({ draft, people }: ToPublish) {
                   ? `${termOf(managed)} ${text.done.scheduled}`
                   : text.done[state === 'open' ? 'open' : 'closed']}
           </p>
+          {isJustNow && justNow.regraded && <RegradedNote {...justNow.regraded} />}
           {changes.length > 0 && <p className="page__text">{text.done.more(changes.length)}</p>}
           <ShareAddress />
           <div className="receipt__actions">
@@ -160,10 +170,13 @@ function Publication({ draft, people }: ToPublish) {
       </p>
       <Problem problem={problem} />
       <StillEditing slug={slug} form={form} people={people} />
+      {found && keyChanges.length > 0 && (
+        <Regrading changes={keyChanges} found={found} {...again} onChange={setAgain} />
+      )}
       <Secrets slug={slug} form={form} />
       <OfScore slug={slug} form={form} />
       <ToFill slug={slug} form={form} />
-      {changes && <Changes changes={changes} submissions={submissions} />}
+      {changes && <Changes changes={changes} submissions={submissions} isRegrading={Boolean(found)} />}
       <HalfTranslated slug={slug} form={form} />
       <div className="publish__actions">
         <button
@@ -176,6 +189,20 @@ function Publication({ draft, people }: ToPublish) {
         </button>
       </div>
     </div>
+  )
+}
+
+/** What has happened to what had already been answered. */
+function RegradedNote({ told, ...found }: NonNullable<PublishedVersion['regraded']>) {
+  const { slug } = useManagedForm()
+  const { up, down, settled } = found
+  return (
+    <p className="page__text">
+      {text.regrading.done(found, told)}{' '}
+      {up.total + down.total + settled > 0 && (
+        <Link to={`/manage/${slug}?pile=changed`}>{text.regrading.see}</Link>
+      )}
+    </p>
   )
 }
 
@@ -319,13 +346,22 @@ function StillEditing({ slug, form, people }: { slug: string; form: Form; people
   )
 }
 
-const Changes = ({ changes, submissions }: { changes: SignedChange[]; submissions: number }) => (
+interface ChangesProps {
+  changes: SignedChange[]
+  submissions: number
+  isRegrading: boolean
+}
+const Changes = ({ changes, submissions, isRegrading }: ChangesProps) => (
   <section className="block block--short" aria-labelledby="changes">
     <h3 className="block__title" id="changes">
       {text.changes.title}
     </h3>
     <ChangeList changes={changes} />
-    {submissions > 0 && <p className="publish__note">{text.changes.kept(submissions)}</p>}
+    {submissions > 0 && (
+      <p className="publish__note">
+        {isRegrading ? text.changes.saidIsKept : text.changes.kept(submissions)}
+      </p>
+    )}
   </section>
 )
 

@@ -1,4 +1,4 @@
-import type { FormState } from '@kforms/api'
+import type { FormState, Regraded } from '@kforms/api'
 import type { Told } from '@kforms/core'
 import { es as ofResults } from './results/words/es.ts'
 import { es } from './words/es.ts'
@@ -34,6 +34,20 @@ const whatIsTold: Record<Exclude<Told, 'nothing'>, string> = {
 const ofPoints = (points: number) => {
   const text = points.toLocaleString('es-ES', { maximumFractionDigits: 2 })
   return es.fill.points(text, text === '1')
+}
+/** What happens to some scores when something else is right. Nothing, if none of them changes. */
+const whatChanges = ({ up, down, settled }: Regraded) => {
+  const said = [
+    { ...up, one: 'sube', several: 'suben' },
+    { ...down, one: 'baja', several: 'bajan' },
+    { total: settled, one: 'ya no tiene que corregirla nadie', several: 'ya no tiene que corregirlas nadie' },
+  ]
+    .filter(({ total }) => total > 0)
+    .map(
+      ({ total, one, several, ...rest }, index) =>
+        `${index > 0 ? written(total) : total === 1 ? '1 nota' : `${written(total)} notas`} ${total === 1 ? one : several}${'by' in rest && rest.by ? ` ${ofPoints(rest.by)}` : ''}`,
+    )
+  return list.format(said)
 }
 const formsOf = (total: number) => (total === 1 ? '1 formulario' : `${written(total)} formularios`)
 const someCollections = (names: string[]) =>
@@ -500,6 +514,8 @@ export const messages = {
     cover: { hide: 'Tapar', show: 'Ver', scores: 'las notas', isCovered: 'Tapada' },
     scoreOf: (points: string, most: string) => `${points} de ${most}`,
     soFar: 'por ahora',
+    /** Something else is right now. */
+    before: (points: string) => `antes ${points}`,
     state: 'Estado',
     missing: (questions: number) => (questions === 1 ? 'Falta 1' : `Faltan ${questions}`),
     corrected: 'Corregida',
@@ -512,6 +528,7 @@ export const messages = {
       corrected: (total: number) => (total === 1 ? 'Corregida' : 'Corregidas'),
       unreleased: 'Sin publicar',
       released: (total: number) => (total === 1 ? 'Publicada' : 'Publicadas'),
+      changed: (total: number) => (total === 1 ? 'Ha cambiado' : 'Han cambiado'),
       none: {
         pending: { title: 'No queda ninguna por corregir', detail: 'Las que lleguen saldrán aquí.' },
         corrected: {
@@ -525,6 +542,10 @@ export const messages = {
         released: {
           title: 'Todavía no hay ninguna nota publicada',
           detail: 'Quien ha respondido la verá cuando la publiques.',
+        },
+        changed: {
+          title: 'No ha cambiado ninguna nota',
+          detail: 'Aquí salen las que son otras porque se cambió después una respuesta correcta.',
         },
       },
       seeAll: 'Ver todas',
@@ -1786,10 +1807,52 @@ export const messages = {
         languages: 'Los idiomas en los que se puede leer, o lo que dice en ellos',
       },
       quiz: (isQuiz: boolean) => (isQuiz ? 'Pasa a ser un cuestionario' : 'Deja de ser un cuestionario'),
+      /** What they said is the same, although it can be corrected in another way. */
+      saidIsKept: 'Lo que ya han respondido no cambia. Nadie tiene que volver a responder.',
       kept: (submissions: number) =>
         submissions === 1
           ? 'La respuesta que ya ha llegado se queda como está.'
           : `Las ${submissions.toLocaleString('es-ES')} respuestas que ya han llegado se quedan como están. Nadie tiene que volver a responder.`,
+    },
+    /** Something else is right, and it has already been answered. */
+    regrading: {
+      title: (total: number) =>
+        total === 1 ? 'Ha cambiado una respuesta correcta' : `Han cambiado ${total} respuestas correctas`,
+      before: 'Antes',
+      now: 'Ahora',
+      which: (total: number) =>
+        total === 1 ? 'Con la respuesta que ya hay' : `Con las ${written(total)} respuestas que ya hay`,
+      names: (total: number) =>
+        total === 1
+          ? { again: 'Corregirla otra vez', stay: 'Dejarla como está' }
+          : { again: 'Corregirlas otra vez', stay: 'Dejarlas como están' },
+      again: (found: Regraded) => {
+        const changed = whatChanges(found)
+        const others = found.total - found.up.total - found.down.total - found.settled
+        if (!changed) return 'No cambia ninguna nota.'
+        const rest =
+          others === 1 ? 'La otra se queda igual.' : `Las otras ${written(others)} se quedan igual.`
+        return `${changed}.${others > 0 ? ` ${rest}` : ''}`
+      },
+      stay: 'La nueva vale desde ahora. Dos personas que respondan lo mismo pueden tener notas distintas.',
+      byHand: (total: number) =>
+        total === 1
+          ? 'En una, los puntos los puso una persona: no se tocan.'
+          : `En ${written(total)}, los puntos los puso una persona: no se tocan.`,
+      known: (people: number) =>
+        people === 1
+          ? 'Una de esas personas ya puede leer su nota: verá la nueva.'
+          : `${written(people)} de esas personas ya pueden leer su nota: verán la nueva.`,
+      tell: (people: number) =>
+        `Sólo a quien le cambia la nota y ya podía leerla entera: ${people === 1 ? 'una persona' : `${written(people)} personas`}.`,
+      done: (found: Regraded, told: number) =>
+        [
+          `${found.total === 1 ? 'Corregida otra vez la respuesta que había' : `Corregidas otra vez las ${written(found.total)} respuestas que había`}: ${whatChanges(found) || 'no cambia ninguna nota'}.`,
+          ...(told > 0
+            ? [`Se lo decimos por correo a ${told === 1 ? 'una persona' : `${written(told)} personas`}.`]
+            : []),
+        ].join(' '),
+      see: 'Ver las que han cambiado',
     },
     secrets: {
       title: '¿Pide una contraseña?',
@@ -2507,6 +2570,16 @@ export const messages = {
       noneRight: 'Sin correcta',
       chooseRight: 'Elige la correcta de cada una.',
       rightOf: (row: string) => `La correcta de «${row}»`,
+      /** Something else is right, and it has already been answered. */
+      changed: {
+        notice: (before: string, people: number) =>
+          `Antes era «${before}», y ya ${people === 1 ? 'ha respondido una persona' : `han respondido ${written(people)} personas`}. Al publicar eliges si ${people === 1 ? 'la corriges' : 'las corriges'} otra vez.`,
+        wasByPerson: (people: number) =>
+          `Antes la corregía una persona, y ya ${people === 1 ? 'ha respondido una' : `han respondido ${written(people)}`}. Al publicar eliges si ${people === 1 ? 'la corriges' : 'las corriges'} otra vez.`,
+        byPerson: 'La corregía una persona',
+        whole: (isWhole: boolean) => (isWhole ? 'sólo si están todas' : 'con puntos por cada una'),
+        inside: (isInside: boolean) => (isInside ? 'también dentro de un texto más largo' : 'sin nada más'),
+      },
       share: {
         title: 'Cómo se puntúa',
         choices: 'Por cada acierto',

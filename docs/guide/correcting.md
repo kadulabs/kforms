@@ -119,6 +119,24 @@ Escribe otros puntos. Queda dicho quién los ha cambiado y cuántos tenía, y co
 
 También puedes dar puntos a algo que está sin responder, por ejemplo si te lo han dicho de palabra.
 
+## Cambiar la respuesta correcta
+
+Si te das cuenta tarde de que la correcta era otra, o de que también valía una más, cámbiala en el editor. Debajo te recuerda cuál era y cuántas personas han respondido ya. Al publicar eliges qué se hace con sus respuestas:
+
+- **Corregirlas otra vez.** Te dice cuántas notas suben y cuántas bajan. Quien ya podía leer la suya ve la nueva, y si marcas **Decírselo por correo** le llega un aviso, que no dice la nota.
+- **Dejarlas como están.** La nueva vale desde ese momento. Dos personas que respondan lo mismo pueden tener notas distintas.
+
+![Antes de publicar: qué respuesta era la correcta y cuál lo es ahora, cuántas notas suben si se corrigen otra vez, y la casilla para decirlo por correo](../images/regrade.png)
+
+Después, en la tabla, pulsa **Han cambiado** para ver sólo ésas, con la nota que tenían antes.
+
+**Los puntos que ha puesto una persona no se tocan.** Tampoco se corrige otra vez lo que ahora no se puede comparar: por ejemplo, si la correcta es una opción que has añadido hoy, quien respondió ayer no la pudo elegir.
+
+> [!TIP]
+> Si una pregunta estaba mal planteada, marca todas sus opciones como correctas y corrige otra vez: todas las personas que la respondieron tienen sus puntos.
+
+Para una respuesta de texto que no habías pensado es más rápido [darla por buena](#dar-por-buena-una-respuesta): no hay que volver a publicar.
+
 ## Si corregís entre varias personas
 
 Cada una ve lo que ha corregido la otra al abrir la respuesta, con su nombre. Si dos escriben a la vez los puntos de la misma respuesta, se quedan los últimos: repartíos las preguntas antes de empezar, y [corregid cada una las suyas](#corregir-por-pregunta).

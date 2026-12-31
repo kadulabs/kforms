@@ -23,9 +23,9 @@ export const SubmissionQuery = Type.Object({
   ),
   order: Type.Optional(Type.Union([Type.Literal('asc'), Type.Literal('desc')])),
   pile: Type.Optional(
-    Type.Enum(['pending', 'corrected', 'unreleased', 'released'], {
+    Type.Enum(['pending', 'corrected', 'unreleased', 'released', 'changed'], {
       description:
-        'Of a questionnaire, the ones with something that a person has to correct, or the others: all of them, or by whether their score is published',
+        'Of a questionnaire, the ones with something that a person has to correct, or the others: all of them, or by whether their score is published. With `changed`, the ones that have another score because what is right was changed later',
     }),
   ),
 })
@@ -86,6 +86,9 @@ export const SubmissionRow = Type.Object({
         points: Type.Number(),
         of: Type.Number({ description: 'With what is still to be corrected' }),
         pending: Type.Optional(Type.Integer({ minimum: 1, description: 'How many questions' })),
+        before: Type.Optional(
+          Type.Number({ description: 'The points that it had, if what is right was changed later' }),
+        ),
       },
       { description: 'If it is of a questionnaire' },
     ),
@@ -116,10 +119,11 @@ export const SubmissionTable = Type.Object({
         corrected: Type.Optional(Type.Integer({ description: 'Only if no score is published' })),
         unreleased: Type.Optional(Type.Integer()),
         released: Type.Optional(Type.Integer()),
+        changed: Type.Optional(Type.Integer({ description: 'Only if there is some' })),
       },
       {
         description:
-          'Of the ones that have what is searched. Only if a person corrects some question, or publishes the scores',
+          'Of the ones that have what is searched. Only if a person corrects some question, or publishes the scores, or if some score has changed',
       },
     ),
   ),

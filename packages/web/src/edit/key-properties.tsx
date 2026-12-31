@@ -1,19 +1,25 @@
+import type { Draft } from '@kforms/api'
 import {
   canBeRight,
   formatNumber,
+  keyChangesOf,
   type Option,
   outcomesOf,
   pointsOf,
   type Question,
   type QuestionTypeName,
   rightRange,
+  rightText,
   scoredIn,
   totalOf,
 } from '@kforms/core'
 import { type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
+import { useLoaderData } from 'react-router'
+import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { IconButton } from '../pages/icon-button.tsx'
 import { Icon } from '../pages/parts.tsx'
+import { changedKey } from './changed-key.ts'
 import { Clash, PropertyTop, useWriter } from './company.tsx'
 import { useCompanyOfEditor } from './company-context.ts'
 import { useEditor } from './context.ts'
@@ -251,6 +257,30 @@ function WaysToWrite({ forms, missing, onChange }: WaysProps) {
         {text.forms.help}
       </p>
     </fieldset>
+  )
+}
+
+/** That something else was right when some people answered, and what can be done with what they did. */
+export function KeyChanged({ question }: { question: Question }) {
+  const { form } = useEditor().state
+  const { published } = useLoaderData<Draft>()
+  const { submissions } = useManagedForm()
+  const change =
+    published && submissions > 0
+      ? keyChangesOf(published.form, form).find(({ after }) => after.id === question.id)
+      : undefined
+  return (
+    <div className="key-changed" role="status">
+      {change && (
+        <div className="notice notice--changed">
+          <p>
+            {rightText(change.before) === undefined
+              ? text.changed.wasByPerson(submissions)
+              : text.changed.notice(changedKey(change).before, submissions)}
+          </p>
+        </div>
+      )}
+    </div>
   )
 }
 

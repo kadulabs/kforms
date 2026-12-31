@@ -27,7 +27,7 @@ import {
   type SentFile,
   type Verdict,
 } from '@kforms/core'
-import type { Database } from './database.ts'
+import type { Connection } from './database.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
 import { releaseOf, type Telling } from './release.ts'
 
@@ -50,6 +50,8 @@ export interface Received {
   texts: string[]
   /** If it is of a questionnaire. */
   score?: Score
+  /** The points that it had, if it has others because what is right was changed later. */
+  before?: number
   /** Whether what there is in each column is right, by its identifier. Only of the questions with points. */
   verdicts: Record<string, Verdict>
   /** What people have said of its answers, by question. */
@@ -80,6 +82,8 @@ export interface Table {
   isByPerson: boolean
   /** Somebody publishes the scores, or some of them. */
   isReleasing: boolean
+  /** Nobody knows anything of its score until it is published. */
+  isToldLater: boolean
   /** From the last one to the first one. */
   submissions: Received[]
 }
@@ -90,9 +94,12 @@ export interface Order {
   isDescending: boolean
 }
 
-export async function readTable(database: Database, formId: string): Promise<Table> {
-  const { rows } = await database.query<
-    Omit<Received, 'texts' | 'person' | 'language' | 'marks' | 'score' | 'verdicts' | 'release' | 'email'> & {
+export async function readTable(connection: Connection, formId: string): Promise<Table> {
+  const { rows } = await connection.query<
+    Omit<
+      Received,
+      'texts' | 'person' | 'language' | 'marks' | 'score' | 'before' | 'verdicts' | 'release' | 'email'
+    > & {
       isReleased: boolean
       accountEmail: string | null
       person: Received['person'] | null
@@ -109,13 +116,17 @@ export async function readTable(database: Database, formId: string): Promise<Tab
     [formId],
   )
   // Later, so that no submission has a version that is not here.
-  const [forms, telling] = await Promise.all([readVersions(database, formId), readTelling(database, formId)])
+  const forms = await readVersions(connection, formId)
+  const originals = await readOriginals(connection, formId)
+  const telling = await readTelling(connection, formId)
   const columns = columnsOfAll([...forms.values()])
   const questions = new Map([...forms].map(([version, { pages }]) => [version, questionsOf(pages)]))
   const submissions = rows.map(({ person, language, marks: said, isReleased, accountEmail, ...row }) => {
     const marks = said ?? {}
     const form = forms.get(row.version)!
     const score = scoreOf(form, row.answers, pointsIn(marks))
+    const original = originals.get(row.version)
+    const before = original && scoreOf(original, row.answers, pointsIn(marks)).points
     // Without anything that people have said, it is what has just been calculated.
     const isAlone = said ? isCorrectedAlone(form, row.answers) : !score.pending
     const release = score.questions.length > 0 ? releaseOf(telling, { isAlone, isReleased }) : undefined
@@ -133,6 +144,7 @@ export async function readTable(database: Database, formId: string): Promise<Tab
       ...(language && { language }),
       texts,
       ...(score.questions.length > 0 && { score }),
+      ...(before !== undefined && before !== score.points && { before }),
       verdicts: verdictsIn(score, questions.get(row.version)!),
       marks,
       release,
@@ -154,13 +166,14 @@ export async function readTable(database: Database, formId: string): Promise<Tab
     hasPeople: submissions.some(({ person }) => person),
     hasLanguages: submissions.some(({ language }) => language),
     isByPerson,
+    isToldLater: telling.isToldLater,
     isReleasing: (isByPerson || telling.isToldLater) && submissions.some(({ release }) => release),
     submissions,
   }
 }
 
-async function readTelling(database: Database, formId: string): Promise<Telling> {
-  const { rows } = await database.query<Telling>(
+async function readTelling(connection: Connection, formId: string): Promise<Telling> {
+  const { rows } = await connection.query<Telling>(
     'select told, is_told_later as "isToldLater" from forms where id = $1',
     [formId],
   )
@@ -180,9 +193,18 @@ function verdictsIn({ questions = [] }: Score, all: Question[]): Record<string, 
 }
 
 /** The definition of each version, from the last one to the first one. */
-export async function readVersions(database: Database, formId: string): Promise<Map<number, Form>> {
-  const { rows } = await database.query<{ number: number; form: Form }>(
+export async function readVersions(connection: Connection, formId: string): Promise<Map<number, Form>> {
+  const { rows } = await connection.query<{ number: number; form: Form }>(
     'select number, definition as form from form_versions where form_id = $1 order by number desc',
+    [formId],
+  )
+  return new Map(rows.map(({ number, form }) => [number, form]))
+}
+
+/** The versions where something else is right now, as they were published. */
+async function readOriginals(connection: Connection, formId: string): Promise<Map<number, Form>> {
+  const { rows } = await connection.query<{ number: number; form: Form }>(
+    'select number, original as form from form_versions where form_id = $1 and original is not null',
     [formId],
   )
   return new Map(rows.map(({ number, form }) => [number, form]))
@@ -217,24 +239,25 @@ export const isPending = ({ score }: Received): boolean => Boolean(score?.pendin
 
 /** The ones that are in one of the piles. Without a pile, all of them. */
 export const inPile = (submissions: Received[], pile: SubmissionQuery['pile']): Received[] =>
-  submissions.filter(
-    (each) =>
-      !pile ||
-      (pile === 'pending'
-        ? isPending(each)
-        : !isPending(each) && (pile === 'corrected' || each.release === pile)),
-  )
+  submissions.filter((each) => {
+    if (!pile) return true
+    if (pile === 'changed') return each.before !== undefined
+    if (pile === 'pending') return isPending(each)
+    return !isPending(each) && (pile === 'corrected' || each.release === pile)
+  })
 
 /** How many there are in each pile, if they are in some. */
 export function pilesOf({ isByPerson, isReleasing }: Table, submissions: Received[]) {
   const countOf = (pile: SubmissionQuery['pile']) => inPile(submissions, pile).length
-  if (!isByPerson && !isReleasing) return undefined
+  const changed = countOf('changed')
+  if (!isByPerson && !isReleasing && changed === 0) return undefined
   return {
     all: submissions.length,
     ...(isByPerson && { pending: countOf('pending') }),
     ...(isReleasing
       ? { unreleased: countOf('unreleased'), released: countOf('released') }
-      : { corrected: countOf('corrected') }),
+      : isByPerson && { corrected: countOf('corrected') }),
+    ...(changed > 0 && { changed }),
   }
 }
 

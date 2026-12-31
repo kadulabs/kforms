@@ -68,6 +68,46 @@
   color: var(--text-soft);
   text-wrap: pretty;
 }
+/* Something else is right, and it has already been answered. */
+.regrading {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.625rem var(--pad) var(--pad);
+}
+.regrading .notice {
+  margin: 0;
+  padding-block: 0.375rem;
+}
+.regrading__question {
+  margin-block: 0 0.25rem;
+  font-weight: var(--weight-semibold);
+  text-wrap: pretty;
+}
+.key-change {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+}
+.key-change > div {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+}
+.key-change dt {
+  color: var(--text-soft);
+}
+.key-change dd {
+  display: flex;
+  gap: 0.3125rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.key-change .icon {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-block-start: 0.125rem;
+  color: var(--ok);
+}
 /* Whether somebody is told, and the way to change it. */
 .publish__notices {
   border-block-start: 1px solid var(--line-soft);

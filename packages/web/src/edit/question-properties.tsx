@@ -29,6 +29,7 @@ import { ids } from './ids.ts'
 import {
   ByHand,
   DateKey,
+  KeyChanged,
   NumberKey,
   ShareProperty,
   TextKey,
@@ -66,6 +67,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
         <>
           <Worth question={question} />
           <TextKey question={question} />
+          <KeyChanged question={question} />
         </>
       )}
       <Pair help={text.lengthHelp}>
@@ -94,6 +96,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
         <>
           <Worth question={question} />
           <NumberKey question={question} />
+          <KeyChanged question={question} />
         </>
       )}
       <Pair help={text.numberHelp}>
@@ -129,6 +132,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
         <>
           <Worth question={question} />
           <DateKey question={question} />
+          <KeyChanged question={question} />
         </>
       )}
       <Pair help={text.dateHelp}>
@@ -152,6 +156,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       <>
         <Worth question={question} />
         <YesNoKey question={question} />
+        <KeyChanged question={question} />
       </>
     ),
   choice: ({ question: { dropdown, shuffleOptions, ...question }, isScored, onChange }) => (
@@ -163,6 +168,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
         isScored={isScored}
         onChange={onChange}
       />
+      {isScored && <KeyChanged question={question} />}
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
       <EitherProperty
         id="dropdown"
@@ -177,7 +183,12 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
     <>
       {isScored && <Worth question={question} />}
       <ChoiceOptions question={question} isScored={isScored} onChange={onChange} />
-      {isScored && <ShareProperty question={question} />}
+      {isScored && (
+        <>
+          <ShareProperty question={question} />
+          <KeyChanged question={question} />
+        </>
+      )}
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
       <Pair help={text.choicesHelp}>
         <NumberProperty
@@ -232,7 +243,12 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
     <>
       {isScored && <Worth question={question} />}
       <Rows question={question} isScored={isScored} onChange={onChange} />
-      {isScored && <ShareProperty question={question} />}
+      {isScored && (
+        <>
+          <ShareProperty question={question} />
+          <KeyChanged question={question} />
+        </>
+      )}
       <ListProperty
         names={text.options}
         items={question.options}
@@ -260,7 +276,12 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
           hasDescriptions
           onChange={(next, field) => onChange({ options: next }, field)}
         />
-        {isScored && <ShareProperty question={question} />}
+        {isScored && (
+          <>
+            <ShareProperty question={question} />
+            <KeyChanged question={question} />
+          </>
+        )}
         {!isRight && <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />}
       </>
     )
@@ -359,6 +380,7 @@ export function OwnProperties(props: Omit<Props<Question>, 'isScored'>) {
   const { question } = props
   const { quiz: isQuiz = false } = useEditor().state.form
   const Own = own[question.type] as ((props: Props<Question>) => ReactNode) | undefined
-  const content = Own?.({ ...props, isScored: isQuiz && canScore(question) })
+  const isScored = isQuiz && canScore(question)
+  const content = Own?.({ ...props, isScored })
   return content && <div className="props__own">{content}</div>
 }

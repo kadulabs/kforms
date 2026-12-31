@@ -20,6 +20,49 @@ export const Version = Type.Object({
 })
 export type Version = Static<typeof Version>
 
+const moved = Type.Object({
+  total: Type.Integer(),
+  by: Type.Optional(Type.Number({ description: 'How many points, if it is the same for all of them' })),
+})
+
+/** What happens to what has already been answered to a questionnaire when something else is right in it. */
+export const Regraded = Type.Object({
+  total: Type.Integer({
+    description: 'The ones that were asked something that now has another right answer',
+  }),
+  up: moved,
+  down: moved,
+  settled: Type.Integer({
+    description: 'The ones where a person had to correct something that is now corrected by itself',
+  }),
+  byHand: Type.Integer({
+    description: 'The ones where a person has given the points, that stay as they are',
+  }),
+  known: Type.Integer({
+    description:
+      'Of the ones that change, the ones whose sender can already read its points, or some of them',
+  }),
+  tellable: Type.Integer({
+    description: 'The ones whose sender can read all of its score, and can be told by email',
+  }),
+})
+export type Regraded = Static<typeof Regraded>
+
+/** What is going to be published, to know it before. */
+export const RegradingPreview = Type.Object({ form: Definition })
+export type RegradingPreview = Static<typeof RegradingPreview>
+
+export const PublishedVersion = Type.Object({
+  ...Version.properties,
+  regraded: Type.Optional(
+    Type.Object({
+      ...Regraded.properties,
+      told: Type.Integer({ description: 'How many are told by email' }),
+    }),
+  ),
+})
+export type PublishedVersion = Static<typeof PublishedVersion>
+
 export const PublishedDraft = Type.Object({ ...Version.properties, form: WrittenForm })
 export type PublishedDraft = Static<typeof PublishedDraft>
 
@@ -74,6 +117,19 @@ export const NewVersion = Type.Object({
       {
         description:
           'What it said in that revision. With it, that is what is published, also if it is not the last one any more',
+      },
+    ),
+  ),
+  regrades: Type.Optional(
+    Type.Object(
+      {
+        isTold: Type.Boolean({
+          description: 'By email, to who could already read its score and now has another one',
+        }),
+      },
+      {
+        description:
+          'Of a questionnaire where something else is right: what has already been answered is corrected again. Without it, it is right from now on',
       },
     ),
   ),
