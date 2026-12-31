@@ -339,6 +339,8 @@ describe('when the time is over', () => {
     const { number } = body.receipt
     const managed = await ask(`/api/manage/forms/exam/submissions/${number}`, { account: ines })
     expect(managed.body).toMatchObject({ isTimeOver: true })
+    const { startedAt, submittedAt } = managed.body
+    expect(Math.round((Date.parse(submittedAt) - Date.parse(startedAt)) / 1000)).toBeCloseTo(1799, -1)
   })
 
   test('what was written in the last moment has a while to arrive', async () => {

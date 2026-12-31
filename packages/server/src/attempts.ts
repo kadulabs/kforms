@@ -215,14 +215,14 @@ export async function finishAttempt(
     while (!isKept) {
       const { rowCount } = await connection.query(
         `with attempt as (
-          select attempts.id, form_id, version, ${endsAt} as ends_at, is_once,
+          select attempts.id, form_id, version, started_at, ${endsAt} as ends_at, is_once,
             case when needs_account and not is_anonymous then person_id end as person_id,
             sends_copy and is_email_verified and $4 as is_copied
           from attempts join forms on forms.id = form_id left join users on users.id = person_id
           where attempts.id = $1
         ), created as (
-          insert into submissions (key, form_id, version, answers, number, person_id, is_time_over, submitted_at, language)
-          select id, form_id, version, $2, $3, person_id, $5, least(now(), ends_at), $7 from attempt
+          insert into submissions (key, form_id, version, answers, number, person_id, is_time_over, submitted_at, language, started_at)
+          select id, form_id, version, $2, $3, person_id, $5, least(now(), ends_at), $7, started_at from attempt
           on conflict (number) do nothing returning id, form_id, person_id
         ), respondent as (
           insert into respondents (form_id, user_id)

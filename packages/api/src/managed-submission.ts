@@ -40,6 +40,9 @@ export type SubmissionColumn = Static<typeof SubmissionColumn>
 /** When it was changed for the last time. Nothing if it never was. */
 const changedAt = Type.Optional(Type.String({ format: 'date-time' }))
 
+/** When its person began to answer. Nothing if it is not known. */
+const startedAt = Type.Optional(Type.String({ format: 'date-time' }))
+
 /** It was sent because the time was over: something that has to be answered can be missing. */
 const isTimeOver = Type.Optional(Type.Boolean())
 
@@ -83,6 +86,7 @@ export type SubmissionTable = Static<typeof SubmissionTable>
 export const ManagedSubmission = Type.Object({
   number: Type.String(),
   submittedAt: Type.String({ format: 'date-time' }),
+  startedAt,
   changedAt,
   isTimeOver,
   person,

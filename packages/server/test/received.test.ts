@@ -73,6 +73,12 @@ const table = async (query = '') => (await get(`/submissions${query}`)).json()
 const names = async (query: string) =>
   (await table(query)).submissions.map(({ texts }: { texts: string[] }) => texts[0])
 
+/** Send one, that was begun some seconds ago. */
+function sendAfter(seconds?: number) {
+  const payload = { version: 1, key: randomUUID(), answers: { name: 'Ana' }, seconds }
+  return app.inject({ method: 'POST', url: '/api/forms/trip/submissions', payload })
+}
+
 describe('the table', () => {
   test('a column for each question, and the last ones first', async () => {
     await answer({ name: 'Ana', people: 1200.5, day: '2027-03-15', place: { option: 'south' } })
@@ -329,6 +335,30 @@ describe('to download them', () => {
       versions: [{ version: 2 }, { version: 1, form: trip }],
       submissions: [{ version: 1, answers: { name: 'Ana', place: { option: 'south' } } }],
     })
+  })
+
+  test('when each one was begun, if it is known of some of them', async () => {
+    const responses = [await sendAfter(90), await sendAfter(), await sendAfter(-1)]
+    expect(responses.map(({ statusCode }) => statusCode)).toEqual([201, 201, 400])
+    await database.query(
+      `update submissions set started_at = started_at - submitted_at + '2026-12-31T09:01:30Z'::timestamptz,
+        submitted_at = '2026-12-31T09:01:30Z'`,
+    )
+    const [first, second] = (await get('/submissions.json?order=asc')).json().submissions
+    expect(first).toMatchObject({
+      submittedAt: '2026-12-31T09:01:30.000Z',
+      startedAt: '2026-12-31T09:00:00.000Z',
+    })
+    expect(second).not.toHaveProperty('startedAt')
+    expect((await get(`/submissions/${first.number}`)).json().startedAt).toBe(first.startedAt)
+    const { body } = await get('/submissions.csv?timeZone=Europe/Madrid&order=asc')
+    expect(body).toContain('Número,Fecha,Empezada,Nombre')
+    expect(body).toContain(`${first.number},2026-12-31 10:01:30,2026-12-31 10:00:00,Ana`)
+    expect(body).toContain(`${second.number},2026-12-31 10:01:30,,Ana`)
+    const sheet = strFromU8(
+      unzipSync((await get('/submissions.xlsx')).rawPayload)['xl/worksheets/sheet1.xml']!,
+    )
+    expect(sheet).toMatch(/<c r="C3" s="3"><v>46387\.375/)
   })
 
   test('spreadsheet: the numbers are numbers, the dates are dates, and a formula is a text', async () => {

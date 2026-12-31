@@ -1,4 +1,4 @@
-import { changeOf, type Download, headingsOf, personOf } from './index.ts'
+import { type Download, headingsOf, momentsOf, personOf } from './index.ts'
 
 /** Separated by commas, with the numbers and the dates as programs write them: https://www.rfc-editor.org/rfc/rfc4180 */
 export function writeCsv({ table, submissions, localTime }: Download): string {
@@ -8,7 +8,7 @@ export function writeCsv({ table, submissions, localTime }: Download): string {
     ...submissions.map((submission) => [
       submission.number,
       localTime(submission.submittedAt),
-      ...changeOf(table, submission).map((date) => (date ? localTime(date) : '')),
+      ...momentsOf(table, submission).map((date) => (date ? localTime(date) : '')),
       ...personOf(table, submission).map(textCell),
       ...columns.map(({ id, kind }, index) =>
         kind === 'number' || kind === 'day'

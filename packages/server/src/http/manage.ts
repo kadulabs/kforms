@@ -163,6 +163,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
       return {
         number: submission.number,
         submittedAt: submission.submittedAt.toISOString(),
+        ...(submission.startedAt && { startedAt: submission.startedAt.toISOString() }),
         ...(submission.changedAt && { changedAt: submission.changedAt.toISOString() }),
         ...(submission.isTimeOver && { isTimeOver: true }),
         ...(submission.person && { person: submission.person }),

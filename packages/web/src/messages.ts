@@ -179,6 +179,7 @@ export const messages = {
     title: (number: string) => `Respuesta ${number}`,
     by: 'Enviado por',
     answeredIn: (language: string) => `Respondida en ${language}`,
+    took: (time: string) => `Tardó ${time}`,
     back: 'Volver a las respuestas',
     backToSearch: (search: string) => `Volver a la búsqueda «${search}»`,
     isTimeOver: 'Se envió sola al acabarse el tiempo: puede que falten respuestas obligatorias.',

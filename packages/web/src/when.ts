@@ -69,6 +69,17 @@ const timeOf = (date: Date, when: Words['when']) =>
 const dayOf = (date: Date, when: Words['when'], now: Date) =>
   when.day(date, date.getFullYear() !== now.getFullYear())
 
+/** How long something has taken, as people say it: `45 s`, `4 min`, `1 h 20 min`, `3 días`. */
+export function duration(seconds: number): string {
+  if (seconds < 60) return `${Math.max(1, Math.round(seconds))} s`
+  const minutes = Math.round(seconds / 60)
+  if (minutes < 60) return `${minutes} min`
+  const [hours, rest] = [Math.floor(minutes / 60), minutes % 60]
+  if (hours < 24) return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`
+  const days = Math.round(hours / 24)
+  return days === 1 ? '1 día' : `${days.toLocaleString('es-ES')} días`
+}
+
 export const isPast = (date: string) => new Date(date) <= new Date()
 
 /** As a field of date and time has it, that knows nothing of time zones: `2027-01-29T14:00`. */

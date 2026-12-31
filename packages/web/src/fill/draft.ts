@@ -18,18 +18,30 @@ export const placeOf = (slug: string, personId?: string) => (personId ? `${slug}
 
 const keyOf = (place: string) => `kforms.draft.${place}`
 
+/** When each one was opened, before writing anything: it is kept with the rest from the first time that it is saved. */
+const beginnings = new Map<string, number>()
+/** How long ago it was. Nothing if it is not known. */
+export function secondsSinceBegun(place: string, now = Date.now()): number | undefined {
+  const seconds = Math.round((now - (beginnings.get(place) ?? Number.NaN)) / 1000)
+  // Somebody has moved the clock.
+  return seconds >= 0 && seconds < 1_000_000_000 ? seconds : undefined
+}
+
 export function readDraft(place: string): Draft {
   try {
-    const { written, savedAt, key } = JSON.parse(localStorage.getItem(keyOf(place)) ?? 'null') as Record<
-      keyof Draft,
-      unknown
-    >
+    const { written, savedAt, begunAt, key } = JSON.parse(
+      localStorage.getItem(keyOf(place)) ?? 'null',
+    ) as Record<keyof Draft | 'begunAt', unknown>
     const date = new Date(savedAt as string)
-    if (written && typeof written === 'object' && !Number.isNaN(date.getTime()))
+    if (written && typeof written === 'object' && !Number.isNaN(date.getTime())) {
+      // It can be from before this was kept.
+      beginnings.set(place, Number(begunAt ?? Number.NaN))
       return { written: written as Written, savedAt: date, ...(typeof key === 'string' && { key }) }
+    }
   } catch {
     // There is nothing, it is not ours or the browser does not let us look: the form starts blank.
   }
+  beginnings.set(place, Date.now())
   return { written: {}, isUntouched: true }
 }
 
@@ -37,7 +49,10 @@ export function readDraft(place: string): Draft {
 export function saveDraft(place: string, written: Written, key?: string): Draft {
   const savedAt = new Date()
   try {
-    localStorage.setItem(keyOf(place), JSON.stringify({ written, savedAt, key }))
+    localStorage.setItem(
+      keyOf(place),
+      JSON.stringify({ written, savedAt, begunAt: beginnings.get(place), key }),
+    )
     return { written, savedAt, key }
   } catch {
     return { written, key }

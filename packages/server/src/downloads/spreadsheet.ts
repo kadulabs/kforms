@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from 'fflate'
-import { changeOf, type Download, headingsOf, personOf } from './index.ts'
+import { type Download, headingsOf, momentsOf, personOf } from './index.ts'
 
 // The least that a spreadsheet needs: https://ecma-international.org/publications-and-standards/standards/ecma-376/
 
@@ -36,7 +36,7 @@ export function writeSpreadsheet({ table, submissions, localTime }: Download): U
       row(index + 2, [
         textCell(submission.number),
         momentCell(submission.submittedAt),
-        ...changeOf(table, submission).map((date) => (date ? momentCell(date) : undefined)),
+        ...momentsOf(table, submission).map((date) => (date ? momentCell(date) : undefined)),
         ...personOf(table, submission).map((text) => (text ? textCell(text) : undefined)),
         ...columns.map(({ id, kind }, column) => {
           const [answer, text] = [submission.answers[id], submission.texts[column]!]

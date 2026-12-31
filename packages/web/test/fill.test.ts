@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { checkAnswers, type Form, questionsOf } from '@kforms/core'
-import { beforeEach, describe, expect, test } from 'vitest'
-import { clearDraft, readDraft, saveDraft } from '../src/fill/draft.ts'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { clearDraft, readDraft, saveDraft, secondsSinceBegun } from '../src/fill/draft.ts'
 import { stepOf, wayOf } from '../src/fill/steps.ts'
 import { toValues, toWritten } from '../src/fill/written.ts'
 
@@ -199,6 +199,26 @@ describe('the draft', () => {
       expect(readDraft('one')).toEqual({ written: {}, isUntouched: true })
     },
   )
+
+  test('since when it is being answered, also if it is left and opened again', () => {
+    vi.useFakeTimers({ now: new Date('2027-03-15T10:00:00Z') })
+    readDraft('one')
+    vi.advanceTimersByTime(60_000)
+    saveDraft('one', { people: '25' })
+    vi.advanceTimersByTime(30_000)
+    readDraft('one')
+    expect(secondsSinceBegun('one')).toBe(90)
+    // All is erased, or it is another one.
+    clearDraft('one')
+    readDraft('one')
+    expect(secondsSinceBegun('one')).toBe(0)
+    // Somebody has moved the clock, or it was being answered before this was known.
+    expect(secondsSinceBegun('one', 0)).toBeUndefined()
+    store.set('kforms.draft.one', '{"written":{"a":"b"},"savedAt":"2027-03-14T10:00:00Z"}')
+    expect(readDraft('one').isUntouched).toBeUndefined()
+    expect(secondsSinceBegun('one')).toBeUndefined()
+    vi.useRealTimers()
+  })
 
   test('a browser that saves nothing does not break the form, and it is known', () => {
     globalThis.localStorage = {

@@ -56,18 +56,19 @@ const answersOf = (index: number) => {
   }
 }
 
-async function send(slug: string, answers: object) {
+async function send(slug: string, answers: object, seconds = 240) {
   const response = await fetch(`${baseURL}/api/forms/${slug}/submissions`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ version: 1, key: crypto.randomUUID(), answers }),
+    body: JSON.stringify({ version: 1, key: crypto.randomUUID(), answers, seconds }),
   })
   if (response.status !== 201) throw new Error(`${slug}: ${response.status} ${await response.text()}`)
 }
 
 /** Forms in every state, besides the examples. */
 async function prepare(page: Page) {
-  for (const index of names.keys()) await send('material-audiovisual', answersOf(index))
+  for (const index of names.keys())
+    await send('material-audiovisual', answersOf(index), 150 + ((index * 53) % 240))
   for (const option of ['never', 'one-two', 'three-five', 'one-two'])
     await send('encuesta-comedor', { 'how-often': { option } })
   await createForm(page, newForm('Reserva de aulas para exámenes'))
@@ -85,8 +86,9 @@ async function prepare(page: Page) {
 /** As if they had arrived in the last days, and not all of them now. */
 async function spreadInTime() {
   await database.query(
-    `update submissions set submitted_at = now() - place * interval '5 hours 37 minutes'
-    from (select id as which, row_number() over (order by submitted_at desc) as place from submissions) places
+    `update submissions set submitted_at = arrived, started_at = arrived - (submitted_at - started_at)
+    from (select id as which, now() - row_number() over (order by submitted_at desc) * interval '5 hours 37 minutes' as arrived
+      from submissions) places
     where id = which`,
   )
 }
