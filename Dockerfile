@@ -36,7 +36,7 @@ COPY --from=build /app/packages/web/dist packages/web/dist
 COPY examples examples
 ARG RELEASE=edge
 COPY compose.release.yaml /release/compose.yaml
-RUN sed -i "s|ghcr.io/kadulabs/kforms:edge|ghcr.io/kadulabs/kforms:$RELEASE|" /release/compose.yaml
+RUN sed -i "s|\(ghcr.io/kadulabs/kforms[a-z-]*\):edge|\1:$RELEASE|" /release/compose.yaml
 USER node
 EXPOSE 3000
 CMD ["node", "packages/server/src/main.ts"]

@@ -94,6 +94,12 @@ start() {
   echo "Funcionando en $(option PUBLIC_URL)"
 }
 
+# Keycloak keeps the name and the address of the first time: they are written there again.
+apply_options() {
+  compose exec --no-TTY keycloak /opt/keycloak/kforms/apply-options.sh "$(option INSTITUTION_NAME)" > /dev/null 2>&1 \
+    || fail "Funciona, pero la página de entrar no tiene las opciones nuevas. Vuelve a ejecutar: ./kforms start"
+}
+
 ask() {
   local answer
   read -r -p "$1 " answer
@@ -116,6 +122,7 @@ install() {
   fi
   write_files "$version" "$@"
   start
+  apply_options
 }
 
 uninstall() {
@@ -145,7 +152,7 @@ case $command in
 esac
 case $command in
   install) install "$@" ;;
-  start) needs_installation && write_files "$(installed_version)" "$@" && start ;;
+  start) needs_installation && write_files "$(installed_version)" "$@" && start && apply_options ;;
   stop) needs_installation && compose stop && echo "Parado. Para volver a arrancarlo: ./kforms start" ;;
   status) needs_installation && echo "Versión $(installed_version)" && compose ps "$@" ;;
   logs) needs_installation && compose logs "$@" ;;

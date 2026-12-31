@@ -1,0 +1,26 @@
+{
+  "realm": "kforms",
+  "users": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "username": "ines",
+      "firstName": "Inés",
+      "lastName": "Robledo",
+      "email": "ines@example.org",
+      "emailVerified": true,
+      "enabled": true,
+      "groups": ["/form-creators"],
+      "credentials": [{ "type": "password", "value": "ines" }]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "username": "marcos",
+      "firstName": "Marcos",
+      "lastName": "Vidal",
+      "email": "marcos@example.org",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "marcos" }]
+    }
+  ]
+}

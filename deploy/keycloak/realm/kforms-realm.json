@@ -1,0 +1,49 @@
+{
+  "realm": "kforms",
+  "displayName": "Kadu Forms",
+  "enabled": true,
+  "sslRequired": "external",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["es"],
+  "defaultLocale": "es",
+  "loginTheme": "kforms",
+  "bruteForceProtected": true,
+  "groups": [{ "name": "form-creators" }],
+  "clients": [
+    {
+      "id": "00000000-0000-4000-8000-000000000000",
+      "clientId": "kforms",
+      "name": "Kadu Forms",
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "${IDENTITY_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "baseUrl": "${PUBLIC_URL}/manage",
+      "redirectUris": ["${PUBLIC_URL}/api/sign-in/callback"],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${PUBLIC_URL}/"
+      },
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -67,13 +67,29 @@ const options: Record<string, Option> = {
         : 'una dirección IPv4 y un puerto, como 127.0.0.1:8080'
     },
   },
+  FORM_CREATORS_GROUP: {
+    explanation: 'Grupo cuyos miembros pueden crear formularios. Si está vacío, cualquiera que entre.',
+    initial: (values) => (isTrial(values) ? 'form-creators' : ''),
+    problem: (value) =>
+      /^[\p{L}\p{N} ._:/@-]{0,120}$/u.test(value)
+        ? undefined
+        : 'el nombre de un grupo, de hasta 120 letras, números, espacios y los signos . _ : / @ -',
+  },
 }
 
 const isPort = (value = '') => /^[1-9]\d{0,4}$/.test(value) && Number(value) < 65536
 const localAddress = ({ PUBLIC_URL = '' }: Values) => `127.0.0.1:${PUBLIC_URL.split(':')[2]}`
 
-/** Each installation has its own, and nobody has to see them. They are only written the first time. */
-const secrets = ['DATABASE_PASSWORD']
+/** Each installation has its own. They are only written the first time. */
+const secrets: Record<string, string> = {
+  KEYCLOAK_ADMIN_PASSWORD:
+    'Para entrar como admin en la administración de las cuentas, que está en /auth/admin. Vale hasta que se cambie allí.',
+  DATABASE_PASSWORD:
+    'Generadas al instalar. No las cambies aquí: la base de datos y Keycloak seguirían con las anteriores.',
+  KEYCLOAK_DATABASE_PASSWORD: '',
+  KEYCLOAK_SETUP_SECRET: '',
+  IDENTITY_SECRET: '',
+}
 
 /** What Compose needs to know, from the options. A person does not change it. */
 const calculated = (values: Values): Values => ({
@@ -82,6 +98,7 @@ const calculated = (values: Values): Values => ({
   COMPOSE_PROJECT_NAME: isTrial(values) ? 'kforms-trial' : 'kforms',
   COMPOSE_PROFILES: values.HTTPS === 'automatic' ? 'https' : 'http',
   PUBLIC_HOST: new URL(values.PUBLIC_URL ?? '').hostname,
+  PUBLIC_SCHEME: new URL(values.PUBLIC_URL ?? '').protocol.slice(0, -1),
 })
 
 /** Check all the options, and write what is missing. The other lines of the file are kept as they are. */
@@ -110,12 +127,12 @@ export function updateOptions(env: string, changes: Values): string {
   let result = env || '# Las opciones de Kadu Forms. Después de un cambio, ejecuta: ./kforms start\n'
   for (const [name, { explanation }] of Object.entries(options))
     result = writeLine(result, name, values[name] ?? '', `\n# ${explanation}\n`)
-  for (const name of secrets)
+  for (const [name, explanation] of Object.entries(secrets))
     result = writeLine(
       result,
       name,
       before[name] ?? randomBytes(24).toString('base64url'),
-      '\n# Generada al instalar. No la cambies aquí: la base de datos seguiría con la anterior.\n',
+      explanation && `\n# ${explanation}\n`,
     )
   let explanation = '\n# Calculado a partir de las opciones: se vuelve a escribir cada vez.\n'
   for (const [name, value] of Object.entries(calculated(values))) {
