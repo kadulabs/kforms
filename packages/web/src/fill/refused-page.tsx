@@ -1,7 +1,8 @@
-import type { RefusedForm } from '@kforms/api'
+import type { Installation, RefusedForm } from '@kforms/api'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { signInAddress } from '../api.ts'
+import { useInstallation } from '../pages/parts.tsx'
 import { useTranslated, useWords } from '../words/reading-in.tsx'
 import type { Words } from '../words/words.ts'
 import { atTime } from '../when.ts'
@@ -13,9 +14,11 @@ import { OwnerMessage } from './owner-message.tsx'
 /** Who cannot answer has to know that it is this form, why, and what can be done. */
 export function RefusedPage({ form: whole }: { form: RefusedForm }) {
   const form = useTranslated(whole)
-  const { title, detail, action, message } = whatToSay(form, useWords())
+  const words = useWords()
+  const isStopped = form.reason === 'suspended' || form.reason === 'closed_by_institution'
+  const { title, detail, action, message } = whatToSay(form, words, useInstallation())
   return (
-    <FormFrame form={form} part={title}>
+    <FormFrame form={form} part={title} isStopped={isStopped}>
       <div className="block block--fit">
         <div className="message">
           <h2 className="message__title">{title}</h2>
@@ -34,6 +37,7 @@ export function RefusedPage({ form: whole }: { form: RefusedForm }) {
 function whatToSay(
   form: RefusedForm,
   words: Words,
+  { institution, contact: help }: Pick<Installation, 'institution' | 'contact'>,
 ): {
   title: string
   detail?: ReactNode
@@ -43,6 +47,28 @@ function whatToSay(
 } {
   const { slug, reason, own, isAnonymous, isMaybeRunning, account, contact, message } = form
   const { refused: text } = words
+  if (reason === 'suspended') {
+    const { title, detail, later, laterOrWrite } = text.suspended
+    return {
+      title,
+      detail: (
+        <>
+          {detail(institution)} {help ? <WriteTo email={help} words={laterOrWrite} /> : later}
+        </>
+      ),
+    }
+  }
+  if (reason === 'closed_by_institution') {
+    const { title, detail, write } = text.stopped
+    return {
+      title,
+      detail: (
+        <>
+          {detail(institution)} {help && <WriteTo email={help} words={write} />}
+        </>
+      ),
+    }
+  }
   if (reason === 'not_signed_in')
     return {
       title: text.signIn.title,
@@ -70,6 +96,13 @@ function whatToSay(
     }
   return { title, detail: hasContact ? askContact : detail, message }
 }
+
+const WriteTo = ({ email, words: [before, after] }: { email: string; words: [string, string] }) => (
+  <>
+    {before} <a href={`mailto:${email}`}>{email}</a>
+    {after}
+  </>
+)
 
 const alreadyOwn = ({ number, submittedAt, canChange }: NonNullable<RefusedForm['own']>, words: Words) => ({
   title: words.refused.already.title,

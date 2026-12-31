@@ -11,6 +11,7 @@ import { useManagedForm } from './form-layout.tsx'
 import { rememberSeen } from './last-seen.ts'
 import { MoveButton } from './move-button.tsx'
 import { RemoveSubmission } from './remove-submission.tsx'
+import { useIsHeld } from './stopped.tsx'
 import { readView, writeView } from './view.ts'
 
 const text = messages.submission
@@ -21,6 +22,7 @@ export function SubmissionPage() {
   const institution = useInstitution()
   const { slug, title, role } = useManagedForm()
   const { keepsSubmissions } = useInstallation()
+  const isHeld = useIsHeld()
   const { number, submittedAt, startedAt, changedAt, isTimeOver, person, language, form, answers, place } =
     useLoaderData<ManagedSubmission>()
   const view = readView(useSearchParams()[0])
@@ -51,7 +53,7 @@ export function SubmissionPage() {
           <Icon name="print" />
           <span className="button__text">{text.print}</span>
         </button>
-        {role === 'owner' && !keepsSubmissions && (
+        {role === 'owner' && !keepsSubmissions && !isHeld && (
           <RemoveSubmission key={number} number={number} hasPerson={Boolean(person)} next={table} />
         )}
         {place && place.found > 1 && (

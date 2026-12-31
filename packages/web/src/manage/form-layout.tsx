@@ -4,6 +4,7 @@ import { Link, Outlet, useLocation, useRouteLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { FormState } from './form-state.tsx'
+import { StoppedStrip } from './stopped.tsx'
 
 const text = messages.managedForm
 
@@ -94,27 +95,30 @@ export function FormBar({ title, children }: FormBarProps) {
     ...(mayEdit ? [{ name: 'settings', to: `/manage/${slug}/settings` }] : []),
   ] as { name: Exclude<FormPage, 'publish'>; to: string }[]
   return (
-    <section className="form-bar" aria-labelledby="form-title">
-      <div className="form-bar__form">
-        <h1 id="form-title" className={title.trim() ? undefined : 'untitled'}>
-          {title.trim() || messages.myForms.untitled}
-        </h1>
-        <FormState state={state} />
-      </div>
-      <nav ref={navigation} className="tabs" aria-label={text.navigation}>
-        {tabs.map(({ name, to }) => (
-          <Link
-            key={name}
-            className={name === 'edit' ? 'tabs__wide' : undefined}
-            to={to}
-            data-page={name}
-            aria-current={name === page ? 'page' : undefined}
-          >
-            {text[name]}
-          </Link>
-        ))}
-      </nav>
-      {children}
-    </section>
+    <>
+      <section className="form-bar" aria-labelledby="form-title">
+        <div className="form-bar__form">
+          <h1 id="form-title" className={title.trim() ? undefined : 'untitled'}>
+            {title.trim() || messages.myForms.untitled}
+          </h1>
+          <FormState state={state} />
+        </div>
+        <nav ref={navigation} className="tabs" aria-label={text.navigation}>
+          {tabs.map(({ name, to }) => (
+            <Link
+              key={name}
+              className={name === 'edit' ? 'tabs__wide' : undefined}
+              to={to}
+              data-page={name}
+              aria-current={name === page ? 'page' : undefined}
+            >
+              {text[name]}
+            </Link>
+          ))}
+        </nav>
+        {children}
+      </section>
+      <StoppedStrip />
+    </>
   )
 }

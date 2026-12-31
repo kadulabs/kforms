@@ -7,6 +7,7 @@ import { Confirm } from '../manage/confirm.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { mailTo } from '../manage/owner.tsx'
 import { type Notice, sayNext } from '../manage/notice-line.tsx'
+import { NotRemoved, useIsHeld } from '../manage/stopped.tsx'
 import { trashedNotice } from '../manage/trash.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstallation } from '../pages/parts.tsx'
@@ -24,6 +25,7 @@ interface Props {
 /** What cannot be undone goes at the end, apart from what is chosen. */
 export function Removal({ onDone }: Props) {
   const { state, role } = useManagedForm()
+  const isHeld = useIsHeld()
   const { removals } = useLoaderData<OpenedSettings>().removed
   return (
     <section className="block block--removal" aria-labelledby="remove">
@@ -31,7 +33,15 @@ export function Removal({ onDone }: Props) {
         {text.remove}
       </h3>
       <div className="removals">
-        {role === 'owner' ? (
+        {role === 'owner' && isHeld ? (
+          <div className="removal">
+            <div className="removal__what">
+              <p>
+                <NotRemoved />
+              </p>
+            </div>
+          </div>
+        ) : role === 'owner' ? (
           <>
             {state !== 'draft' && <Submissions onDone={onDone} />}
             <Form />

@@ -1,4 +1,4 @@
-import type { Role } from '@kforms/api'
+import type { FormState, Role } from '@kforms/api'
 import { type Form, languagesOf } from '@kforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
@@ -15,13 +15,24 @@ export interface AnswerSettings {
 const answerSettings = `needs_account as "needsAccount", is_limited as "isLimited", is_anonymous as "isAnonymous",
   is_once as "isOnce", allows_changes as "allowsChanges"`
 
-/** A draft has never been published. A scheduled one opens on its date. Only an open one receives submissions. */
-export type State = 'draft' | 'scheduled' | 'open' | 'closed'
-
 /** Nobody has to open it nor close it at its time: it is calculated each time that somebody asks. */
 export const state = `case when published_version is null then 'draft'
+  when is_stopped_for_good then 'closed' when stopped_at is not null then 'suspended'
   when closed_at is not null or closes_at <= now() then 'closed'
   when opens_at > now() then 'scheduled' else 'open' end`
+
+/** While it is reviewed, or if its owner cannot see what it has received, it cannot remove anything nor give it to somebody else. */
+export const isHeld = `(stopped_at is not null and (not is_stopped_for_good or hides_submissions))`
+
+/** What who runs the installation has decided, if it has stopped it. */
+interface Stopped {
+  stoppedAt: Date | null
+  isStoppedForGood: boolean
+  hidesSubmissions: boolean
+  stoppedMessage: string | null
+}
+const stopped = `stopped_at as "stoppedAt", is_stopped_for_good as "isStoppedForGood",
+  hides_submissions as "hidesSubmissions", stopped_message as "stoppedMessage"`
 
 /** A message in the other languages of the form, by their code. */
 type MessageIn = Record<string, string>
@@ -54,7 +65,8 @@ export interface FormVersion extends AnswerSettings, Term, Finish {
   slug: string
   version: number
   form: Form
-  state: Exclude<State, 'draft'>
+  state: Exclude<FormState, 'draft'>
+  isStoppedForGood: boolean
 }
 
 /** A message of its owner, for who can read the form in all the languages that it offers. */
@@ -90,7 +102,7 @@ export async function findForm(
 ): Promise<FormVersion | undefined> {
   const { rows } = await database.query<FormVersion>(
     `select form_id as "formId", slug, number as version, definition as form,
-      ${state} as state, ${term}, ${finish}, ${answerSettings}
+      ${state} as state, is_stopped_for_good as "isStoppedForGood", ${term}, ${finish}, ${answerSettings}
     from forms join form_versions on form_id = forms.id and number = coalesce($2, published_version)
     where forms.id = ${withAddress} and published_version is not null and trashed_at is null`,
     [slug, version],
@@ -98,7 +110,7 @@ export async function findForm(
   return rows[0]
 }
 
-export interface ManagedForm extends AnswerSettings, Term, Finish {
+export interface ManagedForm extends AnswerSettings, Term, Finish, Stopped {
   slug: string
   /** Another one, with a few letters. Only if somebody has asked for it. */
   short: string | null
@@ -106,7 +118,7 @@ export interface ManagedForm extends AnswerSettings, Term, Finish {
   template: string | null
   title: string
   /** Only who can change it knows that there is a draft. */
-  state: State
+  state: FormState
   /** Whether it is in the home page, while it is open. */
   isListed: boolean
   /** How many people and groups are in its list. */
@@ -128,6 +140,10 @@ export interface ManagedForm extends AnswerSettings, Term, Finish {
 export interface Membership {
   formId: string
   role: Role
+  /** Who runs the installation does not let anybody remove anything of it. */
+  isHeld: boolean
+  /** Nor see what it has received. */
+  hidesSubmissions: boolean
 }
 
 const isKnown = `(trashed_at is null and (form_access.role > 'viewer' or published_version is not null))`
@@ -141,16 +157,16 @@ export async function findMembership(
   const { rows } = await database.query<Membership>(
     // If it is for everybody, from now on it is also in its list of forms.
     `with form as (
-      select id, published_version, greatest(everyone_role,
+      select id, published_version, hides_submissions, ${isHeld} as is_held, greatest(everyone_role,
         (select role from form_access where form_id = forms.id and user_id = $2)) as role
       from forms where id = ${withAddress} and trashed_at is null
     ), known as (
-      select id, role from form where role > 'viewer' or (role = 'viewer' and published_version is not null)
+      select * from form where role > 'viewer' or (role = 'viewer' and published_version is not null)
     ), visit as (
       insert into form_visits (form_id, user_id) select id, $2 from known
       where not exists (select from form_access where form_id = known.id and user_id = $2) on conflict do nothing
     )
-    select id as "formId", role from known`,
+    select id as "formId", role, is_held as "isHeld", hides_submissions as "hidesSubmissions" from known`,
     [slug, personId],
   )
   return rows[0]
@@ -178,7 +194,7 @@ export async function listFormsOf(
 ): Promise<ManagedForm[]> {
   const { rows } = await database.query<ManagedForm>(
     `select slug, short, template_code as template, coalesce(definition, draft) ->> 'title' as title, submissions, "lastSubmissionAt",
-      ${state} as state, ${term}, ${finish},
+      ${state} as state, ${stopped}, ${term}, ${finish},
       is_listed as "isListed", ${answerSettings},
       (select count(*)::integer from form_allowlist where form_allowlist.form_id = forms.id) as allowed,
       form_access.role, form_owners.name as owner, form_owners.email as "ownerEmail", is_group as "isOfGroup",

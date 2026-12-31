@@ -109,7 +109,7 @@ Kadu Forms usan ese mismo registro.
 |---|---|
 | `users` | Identificador de Keycloak, nombre, correo y grupos, como estaban la última vez que entró. Sin contraseñas |
 | `sessions` | Quién ha entrado, hasta cuándo, y si puede crear formularios. De lo que guarda el navegador, sólo su resumen |
-| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo, si admite una respuesta por persona, si se puede cambiar lo enviado, cuántos minutos hay para responder, qué pasa al terminar, el código del enlace con el que se entra a trabajar en él, y qué puede hacer quien no está en su lista |
+| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si quien administra lo ha suspendido o cerrado y qué ha dicho, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo, si admite una respuesta por persona, si se puede cambiar lo enviado, cuántos minutos hay para responder, qué pasa al terminar, el código del enlace con el que se entra a trabajar en él, y qué puede hacer quien no está en su lista |
 | `form_addresses` | La dirección de cada formulario, la corta y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `draft_authors` | Quién ha cambiado cada parte del borrador desde la última vez que se publicó |
 | `editing_now` | Quién tiene abierto el editor, qué tiene elegido y hasta cuándo se cree. No se escribe en el registro de la base de datos (*unlogged*): si se cae, se pierde, y en unos segundos vuelve a estar |
@@ -122,9 +122,10 @@ Kadu Forms usan ese mismo registro.
 | `collections` | Las colecciones de cada persona: su nombre, y ese nombre sin mayúsculas ni tildes, para que no se repita |
 | `collection_forms` | Qué formularios están en cada colección |
 | `reports` | Lo que alguien ha dicho de un formulario que le parece un engaño: por qué, desde cuándo y, si lo ha puesto, su correo |
-| `reviews` | Si un formulario del que han avisado está por revisar o no tiene nada malo, y cuándo se decidió |
+| `reviews` | Cómo está un formulario del que han avisado: por revisar, suspendido, cerrado o sin nada malo. Y cuándo se decidió |
+| `review_actions` | Qué ha hecho con cada formulario quien administra, quién ha sido, cuándo y qué ha dicho a quien lo creó |
 | `report_emails` | A quién de los que administran hay que decírselo por correo, y cuándo se le dijo |
-| `access_emails` | A quién hay que decirle por correo que puede entrar en un formulario, que se lo quieren pasar o qué le han contestado, y a quién se le ha dicho en el último día |
+| `access_emails` | A quién hay que decirle por correo que puede entrar en un formulario, que se lo quieren pasar, qué le han contestado o que quien administra lo ha suspendido, abierto o cerrado, y a quién se le ha dicho en el último día |
 | `mailings` | Lo que se escribe a quienes se invita a un formulario: quién, el asunto, el mensaje, y si es un recordatorio |
 | `invitees` | A quién se ha invitado, el código de su enlace, si ha respondido, sin la fecha ni cuál es su respuesta, si no quiere más correos, y cuándo hay que enviarle el siguiente |
 | `form_allowlist` | La lista de cada formulario limitado: correos y nombres de grupos |
@@ -176,6 +177,12 @@ una transacción. Nada más se mueve, porque lo demás depende del formulario y 
 **Denuncias (RF-ADM-10).** Avisar no pide cuenta, y la página para hacerlo no enseña ni el aspecto ni el contacto del formulario, que pueden ser parte del engaño ([D57](decisions.md)). El navegador inventa una clave por formulario
 y día: si alguien vuelve a avisar con la misma, lo último sustituye a lo anterior. Quién administra lo dice `ADMINISTRATORS`, con los correos: se mira en cada petición, y sólo vale el correo que Keycloak dé por comprobado. Sus rutas,
 en `/api/reports`, piden `administrator`, y de las respuestas sólo dicen cuántas hay. Al decidir, el navegador dice cuántas denuncias había leído, y si hay otras el servidor lo rechaza con un 409.
+También dice cómo estaba el formulario, por si otra persona ya ha decidido.
+
+**Suspender (RF-ADM-10).** Es una fecha en `forms`, aparte de lo que decide quien lo creó: al volver a abrirlo no hay nada que recordar ([D58](decisions.md)). El estado de un formulario sale de una sola expresión, así que todo lo que
+mira si está abierto (enviar, la página de inicio, las invitaciones, los resultados y la plantilla) se para sin hacer nada más. Las rutas que enseñan respuestas llevan `readsSubmissions`, y las que eliminan o pasan un formulario,
+`needsRelease`: el mismo gancho que mira quién puede entrar las rechaza. Una ruta nueva que lea respuestas tiene que llevarlo. Lo que se responde con tiempo máximo no se cierra mientras el formulario está suspendido: espera, y se envía
+al volver a abrirlo.
 
 **Colecciones (RF-DIS-36). Son de una persona, y no cambian lo que puede hacer nadie ([D56](decisions.md)). Que un formulario esté en una colección se guarda aunque quien la hizo ya no pueda entrar en él o esté en la papelera: la lista
 no lo dice, y si vuelve, vuelve a su sitio. Al poner o quitar varios, el servidor contesta sólo con lo que de verdad ha cambiado, y «Deshacer» es pedir lo contrario de eso.

@@ -11,6 +11,7 @@ import { readEmail } from '@kforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { type Limit, networkOf } from '../limits.ts'
+import { personOf } from './access.ts'
 import { decide, findToReview, listReported, report, type ReportedForm } from '../reports.ts'
 
 interface Options {
@@ -24,6 +25,7 @@ interface Options {
 
 const params = Type.Object({ slug: Type.String() })
 const refused = { 401: ApiError, 403: ApiError, 404: ApiError }
+const refusals = { invalid_request: 400, not_found: 404, more_reports: 409, already_decided: 409 } as const
 
 const toReported = ({ lastToldAt, ...form }: ReportedForm): ReportedFormOut => ({
   ...form,
@@ -74,7 +76,7 @@ export const reportRoutes: FastifyPluginCallbackTypebox<Options> = (
     async ({ params: { slug } }, reply) => {
       const found = await findToReview(database, slug)
       if (!found) return reply.code(404).send({ error: 'not_found' })
-      const { ownerEmail, createdAt, lastSubmissionAt, lastToldAt, told, ...form } = found
+      const { ownerEmail, createdAt, lastSubmissionAt, lastToldAt, told, actions, writesTo, ...form } = found
       return {
         ...form,
         ...(ownerEmail !== null && { ownerEmail }),
@@ -87,6 +89,12 @@ export const reportRoutes: FastifyPluginCallbackTypebox<Options> = (
           ...(email !== null && { email }),
           toldAt: toldAt.toISOString(),
         })),
+        actions: actions.map(({ at, message, ...action }) => ({
+          ...action,
+          at: at.toISOString(),
+          ...(message !== null && { message }),
+        })),
+        writesTo: sendsEmail ? writesTo : [],
       }
     },
   )
@@ -95,12 +103,27 @@ export const reportRoutes: FastifyPluginCallbackTypebox<Options> = (
     '/api/reports/:slug',
     {
       config: { access: 'administrator' },
-      schema: { params, body: Decision, response: { 200: Decision, ...refused, 409: ApiError } },
+      schema: {
+        params,
+        body: Decision,
+        response: { 200: Decision, 400: ApiError, ...refused, 409: ApiError },
+      },
     },
-    async ({ params: { slug }, body }, reply) => {
-      const outcome = await decide(database, slug, { status: body.status, seen: body.seen })
-      if (outcome === 'done') return body
-      return reply.code(outcome === 'not_found' ? 404 : 409).send({ error: outcome })
+    async (request, reply) => {
+      const { body } = request
+      const message = body.message?.trim() || null
+      // Its owner has to know why.
+      if (body.status === 'closed' && !message) return reply.code(400).send({ error: 'invalid_request' })
+      const outcome = await decide(database, request.params.slug, {
+        status: body.status,
+        from: body.from,
+        seen: body.seen,
+        message,
+        hidesSubmissions: body.hidesSubmissions ?? false,
+        by: personOf(request).id,
+        isTold: sendsEmail,
+      })
+      return outcome === 'done' ? body : reply.code(refusals[outcome]).send({ error: outcome })
     },
   )
   done()

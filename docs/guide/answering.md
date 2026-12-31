@@ -145,6 +145,8 @@ Si al pie de la página no pone nada de esto, en esa universidad no se puede avi
 | Entra con tu cuenta para responder | Pulsa **Entrar**. Después vuelves al formulario |
 | Todavía no se puede responder | Vuelve en la fecha que pone |
 | Ya no recibe respuestas | El plazo ha terminado. Si crees que es un error, escribe al contacto que aparece en la página |
+| Ahora no se puede responder | La universidad está revisando ese formulario, porque alguien ha avisado de él. Prueba más tarde. Si ya lo estabas rellenando, lo que has escrito sigue en ese navegador |
+| Este formulario se ha cerrado | Lo ha cerrado la universidad después de revisarlo. Si tienes dudas, escribe al correo que aparece en la página |
 | No estás entre quienes pueden responder | Si tienes otra cuenta, pulsa **Entrar con otra cuenta** |
 | Ya has empezado a responder | Es anónimo y de una respuesta por persona. Si no la has enviado, sigue en el navegador donde empezaste |
 | Ya has respondido | Sólo se admite una respuesta por persona. Si no era anónima, puedes leer la que enviaste y, si se permite, cambiarla |

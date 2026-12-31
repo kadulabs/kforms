@@ -5,6 +5,15 @@ import { Handover } from './handover.ts'
 import { Role } from './member.ts'
 import { FormState } from './state.ts'
 
+/** What who runs the installation has done with a form, after somebody has told that it looks like a trick. */
+export const Stopped = Type.Object({
+  at: Type.String({ format: 'date-time' }),
+  isForGood: Type.Boolean({ description: 'Or only while it is reviewed' }),
+  hidesSubmissions: Type.Boolean({ description: 'Nobody can see what it has received' }),
+  message: Type.Optional(Type.String({ description: 'What it says to its owner' })),
+})
+export type Stopped = Static<typeof Stopped>
+
 /** A form for who has created it, can change it or can see its submissions. */
 export const ManagedForm = Type.Object({
   slug: Type.String(),
@@ -18,6 +27,7 @@ export const ManagedForm = Type.Object({
   ),
   title: Type.String(),
   state: FormState,
+  stopped: Type.Optional(Stopped),
   ...Term.properties,
   closedMessage: Type.Optional(Type.String({ description: 'For who arrives when it is closed' })),
   closedMessageIn: MessageIn,

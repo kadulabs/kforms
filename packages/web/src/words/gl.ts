@@ -268,6 +268,11 @@ export const gl: Words = {
         detail:
           'Pechouse antes de que enviases a túa, e non se enviou. O que escribiches segue neste navegador, por se se volve abrir.',
       },
+      suspended: {
+        title: 'Agora non se pode responder',
+        detail:
+          'Estase a revisar este formulario, e a túa resposta non se enviou. O que escribiches non se perdeu: proba máis tarde.',
+      },
       'not-changed': {
         title: 'Xa non se pode cambiar',
         detail:
@@ -382,6 +387,18 @@ export const gl: Words = {
     again: 'Volver recibir correos',
   },
   refused: {
+    suspended: {
+      title: 'Agora non se pode responder',
+      detail: (institution) =>
+        `${institution} está a revisar este formulario. Faino sempre que alguén avisa, e non quere dicir que teña nada malo.`,
+      later: 'Proba máis tarde.',
+      laterOrWrite: ['Proba máis tarde ou escribe a', '.'],
+    },
+    stopped: {
+      title: 'Este formulario pechouse',
+      detail: (institution) => `${institution} pechouno, e xa non se pode responder.`,
+      write: ['Se tes dúbidas, escribe a', '.'],
+    },
     notYet: {
       title: 'Aínda non se pode responder',
       opens: 'Ábrese o',

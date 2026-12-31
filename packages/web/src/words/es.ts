@@ -277,6 +277,11 @@ export const es = {
         detail:
           'Se ha cerrado antes de que enviaras la tuya, y no se ha enviado. Lo que has escrito sigue en este navegador, por si se vuelve a abrir.',
       },
+      suspended: {
+        title: 'Ahora no se puede responder',
+        detail:
+          'Se está revisando este formulario, y tu respuesta no se ha enviado. Lo que has escrito no se ha perdido: prueba más tarde.',
+      },
       'not-changed': {
         title: 'Ya no se puede cambiar',
         detail:
@@ -404,6 +409,21 @@ export const es = {
   },
   /** A form, for who cannot answer it. */
   refused: {
+    /** While who runs the installation reviews it. */
+    suspended: {
+      title: 'Ahora no se puede responder',
+      detail: (institution: string) =>
+        `${institution} está revisando este formulario. Lo hace siempre que alguien avisa, y no quiere decir que tenga nada malo.`,
+      later: 'Prueba más tarde.',
+      /** Before and after an address of email. */
+      laterOrWrite: ['Prueba más tarde o escribe a', '.'] as [string, string],
+    },
+    /** For good, by who runs the installation. */
+    stopped: {
+      title: 'Este formulario se ha cerrado',
+      detail: (institution: string) => `${institution} lo ha cerrado, y ya no se puede responder.`,
+      write: ['Si tienes dudas, escribe a', '.'] as [string, string],
+    },
     notYet: {
       title: 'Todavía no se puede responder',
       opens: 'Se abre el',

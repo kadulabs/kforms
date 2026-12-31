@@ -1,4 +1,4 @@
-import { byChange, type ReportReason, type Role } from '@kforms/api'
+import { byChange, type FormState, type ReportReason, type Role } from '@kforms/api'
 import {
   type Answers,
   answerLines,
@@ -206,6 +206,71 @@ export function reportedOf(
       `Recibes este correo porque administras los formularios de ${institution}.`,
     ].join('\n\n'),
   }
+}
+
+export interface Review {
+  /** Who receives it. */
+  name: string | null
+  slug: string
+  title: string
+  state: FormState
+  submissions: number
+  hidesSubmissions: boolean
+  /** What who has reviewed it says. */
+  message: string | null
+}
+
+/** What is said to the owner of a form that who runs the installation has stopped or opened again. Never who told it, nor how many. */
+export const reviewMessages = {
+  suspended: (review: Review, institution: string, publicUrl: string, contact?: string) => ({
+    subject: `Hemos suspendido ${whatOf(review)}`,
+    ...decision(review, institution, contact, [
+      `Hemos suspendido ${whatOf(review)} mientras lo revisamos. Nadie puede responder hasta que terminemos. ${submissionsOf(review)}`,
+      'Lo hacemos cuando alguien nos avisa, y no quiere decir que tenga nada malo.',
+      ...(review.message ? [`Quien lo revisa te dice:\n«${review.message}»`] : []),
+      `Lo puedes ver y cambiar en:\n${link(publicUrl, review.slug)}`,
+      ...(contact
+        ? ['¿Tienes dudas, o ya lo has cambiado? Contesta a este correo y lo volvemos a mirar.']
+        : []),
+    ]),
+  }),
+  opened: (review: Review, institution: string, publicUrl: string, contact?: string) => ({
+    subject: `Hemos terminado de revisar ${whatOf(review)}`,
+    ...decision(review, institution, contact, [
+      `Hemos terminado de revisar ${whatOf(review)}, y ${review.state === 'open' ? 'vuelve a recibir respuestas' : 'vuelve a estar como lo tenías, sin recibir respuestas'}.`,
+      `Está en:\n${link(publicUrl, review.slug)}`,
+    ]),
+  }),
+  closed: (review: Review, institution: string, publicUrl: string, contact?: string) => ({
+    subject: `Hemos cerrado ${whatOf(review)}`,
+    ...decision(review, institution, contact, [
+      `Hemos cerrado ${whatOf(review)}. Nadie puede responder, y no lo puedes volver a abrir. ${submissionsOf(review)}`,
+      ...(review.message ? [`El motivo es este:\n«${review.message}»`] : []),
+      `Lo puedes ver en:\n${link(publicUrl, review.slug)}`,
+      ...(contact ? ['¿Tienes dudas? Contesta a este correo.'] : []),
+    ]),
+  }),
+}
+
+const decision = (
+  { name }: Review,
+  institution: string,
+  contact: string | undefined,
+  paragraphs: string[],
+) => ({
+  text: [name ? `Hola, ${name}:` : 'Hola:', ...paragraphs, institution].join('\n\n'),
+  ...(contact && { replyTo: { name: institution, address: contact } }),
+})
+
+const submissionsOf = ({ submissions, hidesSubmissions, state }: Review) => {
+  if (hidesSubmissions)
+    return state === 'suspended'
+      ? 'Mientras tanto no puedes ver las respuestas.'
+      : 'Tampoco puedes ver las respuestas.'
+  if (submissions === 0) return 'No tenía ninguna respuesta.'
+  return submissions === 1
+    ? 'La respuesta que tenías sigue ahí.'
+    : `Tus ${submissions.toLocaleString('es-ES')} respuestas siguen ahí.`
 }
 
 export interface Copy {

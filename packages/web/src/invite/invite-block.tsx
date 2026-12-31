@@ -26,7 +26,7 @@ export function InviteBlock({ invitations }: { invitations: InvitationTable }) {
 }
 
 function WhatThereIs({ invited, answered }: InvitationTable) {
-  const { slug, state } = useManagedForm()
+  const { slug, state, stopped } = useManagedForm()
   const sendsEmail = useSendsEmail()
   if (invited > 0)
     return (
@@ -42,6 +42,7 @@ function WhatThereIs({ invited, answered }: InvitationTable) {
       </>
     )
   if (!sendsEmail) return <p className="sharing__text">{text.noServer}</p>
+  if (stopped) return <p className="sharing__text">{text.stopped}</p>
   if (state === 'closed') return <p className="sharing__text">{text.closed}</p>
   return (
     <>

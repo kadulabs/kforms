@@ -10,7 +10,7 @@ La primera vez que alguien avisa de un formulario recibes un correo con el enlac
 
 También lo tienes en **Denuncias**, arriba, con cuántos formularios hay por revisar. Hay una fila por formulario, y van primero los que tienen más denuncias.
 
-![Las denuncias de un formulario: a la izquierda, qué dice cada persona y qué se pregunta; a la derecha, el botón «No tiene nada malo» y de quién es](../images/reports.png)
+![Las denuncias de un formulario: a la izquierda, qué dice cada persona y qué se pregunta; a la derecha, los botones «Suspender» y «No tiene nada malo», y de quién es](../images/reports.png)
 
 Pulsa **Revisar** para ver:
 
@@ -25,13 +25,48 @@ De las respuestas sólo ves cuántas hay. Lo que dicen lo ven quien creó el for
 | Qué has visto | Qué hacer |
 |---|---|
 | No tiene nada malo | Pulsa **No tiene nada malo**. El formulario sigue como estaba, y pasa a **Sin problemas**. Nadie recibe ningún correo. Si te equivocas, pulsa **Deshacer** |
-| Hay que cambiar algo, como una pregunta de más | Escribe a quien lo creó: su correo está en **De quién es**. El formulario sigue en **Por revisar** hasta que decidas |
-| Es un engaño | Escribe a quien administra las cuentas de la universidad: esa cuenta puede ser robada |
+| No lo tienes claro, o hay que cambiar algo, como una pregunta de más | [Suspéndelo](#suspender-un-formulario), y di a quien lo creó qué te hace falta |
+| Es un engaño | [Suspéndelo](#suspender-un-formulario) cuanto antes, y después [déjalo cerrado](#dejarlo-cerrado). Escribe también a quien administra las cuentas de la universidad: esa cuenta puede ser robada |
 
 > [!IMPORTANT]
 > No digas nunca a quien creó el formulario quién ha avisado, ni cuántas personas lo han hecho. Tampoco se lo dice Kadu Forms.
 
-Si alguien vuelve a avisar de un formulario que estaba en **Sin problemas**, vuelve a **Por revisar**. Y si llega otra denuncia mientras estás leyendo las que había, al pulsar el botón se te enseña antes de decidir nada.
+Si alguien vuelve a avisar de un formulario que estaba en **Sin problemas**, vuelve a **Por revisar**. Y si llega otra denuncia mientras estás leyendo las que había, o alguien más de quienes administran ya ha
+decidido, al pulsar el botón se te enseña cómo está antes de decidir nada.
+
+## Suspender un formulario
+
+Es lo primero cuando hay una duda seria: nadie puede responder mientras lo miras, y se puede volver atrás sin que se pierda nada.
+
+1. Pulsa **Suspender**.
+2. Decide si quien lo creó puede ver las respuestas. Si alguien ha avisado de que pide contraseñas, ya sale marcado que no las vea: si es un engaño, son contraseñas de otras personas. Vale para cualquiera que las pudiera ver, y
+   también para descargarlas.
+3. Si quieres, escribe qué te hace falta. Lo leerá en un correo y en su formulario.
+4. Pulsa **Suspender**.
+
+Desde ese momento:
+
+- Quien abre el formulario ve el título, que la universidad lo está revisando y a qué correo puede escribir. Si alguien lo estaba rellenando, no puede enviarlo, pero no pierde lo que ha escrito.
+- No sale en la página de inicio, no salen invitaciones ni recordatorios, y no se ven los resultados publicados ni la plantilla.
+- Quien lo creó puede cambiarlo, pero no puede abrirlo, ni eliminarlo, ni eliminar sus respuestas, ni pasárselo a otra persona.
+
+El formulario pasa a **Suspendidos**. Cuando sepas qué es, elige:
+
+- **Volver a abrirlo.** Queda como lo tenía quien lo creó, que recibe un correo y vuelve a ver las respuestas. Lo que se estaba respondiendo con un tiempo máximo que se ha acabado mientras tanto se envía ahora.
+- **Dejarlo cerrado.**
+
+### Dejarlo cerrado
+
+Pulsa **Dejarlo cerrado** y escribe por qué: lo leerá quien lo creó, así que no digas quién ha avisado. Quien abra el formulario leerá que la universidad lo ha cerrado. Quien lo creó no lo puede volver a abrir. Si no podía ver las
+respuestas, sigue sin verlas, y tampoco puede eliminar nada: te lo tiene que pedir.
+
+Tú sí puedes abrirlo otro día, desde **Cerrados**.
+
+### Qué se ha hecho
+
+En cada formulario, debajo de los botones, está todo lo que se ha hecho con él: qué, quién, cuándo y qué se dijo. Sólo lo ve quien administra.
+
+Los correos van a quien creó el formulario. Si es de un grupo, a quien haya publicado alguna versión. Si no se puede escribir a nadie, porque ninguna dirección está comprobada, lo dice antes de suspender: díselo de otra manera.
 
 ## Qué se guarda de quien avisa
 

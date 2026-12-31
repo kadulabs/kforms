@@ -282,12 +282,12 @@ async function openToChange({ params, request }: LoaderFunctionArgs) {
 
 /** It is for a room, so without what is around the other pages. If it has never been published, there is nothing to present. */
 async function openPresentation({ params, request }: LoaderFunctionArgs): Promise<Presentation> {
-  const [managed, results] = await Promise.all([
-    getManagedForm(params.slug!, request),
-    getResults(params.slug!, request),
-  ])
+  const managed = await getManagedForm(params.slug!, request)
   const { slug } = managed
   if (slug !== params.slug) throw replace(`/manage/${slug}/present`)
+  // There, it is said why.
+  if (managed.stopped?.hidesSubmissions) throw replace(`/manage/${slug}`)
+  const results = await getResults(slug, request)
   if (!results.form) throw replace(`/manage/${slug}`)
   return { managed, results, form: results.form }
 }

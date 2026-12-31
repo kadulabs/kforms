@@ -38,7 +38,7 @@ export const removalRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.delete(
     '/api/manage/forms/:slug/submissions/:number',
     {
-      config: { access: 'owner' },
+      config: { access: 'owner', needsRelease: true },
       schema: {
         params: Type.Object({ slug: Type.String(), number: Type.String() }),
         response: { 200: RemovalList, 404: ApiError, 409: ApiError, ...refused },
@@ -56,7 +56,7 @@ export const removalRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.delete(
     '/api/manage/forms/:slug/submissions',
     {
-      config: { access: 'owner' },
+      config: { access: 'owner', needsRelease: true },
       schema: {
         params,
         querystring: Type.Object({

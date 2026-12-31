@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto'
+import type { RefusedForm } from '@kforms/api'
 import { answeredIn, checkAnswers } from '@kforms/core'
 import { isAllowed, mayAnswer } from './allowlist.ts'
 import type { Database } from './database.ts'
@@ -54,6 +55,7 @@ type Refusal =
   | 'not_found'
   | 'invalid_answers'
   | 'closed'
+  | 'suspended'
   | 'key_already_used'
   | 'not_signed_in'
   | 'not_allowed'
@@ -76,10 +78,11 @@ export async function hasAnswered(database: Database, formId: string, personId: 
 /** Why somebody cannot answer a form now. Nothing if it can. */
 export async function whyNot(
   database: Database,
-  { formId, state: now, needsAccount }: FormVersion,
+  { formId, state: now, isStoppedForGood, needsAccount }: FormVersion,
   personId: string | undefined,
-): Promise<'closed' | 'not_open_yet' | 'not_signed_in' | 'already_answered' | 'not_allowed' | undefined> {
-  if (now !== 'open') return now === 'closed' ? 'closed' : 'not_open_yet'
+): Promise<RefusedForm['reason'] | undefined> {
+  if (isStoppedForGood) return 'closed_by_institution'
+  if (now !== 'open') return now === 'scheduled' ? 'not_open_yet' : now
   if (!needsAccount) return undefined
   if (!personId) return 'not_signed_in'
   if (await hasAnswered(database, formId, personId)) return 'already_answered'
@@ -192,7 +195,7 @@ export async function submit(
   const [first] = earlier.rows
   if (first?.isSame) return { receipt: receipt(first), isNew: false }
   if (first) return { refused: 'key_already_used' }
-  if (!isOpen) return { refused: 'closed' }
+  if (!isOpen) return { refused: found.state === 'suspended' ? 'suspended' : 'closed' }
   if (personId && (await hasAnswered(database, found.formId, personId)))
     return { refused: 'already_answered' }
   if (needsAccount && personId && !(await mayAnswer(database, found.formId, personId)))

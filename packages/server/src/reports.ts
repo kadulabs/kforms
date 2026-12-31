@@ -103,6 +103,24 @@ export async function countToReview(database: Database): Promise<number> {
   return rows[0]!.total
 }
 
+/**
+ * Who has to know what happens with the form of the first parameter: its owner. In a group they can be hundreds, so only the ones
+ * that have published it.
+ */
+const toWrite = `(select distinct on (lower(users.email)) lower(users.email) as email, users.name
+  from form_access join users on users.id = user_id
+  where form_id = $1 and role = 'owner' and is_email_verified
+    and (not (select is_group from form_owners where form_owners.form_id = $1)
+      or exists (select from form_versions where form_versions.form_id = $1 and published_by = users.id))
+  order by lower(users.email), users.id) to_write`
+
+export interface Action {
+  what: 'fine' | 'suspended' | 'opened' | 'closed'
+  by: string
+  at: Date
+  message: string | null
+}
+
 export interface FormToReview extends ReportedForm {
   ownerEmail: string | null
   createdAt: Date
@@ -113,17 +131,22 @@ export interface FormToReview extends ReportedForm {
   others: number
   form: Form
   told: (Told & { toldAt: Date })[]
+  hidesSubmissions: boolean
+  /** The names of who would know by email what is decided. */
+  writesTo: string[]
+  actions: Action[]
 }
 
 /** All that is needed to decide about one, without anything of what it has received. */
 export async function findToReview(database: Database, slug: string): Promise<FormToReview | undefined> {
-  const { rows } = await database.query<Omit<FormToReview, 'told'> & { id: string }>(
+  const { rows } = await database.query<Omit<FormToReview, 'told' | 'writesTo' | 'actions'> & { id: string }>(
     `with owned as (
       select form_id, user_id::text as who from form_members where role = 'owner'
       union all select form_id, name from form_groups where role = 'owner'
     )
     select forms.id, ${reported}, form_owners.email as "ownerEmail", uuid_extract_timestamp(forms.id) as "createdAt",
       needs_account as "needsAccount", is_limited as "isLimited", submissions, "lastSubmissionAt", definition as form,
+      hides_submissions as "hidesSubmissions",
       (select count(*)::integer from owned join forms other on other.id = form_id
         where form_id <> forms.id and other.trashed_at is null
           and who = (select who from owned where form_id = forms.id)) as others
@@ -141,27 +164,91 @@ export async function findToReview(database: Database, slug: string): Promise<Fo
     `select reasons, details, email, told_at as "toldAt" from reports where form_id = $1 order by told_at desc, id`,
     [id],
   )
-  return { ...form, told }
+  const { rows: actions } = await database.query<Action>(
+    `select what, users.name as by, done_at as at, message from review_actions join users on users.id = done_by
+    where form_id = $1 order by done_at desc, review_actions.id desc`,
+    [id],
+  )
+  const { rows: people } = await database.query<{ name: string }>(
+    `select name from ${toWrite} order by name`,
+    [id],
+  )
+  return { ...form, told, actions, writesTo: people.map(({ name }) => name) }
 }
 
-/** What is decided about a form. If it is said how many reports had been read, nothing is decided when there are others. */
+/** What can be decided, from what it was. Somebody has to look at it before leaving it closed. */
+const next: Record<ReviewStatus, ReviewStatus[]> = {
+  pending: ['fine', 'suspended'],
+  fine: ['pending', 'suspended'],
+  suspended: ['fine', 'closed'],
+  closed: ['fine'],
+}
+
+export interface Decided {
+  status: ReviewStatus
+  /** How it was for who decides it. */
+  from: ReviewStatus
+  /** How many reports it had read. */
+  seen: number | undefined
+  /** For its owner. */
+  message: string | null
+  hidesSubmissions: boolean
+  /** Who decides it. */
+  by: string
+  /** Whether its owner is told by email. */
+  isTold: boolean
+}
+
+/** Decide about a form. Nothing changes if meanwhile somebody else has decided, or there are other reports. */
 export const decide = (
   database: Database,
   slug: string,
-  { status, seen }: { status: ReviewStatus; seen: number | undefined },
-): Promise<'done' | 'not_found' | 'more_reports'> =>
+  { status, from, seen, message, hidesSubmissions, by, isTold }: Decided,
+): Promise<'done' | 'not_found' | 'more_reports' | 'already_decided' | 'invalid_request'> =>
   inTransaction(database, async (connection) => {
     const { rows } = await connection.query<{ id: string }>(lockForm, [slug])
-    const { rows: found } = await connection.query<{ reports: number }>(
-      `select (select count(*)::integer from reports where form_id = $1) as reports from reviews where form_id = $1`,
-      [rows[0]?.id],
+    const id = rows[0]?.id
+    const { rows: found } = await connection.query<{ reports: number; status: ReviewStatus }>(
+      `select status, (select count(*)::integer from reports where form_id = $1) as reports from reviews where form_id = $1`,
+      [id],
     )
     if (!found[0]) return 'not_found'
+    if (found[0].status !== from) return 'already_decided'
     if (seen !== undefined && found[0].reports !== seen) return 'more_reports'
+    if (!next[from].includes(status)) return 'invalid_request'
     await connection.query(
       `update reviews set status = $2, decided_at = case when $2 <> 'pending' then now() end where form_id = $1`,
-      [rows[0]!.id, status],
+      [id, status],
     )
+    // To undo it leaves no trace: nobody has been told anything.
+    if (status === 'pending') {
+      await connection.query(
+        `delete from review_actions where id =
+          (select id from review_actions where form_id = $1 order by done_at desc, id desc limit 1) and what = 'fine'`,
+        [id],
+      )
+      return 'done'
+    }
+    const what = status !== 'fine' ? status : from === 'pending' ? 'fine' : 'opened'
+    await connection.query(
+      'insert into review_actions (form_id, what, message, done_by) values ($1, $2, $3, $4)',
+      [id, what, what === 'fine' ? null : message, by],
+    )
+    if (what === 'fine') return 'done'
+    await connection.query(
+      `update forms set stopped_at = case when $2 <> 'opened' then now() end, is_stopped_for_good = $2 = 'closed',
+        hides_submissions = case $2 when 'suspended' then $3 when 'closed' then hides_submissions else false end,
+        stopped_message = case when $2 <> 'opened' then $4 end
+      where id = $1`,
+      [id, what, hidesSubmissions, message],
+    )
+    if (isTold)
+      await connection.query(
+        `insert into access_emails (form_id, email, sent_by, about) select $1, email, $2, $3 from ${toWrite}
+        on conflict (form_id, email, about) do update
+        set sent_by = excluded.sent_by, created_at = now(), send_at = now(), attempts = 0`,
+        [id, by, what],
+      )
     return 'done'
   })
 

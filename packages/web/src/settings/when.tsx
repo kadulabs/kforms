@@ -15,7 +15,7 @@ const text = messages.settings.when
 export function When() {
   const form = useManagedForm()
   const { status, set } = useSettings()
-  const { state } = form
+  const { state, stopped } = form
   return (
     <Group id="when" title={text.title} status={status}>
       <div className="receiving">
@@ -23,7 +23,7 @@ export function When() {
           <FormState state={state} />
           <p>{whatHappens(form)}</p>
         </div>
-        {state !== 'draft' && (
+        {state !== 'draft' && state !== 'suspended' && !stopped && (
           <button
             type="button"
             className="button"
@@ -33,7 +33,7 @@ export function When() {
           </button>
         )}
       </div>
-      <Dates onChange={set} />
+      {!stopped?.isForGood && <Dates onChange={set} />}
       <TimeLimit onChange={set} />
       <MessageProperty
         id="closed-message"
@@ -67,7 +67,8 @@ function TimeLimit({ onChange }: { onChange: (settings: FormSettings) => unknown
 }
 
 function whatHappens(form: ManagedForm): string {
-  const { state, closesAt } = form
+  const { state, closesAt, stopped } = form
+  if (stopped) return stopped.isForGood ? text.stopped : text.suspended
   if (state === 'closed') return text.closed
   if (state !== 'draft') return termOf(form) ?? text.open
   return `${text.draft} ${closesAt && isPast(closesAt) ? text.isLate : (termOf(form) ?? '')}`.trim()

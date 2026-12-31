@@ -63,7 +63,7 @@ export const handoverRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.put(
     '/api/manage/forms/:slug/handover',
     {
-      config: { access: 'owner' },
+      config: { access: 'owner', needsRelease: true },
       schema: {
         params,
         body: NewHandover,

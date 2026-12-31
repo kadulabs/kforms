@@ -26,9 +26,9 @@ export const NewReport = Type.Object({
 export type NewReport = Static<typeof NewReport>
 
 /** What has been decided about a form that somebody has told about. */
-export const ReviewStatus = Type.Enum(['pending', 'fine'], {
+export const ReviewStatus = Type.Enum(['pending', 'fine', 'suspended', 'closed'], {
   description:
-    'Nothing yet, or that there is nothing wrong with it. If somebody tells it again, it is pending',
+    'Nothing yet, that there is nothing wrong with it, that nobody can answer it while it is reviewed, or never more. If somebody tells again one that was fine, it is pending',
 })
 export type ReviewStatus = Static<typeof ReviewStatus>
 
@@ -55,6 +55,18 @@ export type ReportedFormList = Static<typeof ReportedFormList>
 export const Report = Type.Object({ ...Told.properties, toldAt: Type.String({ format: 'date-time' }) })
 export type Report = Static<typeof Report>
 
+/** Something that who runs the installation has done with a form. */
+export const ReviewAction = Type.Object({
+  what: Type.Enum(['fine', 'suspended', 'opened', 'closed']),
+  by: Type.String({ description: 'The name of who did it' }),
+  at: Type.String({ format: 'date-time' }),
+  message: Type.Optional(Type.String({ description: 'What its owner was told' })),
+})
+export type ReviewAction = Static<typeof ReviewAction>
+
+/** What can be said to the owner of a form, by email and in the form. */
+export const longestMessage = 500
+
 /** All that helps to decide about one. Of what it has received, only how much. */
 export const FormToReview = Type.Object({
   ...ReportedForm.properties,
@@ -67,16 +79,33 @@ export const FormToReview = Type.Object({
   others: Type.Integer({ description: 'How many more forms its owner has' }),
   form: Form,
   told: Type.Array(Report, { description: 'From the last one to the first one' }),
+  hidesSubmissions: Type.Boolean({
+    description: 'Nobody can see what it has received. Only if it is stopped',
+  }),
+  writesTo: Type.Array(Type.String(), {
+    description:
+      'The names of who receives an email when it is stopped or opened again. Nobody, if they have no address that has been checked or there is no server of email',
+  }),
+  actions: Type.Array(ReviewAction, { description: 'From the last one to the first one' }),
 })
 export type FormToReview = Static<typeof FormToReview>
 
 /** What is decided about one. */
 export const Decision = Type.Object({
   status: ReviewStatus,
+  from: Type.Enum(['pending', 'fine', 'suspended', 'closed'], {
+    description: 'How it was for who decides. If it is not like that any more, nothing is decided',
+  }),
   seen: Type.Optional(
     Type.Integer({
       description: 'How many reports had been read. If there are others by then, nothing is decided',
     }),
+  ),
+  message: Type.Optional(
+    Type.String({ maxLength: longestMessage, description: 'For its owner. To close it, it is needed' }),
+  ),
+  hidesSubmissions: Type.Optional(
+    Type.Boolean({ description: 'To suspend it: its owner does not see what it has received' }),
   ),
 })
 export type Decision = Static<typeof Decision>

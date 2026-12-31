@@ -10,15 +10,8 @@ import { publishForm } from '../src/publishing.ts'
 import { forgetTellers, sendReports } from '../src/reports.ts'
 import { emptyTrash } from '../src/trash.ts'
 import { createDatabase } from './database.ts'
-import { headersOf, ines, marcos, pretendEmail, publicUrl, startApp } from './start-app.ts'
+import { headersOf, ines, lorena, marcos, pretendEmail, publicUrl, startApp } from './start-app.ts'
 
-const lorena: Account = {
-  subject: 'lorena',
-  name: 'Lorena Pastor',
-  email: 'Lorena@example.org',
-  isEmailVerified: true,
-  groups: [],
-}
 const administrators = ['lorena@example.org', 'otra@example.org']
 const form: Form = {
   ...newForm('Renueva tu cuenta'),
@@ -102,7 +95,8 @@ const ask = async (
 }
 const list = async () => (await ask('/api/reports')).body.forms
 const see = async (slug = 'cuenta') => (await ask(`/api/reports/${slug}`)).body
-const decide = (payload: object, slug = 'cuenta') => ask(`/api/reports/${slug}`, { payload })
+const decide = (payload: object, slug = 'cuenta') =>
+  ask(`/api/reports/${slug}`, { payload: { from: 'pending', ...payload } })
 
 describe('to tell that a form looks like a trick', () => {
   test('anybody can do it, and nothing of it is in the log', async () => {
@@ -168,16 +162,16 @@ describe('to tell that a form looks like a trick', () => {
 describe('who runs the installation', () => {
   test('is somebody with one of its addresses, that has been checked', async () => {
     await tell()
-    for (const [account, status] of [
-      [lorena, 200],
-      [{ ...lorena, isEmailVerified: false }, 403],
-      [ines, 403],
+    // Not even who can decide does it here: there is one more than the ones that it says that it has read.
+    const payload = { status: 'fine', from: 'pending', seen: 0 }
+    for (const [account, status, decided] of [
+      [lorena, 200, 409],
+      [{ ...lorena, isEmailVerified: false }, 403, 403],
+      [ines, 403, 403],
     ] as const) {
       expect((await ask('/api/reports', { account })).status).toBe(status)
       expect((await ask('/api/reports/cuenta', { account })).status).toBe(status)
-      expect((await ask('/api/reports/cuenta', { account, payload: { status: 'pending' } })).status).toBe(
-        status,
-      )
+      expect((await ask('/api/reports/cuenta', { account, payload })).status).toBe(decided)
     }
     expect((await ask('/api/session')).body).toMatchObject({ toReview: 1, managesForms: false })
     expect((await ask('/api/session', { account: ines })).body).not.toHaveProperty('toReview')
@@ -232,6 +226,9 @@ describe('who runs the installation', () => {
         { reasons: ['passwords', 'other'], details: 'Después', toldAt: expect.any(String) },
         { reasons: ['impostor'], details: 'Primero', toldAt: expect.any(String) },
       ],
+      hidesSubmissions: false,
+      writesTo: ['Inés Robledo'],
+      actions: [],
     })
     expect((await ask('/api/reports/otro')).status).toBe(404)
   })
@@ -266,7 +263,7 @@ describe('a form with nothing wrong', () => {
   test('is pending again if it is undone', async () => {
     await tell()
     await decide({ status: 'fine', seen: 1 })
-    expect((await decide({ status: 'pending' })).status).toBe(200)
+    expect((await decide({ status: 'pending', from: 'fine' })).status).toBe(200)
     expect(await list()).toMatchObject([{ status: 'pending' }])
   })
 

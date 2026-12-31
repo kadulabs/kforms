@@ -546,6 +546,7 @@ function problemOf(
   if (status === 401) return isInside ? 'refused' : 'signed-out'
   if (status === 429) return 'too-many'
   if (isChange && (status === 410 || error === 'not_changeable')) return 'not-changed'
+  if (error === 'suspended') return 'suspended'
   if (status === 410) return 'closed'
   if (error === 'not_allowed') return 'not-allowed'
   if (error === 'already_answered') return 'already-answered'

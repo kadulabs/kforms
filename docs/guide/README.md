@@ -42,6 +42,21 @@ En **Estado** pone cómo está cada uno:
 | Programado | Está publicado, y se abrirá en la fecha que se ha puesto en [Ajustes](settings.md). Hasta entonces no se puede responder |
 | Recibe respuestas | Puede responder quien tenga su dirección. En [Ajustes](settings.md) se puede pedir también que entre con su cuenta |
 | Cerrado | Ya no se puede responder. Las respuestas siguen ahí |
+| Suspendido | La universidad lo está revisando, y mientras tanto nadie puede responder. Mira [qué puedes hacer](#si-te-suspenden-un-formulario) |
+
+## Si te suspenden un formulario
+
+Cualquiera que reciba un formulario puede avisar de que le parece raro, y entonces lo mira quien administra los de la universidad. Que lo suspendan mientras lo miran no quiere decir que hayas hecho nada mal. Te llega un correo, y lo
+verás encima de todas las páginas del formulario: desde cuándo, qué te piden y a quién escribir.
+
+![Los ajustes de un formulario suspendido: debajo de su nombre pone desde cuándo lo está, qué piden y a qué correo escribir](../images/suspended.png)
+
+- **Si te piden que cambies algo,** cámbialo, publícalo y contesta al correo. Publicarlo no lo abre: lo abre quien lo revisa, y queda como lo tenías.
+- **Las respuestas** siguen ahí. A veces no se pueden ver ni descargar hasta que terminen de revisarlo.
+- **Mientras tanto** no puedes eliminarlo, ni eliminar respuestas, ni pasárselo a nadie, ni invitar.
+- **No sabrás quién ha avisado.** Kadu Forms no lo dice nunca.
+
+Si deciden dejarlo cerrado, te dicen por qué, y no lo puedes volver a abrir. Si no estás de acuerdo, escribe al correo que sale en **¿Dudas?**
 
 ## Eliminar un formulario
 

@@ -168,7 +168,7 @@ export async function formOfPicture(
 export async function readPublicResults(database: Database, slug: string) {
   const { rows } = await database.query<{ formId: string; slug: string }>(
     `select id as "formId", slug from forms
-    where id = (select form_id from form_addresses where slug = $1) and trashed_at is null`,
+    where id = (select form_id from form_addresses where slug = $1) and trashed_at is null and stopped_at is null`,
     [slug],
   )
   const results = rows[0] && (await findPublicResults(database, rows[0].formId))

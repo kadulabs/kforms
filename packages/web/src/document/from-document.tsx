@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router'
 import { useCreation, useOpenCollection } from '../manage/creation.ts'
 import { messages } from '../messages.ts'
@@ -29,10 +30,8 @@ export function FromDocument() {
 
   /** The field is not there while something is read: whoever was in it goes on in it. */
   const stop = () => {
-    setProgress(undefined)
-    requestAnimationFrame(() => {
-      if (document.activeElement === document.body) field.current?.focus()
-    })
+    flushSync(() => setProgress(undefined))
+    if (document.activeElement === document.body) field.current?.focus()
   }
   const read = async (file: File | undefined) => {
     if (!file || progress) return

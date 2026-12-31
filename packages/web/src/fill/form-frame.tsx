@@ -29,6 +29,8 @@ interface Props extends Common {
   /** What is opened out of another web. If it is not said, the form. */
   apart?: string
   footer?: ReactNode
+  /** Of one that who runs the installation has stopped, somebody has already told it. */
+  isStopped?: boolean
 }
 
 const layouts: Partial<Record<Cover, string>> = {
@@ -46,6 +48,7 @@ export function FormFrame({
   progress,
   apart,
   footer,
+  isStopped = false,
   children,
 }: Props) {
   const { cover = 'column', banner } = form.look ?? {}
@@ -62,7 +65,7 @@ export function FormFrame({
       </header>
       <div className="layout__main">
         <main className="page page--form">{children}</main>
-        {footer ? <footer className="site-footer">{footer}</footer> : <End isTrial={isTrial} />}
+        {footer ? <footer className="site-footer">{footer}</footer> : <End isTold={isTrial || isStopped} />}
       </div>
     </Window>
   )
@@ -133,7 +136,7 @@ export function FormCover({
         <CoverIntro form={form} closesAt={closesAt} heading={heading} />
         {children}
       </main>
-      <End isTrial={isTrial} />
+      <End isTold={isTrial} />
     </Window>
   )
 }
@@ -200,7 +203,7 @@ function OpenApart({ address }: { address: string | undefined }) {
 }
 
 /** Inside another web, whose it is matters more than what it is made with. */
-function End({ isTrial }: { isTrial: boolean }) {
+function End({ isTold }: { isTold: boolean }) {
   const institution = useInstitution()
   const {
     embedded: {
@@ -218,7 +221,7 @@ function End({ isTrial }: { isTrial: boolean }) {
       ) : (
         <p>{madeWith}</p>
       )}
-      {!isTrial && <Warning />}
+      {!isTold && <Warning />}
     </footer>
   )
 }

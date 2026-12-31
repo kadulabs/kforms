@@ -43,7 +43,8 @@ interface Props {
 
 /** The results that anybody can read: how they are, where they are, and what can be done with them. */
 export function PublishedResults({ state, say }: Props) {
-  const { slug, title, role } = useManagedForm()
+  const { slug, title, role, stopped } = useManagedForm()
+  const { notSeen, notSeenForGood } = messages.managedForm.stopped
   const { takenAt, total, arrived } = state
   const path = `${slug}/results`
   const [before, after] = text.seen
@@ -63,6 +64,7 @@ export function PublishedResults({ state, say }: Props) {
               </>
             )}
           </p>
+          {stopped && <p>{stopped.isForGood ? notSeenForGood : notSeen}</p>}
           {role !== 'viewer' && <Actions state={state} say={say} />}
         </div>
         <div className="published__where">

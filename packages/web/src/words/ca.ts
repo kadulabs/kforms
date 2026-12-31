@@ -253,6 +253,11 @@ export const ca: Words = {
         detail:
           'S’ha tancat abans que enviessis la teva, i no s’ha enviat. El que has escrit continua en aquest navegador, per si es torna a obrir.',
       },
+      suspended: {
+        title: 'Ara no s’hi pot respondre',
+        detail:
+          'S’està revisant aquest formulari, i la teva resposta no s’ha enviat. El que has escrit no s’ha perdut: torna-ho a provar més tard.',
+      },
       'not-changed': {
         title: 'Ja no es pot canviar',
         detail:
@@ -368,6 +373,18 @@ export const ca: Words = {
     again: 'Torna a rebre correus',
   },
   refused: {
+    suspended: {
+      title: 'Ara no s’hi pot respondre',
+      detail: (institution) =>
+        `${institution} està revisant aquest formulari. Ho fa sempre que algú avisa, i no vol dir que tingui res dolent.`,
+      later: 'Torna-ho a provar més tard.',
+      laterOrWrite: ['Torna-ho a provar més tard o escriu a', '.'],
+    },
+    stopped: {
+      title: 'Aquest formulari s’ha tancat',
+      detail: (institution) => `${institution} l’ha tancat, i ja no s’hi pot respondre.`,
+      write: ['Si tens dubtes, escriu a', '.'],
+    },
     notYet: {
       title: 'Encara no es pot respondre',
       opens: 'S’obre el',
