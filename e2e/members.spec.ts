@@ -164,7 +164,8 @@ test('the forms of others are apart, and all of them can be searched', async ({
   await expect(row(seen.title).getByRole('link', { name: /^Editar/ })).toHaveCount(0)
   await expectAccessible(other)
 
-  if (isMobile) await other.getByRole('combobox', { name: 'Qué formularios ver' }).selectOption('editor')
+  if (isMobile)
+    await other.getByRole('combobox', { name: 'Qué formularios ver' }).selectOption('?role=editor')
   else
     await other
       .getByRole('navigation', { name: 'Qué formularios ver' })

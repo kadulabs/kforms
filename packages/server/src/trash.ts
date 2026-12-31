@@ -100,6 +100,7 @@ const belongings = [
   'form_invitations',
   'form_groups',
   'form_visits',
+  'collection_forms',
   'handovers',
   'access_emails',
   'form_allowlist',

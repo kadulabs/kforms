@@ -1,6 +1,6 @@
 import { type Form, isSlug, slugFrom, touchedIn } from '@kforms/core'
 import { randomInt } from 'node:crypto'
-import { type Database, inTransaction } from './database.ts'
+import { type Connection, type Database, inTransaction } from './database.ts'
 
 // What who creates a form does with it, until it is published.
 
@@ -19,7 +19,7 @@ export const asJson = (form: Form) =>
   )
 
 /** A form that nobody can answer yet. It returns its address, that comes from its title. */
-export async function createForm(database: Database, form: Form, ownerId: string): Promise<string> {
+export async function createForm(database: Connection, form: Form, ownerId: string): Promise<string> {
   const proposed = slugFrom(form.title)
   for (let number = 1; ; number++) {
     const slug = number === 1 ? proposed : `${proposed}-${number}`
@@ -29,7 +29,7 @@ export async function createForm(database: Database, form: Form, ownerId: string
 
 /** All in one sentence, so that it is done whole or not at all. It returns false if somebody already has the address. */
 export async function addForm(
-  database: Database,
+  database: Connection,
   slug: string,
   form: Form,
   ownerId?: string,

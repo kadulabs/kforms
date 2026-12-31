@@ -3,6 +3,7 @@ import { type Form, questionsOf } from '@kforms/core'
 import type { ReactNode } from 'react'
 import { Link, useLoaderData } from 'react-router'
 import { sharedTrialAddress, templateTrialAddress } from '../fill/filling.ts'
+import { useOpenCollection } from '../manage/creation.ts'
 import { MayNotCreate, TitleToCreate } from '../manage/new-form.tsx'
 import { usePerson } from '../manage/layout.tsx'
 import { messages } from '../messages.ts'
@@ -17,13 +18,14 @@ const text = messages.templates
 export function TemplatePage() {
   const { mayCreateForms } = usePerson()
   const template = useLoaderData<Template>()
+  const { query } = useOpenCollection()
   if (!mayCreateForms) return <MayNotCreate />
   const { name, use, form } = template
   return (
     <Template
       form={form}
       back={
-        <Link className="back" to="/manage/new">
+        <Link className="back" to={`/manage/new${query}`}>
           <Icon name="back" />
           {messages.newForm.title}
         </Link>

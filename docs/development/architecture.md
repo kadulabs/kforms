@@ -119,6 +119,8 @@ Kadu Forms usan ese mismo registro.
 | `form_groups` | Lo mismo, para todas las personas de un grupo. Un formulario también puede ser de uno |
 | `handovers` | A quién se le ha pedido que se quede con un formulario, hasta cuándo, qué podrá hacer después quien lo tenía, y si ha dicho que no o no ha contestado |
 | `form_visits` | Quién ha abierto un formulario al que puede entrar toda la universidad, para que lo encuentre en «Mis formularios» |
+| `collections` | Las colecciones de cada persona: su nombre, y ese nombre sin mayúsculas ni tildes, para que no se repita |
+| `collection_forms` | Qué formularios están en cada colección |
 | `access_emails` | A quién hay que decirle por correo que puede entrar en un formulario, que se lo quieren pasar o qué le han contestado, y a quién se le ha dicho en el último día |
 | `mailings` | Lo que se escribe a quienes se invita a un formulario: quién, el asunto, el mensaje, y si es un recordatorio |
 | `invitees` | A quién se ha invitado, el código de su enlace, si ha respondido, sin la fecha ni cuál es su respuesta, si no quiere más correos, y cuándo hay que enviarle el siguiente |
@@ -167,6 +169,9 @@ en los registros. Y si está abierto a toda la universidad (`forms.everyone_role
 **Pasar un formulario (RF-DIS-32).** Un formulario es siempre de una persona o de un grupo, y sólo de uno: lo dice la vista `form_owners`. Mientras no se acepta sólo hay una fila en `handovers`, y al aceptarlo cambian los permisos en
 una transacción. Nada más se mueve, porque lo demás depende del formulario y no de quién lo tiene. El plazo termina con el día de la universidad, y una tarea apunta los que han caducado para escribir a quien lo pidió
 ([D51](decisions.md)).
+
+**Colecciones (RF-DIS-36).** Son de una persona, y no cambian lo que puede hacer nadie ([D56](decisions.md)). Que un formulario esté en una colección se guarda aunque quien la hizo ya no pueda entrar en él o esté en la papelera: la lista
+no lo dice, y si vuelve, vuelve a su sitio. Al poner o quitar varios, el servidor contesta sólo con lo que de verdad ha cambiado, y «Deshacer» es pedir lo contrario de eso.
 
 **Quién puede crear formularios (RF-ADM-05).** Una opción dice el grupo cuyos miembros pueden crearlos. El grupo llega del inicio de sesión
 de la universidad, a través de Keycloak. Si no se configura, puede cualquiera que entre.

@@ -2,7 +2,7 @@ import { type FormEvent, useRef, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { described, Property } from '../edit/fields.tsx'
 import { useFocus } from '../edit/use-focus.ts'
-import { useCreation } from '../manage/creation.ts'
+import { useCreation, useOpenCollection } from '../manage/creation.ts'
 import { usePerson } from '../manage/layout.tsx'
 import { MayNotCreate } from '../manage/new-form.tsx'
 import { messages } from '../messages.ts'
@@ -24,8 +24,9 @@ const isToReview = (state: unknown): state is ToReview =>
 export function ReviewPage() {
   const { state } = useLocation() as { state: unknown }
   const { mayCreateForms } = usePerson()
+  const { query } = useOpenCollection()
   if (!mayCreateForms) return <MayNotCreate />
-  return isToReview(state) ? <Review {...state} /> : <Navigate to="/manage/new" replace />
+  return isToReview(state) ? <Review {...state} /> : <Navigate to={`/manage/new${query}`} replace />
 }
 
 interface Item extends Guess {
@@ -49,6 +50,7 @@ const groups: [keyof typeof text.groups, Kind[]][] = [
 ]
 
 function Review({ name, understood }: ToReview) {
+  const { query } = useOpenCollection()
   const institution = useInstitution()
   const title = useRef<HTMLInputElement>(null)
   const focus = useFocus()
@@ -115,7 +117,7 @@ function Review({ name, understood }: ToReview) {
   return (
     <main className="page page--list page--guesses">
       <title>{`${text.title} · ${institution}`}</title>
-      <Link className="back" to="/manage/new">
+      <Link className="back" to={`/manage/new${query}`}>
         <Icon name="back" />
         {messages.newForm.title}
       </Link>

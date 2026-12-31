@@ -185,7 +185,7 @@ function Result({ form, answers }: { form: Form; answers: Answers }) {
       >
         {qr && (
           <Menu
-            isButton
+            look="button"
             summary={
               <>
                 <Icon name="qr" />

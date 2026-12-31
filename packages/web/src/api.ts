@@ -6,6 +6,8 @@ import type {
   ChangeableForm,
   ChangeReceipt,
   ChosenResults,
+  CollectionId,
+  CopiedCollection,
   Draft,
   EditingNow,
   EmailCheck,
@@ -35,6 +37,7 @@ import type {
   Next,
   OpenedHandover,
   OwnSubmissionList,
+  PlacementChange,
   Presence,
   PublicResults,
   PublicResultsState,
@@ -136,6 +139,25 @@ export const signInAddress = (page: string) => {
 export const getSession = (request: Request) => getSignedIn<Session>('/api/session', request)
 export const getManagedForms = (request: Request) =>
   getSignedIn<ManagedFormList>('/api/manage/forms', request)
+
+const collections = '/api/manage/collections'
+/** Nothing if there is already one with that name. */
+async function unlessTaken<Body>(asked: Promise<Body | number>): Promise<Body | undefined> {
+  const done = await asked
+  if (done === 409) return undefined
+  if (typeof done === 'number') throw new Error(`The server has answered ${done}`)
+  return done
+}
+export const createCollection = (name: string, forms: string[] = []) =>
+  unlessTaken(tryToChange<CollectionId>('POST', collections, { name, forms }))
+export const renameCollection = (id: string, name: string) =>
+  unlessTaken(tryToChange<CollectionId>('PATCH', `${collections}/${id}`, { name }))
+export const copyCollection = (id: string, name: string) =>
+  unlessTaken(tryToChange<CopiedCollection>('POST', `${collections}/${id}/copy`, { name }))
+export const deleteCollection = (id: string) => change<CollectionId>('DELETE', `${collections}/${id}`)
+/** It returns what has really changed: with it, it can be undone. */
+export const changePlacements = (changes: PlacementChange) =>
+  change<Required<PlacementChange>>('PATCH', collections, changes)
 
 export const getOwnSubmissions = (request: Request) =>
   getSignedIn<OwnSubmissionList>('/api/submissions', request)
@@ -289,7 +311,9 @@ export const restoreForm = (id: string, { isUndone = false } = {}) =>
 /** For ever. */
 export const deleteTrashed = (id: string) => change<Trash>('DELETE', `/api/manage/trash/${id}`)
 
-export const createForm = (form: Form) => change<FormAddress>('POST', '/api/manage/forms', { form })
+/** It can be created in a collection. */
+export const createForm = (form: Form, collection?: string) =>
+  change<FormAddress>('POST', '/api/manage/forms', { form, collection })
 export const getDraft = (slug: string, request: Request) =>
   getSignedIn<Draft>(`${addressOf(slug)}/draft`, request)
 export const getDraftAgain = (slug: string) =>

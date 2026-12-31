@@ -26,7 +26,7 @@ export function DownloadMenu({ slug, view, found, filesSize }: Props) {
     </>
   )
   return (
-    <Menu isButton summary={summary}>
+    <Menu look="button" summary={summary}>
       {(close) => (
         <>
           <p className="menu__note">{view.search ? text.downloadFound(found) : text.downloadAll(found)}</p>

@@ -6,13 +6,15 @@ const text = messages.confirm
 
 interface Props {
   title: string
-  detail: ReactNode
+  detail?: ReactNode
   /** What its button says, that does it. */
   action: string
   /** It cannot be undone. */
   isFinal?: boolean
   /** Neither can this, but it removes nothing. */
   startsAtCancel?: boolean
+  /** It warns of nothing: something is written or chosen in it, and it starts there. */
+  isForm?: boolean
   /** What has changed while it was being decided. */
   news?: string | undefined
   /** If it fails, it is said, and it can be tried again. */
@@ -29,6 +31,7 @@ export function Confirm({
   action,
   isFinal = false,
   startsAtCancel = isFinal,
+  isForm = false,
   news,
   onConfirm,
   onClose,
@@ -44,10 +47,12 @@ export function Confirm({
     shown.showModal()
     // What cannot be undone is not what Enter does.
     shown
-      .querySelector<HTMLElement>(startsAtCancel ? 'input, .confirm__actions button' : '[type=submit]')!
+      .querySelector<HTMLElement>(
+        startsAtCancel || isForm ? 'input, .confirm__actions button' : '[type=submit]',
+      )!
       .focus()
     return () => shown.close()
-  }, [startsAtCancel])
+  }, [startsAtCancel, isForm])
   const confirm = async (event: FormEvent) => {
     event.preventDefault()
     if (isDoing) return
@@ -63,9 +68,9 @@ export function Confirm({
     <dialog
       ref={dialog}
       className="confirm"
-      role="alertdialog"
+      role={isForm ? undefined : 'alertdialog'}
       aria-labelledby={`${id}-title`}
-      aria-describedby={`${id}-text`}
+      aria-describedby={detail ? `${id}-text` : undefined}
       // What is being done would go on.
       onCancel={(event) => isDoing && event.preventDefault()}
       // If it is open, it is what closed it before that arrives late.
@@ -83,9 +88,11 @@ export function Confirm({
               news && <p className="notice notice--changed">{news}</p>
             )}
           </div>
-          <p className="confirm__text" id={`${id}-text`}>
-            {detail}
-          </p>
+          {detail && (
+            <p className="confirm__text" id={`${id}-text`}>
+              {detail}
+            </p>
+          )}
           {children}
         </div>
         <div className="confirm__actions">

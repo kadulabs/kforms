@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { useCreation } from '../manage/creation.ts'
+import { useCreation, useOpenCollection } from '../manage/creation.ts'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { readFile } from '../publish/definition-file.ts'
@@ -23,6 +23,7 @@ export function FromDocument() {
   const [name, setName] = useState('')
   const [progress, setProgress] = useState<Partial<Progress>>()
   const [wrong, setWrong] = useState<Wrong>()
+  const { query } = useOpenCollection()
   const { create } = useCreation((what) => setWrong({ what }))
   useEffect(() => () => reading.current?.abort(), [])
 
@@ -45,7 +46,7 @@ export function FromDocument() {
     if (result && 'definition' in result) await create(() => readFile(result.definition))
     else if (result && 'understood' in result) {
       const state: ToReview = { name: file.name, understood: result.understood }
-      return void navigate('/manage/new/document', { state })
+      return void navigate(`/manage/new/document${query}`, { state })
     } else setWrong(text.problems[result?.problem ?? 'broken'])
     stop()
   }

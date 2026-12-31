@@ -4,13 +4,14 @@ interface Props {
   className?: string
   /** What is in the button that opens it. */
   summary: ReactNode
-  isButton?: boolean
+  /** What it looks like. */
+  look?: 'button' | 'link-button'
   /** To close it, once something is chosen. */
   children: (close: () => void) => ReactNode
 }
 
 /** A button that opens a few things to choose from. It closes when somebody goes to another place, or presses Escape. */
-export function Menu({ className = '', summary, isButton, children }: Props) {
+export function Menu({ className = '', summary, look, children }: Props) {
   const menu = useRef<HTMLDetailsElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const [isOpen, setIsOpen] = useState(false)
@@ -42,7 +43,7 @@ export function Menu({ className = '', summary, isButton, children }: Props) {
       open={isOpen}
       onToggle={({ currentTarget }) => setIsOpen(currentTarget.open)}
     >
-      <summary className={isButton ? 'button' : undefined}>{summary}</summary>
+      <summary className={look}>{summary}</summary>
       <div className="menu__panel" ref={panel}>
         {children(() => setIsOpen(false))}
       </div>
