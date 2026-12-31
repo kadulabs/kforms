@@ -6,7 +6,7 @@ import { readForms } from './form-files.ts'
 import { connectEmail, reasonOf } from './email.ts'
 import { buildApp } from './http/app.ts'
 import { connectIdentity } from './identity.ts'
-import { startNotices } from './notices.ts'
+import { startSending } from './outbox.ts'
 
 let config: Config
 try {
@@ -35,11 +35,11 @@ if (done.length > 0) app.log.info({ migrations: done }, 'The database has been u
 if (config.isTrial) await addExamples(database, readForms(fromHere('../../../examples')))
 
 if (config.email) {
-  const { institution, publicUrl } = config
-  const stop = startNotices(
-    { database, email: connectEmail(config.email, institution), institution, publicUrl },
+  const { institution, publicUrl, timeZone } = config
+  const stop = startSending(
+    { database, email: connectEmail(config.email, institution), institution, publicUrl, timeZone },
     (error) =>
-      app.log.error({ reason: reasonOf(error) }, 'A notice could not be sent: it will be tried again'),
+      app.log.error({ reason: reasonOf(error) }, 'An email could not be sent: it will be tried again'),
   )
   app.addHook('onClose', stop)
 }

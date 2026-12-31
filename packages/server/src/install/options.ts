@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { isIPv4 } from 'node:net'
 import { parseEnv } from 'node:util'
+import { isTimeZone, usualTimeZone } from '../config.ts'
 
 type Values = Record<string, string>
 
@@ -82,6 +83,12 @@ const options: Record<string, Option> = {
         ? undefined
         : 'una dirección IPv4 y un puerto, como 127.0.0.1:8080'
     },
+  },
+  TIME_ZONE: {
+    explanation: 'Zona horaria de la universidad, como Europe/Madrid o Atlantic/Canary.',
+    initial: () => usualTimeZone,
+    problem: (value) =>
+      isTimeZone(value) ? undefined : 'una zona horaria, como Europe/Madrid o Atlantic/Canary',
   },
   FORM_CREATORS_GROUP: {
     explanation: 'Grupo cuyos miembros pueden crear formularios. Si está vacío, cualquiera que entre.',

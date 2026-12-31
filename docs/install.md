@@ -113,8 +113,8 @@ depende cómo se enseña:
 
 ### El correo
 
-Kadu Forms avisa por correo de las respuestas nuevas, y Keycloak envía el enlace para recuperar la contraseña. Los dos usan el servidor de
-correo de la universidad:
+Kadu Forms avisa por correo de las respuestas nuevas y envía a quien responde una copia de la suya, si el formulario lo pide. Keycloak envía el enlace para
+recuperar la contraseña. Los dos usan el servidor de correo de la universidad:
 
 ```bash
 ./kforms start EMAIL_SERVER=smtp.example.org:587 EMAIL_FROM=formularios@example.org
@@ -162,6 +162,7 @@ Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué
 | `EMAIL_SERVER` | [Servidor de correo](#el-correo) y su puerto, como `smtp.example.org:587` | No se envía ninguno |
 | `EMAIL_FROM` | Dirección desde la que se envían los correos | Si hay servidor, hay que decirla |
 | `EMAIL_USER` y `EMAIL_PASSWORD` | Usuario y contraseña del servidor de correo | Entra sin ellos |
+| `TIME_ZONE` | Zona horaria de las fechas que van en los correos, como `Atlantic/Canary` | `Europe/Madrid` |
 | `FORM_CREATORS_GROUP` | [Grupo que puede crear formularios](accounts.md#quién-puede-crear-formularios) | Cualquiera que entre |
 
 El fichero tiene también cinco contraseñas que se generan al instalar. No las compartas. La única que vas a necesitar es

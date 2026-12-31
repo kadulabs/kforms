@@ -218,6 +218,8 @@ describe('who can see them', () => {
       needsAccount: false,
       isAnonymous: false,
       isOnce: false,
+      offersAnother: false,
+      sendsCopy: false,
       isLimited: false,
       allowed: 0,
       submissions: 0,

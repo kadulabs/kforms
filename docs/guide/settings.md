@@ -1,6 +1,6 @@
 # Los ajustes de un formulario
 
-En **Ajustes** decides quién puede responder un formulario, si sale en la página de inicio y cuándo recibe respuestas. Sólo los ve y los cambia
+En **Ajustes** decides quién puede responder un formulario, cuándo, qué pasa al terminar y si sale en la página de inicio. Sólo los ve y los cambia
 quien lo creó.
 
 **Lo que cambias vale al momento, sin publicar otra vez.** Al copiar un formulario, o al descargar su definición, los ajustes no van: el nuevo empieza
@@ -102,3 +102,18 @@ Con **Volver a recibir respuestas** se abre otra vez, en la misma dirección. Pu
 
 Quien llega tarde lee «Ya no recibe respuestas» y que escriba a tu contacto, si está en los datos del formulario. En **Mensaje para cuando esté cerrado** puedes
 decir otra cosa, como cuándo es la próxima convocatoria.
+
+## Al terminar
+
+Quien envía el formulario lee «Hemos recibido tu respuesta», con un número y la fecha. Si imprime esa página, o la guarda en PDF, sale también todo lo que ha
+respondido. Al salir de ella ya no está en el navegador, por si es un ordenador que usan más personas.
+
+![La página de después de enviar, con el mensaje de quien pregunta, el número y la fecha](../images/sent.png)
+
+- **Mensaje al terminar.** Di qué pasa después: cuándo contestarás, o dónde se recoge algo. Sólo lo lee quien ya lo ha enviado.
+- **Ofrecer enviar otra respuesta.** Pone un botón para volver a empezar, útil si cada persona suele enviar varias. Con una respuesta por persona no se puede.
+- **Enviar una copia por correo.** A quien responde le llega el número, la fecha, tu mensaje y lo que ha escrito. Sólo se puede si pides la cuenta, porque de ahí sale
+  la dirección, y si las respuestas no son anónimas.
+
+> [!IMPORTANT]
+> La copia se queda en el buzón de cada persona. Si preguntas algo delicado, como un dato de salud, no la envíes.

@@ -1,6 +1,6 @@
 import type { Database } from './database.ts'
-import type { Email } from './email.ts'
 import { type Notice, noticeOf } from './messages.ts'
+import type { Sender } from './outbox.ts'
 
 /**
  * Choose whether somebody receives an email with each submission of a form. Only who can see them, with an address that
@@ -58,15 +58,9 @@ async function take(database: Database): Promise<Taken | undefined> {
   return rows[0]
 }
 
-interface Sender {
-  database: Database
-  email: Email
-  institution: string
-  publicUrl: string
-}
-
 /** Send what there is to send. If the server does not accept one, it stops there: the rest waits for the next time. */
-export async function sendNotices({ database, email, institution, publicUrl }: Sender): Promise<void> {
+export async function sendNotices(sender: Sender): Promise<void> {
+  const { database, email, institution, publicUrl } = sender
   const taken = await take(database)
   if (!taken) return
   const { to, formId, userId, pending, ...rest } = taken
@@ -77,26 +71,5 @@ export async function sendNotices({ database, email, institution, publicUrl }: S
     where form_id = $1 and user_id = $2`,
     [formId, userId, pending],
   )
-  return sendNotices({ database, email, institution, publicUrl })
-}
-
-const everyFewSeconds = 5_000
-
-/** Send them while the server is running. What it returns stops it, after what is being sent. */
-export function startNotices(sender: Sender, onError: (error: unknown) => void): () => Promise<void> {
-  let isStopped = false
-  let timer: NodeJS.Timeout
-  let sending = Promise.resolve()
-  const wait = () => {
-    if (!isStopped) timer = setTimeout(send, everyFewSeconds)
-  }
-  const send = () => {
-    sending = sendNotices(sender).catch(onError).then(wait)
-  }
-  wait()
-  return () => {
-    isStopped = true
-    clearTimeout(timer)
-    return sending
-  }
+  return sendNotices(sender)
 }

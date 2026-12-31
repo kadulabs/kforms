@@ -46,11 +46,13 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     opensAt,
     closesAt,
     closedMessage,
+    finalMessage,
     ...form
   }: Listed): ManagedForm => ({
     ...form,
     ...termOf({ opensAt, closesAt }),
     ...(closedMessage !== null && { closedMessage }),
+    ...(finalMessage !== null && { finalMessage }),
     ...(lastSubmissionAt && { lastSubmissionAt: lastSubmissionAt.toISOString() }),
     ...(sendsEmail && form.isOwn && { notified }),
   })

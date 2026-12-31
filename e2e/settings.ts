@@ -20,9 +20,11 @@ export async function openSettings(page: Page) {
   return { slug, title: form.title }
 }
 
+/** By how its name begins: after it goes its description, that can name another one. */
 export const choose = async (page: Page, name: string, role: 'radio' | 'checkbox' = 'checkbox') => {
-  await page.getByRole(role, { name }).click()
-  await expect(page.getByRole(role, { name })).toBeChecked()
+  const option = page.getByRole(role, { name: new RegExp(`^${name}`) })
+  await option.click()
+  await expect(option).toBeChecked()
 }
 export const askForAccount = (page: Page) => choose(page, 'Quien entre con su cuenta', 'radio')
 

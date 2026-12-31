@@ -14,9 +14,23 @@ export interface Sent {
   isAnonymous?: boolean
 }
 
-export interface Receipt {
+interface Kept {
   number: string
   submittedAt: Date
+}
+
+export interface Receipt extends Kept {
+  message?: string
+  offersAnother: boolean
+  /** Where a copy is going to arrive. */
+  copyTo?: string
+}
+
+interface Sender {
+  /** Who sends it, if it has signed in. */
+  personId?: string | undefined
+  /** Whether there is a server of email, to send a copy. */
+  sendsEmail?: boolean
 }
 
 type Refusal =
@@ -45,8 +59,7 @@ export async function submit(
   database: Database,
   slug: string,
   sent: Sent,
-  /** Who sends it, if it has signed in. */
-  personId?: string,
+  { personId, sendsEmail = false }: Sender = {},
 ): Promise<Result> {
   const found = await findForm(database, slug, sent.version)
   if (!found) return { refused: 'not_found' }
@@ -59,9 +72,19 @@ export async function submit(
   const keptPerson = needsAccount && !isAnonymous ? personId : undefined
   if (keptPerson && sent.isAnonymous !== false && isOpen) return { refused: 'conditions_changed' }
 
+  const copyTo =
+    sendsEmail && found.sendsCopy && keptPerson ? await verifiedEmail(database, keptPerson) : undefined
+  const receiptOf = ({ number, submittedAt }: Kept): Receipt => ({
+    number,
+    submittedAt,
+    ...(found.finalMessage !== null && { message: found.finalMessage }),
+    offersAnother: found.offersAnother && !(needsAccount && found.isOnce),
+    ...(copyTo && { copyTo }),
+  })
+
   const values = [sent.key, found.formId, found.version, JSON.stringify(answers)]
   // If it only takes one from each person, the first thing is to know that this is the first one: two at the same time wait here.
-  const created = await database.query<Receipt>(
+  const created = await database.query<Kept>(
     `with form as (
       select id, needs_account and is_once as is_once from forms
       where id = $2 and ${state} = 'open' and needs_account = $6 and is_anonymous = $7
@@ -73,25 +96,26 @@ export async function submit(
     ), created as (
       insert into submissions (key, form_id, version, answers, number, person_id)
       select $1, id, $3, $4, $5, $9 from form where not is_once or exists (select from respondent)
-      on conflict do nothing returning form_id, number, submitted_at
+      on conflict do nothing returning id, form_id, number, submitted_at
     ), counted as (
       update notices set pending = pending + 1 from created where notices.form_id = created.form_id
+    ), copied as (
+      insert into copies (submission_id) select id from created where $10
     )
     select number, submitted_at as "submittedAt" from created`,
-    [...values, newNumber(), needsAccount, isAnonymous, personId, keptPerson],
+    [...values, newNumber(), needsAccount, isAnonymous, personId, keptPerson, Boolean(copyTo)],
   )
-  if (created.rows[0]) return { receipt: created.rows[0], isNew: true }
+  if (created.rows[0]) return { receipt: receiptOf(created.rows[0]), isNew: true }
 
   // If it had already arrived, it has its number, also when the form has been closed since then.
-  const earlier = await database.query<Receipt & { isSame: boolean }>(
+  const earlier = await database.query<Kept & { isSame: boolean }>(
     `select number, submitted_at as "submittedAt",
       form_id = $2 and version = $3 and answers = $4::jsonb as "isSame"
     from submissions where key = $1`,
     values,
   )
   const [first] = earlier.rows
-  if (first?.isSame)
-    return { receipt: { number: first.number, submittedAt: first.submittedAt }, isNew: false }
+  if (first?.isSame) return { receipt: receiptOf(first), isNew: false }
   if (first) return { refused: 'key_already_used' }
   if (!isOpen) return { refused: 'closed' }
   if (personId && (await hasAnswered(database, found.formId, personId)))
@@ -99,7 +123,16 @@ export async function submit(
   if (needsAccount && personId && !(await mayAnswer(database, found.formId, personId)))
     return { refused: 'not_allowed' }
   // Then it was the number that somebody had, or its owner has just changed something.
-  return submit(database, slug, sent, personId)
+  return submit(database, slug, sent, { personId, sendsEmail })
+}
+
+/** The address of somebody, if the identity service has checked that it is its own. */
+async function verifiedEmail(database: Database, personId: string): Promise<string | undefined> {
+  const { rows } = await database.query<{ email: string }>(
+    'select email from users where id = $1 and is_email_verified',
+    [personId],
+  )
+  return rows[0]?.email
 }
 
 /** Without vowels, so that it is never a word, and without the signs that are confused when they are read aloud or written. */

@@ -24,5 +24,10 @@ export type Submission = Static<typeof Submission>
 export const Receipt = Type.Object({
   number: Type.String({ description: 'To ask about the submission' }),
   submittedAt: Type.String({ format: 'date-time' }),
+  message: Type.Optional(Type.String({ description: 'What the owner of the form says to who has answered' })),
+  offersAnother: Type.Boolean({ description: 'Whether to offer to send another one' }),
+  copyTo: Type.Optional(
+    Type.String({ description: 'The address where a copy is going to arrive, if there is one' }),
+  ),
 })
 export type Receipt = Static<typeof Receipt>

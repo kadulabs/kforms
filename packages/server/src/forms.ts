@@ -26,7 +26,16 @@ interface Term {
 }
 const term = `opens_at as "opensAt", closes_at as "closesAt", closed_message as "closedMessage"`
 
-export interface FormVersion extends AnswerSettings, Term {
+interface Finish {
+  /** For who has just answered. */
+  finalMessage: string | null
+  offersAnother: boolean
+  /** Only to who answers with its account, if it is not anonymous. */
+  sendsCopy: boolean
+}
+const finish = `final_message as "finalMessage", offers_another as "offersAnother", sends_copy as "sendsCopy"`
+
+export interface FormVersion extends AnswerSettings, Term, Finish {
   formId: string
   /** The one that it has now: it can be found with one that it had before. */
   slug: string
@@ -58,7 +67,7 @@ export async function findForm(
 ): Promise<FormVersion | undefined> {
   const { rows } = await database.query<FormVersion>(
     `select form_id as "formId", slug, number as version, definition as form,
-      ${state} as state, ${term},
+      ${state} as state, ${term}, ${finish},
       needs_account as "needsAccount", is_limited as "isLimited", is_anonymous as "isAnonymous", is_once as "isOnce"
     from forms join form_versions on form_id = forms.id and number = coalesce($2, published_version)
     where forms.id = ${withAddress} and published_version is not null`,
@@ -67,7 +76,7 @@ export async function findForm(
   return rows[0]
 }
 
-export interface ManagedForm extends AnswerSettings, Term {
+export interface ManagedForm extends AnswerSettings, Term, Finish {
   slug: string
   title: string
   /** Only its owner knows that there is a draft. */
@@ -115,7 +124,7 @@ export async function listFormsOf(
 ): Promise<ManagedForm[]> {
   const { rows } = await database.query<ManagedForm>(
     `select slug, coalesce(definition, draft) ->> 'title' as title, submissions, "lastSubmissionAt",
-      ${state} as state, ${term},
+      ${state} as state, ${term}, ${finish},
       is_listed as "isListed", needs_account as "needsAccount", is_limited as "isLimited",
       is_anonymous as "isAnonymous", is_once as "isOnce",
       (select count(*)::integer from form_allowlist where form_allowlist.form_id = forms.id) as allowed,

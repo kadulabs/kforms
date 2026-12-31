@@ -3,7 +3,8 @@ import { type Form, newForm, newQuestion } from '@kforms/core'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
 import type { Email, Message } from '../src/email.ts'
-import { sendNotices, startNotices } from '../src/notices.ts'
+import { sendNotices } from '../src/notices.ts'
+import { startSending } from '../src/outbox.ts'
 import { keepPerson } from '../src/people.ts'
 import { publishForm } from '../src/publishing.ts'
 import { createDatabase } from './database.ts'
@@ -23,7 +24,13 @@ const email: Email = {
     sent.push(message)
   },
 }
-const sender = () => ({ database, email, institution: 'Universidad de Ejemplo', publicUrl })
+const sender = () => ({
+  database,
+  email,
+  institution: 'Universidad de Ejemplo',
+  publicUrl,
+  timeZone: 'Europe/Madrid',
+})
 
 beforeAll(async () => {
   created = await createDatabase()
@@ -231,7 +238,7 @@ describe('the email', () => {
 
   test('to stop waits for the one that is being sent', async () => {
     const problems: unknown[] = []
-    const stop = startNotices(sender(), (error) => problems.push(error))
+    const stop = startSending(sender(), (error) => problems.push(error))
     await stop()
     expect(problems).toEqual([])
   })

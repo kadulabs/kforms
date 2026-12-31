@@ -1,5 +1,5 @@
 import type { PublishedForm, RefusedForm, Respondent } from '@kforms/api'
-import { type Form, type Page, questionsOf } from '@kforms/core'
+import { checkAnswers, type Form, type Page, questionsOf } from '@kforms/core'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLoaderData, useNavigate, useParams, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
@@ -14,6 +14,7 @@ import { PageStep } from './page-step.tsx'
 import { RefusedPage } from './refused-page.tsx'
 import { ReviewStep } from './review-step.tsx'
 import type { Sending, SendProblem } from './send-button.tsx'
+import { keepJustSent } from './just-sent.ts'
 import { furthestStep, hasReview, lastStep, stepOf } from './steps.ts'
 import { toValues, type Written } from './written.ts'
 
@@ -42,8 +43,8 @@ export function FormPage() {
 
 /** The same, with what its owner is writing. It goes inside another page. */
 export function TrialPage() {
-  const { form, respondent, closesAt } = useLoaderData<Trial>()
-  const filling = asTrial(useParams().slug!)
+  const { form, respondent, closesAt, finish } = useLoaderData<Trial>()
+  const filling = asTrial(useParams().slug!, finish)
   return <Fill form={form} version={1} closesAt={closesAt} respondent={respondent} filling={filling} />
 }
 
@@ -80,14 +81,16 @@ function Fill({ form, version, closesAt, respondent, filling }: FillProps) {
   }
   const send = async () => {
     if (sending.isSending) return
+    const answers = toValues(form, written)
     setSending({ isSending: true })
     // It is saved before: if the answer does not arrive, and the page is closed, the next time it is the same one.
     const key = draft.key ?? crypto.randomUUID()
     setDraft(filling.save(written, key))
     try {
-      const receipt = await filling.send({ version, key, answers: toValues(form, written) })
+      const receipt = await filling.send({ version, key, answers })
       if ('number' in receipt) {
         filling.clear()
+        keepJustSent({ number: receipt.number, form, answers: checkAnswers(form, answers).answers })
         await navigate(`${filling.address}/sent`, { replace: true, state: { receipt } })
       } else setSending({ isSending: false, problem: problemOf(receipt) })
     } catch {

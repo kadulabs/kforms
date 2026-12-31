@@ -9,7 +9,10 @@ export interface Trial {
   form: Form
   closesAt?: string | undefined
   respondent?: Respondent
+  /** What would be said after sending it. */
+  finish: Finish
 }
+type Finish = Omit<Receipt, 'number' | 'submittedAt'>
 
 /** Where a form is being answered: for real, or only to try it. */
 export interface Filling {
@@ -36,12 +39,14 @@ export function forReal(slug: string, respondent?: Respondent): Filling {
   }
 }
 
+export const trialAddress = (slug: string) => `/manage/${slug}/preview/form`
+
 /** Nothing leaves the page, and nothing is there the next time. */
-export const asTrial = (slug: string): Filling => ({
-  address: `/manage/${slug}/preview/form`,
+export const asTrial = (slug: string, finish: Finish): Filling => ({
+  address: trialAddress(slug),
   isTrial: true,
   read: () => ({ written: {} }),
   save: (written, key) => ({ written, key }),
   clear: () => undefined,
-  send: async () => ({ number: 'K7QM-2VXD', submittedAt: new Date().toISOString() }),
+  send: async () => ({ number: 'K7QM-2VXD', submittedAt: new Date().toISOString(), ...finish }),
 })

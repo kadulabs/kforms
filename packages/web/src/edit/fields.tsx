@@ -172,19 +172,24 @@ export const DateProperty = ({ value = '', onChange, ...common }: DateProps) => 
 interface CheckProps {
   label: string
   help?: string
+  /** With what has been chosen in others, it cannot be. What it was is kept, and it is again when it can. */
+  whyNot?: string | undefined
   isChecked: boolean
   onChange: (isChecked: boolean) => void
 }
 
-export const CheckProperty = ({ label, help, isChecked, onChange }: CheckProps) => (
+export const CheckProperty = ({ label, help, whyNot, isChecked, onChange }: CheckProps) => (
   <label className="option">
     <input
       className="option__mark"
       type="checkbox"
-      checked={isChecked}
-      onChange={({ target }) => onChange(target.checked)}
+      aria-disabled={whyNot ? true : undefined}
+      checked={isChecked && !whyNot}
+      onChange={({ target }) => {
+        if (!whyNot) onChange(target.checked)
+      }}
     />
-    <OptionText name={label} description={help} />
+    <OptionText name={label} description={whyNot ?? help} />
   </label>
 )
 

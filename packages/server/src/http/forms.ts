@@ -20,6 +20,7 @@ export interface SubmissionLimits {
 interface Options {
   database: Database
   limits: SubmissionLimits
+  sendsEmail: boolean
 }
 
 const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
@@ -35,7 +36,11 @@ const refusals = {
   invalid_answers: 422,
 } as const
 
-export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { database, limits }, done) => {
+export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
+  app,
+  { database, limits, sendsEmail },
+  done,
+) => {
   app.get(
     '/api/forms',
     { config: { access: 'respondent' }, schema: { response: { 200: FormList } } },
@@ -115,14 +120,13 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databas
         reply.code(429).header('retry-after', wait)
         return { error: 'too_many_requests' }
       }
-      const result = await submit(database, slug, body, signedIn?.id)
+      const result = await submit(database, slug, body, { personId: signedIn?.id, sendsEmail })
       if ('refused' in result) {
         reply.code(refusals[result.refused])
         return { error: result.refused }
       }
-      const { number, submittedAt } = result.receipt
       reply.code(result.isNew ? 201 : 200)
-      return { number, submittedAt: submittedAt.toISOString() }
+      return { ...result.receipt, submittedAt: result.receipt.submittedAt.toISOString() }
     },
   )
   done()

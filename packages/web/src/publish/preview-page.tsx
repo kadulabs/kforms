@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
-import { asTrial } from '../fill/filling.ts'
+import { trialAddress } from '../fill/filling.ts'
 
 const text = messages.preview
 
@@ -38,7 +38,7 @@ export function PreviewPage() {
       {/* oxlint-disable-next-line react/iframe-missing-sandbox -- It is a page of this same server, and it needs the session. */}
       <iframe
         className={`preview__frame${isPhone ? ' preview__frame--phone' : ''}`}
-        src={asTrial(slug).address}
+        src={trialAddress(slug)}
         title={text.frame(title)}
       />
     </main>

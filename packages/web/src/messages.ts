@@ -121,6 +121,9 @@ export const messages = {
     number: 'Número',
     when: 'Fecha y hora',
     note: 'Guarda este número o imprime esta página. Te hará falta si preguntas por tu respuesta.',
+    noteWithAnswers: 'Guarda este número, o imprime esta página con todo lo que has respondido.',
+    copy: (email: string) => `Te enviamos una copia a ${email}.`,
+    another: 'Enviar otra respuesta',
     print: 'Imprimir',
     goHome: 'Ir al inicio',
     /** Only when it was a trial. */
@@ -445,6 +448,18 @@ export const messages = {
       wrong: 'No se han guardado: se tiene que cerrar después de abrirse.',
       message: 'Mensaje para cuando esté cerrado',
       messageHelp: 'Se lee debajo de «Ya no recibe respuestas».',
+    },
+    finish: {
+      title: 'Al terminar',
+      message: 'Mensaje al terminar',
+      messageHelp: 'Se lee debajo de «Hemos recibido tu respuesta».',
+      another: 'Ofrecer enviar otra respuesta',
+      notAnother: 'Con una respuesta por persona no se puede',
+      copy: 'Enviar una copia por correo',
+      copyDetail: 'A quien responde, con lo que ha escrito',
+      noEmail: 'No se puede: aquí no se envían correos',
+      noAccount: 'Sólo si se responde con la cuenta: es de donde sale la dirección',
+      anonymous: 'Con respuestas anónimas no se puede',
     },
     home: {
       title: 'Página de inicio',

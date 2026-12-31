@@ -7,8 +7,8 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 
 - **Crea un formulario** en un editor visual, con vista previa, y compruébalo antes de publicarlo. Si lo cambias, las respuestas que ya
   tienes se conservan.
-- **Se responde** en el ordenador o en el móvil, sin tener cuenta. Si lo decides, sólo quien entre con la suya, con su nombre o de forma anónima, y una
-  vez por persona.
+- **Se responde** en el ordenador o en el móvil, sin tener cuenta y en el plazo que digas. Si lo decides, sólo quien entre con la suya, con su nombre o de
+  forma anónima, y una vez por persona.
 - **Las respuestas**, en una tabla: búscalas, léelas, descárgalas en Excel, CSV o JSON, compártelas y recibe un aviso cuando lleguen.
 - **Se entra** con la cuenta de la universidad, o con usuario y contraseña.
 - **Es de la universidad**: con su nombre, su logotipo y su color, y en sus servidores.

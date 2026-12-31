@@ -104,7 +104,7 @@ Kadu Forms usan ese mismo registro.
 |---|---|
 | `users` | Identificador de Keycloak, nombre, correo y grupos, como estaban la última vez que entró. Sin contraseñas |
 | `sessions` | Quién ha entrado, hasta cuándo, y si puede crear formularios. De lo que guarda el navegador, sólo su resumen |
-| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo y si admite una respuesta por persona |
+| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo, si admite una respuesta por persona, y qué pasa al terminar |
 | `form_addresses` | La dirección de cada formulario, y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
 | `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
@@ -113,10 +113,11 @@ Kadu Forms usan ese mismo registro.
 | `submissions` | Versión del formulario, número público, respuestas, inicio y envío, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo |
 | `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
 | `logo` | El logotipo de la universidad, su forma y si es para fondo oscuro. Una fila, o ninguna |
+| `copies` | Las copias que faltan por enviar a quien ha respondido. Al enviar una, su fila se borra |
 | `notices` | A quién se avisa de las respuestas de cada formulario, cuántas han llegado desde el último correo, y cuándo se puede enviar el siguiente |
 
 - Las definiciones y las respuestas se guardan como `jsonb`. Lo demás son columnas normales, con sus restricciones.
-- Lo que hay que avisar se apunta en `notices` en la misma transacción que la respuesta: si falla el servidor de correo, no se pierde ni la
+- Lo que hay que avisar se apunta en `notices` y en `copies` en la misma transacción que la respuesta: si falla el servidor de correo, no se pierde ni la
   respuesta ni el aviso.
 
 ## Entrar
@@ -216,12 +217,15 @@ Una descarga hace lo mismo y lo devuelve todo. La hoja de cálculo es la más le
 
 La búsqueda, el orden y la página van en la dirección, detrás de `?`, que es la parte que no se escribe en los registros.
 
-## Avisar por correo
+## Enviar correos
 
 1. Cada pocos segundos, el servidor busca avisos pendientes. Aparta uno escribiendo su próxima hora, y sólo entonces habla con el servidor de
    correo, sin tener nada bloqueado en la base de datos.
 2. Si sale, el siguiente a esa persona sobre ese formulario espera un cuarto de hora. Lo que llega mientras tanto va junto.
 3. Si no sale, la hora que se escribió es la del siguiente intento: un minuto, dos, cuatro, hasta un día.
+
+Las copias a quien responde siguen el mismo camino, de una en una y sin esperar el cuarto de hora. Si en cuatro días no ha salido, una copia ya no se
+intenta más. Un fallo en los avisos no detiene las copias, ni al revés.
 
 Si el servidor se para entre enviar un correo y apuntarlo, ese correo se repite. Nunca se pierde uno. En los registros queda el código del
 fallo, y no la dirección de la persona.
