@@ -100,7 +100,8 @@ export {
   translationOf,
   untranslatedIn,
 } from './translations.ts'
-export { primaryOf, type WordLanguage, wordLanguageOf, wordLanguages } from './words/index.ts'
+export { type Direction, directionsOf, type Marked, markedFor, type Stop, stopAfter } from './paper.ts'
+export { primaryOf, type WordLanguage, wordLanguageOf, wordLanguages, wordsOf } from './words/index.ts'
 export { type Gathered, gatherAnswers, summaryOf, writtenIn } from './summarize.ts'
 export { Summary } from './questions/summary.ts'
 export {

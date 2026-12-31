@@ -1,4 +1,4 @@
-import { deciderOf, isDecider, jumpsOf, outcomesOf, placeOf } from './branching.ts'
+import { deciderOf, isAlwaysIn, isDecider, jumpsOf, outcomesOf, placeOf } from './branching.ts'
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import type { Condition } from './questions/branches.ts'
 import type { Question } from './questions/index.ts'
@@ -76,10 +76,7 @@ function unreachable(pages: Page[]): Mistake[] {
   )
 }
 
-const isAlwaysSeen = (page: Page, question: Question) =>
-  !page.showIf &&
-  !question.showIf &&
-  !page.blocks.some(({ showIf, questions }) => showIf && questions.includes(question))
+const isAlwaysSeen = (page: Page, question: Question) => !page.showIf && isAlwaysIn(page, question)
 
 /** In a block that is shuffled, whether somebody can see a question before the one that decides if it appears. */
 function canComeBefore({ shuffle, questions }: Block, question: Question, source: Question): boolean {

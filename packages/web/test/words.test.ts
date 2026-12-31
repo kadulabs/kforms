@@ -1,6 +1,8 @@
 import { newForm, type WordLanguage, wordLanguages } from '@kforms/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { asTyped, asWritten, toValues } from '../src/fill/written.ts'
+import { es as ofPaper } from '../src/paper/words/es.ts'
+import { loadPaperWords, paperWordsIn } from '../src/paper/words/load.ts'
 import { es as ofResults } from '../src/results/words/es.ts'
 import { loadResultWords, resultWordsIn } from '../src/results/words/load.ts'
 import { atTime, deadline, endsOf, longDate } from '../src/when.ts'
@@ -33,7 +35,7 @@ function said(value: unknown, place = ''): [string, string][] {
   return Object.entries(value as object).flatMap(([name, inside]) => said(inside, `${place}.${name}`))
 }
 
-/** The ones of who answers, and the ones of who reads some results. */
+/** The ones of who answers, the ones of who reads some results, and the ones of a form on paper. */
 const sets = {
   answering: {
     es: said(es),
@@ -47,6 +49,13 @@ const sets = {
     read: async (language: WordLanguage) => {
       await loadResultWords(language)
       return said(resultWordsIn(language))
+    },
+  },
+  paper: {
+    es: said(ofPaper),
+    read: async (language: WordLanguage) => {
+      await loadPaperWords(language)
+      return said(paperWordsIn(language))
     },
   },
 }
@@ -66,6 +75,8 @@ describe.each(others)('the words in %s', (language) => {
     // In Basque the sign goes at the beginning of the sentence.
     ['answering', language === 'eu' ? ['.fill.requiredNoteStart'] : []],
     ['results', []],
+    // The number of the sheet can be at the beginning or at the end.
+    ['paper', language === 'eu' ? ['.sheet.0'] : ['.sheet.2']],
   ] as const)('are all there for %s, and none of them is blank', async (name, blank) => {
     const set = sets[name]
     const found = await set.read(language)
@@ -73,7 +84,7 @@ describe.each(others)('the words in %s', (language) => {
     expect(places(found.filter(([, text]) => text.trim() === ''))).toEqual(blank)
   })
 
-  test.each(['answering', 'results'] as const)(
+  test.each(['answering', 'results', 'paper'] as const)(
     'none of the long ones for %s has been left in Spanish',
     async (name) => {
       const inSpanish = new Map(sets[name].es)

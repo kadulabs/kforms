@@ -18,6 +18,7 @@ nav = [
     { "Probar y publicar" = "guide/publishing.md" },
     { "Compartir" = "guide/sharing.md" },
     { "Invitar por correo" = "guide/inviting.md" },
+    { "Imprimirlo en blanco" = "guide/printing.md" },
     { "Presentarlo en una clase" = "guide/presenting.md" },
     { "Los ajustes" = "guide/settings.md" },
     { "Las respuestas" = "guide/submissions.md" },

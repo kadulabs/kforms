@@ -1,0 +1,239 @@
+import {
+  markedFor,
+  type Option,
+  type Page,
+  type Question,
+  questionsOf,
+  type Scale,
+  scaleOf,
+} from '@kforms/core'
+import type { ReactNode } from 'react'
+import { imageAddress } from '../fill/picture.tsx'
+import { LongText, RichText } from '../fill/rich-text.tsx'
+import { shapeOf } from '../fill/width.ts'
+import { useLang, useWords } from '../words/reading-in.tsx'
+import { instructionsOf, isShort, linesOf } from './instructions.ts'
+import { PaperPicture } from './paper-picture.tsx'
+import { Sentence, usePaperWords } from './sentence.tsx'
+import { PaperVideo } from './sheet.tsx'
+
+interface Props {
+  /** All the ones of the form: to know its number, and the one of the question that it depends on. */
+  pages: Page[]
+  question: Question
+  /** Of its title. */
+  level: number
+}
+
+/** A question, with room to answer it by hand. */
+export function Ask({ pages, question, level }: Props) {
+  const words = useWords()
+  const text = usePaperWords()
+  const { label, format, help, required, image, video } = question
+  const number = questionsOf(pages).indexOf(question) + 1
+  const marked = markedFor(pages, question.showIf)
+  const Title = `h${level}` as 'h2'
+  const instructions = instructionsOf(question, number, text, words).join(' ')
+  const field = fieldOf(question)
+  return (
+    <div className={`ask${isShort(question) ? ' ask--half' : ''}`}>
+      {marked && (
+        <p className="only-if">
+          <Sentence marked={marked} write={(answers) => text.onlyIf(marked.number, answers)} />
+        </p>
+      )}
+      <Title className="ask__title">
+        <span className="ask__number">{number}</span> <RichText text={label} marks={format?.label} />
+        {required && (
+          <>
+            {'\u00a0'}
+            <span aria-hidden="true">*</span>
+            <span className="visually-hidden">({words.fill.required})</span>
+          </>
+        )}
+      </Title>
+      {help && <LongText className="ask__help" text={help} marks={format?.help} />}
+      {instructions && <p className="ask__help">{instructions}</p>}
+      {image && <PaperPicture image={image} />}
+      {video && <PaperVideo video={video} />}
+      {field && <div className="ask__field">{field}</div>}
+    </div>
+  )
+}
+
+/** Where it is answered. Nothing for a file, that goes apart. */
+function fieldOf(question: Question): ReactNode {
+  const scale = scaleOf(question)
+  if (scale) return <HowMuch scale={scale} />
+  switch (question.type) {
+    case 'number':
+      return <span className="write write--number" />
+    case 'date':
+      return <Day />
+    case 'yes-no':
+      return <YesNo />
+    case 'choice':
+    case 'choices':
+      return <Marks question={question} />
+    case 'matrix':
+      return <Agree question={question} />
+    case 'ranking':
+      return (
+        <ul className="in-order">
+          {question.options.map(({ id, ...option }) => (
+            <li key={id}>
+              <span className="in-order__box" />
+              <OptionText {...option} />
+            </li>
+          ))}
+        </ul>
+      )
+    case 'file':
+      return null
+    default:
+      return Array.from({ length: linesOf(question) }, (_, line) => <span key={line} className="write" />)
+  }
+}
+
+function Day() {
+  const { date } = usePaperWords()
+  return (
+    <div className="write__date">
+      {date.map(([part, name]) => (
+        <span key={part} className={part === 'year' ? 'write__year' : undefined}>
+          <span className="write" />
+          {name}
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function YesNo() {
+  const { fill: text } = useWords()
+  return (
+    <ul className="marks marks--yes-no">
+      {[text.yes, text.no].map((answer) => (
+        <li key={answer}>
+          <span className="mark" />
+          <span>{answer}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+const sizes = { short: '', medium: ' marks--medium', long: ' marks--long', images: ' marks--image' }
+/** With more, they go down in columns, as in a list that unfolds. */
+const many = 12
+
+/** In the order in which they were written: on paper they cannot be in another one for each person. */
+function Marks({ question }: { question: Extract<Question, { type: 'choice' | 'choices' }> }) {
+  const { options, type } = question
+  const { options: size = 'short' } = shapeOf(question)
+  const isLong = size === 'short' && (options.length > many || (type === 'choice' && question.dropdown))
+  const mark = <span className={`mark${type === 'choices' ? ' mark--box' : ''}`} />
+  return (
+    <ul className={`marks${isLong ? ' marks--many' : sizes[size]}`}>
+      {options.map(({ id, image, asksWhich, label, ...option }) =>
+        asksWhich ? (
+          <li key={id} className="marks__other">
+            {mark}
+            <OptionText label={`${label.trim().replace(/:$/, '')}:`} {...option} />
+            <span className="write" />
+          </li>
+        ) : size === 'images' ? (
+          <li key={id}>
+            {image && (
+              <img
+                src={imageAddress(image)}
+                alt={image.alt?.trim() ?? ''}
+                width={image.width}
+                height={image.height}
+              />
+            )}
+            <span>
+              {mark}
+              <OptionText label={label} {...option} />
+            </span>
+          </li>
+        ) : (
+          <li key={id}>
+            {mark}
+            <OptionText label={label} {...option} />
+          </li>
+        ),
+      )}
+    </ul>
+  )
+}
+
+const OptionText = ({ label, description, format }: Pick<Option, 'label' | 'description' | 'format'>) => (
+  <span>
+    <RichText text={label} marks={format?.label} />
+    {description && (
+      <small>
+        <RichText text={description} marks={format?.description} />
+      </small>
+    )}
+  </span>
+)
+
+function HowMuch({ scale: { first, last, lowLabel, highLabel } }: { scale: Scale }) {
+  const langOf = useLang()
+  const levels = Array.from({ length: last - first + 1 }, (_, index) => first + index)
+  return (
+    <div className="how-much">
+      <ol>
+        {levels.map((level) => (
+          <li key={level}>
+            {level}
+            <span className="mark" />
+          </li>
+        ))}
+      </ol>
+      {(lowLabel || highLabel) && (
+        <p className="how-much__ends">
+          <span lang={langOf(lowLabel)}>{lowLabel}</span>
+          <span lang={langOf(highLabel)}>{highLabel}</span>
+        </p>
+      )}
+    </div>
+  )
+}
+
+function Agree({ question: { rows, options } }: { question: Extract<Question, { type: 'matrix' }> }) {
+  const text = usePaperWords()
+  const langOf = useLang()
+  return (
+    <table className="agree">
+      <thead>
+        <tr>
+          <th scope="col">
+            <span className="visually-hidden">{text.sentence}</span>
+          </th>
+          {options.map(({ id, label }) => (
+            <th key={id} scope="col" lang={langOf(label)}>
+              {label}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.id}>
+            <th scope="row" lang={langOf(row.label)}>
+              {row.label}
+            </th>
+            {options.map(({ id }) => (
+              // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- It is blank: it is marked by hand.
+              <td key={id}>
+                <span className="mark" />
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}

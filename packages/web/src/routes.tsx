@@ -35,7 +35,7 @@ import {
   getWritten,
   statusOf,
 } from './api.ts'
-import { wordLanguageOf } from '@kforms/core'
+import { languagesOf, wordLanguageOf } from '@kforms/core'
 import { moveDraft, placeOf } from './fill/draft.ts'
 import {
   EmbeddedFormPage,
@@ -51,6 +51,8 @@ import { takeInvitation } from './fill/invited.ts'
 import { attempts, invitationCodes } from './fill/kept.ts'
 import { type Invited, NoMoreEmails } from './fill/no-more-emails.tsx'
 import { takeLink } from './fill/prefilled.ts'
+import { loadPaperWords } from './paper/words/load.ts'
+import type { OpenedPaper } from './paper/paper-page.tsx'
 import type { Presentation } from './present/present-page.tsx'
 import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
 import type * as ManagePages from './manage/pages.ts'
@@ -205,6 +207,21 @@ async function openShare({ params, request }: LoaderFunctionArgs): Promise<Opene
     getInvitations(params.slug!, request),
   ])
   return { draft, invitations }
+}
+
+/** What is printed is what is published, in one of its languages. */
+async function openPaper({ params, request }: LoaderFunctionArgs): Promise<OpenedPaper> {
+  const [{ slug }, { published }] = await Promise.all([
+    getManagedForm(params.slug!, request),
+    getDraft(params.slug!, request),
+  ])
+  if (slug !== params.slug) throw replace(`/manage/${slug}/share/paper`)
+  if (!published) throw replace(`/manage/${slug}/share`)
+  const { form } = published
+  const wanted = new URL(request.url).searchParams.get('lang')
+  const language = languagesOf(form).find((each) => each === wanted) ?? form.language
+  await Promise.all([loadWords, loadPaperWords].map((load) => load(wordLanguageIn(form, language))))
+  return { slug, form, language }
 }
 
 /** Nobody can be invited to a form that is not published, or that is closed: the page before says it. */
@@ -455,6 +472,12 @@ export const routes: RouteObject[] = [
             // The page asks for the results by itself.
             shouldRevalidate: () => false,
             lazy: { Component: page('PresentPage'), ErrorBoundary: ownPage('SignInProblem') },
+          },
+          // A sheet, and not a page with things around.
+          {
+            path: 'manage/:slug/share/paper',
+            loader: openPaper,
+            lazy: { Component: page('PaperPage'), ErrorBoundary: ownPage('SignInProblem') },
           },
           {
             path: 'manage/:slug/preview/form/sent',

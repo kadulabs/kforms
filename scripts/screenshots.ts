@@ -362,7 +362,10 @@ async function ofShare(page: Page) {
   await page.getByRole('button', { name: 'Añadir' }).click()
   await page.getByLabel('Mostrador', { exact: true }).selectOption('Biblioteca del campus norte')
   await page.getByText('Su QR').waitFor()
-  await take(page, 'share', 800)
+  await take(page, 'share', 930)
+  await page.goto('/manage/visita-observatorio/share/paper')
+  await page.getByRole('heading', { name: 'La asistencia' }).waitFor()
+  await take(page, 'paper', 880)
 }
 
 /** Who the survey of the labs is for. */

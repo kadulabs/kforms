@@ -508,6 +508,20 @@ export const messages = {
       height:
         'Es sólo una muestra: aquí no se puede rellenar. Si el formulario no cabe, se desplaza dentro del marco. Para que se vea más, cambia el número de',
     },
+    /** To answer it by hand. */
+    paper: {
+      title: 'En papel',
+      detail: 'Para quien no puede o no quiere responder con un ordenador. Se rellena a mano',
+      copy: ', y después copias tú sus respuestas en el formulario.',
+      noCopy:
+        '. Como se responde con la cuenta de cada persona, no puedes copiar aquí sus respuestas en su nombre: guárdalas aparte.',
+      open: 'Imprimir en blanco',
+      newTab: '(en otra pestaña)',
+      back: 'Volver a «Compartir»',
+      advice: 'Imprímelo en A4. Grapa las hojas de cada persona, para que no se mezclen con las de otra.',
+      language: 'Idioma',
+      print: 'Imprimir',
+    },
   },
   /** To invite people to answer by email, to know how many have, and to remind it to the rest. */
   invitations: {

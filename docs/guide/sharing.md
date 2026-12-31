@@ -1,9 +1,9 @@
 # Compartir un formulario
 
-Cómo llevarlo a quien tiene que responderlo: con su dirección, con un código QR, por correo, con un enlace que ya trae algo respondido o dentro de otra web. Está todo en la pestaña **Compartir**, que
+Cómo llevarlo a quien tiene que responderlo: con su dirección, con un código QR, por correo, en papel, con un enlace que ya trae algo respondido o dentro de otra web. Está todo en la pestaña **Compartir**, que
 sólo ve quien creó el formulario.
 
-![La página Compartir: arriba, la dirección, la dirección corta y el código QR; debajo, un enlace con una pregunta ya respondida, las invitaciones por correo y el código para otra web](../images/share.png)
+![La página Compartir: arriba, la dirección, la dirección corta y el código QR; debajo, un enlace con una pregunta ya respondida, las invitaciones por correo, la hoja en blanco y el código para otra web](../images/share.png)
 
 Arriba pone quién va a poder responder. Míralo antes de compartirlo: se cambia en [Ajustes](settings.md#quién-puede-responder).
 
@@ -39,6 +39,10 @@ Pulsa **Presentar**: se proyectan el código QR y la dirección corta, y despué
 ## Por correo
 
 Pulsa **Invitar** para escribir a muchas personas a la vez, saber cuántas han respondido y recordárselo a las que faltan. Se explica en [su página](inviting.md).
+
+## En papel
+
+Pulsa **Imprimir en blanco** para repartirlo a quien no va a responder con un ordenador. Se explica en [su página](printing.md).
 
 ## Un enlace con respuestas ya puestas
 
