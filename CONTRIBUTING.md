@@ -5,7 +5,7 @@ Gracias por acercarte a Kadu Forms. Una incidencia que cuenta qué falta, o qué
 ## Preparar el equipo
 
 Hacen falta Git, Node.js 24 o posterior, [pnpm](https://pnpm.io/installation) y [Docker](https://docs.docker.com/engine/install/), que
-arranca la base de datos (`compose.dev.yaml`):
+arranca la base de datos y Keycloak (`compose.dev.yaml`):
 
 ```bash
 pnpm install
@@ -13,6 +13,8 @@ pnpm dev                 # la aplicación, en http://127.0.0.1:5173, que cambia 
 pnpm check               # estilo, tipos, licencias y pruebas: menos de un minuto
 pnpm format              # corrige el estilo
 ```
+
+Para entrar hay dos personas de ejemplo: `ines`, que crea formularios, y `marcos`. Su contraseña es su nombre de usuario.
 
 Las pruebas en el navegador arrancan el servidor real con la página compilada:
 

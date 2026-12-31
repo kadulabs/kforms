@@ -5,7 +5,7 @@
 Lo que se envía se guarda, pero no se sabe de quién es cada formulario ni quién puede ver sus respuestas. Para eso, quien los crea tiene que poder
 entrar, y con la cuenta que ya tiene en su universidad.
 
-Es la primera mitad de la versión 0.4, según el [orden de trabajo](../../../docs/development/architecture.md#el-orden-de-trabajo).
+Es la primera mitad de la versión 0.4, según el [orden de trabajo](../../../../docs/development/architecture.md#el-orden-de-trabajo).
 
 ## What Changes
 

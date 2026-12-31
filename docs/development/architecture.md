@@ -11,17 +11,17 @@ tiene que hacer está en los [requisitos](requirements.md), y por qué se eligi�
 | Parte | Elección | Estado |
 |---|---|---|
 | Lenguaje | TypeScript 7 en modo estricto, sobre Node.js 26 LTS | En uso |
-| Servidor | Fastify 5, con sus extensiones para ficheros y para TypeBox | En uso |
+| Servidor | Fastify 5, con sus extensiones para ficheros, *cookies* y TypeBox | En uso |
 | Navegador | React 19, como aplicación del navegador | En uso |
 | Base de datos | PostgreSQL 18 | En uso |
-| Autenticación | Keycloak 26 | Decidido |
+| Autenticación | Keycloak 26 | En uso |
 | Documentación | [Zensical](https://zensical.org) | En uso |
 | Espacio de trabajo y compilación | pnpm workspaces, Vite | En uso |
 | Direcciones de las páginas | React Router, en modo *data* | En uso |
 | Otras bibliotecas del navegador | TanStack Query, TanStack Table, React Aria Components | Propuesto |
 | Esquemas de los formularios y de la API | TypeBox | En uso |
 | Acceso a la base de datos | `pg`, con las consultas y las migraciones escritas en SQL | En uso |
-| Inicio de sesión | `openid-client` | Propuesto |
+| Inicio de sesión | `openid-client` | En uso |
 | Pruebas | Vitest, y Playwright con axe | En uso |
 | Estilo del código | oxlint, Prettier | En uso |
 | Proxy de entrada | Caddy | En uso |
@@ -58,7 +58,7 @@ packages/
   web/       Aplicación de React: responder, editor y respuestas
 examples/    Formularios de ejemplo, que se ven en una instalación de prueba
 e2e/         Pruebas de Playwright de todo el recorrido
-deploy/      Configuración inicial de Keycloak, y lo que necesitan los contenedores
+deploy/      La imagen de Keycloak: su configuración inicial, el aspecto de la página de entrar y las personas de ejemplo
 kforms       El guion que lo instala y lo opera
 ```
 
@@ -101,10 +101,10 @@ Kadu Forms usan ese mismo registro.
 | Tabla | Contenido |
 |---|---|
 | `users` | Identificador de Keycloak, nombre y correo. Sin contraseñas |
-| `sessions` | Sesiones, guardadas en el servidor |
+| `sessions` | Quién ha entrado, hasta cuándo, y si puede crear formularios. De lo que guarda el navegador, sólo su resumen |
 | `forms` | Dirección, propietario, borrador y su revisión, versión publicada, y si acepta respuestas |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
-| `form_members` | Quién puede editar un formulario y quién puede ver sus respuestas |
+| `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
 | `submissions` | Versión del formulario, número público, respuestas, inicio y envío, clave para no duplicar, y la persona, si ha entrado |
 | `outbox` | Correos pendientes, intentos y último error |
 
@@ -118,16 +118,21 @@ Kadu Forms usan ese mismo registro.
 
 Sigue el patrón *backend for frontend* que describe la [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017):
 
-1. El servidor envía a la persona a Keycloak (OpenID Connect, código de autorización con PKCE).
+1. El servidor envía a la persona a Keycloak (OpenID Connect, código de autorización con PKCE), que está en la misma dirección, en `/auth`.
 2. Keycloak comprueba la contraseña, o la pasa al inicio de sesión de la universidad (OpenID Connect, SAML o LDAP).
-3. El servidor recibe los *tokens*, crea una sesión y pone una *cookie* `HttpOnly`. Los *tokens* no llegan nunca al navegador.
+3. El servidor pregunta a Keycloak por la red interna quién es, crea una sesión de doce horas y pone una *cookie* `HttpOnly`. Los *tokens* no
+   llegan nunca al navegador.
 4. La persona vuelve a la página que había pedido.
+
+Una petición que cambia algo tiene que venir de una página de la propia instalación: el navegador lo dice en `Origin`.
 
 **Quién hace qué.** Keycloak responde a «¿quién es?». Kadu Forms responde a «¿qué puede hacer?»: los permisos sobre los formularios y las
 respuestas están en su propia base de datos.
 
 **Quién puede crear formularios (RF-ADM-05).** Una opción dice el grupo cuyos miembros pueden crearlos. El grupo llega del inicio de sesión
 de la universidad, a través de Keycloak. Si no se configura, puede cualquiera que entre.
+
+**Si Keycloak no funciona,** nadie puede entrar, pero los formularios se siguen respondiendo.
 
 Kadu Forms sólo habla OpenID Connect. Conectar el directorio de una universidad es configurar Keycloak, y no programar.
 
@@ -169,7 +174,8 @@ componentes. Añadir un idioma será añadir ficheros, y no buscar por el códig
   máquina y se queda con los correos en vez de enviarlos. Nunca se convierte en una de producción.
 - **Las migraciones de la base de datos** se ejecutan al arrancar el servidor, en una sola instancia a la vez. Cada una funciona con la
   versión anterior del servidor, que sigue unos momentos durante la actualización.
-- **La configuración inicial de Keycloak** se [importa la primera vez](https://www.keycloak.org/server/importExport), y después no se toca.
+- **La configuración inicial de Keycloak** se [importa la primera vez](https://www.keycloak.org/server/importExport), y después manda lo que se
+  cambie en él. Sólo se vuelve a escribir lo que depende de las opciones, como el nombre de la universidad.
 
 ## Las pruebas
 

@@ -1,0 +1,88 @@
+# Las cuentas
+
+Responder un formulario no necesita cuenta. Quien los crea, o ve sus respuestas, tiene que entrar.
+
+De las cuentas se encarga [Keycloak](https://www.keycloak.org), que viene en la instalación. Sabe quién es cada persona, y guarda las
+contraseñas de las que no usan la cuenta de la universidad. Kadu Forms nunca las ve.
+
+## Administrar las cuentas
+
+Las cuentas se administran en la dirección de la instalación, seguida de `/auth/admin`, como
+`https://forms.example.org/auth/admin`:
+
+- El usuario es `admin`.
+- La contraseña se generó al instalar. Está en el fichero `.env`, en `KEYCLOAK_ADMIN_PASSWORD`.
+
+Arriba a la izquierda, en **Administrar realms**, elige **kforms**. Ahí están las cuentas de Kadu Forms. El otro, **master**, es sólo para
+quien administra Keycloak.
+
+> [!TIP]
+> Keycloak avisa de que ese usuario es temporal. Crea otro en **master** con tu nombre, dale el rol `admin` y borra el primero. El
+> guion no lo necesita.
+
+## Añadir una persona
+
+En **Usuarios → Crear nuevo usuario**:
+
+1. Escribe el nombre de usuario, el correo, el nombre y el apellido.
+2. Marca **Correo electrónico verificado**, si sabes que esa dirección es suya.
+3. Si puede crear formularios y sólo lo puede hacer un grupo, pulsa **Unirse a Grupos** y elígelo.
+4. Después de crearla, en **Credenciales → Establecer contraseña**, escribe una. Si queda marcada como temporal, tendrá que cambiarla
+   al entrar.
+
+## Quién puede crear formularios
+
+La opción `FORM_CREATORS_GROUP` del fichero `.env` dice qué grupo puede crear formularios. Si está vacía, puede cualquiera que
+entre, y con la cuenta de la universidad eso incluye al alumnado.
+
+```bash
+./kforms start FORM_CREATORS_GROUP=form-creators
+```
+
+El grupo `form-creators` ya existe, sin nadie. Los cambios de grupo se notan la próxima vez que la persona entra.
+
+## Conectar la cuenta de la universidad
+
+Quien entra ve un botón con la cuenta de la universidad, y debajo, el usuario y la contraseña. Se conecta en **Proveedores de
+identidad**, con OpenID Connect o con SAML. Si la universidad sólo tiene un directorio LDAP o Active Directory, se conecta en
+**Federación de usuarios**: entonces no hay botón, y cada persona escribe su usuario y su contraseña de siempre.
+
+### Con OpenID Connect
+
+1. Pide a quien lleva las cuentas de la universidad que dé de alta una aplicación. Necesita la dirección de vuelta, que acaba con el
+   alias que elijas en el paso 2:
+
+   ```text
+   https://forms.example.org/auth/realms/kforms/broker/university/endpoint
+   ```
+
+   Te dará un identificador, un secreto y la dirección de su configuración, que termina en `/.well-known/openid-configuration`.
+2. En **Proveedores de identidad**, elige **OpenID Connect v1.0** y escribe el alias, `university`; el nombre para mostrar, `la cuenta de la
+   universidad`, que en el botón se lee «Entrar con la cuenta de la universidad»; y lo que te han dado.
+3. En sus configuraciones avanzadas, activa **Confianza en el correo electrónico**, y en **Modo de sincronización** elige **Forzar**. Así,
+   el nombre y los grupos se actualizan cada vez que alguien entra.
+
+Para que un grupo de la universidad pueda crear formularios, añade en la pestaña **Mapeadores** uno de tipo **Advanced Claim to
+Group**: di qué dato y qué valor manda la universidad, y elige el grupo `form-creators`.
+
+### Con SAML
+
+Es igual, con **SAML v2.0** en el paso 2. En lugar de un identificador y un secreto, se intercambian los metadatos. Los detalles están en
+la [documentación de Keycloak](https://www.keycloak.org/docs/latest/server_admin/#_identity_broker).
+
+> [!NOTE]
+> La conexión con OpenID Connect se ha probado con otro Keycloak que hace de universidad. Con SAML y con LDAP todavía no se ha probado.
+
+## Si alguien se va
+
+Desactiva o borra su cuenta en Keycloak, y no podrá volver a entrar. Si en ese momento estaba dentro, puede seguir hasta doce horas. Para
+echar a todo el mundo, y que cada persona tenga que entrar otra vez:
+
+```bash
+docker compose exec database psql --username=kforms --command='delete from sessions'
+```
+
+## Cerrar la administración a Internet
+
+La página de administración está en la dirección pública, protegida por una contraseña de 32 letras. Si la universidad tiene su propio
+proxy, deja pasar `/auth/admin` y `/auth/realms/master` sólo desde la red de quien administra.
