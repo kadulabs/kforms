@@ -1,0 +1,202 @@
+// The pictures of the documentation, taken from the application itself: pnpm build && node scripts/screenshots.ts
+// It starts the server of the browser tests, so not at the same time, and fills it with people that do not exist.
+import { type ChildProcess, spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { chromium, type Page } from '@playwright/test'
+import { newForm, newQuestion } from '../packages/core/src/index.ts'
+import { createForm } from '../e2e/new-form.ts'
+import { openAs } from '../e2e/sign-in.ts'
+import { openDatabase } from '../packages/server/src/database.ts'
+import { keepLogo, readLogo } from '../packages/server/src/logo.ts'
+import { addressOf } from '../packages/server/test/database.ts'
+
+const port = 3101
+const baseURL = `http://127.0.0.1:${port}`
+const directory = 'docs/images'
+
+const names = [
+  'Lucía Marín',
+  'Óscar Beltrán',
+  'Ana García',
+  'Hugo Santamaría',
+  'Nuria Ferrer',
+  'Pablo Quintana',
+  'Irene Lozano',
+  'Samuel Ortega',
+  'Clara Benito',
+  'Diego Rivas',
+  'Marta Ibáñez',
+]
+const activities = [
+  'Muestra de cortos',
+  'Jornada de puertas abiertas',
+  'Grabación de una entrevista',
+  'Seminario de arqueología',
+  'Festival de teatro',
+]
+const pick = <T>(from: T[], index: number): T => from[index % from.length]!
+
+/** Different ones each time that they are asked for, and always the same ones. */
+const answersOf = (index: number) => {
+  const name = pick(names, index)
+  const user = name.split(' ')[0]!.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase()
+  return {
+    name,
+    email: `${user}@example.org`,
+    role: { option: pick(['student', 'teacher', 'staff'], index) },
+    'activity-name': pick(activities, index),
+    people: 12 + ((index * 17) % 60),
+    items: [{ option: pick(['camera', 'microphone', 'projector'], index) }],
+    'off-campus': index % 3 === 0,
+    day: `2027-03-${10 + index}`,
+    time: { option: pick(['morning', 'afternoon'], index) },
+    desk: { option: pick(['central', 'north', 'media'], index) },
+    accepted: [{ option: 'yes' }],
+  }
+}
+
+async function send(slug: string, answers: object) {
+  const response = await fetch(`${baseURL}/api/forms/${slug}/submissions`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ version: 1, key: crypto.randomUUID(), answers }),
+  })
+  if (response.status !== 201) throw new Error(`${slug}: ${response.status} ${await response.text()}`)
+}
+
+/** Forms in every state, besides the examples. */
+async function prepare(page: Page) {
+  for (const index of names.keys()) await send('material-audiovisual', answersOf(index))
+  for (const option of ['never', 'one-two', 'three-five', 'one-two'])
+    await send('encuesta-comedor', { 'how-often': { option } })
+  await createForm(page, newForm('Reserva de aulas para exámenes'))
+  const visit = newForm('Visita al jardín botánico')
+  visit.pages[0]!.blocks[0]!.questions = [{ ...newQuestion('text'), label: 'Nombre' }]
+  const slug = await createForm(page, visit)
+  await page.goto(`/manage/${slug}/publish`)
+  await page.getByRole('main').getByRole('button', { name: 'Publicar' }).click()
+  await page.getByRole('button', { name: 'Dejar de recibir respuestas' }).click()
+  await page.getByRole('button', { name: 'Volver a recibir respuestas' }).waitFor()
+}
+
+/** As if they had arrived in the last days, and not all of them now. */
+async function spreadInTime() {
+  await database.query(
+    `update submissions set submitted_at = now() - place * interval '5 hours 37 minutes'
+    from (select id as which, row_number() over (order by submitted_at desc) as place from submissions) places
+    where id = which`,
+  )
+}
+
+/** Only as high as what there is to see. */
+async function take(page: Page, name: string, height: number) {
+  const { width } = page.viewportSize()!
+  await page.setViewportSize({ width, height })
+  await page.evaluate(() => document.fonts.ready)
+  await page.mouse.move(0, 0)
+  await page.screenshot({ path: `${directory}/${name}.png`, animations: 'disabled', caret: 'hide' })
+}
+
+async function ofWhoManages(page: Page) {
+  await openAs(page, 'ines', '/manage')
+  await prepare(page)
+  await spreadInTime()
+
+  await page.goto('/manage')
+  await page.getByText('Visita al jardín botánico').waitFor()
+  await take(page, 'my-forms', 340)
+
+  await page.goto('/manage/material-audiovisual')
+  await page.getByText('Lucía Marín').waitFor()
+  await take(page, 'submissions', 560)
+  await page.locator('tbody a').first().click()
+  await page.getByText('Imprimir').waitFor()
+  await take(page, 'submission', 640)
+
+  await page.goto('/manage/material-audiovisual/members')
+  await page.getByLabel('Añadir a alguien por su correo').fill('marcos@example.org')
+  await page.getByRole('button', { name: 'Añadir' }).click()
+  await page.getByText('Aún no ha entrado').waitFor()
+  await page.goto('/manage/material-audiovisual/members')
+  await page.getByRole('checkbox').first().click()
+  await take(page, 'members', 400)
+
+  await page.goto('/manage/material-audiovisual/edit')
+  await page.getByRole('button', { name: /^2 / }).click()
+  await page.getByRole('button', { name: /^¿Qué necesitas\?/ }).click()
+  await take(page, 'editor', 700)
+
+  // What is changed here is seen in the page to publish.
+  await page.getByLabel('Pregunta', { exact: true }).fill('¿Qué material necesitas?')
+  await page.getByText('Guardado', { exact: true }).waitFor()
+  await page.goto('/manage/material-audiovisual/publish')
+  await page.getByText('¿Qué material necesitas?').waitFor()
+  await take(page, 'publish', 584)
+
+  await page.goto('/manage/material-audiovisual/preview')
+  await page.getByText('Móvil', { exact: true }).click()
+  await page.frameLocator('iframe').getByRole('button', { name: 'Siguiente' }).waitFor()
+  await take(page, 'preview', 700)
+}
+
+async function ofWhoAnswers(page: Page, name: string, height: number) {
+  await page.goto('/material-audiovisual')
+  await page.getByLabel('Nombre y apellidos').fill('Lucía Marín')
+  await page.getByLabel('Correo').fill('lucia@example.org')
+  await page.getByText('Estudio', { exact: true }).click()
+  await take(page, name, height)
+}
+
+/** The same page, of a university that has said its colour and its logo. */
+async function ofAnotherUniversity(page: Page) {
+  const shield = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#7b1e3a"/>
+    <path fill="#fff" d="M13 19c7.5-1 13 .5 17.5 4.5v24C26 43.5 20.5 42 13 43z"/>
+    <path fill="#e9c3cf" d="M51 19c-7.5-1-13 .5-17.5 4.5v24C38 43.5 43.5 42 51 43z"/></svg>`,
+  )
+  const file = readLogo(shield)
+  if (typeof file === 'string') throw new Error(file)
+  await keepLogo(database, file, shield, false)
+  await page.route('/brand/style.css', (route) =>
+    route.fulfill({ contentType: 'text/css', body: ':root:root { --brand: #7b1e3a; }' }),
+  )
+  await ofWhoAnswers(page, 'brand', 412)
+}
+async function startServer(): Promise<ChildProcess> {
+  const server = spawn('node', ['e2e/server.ts'], {
+    env: { ...process.env, PORT: String(port) },
+    stdio: ['ignore', 'ignore', 'inherit'],
+  })
+  for (;;) {
+    if (server.exitCode !== null) throw new Error('The server has not started.')
+    if (
+      await fetch(`${baseURL}/healthz`).then(
+        ({ ok }) => ok,
+        () => false,
+      )
+    )
+      return server
+    await new Promise((resolve) => setTimeout(resolve, 250))
+  }
+}
+
+const server = await startServer()
+const database = openDatabase(addressOf('kforms_e2e'), () => undefined)
+const browser = await chromium.launch({ env: { ...process.env, LANGUAGE: 'es' } })
+try {
+  const usual = { baseURL, locale: 'es-ES', deviceScaleFactor: 1.5 }
+  const open = async (width: number, isMobile = false) => {
+    const context = await browser.newContext({ ...usual, isMobile, viewport: { width, height: 700 } })
+    context.setDefaultTimeout(8000)
+    return context.newPage()
+  }
+  await ofWhoAnswers(await open(1180), 'fill', 412)
+  await ofWhoAnswers(await open(360, true), 'fill-phone', 672)
+  await ofWhoManages(await open(1180))
+  await ofAnotherUniversity(await open(1180))
+} finally {
+  await browser.close()
+  await database.end()
+  server.kill()
+  await once(server, 'exit')
+}

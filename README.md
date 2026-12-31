@@ -3,23 +3,48 @@
 Formularios y trámites para universidades. Cualquier unidad crea un formulario sin programar, comparte su dirección y ve las
 respuestas en un solo sitio. Es software libre, y cada universidad lo instala en sus propios servidores.
 
+![Un formulario para pedir material audiovisual, como lo ve quien lo rellena](docs/images/fill.png)
+
+- **Crea un formulario** en un editor visual, con vista previa, y compruébalo antes de publicarlo. Si lo cambias, las respuestas que ya
+  tienes se conservan.
+- **Se responde** sin tener cuenta, en el ordenador o en el móvil. Al enviar se recibe un número que lo acredita.
+- **Las respuestas**, en una tabla: búscalas, léelas, descárgalas en Excel, CSV o JSON, compártelas y recibe un aviso cuando lleguen.
+- **Se entra** con la cuenta de la universidad, o con usuario y contraseña.
+- **Es de la universidad**: con su nombre, su logotipo y su color, y en sus servidores.
+
+![El editor de formularios, con una pregunta elegida y sus propiedades a la derecha](docs/images/editor.png)
+
 > [!NOTE]
-> El proyecto está empezando y todavía no hay una versión que instalar. Cuando la haya, esta página explicará cómo probarla.
+> El proyecto está empezando. Funciona, pero todavía no hay una versión publicada: de momento se instala desde el código. La interfaz está
+> sólo en castellano.
 
-## Qué hará la primera versión
+## Probarlo
 
-- **Crear un formulario** en un editor visual, con vista previa y una comprobación antes de publicarlo.
-- **Responder** sin tener cuenta, en el ordenador o en el móvil, y recibir un número que lo acredita.
-- **Ver las respuestas** en una tabla, abrir cada una y descargarlas.
-- **Entrar** con la cuenta de la universidad, o con usuario y contraseña.
-- **Ser de la universidad**: con su nombre, su logotipo, sus colores y en sus servidores.
+Con Linux, Git y [Docker](https://docs.docker.com/engine/install/):
 
-El detalle está en los [requisitos](docs/development/requirements.md). La interfaz está, de momento, sólo en castellano.
+```bash
+git clone https://github.com/kadulabs/kforms.git
+kforms/scripts/images.sh                              # construye las imágenes: unos minutos, la primera vez
+mkdir forms && cp kforms/kforms forms/ && cd forms
+./kforms install DEPLOYMENT=trial
+```
+
+Al terminar, abre <http://localhost:8080>. Hay formularios de ejemplo y una persona que los gestiona: usuario `ines`, contraseña `ines`.
+Para quitarlo todo, `./kforms uninstall --data`.
+
+## Documentación
+
+| | |
+|---|---|
+| [Usar Kadu Forms](docs/guide/README.md) | Crear un formulario, publicarlo y ocuparse de las respuestas |
+| [Instalarlo](docs/install.md) | Ponerlo en producción, el correo, las copias de seguridad y las versiones nuevas |
+| [Las cuentas](docs/accounts.md) | Añadir personas, conectar la cuenta de la universidad y decidir quién crea formularios |
 
 ## Cómo se hace
 
 | | |
 |---|---|
+| [Requisitos](docs/development/requirements.md) | Qué tiene que hacer |
 | [Arquitectura](docs/development/architecture.md) | Las piezas del sistema, los datos y las reglas del código |
 | [Decisiones](docs/development/decisions.md) | Qué se ha elegido, por qué y qué se ha descartado |
 | [Proceso](docs/development/process.md) | Quién hace qué. La mayor parte del código la escribe un agente, y decide una persona |

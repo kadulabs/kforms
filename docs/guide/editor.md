@@ -18,6 +18,8 @@ El formulario nace como **borrador**: sólo lo ves tú, hasta que [lo publicas](
 
 ## Cómo es el editor
 
+![El editor: las partes a la izquierda, la página en el centro y las propiedades de la pregunta elegida a la derecha](../images/editor.png)
+
 | Dónde | Qué hay |
 |---|---|
 | A la izquierda | Las partes del formulario: sus páginas y, dentro de cada una, sus bloques |

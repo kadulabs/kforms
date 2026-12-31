@@ -1,7 +1,7 @@
 # Instalar Kadu Forms
 
 > [!NOTE]
-> Todavía no hay una versión publicada: esta guía describe la que se está preparando.
+> Todavía no hay una versión publicada. Mientras tanto, se instala [desde el código](#desde-el-código).
 
 Una instalación es para una sola universidad, y se queda en sus propios servidores.
 
@@ -42,6 +42,19 @@ rastro:
 ./kforms uninstall --data
 ```
 
+### Desde el código
+
+Para tener lo último sin esperar a una versión, hace falta además Git. Construye las imágenes en la máquina, que tarda unos minutos, y pon el
+guion en un directorio vacío:
+
+```bash
+git clone https://github.com/kadulabs/kforms.git
+kforms/scripts/images.sh
+mkdir forms && cp kforms/kforms forms/ && cd forms
+```
+
+Desde ahí, todo es igual que con una versión publicada.
+
 ## En producción
 
 Hace falta un nombre, como `forms.example.org`, que lleve a la máquina. Sin opciones, el guion pregunta lo que necesita:
@@ -79,6 +92,8 @@ Con ellos, quien abre un formulario reconoce que es de su universidad. Se ven en
 ./kforms start INSTITUTION_COLOR=#7b1e3a
 ./kforms logo logotipo.svg
 ```
+
+![El formulario de una universidad que ha puesto su escudo y su color, un granate](images/brand.png)
 
 **El color** es el de los botones, los enlaces y lo que está elegido. Vale cualquiera: donde un color claro no se leería, Kadu Forms usa un tono más
 oscuro.
