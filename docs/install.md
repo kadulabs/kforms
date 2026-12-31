@@ -1,8 +1,7 @@
 # Instalar Kadu Forms
 
 > [!NOTE]
-> Todavía no hay una versión publicada: esta guía describe la que se está preparando. Tampoco hay copias de seguridad: no la uses para nada
-> que no puedas perder.
+> Todavía no hay una versión publicada: esta guía describe la que se está preparando.
 
 Una instalación es para una sola universidad, y se queda en sus propios servidores.
 
@@ -155,6 +154,59 @@ El fichero tiene también cinco contraseñas que se generan al instalar. No las 
 Para lo que no está en esta lista, crea un fichero `compose.override.yaml` junto al guion, con las normas de
 [Docker Compose](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/). El guion no lo toca nunca.
 
+## Copias de seguridad
+
+```bash
+./kforms backup
+```
+
+Guarda en un solo fichero, dentro de `backups/`, todo lo que hace falta para tener lo mismo otra vez: las opciones, la versión, los formularios, las
+respuestas, las cuentas y el logotipo. No hay que parar nada, y nadie lo nota.
+
+> [!WARNING]
+> Ese fichero tiene los datos de todas las personas que han respondido y las contraseñas de la instalación, sin cifrar. Guárdalo donde sólo lo pueda
+> leer quien administra Kadu Forms.
+
+### Una cada noche
+
+Kadu Forms no las hace solo, ni las lleva a otra máquina: usa lo que ya tenga la universidad. Por ejemplo, con `cron`, una a las tres de la
+mañana en un disco de red, donde se borran las de hace más de un mes:
+
+```text
+0 3 * * * /srv/kforms/kforms backup /mnt/copias/kforms-$(date +\%F).tar && find /mnt/copias -name 'kforms-*.tar' -mtime +31 -delete
+```
+
+Si el comando falla, devuelve un error y no deja un fichero a medias. Prueba de vez en cuando a recuperar una: una copia que nadie ha probado puede
+no servir.
+
+### Recuperar una copia
+
+```bash
+./kforms restore backups/kforms-2027-01-15-030000.tar
+```
+
+Deja todo como estaba en la copia, también la versión. **Se pierde lo que haya cambiado o llegado después**, y por eso pregunta antes. Si el fichero
+está roto, lo que había sigue igual.
+
+Para llevar la instalación a otra máquina, copia en un directorio vacío el fichero `kforms` y la copia, y ejecuta ahí ese mismo comando. Antes, para o
+quita la de la primera máquina, y cambia adónde lleva el nombre.
+
+## Pasar a una versión nueva
+
+1. Lee qué cambia en las [notas de la versión](https://github.com/kadulabs/kforms/releases).
+2. Descarga el `kforms` de esa versión y ponlo en lugar del que tienes. Sin eso, el comando no sabe a cuál pasar.
+3. Ejecuta:
+
+   ```bash
+   ./kforms upgrade
+   ```
+
+Primero guarda una copia. Después cambia de versión, con las mismas opciones, los formularios, las respuestas y las cuentas. Mientras arranca, uno o
+dos minutos, los formularios no se pueden abrir: elige una hora tranquila.
+
+Si la versión nueva no arranca, dice cómo volver a la de antes, con la copia que acaba de guardar. No se puede pasar a una versión anterior de otra
+forma.
+
 ## El día a día
 
 | Comando | Qué hace |
@@ -164,5 +216,8 @@ Para lo que no está en esta lista, crea un fichero `compose.override.yaml` junt
 | `./kforms logo <fichero>` | Pone o cambia [el logotipo](#el-color-y-el-logotipo) |
 | `./kforms try-email <dirección>` | Envía un correo de prueba, o dice por qué no se puede |
 | `./kforms stop` y `./kforms start` | Lo para y lo arranca. No se pierde nada |
+| `./kforms backup` | Guarda [una copia de todo](#copias-de-seguridad) |
+| `./kforms restore <copia>` | Lo deja [como estaba en esa copia](#recuperar-una-copia) |
+| `./kforms upgrade` | Pasa a [la versión del guion](#pasar-a-una-versión-nueva) |
 | `./kforms uninstall` | Lo quita, y conserva las opciones y los datos |
-| `./kforms uninstall --data` | Lo quita y lo borra todo, después de preguntar |
+| `./kforms uninstall --data` | Lo quita y lo borra todo, menos las copias, después de preguntar |

@@ -6,6 +6,7 @@ set -euo pipefail
 version=${KFORMS_VERSION:-0.0.0} # x-release-please-version
 image=ghcr.io/kadulabs/kforms
 directory=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+lock=$directory/.lock
 
 usage() {
   cat <<'TEXT'
@@ -15,6 +16,9 @@ Uso: ./kforms <comando>
   start [NOMBRE=valor]    Lo arranca, o aplica un cambio en las opciones, que están en .env
   stop                    Lo para, sin borrar nada
   status, logs            Qué está funcionando, y qué dice
+  backup [fichero]        Guarda una copia de todo, sin pararlo. Si no se dice dónde, en backups/
+  restore <fichero>       Lo deja todo como estaba en esa copia
+  upgrade                 Lo pasa a la versión de este guion, después de guardar una copia
   logo <fichero> [--dark] Pone el logotipo de la universidad. Con --dark, uno hecho para fondo oscuro
   logo --none             Lo quita
   try-email <dirección>   Envía un correo de prueba, y dice qué falla
@@ -46,11 +50,11 @@ needs_installation() {
   is_installed || fail "No está instalado en $directory. Ejecuta: ./kforms install"
 }
 
-# Two at the same time would mix their steps.
+# Two at the same time would mix their steps. What each one needs meanwhile is inside, and only its owner can read it.
 lock() {
-  mkdir "$directory/.lock" 2> /dev/null \
-    || fail "Hay otro comando trabajando. Si no es verdad, borra $directory/.lock"
-  trap 'rmdir "$directory/.lock"' EXIT
+  mkdir -m 700 "$lock" 2> /dev/null \
+    || fail "Hay otro comando trabajando. Si no es verdad, borra $lock"
+  trap 'rm -rf "$lock"' EXIT
 }
 
 option() {
@@ -70,7 +74,7 @@ write_files() {
         < "$old" > "$directory/.env.new" \
       && docker compose --project-directory "$directory" --file "$directory/compose.yaml.new" \
         --env-file "$directory/.env.new" config --quiet \
-      && is_alone \
+      && is_alone "$(option COMPOSE_PROJECT_NAME .env.new)" \
       && mv "$directory/.env.new" "$directory/.env" \
       && mv "$directory/compose.yaml.new" "$directory/compose.yaml"
   ) || fail "No se ha cambiado nada."
@@ -79,7 +83,7 @@ write_files() {
 # Another installation with the same name would share its containers and its data with this one.
 is_alone() {
   local other
-  other=$(docker ps --all --filter "label=com.docker.compose.project=$(option COMPOSE_PROJECT_NAME .env.new)" \
+  other=$(docker ps --all --filter "label=com.docker.compose.project=$1" \
     --format '{{.Label "com.docker.compose.project.working_dir"}}' | grep --invert-match --line-regexp --fixed-strings \
     --max-count 1 "$directory") || return 0
   echo "En esta máquina ya hay otra instalación del mismo tipo, en $other" >&2
@@ -148,6 +152,136 @@ install() {
   apply_options
 }
 
+# With only the database: it can be stopped, or not work.
+start_database() {
+  compose up --detach --wait database > /dev/null 2>&1 \
+    || fail "La base de datos no arranca. Lo que dice: ./kforms logs database"
+}
+
+backup() {
+  local file=${1:-} running files=(.env compose.yaml kforms.dump keycloak.dump) name
+  if [ -z "$file" ]; then
+    (umask 077 && mkdir -p "$directory/backups")
+    file=$directory/backups/kforms-$(date +%Y-%m-%d-%H%M%S).tar
+  fi
+  [ ! -e "$file" ] || fail "Ya existe $file. No se ha guardado ninguna copia."
+  running=$(compose ps --services --status running)
+  start_database
+  (
+    umask 077
+    for name in kforms keycloak; do
+      compose exec --no-TTY database pg_dump --username=kforms --format=custom "$name" > "$lock/$name.dump" || exit 1
+    done
+    for name in .env compose.yaml compose.override.yaml; do
+      if [ -f "$directory/$name" ]; then cp "$directory/$name" "$lock/" || exit 1; fi
+    done
+    [ ! -f "$lock/compose.override.yaml" ] || files+=(compose.override.yaml)
+    tar --create --file "$lock/backup.tar" --directory "$lock" "${files[@]}" && mv "$lock/backup.tar" "$file"
+  ) || fail "No se ha podido guardar la copia."
+  [ -n "$running" ] || compose stop > /dev/null 2>&1
+  echo "Copia guardada en $file"
+}
+
+in_database() {
+  compose exec --no-TTY database psql --username=kforms --dbname=postgres --quiet --set=ON_ERROR_STOP=1 "$@"
+}
+
+# What a copy that could not be restored has left.
+drop_restored() {
+  in_database --command='drop database if exists kforms_restored' --command='drop database if exists keycloak_restored' \
+    --command='drop database if exists kforms_old' --command='drop database if exists keycloak_old' > /dev/null 2>&1
+}
+
+# The data goes to new databases, next to the ones that are being used.
+load_databases() {
+  local name
+  drop_restored || return 1
+  for name in kforms keycloak; do
+    in_database --command="create database ${name}_restored owner $name" \
+      && compose exec --no-TTY database pg_restore --username=kforms --dbname="${name}_restored" --exit-on-error \
+        < "$lock/$name.dump" || return 1
+  done
+}
+
+# At once: or both of them, or none. The passwords are now the ones of the copy.
+swap_databases() {
+  in_database --single-transaction << SQL
+alter database kforms rename to kforms_old;
+alter database keycloak rename to keycloak_old;
+alter database kforms_restored rename to kforms;
+alter database keycloak_restored rename to keycloak;
+alter role kforms password '$(option DATABASE_PASSWORD)';
+alter role keycloak password '$(option KEYCLOAK_DATABASE_PASSWORD)';
+SQL
+}
+
+restore() {
+  local file=${1:-} name project was_installed='' had_data=''
+  [ -f "$file" ] || fail "Di qué copia: ./kforms restore backups/kforms-….tar"
+  for name in .env compose.yaml kforms.dump keycloak.dump compose.override.yaml; do
+    tar --extract --file "$file" --directory "$lock" "$name" 2> /dev/null || true
+  done
+  for name in .env compose.yaml kforms.dump keycloak.dump; do
+    [ -s "$lock/$name" ] || fail "$file no es una copia de Kadu Forms, o está incompleta."
+  done
+  project=$(option COMPOSE_PROJECT_NAME .lock/.env)
+  if is_installed; then
+    was_installed=yes
+    [ "$(option COMPOSE_PROJECT_NAME)" = "$project" ] \
+      || fail "Una es de prueba y la otra de producción. Recupera esa copia en otro directorio."
+  else
+    is_alone "$project" || fail "No se ha cambiado nada."
+  fi
+  ! docker volume inspect "${project}_database" > /dev/null 2>&1 || had_data=yes
+  if [ -n "$was_installed$had_data" ]; then
+    case $(ask "Se perderá lo que haya cambiado o llegado después de esa copia. Escribe «sí» para seguir:") in
+      sí | si) ;;
+      *) fail "No se ha cambiado nada." ;;
+    esac
+  fi
+
+  for name in .env compose.yaml; do
+    [ -z "$was_installed" ] || cp -p "$directory/$name" "$lock/$name.old"
+    mv "$lock/$name" "$directory/$name"
+  done
+  if ! {
+    compose up --detach --wait database > /dev/null 2>&1 && load_databases \
+      && { compose stop server keycloak > /dev/null 2>&1; swap_databases; }
+  }; then
+    drop_restored || true
+    # Without anything before, nothing is left either.
+    [ -n "$had_data" ] || compose down --volumes > /dev/null 2>&1
+    for name in .env compose.yaml; do
+      if [ -n "$was_installed" ]; then mv "$lock/$name.old" "$directory/$name"; else rm "$directory/$name"; fi
+    done
+    fail "No se ha podido leer la copia. Los datos que había siguen igual."
+  fi
+  drop_restored || true
+  # What each installation adds is its own: it is only written where there is none.
+  [ ! -f "$lock/compose.override.yaml" ] || [ -f "$directory/compose.override.yaml" ] \
+    || mv "$lock/compose.override.yaml" "$directory/"
+  start
+  apply_options
+}
+
+upgrade() {
+  local installed newest copy
+  installed=$(installed_version)
+  if [ "$installed" = "$version" ]; then
+    echo "Ya tiene la versión $version, que es la de este guion. Para pasar a otra, descarga antes el suyo."
+    return
+  fi
+  # 1.2.0-rc.1 goes before 1.2.0.
+  newest=$(printf '%s\n' "$installed" "$version" | tr - '~' | sort --version-sort | tail -n 1 | tr '~' -)
+  [ "$newest" = "$version" ] || fail "Está instalada la versión $installed, y este guion es de una anterior, la $version."
+  copy=$directory/backups/before-$version-$(date +%Y-%m-%d-%H%M%S).tar
+  (umask 077 && mkdir -p "$directory/backups")
+  backup "$copy"
+  write_files "$version" "$@"
+  (start && apply_options) || fail "Para volver a la versión $installed, con los datos de antes: ./kforms restore $copy"
+  echo "Actualizado de la versión $installed a la $version."
+}
+
 uninstall() {
   case ${1:-} in
     --data)
@@ -170,7 +304,7 @@ uninstall() {
 command=${1:-help}
 [ $# -eq 0 ] || shift
 case $command in
-  install | start | stop | uninstall) needs_docker && lock ;;
+  install | start | stop | backup | restore | upgrade | uninstall) needs_docker && lock ;;
   status | logs | logo | try-email) needs_docker ;;
 esac
 case $command in
@@ -178,6 +312,9 @@ case $command in
   start) needs_installation && write_files "$(installed_version)" "$@" && start && apply_options ;;
   stop) needs_installation && compose stop && echo "Parado. Para volver a arrancarlo: ./kforms start" ;;
   try-email) needs_installation && in_server try-email "$@" ;;
+  backup) needs_installation && backup "$@" ;;
+  restore) restore "$@" ;;
+  upgrade) needs_installation && upgrade "$@" ;;
   logo) needs_installation && logo "$@" ;;
   status) needs_installation && echo "Versión $(installed_version)" && compose ps "$@" ;;
   logs) needs_installation && compose logs "$@" ;;
