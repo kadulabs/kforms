@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Escala de acuerdo",
+  "summary": "Varias frases, y en cada una, cuánto se está de acuerdo.",
+  "description": "Lee cada frase y di cuánto estás de acuerdo. No hay respuestas buenas ni malas.",
+  "responsible": "[Tu unidad]",
+  "audience": "[Quién la responde]",
+  "contact": "[tu correo]",
+  "pages": [
+    {
+      "id": "sentences",
+      "title": "Las frases",
+      "blocks": [
+        {
+          "id": "first-topic",
+          "title": "[Primer tema]",
+          "questions": [
+            {
+              "id": "first",
+              "type": "matrix",
+              "label": "¿Cuánto estás de acuerdo?",
+              "required": true,
+              "rows": [
+                {
+                  "id": "one",
+                  "label": "[Primera frase]"
+                },
+                {
+                  "id": "two",
+                  "label": "[Segunda frase]"
+                },
+                {
+                  "id": "three",
+                  "label": "[Tercera frase]"
+                },
+                {
+                  "id": "four",
+                  "label": "[Cuarta frase]"
+                }
+              ],
+              "options": [
+                {
+                  "id": "strongly-disagree",
+                  "label": "Muy en desacuerdo"
+                },
+                {
+                  "id": "disagree",
+                  "label": "En desacuerdo"
+                },
+                {
+                  "id": "neither",
+                  "label": "Ni una cosa ni otra"
+                },
+                {
+                  "id": "agree",
+                  "label": "De acuerdo"
+                },
+                {
+                  "id": "strongly-agree",
+                  "label": "Muy de acuerdo"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "second-topic",
+          "title": "[Segundo tema]",
+          "questions": [
+            {
+              "id": "second",
+              "type": "matrix",
+              "label": "¿Cuánto estás de acuerdo?",
+              "required": true,
+              "rows": [
+                {
+                  "id": "one",
+                  "label": "[Primera frase]"
+                },
+                {
+                  "id": "two",
+                  "label": "[Segunda frase]"
+                },
+                {
+                  "id": "three",
+                  "label": "[Tercera frase]"
+                },
+                {
+                  "id": "four",
+                  "label": "[Cuarta frase]"
+                }
+              ],
+              "options": [
+                {
+                  "id": "strongly-disagree",
+                  "label": "Muy en desacuerdo"
+                },
+                {
+                  "id": "disagree",
+                  "label": "En desacuerdo"
+                },
+                {
+                  "id": "neither",
+                  "label": "Ni una cosa ni otra"
+                },
+                {
+                  "id": "agree",
+                  "label": "De acuerdo"
+                },
+                {
+                  "id": "strongly-agree",
+                  "label": "Muy de acuerdo"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "general",
+          "title": "En conjunto",
+          "questions": [
+            {
+              "id": "overall",
+              "type": "rating",
+              "label": "En general, ¿cómo valoras [el tema]?",
+              "levels": 7,
+              "symbol": "number",
+              "lowLabel": "Muy mal",
+              "highLabel": "Muy bien"
+            },
+            {
+              "id": "comments",
+              "type": "text",
+              "label": "¿Quieres explicar alguna respuesta?",
+              "multiline": true,
+              "maxLength": 1000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

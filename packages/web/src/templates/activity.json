@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Inscripción a una actividad",
+  "summary": "Quién viene y cómo avisarle. Lo justo para apuntarse.",
+  "description": "[Qué es, qué día, a qué hora y dónde]. Hay [cuántas] plazas.",
+  "responsible": "[Tu unidad]",
+  "audience": "[Quién puede venir]",
+  "contact": "[tu correo]",
+  "pages": [
+    {
+      "id": "signing-up",
+      "title": "La inscripción",
+      "blocks": [
+        {
+          "id": "person",
+          "title": "Tus datos",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Correo",
+              "help": "Ahí te avisaremos si cambia algo.",
+              "required": true
+            },
+            {
+              "id": "relation",
+              "type": "choice",
+              "label": "¿Qué haces en la universidad?",
+              "options": [
+                {
+                  "id": "student",
+                  "label": "Estudio"
+                },
+                {
+                  "id": "teacher",
+                  "label": "Doy clase o investigo"
+                },
+                {
+                  "id": "staff",
+                  "label": "Trabajo en administración y servicios"
+                },
+                {
+                  "id": "outside",
+                  "label": "No soy de la universidad"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "visit",
+          "title": "Para prepararlo",
+          "questions": [
+            {
+              "id": "people",
+              "type": "number",
+              "label": "¿Cuántas personas venís?",
+              "help": "Contándote a ti.",
+              "min": 1,
+              "max": 10
+            },
+            {
+              "id": "needs",
+              "type": "text",
+              "label": "¿Necesitas algo para poder participar?",
+              "help": "Una rampa, un intérprete de lengua de signos, sitio cerca de la pantalla…",
+              "multiline": true,
+              "maxLength": 500
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -10,10 +10,19 @@ const text = messages.preview
 export function PreviewPage() {
   const institution = useInstitution()
   const { slug, title } = useManagedForm()
-  const [isPhone, setIsPhone] = useState(false)
   return (
     <main className="preview">
       <title>{`${text.title} · ${title} · ${institution}`}</title>
+      <PreviewFrame address={trialAddress(slug)} title={title} />
+    </main>
+  )
+}
+
+/** `address` is the page to try the form, and `title` the one of the form. */
+export function PreviewFrame({ address, title }: { address: string; title: string }) {
+  const [isPhone, setIsPhone] = useState(false)
+  return (
+    <>
       <div className="preview__bar">
         <DeviceSwitch isPhone={isPhone} onChange={setIsPhone} />
         <p>{text.note}</p>
@@ -21,10 +30,10 @@ export function PreviewPage() {
       {/* oxlint-disable-next-line react/iframe-missing-sandbox -- It is a page of this same server, and it needs the session. */}
       <iframe
         className={`preview__frame${isPhone ? ' preview__frame--phone' : ''}`}
-        src={trialAddress(slug)}
+        src={address}
         title={text.frame(title)}
       />
-    </main>
+    </>
   )
 }
 

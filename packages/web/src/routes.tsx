@@ -43,7 +43,7 @@ import {
   EmbeddedProblem,
   EmbeddedSentPage,
 } from './fill/embedded-pages.tsx'
-import type { Trial } from './fill/filling.ts'
+import { templateTrialAddress, type Trial, trialAddress } from './fill/filling.ts'
 import type { ToRemind } from './invite/remind-page.tsx'
 import type { OpenedShare } from './share/share-page.tsx'
 import { ChangePage, formOf, FormPage, type Opened, TrialPage } from './fill/form-page.tsx'
@@ -55,12 +55,14 @@ import { loadPaperWords } from './paper/words/load.ts'
 import type { OpenedPaper } from './paper/paper-page.tsx'
 import type { Presentation } from './present/present-page.tsx'
 import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
+import type { Beginnings } from './manage/new-form.tsx'
 import type * as ManagePages from './manage/pages.ts'
 import type * as OwnPages from './own/pages.ts'
 import type * as PublicPages from './results/public-pages.ts'
 import type { OpenedResults } from './results/results-page.tsx'
 import { Home } from './pages/home.tsx'
 import { loadResultWords } from './results/words/load.ts'
+import type { Template } from './templates/index.ts'
 import { prepareLanguage, takeLanguage, wordLanguageIn } from './words/choice.ts'
 import { loadWords } from './words/load.ts'
 import { Loading, LoadError, NotFound, Problem } from './pages/problem.tsx'
@@ -153,12 +155,36 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
   const respondent = needsAccount && { id: '', ...person, isAnonymous, isOnce }
   const said = { ...(closesAt && { closesAt }), ...(respondent && { respondent }) }
   return {
+    address: trialAddress(slug),
     form,
     finish,
     ...said,
     ...(minutes && { timed: { ...form, slug, ...said, minutes, available: minutes } }),
   }
 }
+
+/** The templates are many texts, that only who creates a form needs. */
+const getTemplates = async () => (await import('./templates/index.ts')).templates
+
+async function openBeginnings({ request }: LoaderFunctionArgs): Promise<Beginnings> {
+  const [own, templates] = await Promise.all([getManagedForms(request), getTemplates()])
+  return { ...own, templates }
+}
+
+/** If there is none with that name, the ones that there are. */
+async function openTemplate({ params }: LoaderFunctionArgs): Promise<Template> {
+  const found = (await getTemplates()).find(({ name }) => name === params.template)
+  if (!found) throw replace('/manage/new')
+  return found
+}
+
+async function openTemplateTrial(args: LoaderFunctionArgs): Promise<Trial> {
+  const { name, form } = await openTemplate(args)
+  await prepareLanguage(form, { isTrial: true })
+  const finish = { isNamed: false, canChange: false, offersAnother: false }
+  return { address: templateTrialAddress(name), form, finish }
+}
+
 async function openManagedForm(slug: string, request: Request) {
   const form = await getManagedForm(slug, request)
   if (form.slug !== slug) throw replace(`/manage/${form.slug}`)
@@ -331,8 +357,13 @@ export const routes: RouteObject[] = [
                   },
                   {
                     path: 'new',
-                    loader: ({ request }) => getManagedForms(request),
+                    loader: openBeginnings,
                     lazy: { Component: page('NewForm') },
+                  },
+                  {
+                    path: 'new/:template',
+                    loader: openTemplate,
+                    lazy: { Component: page('TemplatePage') },
                   },
                   {
                     path: 'trash',
@@ -459,6 +490,17 @@ export const routes: RouteObject[] = [
             loader: ({ params, request }) => openTrial(params.slug!, request),
             shouldRevalidate: () => false,
             Component: TrialPage,
+          },
+          {
+            path: 'manage/new/:template/form',
+            loader: openTemplateTrial,
+            shouldRevalidate: () => false,
+            Component: TrialPage,
+          },
+          {
+            path: 'manage/new/:template/form/sent',
+            loader: openTemplateTrial,
+            Component: TrialSentPage,
           },
           // Also this one, inside the page where what is published is chosen.
           {

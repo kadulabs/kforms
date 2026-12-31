@@ -14,6 +14,7 @@ import { atTime } from '../when.ts'
 import { type Change, changesOf } from './changes.ts'
 import { saveFile } from './definition-file.ts'
 import { type ToCorrect, toCorrect, withFiles } from './mistakes.ts'
+import { toFill } from './to-fill.ts'
 
 const text = messages.publish
 
@@ -126,6 +127,7 @@ function Publication({ draft: { form, revision, published } }: { draft: Draft })
           : text.firstTime(`${location.host}/${slug}`, whoOf({ needsAccount, isLimited }))}
       </p>
       <Problem problem={problem} />
+      <ToFill slug={slug} form={form} />
       {changes && <Changes changes={changes} submissions={submissions} />}
       <HalfTranslated slug={slug} form={form} />
       <div className="publish__actions">
@@ -164,6 +166,30 @@ const Mistakes = ({ slug, mistakes }: { slug: string; mistakes: ToCorrect[] }) =
     </ul>
   </div>
 )
+
+/** What came between brackets in a template, and nobody has written. It can be published with it. */
+function ToFill({ slug, form }: { slug: string; form: Form }) {
+  const pending = toFill(form)
+  if (pending.length === 0) return null
+  return (
+    <section className="block block--short" aria-labelledby="to-fill">
+      <h3 className="block__title" id="to-fill">
+        {text.toFill.title}
+      </h3>
+      <ul className="form-list">
+        {pending.map(({ blanks, where, part = '' }) => (
+          <li key={part} className="form-list__item">
+            <Link className="form-list__link" to={{ pathname: `/manage/${slug}/edit`, hash: part }}>
+              {text.toFill.what(blanks[0]!, blanks.length - 1)}
+            </Link>
+            <p className="form-list__summary">{where}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="publish__note">{text.toFill.detail}</p>
+    </section>
+  )
+}
 
 /** The languages that are offered and where something is still to be done. It can be published without it. */
 function HalfTranslated({ slug, form }: { slug: string; form: Form }) {

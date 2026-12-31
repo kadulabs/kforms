@@ -95,7 +95,7 @@ export const toCorrect = (form: Form): ToCorrect[] =>
 const whereIs = ({ pages }: Form, page: Page) =>
   page.title.trim() ? text.page(page.title.trim()) : text.pageNumber(pages.indexOf(page) + 1)
 
-function whereInPage(form: Form, page: Page, block: Block | undefined, question: Question | undefined) {
+export function whereInPage(form: Form, page: Page, block?: Block, question?: Question) {
   if (question) return whereInQuestion(page, question)
   if (!block) return whereIs(form, page)
   const name = text.block(nameOf({ kind: 'block', part: block }))

@@ -940,6 +940,11 @@ export const messages = {
           ? 'La respuesta que ya ha llegado se queda como está.'
           : `Las ${submissions.toLocaleString('es-ES')} respuestas que ya han llegado se quedan como están. Nadie tiene que volver a responder.`,
     },
+    toFill: {
+      title: 'Queda algo entre corchetes',
+      what: (first: string, others: number) => (others > 0 ? `${first} y ${others} más` : first),
+      detail: 'Es lo que tenías que poner tú. Puedes publicarlo así, pero se leerá tal cual.',
+    },
     halfTranslated: {
       title: 'Idiomas a medias',
       what: (name: string, missing: number, old: number) =>
@@ -1091,25 +1096,24 @@ export const messages = {
   newForm: {
     title: 'Crear formulario',
     name: 'Título',
-    nameHelp: 'Es lo primero que se lee. Podrás cambiarlo.',
     missing: 'Escribe un título.',
     create: 'Crear',
     creating: 'Creando…',
-    cancel: 'Cancelar',
     failed: 'No se ha podido crear. Comprueba tu conexión y vuelve a intentarlo.',
-    start: 'Punto de partida',
-    starts: {
-      blank: { name: 'En blanco', detail: 'Una página, sin preguntas' },
-      copy: { name: 'Una copia de otro formulario tuyo', detail: 'Con sus páginas y sus preguntas' },
-      file: { name: 'Un fichero', detail: 'Con la definición de un formulario' },
-    },
+    blank: { title: 'En blanco', help: 'Es lo primero que se lee. Podrás cambiarlo.' },
     copy: {
+      title: 'Una copia de otro tuyo',
       which: 'Qué formulario',
+      name: 'Título de la copia',
       help: 'Se copian las páginas y las preguntas, no las respuestas ni los ajustes.',
+      action: 'Copiar',
     },
     file: {
-      which: 'Qué fichero',
-      help: 'El que se descarga en «Publicar», de este Kadu Forms o de otro.',
+      title: 'Importar un formulario de Kadu Forms',
+      which: 'Fichero del formulario',
+      help: 'El fichero .json que se descarga en «Publicar», de este Kadu Forms o de otro.',
+      action: 'Importar',
+      reading: 'Importando…',
       missing: 'Elige un fichero.',
       notJson: 'Ese fichero no es la definición de un formulario, o le falta un trozo.',
       other: 'Ese fichero no es la definición de un formulario.',
@@ -1122,6 +1126,21 @@ export const messages = {
       detail:
         'En tu universidad sólo puede hacerlo quien tiene permiso. Pídeselo a quien se ocupa de Kadu Forms y, cuando lo tengas, sal y vuelve a entrar.',
     },
+  },
+  templates: {
+    title: 'Con una plantilla',
+    uses: {
+      opinion: 'Opinión',
+      registration: 'Inscripción',
+      research: 'Investigación',
+      procedure: 'Trámites',
+    },
+    questions: (total: number) => `${total} preguntas`,
+    about: (use: 'opinion' | 'registration' | 'research' | 'procedure', questions: number, pages: number) =>
+      `Plantilla de ${{ opinion: 'opinión', registration: 'inscripción', research: 'investigación', procedure: 'trámites' }[use]}. ${questions} preguntas, en ${pages === 1 ? 'una página' : `${pages} páginas`}. Lo que está entre corchetes lo pones tú.`,
+    name: 'Título de tu formulario',
+    help: 'Se crea un borrador, y podrás cambiarlo todo.',
+    use: 'Usar esta plantilla',
   },
   edit: {
     title: 'Editar',

@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Encuesta de satisfacción",
+  "summary": "Qué tal ha ido un servicio o una actividad, y qué se puede mejorar.",
+  "description": "Cuéntanos qué tal ha ido. Son tres minutos.",
+  "responsible": "[Tu unidad]",
+  "audience": "[Quién ha usado el servicio]",
+  "contact": "[tu correo]",
+  "pages": [
+    {
+      "id": "opinion",
+      "title": "Tu opinión",
+      "blocks": [
+        {
+          "id": "general",
+          "title": "En general",
+          "questions": [
+            {
+              "id": "rating",
+              "type": "rating",
+              "label": "¿Qué te ha parecido?",
+              "required": true,
+              "lowLabel": "Muy mal",
+              "highLabel": "Muy bien"
+            },
+            {
+              "id": "first-time",
+              "type": "yes-no",
+              "label": "¿Es la primera vez que vienes?"
+            }
+          ]
+        },
+        {
+          "id": "detail",
+          "title": "Con más detalle",
+          "questions": [
+            {
+              "id": "best",
+              "type": "choices",
+              "label": "¿Qué es lo que mejor ha funcionado?",
+              "options": [
+                {
+                  "id": "attention",
+                  "label": "La atención"
+                },
+                {
+                  "id": "information",
+                  "label": "La información de antes"
+                },
+                {
+                  "id": "place",
+                  "label": "El sitio"
+                },
+                {
+                  "id": "hours",
+                  "label": "El horario"
+                },
+                {
+                  "id": "speed",
+                  "label": "La rapidez"
+                },
+                {
+                  "id": "other",
+                  "label": "Otra cosa",
+                  "asksWhich": true
+                }
+              ]
+            },
+            {
+              "id": "improve",
+              "type": "text",
+              "label": "¿Qué mejorarías?",
+              "multiline": true,
+              "maxLength": 1000
+            },
+            {
+              "id": "again",
+              "type": "choice",
+              "label": "¿Volverías?",
+              "options": [
+                {
+                  "id": "yes",
+                  "label": "Sí"
+                },
+                {
+                  "id": "maybe",
+                  "label": "Puede que sí"
+                },
+                {
+                  "id": "no",
+                  "label": "No"
+                }
+              ]
+            },
+            {
+              "id": "heard",
+              "type": "choice",
+              "label": "¿Cómo te has enterado?",
+              "dropdown": true,
+              "options": [
+                {
+                  "id": "email",
+                  "label": "Por un correo"
+                },
+                {
+                  "id": "web",
+                  "label": "Por la web"
+                },
+                {
+                  "id": "social",
+                  "label": "Por las redes sociales"
+                },
+                {
+                  "id": "poster",
+                  "label": "Por un cartel"
+                },
+                {
+                  "id": "somebody",
+                  "label": "Por otra persona"
+                },
+                {
+                  "id": "other",
+                  "label": "De otra forma",
+                  "asksWhich": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

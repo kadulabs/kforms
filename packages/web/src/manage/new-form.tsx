@@ -1,155 +1,211 @@
 import type { ManagedForm, ManagedFormList } from '@kforms/api'
-import { type Form, type ImageContents, newForm } from '@kforms/core'
-import { type FormEvent, useRef, useState } from 'react'
-import { Link, useLoaderData, useNavigate } from 'react-router'
-import { createForm, getDraftAgain } from '../api.ts'
-import { described, OptionText, Property } from '../edit/fields.tsx'
+import { type Form, newForm } from '@kforms/core'
+import { type FormEvent, type ReactNode, useRef, useState } from 'react'
+import { Link, useLoaderData } from 'react-router'
+import { getDraftAgain } from '../api.ts'
+import { described, Property } from '../edit/fields.tsx'
 import { messages } from '../messages.ts'
-import { MessagePage, useInstitution } from '../pages/parts.tsx'
-import { readFile, sendImages } from '../publish/definition-file.ts'
+import { Icon, MessagePage, useInstitution } from '../pages/parts.tsx'
+import { readFile } from '../publish/definition-file.ts'
+import type { Template } from '../templates/index.ts'
+import { TemplateList } from '../templates/template-list.tsx'
+import { type Start, useCreation } from './creation.ts'
 import { usePerson } from './layout.tsx'
 
 const text = messages.newForm
-type Start = 'blank' | 'copy' | 'file'
 
-/** To create a form. Then it is written in the editor. */
+export interface Beginnings extends ManagedFormList {
+  templates: readonly Template[]
+}
+
+/** The ways to begin a form. Then it is written in the editor. */
 export function NewForm() {
+  const institution = useInstitution()
   const { mayCreateForms } = usePerson()
-  const { forms } = useLoaderData<ManagedFormList>()
-  if (mayCreateForms) return <Creation own={forms.filter(({ isOwn }) => isOwn)} />
+  const { forms, templates } = useLoaderData<Beginnings>()
+  if (!mayCreateForms) return <MayNotCreate />
+  const own = forms.filter(({ isOwn }) => isOwn)
   return (
-    <MessagePage title={text.notAllowed.title} detail={text.notAllowed.detail}>
-      <Link className="button button--primary" to="/manage">
-        {messages.managedForm.goToMyForms}
+    <main className="page page--list">
+      <title>{`${text.title} · ${institution}`}</title>
+      <Link className="back" to="/manage">
+        <Icon name="back" />
+        {messages.manage.myForms}
       </Link>
-    </MessagePage>
+      <h1 className="toolbar__title start__title">{text.title}</h1>
+      <div className="settings">
+        <Blank />
+        {own.length > 0 && <Copy own={own} />}
+        <section className="block block--short start__templates" aria-labelledby="templates">
+          <h2 className="block__title" id="templates">
+            {messages.templates.title}
+          </h2>
+          <TemplateList templates={templates} />
+        </section>
+      </div>
+      <Import />
+    </main>
   )
 }
 
-function Creation({ own }: { own: ManagedForm[] }) {
-  const institution = useInstitution()
-  const navigate = useNavigate()
-  const title = useRef<HTMLInputElement>(null)
-  const original = useRef<HTMLSelectElement>(null)
-  const file = useRef<HTMLInputElement>(null)
-  const [start, setStart] = useState<Start>('blank')
-  const [problem, setProblem] = useState<{ of: 'title' | Start; text: string }>()
-  const [isCreating, setIsCreating] = useState(false)
-  const problemOf = (of: 'title' | Start) => (problem?.of === of ? problem.text : undefined)
-  const starts = (['blank', 'copy', 'file'] as const).filter((each) => each !== 'copy' || own.length > 0)
+export const MayNotCreate = () => (
+  <MessagePage title={text.notAllowed.title} detail={text.notAllowed.detail}>
+    <Link className="button button--primary" to="/manage">
+      {messages.managedForm.goToMyForms}
+    </Link>
+  </MessagePage>
+)
 
-  /** The one that is chosen, without its title. */
-  const readStart = async (): Promise<{ form: Form; images?: ImageContents } | { problem: string }> => {
-    if (start === 'copy') return getDraftAgain(original.current!.value)
-    if (start === 'blank') return { form: newForm('') }
-    const chosen = file.current!.files?.[0]
-    return chosen ? readFile(await chosen.text()) : { problem: text.file.missing }
-  }
-  const create = async (event: FormEvent) => {
+function Blank() {
+  const { title, help } = text.blank
+  return (
+    <section className="block block--short" aria-labelledby="blank">
+      <h2 className="block__title" id="blank">
+        {title}
+      </h2>
+      <TitleToCreate label={text.name} help={help} action={text.create} read={newForm} />
+    </section>
+  )
+}
+
+interface TitleProps {
+  id?: string
+  label: string
+  help: string
+  /** What the button says. */
+  action: string
+  proposed?: string
+  className?: string
+  /** What goes before the title. */
+  children?: ReactNode
+  read: (title: string) => Form | Promise<Form>
+}
+
+/** The title of a form and the button that creates it. */
+export function TitleToCreate({
+  id = 'new-title',
+  label,
+  help,
+  action,
+  proposed = '',
+  className = '',
+  children,
+  read,
+}: TitleProps) {
+  const field = useRef<HTMLInputElement>(null)
+  const [problem, setProblem] = useState<string>()
+  const { isCreating, create } = useCreation((what) => {
+    setProblem(what)
+    field.current?.focus()
+  })
+  const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (isCreating) return
-    const refuse = (of: 'title' | Start, what: string) => {
-      setProblem({ of, text: what })
-      setIsCreating(false)
-      const field = { title, blank: title, copy: original, file }[of]
-      field.current?.focus()
-    }
-    const written = title.current!.value.trim()
-    if (!written) return refuse('title', text.missing)
     setProblem(undefined)
-    setIsCreating(true)
-    try {
-      const read = await readStart()
-      if ('problem' in read) return refuse(start, read.problem)
-      const wrong = read.images && (await sendImages(read.images))
-      if (wrong) return refuse(start, wrong)
-      const { slug } = await createForm({ ...read.form, title: written })
-      // To go back does not come here, where it would be created again.
-      await navigate(`/manage/${slug}/edit`, { replace: true })
-    } catch {
-      refuse('title', text.failed)
-    }
+    void create(async (): Promise<Start> => {
+      const title = field.current!.value.trim()
+      return title ? { form: await read(title) } : { problem: text.missing }
+    })
   }
   return (
-    <main className="page page--narrow">
-      <title>{`${text.title} · ${institution}`}</title>
-      <h1 className="toolbar__title start__title">{text.title}</h1>
-      <form className="block block--short start" noValidate onSubmit={(event) => void create(event)}>
-        <Property id="new-title" label={text.name} help={text.nameHelp} problem={problemOf('title')}>
+    <form className={`start ${className}`} noValidate onSubmit={submit}>
+      {children}
+      <Property id={id} label={label} help={help} problem={problem}>
+        <div className="start__line">
           <input
-            {...described({ id: 'new-title', help: text.nameHelp, problem: problemOf('title') })}
-            ref={title}
+            {...described({ id, help, problem })}
+            key={proposed}
+            ref={field}
             className="input"
             type="text"
             maxLength={500}
             autoComplete="off"
+            defaultValue={proposed}
             required
           />
-        </Property>
-        <fieldset className="prop">
-          <legend className="question__label">{text.start}</legend>
-          <div className="options">
-            {starts.map((each) => (
-              <label key={each} className="option">
-                <input
-                  className="option__mark"
-                  type="radio"
-                  name="start"
-                  checked={start === each}
-                  onChange={() => setStart(each)}
-                />
-                <OptionText name={text.starts[each].name} description={text.starts[each].detail} />
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        {start === 'copy' && (
-          <Property
+          <button type="submit" className="button button--primary" aria-disabled={isCreating || undefined}>
+            {isCreating ? text.creating : action}
+          </button>
+        </div>
+      </Property>
+    </form>
+  )
+}
+
+/** With another form as it is now, also if it is not published yet. */
+function Copy({ own }: { own: ManagedForm[] }) {
+  const [slug, setSlug] = useState(own[0]!.slug)
+  const { title, which, name, help, action } = text.copy
+  return (
+    <section className="block block--short" aria-labelledby="copy">
+      <h2 className="block__title" id="copy">
+        {title}
+      </h2>
+      <TitleToCreate
+        id="copy-title"
+        label={name}
+        help={help}
+        action={action}
+        proposed={own.find((form) => form.slug === slug)?.title.trim() ?? ''}
+        read={async (written) => ({ ...(await getDraftAgain(slug)).form, title: written })}
+      >
+        <Property id="new-original" label={which}>
+          <select
             id="new-original"
-            className="start__more"
-            label={text.copy.which}
-            help={text.copy.help}
-            problem={problemOf('copy')}
+            className="input"
+            value={slug}
+            onChange={({ target }) => setSlug(target.value)}
           >
-            <select
-              {...described({ id: 'new-original', help: text.copy.help, problem: problemOf('copy') })}
-              ref={original}
-              className="input"
-            >
-              {own.map(({ slug, title: name }) => (
-                <option key={slug} value={slug}>
-                  {name.trim() || messages.myForms.untitled}
-                </option>
-              ))}
-            </select>
-          </Property>
-        )}
-        {start === 'file' && (
-          <Property
-            id="new-file"
-            className="start__more"
-            label={text.file.which}
-            help={text.file.help}
-            problem={problemOf('file')}
-          >
+            {own.map((form) => (
+              <option key={form.slug} value={form.slug}>
+                {form.title.trim() || messages.myForms.untitled}
+              </option>
+            ))}
+          </select>
+        </Property>
+      </TitleToCreate>
+    </section>
+  )
+}
+
+/** The definition of a form, that somebody has downloaded. Few people need it, so it is after everything. */
+function Import() {
+  const field = useRef<HTMLInputElement>(null)
+  const [problem, setProblem] = useState<string>()
+  const { isCreating, create } = useCreation((what) => {
+    setProblem(what)
+    field.current?.focus()
+  })
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    setProblem(undefined)
+    void create(async () => {
+      const chosen = field.current!.files?.[0]
+      return chosen ? readFile(await chosen.text()) : { problem: text.file.missing }
+    })
+  }
+  const { title, which, help, action, reading } = text.file
+  return (
+    <details className="fold start__import">
+      <summary>
+        <span className="question__label">{title}</span>
+        <Icon name="menu" />
+      </summary>
+      <form className="fold__body" noValidate onSubmit={submit}>
+        <Property id="new-file" label={which} help={help} problem={problem}>
+          <div className="start__line">
             <input
-              {...described({ id: 'new-file', help: text.file.help, problem: problemOf('file') })}
-              ref={file}
+              {...described({ id: 'new-file', help, problem })}
+              ref={field}
               className="input input--file"
               type="file"
               accept=".json,application/json"
             />
-          </Property>
-        )}
-        <div className="start__actions">
-          <Link className="button" to="/manage">
-            {text.cancel}
-          </Link>
-          <button type="submit" className="button button--primary" aria-disabled={isCreating || undefined}>
-            {isCreating ? text.creating : text.create}
-          </button>
-        </div>
+            <button type="submit" className="button" aria-disabled={isCreating || undefined}>
+              {isCreating ? reading : action}
+            </button>
+          </div>
+        </Property>
       </form>
-    </main>
+    </details>
   )
 }

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Inscripción a un taller con turnos",
+  "summary": "Cada persona elige su turno, y otro por si se llena.",
+  "description": "El taller de [tema] se repite en varios turnos. Elige el que te venga mejor, y otro por si se llena.",
+  "responsible": "[Tu unidad]",
+  "audience": "[Quién puede venir]",
+  "contact": "[tu correo]",
+  "pages": [
+    {
+      "id": "signing-up",
+      "title": "La inscripción",
+      "blocks": [
+        {
+          "id": "person",
+          "title": "Tus datos",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Correo",
+              "help": "Ahí te diremos en qué turno estás.",
+              "required": true
+            },
+            {
+              "id": "phone",
+              "type": "text",
+              "label": "Teléfono",
+              "help": "Sólo si hay un cambio de última hora.",
+              "maxLength": 20
+            }
+          ]
+        },
+        {
+          "id": "turn",
+          "title": "El turno",
+          "questions": [
+            {
+              "id": "first",
+              "type": "choice",
+              "label": "Primera opción",
+              "required": true,
+              "options": [
+                {
+                  "id": "one",
+                  "label": "[Lunes 1, de 10:00 a 12:00]"
+                },
+                {
+                  "id": "two",
+                  "label": "[Miércoles 3, de 10:00 a 12:00]"
+                },
+                {
+                  "id": "three",
+                  "label": "[Miércoles 3, de 16:00 a 18:00]"
+                }
+              ]
+            },
+            {
+              "id": "second",
+              "type": "choice",
+              "label": "Si está lleno",
+              "options": [
+                {
+                  "id": "one",
+                  "label": "[Lunes 1, de 10:00 a 12:00]"
+                },
+                {
+                  "id": "two",
+                  "label": "[Miércoles 3, de 10:00 a 12:00]"
+                },
+                {
+                  "id": "three",
+                  "label": "[Miércoles 3, de 16:00 a 18:00]"
+                },
+                {
+                  "id": "none",
+                  "label": "Prefiero no ir"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "before",
+          "title": "Antes de venir",
+          "questions": [
+            {
+              "id": "level",
+              "type": "choice",
+              "label": "¿Cuánto sabes del tema?",
+              "options": [
+                {
+                  "id": "nothing",
+                  "label": "Nada, empiezo de cero"
+                },
+                {
+                  "id": "something",
+                  "label": "Algo"
+                },
+                {
+                  "id": "much",
+                  "label": "Bastante"
+                }
+              ]
+            },
+            {
+              "id": "expect",
+              "type": "text",
+              "label": "¿Qué te gustaría llevarte del taller?",
+              "multiline": true,
+              "maxLength": 500
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

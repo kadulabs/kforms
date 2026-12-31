@@ -1,10 +1,10 @@
 import type { Receipt } from '@kforms/api'
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useLoaderData, useLocation, useParams } from 'react-router'
+import { Link, Navigate, useLoaderData, useLocation } from 'react-router'
 import { InLanguage, useTranslated, useWords } from '../words/reading-in.tsx'
 import { AnswerPages } from '../pages/answer-list.tsx'
 import { longDate } from '../when.ts'
-import { type Trial, trialAddress } from './filling.ts'
+import type { Trial } from './filling.ts'
 import { formOf, type Opened } from './form-page.tsx'
 import { Contact } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
@@ -25,11 +25,10 @@ export function SentPage() {
 }
 
 export function TrialSentPage() {
-  const { form } = useLoaderData<Trial>()
-  const { slug } = useParams()
+  const { form, address } = useLoaderData<Trial>()
   return (
     <InLanguage form={form} isTrial>
-      <Sent form={form} address={trialAddress(slug!)} isTrial />
+      <Sent form={form} address={address} isTrial />
     </InLanguage>
   )
 }

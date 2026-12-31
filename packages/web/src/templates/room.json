@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Reserva de un espacio",
+  "summary": "Qué sala, qué día y a qué hora, para cuántas personas.",
+  "description": "Para pedir una sala. Enviarlo no la reserva: te confirmaremos por correo en [cuántos] días.",
+  "responsible": "[Tu unidad]",
+  "audience": "[Quién puede reservar]",
+  "contact": "[tu correo]",
+  "pages": [
+    {
+      "id": "booking",
+      "title": "La reserva",
+      "blocks": [
+        {
+          "id": "person",
+          "title": "Quién la pide",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Correo",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "when",
+          "title": "Qué y cuándo",
+          "questions": [
+            {
+              "id": "room",
+              "type": "choice",
+              "label": "Espacio",
+              "required": true,
+              "dropdown": true,
+              "options": [
+                {
+                  "id": "hall",
+                  "label": "[Salón de actos]"
+                },
+                {
+                  "id": "meeting",
+                  "label": "[Sala de reuniones]"
+                },
+                {
+                  "id": "classroom",
+                  "label": "[Aula 1]"
+                }
+              ]
+            },
+            {
+              "id": "day",
+              "type": "date",
+              "label": "Día",
+              "required": true
+            },
+            {
+              "id": "from",
+              "type": "text",
+              "label": "Desde qué hora",
+              "help": "Por ejemplo, 10:30.",
+              "required": true,
+              "maxLength": 5
+            },
+            {
+              "id": "to",
+              "type": "text",
+              "label": "Hasta qué hora",
+              "help": "Contando lo que se tarda en recoger.",
+              "required": true,
+              "maxLength": 5
+            }
+          ]
+        },
+        {
+          "id": "use",
+          "title": "Para qué",
+          "questions": [
+            {
+              "id": "activity",
+              "type": "text",
+              "label": "Actividad",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "people",
+              "type": "number",
+              "label": "¿Cuántas personas irán?",
+              "required": true,
+              "min": 1,
+              "max": 1000
+            },
+            {
+              "id": "equipment",
+              "type": "choices",
+              "label": "¿Qué hace falta?",
+              "options": [
+                {
+                  "id": "projector",
+                  "label": "Proyector"
+                },
+                {
+                  "id": "sound",
+                  "label": "Sonido"
+                },
+                {
+                  "id": "microphones",
+                  "label": "Micrófonos"
+                },
+                {
+                  "id": "recording",
+                  "label": "Grabación"
+                },
+                {
+                  "id": "other",
+                  "label": "Otra cosa",
+                  "asksWhich": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
