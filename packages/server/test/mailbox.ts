@@ -4,6 +4,7 @@ export const smtp = '127.0.0.1:5482'
 const mailbox = `${process.env.E2E_URL ? `${process.env.E2E_URL}/mail` : 'http://127.0.0.1:5483'}/api/v1`
 
 interface Received {
+  ID: string
   From: { Name: string; Address: string }
   To: { Address: string }[]
   Subject: string
@@ -20,6 +21,6 @@ export async function lastEmailTo(address: string, subject = ''): Promise<Receiv
 }
 
 export async function headersOfLastEmailTo(address: string): Promise<Record<string, string[]>> {
-  const { ID } = (await lastEmailTo(address)) as unknown as { ID: string }
+  const { ID } = (await lastEmailTo(address))!
   return (await fetch(`${mailbox}/message/${ID}/headers`)).json() as Promise<Record<string, string[]>>
 }

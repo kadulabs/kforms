@@ -5,10 +5,11 @@ import { expectAccessible } from './accessible.ts'
 import { aTitle, createForm } from './new-form.ts'
 import { openAs, writeAccount } from './sign-in.ts'
 
-/** What somebody has received, when it arrives. */
-async function emailTo(address: string, subject: string) {
-  await expect.poll(() => lastEmailTo(address, subject), { timeout: 15_000 }).toBeDefined()
-  return (await lastEmailTo(address, subject))!
+/** What somebody has received, when it arrives. Not the one that it already had. */
+async function emailTo(address: string, subject: string, earlier?: string) {
+  const last = () => lastEmailTo(address, subject)
+  await expect.poll(async () => (await last())?.ID ?? earlier, { timeout: 15_000 }).not.toBe(earlier)
+  return (await last())!
 }
 const linkIn = (text: string) => /https?:\/\/\S+/.exec(text)![0]
 
@@ -79,8 +80,10 @@ const askForLink = async (page: Page, username: string) => {
 
 test('who has forgotten the password writes another one, and has signed in', async ({ page, isMobile }) => {
   const username = whoForgets(isMobile)
+  const [address, subject] = [`${username}@example.org`, 'Pon una contraseña nueva']
+  const earlier = await lastEmailTo(address, subject)
   await askForLink(page, username)
-  const { Text } = await emailTo(`${username}@example.org`, 'Pon una contraseña nueva')
+  const { Text } = await emailTo(address, subject, earlier?.ID)
   await page.goto(linkIn(Text))
   await page.getByLabel('Contraseña nueva', { exact: true }).fill('one')
   await page.getByLabel('Repite la contraseña nueva').fill('another')
