@@ -36,6 +36,7 @@ En la pared lo lee todo el mundo, así que hay cosas que empiezan ocultas:
 - **Lo que cada persona ha escrito.** Nadie lo ha mirado antes, así que échale un vistazo en el [resumen](summary.md) y pulsa **R** si se puede enseñar. Salen de cuatro en cuatro, y los que llegan después no
   mueven lo que se está leyendo.
 - **Los correos y los ficheros no se proyectan nunca,** y lo que se escribe en «Otro», tampoco.
+- **Las notas de un [cuestionario](quizzes.md)** se quedan [tapadas en la tabla](correcting.md#tapar-las-notas), por si la abres con el proyector encendido.
 
 Si prefieres que nadie se deje llevar por lo que ha respondido el resto, oculta los resultados con **R** antes de pasar de pregunta: siguen ocultos en todas hasta que los enseñes.
 

@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useLoaderData, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { createShort } from '../api.ts'
 import { keptAs } from '../fill/kept.ts'
+import { coverScores } from '../manage/covered.ts'
 import { useAppliedLook } from '../look/apply.ts'
 import { messages } from '../messages.ts'
 import { Icon, Identity, useInstitution } from '../pages/parts.tsx'
@@ -47,6 +48,10 @@ export function PresentPage() {
   const leaveTo = useLeaveTo(slug)
   const navigate = useNavigate()
   usePresenting()
+  useEffect(() => {
+    // The table of this browser can be behind, or be what is seen when this is closed.
+    if (managed.isQuiz) coverScores()
+  }, [managed.isQuiz])
   useAwake()
   useAppliedLook(coloursOf(form))
 

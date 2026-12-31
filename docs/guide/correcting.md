@@ -17,6 +17,12 @@ En **Respuestas**, la tabla tiene dos columnas más: la **Nota**, y el **Estado*
 
 Si ninguna pregunta la corrige una persona, sólo sale la nota.
 
+### Tapar las notas
+
+Si alguien puede ver tu pantalla, pulsa **Tapar las notas**, encima de la tabla. En lugar de cada nota salen tres puntos, y desaparecen los dibujos de las respuestas. Se quedan así en este navegador, para todos tus cuestionarios, hasta que pulses **Ver las notas**.
+
+Cuando [presentas un cuestionario](presenting.md) se tapan solas. Al abrir la respuesta de una persona sí se ve su nota.
+
 ## Corregir una respuesta
 
 Ábrela. Cada pregunta tiene sus puntos a la derecha. Las que se corrigen solas ya los llevan.

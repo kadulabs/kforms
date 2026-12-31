@@ -8,6 +8,14 @@
 .table__soft {
   color: var(--text-soft);
 }
+/* As wide with a word as with the other: what is beside it does not move. */
+.toolbar__cover {
+  min-inline-size: 9.5rem;
+}
+.table__cover {
+  color: var(--text-soft);
+  letter-spacing: 0.1em;
+}
 .table__plain {
   display: block;
   padding: 0.3125rem 0.75rem;
@@ -76,7 +84,15 @@
     flex: 1 0 100%;
     order: 3;
   }
+  .toolbar__cover {
+    order: 2;
+    min-inline-size: 6.5rem;
+  }
+  .toolbar .toolbar__cover ~ .sort-by {
+    flex: 1 1 10rem;
+  }
   /* There is no room for it, and it is still read aloud. */
+  .toolbar .toolbar__more,
   .picked__which {
     position: absolute;
     inline-size: 1px;

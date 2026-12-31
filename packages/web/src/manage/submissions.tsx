@@ -20,6 +20,7 @@ import { tableDate } from '../when.ts'
 import { verdictIcons } from '../pages/marked-answer.tsx'
 import { useWords } from '../words/reading-in.tsx'
 import { Count } from './count.tsx'
+import { coverScores, useCovered } from './covered.ts'
 import { DownloadMenu } from './download-menu.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { takeSeen } from './last-seen.ts'
@@ -62,6 +63,14 @@ export function Submissions() {
       notRead: countOf(table.notRead),
     }
   }
+  const isCovered = useCovered() && Boolean(table.hasScores)
+  const isInOrderOfScores = view.sort === byScore
+  const navigate = useNavigate()
+  useEffect(() => {
+    // It would say who has the best one.
+    if (isCovered && isInOrderOfScores)
+      void navigate({ search: writeView(withoutOrder(view)) }, { replace: true })
+  }, [isCovered, isInOrderOfScores, navigate, view])
   const isPicking = chosen.toRelease.length + chosen.toHide.length > 0
   const pageAt = (other: number) => `/manage/${slug}${writeView({ ...view, page: other })}`
   return (
@@ -85,6 +94,7 @@ export function Submissions() {
               addressOf={(search) => writeView({ ...view, search, page: 1 })}
             />
             <DownloadMenu slug={slug} view={view} found={found} filesSize={table.filesSize} />
+            {table.hasScores && <CoverButton isCovered={isCovered} />}
             {!isPicking && toRelease.length > 0 ? (
               <button
                 type="button"
@@ -113,7 +123,7 @@ export function Submissions() {
                 </button>
               )
             )}
-            {found > 0 && <SortSelect table={table} view={view} />}
+            {found > 0 && <SortSelect table={table} view={view} isCovered={isCovered} />}
           </div>
           <NoticeLine notice={notice} />
           {piles && <Piles {...piles} view={view} />}
@@ -142,6 +152,7 @@ export function Submissions() {
               <Table
                 table={table}
                 view={view}
+                isCovered={isCovered}
                 {...(toRelease.length + toHide.length > 0 && { picking: { picked, setPicked } })}
               />
               <Pager page={page} pageSize={pageSize} total={found} pageAt={pageAt} />
@@ -172,6 +183,17 @@ export function Submissions() {
     </main>
   )
 }
+
+const withoutOrder = ({ sort: _sort, order: _order, page: _page, ...view }: View): View => view
+
+/** To have the table in the sight of others without telling anybody's score. */
+const CoverButton = ({ isCovered }: { isCovered: boolean }) => (
+  <button type="button" className="button toolbar__cover" onClick={() => coverScores(!isCovered)}>
+    <Icon name={isCovered ? 'show' : 'hide'} />
+    {isCovered ? text.cover.show : text.cover.hide}
+    <span className="toolbar__more"> {text.cover.scores}</span>
+  </button>
+)
 
 const emptyIcons = { pending: 'hit', corrected: 'pending', unreleased: 'hit', released: 'hide' } as const
 
@@ -248,6 +270,8 @@ function Picked({ toRelease, toHide, all, setPicked, onRelease }: PickedProps) {
 interface TableProps {
   table: SubmissionTable
   view: View
+  /** Without anything of the scores. */
+  isCovered: boolean
 }
 
 /** To choose some of them. */
@@ -274,7 +298,7 @@ function mostIn({ submissions }: SubmissionTable): number | undefined {
   return others.length > 0 ? undefined : most
 }
 
-function Table({ table, view, picking }: TableProps & { picking?: Picking }) {
+function Table({ table, view, isCovered, picking }: TableProps & { picking?: Picking }) {
   const { columns, submissions, hasScores, piles } = table
   const pickable = submissions.filter(({ canChangeRelease }) => canChangeRelease).map(({ number }) => number)
   const pick = (numbers: string[], isPicked: boolean) => {
@@ -282,6 +306,7 @@ function Table({ table, view, picking }: TableProps & { picking?: Picking }) {
     picking!.setPicked(isPicked ? [...others, ...numbers] : others)
   }
   const most = mostIn(table)
+  const score = text.score(most === undefined ? undefined : formatNumber(most))
   useEffect(() => {
     const seen = takeSeen()
     const link = seen && document.getElementById(seen)
@@ -316,14 +341,14 @@ function Table({ table, view, picking }: TableProps & { picking?: Picking }) {
             {extraColumns(table).map(({ id, label }) => (
               <SortHeader key={id} view={view} column={id} label={label} />
             ))}
-            {hasScores && (
-              <SortHeader
-                view={view}
-                column={byScore}
-                label={text.score(most === undefined ? undefined : formatNumber(most))}
-                isNumber
-              />
-            )}
+            {hasScores &&
+              (isCovered ? (
+                <th role="columnheader" scope="col" className="table__number">
+                  <span className="table__plain">{score}</span>
+                </th>
+              ) : (
+                <SortHeader view={view} column={byScore} label={score} isNumber />
+              ))}
             {hasScores && piles && (
               <th role="columnheader" scope="col">
                 <span className="table__plain">{text.state}</span>
@@ -342,6 +367,7 @@ function Table({ table, view, picking }: TableProps & { picking?: Picking }) {
               table={table}
               most={most}
               view={view}
+              isCovered={isCovered}
               {...(picking && {
                 isPicked: picking.picked.includes(submission.number),
                 onPick: (isPicked: boolean) => pick([submission.number], isPicked),
@@ -415,13 +441,13 @@ function SortHeader({ view, column, label, isNumber = false, before }: SortHeade
 }
 
 /** In a narrow window there are no titles to press. */
-function SortSelect({ table, view }: TableProps) {
+function SortSelect({ table, view, isCovered }: TableProps) {
   const navigate = useNavigate()
   const { sort = byDate, order = usualOrder(sort) } = view
   const options = [
     { value: `${byDate} desc`, label: text.newest },
     { value: `${byDate} asc`, label: text.oldest },
-    ...(table.hasScores
+    ...(table.hasScores && !isCovered
       ? [
           { value: `${byScore} desc`, label: text.best },
           { value: `${byScore} asc`, label: text.worst },
@@ -465,7 +491,7 @@ interface RowProps extends TableProps {
   onPick?: (isPicked: boolean) => void
 }
 
-function Row({ submission, table, most, view, isPicked = false, onPick }: RowProps) {
+function Row({ submission, table, most, view, isCovered, isPicked = false, onPick }: RowProps) {
   const { number, submittedAt, changedAt, person, language, texts, verdicts } = submission
   const { columns, hasChanges, hasPeople, hasLanguages, hasScores, piles } = table
   const navigate = useNavigate()
@@ -509,9 +535,11 @@ function Row({ submission, table, most, view, isPicked = false, onPick }: RowPro
         </>
       )}
       {hasLanguages && <Answer text={language ? languageName(language) : ''} none={text.nobody} />}
-      {hasScores && <ScoreCells submission={submission} most={most} hasState={Boolean(piles)} />}
+      {hasScores && (
+        <ScoreCells submission={submission} most={most} hasState={Boolean(piles)} isCovered={isCovered} />
+      )}
       {columns.map(({ id, kind }, index) => (
-        <Answer key={id} text={texts[index]!} kind={kind} verdict={verdicts?.[id]} />
+        <Answer key={id} text={texts[index]!} kind={kind} verdict={isCovered ? undefined : verdicts?.[id]} />
       ))}
     </tr>
   )
@@ -521,9 +549,10 @@ interface ScoreProps {
   submission: SubmissionRow
   most: number | undefined
   hasState: boolean
+  isCovered: boolean
 }
 
-function ScoreCells({ submission: { score, release }, most, hasState }: ScoreProps) {
+function ScoreCells({ submission: { score, release }, most, hasState, isCovered }: ScoreProps) {
   if (!score)
     return (
       <>
@@ -537,7 +566,14 @@ function ScoreCells({ submission: { score, release }, most, hasState }: ScorePro
   return (
     <>
       <td role="cell" className="table__number table__score">
-        {pending ? (
+        {isCovered ? (
+          <>
+            <span className="table__cover" aria-hidden="true">
+              •••
+            </span>
+            <span className="visually-hidden">{text.cover.isCovered}</span>
+          </>
+        ) : pending ? (
           <span className="table__soft">
             {said}
             <span className="visually-hidden"> {text.soFar}</span>
