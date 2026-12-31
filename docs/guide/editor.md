@@ -37,7 +37,7 @@ Si lo que quieres es un formulario como el de otra persona de tu universidad, p�
 
 | Dónde | Qué hay |
 |---|---|
-| A la izquierda | Los datos del formulario, su aspecto, sus idiomas y sus partes: las páginas y, dentro de cada una, sus bloques |
+| A la izquierda | Los datos del formulario, su aspecto, si es [un cuestionario](quizzes.md), sus idiomas y sus partes: las páginas y, dentro de cada una, sus bloques |
 | En el centro | La página que has elegido, como la verá quien responda |
 | A la derecha | Las propiedades de lo que está elegido |
 

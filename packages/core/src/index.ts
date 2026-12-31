@@ -80,6 +80,20 @@ export type { Mistake, MistakeCode, Outcome, Problem, ProblemCode } from './ques
 export { type Blank, blanksOf } from './blanks.ts'
 export { withNumber, withNumbers } from './numbers.ts'
 export { readForm, readFormFile } from './read-form.ts'
+export {
+  canBeRight,
+  canScore,
+  type Corrector,
+  correctorOf,
+  pointsOf,
+  rightText,
+  scoredIn,
+  totalOf,
+  withoutKeys,
+  withoutPoints,
+} from './quiz.ts'
+export { mostPoints } from './questions/answer-key.ts'
+export { rightRange } from './questions/number.ts'
 export { reviewBranches } from './review-branches.ts'
 export { reviewForm } from './review-form.ts'
 export { diffOf, type Piece } from './diff.ts'

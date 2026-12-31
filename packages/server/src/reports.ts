@@ -1,5 +1,5 @@
 import type { FormState, ReportReason, ReviewStatus } from '@kforms/api'
-import type { Form } from '@kforms/core'
+import { type Form, withoutKeys } from '@kforms/core'
 import { type Database, inTransaction } from './database.ts'
 import { state } from './forms.ts'
 import { refusalOf } from './mailings.ts'
@@ -159,7 +159,9 @@ export async function findToReview(database: Database, slug: string): Promise<Fo
     [slug],
   )
   if (!rows[0]) return undefined
-  const { id, ...form } = rows[0]
+  const { id, form: published, ...reportedForm } = rows[0]
+  // It is not needed to decide, and somebody can still be answering it.
+  const form = withoutKeys(published)
   const { rows: told } = await database.query<Told & { toldAt: Date }>(
     `select reasons, details, email, told_at as "toldAt" from reports where form_id = $1 order by told_at desc, id`,
     [id],
@@ -173,7 +175,7 @@ export async function findToReview(database: Database, slug: string): Promise<Fo
     `select name from ${toWrite} order by name`,
     [id],
   )
-  return { ...form, told, actions, writesTo: people.map(({ name }) => name) }
+  return { ...reportedForm, form, told, actions, writesTo: people.map(({ name }) => name) }
 }
 
 /** What can be decided, from what it was. Somebody has to look at it before leaving it closed. */

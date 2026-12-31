@@ -64,6 +64,8 @@ export const en: Words = {
           : `${labels.length} more questions appear: ${list.format(labels)}`,
     },
     required: 'required',
+    /** What a question is worth. */
+    points: (points: string, isOne: boolean) => `${points}\u00a0${isOne ? 'point' : 'points'}`,
     requiredNoteStart: 'Questions marked with',
     requiredNote: 'are required.',
     chooseOne: 'Choose an option',

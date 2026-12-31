@@ -1,4 +1,5 @@
 import { Type } from 'typebox'
+import { keyed, whole } from './answer-key.ts'
 import { formatOf, OptionMark } from './format.ts'
 import { Id } from './id.ts'
 import { newOption, optionsOf, reviewOptions } from './options.ts'
@@ -21,6 +22,8 @@ export const ranking = defineType({
     options: Type.Array(Ranked),
     /** Each person begins with them in another order. */
     shuffleOptions: Type.Optional(Type.Boolean()),
+    /** The right order is the one in which the options are written: who answers sees them in another one. */
+    ...keyed(whole),
   }),
   start: () => ({ options: [newOption(), newOption(), newOption()] }),
   review: ({ options }) => reviewOptions(options),
@@ -34,4 +37,5 @@ export const ranking = defineType({
   lines: (answer, { options }) =>
     answer.map((id, index) => `${index + 1}. ${options.find((option) => option.id === id)?.label ?? id}`),
   summarize: (given, { options }, before) => summarizeOrder(withGone(options, before.map(optionsOf)), given),
+  scoring: { right: ({ options }) => options.map(({ label }, index) => `${index + 1}. ${label}`) },
 })

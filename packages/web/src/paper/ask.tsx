@@ -1,7 +1,9 @@
 import {
+  formatNumber,
   markedFor,
   type Option,
   type Page,
+  pointsOf,
   type Question,
   questionsOf,
   type Scale,
@@ -30,6 +32,7 @@ export function Ask({ pages, question, level }: Props) {
   const words = useWords()
   const text = usePaperWords()
   const { label, format, help, required, image, video } = question
+  const points = pointsOf(question)
   const number = questionsOf(pages).indexOf(question) + 1
   const marked = markedFor(pages, question.showIf)
   const Title = `h${level}` as 'h2'
@@ -49,6 +52,14 @@ export function Ask({ pages, question, level }: Props) {
             {'\u00a0'}
             <span aria-hidden="true">*</span>
             <span className="visually-hidden">({words.fill.required})</span>
+          </>
+        )}
+        {points > 0 && (
+          <>
+            {' '}
+            <span className="ask__points">
+              {words.fill.points(formatNumber(points, words.language), points === 1)}
+            </span>
           </>
         )}
       </Title>

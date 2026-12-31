@@ -81,12 +81,31 @@ export function merge(base: Form, mine: Form, theirs: Form, winner: Side = 'mine
         write(next, name, says)
       } else if (lists.has(name) && values.every(Array.isArray))
         next[name] = inList(`${inside}.`, ...(values as unknown as Three<Item[]>))
-      else if (name === 'goTo' && values.every((value) => typeof value === 'object'))
+      else if (byAnswer.has(name) && values.every(isObject))
         next[name] = inJumps(...(values as unknown as Three<Loose>))
-      else if (objects.has(name) && values.every((value) => typeof value === 'object'))
+      // To say which one is right and to explain it are two things, also the first time.
+      else if (name === 'answerKey')
+        next[name] = orNothing(inObject(`${inside}.`, ...(values.map(orBlank) as Three<Loose>)))
+      else if (name === 'messages')
+        next[name] = orNothing(inMessages(`${inside}.`, ...(values.map(orBlank) as Three<Loose>)))
+      else if (objects.has(name) && values.every(isObject))
         next[name] = inObject(`${inside}.`, ...(values as unknown as Three<Loose>))
       else Object.assign(next, whole(pick(b, group), pick(m, group), pick(t, group)))
     }
+    return withoutNothing(next)
+  }
+  /** A text for each answer of the question. */
+  const inMessages = (place: string, b: Loose, m: Loose, t: Loose): Loose => {
+    const next: Loose = {}
+    for (const name of new Set([...Object.keys(t), ...Object.keys(m)]))
+      next[name] = written(
+        `${place}${name}`,
+        { text: b[name] as string },
+        { text: m[name] as string },
+        {
+          text: t[name] as string,
+        },
+      ).text
     return withoutNothing(next)
   }
   /** Its names are the answers of the question. */
@@ -232,8 +251,12 @@ const textNames = new Set([
   'highLabel',
   'alt',
   'transcript',
+  'explanation',
+  'guide',
 ])
 const lists = new Set(['options', 'rows'])
+/** What there is for each answer of a question, or for each one of its rows. */
+const byAnswer = new Set(['goTo', 'right'])
 const objects = new Set(['look', 'banner', 'logo', 'image', 'video'])
 /** With one of each person they would say nothing: the size of an image is the one of its file. */
 const together = [
@@ -243,6 +266,9 @@ const together = [
 
 const withoutNothing = (from: Loose): Loose =>
   Object.fromEntries(Object.entries(from).filter(([, value]) => value !== undefined))
+const isObject = (value: unknown) => typeof value === 'object' && value !== null && !Array.isArray(value)
+const orBlank = (value: unknown) => value ?? {}
+const orNothing = (from: Loose) => (Object.keys(from).length > 0 ? from : undefined)
 const pick = (from: object, names: string[]): Loose =>
   Object.fromEntries(names.map((name) => [name, (from as Loose)[name]]))
 
@@ -380,10 +406,17 @@ export function touchedIn(before: Form, after: Form): string[] {
   const [were, are] = [nodesOf(before), nodesOf(after)]
   const ids = [...new Set([...were.keys(), ...are.keys()])]
   const isMovedIn = (parent: string | undefined) => isMoved(childrenOf(were, parent), childrenOf(are, parent))
-  const { pages: _b, look: lookBefore, translations: languagesBefore, ...cardBefore } = before
-  const { pages: _a, look, translations, ...card } = after
+  const {
+    pages: _b,
+    quiz: quizBefore,
+    look: lookBefore,
+    translations: languagesBefore,
+    ...cardBefore
+  } = before
+  const { pages: _a, quiz, look, translations, ...card } = after
   const ofForm: [string, boolean][] = [
     ['/card', !isSame(cardBefore, card)],
+    ['/quiz', !isSame(quizBefore, quiz)],
     ['/look', !isSame(lookBefore, look)],
     ['/languages', !isSame(languagesBefore, translations)],
     [

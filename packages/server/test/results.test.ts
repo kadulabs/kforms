@@ -170,7 +170,11 @@ describe('what all the submissions say together', () => {
 
   test('also what is no longer in the form', async () => {
     await answer({ why: 'Está cerca', people: 3 })
-    await publishForm(database, 'canteen', formWith(often, { ...people, type: 'text' }))
+    await publishForm(
+      database,
+      'canteen',
+      formWith(often, { id: people.id, type: 'text', label: people.label }),
+    )
     await answer({ people: 'Pocos' }, 2)
     const { questions } = await results()
     expect(questions.map(({ id, isGone, answered }) => [id, isGone, answered])).toEqual([

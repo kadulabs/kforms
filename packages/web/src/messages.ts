@@ -19,6 +19,11 @@ const written = (total: number) => total.toLocaleString('es-ES')
 /** «What somebody has written.» */
 const quoted = (said: string) => `«${said}»${/[.!?…]$/.test(said) ? '' : '.'}`
 const ofPeople = (people: number) => `Grupo de ${people === 1 ? '1 persona' : `${written(people)} personas`}.`
+/** «0,5 puntos», with two decimals at most. */
+const ofPoints = (points: number) => {
+  const text = points.toLocaleString('es-ES', { maximumFractionDigits: 2 })
+  return es.fill.points(text, text === '1')
+}
 const formsOf = (total: number) => (total === 1 ? '1 formulario' : `${written(total)} formularios`)
 const someCollections = (names: string[]) =>
   names.length > 3 ? `${written(names.length)} colecciones` : list.format(names.map((name) => `«${name}»`))
@@ -1077,6 +1082,7 @@ export const messages = {
       title: 'Como plantilla',
       detail:
         'Quien abra el enlace con su cuenta verá el formulario y podrá hacerse una copia. No se copian las respuestas, ni las personas, ni los ajustes.',
+      withKeys: 'Es un cuestionario: quien lo abra verá también las respuestas correctas.',
       create: 'Crear el enlace',
       failed: 'No se ha podido crear. Vuelve a intentarlo.',
       link: 'Enlace de la plantilla',
@@ -1486,6 +1492,11 @@ export const messages = {
         dates: 'La primera fecha es posterior a la última',
         'too-many-options': 'Tiene más de siete opciones, y no caben',
         'no-files': 'Pide un fichero, y aquí no se pueden adjuntar',
+        'right-not-possible': 'Nadie puede dar su respuesta correcta: está fuera de sus límites',
+      },
+      ofQuiz: {
+        what: 'Es un cuestionario y ninguna pregunta tiene puntos',
+        where: 'Pon puntos a alguna, o quita «Es un cuestionario».',
       },
       ofOptions: {
         none: 'No tiene opciones',
@@ -1513,6 +1524,8 @@ export const messages = {
       image: 'cambia su imagen',
       video: 'cambia su vídeo',
       rest: 'cambia lo que se puede responder',
+      points: (points: number) => (points > 0 ? `vale ${ofPoints(points)}` : 'ya no tiene puntos'),
+      key: 'cambia su respuesta correcta, o lo que se dice de ella',
       branches: 'cambia cuándo aparece o a dónde lleva',
       options: {
         added: (total: number, first: string) =>
@@ -1530,6 +1543,7 @@ export const messages = {
         order: 'El orden de las preguntas',
         languages: 'Los idiomas en los que se puede leer, o lo que dice en ellos',
       },
+      quiz: (isQuiz: boolean) => (isQuiz ? 'Pasa a ser un cuestionario' : 'Deja de ser un cuestionario'),
       kept: (submissions: number) =>
         submissions === 1
           ? 'La respuesta que ya ha llegado se queda como está.'
@@ -1539,6 +1553,19 @@ export const messages = {
       title: '¿Pide una contraseña?',
       detail:
         'Nadie debería escribir una contraseña ni una clave en un formulario, y quien lo reciba puede pensar que es un engaño. Si no es eso lo que pides, publícalo igual.',
+    },
+    score: {
+      title: (total: number) => (total === 1 ? '1 cosa de la nota' : `${total} cosas de la nota`),
+      byPerson: (where: string) => `${where}. Si se queda así, la corrige una persona.`,
+      withoutPoints: 'Tiene respuesta correcta y no tiene puntos',
+      doesNotCount: (where: string) => `${where}. No cuenta para la nota.`,
+      corrected: (total: number) =>
+        total === 1 ? '1 pregunta la corrige una persona' : `${total} preguntas las corrige una persona`,
+      which: (names: string[]) =>
+        `${someOf(
+          names.map((name) => `«${name}»`),
+          4,
+        )}.`,
     },
     toFill: {
       title: 'Queda algo entre corchetes',
@@ -1565,6 +1592,7 @@ export const messages = {
       list: (isAnonymous: boolean, isOnce: boolean) =>
         `Responden sólo las personas y grupos de la lista${isOnce ? ', una vez' : ''}. ${isAnonymous ? 'Las respuestas son anónimas.' : 'Se guarda quién es.'}`,
       emptyList: 'La lista está vacía: ahora no puede responder nadie.',
+      quiz: (points: number) => `Es un cuestionario de ${ofPoints(points)}.`,
       listed: 'Sale en la página de inicio.',
       notListed: 'No sale en la página de inicio.',
       change: 'Cambiar los ajustes',
@@ -1919,6 +1947,7 @@ export const messages = {
         page: (name: string) => `en la página «${name}»`,
         form: 'en los datos del formulario',
         look: 'en el aspecto',
+        quiz: 'en el cuestionario',
         languages: 'en los idiomas',
         language: (name: string) => `en la traducción al ${name}`,
         new: 'en algo que acaba de añadir',
@@ -2061,6 +2090,8 @@ export const messages = {
         low: 'Mínimo',
         high: 'Máximo',
         message: 'Mensaje de error',
+        said: 'Si se elige',
+        explanation: 'Explicación',
       },
       several: { option: 'Opciones', row: 'Filas' },
       notTranslated: 'Sin traducir',
@@ -2146,6 +2177,89 @@ export const messages = {
       logoSaysHelp: 'Se lee en voz alta. Vacío si dice lo mismo que el título.',
       backgroundHelp: 'Se ve alrededor de las preguntas, en pantallas anchas. Nunca debajo del texto.',
       reset: 'Volver al aspecto de la universidad',
+    },
+    /** To give points and right answers. */
+    quiz: {
+      title: 'Cuestionario',
+      isQuiz: 'Es un cuestionario',
+      isQuizHelp: 'Con puntos, respuestas correctas y nota',
+      whatFor:
+        'Las preguntas son las mismas. Al marcarlo, cada una puede tener puntos y una respuesta correcta. Si lo quitas, se guardan por si vuelves.',
+      ofPoints,
+      points: 'Puntos',
+      pointsHelp: 'Si lo dejas vacío, la pregunta no cuenta para la nota.',
+      inTotal: 'en total',
+      ofTotal: (total: string) => `de ${total} en total`,
+      toEach: 'Poner 1 punto a cada pregunta',
+      given: (total: number) => `Puesto. ${ofPoints(total)} en total.`,
+      nothing: 'Todavía no hay ninguna pregunta que pueda tener puntos.',
+      missing: { marked: 'Falta marcar la correcta', written: 'Falta escribir la correcta' },
+      stays: (missing: string) => `${missing}. Si se queda así, la corrige una persona.`,
+      byPerson: 'La corrige una persona',
+      right: 'Correcta:',
+      rights: 'Correctas:',
+      isRight: (option: string) => `Es correcta: «${option}»`,
+      markRight: 'Marca la correcta. Si marcas varias, vale cualquiera de ellas.',
+      markAllRight: 'Marca todas las correctas.',
+      rightAnswer: 'Respuesta correcta',
+      rightAnswers: 'Respuestas correctas',
+      noneRight: 'Sin correcta',
+      chooseRight: 'Elige la correcta de cada una.',
+      rightOf: (row: string) => `La correcta de «${row}»`,
+      share: {
+        title: 'Cómo se puntúa',
+        choices: 'Por cada acierto',
+        choicesHelp: (each: number | undefined) =>
+          `${each === undefined ? 'Los puntos se reparten entre las correctas' : `${ofPoints(each)} por cada correcta`}. Cada una que sobre quita lo mismo, sin bajar de 0.`,
+        matrix: 'Por cada fila',
+        ranking: 'Por cada una en su sitio',
+        each: (each: number) => `${ofPoints(each)} cada una`,
+        whole: 'Sólo si están todas',
+        wholeHelp: (points: number) => `${ofPoints(points)} o ninguno`,
+      },
+      who: {
+        title: 'Quién la corrige',
+        itself: 'Se corrige sola',
+        itselfHelp: 'Con las respuestas correctas que escribas',
+        person: 'Una persona',
+        personHelp: 'La lee y le pone los puntos',
+        longText: 'Una persona. Un texto largo no se corrige solo.',
+        file: 'Una persona, que abre el fichero.',
+      },
+      forms: {
+        one: (number: number) => `Respuesta correcta ${number}`,
+        add: 'Añadir otra forma',
+        remove: 'Quitar',
+        removeThat: (form: string) => `Quitar «${form}»`,
+        help: 'Da igual con mayúsculas o sin ellas, sin tildes o con espacios de más.',
+        inside: 'Vale si aparece dentro de lo que escriba',
+        insideHelp: (form: string) =>
+          form ? `Por ejemplo, «creo que es ${form}»` : 'Aunque escriba algo más',
+      },
+      guide: 'Qué mirar al corregirla',
+      guideHelp: 'Sólo lo lee quien corrige.',
+      margin: 'Margen, si lo hay',
+      range: (from: string, to: string) => `Vale cualquier número de ${from} a ${to}.`,
+      onlyThat: 'Sólo vale ese número. Con un margen, también los de alrededor.',
+      notPossible: {
+        number: 'Nadie puede responderla: mira el mínimo, el máximo y los decimales.',
+        date: 'Nadie puede responderla: está fuera de los días que se aceptan.',
+      },
+      ranking: 'Opciones, en el orden correcto',
+      rankingHelp: 'Quien responde las ve mezcladas.',
+      said: {
+        title: 'Mensajes y explicación',
+        count: (total: number) => (total === 1 ? '1 mensaje' : `${total} mensajes`),
+        none: 'Ninguno',
+        onlyExplanation: 'Una explicación',
+        help: 'Lo que lee quien elige cada una, al ver sus aciertos.',
+        isRight: 'Correcta:',
+        isNotRight: 'No es correcta:',
+        explanation: 'Explicación',
+        explanationHelp: 'Por qué es ésa la correcta. Se lee cuando se ven las correctas.',
+        written: 'Escrita',
+        notWritten: 'Sin escribir',
+      },
     },
     questions: (total: number) => (total === 1 ? 'pregunta' : 'preguntas'),
     shuffled: 'En orden aleatorio',
@@ -2610,6 +2724,7 @@ export const messages = {
       },
       notANumber: 'Escribe un número.',
       notAWholeNumber: 'Escribe un número sin decimales.',
+      tooManyDecimals: (most: number) => `Con ${most} decimales como mucho.`,
       between: (min: string, max: string) => `Tiene que estar entre ${min} y ${max}.`,
       atLeast: (min: string) => `El mínimo es ${min}.`,
     },

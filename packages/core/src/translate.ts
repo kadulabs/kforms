@@ -153,10 +153,15 @@ export function idsIn(part: Page | Block | Question): string[] {
   const inside = 'blocks' in part ? part.blocks : 'questions' in part ? part.questions : []
   return [part.id, ...inside.flatMap(idsIn)]
 }
-/** Such as `q.options.a.` and `q.rows.b.`. */
+/** Such as `q.options.a`, `q.rows.b` and `q.answerKey.messages.a`. */
 export const placesInside = (question: Question): string[] => [
-  ...('options' in question ? question.options.map(({ id }) => `${question.id}.options.${id}.`) : []),
-  ...('rows' in question ? question.rows.map(({ id }) => `${question.id}.rows.${id}.`) : []),
+  ...('options' in question
+    ? question.options.flatMap(({ id }) => [
+        `${question.id}.options.${id}`,
+        `${question.id}.answerKey.messages.${id}`,
+      ])
+    : []),
+  ...('rows' in question ? question.rows.map(({ id }) => `${question.id}.rows.${id}`) : []),
 ]
 export const isOfPart = (ids: string[]) => {
   const gone = new Set(ids)

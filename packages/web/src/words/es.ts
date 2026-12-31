@@ -78,6 +78,8 @@ export const es = {
           : `Aparecen ${labels.length} preguntas más: ${list.format(labels)}`,
     },
     required: 'obligatoria',
+    /** What a question is worth. */
+    points: (points: string, isOne: boolean) => `${points}\u00a0${isOne ? 'punto' : 'puntos'}`,
     requiredNote: 'son obligatorias.',
     requiredNoteStart: 'Las preguntas con',
     chooseOne: 'Elige una opción',

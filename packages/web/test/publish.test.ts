@@ -3,10 +3,12 @@ import {
   addInside,
   change,
   changeForm,
+  changeKey,
   type Form,
   newForm,
   newOption,
   newQuestion,
+  questionsOf,
   remove,
   writeForm,
 } from '@kforms/core'
@@ -14,11 +16,14 @@ import { describe, expect, test } from 'vitest'
 import { changesOf } from '../src/publish/changes.ts'
 import { readFile } from '../src/publish/definition-file.ts'
 import { toCorrect, withFiles } from '../src/publish/mistakes.ts'
+import { doubtsOfScore } from '../src/publish/score.ts'
 import { secretsAskedIn } from '../src/publish/secrets.ts'
 import { toFill } from '../src/publish/to-fill.ts'
 
 const content = readFileSync(new URL('../../../examples/material-audiovisual.json', import.meta.url), 'utf8')
 const example = JSON.parse(content) as Form
+const file = new URL('../../../examples/seguridad-laboratorio.json', import.meta.url)
+const quiz = JSON.parse(readFileSync(file, 'utf8')) as Form
 
 describe('what is still between brackets, and where', () => {
   test('nothing, in a form that says everything', () => {
@@ -97,7 +102,82 @@ describe('what nobody should write in a form', () => {
   })
 })
 
+describe('what is worth a look before publishing a questionnaire', () => {
+  test('what a person has to correct', () => {
+    expect(doubtsOfScore(quiz)).toEqual([
+      {
+        what: '2 preguntas las corrige una persona',
+        where:
+          '«Alguien se quema con un producto. Cuenta qué harías.» y «Haz una foto de tu mesa al acabar la práctica».',
+        part: 'burn',
+      },
+    ])
+    expect(doubtsOfScore({ ...quiz, quiz: false })).toEqual([])
+    expect(doubtsOfScore(example)).toEqual([])
+  })
+
+  test('that nobody has said which one is right, or that it is worth nothing', () => {
+    let form = remove(remove(quiz, 'burn'), 'photo')
+    form = changeKey(form, 'spill', { right: undefined })
+    form = changeKey(form, 'bins', { right: { glass: 'glass' } })
+    form = changeKey(form, 'sheet', { right: [''] })
+    form = change(form, 'drink', { points: 0 })
+    // In what is put in order there is always a right one, so it says nothing.
+    form = change(form, 'alarm', { points: undefined })
+    expect(doubtsOfScore(form)).toEqual([
+      {
+        what: 'Falta marcar la correcta',
+        where:
+          'Antes de empezar, «Se derrama un ácido en la mesa. ¿Qué haces primero?». Si se queda así, la corrige una persona.',
+        part: 'spill',
+        field: 'right-tell',
+      },
+      {
+        what: 'Falta escribir la correcta',
+        where: expect.stringContaining('¿Cómo se llama el documento'),
+        part: 'sheet',
+        field: 'right',
+      },
+      {
+        what: 'Falta marcar la correcta',
+        where: expect.stringContaining('¿Dónde se tira cada cosa?'),
+        part: 'bins',
+        field: 'right-gloves',
+      },
+      {
+        what: 'Tiene respuesta correcta y no tiene puntos',
+        where: 'Antes de empezar, «¿Puedes beber agua si la mesa está limpia?». No cuenta para la nota.',
+        part: 'drink',
+        field: 'worth',
+      },
+    ])
+  })
+})
+
 describe('what there is to correct, and where', () => {
+  test('a questionnaire without points, or with a right answer that nobody can give', () => {
+    const without = questionsOf(quiz.pages).reduce(
+      (form, { id }) => (id === 'labs' ? form : change(form, id, { points: undefined })),
+      quiz,
+    )
+    expect(toCorrect(without)).toEqual([
+      {
+        what: 'Es un cuestionario y ninguna pregunta tiene puntos',
+        where: 'Pon puntos a alguna, o quita «Es un cuestionario».',
+        part: '/quiz',
+        field: 'property-first',
+      },
+    ])
+    expect(toCorrect(change(quiz, 'acid', { max: 4 }))).toEqual([
+      {
+        what: 'Nadie puede dar su respuesta correcta: está fuera de sus límites',
+        where: expect.stringContaining('mililitros'),
+        part: 'acid',
+        field: 'right',
+      },
+    ])
+  })
+
   test('nothing, in a form that can be published', () => {
     expect(toCorrect(example)).toEqual([])
   })
@@ -273,6 +353,28 @@ describe('what changes for who answers', () => {
 })
 
 const problemOf = (written: string) => (readFile(written) as { problem: string }).problem
+
+describe('what changes in a questionnaire', () => {
+  test('the points and the right answer of a question', () => {
+    const after = changeKey(change(quiz, 'spill', { points: 1.5 }), 'spill', { right: ['water'] })
+    expect(changesOf(quiz, after, 0)).toEqual([
+      {
+        id: 'spill',
+        kind: 'Cambia',
+        name: '«Se derrama un ácido en la mesa. ¿Qué haces primero?»',
+        detail: 'vale 1,5\u00a0puntos; cambia su respuesta correcta, o lo que se dice de ella.',
+      },
+    ])
+    const [change0] = changesOf(quiz, change(quiz, 'drink', { points: 0 }), 0)
+    expect(change0!.detail).toBe('ya no tiene puntos.')
+  })
+
+  test('that it is one, once and not in each question', () => {
+    const plain = { ...quiz, quiz: false }
+    expect(changesOf(plain, quiz, 0)).toMatchObject([{ name: 'Pasa a ser un cuestionario' }])
+    expect(changesOf(quiz, plain, 0)).toMatchObject([{ name: 'Deja de ser un cuestionario' }])
+  })
+})
 
 describe('a form that comes in a file', () => {
   test('is the one that was written', () => {

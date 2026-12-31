@@ -1,5 +1,5 @@
 import type { Draft, ManagedForm, OtherEditor } from '@kforms/api'
-import { findPart, type Form, languageName, languagesOf, progressOf } from '@kforms/core'
+import { findPart, type Form, languageName, languagesOf, progressOf, scoredIn, totalOf } from '@kforms/core'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router'
 import { publishDraft, statusOf } from '../api.ts'
@@ -15,6 +15,7 @@ import { atTime } from '../when.ts'
 import { ChangeList, type SignedChange, signedChanges } from './change-list.tsx'
 import { saveFile } from './definition-file.ts'
 import { type ToCorrect, toCorrect, withFiles } from './mistakes.ts'
+import { doubtsOfScore } from './score.ts'
 import { secretsAskedIn } from './secrets.ts'
 import { toFill } from './to-fill.ts'
 
@@ -36,7 +37,7 @@ export function PublishPage() {
       <title>{`${text.publish} · ${title} · ${institution}`}</title>
       <Publication draft={draft} people={people} />
       <div className="publish__side">
-        <Answering />
+        <Answering form={draft.form} />
         <DefinitionFile draft={draft} />
       </div>
     </main>
@@ -148,6 +149,7 @@ function Publication({ draft, people }: ToPublish) {
       <Problem problem={problem} />
       <StillEditing slug={slug} form={form} people={people} />
       <Secrets slug={slug} form={form} />
+      <OfScore slug={slug} form={form} />
       <ToFill slug={slug} form={form} />
       {changes && <Changes changes={changes} submissions={submissions} />}
       <HalfTranslated slug={slug} form={form} />
@@ -171,22 +173,40 @@ const Problem = ({ problem }: { problem: string | undefined }) => (
 
 const Mistakes = ({ slug, mistakes }: { slug: string; mistakes: ToCorrect[] }) => (
   <div className="block block--short">
-    <ul className="form-list">
-      {mistakes.map(({ what, where, part = '', field = '' }) => (
-        <li key={`${part} ${field} ${what}`} className="form-list__item">
-          <Link
-            className="form-list__link"
-            to={{ pathname: `/manage/${slug}/edit`, hash: part }}
-            state={{ field }}
-          >
-            {what}
-          </Link>
-          <p className="form-list__summary">{where}</p>
-        </li>
-      ))}
-    </ul>
+    <ToCorrectList slug={slug} all={mistakes} />
   </div>
 )
+
+const ToCorrectList = ({ slug, all }: { slug: string; all: ToCorrect[] }) => (
+  <ul className="form-list">
+    {all.map(({ what, where, part = '', field = '' }) => (
+      <li key={`${part} ${field} ${what}`} className="form-list__item">
+        <Link
+          className="form-list__link"
+          to={{ pathname: `/manage/${slug}/edit`, hash: part }}
+          state={{ field }}
+        >
+          {what}
+        </Link>
+        <p className="form-list__summary">{where}</p>
+      </li>
+    ))}
+  </ul>
+)
+
+/** In a questionnaire, what is worth a look. It can be published like that. */
+function OfScore({ slug, form }: { slug: string; form: Form }) {
+  const doubts = doubtsOfScore(form)
+  if (doubts.length === 0) return null
+  return (
+    <section className="block block--short" aria-labelledby="score">
+      <h3 className="block__title" id="score">
+        {text.score.title(doubts.length)}
+      </h3>
+      <ToCorrectList slug={slug} all={doubts} />
+    </section>
+  )
+}
 
 /** Most of the times who writes it has not thought about it. It can be published: a word is not enough to know what it asks for. */
 function Secrets({ slug, form }: { slug: string; form: Form }) {
@@ -302,10 +322,10 @@ const whoOf = ({ needsAccount, isLimited }: Pick<ManagedForm, 'needsAccount' | '
   !needsAccount ? 'anyone' : isLimited ? 'list' : 'account'
 
 /** What is decided in another page, and matters to who is going to publish it. */
-function Answering() {
-  const form = useManagedForm()
-  const { slug, state, needsAccount, isLimited, allowed, isAnonymous, isOnce, isListed, notified } = form
-  const term = state !== 'closed' && termOf(form)
+function Answering({ form }: { form: Form }) {
+  const managed = useManagedForm()
+  const { slug, state, needsAccount, isLimited, allowed, isAnonymous, isOnce, isListed, notified } = managed
+  const term = state !== 'closed' && termOf(managed)
   const who = whoOf({ needsAccount, isLimited })
   const { answering } = text
   return (
@@ -319,6 +339,7 @@ function Answering() {
           <li>{who === 'anyone' ? answering.anyone : answering[who](isAnonymous, isOnce)}</li>
           {who === 'list' && allowed === 0 && <li>{answering.emptyList}</li>}
           {term && <li>{term}</li>}
+          {form.quiz && <li>{answering.quiz(totalOf(scoredIn(form)))}</li>}
           <li>{isListed ? answering.listed : answering.notListed}</li>
         </ul>
         <Link className="button" to={`/manage/${slug}/settings`}>

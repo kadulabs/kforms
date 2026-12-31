@@ -151,10 +151,12 @@ interface Props extends Pick<FieldProps, 'id' | 'value' | 'marks' | 'rows' | 'on
   kind?: RichKind
   label: string
   help?: string | undefined
+  /** What is over it already says it. */
+  hasHiddenLabel?: boolean
 }
 
 /** One of the properties, that is written with its own look. */
-export function RichProperty({ kind = 'line', label, help, ...field }: Props) {
+export function RichProperty({ kind = 'line', label, help, hasHiddenLabel, ...field }: Props) {
   const { id } = field
   const writer = useWriter(id)
   return (
@@ -162,7 +164,7 @@ export function RichProperty({ kind = 'line', label, help, ...field }: Props) {
       <PropertyTop note={writer.note}>
         {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- As the label of any other field: who does not use a mouse is already in it. */}
         <span
-          className="question__label"
+          className={hasHiddenLabel ? 'visually-hidden' : 'question__label'}
           id={`${id}-label`}
           onClick={() => document.getElementById(id)?.focus()}
         >

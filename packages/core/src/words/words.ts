@@ -22,6 +22,8 @@ export interface Words {
   /** «A, B y C», and «A, B o C». */
   and: (names: string[]) => string
   or: (names: string[]) => string
+  /** Any number between two of them, that are also valid. */
+  fromTo: (from: string, to: string) => string
   /** Each one with the two digits that it has in `2027-03-15`. */
   day: (year: string, month: string, day: string) => string
   yes: string

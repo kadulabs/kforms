@@ -1,4 +1,5 @@
 import { Type } from 'typebox'
+import { guide, keyed } from './answer-key.ts'
 import { sum } from './summary.ts'
 import { defineType, type Problem, questionSchema } from './type.ts'
 
@@ -49,6 +50,7 @@ export const file = defineType({
     ),
     maxFiles: Type.Optional(Type.Integer({ minimum: 1, maximum: mostFiles })),
     maxSize: Type.Optional(Type.Integer({ minimum: 1, maximum: largestSize })),
+    ...keyed(guide),
   }),
   kind: 'file',
   start: () => ({ kinds: ['pdf', 'image'] }),
@@ -70,6 +72,7 @@ export const file = defineType({
     files: given.flat().length,
     size: sum(given.flat().map(({ size }) => size)),
   }),
+  scoring: { right: () => [], isByHand: () => true },
 })
 
 type FileQuestion = { kinds?: string[]; maxFiles?: number; maxSize?: number }

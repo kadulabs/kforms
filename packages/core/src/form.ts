@@ -36,6 +36,8 @@ const formWith = <Question extends TSchema>(Question: Question) =>
       numbered: Type.Optional(Type.Boolean()),
       /** Who answers does not see which pages there are, only how many questions. */
       hideSteps: Type.Optional(Type.Boolean()),
+      /** Its questions can have points and right answers. Without it, the ones that they have are only kept. */
+      quiz: Type.Optional(Type.Boolean()),
       look: Type.Optional(FormLook),
       pages: Type.Array(
         Type.Object(

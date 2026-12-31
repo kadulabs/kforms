@@ -3,7 +3,7 @@ import { type ClipboardEvent, type KeyboardEvent, type ReactNode, useLayoutEffec
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { Clash } from './company.tsx'
-import { CheckProperty } from './fields.tsx'
+import { CheckProperty, Missing } from './fields.tsx'
 import { IconButton } from '../pages/icon-button.tsx'
 import { ids } from './ids.ts'
 import { OptionImageProperty } from './image-property.tsx'
@@ -11,6 +11,7 @@ import { RichField, withMarks } from './rich-property.tsx'
 
 const text = messages.edit.properties.question
 const bar = messages.edit.bar
+const quiz = messages.edit.quiz
 
 /** A row, or an option. */
 type Item = Pick<Option, 'id' | 'label' | 'description' | 'format' | 'image'>
@@ -29,6 +30,13 @@ interface ListProps<Each extends Item> {
   newItem: (label?: string) => Each
   fieldOf: (id: string) => string
   help?: string
+  /** What to do with each one, over them. */
+  intro?: string | undefined
+  /** What is still to be done. It goes under them: when it goes away, the one that has been pressed does not move. */
+  missing?: string | undefined
+  /** To say which ones are right, before each one. */
+  right?: Right | undefined
+  className?: string
   /** No more of them can be added. */
   most?: number
   hasDescriptions?: boolean
@@ -45,9 +53,15 @@ interface ListProps<Each extends Item> {
   children?: ReactNode
 }
 
+export interface Right {
+  isRight: (id: string) => boolean
+  onChange: (id: string, isRight: boolean) => void
+}
+
 /** A list of texts. To press Enter in one goes to the next one, and to paste a list adds all of them. */
 export function ListProperty<Each extends Item>(props: ListProps<Each>) {
   const { names, items, newItem, fieldOf, help, most = Infinity, renderBeside, onChange, children } = props
+  const { intro, missing, right, className = '' } = props
   const { hasDescriptions = false, areRich = false, areLong = false, placeFor = () => items.length } = props
   const focusNext = useRef<Each>(undefined)
   useLayoutEffect(() => {
@@ -57,6 +71,7 @@ export function ListProperty<Each extends Item>(props: ListProps<Each>) {
   })
   const isFull = items.length >= most
   const helpId = `${names.id}-help`
+  const introId = `${names.id}-intro`
   const write = (index: number, changes: Changes, field = Object.keys(changes).join(' ')) => {
     const item = items[index]!
     const next = Object.entries({ ...item, ...changes }).filter(([, value]) => value !== undefined)
@@ -96,8 +111,16 @@ export function ListProperty<Each extends Item>(props: ListProps<Each>) {
     return true
   }
   return (
-    <fieldset className="choices" aria-describedby={help && helpId}>
+    <fieldset
+      className="choices"
+      aria-describedby={[intro && introId, help && helpId].filter(Boolean).join(' ') || undefined}
+    >
       <legend className="question__label">{names.title}</legend>
+      {intro && (
+        <p className="prop__help" id={introId}>
+          {intro}
+        </p>
+      )}
       <ol>
         {items.map((item, index) => {
           const name = item.label.trim() || names.one(index + 1)
@@ -119,7 +142,18 @@ export function ListProperty<Each extends Item>(props: ListProps<Each>) {
             },
           }
           return (
-            <li key={item.id} className="choice">
+            <li key={item.id} className={`choice ${right ? 'choice--keyed' : className}`}>
+              {right && (
+                <input
+                  type="checkbox"
+                  id={ids.rightOption(item.id)}
+                  className="choice__right"
+                  aria-label={quiz.isRight(name)}
+                  title={quiz.isRight(name)}
+                  checked={right.isRight(item.id)}
+                  onChange={({ target }) => right.onChange(item.id, target.checked)}
+                />
+              )}
               {areRich ? (
                 <RichField
                   {...common}
@@ -186,6 +220,7 @@ export function ListProperty<Each extends Item>(props: ListProps<Each>) {
           )
         })}
       </ol>
+      {missing && <Missing>{missing}</Missing>}
       <button
         type="button"
         className="choices__add"
@@ -223,11 +258,12 @@ interface OptionsProps {
   /** In a list where an image cannot be seen. */
   areClosed?: boolean
   onChange: (options: Option[], field?: string) => void
+  keyed?: Pick<ListProps<Option>, 'intro' | 'missing' | 'right'> | undefined
 }
 
 /** The options to choose from. */
 export function OptionsProperty(props: OptionsProps) {
-  const { question, options, areSeveral = false, areClosed = false, onChange } = props
+  const { question, options, areSeveral = false, areClosed = false, keyed, onChange } = props
   /** After the others of its kind, and before the ones that are always at the end. */
   const placeFor = (added: Option) =>
     options.findLastIndex((each) => placeAtTheEnd(each) <= placeAtTheEnd(added)) + 1
@@ -241,6 +277,7 @@ export function OptionsProperty(props: OptionsProps) {
       hasDescriptions
       areRich
       placeFor={placeFor}
+      {...keyed}
       {...(!areClosed && {
         renderBeside: ({ id, image }, name, write) => (
           <OptionImageProperty

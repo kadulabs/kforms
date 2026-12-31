@@ -52,6 +52,7 @@ export function TemplateLink({ published }: { published: PublishedDraft }) {
       <div className="sharing__part">
         <NoticeLine notice={notice} />
         <p className="sharing__text">{text.detail}</p>
+        {published.form.quiz && <p className="sharing__text">{text.withKeys}</p>}
         {template ? (
           <>
             {stopped && <p>{stopped.isForGood ? notUsedForGood : notUsed}</p>}

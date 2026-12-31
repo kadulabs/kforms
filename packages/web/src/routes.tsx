@@ -41,7 +41,7 @@ import {
   getWritten,
   statusOf,
 } from './api.ts'
-import { type Form, languagesOf, wordLanguageOf } from '@kforms/core'
+import { type Form, languagesOf, withoutKeys, wordLanguageOf } from '@kforms/core'
 import { moveDraft, placeOf } from './fill/draft.ts'
 import {
   EmbeddedFormPage,
@@ -141,7 +141,7 @@ async function openInvitation({ request }: LoaderFunctionArgs): Promise<Invited>
 
 /** What somebody is writing, as who answers will see it: also what is said of who it is. */
 async function openTrial(slug: string, request: Request): Promise<Trial> {
-  const [{ form }, managed, { person }] = await Promise.all([
+  const [{ form: written }, managed, { person }] = await Promise.all([
     getDraft(slug, request),
     getManagedForm(slug, request),
     getSession(request),
@@ -166,6 +166,7 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
     offersAnother: offersAnother && !(needsAccount && isOnce),
     ...(sendsCopy && notified !== undefined && needsAccount && !isAnonymous && { copyTo: person.email }),
   }
+  const form = withoutKeys(written)
   await prepareLanguage(form, { isTrial: true })
   const respondent = needsAccount && { id: '', ...person, isAnonymous, isOnce }
   const said = { ...(closesAt && { closesAt }), ...(respondent && { respondent }) }
@@ -201,7 +202,11 @@ async function openTemplateTrial(args: LoaderFunctionArgs): Promise<Trial> {
 /** It has no settings: nobody has decided yet who is going to answer it. */
 async function toTry(form: Form, address: string): Promise<Trial> {
   await prepareLanguage(form, { isTrial: true })
-  return { address, form, finish: { isNamed: false, canChange: false, offersAnother: false } }
+  return {
+    address,
+    form: withoutKeys(form),
+    finish: { isNamed: false, canChange: false, offersAnother: false },
+  }
 }
 
 /** If its link has been cancelled, the page says it. */
@@ -308,7 +313,7 @@ async function openPaper({ params, request }: LoaderFunctionArgs): Promise<Opene
   ])
   if (slug !== params.slug) throw replace(`/manage/${slug}/share/paper`)
   if (!published) throw replace(`/manage/${slug}/share`)
-  const { form } = published
+  const form = withoutKeys(published.form)
   const wanted = new URL(request.url).searchParams.get('lang')
   const language = languagesOf(form).find((each) => each === wanted) ?? form.language
   await Promise.all([loadWords, loadPaperWords].map((load) => load(wordLanguageIn(form, language))))

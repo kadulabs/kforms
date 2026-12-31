@@ -1,5 +1,6 @@
 import type { Block, Form } from './form.ts'
 import { questionsOf } from './form.ts'
+import { pointsOf, scoredIn } from './quiz.ts'
 import { typeOf } from './questions/index.ts'
 import type { FormLook } from './look.ts'
 import { type Mistake, needsAlt, reviewMedia } from './questions/type.ts'
@@ -11,6 +12,7 @@ export function reviewForm(form: Form): Mistake[] {
   const mistakes: Mistake[] = [...needsText('title', title), ...reviewLook(look)]
   const isBlank = questionsOf(pages).length === 0
   if (isBlank) mistakes.push({ path: 'pages', code: 'no-questions' })
+  else if (form.quiz && scoredIn(form).length === 0) mistakes.push({ path: 'quiz', code: 'no-points' })
 
   for (const [p, page] of pages.entries()) {
     // With only one page, the title of the form is enough.
@@ -26,6 +28,8 @@ export function reviewForm(form: Form): Mistake[] {
         mistakes.push(...needsText(`${path}.label`, question.label))
         mistakes.push(...inside(path, reviewMedia(question)))
         mistakes.push(...inside(path, typeOf(question).review?.(question) ?? []))
+        if (form.quiz && pointsOf(question) > 0 && typeOf(question).scoring?.isPossible?.(question) === false)
+          mistakes.push({ path: `${path}.answerKey.right`, code: 'right-not-possible' })
       }
     }
   }

@@ -64,6 +64,8 @@ export const ca: Words = {
           : `Apareixen ${labels.length} preguntes més: ${list.format(labels)}`,
     },
     required: 'obligatòria',
+    /** What a question is worth. */
+    points: (points: string, isOne: boolean) => `${points}\u00a0${isOne ? 'punt' : 'punts'}`,
     requiredNoteStart: 'Les preguntes amb',
     requiredNote: 'són obligatòries.',
     chooseOne: 'Tria una opció',

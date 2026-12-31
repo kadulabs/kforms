@@ -62,9 +62,9 @@ const inEnglish = (texts: Translations[string]['texts'], offered = true): Form =
 })
 
 describe('the texts of a form', () => {
-  // What a program reads and not a person, and the texts in the other languages.
+  // What a program reads and not a person, the texts in the other languages, and what who answers never reads.
   const notTexts = new Set(
-    'id type language translations sha256 url link ink size math theme color backdrop cover focus symbol above question answers goTo min max kinds'.split(
+    'id type language translations sha256 url link ink size math theme color backdrop cover focus symbol above question answers goTo min max kinds right guide'.split(
       ' ',
     ),
   )
@@ -160,7 +160,7 @@ describe('a form in another language', () => {
       en: { offered: true, texts: { title: { text: 'Open days' } } },
     })
     expect(asOffered(inEnglish(texts, false))).toEqual(form)
-    expect(asOffered(form)).toBe(form)
+    expect(asOffered(form)).toEqual(form)
   })
 })
 

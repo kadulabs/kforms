@@ -14,6 +14,17 @@ export const ids = {
   translation: (key: string) => `translation-${key}`,
   end: 'end',
   jump: (answer: string) => `jump-${answer}`,
+  points: 'points',
+  /** The points of the question that is chosen, in its properties. */
+  worth: 'worth',
+  pointsOf: (question: string) => `points-${question}`,
+  /** What says which answer is the right one, and what is said to who chooses it. */
+  right: 'right',
+  way: (index: number) => (index === 0 ? 'right' : `right-${index}`),
+  rightOption: (option: string) => `right-${option}`,
+  said: (option: string) => `said-${option}`,
+  explanation: 'explanation',
+  guide: 'guide',
   row: (row: string) => `edited-row-${row}`,
   option: (option: string) => `edited-option-${option}`,
   /** The description of an option, and what is seen in its image. */

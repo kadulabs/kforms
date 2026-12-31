@@ -1,12 +1,13 @@
-import { type Block, findPart, type Page, progressOf } from '@kforms/core'
+import { type Block, findPart, type Page, progressOf, scoredIn, totalOf } from '@kforms/core'
 import { messages } from '../messages.ts'
 import { Icon, type IconName } from '../pages/parts.tsx'
 import { conditionOf, routesOf } from './branches.ts'
 import { ClashIn, PeopleIn } from './company.tsx'
 import { useEditor } from './context.ts'
-import { pageOf, placeOfLanguage, theLanguages, theLook } from './history.ts'
+import { pageOf, placeOfLanguage, theLanguages, theLook, theQuiz } from './history.ts'
 import { ids } from './ids.ts'
 import { ItemBar } from './item-bar.tsx'
+import { missingIn } from './key.ts'
 import { titleOfLanguage, translatedTo } from './language-names.ts'
 import { nameOf, nameOfPage, untitled } from './names.ts'
 
@@ -16,6 +17,7 @@ const text = messages.edit
 const ofForm = [
   { part: undefined, icon: 'form', name: text.formData },
   { part: theLook, icon: 'look', name: text.look.title },
+  { part: theQuiz, icon: 'quiz', name: text.quiz.title },
   { part: theLanguages, icon: 'languages', name: text.languages.title },
 ] as const
 
@@ -42,6 +44,9 @@ export function Outline() {
                   <span className="outline__name">{name}</span>
                   <ClashIn part={part} />
                   <PeopleIn part={part} />
+                  {part === theQuiz && form.quiz && (
+                    <span className="outline__count">{text.quiz.ofPoints(totalOf(scoredIn(form)))}</span>
+                  )}
                 </button>
                 {part === theLanguages && <Languages />}
               </li>
@@ -144,9 +149,10 @@ function Marks({ part }: { part: Page | Block }) {
   const { form } = state
   const inside = 'questions' in part ? part.questions : []
   const problem = [part, ...inside].map(({ id }) => problems.get(id)).find(Boolean)
-  if (problem) return <Mark icon="alert" name={problem.what} />
+  if (problem) return <Mark icon="alert" kind="wrong" name={problem.what} />
   const condition = part.showIf && conditionOf(form, part.showIf)
   const routes = 'blocks' in part && routesOf(form, part)
+  const missing = form.quiz && inside.map(missingIn).find(Boolean)
   const { onlyIf, endDiffers, endGoes } = text.branches
   return (
     <>
@@ -154,12 +160,13 @@ function Marks({ part }: { part: Page | Block }) {
         <Mark icon="when" name={`${onlyIf} ${condition.question} ${condition.verb} ${condition.answers}`} />
       )}
       {routes && <Mark icon="jump" name={routes.decider ? endDiffers : `${endGoes} ${routes.otherwise}`} />}
+      {missing && <Mark icon="alert" kind="todo" name={missing} />}
     </>
   )
 }
 
-const Mark = ({ icon, name }: { icon: IconName; name: string }) => (
-  <span className={`outline__mark${icon === 'alert' ? ' outline__mark--wrong' : ''}`} title={name}>
+const Mark = ({ icon, kind, name }: { icon: IconName; kind?: 'wrong' | 'todo'; name: string }) => (
+  <span className={`outline__mark${kind ? ` outline__mark--${kind}` : ''}`} title={name}>
     <Icon name={icon} />
     <span className="visually-hidden">{name}</span>
   </span>

@@ -79,6 +79,8 @@ export const gl: Words = {
           : `Aparecen ${labels.length} preguntas máis: ${listOf(labels)}`,
     },
     required: 'obrigatoria',
+    /** What a question is worth. */
+    points: (points: string, isOne: boolean) => `${points}\u00a0${isOne ? 'punto' : 'puntos'}`,
     requiredNoteStart: 'As preguntas con',
     requiredNote: 'son obrigatorias.',
     chooseOne: 'Escolle unha opción',

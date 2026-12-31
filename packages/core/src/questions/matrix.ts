@@ -1,5 +1,6 @@
 import { type Static, Type } from 'typebox'
-import { Id, newId } from './id.ts'
+import { keyed, whole } from './answer-key.ts'
+import { Id, idPattern, newId } from './id.ts'
 import { newOption, optionsOf, reviewOptions } from './options.ts'
 import { summarizeRows, withGone } from './summary.ts'
 import { defineType, Label, type Mistake, questionSchema } from './type.ts'
@@ -21,7 +22,12 @@ const usualOptions = [
 
 /** Several sentences, and the same options for each one. */
 export const matrix = defineType({
-  schema: questionSchema('matrix', { rows: Type.Array(Item), options: Type.Array(Item) }),
+  schema: questionSchema('matrix', {
+    rows: Type.Array(Item),
+    options: Type.Array(Item),
+    /** By the identifier of each row, the one of its option. */
+    ...keyed({ right: Type.Optional(Type.Record(Type.String({ pattern: idPattern }), Id)), ...whole }),
+  }),
   start: () => ({ rows: [newRow(), newRow()], options: usualOptions.map(newOption) }),
   review: ({ rows, options }): Mistake[] => [
     ...reviewOptions(rows, 'rows'),
@@ -61,6 +67,16 @@ export const matrix = defineType({
       withGone(options, before.map(optionsOf)),
       given,
     ),
+  scoring: {
+    right({ rows, options, answerKey: { right = {} } = {} }) {
+      const lines = rows.map(({ id, label }) => {
+        const option = chosenIn({ options }, right, id)
+        return option && `${label}: ${option.label}`
+      })
+      // With a row that nobody has thought of, somebody would lose points for nothing.
+      return lines.every((line) => line !== undefined) ? lines : []
+    },
+  },
 })
 
 const chosenIn = ({ options }: { options: Item[] }, answer: Record<string, string>, row: string) =>

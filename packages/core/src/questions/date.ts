@@ -1,5 +1,6 @@
 import { Type } from 'typebox'
 import { formatDay } from '../format.ts'
+import { keyed } from './answer-key.ts'
 import { summarizeDays } from './summary.ts'
 import { defineType, greaterThan, questionSchema } from './type.ts'
 
@@ -7,7 +8,11 @@ import { defineType, greaterThan, questionSchema } from './type.ts'
 const Day = Type.String({ pattern: '^[1-9]\\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$' })
 
 export const date = defineType({
-  schema: questionSchema('date', { min: Type.Optional(Day), max: Type.Optional(Day) }),
+  schema: questionSchema('date', {
+    min: Type.Optional(Day),
+    max: Type.Optional(Day),
+    ...keyed({ right: Type.Optional(Day) }),
+  }),
   kind: 'day',
   review: (question) => greaterThan(question, 'min', 'max'),
   read(value, { min, max }) {
@@ -20,6 +25,11 @@ export const date = defineType({
   },
   lines: (answer, _question, language) => [formatDay(answer, language)],
   summarize: summarizeDays,
+  scoring: {
+    right: ({ answerKey: { right } = {} }, language) => (right ? [formatDay(right, language)] : []),
+    isPossible: ({ min, max, answerKey: { right } = {} }) =>
+      !right || ((!min || right >= min) && (!max || right <= max)),
+  },
 })
 
 function isDay(value: string): boolean {

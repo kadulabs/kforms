@@ -1,4 +1,4 @@
-import { compareForms, type Form, type Question, type QuestionComparison } from '@kforms/core'
+import { compareForms, type Form, pointsOf, type Question, type QuestionComparison } from '@kforms/core'
 import { messages } from '../messages.ts'
 
 const text = messages.publish.changes
@@ -35,7 +35,12 @@ export function changesOf(before: Form, after: Form, submissions: number): Chang
       name: `${nameOf(question)}${hasSome ? '.' : ''}`,
       detail: hasSome ? text.removedDetail : '',
     })),
-    ...different.map((what) => ({ id: what, kind: text.changed, name: text.outside[what], detail: '' })),
+    ...different.map((what) => ({
+      id: what,
+      kind: text.changed,
+      name: what === 'quiz' ? text.quiz(after.quiz ?? false) : text.outside[what],
+      detail: '',
+    })),
   ]
 }
 
@@ -56,6 +61,8 @@ function detailsOf({ before, after, addedOptions, removedOptions, different }: Q
     ...(different.includes('image') ? [text.image] : []),
     ...(different.includes('video') ? [text.video] : []),
     ...(different.includes('rest') ? [text.rest] : []),
+    ...(different.includes('points') ? [text.points(pointsOf(after))] : []),
+    ...(different.includes('key') ? [text.key] : []),
     ...(different.includes('branches') ? [text.branches] : []),
   ]
 }

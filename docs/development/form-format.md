@@ -69,6 +69,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `numbered` | Formulario | Con `true`, quien responde ve el número de cada pregunta delante de su texto. Se puede omitir |
 | `hideSteps` | Formulario | Con `true`, quien responde no ve qué páginas hay, sólo cuántas preguntas. Se puede omitir |
 | `shuffle` | Bloque | Con `true`, cada persona ve sus preguntas en un orden distinto. Se puede omitir |
+| `quiz` | Formulario | Con `true` es un cuestionario: sus preguntas pueden tener puntos y respuestas correctas. Está explicado en [Los cuestionarios](#los-cuestionarios). Se puede omitir |
 | `look` | Formulario | Sus colores, sus imágenes y cómo es su portada. Está explicado en [El aspecto](#el-aspecto). Se puede omitir |
 | `translations` | Formulario | Sus textos en otros idiomas. Está explicado en [Los idiomas](#los-idiomas). Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
@@ -100,6 +101,8 @@ Todas tienen estas propiedades:
 | `message` | Lo que se dice cuando la respuesta se pasa de un límite, en lugar del texto habitual |
 | `showIf` | Lo que hay que responder antes para que aparezca. Está explicado en [Lo que ve cada persona](#lo-que-ve-cada-persona). Se puede omitir |
 | `fixed` | Con `true`, se queda en su sitio aunque su bloque tenga `shuffle` |
+| `points` | En un cuestionario, los puntos que vale. No la tienen `email`, `rating` ni `nps`. Se puede omitir |
+| `answerKey` | En un cuestionario, cuál es la respuesta correcta y qué se dice de ella. Está explicado en [Los cuestionarios](#los-cuestionarios). Se puede omitir |
 
 Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
 
@@ -377,6 +380,7 @@ El sitio de un texto es el identificador de lo que lo tiene y el nombre de la pr
 | `who.lowLabel`, `who.highLabel` | Los extremos de una valoración o una recomendación |
 | `who.options.nobody.label`, `who.options.nobody.description` | Los de una opción |
 | `who.rows.food.label` | El de una fila |
+| `who.answerKey.explanation`, `who.answerKey.messages.nobody` | En un cuestionario, la explicación y lo que se dice a quien elige una opción |
 | `who.image.alt`, `who.video.title`, `who.video.transcript` | Los de la imagen y el vídeo de una pregunta o de un bloque |
 
 Todo esto se escribe en el editor, en [Idiomas](../guide/editor.md#traducirlo-a-otros-idiomas). También se puede traducir el fichero de la definición con otro programa y crear con él el formulario.
@@ -413,6 +417,59 @@ Con `goTo` se va a otra página, siempre posterior. También puede ser `"#end"`,
 
 Lo que no aparece no se comprueba, aunque tenga `required`, y no se guarda. Un bloque o una página que se queda sin ninguna de sus preguntas tampoco aparece.
 
+## Los cuestionarios
+
+Con `quiz` a `true`, el formulario es un cuestionario. Cada pregunta puede decir en `points` cuántos puntos vale y en `answerKey` cuál es la respuesta correcta:
+
+```json
+{
+  "id": "spill",
+  "type": "choice",
+  "label": "Se derrama un ácido en la mesa. ¿Qué haces primero?",
+  "options": [
+    { "id": "warn", "label": "Avisar a quien tengas cerca" },
+    { "id": "paper", "label": "Recogerlo con papel" }
+  ],
+  "points": 1,
+  "answerKey": {
+    "right": ["warn"],
+    "messages": { "paper": "Algunos ácidos reaccionan con el papel." },
+    "explanation": "Primero las personas y después la mesa."
+  }
+}
+```
+
+**`answerKey` no se envía nunca a quien responde.** Sólo la reciben quienes pueden ver el formulario en «Mis formularios», y va en el fichero que se descarga y en las plantillas.
+
+`points` va de 0 a 1000, y se redondea a dos decimales. Una pregunta sin puntos, o con 0, no cuenta para la nota. Hace falta que alguna tenga. Si se quita `quiz`, los puntos y las respuestas correctas se guardan, pero no se usan.
+
+Lo que puede tener `answerKey` depende del tipo, y todo se puede omitir:
+
+| Tipo | Propiedades de `answerKey` | Cuál es la correcta |
+|---|---|---|
+| `choice` | `right`, `messages`, `explanation` | Los identificadores de las correctas. Si hay varias, vale cualquiera |
+| `choices` | `right`, `whole`, `messages`, `explanation` | Los identificadores de todas las correctas |
+| `yes-no` | `right`, `messages`, `explanation` | `["yes"]` o `["no"]` |
+| `text` | `right`, `inside`, `guide`, `explanation` | Las formas de escribirla: `["ficha de seguridad", "FDS"]`. Con `multiline` no se usan, porque un texto largo lo corrige una persona |
+| `number` | `right`, `margin`, `explanation` | El número. Con `margin` vale también lo que se aparte eso, hacia arriba o hacia abajo |
+| `date` | `right`, `explanation` | El día, como `"2027-03-15"` |
+| `matrix` | `right`, `whole`, `explanation` | Por cada fila, su opción: `{ "glass": "bin" }`. Hacen falta todas las filas |
+| `ranking` | `whole`, `explanation` | El orden en el que están escritas las opciones. Quien responde las recibe en otro |
+| `file` | `guide`, `explanation` | Ninguna: los ficheros los corrige una persona |
+
+| Propiedad de `answerKey` | Qué es |
+|---|---|
+| `right` | Cuál es la correcta. Sin ella, la corrige una persona |
+| `margin` | Lo que un número se puede apartar del correcto |
+| `inside` | Con `true`, basta con que una de las formas esté dentro de lo que se escribe |
+| `whole` | Con `true`, todos los puntos o ninguno. Sin ella, cada parte acertada tiene los suyos. En `choices`, cada opción que sobra quita lo que da una correcta, sin bajar de 0 |
+| `messages` | Lo que se dice a quien elige cada opción, por su identificador. En `yes-no` son `yes` y `no` |
+| `explanation` | Por qué es ésa la correcta |
+| `format` | Cómo se ve `explanation`, como en [El formato de los textos](#el-formato-de-los-textos) |
+| `guide` | Qué mirar para corregirla. Sólo lo lee quien corrige |
+
+En una pregunta de ordenar, los identificadores sí llegan a quien responde: que no digan el orden, como `first` y `second`.
+
 ## Un enlace con respuestas
 
 La dirección de un formulario puede llevar respuestas, y quien la abre se las encuentra puestas. Van detrás de `#`, con los identificadores de las preguntas:
@@ -444,7 +501,7 @@ https://forms.example.org/material-audiovisual#role=teacher&items=camera&items=o
 1. **Que sea un formulario.** Una propiedad mal escrita, un tipo que no existe o un identificador repetido son errores, y se dice dónde está
    cada uno: `pages[0].blocks[0].questions[1].requiered: esa propiedad no existe.` Hace falta al menos una página.
 2. **Que se pueda responder.** Se comprueba aparte, porque un borrador puede estar a medias: que haya preguntas, que tengan texto y opciones, y
-   que sus límites no se contradigan. También que cada `showIf` dependa de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
+   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar. También que cada `showIf` dependa de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
    páginas pueda llegar alguien. Sin eso no se puede publicar.
 3. **Cada respuesta**, con el mismo código en el navegador y en el servidor. Se guarda sin espacios alrededor. Lo que está en blanco no se
    guarda.

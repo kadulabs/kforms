@@ -20,6 +20,8 @@ const ofPart: Record<string, string> = {
   'image.alt': ids.imageText,
   'video.title': ids.videoTitle,
   'video.transcript': 'video-transcript',
+  'answerKey.explanation': ids.explanation,
+  'answerKey.guide': ids.guide,
 }
 const ofForm: Record<string, string> = { title: ids.firstProperty, description: 'description' }
 
@@ -34,6 +36,8 @@ export function fieldOf(place: string): FieldPlace {
   const part = partOfPlace(place)
   if (!part) return { part, field: ofForm[place] ?? `form-${place}` }
   const name = place.slice(part.length + 1)
+  const [, said] = /^answerKey\.messages\.(.+)$/.exec(name) ?? []
+  if (said) return { part, field: ids.said(said) }
   const [, list, item, what] = /^(options|rows)\.([^.]+)\.(.+)$/.exec(name) ?? []
   if (!item) return { part, field: ofPart[name] ?? name }
   if (list === 'rows') return { part, field: ids.row(item) }
@@ -49,6 +53,7 @@ export function hasField(form: Form, place: string): boolean {
   const { part } = findPart(form, partOfPlace(place) ?? '') ?? {}
   if (!part || !('type' in part) || place.includes('/')) return true
   if (place.endsWith('.message')) return hasLimits(part)
+  if (place.startsWith(`${part.id}.answerKey.`)) return Boolean(form.quiz)
   const isOptionImage = place.includes('.options.') && place.endsWith('.image.alt')
   return !(isOptionImage && 'dropdown' in part && part.dropdown)
 }
