@@ -4,17 +4,19 @@ import { filesOf } from '../received.ts'
 import type { Download } from './index.ts'
 import type { Entry } from './zip.ts'
 
-/** Each file, in the folder of its submission, and with the question that asked for it in its name. */
+/** Each file, in the folder of its submission, and with the question that asked for it in its name. They can be only the ones of a question. */
 export async function listAttached(
   database: Database,
   formId: string,
   { table, submissions, localTime }: Omit<Download, 'slug'>,
+  only?: string,
 ): Promise<Entry[]> {
   const crcs = await crcsOf(database, formId)
   return submissions.flatMap((submission) => {
     const used = new Set<string>()
     const date = localTime(submission.changedAt ?? submission.submittedAt)
-    return filesOf(table, submission).flatMap(({ label, file: { id, name, size } }) => {
+    const files = filesOf(table, submission).filter(({ question }) => !only || question === only)
+    return files.flatMap(({ label, file: { id, name, size } }) => {
       const crc = crcs.get(id)
       // Its submission has been changed since the table was read.
       if (crc === undefined) return []

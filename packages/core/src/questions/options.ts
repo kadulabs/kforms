@@ -50,6 +50,7 @@ export function choiceLine({ option: id, text }: Choice, options: Option[]): str
   return text === undefined ? label : `${label}: ${text}`
 }
 
+export const optionsOf = <Item>({ options }: { options: Item[] }): Item[] => options
 export const toOutcome = ({ id, label }: Option): Outcome => ({ id, label })
 
 /** `list` is the property that has them. */

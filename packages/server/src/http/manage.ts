@@ -183,15 +183,10 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     },
   )
 
-  const asDownload = {
-    config: { access: 'viewer' },
-    schema: {
-      params,
-      querystring: Type.Interface([SubmissionQuery], {
-        timeZone: Type.Optional(Type.String({ description: 'Such as `Europe/Madrid`' })),
-      }),
-    },
-  } as const
+  const DownloadQuery = Type.Interface([SubmissionQuery], {
+    timeZone: Type.Optional(Type.String({ description: 'Such as `Europe/Madrid`' })),
+  })
+  const asDownload = { config: { access: 'viewer' }, schema: { params, querystring: DownloadQuery } } as const
   const download = async (request: FastifyRequest): Promise<Omit<Download, 'slug'> | undefined> => {
     const query = request.query as SubmissionQuery & { timeZone?: string }
     const localTime = timeIn(query.timeZone)
@@ -211,16 +206,24 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
         .send(write({ slug, ...asked }))
     })
 
-  app.get('/api/manage/forms/:slug/submissions.zip', asDownload, async (request, reply) => {
-    const asked = await download(request)
-    if (!asked) return reply.code(400).send({ error: 'invalid_request' } satisfies ApiError)
-    const { size, content } = writeZip(await listAttached(database, formOf(request), asked))
-    return reply
-      .type('application/zip')
-      .header('content-length', size)
-      .header('content-disposition', `attachment; filename="${request.params.slug}-ficheros.zip"`)
-      .send(Readable.from(content()))
+  const FileQuery = Type.Interface([DownloadQuery], {
+    question: Type.Optional(Type.String({ description: 'Only the files of this one' })),
   })
+  app.get(
+    '/api/manage/forms/:slug/submissions.zip',
+    { config: { access: 'viewer' }, schema: { params, querystring: FileQuery } },
+    async (request, reply) => {
+      const asked = await download(request)
+      if (!asked) return reply.code(400).send({ error: 'invalid_request' } satisfies ApiError)
+      const { question } = request.query
+      const { size, content } = writeZip(await listAttached(database, formOf(request), asked, question))
+      return reply
+        .type('application/zip')
+        .header('content-length', size)
+        .header('content-disposition', `attachment; filename="${request.params.slug}-ficheros.zip"`)
+        .send(Readable.from(content()))
+    },
+  )
 
   const membersOf = async (formId: string): Promise<MemberList> => ({
     members: (await listMembers(database, formId)).map(({ name, isNotified, ...member }): Member => ({

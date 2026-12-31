@@ -1,6 +1,7 @@
 import { Type } from 'typebox'
 import { jumps } from './branches.ts'
-import { choiceLine, newOption, Option, readChoice, reviewOptions, toOutcome } from './options.ts'
+import { choiceLine, newOption, Option, optionsOf, readChoice, reviewOptions, toOutcome } from './options.ts'
+import { summarizeOptions, withGone } from './summary.ts'
 import { defineType, questionSchema } from './type.ts'
 
 export const choice = defineType({
@@ -17,4 +18,10 @@ export const choice = defineType({
   read: (value, { options }) => readChoice(value, options),
   lines: (answer, { options }) => [choiceLine(answer, options)],
   outcomes: { all: ({ options }) => options.map(toOutcome), of: ({ option }) => [option] },
+  summarize: (given, { options }, before) =>
+    summarizeOptions(
+      withGone(options, before.map(optionsOf)),
+      given.map(({ option }) => [option]),
+    ),
+  written: ({ text }) => text,
 })

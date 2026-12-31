@@ -56,6 +56,34 @@ const answersOf = (index: number) => {
   }
 }
 
+const agreed = ['strongly-disagree', 'disagree', 'neither', 'agree', 'strongly-agree']
+const toImprove = [
+  ['equipment', 'groups', 'hours', 'guides'],
+  ['groups', 'equipment', 'hours', 'guides'],
+  ['hours', 'equipment', 'guides', 'groups'],
+]
+const changes = [
+  'Que el guion llegue unos días antes, para poder leerlo con calma.',
+  'Nada, han estado muy bien.',
+  'Más tiempo para recoger: siempre salimos corriendo a la siguiente clase.',
+  'Una práctica menos y más despacio.',
+  'Que haya balanzas para todos los grupos.',
+  'Me gustaría repetir la de valoraciones.',
+]
+/** Of the survey of the labs. The ones of each question do not go at the same pace as the ones of the others. */
+const opinionOf = (index: number) => ({
+  clear: pick([4, 5, 3, 4, 5, 2, 4], index),
+  hard: pick([4, 5, 6, 3, 5, 4, 7, 5, 2], index),
+  opinions: {
+    guide: pick(agreed, [3, 4, 2, 3, 1, 4, 3][index % 7]!),
+    material: pick(agreed, [0, 1, 1, 2, 3, 0][index % 6]!),
+    time: pick(agreed, [1, 2, 3, 0, 2][index % 5]!),
+    doubts: pick(agreed, [4, 4, 3, 4, 2, 3, 4, 4][index % 8]!),
+  },
+  first: pick(toImprove, (index * 5) % 7),
+  ...(index % 2 && { change: pick(changes, (index - 1) / 2) }),
+})
+
 async function send(slug: string, answers: object, seconds = 240) {
   const response = await fetch(`${baseURL}/api/forms/${slug}/submissions`, {
     method: 'POST',
@@ -69,6 +97,8 @@ async function send(slug: string, answers: object, seconds = 240) {
 async function prepare(page: Page) {
   for (const index of names.keys())
     await send('material-audiovisual', answersOf(index), 150 + ((index * 53) % 240))
+  for (let index = 0; index < 32; index++)
+    await send('practicas-laboratorio', opinionOf(index), 95 + index * 3)
   for (const option of ['never', 'one-two', 'three-five', 'one-two'])
     await send('encuesta-comedor', { 'how-often': { option } })
   await createForm(page, newForm('Reserva de aulas para exámenes'))
@@ -126,6 +156,9 @@ async function ofWhoManages(page: Page) {
   await page.locator('tbody a').first().click()
   await page.getByText('Imprimir').waitFor()
   await take(page, 'submission', 640)
+  await page.goto('/manage/practicas-laboratorio/results')
+  await page.getByText('Quien da la práctica resuelve las dudas').waitFor()
+  await take(page, 'summary', 682)
 
   await page.goto('/manage/material-audiovisual/members')
   await page.getByLabel('Añadir a alguien por su correo').fill('marcos@example.org')
@@ -370,7 +403,8 @@ async function ofOwnSubmissions(page: Page) {
   await database.query(
     `update submissions set person_id = users.id, submitted_at = now() - place * interval '2 days 3 hours 41 minutes'
     from users, (select id as which, row_number() over (partition by form_id order by id) as nth,
-      row_number() over (order by form_id, id) as place from submissions) places
+      row_number() over (order by form_id, id) as place
+      from submissions where form_id <> (select id from forms where slug = 'practicas-laboratorio')) places
     where submissions.id = which and nth <= 2 and email = 'marcos@example.org'`,
   )
   await database.query(

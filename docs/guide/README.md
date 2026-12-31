@@ -23,7 +23,7 @@ hace menos van primero.
 
 | Qué quieres hacer | Qué pulsar |
 |---|---|
-| Leer lo que ha llegado | **Ver respuestas**, o cualquier parte de la fila |
+| Leer lo que ha llegado, de una en una o [en un resumen](summary.md) | **Ver respuestas**, o cualquier parte de la fila |
 | Ver el formulario como quien lo rellena | **Abrir**. Sólo está si recibe respuestas |
 | Cambiarlo, si es tuyo | **Editar** |
 | Hacer uno nuevo | **Crear formulario**. Sólo aparece si tu cuenta tiene permiso |
@@ -40,4 +40,4 @@ En **Estado** pone cómo está cada uno:
 Si falta uno que esperabas, pídele a quien lo creó que lo comparta contigo, y dile el correo con el que entras.
 
 Sigue con [crear y editar un formulario](editor.md), con [que aparezca sólo lo que toca](branching.md) a cada persona, con [probarlo y
-publicarlo](publishing.md), con [sus ajustes](settings.md) o con [las respuestas](submissions.md).
+publicarlo](publishing.md), con [sus ajustes](settings.md), con [las respuestas](submissions.md) o con [su resumen](summary.md).

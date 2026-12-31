@@ -17,6 +17,7 @@ import { imageRoutes } from './images.ts'
 import { installationRoutes } from './installation.ts'
 import { manageRoutes } from './manage.ts'
 import { ownRoutes } from './own.ts'
+import { resultRoutes } from './results.ts'
 import { sessionRoutes } from './session.ts'
 
 export interface AppOptions {
@@ -150,6 +151,7 @@ export function buildApp({
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
   app.register(ownRoutes, { database, limits, sendsEmail })
   app.register(manageRoutes, { database, sendsEmail })
+  app.register(resultRoutes, { database })
   app.register(editingRoutes, { database, attachments })
   app.register(fileRoutes, { database, attachments, limit: limits.files })
   app.register(imageRoutes, { database, limit: limits.files })

@@ -1,0 +1,108 @@
+# summary Specification
+
+## Purpose
+
+Qué dicen juntas todas las respuestas de un formulario, pregunta por pregunta.
+
+## Requirements
+
+### Requirement: Un resumen sin preparar nada
+
+Todo formulario con respuestas debe (MUST) tener un resumen de todas ellas, pregunta por pregunta y en el orden del formulario. Lo deben (MUST) poder ver las mismas personas que ven las
+respuestas, y nadie más.
+
+#### Scenario: Recién publicado
+
+- **GIVEN** un formulario que ha recibido su primera respuesta
+- **WHEN** quien lo creó pulsa «Resumen»
+- **THEN** ve todas sus preguntas, con lo que se ha respondido a cada una
+
+#### Scenario: Nadie ha respondido a una pregunta
+
+- **WHEN** una pregunta no tiene ninguna respuesta
+- **THEN** sale en su sitio y lo dice
+
+#### Scenario: Alguien que no puede ver las respuestas
+
+- **WHEN** abre la dirección del resumen
+- **THEN** no ve nada de él, como tampoco ve la tabla
+
+### Requirement: Cada tipo de pregunta, a su manera
+
+El resumen debe (MUST) decir, de las opciones, cuántas personas han elegido cada una; de una valoración, su media y cuántas hay de cada nivel; de una recomendación, su índice; al ordenar, el puesto
+medio de cada opción; de una escala por filas, cómo se reparte cada fila; de los números y las fechas, los extremos y cómo se reparten; de los textos, los últimos; y de los ficheros, cuántos hay
+y cuánto ocupan. Los porcentajes se deben (MUST) calcular sobre quienes han respondido a esa pregunta.
+
+#### Scenario: Una pregunta que no era obligatoria
+
+- **GIVEN** diez respuestas, y sólo cuatro a la pregunta «¿Vas a venir?», tres de ellas «Sí»
+- **WHEN** alguien mira el resumen
+- **THEN** «Sí» tiene un 75 %, y pone que hay cuatro respuestas
+
+#### Scenario: Un índice de recomendación
+
+- **GIVEN** seis personas que ponen un 9 o un 10, dos que ponen un 7 y dos que ponen un 3
+- **WHEN** alguien mira el resumen
+- **THEN** el índice es +40
+
+#### Scenario: Muchos números distintos
+
+- **GIVEN** un número que va de 0 a 4200
+- **WHEN** alguien mira el resumen
+- **THEN** están juntos en tramos redondos, y no hay más de catorce columnas
+
+### Requirement: Un formulario que ha cambiado
+
+Las respuestas de todas las versiones se deben (MUST) contar juntas si la pregunta se responde igual. Si ya no está, o se responde de otra forma, no se deben (MUST NOT) mezclar, y tampoco se deben
+(MUST NOT) perder.
+
+#### Scenario: Se corrige el texto de una pregunta
+
+- **WHEN** se publica otra versión con ese cambio
+- **THEN** lo respondido antes y después se cuenta junto, con el texto de ahora
+
+#### Scenario: Se quita una opción
+
+- **GIVEN** una opción que han elegido once personas
+- **WHEN** se quita del formulario
+- **THEN** sigue en el resumen, y pone que ya no está
+
+#### Scenario: Una valoración pasa de 5 a 10 niveles
+
+- **WHEN** alguien mira el resumen
+- **THEN** la de 10 está en su sitio, y la de 5 al final, cada una con su media
+
+### Requirement: Leer todos los textos de una pregunta
+
+Se debe (MUST) poder leer todo lo que se ha escrito en una pregunta, con los más recientes primero, y abrir la respuesta en la que está cada texto.
+
+#### Scenario: Más de los que caben
+
+- **GIVEN** una pregunta con 65 textos
+- **WHEN** alguien pulsa «Ver las 65»
+- **THEN** los lee por páginas, y desde cada uno abre su respuesta entera
+
+### Requirement: Un gráfico no depende de verlo
+
+Todos los números de un gráfico deben (MUST) estar escritos, y se deben (MUST) poder leer como una tabla con un lector de pantalla. Lo que distingue un color de otro debe (MUST) verse también sin
+colores y con cualquiera que haya elegido la universidad. Se debe (MUST) poder imprimir.
+
+#### Scenario: Con un lector de pantalla
+
+- **WHEN** alguien llega a un gráfico de barras
+- **THEN** oye una tabla con cada opción, cuántas personas la han elegido y su porcentaje
+
+#### Scenario: En una impresora en blanco y negro
+
+- **WHEN** alguien imprime una escala por filas de cinco opciones
+- **THEN** cada parte de la barra se distingue de la de al lado
+
+### Requirement: Cuánto se suele tardar
+
+El resumen debe (MUST) decir lo que tarda la persona que está en medio de todas, si se sabe de más de una.
+
+#### Scenario: Alguien termina al día siguiente
+
+- **GIVEN** tres personas que tardan cinco minutos, seis minutos y un día
+- **WHEN** alguien mira el resumen
+- **THEN** pone que suelen tardar seis minutos

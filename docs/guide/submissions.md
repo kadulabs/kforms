@@ -9,6 +9,8 @@ aparecido](branching.md).
 Si el formulario [pide la cuenta](settings.md#quién-puede-responder), las primeras columnas son **Enviado por** y **Correo de la cuenta**. En las
 respuestas anónimas esos huecos están vacíos y, si lo son todas, no hay columnas.
 
+Para ver de un vistazo qué dicen todas juntas, con gráficos, pulsa **Resumen**. Se explica en [su página](summary.md).
+
 ## Buscar una respuesta
 
 Escribe en **Buscar en las respuestas**. Se busca en todo lo que se ha respondido, en el número que recibió la persona al enviarla y,

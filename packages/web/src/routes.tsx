@@ -10,11 +10,13 @@ import {
   getManagedForm,
   getManagedForms,
   getMembers,
+  getResults,
   getSession,
   getOwnSubmission,
   getOwnSubmissions,
   getSubmission,
   getSubmissions,
+  getWritten,
   statusOf,
 } from './api.ts'
 import { moveDraft, placeOf } from './fill/draft.ts'
@@ -132,6 +134,16 @@ async function openToChange({ params, request }: LoaderFunctionArgs) {
   }
 }
 
+/** Nobody has written its address: if it does not exist, it is from another time. */
+async function openWritten({ params, request }: LoaderFunctionArgs) {
+  try {
+    return await getWritten(params.slug!, params.question!, request)
+  } catch (error) {
+    if (statusOf(error) !== 404) throw error
+    throw replace(`/manage/${params.slug}/results`)
+  }
+}
+
 export const routes: RouteObject[] = [
   {
     id: 'installation',
@@ -199,6 +211,16 @@ export const routes: RouteObject[] = [
                                 loader: ({ params, request }) =>
                                   getSubmission(params.slug!, params.number!, request),
                                 lazy: { Component: page('SubmissionPage') },
+                              },
+                              {
+                                path: 'results',
+                                loader: ({ params, request }) => getResults(params.slug!, request),
+                                lazy: { Component: page('ResultsPage') },
+                              },
+                              {
+                                path: 'results/:question',
+                                loader: openWritten,
+                                lazy: { Component: page('WrittenPage') },
                               },
                               { path: 'preview', lazy: { Component: page('PreviewPage') } },
                               {

@@ -66,11 +66,7 @@ export async function readTable(database: Database, formId: string): Promise<Tab
     [formId],
   )
   // Later, so that no submission has a version that is not here.
-  const versions = await database.query<{ number: number; form: Form }>(
-    'select number, definition as form from form_versions where form_id = $1 order by number desc',
-    [formId],
-  )
-  const forms = new Map(versions.rows.map(({ number, form }) => [number, form]))
+  const forms = await readVersions(database, formId)
   const columns = columnsOfAll([...forms.values()])
   const questions = new Map([...forms].map(([version, { pages }]) => [version, questionsOf(pages)]))
   const submissions = rows.map(({ person, language, ...row }) => {
@@ -95,6 +91,15 @@ export async function readTable(database: Database, formId: string): Promise<Tab
   }
 }
 
+/** The definition of each version, from the last one to the first one. */
+export async function readVersions(database: Database, formId: string): Promise<Map<number, Form>> {
+  const { rows } = await database.query<{ number: number; form: Form }>(
+    'select number, definition as form from form_versions where form_id = $1 order by number desc',
+    [formId],
+  )
+  return new Map(rows.map(({ number, form }) => [number, form]))
+}
+
 /** First the questions of the last version, as they are there. Then the ones that are no longer in it. */
 function columnsOfAll(forms: Form[]): Column[] {
   const columns = new Map<string, Column>()
@@ -111,12 +116,12 @@ function columnsOfAll(forms: Form[]): Column[] {
 export const filesOf = (
   { versions, columns }: Table,
   { version, answers }: Received,
-): { label: string; file: SentFile }[] =>
+): { question: string; label: string; file: SentFile }[] =>
   questionsOf(versions.get(version)!.pages)
     .filter(({ id, type }) => type === 'file' && answers[id])
     .flatMap(({ id }) => {
       const { label } = columns.find((column) => column.id === id)!
-      return (answers[id] as SentFile[]).map((file) => ({ label, file }))
+      return (answers[id] as SentFile[]).map((file) => ({ question: id, label, file }))
     })
 
 /** The submissions that have all the words, in any place. */

@@ -21,6 +21,7 @@ export const text = defineType({
     return { answer }
   },
   lines: (answer) => [answer],
+  written: (answer) => answer,
 })
 
 /** As people count: an emoji or an accent is one, and not two. The counter of the browser uses it too. */

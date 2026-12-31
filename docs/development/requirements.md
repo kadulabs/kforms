@@ -106,6 +106,10 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-GES-03 | Buscar, y ordenar por cualquier columna | Imprescindible |
 | RF-GES-08 | Descargar las respuestas en hoja de cálculo, CSV o JSON | Imprescindible |
 | RF-GES-09 | La descarga incluye cuándo se empezó y cuándo se envió cada respuesta, quién la envió (si no es anónima) y el idioma | Base |
+| RF-PAN-01 | Todo formulario tiene un resumen de sus respuestas sin configurar nada, a partir de sus preguntas | Base |
+| RF-PAN-02 | Cada tipo de pregunta se resume a su manera: media de las valoraciones, índice de recomendación, posición media al ordenar, una barra por fila en las escalas y la lista de respuestas en los textos | Base |
+| RF-PAN-04 | Cuánto se suele tardar en responder | Base |
+| RF-PAN-11 | Imprimir el resumen o guardarlo en PDF | Base |
 | RF-AVI-05 | Elegir en cada formulario si se avisa por correo de cada respuesta, y a quién | Imprescindible |
 | RF-POR-04 | Una página con los formularios que una persona ha creado o puede ver, para editarlos, abrirlos o ver sus respuestas | Imprescindible |
 

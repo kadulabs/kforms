@@ -47,4 +47,5 @@ export const email = defineType({
     return answer ? { answer } : { problem: { code: 'not-an-email' } }
   },
   lines: (answer) => [answer],
+  written: (answer) => answer,
 })

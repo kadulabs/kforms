@@ -375,8 +375,8 @@ describe('to read them', () => {
   })
 
   test('all of them in a `.zip`, each one in the folder of its submission', async () => {
-    const zipOf = async (search = '') => {
-      const url = `/api/manage/forms/aid/submissions.zip?search=${search}&timeZone=Europe/Madrid`
+    const zipOf = async (search = '', question = '') => {
+      const url = `/api/manage/forms/aid/submissions.zip?search=${search}&timeZone=Europe/Madrid&question=${question}`
       const { headers, body, status } = await ask(url, { account: ines })
       expect(status).toBe(200)
       expect(headers['content-length']).toBe(`${body.length}`)
@@ -404,6 +404,7 @@ describe('to read them', () => {
         [`${number}/Lo demás - ¿qué 1.txt`, large],
       ]),
     )
+    expect(await zipOf('', 'other')).toEqual([[`${number}/Lo demás - ¿qué 1.txt`, large]])
     const address = '/api/manage/forms/aid/submissions.zip'
     expect(await ask(address, { account: marcos })).toEqual(refused(403, 'not_shared'))
     expect(await ask(address)).toEqual(refused(401, 'not_signed_in'))

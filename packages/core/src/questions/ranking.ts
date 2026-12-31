@@ -1,7 +1,8 @@
 import { Type } from 'typebox'
 import { formatOf, OptionMark } from './format.ts'
 import { Id } from './id.ts'
-import { newOption, reviewOptions } from './options.ts'
+import { newOption, optionsOf, reviewOptions } from './options.ts'
+import { summarizeOrder, withGone } from './summary.ts'
 import { defineType, Label, questionSchema } from './type.ts'
 
 const Ranked = Type.Object(
@@ -32,4 +33,5 @@ export const ranking = defineType({
   },
   lines: (answer, { options }) =>
     answer.map((id, index) => `${index + 1}. ${options.find((option) => option.id === id)?.label ?? id}`),
+  summarize: (given, { options }, before) => summarizeOrder(withGone(options, before.map(optionsOf)), given),
 })
