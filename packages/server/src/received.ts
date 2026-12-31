@@ -95,7 +95,8 @@ function inOrder(found: Received[], columns: Column[], { by, isDescending }: Ord
   const index = columns.findIndex(({ id }) => id === by)
   // An old address can ask for something that does not exist: then, the usual order.
   if (index === -1 && by !== byNumber) return by === byDate && !isDescending ? found.toReversed() : found
-  const isText = index === -1 || columns[index]!.kind === 'text'
+  // The number of a submission is a code, and not an amount: `2678-3N8Q` goes before `5J8R-GK3R`.
+  const isText = index !== -1 && columns[index]!.kind === 'text'
   const keyOf = ({ number, texts, answers }: Received) =>
     (index === -1 ? number : isText ? texts[index] : (answers[by] as string | number | undefined)) ?? ''
   return found
