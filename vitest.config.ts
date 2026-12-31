@@ -10,11 +10,13 @@ export default defineConfig({
           globalSetup: ['packages/server/test/start-services.ts'],
         },
       },
-      // It builds the image and installs it. It needs Docker, and takes about a minute.
+      // It builds the image and installs it. It needs Docker, and takes about four minutes.
       {
         test: {
           name: 'install',
           include: ['tests/install/*.test.ts'],
+          // One after another: a browser drops what it is asking for when Docker adds or removes a network.
+          fileParallelism: false,
           testTimeout: 120_000,
           hookTimeout: 300_000,
           // Each test starts from what the previous one has left.
