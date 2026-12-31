@@ -1,0 +1,19 @@
+import { cleanText } from './text.ts'
+import { defineType, questionSchema } from './type.ts'
+
+/**
+ * What browsers accept in a field of this kind, and with a dot after the @: without it, it is always a mistake.
+ * https://html.spec.whatwg.org/multipage/input.html#valid-e-mail-address
+ */
+const pattern =
+  /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/i
+
+export const email = defineType({
+  schema: questionSchema('email', {}),
+  read(value) {
+    if (typeof value !== 'string') return { problem: { code: 'wrong-kind' } }
+    const answer = cleanText(value)
+    if (answer === '') return undefined
+    return answer.length <= 254 && pattern.test(answer) ? { answer } : { problem: { code: 'not-an-email' } }
+  },
+})

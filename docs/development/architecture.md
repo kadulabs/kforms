@@ -18,7 +18,7 @@ tiene que hacer está en los [requisitos](requirements.md), y por qué se eligi�
 | Documentación | [Zensical](https://zensical.org) | En uso |
 | Espacio de trabajo y compilación | pnpm workspaces, Vite | En uso |
 | Bibliotecas del navegador | React Router (modo *data*), TanStack Query, TanStack Table, React Aria Components | Propuesto |
-| Esquemas de la API | TypeBox | En uso |
+| Esquemas de los formularios y de la API | TypeBox | En uso |
 | Acceso a la base de datos | Kysely, con las migraciones escritas en SQL | Propuesto |
 | Inicio de sesión | `openid-client` | Propuesto |
 | Pruebas | Vitest, y Playwright con axe | En uso |
@@ -62,7 +62,8 @@ kforms       El guion que lo instala y lo opera
 
 **Quién puede usar a quién.** Lo comprueba una prueba.
 
-1. `core` no depende de nada: ni Fastify, ni React, ni el navegador, ni la red, ni la base de datos.
+1. `core` no depende de nada de lo que lo rodea: ni Fastify, ni React, ni el navegador, ni la red, ni la base de datos. Sólo usa TypeBox, con
+   la que describe los formularios.
 2. `api` sólo depende de `core`.
 3. `server` y `web` dependen de `core` y de `api`, y nunca uno del otro.
 4. Dentro de `server`, sólo `http/` importa Fastify. Las rutas llaman a los casos de uso, y estos, a la base de datos.
@@ -76,7 +77,8 @@ Node.js no comprueba los tipos, así que `tsc --noEmit` forma parte de las compr
 
 ## La definición de un formulario
 
-Un formulario es un documento JSON, y no un conjunto de tablas: las páginas contienen bloques, y los bloques, preguntas.
+Un formulario es un documento JSON, y no un conjunto de tablas: las páginas contienen bloques, y los bloques, preguntas. Cómo se escribe está
+en [su formato](form-format.md).
 
 - **Versión del formato.** Cada definición lleva `schemaVersion`. Las antiguas se convierten al leerlas, y las publicadas nunca se
   reescriben.
@@ -88,8 +90,8 @@ Un formulario es un documento JSON, y no un conjunto de tablas: las páginas con
 - **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
   ellas se hacen deshacer, rehacer y el guardado automático.
 
-**Los tipos de pregunta** son el primer punto de ampliación. Un tipo es un módulo en `core` (propiedades, comprobaciones, valor vacío y
-texto para las descargas) y otro en `web` (tarjeta del editor, campo y vista de sólo lectura), los dos en un registro. Los tipos que trae
+**Los tipos de pregunta** son el primer punto de ampliación. Un tipo es un módulo en `core` (propiedades, comprobaciones y texto para las
+descargas) y otro en `web` (tarjeta del editor, campo y vista de sólo lectura), los dos en un registro. Los tipos que trae
 Kadu Forms usan ese mismo registro.
 
 ## Los datos

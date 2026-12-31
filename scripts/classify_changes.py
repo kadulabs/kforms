@@ -8,8 +8,12 @@ import sys
 from pathlib import PurePosixPath
 
 
+# A test reads its example, so a change here has to run the tests.
+TESTED = "docs/development/form-format.md"
+
+
 def is_documentation(path: str) -> bool:
-    return (
+    return path != TESTED and (
         path.startswith(("docs/", "openspec/"))
         or path == "LICENSE"
         or PurePosixPath(path).suffix == ".md"

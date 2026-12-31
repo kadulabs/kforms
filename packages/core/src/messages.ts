@@ -1,0 +1,86 @@
+import type { AnswerProblem } from './answers.ts'
+import { schemaVersion } from './form.ts'
+import { type Question, questionTypes } from './questions/index.ts'
+import type { Mistake, MistakeCode } from './questions/type.ts'
+
+// All the text of this package that people read.
+
+const numbers = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 6 })
+const amount = (limit: Limit, one: string, several: string) =>
+  `${numbers.format(Number(limit))} ${Number(limit) === 1 ? one : several}`
+const number = (limit: Limit) => numbers.format(Number(limit))
+const day = (limit: Limit) => `${limit}`.split('-').toReversed().join('/')
+
+type Limit = number | string
+/** The ones of a limit, which is what the message of a question explains. */
+const limits: Partial<Record<AnswerProblem['code'], (limit: Limit) => string>> = {
+  'too-short': (limit) => `Escribe al menos ${amount(limit, 'carácter', 'caracteres')}.`,
+  'too-long': (limit) => `El máximo es de ${amount(limit, 'carácter', 'caracteres')}.`,
+  'too-many-decimals': (limit) =>
+    Number(limit) === 0
+      ? 'Escribe un número sin decimales.'
+      : `Escribe como mucho ${amount(limit, 'decimal', 'decimales')}.`,
+  'too-small': (limit) => `El mínimo es ${number(limit)}.`,
+  'too-big': (limit) => `El máximo es ${number(limit)}.`,
+  'too-early': (limit) => `La primera fecha posible es el ${day(limit)}.`,
+  'too-late': (limit) => `La última fecha posible es el ${day(limit)}.`,
+  'too-few': (limit) => `Elige al menos ${number(limit)}.`,
+  'too-many': (limit) => `Elige como mucho ${number(limit)}.`,
+}
+const others: Partial<Record<AnswerProblem['code'], string>> = {
+  missing: 'Falta responder esta pregunta.',
+  'not-a-number': 'Escribe un número.',
+  'not-a-date': 'Esa fecha no existe.',
+  'not-an-email': 'Escribe un correo completo, como nombre@example.org.',
+  'not-an-option': 'Elige una de las opciones.',
+  'missing-text': 'Escribe cuál.',
+}
+
+/** What is said to the person who answers. */
+export function problemText({ code, limit }: AnswerProblem, question?: Question): string {
+  const limitText = limits[code]
+  if (limitText && limit !== undefined) return question?.message || limitText(limit)
+  // The browser never sends the rest: it is another program.
+  return others[code] ?? 'Esta respuesta no vale para esta pregunta.'
+}
+
+const values: Record<string, string> = {
+  string: 'un texto',
+  boolean: 'true o false',
+  integer: 'un número entero',
+  number: 'un número',
+  array: 'una lista',
+  object: 'un objeto',
+  id: 'minúsculas, números y guiones, como «pick-up-day»',
+  language: 'un código de idioma, como es o es-MX',
+  schemaVersion: `${schemaVersion}`,
+  min: 'una fecha, como 2027-03-15',
+  max: 'una fecha, como 2027-03-15',
+}
+
+const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> = {
+  'newer-version': (detail) =>
+    `Está escrito con la versión ${detail} del formato, y esta instalación llega hasta la ${schemaVersion}. Hace falta una versión más nueva de Kadu Forms.`,
+  'missing-property': () => 'falta.',
+  'unknown-property': () => 'esa propiedad no existe.',
+  'wrong-value': (detail) => `tiene que ser ${values[detail] ?? 'otra cosa'}.`,
+  'below-minimum': (detail) => `el mínimo es ${detail}.`,
+  'above-maximum': (detail) => `el máximo es ${detail}.`,
+  'longer-than': (detail) => `el máximo es de ${detail} caracteres.`,
+  'unknown-type': () =>
+    `ese tipo de pregunta no existe. Los que hay son: ${Object.keys(questionTypes).join(', ')}.`,
+  'repeated-id': (detail, other) => `«${detail}» ya está en ${other}.`,
+  'no-text': () => 'falta el texto.',
+  'no-questions': () => 'hace falta al menos una pregunta.',
+  'empty-page': () => 'la página está vacía.',
+  'no-options': () => 'hace falta al menos una.',
+  'repeated-label': () => 'dice lo mismo que otra opción.',
+  'greater-than': (detail) => `es mayor que ${detail}.`,
+  'more-than-options': () => 'es mayor que el número de opciones.',
+}
+
+/** What is said to the person who writes the form. */
+export function mistakeText({ path, code, detail = '', other }: Mistake): string {
+  const text = mistakes[code](detail, other)
+  return code === 'newer-version' || path === '' ? text : `${path}: ${text}`
+}

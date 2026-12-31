@@ -16,6 +16,7 @@ test('the imports of a file are found, however they are written', () => {
 test.each([
   ['packages/core/src/form.ts', 'node:fs'],
   ['packages/core/src/form.ts', 'react'],
+  ['packages/core/src/form.ts', 'typebox/compile'],
   ['packages/core/src/form.ts', '@kforms/api'],
   ['packages/api/src/form.ts', 'fastify'],
   ['packages/web/src/main.tsx', '@kforms/server'],
@@ -30,6 +31,7 @@ test.each([
 
 test.each([
   ['packages/core/src/form.ts', './question.ts'],
+  ['packages/core/src/form.ts', 'typebox'],
   ['packages/api/src/form.ts', '@kforms/core'],
   ['packages/web/src/main.tsx', 'react'],
   ['packages/server/src/http/app.ts', 'fastify'],

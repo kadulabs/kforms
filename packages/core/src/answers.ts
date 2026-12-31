@@ -1,0 +1,52 @@
+import { type Form, type Page, questionsOf } from './form.ts'
+import { type Answer, type Question, typeOf } from './questions/index.ts'
+import type { Problem, ProblemCode } from './questions/type.ts'
+
+/** By the identifier of its question. The ones without an answer are not here. */
+export type Answers = Record<string, Answer>
+
+export interface AnswerProblem extends Omit<Problem, 'code'> {
+  /** Nothing if the question is not in the form: its name comes from outside, and it is not repeated. */
+  question?: string
+  code: ProblemCode | 'unknown-question'
+}
+
+export interface Checked {
+  answers: Answers
+  problems: AnswerProblem[]
+}
+
+/** The answer as it is kept, or what is wrong. Nothing, if it is blank and that is allowed. */
+export function checkAnswer(question: Question, value: unknown): { answer?: Answer; problem?: Problem } {
+  const reading = value === undefined || value === null ? undefined : typeOf(question).read(value, question)
+  return reading ?? (question.required ? { problem: { code: 'missing' } } : {})
+}
+
+/** What the browser checks before going to the next page. */
+export const checkPage = (page: Page, values: Record<string, unknown>): Checked =>
+  check(questionsOf([page]), values)
+
+/** The whole form. The browser and the server use this one, and only what it returns is kept. */
+export function checkAnswers(form: Form, values: Record<string, unknown>): Checked {
+  const questions = questionsOf(form.pages)
+  const known = new Set(questions.map(({ id }) => id))
+  const { answers, problems } = check(questions, values)
+  return {
+    answers,
+    problems: Object.keys(values).every((id) => known.has(id))
+      ? problems
+      : [...problems, { code: 'unknown-question' }],
+  }
+}
+
+function check(questions: Question[], values: Record<string, unknown>): Checked {
+  const answers: [string, Answer][] = []
+  const problems: AnswerProblem[] = []
+  for (const question of questions) {
+    // An object has more names than the ones that somebody wrote, such as `constructor`.
+    const result = checkAnswer(question, Object.hasOwn(values, question.id) ? values[question.id] : undefined)
+    if (result.problem) problems.push({ question: question.id, ...result.problem })
+    else if (result.answer !== undefined) answers.push([question.id, result.answer])
+  }
+  return { answers: Object.fromEntries(answers), problems }
+}

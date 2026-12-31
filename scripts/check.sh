@@ -16,8 +16,15 @@ workflows() {
 }
 
 secrets() {
-  in_docker ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
-    git --redact --no-banner /repo
+  local history output
+  # In another working tree (`git worktree`), the history is out of this directory.
+  history=$(git rev-parse --path-format=absolute --git-common-dir)
+  output=$(docker run --rm --volume "$PWD:/repo:ro" --volume "$history:$history:ro" \
+    ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+    git --redact --no-banner --no-color /repo 2>&1) || { echo "$output"; return 1; }
+  echo "$output"
+  # When it cannot read the history it says that there are no leaks.
+  grep --quiet ' [1-9][0-9]* commits scanned' <<< "$output" || { echo "No commit has been scanned." >&2; return 1; }
 }
 
 markdown() { npx --yes markdownlint-cli2@0.25.0 "**/*.md"; }

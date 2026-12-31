@@ -1,0 +1,56 @@
+import { type Static, type TSchema, Type } from 'typebox'
+import { type Question, questionTypes } from './questions/index.ts'
+import { Id, Label, LongText } from './questions/type.ts'
+
+/** The version of the format. When it changes, what is written with the previous ones is converted when it is read. */
+export const schemaVersion = 1
+
+const strict = { additionalProperties: false }
+
+const formWith = <Question extends TSchema>(Question: Question) =>
+  Type.Object(
+    {
+      schemaVersion: Type.Literal(schemaVersion),
+      /** The language of its texts, such as `es` or `es-MX`. */
+      language: Type.String({ pattern: '^[a-z]{2,3}(-[A-Z]{2})?$' }),
+      title: Label,
+      description: Type.Optional(LongText),
+      pages: Type.Array(
+        Type.Object(
+          {
+            id: Id,
+            title: Label,
+            description: Type.Optional(LongText),
+            blocks: Type.Array(
+              Type.Object(
+                {
+                  id: Id,
+                  title: Type.Optional(Label),
+                  description: Type.Optional(LongText),
+                  questions: Type.Array(Question),
+                },
+                strict,
+              ),
+            ),
+          },
+          strict,
+        ),
+      ),
+    },
+    strict,
+  )
+
+/** The form, without looking inside the questions: each one is checked with its type, to say what is wrong. */
+export const Outline = formWith(Type.Unknown())
+
+/** The whole form, for the routes of the API. */
+export const Form = formWith(Type.Union(Object.values(questionTypes).map(({ schema }) => schema)))
+
+type OutlinePage = Static<typeof Outline>['pages'][number]
+export type Block = Omit<OutlinePage['blocks'][number], 'questions'> & { questions: Question[] }
+export type Page = Omit<OutlinePage, 'blocks'> & { blocks: Block[] }
+export type Form = Omit<Static<typeof Outline>, 'pages'> & { pages: Page[] }
+
+/** All the questions, in the order in which they are seen. */
+export const questionsOf = (pages: Page[]): Question[] =>
+  pages.flatMap(({ blocks }) => blocks.flatMap(({ questions }) => questions))

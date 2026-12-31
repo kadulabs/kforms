@@ -1,0 +1,13 @@
+import { Type } from 'typebox'
+import { Option, readChoice, reviewOptions } from './options.ts'
+import { defineType, questionSchema } from './type.ts'
+
+export const choice = defineType({
+  schema: questionSchema('choice', {
+    options: Type.Array(Option),
+    /** Closed until somebody opens it, for long lists. If not, all the options are seen. */
+    dropdown: Type.Optional(Type.Boolean()),
+  }),
+  review: ({ options }) => reviewOptions(options),
+  read: (value, { options }) => readChoice(value, options),
+})

@@ -1,0 +1,227 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, test } from 'vitest'
+import {
+  type Form,
+  type Question,
+  checkAnswer,
+  checkAnswers,
+  checkPage,
+  problemText,
+  questionsOf,
+  questionTypes,
+} from '../src/index.ts'
+
+const form = JSON.parse(readFileSync(new URL('equipment-loan.json', import.meta.url), 'utf8')) as Form
+const complete = {
+  name: 'Inés Robledo',
+  email: 'ines@example.org',
+  people: 25,
+  items: [{ option: 'camera' }, { option: 'other', text: 'Un trípode' }],
+  'off-campus': false,
+  day: '2027-03-15',
+}
+
+const base = { id: 'q', label: 'Pregunta' }
+const text: Question = { ...base, type: 'text' }
+const long: Question = { ...base, type: 'text', multiline: true }
+const number: Question = { ...base, type: 'number' }
+const date: Question = { ...base, type: 'date' }
+const email: Question = { ...base, type: 'email' }
+const options = [
+  { id: 'a', label: 'A' },
+  { id: 'b', label: 'B' },
+  { id: 'c', label: 'Otro', asksWhich: true },
+]
+const choice: Question = { ...base, type: 'choice', options }
+const choices: Question = { ...base, type: 'choices', options }
+const yesNo: Question = { ...base, type: 'yes-no' }
+
+const limited = (question: Question, limits: object) => ({ ...question, ...limits }) as Question
+
+describe('what is kept', () => {
+  test.each<[string, Question, unknown, unknown]>([
+    ['a text without the spaces around', text, '  Muestra de cortos  ', 'Muestra de cortos'],
+    ['a short text in one line', text, 'uno\r\n  dos', 'uno dos'],
+    ['a long text with its lines', long, 'uno\r\n\r\ndos\n', 'uno\n\ndos'],
+    ['an accent, always written in the same way', text, 'Mari\u0301a', 'María'],
+    ['a text without what a database refuses', text, 'a\u0000b\ud800c', 'ab\ufffdc'],
+    ['a number', number, -3, -3],
+    ['minus zero, that JSON does not have', number, -0, 0],
+    ['decimals, if it has them', limited(number, { decimals: 2 }), 0.29, 0.29],
+    ['a date', date, '2028-02-29', '2028-02-29'],
+    ['an email', email, ' ana.lopez+forms@mail.example.org ', 'ana.lopez+forms@mail.example.org'],
+    ['an option', choice, { option: 'a' }, { option: 'a' }],
+    ['another one, with its text', choice, { option: 'c', text: ' rojo ' }, { option: 'c', text: 'rojo' }],
+    [
+      'several options, in the order of the question and only once',
+      choices,
+      [{ option: 'b' }, { option: 'a' }, { option: 'b' }],
+      [{ option: 'a' }, { option: 'b' }],
+    ],
+    ['a no', yesNo, false, false],
+    ['the same, with something that is not seen in the middle', text, 'Mari\u0000\u0301a', 'María'],
+  ])('%s', (_, question, value, answer) => {
+    expect(checkAnswer(question, value)).toEqual({ answer })
+    // The server checks what the browser has already checked.
+    expect(checkAnswer(question, answer)).toEqual({ answer })
+  })
+})
+
+describe('what is refused', () => {
+  test.each<[string, Question, unknown, string]>([
+    ['a short text', limited(text, { minLength: 3 }), 'ab', 'Escribe al menos 3 caracteres.'],
+    ['a long text', limited(text, { maxLength: 3 }), 'abcd', 'El máximo es de 3 caracteres.'],
+    ['a text that nobody has limited', long, 'a'.repeat(10_001), 'El máximo es de 10.000 caracteres.'],
+    ['a number with letters', number, '25 o 30', 'Escribe un número.'],
+    ['a number that is not one', number, Number.NaN, 'Escribe un número.'],
+    ['a small number', limited(number, { min: 1 }), 0, 'El mínimo es 1.'],
+    ['a big number', limited(number, { max: 200 }), 250, 'El máximo es 200.'],
+    ['decimals', number, 2.5, 'Escribe un número sin decimales.'],
+    ['many decimals', limited(number, { decimals: 1 }), 2.55, 'Escribe como mucho 1 decimal.'],
+    ['a date that does not exist', date, '2027-02-30', 'Esa fecha no existe.'],
+    ['a date of a year with two digits', date, '0027-03-15', 'Esa fecha no existe.'],
+    ['a date with hours', date, '2027-03-15T10:00', 'Esa fecha no existe.'],
+    [
+      'an early date',
+      limited(date, { min: '2027-03-15' }),
+      '2027-03-14',
+      'La primera fecha posible es el 15/03/2027.',
+    ],
+    [
+      'a late date',
+      limited(date, { max: '2027-03-15' }),
+      '2027-03-16',
+      'La última fecha posible es el 15/03/2027.',
+    ],
+    ['an email without @', email, 'ana.example.org', 'Escribe un correo completo, como nombre@example.org.'],
+    [
+      'an email without the end',
+      email,
+      'ana@example',
+      'Escribe un correo completo, como nombre@example.org.',
+    ],
+    ['an option that is not there', choice, { option: 'z' }, 'Elige una de las opciones.'],
+    ['one that every object has', choice, { option: 'constructor' }, 'Elige una de las opciones.'],
+    ['another one, without its text', choice, { option: 'c', text: ' ' }, 'Escribe cuál.'],
+    ['the same, among several', choices, [{ option: 'a' }, { option: 'c' }], 'Escribe cuál.'],
+    ['few options', limited(choices, { minChoices: 2 }), [{ option: 'a' }], 'Elige al menos 2.'],
+    [
+      'many options',
+      limited(choices, { maxChoices: 1 }),
+      [{ option: 'a' }, { option: 'b' }],
+      'Elige como mucho 1.',
+    ],
+  ])('%s', (_, question, value, message) => {
+    const result = checkAnswer(question, value)
+    expect(result.answer).toBeUndefined()
+    expect(problemText(result.problem!, question)).toBe(message)
+  })
+
+  test('an answer of another kind, in every type', () => {
+    const questions = [text, long, number, date, email, choice, choices, yesNo]
+    expect(new Set(questions.map(({ type }) => type))).toEqual(new Set(Object.keys(questionTypes)))
+    for (const question of questions)
+      for (const value of [{}, { option: 3 }, [3], [null], () => 0, Symbol('x')])
+        expect(checkAnswer(question, value), question.type).toHaveProperty('problem')
+  })
+
+  test('the text of an option that does not ask for it', () => {
+    expect(checkAnswer(choice, { option: 'a', text: 'más' })).toHaveProperty('problem')
+  })
+})
+
+describe('without an answer', () => {
+  test.each<[Question, unknown]>([
+    [text, '  \n '],
+    [number, undefined],
+    [number, ''],
+    [date, ''],
+    [email, null],
+    [choice, null],
+    [choices, []],
+    [yesNo, undefined],
+  ])('%j with %j: it is only a problem if it is required', (question, value) => {
+    expect(checkAnswer(question, value)).toEqual({})
+    const required = { ...question, required: true }
+    const result = checkAnswer(required, value)
+    expect(result).toEqual({ problem: { code: 'missing' } })
+  })
+
+  test('the limits only count when there is an answer', () => {
+    expect(checkAnswer(limited(choices, { minChoices: 2 }), [])).toEqual({})
+  })
+})
+
+describe('the message of a question', () => {
+  const question: Question = { ...base, type: 'number', required: true, max: 200, message: 'Escríbenos.' }
+
+  test('it is said when a limit is passed, and not in the other cases', () => {
+    expect(problemText({ code: 'too-big', limit: 200 }, question)).toBe('Escríbenos.')
+    expect(problemText({ code: 'missing' }, question)).toBe('Falta responder esta pregunta.')
+    expect(problemText({ code: 'not-a-number' }, question)).toBe('Escribe un número.')
+  })
+})
+
+describe('the whole form', () => {
+  test('complete, there are no problems', () => {
+    expect(checkAnswers(form, complete)).toEqual({ answers: complete, problems: [] })
+  })
+
+  test('the problems are in the order of the questions, and what is right is kept', () => {
+    const { answers, problems } = checkAnswers(form, { ...complete, people: 250, name: '' })
+    expect(problems).toEqual([
+      { question: 'name', code: 'missing' },
+      { question: 'people', code: 'too-big', limit: 200 },
+    ])
+    expect(answers).toEqual({
+      email: complete.email,
+      items: complete.items,
+      'off-campus': false,
+      day: complete.day,
+    })
+  })
+
+  test('a page is checked without the others', () => {
+    expect(checkPage(form.pages[0]!, { email: 'ines@example.org' }).problems).toEqual([
+      { question: 'name', code: 'missing' },
+    ])
+  })
+
+  test('a question that is not in the form is refused, and its name is not repeated', () => {
+    const { answers, problems } = checkAnswers(form, { ...complete, 'Inés Robledo': 'x', constructor: 'x' })
+    expect(problems).toEqual([{ code: 'unknown-question' }])
+    expect(answers).toEqual(complete)
+  })
+
+  test('a question called like something that every object has is not answered', () => {
+    const tricky = structuredClone(form)
+    tricky.pages[0]!.blocks[0]!.questions[0]!.id = 'constructor'
+    expect(checkPage(tricky.pages[0]!, { email: 'ines@example.org' }).problems).toEqual([
+      { question: 'constructor', code: 'missing' },
+    ])
+  })
+
+  test('no problem repeats what the person has written', () => {
+    const secret = 'zz-secret-zz'
+    const { problems } = checkAnswers(form, {
+      name: `${secret}${'a'.repeat(200)}`,
+      email: secret,
+      people: secret,
+      summary: secret.repeat(100),
+      items: [{ option: secret }],
+      'off-campus': secret,
+      day: secret,
+      desk: { option: secret, text: secret },
+    })
+    expect(problems).toHaveLength(8)
+    expect(JSON.stringify(problems)).not.toContain(secret)
+    const questions = questionsOf(form.pages)
+    for (const problem of problems)
+      expect(
+        problemText(
+          problem,
+          questions.find(({ id }) => id === problem.question)!,
+        ),
+      ).not.toContain(secret)
+  })
+})

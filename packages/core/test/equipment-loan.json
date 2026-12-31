@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Préstamo de material audiovisual",
+  "description": "Para estudiantes y personal que necesiten cámaras, sonido o proyección en una actividad.",
+  "pages": [
+    {
+      "id": "you",
+      "title": "Tus datos",
+      "blocks": [
+        {
+          "id": "contact",
+          "title": "Quién lo pide",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "required": true,
+              "minLength": 3,
+              "maxLength": 120
+            },
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Correo",
+              "help": "Te avisaremos aquí.",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loan",
+      "title": "El préstamo",
+      "blocks": [
+        {
+          "id": "activity",
+          "title": "La actividad",
+          "questions": [
+            {
+              "id": "people",
+              "type": "number",
+              "label": "¿Cuántas personas participan?",
+              "help": "Entre 1 y 200, contando a quienes organizan.",
+              "required": true,
+              "min": 1,
+              "max": 200
+            },
+            {
+              "id": "summary",
+              "type": "text",
+              "label": "¿En qué consiste?",
+              "multiline": true,
+              "maxLength": 500
+            }
+          ]
+        },
+        {
+          "id": "equipment",
+          "title": "El material",
+          "questions": [
+            {
+              "id": "items",
+              "type": "choices",
+              "label": "¿Qué necesitas?",
+              "required": true,
+              "maxChoices": 3,
+              "options": [
+                { "id": "camera", "label": "Cámara de vídeo", "description": "Con trípode y batería" },
+                { "id": "microphone", "label": "Micrófono inalámbrico" },
+                { "id": "projector", "label": "Proyector portátil" },
+                { "id": "other", "label": "Otro", "description": "Dinos cuál", "asksWhich": true }
+              ]
+            },
+            { "id": "off-campus", "type": "yes-no", "label": "¿Saldrá del campus?", "required": true }
+          ]
+        },
+        {
+          "id": "pick-up",
+          "title": "La recogida",
+          "description": "En el mostrador de cada biblioteca, de lunes a viernes.",
+          "questions": [
+            {
+              "id": "day",
+              "type": "date",
+              "label": "Día de recogida",
+              "required": true,
+              "min": "2027-01-11",
+              "max": "2027-07-16"
+            },
+            {
+              "id": "desk",
+              "type": "choice",
+              "label": "Mostrador",
+              "dropdown": true,
+              "options": [
+                { "id": "central", "label": "Biblioteca central" },
+                { "id": "north", "label": "Biblioteca del campus norte" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
