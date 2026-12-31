@@ -1,5 +1,6 @@
 import { type Block, findPart, type Question, questionsOf, withNumber } from '@kforms/core'
 import { Picture } from '../fill/picture.tsx'
+import { LongText } from '../fill/rich-text.tsx'
 import { VideoFigure } from '../fill/video.tsx'
 import { QuestionField } from '../fill/question.tsx'
 import { messages } from '../messages.ts'
@@ -36,7 +37,9 @@ export function Canvas() {
           </p>
         </div>
         <When part={page} />
-        {page.description && <p className="page__description">{page.description}</p>}
+        {page.description && (
+          <LongText className="page__description" text={page.description} marks={page.format?.description} />
+        )}
         <Pick id={page.id} name={`${text.page}: ${nameOfPage(page)}`} />
       </div>
       {page.blocks.map((block) => (
@@ -68,7 +71,7 @@ function Pick({ id, name }: { id: string; name: string }) {
 
 function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
   const { problems, addQuestion } = useEditor()
-  const { id, title, description, image, video, shuffle, questions } = block
+  const { id, title, description, format, image, video, shuffle, questions } = block
   const name = nameOf({ kind: 'block', part: block })
   const last = questions.length - 1
   return (
@@ -87,7 +90,9 @@ function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
           </p>
         )}
         <When part={block} />
-        {description && <p className="block__description">{description}</p>}
+        {description && (
+          <LongText className="block__description" text={description} marks={format?.description} />
+        )}
         {image && <Picture image={image} />}
         {video && <VideoFigure video={video} isSample />}
         <Pick id={id} name={`${text.block}: ${name}`} />
@@ -156,11 +161,11 @@ function QuestionPart({ question, isLast }: { question: Question; isLast: boolea
 /** What has no text yet says it, to have something to look at. */
 const withNames = (question: Question): Question => ({
   ...question,
-  label: question.label.trim() || text.untitled.question,
+  label: question.label.trim() ? question.label : text.untitled.question,
   ...('options' in question && {
     options: question.options.map((option) => ({
       ...option,
-      label: option.label.trim() || text.untitled.option,
+      label: option.label.trim() ? option.label : text.untitled.option,
     })),
   }),
   ...('rows' in question && {

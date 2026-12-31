@@ -72,6 +72,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
 | `image` | Bloque, pregunta y opción | Una imagen. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
 | `video` | Bloque y pregunta | Un vídeo. Está explicado en [Los vídeos](#los-vídeos). Se puede omitir |
+| `format` | Todos, y las opciones | Cómo se ven sus textos. Está explicado en [El formato de los textos](#el-formato-de-los-textos). Se puede omitir |
 | `showIf` | Página, bloque y pregunta | Lo que hay que responder antes para que aparezca. Se puede omitir |
 | `goTo` | Página | La página a la que se va al acabar esta, en lugar de la siguiente. Se puede omitir |
 | `id` | Páginas, bloques, preguntas y opciones | Su identificador |
@@ -90,6 +91,7 @@ Todas tienen estas propiedades:
 | `type` | El tipo, de los de la tabla siguiente |
 | `label` | La pregunta |
 | `help` | Una explicación que se ve antes de responder. Se puede omitir |
+| `format` | Cómo se ven `label` y `help`. Está explicado en [El formato de los textos](#el-formato-de-los-textos). Se puede omitir |
 | `image` | Una imagen, que se ve antes de responder. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
 | `video` | Un vídeo, que está en otra web. Está explicado en [Los vídeos](#los-vídeos). Se puede omitir |
 | `required` | Con `true`, hay que responderla |
@@ -144,6 +146,42 @@ En `file`, `kinds` dice de qué tipo pueden ser los ficheros. Sin ella vale cual
 
 `maxFiles` es cuántos ficheros se admiten: 1 si no se dice, y hasta 10. `maxSize` es lo que puede ocupar cada uno, en megabytes: 10 si no se dice, y hasta 100. Cada instalación
 puede tener un máximo más bajo. La respuesta lleva el identificador de cada fichero, que ya está en el servidor, su nombre y su tamaño en bytes.
+
+## El formato de los textos
+
+Un texto sólo tiene lo que dice. Cómo se ve va aparte, en `format`: para cada texto, una lista de marcas que dicen desde qué carácter hasta cuál.
+
+```json
+{
+  "description": "Ten a mano, en PDF:\n- La carta del centro.\n- Tu expediente.\nLee antes las bases.",
+  "format": {
+    "description": [
+      { "from": 12, "to": 18, "bold": true },
+      { "from": 70, "to": 79, "link": "https://example.org/bases" }
+    ]
+  }
+}
+```
+
+| Dónde | Qué textos pueden llevarlo |
+|---|---|
+| Formulario, página y bloque | `description` |
+| Pregunta | `label` y `help` |
+| Opción de `choice`, `choices` y `ranking` | `label` y `description` |
+
+| Propiedad de una marca | Qué es |
+|---|---|
+| `from`, `to` | El primer carácter, contando desde cero, y el siguiente al último. Se cuentan como en JavaScript: casi todos los emojis valen por dos |
+| `bold`, `italic`, `underline` | Con `true`, negrita, cursiva o subrayado |
+| `ink` | El color: `gray`, `red`, `orange`, `green`, `blue` o `purple`. Es un nombre porque cambia con el fondo, para que siempre se lea |
+| `size` | `small` o `large`. En una opción no se admite |
+| `link` | A dónde lleva: una dirección que empieza por `https://`, `http://` o `mailto:`. En una opción no se admite |
+
+Las marcas no se pisan: si dos lo hacen, vale la que empieza antes. Lo que quede fuera del texto no cuenta.
+
+**Las listas están en el texto.** En `description` de un formulario, una página o un bloque, y en `help`, las líneas que empiezan por `-` y un espacio salen con puntos, y las que empiezan por `1.` y un espacio, con números.
+
+**Una dirección completa** se puede pulsar aunque no tenga marca.
 
 ## Las imágenes
 

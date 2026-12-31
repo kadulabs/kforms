@@ -1,0 +1,91 @@
+import { type Mark, paragraphsOf, type Run, runsOf } from '@kforms/core'
+import { Fragment, type ReactNode } from 'react'
+import { Icon } from '../pages/parts.tsx'
+
+interface Props {
+  text: string
+  marks?: Mark[] | undefined
+}
+
+/** A text of one line, as its marks say. */
+export const RichText = ({ text, marks }: Props) => <Runs runs={runsOf(text, marks)} />
+
+/** A long one, that can have lists. */
+export const LongText = ({ text, marks, className, id }: Props & { className: string; id?: string }) => (
+  <div className={`long-text ${className}`} id={id}>
+    {withKeys(paragraphsOf(text, marks), ({ kind, first, lines }) => {
+      const Line = kind === 'text' ? 'span' : 'li'
+      const content = withKeys(lines, (runs) => (
+        <Line>
+          <Runs runs={runs} />
+        </Line>
+      ))
+      return kind === 'text' ? (
+        <p>{content}</p>
+      ) : kind === 'dots' ? (
+        <ul>{content}</ul>
+      ) : (
+        <ol start={first}>{content}</ol>
+      )
+    })}
+  </div>
+)
+
+/** All of it is painted again at once, so its place is enough to say which one it is. */
+const withKeys = <Each,>(list: Each[], render: (each: Each) => ReactNode) =>
+  // oxlint-disable-next-line react/no-array-index-key -- None of them keeps anything.
+  list.map((each, index) => <Fragment key={index}>{render(each)}</Fragment>)
+
+/** A link can have parts that look different, and it is still only one. */
+const Runs = ({ runs }: { runs: Run[] }) => withKeys(byLink(runs), linked)
+
+function byLink(runs: Run[]): Run[][] {
+  const groups: Run[][] = []
+  for (const run of runs) {
+    const last = groups.at(-1)
+    if (last && last[0]!.link === run.link) last.push(run)
+    else groups.push([run])
+  }
+  return groups
+}
+
+function linked(runs: Run[]): ReactNode {
+  const { link } = runs[0]!
+  if (link === undefined) return withKeys(runs, (run) => seen(run, run.text))
+  if (link.startsWith('mailto:'))
+    return (
+      <a className="link" href={link}>
+        {withKeys(runs, (run) => seen(run, run.text))}
+      </a>
+    )
+  // What has been answered until now stays where it was.
+  return (
+    <a className="link" href={link} target="_blank" rel="noopener noreferrer">
+      {withKeys(runs, (run) => seen(run, run === runs.at(-1) ? withIcon(run.text) : run.text))}
+    </a>
+  )
+}
+
+/** With its last letter, so that it is never alone in the next line. */
+function withIcon(text: string): ReactNode {
+  const last = [...text].at(-1) ?? ''
+  return (
+    <>
+      {text.slice(0, text.length - last.length)}
+      <span className="link__end">
+        {last}
+        <Icon name="open" />
+      </span>
+    </>
+  )
+}
+
+function seen({ bold, italic, underline, ink, size }: Run, text: ReactNode): ReactNode {
+  let node = text
+  const look = [ink && `ink--${ink}`, size && `size--${size}`].filter(Boolean).join(' ')
+  if (look) node = <span className={look}>{node}</span>
+  if (underline) node = <u>{node}</u>
+  if (italic) node = <em>{node}</em>
+  if (bold) node = <strong>{node}</strong>
+  return node
+}

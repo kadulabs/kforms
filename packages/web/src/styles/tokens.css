@@ -21,6 +21,16 @@
   unicode-range: U+0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212;
 }
 
+/* The real italic, and not the upright letter leaning. */
+@font-face {
+  font-family: 'Figtree Variable';
+  font-style: italic;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./fonts/figtree-latin-italic.woff2') format('woff2');
+  unicode-range: U+0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
 /* ---------------------------------------------------------------- Colour of the university */
 
 :root {
@@ -87,6 +97,14 @@
   --danger-soft: #fce3e0;
   --ok: #1b7f4d;
 
+  /* To write in colour. They are over 4.5:1 on everything where they can be. */
+  --ink-gray: var(--text-soft);
+  --ink-red: #c61f21;
+  --ink-orange: #a54d05;
+  --ink-green: #01763a;
+  --ink-blue: #0668b3;
+  --ink-purple: #8e42bc;
+
   /* -------------------------------------------------------------- Letter */
 
   --font: 'Figtree Variable', system-ui, sans-serif;
@@ -99,6 +117,9 @@
   --size-heading: 1.0625rem;
   --size-body: 0.875rem;
   --size-small: 0.8125rem;
+  /* For a part of a text. Never under 12 px. */
+  --letter-small: max(0.875em, 0.75rem);
+  --letter-large: 1.25em;
   --leading: 1.4;
 
   /* -------------------------------------------------------------- Shape and space */

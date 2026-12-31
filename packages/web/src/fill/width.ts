@@ -34,7 +34,8 @@ export function shapeOf(question: Question): Shape {
   if (question.image) width = question.image.wide ? 'full' : atLeast(width, 'half')
   if (title > fits[width]) width = title <= fits.half ? 'half' : 'full'
   if (help > 0 && both > fits[width] && both <= fits.half) width = atLeast(width, 'half')
-  return { width, ...(options && { options }), isHelpBeside: help > 0 && both <= fits[width] }
+  const isHelpBeside = help > 0 && both <= fits[width] && !question.help?.includes('\n')
+  return { width, ...(options && { options }), isHelpBeside }
 }
 
 function widthOf(question: Question, size: OptionSize | undefined): Width {

@@ -97,7 +97,7 @@ test.describe('in a computer', () => {
   test('what is written is seen where it will be read', async ({ page }) => {
     await openNewForm(page, ['Aula'])
     await pick(page, 'Aula').click()
-    await page.getByLabel('Ayuda').fill('Con proyector o sin él.')
+    await page.getByRole('textbox', { name: 'Ayuda' }).fill('Con proyector o sin él.')
     await expect(canvas(page).getByText('Con proyector o sin él.')).toBeVisible()
     await page.getByLabel('Obligatoria').check()
     await expect(canvas(page).getByRole('textbox', { name: 'Aula', includeHidden: true })).toHaveAttribute(
@@ -128,7 +128,7 @@ test.describe('in a computer', () => {
       field.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
     })
     await expect(option(4)).toBeFocused()
-    await expect(option(4)).toHaveValue('Miércoles')
+    await expect(option(4)).toHaveText('Miércoles')
     await page.getByLabel('Añadir «Otro»').check()
     await page.getByRole('button', { name: 'Subir «Miércoles»' }).click()
     await page.getByRole('button', { name: 'Eliminar «Por la mañana»' }).click()
@@ -230,7 +230,7 @@ test.describe('in a computer', () => {
     await expectQuestions(page, ['De la otra'])
 
     // And now in the other direction.
-    await page.getByLabel('Ayuda').fill('Una ayuda')
+    await page.getByRole('textbox', { name: 'Ayuda' }).fill('Una ayuda')
     await expect(saved(page)).toBeVisible()
     await other.getByLabel('Pregunta', { exact: true }).fill('Otra vez')
     await other.getByRole('button', { name: 'Con lo de esta' }).click()

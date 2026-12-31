@@ -21,7 +21,9 @@ export interface QuestionComparison {
    * `options` is what the ones that stay say, or their order; `branches`, when it appears and where it goes; `rest`, everything
    * that the others are not.
    */
-  different: ('label' | 'help' | 'image' | 'video' | 'required' | 'options' | 'branches' | 'rest')[]
+  different: (
+    'label' | 'help' | 'format' | 'image' | 'video' | 'required' | 'options' | 'branches' | 'rest'
+  )[]
 }
 
 export function compareForms(before: Form, after: Form): FormComparison {
@@ -52,6 +54,11 @@ function compareQuestions(before: Question, after: Question): QuestionComparison
     different: namesOf({
       label: before.label !== after.label,
       help: before.help !== after.help,
+      // When the text is another one, its marks are too.
+      format:
+        before.label === after.label &&
+        before.help === after.help &&
+        !isSame(before.format ?? null, after.format ?? null),
       image: !isSame(before.image ?? null, after.image ?? null),
       video: !isSame(before.video ?? null, after.video ?? null),
       required: (before.required ?? false) !== (after.required ?? false),
@@ -71,6 +78,7 @@ const restOf = (question: Question) => ({
   ...question,
   label: '',
   help: undefined,
+  format: undefined,
   image: undefined,
   video: undefined,
   required: undefined,

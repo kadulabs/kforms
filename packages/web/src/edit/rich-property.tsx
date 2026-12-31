@@ -1,0 +1,187 @@
+import type { Mark } from '@kforms/core'
+import { type CSSProperties, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { messages } from '../messages.ts'
+import { Icon } from '../pages/parts.tsx'
+import { RichBar } from './rich-bar.tsx'
+import { type BoxName, LinkBox, ListBox, LookBox } from './rich-box.tsx'
+import type { Written } from './rich-nodes.ts'
+import { useLook } from './use-look.ts'
+import { type RichKind, useRichText } from './use-rich-text.ts'
+
+const text = messages.edit.properties.rich
+
+interface FieldProps {
+  id: string
+  /** Its name, for the ones of its buttons. */
+  name: string
+  kind: RichKind
+  value: string | undefined
+  marks: Mark[] | undefined
+  onChange: (written: Written) => void
+  /** How many lines are seen when it is blank. */
+  rows?: number
+  className?: string
+  placeholder?: string
+  onEnter?: () => void
+  onPasteLines?: (text: string) => boolean
+  'aria-label'?: string
+  'aria-labelledby'?: string
+  'aria-describedby'?: string | undefined
+}
+
+const boxes = { look: LookBox, list: ListBox, link: LinkBox }
+
+/**
+ * Where a text with its own look is written. While somebody writes in it, it has a bar with what can be done. In an option,
+ * that has no room for it, only a button that opens it.
+ */
+export function RichField(props: FieldProps) {
+  const {
+    id,
+    name,
+    kind,
+    value = '',
+    marks,
+    rows = 1,
+    className = '',
+    placeholder,
+    onChange,
+    ...rest
+  } = props
+  const { onEnter, onPasteLines, ...aria } = rest
+  const { field, editor } = useRichText({
+    kind,
+    text: value,
+    marks,
+    most: kind === 'long' ? 10_000 : 500,
+    onChange,
+    onEnter,
+    onPasteLines,
+  })
+  const tools = useLook(editor)
+  const bar = useRef<HTMLDivElement>(null)
+  const [box, setBox] = useState<BoxName>()
+  const [isAsked, setIsAsked] = useState(false)
+  const hasBar = kind !== 'option' || isAsked
+  const goToText = () => {
+    setBox(undefined)
+    editor.focus()
+  }
+  const goToBar = () => {
+    // It can be still to be painted.
+    flushSync(() => setIsAsked(true))
+    bar.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
+  }
+  const Opened = box && boxes[box]
+  return (
+    <div
+      className={`rich-area${kind === 'option' ? ' rich-area--option' : ''}`}
+      role="presentation"
+      onBlur={({ currentTarget, relatedTarget }) => {
+        // Also if it is only the window that loses it: then it still is where it was.
+        if (currentTarget.contains(relatedTarget) || currentTarget.contains(document.activeElement)) return
+        setBox(undefined)
+        setIsAsked(false)
+      }}
+      onKeyDown={(event) => {
+        if (event.altKey && event.key === 'F10') goToBar()
+        else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && kind !== 'option')
+          setBox('link')
+        else return
+        event.preventDefault()
+      }}
+    >
+      {kind === 'option' && (
+        <button
+          type="button"
+          className="icon-button format-open"
+          title={text.open}
+          aria-label={text.of(name)}
+          aria-expanded={isAsked}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={({ detail }) => {
+            if (isAsked) setIsAsked(false)
+            else if (detail > 0) setIsAsked(true)
+            else goToBar()
+          }}
+        >
+          <Icon name="format" />
+        </button>
+      )}
+      {hasBar && (
+        <RichBar
+          ref={bar}
+          name={name}
+          kind={kind}
+          tools={tools}
+          box={box}
+          onBox={setBox}
+          onLeave={goToText}
+        />
+      )}
+      <div
+        {...aria}
+        ref={field}
+        id={id}
+        className={`input rich ${className}`}
+        role="textbox"
+        aria-multiline={kind === 'long'}
+        aria-placeholder={placeholder}
+        data-placeholder={value ? undefined : placeholder}
+        contentEditable
+        suppressContentEditableWarning
+        style={{ '--rows': rows } as CSSProperties}
+        onFocus={() => setBox(undefined)}
+      />
+      {Opened && <Opened kind={kind} tools={tools} onDone={goToText} />}
+    </div>
+  )
+}
+
+interface Props extends Pick<FieldProps, 'id' | 'value' | 'marks' | 'rows' | 'onChange'> {
+  kind?: RichKind
+  label: string
+  help?: string | undefined
+}
+
+/** One of the properties, that is written with its own look. */
+export function RichProperty({ kind = 'line', label, help, ...field }: Props) {
+  const { id } = field
+  return (
+    <div className="prop">
+      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- As the label of any other field: who does not use a mouse is already in it. */}
+      <span
+        className="question__label"
+        id={`${id}-label`}
+        onClick={() => document.getElementById(id)?.focus()}
+      >
+        {label}
+      </span>
+      <div>
+        <RichField
+          {...field}
+          name={label}
+          kind={kind}
+          aria-labelledby={`${id}-label`}
+          aria-describedby={help && `${id}-help`}
+        />
+      </div>
+      {help && (
+        <p className="prop__help" id={`${id}-help`}>
+          {help}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** The marks of the texts of something, with the ones of one of them changed. */
+export function withMarks<Name extends string>(
+  format: { [Each in Name]?: Mark[] } | undefined,
+  name: Name,
+  marks: Mark[],
+): { [Each in Name]?: Mark[] } | undefined {
+  const next = Object.entries<Mark[]>({ ...format, [name]: marks }).filter(([, each]) => each.length > 0)
+  return next.length > 0 ? (Object.fromEntries(next) as { [Each in Name]?: Mark[] }) : undefined
+}

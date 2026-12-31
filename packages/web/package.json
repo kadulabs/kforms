@@ -12,6 +12,12 @@
   "dependencies": {
     "@kforms/api": "workspace:*",
     "@kforms/core": "workspace:*",
+    "@lexical/history": "catalog:",
+    "@lexical/link": "catalog:",
+    "@lexical/list": "catalog:",
+    "@lexical/rich-text": "catalog:",
+    "@lexical/selection": "catalog:",
+    "lexical": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-router": "catalog:"

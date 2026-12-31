@@ -7,12 +7,13 @@ import { atTime } from '../when.ts'
 import { ChangeAccount } from './change-account.tsx'
 import { Deadline, FormCard } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
+import { LongText } from './rich-text.tsx'
 
 const text = messages.refused
 
 /** Who cannot answer has to know that it is this form, why, and what can be done. */
 export function RefusedPage({ form }: { form: RefusedForm }) {
-  const { title, detail, action } = whatToSay(form)
+  const { title, detail, action, message } = whatToSay(form)
   return (
     <FormFrame
       form={form}
@@ -20,7 +21,13 @@ export function RefusedPage({ form }: { form: RefusedForm }) {
       side={
         <div className="form-intro">
           <h1>{form.title}</h1>
-          {form.description && <p className="form-intro__about">{form.description}</p>}
+          {form.description && (
+            <LongText
+              className="form-intro__about"
+              text={form.description}
+              marks={form.format?.description}
+            />
+          )}
           <FormCard form={form} />
         </div>
       }
@@ -28,7 +35,11 @@ export function RefusedPage({ form }: { form: RefusedForm }) {
       <div className="block block--fit">
         <div className="message">
           <h2 className="message__title">{title}</h2>
-          <p className="message__text">{detail}</p>
+          {message === undefined ? (
+            <p className="message__text">{detail}</p>
+          ) : (
+            <LongText className="message__text" text={message} />
+          )}
           {action}
         </div>
       </div>
@@ -38,7 +49,9 @@ export function RefusedPage({ form }: { form: RefusedForm }) {
 
 function whatToSay(form: RefusedForm): {
   title: string
-  detail: ReactNode
+  detail?: ReactNode
+  /** In place of the detail, what its owner has written. */
+  message?: string | undefined
   action?: ReactNode
 } {
   const { slug, reason, own, isAnonymous, isMaybeRunning, account, contact, message } = form
@@ -67,7 +80,7 @@ function whatToSay(form: RefusedForm): {
         </ChangeAccount>
       ),
     }
-  return { title, detail: message ?? (hasContact ? askContact : detail) }
+  return { title, detail: hasContact ? askContact : detail, message }
 }
 
 const alreadyOwn = ({ number, submittedAt, canChange }: NonNullable<RefusedForm['own']>) => ({

@@ -1,0 +1,112 @@
+import { type KeyboardEvent, type Ref, useState } from 'react'
+import { messages } from '../messages.ts'
+import { Icon, type IconName } from '../pages/parts.tsx'
+import type { BoxName } from './rich-box.tsx'
+import type { LookTools } from './use-look.ts'
+import type { RichKind } from './use-rich-text.ts'
+
+const text = messages.edit.properties.rich
+const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent)
+
+interface Tool {
+  icon: IconName
+  label: string
+  /** The key that does the same, with Ctrl. */
+  shortcut?: string
+  className?: string
+  isOn?: boolean
+  onPress: () => void
+  'aria-pressed'?: boolean
+  'aria-haspopup'?: 'dialog' | 'menu'
+  'aria-expanded'?: boolean
+}
+
+interface Props {
+  ref: Ref<HTMLDivElement>
+  /** Of what it changes the look. */
+  name: string
+  kind: RichKind
+  tools: LookTools
+  box: BoxName | undefined
+  onBox: (box: BoxName | undefined) => void
+  /** Back to the text. */
+  onLeave: () => void
+}
+
+/** The buttons for the look of what is being written. With the keyboard they are only one stop, and the arrows go from one to another. */
+export function RichBar({ ref, name, kind, tools, box, onBox, onLeave }: Props) {
+  const { chosen, toggle } = tools
+  const [stop, setStop] = useState<string>(text.bold)
+  const format = (icon: 'bold' | 'italic' | 'underline', shortcut: string): Tool => ({
+    icon,
+    label: text[icon],
+    shortcut,
+    'aria-pressed': chosen.formats.includes(icon),
+    onPress: () => toggle(icon),
+  })
+  const opens = (icon: IconName, its: BoxName, label: string): Tool => ({
+    icon,
+    label,
+    'aria-haspopup': its === 'list' ? 'menu' : 'dialog',
+    'aria-expanded': box === its,
+    onPress: () => onBox(box === its ? undefined : its),
+  })
+  const groups: Tool[][] = [
+    [format('bold', 'B'), format('italic', 'I'), format('underline', 'U')],
+    [
+      {
+        ...opens('letter', 'look', kind === 'option' ? text.ink : text.look),
+        ...(chosen.ink && { className: `ink-dot--${chosen.ink}` }),
+      },
+      ...(kind === 'long' ? [{ ...opens('list', 'list', text.list), isOn: chosen.list !== undefined }] : []),
+    ],
+    ...(kind === 'option'
+      ? []
+      : [[{ ...opens('link', 'link', text.link), shortcut: 'K', isOn: chosen.link !== undefined }]]),
+  ]
+  const goTo = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation()
+      onLeave()
+      return
+    }
+    const buttons = [...event.currentTarget.querySelectorAll('button')]
+    const at = buttons.indexOf(event.target as HTMLButtonElement)
+    const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: -1 }[event.key]
+    if (next === undefined) return
+    event.preventDefault()
+    buttons.at(next % buttons.length)?.focus()
+  }
+  return (
+    <div
+      ref={ref}
+      className="format"
+      role="toolbar"
+      tabIndex={-1}
+      aria-label={text.of(name)}
+      onKeyDown={goTo}
+      // What is selected in the text still is.
+      onMouseDown={(event) => event.preventDefault()}
+    >
+      {groups.map((group) => (
+        <span className="format__group" key={group[0]!.icon}>
+          {group.map(({ icon, label, shortcut, isOn, className = '', onPress, ...state }) => (
+            <button
+              key={icon}
+              type="button"
+              className={`format__button ${isOn ? 'format__button--on' : ''} ${className}`}
+              title={shortcut ? `${label} (${isMac ? '⌘' : 'Ctrl+'}${shortcut})` : label}
+              aria-label={label}
+              {...state}
+              tabIndex={stop === label ? 0 : -1}
+              onFocus={() => setStop(label)}
+              onClick={onPress}
+            >
+              <Icon name={icon} />
+            </button>
+          ))}
+        </span>
+      ))}
+    </div>
+  )
+}

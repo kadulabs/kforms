@@ -1,4 +1,5 @@
 import { type Static, Type } from 'typebox'
+import { formatOf, OptionMark } from './format.ts'
 import { Id, newId } from './id.ts'
 import { OptionImage } from './image.ts'
 import { cleanText, lengthOf } from './text.ts'
@@ -9,6 +10,7 @@ export const Option = Type.Object(
     id: Id,
     label: Label,
     description: Type.Optional(Label),
+    format: formatOf(['label', 'description'], OptionMark),
     /** In a list that is closed until somebody opens it, it is not seen. */
     image: Type.Optional(OptionImage),
     /** «Other»: who chooses it has to write which one. */

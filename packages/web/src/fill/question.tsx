@@ -14,6 +14,7 @@ import { Files } from './files.tsx'
 import { Levels } from './levels.tsx'
 import { Matrix } from './matrix.tsx'
 import { OptionPicture, Picture } from './picture.tsx'
+import { LongText, RichText } from './rich-text.tsx'
 import { VideoFigure } from './video.tsx'
 import { Ranking } from './ranking.tsx'
 import { isClearable, isGroup, type OptionSize, shapeOf } from './width.ts'
@@ -74,7 +75,7 @@ export function QuestionField(props: Props) {
   ]
   const label = (
     <>
-      {question.label}
+      <RichText text={question.label} marks={question.format?.label} />
       {question.required && (
         <>
           {' '}
@@ -110,9 +111,12 @@ export function QuestionField(props: Props) {
         </label>
       )}
       {question.help && (
-        <p className="question__help" id={`${id}-help`}>
-          {question.help}
-        </p>
+        <LongText
+          className="question__help"
+          id={`${id}-help`}
+          text={question.help}
+          marks={question.format?.help}
+        />
       )}
       <div className="question__field">
         {question.image && <Picture image={question.image} id={`${id}-image`} />}
@@ -290,6 +294,7 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
             id={index === 0 ? id : `${id}-${option.id}`}
             label={option.label}
             description={option.description}
+            format={option.format}
             image={size === 'images' ? (option.image ?? null) : undefined}
             checked={chosen?.option === option.id}
             onChange={() => onChange({ option: option.id })}
@@ -320,6 +325,7 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
           id={index === 0 ? id : `${id}-${option.id}`}
           label={option.label}
           description={option.description}
+          format={option.format}
           image={size === 'images' ? (option.image ?? null) : undefined}
           isAlone={alone.has(option.id)}
           checked={chosen.some((each) => each.option === option.id)}
@@ -343,6 +349,7 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
 export function Mark({
   label,
   description,
+  format,
   image,
   isAlone = false,
   onChange,
@@ -353,6 +360,7 @@ export function Mark({
   id: string
   label: string
   description?: string | undefined
+  format?: Option['format']
   /** `null` if it has none, but the others do. */
   image?: OptionImage | null | undefined
   /** The others are no longer checked when it is. */
@@ -364,10 +372,14 @@ export function Mark({
     <label className={image === undefined ? 'option' : 'option option--image'}>
       <input {...input} className="option__mark" onChange={({ target }) => onChange(target.checked)} />
       <span className="option__text">
-        <span className="option__name" data-name={label}>
-          {label}
+        <span className={`option__name${format?.label ? ' option__name--rich' : ''}`} data-name={label}>
+          <RichText text={label} marks={format?.label} />
         </span>
-        {description && <span className="option__description">{description}</span>}
+        {description && (
+          <span className="option__description">
+            <RichText text={description} marks={format?.description} />
+          </span>
+        )}
         {isAlone && <span className="visually-hidden">{text.alone}</span>}
       </span>
       {/* It is seen first, and read after the name. */}
