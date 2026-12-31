@@ -5,7 +5,7 @@ import { once } from 'node:events'
 import { Buffer } from 'node:buffer'
 import { readFileSync } from 'node:fs'
 import { chromium, type Locator, type Page } from '@playwright/test'
-import type { Draft } from '../packages/api/src/index.ts'
+import type { Draft, TrashedForm } from '../packages/api/src/index.ts'
 import { change, type Form, newForm, newQuestion } from '../packages/core/src/index.ts'
 import { createForm, origin } from '../e2e/new-form.ts'
 import { openAs } from '../e2e/sign-in.ts'
@@ -208,6 +208,8 @@ async function ofWhoManages(page: Page) {
   await page.goto('/manage/new')
   await page.getByText('Encuesta de satisfacción').waitFor()
   await take(page, 'new-form', 818)
+  await ofFirstForm(page)
+  await page.goto('/manage/new')
   await page.setInputFiles('#document', { name: 'encuesta-comedor.docx', mimeType: '', buffer: canteen })
   await page.getByText('Ir a la siguiente').waitFor()
   await take(page, 'from-document', 760)
@@ -269,6 +271,39 @@ async function ofWhoManages(page: Page) {
   await page.getByText('Móvil', { exact: true }).click()
   await page.frameLocator('iframe').getByRole('button', { name: 'Siguiente' }).waitFor()
   await take(page, 'preview', 700)
+}
+
+/** The one of docs/guide/first-form.md, before and after it is published. */
+async function ofFirstForm(page: Page) {
+  const form = newForm('Taller de encuadernación')
+  const day = {
+    ...newQuestion('choice'),
+    label: '¿Qué día te viene mejor?',
+    options: [
+      { id: 'tuesday', label: 'Martes 9 de marzo' },
+      { id: 'thursday', label: 'Jueves 11 de marzo' },
+    ],
+  }
+  form.pages[0]!.blocks[0]!.questions = [
+    { ...newQuestion('text'), label: 'Nombre y apellidos', required: true },
+    { ...newQuestion('email'), label: 'Tu correo', required: true },
+    day,
+  ]
+  await page.goto('/manage')
+  const address = `/manage/${await createForm(page, form)}`
+  await page.goto(`${address}/edit`)
+  await page.getByRole('button', { name: /^¿Qué día te viene mejor\?/ }).click()
+  await take(page, 'first-form', 520)
+  await page.goto(`${address}/publish`)
+  await page.getByRole('main').getByRole('button', { name: 'Publicar' }).click()
+  await page.getByText('Publicada la versión 1').waitFor()
+  await take(page, 'first-published', 448)
+  // It is not one of the pictures that come after this one.
+  const headers = origin(page)
+  const { id } = (await (
+    await page.request.delete(`/api${address.replace('/manage', '/manage/forms')}`, { headers })
+  ).json()) as TrashedForm
+  await page.request.delete(`/api/manage/trash/${id}`, { headers })
 }
 
 /** They are published, and taken away again: the summary is seen without them. */

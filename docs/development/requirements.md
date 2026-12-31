@@ -2,9 +2,9 @@
 
 La única fuente de lo que tiene que hacer Kadu Forms. Los cambios citan los códigos.
 
-Esta página recoge los requisitos de la **primera etapa**, que es crear un formulario, compartirlo, responderlo y ver las respuestas; y los que ya se han
-empezado de la **segunda**, que es decidir quién responde, cuándo y cuántas veces. Los demás se añadirán cuando se empiece cada uno. Los códigos no cambian
-ni se vuelven a usar, y hay saltos entre ellos porque el resto todavía no está aquí.
+Esta página recoge los requisitos de las **dos primeras etapas**. La primera es crear un formulario, compartirlo, responderlo y ver las respuestas. La segunda, todo lo que se
+espera de una herramienta de formularios: quién responde y cuándo, más tipos de pregunta, resultados y cuestionarios. Los demás se añadirán cuando se empiece cada uno. Los
+códigos no cambian ni se vuelven a usar, y hay saltos entre ellos porque el resto todavía no está aquí.
 
 ## El recorrido
 
@@ -144,6 +144,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-GES-03 | Buscar, y ordenar por cualquier columna | Imprescindible |
 | RF-GES-08 | Descargar las respuestas en hoja de cálculo, CSV o JSON | Imprescindible |
 | RF-GES-09 | La descarga incluye cuándo se empezó y cuándo se envió cada respuesta, quién la envió (si no es anónima) y el idioma | Base |
+| RF-GES-23 | Imprimir una respuesta entera, o guardarla en PDF | Base |
 | RF-GES-27 | Eliminar una respuesta o todas las de un formulario, con confirmación y dejando registro de quién lo hizo. La instalación puede impedirlo | Base |
 | RF-PAN-01 | Todo formulario tiene un resumen de sus respuestas sin configurar nada, a partir de sus preguntas | Base |
 | RF-PAN-02 | Cada tipo de pregunta se resume a su manera: media de las valoraciones, índice de recomendación, posición media al ordenar, una barra por fila en las escalas y la lista de respuestas en los textos | Base |
@@ -178,4 +179,4 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RNF-06 | Los tipos de pregunta nuevos se añaden como piezas, sin cambiar lo demás | Imprescindible |
 | RNF-07 | Hay una instalación de prueba con ejemplos, que no se conecta con nada | Imprescindible |
 
-Prioridades: *imprescindible*, *conveniente*, *opcional* y *ahora no*.
+Prioridades: *imprescindible*, lo que no puede faltar para recorrerlo de principio a fin; y *base*, lo que lo completa.

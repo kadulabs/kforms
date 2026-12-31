@@ -5,13 +5,14 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 
 ![Un formulario para pedir material audiovisual, como lo ve quien lo rellena](docs/images/fill.png)
 
-- **Crea un formulario** en un editor visual, con vista previa, y compruébalo antes de publicarlo. Si lo cambias, las respuestas que ya
-  tienes se conservan.
-- **Se responde** en el ordenador o en el móvil, sin tener cuenta y en el plazo que digas. Si lo decides, sólo quien entre con la suya, con su nombre o de
+- **Crea un formulario** en un editor visual, desde cero, con una plantilla o con un documento de Word o un PDF que ya tengas. Lo pueden editar varias
+  personas a la vez, y si lo cambias, las respuestas que ya tienes se conservan.
+- **Compártelo** con una dirección corta, un código QR o invitaciones por correo, dentro de otra web, en papel o proyectado en una clase.
+- **Se responde** en el ordenador o en el móvil, en el idioma de cada persona y en el plazo que digas. Sin tener cuenta o, si lo decides, sólo quien entre con la suya, con su nombre o de
   forma anónima, y una vez por persona.
-- **Las respuestas**, en una tabla: búscalas, léelas, descárgalas en Excel, CSV o JSON, compártelas y recibe un aviso cuando lleguen.
-- **Se entra** con la cuenta de la universidad, o con usuario y contraseña.
-- **Es de la universidad**: con su nombre, su logotipo y su color, y en sus servidores.
+- **Las respuestas**, en una tabla y en gráficos. Descárgalas en una hoja de cálculo, recibe un aviso cuando lleguen y publica los resultados sin señalar a nadie.
+- **Haz cuestionarios** con puntos: se corrigen solos, y lo que no, lo corrige una persona. La nota se publica cuando tú digas.
+- **Es de la universidad**: con su nombre, su logotipo y su color, en sus servidores y con sus cuentas.
 
 ![El editor de formularios, con una pregunta elegida y sus propiedades a la derecha](docs/images/editor.png)
 
@@ -37,7 +38,8 @@ Para quitarlo todo, `./kaduforms uninstall --data`.
 
 | | |
 |---|---|
-| [Usar Kadu Forms](docs/guide/README.md) | Crear un formulario, publicarlo y ocuparse de las respuestas |
+| [Tu primer formulario](docs/guide/first-form.md) | En diez minutos, de principio a fin |
+| [Usar Kadu Forms](docs/guide/README.md) | Todo lo que se puede hacer con un formulario y con sus respuestas |
 | [Instalarlo](docs/install.md) | Ponerlo en producción, el correo, las copias de seguridad y las versiones nuevas |
 | [Las cuentas](docs/accounts.md) | Añadir personas, conectar la cuenta de la universidad y decidir quién crea formularios |
 
