@@ -201,7 +201,7 @@ function useSettings() {
 }
 
 function Receiving() {
-  const { state } = useManagedForm()
+  const { slug, state, notified } = useManagedForm()
   const { set, problem } = useSettings()
   const isOpen = state === 'open'
   return (
@@ -219,6 +219,14 @@ function Receiving() {
         </button>
         <Problem problem={problem} />
       </div>
+      {notified !== undefined && (
+        <p className="publish__note publish__notices">
+          {text.receiving.notified(notified)}{' '}
+          <Link to={`/manage/${slug}/members`}>
+            {notified === 0 ? text.receiving.choose : text.receiving.change}
+          </Link>
+        </p>
+      )}
     </section>
   )
 }

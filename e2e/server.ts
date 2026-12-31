@@ -1,8 +1,9 @@
 // The real server, with the examples, an empty database and the people of a trial. Playwright starts it.
 import { createDatabase, startServices } from '../packages/server/test/database.ts'
+import { smtp } from '../packages/server/test/mailbox.ts'
 import { createRealm } from '../packages/server/test/keycloak.ts'
 
-startServices('database', 'keycloak')
+startServices('database', 'keycloak', 'mail')
 const publicUrl = `http://127.0.0.1:${process.env.PORT}`
 const [{ url }, { issuer, secret }] = await Promise.all([
   createDatabase('kforms_e2e'),
@@ -11,6 +12,8 @@ const [{ url }, { issuer, secret }] = await Promise.all([
 Object.assign(process.env, {
   DATABASE_URL: url,
   DEPLOYMENT: 'trial',
+  EMAIL_FROM: 'formularios@example.org',
+  EMAIL_SERVER: smtp,
   FORM_CREATORS_GROUP: 'form-creators',
   IDENTITY_ISSUER: issuer,
   IDENTITY_SECRET: secret,

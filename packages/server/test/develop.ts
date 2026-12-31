@@ -1,11 +1,14 @@
 // The server while it is being written: `pnpm dev` starts it again with each change. Its database is kept.
 import { createRealm } from './keycloak.ts'
+import { smtp } from './mailbox.ts'
 
 const publicUrl = 'http://127.0.0.1:5173'
 const { issuer, secret } = await createRealm('dev', publicUrl)
 Object.assign(process.env, {
   DATABASE_URL: 'postgres://postgres@127.0.0.1:5480/postgres',
   DEPLOYMENT: 'trial',
+  EMAIL_FROM: 'formularios@example.org',
+  EMAIL_SERVER: smtp,
   FORM_CREATORS_GROUP: 'form-creators',
   IDENTITY_ISSUER: issuer,
   IDENTITY_SECRET: secret,

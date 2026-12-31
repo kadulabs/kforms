@@ -9,6 +9,7 @@ import type {
   ManagedFormList,
   ManagedSubmission,
   MemberList,
+  MemberSettings,
   Next,
   PublishedForm,
   Receipt,
@@ -97,6 +98,9 @@ export const addMember = (slug: string, email: string) =>
   change<MemberList>('POST', `${addressOf(slug)}/members`, { email })
 export const removeMember = (slug: string, id: string) =>
   change<MemberList>('DELETE', `${addressOf(slug)}/members/${id}`)
+
+export const changeMember = (slug: string, id: string, settings: MemberSettings) =>
+  change<MemberList>('PATCH', `${addressOf(slug)}/members/${id}`, settings)
 
 export const createForm = (form: Form) => change<FormAddress>('POST', '/api/manage/forms', { form })
 export const getDraft = (slug: string, request: Request) =>

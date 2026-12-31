@@ -1,6 +1,7 @@
 /** Where the server of compose.dev.yaml receives what would be sent. */
 export const smtp = '127.0.0.1:5482'
-const mailbox = 'http://127.0.0.1:5483/api/v1'
+/** The same place, or the one of the trial that is being tested. */
+const mailbox = `${process.env.E2E_URL ? `${process.env.E2E_URL}/mail` : 'http://127.0.0.1:5483'}/api/v1`
 
 interface Received {
   From: { Name: string; Address: string }
@@ -9,9 +10,10 @@ interface Received {
   Text: string
 }
 
-/** The last email that somebody has received. All the tests have the same mailbox: each one uses its own addresses. */
-export async function lastEmailTo(address: string): Promise<Received | undefined> {
-  const found = await fetch(`${mailbox}/search?query=${encodeURIComponent(`to:"${address}"`)}`)
+/** The last email that somebody has received, with some words in its subject. All the tests have the same mailbox. */
+export async function lastEmailTo(address: string, subject = ''): Promise<Received | undefined> {
+  const query = `to:"${address}"${subject && ` subject:"${subject}"`}`
+  const found = await fetch(`${mailbox}/search?query=${encodeURIComponent(query)}`)
   const { messages } = (await found.json()) as { messages: { ID: string }[] }
   if (!messages[0]) return undefined
   return (await fetch(`${mailbox}/message/${messages[0].ID}`)).json() as Promise<Received>

@@ -59,6 +59,16 @@
   padding: 0.5rem var(--pad);
   text-wrap: pretty;
 }
+/* Whether somebody is told, and the way to change it. */
+.publish__notices {
+  border-block-start: 1px solid var(--line-soft);
+  color: var(--text-soft);
+}
+.publish__notices a {
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 0.2em;
+}
 .publish__actions {
   margin-block-start: 0.625rem;
 }
