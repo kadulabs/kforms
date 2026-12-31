@@ -2,7 +2,7 @@ import type { Joined } from '@kforms/api'
 import { Link, type LoaderFunctionArgs, replace } from 'react-router'
 import { joinForm, statusOf } from '../api.ts'
 import { messages } from '../messages.ts'
-import { MessagePage, useInstitution } from '../pages/parts.tsx'
+import { MessagePage } from '../pages/parts.tsx'
 import { sayNext } from './notice-line.tsx'
 
 const text = messages.members
@@ -25,16 +25,12 @@ function saidOf({ title: written, role, isPublished }: Joined) {
 }
 
 export function LinkGone() {
-  const institution = useInstitution()
   const { gone } = text
   return (
-    <>
-      <title>{`${gone.title} · ${institution}`}</title>
-      <MessagePage title={gone.title} detail={gone.detail}>
-        <Link className="button button--primary" to="/manage">
-          {messages.managedForm.goToMyForms}
-        </Link>
-      </MessagePage>
-    </>
+    <MessagePage title={gone.title} detail={gone.detail}>
+      <Link className="button button--primary" to="/manage">
+        {messages.managedForm.goToMyForms}
+      </Link>
+    </MessagePage>
   )
 }

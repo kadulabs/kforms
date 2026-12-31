@@ -42,6 +42,9 @@ export const dayAndMonth = (date: Date, now = new Date()) =>
 export const wholeShortDay = (date: Date) =>
   date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
 
+/** The last day of something that ends in some days: `14 de enero`. */
+export const dayBefore = (date: Date) => es.when.day(date, false)
+
 /** How many days are left until then, as they are counted in a calendar: none if it is today. */
 export const daysUntil = (date: Date, now = new Date()) =>
   Math.max(0, (midnightOf(date) - midnightOf(now)) / day)

@@ -7,6 +7,7 @@ const reserved = new Set([
   'auth',
   'brand',
   'embed',
+  'handover',
   'healthz',
   'join',
   'mail',

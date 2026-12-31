@@ -15,6 +15,7 @@ import { attemptRoutes } from './attempts.ts'
 import { editingRoutes } from './editing.ts'
 import { fileRoutes } from './files.ts'
 import { formRoutes, type SubmissionLimits } from './forms.ts'
+import { handoverRoutes } from './handovers.ts'
 import { imageRoutes } from './images.ts'
 import { invitationRoutes, inviteeRoutes } from './invitations.ts'
 import { installationRoutes } from './installation.ts'
@@ -179,6 +180,7 @@ export function buildApp({
   app.register(ownRoutes, { database, limits, sendsEmail })
   app.register(manageRoutes, { database, sendsEmail })
   app.register(memberRoutes, { database, sendsEmail })
+  app.register(handoverRoutes, { database, sendsEmail, timeZone })
   const sent = { institution, color, publicUrl, timeZone }
   app.register(invitationRoutes, { database, email, most: invitationsPerDay, ...sent })
   app.register(inviteeRoutes, { database })

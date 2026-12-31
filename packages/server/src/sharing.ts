@@ -20,7 +20,7 @@ export interface Member {
   isNotified: boolean | null
 }
 
-/** First who created it, then the people, the groups, and at the end the ones that have not entered yet. */
+/** First whose it is, then the people, the groups, and at the end the ones that have not entered yet. */
 export async function listMembers(database: Database, formId: string, personId: string): Promise<Member[]> {
   const { rows } = await database.query<Member>(
     `select id, name, email, people, role, "isByLink", "isYou", "isNotified" from (
@@ -75,7 +75,7 @@ export async function share(
         where $5 and not exists (select from known)
           and (select count(*) from access_emails where sent_by = $4 and created_at > now() - interval '1 day') < $6
         -- It was taken out just now, and it has already been told.
-        on conflict (form_id, email) do update set sent_by = excluded.sent_by returning id
+        on conflict (form_id, email, about) do update set sent_by = excluded.sent_by returning id
       ), refused as (
         select $5 and not exists (select from known) and not exists (select from told) as "isRefused"
       ), member as (
@@ -109,12 +109,12 @@ export async function shareWithGroup(
 ): Promise<void> {
   await database.query(
     `insert into form_groups (form_id, name, role) values ($1, $2, $3)
-    on conflict (form_id, name) do update set role = excluded.role`,
+    on conflict (form_id, name) do update set role = excluded.role where form_groups.role <> 'owner'`,
     [formId, name, role],
   )
 }
 
-/** By its identifier in the list, also if it has entered since the list was read. Who created it can always do everything. */
+/** By its identifier in the list, also if it has entered since the list was read. Whose it is can always do everything. */
 export async function changeRole(
   database: Database,
   formId: string,
@@ -125,7 +125,7 @@ export async function changeRole(
     `with members as (
       update form_members set role = $3 where form_id = $1 and $2 in (user_id, invitation_id) and role <> 'owner'
     ), groups as (
-      update form_groups set role = $3 where form_id = $1 and id = $2
+      update form_groups set role = $3 where form_id = $1 and id = $2 and role <> 'owner'
     )
     update form_invitations set role = $3 where form_id = $1 and id = $2`,
     [formId, id, role],
@@ -139,7 +139,7 @@ export async function stopSharing(database: Database, formId: string, id: string
       delete from form_members where form_id = $1 and $2 in (user_id, invitation_id) and role <> 'owner'
       returning user_id
     ), removed_group as (
-      delete from form_groups where form_id = $1 and id = $2
+      delete from form_groups where form_id = $1 and id = $2 and role <> 'owner'
     ), invitations as (
       delete from form_invitations where form_id = $1 and id = $2
     ), visits as (

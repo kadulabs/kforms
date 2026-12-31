@@ -14,6 +14,8 @@ import {
   getDraft,
   getForm,
   getForms,
+  getHandover,
+  getHandoverChoices,
   getInstallation,
   getInvitation,
   getInvitations,
@@ -199,6 +201,16 @@ async function openShared({ params, request }: LoaderFunctionArgs): Promise<Open
   } catch (error) {
     if (statusOf(error) !== 404) throw error
     return { code }
+  }
+}
+
+/** Its address is in an email, that somebody can open when it is too late. */
+async function openHandover({ params, request }: LoaderFunctionArgs) {
+  try {
+    return await getHandover(params.slug!, request)
+  } catch (error) {
+    if (statusOf(error) !== 404) throw error
+    return null
   }
 }
 
@@ -477,6 +489,11 @@ export const routes: RouteObject[] = [
                                 loader: ({ params, request }) => getMembers(params.slug!, request),
                                 lazy: { Component: page('Members') },
                               },
+                              {
+                                path: 'members/handover',
+                                loader: ({ params, request }) => getHandoverChoices(params.slug!, request),
+                                lazy: { Component: page('HandOverPage') },
+                              },
                               { path: '*', lazy: { Component: page('SubmissionNotFound') } },
                             ],
                           },
@@ -490,6 +507,11 @@ export const routes: RouteObject[] = [
                 path: 'template/:code',
                 loader: openShared,
                 lazy: { Component: page('SharedTemplatePage') },
+              },
+              {
+                path: 'handover/:slug',
+                loader: openHandover,
+                lazy: { Component: page('HandoverPage') },
               },
               { path: 'join/:code', lazy: { loader: page('join'), Component: page('LinkGone') } },
               {

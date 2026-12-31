@@ -6,7 +6,7 @@ import type { Database } from './database.ts'
 
 export interface SharedTemplate {
   form: Form
-  /** The name of who has created it. */
+  /** The name of whose it is. */
   owner: string
 }
 
@@ -28,11 +28,10 @@ export async function cancelTemplateLink(database: Database, formId: string): Pr
 /** What is published now, also if the form is closed. The same nothing if the code has been cancelled as if it has never been one. */
 export async function findTemplate(database: Database, code: string): Promise<SharedTemplate | undefined> {
   const { rows } = await database.query<SharedTemplate>(
-    `select definition as form, users.name as owner
+    `select definition as form, form_owners.name as owner
     from forms
       join form_versions on form_versions.form_id = forms.id and number = published_version
-      join form_members on form_members.form_id = forms.id and role = 'owner'
-      join users on users.id = user_id
+      join form_owners on form_owners.form_id = forms.id
     where template_code = upper($1) and trashed_at is null`,
     [code],
   )

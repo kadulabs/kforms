@@ -114,8 +114,9 @@ export interface ManagedForm extends AnswerSettings, Term, Finish {
   submissions: number
   lastSubmissionAt: Date | null
   role: Role
-  /** The name of who has created it. */
+  /** The name of whose it is: a person, or a group. */
   owner: string
+  isOfGroup: boolean
   /** Its address, if it has been checked. */
   ownerEmail: string | null
   /** The one in which it is being written, and then the others that it has, also the ones that are not offered yet. */
@@ -180,14 +181,13 @@ export async function listFormsOf(
       ${state} as state, ${term}, ${finish},
       is_listed as "isListed", ${answerSettings},
       (select count(*)::integer from form_allowlist where form_allowlist.form_id = forms.id) as allowed,
-      form_access.role, users.name as owner, case when is_email_verified then users.email end as "ownerEmail",
+      form_access.role, form_owners.name as owner, form_owners.email as "ownerEmail", is_group as "isOfGroup",
       array[draft ->> 'language'] || array(select jsonb_object_keys(draft -> 'translations')) as languages,
       (select count(*)::integer from notices where notices.form_id = forms.id) as notified
     from form_access
       join forms on forms.id = form_access.form_id
       left join form_versions on form_versions.form_id = forms.id and number = published_version
-      join form_members ownership on ownership.form_id = forms.id and ownership.role = 'owner'
-      join users on users.id = ownership.user_id
+      join form_owners on form_owners.form_id = forms.id
       cross join lateral (
         select count(*)::integer as submissions, max(submitted_at) as "lastSubmissionAt"
         from submissions where submissions.form_id = forms.id

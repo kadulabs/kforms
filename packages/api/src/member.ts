@@ -1,4 +1,5 @@
 import { Type, type Static } from 'typebox'
+import { AskedHandover } from './handover.ts'
 
 /** What somebody can do with a form, from less to more: see its submissions, change it, or everything. */
 export const Role = Type.Enum(['viewer', 'editor', 'owner'])
@@ -41,6 +42,7 @@ export const MemberList = Type.Object({
     }),
   ),
   link: Type.Optional(MemberLink),
+  handover: Type.Optional(AskedHandover),
 })
 export type MemberList = Static<typeof MemberList>
 

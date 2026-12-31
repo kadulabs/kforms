@@ -10,6 +10,6 @@ export type TemplateLink = Static<typeof TemplateLink>
 /** A form that somebody has shared for others to make their own copy. */
 export const SharedTemplate = Type.Object({
   form: Form,
-  owner: Type.String({ description: 'The name of who has created it' }),
+  owner: Type.String({ description: 'The name of whose it is: a person, or a group' }),
 })
 export type SharedTemplate = Static<typeof SharedTemplate>

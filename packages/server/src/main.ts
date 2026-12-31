@@ -9,6 +9,7 @@ import { removeUnsent } from './files.ts'
 import { buildApp } from './http/app.ts'
 import { removeUnused } from './images.ts'
 import { connectIdentity } from './identity.ts'
+import { endHandovers } from './handovers.ts'
 import { forgetRemoved } from './invitees.ts'
 import { finishOverdue } from './attempts.ts'
 import { startSending } from './outbox.ts'
@@ -72,6 +73,10 @@ app.addHook(
 app.addHook(
   'onClose',
   repeat(() => forgetTold(database), onError),
+)
+app.addHook(
+  'onClose',
+  repeat(() => endHandovers(database), onError),
 )
 app.addHook(
   'onClose',

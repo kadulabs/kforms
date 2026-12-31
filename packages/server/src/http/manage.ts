@@ -22,10 +22,12 @@ import { listAttached } from '../downloads/attached.ts'
 import { type Download, formats, localTimeIn } from '../downloads/index.ts'
 import { writeZip } from '../downloads/zip.ts'
 import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
+import { listHandovers } from '../handovers.ts'
 import { changeSettings } from '../publishing.ts'
 import { filesOf, readTable, search } from '../received.ts'
 import { listTrash } from '../trash.ts'
 import { formOf, personOf } from './access.ts'
+import { toHandover } from './handovers.ts'
 import { termOf } from './term.ts'
 
 const params = Type.Object({ slug: Type.String() })
@@ -51,10 +53,12 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     timeLimit,
     languages,
     ownerEmail,
+    isOfGroup,
     ...form
   }: Listed): ManagedForm => ({
     ...form,
     ...(form.role !== 'owner' && ownerEmail !== null && { ownerEmail }),
+    ...(isOfGroup && { isOfGroup }),
     ...(short !== null && { short }),
     ...(form.role !== 'viewer' && template !== null && { template }),
     ...termOf({ opensAt, closesAt }),
@@ -75,8 +79,16 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     { config: { access: 'signed-in' }, schema: { response: { 200: ManagedFormList, 401: ApiError } } },
     async (request) => {
       const { id } = personOf(request)
-      const [forms, trash] = await Promise.all([listFormsOf(database, id), listTrash(database, id)])
-      return { forms: forms.map(toManagedForm), trashed: trash.length }
+      const [forms, trash, handovers] = await Promise.all([
+        listFormsOf(database, id),
+        listTrash(database, id),
+        listHandovers(database, id),
+      ])
+      return {
+        forms: forms.map(toManagedForm),
+        trashed: trash.length,
+        handovers: handovers.map(toHandover),
+      }
     },
   )
 

@@ -95,7 +95,7 @@ envió sola: puede que falten preguntas obligatorias. En la descarga `.json` lle
 
 ## Eliminarlas
 
-Sólo puede hacerlo quien creó el formulario. **No se pueden recuperar**: si te van a hacer falta, [descárgalas](#descargarlas) antes.
+Sólo puede hacerlo [la persona de la que es el formulario](people.md). **No se pueden recuperar**: si te van a hacer falta, [descárgalas](#descargarlas) antes.
 
 - **Una.** Ábrela y pulsa **Eliminar**, al lado de **Imprimir**.
 - **Todas.** En **Ajustes**, al final de la página, pulsa **Eliminar las respuestas**. Tienes que escribir cuántas son. Si llega otra mientras lo decides, no se elimina ninguna hasta que lo confirmes otra

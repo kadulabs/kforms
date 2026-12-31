@@ -58,6 +58,8 @@ Kadu Forms mira los grupos de cada persona cuando entra, y la sesión dura doce 
 Quien crea un formulario también lo puede [abrir a toda la universidad](guide/people.md#toda-la-universidad). Para Kadu Forms eso es **cualquiera que pueda entrar con una cuenta**: si en Keycloak pones cuentas de personas de fuera, o dejas que cada una
 se cree la suya, también verán esas respuestas.
 
+Un formulario [puede ser de un grupo](guide/people.md#cuando-es-de-un-grupo), y entonces cualquiera que esté en él lo puede eliminar. A quien le pasan un formulario le basta con tener cuenta: no hace falta que pueda crearlos.
+
 ## Conectar la cuenta de la universidad
 
 Quien entra ve un botón con la cuenta de la universidad, y debajo, el usuario y la contraseña. Se conecta en **Proveedores de
