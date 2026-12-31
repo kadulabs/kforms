@@ -12,6 +12,7 @@ nav = [
   { "Inicio" = "README.md" },
   { "Usar" = [
     "guide/README.md",
+    { "Juntarlos en colecciones" = "guide/collections.md" },
     { "Responder un formulario" = "guide/answering.md" },
     { "Crear y editar un formulario" = "guide/editor.md" },
     { "Crearlo con un documento" = "guide/from-document.md" },

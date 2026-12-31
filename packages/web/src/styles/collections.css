@@ -1,0 +1,262 @@
+/* ---------------------------------------------------------------- The collections of each person, in my forms */
+
+.shelf__own {
+  margin-block-start: 0.75rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--line);
+}
+.shelf__title {
+  padding: 0.125rem var(--pad);
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-weight: var(--weight-medium);
+}
+.shelf__none {
+  padding: 0 var(--pad) 0.25rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+/* With many, each line is lower: twenty are seen at once. A long name takes two lines and is never cut. */
+.shelf__own .outline__item {
+  min-block-size: 1.75rem;
+  padding-block: 0.1875rem;
+  line-height: 1.3;
+}
+.shelf__own .outline__name {
+  overflow-wrap: anywhere;
+}
+.shelf__pick .button {
+  flex: none;
+}
+@media (max-width: 29.99em) {
+  .shelf__word {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* To choose several is beside the trash, and it looks like it. */
+button.toolbar__link {
+  color: var(--text);
+  font: inherit;
+}
+@media (min-width: 60em) {
+  .shelf__pick .input {
+    max-inline-size: 20rem;
+  }
+}
+
+/* The name of the one that is seen, and what can be done with it. */
+.collection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  align-items: center;
+  min-block-size: 2.25rem;
+  padding-inline: var(--pad);
+  border-block-end: 1px solid var(--line-soft);
+}
+.collection__name {
+  flex: 1 1 12rem;
+  font-size: var(--size-heading);
+  letter-spacing: -0.012em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.collection .link-button {
+  display: flex;
+  gap: 0.125rem;
+  align-items: center;
+  min-block-size: 1.75rem;
+  font-size: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.collection .link-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.collection__do {
+  gap: 0;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  inline-size: 100%;
+  padding-block: 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.35;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* In each line, what collections it is in. */
+.forms__shelve {
+  position: relative;
+  z-index: 1;
+  margin-inline: -0.375rem;
+  color: var(--text-soft);
+}
+.forms--shelve .forms__actions {
+  gap: 0.875rem;
+  align-items: center;
+}
+.forms--shelve .forms__shelve {
+  margin-inline-start: auto;
+}
+.forms--shelve .forms__actions a {
+  white-space: nowrap;
+}
+@media (max-width: 29.99em) {
+  .forms.forms--shelve .forms__actions {
+    gap: 0.75rem;
+  }
+}
+@media (min-width: 60em) and (max-width: 84.99em) {
+  .forms--shelve {
+    column-gap: 0.875rem;
+  }
+}
+
+/* A list where to choose one or several things: collections or forms. It has its own height, so that the buttons are always seen. */
+.picklist {
+  min-inline-size: 0;
+  max-block-size: 15.875rem;
+  overflow-y: auto;
+  margin-inline: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.picklist .option {
+  border: 0;
+  border-radius: 0;
+  outline-offset: -2px;
+}
+.picklist .option + .option {
+  border-block-start: 1px solid var(--line-soft);
+}
+.confirm__body > .picklist,
+.picklist__find {
+  margin-block-start: 0.375rem;
+}
+.confirm__body > .picklist__find + .picklist {
+  margin-block-start: 0;
+}
+.picklist__new {
+  display: grid;
+  gap: 0.25rem;
+  margin-block-start: 0.25rem;
+}
+
+/* To choose several: all of the line presses its box, and what can be done with them is always seen under the list. */
+.forms--picking {
+  grid-template-columns: auto minmax(12rem, 1fr) repeat(4, auto);
+}
+.forms__pick .option__mark {
+  margin: 0;
+}
+.forms__pick label::after {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  content: '';
+}
+.forms--picking tr:focus-within {
+  background: var(--accent-soft);
+}
+.picked {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  align-items: center;
+  margin-block-start: var(--gap);
+  padding: 0.5rem var(--pad);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: 0 -6px 16px -6px rgb(26 28 34 / 14%);
+}
+.picked strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
+.picked > .link-button {
+  min-block-size: var(--control);
+  font-size: inherit;
+  text-decoration: none;
+}
+.picked > .link-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.picked__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+@container (min-width: 74rem) {
+  .forms--picking {
+    grid-template-columns: auto minmax(14rem, 3fr) minmax(8rem, 2fr) repeat(4, auto);
+  }
+}
+@media (max-width: 59.99em) {
+  .forms--picking tbody tr {
+    padding-block-end: 0.625rem;
+    padding-inline-start: calc(var(--pad) + 1.75rem);
+  }
+  .forms--picking .forms__pick {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-start: var(--pad);
+  }
+  .forms__pick label::after {
+    inset: -0.75rem -100vw -100vh calc(-1 * var(--pad));
+  }
+  .forms--picking tbody tr {
+    overflow: hidden;
+  }
+  .collection {
+    padding-block-start: 0.375rem;
+  }
+  .picked {
+    gap: 0 0.75rem;
+    padding-block-start: 0;
+  }
+  .picked__do {
+    flex: 1 0 100%;
+  }
+  .picked__do .button {
+    flex: 1 1 auto;
+  }
+}
+@media (max-height: 29.99em) {
+  .picked {
+    position: static;
+  }
+}
+@media (pointer: coarse) {
+  .forms__shelve {
+    inline-size: var(--control);
+    block-size: var(--control);
+  }
+  .collection .link-button,
+  .shelf__own .outline__item {
+    min-block-size: var(--control);
+  }
+}
+
+.picklist__none {
+  padding: 0.375rem var(--pad);
+  color: var(--text-soft);
+}

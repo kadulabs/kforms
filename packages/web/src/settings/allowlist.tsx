@@ -1,5 +1,5 @@
 import type { Allowed, NewAllowed } from '@kforms/api'
-import { readEmails } from '@kforms/core'
+import { readEmails, simplified } from '@kforms/core'
 import { type FormEvent, type ReactNode, useState } from 'react'
 import { useLoaderData, useRevalidator } from 'react-router'
 import { allow, stopAllowing } from '../api.ts'
@@ -8,7 +8,6 @@ import { type Notice, NoticeLine } from '../manage/notice-line.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import type { OpenedSettings } from '../routes.tsx'
-import { simplified } from '../simplified.ts'
 
 const text = messages.settings.allowlist
 /** The ones that are seen without asking for the rest, and the ones that can be added at once. */

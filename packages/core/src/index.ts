@@ -36,6 +36,7 @@ export {
 } from './merge.ts'
 export * from './new-parts.ts'
 export { isSame } from './nodes.ts'
+export { simplified } from './simplified.ts'
 export { type Answer, type Question, type QuestionTypeName, questionTypes } from './questions/index.ts'
 export { type Condition, theEnd } from './questions/branches.ts'
 export { type Choice, newOption, type Option, placeAtTheEnd } from './questions/options.ts'

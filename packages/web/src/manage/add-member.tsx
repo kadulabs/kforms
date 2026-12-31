@@ -1,10 +1,9 @@
 import type { GivenRole, Member } from '@kforms/api'
-import { readEmail } from '@kforms/core'
+import { readEmail, simplified } from '@kforms/core'
 import { type FormEvent, useRef, useState } from 'react'
 import { statusOf } from '../api.ts'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
-import { simplified } from '../simplified.ts'
 import type { Notice } from './notice-line.tsx'
 
 const text = messages.members

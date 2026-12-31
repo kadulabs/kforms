@@ -10,7 +10,7 @@ import { Icon, MessagePage, useInstitution } from '../pages/parts.tsx'
 import { readFile } from '../publish/definition-file.ts'
 import type { Template } from '../templates/index.ts'
 import { TemplateList } from '../templates/template-list.tsx'
-import { type Start, useCreation } from './creation.ts'
+import { type Start, useCreation, useOpenCollection } from './creation.ts'
 import { usePerson } from './layout.tsx'
 
 const text = messages.newForm
@@ -23,17 +23,20 @@ export interface Beginnings extends ManagedFormList {
 export function NewForm() {
   const institution = useInstitution()
   const { mayCreateForms } = usePerson()
-  const { forms, templates } = useLoaderData<Beginnings>()
+  const { forms, collections, templates } = useLoaderData<Beginnings>()
+  const { collection, query } = useOpenCollection()
   if (!mayCreateForms) return <MayNotCreate />
   const own = forms.filter(({ role }) => role !== 'viewer')
+  const opened = collections.find(({ id }) => id === collection)
   return (
     <main className="page page--list">
       <title>{`${text.title} · ${institution}`}</title>
-      <Link className="back" to="/manage">
+      <Link className="back" to={`/manage${query}`}>
         <Icon name="back" />
         {messages.manage.myForms}
       </Link>
       <h1 className="toolbar__title start__title">{text.title}</h1>
+      {opened && <p className="page__text">{messages.collections.createdIn(opened.name)}</p>}
       <div className="settings">
         <Blank />
         <FromDocument />

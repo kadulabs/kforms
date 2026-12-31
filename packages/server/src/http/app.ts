@@ -12,6 +12,7 @@ import type { Identity } from '../identity.ts'
 import { createLimit, type Limit } from '../limits.ts'
 import { checkAccess } from './access.ts'
 import { attemptRoutes } from './attempts.ts'
+import { collectionRoutes } from './collections.ts'
 import { editingRoutes } from './editing.ts'
 import { fileRoutes } from './files.ts'
 import { formRoutes, type SubmissionLimits } from './forms.ts'
@@ -179,6 +180,7 @@ export function buildApp({
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
   app.register(ownRoutes, { database, limits, sendsEmail })
   app.register(manageRoutes, { database, sendsEmail })
+  app.register(collectionRoutes, { database })
   app.register(memberRoutes, { database, sendsEmail })
   app.register(handoverRoutes, { database, sendsEmail, timeZone })
   const sent = { institution, color, publicUrl, timeZone }

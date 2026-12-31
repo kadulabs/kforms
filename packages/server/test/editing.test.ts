@@ -182,6 +182,7 @@ describe('to keep the draft', () => {
       forms: [],
       trashed: 0,
       handovers: [],
+      collections: [],
     })
     expect((await ask('GET', `${forms}/encuesta`, undefined, marcos)).status).toBe(403)
     await publish('encuesta')

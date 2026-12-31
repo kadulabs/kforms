@@ -1,4 +1,5 @@
 import { Type, type Static } from 'typebox'
+import { Collection } from './collection.ts'
 import { MessageIn, Term } from './form.ts'
 import { Handover } from './handover.ts'
 import { Role } from './member.ts'
@@ -69,6 +70,7 @@ export const ManagedFormList = Type.Object({
   forms: Type.Array(ManagedForm),
   trashed: Type.Integer({ description: 'How many of its own are in the trash' }),
   handovers: Type.Array(Handover, { description: 'The ones that others want to hand over to it' }),
+  collections: Type.Array(Collection, { description: 'How it has put them together, by their name' }),
 })
 export type ManagedFormList = Static<typeof ManagedFormList>
 

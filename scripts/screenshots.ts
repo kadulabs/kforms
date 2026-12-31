@@ -117,6 +117,31 @@ async function prepare(page: Page) {
   await page.getByRole('button', { name: 'Volver a recibir respuestas' }).waitFor()
 }
 
+/** The list, and then what is in one of them. */
+async function ofCollections(page: Page) {
+  const collections = {
+    'Biblioteca y salas': ['encuesta-comedor', 'visita-al-jardin-botanico'],
+    'Curso 2026-27': ['material-audiovisual', 'practicas-laboratorio', 'encuesta-comedor'],
+    'Para revisar en enero': ['reserva-de-aulas-para-examenes'],
+  }
+  const headers = origin(page)
+  const ids: string[] = []
+  for (const [name, forms] of Object.entries(collections)) {
+    const response = await page.request.post('/api/manage/collections', { data: { name, forms }, headers })
+    ids.push((await response.json()).id)
+  }
+  const usual = page.viewportSize()!
+  // With room for the collections at the side of the list.
+  await page.setViewportSize({ ...usual, width: 1240 })
+  await page.goto('/manage')
+  await page.getByRole('rowheader', { name: 'Visita al jardín botánico' }).waitFor()
+  await take(page, 'my-forms', 458)
+  await page.goto(`/manage?collection=${ids[1]}`)
+  await page.getByRole('heading', { name: 'Curso 2026-27' }).waitFor()
+  await take(page, 'collection', 400)
+  await page.setViewportSize(usual)
+}
+
 /** As if they had arrived in the last days, and not all of them now. */
 async function spreadInTime() {
   await database.query(
@@ -177,9 +202,7 @@ async function ofWhoManages(page: Page) {
   await prepare(page)
   await spreadInTime()
 
-  await page.goto('/manage')
-  await page.getByText('Visita al jardín botánico').waitFor()
-  await take(page, 'my-forms', 458)
+  await ofCollections(page)
 
   await page.goto('/manage/new')
   await page.getByText('Encuesta de satisfacción').waitFor()

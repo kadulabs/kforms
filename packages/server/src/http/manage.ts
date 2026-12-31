@@ -17,6 +17,7 @@ import { readEmail } from '@kforms/core'
 import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import { allow, groupsToAllow, listAllowed, stopAllowing } from '../allowlist.ts'
+import { listCollections } from '../collections.ts'
 import type { Database } from '../database.ts'
 import { listAttached } from '../downloads/attached.ts'
 import { type Download, formats, localTimeIn } from '../downloads/index.ts'
@@ -79,15 +80,17 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     { config: { access: 'signed-in' }, schema: { response: { 200: ManagedFormList, 401: ApiError } } },
     async (request) => {
       const { id } = personOf(request)
-      const [forms, trash, handovers] = await Promise.all([
+      const [forms, trash, handovers, collections] = await Promise.all([
         listFormsOf(database, id),
         listTrash(database, id),
         listHandovers(database, id),
+        listCollections(database, id),
       ])
       return {
         forms: forms.map(toManagedForm),
         trashed: trash.length,
         handovers: handovers.map(toHandover),
+        collections,
       }
     },
   )

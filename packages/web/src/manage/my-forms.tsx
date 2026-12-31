@@ -1,27 +1,53 @@
-/* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
-   In a narrow window the table is seen as a list, and then some browsers forget that it is a table. */
-import type { Handover, ManagedForm, ManagedFormList, Role } from '@kforms/api'
-import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router'
+import type { Handover, ManagedFormList } from '@kforms/api'
+import { Link, useLoaderData, useSearchParams } from 'react-router'
+import { EmptyCollection, OpenCollection } from '../collections/open-collection.tsx'
+import { Picked } from '../collections/picked.tsx'
+import { Shelf, ShelfField } from '../collections/shelf.tsx'
+import { useCollections } from '../collections/use-collections.tsx'
+import { usePicking } from '../collections/use-picking.ts'
 import { messages } from '../messages.ts'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
-import { dayBefore, shortDate } from '../when.ts'
-import { FormState } from './form-state.tsx'
+import { dayBefore } from '../when.ts'
+import { FormsTable } from './forms-table.tsx'
 import { usePerson } from './layout.tsx'
-import { findForms, type FormsView, kindsOf, readFormsView, writeFormsView } from './my-forms-view.ts'
+import { findForms, kindsOf, readFormsView, writeFormsView } from './my-forms-view.ts'
 import { NoticeLine, useNotice } from './notice-line.tsx'
 import { SearchBox } from './search-box.tsx'
 
 const text = messages.myForms
+const { pick } = messages.collections
 /** With these, or fewer, all of them are seen at once. */
 const fewForms = 7
 
 /** The forms that somebody has created or can see. */
 export function MyForms() {
   const institution = useInstitution()
-  const { forms, trashed, handovers } = useLoaderData<ManagedFormList>()
+  const { forms, trashed, handovers, collections } = useLoaderData<ManagedFormList>()
   const [notice, setNotice] = useNotice()
   const { mayCreateForms } = usePerson()
-  const view = readFormsView(useSearchParams()[0])
+  const asked = readFormsView(useSearchParams()[0])
+  const opened = collections.find(({ id }) => id === asked.collection)
+  const { collection: _unknown, ...others } = asked
+  // It may be of another person, or not be there any more.
+  const view = opened ? asked : others
+  const { search, ...without } = view
+  const shown = search ? undefined : opened
+  const found = findForms(forms, view, opened)
+
+  const picking = usePicking(writeFormsView(without), forms)
+  const { picked } = picking
+  const { ask, dialog, takeOut, remove, canFill, canCopy } = useCollections({
+    forms,
+    collections,
+    opened: shown,
+    say: setNotice,
+    onPlaced: picking.stop,
+  })
+  const isPicking = picked !== undefined
+  const hasShelf = kindsOf(forms).length > 1 || collections.length > 0 || forms.length > fewForms
+  const shelf = { forms, collections, view, onCreate: () => ask({ what: 'new' }) }
+  const fill = shown && canFill ? () => ask({ what: 'fill', collection: shown }) : undefined
+  const isAll = isPicking && found.length > 0 && found.every(({ slug }) => picked.includes(slug))
   return (
     <main className="page page--list">
       <title>{`${messages.manage.myForms} · ${institution}`}</title>
@@ -30,12 +56,23 @@ export function MyForms() {
           {messages.manage.myForms}
           {forms.length > 0 && <span className="toolbar__count"> {forms.length}</span>}
         </h1>
-        {(forms.length > fewForms || view.search) && (
+        {(forms.length > fewForms || search) && (
           <SearchBox
-            search={view.search}
+            search={search}
             label={text.search}
-            addressOf={(search) => writeFormsView({ ...view, search })}
+            addressOf={(written) => writeFormsView({ ...view, search: written })}
           />
+        )}
+        {hasShelf && forms.length > 0 && !isPicking && (
+          <button
+            ref={picking.starter}
+            type="button"
+            className="link-button toolbar__link"
+            onClick={picking.start}
+          >
+            <Icon name="several" />
+            {pick.start}
+          </button>
         )}
         {trashed > 0 && (
           <Link className="toolbar__link" to="/manage/trash">
@@ -43,19 +80,76 @@ export function MyForms() {
             {messages.trash.title} <span className="toolbar__count">{trashed}</span>
           </Link>
         )}
-        {mayCreateForms && forms.length > 0 && <CreateForm />}
+        {mayCreateForms && forms.length > 0 && <CreateForm collection={shown?.id} />}
       </div>
       <NoticeLine notice={notice} say={setNotice} />
       {handovers.map((handover) => (
         <Offered key={handover.slug} handover={handover} />
       ))}
       {forms.length > 0 ? (
-        <Shelves forms={forms} view={view} />
+        <div className="shelves">
+          {hasShelf && <Shelf {...shelf} />}
+          <div className="shelf__forms" ref={picking.list}>
+            {hasShelf && <ShelfField {...shelf} />}
+            <p className="visually-hidden" role="status">
+              {search && text.found(found.length)}
+            </p>
+            <div className="block">
+              {shown && (
+                <OpenCollection
+                  key={shown.id}
+                  collection={shown}
+                  onFill={shown.forms.length > 0 ? fill : undefined}
+                  onRename={() => ask({ what: 'rename', collection: shown })}
+                  onCopy={
+                    mayCreateForms && canCopy ? () => ask({ what: 'copy', collection: shown }) : undefined
+                  }
+                  onRemove={() => void remove(shown)}
+                  isPicking={isPicking}
+                />
+              )}
+              {found.length > 0 ? (
+                <FormsTable
+                  name={
+                    shown?.name ?? (search || !view.role ? messages.manage.myForms : text.kinds[view.role])
+                  }
+                  forms={found}
+                  onShelve={(form) => ask({ what: 'place', forms: [form], isToAdd: false })}
+                  picked={picked}
+                  onPick={({ slug }) => picking.toggle(slug)}
+                />
+              ) : shown ? (
+                <EmptyCollection onFill={fill} />
+              ) : (
+                <NoneFound search={search} />
+              )}
+            </div>
+            {isPicking && (
+              <Picked
+                total={picked.length}
+                isAll={isAll}
+                onAll={() =>
+                  picking.set(isAll ? [] : [...new Set([...picked, ...found.map(({ slug }) => slug)])])
+                }
+                onCancel={picking.stop}
+                onPut={() =>
+                  ask({
+                    what: 'place',
+                    forms: forms.filter(({ slug }) => picked.includes(slug)),
+                    isToAdd: true,
+                  })
+                }
+                onTakeOut={shown && (() => void takeOut(shown, picked))}
+              />
+            )}
+          </div>
+        </div>
       ) : (
         <div className="block">
           <NoForms />
         </div>
       )}
+      {dialog}
     </main>
   )
 }
@@ -79,84 +173,15 @@ function Offered({ handover }: { handover: Handover }) {
   )
 }
 
-const CreateForm = () => (
-  <Link className="button button--primary" to="/manage/new">
+const CreateForm = ({ collection }: { collection?: string | undefined }) => (
+  <Link
+    className="button button--primary"
+    to={`/manage/new${writeFormsView({ ...(collection && { collection }) })}`}
+  >
     <Icon name="plus" />
     {text.create}
   </Link>
 )
-
-interface ShelvesProps {
-  forms: ManagedForm[]
-  view: FormsView
-}
-
-/** The ones of each kind, if there are of several. At their side, or in a field over them if there is no room. */
-function Shelves({ forms, view }: ShelvesProps) {
-  const navigate = useNavigate()
-  const kinds = kindsOf(forms)
-  const found = findForms(forms, view)
-  const { role, search } = view
-  const { label, all, forms: unit } = text.kinds
-  const nameOf = (kind: Role | undefined) => (kind ? text.kinds[kind] : all)
-  const addressOf = (kind: Role | undefined) =>
-    `/manage${writeFormsView({ ...(kind && { role: kind }), ...(search && { search }) })}`
-  return (
-    <div className="shelves">
-      {kinds.length > 0 && (
-        <nav className="shelf" aria-label={label}>
-          <ul className="outline">
-            {kinds.map(({ role: kind, total }) => (
-              <li key={nameOf(kind)}>
-                <Link
-                  className="outline__item"
-                  to={addressOf(kind)}
-                  aria-current={kind === role ? 'true' : undefined}
-                >
-                  <span className="outline__name">{nameOf(kind)}</span>
-                  <span className="outline__count">
-                    {total.toLocaleString('es-ES')}
-                    <span className="visually-hidden">{unit(total)}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-      <div className="shelf__forms">
-        {kinds.length > 0 && (
-          <div className="shelf__pick">
-            <select
-              className="input"
-              aria-label={label}
-              value={role ?? ''}
-              onChange={({ target }) =>
-                void navigate(addressOf((target.value || undefined) as Role | undefined))
-              }
-            >
-              {kinds.map(({ role: kind, total }) => (
-                <option key={nameOf(kind)} value={kind ?? ''}>
-                  {`${nameOf(kind)} (${total.toLocaleString('es-ES')})`}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-        <p className="visually-hidden" role="status">
-          {search && text.found(found.length)}
-        </p>
-        <div className="block">
-          {found.length > 0 ? (
-            <Forms name={role ? nameOf(role) : messages.manage.myForms} forms={found} />
-          ) : (
-            <NoneFound search={search} />
-          )}
-        </div>
-      </div>
-    </div>
-  )
-}
 
 function NoneFound({ search }: { search: string | undefined }) {
   const { title, detail, see } = text.none
@@ -166,112 +191,6 @@ function NoneFound({ search }: { search: string | undefined }) {
         {see}
       </Link>
     </EmptyMessage>
-  )
-}
-
-function Forms({ name, forms }: { name: string; forms: ManagedForm[] }) {
-  const { columns } = text
-  return (
-    <table className="forms forms--mine" role="table" aria-label={name}>
-      <thead role="rowgroup">
-        <tr role="row">
-          <th role="columnheader">{columns.title}</th>
-          <th role="columnheader" className="forms__address">
-            {columns.address}
-          </th>
-          <th role="columnheader">{columns.state}</th>
-          <th role="columnheader" className="forms__count">
-            {columns.submissions}
-          </th>
-          <th role="columnheader">{columns.last}</th>
-          <th role="columnheader">{columns.owner}</th>
-          <th role="columnheader">
-            <span className="visually-hidden">{columns.actions}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody role="rowgroup">
-        {forms.map((form) => (
-          <Row key={form.slug} form={form} />
-        ))}
-      </tbody>
-    </table>
-  )
-}
-
-const canIcons = { owner: 'group', editor: 'pencil', viewer: 'show' } as const
-
-function Row({ form }: { form: ManagedForm }) {
-  const { slug, state, submissions, lastSubmissionAt, role, owner, isOfGroup } = form
-  const title = form.title.trim() || text.untitled
-  const isDraft = state === 'draft'
-  return (
-    <tr role="row">
-      <th role="rowheader" className={form.title.trim() ? undefined : 'untitled'}>
-        {title}
-      </th>
-      <td role="cell" className="forms__address">
-        /{slug}
-      </td>
-      <td role="cell">
-        <FormState state={state} />
-      </td>
-      <td role="cell" className="forms__count">
-        {!isDraft && (
-          <>
-            {submissions.toLocaleString('es-ES')}
-            <span className="forms__unit">{text.submissions(submissions)}</span>
-          </>
-        )}
-      </td>
-      <td role="cell" className="forms__last">
-        {lastSubmissionAt && (
-          <>
-            <span className="forms__unit">{text.last}</span>
-            <time dateTime={lastSubmissionAt}>{shortDate(new Date(lastSubmissionAt))}</time>
-          </>
-        )}
-      </td>
-      <td role="cell" className="forms__owner">
-        {role === 'owner' && !isOfGroup ? (
-          text.own
-        ) : (
-          <>
-            <span>
-              <span className="forms__unit">{text.of}</span>
-              {owner}
-            </span>
-            <span className="forms__can">
-              <Icon name={canIcons[role]} />
-              {text.can[role]}
-            </span>
-          </>
-        )}
-      </td>
-      <td role="cell" className="forms__actions">
-        {!isDraft && (
-          <>
-            <Link className="forms__main" to={slug} aria-label={text.submissionsOf(title)}>
-              {text.seeSubmissions}
-            </Link>
-            {state === 'open' && (
-              <Link to={`/${slug}`} aria-label={text.openWhat(title)}>
-                {text.open}
-              </Link>
-            )}
-          </>
-        )}
-        {role !== 'viewer' && (
-          <Link
-            className={isDraft ? 'forms__main' : undefined}
-            to={`${slug}/edit`}
-            aria-label={text.editWhat(title)}
-          >
-            {text.edit}
-          </Link>
-        )}
-      </td>
-    </tr>
   )
 }
 

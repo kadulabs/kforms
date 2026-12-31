@@ -14,6 +14,7 @@ import {
 } from '@kforms/api'
 import { isSlug, readForm } from '@kforms/core'
 import { Type } from 'typebox'
+import { changePlacements } from '../collections.ts'
 import type { Database } from '../database.ts'
 import { changeAddress, createForm, draftAuthors, readDraft, saveDraft, shortAddress } from '../editing.ts'
 import { leaveEditor, otherEditors, stayInEditor } from '../editing-now.ts'
@@ -48,7 +49,10 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
       const read = readForm(request.body.form)
       if (!('form' in read)) return reply.code(422).send({ error: 'invalid_form' })
       if (!(await hasImages(database, read.form))) return reply.code(422).send({ error: 'missing_image' })
-      const slug = await createForm(database, read.form, personOf(request).id)
+      const { id } = personOf(request)
+      const slug = await createForm(database, read.form, id)
+      const { collection } = request.body
+      if (collection) await changePlacements(database, id, { add: [{ collection, form: slug }] })
       return reply.code(201).send({ slug })
     },
   )

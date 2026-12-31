@@ -4,7 +4,12 @@ import { Type, type Static } from 'typebox'
 /** It is read with `core`, that says everything that is wrong. */
 const Definition = Type.Unsafe<Form>(Type.Unknown({ description: 'A form, that can be half done' }))
 
-export const NewForm = Type.Object({ form: Definition })
+export const NewForm = Type.Object({
+  form: Definition,
+  collection: Type.Optional(
+    Type.String({ format: 'uuid', description: 'One of who creates it, to put it there' }),
+  ),
+})
 export type NewForm = Static<typeof NewForm>
 
 /** What is published. To change it is to publish another one. */

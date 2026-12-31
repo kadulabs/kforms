@@ -16,6 +16,9 @@ const someOf = (pieces: string[], most = 6) =>
   )
 const written = (total: number) => total.toLocaleString('es-ES')
 const ofPeople = (people: number) => `Grupo de ${people === 1 ? '1 persona' : `${written(people)} personas`}.`
+const formsOf = (total: number) => (total === 1 ? '1 formulario' : `${written(total)} formularios`)
+const someCollections = (names: string[]) =>
+  names.length > 3 ? `${written(names.length)} colecciones` : list.format(names.map((name) => `«${name}»`))
 const allOf = (submissions: number) => {
   if (submissions === 0) return 'las respuestas que lleguen'
   return submissions === 1 ? 'la respuesta que hay' : `las ${written(submissions)} respuestas`
@@ -132,6 +135,92 @@ export const messages = {
       creator: 'Aquí estarán los que crees y los que otras personas compartan contigo.',
       viewer: 'Aquí estarán los que otras personas compartan contigo.',
     },
+  },
+  collections: {
+    title: 'Colecciones',
+    none: 'Junta los formularios que uses a la vez. Sólo las ves tú.',
+    /** The second word goes away when there is no room for it. */
+    create: ['Nueva', ' colección'],
+    of: (title: string) => `Colecciones de «${title}»`,
+    add: 'Añadir formularios',
+    options: 'Opciones',
+    remove: 'Eliminar la colección',
+    removeHelp: 'Los formularios no se eliminan',
+    empty: {
+      title: 'Todavía no tiene formularios',
+      detail: 'Un formulario puede estar en varias colecciones.',
+    },
+    name: 'Nombre',
+    missing: 'Escribe un nombre.',
+    taken: 'Ya tienes una colección con ese nombre.',
+    notCreated: 'No se ha podido crear. Comprueba tu conexión y vuelve a intentarlo.',
+    new: {
+      title: 'Nueva colección',
+      detail: 'Sólo la ves tú. No cambia nada en los formularios.',
+      action: 'Crear',
+    },
+    rename: { title: 'Cambiar el nombre', action: 'Guardar' },
+    copy: {
+      title: 'Hacer una copia',
+      detail: (name: string, total: number, left: number) =>
+        `Se crea otra colección con una copia de ${total === 1 ? 'el formulario' : `los ${written(total)} formularios`} de «${name}», en borrador y sin respuestas.${left === 0 ? '' : left === 1 ? ' Otro no se copia, porque sólo lo puedes ver.' : ` Otros ${written(left)} no se copian, porque sólo los puedes ver.`}`,
+      name: (name: string) => `${name} (copia)`,
+      action: 'Copiar',
+    },
+    place: {
+      one: 'Puede estar en varias. Sólo las ves tú.',
+      several: (total: number) => `Poner ${formsOf(total)} en…`,
+      severalDetail: (total: number) =>
+        `Marca una o varias colecciones. ${total === 1 ? 'Sigue' : 'Siguen'} estando también en las que ya ${total === 1 ? 'estaba' : 'estaban'}.`,
+      already: (there: number, total: number) =>
+        total === 1
+          ? 'Ya está'
+          : there === total
+            ? `Ya están los ${written(total)}`
+            : `${there === 1 ? 'Ya está 1' : `Ya están ${written(there)}`} de los ${written(total)}`,
+      search: 'Buscar una colección',
+      noneFound: 'Ninguna colección se llama así.',
+      other: 'Otra colección',
+      create: 'Crear',
+      save: 'Guardar',
+      put: 'Poner',
+      choose: 'Marca alguna colección.',
+    },
+    fill: {
+      title: (name: string) => `Añadir a «${name}»`,
+      forms: 'Formularios',
+      noneFound: 'Ningún formulario se llama así.',
+      action: (total: number) => (total === 0 ? 'Añadir' : `Añadir ${written(total)}`),
+      choose: 'Marca algún formulario.',
+    },
+    pick: {
+      start: 'Elegir varios',
+      column: 'Elegir',
+      one: (title: string) => `Elegir «${title}»`,
+      with: 'Con los elegidos',
+      total: (total: number) =>
+        total === 0 ? 'Ninguno elegido' : total === 1 ? '1 elegido' : `${written(total)} elegidos`,
+      all: 'Elegir todos',
+      none: 'No elegir ninguno',
+      put: 'Poner en una colección',
+      putInOther: 'Poner en otra',
+      takeOut: 'Quitar de aquí',
+    },
+    isNowIn: (title: string, names: string[]) =>
+      names.length === 0
+        ? `«${title}» ya no está en ninguna colección.`
+        : `«${title}» está en ${someCollections(names)}.`,
+    put: (total: number, names: string[]) =>
+      `${formsOf(total)} ${total === 1 ? 'puesto' : 'puestos'} en ${someCollections(names)}.`,
+    takenOut: (total: number, name: string) =>
+      `${formsOf(total)} ${total === 1 ? 'quitado' : 'quitados'} de «${name}».`,
+    removed: (name: string, total: number) =>
+      `Has eliminado la colección «${name}».${total === 0 ? '' : total === 1 ? ' Su formulario sigue aquí.' : ` Sus ${written(total)} formularios siguen aquí.`}`,
+    copied: (total: number, left: number) =>
+      `${formsOf(total)} ${total === 1 ? 'copiado' : 'copiados'}, en borrador.${left === 0 ? '' : left === 1 ? ' Otro no, porque sólo lo puedes ver.' : ` Otros ${written(left)} no, porque sólo los puedes ver.`}`,
+    undone: 'Deshecho.',
+    failed: 'No se ha podido hacer. Comprueba tu conexión y vuelve a intentarlo.',
+    createdIn: (name: string) => `Estará en tu colección «${name}».`,
   },
   trash: {
     title: 'Papelera',
