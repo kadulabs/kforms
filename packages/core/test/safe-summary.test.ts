@@ -241,7 +241,16 @@ describe('what can be told of the answers to a question', () => {
     expect(safeSummaryOf({ kind: 'texts' }, 50)).toBeUndefined()
     expect(safeSummaryOf({ kind: 'files', files: 60, size: 1 }, 50)).toBeUndefined()
     const names = Object.keys(questionTypes) as QuestionTypeName[]
-    expect(names.filter((name) => !canBePublished(newQuestion(name)))).toEqual(['text', 'email', 'file'])
+    expect(names.filter((name) => !canBePublished(newQuestion(name)))).toEqual([
+      'text',
+      'email',
+      'phone',
+      'web',
+      'identity',
+      'postcode',
+      'iban',
+      'file',
+    ])
   })
 })
 

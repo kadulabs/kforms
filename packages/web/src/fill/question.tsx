@@ -236,6 +236,18 @@ function Field(props: FieldProps) {
       )
     case 'email':
       return <input {...input} type="email" autoComplete="email" />
+    case 'phone':
+      return <input {...input} type="tel" autoComplete="tel" />
+    case 'web':
+      // Not `type="url"`: nobody has to write how it begins.
+      return <input {...input} type="text" inputMode="url" autoCapitalize="none" spellCheck={false} />
+    case 'postcode':
+      return <input {...input} type="text" inputMode="numeric" autoComplete="postal-code" />
+    case 'identity':
+    case 'iban':
+      return (
+        <input {...input} type="text" autoComplete="off" autoCapitalize="characters" spellCheck={false} />
+      )
     case 'date':
       return <DateField {...common} value={written} onChange={onChange} />
     case 'choice': {

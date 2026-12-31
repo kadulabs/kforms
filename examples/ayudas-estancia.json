@@ -26,6 +26,7 @@
           "questions": [
             { "id": "centre", "type": "text", "label": "Universidad o centro de destino", "required": true },
             { "id": "country", "type": "text", "label": "País", "required": true },
+            { "id": "web", "type": "web", "label": "Página web del centro" },
             { "id": "start", "type": "date", "label": "Primer día", "required": true },
             {
               "id": "weeks",
@@ -42,6 +43,47 @@
               "required": true,
               "multiline": true,
               "maxLength": 1500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "you",
+      "title": "Tus datos",
+      "blocks": [
+        {
+          "id": "who",
+          "title": "Quién la pide",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "required": true,
+              "maxLength": 120
+            },
+            {
+              "id": "identity",
+              "type": "identity",
+              "label": "DNI, NIE o pasaporte",
+              "required": true,
+              "passport": true
+            },
+            { "id": "phone", "type": "phone", "label": "Teléfono", "required": true },
+            { "id": "postcode", "type": "postcode", "label": "Código postal" }
+          ]
+        },
+        {
+          "id": "account",
+          "title": "Dónde ingresamos la ayuda",
+          "questions": [
+            {
+              "id": "iban",
+              "type": "iban",
+              "label": "IBAN",
+              "help": "De una cuenta a tu nombre.",
+              "required": true
             }
           ]
         }

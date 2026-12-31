@@ -8,6 +8,7 @@ const questions: Question[] = [
   { id: 'letter', type: 'file', label: 'La carta' },
   { id: 'colour', type: 'choice', label: 'El menú', options: [{ id: 'fish', label: 'Pescado' }] },
   { id: 'why', type: 'text', label: '¿Por qué?' },
+  { id: 'phone', type: 'phone', label: 'Tu teléfono' },
 ]
 const form: Form = { ...newForm('Prueba'), pages: [] }
 for (const [index, question] of questions.entries())
@@ -28,6 +29,7 @@ test('each question has its results, or none yet', () => {
     [3, 'letter', 0],
     [4, 'colour', 0],
     [5, 'why', 0],
+    [6, 'phone', 0],
   ])
 })
 
@@ -44,7 +46,7 @@ test('a question is found by its number, or by its words', () => {
   expect(numbers(search(asked, ' 4 '))).toEqual([4])
   expect(numbers(search(asked, 'vendras'))).toEqual([2])
   expect(numbers(search(asked, 'por que'))).toEqual([5])
-  expect(numbers(search(asked, ''))).toEqual([1, 2, 3, 4, 5])
+  expect(numbers(search(asked, ''))).toEqual([1, 2, 3, 4, 5, 6])
   expect(search(asked, 'nada')).toEqual([])
 })
 
@@ -54,6 +56,7 @@ test('what there is to choose is seen before the results', () => {
     ['Sí', 'No'],
     [],
     ['Pescado'],
+    [],
     [],
   ])
 })

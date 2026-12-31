@@ -85,6 +85,9 @@ function withoutOptions(
   if (words.aFile.test(plain)) return guess('file')
   if (words.email.test(plain) && (!asks || words.asksToWrite.test(plain)) && plain.length < 120)
     return guess('email')
+  const [ofSomebody] = words.ofSomebody.find(([, name]) => name.test(last)) ?? []
+  if (ofSomebody && (!asks || words.asksToWrite.test(last)) && last.length < 60 && !words.andMore.test(last))
+    return guess(ofSomebody)
   if (hasRoomForDate || words.date.test(last)) return guess('date')
   if (words.amount.test(last)) return guess('number')
   if (rooms > 1) return guess('long-text')

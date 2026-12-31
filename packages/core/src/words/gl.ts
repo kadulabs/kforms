@@ -29,6 +29,15 @@ export const gl: Words = {
     'not-a-number': 'Escribe un número.',
     'not-a-date': 'Esa data non existe.',
     'not-an-email': 'Escribe un correo completo, como nome@example.org.',
+    'not-a-phone':
+      'Escribe un teléfono completo, como 600 123 456. Se é doutro país, empeza por + e o seu prefixo.',
+    'not-a-web': 'Escribe o enderezo completo dunha páxina, como www.example.org.',
+    'not-an-identity': 'Escribe un DNI coa súa letra, como 12345678Z, ou un NIE, como X1234567L.',
+    'not-a-passport':
+      'Escribe un DNI coa súa letra, como 12345678Z, un NIE, como X1234567L, ou o número dun pasaporte.',
+    'wrong-letter': 'Esa letra non é a dese número. Revisa as dúas cousas.',
+    'not-a-postcode': 'Escribe as cinco cifras, como 47001.',
+    'not-an-iban': 'Ese IBAN non é correcto. Revisa se falta, sobra ou está cambiada algunha cifra.',
     'not-an-option': 'Escolle unha das opcións.',
     'missing-text': 'Escribe cal.',
     'not-together': 'Marcaches dúas opcións que non poden ir xuntas.',

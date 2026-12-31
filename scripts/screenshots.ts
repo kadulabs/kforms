@@ -762,6 +762,11 @@ async function ofFiles(page: Page) {
   await page.getByLabel('¿Cuántas semanas?').fill('6')
   await page.getByLabel('¿Qué vas a hacer allí?').fill('Terminar un artículo.')
   await page.getByRole('button', { name: 'Siguiente' }).click()
+  await page.getByLabel('Nombre y apellidos').fill('Carmen Vidal Ros')
+  await page.getByLabel('DNI, NIE o pasaporte').fill('12345678Z')
+  await page.getByLabel('Teléfono').fill('600 123 456')
+  await page.getByLabel('IBAN').fill('ES91 2100 0418 4502 0005 1332')
+  await page.getByRole('button', { name: 'Siguiente' }).click()
   const attach = (question: string, name: string, size: number) =>
     page
       .getByRole('group', { name: question })

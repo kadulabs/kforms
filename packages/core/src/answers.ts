@@ -32,6 +32,9 @@ export const answerLines = (question: Question, answer: Answer, language?: strin
 export type AnswerKind = 'number' | 'day' | 'text' | 'file'
 export const kindOf = (question: Question): AnswerKind => typeOf(question).kind ?? 'text'
 
+/** What is answered says who somebody is: it is not for a wall, nor for anybody to read. What is written in a text can also say it. */
+export const isOfSomebody = (question: Question): boolean => typeOf(question).isOfSomebody ?? false
+
 /** What a question takes in a table. Almost all of them, only one column, with the identifier of the question. */
 export interface Column {
   id: string

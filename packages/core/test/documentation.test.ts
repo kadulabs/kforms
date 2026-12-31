@@ -38,6 +38,7 @@ test.each(Object.entries(questionTypes))('the documentation has all the properti
     'points',
     'answerKey',
   ]
+  expect(row).toBeDefined()
   const written = [...(row?.split('|')[3] ?? '').matchAll(/`(\w+)`/g)].map(([, property]) => property)
   expect(written.toSorted()).toEqual(
     Object.keys(type.schema.properties)

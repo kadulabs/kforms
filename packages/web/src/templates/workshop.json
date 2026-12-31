@@ -34,10 +34,9 @@
             },
             {
               "id": "phone",
-              "type": "text",
+              "type": "phone",
               "label": "Teléfono",
-              "help": "Sólo si hay un cambio de última hora.",
-              "maxLength": 20
+              "help": "Sólo si hay un cambio de última hora."
             }
           ]
         },

@@ -85,5 +85,5 @@ export const isShort = (question: Question): boolean =>
   !question.showIf &&
   // A formula on its own line can be as wide as all of it.
   !question.format?.label?.some(({ ownLine }) => ownLine) &&
-  (['date', 'number', 'yes-no'].includes(question.type) ||
+  (['date', 'number', 'yes-no', 'phone', 'identity', 'postcode'].includes(question.type) ||
     (question.type === 'text' && !question.multiline && (question.maxLength ?? Infinity) <= 40))

@@ -31,6 +31,15 @@ export const ca: Words = {
     'not-a-number': 'Escriu un nombre.',
     'not-a-date': 'Aquesta data no existeix.',
     'not-an-email': 'Escriu un correu complet, com ara nom@example.org.',
+    'not-a-phone':
+      'Escriu un telèfon complet, com ara 600 123 456. Si és d’un altre país, comença per + i el seu prefix.',
+    'not-a-web': 'Escriu l’adreça completa d’una pàgina, com ara www.example.org.',
+    'not-an-identity': 'Escriu un DNI amb la seva lletra, com ara 12345678Z, o un NIE, com ara X1234567L.',
+    'not-a-passport':
+      'Escriu un DNI amb la seva lletra, com ara 12345678Z, un NIE, com ara X1234567L, o el número d’un passaport.',
+    'wrong-letter': 'Aquesta lletra no és la d’aquest número. Revisa les dues coses.',
+    'not-a-postcode': 'Escriu les cinc xifres, com ara 47001.',
+    'not-an-iban': 'Aquest IBAN no és correcte. Revisa si hi falta, hi sobra o hi ha canviada alguna xifra.',
     'not-an-option': 'Tria una de les opcions.',
     'missing-text': 'Escriu quina.',
     'not-together': 'Has marcat dues opcions que no poden anar juntes.',

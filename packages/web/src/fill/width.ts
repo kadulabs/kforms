@@ -46,6 +46,8 @@ function widthOf(question: Question, size: OptionSize | undefined): Width {
       if (question.multiline) return 'full'
       return (question.maxLength ?? Infinity) <= 20 ? 'quarter' : 'half'
     case 'email':
+    case 'web':
+    case 'iban':
     case 'rating':
     case 'nps':
     case 'ranking':
@@ -53,6 +55,9 @@ function widthOf(question: Question, size: OptionSize | undefined): Width {
       return 'half'
     case 'number':
     case 'date':
+    case 'phone':
+    case 'identity':
+    case 'postcode':
     case 'yes-no':
       return 'quarter'
     case 'choice':
@@ -77,10 +82,10 @@ const isRadio = (question: Question) => question.type === 'choice' && !question.
 const hasImages = (question: Question) =>
   (question.type === 'choice' || question.type === 'choices') && question.options.some(({ image }) => image)
 
+const fields = ['text', 'number', 'date', 'email', 'phone', 'web', 'identity', 'postcode', 'iban']
 /** It has several things to press, and not only a field. */
 export const isGroup = (question: Question) =>
-  !['text', 'number', 'date', 'email'].includes(question.type) &&
-  !(question.type === 'choice' && question.dropdown)
+  !fields.includes(question.type) && !(question.type === 'choice' && question.dropdown)
 
 const longestOption = (question: Question) =>
   'options' in question

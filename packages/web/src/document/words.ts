@@ -46,6 +46,18 @@ export const partOfDay = /^(?:d(?:ia)?|m(?:es)?|a(?:no)?|day|month|year)$/
 export const aFile =
   /^(?:adjunt|sube\b|anexa|aporta\b|puja\b|achega\b|upload|attach)|\b(?:adjunta|adjuntar|adjunte)\b/
 export const email = /\b(?:correos?|e-?mail|correu)\b/
+/** What says who somebody is, when it is asked with little more than its name. */
+export const ofSomebody = [
+  ['phone', /\b(?:telefonos?|movil|telefon|mobil|phone|mobile)\b/],
+  ['identity', /\b(?:dni|nif|nie|documento (?:nacional )?de identidad|document d.identitat)\b/],
+  ['postcode', /\b(?:codigo postal|codi postal|postcode|zip code)\b/],
+  ['iban', /\biban\b|\b(?:cuenta bancaria|numero de cuenta|compte bancari|conta bancaria)\b/],
+  ['web', /\b(?:pagina|sitio|direccion) web\b|\bpagina web\b|\bwebsite\b|^(?:web|url)\b/],
+] as const
+/** Then it is not only that, or it is of a company, that has another kind of number. */
+export const andMore =
+  /\b(?:y|e|i|and) (?!letra\b)\w|\b(?:nombre|apellidos?|correos?|e-?mail|direccion postal|cif|empresa|entidad|extension|marca|modelo)\b/
+export const passport = /\bpas+aporte?\b|\bpassport\b/
 export const asksToWrite =
   /\b(?:cual es|cual seria|escrib|indi[cq]|dinos|dejan|deja|pon|quin es|what is|write)/
 export const date = /\bfecha\b|\bque dia\b(?! de la semana)|\bnaciste\b|\bdata de\b|\bdate of\b|\bquin dia\b/
@@ -62,7 +74,7 @@ export const orders =
 
 /** What a form asks everybody. It is enough to have its name, without any sign or room. */
 export const usualName =
-  /^(?:(?:tu |su |primer |segundo |n(?:um(?:ero)?|[º°.])\.? ?(?:del? )?)?(?:nombre|apellidos?|dni|nif|nie|telefono|movil|codigo postal|correo electronico|e-?mail)\b(?! (?:es|son|que)\b)|fecha de (?:nacimiento|inicio|fin|alta)\b|(?:direccion|domicilio|localidad|municipio|poblacion|provincia|titulacion|departamento|facultad|cargo|empresa|nom|cognoms|primer cognom|segon cognom|nome|apelidos|primeiro apelido|segundo apelido|name|surname)(?=\s*(?:$|[(:,/])))/
+  /^(?:(?:tu |su |primer |segundo |n(?:um(?:ero)?|[º°.])\.? ?(?:del? )?)?(?:nombre|apellidos?|dni|nif|nie|telefono|movil|codigo postal|iban|cuenta bancaria|pagina web|correo electronico|e-?mail)\b(?! (?:es|son|que)\b)|fecha de (?:nacimiento|inicio|fin|alta)\b|(?:direccion|domicilio|localidad|municipio|poblacion|provincia|titulacion|departamento|facultad|cargo|empresa|nom|cognoms|primer cognom|segon cognom|nome|apelidos|primeiro apelido|segundo apelido|name|surname)(?=\s*(?:$|[(:,/])))/
 
 /** What somebody declares, and not an answer. */
 export const statement = /^(?:declar|autoriz|acepto|al firmar|expon|se compromet|manifiest)/

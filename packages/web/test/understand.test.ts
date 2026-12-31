@@ -122,8 +122,8 @@ En ______________, a ___ de __________ de 20__
       '# DATOS PERSONALES',
       'text Nombre',
       'text Apellidos',
-      'text DNI',
-      'text Teléfono',
+      'identity DNI',
+      'phone Teléfono',
       'email Correo electrónico',
       'date Fecha de nacimiento',
       '# DATOS DE LA AYUDA',
@@ -247,6 +247,21 @@ Adjunta tu currículum
     ])
   })
 
+  test.each([
+    ['DNI/NIE:', 'identity DNI/NIE'],
+    ['DNI y letra:', 'identity DNI y letra'],
+    ['Nº de teléfono móvil:', 'phone Nº de teléfono móvil'],
+    ['Código postal:', 'postcode Código postal'],
+    ['Cuenta bancaria (IBAN):', 'iban Cuenta bancaria (IBAN)'],
+    ['Página web:', 'web Página web'],
+    // With something more, or of who is not a person, it is a text.
+    ['DNI y nombre del tutor:', 'text DNI y nombre del tutor'],
+    ['NIF de la empresa:', 'text NIF de la empresa'],
+    ['Teléfono y extensión:', 'text Teléfono y extensión'],
+  ])('«%s», in a printed form', (label, guess) => {
+    expect(guesses(`Solicitud\n${label} ___________`)).toEqual([guess])
+  })
+
   test('in English', () => {
     expect(
       lines(`
@@ -318,7 +333,7 @@ describe('tables', () => {
   test('one that only puts things in their place', () => {
     expect(guesses([table(['Nombre', ''], ['Teléfono', ''], ['Observaciones', ''])])).toEqual([
       'text Nombre',
-      'text Teléfono',
+      'phone Teléfono',
       'long-text¿label? Observaciones',
     ])
   })

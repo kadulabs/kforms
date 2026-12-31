@@ -31,6 +31,15 @@ export const es: Words = {
     'not-a-number': 'Escribe un número.',
     'not-a-date': 'Esa fecha no existe.',
     'not-an-email': 'Escribe un correo completo, como nombre@example.org.',
+    'not-a-phone':
+      'Escribe un teléfono completo, como 600 123 456. Si es de otro país, empieza por + y su prefijo.',
+    'not-a-web': 'Escribe la dirección completa de una página, como www.example.org.',
+    'not-an-identity': 'Escribe un DNI con su letra, como 12345678Z, o un NIE, como X1234567L.',
+    'not-a-passport':
+      'Escribe un DNI con su letra, como 12345678Z, un NIE, como X1234567L, o el número de un pasaporte.',
+    'wrong-letter': 'Esa letra no es la de ese número. Revisa las dos cosas.',
+    'not-a-postcode': 'Escribe las cinco cifras, como 47001.',
+    'not-an-iban': 'Ese IBAN no es correcto. Revisa si falta, sobra o está cambiada alguna cifra.',
     'not-an-option': 'Elige una de las opciones.',
     'missing-text': 'Escribe cuál.',
     'not-together': 'Has marcado dos opciones que no pueden ir juntas.',

@@ -1,4 +1,4 @@
-import { type Form, questionsOf, simplified } from '@kaduforms/core'
+import { type Form, isOfSomebody, questionsOf, simplified } from '@kaduforms/core'
 
 /** Of a person, in the languages in which a form is usually written here. Without accents and in lower case. */
 const personal = [
@@ -12,10 +12,10 @@ const personal = [
 ]
 const isPersonal = (label: string) => personal.some((words) => words.test(simplified(label)))
 
-/** The questions that ask for something of who answers: an address, a file, or what their words say. */
+/** The questions that ask for something of who answers: for what they are, or for what their words say. */
 export const personalIn = ({ pages }: Pick<Form, 'pages'>): string[] =>
   questionsOf(pages)
-    .filter(({ type, label }) => type === 'email' || type === 'file' || isPersonal(label))
+    .filter((question) => isOfSomebody(question) || isPersonal(question.label))
     .map(({ label }) => label)
 
 const isSaid = (text: string | undefined) => Boolean(text?.trim())

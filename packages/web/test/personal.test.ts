@@ -9,13 +9,15 @@ const asking = (...questions: Form['pages'][number]['blocks'][number]['questions
 }
 const text = (label: string) => ({ ...newQuestion('text'), label })
 
-test('an address and a file are always of somebody', () => {
+test('an address, what is in an official paper and a file are always of somebody', () => {
   const form = asking(
     { ...newQuestion('email'), label: 'Dónde te avisamos' },
+    { ...newQuestion('identity'), label: 'Documento' },
+    { ...newQuestion('iban'), label: 'Dónde te pagamos' },
     { ...newQuestion('file'), label: 'El impreso' },
     text('Qué te ha parecido'),
   )
-  expect(personalIn(form)).toEqual(['Dónde te avisamos', 'El impreso'])
+  expect(personalIn(form)).toEqual(['Dónde te avisamos', 'Documento', 'Dónde te pagamos', 'El impreso'])
 })
 
 test.each([

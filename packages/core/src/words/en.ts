@@ -37,6 +37,15 @@ export const en: Words = {
     'not-a-number': 'Write a number.',
     'not-a-date': 'That date does not exist.',
     'not-an-email': 'Write a full email address, such as name@example.org.',
+    'not-a-phone':
+      'Write a full phone number, such as 600 123 456. If it is not Spanish, start with + and its country code.',
+    'not-a-web': 'Write the full address of a page, such as www.example.org.',
+    'not-an-identity': 'Write a DNI with its letter, such as 12345678Z, or a NIE, such as X1234567L.',
+    'not-a-passport':
+      'Write a DNI with its letter, such as 12345678Z, a NIE, such as X1234567L, or a passport number.',
+    'wrong-letter': 'That letter does not go with that number. Check both.',
+    'not-a-postcode': 'Write the five digits, such as 47001.',
+    'not-an-iban': 'That IBAN is not right. Check whether a digit is missing, extra or wrong.',
     'not-an-option': 'Choose one of the options.',
     'missing-text': 'Write which one.',
     'not-together': 'You have chosen two options that cannot go together.',

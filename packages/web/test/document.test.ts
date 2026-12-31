@@ -280,11 +280,13 @@ describe('the form that comes out of it', () => {
             { kind: 'number', label: 'Días', scale: { min: 0, max: 5 } },
             { kind: 'matrix', label: 'Frases', rows: ['Una'], options: [option, other] },
             { kind: 'long-text', label: 'Más', help: 'Lo que quieras.' },
+            { kind: 'identity', label: 'DNI, NIE o pasaporte' },
+            { kind: 'identity', label: 'DNI' },
           ],
         },
       ],
     })
-    const [choices, rating, number, matrix, long] = form.pages[0]!.blocks[0]!.questions
+    const [choices, rating, number, matrix, long, anybody, resident] = form.pages[0]!.blocks[0]!.questions
     expect(choices).toMatchObject({
       required: true,
       maxChoices: 2,
@@ -297,6 +299,8 @@ describe('the form that comes out of it', () => {
       options: [{ label: 'Menú' }, { label: 'Otro' }],
     })
     expect(long).toMatchObject({ multiline: true, help: 'Lo que quieras.' })
+    expect(anybody).toMatchObject({ type: 'identity', passport: true })
+    expect(resident).not.toHaveProperty('passport')
   })
 
   test('a text that is too long goes under the question', () => {

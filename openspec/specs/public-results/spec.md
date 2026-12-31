@@ -35,7 +35,7 @@ los verá cualquiera. Nadie más los debe (MUST) poder publicar, cambiar o retir
 ### Requirement: Nada que señale a nadie
 
 Los resultados publicados no deben (MUST NOT) decir cuántas respuestas hay donde son menos de tres, ni ningún número con el que se pueda calcular que una persona, o dos, o todas, han respondido algo. No deben (MUST NOT) llevar textos,
-correos ni ficheros. Con menos de cinco respuestas no se deben (MUST NOT) poder publicar, ni se debe (MUST NOT) enseñar una pregunta que haya respondido menos gente.
+ficheros ni datos de una persona, como su correo o su teléfono. Con menos de cinco respuestas no se deben (MUST NOT) publicar, ni enseñar una pregunta que haya respondido menos gente.
 
 #### Scenario: Una opción que ha elegido una persona
 

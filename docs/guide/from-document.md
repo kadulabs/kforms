@@ -35,7 +35,8 @@ Las que tienen un fondo de color **conviene mirarlas**, y dicen por qué. No son
 | Una lista con letras, círculos o cuadros debajo de una pregunta | Sus opciones. «Otro: ____» pide cuál |
 | «Del 1 al 5», «puntúa de 0 a 10», `Nada 1 2 3 4 5 Mucho` | Una valoración, con lo que quiere decir cada extremo |
 | Una tabla con las respuestas arriba y las frases a la izquierda | Una escala por filas |
-| «Ordena de mayor a menor», «adjunta», «fecha de nacimiento», «correo» | Una pregunta para ordenar, un fichero, una fecha, un correo |
+| «Ordena de mayor a menor», «adjunta», «fecha de nacimiento» | Una pregunta para ordenar, un fichero, una fecha |
+| «Correo», «teléfono», «DNI», «código postal», «cuenta bancaria», «página web» | Una pregunta de ese tipo, que se comprueba sola |
 | Un asterisco o «(obligatoria)» | Obligatoria |
 | Un título, o una línea en mayúsculas | El título de un bloque |
 | Lo demás | Una explicación, que se lee y no se responde |
