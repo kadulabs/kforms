@@ -2,7 +2,7 @@ import type { Question, QuestionTypeName } from '@kforms/core'
 import { longestText } from '@kforms/core'
 import type { ReactNode } from 'react'
 import { messages } from '../messages.ts'
-import { DateProperty, EitherProperty, NumberProperty, Pair } from './fields.tsx'
+import { CheckProperty, DateProperty, EitherProperty, NumberProperty, Pair } from './fields.tsx'
 import { OptionsProperty } from './options.tsx'
 
 const text = messages.edit.properties.question
@@ -90,9 +90,10 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       />
     </Pair>
   ),
-  choice: ({ question: { options, dropdown }, onChange }) => (
+  choice: ({ question: { options, dropdown, shuffleOptions }, onChange }) => (
     <>
       <OptionsProperty options={options} onChange={(next, field) => onChange({ options: next }, field)} />
+      <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
       <EitherProperty
         id="dropdown"
         label={text.show}
@@ -102,9 +103,14 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       />
     </>
   ),
-  choices: ({ question: { options, minChoices, maxChoices }, onChange }) => (
+  choices: ({ question: { options, minChoices, maxChoices, shuffleOptions }, onChange }) => (
     <>
-      <OptionsProperty options={options} onChange={(next, field) => onChange({ options: next }, field)} />
+      <OptionsProperty
+        options={options}
+        areSeveral
+        onChange={(next, field) => onChange({ options: next }, field)}
+      />
+      <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
       <Pair help={text.choicesHelp}>
         <NumberProperty
           id="min-choices"
@@ -124,6 +130,20 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
     </>
   ),
 }
+
+interface ShuffleProps {
+  isChecked: boolean | undefined
+  onChange: (changes: { shuffleOptions: true | undefined }) => void
+}
+
+const ShuffleOptions = ({ isChecked = false, onChange }: ShuffleProps) => (
+  <CheckProperty
+    label={text.shuffleOptions}
+    help={text.shuffleOptionsHelp}
+    isChecked={isChecked}
+    onChange={(isShuffled) => onChange({ shuffleOptions: isShuffled || undefined })}
+  />
+)
 
 /** TypeScript cannot know that the one that is found is the one of this question. */
 export function OwnProperties(props: Props<Question>) {

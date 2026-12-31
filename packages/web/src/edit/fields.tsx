@@ -171,7 +171,7 @@ export const DateProperty = ({ value = '', onChange, ...common }: DateProps) => 
 
 interface CheckProps {
   label: string
-  help?: string
+  help?: string | undefined
   /** With what has been chosen in others, it cannot be. What it was is kept, and it is again when it can. */
   whyNot?: string | undefined
   isChecked: boolean

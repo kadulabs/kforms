@@ -1,30 +1,49 @@
 import type { Block, Form } from './form.ts'
+import type { Question } from './questions/index.ts'
+import { placeAtTheEnd } from './questions/options.ts'
 
-/** Whether somebody can see its questions in other order than another person. */
+/** Whether somebody can see its questions or their options in other order than another person. */
 export const isShuffled = ({ pages }: Form): boolean =>
-  pages.some(({ blocks }) => blocks.some(({ shuffle }) => shuffle))
+  pages.some(({ blocks }) =>
+    blocks.some(({ shuffle, questions }) => shuffle || questions.some(hasShuffledOptions)),
+  )
+const hasShuffledOptions = (question: Question) => 'options' in question && question.shuffleOptions === true
 
 /**
- * The form with the questions of some blocks in another order, that is always the same one with the same seed. The fixed ones
- * stay in their place, and none of them leaves its block.
+ * The form with the questions of some blocks, and the options of some questions, in another order, that is always the same one
+ * with the same seed. The fixed ones stay in their place, and none of them leaves its block.
  */
 export const shuffled = (form: Form, seed: string): Form => ({
   ...form,
   pages: form.pages.map((page) => ({
     ...page,
-    blocks: page.blocks.map((block) => (block.shuffle ? shuffledBlock(block, seed) : block)),
+    blocks: page.blocks.map((block) => shuffledBlock(block, seed)),
   })),
 })
 
 function shuffledBlock(block: Block, seed: string): Block {
-  const random = randomFrom(`${seed} ${block.id}`)
-  const free = block.questions.filter(({ fixed }) => !fixed)
+  const questions = block.questions.map((question) => shuffledQuestion(question, seed))
+  return {
+    ...block,
+    questions: block.shuffle ? inOrder(questions, ({ fixed }) => fixed, `${seed} ${block.id}`) : questions,
+  }
+}
+
+function shuffledQuestion(question: Question, seed: string): Question {
+  if (!('options' in question) || !question.shuffleOptions) return question
+  const { id, options } = question
+  return { ...question, options: inOrder(options, (option) => placeAtTheEnd(option) > 0, `${seed} ${id}`) }
+}
+
+function inOrder<Each>(all: Each[], isFixed: (each: Each) => boolean | undefined, seed: string): Each[] {
+  const random = randomFrom(seed)
+  const free = all.filter((each) => !isFixed(each))
   for (let last = free.length - 1; last > 0; last -= 1) {
     const other = Math.floor(random() * (last + 1))
     ;[free[last], free[other]] = [free[other]!, free[last]!]
   }
   const next = free.values()
-  return { ...block, questions: block.questions.map((each) => (each.fixed ? each : next.next().value!)) }
+  return all.map((each) => (isFixed(each) ? each : next.next().value!))
 }
 
 /** Numbers between 0 and 1 that look as if they were at random. It is not to keep a secret. */
