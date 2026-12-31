@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { messages } from '../messages.ts'
-import { OnlyFormulas } from '../pages/answer-list.tsx'
+import { OnlyFormulas } from '../pages/answer-parts.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { Chart } from '../results/chart.tsx'
 import { Scrolled } from './more.tsx'

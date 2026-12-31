@@ -1,4 +1,4 @@
-import type { Cover } from '@kforms/core'
+import type { Cover, OfferedScore } from '@kforms/core'
 import type { ReactNode, Ref } from 'react'
 import { Link, useParams } from 'react-router'
 import { useAppliedLook } from '../look/apply.ts'
@@ -15,6 +15,8 @@ import { imageAddress } from './picture.tsx'
 interface Common {
   form: AboutForm
   closesAt?: string | undefined
+  /** Of a questionnaire. */
+  score?: OfferedScore | undefined
   /** Then there is no way out of the form: it is inside another page. */
   isTrial?: boolean
   children: ReactNode
@@ -42,6 +44,7 @@ const layouts: Partial<Record<Cover, string>> = {
 export function FormFrame({
   form,
   closesAt,
+  score,
   isTrial = false,
   part,
   moment = 'start',
@@ -60,7 +63,7 @@ export function FormFrame({
       <header className="layout__side layout__side--form">
         <Top language={form.language} isTrial={isTrial} apart={apart} />
         {hasBanner && <BannerImage banner={banner} />}
-        <FormIntro form={form} closesAt={closesAt} moment={moment} />
+        <FormIntro form={form} closesAt={closesAt} score={score} moment={moment} />
         {progress && <div className="progress">{progress}</div>}
       </header>
       <div className="layout__main">
@@ -71,7 +74,7 @@ export function FormFrame({
   )
 }
 
-interface PlainFrameProps extends Omit<Common, 'closesAt'> {
+interface PlainFrameProps extends Omit<Common, 'closesAt' | 'score'> {
   part: string
   /** Under its title, instead of what the form is about. */
   about: ReactNode
@@ -121,6 +124,7 @@ const Backdrop = ({ form: { look: { background } = {} } }: Pick<Common, 'form'>)
 export function FormCover({
   form,
   closesAt,
+  score,
   isTrial = false,
   heading,
   children,
@@ -133,7 +137,7 @@ export function FormCover({
         {banner && <BannerImage banner={banner} className="cover__image" />}
       </header>
       <main className="cover__page">
-        <CoverIntro form={form} closesAt={closesAt} heading={heading} />
+        <CoverIntro form={form} closesAt={closesAt} score={score} heading={heading} />
         {children}
       </main>
       <End isTold={isTrial} />

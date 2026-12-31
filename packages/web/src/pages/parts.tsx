@@ -174,6 +174,19 @@ const drawings = {
       <path className="icon__over" d="m6.75 10.2 2.2 2.2 4.3-4.7" />
     </>
   ),
+  /** Of an answer to a questionnaire: a part of it is right, or nobody has read it yet. */
+  partly: (
+    <>
+      <circle cx="10" cy="10" r="6.75" />
+      <path className="icon__fill" d="M10 3.25a6.75 6.75 0 0 0 0 13.5z" />
+    </>
+  ),
+  pending: (
+    <>
+      <circle cx="10" cy="10" r="6.75" />
+      <path d="M10 6.25V10l2.5 1.5" />
+    </>
+  ),
   missed: (
     <>
       <circle cx="10" cy="10" r="6.75" />

@@ -1,6 +1,6 @@
 import type { Question, SafeSummary } from '@kforms/core'
 import type { ReactNode } from 'react'
-import { OnlyFormulas } from '../pages/answer-list.tsx'
+import { OnlyFormulas } from '../pages/answer-parts.tsx'
 import { Bars, manyOptions } from './bars.tsx'
 import { Days, Levels, Numbers, Recommendation } from './columns.tsx'
 import { Places } from './places.tsx'

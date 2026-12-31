@@ -7,7 +7,15 @@ import type {
   SentAttempt,
   TimedForm,
 } from '@kforms/api'
-import { type Form, isBranched, type Page, questionsOf, routeOf, shuffled } from '@kforms/core'
+import {
+  type Form,
+  isBranched,
+  type OfferedScore,
+  type Page,
+  questionsOf,
+  routeOf,
+  shuffled,
+} from '@kforms/core'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, Navigate, useLoaderData, useNavigate, useRevalidator, useSearchParams } from 'react-router'
 import { InLanguage, useLang, useTranslated, useWords } from '../words/reading-in.tsx'
@@ -84,7 +92,7 @@ function Answering({ form: found, address, place, attempt }: Opened) {
   if ('reason' in found) return <RefusedPage form={found} />
   if ('minutes' in found)
     return <BeforeAttempt form={found} place={place} onBegin={() => setHasBegun(true)} />
-  const { slug, version, form, respondent, closesAt } = found
+  const { slug, version, form, score, respondent, closesAt } = found
   const filling = forReal(found, { address, place })
   return (
     <Fill
@@ -92,6 +100,7 @@ function Answering({ form: found, address, place, attempt }: Opened) {
       form={form}
       version={version}
       closesAt={closesAt}
+      score={score}
       respondent={respondent}
       filling={filling}
     />
@@ -142,13 +151,14 @@ interface AttemptPageProps {
 
 /** The same form, while its time runs. */
 function AttemptPage({ attempt, address, place, takesFocus }: AttemptPageProps) {
-  const { form, version, respondent } = attempt
+  const { form, version, score, respondent } = attempt
   const [filling] = useState(() => inAttempt(attempt, { address, place }, goOn(attempt)))
   return (
     <Fill
       form={form}
       version={version}
       closesAt={undefined}
+      score={score}
       respondent={respondent}
       filling={filling}
       takesFocus={takesFocus}
@@ -178,10 +188,17 @@ function SentMeanwhile({
 /** The same, to change what was sent. */
 export function ChangePage() {
   const found = useLoaderData<ChangeableForm>()
-  const { number, form, version, closesAt, language } = found
+  const { number, form, version, closesAt, score, language } = found
   return (
     <InLanguage form={form} before={language}>
-      <Fill key={number} form={form} version={version} closesAt={closesAt} filling={toChange(found)} />
+      <Fill
+        key={number}
+        form={form}
+        version={version}
+        closesAt={closesAt}
+        score={score}
+        filling={toChange(found)}
+      />
     </InLanguage>
   )
 }
@@ -198,7 +215,7 @@ export function TrialPage() {
 }
 
 function Trying(trial: Trial) {
-  const { form, respondent, closesAt, timed } = trial
+  const { form, score, respondent, closesAt, timed } = trial
   const [filling, setFilling] = useState(() => (timed ? undefined : asTrial(trial)))
   if (!filling)
     return (
@@ -216,6 +233,7 @@ function Trying(trial: Trial) {
       form={form}
       version={1}
       closesAt={timed ? undefined : closesAt}
+      score={score}
       respondent={respondent}
       filling={filling}
       takesFocus={Boolean(timed)}
@@ -227,6 +245,7 @@ interface FillProps {
   form: Form
   version: number
   closesAt: string | undefined
+  score: OfferedScore | undefined
   /** Who answers, if the form asks for the account. */
   respondent?: Respondent | undefined
   filling: Filling
@@ -234,7 +253,15 @@ interface FillProps {
   takesFocus?: boolean
 }
 
-function Fill({ form: untranslated, version, closesAt, respondent, filling, takesFocus = false }: FillProps) {
+function Fill({
+  form: untranslated,
+  version,
+  closesAt,
+  score,
+  respondent,
+  filling,
+  takesFocus = false,
+}: FillProps) {
   const navigate = useNavigate()
   const isInside = useIsInside()
   const words = useWords()
@@ -327,7 +354,13 @@ function Fill({ form: untranslated, version, closesAt, respondent, filling, take
 
   if (isAtCover)
     return (
-      <FormCover form={definition} closesAt={closesAt} isTrial={filling.isTrial} heading={heading}>
+      <FormCover
+        form={definition}
+        closesAt={closesAt}
+        score={score}
+        isTrial={filling.isTrial}
+        heading={heading}
+      >
         <p className="cover__start">
           <Link className="button button--primary" to="?step=1">
             {isUntouched ? text.begin : text.goOn}
@@ -344,6 +377,7 @@ function Fill({ form: untranslated, version, closesAt, respondent, filling, take
       part={hasTitle ? title : undefined}
       isTrial={filling.isTrial}
       closesAt={closesAt}
+      score={score}
       moment={step > 1 ? 'later' : 'start'}
       progress={
         <>

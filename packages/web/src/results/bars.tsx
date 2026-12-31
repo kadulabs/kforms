@@ -1,6 +1,6 @@
 import { formatYesNo, isUntold, type Option, type Question, type SafeSummary } from '@kforms/core'
 import { imageAddress } from '../fill/picture.tsx'
-import { OnlyFormulas } from '../pages/answer-list.tsx'
+import { OnlyFormulas } from '../pages/answer-parts.tsx'
 import { barLength, known, most } from './amounts.ts'
 import { Cell, ChartTable, Heading, Row, RowName } from './chart-table.tsx'
 import type { ChartProps } from './chart.tsx'

@@ -29,6 +29,7 @@ export const date = defineType({
     right: ({ answerKey: { right } = {} }, language) => (right ? [formatDay(right, language)] : []),
     isPossible: ({ min, max, answerKey: { right } = {} }) =>
       !right || ((!min || right >= min) && (!max || right <= max)),
+    share: (answer, { answerKey: { right } = {} }) => Number(answer === right),
   },
 })
 

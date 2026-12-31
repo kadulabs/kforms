@@ -6,7 +6,15 @@ import type {
   RunningAttempt,
   TimedForm,
 } from '@kforms/api'
-import { type Answers, checkAnswers, type Form, isShuffled } from '@kforms/core'
+import {
+  type Answers,
+  checkAnswers,
+  type Form,
+  isShuffled,
+  type OfferedScore,
+  resultOf,
+  type Told,
+} from '@kforms/core'
 import {
   filesOfAttempt,
   filesOfForm,
@@ -32,6 +40,9 @@ export interface Trial {
   /** The page to try it. */
   address: string
   form: Form
+  /** The same, with its right answers, and what is told of the score. Only for who can already see them. */
+  quiz?: { form: Form; told: Told }
+  score?: OfferedScore | undefined
   closesAt?: string | undefined
   respondent?: Respondent
   /** What would be said after sending it. */
@@ -95,9 +106,15 @@ export function arrived(
   address: string,
   form: Form,
   answers: Finished['answers'],
-  receipt: Receipt,
+  { result, ...receipt }: Receipt,
 ): Arrived {
-  keepJustSent({ number: receipt.number, form, answers: checkAnswers(form, answers).answers })
+  // The score is not in the history either: it is as private as the answers.
+  keepJustSent({
+    number: receipt.number,
+    form: result?.form ?? form,
+    answers: checkAnswers(form, answers).answers,
+    score: result?.score,
+  })
   return { to: `${address}/sent`, state: { receipt } }
 }
 
@@ -172,7 +189,7 @@ export const sharedTrialAddress = (code: string) => `/template/${code}/form`
 export const reportedTrialAddress = (slug: string) => `/reports/${slug}/form`
 
 /** Nothing leaves the page, and nothing is there the next time. */
-export function asTrial({ address, form, finish, timed }: Trial): Filling {
+export function asTrial({ address, form, quiz, finish, timed }: Trial): Filling {
   const clock = timed && startClock(timed.available)
   return {
     ...(clock && { clock }),
@@ -186,11 +203,13 @@ export function asTrial({ address, form, finish, timed }: Trial): Filling {
     forgetFile: () => undefined,
     send: async ({ answers }) => {
       const isTimeOver = clock && clock.read().endsAt <= Date.now()
+      const result = quiz && resultOf(quiz.form, checkAnswers(quiz.form, answers).answers, quiz.told)
       const receipt = {
         number: 'K7QM-2VXD',
         submittedAt: new Date().toISOString(),
         ...finish,
         ...(isTimeOver && { isTimeOver }),
+        ...(result && { result }),
       }
       return arrived(address, form, answers, receipt)
     },

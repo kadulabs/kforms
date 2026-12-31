@@ -81,6 +81,12 @@ export const gl: Words = {
     required: 'obrigatoria',
     /** What a question is worth. */
     points: (points: string, isOne: boolean) => `${points}\u00a0${isOne ? 'punto' : 'puntos'}`,
+    score: {
+      title: 'Nota',
+      total: (points) => `${points} en total.`,
+      each: 'Cada pregunta di os seus puntos.',
+      onSending: 'Ao enviar ves a túa.',
+    },
     requiredNoteStart: 'As preguntas con',
     requiredNote: 'son obrigatorias.',
     chooseOne: 'Escolle unha opción',
@@ -337,6 +343,35 @@ export const gl: Words = {
     print: 'Imprimir',
     goHome: 'Ir ao inicio',
     again: 'Volver comezar',
+  },
+  marks: {
+    title: 'A túa nota',
+    answers: 'As túas respostas',
+    of: (most) => `de ${most}`,
+    soFar: (most) => `de ${most} por agora`,
+    given: (points, most, isOne) => `${points} de ${most}\u00a0${isOne ? 'punto' : 'puntos'}`,
+    pending: (questions, points) =>
+      questions === 1
+        ? `Falta unha pregunta, de ${points}, que corrixe unha persoa.`
+        : `Faltan ${questions} preguntas, de ${points} en total, que corrixe unha persoa.`,
+    verdicts: {
+      right: 'Acertada',
+      partly: 'En parte',
+      wrong: 'Non acertada',
+      blank: 'Sen responder',
+      pending: 'Por corrixir',
+    },
+    counts: {
+      right: (total) => `${total} ${total === 1 ? 'acertada' : 'acertadas'}`,
+      partly: (total) => `${total} en parte`,
+      wrong: (total) => `${total} ${total === 1 ? 'non acertada' : 'non acertadas'}`,
+      blank: (total) => `${total} sen responder`,
+    },
+    isRight: '(acertada)',
+    isNotRight: '(non acertada)',
+    right: 'Correcta:',
+    rights: 'Correctas:',
+    keep: 'Imprime esta páxina se queres gardar a túa nota: cando saias non a poderás volver ver.',
   },
   own: {
     title: 'Os meus envíos',

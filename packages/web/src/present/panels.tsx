@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { messages } from '../messages.ts'
-import { OnlyFormulas } from '../pages/answer-list.tsx'
+import { OnlyFormulas } from '../pages/answer-parts.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { es } from '../words/es.ts'
 import { Panel } from './panel.tsx'

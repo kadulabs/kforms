@@ -5,6 +5,7 @@ import { Link, useLoaderData, useLocation } from 'react-router'
 import { filesOfSubmission } from '../api.ts'
 import { InLanguage, useLang, useReadingIn, useTranslated, useWords } from '../words/reading-in.tsx'
 import { AnswerPages } from '../pages/answer-list.tsx'
+import { ScoreText } from '../pages/marked-answer.tsx'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { deadline, longDate } from '../when.ts'
 
@@ -26,6 +27,7 @@ function OwnSubmission({
   closesAt,
   form: whole,
   answers,
+  score,
 }: AnsweredForm) {
   const institution = useInstitution()
   const words = useWords()
@@ -68,7 +70,23 @@ function OwnSubmission({
           </p>
         )}
       </div>
-      <AnswerPages form={form} answers={answers as Answers} filesAt={filesOfSubmission(number)} level={2} />
+      {score && (
+        <section className="block block--fit grade" aria-labelledby="grade">
+          <h2 className="block__title" id="grade">
+            {words.marks.title}
+          </h2>
+          <div className="grade__body">
+            <ScoreText score={score} />
+          </div>
+        </section>
+      )}
+      <AnswerPages
+        form={form}
+        answers={answers as Answers}
+        score={score}
+        filesAt={filesOfSubmission(number)}
+        level={2}
+      />
     </main>
   )
 }

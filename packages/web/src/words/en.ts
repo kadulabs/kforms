@@ -66,6 +66,12 @@ export const en: Words = {
     required: 'required',
     /** What a question is worth. */
     points: (points: string, isOne: boolean) => `${points}\u00a0${isOne ? 'point' : 'points'}`,
+    score: {
+      title: 'Score',
+      total: (points) => `${points} in total.`,
+      each: 'Each question says how many points it is worth.',
+      onSending: 'You will see yours when you send it.',
+    },
     requiredNoteStart: 'Questions marked with',
     requiredNote: 'are required.',
     chooseOne: 'Choose an option',
@@ -330,6 +336,35 @@ export const en: Words = {
     print: 'Print',
     goHome: 'Go to the home page',
     again: 'Start again',
+  },
+  marks: {
+    title: 'Your score',
+    answers: 'Your answers',
+    of: (most) => `out of ${most}`,
+    soFar: (most) => `out of ${most} so far`,
+    given: (points, most, isOne) => `${points} out of ${most}\u00a0${isOne ? 'point' : 'points'}`,
+    pending: (questions, points) =>
+      questions === 1
+        ? `One question, worth ${points}, still has to be marked by a person.`
+        : `${questions} questions, worth ${points} in total, still have to be marked by a person.`,
+    verdicts: {
+      right: 'Correct',
+      partly: 'Partly correct',
+      wrong: 'Incorrect',
+      blank: 'Not answered',
+      pending: 'Not marked yet',
+    },
+    counts: {
+      right: (total) => `${total} correct`,
+      partly: (total) => `${total} partly correct`,
+      wrong: (total) => `${total} incorrect`,
+      blank: (total) => `${total} not answered`,
+    },
+    isRight: '(correct)',
+    isNotRight: '(incorrect)',
+    right: 'Correct answer:',
+    rights: 'Correct answers:',
+    keep: 'Print this page if you want to keep your score: once you leave, you will not be able to see it again.',
   },
   own: {
     title: 'My submissions',

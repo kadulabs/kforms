@@ -1,4 +1,4 @@
-import { type Form, questionsOf, reviewForm } from '@kforms/core'
+import { type Form, questionsOf, reviewForm, type Told } from '@kforms/core'
 import { type Database, inTransaction } from './database.ts'
 import { addForm, asJson } from './editing.ts'
 import type { AnswerSettings } from './forms.ts'
@@ -94,6 +94,7 @@ export interface FormSettings extends Partial<AnswerSettings> {
   finalMessageIn?: Record<string, string>
   offersAnother?: boolean
   sendsCopy?: boolean
+  told?: Told
 }
 
 type NotChanged = 'not_published' | 'wrong_dates' | 'told_anonymous'
@@ -111,6 +112,7 @@ const columns = {
   finalMessage: 'final_message',
   offersAnother: 'offers_another',
   sendsCopy: 'sends_copy',
+  told: 'told',
 } as const
 /** By language: the ones that do not come stay as they are. */
 const inLanguages = { closedMessageIn: 'closed_message_in', finalMessageIn: 'final_message_in' } as const

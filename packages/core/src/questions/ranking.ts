@@ -1,5 +1,5 @@
 import { Type } from 'typebox'
-import { keyed, whole } from './answer-key.ts'
+import { keyed, shareOf, whole } from './answer-key.ts'
 import { formatOf, OptionMark } from './format.ts'
 import { Id } from './id.ts'
 import { newOption, optionsOf, reviewOptions } from './options.ts'
@@ -37,5 +37,13 @@ export const ranking = defineType({
   lines: (answer, { options }) =>
     answer.map((id, index) => `${index + 1}. ${options.find((option) => option.id === id)?.label ?? id}`),
   summarize: (given, { options }, before) => summarizeOrder(withGone(options, before.map(optionsOf)), given),
-  scoring: { right: ({ options }) => options.map(({ label }, index) => `${index + 1}. ${label}`) },
+  scoring: {
+    right: ({ options }) => options.map(({ label }, index) => `${index + 1}. ${label}`),
+    share: (answer, question) => shareOf(inItsPlace(answer, question), question.answerKey),
+    parts: inItsPlace,
+  },
 })
+
+function inItsPlace(answer: string[], { options }: { options: { id: string }[] }) {
+  return Object.fromEntries(answer.map((id, index) => [id, options[index]?.id === id]))
+}

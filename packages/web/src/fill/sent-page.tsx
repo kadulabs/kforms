@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLoaderData, useLocation } from 'react-router'
 import { InLanguage, useTranslated, useWords } from '../words/reading-in.tsx'
 import { AnswerPages } from '../pages/answer-list.tsx'
+import { ScoreText } from '../pages/marked-answer.tsx'
 import { longDate } from '../when.ts'
 import type { Trial } from './filling.ts'
 import { formOf, type Opened } from './form-page.tsx'
@@ -64,6 +65,7 @@ function Sent({ form: whole, address, isTrial }: Props) {
           {title}
         </h2>
         {isTimeOver && <p className="receipt__message">{text.timeOver.detail}</p>}
+        {sent?.score && <ScoreText score={sent.score} />}
         {message && <OwnerMessage className="receipt__message" message={message} messageIn={messageIn} />}
         <dl className="receipt__facts">
           <div>
@@ -92,6 +94,8 @@ function Sent({ form: whole, address, isTrial }: Props) {
               {isTrial ? words.own.title : <Link to={`/sent/${number}`}>{words.own.title}</Link>},{' '}
               {canChange ? text.own.change : text.own.read}
             </>
+          ) : sent?.score ? (
+            words.marks.keep
           ) : sent ? (
             text.noteWithAnswers
           ) : (
@@ -107,7 +111,8 @@ function Sent({ form: whole, address, isTrial }: Props) {
         </div>
       </div>
       {sent && (
-        <div className="only-printed">
+        <div className={sent.score?.questions ? undefined : 'only-printed'}>
+          {sent.score?.questions && <h2 className="results-title">{words.marks.answers}</h2>}
           <SentAnswers {...sent} />
         </div>
       )}
@@ -115,8 +120,8 @@ function Sent({ form: whole, address, isTrial }: Props) {
   )
 }
 
-const SentAnswers = ({ form, answers }: JustSent) => (
-  <AnswerPages form={useTranslated(form)} answers={answers} />
+const SentAnswers = ({ form, answers, score }: JustSent) => (
+  <AnswerPages form={useTranslated(form)} answers={answers} score={score} />
 )
 
 function Next({ address, isTrial, offersAnother }: Omit<Props, 'form'> & { offersAnother: boolean }) {

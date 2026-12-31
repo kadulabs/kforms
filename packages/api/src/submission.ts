@@ -1,5 +1,7 @@
+import { Score } from '@kforms/core'
 import { Type, type Static } from 'typebox'
 import { MessageIn } from './form.ts'
+import { WrittenForm } from './written-form.ts'
 
 /** What is sent when a form is finished. */
 export const Submission = Type.Object({
@@ -59,5 +61,7 @@ export const Receipt = Type.Object({
   isTimeOver: Type.Optional(
     Type.Boolean({ description: 'It was sent because the time was over, with what there was' }),
   ),
+  /** Its form says also what can be known of the right answers. Nothing if it is not a questionnaire, or if nothing is told. */
+  result: Type.Optional(Type.Object({ score: Score, form: Type.Optional(WrittenForm) })),
 })
 export type Receipt = Static<typeof Receipt>

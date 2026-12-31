@@ -1,3 +1,4 @@
+import type { ManagedForm } from '@kforms/api'
 import { useState } from 'react'
 import { CheckProperty, OptionText } from '../edit/fields.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
@@ -7,6 +8,7 @@ import { useInstitution } from '../pages/parts.tsx'
 import { Allowlist } from './allowlist.tsx'
 import { Finish } from './finish.tsx'
 import { Group, useSettings } from './group.tsx'
+import { Quiz } from './quiz.tsx'
 import { Removal } from './removal.tsx'
 import { When } from './when.tsx'
 
@@ -15,7 +17,7 @@ const text = messages.settings
 /** What is decided of a form apart from what it says. It is so as soon as it is chosen. */
 export function SettingsPage() {
   const institution = useInstitution()
-  const { title } = useManagedForm()
+  const { title, isQuiz } = useManagedForm()
   const [notice, setNotice] = useState<Notice>()
   return (
     <main className="page page--list">
@@ -28,6 +30,7 @@ export function SettingsPage() {
       <div className="settings">
         <div className="settings__side">
           <Who />
+          {isQuiz && <Quiz />}
           <InHomePage />
         </div>
         <div className="settings__side">
@@ -41,8 +44,8 @@ export function SettingsPage() {
 }
 
 function Who() {
-  const { needsAccount, isLimited, isAnonymous, isOnce, allowsChanges, timeLimit, submissions } =
-    useManagedForm()
+  const form = useManagedForm()
+  const { needsAccount, isLimited, isAnonymous, isOnce, allowsChanges, submissions } = form
   const { status, set } = useSettings()
   const { who } = text
   const kinds = [
@@ -85,7 +88,7 @@ function Who() {
             <CheckProperty
               label={who.changes}
               help={who.changesDetail}
-              whyNot={isAnonymous ? who.noChanges : timeLimit ? who.noChangesInTime : undefined}
+              whyNot={whyNoChanges(form)}
               isChecked={allowsChanges}
               onChange={(isChecked) => void set({ allowsChanges: isChecked })}
             />
@@ -94,6 +97,13 @@ function Who() {
       )}
     </Group>
   )
+}
+
+function whyNoChanges({ isAnonymous, timeLimit, isQuiz, told }: ManagedForm) {
+  const { who } = text
+  if (isAnonymous) return who.noChanges
+  if (timeLimit) return who.noChangesInTime
+  return isQuiz && told !== 'nothing' ? who.noChangesWithScore : undefined
 }
 
 function InHomePage() {

@@ -37,8 +37,12 @@ export function useWhatIsWritten(trial: Trial): Trial {
   }, [])
   if (!form) return trial
   if (!trial.timed) return { ...trial, form }
-  const { slug, minutes, available, closesAt, respondent } = trial.timed
-  const said = { ...(closesAt && { closesAt }), ...(respondent && { respondent }) }
+  const { slug, minutes, available, closesAt, respondent, score } = trial.timed
+  const said = {
+    ...(closesAt && { closesAt }),
+    ...(respondent && { respondent }),
+    ...(score && { score }),
+  }
   return { ...trial, form, timed: { ...form, slug, minutes, available, ...said } }
 }
 

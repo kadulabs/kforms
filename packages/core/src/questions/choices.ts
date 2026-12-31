@@ -63,5 +63,18 @@ export const choices = defineType({
       true,
     ),
   written: (answer) => answer.find(({ text }) => text !== undefined)?.text,
-  scoring: { right: ({ options, answerKey }) => rightAmong(options, answerKey) },
+  scoring: {
+    right: ({ options, answerKey }) => rightAmong(options, answerKey),
+    share(answer, { options, answerKey }) {
+      const right = answerKey?.right ?? []
+      const all = options.filter(({ id }) => right.includes(id)).length
+      const hits = answer.filter(({ option }) => right.includes(option)).length
+      const extra = answer.length - hits
+      if (answerKey?.whole) return Number(hits === all && extra === 0)
+      // If one too many took nothing away, it would be enough to choose all of them.
+      return Math.max(0, hits - extra) / all
+    },
+    parts: (answer, { answerKey: { right = [] } = {} }) =>
+      Object.fromEntries(answer.map(({ option }) => [option, right.includes(option)])),
+  },
 })
