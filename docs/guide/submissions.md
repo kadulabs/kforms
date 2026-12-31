@@ -32,7 +32,8 @@ de la búsqueda. **Imprimir** la prepara para el papel, o para guardarla en PDF.
 
 ## Los ficheros que han adjuntado
 
-En la tabla está el nombre del fichero o, si son varios, cuántos hay. Abre la respuesta y pulsa **Descargar** al lado de cada uno. También se busca por su nombre.
+En la tabla está el nombre del fichero o, si son varios, cuántos hay. Abre la respuesta y pulsa **Descargar** al lado de cada uno, o [descárgalos todos a la vez](#descargarlas). También se busca por
+su nombre.
 
 > [!WARNING]
 > Vienen de fuera de la universidad. Se ha mirado si tienen virus, pero ningún antivirus los conoce todos. No actives las macros de un documento que no esperabas, y ten al día el
@@ -49,14 +50,18 @@ Pulsa **Descargar** y elige:
 | Hoja de cálculo, `.xlsx` | Abrirla con Excel, LibreOffice o Google Sheets. Los números y las fechas se pueden sumar, filtrar y ordenar |
 | Texto separado por comas, `.csv` | Llevarla a otro programa que lo pida |
 | Datos para programas, `.json` | Que la use quien programa. Lleva también las preguntas |
+| Los ficheros, `.zip` | Tener a la vez todo lo que han adjuntado. Sólo sale si hay alguno, con lo que ocupan entre todos |
 
-El nombre y el correo de quien ha enviado cada una también van, si se saben. De los ficheros adjuntos van los nombres, y no lo que tienen dentro.
+El nombre y el correo de quien ha enviado cada una también van, si se saben. De los ficheros adjuntos, en los tres primeros van sólo los nombres.
 
 Se descargan todas las respuestas, y no sólo las de la página que estás viendo. **Si hay algo escrito en el buscador, sólo las encontradas.**
 
 > [!WARNING]
 > El fichero tiene los datos de las personas que han respondido, y ya no está protegido por tu cuenta. Guárdalo donde sólo lo vea quien
 > tenga que verlo, y bórralo cuando no haga falta.
+
+En el `.zip` hay una carpeta por cada respuesta, con su número, y cada fichero lleva delante el nombre de su pregunta: `K9TR-4WLC/Carta de aceptación - carta.pdf`. Con el número
+encuentras su fila en la hoja de cálculo. Si ocupa mucho, escribe algo en el buscador y descárgalo por partes.
 
 En el `.csv`, si una respuesta empieza por `=`, `+`, `-` o `@`, lleva delante un apóstrofo, como en `'+34 600 000 000`. Es para que ningún
 programa la tome por una fórmula.

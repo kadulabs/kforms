@@ -73,6 +73,15 @@ test('files are attached, reviewed and sent, and who manages the form downloads 
   const row = page.getByRole('row').filter({ hasText: number })
   await expect(row).toContainText('carta.pdf')
   await expectAccessible(page)
+  await page.getByText('Descargar', { exact: true }).click()
+  const [all] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('link', { name: 'Los ficheros .zip, 27 bytes' }).click(),
+  ])
+  expect(all.suggestedFilename()).toBe('ayudas-estancia-ficheros.zip')
+  const inside = await readFile(await all.path())
+  for (const name of ['Carta de aceptación - carta.pdf', 'Certificados de idiomas - inglés.pdf'])
+    expect(inside.includes(`${number}/${name}`)).toBe(true)
   await page.getByRole('link', { name: number }).click()
   await expectAccessible(page)
   const [download] = await Promise.all([

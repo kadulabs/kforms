@@ -3,6 +3,7 @@ import { type Form, newForm, type SentFile } from '@kforms/core'
 import { randomUUID } from 'node:crypto'
 import { request } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { unzipSync } from 'fflate'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { connectAntivirus } from '../src/antivirus.ts'
 import { finishOverdue } from '../src/attempts.ts'
@@ -371,6 +372,44 @@ describe('to read them', () => {
     await send({ letter: files })
     const { body } = await ask('/api/manage/forms/aid/submissions.csv', { account: ines })
     expect(body.toString()).toContain('una.pdf / dos.pdf')
+  })
+
+  test('all of them in a `.zip`, each one in the folder of its submission', async () => {
+    const zipOf = async (search = '') => {
+      const url = `/api/manage/forms/aid/submissions.zip?search=${search}&timeZone=Europe/Madrid`
+      const { headers, body, status } = await ask(url, { account: ines })
+      expect(status).toBe(200)
+      expect(headers['content-length']).toBe(`${body.length}`)
+      expect(headers['content-disposition']).toBe('attachment; filename="aid-ficheros.zip"')
+      return Object.entries(unzipSync(body)).map(([path, content]) => [path, Buffer.from(content).toString()])
+    }
+    const large = 'Una prueba. '.repeat(200_000)
+    const letters = [await attached('a', { name: 'Una.pdf' }), await attached('b', { name: 'una.pdf' })]
+    const other = await attached(large, { question: 'other', name: '¿qué? <1>.txt' })
+    const { number } = (await send({ letter: letters, other: [other], name: 'Ana' })).body
+    const second = (await send({ letter: [await attached('c')], name: 'Hugo' })).body.number
+    // Nobody has sent it.
+    await attached('d')
+
+    const table = (search: string) =>
+      ask(`/api/manage/forms/aid/submissions?search=${search}`, { account: ines })
+    expect((await table('')).body.filesSize).toBe(large.length + 3)
+    expect((await table('hugo')).body.filesSize).toBe(1)
+    expect(await zipOf('hugo')).toEqual([[`${second}/Carta - carta.pdf`, 'c']])
+    expect(new Map((await zipOf()) as [string, string][])).toEqual(
+      new Map([
+        [`${second}/Carta - carta.pdf`, 'c'],
+        [`${number}/Carta - Una.pdf`, 'a'],
+        [`${number}/Carta - una (2).pdf`, 'b'],
+        [`${number}/Lo demás - ¿qué 1.txt`, large],
+      ]),
+    )
+    const address = '/api/manage/forms/aid/submissions.zip'
+    expect(await ask(address, { account: marcos })).toEqual(refused(403, 'not_shared'))
+    expect(await ask(address)).toEqual(refused(401, 'not_signed_in'))
+    expect(await ask(`${address}?timeZone=Nowhere/City`, { account: ines })).toEqual(
+      refused(400, 'invalid_request'),
+    )
   })
 })
 

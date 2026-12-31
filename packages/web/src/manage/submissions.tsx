@@ -58,7 +58,7 @@ export function Submissions() {
               {text.count(found, total, Boolean(view.search))}
             </h2>
             <SearchBox view={view} />
-            <DownloadMenu slug={slug} view={view} found={found} />
+            <DownloadMenu slug={slug} view={view} found={found} filesSize={table.filesSize} />
             {found > 0 && <SortSelect table={table} view={view} />}
           </div>
           {found === 0 ? (

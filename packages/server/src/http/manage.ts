@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream'
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
 import {
   Allowlist,
@@ -21,11 +22,13 @@ import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import { allow, groupsToAllow, listAllowed, stopAllowing } from '../allowlist.ts'
 import type { Database } from '../database.ts'
-import { formats, localTimeIn } from '../downloads/index.ts'
+import { listAttached } from '../downloads/attached.ts'
+import { type Download, formats, localTimeIn } from '../downloads/index.ts'
+import { writeZip } from '../downloads/zip.ts'
 import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
 import { chooseNotice } from '../notices.ts'
 import { changeSettings } from '../publishing.ts'
-import { readTable, search } from '../received.ts'
+import { filesOf, readTable, search } from '../received.ts'
 import { listMembers, share, stopSharing } from '../sharing.ts'
 import { formOf, personOf } from './access.ts'
 import { termOf } from './term.ts'
@@ -109,6 +112,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
       const table = await readTable(database, formOf(request))
       const found = searchAs(table, request.query)
       const page = Math.min(request.query.page ?? 1, pageOf(Math.max(found.length - 1, 0)))
+      const files = found.flatMap((each) => filesOf(table, each))
       return {
         columns: table.columns,
         hasChanges: table.hasChanges,
@@ -126,6 +130,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
         found: found.length,
         page,
         pageSize,
+        ...(files.length > 0 && { filesSize: files.reduce((sum, { file }) => sum + file.size, 0) }),
       }
     },
   )
@@ -172,31 +177,44 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     },
   )
 
+  const asDownload = {
+    config: { access: 'viewer' },
+    schema: {
+      params,
+      querystring: Type.Interface([SubmissionQuery], {
+        timeZone: Type.Optional(Type.String({ description: 'Such as `Europe/Madrid`' })),
+      }),
+    },
+  } as const
+  const download = async (request: FastifyRequest): Promise<Omit<Download, 'slug'> | undefined> => {
+    const query = request.query as SubmissionQuery & { timeZone?: string }
+    const localTime = timeIn(query.timeZone)
+    if (!localTime) return undefined
+    const table = await readTable(database, formOf(request))
+    return { table, submissions: searchAs(table, query), localTime }
+  }
+
   for (const [extension, { type, write }] of Object.entries(formats))
-    app.get(
-      `/api/manage/forms/:slug/submissions.${extension}`,
-      {
-        config: { access: 'viewer' },
-        schema: {
-          params,
-          querystring: Type.Interface([SubmissionQuery], {
-            timeZone: Type.Optional(Type.String({ description: 'Such as `Europe/Madrid`' })),
-          }),
-        },
-      },
-      async (request, reply) => {
-        const { query } = request
-        const { slug } = request.params
-        const localTime = timeIn(query.timeZone)
-        if (!localTime) return reply.code(400).send({ error: 'invalid_request' } satisfies ApiError)
-        const table = await readTable(database, formOf(request))
-        const submissions = searchAs(table, query)
-        return reply
-          .type(type)
-          .header('content-disposition', `attachment; filename="${slug}.${extension}"`)
-          .send(write({ slug, table, submissions, localTime }))
-      },
-    )
+    app.get(`/api/manage/forms/:slug/submissions.${extension}`, asDownload, async (request, reply) => {
+      const { slug } = request.params
+      const asked = await download(request)
+      if (!asked) return reply.code(400).send({ error: 'invalid_request' } satisfies ApiError)
+      return reply
+        .type(type)
+        .header('content-disposition', `attachment; filename="${slug}.${extension}"`)
+        .send(write({ slug, ...asked }))
+    })
+
+  app.get('/api/manage/forms/:slug/submissions.zip', asDownload, async (request, reply) => {
+    const asked = await download(request)
+    if (!asked) return reply.code(400).send({ error: 'invalid_request' } satisfies ApiError)
+    const { size, content } = writeZip(await listAttached(database, formOf(request), asked))
+    return reply
+      .type('application/zip')
+      .header('content-length', size)
+      .header('content-disposition', `attachment; filename="${request.params.slug}-ficheros.zip"`)
+      .send(Readable.from(content()))
+  })
 
   const membersOf = async (formId: string): Promise<MemberList> => ({
     members: (await listMembers(database, formId)).map(({ name, isNotified, ...member }): Member => ({

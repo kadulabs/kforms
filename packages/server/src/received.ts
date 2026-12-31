@@ -1,5 +1,13 @@
 import { byChange, byDate, byNumber, byPersonEmail, byPersonName } from '@kforms/api'
-import { type Answers, cellsOf, type Column, columnsOf, type Form, questionsOf } from '@kforms/core'
+import {
+  type Answers,
+  cellsOf,
+  type Column,
+  columnsOf,
+  type Form,
+  questionsOf,
+  type SentFile,
+} from '@kforms/core'
 import type { Database } from './database.ts'
 
 export interface Received {
@@ -84,6 +92,18 @@ function columnsOfAll(forms: Form[]): Column[] {
   }
   return [...columns.values()]
 }
+
+/** What somebody has attached, with the name that its question has now. */
+export const filesOf = (
+  { versions, columns }: Table,
+  { version, answers }: Received,
+): { label: string; file: SentFile }[] =>
+  questionsOf(versions.get(version)!.pages)
+    .filter(({ id, type }) => type === 'file' && answers[id])
+    .flatMap(({ id }) => {
+      const { label } = columns.find((column) => column.id === id)!
+      return (answers[id] as SentFile[]).map((file) => ({ label, file }))
+    })
 
 /** The submissions that have all the words, in any place. */
 export function search({ columns, submissions }: Table, text: string, order: Order): Received[] {
