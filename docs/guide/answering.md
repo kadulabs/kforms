@@ -10,6 +10,11 @@ estabas. En otro ordenador o en el móvil empezarías de nuevo.
 Al enviarlo lees un número y la fecha. Apunta el número, o pulsa **Imprimir** para guardarlo en papel o en PDF con todo lo que has respondido: te hará falta si
 preguntas por tu respuesta.
 
+## Ver un vídeo
+
+Algunas preguntas llevan un vídeo, que está en otra web: junto al botón para verlo dice en cuál. Hasta que lo pulsas no te conectas con ella. Si no puedes oírlo y quien lo puso ha escrito lo que se
+dice, está debajo, en **Leer lo que se dice**.
+
 ## Adjuntar un fichero
 
 Pulsa **Elegir un fichero** o, en un ordenador, arrástralo hasta el recuadro. En el móvil, si se admiten imágenes, puedes hacer la foto en ese momento. Encima pone

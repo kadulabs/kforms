@@ -2,6 +2,7 @@ import fastifyCookie from '@fastify/cookie'
 import fastifyStatic from '@fastify/static'
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox'
 import type { ApiError } from '@kforms/api'
+import { videoSites } from '@kforms/core'
 import fastify, { type FastifyError, type FastifyReply } from 'fastify'
 import type { Database } from '../database.ts'
 import type { Attachments } from '../files.ts'
@@ -60,6 +61,9 @@ const securityHeaders = {
     // The one of the form that is being written goes inside the page to try it.
     "frame-ancestors 'self'",
     "object-src 'none'",
+    // The videos of the forms, that are in other webs.
+    `frame-src 'self' ${Object.values(videoSites).join(' ')}`,
+    "media-src 'self' https:",
   ].join('; '),
   'cross-origin-opener-policy': 'same-origin',
   'cross-origin-resource-policy': 'same-origin',

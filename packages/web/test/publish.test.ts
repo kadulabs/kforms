@@ -111,6 +111,18 @@ describe('what there is to correct, and where', () => {
     expect(toCorrect(change(example, 'activity', { image: { ...image, decorative: true } }))).toEqual([])
   })
 
+  test('a video that does not say where it is, or what it is about', () => {
+    const video = { url: 'video.example.org/a', title: '' }
+    expect(toCorrect(change(example, 'people', { video }))).toMatchObject([
+      {
+        what: 'A su vídeo le falta la dirección, o no empieza por «https://»',
+        part: 'people',
+        field: 'video-url',
+      },
+      { what: 'No dice de qué trata su vídeo', part: 'people', field: 'video-title' },
+    ])
+  })
+
   test('with the name of its page, if it has one', () => {
     const [{ where }] = toCorrect(change(example, 'people', { label: '' })) as [{ where: string }]
     expect(where).toBe('El préstamo, «Pregunta sin texto»')
@@ -148,6 +160,12 @@ describe('what changes for who answers', () => {
     const image = { sha256: 'a'.repeat(64), width: 800, height: 600, alt: 'Un plano' }
     const [{ detail }] = changesOf(example, change(example, 'people', { image }), 0) as [{ detail: string }]
     expect(detail).toBe('cambia su imagen.')
+  })
+
+  test('a video', () => {
+    const video = { url: 'https://video.example.org/a', title: 'Un paseo' }
+    const [{ detail }] = changesOf(example, change(example, 'people', { video }), 0) as [{ detail: string }]
+    expect(detail).toBe('cambia su vídeo.')
   })
 
   test('the options', () => {

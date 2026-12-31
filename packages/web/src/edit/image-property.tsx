@@ -1,5 +1,5 @@
 import { type Block, change, findPart, type Image, type OptionImage, type Question } from '@kforms/core'
-import { type ReactNode, type RefObject, useId, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, type RefObject, useId, useRef, useState } from 'react'
 import { imageAddress } from '../fill/picture.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
@@ -7,11 +7,18 @@ import { useEditor } from './context.ts'
 import { CheckProperty, EitherProperty, TextProperty } from './fields.tsx'
 import { ids } from './ids.ts'
 import { accepted, longestSide, useSendImage } from './images.ts'
+import { useFocus } from './use-focus.ts'
 
 const text = messages.edit.properties.image
 
+interface ImageProps {
+  part: Question | Block
+  /** The button to add a video, if there is none. */
+  children: ReactNode
+}
+
 /** The image of a question, or of a block. */
-export function ImageProperty({ part }: { part: Question | Block }) {
+export function ImageProperty({ part, children }: ImageProps) {
   const { write, update } = useEditor()
   const { id, image } = part
   const label = useId()
@@ -34,7 +41,7 @@ export function ImageProperty({ part }: { part: Question | Block }) {
   return (
     <div className="props__own" role="group" aria-labelledby={label}>
       <p className="question__label" id={label}>
-        {text.title}
+        {image || sender.sending || !children ? text.title : text.titleOfBoth}
       </p>
       <Chooser
         chooser={chooser}
@@ -61,6 +68,7 @@ export function ImageProperty({ part }: { part: Question | Block }) {
             <Icon name="picture" />
             {text.add}
           </button>
+          {children}
         </div>
       </Sent>
       {image && !sender.sending && (
@@ -88,6 +96,7 @@ export function ImageProperty({ part }: { part: Question | Block }) {
             value={image.wide ?? false}
             onChange={(isWide) => set({ wide: isWide || undefined })}
           />
+          {children && <div className="media__add">{children}</div>}
         </>
       )}
     </div>
@@ -181,23 +190,6 @@ export function OptionImageProperty({ question, option, name, image, onChange }:
 
 /** The identifiers of the buttons that take the place of each other. */
 const buttonsOf = (id: string) => ({ add: `${id}-add`, change: `${id}-change`, cancel: `${id}-cancel` })
-
-/** Something is going to take the place of what has the focus. It goes to it as soon as it is there. */
-function useFocus() {
-  const next = useRef<string>(undefined)
-  useLayoutEffect(() => {
-    const target = next.current && document.getElementById(next.current)
-    if (!target) return
-    next.current = undefined
-    target.focus()
-  })
-  /** With `from`, only if the focus is still there, or nowhere: meanwhile somebody can be writing in another field. */
-  return (id: string, from?: string) => {
-    const { activeElement } = document
-    if (!from || !activeElement || activeElement === document.body || activeElement.id === from)
-      next.current = id
-  }
-}
 
 interface ChooserProps {
   chooser: RefObject<HTMLInputElement | null>

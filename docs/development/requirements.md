@@ -28,7 +28,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-DIS-07 | Cada pregunta tiene un identificador que no cambia. Si se le cambia el nombre, todo lo que la usa sigue funcionando | Imprescindible |
 | RF-DIS-10 | Cada formulario tiene su dirección, propuesta a partir del título. Se puede cambiar, y no puede repetir otra ni una reservada | Imprescindible |
 | RF-DIS-11 | Ficha del formulario: título, resumen, descripción, responsable, a quién va dirigido y contacto | Imprescindible |
-| RF-DIS-17 | Imagen en una pregunta o en un bloque, con lo que se ve en ella para quien no puede verla | Imprescindible |
+| RF-DIS-17 | Imagen o vídeo en una pregunta o en un bloque, con lo que se ve o se dice para quien no puede verlo u oírlo | Imprescindible |
 | RF-DIS-18 | Elegir si se numeran las preguntas y si quien responde ve los pasos que hay | Imprescindible |
 | RF-DIS-24 | Comprobación antes de publicar. Dice qué está mal, lleva a cada problema y no deja publicar con errores | Imprescindible |
 | RF-DIS-25 | Vista previa como la verá quien responde, en ordenador y en móvil | Imprescindible |

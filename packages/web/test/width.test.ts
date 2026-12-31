@@ -4,6 +4,7 @@ import { shapeOf } from '../src/fill/width.ts'
 
 const options = (total: number, length: number) =>
   Array.from({ length: total }, (_, index) => ({ id: `o${index}`, label: 'x'.repeat(length) }))
+const video = { url: 'https://video.example.org/a', title: 'Un paseo' }
 const image = { sha256: 'a'.repeat(64), width: 800, height: 600, alt: 'Un plano' }
 /** The last one has none. */
 const withImages = (total: number) =>
@@ -40,6 +41,7 @@ test.each<[string, Omit<Question, 'id'>, string, string?]>([
   ['four images', { type: 'choice', label, options: withImages(4) }, 'full', 'images'],
   ['images that are not seen', { type: 'choice', label, dropdown: true, options: withImages(4) }, 'quarter'],
   ['yes or no with an image', { type: 'yes-no', label, image }, 'half'],
+  ['yes or no with a video', { type: 'yes-no', label, video }, 'half'],
   ['a wide image', { type: 'date', label, image: { ...image, wide: true } }, 'full'],
   ['something to put in order', { type: 'ranking', label, options: options(4, 20) }, 'half'],
 ])('%s', (_, question, width, size) => {

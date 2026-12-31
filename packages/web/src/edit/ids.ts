@@ -8,6 +8,8 @@ export const ids = {
   firstProperty: 'property-first',
   condition: 'condition',
   imageText: 'image-alt',
+  videoAddress: 'video-url',
+  videoTitle: 'video-title',
   end: 'end',
   jump: (answer: string) => `jump-${answer}`,
   row: (row: string) => `edited-row-${row}`,

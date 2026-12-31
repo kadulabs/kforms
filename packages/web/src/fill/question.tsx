@@ -14,6 +14,7 @@ import { Files } from './files.tsx'
 import { Levels } from './levels.tsx'
 import { Matrix } from './matrix.tsx'
 import { OptionPicture, Picture } from './picture.tsx'
+import { VideoFigure } from './video.tsx'
 import { Ranking } from './ranking.tsx'
 import { isClearable, isGroup, type OptionSize, shapeOf } from './width.ts'
 
@@ -115,6 +116,7 @@ export function QuestionField(props: Props) {
       )}
       <div className="question__field">
         {question.image && <Picture image={question.image} id={`${id}-image`} />}
+        {question.video && <VideoFigure video={question.video} />}
         {scale ? (
           <Levels scale={scale} id={id} value={value} onChange={onChange} />
         ) : question.type === 'matrix' ? (

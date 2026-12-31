@@ -1,5 +1,6 @@
 import { type Block, findPart, type Question, questionsOf, withNumber } from '@kforms/core'
 import { Picture } from '../fill/picture.tsx'
+import { VideoFigure } from '../fill/video.tsx'
 import { QuestionField } from '../fill/question.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
@@ -67,7 +68,7 @@ function Pick({ id, name }: { id: string; name: string }) {
 
 function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
   const { problems, addQuestion } = useEditor()
-  const { id, title, description, image, shuffle, questions } = block
+  const { id, title, description, image, video, shuffle, questions } = block
   const name = nameOf({ kind: 'block', part: block })
   const last = questions.length - 1
   return (
@@ -88,6 +89,7 @@ function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
         <When part={block} />
         {description && <p className="block__description">{description}</p>}
         {image && <Picture image={image} />}
+        {video && <VideoFigure video={video} isSample />}
         <Pick id={id} name={`${text.block}: ${name}`} />
       </div>
       {questions.length > 0 && (

@@ -71,6 +71,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `shuffle` | Bloque | Con `true`, cada persona ve sus preguntas en un orden distinto. Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
 | `image` | Bloque, pregunta y opción | Una imagen. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
+| `video` | Bloque y pregunta | Un vídeo. Está explicado en [Los vídeos](#los-vídeos). Se puede omitir |
 | `showIf` | Página, bloque y pregunta | Lo que hay que responder antes para que aparezca. Se puede omitir |
 | `goTo` | Página | La página a la que se va al acabar esta, en lugar de la siguiente. Se puede omitir |
 | `id` | Páginas, bloques, preguntas y opciones | Su identificador |
@@ -90,6 +91,7 @@ Todas tienen estas propiedades:
 | `label` | La pregunta |
 | `help` | Una explicación que se ve antes de responder. Se puede omitir |
 | `image` | Una imagen, que se ve antes de responder. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
+| `video` | Un vídeo, que está en otra web. Está explicado en [Los vídeos](#los-vídeos). Se puede omitir |
 | `required` | Con `true`, hay que responderla |
 | `message` | Lo que se dice cuando la respuesta se pasa de un límite, en lugar del texto habitual |
 | `showIf` | Lo que hay que responder antes para que aparezca. Está explicado en [Lo que ve cada persona](#lo-que-ve-cada-persona). Se puede omitir |
@@ -187,6 +189,34 @@ fichero valga en otra instalación:
 ```
 
 Pueden ser JPG, PNG o WebP, de 5 MB como máximo. Al cargar un fichero se comprueba que no falte ninguna y que cada una sea la de su huella.
+
+## Los vídeos
+
+`video` dice dónde está y de qué trata. Kadu Forms no guarda ninguno:
+
+```json
+{
+  "video": {
+    "url": "https://video.example.org/edificio.mp4",
+    "title": "Un paseo por el edificio",
+    "transcript": "El edificio nuevo abre en septiembre."
+  }
+}
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `url` | Su dirección entera. Tiene que empezar por `https://` |
+| `title` | De qué trata. Se lee a su lado |
+| `transcript` | Lo que se dice en él, para quien no puede oírlo. Se puede omitir |
+
+Según la dirección se ve de una manera o de otra:
+
+| Dirección | Cómo se ve |
+|---|---|
+| De un vídeo de YouTube o de Vimeo, tal como se copia de su página | En el formulario, con el reproductor de esa web |
+| De un fichero `.mp4`, `.m4v`, `.webm` u `.ogv` | En el formulario, con el reproductor del navegador |
+| Cualquier otra | En otra pestaña |
 
 ## Lo que ve cada persona
 

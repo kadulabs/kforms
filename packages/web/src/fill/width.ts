@@ -30,6 +30,7 @@ export function shapeOf(question: Question): Shape {
   const both = title + 1 + help
 
   let width = widthOf(question, options)
+  if (question.video) width = atLeast(width, 'half')
   if (question.image) width = question.image.wide ? 'full' : atLeast(width, 'half')
   if (title > fits[width]) width = title <= fits.half ? 'half' : 'full'
   if (help > 0 && both > fits[width] && both <= fits.half) width = atLeast(width, 'half')

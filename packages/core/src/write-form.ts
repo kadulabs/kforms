@@ -3,6 +3,7 @@ import { type ImageContents, imagesOf } from './images.ts'
 import { questionTypes } from './questions/index.ts'
 import { Image } from './questions/image.ts'
 import { Option } from './questions/options.ts'
+import { Video } from './questions/video.ts'
 
 const { items: Page } = Outline.properties.pages
 const { items: Block } = Page.properties.blocks
@@ -13,6 +14,7 @@ const schemas = [
   ...Object.values(questionTypes).map(({ schema }) => schema),
   Option,
   Image,
+  Video,
 ]
 /** What says which one it is goes first. The rest, as the format describes it. */
 const names = [

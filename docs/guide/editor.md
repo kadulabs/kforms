@@ -120,6 +120,25 @@ Sirven las imágenes JPG, PNG y WebP. Las grandes se reducen al subirlas, y a la
 > [!IMPORTANT]
 > Quien tenga la dirección de una imagen puede verla, también antes de publicar el formulario. No pongas ninguna que sea confidencial.
 
+## Poner un vídeo
+
+El vídeo tiene que estar ya en otra web: Kadu Forms no los guarda. Elige el bloque o la pregunta, pulsa **Añadir vídeo** y pega su dirección:
+
+![El editor con un bloque elegido: a la derecha, la dirección del vídeo, de qué trata y lo que se dice en él, y en el centro, cómo se verá](../images/video.png)
+
+| Dónde está | Qué dirección copias | Cómo se ve |
+|---|---|---|
+| YouTube o Vimeo | La de su página, o la que da el botón **Compartir** | En el formulario |
+| La web de vídeos de tu universidad | La de su página | En otra pestaña |
+| En cualquier web, como un fichero | La que acaba en `.mp4` o `.webm` | En el formulario |
+
+- **De qué trata** se lee junto al vídeo, y hay que escribirlo para poder publicar.
+- **Lo que se dice** es para quien no puede oírlo, o no quiere en ese momento. Se despliega debajo. Si es información que hace falta para responder, escríbelo siempre.
+- Compruébalo en **Vista previa**. Si el vídeo es privado, o quien lo subió no deja verlo en otras webs, quien responde tampoco podrá.
+
+Quien abre el formulario no se conecta con la otra web hasta que pulsa el vídeo, y antes lee cuál es. Desde ese momento, esa web puede saber desde qué ordenador se ve, y que se
+hace desde la web de los formularios, pero no desde cuál de ellos.
+
 ## Mover, duplicar y eliminar
 
 Lo que está elegido lleva una barra con cuatro botones: **Subir**, **Bajar**, **Duplicar** y **Eliminar**. Para llevar una pregunta a otro

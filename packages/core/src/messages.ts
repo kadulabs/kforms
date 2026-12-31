@@ -149,6 +149,8 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'two-deciders': (detail) => `en su página ya decide «${detail}» a dónde se va.`,
   unreachable: () => 'nadie puede llegar a esta página.',
   'no-image-text': () => 'falta decir qué se ve, o que es sólo un adorno.',
+  'no-video': () => 'falta la dirección, o no empieza por «https://».',
+  'no-video-title': () => 'falta decir de qué trata.',
   'no-image-file': () => 'el fichero no trae esa imagen, o no es un JPG, un PNG o un WebP.',
 }
 
