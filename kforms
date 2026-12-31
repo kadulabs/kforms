@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# Installs and operates Kadu Forms. Put this file alone in an empty directory: the options (.env) and the Compose file
+# (compose.yaml) are written next to it. It only needs Docker.
+set -euo pipefail
+
+version=${KFORMS_VERSION:-0.0.0} # x-release-please-version
+image=ghcr.io/kadulabs/kforms
+directory=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+usage() {
+  cat <<'TEXT'
+Uso: ./kforms <comando>
+
+  install [NOMBRE=valor]  Escribe las opciones y lo arranca. Sin opciones, pregunta lo que necesita
+  start [NOMBRE=valor]    Lo arranca, o aplica un cambio en las opciones, que están en .env
+  stop                    Lo para, sin borrar nada
+  status, logs            Qué está funcionando, y qué dice
+  uninstall [--data]      Lo quita. Con --data, también borra las opciones y los datos
+
+Para probarlo en esta máquina:  ./kforms install DEPLOYMENT=trial
+TEXT
+}
+
+fail() {
+  printf '%s\n' "$*" >&2
+  exit 1
+}
+
+compose() {
+  docker compose --project-directory "$directory" "$@"
+}
+
+needs_docker() {
+  docker compose version > /dev/null 2>&1 || fail "Hace falta Docker, con Compose: https://docs.docker.com/engine/install/"
+  docker info > /dev/null 2>&1 || fail "Docker no responde. Comprueba que está en marcha y que tu usuario puede usarlo."
+}
+
+is_installed() {
+  [ -f "$directory/.env" ] && [ -f "$directory/compose.yaml" ]
+}
+
+needs_installation() {
+  is_installed || fail "No está instalado en $directory. Ejecuta: ./kforms install"
+}
+
+# Two at the same time would mix their steps.
+lock() {
+  mkdir "$directory/.lock" 2> /dev/null \
+    || fail "Hay otro comando trabajando. Si no es verdad, borra $directory/.lock"
+  trap 'rmdir "$directory/.lock"' EXIT
+}
+
+option() {
+  sed -n "s/^$1=\"\(.*\)\"$/\1/p" "$directory/${2:-.env}"
+}
+
+# Take the Compose file from the image, and complete .env with its options. If something is wrong, nothing changes.
+write_files() {
+  local version=$1 old=/dev/null
+  shift
+  [ ! -f "$directory/.env" ] || old="$directory/.env"
+  (
+    umask 077
+    trap 'rm -f "$directory/.env.new" "$directory/compose.yaml.new"' EXIT
+    docker run --rm "$image:$version" cat /release/compose.yaml > "$directory/compose.yaml.new" \
+      && docker run --rm --interactive "$image:$version" node packages/server/src/install/init.ts "$@" \
+        < "$old" > "$directory/.env.new" \
+      && docker compose --project-directory "$directory" --file "$directory/compose.yaml.new" \
+        --env-file "$directory/.env.new" config --quiet \
+      && is_alone \
+      && mv "$directory/.env.new" "$directory/.env" \
+      && mv "$directory/compose.yaml.new" "$directory/compose.yaml"
+  ) || fail "No se ha cambiado nada."
+}
+
+# Another installation with the same name would share its containers and its data with this one.
+is_alone() {
+  local other
+  other=$(docker ps --all --filter "label=com.docker.compose.project=$(option COMPOSE_PROJECT_NAME .env.new)" \
+    --format '{{.Label "com.docker.compose.project.working_dir"}}' | grep --invert-match --line-regexp --fixed-strings \
+    --max-count 1 "$directory") || return 0
+  echo "En esta máquina ya hay otra instalación del mismo tipo, en $other" >&2
+  return 1
+}
+
+installed_version() {
+  sed -n "s|^ *image: $image:||p" "$directory/compose.yaml"
+}
+
+start() {
+  compose up --detach --wait --remove-orphans || fail "No ha arrancado. Lo que dice cada servicio: ./kforms logs"
+  echo "Funcionando en $(option PUBLIC_URL)"
+}
+
+ask() {
+  local answer
+  read -r -p "$1 " answer
+  printf '%s' "$answer"
+}
+
+install() {
+  ! is_installed || fail "Ya está instalado. Para cambiar las opciones, edita .env y ejecuta: ./kforms start"
+  # With options, or without a terminal, it never asks: another program is running it.
+  if [ $# -eq 0 ] && [ -t 0 ]; then
+    echo "¿Para qué es? De prueba, con ejemplos y sólo para esta máquina, o de producción. No se puede cambiar después."
+    case $(ask "Escribe «prueba» o «producción»:") in
+      prueba) set -- DEPLOYMENT=trial ;;
+      producción | produccion)
+        set -- DEPLOYMENT=production "INSTITUTION_NAME=$(ask "Nombre de la universidad:")" \
+          "PUBLIC_URL=$(ask "Dirección, como https://forms.example.org:")"
+        ;;
+      *) fail "No se ha instalado nada." ;;
+    esac
+  fi
+  write_files "$version" "$@"
+  start
+}
+
+uninstall() {
+  case ${1:-} in
+    --data)
+      case $(ask "Se borrarán las opciones y todos los datos. Escribe «sí» para seguir:") in
+        sí | si) ;;
+        *) fail "No se ha borrado nada." ;;
+      esac
+      compose --profile '*' down --volumes --remove-orphans
+      rm -f "$directory/.env" "$directory/compose.yaml"
+      echo "Quitado, con sus opciones y sus datos."
+      ;;
+    "")
+      compose --profile '*' down --remove-orphans
+      echo "Quitado. Las opciones y los datos siguen aquí. Para volver a arrancarlo: ./kforms start"
+      ;;
+    *) fail "No existe la opción $1. Mira: ./kforms help" ;;
+  esac
+}
+
+command=${1:-help}
+[ $# -eq 0 ] || shift
+case $command in
+  install | start | stop | uninstall) needs_docker && lock ;;
+  status | logs) needs_docker ;;
+esac
+case $command in
+  install) install "$@" ;;
+  start) needs_installation && write_files "$(installed_version)" "$@" && start ;;
+  stop) needs_installation && compose stop && echo "Parado. Para volver a arrancarlo: ./kforms start" ;;
+  status) needs_installation && echo "Versión $(installed_version)" && compose ps "$@" ;;
+  logs) needs_installation && compose logs "$@" ;;
+  uninstall) needs_installation && uninstall "$@" ;;
+  help | --help | -h) usage ;;
+  *) usage >&2 && fail "No existe el comando $command." ;;
+esac

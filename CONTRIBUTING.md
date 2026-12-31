@@ -20,6 +20,12 @@ pnpm exec playwright install --only-shell chromium   # una vez
 pnpm test:e2e
 ```
 
+La instalación se prueba entera, en un directorio vacío, con Docker:
+
+```bash
+pnpm test:install
+```
+
 Para la documentación y el resto de comprobaciones hacen falta además Docker y [uv](https://docs.astral.sh/uv/):
 
 ```bash

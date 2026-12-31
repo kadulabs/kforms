@@ -23,7 +23,7 @@ tiene que hacer está en los [requisitos](requirements.md), y por qué se eligi�
 | Inicio de sesión | `openid-client` | Propuesto |
 | Pruebas | Vitest, y Playwright con axe | En uso |
 | Estilo del código | oxlint, Prettier | En uso |
-| Proxy de entrada | Caddy | Propuesto |
+| Proxy de entrada | Caddy | En uso |
 
 La lista de bibliotecas está cerrada: añadir una es una decisión, y no un efecto secundario de una tarea. No se aceptan bibliotecas con
 licencia GPL, AGPL o similares, y lo comprueba la integración continua.

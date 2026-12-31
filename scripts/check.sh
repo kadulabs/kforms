@@ -12,7 +12,7 @@ content() { python3 scripts/check_content.py ${REQUIRE:+--require}; }
 
 workflows() {
   in_docker rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
-  in_docker koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d scripts/*.sh
+  in_docker koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d kforms scripts/*.sh
 }
 
 secrets() {

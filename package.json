@@ -14,7 +14,8 @@
     "format": "prettier --write . && oxlint --fix",
     "lint": "prettier --check . && oxlint --deny-warnings",
     "types": "pnpm --recursive --parallel types && tsc --project tsconfig.json",
-    "test": "vitest run",
+    "test": "vitest run --project unit",
+    "test:install": "vitest run --project install",
     "test:e2e": "pnpm build && playwright test",
     "licenses:check": "node scripts/check_licenses.ts"
   },

@@ -1,0 +1,110 @@
+# Instalación
+
+## Purpose
+
+Cómo alguien con una máquina que sólo tiene Docker instala Kadu Forms a nombre de su universidad, cambia sus opciones, lo arranca, lo para
+y lo quita, sin leer su código.
+
+## ADDED Requirements
+
+### Requirement: Un solo comando lo instala
+
+En un directorio vacío donde sólo está el guion, `./kforms install` debe (MUST) dejar Kadu Forms funcionando y decir su dirección. Sólo
+debe (MUST) necesitar Docker.
+
+#### Scenario: De prueba
+
+- **WHEN** alguien ejecuta `./kforms install DEPLOYMENT=trial` en un directorio vacío
+- **THEN** termina sin errores y dice la dirección
+- **AND** la página de inicio está en esa dirección
+
+#### Scenario: Pregunta lo que necesita
+
+- **WHEN** alguien ejecuta `./kforms install` sin opciones en un terminal
+- **THEN** pregunta si la instalación es de prueba o de producción
+- **AND** si es de producción, pregunta el nombre de la universidad y la dirección
+
+#### Scenario: Lo ejecuta otro programa
+
+- **WHEN** se ejecuta sin terminal y falta una opción que no tiene valor por defecto
+- **THEN** no pregunta, termina con un error que nombra la opción y no instala nada
+
+#### Scenario: Ya está instalado
+
+- **WHEN** alguien ejecuta `./kforms install` donde ya está instalado
+- **THEN** no cambia nada, y dice cómo cambiar las opciones
+
+### Requirement: De prueba o de producción
+
+Una instalación debe (MUST) ser de prueba o de producción, y no debe (MUST NOT) pasar de una a otra. La de prueba sólo debe (MUST)
+escuchar en la propia máquina.
+
+#### Scenario: Una de prueba no escucha en la red
+
+- **WHEN** se instala una de prueba con una dirección que no es de la propia máquina
+- **THEN** se rechaza, y no se instala nada
+
+#### Scenario: De prueba a producción
+
+- **WHEN** alguien cambia `DEPLOYMENT` en una instalación y la arranca
+- **THEN** se rechaza, y lo que estaba funcionando sigue
+
+### Requirement: Opciones comprobadas
+
+Las opciones deben (MUST) estar en un solo fichero, `.env`, cada una con su explicación. Se debe (MUST) comprobar todo antes de cambiar
+nada, y el mensaje de un error debe (MUST) nombrar la opción. El fichero sólo lo debe (MUST) poder leer su dueño.
+
+#### Scenario: Cambiar una opción
+
+- **WHEN** alguien ejecuta `./kforms start INSTITUTION_NAME="Universitat d'Exemple"`
+- **THEN** la página de inicio lleva el nombre nuevo
+- **AND** las demás líneas de `.env` son las mismas, también los comentarios que haya escrito esa persona
+
+#### Scenario: Un valor equivocado
+
+- **WHEN** alguien da a una opción un valor que no puede tener
+- **THEN** el mensaje nombra la opción y dice qué puede ser
+- **AND** `.env` y lo que está funcionando siguen igual
+
+### Requirement: Producción con HTTPS
+
+Una instalación de producción debe (MUST) tener una dirección que empiece por `https://`. Debe (MUST) conseguir su certificado sola o, si
+se le dice que hay otro proxy delante, escuchar sin él en la propia máquina.
+
+#### Scenario: Una dirección sin HTTPS
+
+- **WHEN** se instala una de producción con una dirección que empieza por `http://`
+- **THEN** se rechaza, y no se instala nada
+
+#### Scenario: Detrás de otro proxy
+
+- **WHEN** se instala con `HTTPS=external`
+- **THEN** responde sin certificado en un puerto de la propia máquina
+- **AND** no usa los puertos 80 y 443
+
+### Requirement: Parar y quitar
+
+`./kforms stop` debe (MUST) pararlo sin borrar nada. `./kforms uninstall` debe (MUST) quitar además los contenedores, y conservar las
+opciones y los datos. Sólo con `--data`, y después de que la persona lo confirme, los debe (MUST) borrar.
+
+#### Scenario: Quitarlo con sus datos
+
+- **WHEN** alguien ejecuta `./kforms uninstall --data` y escribe `sí`
+- **THEN** no queda ningún contenedor, red, volumen ni fichero de la instalación, salvo el guion
+
+#### Scenario: Una duda en el último momento
+
+- **WHEN** la persona escribe cualquier otra cosa
+- **THEN** no se borra nada
+
+### Requirement: Cerrado de partida
+
+Cada servicio debe (MUST) funcionar sin los privilegios que no necesita, sin escribir en sus propios ficheros y con una imagen que no
+puede cambiar. Sólo la entrada debe (MUST) escuchar fuera.
+
+#### Scenario: Lo que dice el fichero de Compose
+
+- **WHEN** se lee el fichero de Compose que se publica
+- **THEN** todos los servicios renuncian a sus capacidades, no pueden ganar otras y son de sólo lectura
+- **AND** toda imagen que no es del proyecto lleva su resumen (*digest*)
+- **AND** sólo la entrada publica puertos
