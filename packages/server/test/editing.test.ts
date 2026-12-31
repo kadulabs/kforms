@@ -1,7 +1,7 @@
 import { type Form, newForm } from '@kforms/core'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
-import { publishForm } from '../src/editing.ts'
+import { publishForm } from '../src/publishing.ts'
 import { keepPerson } from '../src/people.ts'
 import { createDatabase } from './database.ts'
 import { headersOf, ines, marcos, startApp } from './start-app.ts'
@@ -68,6 +68,7 @@ describe('to create a form', () => {
         slug: 'solicitud-de-aulas',
         title: 'Solicitud de aulas',
         state: 'draft',
+        isListed: false,
         submissions: 0,
         isOwn: true,
         owner: 'Inés Robledo',

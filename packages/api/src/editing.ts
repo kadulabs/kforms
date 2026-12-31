@@ -7,24 +7,34 @@ const Definition = Type.Unsafe<Form>(Type.Unknown({ description: 'A form, that c
 export const NewForm = Type.Object({ form: Definition })
 export type NewForm = Static<typeof NewForm>
 
-/** What its owner is writing. */
+/** What is published. To change it is to publish another one. */
+export const Version = Type.Object({
+  version: Type.Integer({ description: 'They are counted from 1' }),
+  publishedAt: Type.String({ format: 'date-time' }),
+})
+export type Version = Static<typeof Version>
+
+/** What its owner is writing, and what it had said when it was published, if it has been. */
 export const Draft = Type.Object({
   id: Type.String({ description: 'It does not change, and the address can' }),
   form: Form,
   revision: Type.Integer(),
   savedAt: Type.String({ format: 'date-time' }),
+  published: Type.Optional(Type.Object({ ...Version.properties, form: Form })),
 })
 export type Draft = Static<typeof Draft>
 
-export const DraftChange = Type.Object({
-  form: Definition,
-  revision: Type.Integer({
-    minimum: 1,
-    maximum: 2_147_483_647,
-    description: 'The one that it was made from. If it is not the last one, it is refused',
-  }),
+const lastRevision = Type.Integer({
+  minimum: 1,
+  maximum: 2_147_483_647,
+  description: 'The one that has been seen. If it is not the last one, it is refused',
 })
+export const DraftChange = Type.Object({ form: Definition, revision: lastRevision })
 export type DraftChange = Static<typeof DraftChange>
+
+/** The draft, to publish it. */
+export const NewVersion = Type.Object({ revision: lastRevision })
+export type NewVersion = Static<typeof NewVersion>
 
 export const SavedDraft = Type.Object({
   revision: Type.Integer(),

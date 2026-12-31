@@ -1,15 +1,27 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, Draft, DraftChange, FormAddress, NewForm, SavedDraft } from '@kforms/api'
+import {
+  ApiError,
+  Draft,
+  DraftChange,
+  FormAddress,
+  NewForm,
+  NewVersion,
+  SavedDraft,
+  Version,
+} from '@kforms/api'
 import { isSlug, readForm } from '@kforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { changeAddress, createForm, readDraft, saveDraft } from '../editing.ts'
+import { publishDraft, readPublished } from '../publishing.ts'
 import { formOf, personOf } from './access.ts'
 
 const params = Type.Object({ slug: Type.String() })
 const refused = { 401: ApiError, 403: ApiError }
 
-/** To create a form and to change it. */
+const refusals = { changed_elsewhere: 409, cannot_be_published: 422 } as const
+
+/** To create a form, to change it and to publish it. */
 export const editingRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (
   app,
   { database },
@@ -34,7 +46,12 @@ export const editingRoutes: FastifyPluginCallbackTypebox<{ database: Database }>
     { config: { access: 'owner' }, schema: { params, response: { 200: Draft, ...refused } } },
     async (request) => {
       const { savedAt, ...draft } = await readDraft(database, formOf(request))
-      return { ...draft, savedAt: savedAt.toISOString() }
+      const published = await readPublished(database, formOf(request))
+      return {
+        ...draft,
+        savedAt: savedAt.toISOString(),
+        ...(published && { published: { ...published, publishedAt: published.publishedAt.toISOString() } }),
+      }
     },
   )
 
@@ -54,6 +71,29 @@ export const editingRoutes: FastifyPluginCallbackTypebox<{ database: Database }>
       const saved = await saveDraft(database, formOf(request), read.form, request.body.revision)
       if (!saved) return reply.code(409).send({ error: 'changed_elsewhere' })
       return reply.send({ revision: saved.revision, savedAt: saved.savedAt.toISOString() })
+    },
+  )
+
+  app.post(
+    '/api/manage/forms/:slug/versions',
+    {
+      config: { access: 'owner' },
+      schema: {
+        params,
+        body: NewVersion,
+        response: { 200: Version, 201: Version, 400: ApiError, 409: ApiError, 422: ApiError, ...refused },
+      },
+    },
+    async (request, reply) => {
+      const result = await publishDraft(
+        database,
+        formOf(request),
+        request.body.revision,
+        personOf(request).id,
+      )
+      if ('refused' in result) return reply.code(refusals[result.refused]).send({ error: result.refused })
+      const { version, publishedAt, isNew } = result
+      return reply.code(isNew ? 201 : 200).send({ version, publishedAt: publishedAt.toISOString() })
     },
   )
 

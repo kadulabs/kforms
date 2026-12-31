@@ -31,12 +31,7 @@ describe('the forms of a directory', () => {
   test.each([
     ['is not JSON', 'one.json', '{', 'one.json'],
     ['is not a form', 'one.json', { ...form, title: 3 }, 'one.json: title: tiene que ser un texto.'],
-    [
-      'nobody can answer',
-      'one.json',
-      { ...form, pages: [] },
-      'one.json: pages: hace falta al menos una pregunta.',
-    ],
+    ['nobody can answer', 'one.json', { ...form, title: '' }, 'one.json: title: falta el texto.'],
     ['has an address of the application', 'api.json', form, 'api.json'],
   ])('one that %s is refused, and it says which one', (_, name, content, message) => {
     expect(() => readForms(directoryWith({ [name]: content }))).toThrow(message)

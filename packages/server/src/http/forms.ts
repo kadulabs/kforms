@@ -1,5 +1,5 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, FormList, PublishedForm, Receipt, Submission } from '@kforms/api'
+import { ApiError, ClosedForm, FormList, PublishedForm, Receipt, Submission } from '@kforms/api'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { findForm, listForms } from '../forms.ts'
@@ -21,7 +21,7 @@ interface Options {
 const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 const access = 'public' as const
 const params = Type.Object({ slug: Type.String() })
-const refusals = { not_found: 404, invalid_answers: 422, key_already_used: 409 } as const
+const refusals = { not_found: 404, invalid_answers: 422, closed: 409, key_already_used: 409 } as const
 
 export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { database, limits }, done) => {
   app.get('/api/forms', { config: { access }, schema: { response: { 200: FormList } } }, async () => ({
@@ -30,12 +30,24 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databas
 
   app.get(
     '/api/forms/:slug',
-    { config: { access }, schema: { params, response: { 200: PublishedForm, 404: ApiError } } },
-    async ({ params: { slug } }, reply) => {
-      const found = await findForm(database, slug)
-      if (found) return { slug: found.slug, version: found.version, form: found.form }
-      reply.code(404)
-      return { error: 'not_found' }
+    {
+      config: { access },
+      schema: { params, response: { 200: Type.Union([PublishedForm, ClosedForm]), 404: ApiError } },
+    },
+    async (request, reply) => {
+      const found = await findForm(database, request.params.slug)
+      if (!found) return reply.code(404).send({ error: 'not_found' })
+      const { slug, version, form, isClosed } = found
+      if (!isClosed) return reply.send({ slug, version, form })
+      const { language, title, responsible, contact } = form
+      return reply.send({
+        slug,
+        isClosed,
+        language,
+        title,
+        ...(responsible && { responsible }),
+        ...(contact && { contact }),
+      })
     },
   )
 

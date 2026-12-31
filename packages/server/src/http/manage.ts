@@ -2,6 +2,7 @@ import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebo
 import {
   ApiError,
   byDate,
+  FormSettings,
   ManagedForm,
   ManagedFormList,
   ManagedSubmission,
@@ -12,10 +13,12 @@ import {
   SubmissionTable,
 } from '@kforms/api'
 import { readEmail } from '@kforms/core'
+import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { formats, localTimeIn } from '../downloads/index.ts'
 import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
+import { changeSettings } from '../publishing.ts'
 import { readTable, search } from '../received.ts'
 import { listMembers, share, stopSharing } from '../sharing.ts'
 import { formOf, personOf } from './access.ts'
@@ -30,6 +33,11 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database }> 
   { database },
   done,
 ) => {
+  const readForm = async (request: FastifyRequest) => {
+    const [form] = await listFormsOf(database, personOf(request).id, formOf(request))
+    return toManagedForm(form!)
+  }
+
   app.get(
     '/api/manage/forms',
     { config: { access: 'signed-in' }, schema: { response: { 200: ManagedFormList, 401: ApiError } } },
@@ -39,9 +47,23 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database }> 
   app.get(
     '/api/manage/forms/:slug',
     { config: { access: 'viewer' }, schema: { params, response: { 200: ManagedForm, ...refused } } },
-    async (request) => {
-      const [form] = await listFormsOf(database, personOf(request).id, formOf(request))
-      return toManagedForm(form!)
+    readForm,
+  )
+
+  app.patch(
+    '/api/manage/forms/:slug',
+    {
+      config: { access: 'owner' },
+      schema: {
+        params,
+        body: FormSettings,
+        response: { 200: ManagedForm, 400: ApiError, 409: ApiError, ...refused },
+      },
+    },
+    async (request, reply) => {
+      if (!(await changeSettings(database, formOf(request), request.body)))
+        return reply.code(409).send({ error: 'not_published' })
+      return reply.send(await readForm(request))
     },
   )
 

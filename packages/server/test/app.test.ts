@@ -96,7 +96,7 @@ test.each(['/', '/api/installation', '/api/does-not-exist'])(
   async (url) => {
     const { headers } = await app.inject(url)
     expect(headers['content-security-policy']).toContain("default-src 'self'")
-    expect(headers['content-security-policy']).toContain("frame-ancestors 'none'")
+    expect(headers['content-security-policy']).toContain("frame-ancestors 'self'")
     expect(headers['x-content-type-options']).toBe('nosniff')
     expect(headers['referrer-policy']).toBe('no-referrer')
   },

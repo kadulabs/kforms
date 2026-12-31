@@ -1,0 +1,104 @@
+import { type Form, reviewForm } from '@kforms/core'
+import { type Database, inTransaction } from './database.ts'
+import { addForm, asJson } from './editing.ts'
+
+export interface Version {
+  version: number
+  publishedAt: Date
+}
+
+type Publication = (Version & { isNew: boolean }) | { refused: 'changed_elsewhere' | 'cannot_be_published' }
+
+/** Its draft is another version, that never changes. If it says the same as the one that is published, there is no other one. */
+export async function publishDraft(
+  database: Database,
+  formId: string,
+  /** What somebody has seen. */
+  revision: number,
+  personId?: string,
+): Promise<Publication> {
+  return inTransaction(database, async (connection) => {
+    const { rows } = await connection.query<
+      { form: Form; revision: number; isSame: boolean | null } & {
+        [Name in keyof Version]: Version[Name] | null
+      }
+    >(
+      `select draft as form, draft_revision as revision, number as version, published_at as "publishedAt",
+        definition = draft as "isSame"
+      from forms left join form_versions on form_id = forms.id and number = published_version
+      where forms.id = $1 for update of forms`,
+      [formId],
+    )
+    const { form, version, publishedAt, isSame, revision: last } = rows[0]!
+    if (isSame) return { version: version!, publishedAt: publishedAt!, isNew: false }
+    if (last !== revision) return { refused: 'changed_elsewhere' }
+    if (reviewForm(form).length > 0) return { refused: 'cannot_be_published' }
+
+    const next = await connection.query<Version>(
+      `insert into form_versions (form_id, number, definition, published_by)
+      select id, $2, draft, $3 from forms where id = $1
+      returning number as version, published_at as "publishedAt"`,
+      [formId, (version ?? 0) + 1, personId],
+    )
+    const published = next.rows[0]!
+    await connection.query('update forms set published_version = $2 where id = $1', [
+      formId,
+      published.version,
+    ])
+    return { ...published, isNew: true }
+  })
+}
+
+/** What is published now, to see what changes. Nothing if it is a draft. */
+export async function readPublished(
+  database: Database,
+  formId: string,
+): Promise<(Version & { form: Form }) | undefined> {
+  const { rows } = await database.query<Version & { form: Form }>(
+    `select number as version, published_at as "publishedAt", definition as form
+    from forms join form_versions on form_id = forms.id and number = published_version where forms.id = $1`,
+    [formId],
+  )
+  return rows[0]
+}
+
+export interface FormSettings {
+  /** An open one receives submissions. */
+  state?: 'open' | 'closed'
+  isListed?: boolean
+}
+
+/** It returns false if it cannot be opened nor closed, because it has never been published. */
+export async function changeSettings(
+  database: Database,
+  formId: string,
+  { state, isListed }: FormSettings,
+): Promise<boolean> {
+  const { rowCount } = await database.query(
+    `update forms set
+      closed_at = case $2 when 'open' then null when 'closed' then coalesce(closed_at, now()) else closed_at end,
+      is_listed = coalesce($3, is_listed)
+    where id = $1 and ($2::text is null or published_version is not null)`,
+    [formId, state, isListed],
+  )
+  return rowCount === 1
+}
+
+/** A form that somebody has written in a file: it is created if it is not there, it is published, and it is in the home page. */
+export async function publishForm(
+  database: Database,
+  slug: string,
+  form: Form,
+  ownerId?: string,
+): Promise<number> {
+  await addForm(database, slug, form, ownerId)
+  const { rows } = await database.query<{ id: string; revision: number }>(
+    `update forms set draft = $2, draft_revision = draft_revision + 1, draft_saved_at = now(), is_listed = true
+    where slug = $1 returning id, draft_revision as revision`,
+    [slug, asJson(form)],
+  )
+  const { id, revision } = rows[0]!
+  const result = await publishDraft(database, id, revision, ownerId)
+  if ('refused' in result) throw new Error(`${slug}: ${result.refused}`)
+  return result.version
+}
