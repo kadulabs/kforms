@@ -13,5 +13,14 @@ export type InstallationLogo = Static<typeof InstallationLogo>
 export const Installation = Type.Object({
   institution: Type.String({ description: 'Name of the university' }),
   logo: Type.Optional(InstallationLogo),
+  files: Type.Optional(
+    Type.Object(
+      {
+        limit: Type.Integer({ description: 'The most that each one can have, in megabytes' }),
+        areScanned: Type.Boolean({ description: 'Whether there is an antivirus' }),
+      },
+      { description: 'What can be attached. Without it, nothing' },
+    ),
+  ),
 })
 export type Installation = Static<typeof Installation>

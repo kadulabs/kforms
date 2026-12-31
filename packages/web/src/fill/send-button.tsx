@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { signInAddress } from '../api.ts'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
@@ -13,10 +14,13 @@ export type SendProblem =
   | 'already-answered'
   | 'conditions-changed'
   | 'now-timed'
+  | 'files-gone'
 
 export interface Sending {
   isSending: boolean
   problem?: SendProblem | undefined
+  /** How many files have not arrived yet. */
+  waitsFor?: number
 }
 
 const text = messages.send
@@ -48,10 +52,32 @@ export function SendProblemText({ problem }: Sending) {
   )
 }
 
-/** It is never `disabled`: the focus would be lost. */
-export function SendButton({ isSending }: Sending) {
+/** Why it cannot be sent yet, that is only a matter of time. */
+export function Waiting({ waitsFor = 0 }: Sending) {
+  const [hasWaited, setHasWaited] = useState(false)
+  if (waitsFor > 0 && !hasWaited) setHasWaited(true)
   return (
-    <button className="button button--primary" type="submit" aria-disabled={isSending || undefined}>
+    <div role="status">
+      {waitsFor > 0 ? (
+        <p className="wait">
+          <progress className="file__bar" aria-label={messages.fill.files.waiting} />
+          {text.waitsFor(waitsFor)}
+        </p>
+      ) : (
+        hasWaited && <p className="visually-hidden">{text.canSend}</p>
+      )}
+    </div>
+  )
+}
+
+/** It is never `disabled`: the focus would be lost. */
+export function SendButton({ isSending, waitsFor = 0 }: Sending) {
+  return (
+    <button
+      className="button button--primary"
+      type="submit"
+      aria-disabled={isSending || waitsFor > 0 || undefined}
+    >
       {isSending ? text.sending : text.send}
     </button>
   )

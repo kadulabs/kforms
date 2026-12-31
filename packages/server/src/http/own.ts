@@ -22,7 +22,13 @@ interface Options {
 }
 
 const params = Type.Object({ number: Type.String() })
-const refusals = { not_found: 404, not_changeable: 409, closed: 410, invalid_answers: 422 } as const
+export const changeRefusals = {
+  not_found: 404,
+  not_changeable: 409,
+  closed: 410,
+  invalid_answers: 422,
+  files_gone: 422,
+} as const
 const datesOf = ({ submittedAt, closesAt }: Pick<Own, 'submittedAt' | 'closesAt'>) => ({
   submittedAt: submittedAt.toISOString(),
   ...(closesAt && { closesAt: closesAt.toISOString() }),
@@ -83,7 +89,7 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
     async (request, reply) => {
       const found = await openToChange(database, personOf(request).id, request.params.number)
       if ('refused' in found) {
-        reply.code(refusals[found.refused])
+        reply.code(changeRefusals[found.refused])
         return { error: found.refused }
       }
       const { submittedAt, closesAt, ...rest } = found
@@ -119,7 +125,7 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
       const { id } = personOf(request)
       const result = await changeSubmission(database, id, request.params.number, request.body, sendsEmail)
       if ('refused' in result) {
-        reply.code(refusals[result.refused])
+        reply.code(changeRefusals[result.refused])
         return { error: result.refused }
       }
       return result

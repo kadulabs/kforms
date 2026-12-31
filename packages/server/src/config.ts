@@ -1,6 +1,11 @@
+import { largestSize } from '@kforms/core'
 import type { EmailOptions } from './email.ts'
 
 export const usualTimeZone = 'Europe/Madrid'
+
+/** In megabytes. */
+export const usualLargestFile = 50
+export const isLargestFile = (text: string): boolean => /^[1-9]\d*$/.test(text) && Number(text) <= largestSize
 
 /** Whether it is the name of a zone, and not only a difference of hours, that would not change in summer. */
 export function isTimeZone(name: string): boolean {
@@ -30,6 +35,8 @@ export interface Config {
   creatorsGroup?: string | undefined
   /** Without it, no email is sent. */
   email?: EmailOptions | undefined
+  /** What people can attach. Without it, nothing. */
+  files?: { limit: number; antivirus?: string | undefined } | undefined
   host: string
   port: number
 }
@@ -76,6 +83,13 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   if (!isTimeZone(timeZone))
     problems.push('TIME_ZONE tiene que ser una zona horaria, como Europe/Madrid o Atlantic/Canary.')
 
+  const antivirus = env.ANTIVIRUS_SERVER || undefined
+  if (antivirus && !/^[^\s:/@]+:\d{1,5}$/.test(antivirus))
+    problems.push('ANTIVIRUS_SERVER tiene que ser un nombre y un puerto, como antivirus:3310.')
+  const limit = env.LARGEST_FILE || String(usualLargestFile)
+  if (!isLargestFile(limit))
+    problems.push(`LARGEST_FILE tiene que ser un número de megabytes entre 1 y ${largestSize}.`)
+
   const port = env.PORT ?? '3000'
   if (!/^\d{1,5}$/.test(port) || Number(port) > 65535)
     problems.push('PORT tiene que ser un número hasta 65535.')
@@ -95,6 +109,8 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     timeZone,
     creatorsGroup: env.FORM_CREATORS_GROUP || undefined,
     email: server ? { server, from, user, password } : undefined,
+    // In a trial they are not of anybody, and an antivirus needs more memory than all the rest.
+    files: antivirus || deployment === 'trial' ? { limit: Number(limit), antivirus } : undefined,
     host: env.HOST ?? '127.0.0.1',
     port: Number(port),
   }

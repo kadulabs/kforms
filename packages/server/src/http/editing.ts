@@ -13,18 +13,24 @@ import { isSlug, readForm } from '@kforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { changeAddress, createForm, readDraft, saveDraft } from '../editing.ts'
+import type { Attachments } from '../files.ts'
 import { publishDraft, readPublished } from '../publishing.ts'
 import { formOf, personOf } from './access.ts'
 
 const params = Type.Object({ slug: Type.String() })
 const refused = { 401: ApiError, 403: ApiError }
 
-const refusals = { changed_elsewhere: 409, cannot_be_published: 422 } as const
+const refusals = { changed_elsewhere: 409, no_files: 409, cannot_be_published: 422 } as const
+
+interface Options {
+  database: Database
+  attachments: Attachments | undefined
+}
 
 /** To create a form, to change it and to publish it. */
-export const editingRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (
+export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database },
+  { database, attachments },
   done,
 ) => {
   app.post(
@@ -90,6 +96,7 @@ export const editingRoutes: FastifyPluginCallbackTypebox<{ database: Database }>
         formOf(request),
         request.body.revision,
         personOf(request).id,
+        Boolean(attachments),
       )
       if ('refused' in result) return reply.code(refusals[result.refused]).send({ error: result.refused })
       const { version, publishedAt, isNew } = result

@@ -59,6 +59,7 @@ test.describe('in a computer', () => {
       rating: 'Valoración',
       nps: 'Recomendación',
       matrix: 'Escala por filas',
+      file: 'Fichero',
       ranking: 'Ordenar',
     }
     await canvas(page)

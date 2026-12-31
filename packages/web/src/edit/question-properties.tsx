@@ -13,6 +13,7 @@ import {
   SelectProperty,
   TextProperty,
 } from './fields.tsx'
+import { FileProperties } from './file-properties.tsx'
 import { ids } from './ids.ts'
 import { ListProperty, OptionsProperty } from './options.tsx'
 
@@ -206,6 +207,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
     </>
   ),
+  file: (props) => <FileProperties {...props} />,
 }
 
 interface EndsProps {

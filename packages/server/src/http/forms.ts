@@ -36,6 +36,7 @@ export const refusals = {
   closed: 410,
   not_open_yet: 410,
   invalid_answers: 422,
+  files_gone: 422,
 } as const
 
 export const formRoutes: FastifyPluginCallbackTypebox<Options> = (

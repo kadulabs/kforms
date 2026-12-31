@@ -45,8 +45,17 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CAM-06 | Ordenar una lista de opciones por preferencia, arrastrando o con botones | Imprescindible |
 | RF-CAM-07 | Escala por filas (Likert): varios enunciados que se responden con las mismas opciones | Imprescindible |
 | RF-CAM-08 | Recomendación de 0 a 10 (NPS), con un texto en cada extremo | Imprescindible |
+| RF-CAM-17 | Fichero adjunto: uno o varios, de los tipos que se digan | Imprescindible |
 | RF-CAM-20 | Restricciones de cada pregunta: si es obligatoria, su longitud, su mínimo y su máximo, con un mensaje propio | Imprescindible |
 | RF-CAM-21 | Texto de ayuda bajo cada pregunta, que explica sus límites antes de que haya un error | Imprescindible |
+
+## Ficheros
+
+| Requisito | Qué | Prioridad |
+|---|---|---|
+| RF-ADJ-01 | Adjuntar uno o varios ficheros, con tipos y tamaño limitados y explicados | Imprescindible |
+| RF-ADJ-04 | Análisis de virus de todo lo que se sube | Imprescindible |
+| RF-ADJ-05 | Un fichero sólo lo abre quien puede ver el envío | Imprescindible |
 
 ## Condiciones
 

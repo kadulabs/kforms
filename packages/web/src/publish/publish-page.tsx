@@ -6,12 +6,12 @@ import { useManagedForm } from '../manage/form-layout.tsx'
 import { FormState } from '../manage/form-state.tsx'
 import { ShareAddress } from '../manage/share-address.tsx'
 import { messages } from '../messages.ts'
-import { Icon, useInstitution } from '../pages/parts.tsx'
+import { Icon, useInstallation, useInstitution } from '../pages/parts.tsx'
 import { termOf } from '../settings/term.ts'
 import { atTime } from '../when.ts'
 import { type Change, changesOf } from './changes.ts'
 import { saveFile } from './definition-file.ts'
-import { type ToCorrect, toCorrect } from './mistakes.ts'
+import { type ToCorrect, toCorrect, withFiles } from './mistakes.ts'
 
 const text = messages.publish
 
@@ -48,7 +48,8 @@ function Publication({ draft: { form, revision, published } }: { draft: Draft })
     if (isJustNow) heading.current?.focus()
   }, [isJustNow])
 
-  const mistakes = toCorrect(form)
+  const { files } = useInstallation()
+  const mistakes = [...toCorrect(form), ...(files ? [] : withFiles(form))]
   const changes = published && changesOf(published.form, form, submissions)
   const publish = async () => {
     if (isPublishing) return

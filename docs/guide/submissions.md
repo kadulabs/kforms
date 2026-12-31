@@ -30,6 +30,16 @@ de la búsqueda. **Imprimir** la prepara para el papel, o para guardarla en PDF.
 
 ![Una respuesta entera: su número, su fecha y lo que se respondió a cada pregunta](../images/submission.png)
 
+## Los ficheros que han adjuntado
+
+En la tabla está el nombre del fichero o, si son varios, cuántos hay. Abre la respuesta y pulsa **Descargar** al lado de cada uno. También se busca por su nombre.
+
+> [!WARNING]
+> Vienen de fuera de la universidad. Se ha mirado si tienen virus, pero ningún antivirus los conoce todos. No actives las macros de un documento que no esperabas, y ten al día el
+> antivirus de tu ordenador.
+
+Sólo los puede descargar quien ve las respuestas. El enlace no le sirve a nadie más, aunque se lo envíes.
+
 ## Descargarlas
 
 Pulsa **Descargar** y elige:
@@ -40,7 +50,7 @@ Pulsa **Descargar** y elige:
 | Texto separado por comas, `.csv` | Llevarla a otro programa que lo pida |
 | Datos para programas, `.json` | Que la use quien programa. Lleva también las preguntas |
 
-El nombre y el correo de quien ha enviado cada una también van, si se saben.
+El nombre y el correo de quien ha enviado cada una también van, si se saben. De los ficheros adjuntos van los nombres, y no lo que tienen dentro.
 
 Se descargan todas las respuestas, y no sólo las de la página que estás viendo. **Si hay algo escrito en el buscador, sólo las encontradas.**
 

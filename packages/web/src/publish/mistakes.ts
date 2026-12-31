@@ -5,6 +5,7 @@ import {
   outcomesOf,
   type Page,
   type Question,
+  questionsOf,
   reviewForm,
 } from '@kforms/core'
 import { ids } from '../edit/ids.ts'
@@ -32,6 +33,18 @@ const fields: Record<string, string> = {
   minLength: 'min-length',
   minChoices: 'min-choices',
 }
+
+/** What cannot be answered, because in this installation nothing can be attached. */
+export const withFiles = (form: Form): ToCorrect[] =>
+  form.pages.flatMap((page) =>
+    questionsOf([page])
+      .filter(({ type }) => type === 'file')
+      .map((question) => ({
+        what: text.ofQuestion['no-files'],
+        where: whereInQuestion(page, question),
+        part: question.id,
+      })),
+  )
 
 export const toCorrect = (form: Form): ToCorrect[] =>
   reviewForm(form).map((mistake) => {

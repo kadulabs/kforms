@@ -11,7 +11,9 @@ export function writeCsv({ table, submissions, localTime }: Download): string {
       ...changeOf(table, submission).map((date) => (date ? localTime(date) : '')),
       ...personOf(table, submission).map(textCell),
       ...columns.map(({ id, kind }, index) =>
-        kind === 'text' ? textCell(submission.texts[index]!) : `${submission.answers[id] ?? ''}`,
+        kind === 'number' || kind === 'day'
+          ? `${submission.answers[id] ?? ''}`
+          : textCell(submission.texts[index]!),
       ),
     ]),
   ]

@@ -53,6 +53,7 @@ describe('the forms', () => {
     for (const [slug, form] of examples) await publishForm(database, slug, form)
     const { forms } = (await app.inject('/api/forms')).json()
     expect(forms.map(({ title }: { title: string }) => title)).toEqual([
+      'Ayudas para una estancia en otra universidad',
       'Encuesta sobre el comedor',
       'Encuesta sobre las prácticas de laboratorio',
       'Inscripción en la carrera popular',

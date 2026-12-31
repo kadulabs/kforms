@@ -13,7 +13,7 @@ import {
 import { describe, expect, test } from 'vitest'
 import { changesOf } from '../src/publish/changes.ts'
 import { readFile } from '../src/publish/definition-file.ts'
-import { toCorrect } from '../src/publish/mistakes.ts'
+import { toCorrect, withFiles } from '../src/publish/mistakes.ts'
 
 const content = readFileSync(new URL('../../../examples/material-audiovisual.json', import.meta.url), 'utf8')
 const example = JSON.parse(content) as Form
@@ -28,6 +28,15 @@ describe('what there is to correct, and where', () => {
     expect(toCorrect(form)).toEqual([
       { what: 'No tiene título', where: 'Datos del formulario', field: 'property-first' },
       { what: 'No tiene ninguna pregunta', where: 'Todo el formulario', part: form.pages[0]!.id },
+    ])
+  })
+
+  test('a question of files, where nothing can be attached', () => {
+    const form = structuredClone(example)
+    expect(withFiles(form)).toEqual([])
+    form.pages[1]!.blocks[0]!.questions.push({ ...newQuestion('file'), id: 'photo', label: 'Foto' })
+    expect(withFiles(form)).toEqual([
+      { what: 'Pide un fichero, y aquí no se pueden adjuntar', where: 'El préstamo, «Foto»', part: 'photo' },
     ])
   })
 

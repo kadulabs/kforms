@@ -115,7 +115,7 @@ async function ofWhoManages(page: Page) {
 
   await page.goto('/manage')
   await page.getByText('Visita al jardín botánico').waitFor()
-  await take(page, 'my-forms', 385)
+  await take(page, 'my-forms', 428)
 
   await page.goto('/manage/material-audiovisual')
   await page.getByText('Lucía Marín').waitFor()
@@ -302,6 +302,35 @@ async function ofMatrix(page: Page) {
   await takePart(page.locator('form section').nth(1), 'matrix')
 }
 
+/** Files that have arrived, one that is still arriving and one that is not of the kind. */
+async function ofFiles(page: Page) {
+  await page.goto('/ayudas-estancia')
+  await page.getByLabel('Universidad o centro de destino').fill('Instituto Superior de Muestra')
+  await page.getByLabel('País').fill('Portugal')
+  await page.getByLabel('Primer día').fill('2027-03-01')
+  await page.getByLabel('¿Cuántas semanas?').fill('6')
+  await page.getByLabel('¿Qué vas a hacer allí?').fill('Terminar un artículo.')
+  await page.getByRole('button', { name: 'Siguiente' }).click()
+  const attach = (question: string, name: string, size: number) =>
+    page
+      .getByRole('group', { name: question })
+      .locator('input[type="file"]')
+      .setInputFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.alloc(size, 'a') })
+  await attach('Carta de aceptación', 'carta-aceptación.pdf', 240_000)
+  await attach('Expediente académico', 'expediente.docx', 35_000)
+  await attach('Certificados de idiomas', 'inglés-B2.pdf', 1_300_000)
+  await page.getByText('Subido,').nth(1).waitFor()
+  // One that does not end, as it is seen when it goes by the middle.
+  await page.route('**/files?*', () => {})
+  await attach('Certificados de idiomas', 'portugués.jpg', 2_100_000)
+  await page.getByText('Subiendo, ').waitFor()
+  await page.getByRole('progressbar').evaluate((bar: HTMLProgressElement) => (bar.value = bar.max * 0.55))
+  await page.getByText('Subiendo, ').evaluate((text) => (text.textContent = 'Subiendo, 55 %'))
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await takePart(page.locator('form section').first(), 'files')
+}
+
 async function ofWhoAnswers(page: Page, name: string, height: number) {
   await page.goto('/material-audiovisual')
   await page.getByLabel('Nombre y apellidos').fill('Lucía Marín')
@@ -370,6 +399,7 @@ try {
   await ofWhoAnswers(await open(360, true), 'fill-phone', 672)
   await ofReadingAids(await open(360, true))
   await ofMatrix(await open(1180))
+  await ofFiles(await open(1180))
   await ofWhoManages(await open(1180))
   await ofOwnSubmissions(await open(1180))
   await ofAnotherUniversity(await open(1180))

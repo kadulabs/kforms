@@ -1,7 +1,8 @@
 import { randomBytes } from 'node:crypto'
 import { isIPv4 } from 'node:net'
 import { parseEnv } from 'node:util'
-import { isTimeZone, usualTimeZone } from '../config.ts'
+import { largestSize } from '@kforms/core'
+import { isLargestFile, isTimeZone, usualLargestFile, usualTimeZone } from '../config.ts'
 
 type Values = Record<string, string>
 
@@ -98,6 +99,17 @@ const options: Record<string, Option> = {
         ? undefined
         : 'el nombre de un grupo, de hasta 120 letras, números, espacios y los signos . _ : / @ -',
   },
+  ANTIVIRUS: {
+    explanation:
+      'yes, con un antivirus que mira los ficheros que se adjuntan y usa 1 GB de memoria; o no. En producción, sin él no se pueden pedir ficheros.',
+    initial: (values) => (isTrial(values) ? 'no' : 'yes'),
+    problem: (value) => (['yes', 'no'].includes(value) ? undefined : 'yes o no'),
+  },
+  LARGEST_FILE: {
+    explanation: 'Lo que puede ocupar cada fichero, en megabytes, diga lo que diga el formulario.',
+    initial: () => String(usualLargestFile),
+    problem: (value) => (isLargestFile(value) ? undefined : `un número entre 1 y ${largestSize}`),
+  },
   EMAIL_SERVER: {
     explanation:
       'Servidor de correo de la universidad, como smtp.example.org:587. Si está vacío, no se envía ninguno.',
@@ -160,7 +172,9 @@ const calculated = (values: Values): Values => ({
   COMPOSE_PROFILES: [
     values.HTTPS === 'automatic' ? 'https' : 'http',
     ...(isTrial(values) ? ['trial'] : []),
+    ...(values.ANTIVIRUS === 'yes' ? ['antivirus'] : []),
   ].join(),
+  ANTIVIRUS_SERVER: values.ANTIVIRUS === 'yes' ? 'antivirus:3310' : '',
   PUBLIC_HOST: new URL(values.PUBLIC_URL ?? '').hostname,
   PUBLIC_SCHEME: new URL(values.PUBLIC_URL ?? '').protocol.slice(0, -1),
 })

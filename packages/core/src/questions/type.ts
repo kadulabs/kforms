@@ -27,6 +27,11 @@ export type ProblemCode =
   | 'too-many'
   | 'not-together'
   | 'missing-rows'
+  | 'too-many-files'
+  | 'program'
+  | 'other-kind-of-file'
+  | 'empty-file'
+  | 'too-heavy'
 
 /** Something that has to be corrected in a form, and where: `path` is like `pages[0].blocks[1].id`. */
 export interface Mistake {
@@ -78,8 +83,8 @@ export type Reading<Answer> = { answer: Answer } | { problem: Problem; answer?: 
 export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown> {
   /** What can be written in the form. */
   schema: Schema
-  /** If the answer itself is a number or a day, to put several in order and for a spreadsheet. If not, it is its text. */
-  kind?: 'number' | 'day'
+  /** If the answer itself is a number or a day, to put several in order and for a spreadsheet. If not, or if it is a file, it is its text. */
+  kind?: 'number' | 'day' | 'file'
   /** What a new question of this type has. Without it, only what all of them have. */
   start?(): Partial<Static<Schema>>
   /** What does not let anybody answer it well. The paths start in the question. */

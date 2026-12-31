@@ -1,4 +1,4 @@
-import { type Block, type Option, type Question, scaleOf } from '@kforms/core'
+import { acceptedText, type Block, type Option, type Question, scaleOf } from '@kforms/core'
 import { useSyncExternalStore } from 'react'
 import { endsText } from '../fill/ends.ts'
 import { messages } from '../messages.ts'
@@ -47,6 +47,8 @@ function spokenQuestion(question: Question): string {
     question.label,
     question.required ? text.required : undefined,
     question.help,
+    // Its real limit is in the page.
+    question.type === 'file' ? acceptedText(question) : undefined,
     ...(rows.length > 0 ? [`${text.rows}:`, ...rows] : []),
     ...(options.length > 0 ? [`${before}:`, ...options] : []),
     ...(scale ? [text.levels(scale.first, scale.last), endsText(scale)] : []),

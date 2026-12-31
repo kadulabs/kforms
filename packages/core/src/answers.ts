@@ -28,8 +28,8 @@ export function checkAnswer(question: Question, value: unknown): { answer?: Answ
 export const answerLines = (question: Question, answer: Answer): string[] =>
   typeOf(question).lines(answer, question)
 
-/** What an answer is for a program: a number, a day such as `2027-03-15`, or a text. */
-export type AnswerKind = 'number' | 'day' | 'text'
+/** What an answer is for a program: a number, a day such as `2027-03-15`, or a text. The one of a file is its name. */
+export type AnswerKind = 'number' | 'day' | 'text' | 'file'
 export const kindOf = (question: Question): AnswerKind => typeOf(question).kind ?? 'text'
 
 /** What a question takes in a table. Almost all of them, only one column, with the identifier of the question. */

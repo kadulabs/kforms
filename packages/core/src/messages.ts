@@ -1,6 +1,7 @@
 import type { AnswerProblem } from './answers.ts'
 import { schemaVersion } from './form.ts'
 import { formatDay, formatNumber } from './format.ts'
+import { type FileKind, fileKinds, kindsOf, largestFileOf, mostFilesOf } from './questions/file.ts'
 import { type Question, questionTypes } from './questions/index.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
 
@@ -27,6 +28,8 @@ const limits: Partial<Record<AnswerProblem['code'], (limit: Limit) => string>> =
   'too-late': (limit) => `La última fecha posible es el ${formatDay(limit)}.`,
   'too-few': (limit) => `Elige al menos ${formatNumber(limit)}.`,
   'too-many': (limit) => `Elige como mucho ${formatNumber(limit)}.`,
+  'too-many-files': (limit) => `Adjunta como mucho ${amount(limit, 'fichero', 'ficheros')}.`,
+  'too-heavy': (limit) => `El máximo son ${formatNumber(limit)} MB.`,
 }
 const others: Partial<Record<AnswerProblem['code'], string>> = {
   missing: 'Falta responder esta pregunta.',
@@ -37,6 +40,8 @@ const others: Partial<Record<AnswerProblem['code'], string>> = {
   'missing-text': 'Escribe cuál.',
   'not-together': 'Has marcado dos opciones que no pueden ir juntas.',
   'missing-rows': 'Falta responder alguna fila.',
+  program: 'Los programas no se admiten. Si hace falta, comprímelo en un .zip.',
+  'empty-file': 'Está vacío.',
 }
 
 /** What is said to the person who answers. */
@@ -46,8 +51,54 @@ export function problemText({ code, limit }: AnswerProblem, question?: Question)
   // As it is, it looks as if it were already done.
   if (code === 'missing' && question?.type === 'ranking')
     return 'Ordena la lista, o di que te vale como está.'
+  if (code === 'missing' && question?.type === 'file') return 'Adjunta un fichero.'
+  if (code === 'other-kind-of-file' && question?.type === 'file') {
+    const kinds = kindsOf(question)
+    if (kinds) return `Aquí sólo valen ${list.format(kinds.map((kind) => files[kind].several))}.`
+  }
   // The browser never sends the rest: it is another program.
   return others[code] ?? 'Esta respuesta no vale para esta pregunta.'
+}
+
+const list = new Intl.ListFormat('es', { type: 'conjunction' })
+const alternatives = new Intl.ListFormat('es', { type: 'disjunction' })
+
+const files: Record<FileKind, { one: string; name: string; several: string; isFeminine?: true }> = {
+  pdf: { one: 'un PDF', name: 'PDF', several: 'PDF' },
+  document: { one: 'un documento de texto', name: 'documento de texto', several: 'documentos de texto' },
+  sheet: {
+    one: 'una hoja de cálculo',
+    name: 'hoja de cálculo',
+    several: 'hojas de cálculo',
+    isFeminine: true,
+  },
+  slides: { one: 'una presentación', name: 'presentación', several: 'presentaciones', isFeminine: true },
+  image: { one: 'una imagen', name: 'imagen', several: 'imágenes', isFeminine: true },
+  audio: { one: 'un audio', name: 'audio', several: 'audios' },
+  video: { one: 'un vídeo', name: 'vídeo', several: 'vídeos' },
+  archive: { one: 'un fichero comprimido', name: 'fichero comprimido', several: 'ficheros comprimidos' },
+}
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
+/** What a question of files takes, to read it before choosing them. The limit is the one of the installation. */
+export function acceptedText(question: Extract<Question, { type: 'file' }>, limit?: number): string {
+  const kinds = kindsOf(question)
+  const most = mostFilesOf(question)
+  const size = `de ${formatNumber(largestFileOf(question, limit))} MB como máximo`
+  if (most === 1) {
+    const what = kinds
+      ? alternatives.format(kinds.map((kind) => files[kind].one))
+      : 'un fichero de cualquier tipo'
+    return `${capital(what)}, ${size}.`
+  }
+  if (!kinds) return `Hasta ${most} ficheros de cualquier tipo, ${size} cada uno.`
+  const [first] = kinds
+  if (kinds.length === 1) {
+    const { several, isFeminine } = files[first!]
+    return `Hasta ${most} ${several}, ${size} cada ${isFeminine ? 'una' : 'uno'}.`
+  }
+  const names = alternatives.format(kinds.map((kind) => files[kind].name))
+  return `Hasta ${most} ficheros. ${capital(names)}, ${size} cada uno.`
 }
 
 const values: Record<string, string> = {
@@ -63,6 +114,7 @@ const values: Record<string, string> = {
   min: 'una fecha, como 2027-03-15',
   max: 'una fecha, como 2027-03-15',
   goTo: 'el identificador de una página, o «#end»',
+  kinds: `uno de estos: ${fileKinds.join(', ')}`,
 }
 
 const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> = {

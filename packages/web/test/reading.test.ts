@@ -72,11 +72,13 @@ describe('what is said of a block', () => {
         questions: [
           { id: 'room', type: 'matrix', label: 'El aula', rows, options },
           { id: 'order', type: 'ranking', label: '¿Qué va antes?', options },
+          { id: 'letter', type: 'file', label: 'Carta', kinds: ['pdf'] },
         ],
       }).map(({ text }) => text),
     ).toEqual([
       'El aula. Filas: Se oye bien. Opciones para cada fila: No. Sí.',
       '¿Qué va antes? Para poner en orden: No. Sí.',
+      'Carta. Un PDF, de 10 MB como máximo.',
     ])
     expect(spoken({ id: 'block', questions: [] }, ['Encuesta', undefined, ' '])).toEqual([
       { block: 'block', text: 'Encuesta.' },

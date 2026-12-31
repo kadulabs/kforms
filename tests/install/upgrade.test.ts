@@ -37,6 +37,20 @@ async function answer() {
   return ((await response.json()) as { number: string }).number
 }
 const numbers = () => place.inDatabase('select number from submissions order by submitted_at').split('\n')
+/** What somebody has attached, that here is looked at by the antivirus: more than one piece of it. */
+async function attach() {
+  const response = await fetch(
+    `${url}/api/forms/ayudas-estancia/files?version=1&question=others&name=prueba.txt`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/octet-stream' },
+      body: 'Una prueba. '.repeat(200_000),
+    },
+  )
+  expect(response.status).toBe(201)
+}
+const attached = () =>
+  place.inDatabase("select count(*), md5(string_agg(content, '' order by place)) from file_pieces")
 const accounts = () =>
   [...place.inKeycloak('get users --fields username').stdout.matchAll(/"username" : "(.+)"/g)].map(
     ([, name]) => name,
@@ -46,6 +60,7 @@ const copies = () => readdirSync(join(directory, 'backups')).map((name) => join(
 
 /** What it had when the copy was made. */
 let kept: string[]
+let attachment: string
 
 beforeAll(async () => {
   expect(left('container', project), 'Kadu Forms is already installed in this machine').toBe('')
@@ -68,6 +83,9 @@ beforeAll(async () => {
   )
   expectOk(first.inKeycloak('create users --set username=nuria'))
   kept = [await answer(), await answer()]
+  await attach()
+  attachment = attached()
+  expect(attachment).toMatch(/^3\|/)
 })
 afterAll(() => {
   if (place.files().includes('compose.yaml')) expectOk(place.kforms(['uninstall', '--data'], 'sí\n'))
@@ -78,7 +96,7 @@ afterAll(() => {
 
 test('in production, the emails of a trial are nowhere', async () => {
   expect(await (await fetch(`${url}/mail/`)).text()).toContain('<div id="root">')
-  expect(left('container', project).split('\n')).toHaveLength(4)
+  expect(left('container', project).split('\n')).toHaveLength(5)
 })
 
 describe('a copy', () => {
@@ -124,6 +142,7 @@ describe('to restore it', () => {
     expectOk(kforms(['restore', copies()[0]!], 'sí\n'))
     expect(numbers()).toEqual(kept)
     expect(accounts()).toEqual(['nuria'])
+    expect(attached()).toBe(attachment)
     expect(await color()).toBe('#7b1e3a')
     expect(files()).toEqual(['.env', 'backups', 'compose.yaml', 'kforms'])
   })
@@ -183,5 +202,6 @@ test('a copy works in another place, with nothing else', async () => {
   expectOk(second.kforms(['restore', 'last.tar']))
   expect(numbers()).toEqual(kept)
   expect(accounts()).toEqual(['nuria'])
+  expect(attached()).toBe(attachment)
   expect(await color()).toBe('#7b1e3a')
 })

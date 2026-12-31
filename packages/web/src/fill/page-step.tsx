@@ -17,7 +17,7 @@ import { hush, useAloud, useCanSpeak } from '../reading/speech.ts'
 import { useAfterPress } from './after-press.ts'
 import { useArrivals } from './arrivals.ts'
 import { fieldId, QuestionField } from './question.tsx'
-import { SendButton, SendProblemText, type Sending } from './send-button.tsx'
+import { SendButton, SendProblemText, type Sending, Waiting } from './send-button.tsx'
 import type { Way } from './steps.ts'
 import { withOwnLine } from './width.ts'
 import { toValues, type Written } from './written.ts'
@@ -31,12 +31,14 @@ interface Props {
   page: Page
   step: number
   written: Written
+  /** The same, with the files that are on their way. */
+  seen: Written
   onWrite: (written: Written) => void
   sending: Sending
   onSend: () => void
 }
 
-export function PageStep({ whole, way, page, step, written, onWrite, sending, onSend }: Props) {
+export function PageStep({ whole, way, page, step, written, seen, onWrite, sending, onSend }: Props) {
   const { form, hasReview, last } = way
   const navigate = useNavigate()
   // Who comes from the review to change something goes back to it.
@@ -55,7 +57,7 @@ export function PageStep({ whole, way, page, step, written, onWrite, sending, on
   const afterPress = useAfterPress()
 
   const problems = new Map(
-    checkPage(page, toValues(form, written)).problems.map((problem) => [problem.question!, problem]),
+    checkPage(page, toValues(form, seen)).problems.map((problem) => [problem.question!, problem]),
   )
   const isSaid = (id: string, problem: AnswerProblem) => attempts > 0 || (left.has(id) && isWrong(problem))
   const problemOf = ({ id }: Question) => {
@@ -102,9 +104,10 @@ export function PageStep({ whole, way, page, step, written, onWrite, sending, on
   /** What is read before the first block. */
   const aboveIt = [...(step === 1 ? [form.title, form.description] : []), page.title, page.description]
   const questions = page.blocks.flatMap((block) => block.questions)
-  const toAnnounce = questions.find(({ id }) => {
+  const toAnnounce = questions.find(({ id, type }) => {
     const problem = problems.get(id)
-    return id === lastLeft && problem && isWrong(problem)
+    // The files say it by themselves.
+    return id === lastLeft && type !== 'file' && problem && isWrong(problem)
   })
   const announced = toAnnounce && problemOf(toAnnounce)
   const toCorrect = attempts > 0 ? questions.filter(({ id }) => problems.has(id)) : []
@@ -182,6 +185,7 @@ export function PageStep({ whole, way, page, step, written, onWrite, sending, on
         </section>
       ))}
       <SendProblemText {...sending} />
+      {!hasReview && <Waiting {...sending} />}
       <div className="form-actions">
         {step > 1 && !wantsReview && (
           <Link className="button" to={`?step=${step - 1}`}>

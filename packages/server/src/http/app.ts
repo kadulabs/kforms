@@ -4,11 +4,13 @@ import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox'
 import type { ApiError } from '@kforms/api'
 import fastify, { type FastifyError, type FastifyReply } from 'fastify'
 import type { Database } from '../database.ts'
+import type { Attachments } from '../files.ts'
 import type { Identity } from '../identity.ts'
-import { createLimit } from '../limits.ts'
+import { createLimit, type Limit } from '../limits.ts'
 import { checkAccess } from './access.ts'
 import { attemptRoutes } from './attempts.ts'
 import { editingRoutes } from './editing.ts'
+import { fileRoutes } from './files.ts'
 import { formRoutes, type SubmissionLimits } from './forms.ts'
 import { installationRoutes } from './installation.ts'
 import { manageRoutes } from './manage.ts'
@@ -29,18 +31,25 @@ export interface AppOptions {
   /** Directory of the compiled web application. */
   web: string
   database: Database
+  /** Without them, no file can be attached. */
+  attachments?: Attachments | undefined
   /** How much can be sent. By default, what lets a whole classroom answer at the same time. */
-  limits?: SubmissionLimits
+  limits?: Partial<Limits>
   /** Where the log is written. By default, the standard output. */
   log?: { write: (line: string) => void }
+}
+
+interface Limits extends SubmissionLimits {
+  /** In megabytes, for the files that come from the same network. */
+  files: Limit
 }
 
 const isApi = (path: string) => /^\/api(\/|\?|$)/.test(path)
 /** Nobody writes it in the browser: it is a part of a page. */
 const isFile = (path: string) => /^\/(assets|brand)\//.test(path)
 
-/** What is written of an address. Who has the identifier of an attempt can read what somebody is answering. */
-const pathOf = (url: string) => url.replace(/\?.*/s, '').replace(/^(\/api\/attempts)\/[^/]+/, '$1/-')
+/** What is written of an address. Who has the identifier of an attempt, or of a file, can use it. */
+const pathOf = (url: string) => url.replace(/\?.*/s, '').replace(/^(\/api\/(attempts|files))\/[^/]+/, '$1/-')
 
 const securityHeaders = {
   'content-security-policy': [
@@ -58,9 +67,10 @@ const securityHeaders = {
 }
 
 const tenMinutes = 600
-const usualLimits = (): SubmissionLimits => ({
+const usualLimits = (): Limits => ({
   network: createLimit(300, tenMinutes),
   form: createLimit(6000, tenMinutes),
+  files: createLimit(3000, tenMinutes),
 })
 
 export function buildApp({
@@ -68,11 +78,13 @@ export function buildApp({
   color,
   web,
   database,
-  limits = usualLimits(),
+  attachments,
+  limits: chosenLimits,
   log,
   ...options
 }: AppOptions) {
   const { publicUrl, identity, creatorsGroup, sendsEmail = false } = options
+  const limits = { ...usualLimits(), ...chosenLimits }
   const app = fastify({
     // The entry is always in front, and it says who asks. What came written before that could be invented.
     trustProxy: (_address, hop) => hop === 0,
@@ -127,13 +139,14 @@ export function buildApp({
     await database.query('select 1')
     return { status: 'ok' }
   })
-  app.register(installationRoutes, { database, institution, color })
+  app.register(installationRoutes, { database, institution, color, attachments })
   app.register(formRoutes, { database, limits, sendsEmail })
   app.register(attemptRoutes, { database, limits, sendsEmail })
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
   app.register(ownRoutes, { database, limits, sendsEmail })
   app.register(manageRoutes, { database, sendsEmail })
-  app.register(editingRoutes, { database })
+  app.register(editingRoutes, { database, attachments })
+  app.register(fileRoutes, { database, attachments, limit: limits.files })
 
   return app
 }

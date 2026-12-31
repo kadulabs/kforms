@@ -108,6 +108,7 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
 | `nps` | Un número del 0 al 10: si se recomendaría | `lowLabel`, `highLabel`, `goTo` | `9` |
 | `matrix` | Una opción en cada fila, con las mismas opciones en todas | `rows`, `options` | `{ "sound": "good" }` |
 | `ranking` | Todas las opciones, en orden | `options`, `shuffleOptions` | `["evening", "morning"]` |
+| `file` | Uno o varios ficheros | `kinds`, `maxFiles`, `maxSize` | `[{ "id": "0b9c…", "name": "carta.pdf", "size": 318000 }]` |
 
 Un texto sin `maxLength` admite 10 000 caracteres.
 
@@ -123,6 +124,22 @@ Con `shuffleOptions`, cada persona ve las opciones en un orden distinto. Las que
 En `matrix`, `rows` y `options` sólo tienen `id` y `label`, y las opciones son 7 como máximo. La respuesta lleva, por cada fila, la opción elegida, con los
 identificadores de las dos. Con `required` hacen falta todas las filas; sin él, puede haber filas sin responder. En `ranking`, la respuesta lleva todos los
 identificadores, del primero al último.
+
+En `file`, `kinds` dice de qué tipo pueden ser los ficheros. Sin ella vale cualquiera, menos los programas, que no se admiten nunca. El tipo se mira por el final del nombre:
+
+| En `kinds` | Finales |
+|---|---|
+| `pdf` | `.pdf` |
+| `document` | `.doc`, `.docx`, `.odt`, `.rtf`, `.txt` |
+| `sheet` | `.xls`, `.xlsx`, `.ods`, `.csv` |
+| `slides` | `.ppt`, `.pptx`, `.odp` |
+| `image` | `.jpg`, `.jpeg`, `.png`, `.heic`, `.heif`, `.webp`, `.gif` |
+| `audio` | `.mp3`, `.m4a`, `.wav`, `.ogg`, `.oga`, `.opus`, `.aac`, `.flac` |
+| `video` | `.mp4`, `.mov`, `.m4v`, `.webm`, `.mkv`, `.avi` |
+| `archive` | `.zip`, `.7z`, `.rar`, `.tar`, `.gz`, `.tgz` |
+
+`maxFiles` es cuántos ficheros se admiten: 1 si no se dice, y hasta 10. `maxSize` es lo que puede ocupar cada uno, en megabytes: 10 si no se dice, y hasta 100. Cada instalación
+puede tener un máximo más bajo. La respuesta lleva el identificador de cada fichero, que ya está en el servidor, su nombre y su tamaño en bytes.
 
 ## Lo que ve cada persona
 

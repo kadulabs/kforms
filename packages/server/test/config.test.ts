@@ -20,10 +20,13 @@ test('the rest has a usual value', () => {
     timeZone: 'Europe/Madrid',
     creatorsGroup: undefined,
     email: undefined,
+    files: undefined,
     host: '127.0.0.1',
     port: 3000,
   })
-  expect(readConfig({ ...valid, DEPLOYMENT: 'trial' }).isTrial).toBe(true)
+  const trial = readConfig({ ...valid, DEPLOYMENT: 'trial' })
+  expect(trial.isTrial).toBe(true)
+  expect(trial.files).toEqual({ limit: 50 })
 })
 
 test.each([
@@ -44,6 +47,10 @@ test.each([
   ['EMAIL_PASSWORD', '1234'],
   ['TIME_ZONE', 'Madrid'],
   ['TIME_ZONE', '+01:00'],
+  ['ANTIVIRUS_SERVER', 'antivirus'],
+  ['LARGEST_FILE', '0'],
+  ['LARGEST_FILE', '101'],
+  ['LARGEST_FILE', '10 MB'],
   ['PORT', 'http'],
   ['PORT', '70000'],
   ['PORT', '1e3'],
@@ -69,4 +76,12 @@ test('to send emails it needs a server and an address, and sometimes a user', ()
   const withUser = { ...valid, ...email, EMAIL_USER: 'forms', EMAIL_PASSWORD: '1234' }
   expect(readConfig(withUser).email).toMatchObject({ user: 'forms', password: '1234' })
   expect(() => readConfig({ ...valid, ...email, EMAIL_FROM: '' })).toThrow('EMAIL_FROM')
+})
+
+test('in production, nothing is attached without an antivirus', () => {
+  expect(readConfig({ ...valid, LARGEST_FILE: '20' }).files).toBeUndefined()
+  expect(readConfig({ ...valid, LARGEST_FILE: '20', ANTIVIRUS_SERVER: 'antivirus:3310' }).files).toEqual({
+    limit: 20,
+    antivirus: 'antivirus:3310',
+  })
 })

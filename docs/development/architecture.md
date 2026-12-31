@@ -38,6 +38,7 @@ flowchart LR
   P --> S[Servidor de Kadu Forms]
   P --> K[Keycloak]
   S --> D[(PostgreSQL)]
+  S -. opcional .-> A[Antivirus]
   K --> D
   S --> M[Servidor de correo de la universidad]
   K --> M
@@ -46,6 +47,7 @@ flowchart LR
 
 - **Servidor de Kadu Forms:** un proceso de Node.js. Sirve la API y la aplicación web ya compilada, y envía los correos pendientes.
 - **Keycloak:** identifica a las personas y guarda las contraseñas, y envía el enlace para recuperarlas. Tiene su propia base de datos en el mismo servidor de PostgreSQL.
+- **Antivirus:** ClamAV, que mira los ficheros que se adjuntan. En una instalación de prueba no arranca.
 - **Proxy de entrada:** HTTPS y una sola dirección pública. Si la universidad ya tiene uno, puede usar el suyo.
 
 Hay una instalación por universidad. Ninguna tabla ni pantalla tiene un campo «universidad».
@@ -112,6 +114,8 @@ Kadu Forms usan ese mismo registro.
 | `form_allowlist` | La lista de cada formulario limitado: correos y nombres de grupos |
 | `submissions` | Versión del formulario, número público, respuestas, inicio, envío y último cambio, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo |
 | `attempts` | Lo que se está respondiendo en un formulario con tiempo máximo: desde cuándo, los minutos que había al empezar y lo escrito. Al enviarse, su fila se borra |
+| `files` | Los ficheros que se adjuntan: de qué formulario y de qué respuesta, su nombre, su tamaño y cuándo llegaron. Antes de enviar no tienen respuesta |
+| `file_pieces` | Lo que llevan dentro, en trozos de 1 MB |
 | `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
 | `logo` | El logotipo de la universidad, su forma y si es para fondo oscuro. Una fila, o ninguna |
 | `copies` | Las copias que faltan por enviar a quien ha respondido. Al enviar una, su fila se borra |
@@ -209,6 +213,18 @@ sea el mismo.
 quien responde: de ahí salen el tamaño de la letra y los colores, que son las mismas variables con otros valores. Para escuchar se usa `speechSynthesis`, y sólo las voces
 que el navegador marca como locales ([D28](decisions.md)).
 
+**Ficheros (RF-ADJ-01, 04 y 05).** Un fichero llega antes que la respuesta, él solo:
+
+1. El navegador comprueba el tipo y el tamaño, y lo sube en cuanto se elige. El servidor vuelve a comprobarlo con el mismo código de `core`, y mira si esa persona puede responder.
+2. Según llega, cada trozo se escribe en la base de datos y se envía al antivirus. En la memoria no hay nunca un fichero entero. Si algo falla, o si tiene un virus, no queda nada.
+3. El navegador recibe un identificador que no se puede adivinar. Quien lo tiene puede ponerlo en su respuesta o borrar el fichero, pero no leerlo. En los registros sale tapado.
+4. En las respuestas va ese identificador, con el nombre. Al enviar, en la misma transacción, el fichero pasa a ser de esa respuesta, y su tipo y su tamaño se comprueban otra
+   vez con los de la pregunta. Uno que ya es de otra respuesta, o de otro formulario, no vale.
+5. Los que no son de ninguna respuesta se borran a los siete días.
+
+Se descargan con las mismas comprobaciones que la respuesta en la que están, y siempre como algo que guardar (`Content-Disposition: attachment`): el navegador no abre nunca, con la
+dirección de la universidad, lo que ha mandado un desconocido.
+
 **Una respuesta por persona (RF-CUM-05).** Lo primero que hace el envío es apuntar a la persona en `respondents`, donde sólo cabe una vez en cada formulario.
 Si ya estaba, la respuesta no se guarda. Dos envíos a la vez esperan ahí, y sólo pasa uno.
 
@@ -235,9 +251,9 @@ El identificador pasa a ser la clave para no duplicar, así que pedirlo dos vece
 navegador. Si es anónimo, en la fila no pone de quién es, y sólo puede seguir el navegador que tiene el identificador; por eso no se escribe en los registros.
 Si además es de una respuesta por persona, se apunta en `respondents` al empezar: al enviar sería tarde.
 
-**Abusos (RF-CUM-26).** Hay un límite de envíos desde cada red y otro a cada formulario, que se cuentan en memoria. Son altos, porque un
-campus entero puede salir a Internet con una sola dirección. Sin servicios de terceros, y sin guardar desde dónde se envía. Por qué no hay un
-campo oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs/kforms/tree/main/openspec/changes/archive/2026-12-31-send-a-form).
+**Abusos (RF-CUM-26).** Hay un límite de envíos desde cada red y otro a cada formulario, que se cuentan en memoria, y otro de lo que ocupan los ficheros que
+sube cada red. Son altos, porque un campus entero puede salir a Internet con una sola dirección. Sin servicios de terceros, y sin guardar desde dónde se envía. Por qué no hay un campo
+oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs/kforms/tree/main/openspec/changes/archive/2026-12-31-send-a-form).
 
 ## Ver las respuestas
 

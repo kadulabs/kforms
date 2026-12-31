@@ -2,14 +2,28 @@ export * from './answers.ts'
 export { canJump, deciderOf, isBranched, jumpsOf, outcomesOf, routeOf, seenWith } from './branching.ts'
 export * from './compare-forms.ts'
 export * from './edit.ts'
-export { formatNumber } from './format.ts'
+export { formatNumber, formatSize } from './format.ts'
 export * from './form.ts'
-export { mistakeText, problemText } from './messages.ts'
+export { acceptedText, mistakeText, problemText } from './messages.ts'
 export * from './new-parts.ts'
 export { type Answer, type Question, type QuestionTypeName, questionTypes } from './questions/index.ts'
 export { type Condition, theEnd } from './questions/branches.ts'
 export { type Choice, newOption, type Option, placeAtTheEnd } from './questions/options.ts'
 export { readEmail, readEmails } from './questions/email.ts'
+export {
+  acceptOf,
+  fileKinds,
+  type FileKind,
+  fileProblem,
+  isFileId,
+  kindOfFile,
+  kindsOf,
+  largestFileOf,
+  largestSize,
+  mostFiles,
+  mostFilesOf,
+  type SentFile,
+} from './questions/file.ts'
 export { mostColumns, newRow } from './questions/matrix.ts'
 export { type Scale, scaleOf } from './questions/rating.ts'
 export { lengthOf, longestText } from './questions/text.ts'

@@ -48,6 +48,7 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Recomendación | Saber si alguien lo recomendaría, del 0 al 10 | Qué significa cada extremo |
 | Escala por filas | Preguntar lo mismo de varias cosas | Las filas, y hasta 7 opciones iguales para todas |
 | Ordenar | Saber qué se prefiere antes y qué después | Las opciones, y si cada persona las encuentra en un orden distinto |
+| Fichero | Pedir un documento o una foto | Cuántos, de qué tipo y cuánto puede ocupar cada uno |
 
 En todas puedes escribir una **Ayuda**, que se lee junto a la pregunta, y marcar **Obligatoria**. Si una sólo es para algunas personas, haz que [aparezca según lo que han
 respondido antes](branching.md).
@@ -75,6 +76,18 @@ Quien responde arrastra cada opción a su sitio, o la mueve con las flechas. Si 
 no se confunde a quien ha elegido ese orden con quien no ha tocado nada.
 
 Mucha gente deja arriba lo que ya estaba arriba. Para que no pese, marca **Opciones en orden aleatorio**.
+
+### Fichero
+
+Al crearla admite un solo fichero, PDF o imagen, de 10 MB como máximo. Quien responde lee esos límites antes de elegirlo, así que no hace falta que los escribas en la ayuda.
+
+- **Cuántos, como máximo:** hasta 10. Si necesitas documentos distintos, mejor una pregunta para cada uno: así ves de un vistazo cuál falta, y puedes marcar como obligatorios sólo
+  los que lo sean.
+- **De qué tipo:** marca sólo los que vayas a poder abrir. Con **Cualquiera** te puede llegar un formato que no conoces. Los programas no se admiten nunca.
+- **Tamaño máximo de cada uno:** una foto de móvil ocupa de 2 a 8 MB, y un documento escaneado, unos 0,5 MB por página. Un vídeo de un minuto pasa de 50 MB: es mejor pedir su
+  dirección en una pregunta de texto.
+
+Si al publicar pone que **aquí no se pueden adjuntar ficheros**, a tu universidad le falta el antivirus que los mira. Lo arregla [quien administra Kadu Forms](../install.md#los-ficheros-que-se-adjuntan).
 
 ### Las opciones
 
