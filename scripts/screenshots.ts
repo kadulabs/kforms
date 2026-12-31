@@ -171,6 +171,7 @@ async function ofWhoManages(page: Page) {
   await page.getByRole('checkbox').first().click()
   await take(page, 'members', 400)
 
+  await ofShare(page)
   await ofSettings(page)
   await ofSent(page)
 
@@ -304,6 +305,21 @@ async function ofMessages(page: Page, settings: string) {
   await page.getByRole('region', { name: 'Al terminar' }).getByText('Guardado').waitFor()
   await page.mouse.click(0, 0)
   await takeGroup(page, 'Al terminar', 'messages')
+}
+
+/** As if it were in its server. The short address is another one each time, so here it is always the same. */
+async function ofShare(page: Page) {
+  await database.query(
+    `with short as (insert into form_addresses (slug, form_id) select 'k7mqx', id from forms where slug = 'material-audiovisual'
+      returning slug, form_id)
+    update forms set short = short.slug from short where id = form_id`,
+  )
+  await page.goto('/manage/material-audiovisual/share')
+  await page.getByRole('combobox', { name: /^Pregunta que/ }).selectOption('Mostrador')
+  await page.getByRole('button', { name: 'Añadir' }).click()
+  await page.getByLabel('Mostrador', { exact: true }).selectOption('Biblioteca del campus norte')
+  await page.getByText('Su QR').waitFor()
+  await take(page, 'share', 690)
 }
 
 /** Three that were removed on different days. */

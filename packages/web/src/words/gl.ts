@@ -23,6 +23,17 @@ export const gl: Words = {
   unanswered: 'Sen responder',
   download: 'Descargar',
   madeWith: 'Feito con Kadu Forms, software libre.',
+  embedded: {
+    open: 'Abrir noutra lapela',
+    openForm: 'Abrir o formulario',
+    newTab: 'noutra lapela',
+    whose: ['O que respondas recíbeo', ', e non a web na que estás.'],
+    account: {
+      title: 'Respóndese coa túa conta',
+      detail: (institution) =>
+        `É a de ${institution}. Para protexela, non se pide dentro doutra web: o formulario ábrese noutra lapela.`,
+    },
+  },
   languages: {
     title: 'Idioma',
     partly: 'Unha parte do texto está sen traducir.',
@@ -131,6 +142,10 @@ export const gl: Words = {
     error: 'Erro:',
     toCorrect: (total) =>
       total === 1 ? 'Hai unha resposta que corrixir' : `Hai ${total} respostas que corrixir`,
+    prefilled: (total) =>
+      total === 1
+        ? 'Unha resposta desta páxina xa viña posta na ligazón. Compróbaa, e cámbiaa se fai falta.'
+        : `${total} respostas desta páxina xa viñan postas na ligazón. Compróbaas, e cámbiaas se fai falta.`,
     saved: 'Gardado',
     savedDetail: (time) => `neste navegador ${time}`,
     notSaved: 'Sen gardar.',

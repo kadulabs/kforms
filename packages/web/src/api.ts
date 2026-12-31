@@ -28,6 +28,7 @@ import type {
   RunningAttempt,
   SavedAttempt,
   SavedDraft,
+  ShortAddress,
   SentAttempt,
   Session,
   Submission,
@@ -179,6 +180,9 @@ export const saveDraft = (slug: string, form: Form, revision: number) =>
   tryToChange<SavedDraft>('PUT', `${addressOf(slug)}/draft`, { form, revision })
 export const changeAddress = (slug: string, next: string) =>
   tryToChange<FormAddress>('PUT', `${addressOf(slug)}/address`, { slug: next })
+
+/** The same one each time. It fails with a 409 if the form is not published. */
+export const createShort = (slug: string) => change<ShortAddress>('PUT', `${addressOf(slug)}/short`)
 
 /** What has been seen of the draft is what is published. It fails with a 409 if there is something else since then. */
 export const publishDraft = (slug: string, revision: number) =>

@@ -80,7 +80,8 @@ Al terminar, sigue con [las cuentas](accounts.md): todavía no hay ninguna, así
   desde Internet.
 - **Con el proxy que ya tiene la universidad.** Añade `HTTPS=external`. Kadu Forms escucha sin certificado en `127.0.0.1:8080`, y el
   proxy le pasa las peticiones, con la dirección de quien las hace en `X-Forwarded-For`. Si el proxy está en otra máquina, cambia dónde
-  escucha con `LISTEN`, y deja pasar sólo a ese proxy.
+  escucha con `LISTEN`, y deja pasar sólo a ese proxy. No hace falta que añada cabeceras de seguridad. Si pone `X-Frame-Options` en todo lo que sirve, quítala aquí: con ella, un formulario no se puede
+  [poner dentro de otra web](guide/sharing.md#dentro-de-otra-web).
 
 > [!WARNING]
 > El certificado de Let's Encrypt todavía no se ha probado con una dirección pública. Sólo se ha comprobado su configuración.

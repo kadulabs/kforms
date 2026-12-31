@@ -1,4 +1,5 @@
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router'
+import { useIsInside } from '../fill/inside.tsx'
 import { messages } from '../messages.ts'
 import { Footer, Identity, MessagePage } from './parts.tsx'
 
@@ -36,6 +37,7 @@ export function LoadError() {
 
 export function NotFound() {
   const { title, detail, goHome } = messages.notFound
+  if (useIsInside()) return <MessagePage title={title} detail={detail} />
   return (
     <div className="layout">
       <header className="layout__side">

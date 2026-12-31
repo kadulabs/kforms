@@ -1,0 +1,285 @@
+/*
+  To share a form: its address, its code, a link with answers already given and inside another page.
+
+  The page has the columns of the settings. The address and its code go first and take all the width: it is what is
+  looked for almost always. At the end of the first column there is room for the invitations.
+*/
+
+/* ---------------------------------------------------------------- The tabs of a form, that are six now */
+
+/*
+  In a narrow window they do not fit. The current one is taken to the middle, so that a piece of the ones at its sides is
+  seen, and they fade where there are more. Without `animation-timeline`, they are only cut.
+*/
+@property --more-before {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --more-after {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes more-tabs {
+  0% {
+    --more-before: 0px;
+    --more-after: 2rem;
+  }
+  15%,
+  85% {
+    --more-before: 2rem;
+    --more-after: 2rem;
+  }
+  100% {
+    --more-before: 2rem;
+    --more-after: 0px;
+  }
+}
+@supports (animation-timeline: scroll(self inline)) {
+  @media (max-width: 59.99em) {
+    .form-bar .tabs {
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        #000 var(--more-before) calc(100% - var(--more-after)),
+        transparent
+      );
+      animation: more-tabs linear both;
+      animation-timeline: scroll(self inline);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- An address and its button, here and in other pages */
+
+/* Before being too narrow to be read, the address takes its own line. */
+.share__line {
+  flex-wrap: wrap;
+}
+.share__line .input {
+  flex: 1 1 14rem;
+}
+/* What it says changes when it is pressed, and the field does not have to change with it. */
+.share__copy {
+  min-inline-size: 6.25rem;
+}
+/* The first line of what follows is where the field begins, also in the middle of an empty page. */
+.share-address {
+  display: grid;
+  gap: 0.375rem;
+  text-align: start;
+}
+/* The way to the rest: in the page of publishing, and where nobody has answered yet. */
+.share__more {
+  justify-self: start;
+  min-block-size: 1.5rem;
+  color: var(--accent-text);
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 0.2em;
+}
+
+/* ---------------------------------------------------------------- The page */
+
+.sharing__intro {
+  margin-block-end: 0.5rem;
+}
+.sharing__intro .page__text {
+  margin-block: 0.125rem 0;
+}
+.sharing__intro .page__text a,
+.sharing .prop__help a,
+.sharing__text a {
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 0.2em;
+}
+/* What is written is for who has to answer, so it is not left out in a narrow window. */
+.sharing__part {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.5rem var(--pad) var(--pad);
+}
+.sharing__text {
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+.sharing .share {
+  inline-size: auto;
+  margin: 0;
+}
+.sharing .button {
+  justify-self: start;
+}
+
+/* ---------------------------------------------------------------- Its address and its code */
+
+.settings > .block--address {
+  grid-column: 1 / -1;
+}
+.address {
+  display: grid;
+}
+.address__short {
+  display: grid;
+  gap: 0.375rem;
+}
+/* As the name of a field, but there is no field yet. */
+.address__short h4,
+.qr h4 {
+  margin: 0;
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+.qr {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem var(--pad);
+  align-items: center;
+  padding: var(--pad);
+  border-block-start: 1px solid var(--line-soft);
+}
+/* Always black on white, with its margin: with other colours some telephones do not read it. */
+.qr__image {
+  inline-size: 8.5rem;
+  block-size: 8.5rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  fill: #000;
+  shape-rendering: crispedges;
+  forced-color-adjust: none;
+}
+.qr__files {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: 0.375rem;
+}
+.qr__files li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  align-items: center;
+}
+.qr__files .button {
+  min-inline-size: 5rem;
+}
+.qr__files span {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+@container (min-width: 52rem) {
+  .address {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .address .sharing__part {
+    max-inline-size: 40rem;
+  }
+  .qr {
+    padding-inline: 1rem 1.5rem;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--line-soft);
+  }
+}
+
+/* ---------------------------------------------------------------- With answers already given */
+
+/* The questions that have been chosen, each one as it is answered. */
+.given {
+  display: grid;
+}
+.given__one {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.5rem;
+  align-items: start;
+  padding: 0.625rem var(--pad);
+  border-block-end: 1px solid var(--line-soft);
+}
+/* In a form, it shares its columns and its rows with the others. Here it is alone. */
+.given__one .question {
+  grid-column: auto;
+  grid-row: auto;
+  grid-template-rows: none;
+  margin: 0;
+}
+/* It is taken away as a whole, with its button. */
+.given__one .question__clear {
+  display: none;
+}
+.given__one .question__label {
+  padding-inline-end: 0;
+}
+.given__one .icon-button {
+  margin-block-start: -0.25rem;
+  margin-inline-end: -0.25rem;
+}
+/* What the link is, once there is an answer. */
+.sharing__result {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.625rem var(--pad) var(--pad);
+  border-block-start: 1px solid var(--line);
+  border-radius: 0 0 calc(var(--radius-large) - 1px) calc(var(--radius-large) - 1px);
+  background: var(--muted);
+}
+
+/* ---------------------------------------------------------------- Inside another page */
+
+.code {
+  display: grid;
+  gap: var(--label-gap);
+}
+/* All of it is seen: it is copied with the button, but it is also read. */
+.code .input {
+  block-size: auto;
+  min-block-size: 0;
+  padding-block: 0.375rem;
+  font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  font-size: var(--size-small);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  resize: none;
+  field-sizing: content;
+}
+.sharing__frame {
+  inline-size: 100%;
+  block-size: 30rem;
+  margin-block-start: 0.25rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+/* With an account it is only what it is about and a button. */
+.sharing__frame--short {
+  block-size: 22.5rem;
+}
+.sharing .prop__help code {
+  font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+
+/* ---------------------------------------------------------------- Before it is published */
+
+.message__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  justify-content: center;
+}
+
+@media (pointer: coarse) {
+  .sharing .fold > summary {
+    min-block-size: var(--control);
+  }
+  .given__one .icon-button {
+    inline-size: var(--control);
+    block-size: var(--control);
+    margin-block-start: -0.75rem;
+    margin-inline-end: -0.75rem;
+  }
+  .share__more {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control);
+  }
+}

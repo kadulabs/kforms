@@ -109,7 +109,7 @@ Kadu Forms usan ese mismo registro.
 | `users` | Identificador de Keycloak, nombre, correo y grupos, como estaban la última vez que entró. Sin contraseñas |
 | `sessions` | Quién ha entrado, hasta cuándo, y si puede crear formularios. De lo que guarda el navegador, sólo su resumen |
 | `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo, si admite una respuesta por persona, si se puede cambiar lo enviado, cuántos minutos hay para responder, y qué pasa al terminar |
-| `form_addresses` | La dirección de cada formulario, y las que tuvo mientras estaba publicado, que siguen llevando a él |
+| `form_addresses` | La dirección de cada formulario, la corta y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
 | `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
 | `form_invitations` | Correos con los que se ha compartido un formulario, y con los que nadie ha entrado todavía |
@@ -174,7 +174,7 @@ use, y pone encima un botón que la elige. Así no hay dos aspectos que mantener
 ## Probar y publicar
 
 1. La vista previa es la página de rellenar, dentro de un marco y con el borrador. Enviar no llega al servidor: el número lo inventa el navegador.
-   Por eso el servidor deja que sus páginas vayan en un marco, pero sólo en uno suyo (`frame-ancestors 'self'`).
+   Por eso el servidor deja que sus páginas vayan en un marco, pero sólo en uno suyo (`frame-ancestors 'self'`). Las que se ponen en otra web son [otras](#compartir).
 2. `core` dice qué impide responder el formulario, y en qué parte está. Compara también el borrador con lo publicado, por identificador, para decir
    qué cambia.
 3. El navegador pide publicar el borrador que ha enseñado, con su revisión. Si ha cambiado en otra ventana, el servidor lo rechaza con un 409.
@@ -188,6 +188,22 @@ preguntas, y contesta con un 410 a quien envía una respuesta. Si esa respuesta 
 
 **Nada abre ni cierra un formulario a su hora.** Su estado se calcula en cada petición con sus dos fechas y el reloj de la base de datos, también dentro de la
 consulta que guarda una respuesta. Una tarea que lo hiciera a su hora podría no estar en marcha en ese momento.
+
+## Compartir
+
+Está en `packages/web/src/share`, y lo que ve quien responde, en `packages/web/src/fill`.
+
+**La dirección corta (RF-COM-01)** es una fila más de `form_addresses`, y `forms.short` dice cuál es. Se crea sólo si se pide, al azar, y no cambia nunca. Lleva a la dirección del formulario, como las que
+tuvo antes.
+
+**El código QR (RF-COM-02)** lo dibuja el navegador, con `lean-qr` ([D40](decisions.md)). Lleva siempre a la dirección larga, para que sea el mismo antes y después de pedir la corta.
+
+**Dentro de otra web (RF-COM-03).** Sólo las páginas que empiezan por `/embed/` se dejan poner en el marco de otra (`frame-ancestors *`). Son las de responder, sin sesión y sin enlaces a las
+demás: una página donde alguien ha entrado, en un marco ajeno, permitiría que la otra web le hiciera pulsar algo que no ve. Si el formulario pide la cuenta, sólo hay un enlace que lo abre en otra pestaña
+([D42](decisions.md)).
+
+**Un enlace con respuestas (RF-COM-06)** las lleva detrás de `#`, y su formato está en `prefill.ts`, en `core`. El navegador las guarda mientras dure la pestaña, porque para entrar con la cuenta hay que salir de
+la página y volver. Las lee con las comprobaciones de siempre, y lo que no vale para el formulario de ahora se descarta ([D41](decisions.md)).
 
 ## Rellenar y enviar
 

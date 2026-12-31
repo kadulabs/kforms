@@ -1,8 +1,8 @@
 import { Link } from 'react-router'
 import { messages } from '../messages.ts'
 import { EmptyMessage } from '../pages/parts.tsx'
+import { ShareAddress } from '../share/share-address.tsx'
 import { useManagedForm } from './form-layout.tsx'
-import { ShareAddress } from './share-address.tsx'
 
 const text = messages.submissions
 
@@ -19,7 +19,7 @@ export function NothingYet() {
         </EmptyMessage>
       ) : (
         <EmptyMessage icon="inbox" title={text.none.title} detail={text.none.detail}>
-          <ShareAddress slug={slug} />
+          <ShareAddress />
         </EmptyMessage>
       )}
     </div>

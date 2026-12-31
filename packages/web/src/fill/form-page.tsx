@@ -28,13 +28,15 @@ import { atTime } from '../when.ts'
 import { AsWho } from './as-who.tsx'
 import { goOn } from './attempt.ts'
 import { ChangeNote, LeaveAsItWas } from './change-note.tsx'
-import { clearDraft, type Draft, readDraft } from './draft.ts'
+import type { Draft } from './draft.ts'
 import { FileSender, useSender } from './files.tsx'
 import { useWhatIsWritten } from './being-written.ts'
 import { arrived, asTrial, type Filling, forReal, inAttempt, toChange, type Trial } from './filling.ts'
 import { FormCover, FormFrame } from './form-frame.tsx'
+import { useIsInside } from './inside.tsx'
 import { attempts } from './kept.ts'
 import { PageStep } from './page-step.tsx'
+import { onAnotherLink, prefilled } from './prefilled.ts'
 import { RefusedPage } from './refused-page.tsx'
 import { ReviewStep } from './review-step.tsx'
 import type { Sending, SendProblem } from './send-button.tsx'
@@ -56,6 +58,8 @@ const totalOf = (form: Form, { fill }: Words) => {
 /** What there is in the address of a form, for who opens it. */
 export interface Opened {
   form: PublishedForm | TimedForm | RefusedForm
+  /** The one of its first page, that is another one inside the page of another web. */
+  address: string
   /** Where this browser keeps what its person writes there. */
   place: string
   /** With a time limit, the one that it has begun. */
@@ -65,6 +69,8 @@ export interface Opened {
 /** A form, from the first page to the review. */
 export function FormPage() {
   const opened = useLoaderData<Opened>()
+  const { slug } = opened.form
+  useEffect(() => onAnotherLink(slug, () => location.reload()), [slug])
   return (
     <InLanguage form={formOf(opened)}>
       <Answering {...opened} />
@@ -75,16 +81,19 @@ export function FormPage() {
 /** The one that is seen, with all its languages. */
 export const formOf = ({ form, attempt }: Opened) => attempt?.form ?? ('version' in form ? form.form : form)
 
-function Answering({ form: found, place, attempt }: Opened) {
+function Answering({ form: found, address, place, attempt }: Opened) {
   /** Who has just pressed the button of the page before goes on from its first line. */
   const [hasBegun, setHasBegun] = useState(false)
-  if (attempt && 'receipt' in attempt) return <SentMeanwhile sent={attempt} place={place} />
-  if (attempt) return <AttemptPage key={attempt.id} attempt={attempt} place={place} takesFocus={hasBegun} />
+  if (attempt && 'receipt' in attempt) return <SentMeanwhile sent={attempt} address={address} place={place} />
+  if (attempt)
+    return (
+      <AttemptPage key={attempt.id} attempt={attempt} address={address} place={place} takesFocus={hasBegun} />
+    )
   if ('reason' in found) return <RefusedPage form={found} />
   if ('minutes' in found)
     return <BeforeAttempt form={found} place={place} onBegin={() => setHasBegun(true)} />
   const { slug, version, form, respondent, closesAt } = found
-  const filling = forReal(slug, version, form, respondent)
+  const filling = forReal(found, { address, place })
   return (
     <Fill
       key={slug}
@@ -113,14 +122,15 @@ function BeforeAttempt({ form, place, onBegin }: { form: TimedForm; place: strin
       return 'changed'
     }
     attempts.keep(place, result.id)
-    // It was being answered before there was a time limit.
-    const { written, isUntouched } = readDraft(place)
-    if (!isUntouched) {
+    // It was being answered before there was a time limit, or its link brings something.
+    const before = prefilled(form.slug, place, result.form)
+    const { written } = before.read()
+    if (Object.keys(written).length > 0) {
       await saveAttempt(result.id, {
         answers: toValues(result.form, written),
         language: languageToSend(result.form),
       }).catch(() => undefined)
-      clearDraft(place)
+      before.clear()
     }
     onBegin()
     await revalidate()
@@ -131,14 +141,15 @@ function BeforeAttempt({ form, place, onBegin }: { form: TimedForm; place: strin
 
 interface AttemptPageProps {
   attempt: RunningAttempt
+  address: string
   place: string
   takesFocus: boolean
 }
 
 /** The same form, while its time runs. */
-function AttemptPage({ attempt, place, takesFocus }: AttemptPageProps) {
+function AttemptPage({ attempt, address, place, takesFocus }: AttemptPageProps) {
   const { form, version, respondent } = attempt
-  const [filling] = useState(() => inAttempt(attempt, place, goOn(attempt)))
+  const [filling] = useState(() => inAttempt(attempt, { address, place }, goOn(attempt)))
   return (
     <Fill
       form={form}
@@ -153,18 +164,20 @@ function AttemptPage({ attempt, place, takesFocus }: AttemptPageProps) {
 
 /** The time was over while its person was not here. It is told once. */
 function SentMeanwhile({
-  sent: { slug, form, answers, receipt },
+  sent: { form, answers, receipt },
+  address,
   place,
 }: {
   sent: SentAttempt
+  address: string
   place: string
 }) {
   const navigate = useNavigate()
   useEffect(() => {
     attempts.forget(place)
-    const { to, state } = arrived(`/${slug}`, form, answers, receipt)
+    const { to, state } = arrived(address, form, answers, receipt)
     void navigate(to, { replace: true, state })
-  }, [slug, form, answers, receipt, place, navigate])
+  }, [address, form, answers, receipt, place, navigate])
   return null
 }
 
@@ -230,6 +243,7 @@ interface FillProps {
 
 function Fill({ form: untranslated, version, closesAt, respondent, filling, takesFocus = false }: FillProps) {
   const navigate = useNavigate()
+  const isInside = useIsInside()
   const words = useWords()
   const { fill: text, review } = words
   const langOf = useLang()
@@ -244,7 +258,7 @@ function Fill({ form: untranslated, version, closesAt, respondent, filling, take
   const [isTimeOver, setIsTimeOver] = useState(false)
 
   const { written, savedAt, isUntouched } = draft
-  const { change, clock } = filling
+  const { change, clock, given = {} } = filling
   const time = useClock(clock)
   // A file arrives when it arrives, and by then something else can have been written.
   const last = useRef(draft)
@@ -290,7 +304,7 @@ function Fill({ form: untranslated, version, closesAt, respondent, filling, take
         await navigate(result.to, { replace: true, state: result.state })
         return
       }
-      const problem = problemOf(result, Boolean(change))
+      const problem = problemOf(result, { isChange: Boolean(change), isInside })
       if (problem === 'files-gone') keep(filling.save(withoutFiles(form, written)))
       setSending({ isSending: false, problem })
     } catch {
@@ -380,6 +394,7 @@ function Fill({ form: untranslated, version, closesAt, respondent, filling, take
               )}
             </p>
           </div>
+          {page && <PrefilledNote page={page} given={given} />}
           {page ? (
             <PageStep
               key={`${round}-${page.id}`}
@@ -414,6 +429,19 @@ function Fill({ form: untranslated, version, closesAt, respondent, filling, take
         </FileSender>
       )}
     </FormFrame>
+  )
+}
+
+/** Who answers has to look at it: somebody else has written it. */
+function PrefilledNote({ page, given }: { page: Page; given: Written }) {
+  const { fill: text } = useWords()
+  const total = questionsOf([page]).filter(({ id }) => Object.hasOwn(given, id)).length
+  if (total === 0) return null
+  return (
+    <p className="as-who">
+      <Icon name="link" />
+      <span>{text.prefilled(total)}</span>
+    </p>
   )
 }
 
@@ -513,8 +541,12 @@ function useFocusOnChange(step: number, takesFocus: boolean) {
 }
 
 /** From what the server has answered. */
-function problemOf({ status, error }: Refusal, isChange: boolean): SendProblem {
-  if (status === 401) return 'signed-out'
+function problemOf(
+  { status, error }: Refusal,
+  { isChange, isInside }: { isChange: boolean; isInside: boolean },
+): SendProblem {
+  // Inside another web nobody can sign in. If it is loaded again, it says so.
+  if (status === 401) return isInside ? 'refused' : 'signed-out'
   if (status === 429) return 'too-many'
   if (isChange && (status === 410 || error === 'not_changeable')) return 'not-changed'
   if (status === 410) return 'closed'

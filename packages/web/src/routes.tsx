@@ -1,5 +1,12 @@
 import type { Allowlist, RemovalList } from '@kforms/api'
-import { type LoaderFunctionArgs, Outlet, replace, type RouteObject, ScrollRestoration } from 'react-router'
+import {
+  type LoaderFunctionArgs,
+  Outlet,
+  replace,
+  type RouteObject,
+  ScrollRestoration,
+  type ShouldRevalidateFunctionArgs,
+} from 'react-router'
 import {
   getAllowlist,
   getAttempt,
@@ -23,9 +30,16 @@ import {
   statusOf,
 } from './api.ts'
 import { moveDraft, placeOf } from './fill/draft.ts'
+import {
+  EmbeddedFormPage,
+  EmbeddedNotFound,
+  EmbeddedProblem,
+  EmbeddedSentPage,
+} from './fill/embedded-pages.tsx'
 import type { Trial } from './fill/filling.ts'
 import { ChangePage, formOf, FormPage, type Opened, TrialPage } from './fill/form-page.tsx'
 import { attempts } from './fill/kept.ts'
+import { takeLink } from './fill/prefilled.ts'
 import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
 import type * as ManagePages from './manage/pages.ts'
 import type * as OwnPages from './own/pages.ts'
@@ -34,23 +48,30 @@ import { prepareLanguage, takeLanguage, wordLanguageIn } from './words/choice.ts
 import { loadWords } from './words/load.ts'
 import { Loading, LoadError, NotFound, Problem } from './pages/problem.tsx'
 
-/** A form can be asked for with an address that it had before. Then the browser goes to the one that it has now. */
-async function openForm(slug: string, signal: AbortSignal): Promise<Opened> {
+/** The pages that go inside the ones of another web. The server lets only these ones. */
+const embedded = '/embed'
+
+/**
+ * A form can be asked for with an address that it had before, or with its short one. Then the browser goes to the one that it has
+ * now. `before` is what goes before it.
+ */
+async function openForm(slug: string, signal: AbortSignal, before = ''): Promise<Opened> {
   const form = await getForm(slug, signal)
+  takeLink(`${before}/${slug}`, form.slug)
   const personId = 'reason' in form ? form.personId : form.respondent?.id
   if (form.slug !== slug) {
     moveDraft(slug, form.slug)
     if (personId) moveDraft(placeOf(slug, personId), placeOf(form.slug, personId))
-    throw replace(`/${form.slug}`)
+    throw replace(`${before}/${form.slug}`)
   }
   // It may have been begun before the form asked for the account.
   if (personId) moveDraft(slug, placeOf(slug, personId))
-  return { form, place: placeOf(slug, personId) }
+  return { form, address: `${before}/${slug}`, place: placeOf(slug, personId) }
 }
 
 /** With a time limit, the attempt that this browser has begun, or the one that its person has begun in another one. */
-async function openToAnswer(slug: string, signal: AbortSignal): Promise<Opened> {
-  const opened = await openForm(slug, signal)
+async function openToAnswer(slug: string, signal: AbortSignal, before?: string): Promise<Opened> {
+  const opened = await openForm(slug, signal, before)
   const { form, place } = opened
   const kept = attempts.find(place)
   const id = 'minutes' in form ? (form.attempt ?? kept) : kept
@@ -65,9 +86,10 @@ async function openToAnswer(slug: string, signal: AbortSignal): Promise<Opened> 
 async function inItsLanguage(
   open: typeof openForm,
   { params, request }: LoaderFunctionArgs,
+  before?: string,
 ): Promise<Opened> {
   takeLanguage(request)
-  const opened = await open(params.slug!, request.signal)
+  const opened = await open(params.slug!, request.signal, before)
   await prepareLanguage(formOf(opened))
   return opened
 }
@@ -159,6 +181,10 @@ async function openWritten({ params, request }: LoaderFunctionArgs) {
   }
 }
 
+/** To go from a step to another does not ask for the form again. */
+const isAnotherPage = ({ currentUrl, nextUrl }: ShouldRevalidateFunctionArgs) =>
+  currentUrl.pathname !== nextUrl.pathname || currentUrl.search === nextUrl.search
+
 export const routes: RouteObject[] = [
   {
     id: 'installation',
@@ -206,8 +232,7 @@ export const routes: RouteObject[] = [
                     path: ':slug',
                     loader: ({ params, request }) => openManagedForm(params.slug!, request),
                     // To search does not change the form, and what is done in another of its pages can.
-                    shouldRevalidate: ({ currentUrl, nextUrl }) =>
-                      currentUrl.pathname !== nextUrl.pathname || currentUrl.search === nextUrl.search,
+                    shouldRevalidate: isAnotherPage,
                     lazy: { ErrorBoundary: page('ManageProblem') },
                     children: [
                       {
@@ -243,6 +268,11 @@ export const routes: RouteObject[] = [
                                 lazy: { Component: page('WrittenPage') },
                               },
                               { path: 'preview', lazy: { Component: page('PreviewPage') } },
+                              {
+                                path: 'share',
+                                loader: ({ params, request }) => getDraft(params.slug!, request),
+                                lazy: { Component: page('SharePage') },
+                              },
                               {
                                 path: 'settings',
                                 loader: openSettings,
@@ -306,15 +336,30 @@ export const routes: RouteObject[] = [
           {
             path: ':slug',
             loader: (args) => inItsLanguage(openToAnswer, args),
-            // To go from a step to another does not ask for the form again.
-            shouldRevalidate: ({ currentUrl, nextUrl }) =>
-              currentUrl.pathname !== nextUrl.pathname || currentUrl.search === nextUrl.search,
+            shouldRevalidate: isAnotherPage,
             Component: FormPage,
           },
           {
             path: ':slug/sent',
             loader: (args) => inItsLanguage(openForm, args),
             Component: SentPage,
+          },
+          {
+            ErrorBoundary: EmbeddedProblem,
+            children: [
+              {
+                path: `${embedded}/:slug`,
+                loader: (args) => inItsLanguage(openToAnswer, args, embedded),
+                shouldRevalidate: isAnotherPage,
+                Component: EmbeddedFormPage,
+              },
+              {
+                path: `${embedded}/:slug/sent`,
+                loader: (args) => inItsLanguage(openForm, args, embedded),
+                Component: EmbeddedSentPage,
+              },
+              { path: `${embedded}/*`, Component: EmbeddedNotFound },
+            ],
           },
           { path: '*', Component: NotFound },
         ],

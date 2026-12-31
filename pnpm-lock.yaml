@@ -234,6 +234,9 @@ catalogs:
     fflate:
       specifier: 0.8.4
       version: 0.8.4
+    lean-qr:
+      specifier: 2.7.4
+      version: 2.7.4
     lexical:
       specifier: 0.54.0
       version: 0.54.0
@@ -395,6 +398,9 @@ importers:
       '@lexical/selection':
         specifier: 'catalog:'
         version: 0.54.0(typescript@7.1.2)
+      lean-qr:
+        specifier: 'catalog:'
+        version: 2.7.4
       lexical:
         specifier: 'catalog:'
         version: 0.54.0(typescript@7.1.2)
@@ -1166,6 +1172,10 @@ packages:
 
   json-schema-traverse@1.1.0:
     resolution: {integrity: sha512-//F+WGC8uFp9ueYWUKQhHohF6O7Gud7No1BI/o8OsZ/i/m3AshiQbfgyz3tsTrdpATdM9o8/ngzoK2OmGRGeWw==}
+
+  lean-qr@2.7.4:
+    resolution: {integrity: sha512-tlMPFfqhAAZN7+j/djRSvl/2+AYT2+7RRuyq8bvcbV8gMiENiscquQ9WTfCSyeEdxsVaEB+tU7e9nFZC63BFnQ==}
+    hasBin: true
 
   lexical@0.54.0:
     resolution: {integrity: sha512-yXOpv6g/XXxM1OPZHm0mdY3HQTmbDnrCZqvpGIaoACkVTt+jOK1dCMUxIHZFnHLDX1x2oUxzOHdT/wv4mzz5LQ==}
@@ -2186,6 +2196,8 @@ snapshots:
       dequal: 2.0.3
 
   json-schema-traverse@1.1.0: {}
+
+  lean-qr@2.7.4: {}
 
   lexical@0.54.0(typescript@7.1.2):
     dependencies:

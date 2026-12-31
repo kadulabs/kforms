@@ -46,3 +46,9 @@ export const FormAddress = Type.Object({
   slug: Type.String({ description: 'After the name of the server' }),
 })
 export type FormAddress = Static<typeof FormAddress>
+
+/** For a poster, or to say it aloud. It is always the same one, whatever address the form has. */
+export const ShortAddress = Type.Object({
+  short: Type.String({ description: 'After the name of the server, as the other one' }),
+})
+export type ShortAddress = Static<typeof ShortAddress>

@@ -8,6 +8,17 @@ export const ca: Words = {
   unanswered: 'Sense respondre',
   download: 'Descarrega',
   madeWith: 'Fet amb Kadu Forms, programari lliure.',
+  embedded: {
+    open: 'Obre en una altra pestanya',
+    openForm: 'Obre el formulari',
+    newTab: 'en una altra pestanya',
+    whose: ['El que responguis ho rep', ', i no pas el web on ets.'],
+    account: {
+      title: 'Es respon amb el teu compte',
+      detail: (institution) =>
+        `És el de ${institution}. Per protegir-lo, no es demana dins d’un altre web: el formulari s’obre en una altra pestanya.`,
+    },
+  },
   languages: {
     title: 'Idioma',
     partly: 'Una part del text està sense traduir.',
@@ -116,6 +127,10 @@ export const ca: Words = {
     error: 'Error:',
     toCorrect: (total) =>
       total === 1 ? 'Hi ha una resposta per corregir' : `Hi ha ${total} respostes per corregir`,
+    prefilled: (total) =>
+      total === 1
+        ? 'Una resposta d’aquesta pàgina ja venia posada a l’enllaç. Comprova-la, i canvia-la si cal.'
+        : `${total} respostes d’aquesta pàgina ja venien posades a l’enllaç. Comprova-les, i canvia-les si cal.`,
     saved: 'Desat',
     savedDetail: (time) => `en aquest navegador ${time}`,
     notSaved: 'Sense desar.',

@@ -413,6 +413,32 @@ Con `goTo` se va a otra página, siempre posterior. También puede ser `"#end"`,
 
 Lo que no aparece no se comprueba, aunque tenga `required`, y no se guarda. Un bloque o una página que se queda sin ninguna de sus preguntas tampoco aparece.
 
+## Un enlace con respuestas
+
+La dirección de un formulario puede llevar respuestas, y quien la abre se las encuentra puestas. Van detrás de `#`, con los identificadores de las preguntas:
+
+```text
+https://forms.example.org/material-audiovisual#role=teacher&items=camera&items=other&items.other=Un+tr%C3%ADpode&people=25
+```
+
+| Tipo | Cómo se escribe |
+|---|---|
+| `text`, `email` | Lo que se responde |
+| `number`, `rating`, `nps` | El número, con un punto para los decimales: `people=2.5` |
+| `date` | El día, como `day=2027-03-15` |
+| `yes-no` | `off-campus=yes` u `off-campus=no` |
+| `choice` | El identificador de la opción. Si la opción tiene `asksWhich`, lo que se escribe va aparte: `items.other=Un+tr%C3%ADpode` |
+| `choices` | Lo mismo, una vez por cada opción: `items=camera&items=light` |
+| `ranking` | Todas las opciones, en orden: `time=evening&time=morning` |
+| `matrix` | Cada fila, con su opción: `opinions.sound=good&opinions.light=bad` |
+| `file` | No se puede |
+
+- **Está escrito como el envío de un formulario web** (`application/x-www-form-urlencoded`). Lo hacen `URLSearchParams` en JavaScript y `urllib.parse.urlencode` en Python. En una hoja de cálculo, la función
+  `URLCODIF` (en inglés, `ENCODEURL`) prepara cada respuesta.
+- **Lo que no vale no es un error:** una pregunta o una opción que no existe, o un número que se pasa del máximo, no se tienen en cuenta. Lo demás sí.
+- **No llega al servidor,** ni queda en sus registros, porque un navegador nunca envía lo que hay detrás de `#`. Pero cualquiera que vea el enlace lo lee.
+- **Se combina con el idioma,** que va antes: `/material-audiovisual?lang=en#role=teacher`.
+
 ## Qué se comprueba
 
 1. **Que sea un formulario.** Una propiedad mal escrita, un tipo que no existe o un identificador repetido son errores, y se dice dónde está

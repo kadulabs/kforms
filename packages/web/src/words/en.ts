@@ -8,6 +8,17 @@ export const en: Words = {
   unanswered: 'Not answered',
   download: 'Download',
   madeWith: 'Made with Kadu Forms, free software.',
+  embedded: {
+    open: 'Open in another tab',
+    openForm: 'Open the form',
+    newTab: 'in another tab',
+    whose: ['Your answers go to', ', and not to the website you are on.'],
+    account: {
+      title: 'You answer with your account',
+      detail: (institution) =>
+        `It is the one from ${institution}. To protect it, we do not ask for it inside another website: the form opens in another tab.`,
+    },
+  },
   languages: {
     title: 'Language',
     partly: 'Some of the text has not been translated.',
@@ -118,6 +129,10 @@ export const en: Words = {
     error: 'Error:',
     toCorrect: (total) =>
       total === 1 ? 'There is one answer to correct' : `There are ${total} answers to correct`,
+    prefilled: (total) =>
+      total === 1
+        ? 'One answer on this page was already filled in by the link. Check it, and change it if you need to.'
+        : `${total} answers on this page were already filled in by the link. Check them, and change them if you need to.`,
     saved: 'Saved',
     savedDetail: (time) => `in this browser ${time}`,
     notSaved: 'Not saved.',

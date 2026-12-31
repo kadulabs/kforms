@@ -6,10 +6,13 @@ export async function expectAccessible(page: Page, part = 'html') {
   // Before that, what is measured can move.
   await page.evaluate(async () => {
     await document.fonts.ready
-    // What is appearing has not yet its colours. What never ends is not waited for.
+    // What is appearing has not yet its colours. What never ends is not waited for, nor what goes with how far down the page is.
     const ending = document
       .getAnimations()
-      .filter(({ effect }) => effect?.getComputedTiming().endTime !== Infinity)
+      .filter(
+        ({ effect, timeline }) =>
+          timeline === document.timeline && effect?.getComputedTiming().endTime !== Infinity,
+      )
     await Promise.allSettled(ending.map(({ finished }) => finished))
   })
   const { violations } = await new AxeBuilder({ page })

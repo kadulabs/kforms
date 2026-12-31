@@ -151,6 +151,7 @@ export const messages = {
     navigation: 'Este formulario',
     edit: 'Editar',
     preview: 'Vista previa',
+    share: 'Compartir',
     submissions: 'Respuestas',
     members: 'Personas',
     settings: 'Ajustes',
@@ -205,9 +206,6 @@ export const messages = {
     none: {
       title: 'Todavía no ha llegado ninguna respuesta',
       detail: 'Comparte la dirección del formulario con quien tenga que rellenarlo.',
-      address: 'Dirección del formulario',
-      copy: 'Copiar',
-      copied: 'Copiada',
     },
     notFound: {
       title: (search: string) => `Ninguna respuesta contiene «${search}»`,
@@ -402,6 +400,81 @@ export const messages = {
     phone: 'Móvil',
     note: 'Es una prueba: nada de lo que escribas se envía ni se guarda.',
     frame: (form: string) => `${form}, vista previa`,
+  },
+  /** To send a form to who has to answer it. */
+  share: {
+    title: 'Compartir',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    copiedAddress: 'Copiada',
+    addressOfForm: 'Dirección del formulario',
+    more: 'Código QR y más formas de compartirlo',
+    anyone: 'Puede responder cualquiera que tenga la dirección, sin entrar con ninguna cuenta.',
+    account: (institution: string) => `Puede responder cualquiera que entre con su cuenta de ${institution}.`,
+    change: 'Cambiarlo en Ajustes',
+    draft: {
+      title: 'Publícalo antes de compartirlo',
+      detail:
+        'Hasta entonces, su dirección no lleva a ningún sitio. Si todavía no quieres recibir respuestas, elige en Ajustes el día en que se abre: podrás compartirlo desde hoy.',
+      choose: 'Elegir cuándo se abre',
+    },
+    closed: 'Está cerrado. Puedes compartirlo, pero quien entre leerá que ya no se puede responder.',
+    open: 'Abrirlo en Ajustes',
+    scheduled: (when: string) =>
+      `Se abrirá ${when}. Puedes compartirlo ya: hasta entonces, quien entre leerá esa fecha.`,
+    changeDate: 'Cambiar la fecha',
+    list: (total: number) =>
+      total === 0
+        ? 'Ahora no puede responder nadie: tu lista está vacía.'
+        : total === 1
+          ? 'Tu lista sólo tiene una persona o un grupo, que entra con su cuenta. A los demás, la dirección no les sirve.'
+          : `Sólo pueden responder las ${total.toLocaleString('es-ES')} personas y grupos de tu lista, entrando con su cuenta. A los demás, la dirección no les sirve.`,
+    seeList: 'Ver la lista',
+    address: {
+      title: 'Dirección y código QR',
+      address: 'Dirección',
+      short: 'Dirección corta',
+      shortDetail: 'Para dictarla o ponerla en un cartel. No cambia nunca, y la otra sigue valiendo.',
+      create: 'Crear una dirección corta',
+      failed: 'No se ha podido crear. Vuelve a intentarlo.',
+    },
+    qr: {
+      title: 'Código QR',
+      of: (address: string) => `Código QR de ${address}`,
+      ofQr: 'del código QR',
+      png: 'Para documentos y carteles',
+      svg: 'Para imprenta',
+    },
+    /** A link with some answers. */
+    prefilled: {
+      title: 'Enlace con respuestas ya puestas',
+      detail:
+        'Por ejemplo, un enlace para cada campus, con el campus ya elegido. Quien responda podrá cambiarlo.',
+      which: 'Pregunta que quieres dejar contestada',
+      another: 'Otra pregunta',
+      choose: 'Elige una pregunta',
+      add: 'Añadir',
+      allOfThem: 'Ya están todas las preguntas.',
+      none: 'Este formulario no tiene ninguna pregunta que se pueda dejar contestada.',
+      remove: 'Quitar',
+      removeWhich: (question: string) => `Quitar «${question}»`,
+      link: 'Enlace',
+      isPublic: 'Lo que pongas se lee en el enlace: no escribas datos personales. Aquí no se guarda.',
+      itsQr: 'Su QR',
+      noQr: 'Es demasiado largo para un código QR.',
+    },
+    /** Inside the page of another web. */
+    embed: {
+      title: 'Dentro de otra web',
+      detail: 'Pega este código en la página donde quieras que salga.',
+      needsAccount:
+        'Este formulario pide entrar con la cuenta, y eso no se puede hacer dentro de otra web. Sólo se verá de qué es y un botón que lo abre en otra pestaña.',
+      code: 'Código',
+      sample: 'Cómo queda',
+      sampleOf: (title: string) => `${title}, dentro de otra web`,
+      height:
+        'Es sólo una muestra: aquí no se puede rellenar. Si el formulario no cabe, se desplaza dentro del marco. Para que se vea más, cambia el número de',
+    },
   },
   publish: {
     publish: 'Publicar',

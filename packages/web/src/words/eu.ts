@@ -26,6 +26,17 @@ export const eu: Words = {
   unanswered: 'Erantzun gabe',
   download: 'Deskargatu',
   madeWith: 'Kadu Forms-ekin egina, software librea.',
+  embedded: {
+    open: 'Ireki beste fitxa batean',
+    openForm: 'Ireki formularioa',
+    newTab: 'beste fitxa batean',
+    whose: ['Zure erantzunen hartzailea:', '. Zauden webguneak ez ditu jasotzen.'],
+    account: {
+      title: 'Zure kontuarekin erantzuten da',
+      detail: (institution) =>
+        `Kontu hau da: ${institution}. Babesteko, ez da beste webgune baten barruan eskatzen: formularioa beste fitxa batean irekitzen da.`,
+    },
+  },
   languages: {
     title: 'Hizkuntza',
     partly: 'Testuaren zati bat itzuli gabe dago.',
@@ -137,6 +148,10 @@ export const eu: Words = {
     error: 'Errorea:',
     toCorrect: (total) =>
       total === 1 ? 'Erantzun bat zuzendu behar da' : `${total} erantzun zuzendu behar dira`,
+    prefilled: (total) =>
+      total === 1
+        ? 'Orri honetako erantzun bat estekan zetorren jarrita. Begiratu, eta aldatu behar bada.'
+        : `Orri honetako ${total} erantzun estekan zetozen jarrita. Begiratu, eta aldatu behar bada.`,
     saved: 'Gordeta',
     savedDetail: (time) => `nabigatzaile honetan (${time})`,
     notSaved: 'Gorde gabe.',

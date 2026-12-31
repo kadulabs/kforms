@@ -6,6 +6,7 @@ const reserved = new Set([
   'assets',
   'auth',
   'brand',
+  'embed',
   'healthz',
   'mail',
   'manage',

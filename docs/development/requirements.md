@@ -39,6 +39,15 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-DIS-37 | Papelera: un formulario eliminado se puede recuperar. Al borrarlo del todo se borran también sus respuestas, y antes se dice cuántas son. La instalación puede impedir que se eliminen formularios con respuestas | Base |
 | RF-DIS-38 | Elegir si el formulario sale en la página de inicio de la universidad. Al principio, no | Imprescindible |
 
+## Compartir
+
+| Requisito | Qué | Prioridad |
+|---|---|---|
+| RF-COM-01 | Copiar la dirección del formulario, también en una versión corta | Base |
+| RF-COM-02 | Código QR que se descarga como imagen | Base |
+| RF-COM-03 | Código para poner el formulario dentro de otra web | Base |
+| RF-COM-06 | Enlaces con respuestas ya puestas, distintos para cada grupo de destinatarios | Base |
+
 ## Preguntas
 
 | Requisito | Qué | Prioridad |

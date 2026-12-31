@@ -1,12 +1,12 @@
 // What this browser keeps of what is being answered, besides the draft and in the same places.
 
 /** The browser may not let us keep anything, as in some private windows. Then it is only until the page is closed. */
-function keptAs(name: string) {
+export function keptAs(name: string, storage = () => localStorage) {
   const here = new Map<string, string>()
   const keyOf = (place: string) => `kforms.${name}.${place}`
   const find = (place: string): string | undefined => {
     try {
-      return localStorage.getItem(keyOf(place)) ?? here.get(place)
+      return storage().getItem(keyOf(place)) ?? here.get(place)
     } catch {
       return here.get(place)
     }
@@ -14,7 +14,7 @@ function keptAs(name: string) {
   const keep = (place: string, value: string): void => {
     here.set(place, value)
     try {
-      localStorage.setItem(keyOf(place), value)
+      storage().setItem(keyOf(place), value)
     } catch {
       // It is only in the page.
     }
@@ -22,7 +22,7 @@ function keptAs(name: string) {
   const forget = (place: string): void => {
     here.delete(place)
     try {
-      localStorage.removeItem(keyOf(place))
+      storage().removeItem(keyOf(place))
     } catch {
       // Then there was nothing kept.
     }
@@ -44,3 +44,10 @@ function keptAs(name: string) {
 export const attempts = keptAs('attempt')
 /** What the order of the questions comes from, if it is not the same one for all. */
 export const seeds = keptAs('seed')
+/**
+ * What the link of each form brings already answered, only in this tab. To sign in is to leave the page and to come back, and it
+ * is still here.
+ */
+export const links = keptAs('link', () => sessionStorage)
+/** The link that each draft already has. */
+export const taken = keptAs('taken-link')
