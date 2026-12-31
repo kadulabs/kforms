@@ -42,12 +42,25 @@ export function FormLayout() {
   )
 }
 
+interface PublishProps {
+  /** What says why it cannot be published yet, by its identifier in the page. */
+  notYet?: string | undefined
+}
+
 /** From where it is written and tried. */
-export const PublishLink = () => (
-  <Link className="button button--primary" to={`/manage/${useManagedForm().slug}/publish`}>
-    {messages.publish.publish}
-  </Link>
-)
+export function PublishLink({ notYet }: PublishProps) {
+  const { slug } = useManagedForm()
+  const { publish } = messages.publish
+  return notYet ? (
+    <button type="button" className="button button--primary" aria-disabled aria-describedby={notYet}>
+      {publish}
+    </button>
+  ) : (
+    <Link className="button button--primary" to={`/manage/${slug}/publish`}>
+      {publish}
+    </Link>
+  )
+}
 
 interface FormBarProps {
   title: string

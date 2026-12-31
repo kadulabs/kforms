@@ -5,10 +5,12 @@ import { once } from 'node:events'
 import { Buffer } from 'node:buffer'
 import { readFileSync } from 'node:fs'
 import { chromium, type Locator, type Page } from '@playwright/test'
-import { type Form, newForm, newQuestion } from '../packages/core/src/index.ts'
+import { change, type Form, newForm, newQuestion } from '../packages/core/src/index.ts'
 import { createForm, origin } from '../e2e/new-form.ts'
 import { openAs } from '../e2e/sign-in.ts'
 import { openDatabase } from '../packages/server/src/database.ts'
+import { readDraft, saveDraft } from '../packages/server/src/editing.ts'
+import { leaveEditor, stayInEditor } from '../packages/server/src/editing-now.ts'
 import { keepLogo, readLogo } from '../packages/server/src/logo.ts'
 import { addressOf } from '../packages/server/test/database.ts'
 import { aWord, paragraph, table } from '../packages/web/test/a-document.ts'
@@ -224,7 +226,7 @@ async function ofWhoManages(page: Page) {
   await page.getByRole('button', { name: /^¿Qué necesitas\?/ }).click()
 
   // What is changed here is seen in the page to publish.
-  await page.getByLabel('Pregunta', { exact: true }).fill('¿Qué material necesitas?')
+  await ofTogether(page)
   await page.getByText('Guardado', { exact: true }).waitFor()
   await page.goto('/manage/material-audiovisual/publish')
   await page.getByText('¿Qué material necesitas?').waitFor()
@@ -462,6 +464,35 @@ async function ofMembers(page: Page) {
   await page.getByRole('combobox', { name: 'A quién' }).fill('nuria@example.org')
   await page.getByRole('radio').first().focus()
   await take(page, 'hand-over', 650)
+}
+
+/** Two more people in the editor, one of them writing the same as who looks. */
+async function ofTogether(page: Page) {
+  const { rows } = await database.query<{ id: string; nuria: string; leo: string }>(
+    `with leo as (
+      insert into users (subject, name, email, is_email_verified, groups)
+      values ('leo', 'Leo Barrios', 'leo@example.org', true, '{}') returning id
+    )
+    select forms.id, users.id as nuria, leo.id as leo from forms, users, leo
+    where slug = 'material-audiovisual' and email = 'nuria@example.org'`,
+  )
+  const { id, nuria, leo } = rows[0]!
+  const isThere = { isActive: true, isInFront: true }
+  await stayInEditor(database, id, nuria, { ...isThere, place: 'items', writing: 'property-first' })
+  await stayInEditor(database, id, leo, { ...isThere, place: 'name' })
+  await page.route('**/draft', async (route) => {
+    // It gets there before.
+    const { form, revision } = await readDraft(database, id)
+    await saveDraft(database, id, change(form, 'items', { label: '¿Qué equipo necesitas?' }), revision, nuria)
+    await route.continue()
+  })
+  await page.getByLabel('Pregunta', { exact: true }).fill('¿Qué material necesitas?')
+  await page.getByRole('button', { name: 'Poner el mío' }).waitFor()
+  await page.unroute('**/draft')
+  await take(page, 'together', 690)
+  await page.getByRole('button', { name: 'Poner el mío' }).click()
+  await leaveEditor(database, id, nuria)
+  await leaveEditor(database, id, leo)
 }
 
 /** Three that were removed on different days. */

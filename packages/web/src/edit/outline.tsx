@@ -2,6 +2,7 @@ import { type Block, findPart, type Page, progressOf } from '@kforms/core'
 import { messages } from '../messages.ts'
 import { Icon, type IconName } from '../pages/parts.tsx'
 import { conditionOf, routesOf } from './branches.ts'
+import { ClashIn, PeopleIn } from './company.tsx'
 import { useEditor } from './context.ts'
 import { pageOf, placeOfLanguage, theLanguages, theLook } from './history.ts'
 import { ids } from './ids.ts'
@@ -39,6 +40,8 @@ export function Outline() {
                 >
                   <Icon name={icon} />
                   <span className="outline__name">{name}</span>
+                  <ClashIn part={part} />
+                  <PeopleIn part={part} />
                 </button>
                 {part === theLanguages && <Languages />}
               </li>
@@ -57,6 +60,8 @@ export function Outline() {
               <span className="outline__number">{index + 1}</span>
               <span className={`outline__name ${untitled(page.title)}`}>{nameOfPage(page)}</span>
               <Marks part={page} />
+              <ClashIn part={page} />
+              <PeopleIn part={page} />
             </button>
             {barOf(page.id)}
             <ul>
@@ -73,6 +78,8 @@ export function Outline() {
                       {nameOf({ kind: 'block', part: block })}
                     </span>
                     <Marks part={block} />
+                    <ClashIn part={block} />
+                    <PeopleIn part={block} />
                     <span className="outline__count">
                       {block.questions.length}
                       <span className="visually-hidden"> {text.questions(block.questions.length)}</span>
@@ -114,6 +121,8 @@ function Languages() {
               onClick={() => select(place)}
             >
               <span className="outline__name">{titleOfLanguage(language)}</span>
+              <ClashIn part={place} />
+              <PeopleIn part={place} />
               <span className="outline__count">
                 {pending > 0 ? pending : <Icon name="check" />}
                 <span className="visually-hidden">

@@ -22,11 +22,14 @@ import {
   type Page,
   type Part,
   type PartChanges,
+  putBack,
   type QuestionTypeName,
   remove,
   removeLanguage,
   type Said,
   translate,
+  writeText,
+  type Written,
 } from '@kforms/core'
 import { useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { messages } from '../messages.ts'
@@ -34,6 +37,7 @@ import { branchProblems } from './branches.ts'
 import { edit, placeOfLanguage, startEditing, theLanguages } from './history.ts'
 import { ids } from './ids.ts'
 import { nameOf } from './names.ts'
+import type { FieldPlace } from './text-places.ts'
 
 const text = messages.edit
 
@@ -80,8 +84,29 @@ export function useEditing(start: Form, to: Destination = {}) {
       focusNext.current = part.startsWith('/') ? ids.form : ids.pick(part)
       dispatch({ type: 'select', part })
     },
-    /** All of it at once, such as the one of another window. */
-    replace: (next: Form) => dispatch({ type: 'change', form: next }),
+    /** Where a text is written. */
+    goTo({ part, field }: FieldPlace) {
+      focusNext.current = field
+      dispatch({ type: 'select', part })
+    },
+    /** What others have done. */
+    receive(from: Form, next: Form) {
+      // The field where somebody was goes away with what it was of.
+      const isGone = selected !== undefined && findPart(from, selected) && !findPart(next, selected)
+      if (isGone && document.getElementById(ids.properties)?.contains(document.activeElement))
+        focusNext.current = ids.form
+      dispatch({ type: 'receive', from, form: next })
+    },
+    /** Something that another person has removed. `before` still had it. */
+    putBack(before: Form, id: string) {
+      focusNext.current = ids.pick(id)
+      dispatch({ type: 'change', form: putBack(form, before, id), select: id })
+      say(text.together.recovered)
+    },
+    /** `place` is as `core` says it. */
+    writeText(place: string, written: Written) {
+      dispatch({ type: 'change', form: writeText(form, place, written) })
+    },
     undo() {
       dispatch({ type: 'undo' })
       say(text.undone)

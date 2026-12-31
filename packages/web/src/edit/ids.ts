@@ -8,6 +8,7 @@ export const ids = {
   firstProperty: 'property-first',
   condition: 'condition',
   imageText: 'image-alt',
+  logoText: 'logo-says',
   videoAddress: 'video-url',
   videoTitle: 'video-title',
   translation: (key: string) => `translation-${key}`,
@@ -15,4 +16,7 @@ export const ids = {
   jump: (answer: string) => `jump-${answer}`,
   row: (row: string) => `edited-row-${row}`,
   option: (option: string) => `edited-option-${option}`,
+  /** The description of an option, and what is seen in its image. */
+  moreOf: (option: string) => `${option}-more`,
+  imageOf: (option: string) => `${option}-alt`,
 }

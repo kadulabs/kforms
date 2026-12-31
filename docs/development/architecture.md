@@ -111,6 +111,8 @@ Kadu Forms usan ese mismo registro.
 | `sessions` | Quién ha entrado, hasta cuándo, y si puede crear formularios. De lo que guarda el navegador, sólo su resumen |
 | `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo, si admite una respuesta por persona, si se puede cambiar lo enviado, cuántos minutos hay para responder, qué pasa al terminar, el código del enlace con el que se entra a trabajar en él, y qué puede hacer quien no está en su lista |
 | `form_addresses` | La dirección de cada formulario, la corta y las que tuvo mientras estaba publicado, que siguen llevando a él |
+| `draft_authors` | Quién ha cambiado cada parte del borrador desde la última vez que se publicó |
+| `editing_now` | Quién tiene abierto el editor, qué tiene elegido y hasta cuándo se cree. No se escribe en el registro de la base de datos (*unlogged*): si se cae, se pierde, y en unos segundos vuelve a estar |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
 | `form_members` | De quién es cada formulario, si es de una persona, quién más lo puede editar y quién ver sus respuestas, y si entró con el enlace |
 | `form_invitations` | Lo mismo, para los correos con los que nadie ha entrado todavía |
@@ -179,10 +181,18 @@ Kadu Forms sólo habla OpenID Connect. Conectar el directorio de una universidad
 2. Cada cambio es una función de `core` que recibe un formulario y devuelve otro. Se guardan los dos, y con eso se deshace y se rehace. Lo que
    se escribe seguido en un campo es un solo cambio.
 3. Un segundo después del último cambio, el navegador envía el formulario entero, con la revisión de la que partía.
-4. El servidor lo lee como leería un fichero de fuera, y lo guarda si esa revisión es la última. Si no lo es, lo rechaza con un 409, y la persona
-   elige con cuál sigue.
+4. El servidor lo lee como leería un fichero de fuera, y lo guarda si esa revisión es la última. Si no lo es, lo rechaza con un 409: el navegador pide
+   lo que hay, lo junta con lo suyo y vuelve a enviarlo.
 
 Mientras se edita, un formulario puede estar a medias: una pregunta sin texto se guarda. Lo que le falta se comprueba al publicar.
+
+**Varias personas a la vez (RF-DIS-31).** El servidor no junta nada: sólo guarda, y sólo sobre lo último ([D52](decisions.md)).
+
+1. Cada navegador pregunta cada dos segundos si hay algo nuevo, y cada cuatro si no hay nadie más (`use-company.ts`). En la misma petición dice qué tiene elegido quien edita, y recibe quién más está y dónde. Quien deja de preguntar desaparece a los quince segundos.
+2. Si hay una revisión nueva, `merge`, en `core`, compara lo que hay en la ventana y lo que hay en el servidor con lo último que tenían los dos. Lo hace campo por campo, por identificador. Sólo es un choque un mismo texto cambiado de dos maneras.
+3. `saver.ts` guarda, junta y sabe qué queda por decidir. De un texto en choque, al servidor le llega el de la otra persona hasta que se elige.
+4. Sin conexión, lo que falta por enviar se queda en `localStorage`, con la revisión de la que partía, y se junta igual al volver (`unsaved.ts`).
+5. Al guardar, el servidor compara con lo que había y apunta en `draft_authors` quién ha cambiado cada parte. Se vacía al publicar.
 
 **Las piezas de la página son las de verdad.** El editor enseña cada pregunta con el mismo componente que usa quien responde, sin dejar que se
 use, y pone encima un botón que la elige. Así no hay dos aspectos que mantener iguales.
@@ -206,7 +216,7 @@ Una regla nueva va con su prueba en `understand.test.ts`, donde cada documento s
    Por eso el servidor deja que sus páginas vayan en un marco, pero sólo en uno suyo (`frame-ancestors 'self'`). Las que se ponen en otra web son [otras](#compartir).
 2. `core` dice qué impide responder el formulario, y en qué parte está. Compara también el borrador con lo publicado, por identificador, para decir
    qué cambia.
-3. El navegador pide publicar el borrador que ha enseñado, con su revisión. Si ha cambiado en otra ventana, el servidor lo rechaza con un 409.
+3. El navegador envía el borrador que ha enseñado, y eso es lo que se publica, aunque alguien haya seguido cambiándolo. Si entre medias se ha publicado otra versión, el servidor lo rechaza con un 409.
 4. El servidor lo comprueba otra vez con el mismo código de `core`, y guarda una versión nueva, que no cambia nunca.
 
 **Los ajustes no se publican.** Quién puede responder, si sale en la página de inicio y si está cerrado son columnas de `forms`, y no parte de la definición

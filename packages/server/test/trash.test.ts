@@ -109,6 +109,14 @@ const fill = async () => {
     [id, owner],
   )
   await database.query(`insert into form_allowlist (form_id, email) values ($1, 'a@example.org')`, [id])
+  await database.query(
+    `insert into editing_now (form_id, user_id, colour, until) values ($1, $2, 1, now())`,
+    [id, owner],
+  )
+  await database.query(
+    `insert into draft_authors (form_id, part, user_id, revision) values ($1, 'room', $2, 1)`,
+    [id, owner],
+  )
   await database.query('insert into removals (form_id, user_id, total) values ($1, $2, 1)', [id, owner])
   await database.query(
     `insert into public_results (form_id, taken_at, version, total, first_day, last_day, told, questions)

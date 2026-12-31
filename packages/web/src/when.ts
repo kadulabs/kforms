@@ -89,6 +89,9 @@ export const atTime = (date: Date, { when }: Reader = es, now = new Date()) =>
     ? timeOf(date, when)
     : when.onDay(dayOf(date, when, now), timeOf(date, when))
 
+/** To say it after «desde»: `las 10:48`, `el 31 de diciembre a las 10:48`. */
+export const sinceTime = (date: Date, now = new Date()) => atTime(date, es, now).replace(/^a /, '')
+
 /** Short, when it is still to come, to say it after «hasta»: `hoy, 14:00`, `mañana, 14:00`, `el 29 ene, 14:00`. */
 export function shortDeadline(date: Date, now = new Date()): string {
   const time = date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' })

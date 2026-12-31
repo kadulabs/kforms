@@ -301,12 +301,21 @@ No hay ningún botón para guardar. Arriba a la derecha pone **Guardado** cuando
 
 | Si pone | Qué hacer |
 |---|---|
-| **No se ha podido guardar** | Comprueba tu conexión y pulsa **Reintentar**. No cierres la página: lo último que has cambiado sólo está ahí |
+| **Sin conexión** | Nada: [puedes seguir](#sin-conexión) |
+| **No se ha podido guardar** | Pulsa **Reintentar**. No cierres la página: lo último que has cambiado sólo está ahí |
 | **Tu sesión ha terminado** | Entra en otra pestaña, vuelve a esta y pulsa **Reintentar** |
-| **Se ha cambiado en otra ventana** | Lo tienes abierto dos veces, o lo está cambiando [otra persona](people.md). Elige con cuál sigues; lo de la otra se pierde |
+| **1 texto por decidir** | [Otra persona](people.md#si-cambiáis-el-mismo-texto), o tú en otra ventana, ha cambiado ese texto a la vez. Púlsalo y elige uno de los dos |
+| **Ya no puedes cambiar este formulario** | Te han quitado el permiso, o lo han eliminado. Si algo no llegó a guardarse, pulsa **Copiar mis textos** |
 
 Lo que cambias se queda en tu borrador. Si el formulario ya recibe respuestas, quien lo abre sigue viendo el de antes hasta que
 [lo vuelves a publicar](publishing.md#cambiarlo-después).
+
+### Sin conexión
+
+Sigue escribiendo. Lo que cambies se guarda en el navegador de ese ordenador, también si cierras la página, y cuando vuelve la conexión se junta solo con lo que haya cambiado otra persona. Un aviso dice cuántos cambios había de cada
+una, y **Ver los suyos** los enseña.
+
+Mientras tanto no puedes publicar, ni subir imágenes. Si cierras la página, vuelve a abrir el editor **en ese mismo navegador** para que se guarde lo que falta.
 
 ## Con el teclado
 

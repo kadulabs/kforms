@@ -12,3 +12,13 @@ export const nameOfPage = (part: Page) => nameOf({ kind: 'page', part })
 
 /** `untitled` changes how it is seen. */
 export const untitled = (written: string | undefined) => (written?.trim() ? '' : 'untitled')
+
+/** The ones of the name and the first surname: `MV`, of Marcos Vidal. */
+export function initialsOf(name: string): string {
+  const words = name.split(/[\s-]+/).filter((word) => /^\p{L}/u.test(word))
+  // Without «de», «la»…
+  const main = words.filter((word) => !/^\p{Ll}/u.test(word))
+  const [first = '', second] = main.length > 0 ? main : words
+  const letters = second ? [first, second].map((word) => [...word][0]!) : [...first].slice(0, 2)
+  return letters.join('').toLocaleUpperCase('es')
+}

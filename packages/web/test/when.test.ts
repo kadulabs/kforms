@@ -7,6 +7,7 @@ import {
   fromField,
   shortDate,
   shortDeadline,
+  sinceTime,
   toField,
 } from '../src/when.ts'
 import { es } from '../src/words/es.ts'
@@ -29,6 +30,12 @@ test.each([
   [new Date(2028, 0, 2, 14, 0), 'el 2 ene 2028, 14:00'],
 ])('%s is still to come: %s', (date, expected) => {
   expect(shortDeadline(date, now)).toBe(expected)
+})
+
+test('something goes on since then', () => {
+  expect(sinceTime(new Date(2027, 0, 1, 8, 5), now)).toBe('las 8:05')
+  expect(sinceTime(new Date(2027, 0, 1, 1, 5), now)).toBe('la 1:05')
+  expect(sinceTime(new Date(2026, 11, 31, 8, 5), now)).toMatch(/^el 31 de diciembre/)
 })
 
 test('in the same year, the hour is there and the year is not', () => {

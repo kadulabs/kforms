@@ -12,6 +12,7 @@ import {
   getAttempt,
   getChangeable,
   getDraft,
+  getEditingNow,
   getForm,
   getForms,
   getHandover,
@@ -62,6 +63,7 @@ import type { Beginnings } from './manage/new-form.tsx'
 import type * as ManagePages from './manage/pages.ts'
 import type * as OwnPages from './own/pages.ts'
 import type * as PublicPages from './results/public-pages.ts'
+import type { ToPublish } from './publish/publish-page.tsx'
 import type { OpenedResults } from './results/results-page.tsx'
 import { Home } from './pages/home.tsx'
 import { loadResultWords } from './results/words/load.ts'
@@ -317,6 +319,14 @@ async function openSettings({ params, request }: LoaderFunctionArgs): Promise<Op
   return { allowlist, removed }
 }
 
+async function openPublishing({ params, request }: LoaderFunctionArgs): Promise<ToPublish> {
+  const [draft, { people }] = await Promise.all([
+    getDraft(params.slug!, request),
+    getEditingNow(params.slug!, request),
+  ])
+  return { draft, people }
+}
+
 async function openResults({ params, request }: LoaderFunctionArgs): Promise<OpenedResults> {
   const [results, { state }] = await Promise.all([
     getResults(params.slug!, request),
@@ -481,7 +491,7 @@ export const routes: RouteObject[] = [
                               },
                               {
                                 path: 'publish',
-                                loader: ({ params, request }) => getDraft(params.slug!, request),
+                                loader: openPublishing,
                                 lazy: { Component: page('PublishPage') },
                               },
                               {

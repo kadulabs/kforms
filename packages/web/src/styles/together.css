@@ -1,0 +1,296 @@
+/* Several people that are changing the same form at the same time. After edit.css and publish.css. */
+
+/* Each person has a colour while they are there, and always their letters or their name with it: the colour is never alone. */
+.who--1 {
+  --who: var(--ink-purple);
+}
+.who--2 {
+  --who: var(--ink-orange);
+}
+.who--3 {
+  --who: var(--ink-green);
+}
+.who--4 {
+  --who: #00717a;
+}
+.who--5 {
+  --who: #a8326e;
+}
+.who {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--who, var(--text-soft));
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+.who--small {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  font-size: 0.5625rem;
+}
+
+/* In the bar, who else is there. When it is opened, where each one is, and pressing it goes there. */
+.here > summary {
+  display: flex;
+  gap: 0.1875rem;
+  align-items: center;
+  min-block-size: var(--control);
+  padding-inline: 0.25rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.here > summary:hover {
+  background: var(--hover);
+}
+.here__item {
+  gap: 0.5rem;
+  justify-content: start;
+  inline-size: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+button.here__item {
+  cursor: pointer;
+}
+p.here__item:hover {
+  background: none;
+}
+.here__item strong {
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+.here__item .who {
+  color: #fff;
+  font-size: 0.6875rem;
+}
+
+/* Around the question where somebody is, with the name where the buttons would be if it were chosen. */
+.there {
+  position: absolute;
+  inset: -0.4375rem -0.5rem -0.5rem;
+  z-index: 1;
+  border: 2px solid var(--who);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+.there__name {
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-end: -2px;
+  max-inline-size: 38%;
+  padding: 0.125rem 0.4375rem;
+  overflow: hidden;
+  border-radius: 0 var(--radius) 0 var(--radius);
+  background: var(--who);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* It is also the one that I have chosen: mine is outside, and the buttons keep their place. */
+.slot--chosen > .there {
+  inset: calc(-0.4375rem + 3px) calc(-0.5rem + 3px) calc(-0.5rem + 3px);
+}
+.slot--chosen > .there .there__name {
+  inset-block: auto -2px;
+  border-radius: var(--radius) 0 var(--radius) 0;
+}
+
+/* On the left, in what block. */
+.outline__people {
+  display: flex;
+  flex: none;
+  gap: 0.125rem;
+}
+.outline__mark--clash .icon {
+  color: var(--accent-text);
+}
+
+/* On the right: that there are two in the same question, and what the other person is writing right now. */
+/* It is always there, to be heard when it says something. Without anything, it takes no room, nor the one between two properties. */
+.also-here:empty {
+  position: absolute;
+}
+.prop__here {
+  display: flex;
+  gap: 0.375rem;
+  align-items: start;
+  padding-block-end: 0.625rem;
+  border-block-end: 1px solid var(--line-soft);
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+.prop__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.prop__who {
+  color: var(--who);
+  font-size: 0.75rem;
+  font-weight: var(--weight-semibold);
+}
+.prop--theirs .input {
+  border-color: var(--who);
+}
+/*
+  When I am in it too, the buttons to give format are there, so only the letters are left, beside the name of the field. Nothing
+  changes its height: what is pressed next would not be where it was.
+*/
+.prop__who > .who {
+  display: none;
+}
+.prop--theirs:has(> div > .rich-area:focus-within) > .prop__top {
+  justify-content: start;
+}
+.prop--theirs:has(> div > .rich-area:focus-within) .prop__who {
+  position: relative;
+  inline-size: 1.125rem;
+  color: transparent;
+  white-space: nowrap;
+}
+.prop--theirs:has(> div > .rich-area:focus-within) .prop__who > .who {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  display: grid;
+}
+.prop--theirs:has(> div > .rich-area:focus-within) .prop__who > .prop__who-name {
+  display: block;
+  overflow: hidden;
+}
+
+/* Two texts for the same thing, and neither of them is lost. It is not a mistake of anybody, so it is not red. */
+.clash {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.5rem 0.625rem 0.625rem;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+.clash__what {
+  display: flex;
+  gap: 0.3125rem;
+  align-items: start;
+  line-height: 1.35;
+}
+.clash__what .icon,
+.save-state--clash .icon {
+  color: var(--accent-text);
+}
+.clash__what strong {
+  font-weight: var(--weight-semibold);
+}
+.clash__text {
+  margin: 0;
+  padding: 0.25rem 0.4375rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.clash__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.form-bar__end .save-state--clash .link-button {
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 0.2em;
+}
+
+/* Under the bar of the form, what has just happened. As the one of a conflict, but it is not one. */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 2.5rem;
+  padding: 0.25rem var(--gutter);
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: inset 0.25rem 0 var(--accent-line);
+}
+.strip strong {
+  font-weight: var(--weight-semibold);
+}
+.strip__actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.strip .link-button {
+  font-size: inherit;
+}
+@media (max-width: 59.99em) {
+  .here,
+  .strip {
+    display: none;
+  }
+}
+
+/* Between the two, the bar has more in it than room: saved is its mark, and who reads the page aloud still hears the word. */
+@media (min-width: 60em) and (max-width: 77.99em) {
+  .here ~ .save-state:not(.save-state--clash) {
+    overflow: hidden;
+    inline-size: 1.25rem;
+    white-space: nowrap;
+  }
+  .here ~ .save-state:not(.save-state--clash) .icon {
+    flex: none;
+  }
+}
+
+/* Before publishing, who has done each change. */
+.change--who {
+  grid-template-columns: 4rem minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+}
+.change__who {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+@media (max-width: 29.99em) {
+  .change--who {
+    grid-template-columns: 4rem minmax(0, 1fr);
+  }
+  .change__who {
+    grid-column: 2;
+  }
+}
+
+/* What the others have changed, when somebody asks for it. The editor goes on under it. */
+.strip__changes {
+  max-block-size: 40vh;
+  overflow-y: auto;
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+}
+.strip__changes .change {
+  padding-inline: var(--gutter);
+}
+
+/* Of an option, or of a row: under its line. */
+.choice > .choice__clash {
+  grid-column: 1 / -1;
+  margin-block-start: 0.25rem;
+}

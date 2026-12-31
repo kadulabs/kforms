@@ -22,7 +22,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | Requisito | Qué | Prioridad |
 |---|---|---|
 | RF-DIS-01 | Editor visual con páginas, bloques y preguntas: añadir, cambiar, duplicar, mover y eliminar. Cada pregunta se ve como la verá quien responde | Imprescindible |
-| RF-DIS-02 | El borrador se guarda solo, con deshacer y rehacer | Imprescindible |
+| RF-DIS-02 | El borrador se guarda solo, también sin conexión, con deshacer y rehacer | Imprescindible |
 | RF-DIS-03 | Empezar con un formulario en blanco, con una copia de otro o con una definición guardada en un fichero | Imprescindible |
 | RF-DIS-04 | Plantillas incluidas: encuestas de opinión, inscripciones, investigación y trámites. Se prueban antes de usarlas, y al publicar se dice si queda algo por rellenar | Base |
 | RF-DIS-05 | Importar un formulario de un documento de Word o de un PDF: sus títulos, sus preguntas, sus opciones y sus escalas. Señala lo que no está claro, para revisarlo antes de crearlo | Base |
@@ -39,7 +39,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-DIS-25 | Vista previa como la verá quien responde, en ordenador y en móvil | Imprescindible |
 | RF-DIS-28 | Publicar crea una versión que no cambia nunca. El borrador se puede seguir cambiando sin afectarla, ni a las respuestas | Imprescindible |
 | RF-DIS-30 | Imprimir el formulario en blanco, para rellenarlo en papel. Dice en palabras lo que en la pantalla pasa solo: qué hay que responder, qué no es para todos y a qué pregunta se pasa | Base |
-| RF-DIS-31 | Varias personas en un formulario: quien lo creó elige quién lo edita y quién sólo ve sus respuestas, persona a persona, por grupos, con un enlace que se puede anular o toda la universidad | Base |
+| RF-DIS-31 | Varias personas en un formulario: quien lo creó elige quién lo edita y quién sólo ve sus respuestas, persona a persona, por grupos, con un enlace que se puede anular o toda la universidad. Lo pueden editar a la vez | Base |
 | RF-DIS-32 | Pasar un formulario a otra persona o a un grupo, que lo tiene que aceptar, sin que cambien su dirección ni sus respuestas | Base |
 | RF-DIS-33 | Compartir un formulario como plantilla, con un enlace que se puede anular: quien lo abre se hace una copia, sin respuestas ni ajustes | Base |
 | RF-DIS-37 | Papelera: un formulario eliminado se puede recuperar. Al borrarlo del todo se borran también sus respuestas, y antes se dice cuántas son. La instalación puede impedir que se eliminen formularios con respuestas | Base |

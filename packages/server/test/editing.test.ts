@@ -63,6 +63,7 @@ describe('to create a form', () => {
       form: blank,
       revision: 1,
       savedAt: expect.any(String),
+      authors: [],
     })
     expect((await ask('GET', forms)).body.forms).toEqual([
       {

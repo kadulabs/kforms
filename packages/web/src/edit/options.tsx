@@ -2,6 +2,7 @@ import { newOption, type Option, placeAtTheEnd } from '@kforms/core'
 import { type ClipboardEvent, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { Clash } from './company.tsx'
 import { CheckProperty } from './fields.tsx'
 import { IconButton } from '../pages/icon-button.tsx'
 import { ids } from './ids.ts'
@@ -156,9 +157,10 @@ export function ListProperty<Each extends Item>(props: ListProps<Each>) {
                 longLabel={`${bar.remove} «${name}»`}
                 onPress={() => remove(index)}
               />
+              <Clash className="choice__clash" field={fieldOf(item.id)} />
               {hasDescriptions && (
                 <RichField
-                  id={`${fieldOf(item.id)}-more`}
+                  id={ids.moreOf(fieldOf(item.id))}
                   name={text.descriptionOf(name)}
                   kind="option"
                   className="choice__more"
@@ -178,6 +180,7 @@ export function ListProperty<Each extends Item>(props: ListProps<Each>) {
                   }
                 />
               )}
+              <Clash className="choice__clash" field={ids.moreOf(fieldOf(item.id))} />
               {renderBeside?.(item, name, (changes, written) => write(index, changes, written))}
             </li>
           )

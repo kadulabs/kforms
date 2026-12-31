@@ -7,6 +7,7 @@ import type {
   ChangeReceipt,
   ChosenResults,
   Draft,
+  EditingNow,
   EmailCheck,
   FormAddress,
   FormList,
@@ -34,6 +35,7 @@ import type {
   Next,
   OpenedHandover,
   OwnSubmissionList,
+  Presence,
   PublicResults,
   PublicResultsState,
   PublishedForm,
@@ -292,6 +294,17 @@ export const getDraft = (slug: string, request: Request) =>
   getSignedIn<Draft>(`${addressOf(slug)}/draft`, request)
 export const getDraftAgain = (slug: string) =>
   get<Draft>(`${addressOf(slug)}/draft`, AbortSignal.timeout(longestWait))
+/** Or what is wrong, without leaving the page. */
+export const tryToGetDraft = (slug: string) => tryToChange<Draft>('GET', `${addressOf(slug)}/draft`)
+/** Who else is editing it now. */
+export const getEditingNow = (slug: string, request: Request) =>
+  getSignedIn<EditingNow>(`${addressOf(slug)}/editing`, request)
+/** To say it, and to know who else. */
+export const stayInEditor = (slug: string, presence: Presence) =>
+  tryToChange<EditingNow>('PUT', `${addressOf(slug)}/editing`, presence)
+/** Also when the page is being closed. If it does not arrive, it is known a bit later. */
+export const leaveEditor = (slug: string) =>
+  void send('DELETE', `${addressOf(slug)}/editing`, undefined, { keepalive: true }).catch(() => undefined)
 export const saveDraft = (slug: string, form: Form, revision: number) =>
   tryToChange<SavedDraft>('PUT', `${addressOf(slug)}/draft`, { form, revision })
 export const changeAddress = (slug: string, next: string) =>
@@ -308,8 +321,12 @@ export const getSharedTemplate = (code: string, request: Request) =>
   getSignedIn<SharedTemplate>(`/api/templates/${encodeURIComponent(code)}`, request)
 
 /** What has been seen of the draft is what is published. It fails with a 409 if there is something else since then. */
-export const publishDraft = (slug: string, revision: number) =>
-  change<Version>('POST', `${addressOf(slug)}/versions`, { revision })
+/** What somebody has seen, although another person has gone on with it since then. */
+export const publishDraft = (slug: string, { form, revision, published }: Draft) =>
+  change<Version>('POST', `${addressOf(slug)}/versions`, {
+    revision,
+    seen: { form, ...(published && { version: published.version }) },
+  })
 export const changeSettings = (slug: string, settings: FormSettings) =>
   change<ManagedForm>('PATCH', addressOf(slug), settings)
 

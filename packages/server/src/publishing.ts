@@ -21,6 +21,8 @@ export async function publishDraft(
   personId?: string,
   /** Whether something can be attached in this installation. */
   acceptsFiles = true,
+  /** What it said then, and the version that there was. With it, that is published, also if somebody else has gone on. */
+  seen?: { form: Form; version?: number | undefined },
 ): Promise<Publication> {
   return inTransaction(database, async (connection) => {
     const { rows } = await connection.query<
@@ -28,25 +30,32 @@ export async function publishDraft(
         [Name in keyof Version]: Version[Name] | null
       }
     >(
-      `select draft as form, draft_revision as revision, number as version, published_at as "publishedAt",
-        definition = draft as "isSame"
-      from forms left join form_versions on form_id = forms.id and number = published_version
+      `select chosen.form, draft_revision as revision, number as version, published_at as "publishedAt",
+        definition = chosen.form as "isSame"
+      from forms left join form_versions on form_id = forms.id and number = published_version,
+        lateral (select case when draft_revision = $2 then draft else coalesce($3::jsonb, draft) end as form) as chosen
       where forms.id = $1 for update of forms`,
-      [formId],
+      [formId, revision, seen && asJson(seen.form)],
     )
     const { form, version, publishedAt, isSame, revision: last } = rows[0]!
     if (isSame) return { version: version!, publishedAt: publishedAt!, isNew: false }
-    if (last !== revision) return { refused: 'changed_elsewhere' }
+    // If there is another version, what was seen could take away what is in it.
+    if (last !== revision && (!seen || (seen.version ?? null) !== version))
+      return { refused: 'changed_elsewhere' }
     if (reviewForm(form).length > 0) return { refused: 'cannot_be_published' }
     if (!acceptsFiles && questionsOf(form.pages).some(({ type }) => type === 'file'))
       return { refused: 'no_files' }
 
     const next = await connection.query<Version>(
       `insert into form_versions (form_id, number, definition, published_by)
-      select id, $2, draft, $3 from forms where id = $1
-      returning number as version, published_at as "publishedAt"`,
-      [formId, (version ?? 0) + 1, personId],
+      values ($1, $2, $4, $3) returning number as version, published_at as "publishedAt"`,
+      [formId, (version ?? 0) + 1, personId, asJson(form)],
     )
+    // What has been changed later is still to be published.
+    await connection.query('delete from draft_authors where form_id = $1 and revision <= $2', [
+      formId,
+      revision,
+    ])
     const published = next.rows[0]!
     await connection.query('update forms set published_version = $2 where id = $1', [
       formId,

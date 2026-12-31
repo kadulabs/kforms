@@ -316,7 +316,7 @@ function LogoProperty() {
             }
           />
           <TextProperty
-            id="logo-says"
+            id={ids.logoText}
             label={text.logoSays}
             help={text.logoSaysHelp}
             value={alt}

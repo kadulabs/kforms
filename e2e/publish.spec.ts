@@ -129,14 +129,16 @@ test('what is changed is not seen until it is published again', async ({ page, b
   await expect(changes).toContainText('La respuesta que ya ha llegado se queda como está.')
   await expectAccessible(page)
 
-  // In another window, there is one question less.
+  // In another window there is one question less, and it is published there.
   questions.pop()
   await changeDraft(page, slug, form)
+  const { revision } = await (await page.request.get(`/api/manage/forms/${slug}/draft`)).json()
+  const elsewhere = { data: { revision }, headers: origin(page) }
+  expect((await page.request.post(`/api/manage/forms/${slug}/versions`, elsewhere)).status()).toBe(201)
   await publish(page, 'Publicar la versión 2')
-  await expect(page.getByRole('alert').filter({ hasText: 'se ha cambiado en otra ventana' })).toBeVisible()
-  await expect(changes.getByRole('listitem')).toHaveCount(1)
-  await publish(page, 'Publicar la versión 2')
-  await expect(heading(page)).toHaveText('Publicada la versión 2')
+  await expect(page.getByRole('alert').filter({ hasText: 'ya lo ha hecho otra persona' })).toBeVisible()
+  await expect(heading(page)).toHaveText('La versión 2 está publicada')
+  await expectAccessible(page)
   await other.reload()
   await expect(other.getByLabel('Aula o laboratorio')).toBeVisible()
   await expect(other.getByLabel('Personas')).toHaveCount(0)

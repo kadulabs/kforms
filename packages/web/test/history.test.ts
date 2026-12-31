@@ -25,6 +25,11 @@ const write = (label: string, from: Form = form): Action => ({
   form: change(from, 'q1', { label }),
   field: 'q1.label',
 })
+const others = (from: Form, id: string, help: string): Action => ({
+  type: 'receive',
+  from,
+  form: change(from, id, { help }),
+})
 const labelOf = ({ form: each }: Editing) => each.pages[0]!.blocks[0]!.questions[0]!.label
 
 describe('to undo and to redo', () => {
@@ -82,6 +87,45 @@ describe('to undo and to redo', () => {
     for (let step = 0; step < 300; step++)
       state = edit(state, { type: 'change', form: change(form, 'q1', { label: `${step}` }) })
     expect(state.done).toHaveLength(200)
+  })
+})
+
+describe('what others do', () => {
+  test('is not a step, and to undo does not take it away', () => {
+    const mine = run([write('Uno')])
+    const both = edit(mine, others(mine.form, 'q2', 'De otra persona'))
+    expect([labelOf(both), both.done]).toEqual(['Uno', mine.done])
+    const undone = edit(both, { type: 'undo' })
+    expect(undone.form).toEqual(change(form, 'q2', { help: 'De otra persona' }))
+    expect(edit(undone, { type: 'redo' }).form).toEqual(both.form)
+  })
+
+  test('something can have been changed here in the meantime', () => {
+    const state = edit(run([write('Uno')]), others(form, 'q2', 'De otra persona'))
+    expect(labelOf(state)).toBe('Uno')
+    expect(state.form.pages[0]!.blocks[0]!.questions[1]).toHaveProperty('help', 'De otra persona')
+  })
+
+  test('what is written in a field after that is another step', () => {
+    const mine = run([write('Uno')])
+    const both = edit(mine, others(mine.form, 'q2', 'De otra persona'))
+    const next: Action = {
+      type: 'change',
+      form: change(both.form, 'q1', { label: 'Dos' }),
+      field: 'q1.label',
+    }
+    const state = edit(both, next)
+    expect(state.done).toHaveLength(2)
+    expect(edit(state, { type: 'undo' }).form).toEqual(both.form)
+  })
+
+  test('if they remove what is chosen, what is chosen is where it was', () => {
+    const state = run([{ type: 'select', part: 'q1' }])
+    const without = (id: string) => edit(state, { type: 'receive', from: form, form: remove(form, id) })
+    expect(without('q1').selected).toBe(form.pages[0]!.blocks[0]!.id)
+    expect(without(form.pages[0]!.blocks[0]!.id).selected).toBe('one')
+    expect(without('one').selected).toBeUndefined()
+    expect(without('q2').selected).toBe('q1')
   })
 })
 

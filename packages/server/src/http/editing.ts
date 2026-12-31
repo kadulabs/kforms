@@ -3,9 +3,11 @@ import {
   ApiError,
   Draft,
   DraftChange,
+  EditingNow,
   FormAddress,
   NewForm,
   NewVersion,
+  Presence,
   SavedDraft,
   ShortAddress,
   Version,
@@ -13,7 +15,8 @@ import {
 import { isSlug, readForm } from '@kforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
-import { changeAddress, createForm, readDraft, saveDraft, shortAddress } from '../editing.ts'
+import { changeAddress, createForm, draftAuthors, readDraft, saveDraft, shortAddress } from '../editing.ts'
+import { leaveEditor, otherEditors, stayInEditor } from '../editing-now.ts'
 import type { Attachments } from '../files.ts'
 import { hasImages } from '../images.ts'
 import { publishDraft, readPublished } from '../publishing.ts'
@@ -59,6 +62,7 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
       return {
         ...draft,
         savedAt: savedAt.toISOString(),
+        authors: await draftAuthors(database, formOf(request), personOf(request).id),
         ...(published && { published: { ...published, publishedAt: published.publishedAt.toISOString() } }),
       }
     },
@@ -78,9 +82,37 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
       const read = readForm(request.body.form)
       if (!('form' in read)) return reply.code(422).send({ error: 'invalid_form' })
       if (!(await hasImages(database, read.form))) return reply.code(422).send({ error: 'missing_image' })
-      const saved = await saveDraft(database, formOf(request), read.form, request.body.revision)
+      const { id } = personOf(request)
+      const saved = await saveDraft(database, formOf(request), read.form, request.body.revision, id)
       if (!saved) return reply.code(409).send({ error: 'changed_elsewhere' })
       return reply.send({ revision: saved.revision, savedAt: saved.savedAt.toISOString() })
+    },
+  )
+
+  // Each browser asks every few seconds: in the log, only if it fails.
+  const now = '/api/manage/forms/:slug/editing'
+  const quiet = { config: { access: 'editor' }, logLevel: 'warn' } as const
+  app.get(now, { ...quiet, schema: { params, response: { 200: EditingNow, ...refused } } }, async (request) =>
+    otherEditors(database, formOf(request), personOf(request).id),
+  )
+  app.put(
+    now,
+    {
+      ...quiet,
+      schema: { params, body: Presence, response: { 200: EditingNow, 400: ApiError, ...refused } },
+    },
+    async (request) => {
+      const [formId, { id }] = [formOf(request), personOf(request)]
+      await stayInEditor(database, formId, id, request.body)
+      return otherEditors(database, formId, id)
+    },
+  )
+  app.delete(
+    now,
+    { ...quiet, schema: { params, response: { 204: Type.Null(), ...refused } } },
+    async (request, reply) => {
+      await leaveEditor(database, formOf(request), personOf(request).id)
+      return reply.code(204).send(null)
     },
   )
 
@@ -95,12 +127,18 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
       },
     },
     async (request, reply) => {
+      const { revision, seen } = request.body
+      const read = seen && readForm(seen.form)
+      if (read && !('form' in read)) return reply.code(422).send({ error: 'invalid_form' })
+      if (read && !(await hasImages(database, read.form)))
+        return reply.code(422).send({ error: 'missing_image' })
       const result = await publishDraft(
         database,
         formOf(request),
-        request.body.revision,
+        revision,
         personOf(request).id,
         Boolean(attachments),
+        read && { form: read.form, version: seen.version },
       )
       if ('refused' in result) return reply.code(refusals[result.refused]).send({ error: result.refused })
       const { version, publishedAt, isNew } = result
@@ -121,7 +159,7 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
     async (request, reply) => {
       const { slug } = request.body
       if (!isSlug(slug)) return reply.code(422).send({ error: 'not_an_address' })
-      if (!(await changeAddress(database, formOf(request), slug)))
+      if (!(await changeAddress(database, formOf(request), slug, personOf(request).id)))
         return reply.code(409).send({ error: 'address_taken' })
       return reply.send({ slug })
     },

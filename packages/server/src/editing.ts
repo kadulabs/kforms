@@ -1,4 +1,4 @@
-import { type Form, isSlug, slugFrom } from '@kforms/core'
+import { type Form, isSlug, slugFrom, touchedIn } from '@kforms/core'
 import { randomInt } from 'node:crypto'
 import { type Database, inTransaction } from './database.ts'
 
@@ -62,21 +62,56 @@ export async function saveDraft(
   formId: string,
   form: Form,
   revision: number,
+  personId: string,
 ): Promise<SavedDraft | undefined> {
   const definition = asJson(form)
-  const saved = await database.query<SavedDraft>(
-    `update forms set draft = $2, draft_revision = draft_revision + 1, draft_saved_at = now()
-    where id = $1 and draft_revision = $3
-    returning draft_revision as revision, draft_saved_at as "savedAt"`,
-    [formId, definition, revision],
+  return inTransaction(database, async (connection) => {
+    const last = await connection.query<Omit<Draft, 'id'> & { isSame: boolean }>(
+      `select draft as form, draft_revision as revision, draft_saved_at as "savedAt", draft = $2 as "isSame"
+      from forms where id = $1 for update`,
+      [formId, definition],
+    )
+    const { form: before, isSame, ...kept } = last.rows[0]!
+    // It can be the same thing again, because the answer did not arrive.
+    if (isSame) return kept
+    if (kept.revision !== revision) return undefined
+    const saved = await connection.query<SavedDraft>(
+      `update forms set draft = $2, draft_revision = draft_revision + 1, draft_saved_at = now()
+      where id = $1 returning draft_revision as revision, draft_saved_at as "savedAt"`,
+      [formId, definition],
+    )
+    await connection.query(
+      `insert into draft_authors (form_id, part, user_id, revision) select $1, unnest($2::text[]), $3, $4
+      on conflict (form_id, part, user_id) do update set revision = excluded.revision`,
+      [formId, touchedIn(before, form), personId, saved.rows[0]!.revision],
+    )
+    return saved.rows[0]!
+  })
+}
+
+/** Somebody that has changed a part of the draft since it was published, or since there is one. */
+export interface DraftAuthor {
+  /** As `touchedIn` says it. */
+  part: string
+  name: string
+  email: string
+  isYou: boolean
+  /** The last one in which they changed it. */
+  revision: number
+}
+
+/** For who asks, that is `personId`. First, who has done it last. */
+export async function draftAuthors(
+  database: Database,
+  formId: string,
+  personId: string,
+): Promise<DraftAuthor[]> {
+  const { rows } = await database.query<DraftAuthor>(
+    `select part, name, email, user_id = $2 as "isYou", revision
+    from draft_authors join users on users.id = user_id where form_id = $1 order by revision desc, part, name`,
+    [formId, personId],
   )
-  if (saved.rows[0]) return saved.rows[0]
-  // It could be the same thing again, because the answer did not arrive.
-  const same = await database.query<SavedDraft>(
-    `select draft_revision as revision, draft_saved_at as "savedAt" from forms where id = $1 and draft = $2`,
-    [formId, definition],
-  )
-  return same.rows[0]
+  return rows
 }
 
 /** Without vowels, so that it is never a word, and without what is mistaken for another letter in a poster. */
@@ -106,8 +141,16 @@ export async function shortAddress(database: Database, formId: string): Promise<
   })
 }
 
-/** The ones that it had while it was published still arrive to it. It returns false if the address is of another form. */
-export async function changeAddress(database: Database, formId: string, slug: string): Promise<boolean> {
+/**
+ * The ones that it had while it was published still arrive to it, and the one that somebody else is editing with now. It returns
+ * false if the address is of another form.
+ */
+export async function changeAddress(
+  database: Database,
+  formId: string,
+  slug: string,
+  personId: string,
+): Promise<boolean> {
   return inTransaction(database, async (connection) => {
     await connection.query(
       'insert into form_addresses (slug, form_id) values ($2, $1) on conflict do nothing',
@@ -121,8 +164,9 @@ export async function changeAddress(database: Database, formId: string, slug: st
     if (rowCount === 0) return false
     await connection.query(
       `delete from form_addresses using forms
-      where form_id = $1 and id = $1 and published_version is null and form_addresses.slug <> forms.slug`,
-      [formId],
+      where form_id = $1 and id = $1 and published_version is null and form_addresses.slug <> forms.slug
+        and not exists (select from editing_now where editing_now.form_id = $1 and user_id <> $2 and until > now())`,
+      [formId, personId],
     )
     return true
   })

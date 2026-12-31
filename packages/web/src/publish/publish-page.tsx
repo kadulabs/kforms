@@ -1,9 +1,10 @@
-import type { Draft, ManagedForm } from '@kforms/api'
-import { type Form, languageName, languagesOf, progressOf } from '@kforms/core'
+import type { Draft, ManagedForm, OtherEditor } from '@kforms/api'
+import { findPart, type Form, languageName, languagesOf, progressOf } from '@kforms/core'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router'
 import { publishDraft, statusOf } from '../api.ts'
 import { placeOfLanguage } from '../edit/history.ts'
+import { nameOf } from '../edit/names.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { FormState } from '../manage/form-state.tsx'
 import { messages } from '../messages.ts'
@@ -11,22 +12,28 @@ import { Icon, useInstallation, useInstitution } from '../pages/parts.tsx'
 import { termOf } from '../settings/term.ts'
 import { ShareAddress } from '../share/share-address.tsx'
 import { atTime } from '../when.ts'
-import { type Change, changesOf } from './changes.ts'
+import { ChangeList, type SignedChange, signedChanges } from './change-list.tsx'
 import { saveFile } from './definition-file.ts'
 import { type ToCorrect, toCorrect, withFiles } from './mistakes.ts'
 import { toFill } from './to-fill.ts'
 
 const text = messages.publish
 
+export interface ToPublish {
+  draft: Draft
+  /** Who else is editing it now. */
+  people: OtherEditor[]
+}
+
 /** To publish what has been written. */
 export function PublishPage() {
   const institution = useInstitution()
   const { title } = useManagedForm()
-  const draft = useLoaderData<Draft>()
+  const { draft, people } = useLoaderData<ToPublish>()
   return (
     <main className="page publish">
       <title>{`${text.publish} · ${title} · ${institution}`}</title>
-      <Publication draft={draft} />
+      <Publication draft={draft} people={people} />
       <div className="publish__side">
         <Answering />
         <DefinitionFile draft={draft} />
@@ -36,7 +43,8 @@ export function PublishPage() {
 }
 
 /** What there is to correct, what is going to change or what is already published: one of the three. */
-function Publication({ draft: { form, revision, published } }: { draft: Draft }) {
+function Publication({ draft, people }: ToPublish) {
+  const { form, published, authors } = draft
   const managed = useManagedForm()
   const { slug, state, submissions, needsAccount, isLimited } = managed
   const { revalidate } = useRevalidator()
@@ -53,13 +61,13 @@ function Publication({ draft: { form, revision, published } }: { draft: Draft })
 
   const { files } = useInstallation()
   const mistakes = [...toCorrect(form), ...(files ? [] : withFiles(form))]
-  const changes = published && changesOf(published.form, form, submissions)
+  const changes = published && signedChanges(published.form, form, submissions, authors)
   const publish = async () => {
     if (isPublishing) return
     setIsPublishing(true)
     setProblem(undefined)
     try {
-      const { version } = await publishDraft(slug, revision)
+      const { version } = await publishDraft(slug, draft)
       await revalidate()
       setJustNow(version)
     } catch (error) {
@@ -70,9 +78,11 @@ function Publication({ draft: { form, revision, published } }: { draft: Draft })
     setIsPublishing(false)
   }
 
-  if (published && changes?.length === 0)
+  // Somebody else can have gone on while it was being published.
+  if (published && changes && (changes.length === 0 || isJustNow))
     return (
       <div>
+        <Problem problem={problem && !isJustNow ? text.nothingNew.elsewhere : undefined} />
         <section className="block block--short receipt">
           <h2 ref={heading} tabIndex={-1}>
             {isJustNow && (
@@ -90,8 +100,14 @@ function Publication({ draft: { form, revision, published } }: { draft: Draft })
                 ? `${termOf(managed)} ${text.done.scheduled}`
                 : text.done[state === 'open' ? 'open' : 'closed']}
           </p>
+          {changes.length > 0 && <p className="page__text">{text.done.more(changes.length)}</p>}
           <ShareAddress />
           <div className="receipt__actions">
+            {changes.length > 0 && (
+              <button type="button" className="button" onClick={() => setJustNow(undefined)}>
+                {text.done.seeMore}
+              </button>
+            )}
             {state === 'open' && (
               <a className="button" href={`/${slug}`} target="_blank" rel="noreferrer">
                 {messages.managedForm.open}
@@ -127,6 +143,7 @@ function Publication({ draft: { form, revision, published } }: { draft: Draft })
           : text.firstTime(`${location.host}/${slug}`, whoOf({ needsAccount, isLimited }))}
       </p>
       <Problem problem={problem} />
+      <StillEditing slug={slug} form={form} people={people} />
       <ToFill slug={slug} form={form} />
       {changes && <Changes changes={changes} submissions={submissions} />}
       <HalfTranslated slug={slug} form={form} />
@@ -221,21 +238,33 @@ function HalfTranslated({ slug, form }: { slug: string; form: Form }) {
   )
 }
 
-const Changes = ({ changes, submissions }: { changes: Change[]; submissions: number }) => (
+/** What they do from now on is not published. */
+function StillEditing({ slug, form, people }: { slug: string; form: Form; people: OtherEditor[] }) {
+  const editing = people.filter(({ isIdle }) => !isIdle)
+  if (editing.length === 0) return null
+  const [first] = editing
+  const found = editing.length === 1 && first!.place ? findPart(form, first!.place) : undefined
+  return (
+    <div className="notice notice--changed">
+      <p>
+        {text.stillEditing(
+          editing.map(({ name }) => name),
+          found && nameOf(found),
+        )}
+      </p>
+      <Link className="link-button" to={`/manage/${slug}/edit`}>
+        {text.goToEditor}
+      </Link>
+    </div>
+  )
+}
+
+const Changes = ({ changes, submissions }: { changes: SignedChange[]; submissions: number }) => (
   <section className="block block--short" aria-labelledby="changes">
     <h3 className="block__title" id="changes">
       {text.changes.title}
     </h3>
-    <ul>
-      {changes.map(({ id, kind, name, detail }) => (
-        <li key={`${kind} ${id}`} className="change">
-          <span className="change__kind">{kind}</span>
-          <p>
-            <strong>{name}</strong> {detail}
-          </p>
-        </li>
-      ))}
-    </ul>
+    <ChangeList changes={changes} />
     {submissions > 0 && <p className="publish__note">{text.changes.kept(submissions)}</p>}
   </section>
 )
