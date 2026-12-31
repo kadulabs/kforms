@@ -7,6 +7,7 @@ import type { Database } from '../database.ts'
 import type { Identity } from '../identity.ts'
 import { createLimit } from '../limits.ts'
 import { checkAccess } from './access.ts'
+import { editingRoutes } from './editing.ts'
 import { formRoutes, type SubmissionLimits } from './forms.ts'
 import { installationRoutes } from './installation.ts'
 import { manageRoutes } from './manage.ts'
@@ -118,6 +119,7 @@ export function buildApp({
   app.register(formRoutes, { database, limits })
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
   app.register(manageRoutes, { database })
+  app.register(editingRoutes, { database })
 
   return app
 }

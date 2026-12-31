@@ -4,6 +4,7 @@ import { Link, Navigate, useLoaderData, useLocation } from 'react-router'
 import { messages } from '../messages.ts'
 import { Footer, useInstitution } from '../pages/parts.tsx'
 import { longDate } from '../when.ts'
+import { Contact } from './form-card.tsx'
 
 const text = messages.sent
 
@@ -48,6 +49,14 @@ export function SentPage() {
                   <time dateTime={receipt.submittedAt}>{longDate(new Date(receipt.submittedAt))}</time>
                 </dd>
               </div>
+              {form.contact?.trim() && (
+                <div>
+                  <dt>{messages.fill.contact}</dt>
+                  <dd>
+                    <Contact contact={form.contact} />
+                  </dd>
+                </div>
+              )}
             </dl>
             <p className="receipt__note">{text.note}</p>
             <div className="receipt__actions">

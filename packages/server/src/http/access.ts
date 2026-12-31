@@ -6,10 +6,10 @@ import { findSession, type Person } from '../sessions.ts'
 declare module 'fastify' {
   interface FastifyContextConfig {
     /**
-     * Who can use the route. The ones of the API have to say it. A viewer has signed in, and can see the submissions of the
-     * form of the address, that is called `slug`; its owner is also one.
+     * Who can use the route. The ones of the API have to say it. The last three have also signed in: a creator can create
+     * forms, a viewer can see the submissions of the form of the address, that is called `slug`, and its owner also changes it.
      */
-    access?: 'public' | 'signed-in' | 'viewer' | 'owner'
+    access?: 'public' | 'signed-in' | 'creator' | 'viewer' | 'owner'
   }
   interface FastifyRequest {
     /** Who asks. Only in the routes that need somebody who has signed in. */
@@ -65,6 +65,8 @@ export function checkAccess(app: FastifyInstance, { database, publicUrl, refuse 
     if (request.method !== 'GET' && request.headers.origin !== origin)
       return refuse(reply, 403, 'other_origin')
     if (access === 'signed-in') return
+    if (access === 'creator')
+      return request.signedIn.mayCreateForms ? undefined : refuse(reply, 403, 'may_not_create')
     const { slug } = request.params as { slug: string }
     request.membership = await findMembership(database, slug, request.signedIn.id)
     // The same if it does not exist: who cannot see it does not know which ones there are.

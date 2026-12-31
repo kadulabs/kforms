@@ -1,0 +1,137 @@
+import {
+  addAfter,
+  addInside,
+  change,
+  changeForm,
+  duplicate,
+  findPart,
+  type Form,
+  type FormChanges,
+  move,
+  moveInside,
+  newBlock,
+  newPage,
+  newQuestion,
+  type Page,
+  type Part,
+  type PartChanges,
+  type QuestionTypeName,
+  remove,
+} from '@kforms/core'
+import { useLayoutEffect, useReducer, useRef, useState } from 'react'
+import { messages } from '../messages.ts'
+import { edit, startEditing } from './history.ts'
+import { nameOf } from './names.ts'
+
+const text = messages.edit
+
+/** The identifiers in the page of what can have the focus. */
+export const ids = {
+  outline: (part: string) => `outline-${part}`,
+  pick: (part: string) => `pick-${part}`,
+  form: 'edited-form',
+  properties: 'properties',
+  /** The one that is written first. */
+  firstProperty: 'property-first',
+}
+
+/** The form that is being changed, and everything that can be done with it. */
+export function useEditing(start: Form) {
+  const [state, dispatch] = useReducer(edit, start, startEditing)
+  const { form, selected } = state
+  const [notice, setNotice] = useState({ text: '', number: 0 })
+  const say = (next: string) => setNotice(({ number }) => ({ text: next, number: number + 1 }))
+
+  /** What had the focus may not be there any more. */
+  const focusNext = useRef<string>(undefined)
+  useLayoutEffect(() => {
+    if (focusNext.current === undefined) return
+    document.getElementById(focusNext.current)?.focus()
+    focusNext.current = undefined
+  })
+  /** Something is chosen in another place, and it may be out of sight. */
+  useLayoutEffect(() => {
+    if (selected === undefined) return
+    const pick = document.getElementById(ids.pick(selected))
+    pick?.closest('.slot, .block, .pickable--page')?.scrollIntoView({ block: 'nearest' })
+  }, [selected])
+
+  const add = (next: Form, part: Part) => {
+    focusNext.current = ids.firstProperty
+    dispatch({ type: 'change', form: next, select: part.id })
+  }
+  return {
+    state,
+    notice,
+    select: (part: string | undefined) => dispatch({ type: 'select', part }),
+    /** All of it at once, such as the one of another window. */
+    replace: (next: Form) => dispatch({ type: 'change', form: next }),
+    undo() {
+      dispatch({ type: 'undo' })
+      say(text.undone)
+    },
+    redo() {
+      dispatch({ type: 'redo' })
+      say(text.redone)
+    },
+    /** In a field, that is `field`: what is written there without a pause is undone at once. */
+    writeForm: (changes: FormChanges, field: string) =>
+      dispatch({ type: 'change', form: changeForm(form, changes), field }),
+    write: (part: string, changes: PartChanges, field?: string) =>
+      dispatch({
+        type: 'change',
+        form: change(form, part, changes),
+        field: field && `${part} ${field}`,
+      }),
+    addQuestion(type: QuestionTypeName, place: { after: string } | { inside: string }) {
+      const question = newQuestion(type)
+      add(
+        'after' in place ? addAfter(form, place.after, question) : addInside(form, place.inside, question),
+        question,
+      )
+    },
+    addBlock(page: Page) {
+      const block = newBlock()
+      add(addInside(form, page.id, block), block)
+    },
+    addPage() {
+      const page = newPage()
+      add(addAfter(form, form.pages.at(-1)!.id, page), page)
+    },
+    move(id: string, by: -1 | 1) {
+      const next = move(form, id, by)
+      const found = findPart(next, id)!
+      dispatch({ type: 'change', form: next })
+      say(text.done.moved(nameOf(found), found.index + 1, found.total))
+    },
+    moveInside(id: string, into: string) {
+      dispatch({ type: 'change', form: moveInside(form, id, into) })
+      say(text.done.movedInto(nameOf(findPart(form, id)!), nameOf(findPart(form, into)!)))
+    },
+    duplicate(id: string) {
+      const next = duplicate(form, id)
+      const found = findPart(form, id)!
+      const copy = listOf(next, id)[found.index + 1]!
+      focusNext.current = (found.kind === 'question' ? ids.pick : ids.outline)(copy.id)
+      dispatch({ type: 'change', form: next, select: copy.id })
+      say(text.done.duplicated(nameOf(found)))
+    },
+    remove(id: string) {
+      const found = findPart(form, id)!
+      const list = listOf(form, id)
+      const outer = found.kind === 'question' ? found.block : found.page
+      const { id: next } = list[found.index + 1] ?? list[found.index - 1] ?? outer
+      focusNext.current = (found.kind === 'question' ? ids.pick : ids.outline)(next)
+      dispatch({ type: 'change', form: remove(form, id), select: next })
+      say(text.done.removed(nameOf(found)))
+    },
+  }
+}
+export type Editor = ReturnType<typeof useEditing>
+
+/** What is beside something: the other pages, blocks or questions of its list. */
+function listOf(form: Form, id: string): Part[] {
+  const found = findPart(form, id)!
+  if (found.kind === 'page') return form.pages
+  return found.kind === 'block' ? found.page.blocks : found.block.questions
+}

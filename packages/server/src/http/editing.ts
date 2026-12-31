@@ -1,0 +1,79 @@
+import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
+import { ApiError, Draft, DraftChange, FormAddress, NewForm, SavedDraft } from '@kforms/api'
+import { isSlug, readForm } from '@kforms/core'
+import { Type } from 'typebox'
+import type { Database } from '../database.ts'
+import { changeAddress, createForm, readDraft, saveDraft } from '../editing.ts'
+import { formOf, personOf } from './access.ts'
+
+const params = Type.Object({ slug: Type.String() })
+const refused = { 401: ApiError, 403: ApiError }
+
+/** To create a form and to change it. */
+export const editingRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (
+  app,
+  { database },
+  done,
+) => {
+  app.post(
+    '/api/manage/forms',
+    {
+      config: { access: 'creator' },
+      schema: { body: NewForm, response: { 201: FormAddress, 400: ApiError, 422: ApiError, ...refused } },
+    },
+    async (request, reply) => {
+      const read = readForm(request.body.form)
+      if (!('form' in read)) return reply.code(422).send({ error: 'invalid_form' })
+      const slug = await createForm(database, read.form, personOf(request).id)
+      return reply.code(201).send({ slug })
+    },
+  )
+
+  app.get(
+    '/api/manage/forms/:slug/draft',
+    { config: { access: 'owner' }, schema: { params, response: { 200: Draft, ...refused } } },
+    async (request) => {
+      const { savedAt, ...draft } = await readDraft(database, formOf(request))
+      return { ...draft, savedAt: savedAt.toISOString() }
+    },
+  )
+
+  app.put(
+    '/api/manage/forms/:slug/draft',
+    {
+      config: { access: 'owner' },
+      schema: {
+        params,
+        body: DraftChange,
+        response: { 200: SavedDraft, 400: ApiError, 409: ApiError, 422: ApiError, ...refused },
+      },
+    },
+    async (request, reply) => {
+      const read = readForm(request.body.form)
+      if (!('form' in read)) return reply.code(422).send({ error: 'invalid_form' })
+      const saved = await saveDraft(database, formOf(request), read.form, request.body.revision)
+      if (!saved) return reply.code(409).send({ error: 'changed_elsewhere' })
+      return reply.send({ revision: saved.revision, savedAt: saved.savedAt.toISOString() })
+    },
+  )
+
+  app.put(
+    '/api/manage/forms/:slug/address',
+    {
+      config: { access: 'owner' },
+      schema: {
+        params,
+        body: FormAddress,
+        response: { 200: FormAddress, 400: ApiError, 409: ApiError, 422: ApiError, ...refused },
+      },
+    },
+    async (request, reply) => {
+      const { slug } = request.body
+      if (!isSlug(slug)) return reply.code(422).send({ error: 'not_an_address' })
+      if (!(await changeAddress(database, formOf(request), slug)))
+        return reply.code(409).send({ error: 'address_taken' })
+      return reply.send({ slug })
+    },
+  )
+  done()
+}

@@ -16,11 +16,13 @@ interface Props {
   onChange: (value: unknown) => void
   /** The focus is no longer in any of its fields. */
   onLeave: () => void
+  /** Only to see it, in the editor. */
+  isSample?: boolean
 }
 
 /** A question with its field, its help and its error. */
 export function QuestionField(props: Props) {
-  const { question, value, problem, onChange, onLeave } = props
+  const { question, value, problem, onChange, onLeave, isSample = false } = props
   const id = fieldId(question)
   const { width, options, isHelpBeside } = shapeOf(question)
   const hasOptions = options !== undefined || question.type === 'yes-no'
@@ -55,6 +57,7 @@ export function QuestionField(props: Props) {
   return (
     <div
       className={classes.filter(Boolean).join(' ')}
+      inert={isSample}
       onBlur={({ currentTarget, relatedTarget }) => {
         if (!currentTarget.contains(relatedTarget)) onLeave()
       }}

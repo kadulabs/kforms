@@ -1,0 +1,164 @@
+# editing
+
+## ADDED Requirements
+
+### Requirement: Crear un formulario
+
+Quien puede crear formularios debe (MUST) poder crear uno con sólo un título. Nace como borrador, es suyo, y tiene una página con un bloque sin preguntas.
+Nadie más debe (MUST NOT) poder crear uno, tampoco enviando la petición a mano.
+
+#### Scenario: En blanco
+
+- **GIVEN** una persona que puede crear formularios
+- **WHEN** crea uno con el título «Solicitud de aulas»
+- **THEN** llega al editor, con ese título y sin preguntas
+
+#### Scenario: Alguien que no puede
+
+- **GIVEN** una persona que no está en el grupo que crea formularios
+- **WHEN** abre la página para crear uno
+- **THEN** se le dice que no puede
+- **AND** el servidor rechaza la petición
+
+### Requirement: Cambiar un formulario por partes
+
+Quien creó un formulario debe (MUST) poder añadir, cambiar, duplicar, mover y eliminar sus páginas, sus bloques y sus preguntas. Con quien se comparten las
+respuestas no debe (MUST NOT) poder ver el borrador ni cambiarlo.
+
+#### Scenario: Una pregunta después de otra
+
+- **WHEN** alguien añade una pregunta de número después de la primera
+- **THEN** queda en segundo lugar, elegida y lista para escribir su texto
+
+#### Scenario: A otro bloque
+
+- **WHEN** alguien pasa una pregunta a un bloque de otra página
+- **THEN** queda al final de ese bloque, y el editor enseña su página
+
+#### Scenario: Siempre hay una página
+
+- **GIVEN** un formulario con una sola página
+- **THEN** esa página no se puede eliminar
+
+#### Scenario: Alguien con quien se ha compartido
+
+- **WHEN** una persona que sólo puede ver las respuestas abre la dirección del editor
+- **THEN** se le dice que no puede verlo
+
+### Requirement: Cada pregunta se ve como la verá quien responde
+
+El editor debe (MUST) enseñar cada pregunta igual que en el formulario, con su texto, su ayuda y su campo, y debe (MUST) cambiar mientras se escribe. Lo que
+todavía no tiene texto se debe (MUST) distinguir.
+
+#### Scenario: Se escribe la ayuda
+
+- **WHEN** alguien escribe la ayuda de una pregunta
+- **THEN** la ve en la página, donde la leerá quien responda
+
+#### Scenario: Sin texto
+
+- **WHEN** una pregunta todavía no tiene texto
+- **THEN** en su sitio dice «Pregunta sin texto»
+
+### Requirement: Identificadores nuevos
+
+Lo que se añade o se duplica debe (MUST) recibir un identificador que no haya usado antes ninguna parte del formulario, tampoco una eliminada. Cambiar el
+texto de algo, moverlo o cambiar sus propiedades no debe (MUST NOT) cambiar su identificador.
+
+#### Scenario: Duplicar
+
+- **WHEN** alguien duplica un bloque con dos preguntas
+- **THEN** la copia tiene lo mismo, con identificadores distintos en el bloque y en las preguntas
+
+### Requirement: Las propiedades de cada pregunta
+
+De cada pregunta se debe (MUST) poder cambiar su texto, su ayuda, si es obligatoria y lo que añade su tipo. Un valor que no vale se debe (MUST) decir junto a
+su campo, y no debe (MUST NOT) llegar al formulario.
+
+#### Scenario: Un límite que no es un número
+
+- **GIVEN** una pregunta de número con mínimo 1
+- **WHEN** alguien escribe «doce» en el mínimo
+- **THEN** se dice que tiene que ser un número
+- **AND** el mínimo del formulario sigue siendo 1
+
+#### Scenario: Pegar varias opciones
+
+- **WHEN** alguien pega un texto de tres líneas en una opción
+- **THEN** hay una opción por cada línea
+
+### Requirement: El borrador se guarda solo
+
+Todo lo que se cambia se debe (MUST) guardar sin pulsar nada, y se debe (MUST) decir si está guardado. No debe (MUST NOT) cambiar lo que ya se ha publicado.
+
+#### Scenario: Cerrar y volver
+
+- **GIVEN** alguien que ha añadido dos preguntas y ve «Guardado»
+- **WHEN** cierra el navegador y vuelve a abrir el editor
+- **THEN** encuentra las dos
+
+#### Scenario: Sin conexión
+
+- **WHEN** no se puede guardar
+- **THEN** lo dice, con un botón para volver a intentarlo
+- **AND** al cerrar la página, el navegador avisa de que hay algo sin guardar
+
+#### Scenario: La sesión ha terminado
+
+- **WHEN** la sesión termina mientras alguien edita
+- **THEN** la página se queda como está, y dice que hay que volver a entrar
+
+#### Scenario: Ya estaba publicado
+
+- **GIVEN** un formulario que recibe respuestas
+- **WHEN** quien lo creó cambia una pregunta
+- **THEN** quien lo abre para responder ve la pregunta de antes
+
+### Requirement: Deshacer y rehacer
+
+Cada cambio se debe (MUST) poder deshacer y rehacer, con un botón y con el teclado. Lo que se escribe seguido en un campo es un solo cambio.
+
+#### Scenario: Eliminar por error
+
+- **WHEN** alguien elimina un bloque y pulsa «Deshacer»
+- **THEN** el bloque vuelve a su sitio, con todo lo que tenía
+
+### Requirement: Dos ventanas a la vez
+
+Un cambio no se debe (MUST NOT) guardar encima de otro que no se ha visto. Se debe (MUST) poder elegir con cuál seguir.
+
+#### Scenario: Cambiado en otra ventana
+
+- **GIVEN** el mismo formulario abierto en dos ventanas
+- **WHEN** se cambia en una y después en la otra
+- **THEN** la segunda dice que se ha cambiado en otra ventana, y cuándo
+- **AND** deja seguir con lo que hay en ella o con lo guardado
+
+### Requirement: Cambiar la dirección
+
+La dirección de un formulario se debe (MUST) poder cambiar por otra que esté libre y que no sea reservada. Si no vale, se debe (MUST) decir por qué, y se
+queda la que había.
+
+#### Scenario: Ya la tiene otro
+
+- **WHEN** alguien pide para su formulario una dirección que ya tiene otro
+- **THEN** se le dice, y la suya no cambia
+
+### Requirement: Editar con el teclado
+
+Todo lo que hace el editor se debe (MUST) poder hacer sin ratón. Al añadir, mover o eliminar algo, el foco no se debe (MUST NOT) perder, y se debe (MUST)
+decir a quien usa un lector de pantalla qué ha pasado.
+
+#### Scenario: Eliminar una pregunta
+
+- **WHEN** alguien elimina una pregunta con el teclado
+- **THEN** el foco pasa a la siguiente
+
+### Requirement: En una ventana estrecha
+
+Donde no caben la página y las propiedades, el editor debe (MUST) decir que hace falta una pantalla más ancha.
+
+#### Scenario: En un móvil
+
+- **WHEN** alguien abre el editor en un móvil
+- **THEN** lo dice, y se puede ir a las respuestas

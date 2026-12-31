@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test } from 'vitest'
@@ -36,6 +36,22 @@ test('an empty database is prepared once', async () => {
   expect(await migrate(database)).toEqual(own)
   expect(await tables()).toContain('submissions')
   expect(await migrate(database)).toEqual([])
+})
+
+test('a form that was already published starts its draft with what it says', async () => {
+  const source = new URL('../migrations/', import.meta.url)
+  const before = own.filter((name) => name < '0004')
+  const files = before.map((name) => [name, readFileSync(new URL(name, source), 'utf8')] as const)
+  await migrate(database, directoryWith(Object.fromEntries(files)))
+  await database.query(`
+    with form as (insert into forms (slug) values ('trip') returning id)
+    insert into form_versions (form_id, number, definition) select id, 1, '{"title": "Salida"}' from form;
+    update forms set published_version = 1`)
+  await migrate(database)
+  const { rows } = await database.query(
+    'select draft, form_addresses.slug from forms join form_addresses on form_id = id',
+  )
+  expect(rows).toEqual([{ draft: { title: 'Salida' }, slug: 'trip' }])
 })
 
 test('two servers that start at the same time prepare it once', async () => {

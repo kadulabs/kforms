@@ -1,41 +1,66 @@
 import type { ManagedForm } from '@kforms/api'
-import { Link, Outlet, useMatch, useRouteLoaderData } from 'react-router'
+import type { ReactNode } from 'react'
+import { Link, Outlet, useLocation, useRouteLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { FormState } from './form-state.tsx'
 
 const text = messages.managedForm
 
 /** The form that is being managed. */
 export const useManagedForm = () => useRouteLoaderData('managed-form') as ManagedForm
 
-/** What is around all the pages of a form. */
+/** What is around the pages of a form. The editor has its own bar. */
 export function FormLayout() {
-  const { slug, title, isOwn } = useManagedForm()
-  const isMembers = Boolean(useMatch('/manage/:slug/members'))
+  const { slug, title, state } = useManagedForm()
   return (
     <>
-      <section className="form-bar" aria-labelledby="form-title">
-        <div className="form-bar__form">
-          <h1 id="form-title">{title}</h1>
-        </div>
-        <nav className="tabs" aria-label={text.navigation}>
-          <Link to={`/manage/${slug}`} aria-current={isMembers ? undefined : 'page'}>
-            {text.submissions}
-          </Link>
-          {isOwn && (
-            <Link to={`/manage/${slug}/members`} aria-current={isMembers ? 'page' : undefined}>
-              {text.members}
-            </Link>
-          )}
-        </nav>
-        <a className="form-bar__open" href={`/${slug}`} target="_blank" rel="noreferrer">
-          <span>
-            {text.open} <span className="visually-hidden">{text.newTab}</span>
-          </span>
-          <Icon name="open" />
-        </a>
-      </section>
+      <FormBar title={title}>
+        {state === 'open' && (
+          <a className="form-bar__open" href={`/${slug}`} target="_blank" rel="noreferrer">
+            <span>
+              {text.open} <span className="visually-hidden">{text.newTab}</span>
+            </span>
+            <Icon name="open" />
+          </a>
+        )}
+      </FormBar>
       <Outlet />
     </>
+  )
+}
+
+interface FormBarProps {
+  title: string
+  /** What goes at the end. */
+  children: ReactNode
+}
+
+/** Which form it is, and the way to each of its pages. Only its owner changes it and shares it. */
+export function FormBar({ title, children }: FormBarProps) {
+  const { slug, state, isOwn } = useManagedForm()
+  const page = /^\/manage\/[^/]+\/(edit|members)/.exec(useLocation().pathname)?.[1] ?? 'submissions'
+  const tabs = [
+    ...(isOwn ? [{ name: 'edit', to: `/manage/${slug}/edit` }] : []),
+    { name: 'submissions', to: `/manage/${slug}` },
+    ...(isOwn ? [{ name: 'members', to: `/manage/${slug}/members` }] : []),
+  ] as { name: 'edit' | 'submissions' | 'members'; to: string }[]
+  return (
+    <section className="form-bar" aria-labelledby="form-title">
+      <div className="form-bar__form">
+        <h1 id="form-title" className={title.trim() ? undefined : 'untitled'}>
+          {title.trim() || messages.myForms.untitled}
+        </h1>
+        <FormState state={state} />
+      </div>
+      <nav className="tabs" aria-label={text.navigation}>
+        {tabs.map(({ name, to }) => (
+          <Link key={name} to={to} aria-current={name === page ? 'page' : undefined}>
+            {text[name]}
+          </Link>
+        ))}
+      </nav>
+      {children}
+    </section>
   )
 }

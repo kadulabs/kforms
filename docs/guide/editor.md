@@ -1,0 +1,97 @@
+# Crear y editar un formulario
+
+Hace falta un ordenador: en un móvil no caben la página y sus propiedades a la vez.
+
+## Crear uno
+
+En **Mis formularios**, pulsa **Crear formulario**, escribe el título y pulsa **Crear**. Se abre el editor.
+
+Si no te aparece el botón, tu cuenta no tiene permiso para crear formularios. Pídeselo a quien se ocupa de Kadu Forms en tu universidad.
+
+El formulario nace como **borrador**: sólo lo ves tú.
+
+> [!NOTE]
+> Todavía no se puede publicar un borrador desde el navegador. Será lo siguiente que añadamos.
+
+## Cómo es el editor
+
+| Dónde | Qué hay |
+|---|---|
+| A la izquierda | Las partes del formulario: sus páginas y, dentro de cada una, sus bloques |
+| En el centro | La página que has elegido, como la verá quien responda |
+| A la derecha | Las propiedades de lo que está elegido |
+
+Para cambiar algo, púlsalo en el centro o a la izquierda y escribe a la derecha. El cambio se ve en la página a la vez que escribes.
+
+- Una **página** es un paso. Si hay varias, quien responde va de una a otra con **Siguiente**.
+- Un **bloque** es un grupo de preguntas con un título, dentro de una página.
+
+## Añadir preguntas
+
+Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige qué quieres que te respondan:
+
+| Tipo | Para qué | Qué se puede ajustar |
+|---|---|---|
+| Texto | Un nombre, una explicación | Una línea o varias, y cuántos caracteres |
+| Número | Una cantidad | Mínimo, máximo y decimales |
+| Fecha | Un día | Desde cuándo y hasta cuándo |
+| Correo | Una dirección de correo | |
+| Una opción | Elegir una de una lista | Las opciones, y si se ven todas o al desplegar |
+| Varias opciones | Marcar las que hagan falta | Las opciones, y cuántas se pueden marcar |
+| Sí o no | Una respuesta de dos | |
+
+En todas puedes escribir una **Ayuda**, que se lee junto a la pregunta, y marcar **Obligatoria**.
+
+Al responder, si alguien se pasa de un límite, se le explica cuál es. Si prefieres decirlo con tus palabras, escríbelo en **Mensaje propio**.
+
+### Las opciones
+
+- **Para añadir varias de una vez,** copia la lista de otro programa y pégala en una opción. Se crea una por cada línea.
+- **Para pasar a la siguiente** mientras escribes, pulsa **Intro**. Si no hay más, la añade.
+- **Añadir «Otro»** pone al final una opción con un hueco para escribir cuál.
+
+## Mover, duplicar y eliminar
+
+Lo que está elegido lleva una barra con cuatro botones: **Subir**, **Bajar**, **Duplicar** y **Eliminar**. Para llevar una pregunta a otro
+bloque, o un bloque a otra página, elige el sitio en **Está en**.
+
+Si te equivocas, pulsa **Deshacer**, arriba a la derecha.
+
+## Los datos del formulario
+
+Es lo primero de la izquierda.
+
+| Dato | Dónde se lee |
+|---|---|
+| Título | En todas partes |
+| Dirección | Es lo que va al final del enlace. Se propone a partir del título, y la puedes cambiar |
+| Resumen | En la lista de formularios de la página de inicio |
+| Descripción | Al empezar a rellenarlo |
+| Responsable, a quién va dirigido y contacto | También al empezar. Si el contacto es un correo, se puede pulsar para escribir |
+
+Una dirección que ya usa otro formulario no se puede elegir. Si cambias la de uno que ya recibe respuestas, **la de antes sigue llevando a
+él**, así que los carteles y los correos que ya la tengan siguen valiendo.
+
+## Se guarda solo
+
+No hay ningún botón para guardar. Arriba a la derecha pone **Guardado** cuando todo está a salvo. Puedes cerrar la página y seguir otro día.
+
+| Si pone | Qué hacer |
+|---|---|
+| **No se ha podido guardar** | Comprueba tu conexión y pulsa **Reintentar**. No cierres la página: lo último que has cambiado sólo está ahí |
+| **Tu sesión ha terminado** | Entra en otra pestaña, vuelve a esta y pulsa **Reintentar** |
+| **Lo has cambiado en otra ventana** | Lo tenías abierto dos veces. Elige con cuál sigues; lo de la otra se pierde |
+
+Lo que cambias se queda en tu borrador. Si el formulario ya recibe respuestas, quien lo abre sigue viendo el de antes.
+
+## Con el teclado
+
+Todo se puede hacer sin ratón.
+
+| Teclas | Qué hacen |
+|---|---|
+| **Tab** e **Intro** | Ir a una parte y elegirla. Después, con **Tab** llegas a **Ir a sus propiedades** y a los botones para moverla, duplicarla o eliminarla |
+| **Ctrl + Z** | Deshacer |
+| **Ctrl + Mayús + Z**, o **Ctrl + Y** | Rehacer |
+
+En un Mac, **⌘** en lugar de **Ctrl**. Dentro de un campo deshacen lo que has escrito en él, como en cualquier programa.

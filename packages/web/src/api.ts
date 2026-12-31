@@ -1,4 +1,6 @@
 import type {
+  Draft,
+  FormAddress,
   FormList,
   Installation,
   ManagedForm,
@@ -8,10 +10,12 @@ import type {
   Next,
   PublishedForm,
   Receipt,
+  SavedDraft,
   Session,
   Submission,
   SubmissionTable,
 } from '@kforms/api'
+import type { Form } from '@kforms/core'
 import { data, redirectDocument } from 'react-router'
 import { readView, type View, writeView } from './manage/view.ts'
 
@@ -42,15 +46,26 @@ async function getSignedIn<Body>(path: string, { signal, url }: Request): Promis
   return bodyOf(response)
 }
 
-/** What changes something. It fails if it could not be done. If the session has ended, the browser goes to sign in. */
-async function change<Body>(method: string, path: string, body?: object): Promise<Body> {
-  const response = await fetch(path, {
+const send = (method: string, path: string, body?: object) =>
+  fetch(path, {
     method,
     ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
     signal: AbortSignal.timeout(longestWait),
   })
+
+/** What changes something. It fails if it could not be done. If the session has ended, the browser goes to sign in. */
+async function change<Body>(method: string, path: string, body?: object): Promise<Body> {
+  const response = await send(method, path, body)
   if (response.status === 401) location.assign(signInAddress(location.href))
   return bodyOf(response)
+}
+
+/** The same, without leaving the page. It returns the status of what is wrong, and only fails if there is no answer. */
+async function tryToChange<Body>(method: string, path: string, body?: object): Promise<Body | number> {
+  const response = await send(method, path, body)
+  if (response.ok) return (await response.json()) as Body
+  await response.body?.cancel()
+  return response.status
 }
 
 export const signInAddress = (page: string) => {
@@ -80,6 +95,16 @@ export const addMember = (slug: string, email: string) =>
 export const removeMember = (slug: string, id: string) =>
   change<MemberList>('DELETE', `${addressOf(slug)}/members/${id}`)
 
+export const createForm = (form: Form) => change<FormAddress>('POST', '/api/manage/forms', { form })
+export const getDraft = (slug: string, request: Request) =>
+  getSignedIn<Draft>(`${addressOf(slug)}/draft`, request)
+export const getDraftAgain = (slug: string) =>
+  get<Draft>(`${addressOf(slug)}/draft`, AbortSignal.timeout(longestWait))
+export const saveDraft = (slug: string, form: Form, revision: number) =>
+  tryToChange<SavedDraft>('PUT', `${addressOf(slug)}/draft`, { form, revision })
+export const changeAddress = (slug: string, next: string) =>
+  tryToChange<FormAddress>('PUT', `${addressOf(slug)}/address`, { slug: next })
+
 /** The dates of the file are the ones that are seen in the page. */
 export function downloadAddress(slug: string, extension: string, view: View): string {
   const query = new URLSearchParams(writeView({ ...view, page: 1 }))
@@ -94,12 +119,5 @@ export async function signOut(): Promise<string> {
 }
 
 /** The receipt, or the status of what is wrong. It fails if there is no answer. */
-export async function sendSubmission(slug: string, submission: Submission): Promise<Receipt | number> {
-  const response = await fetch(`/api/forms/${encodeURIComponent(slug)}/submissions`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(submission),
-    signal: AbortSignal.timeout(longestWait),
-  })
-  return response.ok ? ((await response.json()) as Receipt) : response.status
-}
+export const sendSubmission = (slug: string, submission: Submission) =>
+  tryToChange<Receipt>('POST', `/api/forms/${encodeURIComponent(slug)}/submissions`, submission)

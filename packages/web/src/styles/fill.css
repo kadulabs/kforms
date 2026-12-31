@@ -35,6 +35,23 @@
   text-wrap: pretty;
 }
 
+/* Who should answer it, whose it is and where to ask. */
+.form-intro__card {
+  display: grid;
+  gap: 0.375rem;
+  margin-block-start: 0.625rem;
+  font-size: var(--size-small);
+}
+.form-intro__card dt {
+  color: var(--text-soft);
+}
+.form-intro__card dd {
+  overflow-wrap: anywhere;
+}
+.form-intro__card a {
+  color: var(--accent-text);
+}
+
 .steps__count,
 .facts {
   color: var(--text-soft);
@@ -198,7 +215,7 @@
   }
 
   /* What the form is about is read on its first page. */
-  .form-intro--later .form-intro__about {
+  .form-intro--later :is(.form-intro__about, .form-intro__card) {
     display: none;
   }
 

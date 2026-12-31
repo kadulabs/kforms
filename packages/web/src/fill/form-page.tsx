@@ -5,7 +5,9 @@ import { Link, Navigate, useLoaderData, useNavigate, useSearchParams } from 'rea
 import { sendSubmission } from '../api.ts'
 import { messages } from '../messages.ts'
 import { Footer, Icon, useInstitution } from '../pages/parts.tsx'
+import { atTime } from '../when.ts'
 import { clearDraft, readDraft, saveDraft } from './draft.ts'
+import { FormCard } from './form-card.tsx'
 import { PageStep } from './page-step.tsx'
 import { ReviewStep } from './review-step.tsx'
 import type { Sending, SendProblem } from './send-button.tsx'
@@ -83,6 +85,7 @@ function Fill({ slug, version, form }: PublishedForm) {
         <div className={`form-intro${step > 1 ? ' form-intro--later' : ''}`}>
           <h1>{form.title}</h1>
           {form.description && <p className="form-intro__about">{form.description}</p>}
+          <FormCard form={form} />
         </div>
         <div className="progress">
           {hasReview(form) ? (
@@ -179,7 +182,7 @@ function Saved({ at }: { at: Date | undefined }) {
       <Icon name={at ? 'saved' : 'alert'} />
       <span>
         {at ? text.saved : text.notSaved}
-        <span className="saved__detail"> {at ? text.savedDetail(whenSaved(at)) : text.notSavedDetail}</span>
+        <span className="saved__detail"> {at ? text.savedDetail(atTime(at)) : text.notSavedDetail}</span>
       </span>
     </p>
   )
@@ -200,13 +203,4 @@ function useFocusOnChange(step: number) {
 function problemOf(status: number): SendProblem {
   if (status === 429) return 'too-many'
   return status < 500 ? 'refused' : 'failed'
-}
-
-/** Today, the hour is enough. */
-function whenSaved(date: Date): string {
-  const isToday = date.toDateString() === new Date().toDateString()
-  const time = date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' })
-  return isToday
-    ? `a las ${time}`
-    : `el ${date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })} a las ${time}`
 }

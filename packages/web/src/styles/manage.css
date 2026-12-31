@@ -80,6 +80,26 @@
   text-underline-offset: 0.2em;
 }
 
+/* Whether a form can be answered. The drawing is different in each one, and not only its colour. */
+.state {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  white-space: nowrap;
+}
+.state .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--text-soft);
+}
+.state--open .icon {
+  color: var(--ok);
+}
+.form-bar .state {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
 /* The same weight in all of them: to go from one to another moves nothing. */
 .tabs {
   display: flex;

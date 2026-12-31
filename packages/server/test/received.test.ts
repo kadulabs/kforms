@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
-import { publishForm } from '../src/forms.ts'
+import { publishForm } from '../src/editing.ts'
 import { keepPerson } from '../src/people.ts'
 import { submit } from '../src/submissions.ts'
 import { createDatabase } from './database.ts'
@@ -211,6 +211,7 @@ describe('who can see them', () => {
     expect((await get('')).json()).toEqual({
       slug: 'trip',
       title: trip.title,
+      state: 'open',
       submissions: 0,
       isOwn: true,
       owner: 'Inés Robledo',

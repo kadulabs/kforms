@@ -1,0 +1,136 @@
+import type { Question, QuestionTypeName } from '@kforms/core'
+import { longestText } from '@kforms/core'
+import type { ReactNode } from 'react'
+import { messages } from '../messages.ts'
+import { DateProperty, EitherProperty, NumberProperty, Pair } from './fields.tsx'
+import { OptionsProperty } from './options.tsx'
+
+const text = messages.edit.properties.question
+
+type Of<Type extends QuestionTypeName> = Extract<Question, { type: Type }>
+interface Props<Each> {
+  question: Each
+  /** `field` is where it was written, to undo at once what is written without a pause. */
+  onChange: (changes: { [Name in keyof Each]?: Each[Name] | undefined }, field?: string) => void
+}
+
+/** What each type of question adds to the properties that all of them have. The ones that are not here add nothing. */
+const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode } = {
+  text: ({ question: { multiline, minLength, maxLength }, onChange }) => (
+    <>
+      <EitherProperty
+        id="multiline"
+        label={text.answer}
+        names={[text.oneLine, text.severalLines]}
+        value={multiline ?? false}
+        onChange={(isLong) => onChange({ multiline: isLong || undefined })}
+      />
+      <Pair help={text.lengthHelp}>
+        <NumberProperty
+          id="min-length"
+          label={text.min}
+          value={minLength}
+          min={1}
+          max={longestText}
+          onChange={(value) => onChange({ minLength: value }, 'minLength')}
+        />
+        <NumberProperty
+          id="max-length"
+          label={text.max}
+          value={maxLength}
+          min={1}
+          max={longestText}
+          onChange={(value) => onChange({ maxLength: value }, 'maxLength')}
+        />
+      </Pair>
+    </>
+  ),
+  number: ({ question: { min, max, decimals }, onChange }) => (
+    <>
+      <Pair help={text.numberHelp}>
+        <NumberProperty
+          id="min"
+          label={text.min}
+          value={min}
+          hasDecimals
+          onChange={(value) => onChange({ min: value }, 'min')}
+        />
+        <NumberProperty
+          id="max"
+          label={text.max}
+          value={max}
+          hasDecimals
+          onChange={(value) => onChange({ max: value }, 'max')}
+        />
+      </Pair>
+      <NumberProperty
+        id="decimals"
+        label={text.decimals}
+        help={text.decimalsHelp}
+        value={decimals}
+        min={0}
+        max={6}
+        onChange={(value) => onChange({ decimals: value }, 'decimals')}
+      />
+    </>
+  ),
+  date: ({ question: { min, max }, onChange }) => (
+    <Pair help={text.dateHelp}>
+      <DateProperty
+        id="min"
+        label={text.from}
+        value={min}
+        onChange={(value) => onChange({ min: value }, 'min')}
+      />
+      <DateProperty
+        id="max"
+        label={text.to}
+        value={max}
+        onChange={(value) => onChange({ max: value }, 'max')}
+      />
+    </Pair>
+  ),
+  choice: ({ question: { options, dropdown }, onChange }) => (
+    <>
+      <OptionsProperty options={options} onChange={(next, field) => onChange({ options: next }, field)} />
+      <EitherProperty
+        id="dropdown"
+        label={text.show}
+        names={[text.atSight, text.dropdown]}
+        value={dropdown ?? false}
+        onChange={(isClosed) => onChange({ dropdown: isClosed || undefined })}
+      />
+    </>
+  ),
+  choices: ({ question: { options, minChoices, maxChoices }, onChange }) => (
+    <>
+      <OptionsProperty options={options} onChange={(next, field) => onChange({ options: next }, field)} />
+      <Pair help={text.choicesHelp}>
+        <NumberProperty
+          id="min-choices"
+          label={text.atLeast}
+          value={minChoices}
+          min={1}
+          onChange={(value) => onChange({ minChoices: value }, 'minChoices')}
+        />
+        <NumberProperty
+          id="max-choices"
+          label={text.atMost}
+          value={maxChoices}
+          min={1}
+          onChange={(value) => onChange({ maxChoices: value }, 'maxChoices')}
+        />
+      </Pair>
+    </>
+  ),
+}
+
+/** TypeScript cannot know that the one that is found is the one of this question. */
+export function OwnProperties(props: Props<Question>) {
+  const Own = own[props.question.type] as ((props: Props<Question>) => ReactNode) | undefined
+  return Own && <div className="props__own">{Own(props)}</div>
+}
+
+const limits = ['min', 'max', 'minLength', 'maxLength', 'minChoices', 'maxChoices']
+/** Then it can have its own message, for when somebody passes it. */
+export const hasLimits = (question: Question) => limits.some((name) => Object.hasOwn(question, name))

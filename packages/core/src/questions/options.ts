@@ -1,4 +1,5 @@
 import { type Static, Type } from 'typebox'
+import { newId } from './new-id.ts'
 import { cleanText, lengthOf } from './text.ts'
 import { Id, Label, type Mistake, type Reading } from './type.ts'
 
@@ -13,6 +14,8 @@ export const Option = Type.Object(
   { additionalProperties: false },
 )
 export type Option = Static<typeof Option>
+
+export const newOption = (label = ''): Option => ({ id: newId('o'), label })
 
 /** What is chosen: the option by its identifier, and the text if it asks for it. */
 export type Choice = { option: string; text?: string }

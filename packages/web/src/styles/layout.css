@@ -99,9 +99,12 @@
   container-type: inline-size;
 }
 
-/* The other case: as high as what it says. */
+/* The other cases: as high as what it says, and also no wider. */
+.block--short,
 .block--fit {
   flex: none;
+}
+.block--fit {
   inline-size: 100%;
   max-inline-size: 30rem;
 }
@@ -241,6 +244,14 @@
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.icon__fill {
+  fill: currentColor;
+  stroke: none;
+}
+.icon__over {
+  stroke: var(--surface);
 }
 
 .button {

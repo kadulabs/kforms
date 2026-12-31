@@ -55,7 +55,7 @@ export function Members() {
       </h2>
       <p className="page__text">{text.detail}</p>
       <NoticeLine notice={notice} />
-      <div className="block block--members">
+      <div className="block block--short">
         <ul aria-labelledby={headingId}>
           {members.map((member) => (
             <li key={member.id} className="member">

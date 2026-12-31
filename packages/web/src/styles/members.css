@@ -1,8 +1,5 @@
 /* Who can see the submissions of a form. */
 
-.block--members {
-  flex: none;
-}
 .page--narrow {
   max-inline-size: calc(44rem + var(--gutter) * 2);
   padding-block-start: 0.625rem;

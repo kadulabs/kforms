@@ -1,0 +1,140 @@
+import { type Block, findPart, type Question, questionsOf } from '@kforms/core'
+import { QuestionField } from '../fill/question.tsx'
+import { messages } from '../messages.ts'
+import { Icon } from '../pages/parts.tsx'
+import { AddMenu, QuestionTypes } from './add-menu.tsx'
+import { useEditor } from './context.ts'
+import { pageOf } from './history.ts'
+import { ItemBar } from './item-bar.tsx'
+import { nameOf, nameOfPage, untitled } from './names.ts'
+import { ids } from './use-editing.ts'
+
+const text = messages.edit
+
+/** In the middle: a page, as who answers will see it. What is pressed is selected. */
+export function Canvas() {
+  const { state, addBlock } = useEditor()
+  const page = pageOf(state)
+  const isBlank = questionsOf(state.form.pages).length === 0
+  return (
+    <section
+      className="editor__form"
+      id={ids.form}
+      aria-label={`${text.page}: ${nameOfPage(page)}`}
+      tabIndex={-1}
+    >
+      <div className="pickable pickable--page">
+        <div className="page__head">
+          <h2 className={untitled(page.title)}>{nameOfPage(page)}</h2>
+          <p className="page__note">
+            {messages.fill.requiredNoteStart} <span className="question__required">*</span>{' '}
+            {messages.fill.requiredNote}
+          </p>
+        </div>
+        {page.description && <p className="page__description">{page.description}</p>}
+        <Pick id={page.id} name={`${text.page}: ${nameOfPage(page)}`} />
+      </div>
+      {page.blocks.map((block) => (
+        <BlockPart key={block.id} block={block} isBlank={isBlank} />
+      ))}
+      <button type="button" className="add-block" onClick={() => addBlock(page)}>
+        <Icon name="plus" />
+        {text.addBlock}
+      </button>
+    </section>
+  )
+}
+
+/** The pieces are the real ones, and cannot be used here: a button over each one selects it. */
+function Pick({ id, name }: { id: string; name: string }) {
+  const { state, select } = useEditor()
+  return (
+    <button
+      type="button"
+      className="pick"
+      id={ids.pick(id)}
+      aria-label={name}
+      aria-current={state.selected === id ? 'true' : undefined}
+      onClick={() => select(id)}
+    />
+  )
+}
+
+function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
+  const { addQuestion } = useEditor()
+  const { id, title, description, questions } = block
+  const name = nameOf({ kind: 'block', part: block })
+  const last = questions.length - 1
+  return (
+    <section className="block" aria-labelledby={`title-${id}`}>
+      <div className="pickable">
+        <h3 className={`block__title ${untitled(title)}`} id={`title-${id}`}>
+          {name}
+        </h3>
+        {description && <p className="block__description">{description}</p>}
+        <Pick id={id} name={`${text.block}: ${name}`} />
+      </div>
+      {questions.length > 0 && (
+        <div className="questions">
+          {questions.map((question, index) => (
+            <QuestionPart key={question.id} question={question} isLast={index === last} />
+          ))}
+        </div>
+      )}
+      {isBlank ? (
+        <div className="first">
+          <p className="message__title">{text.first.title}</p>
+          <p className="message__text">{text.first.detail}</p>
+          <QuestionTypes onChoose={(type) => addQuestion(type, { inside: id })} />
+        </div>
+      ) : (
+        <AddMenu
+          className="add-last"
+          where={text.addQuestionTo(name)}
+          onChoose={(type) => addQuestion(type, { inside: id })}
+        />
+      )}
+    </section>
+  )
+}
+
+function QuestionPart({ question, isLast }: { question: Question; isLast: boolean }) {
+  const { state, addQuestion } = useEditor()
+  const { id, type } = question
+  const isSelected = state.selected === id
+  const name = nameOf({ kind: 'question', part: question })
+  const classes = ['slot', isSelected && 'slot--chosen', untitled(question.label) && 'slot--untitled']
+  return (
+    <div className={classes.filter(Boolean).join(' ')}>
+      <QuestionField
+        question={withNames(question)}
+        value={undefined}
+        problem={undefined}
+        isSample
+        onChange={() => undefined}
+        onLeave={() => undefined}
+      />
+      <Pick id={id} name={`${name}. ${text.types[type].name}`} />
+      {isSelected && <ItemBar found={findPart(state.form, id)!} />}
+      {!isLast && (
+        <AddMenu
+          className="insert"
+          where={text.addQuestionAfter(name)}
+          onChoose={(next) => addQuestion(next, { after: id })}
+        />
+      )}
+    </div>
+  )
+}
+
+/** What has no text yet says it, to have something to look at. */
+const withNames = (question: Question): Question => ({
+  ...question,
+  label: question.label.trim() || text.untitled.question,
+  ...('options' in question && {
+    options: question.options.map((option) => ({
+      ...option,
+      label: option.label.trim() || text.untitled.option,
+    })),
+  }),
+})

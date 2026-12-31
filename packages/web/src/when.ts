@@ -30,3 +30,11 @@ export const tableDate = (date: Date) =>
 /** `31 de diciembre de 2026 a las 10:48`. */
 export const longDate = (date: Date) =>
   date.toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })
+
+/** To say it inside a sentence. Today, the hour is enough. */
+export function atTime(date: Date): string {
+  const isToday = date.toDateString() === new Date().toDateString()
+  const hour = date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' })
+  const time = `${date.getHours() === 1 ? 'a la' : 'a las'} ${hour}`
+  return isToday ? time : `el ${date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })} ${time}`
+}
