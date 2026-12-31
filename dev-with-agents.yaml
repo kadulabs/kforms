@@ -22,10 +22,20 @@ practices:
     check: private-list
   documentation-by-reader:
     versions: site
+  compose-with-a-script:
+    script: bash
+  configuration:
+    place: env-file
+  safe-containers:
+    listening: loopback
+  development-and-release:
+    files: two
+  trial-and-production:
+    deployments: one-with-options
+  backup-and-way-back:
+    copies: local
 
-# Llegan con el primer código: compose-with-a-script, configuration, safe-containers, development-and-release,
-# trial-and-production, releases y backup-and-way-back. Y después de la primera versión: dependency-lanes y
-# upgrade-without-interruptions.
+# Llega con la primera versión: releases. Y después: dependency-lanes y upgrade-without-interruptions.
 
 not-used:
   little-own-code: Los formularios son el producto, así que hay que escribir la mayor parte. A cambio, la lista de bibliotecas está cerrada.
