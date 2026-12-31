@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { checkAnswers, type Form } from '@kforms/core'
+import { checkAnswers, type Form, questionsOf } from '@kforms/core'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { clearDraft, readDraft, saveDraft } from '../src/fill/draft.ts'
 import { stepOf, wayOf } from '../src/fill/steps.ts'
@@ -32,9 +32,29 @@ describe('from what is written to an answer', () => {
     ['', ''],
     ['25 o 30', '25 o 30'],
     ['1e3', '1e3'],
-    ['1.234,5', '1.234,5'],
+    // The thousands, with a dot or with a space.
+    ['1.000', 1000],
+    ['-12.500', -12_500],
+    ['1 500', 1500],
+    ['1\u00a0234\u00a0567', 1_234_567],
+    ['1.234,5', 1234.5],
+    ['0.125', 0.125],
+    ['1,250', 1.25],
+    // Nobody knows what they are.
+    ['1.23.456', '1.23.456'],
+    ['1.234 567', '1.234 567'],
+    ['1,234.5', '1,234.5'],
   ])('a number written as %j is %j', (written, value) => {
     expect(people(written)).toBe(value)
+  })
+
+  test('where three decimals are accepted, a dot can be for them', () => {
+    const weighed = structuredClone(form)
+    for (const question of questionsOf(weighed.pages)) if (question.type === 'number') question.decimals = 3
+    const weight = (written: string) => toValues(weighed, { people: written }).people
+    expect(weight('1.125')).toBe(1.125)
+    expect(weight('1.125,5')).toBe(1125.5)
+    expect(weight('1.250.000')).toBe(1_250_000)
   })
 
   test('the rest is as it is, and what is not of the form is left out', () => {

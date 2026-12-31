@@ -16,6 +16,7 @@ export function toValues(form: Form, written: Written): Record<string, unknown> 
 function toValue(question: Question, value: unknown): unknown {
   if (question.type === 'matrix') return chosenIn(question, value)
   if (question.type === 'ranking') return orderIn(question, value)
+  if (question.type === 'number') return toNumber(value, question.decimals)
   return kindOf(question) === 'number' ? toNumber(value) : value
 }
 
@@ -55,8 +56,16 @@ export const fromValues = (values: Record<string, unknown>): Written =>
     ]),
   )
 
-/** With a comma or a dot, but not with both: it would not be known which one is of the decimals. */
-function toNumber(value: unknown): unknown {
-  const text = typeof value === 'string' ? value.trim() : value
-  return typeof text === 'string' && /^-?\d+([.,]\d+)?$/.test(text) ? Number(text.replace(',', '.')) : text
+/** `1.500`, `1 500` or `1.234.567,8`. */
+const withThousands = /^(-?[1-9]\d{0,2}(?:([.\s])\d{3}(?:\2\d{3})*))(?:,(\d+))?$/
+
+/** The decimals go after a comma or a dot. What is neither of these things stays as it is, to say that it is not a number. */
+function toNumber(value: unknown, decimals = 0): unknown {
+  if (typeof value !== 'string') return value
+  const text = value.trim()
+  // Where three decimals are accepted, somebody can write `1.125` and mean it.
+  const canBeDecimals = decimals > 2 && /^-?\d+\.\d{3}$/.test(text)
+  const [, whole, , part = '0'] = (canBeDecimals ? null : withThousands.exec(text)) ?? []
+  if (whole) return Number(`${whole.replaceAll(/[.\s]/g, '')}.${part}`)
+  return /^-?\d+([.,]\d+)?$/.test(text) ? Number(text.replace(',', '.')) : text
 }

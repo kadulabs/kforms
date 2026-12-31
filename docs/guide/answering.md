@@ -10,6 +10,8 @@ estabas. En otro ordenador o en el móvil empezarías de nuevo.
 Al enviarlo lees un número y la fecha. Apunta el número, o pulsa **Imprimir** para guardarlo en papel o en PDF con todo lo que has respondido: te hará falta si
 preguntas por tu respuesta.
 
+**Los números** se pueden escribir con el punto de los miles o sin él: 1.500 y 1500 son lo mismo. Los decimales van detrás de una coma.
+
 ## Ver un vídeo
 
 Algunas preguntas llevan un vídeo, que está en otra web: junto al botón para verlo dice en cuál. Hasta que lo pulsas no te conectas con ella. Si no puedes oírlo y quien lo puso ha escrito lo que se
