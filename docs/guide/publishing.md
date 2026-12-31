@@ -9,6 +9,8 @@ se dice, y al enviar te da un número de ejemplo. **Nada de lo que escribas ahí
 
 Con **Ordenador** y **Móvil** ves cómo queda en cada uno. Mucha gente responde desde el móvil.
 
+![La vista previa de un formulario, como se ve en un móvil](../images/preview.png)
+
 ## Publicarlo
 
 1. Pulsa **Publicar**, arriba a la derecha en el editor y en la vista previa.
@@ -27,6 +29,8 @@ Puedes seguir editándolo cuando quieras. **Lo que cambias no se ve hasta que vu
 
 Al publicar otra vez, la página dice qué cambia: qué preguntas son nuevas, cuáles dicen otra cosa y cuáles se quitan. Las respuestas que ya
 tienes se quedan como están, y nadie tiene que volver a responder.
+
+![La página Publicar: dice qué pregunta ha cambiado y qué pasa con las once respuestas que ya hay](../images/publish.png)
 
 | Si | En las respuestas que ya tienes |
 |---|---|

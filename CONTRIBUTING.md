@@ -37,6 +37,13 @@ scripts/check.sh         # las comprobaciones de la integración continua que no
 scripts/docs.sh          # el sitio de la documentación, en http://127.0.0.1:8000
 ```
 
+Las capturas de la documentación las hace la propia aplicación, con personas inventadas. Si cambia lo que se ve en alguna, vuelve a
+hacerlas y míralas antes de guardarlas:
+
+```bash
+pnpm build && node scripts/screenshots.ts
+```
+
 ## El idioma
 
 Todo lo que se lee está en castellano: la documentación, las incidencias, los cambios, las especificaciones y lo que dice la

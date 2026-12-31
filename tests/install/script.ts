@@ -64,12 +64,5 @@ export function expectRefused(result: Result, ...words: string[]) {
 
 /** The two images, as a release would publish them. */
 export function buildImages(version: string) {
-  for (const [image, file] of [
-    ['kforms', 'Dockerfile'],
-    ['kforms-keycloak', 'deploy/keycloak/Dockerfile'],
-  ] as const) {
-    const tag = `ghcr.io/kadulabs/${image}:${version}`
-    const args = ['build', '--quiet', '--build-arg', `RELEASE=${version}`, '--file', file, '--tag', tag, '.']
-    expectOk(spawnSync('docker', args, { encoding: 'utf8' }))
-  }
+  expectOk(spawnSync('scripts/images.sh', [version], { encoding: 'utf8' }))
 }

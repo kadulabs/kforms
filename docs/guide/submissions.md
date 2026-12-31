@@ -3,6 +3,8 @@
 En **Mis formularios**, pulsa **Ver respuestas**. Hay una fila por cada respuesta, con las más recientes primero, y una columna por cada
 pregunta.
 
+![Las respuestas de un formulario, en una tabla, con el buscador y el botón Descargar encima](../images/submissions.png)
+
 ## Buscar una respuesta
 
 Escribe en **Buscar en las respuestas**. Se busca en todo lo que se ha respondido y también en el número que recibió la persona al enviarla.
@@ -20,6 +22,8 @@ final. En el móvil, elige el orden en la lista que hay debajo del buscador.
 
 Pulsa su número, o cualquier parte de la fila. Con **Anterior** y **Siguiente** pasas a las que tiene al lado, en el mismo orden y sin salir
 de la búsqueda. **Imprimir** la prepara para el papel, o para guardarla en PDF.
+
+![Una respuesta entera: su número, su fecha y lo que se respondió a cada pregunta](../images/submission.png)
 
 ## Descargarlas
 
@@ -49,6 +53,8 @@ quitado: no se pierde nada de lo respondido.
 
 Al principio, las respuestas sólo las ve quien creó el formulario. Si es tuyo, tienes al lado de **Respuestas** la página **Personas**, donde
 está quién puede verlas:
+
+![La página Personas, con quien creó el formulario y alguien que aún no ha entrado](../images/members.png)
 
 - **Para añadir a alguien,** escribe el correo con el que entra en Kadu Forms y pulsa **Añadir**. No le llega ningún aviso: díselo tú.
 - **Si pone «Aún no ha entrado»,** nadie ha entrado todavía con ese correo. Podrá verlas en cuanto lo haga. Si te dice que ya ha entrado,

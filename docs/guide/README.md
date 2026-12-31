@@ -19,6 +19,8 @@ Dentro de doce horas tendrás que volver a entrar. Si el ordenador no es tuyo, p
 Aquí están los formularios que son tuyos y los que otras personas han compartido contigo. Los que han cambiado o han recibido una respuesta
 hace menos van primero.
 
+![La página Mis formularios: una tabla con el título, la dirección, el estado y cuántas respuestas tiene cada uno](../images/my-forms.png)
+
 | Qué quieres hacer | Qué pulsar |
 |---|---|
 | Leer lo que ha llegado | **Ver respuestas**, o cualquier parte de la fila |

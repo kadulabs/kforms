@@ -248,6 +248,17 @@ describe('installed', () => {
     expect(inDatabase('select 1')).toBe('1')
   })
 
+  test('it starts although Docker has not noticed yet all that has failed', async () => {
+    expectOk(run('docker', ['compose', 'stop', 'server']))
+    const entry = run('docker', ['compose', 'ps', '--quiet', 'entry-http']).stdout.trim()
+    const failed = () =>
+      Number(run('docker', ['inspect', '--format', '{{.State.Health.FailingStreak}}', entry]).stdout)
+    await expect.poll(failed, { timeout: 60_000, interval: 500 }).toBe(2)
+    // It asks every five seconds: the third time, when it says that it fails, would be while it starts.
+    await new Promise((resolve) => setTimeout(resolve, 3500))
+    expectOk(kforms(['start']))
+  })
+
   test('with a doubt nothing is deleted, and with a yes nothing is left', async () => {
     expectRefused(kforms(['uninstall', '--data'], 'no\n'), 'No se ha borrado nada')
     expect(await institution()).toBe("Universitat d'Exemple")
