@@ -1,7 +1,7 @@
 # Usar Kadu Forms
 
-Para quien prepara formularios en la universidad o se ocupa de sus respuestas. Para rellenar uno no hace falta ninguna guía: basta con
-abrir su dirección y, si lo pide, entrar con la cuenta.
+Para quien prepara formularios en la universidad o se ocupa de sus respuestas. Si sólo tienes que rellenar uno, o quieres volver a leer lo que
+enviaste, ve a [responder un formulario](answering.md).
 
 ## Entrar
 

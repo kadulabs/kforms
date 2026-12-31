@@ -54,6 +54,7 @@ export interface Copy {
 export function copyOf(
   { name, number, submittedAt, message, form, answers }: Copy,
   institution: string,
+  publicUrl: string,
   timeZone: string,
 ) {
   const when = submittedAt.toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone })
@@ -72,6 +73,7 @@ export function copyOf(
       `Hemos recibido tu respuesta a «${form.title}».`,
       ...(message ? [message] : []),
       `Número: ${number}\nFecha y hora: ${when}${form.contact?.trim() ? `\nContacto: ${form.contact.trim()}` : ''}`,
+      `Para volver a leerla, entra en:\n${publicUrl}/sent/${number}`,
       'Esto es lo que has respondido:',
       ...form.pages.flatMap((page) => [
         ...(page.title.trim() ? [`— ${page.title.trim()} —`] : []),

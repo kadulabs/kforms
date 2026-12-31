@@ -221,6 +221,28 @@ async function ofSent(page: Page) {
   await take(page, 'sent', 360)
 }
 
+/** Some of what has already arrived, as if Marcos had sent it. */
+async function ofOwnSubmissions(page: Page) {
+  await send('carrera-popular', {
+    name: 'Marcos Vidal',
+    birth: '2003-05-14',
+    email: 'marcos@example.org',
+    distance: { option: 'five' },
+    shirt: { option: 'm' },
+  })
+  await openAs(page, 'marcos', '/sent')
+  await page.getByText('Todavía no has enviado nada').waitFor()
+  await database.query(
+    `update submissions set person_id = users.id, submitted_at = now() - place * interval '2 days 3 hours 41 minutes'
+    from users, (select id as which, row_number() over (partition by form_id order by id) as nth,
+      row_number() over (order by form_id, id) as place from submissions) places
+    where submissions.id = which and nth <= 2 and email = 'marcos@example.org'`,
+  )
+  await page.reload()
+  await page.getByText('Inscripción en la carrera popular').waitFor()
+  await take(page, 'own-submissions', 344)
+}
+
 async function ofWhoAnswers(page: Page, name: string, height: number) {
   await page.goto('/material-audiovisual')
   await page.getByLabel('Nombre y apellidos').fill('Lucía Marín')
@@ -275,6 +297,7 @@ try {
   await ofWhoAnswers(await open(1180), 'fill', 412)
   await ofWhoAnswers(await open(360, true), 'fill-phone', 672)
   await ofWhoManages(await open(1180))
+  await ofOwnSubmissions(await open(1180))
   await ofAnotherUniversity(await open(1180))
 } finally {
   await browser.close()

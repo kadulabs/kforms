@@ -6,7 +6,7 @@ import { Footer, Icon, Identity, useInstitution } from './parts.tsx'
 export function Home() {
   const institution = useInstitution()
   const { forms } = useLoaderData<FormList>()
-  const { name, intro, manage, goToManage, empty } = messages.home
+  const { name, intro, own, goToOwn, manage, goToManage, empty } = messages.home
   return (
     <div className="layout">
       <title>{`${name} · ${institution}`}</title>
@@ -15,6 +15,9 @@ export function Home() {
           <Identity />
         </h1>
         <p className="intro">{intro}</p>
+        <p className="intro">
+          {own} <Link to="/sent">{goToOwn}</Link>.
+        </p>
         <p className="intro">
           {manage} <Link to="/manage">{goToManage}</Link>.
         </p>

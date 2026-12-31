@@ -1,0 +1,40 @@
+# Responder un formulario
+
+Para quien recibe la dirección de un formulario. Quien lo creó decide si hace falta una cuenta, y lo pone la propia página antes de empezar.
+
+## Rellenarlo
+
+Abre la dirección, responde y pulsa **Enviar**. Lo que escribes se guarda en ese navegador hasta que lo envías: si cierras la página, al volver sigues donde
+estabas. En otro ordenador o en el móvil empezarías de nuevo.
+
+Al enviarlo lees un número y la fecha. Apunta el número, o pulsa **Imprimir** para guardarlo en papel o en PDF con todo lo que has respondido: te hará falta si
+preguntas por tu respuesta.
+
+## Volver a leer lo que enviaste
+
+Si respondiste con tu cuenta, lo tienes en **Mis envíos**. Se llega desde la página de inicio, o desde el correo con la copia si el formulario la envía.
+
+![La página Mis envíos: una tabla con el formulario, el número y la fecha de cada envío](../images/own-submissions.png)
+
+Pulsa **Ver**, o cualquier parte de la fila, para leer tus respuestas o imprimirlas. Siguen ahí aunque el formulario se haya cerrado o tenga ahora otras preguntas:
+lees las que respondiste tú.
+
+Sólo ves los tuyos, y nadie más los ve desde ahí. A quien creó el formulario le llegan tus respuestas en su propia página.
+
+| Si no encuentras un envío | Por qué |
+|---|---|
+| Lo enviaste sin entrar con tu cuenta | No se sabe que es tuyo. Usa el número que te dio la página |
+| Las respuestas eran anónimas | No se guarda cuál es la tuya. Tampoco lo puede saber quien creó el formulario |
+| Lo enviaste con otra cuenta | Pulsa **Salir** y entra con esa |
+
+Si el ordenador no es tuyo, pulsa **Salir** al terminar.
+
+## Si no puedes responder
+
+| Qué pone | Qué hacer |
+|---|---|
+| Entra con tu cuenta para responder | Pulsa **Entrar**. Después vuelves al formulario |
+| Todavía no se puede responder | Vuelve en la fecha que pone |
+| Ya no recibe respuestas | El plazo ha terminado. Si crees que es un error, escribe al contacto que aparece en la página |
+| No estás entre quienes pueden responder | Si tienes otra cuenta, pulsa **Entrar con otra cuenta** |
+| Ya has respondido | Sólo se admite una respuesta por persona. Con **Ver mi respuesta** lees la que enviaste, si no era anónima |

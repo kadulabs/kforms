@@ -67,6 +67,7 @@ describe('to sign in', () => {
     expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: 'Lax', path: '/', maxAge: 43200 })
     expect((await askWith(cookie.value)).json()).toEqual({
       person: { name: 'Inés Robledo', email: 'ines@example.org', mayCreateForms: true },
+      managesForms: true,
     })
   })
 

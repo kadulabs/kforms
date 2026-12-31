@@ -37,7 +37,7 @@ function Sent({ form, address, isTrial }: Props) {
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   if (!receipt) return <Navigate to={address} replace />
 
-  const { number, submittedAt, message, offersAnother, copyTo } = receipt
+  const { number, submittedAt, message, offersAnother, isNamed, copyTo } = receipt
   return (
     <FormFrame
       form={form}
@@ -79,7 +79,18 @@ function Sent({ form, address, isTrial }: Props) {
           )}
         </dl>
         <p className="receipt__note">
-          {sent ? text.noteWithAnswers : text.note} {copyTo && text.copy(copyTo)}
+          {isNamed ? (
+            <>
+              {text.own.start}{' '}
+              {isTrial ? messages.own.title : <Link to={`/sent/${number}`}>{messages.own.title}</Link>},{' '}
+              {text.own.end}
+            </>
+          ) : sent ? (
+            text.noteWithAnswers
+          ) : (
+            text.note
+          )}{' '}
+          {copyTo && text.copy(copyTo)}
         </p>
         <div className="receipt__actions">
           <button type="button" className="button button--primary" onClick={() => print()}>

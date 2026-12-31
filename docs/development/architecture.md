@@ -203,6 +203,9 @@ Si ya estaba, la respuesta no se guarda. Dos envíos a la vez esperan ahí, y s�
 así, el servidor lo rechaza con un 409, y ella decide. Lo que no se puede evitar es que quien tenga acceso a la base de datos compare en qué orden se han
 escrito las dos tablas: está dicho en [la guía](../guide/settings.md#respuestas-anónimas).
 
+**Mis envíos (RF-POR-02, RF-POR-08).** Son las filas de `submissions` que tienen el identificador de la persona. Cada consulta lo lleva, y no hay ninguna que
+busque sólo por el número: el de otra persona y uno que no existe dan el mismo 404. Lo anónimo no tiene identificador, así que no puede salir.
+
 **Abusos (RF-CUM-26).** Hay un límite de envíos desde cada red y otro a cada formulario, que se cuentan en memoria. Son altos, porque un
 campus entero puede salir a Internet con una sola dirección. Sin servicios de terceros, y sin guardar desde dónde se envía. Por qué no hay un
 campo oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs/kforms/tree/main/openspec/changes/archive/2026-12-31-send-a-form).

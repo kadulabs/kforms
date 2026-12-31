@@ -161,6 +161,19 @@
   .app-bar .tabs:has([aria-current]) {
     display: none;
   }
+  /* But not when it is also the way to the other one. */
+  .app-bar .tabs:has([aria-current] + a),
+  .app-bar .tabs:has(a + [aria-current]) {
+    display: flex;
+  }
+  /* A page with its own way back has enough with it. */
+  .app-bar:has(+ .page > .back) .tabs {
+    display: none;
+  }
+  /* Inside a form, only the way back. */
+  .app-bar:has(+ .form-bar) .tabs a + a {
+    display: none;
+  }
   .form-bar {
     flex-wrap: wrap;
     align-items: center;

@@ -48,6 +48,12 @@ export const RefusedForm = Type.Object({
   ),
   ...Term.properties,
   message: Type.Optional(Type.String({ description: 'Of a closed one, what its owner says' })),
+  own: Type.Optional(
+    Type.Object(
+      { number: Type.String(), submittedAt: Type.String({ format: 'date-time' }) },
+      { description: 'For who has already answered, what it sent. Not if it was anonymous' },
+    ),
+  ),
   account: Type.Optional(
     Type.String({ description: 'For who is not in its list: the address that it has signed in with' }),
   ),

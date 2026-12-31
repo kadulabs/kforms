@@ -11,6 +11,7 @@ import { editingRoutes } from './editing.ts'
 import { formRoutes, type SubmissionLimits } from './forms.ts'
 import { installationRoutes } from './installation.ts'
 import { manageRoutes } from './manage.ts'
+import { ownRoutes } from './own.ts'
 import { sessionRoutes } from './session.ts'
 
 export interface AppOptions {
@@ -125,6 +126,7 @@ export function buildApp({
   app.register(installationRoutes, { database, institution, color })
   app.register(formRoutes, { database, limits, sendsEmail })
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
+  app.register(ownRoutes, { database })
   app.register(manageRoutes, { database, sendsEmail })
   app.register(editingRoutes, { database })
 

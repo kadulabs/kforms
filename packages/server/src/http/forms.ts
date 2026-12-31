@@ -8,6 +8,7 @@ import { findForm, type FormVersion, listForms } from '../forms.ts'
 import { termOf } from './term.ts'
 import { type Limit, networkOf } from '../limits.ts'
 import type { Person } from '../sessions.ts'
+import { lastOwn } from '../own-submissions.ts'
 import { hasAnswered, submit } from '../submissions.ts'
 
 export interface SubmissionLimits {
@@ -72,11 +73,14 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
       if (!found) return reply.code(404).send({ error: 'not_found' })
       const { slug, version, form, needsAccount, isAnonymous, isOnce, closedMessage: message } = found
       const reason = await whyNot(found, signedIn)
+      const own =
+        reason === 'already_answered' ? await lastOwn(database, signedIn!.id, found.formId) : undefined
       if (reason)
         return reply.send({
           slug,
           reason,
           ...(reason === 'not_signed_in' && { isAnonymous }),
+          ...(own && { own: { ...own, submittedAt: own.submittedAt.toISOString() } }),
           ...(reason === 'not_allowed' && { account: signedIn!.email }),
           ...(reason === 'not_open_yet' && termOf(found)),
           ...(reason === 'closed' && message !== null && { message }),
