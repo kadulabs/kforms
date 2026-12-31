@@ -333,6 +333,18 @@
   border-color: transparent;
 }
 
+/* In the line of the title, at the other side. */
+.block__order {
+  position: absolute;
+  inset-block-start: 0.25rem;
+  inset-inline-end: var(--pad);
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
 /* Around each question, that is the real one without changes. It is as wide as the question says and shares its four lines. */
 .slot {
   display: grid;

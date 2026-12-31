@@ -1,11 +1,11 @@
-import type { ChangeableForm, Receipt, Respondent, TimedForm } from '@kforms/api'
-import { type Answers, checkAnswers, type Form } from '@kforms/core'
+import type { ChangeableForm, Receipt, Respondent, RunningAttempt, TimedForm } from '@kforms/api'
+import { type Answers, checkAnswers, type Form, isShuffled } from '@kforms/core'
 import { type Refusal, sendChange, sendSubmission } from '../api.ts'
 import type { Attempt } from './attempt.ts'
 import { type Clock, startClock } from './clock.ts'
 import { clearDraft, type Draft, placeOf, readDraft, saveDraft } from './draft.ts'
 import { keepJustSent } from './just-sent.ts'
-import { forgetAttempt } from './kept-attempt.ts'
+import { attempts, seeds } from './kept.ts'
 import { toWritten, type Written } from './written.ts'
 
 /** A form that is only tried. */
@@ -37,6 +37,8 @@ export interface Filling {
   /** The one of its first page. */
   address: string
   isTrial: boolean
+  /** What the order of the questions comes from, for this person. */
+  seed: string
   /** What was sent, if this is to change it. */
   change?: Pick<ChangeableForm, 'number' | 'submittedAt' | 'isNewVersion'>
   read: () => Draft
@@ -67,20 +69,33 @@ export function arrived(
 
 export function forReal(slug: string, form: Form, respondent?: Respondent): Filling {
   const address = `/${slug}`
+  const place = placeOf(slug, respondent?.id)
   return {
     address,
     isTrial: false,
-    ...keptIn(placeOf(slug, respondent?.id)),
+    seed: isShuffled(form) ? seedIn(place) : '',
+    ...keptIn(place),
     send: async (finished) => {
       const told = respondent && { isAnonymous: respondent.isAnonymous }
       const receipt = await sendSubmission(slug, { ...finished, ...told })
-      return 'status' in receipt ? receipt : arrived(address, form, finished.answers, receipt)
+      if ('status' in receipt) return receipt
+      seeds.forget(place)
+      return arrived(address, form, finished.answers, receipt)
     },
   }
 }
 
+/** The same one until it is sent. */
+function seedIn(place: string): string {
+  const seed = seeds.find(place) ?? crypto.randomUUID()
+  seeds.keep(place, seed)
+  return seed
+}
+
 /** With a time limit. What is written is in the server, and not here. */
-export const inAttempt = (slug: string, place: string, form: Form, attempt: Attempt): Filling => ({
+export const inAttempt = ({ slug, form, id }: RunningAttempt, place: string, attempt: Attempt): Filling => ({
+  // In another browser, the same one.
+  seed: id,
   address: `/${slug}`,
   isTrial: false,
   clock: attempt,
@@ -96,7 +111,7 @@ export const inAttempt = (slug: string, place: string, form: Form, attempt: Atte
   send: async ({ answers }) => {
     const result = await attempt.finish(answers)
     if ('status' in result) return result
-    forgetAttempt(place)
+    attempts.forget(place)
     return arrived(`/${slug}`, form, result.answers, result.receipt)
   },
 })
@@ -111,6 +126,7 @@ export function asTrial(slug: string, { form, finish, timed }: Trial): Filling {
     ...(clock && { clock }),
     address,
     isTrial: true,
+    seed: crypto.randomUUID(),
     read: () => ({ written: {}, isUntouched: true }),
     save: (written, key) => ({ written, key }),
     clear: () => undefined,
@@ -135,6 +151,7 @@ export function toChange({ number, submittedAt, isNewVersion, form, answers }: C
     ...kept,
     address: `${ownAddress}/change`,
     isTrial: false,
+    seed: number,
     change: { number, submittedAt, isNewVersion },
     read: () => {
       const draft = kept.read()

@@ -20,7 +20,7 @@ import {
 import { moveDraft, placeOf } from './fill/draft.ts'
 import type { Trial } from './fill/filling.ts'
 import { ChangePage, FormPage, type Opened, TrialPage } from './fill/form-page.tsx'
-import { findAttempt, forgetAttempt, keepAttempt } from './fill/kept-attempt.ts'
+import { attempts } from './fill/kept.ts'
 import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
 import type * as ManagePages from './manage/pages.ts'
 import type * as OwnPages from './own/pages.ts'
@@ -45,12 +45,12 @@ async function openForm(slug: string, signal: AbortSignal): Promise<Opened> {
 async function openToAnswer(slug: string, signal: AbortSignal): Promise<Opened> {
   const opened = await openForm(slug, signal)
   const { form, place } = opened
-  const kept = findAttempt(place)
+  const kept = attempts.find(place)
   const id = 'minutes' in form ? (form.attempt ?? kept) : kept
   if (!id) return opened
   const attempt = await getAttempt(id, signal)
-  if (attempt) keepAttempt(place, id)
-  else forgetAttempt(place)
+  if (attempt) attempts.keep(place, id)
+  else attempts.forget(place)
   return { ...opened, attempt }
 }
 

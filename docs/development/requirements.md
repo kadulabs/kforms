@@ -57,6 +57,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CUM-10 | Rellenar por pasos, con el progreso a la vista, y volver atrás sin perder nada | Imprescindible |
 | RF-CUM-11 | Lo respondido se guarda en el navegador, para seguir más tarde | Imprescindible |
 | RF-CUM-12 | Cada error aparece junto a su pregunta al salir de ella. Al avanzar, un resumen lleva a cada uno | Imprescindible |
+| RF-CUM-14 | Preguntas en orden aleatorio: las de los bloques que se digan, menos las que se fijen | Imprescindible |
 | RF-CUM-16 | Revisión final de todas las respuestas, con la forma de cambiar cada parte | Imprescindible |
 | RF-CUM-17 | Al enviar, un número, con la fecha y la hora del servidor | Imprescindible |
 | RF-CUM-18 | Repetir un envío por un fallo de conexión no crea otra respuesta | Imprescindible |

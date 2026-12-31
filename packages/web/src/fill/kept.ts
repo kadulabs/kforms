@@ -1,0 +1,46 @@
+// What this browser keeps of what is being answered, besides the draft and in the same places.
+
+/** The browser may not let us keep anything, as in some private windows. Then it is only until the page is closed. */
+function keptAs(name: string) {
+  const here = new Map<string, string>()
+  const keyOf = (place: string) => `kforms.${name}.${place}`
+  const find = (place: string): string | undefined => {
+    try {
+      return localStorage.getItem(keyOf(place)) ?? here.get(place)
+    } catch {
+      return here.get(place)
+    }
+  }
+  const keep = (place: string, value: string): void => {
+    here.set(place, value)
+    try {
+      localStorage.setItem(keyOf(place), value)
+    } catch {
+      // It is only in the page.
+    }
+  }
+  const forget = (place: string): void => {
+    here.delete(place)
+    try {
+      localStorage.removeItem(keyOf(place))
+    } catch {
+      // Then there was nothing kept.
+    }
+  }
+  return {
+    find,
+    keep,
+    forget,
+    /** The form has another address now, or it asks for the account since then. */
+    move(from: string, to: string): void {
+      const value = find(from)
+      if (value && !find(to)) keep(to, value)
+      forget(from)
+    },
+  }
+}
+
+/** The attempts that have begun. Without a name, nobody else knows which one is of whom. */
+export const attempts = keptAs('attempt')
+/** What the order of the questions comes from, if it is not the same one for all. */
+export const seeds = keptAs('seed')

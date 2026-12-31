@@ -35,6 +35,8 @@ const formWith = <Question extends TSchema>(Question: Question) =>
                   id: Id,
                   title: Type.Optional(Label),
                   description: Type.Optional(LongText),
+                  /** Each person sees its questions in another order. */
+                  shuffle: Type.Optional(Type.Boolean()),
                   questions: Type.Array(Question),
                 },
                 strict,

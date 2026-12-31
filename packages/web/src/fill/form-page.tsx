@@ -7,8 +7,8 @@ import type {
   SentAttempt,
   TimedForm,
 } from '@kforms/api'
-import { type Form, type Page, questionsOf } from '@kforms/core'
-import { useEffect, useRef, useState } from 'react'
+import { type Form, type Page, questionsOf, shuffled } from '@kforms/core'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Link,
   Navigate,
@@ -29,7 +29,7 @@ import { clearDraft, readDraft } from './draft.ts'
 import { arrived, asTrial, type Filling, forReal, inAttempt, toChange, type Trial } from './filling.ts'
 import { FormCard } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
-import { forgetAttempt, keepAttempt } from './kept-attempt.ts'
+import { attempts } from './kept.ts'
 import { PageStep } from './page-step.tsx'
 import { RefusedPage } from './refused-page.tsx'
 import { ReviewStep } from './review-step.tsx'
@@ -90,7 +90,7 @@ function BeforeAttempt({ form, place, onBegin }: { form: TimedForm; place: strin
       await revalidate()
       return 'changed'
     }
-    keepAttempt(place, result.id)
+    attempts.keep(place, result.id)
     // It was being answered before there was a time limit.
     const { written, isUntouched } = readDraft(place)
     if (!isUntouched) {
@@ -112,8 +112,8 @@ interface AttemptPageProps {
 
 /** The same form, while its time runs. */
 function AttemptPage({ attempt, place, takesFocus }: AttemptPageProps) {
-  const { slug, form, version, respondent } = attempt
-  const [filling] = useState(() => inAttempt(slug, place, form, goOn(attempt)))
+  const { form, version, respondent } = attempt
+  const [filling] = useState(() => inAttempt(attempt, place, goOn(attempt)))
   return (
     <Fill
       form={form}
@@ -136,7 +136,7 @@ function SentMeanwhile({
 }) {
   const navigate = useNavigate()
   useEffect(() => {
-    forgetAttempt(place)
+    attempts.forget(place)
     const { to, state } = arrived(`/${slug}`, form, answers, receipt)
     void navigate(to, { replace: true, state })
   }, [slug, form, answers, receipt, place, navigate])
@@ -190,8 +190,10 @@ interface FillProps {
   takesFocus?: boolean
 }
 
-function Fill({ form, version, closesAt, respondent, filling, takesFocus = false }: FillProps) {
+function Fill({ form: definition, version, closesAt, respondent, filling, takesFocus = false }: FillProps) {
   const navigate = useNavigate()
+  const [seed] = useState(filling.seed)
+  const form = useMemo(() => shuffled(definition, seed), [definition, seed])
   const [draft, setDraft] = useState(filling.read)
   // It changes when all is erased, to start with new fields.
   const [round, setRound] = useState(0)
