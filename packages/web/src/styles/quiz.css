@@ -405,7 +405,7 @@
   white-space: nowrap;
 }
 .result__key,
-.answer .result__instead {
+:is(.answer, .batch__said) .result__instead {
   display: flex;
   gap: 0.3125rem;
   align-items: flex-start;

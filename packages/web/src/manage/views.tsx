@@ -4,12 +4,13 @@ import { useManagedForm } from './form-layout.tsx'
 
 const text = messages.results
 
-/** One by one, or what all of them say together. */
-export function Views({ current }: { current: 'table' | 'summary' }) {
-  const { slug } = useManagedForm()
+/** One by one, what all of them say together, or one question after another to correct them. */
+export function Views({ current }: { current: 'table' | 'summary' | 'correct' }) {
+  const { slug, isQuiz } = useManagedForm()
   const views = [
     { name: 'table', to: `/manage/${slug}` },
     { name: 'summary', to: `/manage/${slug}/results` },
+    ...(isQuiz ? [{ name: 'correct', to: `/manage/${slug}/correct` } as const] : []),
   ] as const
   return (
     <nav className="views" aria-label={text.views}>

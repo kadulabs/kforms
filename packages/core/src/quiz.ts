@@ -1,5 +1,5 @@
 import { type Form, questionsOf } from './form.ts'
-import { type Question, typeOf } from './questions/index.ts'
+import { type Answer, type Question, typeOf } from './questions/index.ts'
 import { mixed } from './shuffle.ts'
 import { wordsOf } from './words/index.ts'
 
@@ -29,6 +29,10 @@ export function correctorOf(question: Question): Corrector {
   if (!scoring || scoring.isByHand?.(question)) return 'person'
   return scoring.right(question).length > 0 ? 'itself' : 'missing'
 }
+
+/** The same for the answers that say the same thing, although they are not written in the same way. */
+export const gistOf = (question: Question, answer: Answer): string =>
+  typeOf(question).scoring?.gist?.(answer) ?? JSON.stringify(answer)
 
 /** Whether somebody can give the answer that is right, with the limits of the question. */
 export const canBeRight = (question: Question): boolean =>

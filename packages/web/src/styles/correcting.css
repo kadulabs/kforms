@@ -319,6 +319,225 @@
   }
 }
 
+/* ---------------------------------------------------------------- To correct one question of everybody */
+
+/* The questions on the left, with what is left of each one. In a phone they are a list that opens. */
+.batching {
+  display: grid;
+  gap: var(--gap);
+}
+.batching > * {
+  min-inline-size: 0;
+}
+.queue {
+  display: none;
+}
+.queue__pick {
+  display: grid;
+  gap: var(--label-gap);
+}
+@media (min-width: 60em) {
+  .batching {
+    grid-template-columns: 18rem minmax(0, 1fr);
+    align-items: start;
+  }
+  .queue {
+    display: block;
+  }
+  .queue__pick {
+    display: none;
+  }
+}
+.queue__title {
+  padding: 0.5rem var(--pad) 0.25rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+}
+.queue ul + .queue__title {
+  border-block-start: 1px solid var(--line);
+}
+.queue__item {
+  display: grid;
+  gap: 0.0625rem;
+  padding: 0.3125rem var(--pad) 0.375rem;
+  border-block-start: 1px solid var(--line-soft);
+  color: var(--text);
+  line-height: 1.35;
+  text-decoration: none;
+  text-wrap: pretty;
+}
+.queue__item:hover {
+  background: var(--hover);
+}
+.queue__item[aria-current] {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 var(--accent-line);
+}
+.queue__item[aria-current] .queue__name {
+  font-weight: var(--weight-semibold);
+}
+.queue__item:focus-visible {
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  .queue__item[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+.queue__state,
+.queue__todo {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.queue__todo {
+  color: var(--ink-orange);
+  font-weight: var(--weight-semibold);
+}
+:is(.queue__state, .queue__todo) .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.batch__about {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.5rem var(--pad);
+}
+.batch__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.batch__title {
+  margin: 0;
+  padding: 0.25rem var(--pad);
+  border-block-start: 1px solid var(--line);
+  background: var(--muted);
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+}
+.batch {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* What it says, and its points on the right. Under it, small, whose it is and what is said of it. */
+.batch__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: start;
+  padding: 0.4375rem var(--pad);
+  border-block-start: 1px solid var(--line-soft);
+}
+.batch__item--same {
+  align-items: center;
+}
+/* The one that is being corrected. */
+.batch__item:focus-within {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 var(--accent-line);
+}
+.batch__said {
+  display: grid;
+  gap: 0.125rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.batch__said > .result__given {
+  white-space: pre-line;
+}
+@container (min-width: 42rem) {
+  .batch__said .answer__rows dd {
+    grid-column: 2;
+  }
+}
+.batch__who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  align-items: center;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.batch__who a {
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+.batch__who a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.batch__released {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+.batch__released .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.batch__points {
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.batch__none,
+.batch__blank {
+  padding: 0.5rem var(--pad);
+  border-block-start: 1px solid var(--line-soft);
+  color: var(--text-soft);
+}
+.batch__none:first-child {
+  border-block-start: 0;
+}
+.batch__more {
+  margin-inline: var(--pad);
+  min-block-size: var(--control);
+}
+.batch__title .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.batch__item > .give__comment {
+  grid-column: 1 / -1;
+}
+@media (min-width: 60em) {
+  .batch__item > .give__add {
+    grid-column: 2;
+    justify-self: end;
+  }
+  .batch__item > .batch__said {
+    grid-row: 1 / span 2;
+  }
+  .batch__item > .give__comment {
+    grid-row: 3;
+  }
+}
+@media (max-width: 59.99em) {
+  .batch__item:not(.batch__item--same) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* There is no Enter to speak of. */
+  .picked__keys {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .batch__who a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--control);
+  }
+}
+
 /* On paper, what has been said, and nothing to press. */
 @media print {
   .picked--score :is(.picked__do, .save-state, .picked__failed),

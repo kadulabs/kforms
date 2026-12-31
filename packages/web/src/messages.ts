@@ -568,6 +568,7 @@ export const messages = {
     views: 'Cómo ver las respuestas',
     table: 'Tabla',
     summary: 'Resumen',
+    correct: 'Corregir',
     print: 'Imprimir',
     usual: (time: string) => `Suelen tardar ${time}`,
     count: ofResults.count,
@@ -684,6 +685,51 @@ export const messages = {
         'Sólo lo lee quien ve las respuestas. En «Ajustes» está puesto que quien responde no vea su nota.',
     },
     isReleased: 'Su nota está publicada: verá en el momento lo que cambies aquí.',
+  },
+  /** To correct what everybody has answered to a question, and then to the next one. */
+  byQuestion: {
+    title: 'Corregir por pregunta',
+    questions: 'Preguntas',
+    question: 'Pregunta',
+    byPerson: 'Las corriges tú',
+    byItself: 'Se corrigen solas',
+    option: (question: string, pending: number) =>
+      `${question} (${pending === 1 ? 'falta 1' : `faltan ${pending.toLocaleString('es-ES')}`})`,
+    missing: (pending: number) => (pending === 1 ? 'Falta 1' : `Faltan ${pending.toLocaleString('es-ES')}`),
+    wrong: (total: number) =>
+      total === 1 ? '1 no acertada' : `${total.toLocaleString('es-ES')} no acertadas`,
+    partly: (total: number) => `${total.toLocaleString('es-ES')} en parte`,
+    allRight: 'Todas acertadas',
+    isDone: 'Corregida',
+    nobody: 'Sin respuestas',
+    left: (answers: number, questions: number) =>
+      `${answers.toLocaleString('es-ES')} por corregir, en ${questions === 1 ? 'una pregunta' : `${questions} preguntas`}`,
+    onlyPending: 'Sólo las que faltan',
+    withNames: 'Ver de quién es cada una',
+    answer: (place: number) => `Respuesta ${place.toLocaleString('es-ES')}`,
+    /** Its own name can say whose it is. */
+    file: (place: number, name: string) => {
+      const [, kind] = /\.([^.]+)$/.exec(name) ?? []
+      return `Fichero ${place}${kind ? `, ${kind.toUpperCase()}` : ''}`
+    },
+    before: 'Respondió una versión anterior',
+    beforeWith: (question: string) => `Se le preguntó «${question}»`,
+    isReleased: 'Nota publicada: lo ve en el momento',
+    more: (total: number) => `Ver ${total.toLocaleString('es-ES')} más`,
+    blank: (people: number) =>
+      people === 1
+        ? '1 persona la ha dejado sin responder.'
+        : `${people.toLocaleString('es-ES')} personas la han dejado sin responder.`,
+    verdicts: { wrong: 'No acertadas', partly: 'En parte', right: 'Acertadas' },
+    together: 'Las que dicen lo mismo están juntas.',
+    people: (total: number) => (total === 1 ? '1 persona' : `${total.toLocaleString('es-ES')} personas`),
+    byHand: 'Con los puntos cambiados a mano',
+    thisQuestion: 'Esta pregunta',
+    alone: 'Se corrige sola',
+    of: (total: number) => `de ${total.toLocaleString('es-ES')}`,
+    keys: 'Escribe los puntos y pulsa Intro para pasar a la siguiente.',
+    next: 'Siguiente pregunta',
+    isLast: 'Es la última pregunta.',
   },
   /** To publish the scores of a questionnaire, or to hide them. */
   release: {

@@ -27,7 +27,7 @@ import { writeZip } from '../downloads/zip.ts'
 import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
 import { listHandovers } from '../handovers.ts'
 import { changeSettings } from '../publishing.ts'
-import type { Mark } from '../marks.ts'
+import { marksFor } from '../marks.ts'
 import {
   filesOf,
   inPile,
@@ -383,15 +383,6 @@ const releaseIn = ({ release, canChangeRelease }: Pick<Received, 'release' | 'ca
   ...(release && { release }),
   ...(canChangeRelease && { canChangeRelease }),
 })
-
-/** What is said of its answers, for one of the people who correct them. */
-const marksFor = (marks: Record<string, Mark>, personId: string) =>
-  Object.fromEntries(
-    Object.entries(marks).map(([question, { givenBy, ...mark }]) => [
-      question,
-      { ...mark, ...(givenBy && { givenBy: { name: givenBy.name, isYou: givenBy.id === personId } }) },
-    ]),
-  )
 
 /** Without saying the order, the last ones first. */
 const searchAs = (table: Parameters<typeof search>[0], { search: text = '', sort, order }: SubmissionQuery) =>

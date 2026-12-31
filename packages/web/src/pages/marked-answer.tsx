@@ -14,7 +14,7 @@ import type { ReactNode } from 'react'
 import { LongText } from '../fill/rich-text.tsx'
 import { chosenIn, type Matrix } from '../fill/written.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'
-import { FileList, OnlyFormulas, optionThatSays } from './answer-parts.tsx'
+import { FileList, type FileListProps, OnlyFormulas, optionThatSays } from './answer-parts.tsx'
 import { Icon, type IconName } from './parts.tsx'
 
 export const verdictIcons: Record<Verdict, IconName> = {
@@ -70,6 +70,8 @@ interface MarkedProps {
   mark: QuestionScore
   giving?: Giving | undefined
   filesAt: string | undefined
+  /** Without it, the one that each file has. */
+  nameOfFile?: FileListProps['nameOf']
 }
 
 /** Whether it is right and its points, what was answered, what is said of it, which one was right, and why. */
@@ -146,17 +148,19 @@ function Worth({ points }: { points: number }) {
 }
 
 /** What was answered. When a part of it is right, which one. */
-function Given({
+export function Given({
   question,
   answer,
   mark: { verdict, parts },
   filesAt,
+  nameOfFile,
 }: Omit<MarkedProps, 'giving'> & { answer: Answer }) {
   const { language } = useWords()
   const langOf = useLang()
   const shown = verdict === 'right' ? undefined : parts
   if (question.type === 'matrix') return <Rows question={question} answer={answer} parts={parts} />
-  if (question.type === 'file') return <FileList files={answer as SentFile[]} at={filesAt} />
+  if (question.type === 'file')
+    return <FileList files={answer as SentFile[]} at={filesAt} nameOf={nameOfFile} />
   const lines = answerLines(question, answer, language)
   if (question.type === 'ranking')
     return (

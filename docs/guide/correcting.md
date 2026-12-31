@@ -35,6 +35,21 @@ Si escribiste **Qué mirar al corregirla** en la pregunta, lo lees debajo de la 
 **Con el teclado** se va más deprisa: escribe los puntos y pulsa **Intro** para ir a los siguientes, o **Mayús**+**Intro** para volver. Después de los últimos, **Intro** dos veces abre la
 siguiente por corregir, con el cursor ya en su sitio.
 
+## Corregir por pregunta
+
+En **Respuestas**, pulsa **Corregir**. A la izquierda están las preguntas, con lo que le falta a cada una, y a la derecha todo lo que se ha respondido a la que elijas. Va más deprisa que persona por persona, y es más justo: comparas unas respuestas con otras.
+
+![Corregir por pregunta: a la izquierda, la lista de preguntas con las que faltan; a la derecha, las respuestas a una de ellas, sin nombre, con los botones de los puntos](../images/by-question.png)
+
+- **No se ve de quién es cada una,** para que no influya. Salen en un orden al azar, que es siempre el mismo, y los ficheros no llevan su nombre, aunque lo verás si los descargas. Si necesitas saberlo, marca **Ver de quién es cada una**.
+- **Sólo salen las que faltan.** Quita la marca de **Sólo las que faltan** para ver también las corregidas. La que acabas de corregir se queda en su sitio hasta que pases a otra pregunta.
+- **Con Intro** pasas a los puntos de la siguiente, y después de la última, a la siguiente pregunta.
+- **Si pone «Nota publicada»,** esa persona ve en el momento lo que cambies.
+
+**En las que se corrigen solas** lees qué se ha respondido y cuántas personas han puesto cada cosa: primero, lo que no está bien. Sirve para ver si una pregunta no se entiende, o si has dejado fuera una respuesta que también vale.
+
+El comentario de todo el cuestionario se escribe en la respuesta de cada persona.
+
 ## Publicar las notas
 
 Cuando se publica su nota, quien respondió ve lo que hayas elegido en [Qué ve quien responde](quizzes.md#qué-ve-quien-responde), con los puntos que has puesto a mano, y los comentarios. Lo puede hacer quien [edita el
@@ -85,7 +100,7 @@ También puedes dar puntos a algo que está sin responder, por ejemplo si te lo 
 
 ## Si corregís entre varias personas
 
-Cada una ve lo que ha corregido la otra al abrir la respuesta, con su nombre. Si dos escriben a la vez los puntos de la misma pregunta, se quedan los últimos: repartíos las respuestas antes de empezar.
+Cada una ve lo que ha corregido la otra al abrir la respuesta, con su nombre. Si dos escriben a la vez los puntos de la misma respuesta, se quedan los últimos: repartíos las preguntas antes de empezar, y [corregid cada una las suyas](#corregir-por-pregunta).
 
 ## Si alguien cambia lo que envió
 

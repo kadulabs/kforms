@@ -86,6 +86,7 @@ export {
   canScore,
   type Corrector,
   correctorOf,
+  gistOf,
   pointsOf,
   rightText,
   scoredIn,
@@ -107,6 +108,7 @@ export {
   type Tried,
   tryAnswer,
   Verdict,
+  withPoints,
 } from './score.ts'
 export { emailIn, emailQuestionOf } from './written-email.ts'
 export { mostPoints } from './questions/answer-key.ts'

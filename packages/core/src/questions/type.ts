@@ -138,6 +138,8 @@ export interface Scoring<Question, Answer = unknown> {
   isPossible?(question: Question): boolean
   /** How much of an answer is right, from 0 to 1. Only if nobody has to read it, and it is known which one is right. */
   share(answer: Answer, question: Question): number
+  /** The same for all the ways to write the same thing. Without it, only the answers that are the same say the same. */
+  gist?(answer: Answer): string
   /** Whether each part of an answer is right, by its row or its option. Only for the ones that have parts. */
   parts?(answer: Answer, question: Question): Record<string, boolean>
 }

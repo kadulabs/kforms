@@ -21,6 +21,15 @@ export const pointsIn = (marks: Record<string, Mark>): GivenPoints =>
     ),
   )
 
+/** What is said of its answers, for one of the people who correct them. */
+export const marksFor = (marks: Record<string, Mark>, personId: string) =>
+  Object.fromEntries(
+    Object.entries(marks).map(([question, { givenBy, ...mark }]) => [
+      question,
+      { ...mark, ...(givenBy && { givenBy: { name: givenBy.name, isYou: givenBy.id === personId } }) },
+    ]),
+  )
+
 /** Only what is said changes. */
 export interface MarkChange {
   /** With `null`, the ones that it has by itself. */
