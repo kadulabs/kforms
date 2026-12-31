@@ -87,6 +87,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CUE-07 | Publicar las notas de una persona, de varias o de todas, y decírselo por correo. Hasta entonces no las ven, y se pueden volver a ocultar. Quien respondió sin cuenta lee la suya con un enlace que sólo recibe esa persona | Base |
 | RF-CUE-08 | Resumen de un cuestionario: la nota media, cómo se reparten las notas, cuántas personas aciertan cada pregunta y cuál es la respuesta correcta | Base |
 | RF-CUE-09 | La descarga de un cuestionario lleva los puntos y los comentarios de cada pregunta, y la nota | Base |
+| RF-CUE-12 | Presentar un cuestionario: los resultados empiezan ocultos, y la respuesta correcta sólo se ve cuando la pide quien presenta | Base |
 | RF-CUE-11 | Tapar las notas de la tabla en la pantalla de quien corrige, para que no las lea quien esté al lado. Al presentar un cuestionario se tapan solas | Base |
 
 ## Ficheros

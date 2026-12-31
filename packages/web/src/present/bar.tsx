@@ -46,6 +46,8 @@ export interface BarProps {
   moves: ReactNode
   /** Nothing where there are no results. */
   results?: { isHidden: boolean; onChange: () => void } | undefined
+  /** Nothing if the question does not have a right answer. */
+  right?: { isShown: boolean; onChange: () => void } | undefined
   onCode?: (() => void) | undefined
   hasLetters: boolean
   isFull: boolean
@@ -61,6 +63,7 @@ export function Bar({
   isLost,
   moves,
   results,
+  right,
   onCode,
   hasLetters,
   isFull,
@@ -79,6 +82,14 @@ export function Bar({
         {moves}
       </nav>
       <div className="show__controls">
+        {right && (
+          <Control
+            icon="hit"
+            name={right.isShown ? text.hideRight : text.showRight}
+            letter={only('C')}
+            onPress={right.onChange}
+          />
+        )}
         {results && (
           <Control
             icon={results.isHidden ? 'show' : 'hide'}

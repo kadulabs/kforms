@@ -21,6 +21,7 @@ Cada botón de abajo dice la suya, y con **?** se ven todas. También sirve un m
 | **→** y **←**, o Av Pág y Re Pág | Pregunta siguiente y anterior. **Espacio** también pasa a la siguiente |
 | **↓** y **↑** | Ver más, si no cabe todo |
 | **R** | Enseñar u ocultar los resultados |
+| **C** | En un cuestionario, enseñar u ocultar la respuesta correcta |
 | **Q** | Enseñar el código QR, o volver a la pregunta |
 | **L** | Ir a una pregunta, buscándola por su número o su texto |
 | **F** | Pantalla completa |
@@ -36,9 +37,24 @@ En la pared lo lee todo el mundo, así que hay cosas que empiezan ocultas:
 - **Lo que cada persona ha escrito.** Nadie lo ha mirado antes, así que échale un vistazo en el [resumen](summary.md) y pulsa **R** si se puede enseñar. Salen de cuatro en cuatro, y los que llegan después no
   mueven lo que se está leyendo.
 - **Los correos y los ficheros no se proyectan nunca,** y lo que se escribe en «Otro», tampoco.
-- **Las notas de un [cuestionario](quizzes.md)** se quedan [tapadas en la tabla](correcting.md#tapar-las-notas), por si la abres con el proyector encendido.
 
 Si prefieres que nadie se deje llevar por lo que ha respondido el resto, oculta los resultados con **R** antes de pasar de pregunta: siguen ocultos en todas hasta que los enseñes.
+
+## Si es un cuestionario
+
+Sirve para repasar un [cuestionario](quizzes.md) en clase:
+
+1. **Los resultados empiezan ocultos** en todas las preguntas, para que la sala lo piense antes. Se ven las opciones, y **R** enseña lo que ha respondido cada parte del grupo.
+2. **C señala la respuesta correcta,** con los resultados a la vista o sin ellos. Al pasar a otra pregunta se vuelve a esconder.
+
+![Una pregunta de un cuestionario proyectada: una barra por cada opción con cuántas personas la han elegido, y la correcta señalada](../images/present-quiz.png)
+
+Si una pregunta la corrige una persona, no tiene respuesta correcta que enseñar, y la tecla no hace nada.
+
+Nunca se proyectan las notas. Además, se quedan [tapadas en la tabla](correcting.md#tapar-las-notas), por si la abres con el proyector encendido.
+
+> [!TIP]
+> Antes de enseñar la correcta, [cierra el formulario](settings.md#dejar-de-recibir-respuestas) o espera a que hayan respondido todas las personas: quien no lo haya enviado todavía la sabrá.
 
 ## Conviene saber
 

@@ -57,3 +57,26 @@ test('what there is to choose is seen before the results', () => {
     [],
   ])
 })
+
+test('of a questionnaire, which one is right, and nothing says it before', () => {
+  const steps = ['Parar', 'Cerrar el gas', 'Salir', 'Ir al punto de encuentro']
+  const order: Question = {
+    id: 'order',
+    type: 'ranking',
+    label: 'Suena la alarma',
+    options: steps.map((label) => ({ id: label, label })),
+    points: 1,
+  }
+  const opinion: Question = { id: 'opinion', type: 'text', label: '¿Qué te parece?', points: 1 }
+  const quiz = { ...form, quiz: true, pages: [newPage()] }
+  quiz.pages[0]!.blocks[0]!.questions = [order, opinion]
+  const [first, second] = askedIn(quiz, { questions: [] })
+  expect(first!.right).toContain('1. Parar')
+  // A person corrects it.
+  expect(second!.right).toBeUndefined()
+  // They are written in the order that is right.
+  const seen = choicesOf(first!.question).map(({ label }) => label)
+  expect(seen).not.toEqual(steps)
+  expect(seen.toSorted()).toEqual(steps.toSorted())
+  expect(askedIn({ ...quiz, quiz: false }, { questions: [] })[0]!.right).toBeUndefined()
+})
