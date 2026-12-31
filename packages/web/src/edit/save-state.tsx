@@ -1,18 +1,36 @@
-import { signInAddress } from '../api.ts'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
-import { atTime } from '../when.ts'
 import type { SaveStatus } from './saver.ts'
 
 const text = messages.edit
 
 interface Props {
   status: SaveStatus
+  /** How many texts have to be decided. */
+  undecided: number
   onRetry: () => void
+  /** To go to one of those texts. */
+  onDecide: () => void
 }
 
-/** In the bar: whether it is saved. Only the problems are said to who does not see it: the rest changes all the time. */
-export function SaveState({ status: { kind }, onRetry }: Props) {
+/** In the bar: whether it is saved. Only what is wrong is said to who does not see it: the rest changes all the time. */
+export function SaveState({ status: { kind }, undecided, onRetry, onDecide }: Props) {
+  if (kind === 'offline')
+    return (
+      <p className="save-state save-state--offline">
+        <Icon name="offline" />
+        {text.offline.short}
+      </p>
+    )
+  if (undecided > 0 && (kind === 'saved' || kind === 'saving'))
+    return (
+      <p className="save-state save-state--clash" id="undecided" role="status">
+        <Icon name="clash" />
+        <button type="button" className="link-button" onClick={onDecide}>
+          {text.together.undecided(undecided)}
+        </button>
+      </p>
+    )
   if (kind === 'saved' || kind === 'saving')
     return (
       <p className={`save-state save-state--${kind}`}>
@@ -32,46 +50,5 @@ export function SaveState({ status: { kind }, onRetry }: Props) {
         </button>
       )}
     </>
-  )
-}
-
-interface ProblemProps extends Props {
-  onTakeTheirs: () => void
-  onKeepMine: () => void
-}
-
-/** Under the bar: what somebody has to decide before anything else is saved. */
-export function SaveProblem({ status, onRetry, onTakeTheirs, onKeepMine }: ProblemProps) {
-  if (status.kind === 'signed-out')
-    return (
-      <div className="conflict" role="alert">
-        <p>
-          <strong>{text.signedOut.title}</strong> {text.signedOut.detail}
-        </p>
-        <div className="conflict__actions">
-          <a className="button" href={signInAddress('/manage')} target="_blank" rel="noreferrer">
-            {text.signedOut.signIn}
-          </a>
-          <button type="button" className="button" onClick={onRetry}>
-            {text.retry}
-          </button>
-        </div>
-      </div>
-    )
-  if (status.kind !== 'conflict') return null
-  return (
-    <div className="conflict" role="alert">
-      <p>
-        <strong>{text.conflict.title(atTime(new Date(status.last.savedAt)))}</strong> {text.conflict.detail}
-      </p>
-      <div className="conflict__actions">
-        <button type="button" className="button" onClick={onTakeTheirs}>
-          {text.conflict.takeTheirs}
-        </button>
-        <button type="button" className="button" onClick={onKeepMine}>
-          {text.conflict.keepMine}
-        </button>
-      </div>
-    </div>
   )
 }

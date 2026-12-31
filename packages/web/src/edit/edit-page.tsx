@@ -1,11 +1,14 @@
 import type { Draft } from '@kforms/api'
-import { useEffect, useEffectEvent } from 'react'
+import { findPart } from '@kforms/core'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link, useLoaderData, useLocation, useNavigate } from 'react-router'
 import { changeAddress } from '../api.ts'
 import { FormBar, PublishLink, useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { useInstitution } from '../pages/parts.tsx'
 import { Canvas } from './canvas.tsx'
+import { Here } from './company.tsx'
+import { CompanyContext } from './company-context.ts'
 import { EditorContext } from './context.ts'
 import { languageOf, theLanguages, theLook } from './history.ts'
 import { LanguagesStage } from './languages-stage.tsx'
@@ -13,10 +16,15 @@ import { LookStage } from './look-stage.tsx'
 import { IconButton } from '../pages/icon-button.tsx'
 import { Outline } from './outline.tsx'
 import { type ChangeAddress, Properties } from './properties.tsx'
-import { SaveProblem, SaveState } from './save-state.tsx'
+import { nameOf } from './names.ts'
+import { SaveState } from './save-state.tsx'
+import type { Arrival, Undecided } from './saver.ts'
+import { type News, Strip } from './strip.tsx'
+import { fieldOf } from './text-places.ts'
 import { TextsStage } from './texts-stage.tsx'
 import { useEditing } from './use-editing.ts'
-import { useSaver } from './use-saver.ts'
+import { useCompany } from './use-company.ts'
+import { useSaver, useSaving } from './use-saver.ts'
 
 const text = messages.edit
 
@@ -34,10 +42,45 @@ function FormEditor({ draft }: { draft: Draft }) {
   // The page to publish it says where something has to be corrected.
   const { hash, state } = useLocation()
   const { field } = (state ?? {}) as { field?: string }
-  const editor = useEditing(draft.form, { part: hash.slice(1), ...(field && { field }) })
-  const { form, done, undone } = editor.state
-  const { saver, status } = useSaver(slug, draft, form)
+  const saving = useSaver(slug, draft)
+  const { saver, isLost } = saving
+  const { first } = saver
+  const editor = useEditing(first.form, { part: hash.slice(1), ...(field && { field }) })
+  const { form, selected, done, undone } = editor.state
+  const [news, setNews] = useState<News | undefined>(() => newsOf(first.arrival, true))
+  const { status, undecided } = useSaving(saving, form, (arrival) => {
+    const { from, form: next, authors, wasOffline } = arrival
+    if (next !== from) editor.receive(from, next)
+    const found = selected === undefined ? undefined : findPart(from, selected)
+    if (!found || findPart(next, found.part.id)) {
+      if (wasOffline) setNews(newsOf(arrival))
+      return
+    }
+    const { id } = found.part
+    const by = authors.find(({ part }) => part === id)?.name
+    setNews({ kind: 'removed', what: found.kind, name: nameOf(found), ...(by && { by }), id, before: from })
+  })
   useShortcuts(editor.undo, editor.redo)
+  const moveTo = (next: string) => {
+    saver.moveTo(next)
+    return navigate(`/manage/${next}/edit`, { replace: true })
+  }
+  const place = { slug, place: selected, isOver: status.kind === 'not-allowed' }
+  const people = useCompany(place, saver, (next) => void moveTo(next))
+  /** Which one of the texts to decide was seen last. */
+  const lastSeen = useRef(-1)
+  const goToUndecided = () => {
+    lastSeen.current = (lastSeen.current + 1) % undecided.length
+    editor.goTo(fieldOf(undecided[lastSeen.current]!.place))
+  }
+  const company = {
+    people,
+    undecided,
+    decide: (one: Undecided, whose: 'mine' | 'theirs') => {
+      if (whose === 'theirs') editor.writeText(one.place, one.theirs)
+      saver.decide(one.place)
+    },
+  }
 
   const rename: ChangeAddress = async (next) => {
     const problems = text.properties.form
@@ -45,8 +88,7 @@ function FormEditor({ draft }: { draft: Draft }) {
       if (!(await saver.flush())) return problems.addressFailed
       const result = await changeAddress(slug, next)
       if (typeof result === 'number') return result === 409 ? problems.addressTaken : problems.addressFailed
-      saver.moveTo(next)
-      await navigate(`/manage/${next}/edit`, { replace: true })
+      await moveTo(next)
       return undefined
     } catch {
       return problems.addressFailed
@@ -55,40 +97,67 @@ function FormEditor({ draft }: { draft: Draft }) {
   const retry = () => void saver.flush()
   return (
     <EditorContext value={editor}>
-      <title>{`${text.title} · ${form.title} · ${institution}`}</title>
-      <FormBar title={form.title}>
-        <div className="form-bar__end">
-          <SaveState status={status} onRetry={retry} />
-          <div className="form-bar__history" role="group" aria-label={text.history}>
-            <IconButton icon="undo" label={text.undo} isDisabled={done.length === 0} onPress={editor.undo} />
-            <IconButton
-              icon="redo"
-              label={text.redo}
-              isDisabled={undone.length === 0}
-              onPress={editor.redo}
+      <CompanyContext value={company}>
+        <title>{`${text.title} · ${form.title} · ${institution}`}</title>
+        <FormBar title={form.title}>
+          <div className="form-bar__end">
+            <Here />
+            <SaveState
+              status={status}
+              undecided={undecided.length}
+              onRetry={retry}
+              onDecide={goToUndecided}
+            />
+            <div className="form-bar__history" role="group" aria-label={text.history}>
+              <IconButton
+                icon="undo"
+                label={text.undo}
+                isDisabled={done.length === 0}
+                onPress={editor.undo}
+              />
+              <IconButton
+                icon="redo"
+                label={text.redo}
+                isDisabled={undone.length === 0}
+                onPress={editor.redo}
+              />
+            </div>
+            <PublishLink
+              notYet={status.kind === 'offline' ? 'strip' : undecided.length > 0 ? 'undecided' : undefined}
             />
           </div>
-          <PublishLink />
-        </div>
-      </FormBar>
-      <SaveProblem
-        status={status}
-        onRetry={retry}
-        onTakeTheirs={() => editor.replace(saver.takeTheirs())}
-        onKeepMine={saver.keepMine}
-      />
-      <p className="visually-hidden" role="status">
-        <span key={editor.notice.number}>{editor.notice.text}</span>
-      </p>
-      <main className="editor">
-        <Outline />
-        <Stage selected={editor.state.selected} />
-        <Properties onChangeAddress={rename} />
-      </main>
-      <Narrow slug={slug} />
+        </FormBar>
+        <Strip
+          status={status}
+          news={news}
+          isLost={isLost}
+          form={form}
+          onRetry={retry}
+          onRecover={(before, id) => {
+            setNews(undefined)
+            editor.putBack(before, id)
+          }}
+          onClose={() => setNews(undefined)}
+        />
+        <p className="visually-hidden" role="status">
+          <span key={editor.notice.number}>{editor.notice.text}</span>
+        </p>
+        <main className="editor">
+          <Outline />
+          <Stage selected={editor.state.selected} />
+          <Properties onChangeAddress={rename} />
+        </main>
+        <Narrow slug={slug} />
+      </CompanyContext>
     </EditorContext>
   )
 }
+
+/** What there is to say when what was not in the server gets there. Nothing, if nobody had changed anything. */
+const newsOf = (arrival: Arrival | undefined, isResumed = false): News | undefined =>
+  arrival && arrival.changes.mine + arrival.changes.theirs > 0
+    ? { kind: 'back', arrival, isResumed }
+    : undefined
 
 /** In the middle. */
 function Stage({ selected }: { selected: string | undefined }) {

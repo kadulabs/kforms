@@ -21,7 +21,21 @@ export {
   themes,
 } from './look.ts'
 export { acceptedText, mistakeText, problemText } from './messages.ts'
+export {
+  type Clash,
+  merge,
+  type Merged,
+  partOfPlace,
+  putBack,
+  readText,
+  stillClashing,
+  touchedIn,
+  withTheirs,
+  type Written,
+  writeText,
+} from './merge.ts'
 export * from './new-parts.ts'
+export { isSame } from './nodes.ts'
 export { type Answer, type Question, type QuestionTypeName, questionTypes } from './questions/index.ts'
 export { type Condition, theEnd } from './questions/branches.ts'
 export { type Choice, newOption, type Option, placeAtTheEnd } from './questions/options.ts'

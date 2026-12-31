@@ -105,7 +105,7 @@ const inEachLanguage = (form: Form, change: (texts: InLanguage['texts']) => InLa
     : form
 
 /** The part of the form where a text is. Nothing if it is of the form itself, as the ones of its look are. */
-const ownerOf = (key: string) =>
+export const ownerOf = (key: string) =>
   /^look\.(banner|logo)\./.test(key) ? '' : key.slice(0, Math.max(key.indexOf('.'), 0))
 
 /** A text with the name of the block or the question where it is, unless it is that name or it is not in any of them. */

@@ -115,4 +115,28 @@ la persona de la que es el formulario.
 
 ## Editarlo entre varias personas
 
-Que lo edite una cada vez. Si dos lo cambian a la vez, quien guarda después lee que [se ha cambiado en otra ventana](editor.md#se-guarda-solo) y elige con cuál seguir: lo de la otra se pierde.
+Podéis cambiarlo a la vez. Nadie tiene que esperar a que termine otra persona, y lo que hace cada una les sale a las demás en unos segundos.
+
+![El editor con dos personas más: sus círculos arriba, un marco con el nombre de una alrededor de la pregunta que tiene abierta, y en las propiedades, dos textos para la misma pregunta](../images/together.png)
+
+- **Arriba hay un círculo por cada persona que está en el editor,** con sus iniciales. Púlsalos para leer dónde está cada una, y para ir allí.
+- **En la página, la pregunta que tiene abierta otra persona lleva un marco con su nombre.** A la izquierda, su círculo sale junto al bloque o a la página donde está.
+- **Deshacer sólo deshace lo tuyo.** Lo que han cambiado las demás se queda.
+
+### Si cambiáis el mismo texto
+
+Es lo único que hay que decidir. Si dos personas escriben a la vez la misma pregunta, la misma ayuda o el mismo título, se guarda el texto que llega antes, y a quien llega después le salen los dos. Pulsa **Dejar el suyo** o
+**Poner el mío**, o júntalos arriba antes de poner el tuyo.
+
+Hasta que elijas, las demás ven el otro texto y tú no puedes publicar. Arriba pone cuántos te quedan por decidir: púlsalo para ir al siguiente.
+
+De lo que no es un texto, como un límite, una casilla o el orden, vale lo último que se haya puesto.
+
+### Si alguien elimina algo
+
+- **Lo que tenías abierto:** sale un aviso con **Recuperarla**. Vuelve a su sitio, con todo lo que tenía.
+- **Una pregunta que alguien acababa de cambiar** no se elimina: se queda, con el cambio. Si de verdad sobra, elimínala otra vez.
+
+### Antes de publicar
+
+La página **Publicar** dice [quién ha cambiado cada cosa](publishing.md#cambiarlo-después). Se publica lo que lees en ella: lo que alguien escriba mientras tanto queda para la versión siguiente.

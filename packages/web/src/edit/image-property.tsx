@@ -3,6 +3,7 @@ import { type ReactNode, type RefObject, useId, useRef, useState } from 'react'
 import { imageAddress } from '../fill/picture.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { useField } from './company-context.ts'
 import { useEditor } from './context.ts'
 import { CheckProperty, EitherProperty, TextProperty } from './fields.tsx'
 import { ids } from './ids.ts'
@@ -119,7 +120,8 @@ export function OptionImageProperty({ question, option, name, image, onChange }:
   const [isOpen, setIsOpen] = useState(false)
   const label = useId()
   const buttons = buttonsOf(label)
-  const alt = `${label}-alt`
+  const alt = ids.imageOf(ids.option(option))
+  const { undecided } = useField(alt)
   const focusOn = useFocus()
   const chooser = useRef<HTMLInputElement>(null)
   const sender = useSendImage(longestSide.ofOption, (kept) => {
@@ -132,7 +134,7 @@ export function OptionImageProperty({ question, option, name, image, onChange }:
       return change(form, question, { options })
     })
   })
-  const isUsed = Boolean((isOpen && image) || sender.sending || sender.problem)
+  const isUsed = Boolean(((isOpen || undecided) && image) || sender.sending || sender.problem)
   return (
     <>
       <button

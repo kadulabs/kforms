@@ -3,6 +3,7 @@ import { type CSSProperties, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { Clash, PropertyTop, useWriter } from './company.tsx'
 import { FormulaBox } from './formula-box.tsx'
 import { RichBar } from './rich-bar.tsx'
 import { type BoxName, LinkBox, ListBox, LookBox } from './rich-box.tsx'
@@ -155,16 +156,19 @@ interface Props extends Pick<FieldProps, 'id' | 'value' | 'marks' | 'rows' | 'on
 /** One of the properties, that is written with its own look. */
 export function RichProperty({ kind = 'line', label, help, ...field }: Props) {
   const { id } = field
+  const writer = useWriter(id)
   return (
-    <div className="prop">
-      {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- As the label of any other field: who does not use a mouse is already in it. */}
-      <span
-        className="question__label"
-        id={`${id}-label`}
-        onClick={() => document.getElementById(id)?.focus()}
-      >
-        {label}
-      </span>
+    <div className={`prop${writer.className}`}>
+      <PropertyTop note={writer.note}>
+        {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions, jsx-a11y/click-events-have-key-events -- As the label of any other field: who does not use a mouse is already in it. */}
+        <span
+          className="question__label"
+          id={`${id}-label`}
+          onClick={() => document.getElementById(id)?.focus()}
+        >
+          {label}
+        </span>
+      </PropertyTop>
       <div>
         <RichField
           {...field}
@@ -174,6 +178,7 @@ export function RichProperty({ kind = 'line', label, help, ...field }: Props) {
           aria-describedby={help && `${id}-help`}
         />
       </div>
+      <Clash field={id} />
       {help && (
         <p className="prop__help" id={`${id}-help`}>
           {help}

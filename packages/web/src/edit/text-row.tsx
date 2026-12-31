@@ -14,6 +14,7 @@ import { LongText, RichText } from '../fill/rich-text.tsx'
 import { messages } from '../messages.ts'
 import { IconButton } from '../pages/icon-button.tsx'
 import { Icon } from '../pages/parts.tsx'
+import { Clash, useWriter } from './company.tsx'
 import { useEditor } from './context.ts'
 import { ids } from './ids.ts'
 import { RichField } from './rich-property.tsx'
@@ -46,6 +47,7 @@ export function TextRow({ language, one, kind, isFirst }: Props) {
   const said = saidOf(translation)
   const state = stateOf(one, translation)
   const id = ids.translation(one.key)
+  const writer = useWriter(id)
 
   /** Somebody is in it, also while they look at another window. */
   const isInside = useRef(false)
@@ -133,7 +135,7 @@ export function TextRow({ language, one, kind, isFirst }: Props) {
       </span>
       <Original one={one} language={form.language} from={from} id={id} name={kind.name} isRich={hadFormat} />
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- It only knows when somebody comes to what is inside, or leaves it. */}
-      <div className={`text__field text__field--${way}`} onFocus={come} onBlur={leave}>
+      <div className={`text__field text__field--${way}${writer.className}`} onFocus={come} onBlur={leave}>
         {hadFormat ? (
           <>
             <span className="text__rich" aria-hidden="true">
@@ -164,6 +166,8 @@ export function TextRow({ language, one, kind, isFirst }: Props) {
             }
           />
         )}
+        {writer.note}
+        <Clash field={id} />
         {isMissing && (
           <IconButton
             className="text__copy"

@@ -1,4 +1,4 @@
-import { findPart, type Form, type Page } from '@kforms/core'
+import { findPart, type Form, merge, type Page } from '@kforms/core'
 
 /** What is selected while the look of the form is chosen. It cannot be the identifier of a part. */
 export const theLook = '/look'
@@ -36,6 +36,8 @@ export type Action =
   | { type: 'change'; form: Form; select?: string; field?: string | undefined }
   /** With what comes later, when the form can already be another one. */
   | { type: 'update'; next: (form: Form) => Form }
+  /** What others have done, already together with `from`. It is not a step: nobody undoes what others do. */
+  | { type: 'receive'; from: Form; form: Form }
   | { type: 'undo' }
   | { type: 'redo' }
 
@@ -64,17 +66,36 @@ export function edit(state: Editing, action: Action): Editing {
     }
     case 'update':
       return edit(state, { type: 'change', form: action.next(form) })
+    case 'receive': {
+      // Something can have been changed here in the meantime.
+      const next = form === action.from ? action.form : merge(action.from, form, action.form).form
+      return { ...at(state, { form: next, selected: stillIn(next, form, selected) }), done, undone }
+    }
     case 'undo': {
       const step = done.at(-1)
       if (!step) return state
-      return { ...at(state, step.before), done: done.slice(0, -1), undone: [...undone, step] }
+      const before = again(step.after.form, step.before, form)
+      return { ...at(state, before), done: done.slice(0, -1), undone: [...undone, step] }
     }
     case 'redo': {
       const step = undone.at(-1)
       if (!step) return state
-      return { ...at(state, step.after), done: [...done, step], undone: undone.slice(0, -1) }
+      const after = again(step.before.form, step.after, form)
+      return { ...at(state, after), done: [...done, step], undone: undone.slice(0, -1) }
     }
   }
+}
+
+/** To go from one moment to another. If others have changed something since then, that stays. */
+const again = (from: Form, to: Moment, now: Form): Moment =>
+  now === from ? to : { ...to, form: merge(from, to.form, now, 'theirs').form }
+
+/** What is selected, or where it was if it is not there any more. */
+function stillIn(form: Form, before: Form, selected: string | undefined): string | undefined {
+  const found = selected === undefined ? undefined : findPart(before, selected)
+  if (!found) return selected
+  const places = [selected, 'block' in found ? found.block.id : undefined, found.page.id]
+  return places.find((id) => id !== undefined && findPart(form, id))
 }
 
 const at = ({ pageId }: Pick<Editing, 'pageId'>, { form, selected }: Moment) => {

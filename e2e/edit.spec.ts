@@ -150,7 +150,7 @@ test.describe('in a computer', () => {
         await page.keyboard.press('Tab')
       await page.keyboard.press('Enter')
     }
-    const said = page.getByRole('status')
+    const said = page.locator('p[role="status"].visually-hidden')
     await pick(page, 'Uno').focus()
     await page.keyboard.press('Enter')
     await press('Bajar')
@@ -218,23 +218,22 @@ test.describe('in a computer', () => {
     await pick(other, 'Uno').click()
     await other.getByLabel('Pregunta', { exact: true }).fill('De la otra')
     await expect(saved(other)).toBeVisible()
-    await expect(other.getByRole('button', { name: 'Deshacer' })).toBeEnabled()
-
-    await pick(page, 'Uno').click()
-    await page.getByLabel('Pregunta', { exact: true }).fill('De esta')
-    const alert = page.getByRole('alert').filter({ hasText: 'Se ha cambiado en otra ventana' })
-    await expect(alert).toBeVisible()
-    await expectAccessible(page)
-    await alert.getByRole('button', { name: 'Con lo de la otra ventana' }).click()
-    await expect(alert).toBeHidden()
+    // It gets to this one alone, and it is not something to undo here.
     await expectQuestions(page, ['De la otra'])
+    await expect(page.getByRole('button', { name: 'Deshacer' })).toBeDisabled()
 
-    // And now in the other direction.
-    await page.getByRole('textbox', { name: 'Ayuda' }).fill('Una ayuda')
-    await expect(saved(page)).toBeVisible()
+    // The same text in both, before knowing about the other one.
+    await pick(page, 'De la otra').click()
+    await page.route('**/draft', (route) => setTimeout(() => void route.continue(), 1500))
+    await page.getByLabel('Pregunta', { exact: true }).fill('De ésta')
     await other.getByLabel('Pregunta', { exact: true }).fill('Otra vez')
-    await other.getByRole('button', { name: 'Con lo de esta' }).click()
-    await expect(saved(other)).toBeVisible()
+    const clash = page.getByRole('group', { name: 'Dos textos para lo mismo' })
+    await expect(clash).toContainText('Has cambiado este texto en otra ventana a la vez que en ésta.')
+    await page.unroute('**/draft')
+    await expectAccessible(page)
+    await clash.getByRole('button', { name: 'Dejar el otro' }).click()
+    await expect(clash).toBeHidden()
+    await expectQuestions(page, ['Otra vez'])
     await page.reload()
     await expectQuestions(page, ['Otra vez'])
   })
@@ -245,8 +244,8 @@ test.describe('in a computer', () => {
     const label = page.getByLabel('Pregunta', { exact: true })
     await context.setOffline(true)
     await label.fill('Sin conexión')
-    const failed = page.getByText('No se ha podido guardar')
-    await expect(failed).toBeVisible()
+    const offline = page.getByText(/^Sin conexión desde/)
+    await expect(offline).toBeVisible()
     await expectAccessible(page)
     // To leave has to be confirmed.
     const asked = new Promise<void>((done) => {
@@ -254,10 +253,10 @@ test.describe('in a computer', () => {
     })
     await page.getByRole('link', { name: 'Mis formularios' }).click()
     await asked
-    await expect(failed).toBeVisible()
+    await expect(offline).toBeVisible()
     await expect(page).toHaveURL(`/manage/${slug}/edit`)
     await context.setOffline(false)
-    await page.getByRole('button', { name: 'Reintentar' }).click()
+    await expect(page.getByText('Tu cambio ya está guardado.')).toBeVisible()
     await expect(saved(page)).toBeVisible()
 
     const cookies = await context.cookies()

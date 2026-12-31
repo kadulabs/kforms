@@ -1173,17 +1173,26 @@ export const messages = {
     toCorrectDetail: 'Pulsa cada una para ir a su sitio.',
     meanwhile: (version: number) => `Mientras, sigue publicada la versión ${version}.`,
     changedElsewhere:
-      'No se ha publicado: se ha cambiado en otra ventana. Aquí tienes cómo está ahora. Míralo y vuelve a pulsar.',
+      'No se ha publicado: alguien ha publicado antes otra versión. Aquí tienes cómo está ahora. Míralo y vuelve a pulsar.',
+    stillEditing: (names: string[], question: string | undefined) =>
+      `${list.format(names)} ${names.length === 1 ? 'está' : 'están'} cambiando ${question ? `«${question}»` : 'el formulario'} ahora mismo. Se publica como lo ves aquí.`,
+    goToEditor: 'Volver al editor',
     failed: 'No se ha podido publicar. Comprueba tu conexión y vuelve a intentarlo.',
     done: {
       title: (version: number) => `Publicada la versión ${version}`,
       open: 'Ya se puede responder. Comparte la dirección con quien tenga que hacerlo.',
       scheduled: 'Todavía no se puede responder, pero ya puedes compartir la dirección.',
       closed: 'El formulario está cerrado. Para que se pueda responder, ábrelo en Ajustes.',
+      more: (total: number) =>
+        total === 1
+          ? 'Mientras tanto se ha cambiado otra cosa, que todavía no está publicada.'
+          : `Mientras tanto se han cambiado otras ${total} cosas, que todavía no están publicadas.`,
+      seeMore: 'Ver lo que falta por publicar',
     },
     nothingNew: {
       title: (version: number) => `La versión ${version} está publicada`,
       detail: (when: string) => `Se publicó ${when}. No hay cambios nuevos que publicar.`,
+      elsewhere: 'No hace falta que la publiques: ya lo ha hecho otra persona, o tú en otra ventana.',
     },
     mistakes: {
       wholeForm: 'Todo el formulario',
@@ -1252,6 +1261,8 @@ export const messages = {
           total === 1 ? `ya no tiene la opción «${first}»` : `tiene ${total} opciones menos`,
         other: 'cambian sus opciones',
       },
+      you: 'Tú',
+      who: (names: string[]) => list.format(names),
       outside: {
         card: 'Los datos del formulario',
         look: 'Su aspecto',
@@ -1600,6 +1611,8 @@ export const messages = {
     failed: 'No se ha podido guardar',
     retry: 'Reintentar',
     leave: 'Lo último que has cambiado no está guardado. ¿Salir y perderlo?',
+    leaveOffline:
+      'Lo último que has cambiado sólo está en este navegador. Se guardará cuando vuelvas a abrir aquí el editor de este formulario. ¿Salir?',
     history: 'Deshacer y rehacer',
     undo: 'Deshacer',
     redo: 'Rehacer',
@@ -1607,15 +1620,89 @@ export const messages = {
     redone: 'Rehecho.',
     signedOut: {
       title: 'Tu sesión ha terminado.',
-      detail: 'Entra en otra pestaña, vuelve a esta y pulsa «Reintentar». Lo que has cambiado sigue aquí.',
+      detail: 'Entra en otra pestaña y vuelve a esta. Lo que has cambiado sigue aquí, y se guardará.',
       signIn: 'Entrar en otra pestaña',
     },
-    conflict: {
-      title: (when: string) => `Se ha cambiado en otra ventana ${when}.`,
+    offline: {
+      short: 'Sin conexión',
+      title: (when: string) => `Sin conexión desde ${when}.`,
       detail:
-        'Puede ser tuya, o de otra persona que lo edita. Lo que has cambiado en esta desde entonces no se ha guardado. Elige con qué sigues.',
-      takeTheirs: 'Con lo de la otra ventana',
-      keepMine: 'Con lo de esta',
+        'Puedes seguir: lo que cambies se guarda en este navegador y se junta con lo de los demás al volver.',
+      notKept: 'Puedes seguir, pero no cierres esta pestaña: este navegador no deja guardar lo que cambies.',
+    },
+    notAllowed: {
+      title: 'Ya no puedes cambiar este formulario.',
+      detail: 'Te han quitado el permiso, o lo han eliminado.',
+      notSaved: 'Lo último que has cambiado no se ha guardado.',
+      copy: 'Copiar mis textos',
+      copied: 'Copiados.',
+      notCopied: 'No se han podido copiar.',
+      goBack: 'Ir a Mis formularios',
+    },
+    /** Several people with the same form at the same time. */
+    together: {
+      names: (names: string[]) => list.format(names),
+      others: (total: number) =>
+        total === 1 ? 'Hay otra persona editando' : `Hay ${total} personas más editando`,
+      now: 'Están editando ahora',
+      idle: 'sin tocar nada',
+      where: {
+        question: (name: string) => `en «${name}»`,
+        block: (name: string) => `en el bloque «${name}»`,
+        page: (name: string) => `en la página «${name}»`,
+        form: 'en los datos del formulario',
+        look: 'en el aspecto',
+        languages: 'en los idiomas',
+        language: (name: string) => `en la traducción al ${name}`,
+        new: 'en algo que acaba de añadir',
+      },
+      isHere: (names: string[]) => `${names.length === 1 ? 'Está' : 'Están'} aquí ${list.format(names)}`,
+      alsoHere: (names: string[], kind: 'question' | 'block' | 'page' | 'place') =>
+        `${list.format(names)} también ${names.length === 1 ? 'está' : 'están'} ${{ question: 'en esta pregunta', block: 'en este bloque', page: 'en esta página', place: 'aquí' }[kind]}. Podéis ${kind === 'question' || kind === 'page' ? 'cambiarla' : 'cambiarlo'} a la vez.`,
+      isWriting: (name: string) => `${name} está escribiendo`,
+      recovered: 'Recuperada.',
+      undecided: (total: number) => (total === 1 ? '1 texto por decidir' : `${total} textos por decidir`),
+      /** `isOther`: it is another person, and not the same one in another window. */
+      clash: {
+        label: 'Dos textos para lo mismo',
+        title: (by: string | undefined, wasOffline: boolean) =>
+          `${by ? `${by} ha` : 'Has'} cambiado este texto ${by ? '' : 'en otra ventana '}${wasOffline ? 'mientras no tenías conexión' : by ? 'a la vez que tú' : 'a la vez que en ésta'}.`,
+        above: 'Arriba está',
+        below: (isOther: boolean) => (isOther ? 'el tuyo. Éste es el suyo:' : 'el de aquí. Éste es el otro:'),
+        isBlank: (isOther: boolean) =>
+          isOther ? 'el tuyo. El suyo está en blanco.' : 'el de aquí. El otro está en blanco.',
+        takeTheirs: (isOther: boolean) => (isOther ? 'Dejar el suyo' : 'Dejar el otro'),
+        takeMine: (isOther: boolean) => (isOther ? 'Poner el mío' : 'Poner éste'),
+        help: (isOther: boolean) =>
+          isOther
+            ? 'Hasta que elijas, los demás ven el suyo. También puedes juntarlos arriba y poner el tuyo.'
+            : 'Hasta que elijas, está guardado el otro. También puedes juntarlos arriba y poner éste.',
+        decided: { mine: 'Se queda el de arriba.', theirs: 'Se queda el otro.' },
+      },
+      removed: {
+        who: (name: string | undefined) => (name ? `${name} ha eliminado` : 'En otra ventana has eliminado'),
+        what: { question: '', block: 'el bloque ', page: 'la página ' },
+        detail: ', que tenías abierta.',
+        detailOfBlock: ', que tenías abierto.',
+        recover: 'Recuperarla',
+        recoverBlock: 'Recuperarlo',
+      },
+      back: {
+        title: 'Ya hay conexión.',
+        resumed: 'Aquí está lo que no llegó a guardarse la última vez.',
+        mine: (total: number) =>
+          total === 1 ? 'Tu cambio ya está guardado.' : `Tus ${total} cambios ya están guardados.`,
+        theirs: (total: number, names: string[]) =>
+          `Mientras tanto, ${names.length === 0 ? 'has hecho' : `${list.format(names)} ${names.length === 1 ? 'ha' : 'han'} hecho`} ${total === 1 ? '1 cambio' : `${total} cambios`}${names.length === 0 ? ' en otra ventana' : ''}.`,
+        both: (mine: number, theirs: number, names: string[]) =>
+          `${mine === 1 ? 'Tu cambio se ha' : `Tus ${mine} cambios se han`} juntado con ${theirs === 1 ? 'el que' : `los ${theirs} que`} ${names.length === 0 ? 'has hecho en otra ventana' : `${names.length === 1 ? 'ha' : 'han'} hecho ${list.format(names)}`} mientras tanto.`,
+        undecided: (total: number, names: string[]) =>
+          `Se ha juntado todo menos ${total === 1 ? '1 texto' : `${total} textos`}, que también ${names.length === 0 ? 'has cambiado en otra ventana' : `${names.length === 1 ? 'ha' : 'han'} cambiado ${list.format(names)}`}. Elige con cuál os quedáis.`,
+        see: 'Ver los suyos',
+        hide: 'Ocultar los suyos',
+        list: 'Lo que han cambiado los demás',
+      },
+      close: 'Cerrar',
     },
     narrow: {
       title: 'Para editar hace falta una pantalla más ancha',

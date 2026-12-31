@@ -13,17 +13,19 @@ import { type ReactNode, useRef, useState } from 'react'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { Icon, type IconName } from '../pages/parts.tsx'
+import { AlsoHere } from './company.tsx'
 import { useEditor } from './context.ts'
 import { ConditionProperty } from './condition.tsx'
 import { CheckProperty, FinishedProperty, SelectProperty, TextProperty } from './fields.tsx'
 import { languageOf, theLanguages, theLook } from './history.ts'
 import { ids } from './ids.ts'
+import { hasLimits } from './limits.ts'
 import { titleOfLanguage } from './language-names.ts'
 import { LanguageProperties, LanguagesProperties } from './language-properties.tsx'
 import { LookProperties } from './look-properties.tsx'
 import { MediaProperties } from './media-properties.tsx'
 import { nameOf, nameOfPage } from './names.ts'
-import { hasLimits, OwnProperties } from './question-properties.tsx'
+import { OwnProperties } from './question-properties.tsx'
 import { RichProperty, withMarks } from './rich-property.tsx'
 import { EndProperty, OutcomesProperty } from './routes.tsx'
 
@@ -54,6 +56,7 @@ export function Properties({ onChangeAddress }: { onChangeAddress: ChangeAddress
         {title}
       </h2>
       <div className="props">
+        <AlsoHere />
         {found ? (
           <PartProperties found={found} />
         ) : selected === theLook ? (

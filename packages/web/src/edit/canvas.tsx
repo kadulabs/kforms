@@ -7,6 +7,7 @@ import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { AddMenu, QuestionTypes } from './add-menu.tsx'
 import { When } from './condition.tsx'
+import { There, usePeopleAt } from './company.tsx'
 import { useEditor } from './context.ts'
 import { pageOf } from './history.ts'
 import { ids } from './ids.ts'
@@ -126,6 +127,7 @@ function QuestionPart({ question, isLast }: { question: Question; isLast: boolea
   const { id, type } = question
   const { form } = state
   const isSelected = state.selected === id
+  const people = usePeopleAt(id)
   const named = withNames(question)
   const name = nameOf({ kind: 'question', part: question })
   const classes = [
@@ -145,7 +147,15 @@ function QuestionPart({ question, isLast }: { question: Question; isLast: boolea
         onChange={() => undefined}
         onLeave={() => undefined}
       />
-      <Pick id={id} name={`${name}. ${text.types[type].name}`} />
+      <Pick
+        id={id}
+        name={[
+          name,
+          text.types[type].name,
+          ...(people.length > 0 ? [text.together.isHere(people.map((person) => person.name))] : []),
+        ].join('. ')}
+      />
+      <There people={people} />
       {isSelected && <ItemBar found={findPart(form, id)!} />}
       {!isLast && (
         <AddMenu

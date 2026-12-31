@@ -34,9 +34,9 @@ de cada respuesta. Lo primero se cambia en [Ajustes](settings.md), y los avisos,
 Puedes seguir editándolo cuando quieras. **Lo que cambias no se ve hasta que vuelves a publicar.**
 
 Al publicar otra vez, la página dice qué cambia: qué preguntas son nuevas, cuáles dicen otra cosa y cuáles se quitan. Las respuestas que ya
-tienes se quedan como están, y nadie tiene que volver a responder.
+tienes se quedan como están, y nadie tiene que volver a responder. Si lo habéis cambiado [entre varias personas](people.md#editarlo-entre-varias-personas), pone también quién ha hecho cada cosa, y si alguien lo está editando en ese momento.
 
-![La página Publicar: dice qué pregunta ha cambiado y qué pasa con las once respuestas que ya hay](../images/publish.png)
+![La página Publicar: dice qué pregunta ha cambiado, quién lo ha hecho y qué pasa con las once respuestas que ya hay](../images/publish.png)
 
 | Si | En las respuestas que ya tienes |
 |---|---|

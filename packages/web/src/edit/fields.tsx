@@ -2,6 +2,7 @@ import { formatNumber } from '@kforms/core'
 import { type ReactNode, type Ref, useState } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { Clash, PropertyTop, useWriter } from './company.tsx'
 
 // The fields of the properties. Each one only passes on what can be in a form: what cannot stays in its field, with what is
 // wrong, and the form has what it had.
@@ -31,12 +32,15 @@ export function Property({
   className?: string
   children: ReactNode
 }) {
+  const writer = useWriter(id)
   return (
-    <div className={`prop ${className}`}>
-      <label className="question__label" htmlFor={id}>
-        {hiddenLabel && <span className="visually-hidden">{hiddenLabel}: </span>}
-        {label}
-      </label>
+    <div className={`prop ${className}${writer.className}`}>
+      <PropertyTop note={writer.note}>
+        <label className="question__label" htmlFor={id}>
+          {hiddenLabel && <span className="visually-hidden">{hiddenLabel}: </span>}
+          {label}
+        </label>
+      </PropertyTop>
       <div>
         {children}
         {problem && (
@@ -48,6 +52,7 @@ export function Property({
           </p>
         )}
       </div>
+      <Clash field={id} />
       {help && (
         <p className="prop__help" id={`${id}-help`}>
           {help}
