@@ -9,11 +9,13 @@ export const examplePeople = {
     subject: '00000000-0000-4000-8000-000000000001',
     name: 'Inés Robledo',
     email: 'ines@example.org',
+    isEmailVerified: true,
   },
   marcos: {
     subject: '00000000-0000-4000-8000-000000000002',
     name: 'Marcos Vidal',
     email: 'marcos@example.org',
+    isEmailVerified: true,
   },
 }
 

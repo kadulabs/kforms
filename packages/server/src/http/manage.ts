@@ -5,14 +5,19 @@ import {
   ManagedForm,
   ManagedFormList,
   ManagedSubmission,
+  type Member,
+  MemberList,
+  NewMember,
   SubmissionQuery,
   SubmissionTable,
 } from '@kforms/api'
+import { readEmail } from '@kforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { formats, localTimeIn } from '../downloads/index.ts'
 import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
 import { readTable, search } from '../received.ts'
+import { listMembers, share, stopSharing } from '../sharing.ts'
 import { formOf, personOf } from './access.ts'
 
 const params = Type.Object({ slug: Type.String() })
@@ -137,6 +142,51 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database }> 
           .send(write({ slug, table, submissions, localTime }))
       },
     )
+
+  const membersOf = async (formId: string): Promise<MemberList> => ({
+    members: (await listMembers(database, formId)).map(({ name, ...member }): Member => ({
+      ...member,
+      ...(name !== null && { name }),
+    })),
+  })
+
+  app.get(
+    '/api/manage/forms/:slug/members',
+    { config: { access: 'owner' }, schema: { params, response: { 200: MemberList, ...refused } } },
+    (request) => membersOf(formOf(request)),
+  )
+
+  app.post(
+    '/api/manage/forms/:slug/members',
+    {
+      config: { access: 'owner' },
+      schema: { params, body: NewMember, response: { 200: MemberList, 422: ApiError, ...refused } },
+    },
+    async (request, reply) => {
+      const email = readEmail(request.body.email)
+      if (!email) {
+        reply.code(422)
+        return { error: 'not_an_email' }
+      }
+      await share(database, formOf(request), email)
+      return membersOf(formOf(request))
+    },
+  )
+
+  app.delete(
+    '/api/manage/forms/:slug/members/:id',
+    {
+      config: { access: 'owner' },
+      schema: {
+        params: Type.Object({ slug: Type.String(), id: Type.String({ format: 'uuid' }) }),
+        response: { 200: MemberList, 400: ApiError, ...refused },
+      },
+    },
+    async (request) => {
+      await stopSharing(database, formOf(request), request.params.id)
+      return membersOf(formOf(request))
+    },
+  )
   done()
 }
 
