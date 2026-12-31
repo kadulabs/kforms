@@ -39,6 +39,8 @@ cambio. El proceso está en [CONTRIBUTING.md](CONTRIBUTING.md), y cómo se repar
 
 ```bash
 export GH_TOKEN=$(scripts/github_app.sh token kadulabs/kforms)   # la sesión del agente en GitHub, cada hora
+pnpm check                                                       # estilo, tipos, licencias y pruebas
+pnpm test:e2e                                                    # las pruebas en el navegador, con el servidor real
 scripts/check.sh                                                 # las comprobaciones que no necesitan código
 scripts/docs.sh                                                  # el sitio de la documentación, mientras se escribe
 ```

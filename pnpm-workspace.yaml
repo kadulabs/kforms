@@ -1,0 +1,22 @@
+packages:
+  - packages/*
+
+# The only place where the versions are written.
+catalog:
+  '@axe-core/playwright': 4.14.1
+  '@fastify/static': 11.0.0
+  '@fastify/type-provider-typebox': 6.3.1
+  '@playwright/test': 1.66.1
+  '@types/node': 26.6.12
+  '@types/react': 19.3.4
+  '@types/react-dom': 19.3.0
+  '@vitejs/plugin-react': 6.4.0
+  fastify: 5.12.10
+  oxlint: 1.100.0
+  prettier: 3.10.3
+  react: 19.3.1
+  react-dom: 19.3.1
+  typebox: 1.4.13
+  typescript: 7.1.2
+  vite: 8.4.6
+  vitest: 5.1.2

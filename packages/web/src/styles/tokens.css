@@ -1,0 +1,132 @@
+/*
+  Kadu Forms: design tokens.
+
+  A university sets ONE value, --brand. The other colours of the brand are derived from it. The ones that mean
+  something, such as an error, are fixed.
+*/
+
+@font-face {
+  font-family: 'Figtree Variable';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./fonts/figtree-latin-ext.woff2') format('woff2');
+  unicode-range: U+100-130, U+132-151, U+154-2C5, U+2C7-2D9, U+1E00-1EFF, U+20A0-20AB, U+20AD-20CF;
+}
+
+@font-face {
+  font-family: 'Figtree Variable';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url('./fonts/figtree-latin.woff2') format('woff2');
+  unicode-range: U+0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+/* ---------------------------------------------------------------- Colour of the university */
+
+:root {
+  color-scheme: light;
+
+  /* The colour of Kadu Forms, when the university sets none. */
+  --brand: #2b50ec;
+
+  /* For browsers without relative colours. */
+  --on-accent: #fff;
+  --accent-hover: var(--brand);
+  --accent-text: var(--brand);
+  --accent-line: var(--brand);
+  --accent-soft: #f4f4f6;
+}
+
+/*
+  `y` in xyz-d65 is the relative luminance of WCAG, so the contrast is right with any colour:
+
+  --on-accent    Text on the brand: black or white. 0.179 is where both have the same contrast, over 4.5:1.
+  --accent-text  The brand to write with it, on white and on grey: darkened, if it needs it, to be over 4.5:1.
+  --accent-line  The brand as a border or as the focus: darkened, if it needs it, to be over 3:1.
+  --accent-soft  A very light tint, for what is selected.
+*/
+@supports (color: color(from red xyz-d65 x y z)) {
+  :root {
+    --is-dark: clamp(0, (0.179 - y) * 100000, 1);
+    --as-text: min(1, 0.125 / max(y, 0.0001));
+    --as-line: min(1, 0.22 / max(y, 0.0001));
+
+    --on-accent: color(
+      from var(--brand) xyz-d65 calc(0.95046 * var(--is-dark)) calc(1 * var(--is-dark))
+        calc(1.08906 * var(--is-dark))
+    );
+    --off-accent: color(
+      from var(--brand) xyz-d65 calc(0.95046 * (1 - var(--is-dark))) calc(1 - var(--is-dark))
+        calc(1.08906 * (1 - var(--is-dark)))
+    );
+    --accent-hover: color-mix(in oklab, var(--brand) 86%, var(--off-accent));
+    --accent-text: color(
+      from var(--brand) xyz-d65 calc(x * var(--as-text)) calc(y * var(--as-text)) calc(z * var(--as-text))
+    );
+    --accent-line: color(
+      from var(--brand) xyz-d65 calc(x * var(--as-line)) calc(y * var(--as-line)) calc(z * var(--as-line))
+    );
+    --accent-soft: color-mix(in srgb, var(--brand) 9%, #fff);
+  }
+}
+
+:root {
+  /* -------------------------------------------------------------- The other colours */
+
+  --ground: #f2f3f6;
+  --surface: #fff;
+  --muted: #f7f8fa;
+  --hover: #eceef2;
+  --text: #1a1c22;
+  --text-soft: #555a66;
+  --line: #cfd3db;
+  --line-soft: #e2e5ea;
+  --field-line: #838996;
+  --focus: var(--accent-line);
+
+  /* -------------------------------------------------------------- Letter */
+
+  --font: 'Figtree Variable', system-ui, sans-serif;
+  --weight-normal: 400;
+  --weight-semibold: 600;
+
+  /* rem, so that they follow the size that people choose in their browser. */
+  --size-title: 1.25rem;
+  --size-heading: 1.0625rem;
+  --size-body: 0.875rem;
+  --size-small: 0.8125rem;
+  --leading: 1.4;
+
+  /* -------------------------------------------------------------- Shape and space */
+
+  --radius: 2px;
+  --radius-large: 3px;
+  --control: 1.875rem;
+  --gutter: 1rem;
+  --pad: 0.75rem;
+  --quick: 140ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* With a finger, everything that is pressed grows. The space between things does not. */
+@media (pointer: coarse) {
+  :root {
+    --control: 2.75rem;
+  }
+}
+
+@media (max-width: 59.99em) {
+  :root {
+    --size-title: 1.3125rem;
+    --size-heading: 1.125rem;
+    --size-body: 1rem;
+    --size-small: 0.9375rem;
+    --gutter: 0.75rem;
+    --pad: 0.875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --quick: 0ms;
+  }
+}

@@ -4,15 +4,29 @@ Gracias por acercarte a Kadu Forms. Una incidencia que cuenta qué falta, o qué
 
 ## Preparar el equipo
 
-Para la documentación y las comprobaciones hacen falta Git, Docker, Node.js y [uv](https://docs.astral.sh/uv/):
+Hacen falta Git, Node.js 24 o posterior y [pnpm](https://pnpm.io/installation):
+
+```bash
+pnpm install
+pnpm dev                 # la aplicación, en http://127.0.0.1:5173, que cambia mientras escribes
+pnpm check               # estilo, tipos, licencias y pruebas: menos de un minuto
+pnpm format              # corrige el estilo
+```
+
+Las pruebas en el navegador arrancan el servidor real con la página compilada:
+
+```bash
+pnpm exec playwright install --only-shell chromium   # una vez
+pnpm test:e2e
+```
+
+Para la documentación y el resto de comprobaciones hacen falta además Docker y [uv](https://docs.astral.sh/uv/):
 
 ```bash
 uvx pre-commit install   # las comprobaciones de cada commit
 scripts/check.sh         # las comprobaciones de la integración continua que no necesitan código
 scripts/docs.sh          # el sitio de la documentación, en http://127.0.0.1:8000
 ```
-
-Todavía no hay código que arrancar.
 
 ## El idioma
 

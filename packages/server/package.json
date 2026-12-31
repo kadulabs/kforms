@@ -1,0 +1,22 @@
+{
+  "name": "@kforms/server",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "INSTITUTION_NAME=\"${INSTITUTION_NAME:-Universidad de Ejemplo}\" node --watch src/main.ts",
+    "types": "tsc"
+  },
+  "dependencies": {
+    "@fastify/static": "catalog:",
+    "@fastify/type-provider-typebox": "catalog:",
+    "@kforms/api": "workspace:*",
+    "fastify": "catalog:",
+    "typebox": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

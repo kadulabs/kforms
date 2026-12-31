@@ -1,0 +1,30 @@
+{
+  "name": "kforms-workspace",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.31.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter \"./packages/*\" dev",
+    "build": "pnpm --filter @kforms/web build",
+    "check": "pnpm lint && pnpm types && pnpm licenses:check && pnpm test",
+    "format": "prettier --write . && oxlint --fix",
+    "lint": "prettier --check . && oxlint --deny-warnings",
+    "types": "pnpm --recursive --parallel types && tsc --project tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "pnpm build && playwright test",
+    "licenses:check": "node scripts/check_licenses.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "catalog:",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "prettier": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
