@@ -68,6 +68,7 @@ function Ways({ form, invitations }: { form: Form; invitations: InvitationTable 
         <div className="settings__side">
           <PrefilledLink form={form} />
           <InviteBlock invitations={invitations} />
+          <Paper />
         </div>
         <div className="settings__side">
           <Embed title={form.title} />
@@ -75,6 +76,30 @@ function Ways({ form, invitations }: { form: Form; invitations: InvitationTable 
         </div>
       </div>
     </>
+  )
+}
+
+/** For who is not going to answer with a computer. */
+function Paper() {
+  const { slug, needsAccount } = useManagedForm()
+  const { paper } = text
+  return (
+    <section className="block block--short" aria-labelledby="paper">
+      <h3 className="block__title" id="paper">
+        {paper.title}
+      </h3>
+      <div className="sharing__part">
+        <p className="sharing__text">
+          {paper.detail}
+          {needsAccount ? paper.noCopy : paper.copy}
+        </p>
+        <Link className="button" to={`/manage/${slug}/share/paper`} target="_blank">
+          <Icon name="print" />
+          {paper.open}
+          <span className="visually-hidden"> {paper.newTab}</span>
+        </Link>
+      </div>
+    </section>
   )
 }
 

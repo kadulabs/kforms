@@ -77,16 +77,35 @@ function linked(runs: Run[]): ReactNode {
     )
   if (link.startsWith('mailto:'))
     return (
-      <a className="link" href={link}>
+      <a className="link" href={link} data-address={unsaidAddress(link, runs)}>
         {withKeys(runs, (run) => seen(run, run.text))}
       </a>
     )
   // What has been answered until now stays where it was.
   return (
-    <a className="link" href={link} target="_blank" rel="noopener noreferrer">
+    <a
+      className="link"
+      href={link}
+      data-address={unsaidAddress(link, runs)}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       {withKeys(runs, (run) => seen(run, run === runs.at(-1) ? withIcon(run.text) : run.text))}
     </a>
   )
+}
+
+/** As a person writes an address. */
+export const writtenAddress = (address: string) =>
+  address
+    .trim()
+    .replace(/^(https?:\/\/(www\.)?|mailto:)/, '')
+    .replace(/\/$/, '')
+
+/** Where a link goes, if it does not say it. On paper it cannot be pressed, and there it is seen. */
+function unsaidAddress(link: string, runs: Run[]): string | undefined {
+  const address = writtenAddress(link)
+  return writtenAddress(runs.map(({ text }) => text).join('')) === address ? undefined : address
 }
 
 /** Each one with the signs that go just after it, if it is a formula. They are taken from the next one. */

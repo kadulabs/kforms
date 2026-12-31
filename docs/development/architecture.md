@@ -214,6 +214,10 @@ reconoce por su correo. Lo que se apunta no lleva a la respuesta, ni la respuest
 
 Con respuestas anónimas, `invitees.ts` no da a la página nada que diga quién falta: ni a quién se ha recordado, ni qué recordatorios han fallado, ni cuántos hay que enviar.
 
+**Imprimirlo en blanco (RF-DIS-30)** está en `packages/web/src/paper`. Es la versión publicada, con todas sus preguntas a la vez y sin nada que se pueda pulsar. `paper.ts`, en `core`, dice con números de
+pregunta lo que en la pantalla pasa solo: de qué depende cada parte y dónde se sigue al terminar una página. Lo que pone al pie de cada hoja no se puede escribir en la página, así que va en dos variables que leen
+los estilos.
+
 **Presentarlo (RF-COM-07)** está en `packages/web/src/present`. Usa los mismos resultados que el resumen, que se vuelven a pedir cada dos segundos y medio, o más despacio si el servidor tarda en
 darlos: no hay ninguna conexión que se quede abierta, y si se pierde una petición la siguiente lo arregla. Qué pregunta se ve está en la dirección, así que al recargar se sigue en ella. Lo que la sala no debería
 leer se decide en `present-page.tsx` y en `questions.ts` ([D43](decisions.md)).
@@ -399,11 +403,12 @@ idiomas:
 |---|---|
 | `web/src/words` | Los botones y los mensajes de la página. El navegador sólo descarga los de su idioma |
 | `web/src/results/words` | Los gráficos, y la página de los resultados publicados |
+| `web/src/paper/words` | El formulario en papel: qué hay que marcar, y a qué pregunta se pasa |
 | `core/src/words` | Lo que está mal en una respuesta, y qué ficheros se admiten |
 | `server/src/copy-words.ts` | La copia por correo |
 | `server/src/invitation-words.ts` | Las invitaciones y los recordatorios |
 
-En cada sitio, `es` dice qué textos hay, y a los demás idiomas TypeScript no les deja olvidarse de ninguno. Para añadir uno se escribe en los cuatro, y se pone en `wordLanguages`, en `core`. Los meses, los
+En cada sitio, `es` dice qué textos hay, y a los demás idiomas TypeScript no les deja olvidarse de ninguno. Para añadir uno se escribe en todos, y se pone en `wordLanguages`, en `core`. Los meses, los
 días y las listas los escribe el navegador, menos en euskera y en gallego: Chrome no los trae, y los nombres están en su fichero.
 
 ## La instalación

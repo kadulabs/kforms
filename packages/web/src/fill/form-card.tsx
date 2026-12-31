@@ -5,6 +5,7 @@ import { deadline } from '../when.ts'
 interface Props {
   form: Pick<Form, 'audience' | 'responsible' | 'contact'>
   closesAt?: string | undefined
+  className?: string
 }
 
 const factsOf = ({ audience, responsible, contact }: Props['form']) =>
@@ -13,13 +14,13 @@ export const hasCard = (form: Props['form'], closesAt?: string): boolean =>
   Boolean(closesAt) || factsOf(form).length > 0
 
 /** Until when it can be answered, who should do it, whose it is and where to ask. */
-export function FormCard({ form, closesAt }: Props) {
+export function FormCard({ form, closesAt, className = 'form-intro__card' }: Props) {
   const { fill: text } = useWords()
   const langOf = useLang()
   const facts = factsOf(form)
   if (facts.length === 0 && !closesAt) return null
   return (
-    <dl className="form-intro__card">
+    <dl className={className}>
       {closesAt && (
         <div>
           <dt>{text.closes}</dt>

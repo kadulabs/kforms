@@ -23,6 +23,9 @@ export const isBranched = ({ pages }: Form): boolean =>
 /** The question of a page whose answer says where to go after it. */
 export const deciderOf = (page: Page): Question | undefined => questionsOf([page]).find(isDecider)
 export const isDecider = (question: Question) => jumpsOf(question).size > 0
+/** Whether everybody who sees its page sees it. */
+export const isAlwaysIn = (page: Page, question: Question): boolean =>
+  !question.showIf && !page.blocks.some(({ showIf, questions }) => showIf && questions.includes(question))
 /** Where each one of its answers goes. */
 export const jumpsOf = (question: Question) =>
   new Map(Object.entries(('goTo' in question && question.goTo) || {}))
