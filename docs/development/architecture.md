@@ -231,6 +231,9 @@ componentes. Añadir un idioma será añadir ficheros, y no buscar por el códig
   de su versión.
 - **Un fichero de opciones**, `.env`, que escribe la instalación: dirección pública, nombre y color de la universidad, servidor de
   correo y quién puede crear formularios. Los secretos se generan, y son distintos en cada instalación.
+- **Una copia de seguridad** es un solo fichero, con las opciones, la versión y un volcado de cada base de datos. Al recuperarla, los datos se cargan
+  en dos bases de datos nuevas, que cambian su nombre con las que había en una sola transacción: si algo falla, no se ha tocado nada.
+- **La versión la lleva escrita el guion.** Para actualizar se cambia el guion, que guarda una copia antes de seguir.
 - **De prueba o de producción.** Es la primera pregunta. La de prueba tiene personas y formularios de ejemplo, sólo escucha en la propia
   máquina y se queda con los correos en vez de enviarlos. Nunca se convierte en una de producción.
 - **Las migraciones de la base de datos** se ejecutan al arrancar el servidor, en una sola instancia a la vez. Cada una funciona con la
@@ -245,7 +248,8 @@ componentes. Añadir un idioma será añadir ficheros, y no buscar por el códig
 | `core` | Cada tipo de pregunta y cada comprobación, sin navegador ni base de datos |
 | `server` | Las rutas y los permisos, contra un PostgreSQL real, cada fichero con su propia base de datos |
 | `e2e` | El [recorrido](requirements.md#el-recorrido), también sólo con el teclado y con el tamaño de un móvil, con comprobaciones automáticas de accesibilidad |
-| `e2e`, actualización | Instalar la versión anterior, meter datos, actualizar y ver que no se pierde nada |
+| Instalación de prueba | El guion de principio a fin, y el recorrido entero sobre las imágenes que se publican |
+| Instalación de producción | Meter datos, guardar una copia, recuperarla, actualizar, volver atrás y llevarla a otro sitio, sin perder nada |
 
 ## El orden de trabajo
 
