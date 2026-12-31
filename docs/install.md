@@ -1,9 +1,8 @@
 # Instalar Kadu Forms
 
 > [!NOTE]
-> Todavía no hay una versión publicada: esta guía describe la que se está preparando. De momento, una instalación
-> de prueba tiene formularios de ejemplo que se pueden rellenar y enviar, y una de producción no tiene ninguno. Todavía no hay copias de
-> seguridad: no la uses para nada que no puedas perder.
+> Todavía no hay una versión publicada: esta guía describe la que se está preparando. Tampoco hay copias de seguridad: no la uses para nada
+> que no puedas perder.
 
 Una instalación es para una sola universidad, y se queda en sus propios servidores.
 

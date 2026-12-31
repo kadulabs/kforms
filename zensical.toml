@@ -13,6 +13,7 @@ nav = [
   { "Usar" = [
     "guide/README.md",
     { "Crear y editar un formulario" = "guide/editor.md" },
+    { "Probar y publicar" = "guide/publishing.md" },
     { "Las respuestas" = "guide/submissions.md" },
   ] },
   { "Instalar" = [

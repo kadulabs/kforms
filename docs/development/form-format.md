@@ -1,9 +1,10 @@
 # El formato de un formulario
 
-Un formulario es un documento JSON. El editor, la exportación, la importación y la base de datos usan este mismo formato.
+Un formulario es un documento JSON. El editor, la exportación, la importación y la base de datos usan este mismo formato. Se descarga en
+«Publicar», siempre con las propiedades en el mismo orden, y se carga en «Crear formulario».
 
 > [!WARNING]
-> Todavía no se puede importar un formulario desde un fichero. Hasta la versión 1.0, el formato puede cambiar.
+> Hasta la versión 1.0, el formato puede cambiar.
 
 ## Un ejemplo
 
@@ -105,8 +106,8 @@ lleva ese texto: `{ "option": "other", "text": "Un trípode" }`.
 ## Qué se comprueba
 
 1. **Que sea un formulario.** Una propiedad mal escrita, un tipo que no existe o un identificador repetido son errores, y se dice dónde está
-   cada uno: `pages[0].blocks[0].questions[1].requiered: esa propiedad no existe.`
+   cada uno: `pages[0].blocks[0].questions[1].requiered: esa propiedad no existe.` Hace falta al menos una página.
 2. **Que se pueda responder.** Se comprueba aparte, porque un borrador puede estar a medias: que haya preguntas, que tengan texto y opciones, y
-   que sus límites no se contradigan.
+   que sus límites no se contradigan. Sin eso no se puede publicar.
 3. **Cada respuesta**, con el mismo código en el navegador y en el servidor. Se guarda sin espacios alrededor. Lo que está en blanco no se
    guarda.
