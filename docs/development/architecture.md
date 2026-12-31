@@ -110,6 +110,7 @@ Kadu Forms usan ese mismo registro.
 | `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
 | `form_invitations` | Correos con los que se ha compartido un formulario, y con los que nadie ha entrado todavía |
 | `submissions` | Versión del formulario, número público, respuestas, inicio y envío, clave para no duplicar, y la persona, si ha entrado |
+| `logo` | El logotipo de la universidad, su forma y si es para fondo oscuro. Una fila, o ninguna |
 | `notices` | A quién se avisa de las respuestas de cada formulario, cuántas han llegado desde el último correo, y cuándo se puede enviar el siguiente |
 
 - Las definiciones y las respuestas se guardan como `jsonb`. Lo demás son columnas normales, con sus restricciones.
@@ -211,6 +212,14 @@ fallo, y no la dirección de la persona.
   servidor no arranca.
 - La descripción OpenAPI sale de los mismos esquemas. De momento la API es interna y puede cambiar sin aviso.
 
+## El aspecto de la universidad
+
+Los estilos calculan todos los colores a partir de uno, `--brand`, con el contraste que pide WCAG 2.2 AA. El servidor escribe `/brand/style.css` con
+el color y el logotipo de la instalación, y la enlazan la aplicación y la página de entrar, que es de Keycloak y está en la misma dirección. Así, ni
+la aplicación ni el tema de Keycloak se compilan para cada universidad.
+
+El logotipo puede ser un SVG, que puede llevar programas dentro. Se sirve con una política que no deja ejecutar nada.
+
 ## Los textos de la interfaz
 
 De momento, sólo en castellano. Van en ficheros de mensajes, uno por cada parte de `web`, `server` y `core`, nunca dentro de los
@@ -220,8 +229,8 @@ componentes. Añadir un idioma será añadir ficheros, y no buscar por el códig
 
 - **Un guion**, `./kforms`, lo instala, lo arranca, lo copia, lo restaura y lo actualiza. Sólo necesita Docker, y trae el fichero de Compose
   de su versión.
-- **Un fichero de opciones**, `.env`, que escribe la instalación: dirección pública, nombre de la universidad, servidor de correo e inicio
-  de sesión. Los secretos se generan, y son distintos en cada instalación.
+- **Un fichero de opciones**, `.env`, que escribe la instalación: dirección pública, nombre y color de la universidad, servidor de
+  correo y quién puede crear formularios. Los secretos se generan, y son distintos en cada instalación.
 - **De prueba o de producción.** Es la primera pregunta. La de prueba tiene personas y formularios de ejemplo, sólo escucha en la propia
   máquina y se queda con los correos en vez de enviarlos. Nunca se convierte en una de producción.
 - **Las migraciones de la base de datos** se ejecutan al arrancar el servidor, en una sola instancia a la vez. Cada una funciona con la
