@@ -1,0 +1,93 @@
+/* Who can see the submissions of a form. */
+
+.block--members {
+  flex: none;
+}
+.page--narrow {
+  max-inline-size: calc(44rem + var(--gutter) * 2);
+  padding-block-start: 0.625rem;
+}
+.page__text {
+  margin-block: 0.125rem 0.5rem;
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+.member {
+  display: flex;
+  gap: 0 1rem;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: 0.3125rem var(--pad);
+}
+.member + .member {
+  border-block-start: 1px solid var(--line-soft);
+}
+.member__who {
+  flex: 1;
+  min-inline-size: 0;
+  line-height: 1.3;
+}
+.member__name {
+  font-weight: var(--weight-semibold);
+}
+.member__mail,
+.member__note {
+  color: var(--text-soft);
+}
+.member .link-button {
+  padding-inline: 0.25rem;
+  margin-inline-end: -0.25rem;
+  font-size: inherit;
+}
+.add {
+  display: grid;
+  gap: var(--label-gap);
+  padding: 0.625rem var(--pad) var(--pad);
+  border-block-start: 1px solid var(--line);
+  border-radius: 0 0 calc(var(--radius-large) - 1px) calc(var(--radius-large) - 1px);
+  background: var(--muted);
+}
+.add .question__error {
+  border-radius: var(--radius);
+}
+.add__line {
+  display: flex;
+  gap: 0.5rem;
+}
+.add__line .button {
+  flex: none;
+}
+@media (pointer: coarse) {
+  .member .link-button {
+    min-block-size: var(--control);
+  }
+}
+
+/* What has just been done, with the way to undo it. */
+.notice {
+  display: flex;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: var(--gap);
+  padding: 0.1875rem var(--pad);
+  border: 1px solid var(--line);
+  border-inline-start: 0.25rem solid var(--ok);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+}
+.notice p {
+  text-wrap: pretty;
+}
+.notice--problem {
+  border-inline-start-color: var(--danger);
+}
+.notice .link-button {
+  flex: none;
+  font-size: inherit;
+}
+@media (pointer: coarse) {
+  .notice .link-button {
+    min-block-size: var(--control);
+  }
+}

@@ -121,6 +121,7 @@ export const messages = {
   managedForm: {
     navigation: 'Este formulario',
     submissions: 'Respuestas',
+    members: 'Personas',
     open: 'Abrir el formulario',
     newTab: '(en otra pestaña)',
     notShared: {
@@ -182,6 +183,24 @@ export const messages = {
       detail: 'Puede que el número esté mal escrito.',
       goBack: 'Ver todas las respuestas',
     },
+  },
+  members: {
+    title: 'Quién puede ver las respuestas',
+    detail: 'Las ven y las descargan. No pueden cambiar el formulario ni añadir a nadie.',
+    owner: 'Lo creaste tú',
+    invited: 'Aún no ha entrado',
+    remove: 'Quitar',
+    removeWho: (who: string) => ` a ${who}`,
+    email: 'Añadir a alguien por su correo',
+    add: 'Añadir',
+    notAnEmail: 'Escribe un correo completo, como nombre@example.org.',
+    alreadyThere: (who: string) => `${who} ya está en la lista.`,
+    added: (who: string) => `${who} ya puede ver las respuestas. No le llega ningún aviso: díselo tú.`,
+    invitedNow: (who: string) =>
+      `${who} podrá ver las respuestas cuando entre con ese correo. No le llega ningún aviso: díselo tú.`,
+    removed: (who: string) => `${who} ya no puede ver las respuestas.`,
+    undo: 'Deshacer',
+    failed: 'No se ha podido guardar el cambio. Comprueba tu conexión y vuelve a intentarlo.',
   },
   madeWith: 'Hecho con Kadu Forms, software libre.',
 }
