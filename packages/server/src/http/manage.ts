@@ -92,11 +92,13 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
       const page = Math.min(request.query.page ?? 1, pageOf(Math.max(found.length - 1, 0)))
       return {
         columns: table.columns,
+        hasPeople: table.hasPeople,
         submissions: found
           .slice((page - 1) * pageSize, page * pageSize)
-          .map(({ number, submittedAt, texts }) => ({
+          .map(({ number, submittedAt, person, texts }) => ({
             number,
             submittedAt: submittedAt.toISOString(),
+            ...(person && { person }),
             texts,
           })),
         total: table.submissions.length,
@@ -131,6 +133,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
       return {
         number: submission.number,
         submittedAt: submission.submittedAt.toISOString(),
+        ...(submission.person && { person: submission.person }),
         form: table.versions.get(submission.version)!,
         answers: submission.answers,
         ...(index >= 0 && {

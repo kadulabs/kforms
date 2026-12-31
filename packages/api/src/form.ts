@@ -12,14 +12,29 @@ export type FormSummary = Static<typeof FormSummary>
 export const FormList = Type.Object({ forms: Type.Array(FormSummary) })
 export type FormList = Static<typeof FormList>
 
+/** Who is going to answer, if the form asks for the account. */
+export const Respondent = Type.Object({
+  id: Type.String(),
+  name: Type.String(),
+  email: Type.String(),
+  isAnonymous: Type.Boolean({ description: 'Then its name is not kept with the submission' }),
+})
+export type Respondent = Static<typeof Respondent>
+
 /** A form to answer it. */
-export const PublishedForm = Type.Object({ slug: Type.String(), version: Type.Integer(), form: Form })
+export const PublishedForm = Type.Object({
+  slug: Type.String(),
+  version: Type.Integer(),
+  form: Form,
+  respondent: Type.Optional(Respondent),
+})
 export type PublishedForm = Static<typeof PublishedForm>
 
-/** What is said of a form that does not receive submissions any more. Its questions, no: they can be the ones of the next time. */
-export const ClosedForm = Type.Object({
+/** What is said of a form to who cannot answer it now. Its questions, no. */
+export const RefusedForm = Type.Object({
   slug: Type.String(),
-  isClosed: Type.Literal(true),
-  ...Type.Pick(Outline, ['language', 'title', 'responsible', 'contact']).properties,
+  reason: Type.Enum(['closed', 'not_signed_in', 'already_answered']),
+  ...Type.Pick(Outline, ['language', 'title', 'description', 'audience', 'responsible', 'contact'])
+    .properties,
 })
-export type ClosedForm = Static<typeof ClosedForm>
+export type RefusedForm = Static<typeof RefusedForm>

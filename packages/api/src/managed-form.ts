@@ -8,6 +8,11 @@ export const ManagedForm = Type.Object({
     description: 'An open one receives submissions. A draft has never been published',
   }),
   isListed: Type.Boolean({ description: 'Whether it is in the home page, while it is open' }),
+  needsAccount: Type.Boolean({ description: 'Only who has signed in can answer it' }),
+  isAnonymous: Type.Boolean({
+    description: 'Who has sent each submission is not kept. Only if it asks for the account',
+  }),
+  isOnce: Type.Boolean({ description: 'One submission from each person. Only if it asks for the account' }),
   submissions: Type.Integer({ description: 'How many it has received' }),
   lastSubmissionAt: Type.Optional(Type.String({ format: 'date-time' })),
   isOwn: Type.Boolean(),
@@ -27,7 +32,10 @@ export type ManagedFormList = Static<typeof ManagedFormList>
 /** What its owner decides about it, apart from what it says. */
 export const FormSettings = Type.Partial(
   Type.Object(
-    { state: Type.Enum(['open', 'closed']), isListed: Type.Boolean() },
+    {
+      state: Type.Enum(['open', 'closed']),
+      ...Type.Pick(ManagedForm, ['isListed', 'needsAccount', 'isAnonymous', 'isOnce']).properties,
+    },
     { additionalProperties: false, minProperties: 1 },
   ),
 )

@@ -1,5 +1,5 @@
 import { strToU8, zipSync } from 'fflate'
-import { type Download, headings } from './index.ts'
+import { type Download, headingsOf, personOf } from './index.ts'
 
 // The least that a spreadsheet needs: https://ecma-international.org/publications-and-standards/standards/ecma-376/
 
@@ -20,25 +20,28 @@ const files = {
   'xl/styles.xml': `${xml}<styleSheet xmlns="${spreadsheet}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" numFmtId="14" applyNumberFormat="1"/><xf xfId="0" numFmtId="22" applyNumberFormat="1"/></cellXfs></styleSheet>`,
 }
 
-export function writeSpreadsheet({ table: { columns }, submissions, localTime }: Download): Uint8Array {
-  const letters = ['', '', ...columns].map((_, index) => lettersOf(index))
+export function writeSpreadsheet({ table, submissions, localTime }: Download): Uint8Array {
+  const { columns } = table
+  const headings = [...headingsOf(table), ...columns.map(({ label }) => label)]
+  const letters = headings.map((_, index) => lettersOf(index))
   const row = (index: number, cells: (Cell | undefined)[]) =>
     `<row r="${index}">${cells.map((cell, column) => cell?.(`${letters[column]}${index}`) ?? '').join('')}</row>`
   const rows = [
     row(
       1,
-      [...headings, ...columns.map(({ label }) => label)].map((label) => textCell(label, styles.heading)),
+      headings.map((label) => textCell(label, styles.heading)),
     ),
-    ...submissions.map(({ number, submittedAt, answers, texts }, index) =>
+    ...submissions.map((submission, index) =>
       row(index + 2, [
-        textCell(number),
-        numberCell(daysTo(localTime(submittedAt).replace(' ', 'T')), styles.moment),
+        textCell(submission.number),
+        numberCell(daysTo(localTime(submission.submittedAt).replace(' ', 'T')), styles.moment),
+        ...personOf(table, submission).map((text) => (text ? textCell(text) : undefined)),
         ...columns.map(({ id, kind }, column) => {
-          const answer = answers[id]
+          const answer = submission.answers[id]
           if (answer === undefined) return undefined
           if (kind === 'number') return numberCell(answer as number)
           if (kind === 'day') return numberCell(daysTo(`${answer as string}T00:00:00`), styles.day)
-          return textCell(texts[column]!)
+          return textCell(submission.texts[column]!)
         }),
       ]),
     ),

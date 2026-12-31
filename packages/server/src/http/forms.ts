@@ -1,10 +1,12 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, ClosedForm, FormList, PublishedForm, Receipt, Submission } from '@kforms/api'
+import { ApiError, FormList, PublishedForm, Receipt, RefusedForm, Submission } from '@kforms/api'
+import type { Form } from '@kforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
-import { findForm, listForms } from '../forms.ts'
+import { findForm, type FormVersion, listForms } from '../forms.ts'
 import { type Limit, networkOf } from '../limits.ts'
-import { submit } from '../submissions.ts'
+import type { Person } from '../sessions.ts'
+import { hasAnswered, submit } from '../submissions.ts'
 
 export interface SubmissionLimits {
   /** For all that comes from the same network, that can be a whole campus. */
@@ -21,46 +23,61 @@ interface Options {
 const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 const access = 'public' as const
 const params = Type.Object({ slug: Type.String() })
-const refusals = { not_found: 404, invalid_answers: 422, closed: 410, key_already_used: 409 } as const
+const refusals = {
+  not_signed_in: 401,
+  not_found: 404,
+  key_already_used: 409,
+  already_answered: 409,
+  conditions_changed: 409,
+  closed: 410,
+  invalid_answers: 422,
+} as const
 
 export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { database, limits }, done) => {
   app.get('/api/forms', { config: { access }, schema: { response: { 200: FormList } } }, async () => ({
     forms: (await listForms(database)).toSorted((a, b) => alphabet.compare(a.title, b.title)),
   }))
 
+  /** Nothing if who asks can answer it. */
+  const whyNot = async (
+    { formId, isClosed, needsAccount }: FormVersion,
+    person?: Person,
+  ): Promise<RefusedForm['reason'] | undefined> => {
+    if (isClosed) return 'closed'
+    if (!needsAccount) return undefined
+    if (!person) return 'not_signed_in'
+    return (await hasAnswered(database, formId, person.id)) ? 'already_answered' : undefined
+  }
+
   app.get(
     '/api/forms/:slug',
     {
-      config: { access },
-      schema: { params, response: { 200: Type.Union([PublishedForm, ClosedForm]), 404: ApiError } },
+      config: { access: 'respondent' },
+      schema: { params, response: { 200: Type.Union([PublishedForm, RefusedForm]), 404: ApiError } },
     },
-    async (request, reply) => {
-      const found = await findForm(database, request.params.slug)
+    async ({ params, signedIn }, reply) => {
+      const found = await findForm(database, params.slug)
       if (!found) return reply.code(404).send({ error: 'not_found' })
-      const { slug, version, form, isClosed } = found
-      if (!isClosed) return reply.send({ slug, version, form })
-      const { language, title, responsible, contact } = form
-      return reply.send({
-        slug,
-        isClosed,
-        language,
-        title,
-        ...(responsible && { responsible }),
-        ...(contact && { contact }),
-      })
+      const { slug, version, form, needsAccount, isAnonymous } = found
+      const reason = await whyNot(found, signedIn)
+      if (reason) return reply.send({ slug, reason, ...outlineOf(form, reason) })
+      const respondent = needsAccount && signedIn && { ...signedIn, isAnonymous }
+      return reply.send({ slug, version, form, ...(respondent && { respondent }) })
     },
   )
 
   app.post(
     '/api/forms/:slug/submissions',
     {
-      config: { access },
+      config: { access: 'respondent' },
       schema: {
         params,
         body: Submission,
         response: {
           200: Receipt,
           201: Receipt,
+          401: ApiError,
+          403: ApiError,
           404: ApiError,
           409: ApiError,
           410: ApiError,
@@ -69,13 +86,13 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databas
         },
       },
     },
-    async ({ params: { slug }, body, ip }, reply) => {
+    async ({ params: { slug }, body, ip, signedIn }, reply) => {
       const wait = limits.network(networkOf(ip)) ?? limits.form(slug)
       if (wait !== undefined) {
         reply.code(429).header('retry-after', wait)
         return { error: 'too_many_requests' }
       }
-      const result = await submit(database, slug, body)
+      const result = await submit(database, slug, body, signedIn?.id)
       if ('refused' in result) {
         reply.code(refusals[result.refused])
         return { error: result.refused }
@@ -86,4 +103,16 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databas
     },
   )
   done()
+}
+
+/** What is said of a form without its questions. Of a closed one, what it was for can be of another time. */
+function outlineOf(form: Form, reason: RefusedForm['reason']) {
+  const { language, title, responsible, contact, description, audience } = form
+  return {
+    language,
+    title,
+    ...(responsible && { responsible }),
+    ...(contact && { contact }),
+    ...(reason !== 'closed' && { ...(description && { description }), ...(audience && { audience }) }),
+  }
 }

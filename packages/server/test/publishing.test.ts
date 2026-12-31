@@ -114,7 +114,7 @@ describe('to stop receiving submissions', () => {
   test('who opens it is told so, without its questions, until it is open again', async () => {
     await publish(1)
     expect(await set({ state: 'closed' })).toMatchObject({ status: 200, body: { slug, state: 'closed' } })
-    const closed = { slug, isClosed: true, language: 'es', title: form.title, contact: form.contact }
+    const closed = { slug, reason: 'closed', language: 'es', title: form.title, contact: form.contact }
     expect(await open()).toEqual(closed)
     expect(await answer()).toEqual(refused(410, 'closed'))
 

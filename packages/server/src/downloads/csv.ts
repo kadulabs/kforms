@@ -1,14 +1,16 @@
-import { type Download, headings } from './index.ts'
+import { type Download, headingsOf, personOf } from './index.ts'
 
 /** Separated by commas, with the numbers and the dates as programs write them: https://www.rfc-editor.org/rfc/rfc4180 */
-export function writeCsv({ table: { columns }, submissions, localTime }: Download): string {
+export function writeCsv({ table, submissions, localTime }: Download): string {
+  const { columns } = table
   const rows = [
-    [...headings, ...columns.map(({ label }) => textCell(label))],
-    ...submissions.map(({ number, submittedAt, answers, texts }) => [
-      number,
-      localTime(submittedAt),
+    [...headingsOf(table), ...columns.map(({ label }) => textCell(label))],
+    ...submissions.map((submission) => [
+      submission.number,
+      localTime(submission.submittedAt),
+      ...personOf(table, submission).map(textCell),
       ...columns.map(({ id, kind }, index) =>
-        kind === 'text' ? textCell(texts[index]!) : `${answers[id] ?? ''}`,
+        kind === 'text' ? textCell(submission.texts[index]!) : `${submission.answers[id] ?? ''}`,
       ),
     ]),
   ]

@@ -9,6 +9,10 @@ export interface FormVersion {
   form: Form
   /** Then nobody can answer it. */
   isClosed: boolean
+  /** Only who has signed in can answer it. */
+  needsAccount: boolean
+  /** Who has sent each submission is not kept. */
+  isAnonymous: boolean
 }
 
 /** The form of the first parameter, that can be an address that it had before. */
@@ -30,7 +34,8 @@ export async function findForm(
   version?: number,
 ): Promise<FormVersion | undefined> {
   const { rows } = await database.query<FormVersion>(
-    `select form_id as "formId", slug, number as version, definition as form, closed_at is not null as "isClosed"
+    `select form_id as "formId", slug, number as version, definition as form,
+      closed_at is not null as "isClosed", needs_account as "needsAccount", is_anonymous as "isAnonymous"
     from forms join form_versions on form_id = forms.id and number = coalesce($2, published_version)
     where forms.id = ${withAddress} and published_version is not null`,
     [slug, version],
@@ -38,7 +43,14 @@ export async function findForm(
   return rows[0]
 }
 
-export interface ManagedForm {
+/** What its owner decides, apart from what it says. The last two have no effect without the first one. */
+export interface AnswerSettings {
+  needsAccount: boolean
+  isAnonymous: boolean
+  isOnce: boolean
+}
+
+export interface ManagedForm extends AnswerSettings {
   slug: string
   title: string
   /** An open one receives submissions. A draft has never been published, and only its owner knows that it exists. */
@@ -85,7 +97,7 @@ export async function listFormsOf(
   const { rows } = await database.query<ManagedForm>(
     `select slug, coalesce(definition, draft) ->> 'title' as title, submissions, "lastSubmissionAt",
       case when published_version is null then 'draft' when closed_at is null then 'open' else 'closed' end as state,
-      is_listed as "isListed",
+      is_listed as "isListed", needs_account as "needsAccount", is_anonymous as "isAnonymous", is_once as "isOnce",
       form_members.role = 'owner' as "isOwn", users.name as owner,
       (select count(*)::integer from notices where notices.form_id = forms.id) as notified
     from form_members

@@ -1,6 +1,7 @@
 import { type Form, reviewForm } from '@kforms/core'
 import { type Database, inTransaction } from './database.ts'
 import { addForm, asJson } from './editing.ts'
+import type { AnswerSettings } from './forms.ts'
 
 export interface Version {
   version: number
@@ -62,7 +63,7 @@ export async function readPublished(
   return rows[0]
 }
 
-export interface FormSettings {
+export interface FormSettings extends Partial<AnswerSettings> {
   /** An open one receives submissions. */
   state?: 'open' | 'closed'
   isListed?: boolean
@@ -72,15 +73,26 @@ export interface FormSettings {
 export async function changeSettings(
   database: Database,
   formId: string,
-  { state, isListed }: FormSettings,
+  { state, isListed, needsAccount, isAnonymous, isOnce }: FormSettings,
 ): Promise<boolean> {
   const { rowCount } = await database.query(
     `update forms set
       closed_at = case $2 when 'open' then null when 'closed' then coalesce(closed_at, now()) else closed_at end,
-      is_listed = coalesce($3, is_listed)
+      is_listed = coalesce($3, is_listed),
+      needs_account = coalesce($4, needs_account),
+      is_anonymous = coalesce($5, is_anonymous),
+      is_once = coalesce($6, is_once)
     where id = $1 and ($2::text is null or published_version is not null)`,
-    [formId, state, isListed],
+    [formId, state, isListed, needsAccount, isAnonymous, isOnce],
   )
+  // Who had already answered cannot do it again. It is after, for the ones that were being sent.
+  if (isOnce)
+    await database.query(
+      `insert into respondents (form_id, user_id)
+      select distinct form_id, person_id from submissions where form_id = $1 and person_id is not null
+      on conflict do nothing`,
+      [formId],
+    )
   return rowCount === 1
 }
 
