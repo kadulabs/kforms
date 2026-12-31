@@ -1,0 +1,129 @@
+/* The pages of who manages the forms: what is around all of them, and the top of each one. */
+
+/* The bar of the person, and the page. */
+.app {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.app-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 0 1.5rem;
+  padding-inline: var(--gutter);
+  border-block-end: 1px solid var(--line);
+  background: var(--muted);
+}
+.app-bar .identity--small {
+  min-block-size: 2.5rem;
+  padding: 0.25rem 0;
+}
+.app-bar__person {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-inline-start: auto;
+  color: var(--text-soft);
+}
+.app-bar .link-button {
+  min-inline-size: 1.75rem;
+  font-size: inherit;
+}
+
+/* The same weight in all of them: to go from one to another moves nothing. */
+.tabs {
+  display: flex;
+  flex: none;
+  gap: 1.25rem;
+}
+.tabs a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-block-size: 2.5rem;
+  color: var(--text-soft);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+.tabs a:hover {
+  color: var(--text);
+}
+.tabs a[aria-current] {
+  color: var(--text);
+}
+.tabs a[aria-current]::after {
+  position: absolute;
+  inset-block-end: -1px;
+  inset-inline: 0;
+  border-block-end: 2px solid var(--accent-line);
+  content: '';
+}
+
+@media (pointer: coarse) {
+  .app-bar .identity--small,
+  .app-bar .link-button,
+  .tabs a {
+    min-block-size: var(--control);
+  }
+  .app-bar .link-button {
+    min-inline-size: var(--control);
+  }
+}
+
+@media (max-width: 59.99em) {
+  .app-bar {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+  .app-bar .identity--small {
+    flex: 1;
+  }
+  .app-bar__person {
+    gap: 0.25rem;
+    font-size: var(--size-small);
+  }
+  /* In the list itself, its title says it. */
+  .app-bar .tabs {
+    order: 1;
+    inline-size: 100%;
+  }
+  .app-bar .tabs:has([aria-current]) {
+    display: none;
+  }
+}
+
+.page--list {
+  max-inline-size: calc(84rem + var(--gutter) * 2);
+  padding-block-start: 0.625rem;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  min-block-size: var(--control);
+  margin-block-end: 0.5rem;
+}
+.toolbar > .toolbar__title {
+  flex: 1 1 auto;
+}
+.toolbar__title {
+  font-size: var(--size-title);
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+}
+.toolbar__count {
+  color: var(--text-soft);
+  font-weight: var(--weight-normal);
+}
+.toolbar .button {
+  white-space: nowrap;
+}
+@media (max-width: 59.99em) {
+  .toolbar {
+    margin-block-end: 0.625rem;
+  }
+}

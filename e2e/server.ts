@@ -1,11 +1,20 @@
-// The real server, with the examples and an empty database. Playwright starts it.
-import { createDatabase, startPostgres } from '../packages/server/test/database.ts'
+// The real server, with the examples, an empty database and the people of a trial. Playwright starts it.
+import { createDatabase, startServices } from '../packages/server/test/database.ts'
+import { createRealm } from '../packages/server/test/keycloak.ts'
 
-startPostgres()
-const { url } = await createDatabase('kforms_e2e')
+startServices('database', 'keycloak')
+const publicUrl = `http://127.0.0.1:${process.env.PORT}`
+const [{ url }, { issuer, secret }] = await Promise.all([
+  createDatabase('kforms_e2e'),
+  createRealm('e2e', publicUrl),
+])
 Object.assign(process.env, {
   DATABASE_URL: url,
   DEPLOYMENT: 'trial',
+  FORM_CREATORS_GROUP: 'form-creators',
+  IDENTITY_ISSUER: issuer,
+  IDENTITY_SECRET: secret,
   INSTITUTION_NAME: 'Universidad de Ejemplo',
+  PUBLIC_URL: publicUrl,
 })
 await import('../packages/server/src/main.ts')
