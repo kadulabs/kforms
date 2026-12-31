@@ -508,6 +508,23 @@ export const messages = {
       height:
         'Es sólo una muestra: aquí no se puede rellenar. Si el formulario no cabe, se desplaza dentro del marco. Para que se vea más, cambia el número de',
     },
+    /** To copy it, and not to answer it. */
+    template: {
+      title: 'Como plantilla',
+      detail:
+        'Quien abra el enlace con su cuenta verá el formulario y podrá hacerse una copia. No se copian las respuestas, ni las personas, ni los ajustes.',
+      create: 'Crear el enlace',
+      failed: 'No se ha podido crear. Vuelve a intentarlo.',
+      link: 'Enlace de la plantilla',
+      version: (version: number, when: string) =>
+        `Se copia la versión ${version}, publicada ${when}. Lo que hayas cambiado después, no.`,
+      cancel: 'Anular el enlace',
+      cancelled: 'El enlace ya no vale. Las copias que se han hecho siguen igual.',
+      ask: '¿Anular el enlace de la plantilla?',
+      forEver: 'Dejará de valer para siempre',
+      afterwards:
+        ', y nadie podrá hacer más copias con él. Las que ya se han hecho siguen igual. Si más adelante te hace falta, podrás crear otro.',
+    },
     /** To answer it by hand. */
     paper: {
       title: 'En papel',
@@ -1136,11 +1153,26 @@ export const messages = {
       procedure: 'Trámites',
     },
     questions: (total: number) => `${total} preguntas`,
-    about: (use: 'opinion' | 'registration' | 'research' | 'procedure', questions: number, pages: number) =>
-      `Plantilla de ${{ opinion: 'opinión', registration: 'inscripción', research: 'investigación', procedure: 'trámites' }[use]}. ${questions} preguntas, en ${pages === 1 ? 'una página' : `${pages} páginas`}. Lo que está entre corchetes lo pones tú.`,
+    about: (use: 'opinion' | 'registration' | 'research' | 'procedure') =>
+      `Plantilla de ${{ opinion: 'opinión', registration: 'inscripción', research: 'investigación', procedure: 'trámites' }[use]}.`,
+    size: (questions: number, pages: number) =>
+      `${questions === 1 ? 'Una pregunta' : `${questions} preguntas`}, en ${pages === 1 ? 'una página' : `${pages} páginas`}.`,
+    brackets: 'Lo que está entre corchetes lo pones tú.',
     name: 'Título de tu formulario',
     help: 'Se crea un borrador, y podrás cambiarlo todo.',
     use: 'Usar esta plantilla',
+    /** The form of somebody else, that it has shared. */
+    sharedBy: 'Te la comparte',
+    copy: 'Hacer mi copia',
+    copyHelp: 'Se crea un borrador tuyo. Lo que cambies no cambia el original.',
+    mayNotCopy:
+      'Con tu cuenta no puedes crear formularios, y por eso tampoco una copia. Pide permiso a quien se ocupa de Kadu Forms en tu universidad: este enlace te seguirá valiendo.',
+    toWrite: { responsible: '[Tu unidad]', contact: '[tu correo]' },
+    gone: {
+      title: 'Este enlace ya no vale',
+      detail:
+        'Quien compartió la plantilla lo ha anulado, o la dirección no está completa. Pídele otro. Si ya hiciste tu copia, sigue siendo tuya.',
+    },
   },
   edit: {
     title: 'Editar',

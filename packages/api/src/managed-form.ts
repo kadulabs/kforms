@@ -7,6 +7,9 @@ export const ManagedForm = Type.Object({
   short: Type.Optional(
     Type.String({ description: 'Another address, with a few letters. Only if it has been asked for' }),
   ),
+  template: Type.Optional(
+    Type.String({ description: 'The code of the link to make a copy. Only for its owner, if there is one' }),
+  ),
   title: Type.String(),
   state: Type.Enum(['draft', 'scheduled', 'open', 'closed'], {
     description:

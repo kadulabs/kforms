@@ -43,9 +43,11 @@ import type {
   SentAttempt,
   SentTrial,
   Session,
+  SharedTemplate,
   Submission,
   SubmissionChange,
   SubmissionTable,
+  TemplateLink,
   TimedForm,
   Trash,
   TrashedForm,
@@ -264,6 +266,13 @@ export const changeAddress = (slug: string, next: string) =>
 
 /** The same one each time. It fails with a 409 if the form is not published. */
 export const createShort = (slug: string) => change<ShortAddress>('PUT', `${addressOf(slug)}/short`)
+
+/** The same one until it is cancelled. It fails with a 409 if the form is not published. */
+export const createTemplateLink = (slug: string) => change<TemplateLink>('PUT', `${addressOf(slug)}/template`)
+export const cancelTemplateLink = (slug: string) =>
+  change<TemplateLink>('DELETE', `${addressOf(slug)}/template`)
+export const getSharedTemplate = (code: string, request: Request) =>
+  getSignedIn<SharedTemplate>(`/api/templates/${encodeURIComponent(code)}`, request)
 
 /** What has been seen of the draft is what is published. It fails with a 409 if there is something else since then. */
 export const publishDraft = (slug: string, revision: number) =>

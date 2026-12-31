@@ -12,6 +12,7 @@ const reserved = new Set([
   'manage',
   'new',
   'sent',
+  'template',
   'trash',
 ])
 

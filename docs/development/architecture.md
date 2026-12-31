@@ -217,6 +217,9 @@ reconoce por su correo. Lo que se apunta no lleva a la respuesta, ni la respuest
 
 Con respuestas anónimas, `invitees.ts` no da a la página nada que diga quién falta: ni a quién se ha recordado, ni qué recordatorios han fallado, ni cuántos hay que enviar.
 
+**Compartirlo como plantilla (RF-DIS-33).** `forms.template_code` es un código que no se puede adivinar, y la página está en `/template/<código>`. Anularlo es borrarlo, así que uno anulado y uno que nunca ha existido se contestan
+igual. El servidor sólo enseña lo que está publicado: la copia la hace el navegador, y se crea como cualquier otro formulario ([D47](decisions.md)). El código no se escribe en los registros.
+
 **Imprimirlo en blanco (RF-DIS-30)** está en `packages/web/src/paper`. Es la versión publicada, con todas sus preguntas a la vez y sin nada que se pueda pulsar. `paper.ts`, en `core`, dice con números de
 pregunta lo que en la pantalla pasa solo: de qué depende cada parte y dónde se sigue al terminar una página. Lo que pone al pie de cada hoja no se puede escribir en la página, así que va en dos variables que leen
 los estilos.

@@ -168,6 +168,7 @@ export const inAttempt = (
 
 export const trialAddress = (slug: string) => `/manage/${slug}/preview/form`
 export const templateTrialAddress = (name: string) => `/manage/new/${name}/form`
+export const sharedTrialAddress = (code: string) => `/template/${code}/form`
 
 /** Nothing leaves the page, and nothing is there the next time. */
 export function asTrial({ address, form, finish, timed }: Trial): Filling {
