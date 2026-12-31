@@ -21,6 +21,8 @@ test('the rest has a usual value', () => {
     creatorsGroup: undefined,
     email: undefined,
     files: undefined,
+    administrators: [],
+    contact: undefined,
     invitationsPerDay: 2000,
     keepsSubmissions: false,
     host: '127.0.0.1',
@@ -54,6 +56,9 @@ test.each([
   ['LARGEST_FILE', '0'],
   ['LARGEST_FILE', '101'],
   ['LARGEST_FILE', '10 MB'],
+  ['ADMINISTRATORS', 'Lorena Pastor'],
+  ['ADMINISTRATORS', 'lorena@example.org, otra@example.org'],
+  ['CONTACT_EMAIL', 'formularios'],
   ['INVITATIONS_PER_DAY', '0'],
   ['INVITATIONS_PER_DAY', 'muchas'],
   ['DELETE_SUBMISSIONS', 'sí'],
@@ -82,6 +87,15 @@ test('to send emails it needs a server and an address, and sometimes a user', ()
   const withUser = { ...valid, ...email, EMAIL_USER: 'forms', EMAIL_PASSWORD: '1234' }
   expect(readConfig(withUser).email).toMatchObject({ user: 'forms', password: '1234' })
   expect(() => readConfig({ ...valid, ...email, EMAIL_FROM: '' })).toThrow('EMAIL_FROM')
+})
+
+test('who runs it needs an address where people write', () => {
+  const administrators = { ADMINISTRATORS: 'Lorena@example.org,otra@example.org' }
+  expect(readConfig({ ...valid, ...administrators, CONTACT_EMAIL: 'forms@example.org' })).toMatchObject({
+    administrators: ['lorena@example.org', 'otra@example.org'],
+    contact: 'forms@example.org',
+  })
+  expect(() => readConfig({ ...valid, ...administrators })).toThrow('CONTACT_EMAIL')
 })
 
 test('in production, nothing is attached without an antivirus', () => {

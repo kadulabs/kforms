@@ -3,6 +3,8 @@ import { isIPv4 } from 'node:net'
 import { parseEnv } from 'node:util'
 import { largestSize } from '@kforms/core'
 import {
+  areAddresses,
+  isAddress,
   isInvitations,
   isLargestFile,
   isTimeZone,
@@ -142,7 +144,7 @@ const options: Record<string, Option> = {
     explanation: 'Dirección desde la que se envían los correos.',
     initial: (values) => (isTrial(values) ? 'formularios@example.org' : ''),
     problem: (value, { EMAIL_SERVER: server }) =>
-      (value === '' && !server) || /^[a-z0-9._+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(value)
+      (value === '' && !server) || isAddress(value)
         ? undefined
         : 'la dirección desde la que se envían los correos, como formularios@example.org',
   },
@@ -160,6 +162,23 @@ const options: Record<string, Option> = {
       return user ? 'la contraseña de EMAIL_USER' : 'nada, si EMAIL_USER está vacío'
     },
     isLiteral: true,
+  },
+  ADMINISTRATORS: {
+    explanation:
+      'Correos de quienes administran los formularios, separados por comas. Les llega si alguien avisa de uno que parece un engaño. Si está vacío, no se puede avisar.',
+    initial: (values) => (isTrial(values) ? 'lorena@example.org' : ''),
+    problem: (value) =>
+      value === '' || areAddresses(value)
+        ? undefined
+        : 'una dirección de correo, o varias separadas por comas y sin espacios, como lorena@example.org, o nada',
+  },
+  CONTACT_EMAIL: {
+    explanation: 'Correo al que escribe quien tiene dudas. Se ve en algunas páginas.',
+    initial: (values) => (isTrial(values) ? 'formularios@example.org' : ''),
+    problem: (value, { ADMINISTRATORS: administrators }) =>
+      (value === '' && !administrators) || isAddress(value)
+        ? undefined
+        : 'una dirección de correo, como formularios@example.org, y hace falta con ADMINISTRATORS',
   },
   INVITATIONS_PER_DAY: {
     explanation:

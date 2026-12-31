@@ -21,6 +21,16 @@
       "emailVerified": true,
       "enabled": true,
       "credentials": [{ "type": "password", "value": "marcos" }]
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "username": "lorena",
+      "firstName": "Lorena",
+      "lastName": "Pastor",
+      "email": "lorena@example.org",
+      "emailVerified": true,
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "lorena" }]
     }
   ]
 }

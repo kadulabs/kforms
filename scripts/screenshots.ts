@@ -765,6 +765,47 @@ async function ofAnotherUniversity(page: Page) {
   )
   await ofWhoAnswers(page, 'brand', 452)
 }
+/** A form that looks like a trick: who tells it, and who reviews what several people have told. */
+async function ofReports(creator: Page, visitor: Page, administrator: Page) {
+  await openAs(creator, 'ines', '/manage')
+  await creator.getByRole('heading', { name: 'Mis formularios' }).waitFor()
+  const form = newForm('Renueva tu cuenta de la universidad')
+  form.pages[0]!.blocks[0]!.questions = [
+    { ...newQuestion('email'), label: 'Correo de la universidad', required: true },
+    { ...newQuestion('text'), label: 'Contraseña actual', required: true },
+    { ...newQuestion('text'), label: 'Repite la contraseña', required: true },
+    { ...newQuestion('text'), label: 'Teléfono' },
+  ]
+  const slug = await createForm(creator, form)
+  await creator.request.post(`/api/manage/forms/${slug}/versions`, {
+    data: { revision: 1 },
+    headers: origin(creator),
+  })
+  const told = [
+    { reasons: ['passwords'] },
+    {
+      reasons: ['impostor'],
+      details: 'He llamado al servicio de informática y me dicen que no es suyo.',
+      email: 'hugo@example.org',
+    },
+    {
+      reasons: ['passwords', 'impostor'],
+      details: 'Me ha llegado por correo y dice que si no lo relleno hoy me borran la cuenta.',
+      email: 'lucia@example.org',
+    },
+  ]
+  for (const report of told)
+    await visitor.request.post(`/api/forms/${slug}/reports`, {
+      data: { key: crypto.randomUUID(), ...report },
+    })
+  await visitor.goto(`/${slug}/report`)
+  await visitor.getByText('Pide contraseñas, claves o datos del banco').click()
+  await take(visitor, 'report', 560)
+  await openAs(administrator, 'lorena', `/reports/${slug}`)
+  await administrator.getByRole('heading', { name: 'Qué dicen' }).waitFor()
+  await take(administrator, 'reports', 590)
+}
+
 async function startServer(): Promise<ChildProcess> {
   const server = spawn('node', ['e2e/server.ts'], {
     env: { ...process.env, PORT: String(port) },
@@ -801,6 +842,7 @@ try {
   await ofFiles(await open(1180))
   await ofWhoManages(await open(1180))
   await ofOwnSubmissions(await open(1180))
+  await ofReports(await open(1180), await open(1180), await open(1180))
   await ofAnotherUniversity(await open(1180))
 } finally {
   await browser.close()

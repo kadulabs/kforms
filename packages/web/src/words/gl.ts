@@ -339,6 +339,37 @@ export const gl: Words = {
     over: 'Xa non se pode cambiar.',
     justChanged: 'Recibimos os cambios. Esta é agora a túa resposta.',
   },
+  report: {
+    warning: 'Non escribas contrasinais nun formulario.',
+    link: 'Parece un engano?',
+    back: 'Volver ao formulario',
+    title: 'Avisar deste formulario',
+    detail: (institution) =>
+      `Revísao quen administra os formularios de ${institution}. Quen o creou non saberá quen avisou.`,
+    why: 'Que che parece raro?',
+    reasons: {
+      passwords: 'Pide contrasinais, claves ou datos do banco',
+      impostor: 'Faise pasar por outra persoa ou por un servizo',
+      personal: 'Pide datos persoais sen dicir para que',
+      offensive: 'É ofensivo ou faille dano a alguén',
+      other: 'Outra cousa',
+    },
+    noReason: 'Marca polo menos unha.',
+    details: 'Cóntanos máis',
+    detailsHelp: 'Se queres. Non escribas aquí ningún contrasinal.',
+    noDetails: 'Cóntanos que é.',
+    email: 'O teu correo',
+    emailHelp: 'Se queres que poidamos preguntarche algo.',
+    cancel: 'Cancelar',
+    send: 'Avisar',
+    failed: 'Non se puido avisar. Comproba a túa conexión e téntao de novo.',
+    tooMany: 'Hai demasiados avisos á vez. Agarda uns minutos e téntao de novo.',
+    done: {
+      title: 'Grazas por avisar',
+      detail: 'Imos revisalo. Mentres tanto, non o enchas.',
+      password: ['Xa escribiras o teu contrasinal?', 'Cámbiao agora e escribe a', '.'],
+    },
+  },
   noMoreEmails: {
     title: 'Non queres máis correos deste formulario?',
     detail:

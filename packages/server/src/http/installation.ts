@@ -10,6 +10,8 @@ interface Options {
   /** Such as `#7b1e3a`. Without it, the one of Kadu Forms. */
   color: string | undefined
   attachments: Attachments | undefined
+  contact: string | undefined
+  takesReports: boolean
   keepsSubmissions: boolean
 }
 
@@ -19,7 +21,7 @@ const hasName = ({ ratio }: Logo) => ratio >= wide
 
 export const installationRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, institution, color, attachments, keepsSubmissions },
+  { database, institution, color, attachments, keepsSubmissions, contact, takesReports },
   done,
 ) => {
   app.get(
@@ -30,6 +32,8 @@ export const installationRoutes: FastifyPluginCallbackTypebox<Options> = (
       return {
         institution,
         keepsSubmissions,
+        takesReports,
+        ...(contact && { contact }),
         ...(logo && { logo: { ...logo, hasName: hasName(logo) } }),
         ...(attachments && { files: { limit: attachments.limit, areScanned: Boolean(attachments.scan) } }),
       }

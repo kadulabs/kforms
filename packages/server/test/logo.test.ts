@@ -70,7 +70,11 @@ describe('in the pages', () => {
     (await startApp(database, { color }).inject('/brand/style.css')).body
 
   test('without a logo or a colour, there are the ones of Kadu Forms', async () => {
-    expect(await installation()).toEqual({ institution: 'Universidad de Ejemplo', keepsSubmissions: false })
+    expect(await installation()).toEqual({
+      institution: 'Universidad de Ejemplo',
+      keepsSubmissions: false,
+      takesReports: false,
+    })
     expect(await style()).toBe(':root:root {\n}\n')
   })
 

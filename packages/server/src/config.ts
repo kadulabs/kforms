@@ -18,6 +18,12 @@ export function isTimeZone(name: string): boolean {
   }
 }
 
+/** Without what is not usual in an address, that could mean something in an email or in a file of options. */
+const address = '[a-z0-9._+-]+@[a-z0-9-]+(\\.[a-z0-9-]+)+'
+export const isAddress = (text: string): boolean => new RegExp(`^${address}$`, 'i').test(text)
+/** One or several, with commas between them. */
+export const areAddresses = (text: string): boolean => text.split(',').every(isAddress)
+
 /** The options of the installation, read from the environment. */
 export interface Config {
   institution: string
@@ -37,6 +43,10 @@ export interface Config {
   creatorsGroup?: string | undefined
   /** Without it, no email is sent. */
   email?: EmailOptions | undefined
+  /** The addresses of who reviews the forms that look like a trick. Without them, nobody can tell it. */
+  administrators: string[]
+  /** Where people write when they have a doubt. */
+  contact?: string | undefined
   /** How many people somebody can invite in a day. */
   invitationsPerDay: number
   /** What people can attach. Without it, nothing. */
@@ -85,6 +95,19 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   if (Boolean(user) !== Boolean(password))
     problems.push('EMAIL_USER y EMAIL_PASSWORD van juntas: falta una de las dos.')
 
+  const administrators = env.ADMINISTRATORS || undefined
+  if (administrators && !areAddresses(administrators))
+    problems.push(
+      'ADMINISTRATORS tiene que ser una dirección de correo, o varias separadas por comas, como lorena@example.org.',
+    )
+  const contact = env.CONTACT_EMAIL || undefined
+  if (contact && !isAddress(contact))
+    problems.push('CONTACT_EMAIL tiene que ser una dirección de correo, como formularios@example.org.')
+  if (administrators && !contact)
+    problems.push(
+      'Falta CONTACT_EMAIL: es a donde escribe quien tiene dudas, y hace falta con ADMINISTRATORS.',
+    )
+
   const invitations = env.INVITATIONS_PER_DAY || String(usualInvitations)
   if (!isInvitations(invitations))
     problems.push('INVITATIONS_PER_DAY tiene que ser un número entre 1 y 999999.')
@@ -122,6 +145,8 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     timeZone,
     creatorsGroup: env.FORM_CREATORS_GROUP || undefined,
     email: server ? { server, from, user, password } : undefined,
+    administrators: administrators?.toLowerCase().split(',') ?? [],
+    contact,
     invitationsPerDay: Number(invitations),
     // In a trial they are not of anybody, and an antivirus needs more memory than all the rest.
     files: antivirus || deployment === 'trial' ? { limit: Number(limit), antivirus } : undefined,

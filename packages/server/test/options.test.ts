@@ -23,6 +23,8 @@ test('a trial needs nothing more, and only listens on the machine itself', () =>
     FORM_CREATORS_GROUP: 'form-creators',
     ANTIVIRUS: 'no',
     LARGEST_FILE: '50',
+    ADMINISTRATORS: 'lorena@example.org',
+    CONTACT_EMAIL: 'formularios@example.org',
     INVITATIONS_PER_DAY: '2000',
     DELETE_SUBMISSIONS: 'yes',
     EMAIL_SERVER: 'mail:1025',
@@ -107,6 +109,9 @@ test.each([
   ['LARGEST_FILE', '0'],
   ['LARGEST_FILE', '200'],
   ['LARGEST_FILE', '10 MB'],
+  ['ADMINISTRATORS', 'lorena'],
+  ['ADMINISTRATORS', 'lorena@example.org, otra@example.org'],
+  ['CONTACT_EMAIL', 'Formularios <forms@example.org>'],
   ['INVITATIONS_PER_DAY', '0'],
   ['INVITATIONS_PER_DAY', 'muchas'],
   ['TIME_ZONE', '+01:00'],
@@ -131,6 +136,13 @@ test.each([
 test('an option that does not exist is refused, and the message says which ones there are', () => {
   expect(() => updateOptions('', { ...trial, NAME: 'x' })).toThrow(/NAME[^]*INSTITUTION_NAME/)
   expect(() => updateOptions('', { ...trial, COMPOSE_PROFILES: 'https' })).toThrow('COMPOSE_PROFILES')
+})
+
+test('who runs the forms needs an address where people write', () => {
+  const administrators = { ADMINISTRATORS: 'lorena@example.org,otra@example.org' }
+  expect(() => updateOptions('', { ...production, ...administrators })).toThrow('CONTACT_EMAIL')
+  const env = updateOptions('', { ...production, ...administrators, CONTACT_EMAIL: 'forms@example.org' })
+  expect(parseEnv(env)).toMatchObject(administrators)
 })
 
 test('to send emails it needs an address, and the password goes with its user', () => {

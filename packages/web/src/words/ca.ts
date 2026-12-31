@@ -325,6 +325,37 @@ export const ca: Words = {
     over: 'Ja no es pot canviar.',
     justChanged: 'Hem rebut els canvis. Aquesta és ara la teva resposta.',
   },
+  report: {
+    warning: 'No escriguis contrasenyes en un formulari.',
+    link: 'Sembla un engany?',
+    back: 'Torna al formulari',
+    title: 'Avisa d’aquest formulari',
+    detail: (institution) =>
+      `Ho revisa qui administra els formularis de ${institution}. Qui l’ha creat no sabrà qui ha avisat.`,
+    why: 'Què et sembla estrany?',
+    reasons: {
+      passwords: 'Demana contrasenyes, claus o dades del banc',
+      impostor: 'Es fa passar per una altra persona o per un servei',
+      personal: 'Demana dades personals sense dir per a què',
+      offensive: 'És ofensiu o fa mal a algú',
+      other: 'Una altra cosa',
+    },
+    noReason: 'Marca’n almenys una.',
+    details: 'Explica’ns més',
+    detailsHelp: 'Si vols. No escriguis aquí cap contrasenya.',
+    noDetails: 'Explica’ns què és.',
+    email: 'El teu correu',
+    emailHelp: 'Si vols que et puguem preguntar alguna cosa.',
+    cancel: 'Cancel·la',
+    send: 'Avisa',
+    failed: 'No s’ha pogut avisar. Comprova la connexió i torna-ho a provar.',
+    tooMany: 'Hi ha massa avisos alhora. Espera uns minuts i torna-ho a provar.',
+    done: {
+      title: 'Gràcies per avisar',
+      detail: 'Ho revisarem. Mentrestant, no l’omplis.',
+      password: ['Ja havies escrit la teva contrasenya?', 'Canvia-la ara i escriu a', '.'],
+    },
+  },
   noMoreEmails: {
     title: 'No vols més correus d’aquest formulari?',
     detail:

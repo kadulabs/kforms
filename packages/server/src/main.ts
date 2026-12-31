@@ -14,6 +14,7 @@ import { forgetRemoved } from './invitees.ts'
 import { finishOverdue } from './attempts.ts'
 import { startSending } from './outbox.ts'
 import { repeat } from './repeat.ts'
+import { forgetTellers } from './reports.ts'
 import { forgetTold } from './sharing.ts'
 import { emptyTrash } from './trash.ts'
 
@@ -38,6 +39,8 @@ const app = buildApp({
   creatorsGroup: config.creatorsGroup,
   email,
   invitationsPerDay: config.invitationsPerDay,
+  administrators: config.administrators,
+  contact: config.contact,
   timeZone: config.timeZone,
   web: fromHere('../../web/dist'),
   database,
@@ -76,6 +79,10 @@ app.addHook(
 )
 app.addHook(
   'onClose',
+  repeat(() => forgetTellers(database), onError),
+)
+app.addHook(
+  'onClose',
   repeat(() => endHandovers(database), onError),
 )
 app.addHook(
@@ -84,8 +91,9 @@ app.addHook(
 )
 
 if (email) {
-  const { institution, publicUrl, timeZone, color } = config
-  const stop = startSending({ database, email, institution, publicUrl, timeZone, color }, (error) =>
+  const { institution, publicUrl, timeZone, color, administrators } = config
+  const sender = { database, email, institution, publicUrl, timeZone, color, administrators }
+  const stop = startSending(sender, (error) =>
     app.log.error({ reason: reasonOf(error) }, 'An email could not be sent: it will be tried again'),
   )
   app.addHook('onClose', stop)

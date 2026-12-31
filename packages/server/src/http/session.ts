@@ -5,6 +5,7 @@ import type { Database } from '../database.ts'
 import { hasForms } from '../forms.ts'
 import { listHandovers } from '../handovers.ts'
 import type { Identity, PendingSignIn } from '../identity.ts'
+import { countToReview } from '../reports.ts'
 import { closeSession, openSession, type Person, sessionLength } from '../sessions.ts'
 import { cookiesOf, personOf } from './access.ts'
 
@@ -12,6 +13,7 @@ interface Options {
   database: Database
   identity: Identity
   publicUrl: string
+  isAdministrator: (person: Person) => boolean
   /** Who can create forms. Anybody who signs in, if there is none. */
   creatorsGroup: string | undefined
 }
@@ -25,7 +27,7 @@ const signInLength = 600
 
 export const sessionRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, identity, publicUrl, creatorsGroup },
+  { database, identity, publicUrl, creatorsGroup, isAdministrator },
   done,
 ) => {
   const cookies = cookiesOf(publicUrl)
@@ -44,7 +46,11 @@ export const sessionRoutes: FastifyPluginCallbackTypebox<Options> = (
     { config: { access: 'signed-in' }, schema: { response: { 200: Session, 401: ApiError } } },
     async (request) => {
       const person = personOf(request)
-      return { person, managesForms: await managesForms(person) }
+      return {
+        person,
+        managesForms: await managesForms(person),
+        ...(isAdministrator(person) && { toReview: await countToReview(database) }),
+      }
     },
   )
 

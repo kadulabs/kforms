@@ -1,4 +1,4 @@
-import { byChange, type Role } from '@kforms/api'
+import { byChange, type ReportReason, type Role } from '@kforms/api'
 import {
   type Answers,
   answerLines,
@@ -169,6 +169,44 @@ function afterwards({ role, slug, isPublished }: HandoverNews, publicUrl: string
 
 const stillThere = (news: HandoverNews, publicUrl: string) =>
   `Sigue siendo ${news.isOfGroup ? `de «${news.owner}»` : 'tuyo'}. Se lo puedes pasar a otra persona en:\n${link(publicUrl, news.slug)}/members`
+
+export interface Reported {
+  slug: string
+  title: string
+  owner: string
+  isOfGroup: boolean
+  /** The one that is told most. */
+  reason: ReportReason
+  reports: number
+}
+
+const reasons: Record<ReportReason, string> = {
+  passwords: 'pide contraseñas, claves o datos del banco',
+  impostor: 'se hace pasar por otra persona o por un servicio',
+  personal: 'pide datos personales sin decir para qué',
+  offensive: 'es ofensivo o hace daño a alguien',
+  other: 'otra cosa',
+}
+
+/** That somebody finds a form strange, for who runs the installation. What has been written stays here: it can have data of people. */
+export function reportedOf(
+  { slug, title, owner, isOfGroup, reason, reports }: Reported,
+  institution: string,
+  publicUrl: string,
+) {
+  const isOne = reports === 1
+  return {
+    subject: `Han avisado de «${title}»`,
+    text: [
+      'Hola:',
+      `${isOne ? 'Alguien ha avisado' : `Han avisado ${reports.toLocaleString('es-ES')} veces`} de «${title}», un formulario de ${isOfGroup ? `«${owner}»` : owner}.`,
+      `${isOne ? 'El motivo' : 'El motivo que más se repite'}: ${reasons[reason]}.`,
+      `Míralo y decide qué hacer en:\n${publicUrl}/reports/${slug}`,
+      'Si llegan más avisos de este formulario antes de que alguien lo revise, te escribiremos una vez al día como mucho.',
+      `Recibes este correo porque administras los formularios de ${institution}.`,
+    ].join('\n\n'),
+  }
+}
 
 export interface Copy {
   /** Who receives it. */

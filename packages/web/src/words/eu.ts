@@ -349,6 +349,37 @@ export const eu: Words = {
     over: 'Jada ezin da aldatu.',
     justChanged: 'Aldaketak jaso ditugu. Hau da orain zure erantzuna.',
   },
+  report: {
+    warning: 'Ez idatzi pasahitzik formulario batean.',
+    link: 'Iruzurra dirudi?',
+    back: 'Itzuli formulariora',
+    title: 'Eman formulario honen berri',
+    detail: (institution) =>
+      `Formularioak administratzen dituenak berrikusten du (${institution}). Sortu duenak ez du jakingo nork eman duen abisua.`,
+    why: 'Zer iruditzen zaizu arraroa?',
+    reasons: {
+      passwords: 'Pasahitzak, gakoak edo bankuko datuak eskatzen ditu',
+      impostor: 'Beste pertsona baten edo zerbitzu baten itxura egiten du',
+      personal: 'Datu pertsonalak eskatzen ditu, zertarako esan gabe',
+      offensive: 'Iraingarria da edo min egiten dio norbaiti',
+      other: 'Beste zerbait',
+    },
+    noReason: 'Markatu gutxienez bat.',
+    details: 'Kontatu gehiago',
+    detailsHelp: 'Nahi baduzu. Ez idatzi hemen pasahitzik.',
+    noDetails: 'Kontatu zer den.',
+    email: 'Zure helbide elektronikoa',
+    emailHelp: 'Zerbait galdetu ahal izatea nahi baduzu.',
+    cancel: 'Utzi',
+    send: 'Bidali abisua',
+    failed: 'Ezin izan da abisua bidali. Egiaztatu konexioa eta saiatu berriro.',
+    tooMany: 'Abisu gehiegi daude aldi berean. Itxaron minutu batzuk eta saiatu berriro.',
+    done: {
+      title: 'Eskerrik asko abisatzeagatik',
+      detail: 'Berrikusiko dugu. Bitartean, ez bete.',
+      password: ['Zure pasahitza idatzi duzu dagoeneko?', 'Aldatu orain eta idatzi hona:', '.'],
+    },
+  },
   noMoreEmails: {
     title: 'Ez duzu formulario honen mezu gehiagorik nahi?',
     detail:

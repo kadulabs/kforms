@@ -11,6 +11,12 @@ export type Person = Static<typeof Person>
 export const Session = Type.Object({
   person: Person,
   managesForms: Type.Boolean({ description: 'It can create forms, or see what others have received' }),
+  toReview: Type.Optional(
+    Type.Integer({
+      description:
+        'For who runs the installation, how many forms somebody has told about, with nothing decided yet',
+    }),
+  ),
 })
 export type Session = Static<typeof Session>
 

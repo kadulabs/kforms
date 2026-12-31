@@ -27,7 +27,7 @@ En **Usuarios → Crear nuevo usuario**:
 
 1. Escribe el nombre de usuario, el correo, el nombre y el apellido.
 2. Marca **Correo electrónico verificado**, si sabes que esa dirección es suya. Sin eso, nadie puede
-   [compartir un formulario](guide/people.md) con esa persona, ni se la avisa por correo.
+   [compartir un formulario](guide/people.md) con esa persona, ni se la avisa por correo, ni puede [revisar las denuncias](install.md#quién-revisa-las-denuncias).
 3. Si puede crear formularios y sólo lo puede hacer un grupo, pulsa **Unirse a Grupos** y elígelo.
 4. Después de crearla, en **Credenciales → Establecer contraseña**, escribe una. Si queda marcada como temporal, tendrá que cambiarla
    al entrar.

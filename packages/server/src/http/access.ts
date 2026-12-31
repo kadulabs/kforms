@@ -10,8 +10,9 @@ declare module 'fastify' {
      * Who can use the route. The ones of the API have to say it. A respondent is anybody, and it is known who if it has signed
      * in. The ones after it have to sign in: a creator can create forms, a viewer can see the submissions of the form of the
      * address, that is called `slug`, an editor also changes it, and its owner also removes it and decides who else can enter.
+     * An administrator runs the installation, and that lets it do nothing in the forms of the others.
      */
-    access?: 'public' | 'respondent' | 'signed-in' | 'creator' | Role
+    access?: 'public' | 'respondent' | 'signed-in' | 'creator' | 'administrator' | Role
   }
   interface FastifyRequest {
     /** Who asks. Only in the routes that look at it. */
@@ -48,14 +49,24 @@ export function formOf({ membership, routeOptions }: FastifyRequest): string {
   return membership.formId
 }
 
+/** Who runs the installation. Somebody has to have checked the address: if not, anybody could write it in its account. */
+export const administratorIn =
+  (administrators: string[]) =>
+  ({ email, isEmailVerified }: Person): boolean =>
+    isEmailVerified && administrators.includes(email.toLowerCase())
+
 interface Options {
   database: Database
+  isAdministrator: (person: Person) => boolean
   publicUrl: string
   refuse: (reply: FastifyReply, status: number, error: string) => FastifyReply
 }
 
 /** Check, before a route does anything, that who asks can use it. */
-export function checkAccess(app: FastifyInstance, { database, publicUrl, refuse }: Options): void {
+export function checkAccess(
+  app: FastifyInstance,
+  { database, isAdministrator, publicUrl, refuse }: Options,
+): void {
   const { session } = cookiesOf(publicUrl)
   const { origin } = new URL(publicUrl)
   app.decorateRequest('signedIn', undefined)
@@ -72,6 +83,8 @@ export function checkAccess(app: FastifyInstance, { database, publicUrl, refuse 
     if (access === 'respondent' || access === 'signed-in') return
     if (access === 'creator')
       return request.signedIn.mayCreateForms ? undefined : refuse(reply, 403, 'may_not_create')
+    if (access === 'administrator')
+      return isAdministrator(request.signedIn) ? undefined : refuse(reply, 403, 'not_administrator')
     const { slug } = request.params as { slug: string }
     request.membership = await findMembership(database, slug, request.signedIn.id)
     // The same if it does not exist: who cannot see it does not know which ones there are.

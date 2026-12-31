@@ -15,6 +15,7 @@ import {
   getEditingNow,
   getForm,
   getForms,
+  getFormToReview,
   getHandover,
   getHandoverChoices,
   getInstallation,
@@ -27,6 +28,7 @@ import {
   getPublicResults,
   getPublicResultsState,
   getRemovals,
+  getReportedForms,
   getResults,
   getResultsToPublish,
   getSession,
@@ -47,7 +49,13 @@ import {
   EmbeddedProblem,
   EmbeddedSentPage,
 } from './fill/embedded-pages.tsx'
-import { sharedTrialAddress, templateTrialAddress, type Trial, trialAddress } from './fill/filling.ts'
+import {
+  reportedTrialAddress,
+  sharedTrialAddress,
+  templateTrialAddress,
+  type Trial,
+  trialAddress,
+} from './fill/filling.ts'
 import type { ToRemind } from './invite/remind-page.tsx'
 import type { OpenedShare } from './share/share-page.tsx'
 import { ChangePage, formOf, FormPage, type Opened, TrialPage } from './fill/form-page.tsx'
@@ -63,6 +71,7 @@ import type { Beginnings } from './manage/new-form.tsx'
 import type * as ManagePages from './manage/pages.ts'
 import type * as OwnPages from './own/pages.ts'
 import type * as PublicPages from './results/public-pages.ts'
+import type { ToReport } from './reports/report-page.tsx'
 import type { ToPublish } from './publish/publish-page.tsx'
 import type { OpenedResults } from './results/results-page.tsx'
 import { Home } from './pages/home.tsx'
@@ -214,6 +223,23 @@ async function openHandover({ params, request }: LoaderFunctionArgs) {
     if (statusOf(error) !== 404) throw error
     return null
   }
+}
+
+/** What anybody can answer, for who has to decide whether there is something wrong with it. */
+async function openReportedTrial({ params, request }: LoaderFunctionArgs): Promise<Trial> {
+  const { slug, form } = await getFormToReview(params.slug!, request)
+  return toTry(form, reportedTrialAddress(slug))
+}
+
+/** It can be told of one that cannot be answered now. */
+async function openToReport({ params, request }: LoaderFunctionArgs): Promise<ToReport> {
+  takeLanguage(request)
+  const found = await getForm(params.slug!, request.signal)
+  if (found.slug !== params.slug) throw replace(`/${found.slug}/report`)
+  const { language, title, translations } = 'form' in found ? found.form : found
+  const about = { language, title, ...(translations && { translations }) }
+  await prepareLanguage(about)
+  return { slug: found.slug, about }
 }
 
 async function openSharedTrial({ params, request }: LoaderFunctionArgs): Promise<Trial> {
@@ -523,6 +549,22 @@ export const routes: RouteObject[] = [
                 loader: openHandover,
                 lazy: { Component: page('HandoverPage') },
               },
+              {
+                path: 'reports',
+                lazy: { ErrorBoundary: page('ReportsProblem') },
+                children: [
+                  {
+                    index: true,
+                    loader: ({ request }) => getReportedForms(request),
+                    lazy: { Component: page('ReportsPage') },
+                  },
+                  {
+                    path: ':slug',
+                    loader: ({ params, request }) => getFormToReview(params.slug!, request),
+                    lazy: { Component: page('ReviewReportsPage') },
+                  },
+                ],
+              },
               { path: 'join/:code', lazy: { loader: page('join'), Component: page('LinkGone') } },
               {
                 path: 'sent',
@@ -577,6 +619,17 @@ export const routes: RouteObject[] = [
             loader: openSharedTrial,
             Component: TrialSentPage,
           },
+          {
+            path: 'reports/:slug/form',
+            loader: openReportedTrial,
+            shouldRevalidate: () => false,
+            Component: TrialPage,
+          },
+          {
+            path: 'reports/:slug/form/sent',
+            loader: openReportedTrial,
+            Component: TrialSentPage,
+          },
           // Also this one, inside the page where what is published is chosen.
           {
             path: 'manage/:slug/public-results/preview',
@@ -616,6 +669,11 @@ export const routes: RouteObject[] = [
             path: ':slug/results',
             loader: (args) => openPublicResults(args),
             lazy: { Component: publicPage('PublicResultsPage') },
+          },
+          {
+            path: ':slug/report',
+            loader: openToReport,
+            lazy: { Component: async () => (await import('./reports/report-page.tsx')).ReportPage },
           },
           { path: ':slug/no-more-emails', loader: openInvitation, Component: NoMoreEmails },
           {

@@ -1,0 +1,146 @@
+/* A form that looks like a trick: who tells it, and who runs the installation. */
+
+/* At the foot of every page of a form, beside what it is made with. */
+.site-footer__warning a {
+  display: inline-block;
+  padding-block: 0.1875rem;
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.telling {
+  display: grid;
+  gap: var(--gap);
+  max-inline-size: 44rem;
+}
+.telling .block {
+  flex: none;
+}
+.telling .props {
+  padding-block-end: var(--pad);
+}
+.message .notice {
+  margin-block: 0.75rem 0;
+}
+.message .notice a {
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 0.2em;
+}
+@media (pointer: coarse) {
+  .site-footer__warning a {
+    padding-block: 0.75rem;
+  }
+}
+
+/* The list: what they say has more room, and the address is not there. */
+.forms--reports {
+  grid-template-columns: minmax(12rem, 3fr) auto minmax(11rem, 3fr) repeat(2, auto) minmax(7rem, 2fr) auto;
+  column-gap: 1.25rem;
+}
+@media (max-width: 59.99em) {
+  .forms--reports .forms__why {
+    flex: 0 0 100%;
+  }
+}
+/* How many there are to see, beside the name of the page. */
+.tabs .toolbar__count {
+  margin-inline-start: 0.25rem;
+}
+/* With one more tab, in a phone they are nearer. */
+.tabs--many a {
+  white-space: nowrap;
+}
+@media (max-width: 29.99em) {
+  .tabs--many {
+    gap: 0.75rem;
+  }
+}
+
+/* One of them. */
+.decide__title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  align-items: center;
+}
+.decide__what {
+  display: grid;
+  gap: var(--gap);
+}
+.decide__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.report {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.5rem var(--pad);
+}
+.report + .report {
+  border-block-start: 1px solid var(--line-soft);
+}
+.report__top {
+  display: flex;
+  gap: 0 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.report__top time {
+  flex: none;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+}
+.report__why {
+  font-weight: var(--weight-semibold);
+}
+.report__details {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.report__who {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  overflow-wrap: anywhere;
+}
+.report__who a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+.asked {
+  padding: 0.375rem var(--pad) 0.375rem calc(var(--pad) + 1.25rem);
+  list-style: decimal;
+}
+.asked li {
+  padding-block: 0.125rem;
+}
+.asked li::marker {
+  color: var(--text-soft);
+}
+.asked span {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.asked__see {
+  padding: 0.25rem var(--pad);
+  border-block-start: 1px solid var(--line-soft);
+}
+.asked__see a {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  min-block-size: 1.75rem;
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+.asked__see a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (pointer: coarse) {
+  .asked__see a {
+    min-block-size: var(--control);
+  }
+}

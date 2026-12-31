@@ -9,7 +9,7 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 
 ## Para quien lo usa
 
-- [Responder un formulario](guide/answering.md), y volver a leer o cambiar lo que enviaste.
+- [Responder un formulario](guide/answering.md), volver a leer o cambiar lo que enviaste, y avisar si parece un engaño.
 - [Entrar y encontrar tus formularios](guide/README.md), y [juntarlos en colecciones](guide/collections.md).
 - [Crear y editar un formulario](guide/editor.md): páginas, preguntas y opciones.
 - [Crearlo con un documento](guide/from-document.md) de Word o un PDF que ya tengas.
@@ -24,11 +24,12 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 - [Las respuestas](guide/submissions.md): buscarlas, leerlas, descargarlas y eliminarlas.
 - [El resumen de las respuestas](guide/summary.md): qué dicen todas juntas, con un gráfico para cada pregunta.
 - [Publicar los resultados](guide/publishing-results.md), en una página que puede ver cualquiera y que no señala a nadie.
+- [Revisar las denuncias](guide/reports.md), si administras los formularios de la universidad y alguien avisa de uno que parece un engaño.
 
 ## Para quien lo instala
 
 - [Instalar](install.md): qué hace falta, probarlo en dos minutos, ponerlo en producción, con el color y el logotipo de
-  la universidad, y conectar el correo.
+  la universidad, conectar el correo y elegir quién revisa las denuncias.
 - [Copias de seguridad](install.md#copias-de-seguridad) y [pasar a una versión nueva](install.md#pasar-a-una-versión-nueva).
 - [Las cuentas](accounts.md): añadir personas, conectar la cuenta de la universidad y decidir quién puede crear formularios.
 

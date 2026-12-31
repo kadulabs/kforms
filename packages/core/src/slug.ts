@@ -13,6 +13,7 @@ const reserved = new Set([
   'mail',
   'manage',
   'new',
+  'reports',
   'sent',
   'template',
   'trash',

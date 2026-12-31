@@ -105,6 +105,9 @@ const belongings = [
   'access_emails',
   'form_allowlist',
   'removals',
+  'reports',
+  'reviews',
+  'report_emails',
   'public_results',
 ]
 

@@ -120,6 +120,24 @@ se olvida lo que has escrito.
 
 Si el formulario tiene ahora otras preguntas, las respondes también. Quien recibe las respuestas ve lo último que envías, y que lo has cambiado.
 
+## Si parece un engaño
+
+Un formulario con el nombre de la universidad lo ha podido hacer alguien que no es quien dice. **No escribas nunca una contraseña en un formulario,** ni las claves o la tarjeta del banco: nadie de la universidad las necesita.
+
+Si algo te parece raro, pulsa **¿Parece un engaño?**, al pie de la página.
+
+![La página para avisar de un formulario, con los cinco motivos que se pueden marcar](../images/report.png)
+
+1. Marca qué te parece raro. Pueden ser varias cosas.
+2. Si quieres, cuéntalo con tus palabras y pon tu correo, por si hace falta preguntarte algo.
+3. Pulsa **Avisar**.
+
+No hace falta cuenta. Lo lee quien administra los formularios de la universidad, y quien ha creado el formulario no sabrá quién ha avisado. Si al final no era nada, no pasa nada.
+
+**Si ya habías escrito tu contraseña,** cámbiala ahora, y escribe a la dirección que sale al avisar.
+
+Si al pie de la página no pone nada de esto, en esa universidad no se puede avisar desde ahí. Escribe a su servicio de informática.
+
 ## Si no puedes responder
 
 | Qué pone | Qué hacer |

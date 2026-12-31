@@ -265,6 +265,7 @@ const drawings = {
       <circle className="icon__fill" cx="9.25" cy="14" r="1.75" />
     </>
   ),
+  flag: 'M5 17V3.75M5 4.5h9.5l-2 3.25 2 3.25H5',
   bold: 'M6 4.25h4.75a2.85 2.85 0 0 1 0 5.7H6zM6 9.95h5.5a2.9 2.9 0 0 1 0 5.8H6z',
   italic: 'M8.75 4.25h5M6.25 15.75h5M11.25 4.25l-2.5 11.5',
   underline: 'M6 3.75v5.5a4 4 0 0 0 8 0v-5.5M5 16.25h10',

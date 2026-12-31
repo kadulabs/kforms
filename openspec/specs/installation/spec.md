@@ -358,3 +358,19 @@ Quien instala debe (MUST) poder decidir a cuántas personas puede invitar cada u
 - **GIVEN** una instalación en la que se puede invitar a 100 personas al día
 - **WHEN** alguien que ya ha invitado a 80 quiere invitar a otras 30
 - **THEN** lee que hoy sólo puede enviar 20, y no se envía ninguna
+
+### Requirement: Quién administra los formularios
+
+Quien instala debe (MUST) poder decir los correos de quienes revisan las denuncias, y a cuál se escribe con dudas. Sin los primeros no se debe (MUST NOT) ofrecer avisar. Sólo debe (MUST) administrar quien entra con uno de esos correos, comprobado por Keycloak.
+
+#### Scenario: Una instalación nueva
+
+- **GIVEN** una instalación de producción en la que no se ha dicho quién administra
+- **WHEN** alguien abre un formulario
+- **THEN** al pie no pone nada de avisar
+
+#### Scenario: Un correo sin comprobar
+
+- **GIVEN** una cuenta en la que alguien ha escrito el correo de quien administra, sin comprobarlo
+- **WHEN** entra con ella
+- **THEN** no ve las denuncias
