@@ -166,6 +166,17 @@ describe('the ones that are corrected by themselves', () => {
     ])
   })
 
+  test('as more people write it and, if there are as many of each, the shortest way', async () => {
+    for (const sheet of ['La Hoja', 'la hoja', 'la hoja', 'la hoja.', '«Etiqueta»', 'Etiqueta', 'etiqueta.'])
+      // oxlint-disable-next-line no-await-in-loop -- One after another: the last one is not the one that is seen.
+      await send({ sheet })
+    const { same = [] } = (await read('sheet')).current!
+    expect(same.map(({ answer, total }) => [answer, total])).toEqual([
+      ['la hoja', 4],
+      ['Etiqueta', 3],
+    ])
+  })
+
   test('the ones whose points somebody has changed go apart', async () => {
     const first = await send()
     await send()

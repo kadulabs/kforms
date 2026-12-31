@@ -48,6 +48,19 @@ En **Respuestas**, pulsa **Corregir**. A la izquierda están las preguntas, con 
 
 **En las que se corrigen solas** lees qué se ha respondido y cuántas personas han puesto cada cosa: primero, lo que no está bien. Sirve para ver si una pregunta no se entiende, o si has dejado fuera una respuesta que también vale.
 
+### Dar por buena una respuesta
+
+En una pregunta de texto que se corrige sola, a veces alguien responde bien con unas palabras que no habías pensado. Pulsa **Dar por buena** al lado de lo que ha escrito.
+
+![Lo que se ha respondido a una pregunta de texto: arriba, un aviso de que «hoja de seguridad» ya vale y sube la nota de varias personas, con «Deshacer»; debajo, las no acertadas, con el botón «Dar por buena», y las acertadas](../images/accept-answer.png)
+
+- **Vale para todas las personas** que han puesto lo mismo, hayan respondido la versión que hayan respondido, y para quien responda desde ese momento. No hay que volver a publicar el formulario.
+- **Te dice cuántas notas cambian.** Si ya están publicadas, esas personas ven el cambio en el momento, sin que se les avise.
+- **No cambia los puntos que hayas puesto a mano.**
+- **Se puede deshacer:** en el momento, con **Deshacer**, y más adelante, con **Ya no vale**.
+
+Lo puede hacer quien [edita el formulario](people.md#qué-puede-hacer-cada-persona), porque cambia cuál es la respuesta correcta. También queda escrita en el editor, con las demás.
+
 El comentario de todo el cuestionario se escribe en la respuesta de cada persona.
 
 ## Publicar las notas

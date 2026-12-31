@@ -89,8 +89,8 @@ Node.js no comprueba los tipos, así que `tsc --noEmit` forma parte de las compr
 Un formulario es un documento JSON, y no un conjunto de tablas: las páginas contienen bloques, y los bloques, preguntas. Cómo se escribe está
 en [su formato](form-format.md).
 
-- **Versión del formato.** Cada definición lleva `schemaVersion`. Las antiguas se convierten al leerlas, y las publicadas nunca se
-  reescriben.
+- **Versión del formato.** Cada definición lleva `schemaVersion`. Las antiguas se convierten al leerlas, y lo que pregunta una publicada nunca se
+  reescribe.
 - **Identificadores estables.** Cada página, bloque, pregunta y opción tiene uno que no cambia nunca. Las respuestas, las reglas y las
   traducciones se refieren a él. El nombre legible que aparece en las fórmulas se puede cambiar sin romper nada (RF-DIS-07).
 - **El mismo formato en todas partes.** El editor, la exportación, la importación y la base de datos usan el mismo documento (RF-DIS-06).
@@ -106,6 +106,8 @@ en [su formato](form-format.md).
   lo que se había dicho de ella se borra ([D62](decisions.md)).
 - **Corregir por pregunta** lee toda la tabla y la reparte por preguntas, en `corrections.ts`. Una misma pregunta puede haber cambiado de una versión a otra: cada respuesta dice con cuál se corrige. El orden sale de un resumen criptográfico del número del envío
   y de la pregunta. `gistOf`, en `core`, dice qué respuestas se escriben distinto y son la misma ([D65](decisions.md))
+- **Dar por buena una respuesta** la añade a las correctas en todas las versiones y en el borrador, en una sola operación (`accepting.ts`). La primera vez, cada versión guarda en `original` cómo se publicó. Comparándolas se sabe qué se ha aceptado después,
+  y si se quita todo vuelve a estar vacío ([D66](decisions.md))
 - **Publicar una nota** es una marca en cada envío (RF-CUE-07). `releaseOf` dice si quien lo envió ya la conoce, y `knownOf` es el único sitio donde se decide qué se le manda: los puntos y los comentarios de una persona no salen hasta entonces.
   `released_at` apunta la primera vez, y desde ahí ese envío ya no se cambia, aunque la nota se oculte ([D63](decisions.md)).
 - **El aviso de que ya está la nota** va en la misma cola que los demás correos, en `score_emails`, y se apunta en la misma operación que publica. Al enviarlo se vuelve a mirar si la nota sigue publicada, y al ocultarla se borra lo que quedaba por salir.
@@ -127,7 +129,7 @@ Kadu Forms usan ese mismo registro.
 | `form_addresses` | La dirección de cada formulario, la corta y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `draft_authors` | Quién ha cambiado cada parte del borrador desde la última vez que se publicó |
 | `editing_now` | Quién tiene abierto el editor, qué tiene elegido y hasta cuándo se cree. No se escribe en el registro de la base de datos (*unlogged*): si se cae, se pierde, y en unos segundos vuelve a estar |
-| `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
+| `form_versions` | Formulario, número, definición, quién la publicó y cuándo. Sólo se cambia qué respuestas son correctas, y entonces guarda también cómo se publicó |
 | `form_members` | De quién es cada formulario, si es de una persona, quién más lo puede editar y quién ver sus respuestas, y si entró con el enlace |
 | `form_invitations` | Lo mismo, para los correos con los que nadie ha entrado todavía |
 | `form_groups` | Lo mismo, para todas las personas de un grupo. Un formulario también puede ser de uno |
@@ -250,7 +252,8 @@ Una regla nueva va con su prueba en `understand.test.ts`, donde cada documento s
 2. `core` dice qué impide responder el formulario, y en qué parte está. Compara también el borrador con lo publicado, por identificador, para decir
    qué cambia.
 3. El navegador envía el borrador que ha enseñado, y eso es lo que se publica, aunque alguien haya seguido cambiándolo. Si entre medias se ha publicado otra versión, el servidor lo rechaza con un 409.
-4. El servidor lo comprueba otra vez con el mismo código de `core`, y guarda una versión nueva, que no cambia nunca.
+4. El servidor lo comprueba otra vez con el mismo código de `core`, y guarda una versión nueva. Lo que pregunta no cambia nunca. Cuál es la respuesta correcta, sí
+   ([D66](decisions.md)).
 
 **Los ajustes no se publican.** Quién puede responder, si sale en la página de inicio y si está cerrado son columnas de `forms`, y no parte de la definición
 ([D24](decisions.md)).

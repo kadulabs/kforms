@@ -1,5 +1,7 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
 import {
+  AcceptedAnswer,
+  AcceptedIn,
   ApiError,
   Corrections,
   MarkChange,
@@ -8,6 +10,7 @@ import {
   SubmissionComment,
 } from '@kforms/api'
 import { Type } from 'typebox'
+import { accept } from '../accepting.ts'
 import { readCorrections } from '../corrections.ts'
 import type { Database } from '../database.ts'
 import { commentSubmission, markAnswer } from '../marks.ts'
@@ -42,6 +45,23 @@ export const markRoutes: FastifyPluginCallbackTypebox<{ database: Database; send
       const personId = personOf(request).id
       const found = await readCorrections(database, { formId: formOf(request), personId, question })
       return found ?? reply.code(404).send({ error: 'not_found' })
+    },
+  )
+
+  app.put(
+    '/api/manage/forms/:slug/corrections/:question/accepted',
+    {
+      config: { access: 'editor', readsSubmissions: true },
+      schema: {
+        params: Type.Object({ slug: Type.String(), question: Type.String() }),
+        body: AcceptedAnswer,
+        response: { 200: AcceptedIn, ...refused },
+      },
+    },
+    async (request) => {
+      const place = { formId: formOf(request), question: request.params.question }
+      const changed = await accept(database, { ...place, ...request.body, personId: personOf(request).id })
+      return { changed }
     },
   )
 

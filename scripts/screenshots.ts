@@ -803,7 +803,7 @@ async function ofCorrecting(page: Page) {
       spill: { option: pick(['paper', 'tell', 'tell', 'tell', 'water'], index) },
       wear: wear.map((option) => ({ option })),
       drink: index % 4 === 3,
-      sheet: pick(['fds', 'Ficha de seguridad', 'La etiqueta'], index),
+      sheet: pick(['fds', 'Ficha de seguridad', 'hoja de seguridad', 'La etiqueta'], index),
       acid: pick([4.17, 4.2, 41.7], index),
       bins: { glass: 'glass', gloves: pick(['glass', 'dirty'], index), solvent: 'liquid' },
       alarm: ['stop', 'gas', 'leave', 'meet'],
@@ -854,6 +854,10 @@ async function ofCorrecting(page: Page) {
   await page.getByRole('radio', { name: '0,5' }).first().check()
   await page.getByText('Guardado', { exact: true }).waitFor()
   await take(page, 'by-question', 560)
+  await page.goto(`${new URL(page.url()).origin}/manage/${slug}/correct/sheet`)
+  await page.getByRole('button', { name: 'Dar por buena «hoja de seguridad»' }).click()
+  await page.getByText('ya vale').waitFor()
+  await take(page, 'accept-answer', 640)
 }
 
 async function ofWhoAnswers(page: Page, name: string, height: number) {

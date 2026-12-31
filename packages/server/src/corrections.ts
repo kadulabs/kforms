@@ -12,6 +12,7 @@ import {
   type Verdict,
 } from '@kforms/core'
 import { createHash } from 'node:crypto'
+import { readAccepted } from './accepting.ts'
 import type { Database } from './database.ts'
 import { marksFor } from './marks.ts'
 import { type Received, readTable } from './received.ts'
@@ -65,7 +66,9 @@ export async function readCorrections(
     current: {
       id: chosen,
       variants: current.variants,
-      ...(isByPerson ? { answers: oneByOne(current, personId) } : { same: together(current) }),
+      ...(isByPerson
+        ? { answers: oneByOne(current, personId) }
+        : { same: together(current, await readAccepted(database, formId, chosen)) }),
     },
   }
 }
@@ -129,16 +132,32 @@ function oneByOne({ asked }: Gathered, personId: string): AnswerToCorrect[] {
     })
 }
 
-/** The ones that say the same, only once. */
-function together({ asked }: Gathered): SameAnswers[] {
-  const found = new Map<string, SameAnswers>()
+/** The ones that say the same, only once, as more people write it. */
+function together({ asked }: Gathered, accepted: Set<string>): SameAnswers[] {
+  const found = new Map<string, SameAnswers & { ways: Map<string, number> }>()
   for (const { from, question, variant, answer, own } of asked) {
     if (answer === undefined) continue
     const points = from.marks[own.id]?.points
-    const key = JSON.stringify([variant, gistOf(question, answer), points])
-    const same = found.get(key)
-    if (same) same.total += 1
-    else found.set(key, { variant, answer, own, total: 1, ...(points !== undefined && { points }) })
+    const gist = gistOf(question, answer)
+    const key = JSON.stringify([variant, gist, points])
+    const same = found.get(key) ?? {
+      variant,
+      answer,
+      own,
+      total: 0,
+      ways: new Map(),
+      ...(points !== undefined && { points }),
+      ...(accepted.has(gist) && { isAccepted: true }),
+    }
+    same.total += 1
+    if (typeof answer === 'string') same.ways.set(answer, (same.ways.get(answer) ?? 0) + 1)
+    found.set(key, same)
   }
-  return [...found.values()].toSorted((a, b) => b.total - a.total)
+  return [...found.values()]
+    .map(({ ways, answer, ...same }) => ({ ...same, answer: commonest(ways) ?? answer }))
+    .toSorted((a, b) => b.total - a.total)
 }
+
+/** If there are as many of each, the shortest one, that has no signs around it. */
+const commonest = (ways: Map<string, number>): string | undefined =>
+  [...ways].toSorted(([a, some], [b, others]) => others - some || a.length - b.length)[0]?.[0]
