@@ -14,13 +14,13 @@
 
 ## 3. El navegador
 
-- [ ] 3.1 Pruebas y código: deshacer y rehacer
-- [ ] 3.2 «Mis formularios» y crear uno
-- [ ] 3.3 El editor: partes, página y propiedades
-- [ ] 3.4 Guardar solo, y los avisos
-- [ ] 3.5 La ficha, para quien responde
-- [ ] 3.6 El recorrido entero, también con el teclado, y las comprobaciones de accesibilidad
+- [x] 3.1 Pruebas y código: deshacer y rehacer
+- [x] 3.2 «Mis formularios» y crear uno
+- [x] 3.3 El editor: partes, página y propiedades
+- [x] 3.4 Guardar solo, y los avisos
+- [x] 3.5 La ficha, para quien responde
+- [x] 3.6 El recorrido entero, también con el teclado, y las comprobaciones de accesibilidad
 
 ## 4. Alrededor
 
-- [ ] 4.1 Guía de uso. Formato y arquitectura
+- [x] 4.1 Guía de uso. Formato y arquitectura
