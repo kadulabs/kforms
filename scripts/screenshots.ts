@@ -171,7 +171,9 @@ async function ofWhoManages(page: Page) {
   await page.getByRole('checkbox').first().click()
   await take(page, 'members', 400)
 
+  await shorten()
   await ofShare(page)
+  await ofPresentation(page)
   await ofSettings(page)
   await ofSent(page)
 
@@ -308,18 +310,34 @@ async function ofMessages(page: Page, settings: string) {
 }
 
 /** As if it were in its server. The short address is another one each time, so here it is always the same. */
-async function ofShare(page: Page) {
+/** The short addresses, which are different each time, always the same ones here. */
+async function shorten() {
   await database.query(
-    `with short as (insert into form_addresses (slug, form_id) select 'k7mqx', id from forms where slug = 'material-audiovisual'
+    `with short as (insert into form_addresses (slug, form_id)
+      select which, id from (values ('material-audiovisual', 'k7mqx'), ('practicas-laboratorio', 'p4nzt')) places (form, which)
+        join forms on slug = form
       returning slug, form_id)
     update forms set short = short.slug from short where id = form_id`,
   )
+}
+
+/** As the wall of a room: wider than the rest. */
+async function ofPresentation(page: Page) {
+  const before = page.viewportSize()!
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/manage/practicas-laboratorio/present?question=3')
+  await page.getByText('Quien da la práctica resuelve las dudas').waitFor()
+  await take(page, 'present', 720)
+  await page.setViewportSize(before)
+}
+
+async function ofShare(page: Page) {
   await page.goto('/manage/material-audiovisual/share')
   await page.getByRole('combobox', { name: /^Pregunta que/ }).selectOption('Mostrador')
   await page.getByRole('button', { name: 'Añadir' }).click()
   await page.getByLabel('Mostrador', { exact: true }).selectOption('Biblioteca del campus norte')
   await page.getByText('Su QR').waitFor()
-  await take(page, 'share', 690)
+  await take(page, 'share', 756)
 }
 
 /** Three that were removed on different days. */

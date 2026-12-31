@@ -46,22 +46,31 @@ export function Tally(props: TallyProps) {
         </h4>
         {answered > 0 && <p className="tally__count">{text.count(answered)}</p>}
       </div>
-      {summary ? <Chart {...props} summary={summary} /> : <p className="tally__none">{text.nobody}</p>}
+      {summary ? <All {...props} summary={summary} /> : <p className="tally__none">{text.nobody}</p>}
     </article>
   )
 }
 
-function Chart({ summary, ...props }: TallyProps & { summary: Summary }): ReactNode {
+/** Its chart, and what people have written or attached. */
+function All({ summary, ...props }: TallyProps & { summary: Summary }): ReactNode {
   const { question, labelledBy, results } = props
-  const own = { question, labelledBy, answered: results.answered }
+  if (summary.kind === 'files') return <Files summary={summary} results={results} />
+  if (summary.kind === 'texts') return <Texts {...props} />
+  return (
+    <>
+      <Chart summary={summary} question={question} labelledBy={labelledBy} answered={results.answered} />
+      {summary.kind === 'options' && <Others results={results} />}
+    </>
+  )
+}
+
+/** What can be drawn. */
+export type Drawn = Exclude<Summary, { kind: 'files' | 'texts' }>
+
+export function Chart({ summary, ...own }: ChartProps<Drawn['kind']>): ReactNode {
   switch (summary.kind) {
     case 'options':
-      return (
-        <>
-          <Bars summary={summary} {...own} />
-          <Others results={results} />
-        </>
-      )
+      return <Bars summary={summary} {...own} />
     case 'levels':
       return <Levels summary={summary} {...own} />
     case 'recommendation':
@@ -74,10 +83,6 @@ function Chart({ summary, ...props }: TallyProps & { summary: Summary }): ReactN
       return <Numbers summary={summary} {...own} />
     case 'days':
       return <Days summary={summary} {...own} />
-    case 'files':
-      return <Files summary={summary} results={results} />
-    case 'texts':
-      return <Texts {...props} />
   }
 }
 

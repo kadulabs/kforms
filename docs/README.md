@@ -15,6 +15,7 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 - [Que aparezca sólo lo que toca](guide/branching.md), según lo que responde cada persona.
 - [Probar y publicar](guide/publishing.md): la vista previa y las versiones.
 - [Compartirlo](guide/sharing.md): una dirección corta, un código QR, un enlace con respuestas ya puestas o dentro de otra web.
+- [Presentarlo en una clase o una reunión](guide/presenting.md): el código QR en la pared, y los resultados según van llegando.
 - [Los ajustes](guide/settings.md): quién puede responder, si es anónimo, y dejar de recibir respuestas.
 - [Las respuestas](guide/submissions.md): buscarlas, leerlas, descargarlas y recibir un aviso cuando lleguen.
 - [El resumen de las respuestas](guide/summary.md): qué dicen todas juntas, con un gráfico para cada pregunta.

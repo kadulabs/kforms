@@ -57,4 +57,4 @@ En algunas universidades no se puede eliminar un formulario que ya tiene respues
 Si falta uno que esperabas, pídele a quien lo creó que lo comparta contigo, y dile el correo con el que entras.
 
 Sigue con [crear y editar un formulario](editor.md), con [que aparezca sólo lo que toca](branching.md) a cada persona, con [probarlo y
-publicarlo](publishing.md), con [compartirlo](sharing.md), con [sus ajustes](settings.md), con [las respuestas](submissions.md) o con [su resumen](summary.md).
+publicarlo](publishing.md), con [compartirlo](sharing.md), con [presentarlo en una clase](presenting.md), con [sus ajustes](settings.md), con [las respuestas](submissions.md) o con [su resumen](summary.md).

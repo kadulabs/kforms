@@ -32,6 +32,10 @@ Lleva a la dirección del formulario, y se lee con la cámara de un móvil. Se d
 
 Si un día cambias la dirección del formulario, el código que ya has impreso [sigue llevando a él](editor.md#los-datos-del-formulario).
 
+## En una clase o una reunión
+
+Pulsa **Presentar**: se proyectan el código QR y la dirección corta, y después los resultados de cada pregunta según van llegando. Se explica en [su página](presenting.md).
+
 ## Un enlace con respuestas ya puestas
 
 Sirve para no preguntar lo que ya sabes. Por ejemplo, un enlace para cada campus, con el campus ya elegido, y así cada uno pone en su puerta su propio código QR.

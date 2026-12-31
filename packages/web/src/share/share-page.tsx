@@ -5,7 +5,7 @@ import { Link, useLoaderData, useRevalidator } from 'react-router'
 import { createShort } from '../api.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
-import { EmptyMessage, useInstitution } from '../pages/parts.tsx'
+import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
 import { atTime } from '../when.ts'
 import { AddressField } from './copy.tsx'
 import { Embed } from './embed.tsx'
@@ -59,9 +59,29 @@ function Ways({ form }: { form: Form }) {
         </div>
         <div className="settings__side">
           <Embed title={form.title} />
+          <Room />
         </div>
       </div>
     </>
+  )
+}
+
+function Room() {
+  const { slug } = useManagedForm()
+  const { present, room } = messages.present
+  return (
+    <section className="block block--short" aria-labelledby="room">
+      <h3 className="block__title" id="room">
+        {room.title}
+      </h3>
+      <div className="sharing__part">
+        <p className="sharing__text">{room.detail}</p>
+        <Link className="button" to={`/manage/${slug}/present`} state={{ from: `/manage/${slug}/share` }}>
+          <Icon name="present" />
+          {present}
+        </Link>
+      </div>
+    </section>
   )
 }
 
