@@ -82,10 +82,10 @@ function FormEditor({ draft }: { draft: Draft }) {
   )
 }
 
-/** In place of the editor, where it does not fit. */
+/** In place of the editor, where it does not fit. Only one of the two is there for who reads the page, so each one is its main part. */
 function Narrow({ slug }: { slug: string }) {
   return (
-    <div className="page editor-narrow">
+    <main className="page editor-narrow">
       <div className="block block--fit">
         <div className="message">
           <h2 className="message__title">{text.narrow.title}</h2>
@@ -95,7 +95,7 @@ function Narrow({ slug }: { slug: string }) {
           </Link>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 

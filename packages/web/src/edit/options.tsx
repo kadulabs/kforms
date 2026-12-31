@@ -12,13 +12,15 @@ const fieldOf = (option: Option) => `edited-option-${option.id}`
 /** A line of a list that comes from another program, without its dash or its number. */
 const cleanLine = (line: string) => line.replace(/^\s*([-*•·]|\d+[.)])\s+/, '').trim()
 
+const isBlank = ({ label, description }: Option) => !label.trim() && !description
+
 interface Props {
   options: Option[]
   /** `field` is where it was written, if it was written. */
   onChange: (options: Option[], field?: string) => void
 }
 
-/** The options of a question. To press Enter in one adds another one, and to paste a list adds all of them. */
+/** The options of a question. To press Enter in one goes to the next one, and to paste a list adds all of them. */
 export function OptionsProperty({ options, onChange }: Props) {
   const focusNext = useRef<Option>(undefined)
   useLayoutEffect(() => {
@@ -31,10 +33,15 @@ export function OptionsProperty({ options, onChange }: Props) {
     const field = `${option.id} ${Object.keys(changes).join(' ')}`
     onChange(options.with(index, { ...option, ...(description && { description }) }), field)
   }
-  const addAt = (index: number, labels = ['']) => {
-    const added = labels.map((label) => newOption(label))
-    focusNext.current = added.at(-1)
-    onChange(options.toSpliced(index, 0, ...added))
+  const addAt = (index: number) => {
+    const added = newOption()
+    focusNext.current = added
+    onChange(options.toSpliced(index, 0, added))
+  }
+  const goToNext = (index: number) => {
+    const next = options[index + 1]
+    if (next && isBlank(next)) document.getElementById(fieldOf(next))?.focus()
+    else addAt(options[index]!.asksWhich ? index : index + 1)
   }
   /** «Other» stays at the end. */
   const end = options.at(-1)?.asksWhich ? options.length - 1 : options.length
@@ -54,9 +61,10 @@ export function OptionsProperty({ options, onChange }: Props) {
     event.preventDefault()
     const added = labels.map((label) => newOption(label))
     focusNext.current = added.at(-1)
-    // In place of the one where it is pasted, if nothing was written there.
-    const isBlank = options[index]!.label.trim() === ''
-    onChange(options.toSpliced(isBlank ? index : index + 1, isBlank ? 1 : 0, ...added))
+    // The ones that were waiting for a text are not needed any more.
+    onChange(
+      options.flatMap((option, at) => [...(isBlank(option) ? [] : [option]), ...(at === index ? added : [])]),
+    )
   }
   const hasOther = options.some(({ asksWhich }) => asksWhich)
   return (
@@ -77,8 +85,7 @@ export function OptionsProperty({ options, onChange }: Props) {
                 value={option.label}
                 onChange={({ target }) => write(index, { label: target.value })}
                 onKeyDown={(event) => {
-                  if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
-                  addAt(option.asksWhich ? index : index + 1)
+                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) goToNext(index)
                 }}
                 onPaste={(event) => paste(event, index)}
               />
