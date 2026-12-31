@@ -485,7 +485,7 @@ export const messages = {
       },
       outside: {
         card: 'Los datos del formulario',
-        parts: 'Los títulos o los textos de sus páginas y bloques',
+        parts: 'Los títulos, los textos o el orden aleatorio de sus páginas y bloques',
         order: 'El orden de las preguntas',
       },
       kept: (submissions: number) =>
@@ -690,6 +690,7 @@ export const messages = {
     parts: 'Partes del formulario',
     formData: 'Datos del formulario',
     questions: (total: number) => (total === 1 ? 'pregunta' : 'preguntas'),
+    shuffled: 'En orden aleatorio',
     addPage: 'Añadir página',
     addBlock: 'Añadir bloque',
     addQuestion: 'Añadir pregunta',
@@ -758,11 +759,17 @@ export const messages = {
         onlyTitleHelp: 'Con una sola página, se puede dejar en blanco.',
         descriptionHelp: 'Sale debajo del título, antes del primer bloque.',
       },
-      block: { descriptionHelp: 'Sale debajo del título, antes de las preguntas.' },
+      block: {
+        descriptionHelp: 'Sale debajo del título, antes de las preguntas.',
+        shuffle: 'Preguntas en orden aleatorio',
+        shuffleHelp: 'Cada persona las ve en un orden distinto',
+      },
       question: {
         label: 'Pregunta',
         help: 'Ayuda',
         required: 'Obligatoria',
+        fixed: 'Siempre en su sitio',
+        fixedHelp: 'Las demás de su bloque cambian de orden',
         message: 'Mensaje propio',
         messageHelp: 'Lo que se lee al pasarse de un límite. Vacío, se explica cuál es.',
         answer: 'Respuesta',

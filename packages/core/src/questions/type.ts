@@ -92,6 +92,8 @@ export const questionSchema = <const Name extends string, Properties extends TPr
       required: Type.Optional(Type.Boolean()),
       /** What is said when a limit is passed, in place of the usual text. */
       message: Type.Optional(Label),
+      /** In a block that is shuffled, it stays in its place. */
+      fixed: Type.Optional(Type.Boolean()),
       ...properties,
     },
     { additionalProperties: false },

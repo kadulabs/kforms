@@ -66,6 +66,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `responsible` | Formulario | La unidad que lo gestiona. Se puede omitir |
 | `audience` | Formulario | A quién va dirigido. Se puede omitir |
 | `contact` | Formulario | Dónde preguntar: un correo, un teléfono… Se puede omitir |
+| `shuffle` | Bloque | Con `true`, cada persona ve sus preguntas en un orden distinto. Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
 | `id` | Páginas, bloques, preguntas y opciones | Su identificador |
 
@@ -85,6 +86,7 @@ Todas tienen estas propiedades:
 | `help` | Una explicación que se ve antes de responder. Se puede omitir |
 | `required` | Con `true`, hay que responderla |
 | `message` | Lo que se dice cuando la respuesta se pasa de un límite, en lugar del texto habitual |
+| `fixed` | Con `true`, se queda en su sitio aunque su bloque tenga `shuffle` |
 
 Y cada tipo añade las suyas, que se pueden omitir, salvo `options`:
 

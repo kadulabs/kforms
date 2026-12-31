@@ -201,6 +201,12 @@ function BlockProperties({ block, page }: { block: Block; page: Page }) {
         onChange={(title) => write(block.id, { title: title || undefined }, 'title')}
       />
       <Description part={block} help={text.block.descriptionHelp} />
+      <CheckProperty
+        label={text.block.shuffle}
+        help={text.block.shuffleHelp}
+        isChecked={block.shuffle ?? false}
+        onChange={(isShuffled) => write(block.id, { shuffle: isShuffled || undefined })}
+      />
       {pages.length > 1 && (
         <SelectProperty
           id="where"
@@ -245,6 +251,14 @@ function QuestionProperties({ question, block }: { question: Question; block: Bl
         isChecked={question.required ?? false}
         onChange={(isRequired) => write(id, { required: isRequired || undefined })}
       />
+      {block.shuffle && (
+        <CheckProperty
+          label={text.question.fixed}
+          help={text.question.fixedHelp}
+          isChecked={question.fixed ?? false}
+          onChange={(isFixed) => write(id, { fixed: isFixed || undefined })}
+        />
+      )}
       <OwnProperties question={question} onChange={(changes, field) => write(id, changes, field)} />
       {hasLimits(question) && (
         <TextProperty

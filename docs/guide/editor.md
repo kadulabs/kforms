@@ -62,6 +62,18 @@ bloque, o un bloque a otra página, elige el sitio en **Está en**.
 
 Si te equivocas, pulsa **Deshacer**, arriba a la derecha.
 
+## Preguntas en orden aleatorio
+
+Para que quien está al lado no responda lo mismo a la vez, o para que en una encuesta larga no se contesten siempre con prisa las mismas. Elige el bloque y marca
+**Preguntas en orden aleatorio**.
+
+- Cada persona ve las preguntas de ese bloque en un orden distinto, que no cambia mientras responde. Ninguna sale de su bloque.
+- **Si una pregunta tiene que ir la primera,** o habla de «la anterior», elígela y marca **Siempre en su sitio**.
+- En el editor las sigues viendo como las has escrito. En la vista previa cambian de orden cada vez que la abres.
+- Las respuestas te llegan en el orden del formulario, y no se guarda en cuál las ha visto cada persona.
+
+El nombre y el correo, mejor en otro bloque: así se preguntan siempre en el mismo sitio.
+
 ## Los datos del formulario
 
 Es lo primero de la izquierda.

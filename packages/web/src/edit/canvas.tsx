@@ -62,7 +62,7 @@ function Pick({ id, name }: { id: string; name: string }) {
 
 function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
   const { addQuestion } = useEditor()
-  const { id, title, description, questions } = block
+  const { id, title, description, shuffle, questions } = block
   const name = nameOf({ kind: 'block', part: block })
   const last = questions.length - 1
   return (
@@ -71,6 +71,12 @@ function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
         <h3 className={`block__title ${untitled(title)}`} id={`title-${id}`}>
           {name}
         </h3>
+        {shuffle && (
+          <p className="block__order">
+            <Icon name="shuffle" />
+            {text.shuffled}
+          </p>
+        )}
         {description && <p className="block__description">{description}</p>}
         <Pick id={id} name={`${text.block}: ${name}`} />
       </div>
