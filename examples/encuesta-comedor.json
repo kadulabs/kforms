@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "language": "es",
   "title": "Encuesta sobre el comedor",
-  "summary": "Cuatro preguntas, en un minuto. No hace falta decir quién eres.",
+  "summary": "Seis preguntas, en un minuto. No hace falta decir quién eres.",
   "description": "Queremos saber qué mejorar del comedor el curso que viene. No hace falta decir quién eres.",
   "pages": [
     {
@@ -24,6 +24,13 @@
               ]
             },
             {
+              "id": "food",
+              "type": "rating",
+              "label": "¿Qué te parece la comida?",
+              "lowLabel": "Muy mala",
+              "highLabel": "Muy buena"
+            },
+            {
               "id": "improve",
               "type": "choices",
               "label": "¿Qué cambiarías primero?",
@@ -43,6 +50,13 @@
               "label": "¿Cuántos minutos sueles esperar?",
               "min": 0,
               "max": 120
+            },
+            {
+              "id": "recommend",
+              "type": "nps",
+              "label": "¿Se lo recomendarías a alguien que empieza este curso?",
+              "lowLabel": "Nada probable",
+              "highLabel": "Muy probable"
             },
             { "id": "idea", "type": "text", "label": "¿Alguna idea?", "multiline": true, "maxLength": 500 }
           ]

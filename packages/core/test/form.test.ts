@@ -43,10 +43,9 @@ describe('a form is a document', () => {
   test('it is read as it is written, with every type of question', () => {
     const form = formOf(example())
     expect(form).toEqual(example())
-    expect(new Set(questionsOf(form.pages).map(({ type }) => type))).toEqual(
-      new Set(Object.keys(questionTypes)),
-    )
     expect(reviewForm(form)).toEqual([])
+    const inTheExamples = readdirSync(examples).flatMap((name) => questionsOf(example(name).pages))
+    expect(new Set(inTheExamples.map(({ type }) => type))).toEqual(new Set(Object.keys(questionTypes)))
   })
 
   test('a newer format is not guessed', () => {

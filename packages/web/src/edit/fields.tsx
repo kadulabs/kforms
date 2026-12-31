@@ -213,20 +213,56 @@ interface EitherProps {
 }
 
 /** One of two. */
-export const EitherProperty = ({ id, label, names, value, onChange }: EitherProps) => (
+export const EitherProperty = ({ names: [no, yes], value, onChange, ...common }: EitherProps) => (
+  <PickProperty
+    {...common}
+    className="options--pair"
+    names={{ no, yes }}
+    value={value ? 'yes' : 'no'}
+    onChange={(name) => onChange(name === 'yes')}
+  />
+)
+
+interface PickProps<Name extends string> {
+  id: string
+  label: string
+  /** The text of each one, in order. */
+  names: Record<Name, string>
+  className?: string
+  value: Name
+  onChange: (value: Name) => void
+  /** What is at the end of each one, that is only to look at it. */
+  drawing?: (name: Name) => ReactNode
+}
+
+/** One of a few, and all of them are seen. */
+export const PickProperty = <Name extends string>({
+  id,
+  label,
+  names,
+  className = '',
+  value,
+  onChange,
+  drawing,
+}: PickProps<Name>) => (
   <fieldset className="prop">
     <legend className="question__label">{label}</legend>
-    <div className="options options--pair">
-      {names.map((name, index) => (
+    <div className={`options ${className}`}>
+      {(Object.entries(names) as [Name, string][]).map(([name, title]) => (
         <label key={name} className="option">
           <input
             className="option__mark"
             type="radio"
             name={id}
-            checked={value === (index === 1)}
-            onChange={() => onChange(index === 1)}
+            checked={value === name}
+            onChange={() => onChange(name)}
           />
-          <OptionText name={name} />
+          <OptionText name={title} />
+          {drawing && (
+            <span className="option__drawing" aria-hidden="true">
+              {drawing(name)}
+            </span>
+          )}
         </label>
       ))}
     </div>
@@ -234,6 +270,7 @@ export const EitherProperty = ({ id, label, names, value, onChange }: EitherProp
 )
 
 interface PlaceProps extends Common {
+  className?: string
   value: string
   onChange: (value: string) => void
   /** `<option>` and `<optgroup>`. */

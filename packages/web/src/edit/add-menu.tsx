@@ -4,12 +4,16 @@ import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 
 const text = messages.edit
-/** In the order in which they are offered. */
-const types = Object.keys(text.types) as QuestionTypeName[]
+/** In the order in which they are offered: what is written, what is chosen from a list and what is rated. */
+const groups: QuestionTypeName[][] = [
+  ['text', 'number', 'date', 'email'],
+  ['choice', 'choices', 'yes-no'],
+  ['rating', 'nps'],
+]
 
 export function QuestionTypes({ onChoose }: { onChoose: (type: QuestionTypeName) => void }) {
-  return (
-    <ul>
+  return groups.map((types) => (
+    <ul key={types[0]}>
       {types.map((type) => (
         <li key={type}>
           <button type="button" className="menu__item type" onClick={() => onChoose(type)}>
@@ -19,7 +23,7 @@ export function QuestionTypes({ onChoose }: { onChoose: (type: QuestionTypeName)
         </li>
       ))}
     </ul>
-  )
+  ))
 }
 
 interface Props {

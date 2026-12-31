@@ -2,7 +2,7 @@
 // It starts the server of the browser tests, so not at the same time, and fills it with people that do not exist.
 import { type ChildProcess, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { chromium, type Page } from '@playwright/test'
+import { chromium, type Locator, type Page } from '@playwright/test'
 import { newForm, newQuestion } from '../packages/core/src/index.ts'
 import { createForm } from '../e2e/new-form.ts'
 import { openAs } from '../e2e/sign-in.ts'
@@ -100,12 +100,13 @@ async function take(page: Page, name: string, height: number) {
 }
 
 /** Only a part of a page. */
-async function takeGroup(page: Page, group: string, name: string) {
-  await page.evaluate(() => document.fonts.ready)
-  await page
-    .getByRole('region', { name: group })
-    .screenshot({ path: `${directory}/${name}.png`, animations: 'disabled', caret: 'hide' })
+async function takePart(part: Locator, name: string) {
+  await part.page().evaluate(() => document.fonts.ready)
+  await part.screenshot({ path: `${directory}/${name}.png`, animations: 'disabled', caret: 'hide' })
 }
+
+const takeGroup = (page: Page, name: string, file: string) =>
+  takePart(page.getByRole('region', { name }), file)
 
 async function ofWhoManages(page: Page) {
   await openAs(page, 'ines', '/manage')
@@ -137,7 +138,7 @@ async function ofWhoManages(page: Page) {
   await page.goto('/manage/material-audiovisual/edit')
   await page.getByRole('button', { name: /^2 / }).click()
   await page.getByRole('button', { name: /^¿Qué necesitas\?/ }).click()
-  await take(page, 'editor', 700)
+  await take(page, 'editor', 690)
 
   // What is changed here is seen in the page to publish.
   await page.getByLabel('Pregunta', { exact: true }).fill('¿Qué material necesitas?')
@@ -231,6 +232,10 @@ async function ofSent(page: Page) {
   await page.getByText('Guardado', { exact: true }).waitFor()
   await page.goto('/encuesta-comedor')
   await page.getByRole('radio', { name: 'Uno o dos' }).check()
+  await page.getByRole('group', { name: '¿Qué te parece la comida?' }).locator('label').nth(3).click()
+  await page.getByRole('group', { name: '¿Se lo recomendarías' }).locator('label').nth(8).click()
+  await page.mouse.move(0, 0)
+  await takePart(page.locator('form section').first(), 'rating')
   await page.getByRole('button', { name: 'Enviar' }).click()
   await page.getByText('Enviar otra respuesta').waitFor()
   await take(page, 'sent', 360)

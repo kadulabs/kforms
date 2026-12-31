@@ -521,6 +521,12 @@
   white-space: pre-line;
 }
 
+/* What the number means. */
+.answer__note {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
 @container (min-width: 42rem) {
   .answer {
     display: grid;

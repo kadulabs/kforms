@@ -38,6 +38,10 @@ export const messages = {
     which: 'Escribe cuál',
     clear: 'Desmarcar',
     alone: 'Al marcarla se quitan las demás',
+    levelOf: (level: number, last: number) => `${level} de ${last}`,
+    end: (level: number, meaning: string) => `${level} es «${meaning}»`,
+    ends: (low: [number, string], high: [number, string]) =>
+      `${low[0]} es «${low[1]}» y ${high[0]}, «${high[1]}»`,
     yes: 'Sí',
     no: 'No',
     left: (left: number, limit: number) =>
@@ -100,7 +104,12 @@ export const messages = {
     listen: 'Escuchar',
     stop: 'Parar',
     theQuestions: 'las preguntas',
-    spoken: { required: 'Obligatoria', one: 'Opciones', several: 'Se pueden elegir varias' },
+    spoken: {
+      required: 'Obligatoria',
+      one: 'Opciones',
+      several: 'Se pueden elegir varias',
+      levels: (first: number, last: number) => `Del ${first} al ${last}`,
+    },
   },
   start: {
     title: (time: string) => `Tienes ${time} para responder`,
@@ -755,6 +764,12 @@ export const messages = {
         title: 'Pregunta de varias opciones',
       },
       'yes-no': { name: 'Sí o no', hint: 'Una de las dos', title: 'Pregunta de sí o no' },
+      rating: {
+        name: 'Valoración',
+        hint: 'Con estrellas, corazones o números',
+        title: 'Pregunta de valoración',
+      },
+      nps: { name: 'Recomendación', hint: 'Del 0 al 10', title: 'Pregunta de recomendación' },
     },
     properties: {
       back: 'Volver al formulario',
@@ -826,6 +841,11 @@ export const messages = {
         otherHelp: 'Con un hueco para escribir cuál',
         aboveHelp: 'No se puede marcar junto con otra',
         shuffleOptions: 'Opciones en orden aleatorio',
+        levels: 'Niveles',
+        symbol: 'Dibujo',
+        symbols: { star: 'Estrellas', heart: 'Corazones', number: 'Números' },
+        end: (level: number) => `El ${level} es`,
+        endsHelp: 'Se lee debajo de cada extremo. Puedes dejarlo vacío.',
         shuffleOptionsHelp: 'Cada persona las ve en un orden distinto',
       },
       notANumber: 'Escribe un número.',

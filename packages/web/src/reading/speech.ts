@@ -1,5 +1,6 @@
-import type { Block, Question } from '@kforms/core'
+import { type Block, type Question, scaleOf } from '@kforms/core'
 import { useSyncExternalStore } from 'react'
+import { endsText } from '../fill/ends.ts'
 import { messages } from '../messages.ts'
 
 // To hear what a page says, with the voices of the device.
@@ -32,11 +33,13 @@ function spokenQuestion(question: Question): string {
       : 'options' in question
         ? question.options.map(({ label, description }) => sentences(label, description))
         : []
+  const scale = scaleOf(question)
   return sentences(
     question.label,
     question.required ? text.required : undefined,
     question.help,
     ...(options.length > 0 ? [`${question.type === 'choices' ? text.several : text.one}:`, ...options] : []),
+    ...(scale ? [text.levels(scale.first, scale.last), endsText(scale)] : []),
   )
 }
 

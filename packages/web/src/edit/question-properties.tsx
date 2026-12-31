@@ -1,8 +1,18 @@
 import type { Question, QuestionTypeName } from '@kforms/core'
-import { longestText } from '@kforms/core'
+import { longestText, type Scale, scaleOf } from '@kforms/core'
 import type { ReactNode } from 'react'
 import { messages } from '../messages.ts'
-import { CheckProperty, DateProperty, EitherProperty, NumberProperty, Pair } from './fields.tsx'
+import { Icon } from '../pages/parts.tsx'
+import {
+  CheckProperty,
+  DateProperty,
+  EitherProperty,
+  NumberProperty,
+  Pair,
+  PickProperty,
+  SelectProperty,
+  TextProperty,
+} from './fields.tsx'
 import { OptionsProperty } from './options.tsx'
 
 const text = messages.edit.properties.question
@@ -129,6 +139,65 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       </Pair>
     </>
   ),
+  rating: ({ question, onChange }) => {
+    const scale = scaleOf(question)!
+    const { last, symbol } = scale
+    return (
+      <>
+        <SelectProperty
+          id="levels"
+          className="prop--short"
+          label={text.levels}
+          value={`${last}`}
+          onChange={(value) => onChange({ levels: Number(value) })}
+        >
+          {[2, 3, 4, 5, 6, 7, 8, 9, 10].map((levels) => (
+            <option key={levels}>{levels}</option>
+          ))}
+        </SelectProperty>
+        <PickProperty
+          id="symbol"
+          label={text.symbol}
+          names={text.symbols}
+          value={symbol}
+          drawing={(name) =>
+            name === 'number' ? '123' : [1, 2, 3].map((each) => <Icon key={each} name={name} />)
+          }
+          onChange={(value) => onChange({ symbol: value })}
+        />
+        <Ends scale={scale} onChange={onChange} />
+      </>
+    )
+  },
+  nps: ({ question, onChange }) => <Ends scale={scaleOf(question)!} onChange={onChange} />,
+}
+
+interface EndsProps {
+  scale: Scale
+  onChange: (
+    changes: { lowLabel?: string | undefined; highLabel?: string | undefined },
+    field: string,
+  ) => void
+}
+
+/** What the first and the last levels mean. */
+function Ends({ scale: { first, last, lowLabel, highLabel }, onChange }: EndsProps) {
+  return (
+    <Pair help={text.endsHelp}>
+      <TextProperty
+        id="low-label"
+        label={text.end(first)}
+        value={lowLabel}
+        onChange={(value) => onChange({ lowLabel: value || undefined }, 'lowLabel')}
+      />
+      <TextProperty
+        id="high-label"
+        label={text.end(last)}
+        value={highLabel}
+        onChange={(value) => onChange({ highLabel: value || undefined }, 'highLabel')}
+      />
+    </Pair>
+  )
 }
 
 interface ShuffleProps {

@@ -36,6 +36,8 @@ export function Footer() {
   )
 }
 
+const star =
+  'M10 3.35 11.91 7.97 16.9 8.36 13.09 11.6 14.26 16.47 10 13.85 5.74 16.47 6.91 11.6 3.1 8.36 8.09 7.97z'
 const drawings = {
   plus: 'M10 4.5v11M4.5 10h11',
   up: 'M10 15.5v-11M5.5 9 10 4.5 14.5 9',
@@ -60,6 +62,16 @@ const drawings = {
     <>
       <rect x="3" y="6" width="14" height="8" rx="4" />
       <circle className="icon__fill" cx="13" cy="10" r="2" />
+    </>
+  ),
+  rating: star,
+  star,
+  heart:
+    'M10 16.25C6.3 13.6 3.25 11 3.25 7.75A3.5 3.5 0 0 1 10 6.6a3.5 3.5 0 0 1 6.75 1.15C16.75 11 13.7 13.6 10 16.25z',
+  nps: (
+    <>
+      <path d="M3.5 13.5h13M3.5 11v5M16.5 11v5M7.75 12.25v2.5M12 12.25v2.5" />
+      <circle className="icon__fill" cx="12" cy="7" r="2.25" />
     </>
   ),
   draft: <circle cx="10" cy="10" r="6.5" strokeDasharray="3 2.84" />,
