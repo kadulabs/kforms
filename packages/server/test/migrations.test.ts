@@ -1,9 +1,8 @@
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
 import { createDatabase } from './database.ts'
+import { directoryWith } from './directory.ts'
 
 let empty: Awaited<ReturnType<typeof createDatabase>>
 let database: Database
@@ -17,11 +16,6 @@ afterEach(async () => {
   await empty.drop()
 })
 
-function directoryWith(files: Record<string, string>) {
-  const directory = mkdtempSync(join(tmpdir(), 'kforms-migrations-'))
-  for (const [name, content] of Object.entries(files)) writeFileSync(join(directory, name), content)
-  return directory
-}
 const own = readdirSync(new URL('../migrations', import.meta.url)).toSorted()
 const tables = async () =>
   (
