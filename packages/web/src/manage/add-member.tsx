@@ -67,7 +67,7 @@ export function AddMember({ members, groups, sendsEmail, onAdd, onDone }: Props)
       typeof read === 'string'
         ? read
         : already?.role === 'owner'
-          ? text.isYours
+          ? text.isYours(already.email === undefined)
           : already?.role === role
             ? text.alreadyThere(already.name ?? already.email!)
             : undefined

@@ -3,8 +3,9 @@ import { ApiError, Next, Session } from '@kforms/api'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { hasForms } from '../forms.ts'
+import { listHandovers } from '../handovers.ts'
 import type { Identity, PendingSignIn } from '../identity.ts'
-import { closeSession, openSession, sessionLength } from '../sessions.ts'
+import { closeSession, openSession, type Person, sessionLength } from '../sessions.ts'
 import { cookiesOf, personOf } from './access.ts'
 
 interface Options {
@@ -35,12 +36,15 @@ export const sessionRoutes: FastifyPluginCallbackTypebox<Options> = (
     return `${publicUrl}${usualPage}?${query}`
   }
 
+  const managesForms = async ({ id, mayCreateForms }: Person) =>
+    mayCreateForms || (await hasForms(database, id)) || (await listHandovers(database, id)).length > 0
+
   app.get(
     '/api/session',
     { config: { access: 'signed-in' }, schema: { response: { 200: Session, 401: ApiError } } },
     async (request) => {
       const person = personOf(request)
-      return { person, managesForms: person.mayCreateForms || (await hasForms(database, person.id)) }
+      return { person, managesForms: await managesForms(person) }
     },
   )
 

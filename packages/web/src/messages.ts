@@ -15,6 +15,7 @@ const someOf = (pieces: string[], most = 6) =>
       : pieces,
   )
 const written = (total: number) => total.toLocaleString('es-ES')
+const ofPeople = (people: number) => `Grupo de ${people === 1 ? '1 persona' : `${written(people)} personas`}.`
 const allOf = (submissions: number) => {
   if (submissions === 0) return 'las respuestas que lleguen'
   return submissions === 1 ? 'la respuesta que hay' : `las ${written(submissions)} respuestas`
@@ -104,7 +105,7 @@ export const messages = {
     untitled: 'Formulario sin título',
     own: 'Tuyo',
     of: 'De ',
-    can: { editor: 'Puedes editar', viewer: 'Sólo puedes ver' },
+    can: { owner: 'Tu grupo', editor: 'Puedes editar', viewer: 'Sólo puedes ver' },
     kinds: {
       label: 'Qué formularios ver',
       all: 'Todos',
@@ -426,6 +427,134 @@ export const messages = {
       seeLast: 'Ver sólo las tres últimas',
     },
   },
+  handOver: {
+    title: 'Pasar el formulario',
+    detail: (group: string | undefined) =>
+      `Será de otra persona o de un grupo, con todo lo que tiene. Hasta que lo acepte sigue siendo ${group ? `de «${group}»` : 'tuyo'}.`,
+    to: 'A quién',
+    help: 'El correo de una persona de la universidad, o el nombre de un grupo.',
+    group: (people: number) =>
+      `${ofPeople(people)} Lo puede aceptar cualquiera que esté en él, y será de todas esas personas: cualquiera podrá eliminarlo o decidir quién entra.`,
+    ownGroup: (people: number) =>
+      `${ofPeople(people)} Tú estás en él, así que nadie lo tiene que aceptar. Será de todas esas personas: cualquiera podrá eliminarlo o decidir quién entra.`,
+    missing: 'Escribe el correo de una persona, o el nombre de un grupo.',
+    unknownGroup: (name: string) =>
+      `No ha entrado nadie de un grupo que se llame «${name}». Comprueba el nombre, o escribe el correo de una persona.`,
+    isTheirs: 'El formulario ya es suyo.',
+    tooMany: 'Hoy ya has escrito a muchas personas. Sigue mañana.',
+    after: (group: string | undefined) =>
+      group ? `Qué podrán hacer después quienes están en «${group}»` : 'Qué podrás hacer tú después',
+    afters: {
+      editor: {
+        name: 'Editar y ver las respuestas',
+        description: 'Todo menos eliminar y decidir quién entra',
+      },
+      viewer: { name: 'Ver las respuestas', description: 'Sin cambiar nada' },
+      nothing: { name: 'Nada', description: 'Saldrá de «Mis formularios»' },
+    },
+    outcome: {
+      title: (isGroup: boolean) => (isGroup ? 'Qué pasa cuando lo acepten' : 'Qué pasa cuando lo acepte'),
+      now: 'Qué pasa al pasarlo',
+      address: 'La dirección, el código QR y los enlaces siguen valiendo.',
+      submissions: (total: number, state: 'draft' | 'scheduled' | 'open' | 'closed') => {
+        if (state === 'draft') return 'Sigue siendo un borrador.'
+        const stay =
+          total === 0
+            ? []
+            : [
+                total === 1
+                  ? 'La respuesta que hay se queda, con sus ficheros.'
+                  : `Las ${written(total)} respuestas se quedan, con sus ficheros.`,
+              ]
+        return [
+          ...stay,
+          state === 'open' ? 'Sigue recibiendo respuestas.' : 'Sigue como está, sin recibir respuestas.',
+        ].join(' ')
+      },
+      others: 'Quien ya podía entrar sigue pudiendo.',
+      can: (isGroup: boolean) =>
+        isGroup
+          ? 'Quienes están en el grupo podrán eliminarlo, eliminar respuestas y decidir quién entra, también si entras tú.'
+          : 'Quien lo reciba podrá eliminarlo, eliminar respuestas y decidir quién entra, también si entras tú.',
+      back: (isGroup: boolean) =>
+        isGroup
+          ? 'Para volver a tenerlo, te lo tendrán que pasar.'
+          : 'Para volver a tenerlo, te lo tendrá que pasar.',
+      contact: (contact: string) =>
+        `En el formulario se lee «Contacto: ${contact}». Eso no cambia. Si hace falta, cámbialo `,
+      change: 'en el editor',
+    },
+    ask: (isGroup: boolean) => (isGroup ? 'Pedir que lo acepten' : 'Pedir que lo acepte'),
+    doIt: 'Pasarlo',
+    confirm: {
+      title: (group: string | undefined) =>
+        group ? `¿Pasar el formulario a «${group}»?` : '¿Quedarte tú con el formulario?',
+      group: (people: number) =>
+        `Será suyo desde ahora mismo. ${people === 1 ? 'Quien entre en el grupo' : `Cualquiera de sus ${written(people)} personas`} podrá eliminarlo, eliminar respuestas y decidir quién entra.`,
+      own: (group: string) =>
+        `Dejará de ser de «${group}» desde ahora mismo: quienes están en el grupo ya no podrán entrar, si no los añades.`,
+    },
+    asked: (who: string, { isGroup, isTold }: { isGroup: boolean; isTold: boolean }) =>
+      isGroup
+        ? `Lo has pedido a ${who}. Quienes están en el grupo lo verán en «Mis formularios», pero no les llega ningún aviso: díselo tú.`
+        : `Se lo has pedido a ${who}. ${isTold ? 'Le llegará un correo con el enlace para aceptarlo.' : 'No le llega ningún aviso: dile que entre en «Mis formularios».'}`,
+    done: (title: string, group: string | undefined) =>
+      group ? `«${title}» ya es de ${group}.` : `«${title}» ya es sólo tuyo.`,
+  },
+  handover: {
+    title: (isGroup: boolean) =>
+      isGroup ? '¿Os quedáis con este formulario?' : '¿Te quedas con este formulario?',
+    wants: (group: string | undefined) =>
+      group ? ` quiere pasarlo a «${group}», que es tu grupo.` : ' quiere pasártelo.',
+    until: (day: string, isGroup: boolean) => `${isGroup ? 'Tenéis' : 'Tienes'} hasta el ${day}.`,
+    write: [' Si tienes dudas, ', 'escríbele', '.'],
+    offered: {
+      wants: (title: string, group: string | undefined) =>
+        group ? ` quiere pasar «${title}» a «${group}», que es tu grupo.` : ` quiere pasarte «${title}».`,
+      see: 'Verlo',
+      about: (title: string) => ` «${title}»`,
+    },
+    facts: {
+      address: 'Dirección',
+      state: 'Estado',
+      submissions: 'Respuestas',
+      total: (total: number, last: string | undefined) =>
+        last ? `${written(total)}. La última, ${last}` : 'Ninguna',
+      who: 'Quién puede entrar',
+      members: (people: number, groups: string[]) =>
+        list.format([
+          ...(people > 0 ? [people === 1 ? '1 persona' : `${written(people)} personas`] : []),
+          ...groups.map((group) => `el grupo «${group}»`),
+        ]),
+      contact: 'Contacto que se lee',
+    },
+    see: 'Ver el formulario',
+    outcome: {
+      title: (isGroup: boolean) => (isGroup ? 'Si lo aceptáis' : 'Si lo aceptas'),
+      can: (isGroup: boolean) =>
+        isGroup
+          ? 'Cualquiera del grupo podrá editarlo, ver las respuestas, eliminarlo y decidir quién entra.'
+          : 'Podrás editarlo, ver las respuestas, eliminarlo y decidir quién entra.',
+      care: (isGroup: boolean) =>
+        `${isGroup ? 'Os tocará' : 'Te tocará a ti'} cuidar de las respuestas, con los datos personales que lleven.`,
+      after: (who: string, role: 'viewer' | 'editor' | undefined) =>
+        role === undefined
+          ? `${who} ya no podrá entrar.`
+          : `${who} podrá seguir ${role === 'editor' ? 'editándolo' : 'viendo las respuestas'}, hasta que alguien decida otra cosa.`,
+    },
+    decline: 'No, gracias',
+    notNow: 'Ahora no',
+    accept: (isGroup: boolean) => (isGroup ? 'Quedárnoslo' : 'Quedármelo'),
+    accepted: (title: string, group: string | undefined) =>
+      `«${title}» ya es ${group ? `de «${group}»` : 'tuyo'}. Mira quién puede entrar y si el contacto que se lee está bien.`,
+    seeWho: 'Ver quién entra',
+    declined: (title: string, owner: string) => `Has dicho que no. «${title}» sigue siendo de ${owner}.`,
+    gone: {
+      title: 'Ya no se puede aceptar',
+      detail:
+        'Puede que se haya pasado el plazo, que ya no te lo quieran pasar o que alguien haya contestado antes. Si el formulario es tuyo, está en «Mis formularios».',
+    },
+  },
   members: {
     title: 'Personas',
     detail: {
@@ -441,6 +570,7 @@ export const messages = {
       ofNew: 'Qué podrá hacer',
       yours: 'Es tuyo',
       theirs: 'Es suyo',
+      ofGroup: { yours: 'Es de tu grupo', theirs: 'Es de este grupo' },
     },
     explained: {
       editor: ['Quien edita', ' cambia el formulario y sus ajustes, lo publica y lo comparte. '],
@@ -472,7 +602,8 @@ export const messages = {
     },
     add: 'Añadir',
     notAnEmail: 'Escribe un correo completo, como nombre@example.org.',
-    isYours: 'El formulario ya es tuyo.',
+    isYours: (isGroup: boolean) =>
+      isGroup ? 'El formulario ya es de ese grupo.' : 'El formulario ya es tuyo.',
     alreadyThere: (who: string) => `${who} ya está en la lista.`,
     added: (who: string, can: string, isTold: boolean) =>
       `${who} ya puede ${can}. ${isTold ? 'Le llegará un correo con el enlace.' : 'No le llega ningún aviso: díselo tú.'}`,
@@ -495,9 +626,31 @@ export const messages = {
     owner: {
       title: 'De quién es',
       yours: 'Es tuyo. Sólo tú puedes eliminarlo, eliminar respuestas y decidir quién entra aquí.',
+      ofGroup: (group: string) =>
+        `Es de «${group}». Cualquiera que esté en ese grupo, como tú, puede eliminarlo, eliminar respuestas y decidir quién entra aquí.`,
       is: 'Es de ',
       theirs: ', que es quien puede eliminarlo, eliminar respuestas y decidir quién entra aquí.',
+      theirsAll:
+        ', un grupo de la universidad. Quienes están en él pueden eliminarlo, eliminar respuestas y decidir quién entra aquí.',
       write: ['Si necesitas algo de eso, ', 'escríbele', '.'],
+    },
+    handover: {
+      start: 'Pasarlo a otra persona',
+      cancel: 'Cancelar la petición',
+      cancelled: 'Has cancelado la petición. No cambia nada.',
+      asked: {
+        you: 'Has pedido a ',
+        by: (who: string) => `${who} ha pedido a `,
+        group: 'quienes están en ',
+        what: (isGroup: boolean) =>
+          isGroup ? ' que se queden con el formulario.' : ' que se quede con el formulario.',
+        until: (day: string, isGroup: boolean) => `${isGroup ? 'Tienen' : 'Tiene'} hasta el ${day}.`,
+        meanwhile: (group: string | undefined) =>
+          `Mientras tanto, sigue siendo ${group ? `de «${group}»` : 'tuyo'}.`,
+      },
+      declined: 'ha dicho que no se queda con el formulario.',
+      expired: 'no ha contestado a tiempo si se quedaba con el formulario.',
+      stillThere: (group: string | undefined) => `Sigue siendo ${group ? `de «${group}»` : 'tuyo'}.`,
     },
     leave: {
       action: 'Dejar este formulario',

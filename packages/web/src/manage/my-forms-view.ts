@@ -37,7 +37,7 @@ export function findForms(forms: ManagedForm[], { role, search = '' }: FormsView
   return forms.filter(
     (form) =>
       (!role || form.role === role) &&
-      [form.title, form.slug, ...(form.role === 'owner' ? [] : [form.owner])].some((one) =>
+      [form.title, form.slug, ...(form.role === 'owner' && !form.isOfGroup ? [] : [form.owner])].some((one) =>
         simplified(one).includes(wanted),
       ),
   )

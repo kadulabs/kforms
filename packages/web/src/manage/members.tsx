@@ -1,30 +1,27 @@
-import type { GivenRole, Member, MemberList, Remaining } from '@kforms/api'
+import type { GivenRole, Member, MemberList } from '@kforms/api'
 import { useState } from 'react'
-import { useLoaderData, useNavigate } from 'react-router'
-import { addMember, changeMember, leaveForm, removeMember } from '../api.ts'
+import { useLoaderData } from 'react-router'
+import { addMember, cancelHandover, changeMember, removeMember } from '../api.ts'
 import { OptionText } from '../edit/fields.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { AddMember, RoleField } from './add-member.tsx'
-import { Confirm } from './confirm.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { LinkToEnter } from './link-to-enter.tsx'
-import { type Notice, NoticeLine, sayNext } from './notice-line.tsx'
+import { isGroup, nameOf, waysOf } from './member-names.ts'
+import { NoticeLine, useNotice } from './notice-line.tsx'
 import { IsForEveryone, OpenToEveryone } from './open-to-everyone.tsx'
+import { Owner } from './owner.tsx'
 
 const text = messages.members
-
-/** Somebody that has not entered yet has no name. */
-const nameOf = ({ name, email }: Member) => name ?? email!
-const isGroup = ({ email }: Member) => email === undefined
 
 /** Who can enter in a form, and what each one can do with it. Its owner decides it, and the others see it. */
 export function Members() {
   const institution = useInstitution()
   const { slug, title, role, notified } = useManagedForm()
   const [list, setList] = useState(useLoaderData<MemberList>())
-  const { members, groups, everyone, link } = list
-  const [notice, setNotice] = useState<Notice>()
+  const { members, groups, everyone, link, handover } = list
+  const [notice, setNotice] = useNotice()
   const isOwner = role === 'owner'
   // Who can only see the submissions does not know it.
   const sendsEmail = notified !== undefined || members.some(({ isNotified }) => isNotified !== undefined)
@@ -78,6 +75,13 @@ export function Members() {
         return member.isByLink && link ? text.removedByLink(who) : text.removed(who)
       }
       setNotice({ text: said(), undo })
+    })
+  const stopAsking = () =>
+    orFail(async () => {
+      await cancelHandover(slug)
+      const { handover: _asked, ...others } = list
+      setList(others)
+      setNotice({ text: text.handover.cancelled })
     })
   const { editor, viewer } = text.explained
   return (
@@ -158,24 +162,19 @@ export function Members() {
           ) : (
             everyone && <IsForEveryone role={everyone} />
           )}
-          <Owner members={members} everyone={everyone} />
+          <Owner members={members} everyone={everyone} handover={handover} onCancel={stopAsking} />
         </div>
       </div>
     </main>
   )
 }
 
-function roleOf({ role, isYou }: Member) {
-  const { yours, theirs, seen } = text.roles
-  if (role === 'owner') return isYou ? yours : theirs
-  return seen[role]
+function roleOf(member: Member) {
+  const { role, isYou } = member
+  const { yours, theirs, ofGroup, seen } = text.roles
+  if (role !== 'owner') return seen[role]
+  return isGroup(member) ? ofGroup[isYou ? 'yours' : 'theirs'] : isYou ? yours : theirs
 }
-
-/** How somebody that is no longer in the list still can enter. */
-const waysOf = ({ groups, isForEveryone }: Remaining) => [
-  ...groups,
-  ...(isForEveryone ? [text.everyoneIsIn] : []),
-]
 
 function detailOf({ name, email, people = 0, isByLink }: Member) {
   if (email === undefined) return text.group(people)
@@ -222,88 +221,5 @@ function Notify({ member, isOwner, onChange }: NotifyProps) {
     <p className="member__note member__notice">
       {isExplained && (name === undefined ? text.notifyWhen : text.notChecked[isYou ? 'you' : 'other'])}
     </p>
-  )
-}
-
-interface OwnerProps {
-  members: Member[]
-  /** What whoever signs in can do. */
-  everyone: GivenRole | undefined
-}
-
-/** Whose it is, and what only it can do. For the others, how to leave it. */
-function Owner({ members, everyone }: OwnerProps) {
-  const { role, title, owner, ownerEmail } = useManagedForm()
-  const { yours, is, theirs, write } = text.owner
-  return (
-    <section className="block block--short" aria-labelledby="owner">
-      <h3 className="block__title" id="owner">
-        {text.owner.title}
-      </h3>
-      <div className="sharing__part">
-        {role === 'owner' ? (
-          <p className="sharing__text">{yours}</p>
-        ) : (
-          <>
-            <p className="sharing__text">
-              {is}
-              <strong>{owner}</strong>
-              {theirs}{' '}
-              {ownerEmail && (
-                <>
-                  {write[0]}
-                  <a href={mailTo(ownerEmail, title)}>{write[1]}</a>
-                  {write[2]}
-                </>
-              )}
-            </p>
-            <Leave members={members} everyone={everyone} />
-          </>
-        )}
-      </div>
-    </section>
-  )
-}
-
-/** To write to whose a form is, about it. */
-export const mailTo = (email: string, title: string) =>
-  `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(title.trim() || messages.myForms.untitled)}`
-
-/** Who is only in a group cannot: it is not in the list. If it is for everybody, what is left is its place among its own forms. */
-function Leave({ members, everyone }: OwnerProps) {
-  const { slug, title: written, role } = useManagedForm()
-  const navigate = useNavigate()
-  const [isAsking, setIsAsking] = useState(false)
-  const { leave } = text
-  const title = written.trim() || messages.myForms.untitled
-  const own = members.find((member) => member.isYou && !isGroup(member))
-  const groups = members.filter((member) => member.isYou && isGroup(member)).map(nameOf)
-  if (!own && groups.length > 0) return <p className="prop__help">{leave.byGroup(groups)}</p>
-  const detail = everyone ? leave.isForEveryone : leave.detail
-  // Who edits it because it is in the list can be left only seeing it.
-  const isLess = role === 'editor' && everyone === 'viewer'
-  const after = isLess ? leave.onlySeen : leave.sameAsNow
-  const confirm = async () => {
-    const ways = waysOf(await leaveForm(slug))
-    sayNext({ text: own && ways.length > 0 ? leave.stillIn(title, ways) : leave.done(title) })
-    await navigate('/manage', { replace: true })
-  }
-  return (
-    <>
-      <button type="button" className="button" aria-haspopup="dialog" onClick={() => setIsAsking(true)}>
-        {leave.action}
-      </button>
-      <p className="prop__help">{detail}</p>
-      {isAsking && (
-        <Confirm
-          title={leave.ask(title)}
-          detail={everyone ? after : `${leave.what[role as GivenRole]} ${detail}`}
-          action={leave.confirm}
-          startsAtCancel
-          onConfirm={confirm}
-          onClose={() => setIsAsking(false)}
-        />
-      )}
-    </>
   )
 }

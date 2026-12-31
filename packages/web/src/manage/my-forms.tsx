@@ -1,10 +1,10 @@
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
    In a narrow window the table is seen as a list, and then some browsers forget that it is a table. */
-import type { ManagedForm, ManagedFormList, Role } from '@kforms/api'
+import type { Handover, ManagedForm, ManagedFormList, Role } from '@kforms/api'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
-import { shortDate } from '../when.ts'
+import { dayBefore, shortDate } from '../when.ts'
 import { FormState } from './form-state.tsx'
 import { usePerson } from './layout.tsx'
 import { findForms, type FormsView, kindsOf, readFormsView, writeFormsView } from './my-forms-view.ts'
@@ -18,7 +18,7 @@ const fewForms = 7
 /** The forms that somebody has created or can see. */
 export function MyForms() {
   const institution = useInstitution()
-  const { forms, trashed } = useLoaderData<ManagedFormList>()
+  const { forms, trashed, handovers } = useLoaderData<ManagedFormList>()
   const [notice, setNotice] = useNotice()
   const { mayCreateForms } = usePerson()
   const view = readFormsView(useSearchParams()[0])
@@ -46,6 +46,9 @@ export function MyForms() {
         {mayCreateForms && forms.length > 0 && <CreateForm />}
       </div>
       <NoticeLine notice={notice} say={setNotice} />
+      {handovers.map((handover) => (
+        <Offered key={handover.slug} handover={handover} />
+      ))}
       {forms.length > 0 ? (
         <Shelves forms={forms} view={view} />
       ) : (
@@ -54,6 +57,25 @@ export function MyForms() {
         </div>
       )}
     </main>
+  )
+}
+
+/** Another person wants to hand over a form to it. */
+function Offered({ handover }: { handover: Handover }) {
+  const { slug, title: written, by, group, until } = handover
+  const title = written.trim() || text.untitled
+  const { wants, see, about } = messages.handover.offered
+  return (
+    <div className="notice notice--changed">
+      <p>
+        <strong>{by}</strong>
+        {wants(title, group)} {messages.handover.until(dayBefore(new Date(until)), group !== undefined)}
+      </p>
+      <Link className="link-button" to={`/handover/${slug}`}>
+        {see}
+        <span className="visually-hidden">{about(title)}</span>
+      </Link>
+    </div>
   )
 }
 
@@ -177,8 +199,10 @@ function Forms({ name, forms }: { name: string; forms: ManagedForm[] }) {
   )
 }
 
+const canIcons = { owner: 'group', editor: 'pencil', viewer: 'show' } as const
+
 function Row({ form }: { form: ManagedForm }) {
-  const { slug, state, submissions, lastSubmissionAt, role, owner } = form
+  const { slug, state, submissions, lastSubmissionAt, role, owner, isOfGroup } = form
   const title = form.title.trim() || text.untitled
   const isDraft = state === 'draft'
   return (
@@ -209,7 +233,7 @@ function Row({ form }: { form: ManagedForm }) {
         )}
       </td>
       <td role="cell" className="forms__owner">
-        {role === 'owner' ? (
+        {role === 'owner' && !isOfGroup ? (
           text.own
         ) : (
           <>
@@ -218,7 +242,7 @@ function Row({ form }: { form: ManagedForm }) {
               {owner}
             </span>
             <span className="forms__can">
-              <Icon name={role === 'editor' ? 'pencil' : 'show'} />
+              <Icon name={canIcons[role]} />
               {text.can[role]}
             </span>
           </>

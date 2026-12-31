@@ -1,6 +1,7 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
 import {
   ApiError,
+  type AskedHandover,
   Everyone,
   GivenRole,
   Joined,
@@ -14,6 +15,7 @@ import { readEmail } from '@kforms/core'
 import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
+import { type Asked, findAsked } from '../handovers.ts'
 import { chooseNotice } from '../notices.ts'
 import {
   cancelMemberLink,
@@ -35,6 +37,14 @@ const memberParams = Type.Object({ slug: Type.String(), id: Type.String({ format
 const refused = { 400: ApiError, 401: ApiError, 403: ApiError }
 const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 
+const toAsked = ({ to, isGroup, askedBy, by, until, ended }: Asked, personId: string): AskedHandover => ({
+  to,
+  isGroup,
+  ...(askedBy !== personId && { by }),
+  until: until.toISOString(),
+  ...(ended && { ended }),
+})
+
 const isOwner = ({ membership }: FastifyRequest) => membership?.role === 'owner'
 
 /** Who can enter in a form. Whoever can see it knows who else can, and only its owner decides it. */
@@ -45,10 +55,11 @@ export const memberRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
 ) => {
   const membersOf = async (request: FastifyRequest): Promise<MemberList> => {
     const formId = formOf(request)
-    const [members, groups, { everyone, link }] = await Promise.all([
+    const [members, groups, { everyone, link }, handover] = await Promise.all([
       listMembers(database, formId, personOf(request).id),
       isOwner(request) ? groupsToAdd(database, formId) : [],
       howOpen(database, formId),
+      isOwner(request) ? findAsked(database, formId) : undefined,
     ])
     return {
       members: members.map(({ name, email, people, isByLink, isNotified, ...member }): Member => ({
@@ -62,6 +73,7 @@ export const memberRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
       groups: groups.toSorted(alphabet.compare),
       ...(everyone && { everyone }),
       ...(isOwner(request) && link && { link }),
+      ...(handover && { handover: toAsked(handover, personOf(request).id) }),
     }
   }
 

@@ -18,7 +18,7 @@ const submissions = '(select count(*)::integer from submissions where form_id = 
 const trashed = `select forms.id, slug, coalesce(definition, draft) ->> 'title' as title, trashed_at as "trashedAt",
     trashed_at + interval '${daysInTrash} days' as until, published_version is not null as "isPublished",
     ${submissions} as submissions
-  from forms join form_members on form_id = forms.id and role = 'owner'
+  from forms join form_access on form_id = forms.id and role = 'owner'
     left join form_versions on form_versions.form_id = forms.id and number = published_version
   where trashed_at is not null and user_id = $1`
 
@@ -46,7 +46,7 @@ export async function listTrash(database: Database, personId: string): Promise<T
   return rows
 }
 
-const isOwn = `exists (select from form_members where form_id = forms.id and user_id = $2 and role = 'owner')`
+const isOwn = `exists (select from form_access where form_id = forms.id and user_id = $2 and role = 'owner')`
 
 /**
  * It is as it was, but closed: its owner decides when to open it. If it has just been removed and it is being undone, it is also
@@ -98,6 +98,7 @@ const belongings = [
   'form_invitations',
   'form_groups',
   'form_visits',
+  'handovers',
   'access_emails',
   'form_allowlist',
   'removals',

@@ -112,11 +112,12 @@ Kadu Forms usan ese mismo registro.
 | `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo, si admite una respuesta por persona, si se puede cambiar lo enviado, cuántos minutos hay para responder, qué pasa al terminar, el código del enlace con el que se entra a trabajar en él, y qué puede hacer quien no está en su lista |
 | `form_addresses` | La dirección de cada formulario, la corta y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
-| `form_members` | De quién es cada formulario, quién más lo puede editar y quién ver sus respuestas, y si entró con el enlace |
+| `form_members` | De quién es cada formulario, si es de una persona, quién más lo puede editar y quién ver sus respuestas, y si entró con el enlace |
 | `form_invitations` | Lo mismo, para los correos con los que nadie ha entrado todavía |
-| `form_groups` | Lo mismo, para todas las personas de un grupo |
+| `form_groups` | Lo mismo, para todas las personas de un grupo. Un formulario también puede ser de uno |
+| `handovers` | A quién se le ha pedido que se quede con un formulario, hasta cuándo, qué podrá hacer después quien lo tenía, y si ha dicho que no o no ha contestado |
 | `form_visits` | Quién ha abierto un formulario al que puede entrar toda la universidad, para que lo encuentre en «Mis formularios» |
-| `access_emails` | A quién hay que decirle por correo que puede entrar en un formulario, y a quién se le ha dicho en el último día |
+| `access_emails` | A quién hay que decirle por correo que puede entrar en un formulario, que se lo quieren pasar o qué le han contestado, y a quién se le ha dicho en el último día |
 | `mailings` | Lo que se escribe a quienes se invita a un formulario: quién, el asunto, el mensaje, y si es un recordatorio |
 | `invitees` | A quién se ha invitado, el código de su enlace, si ha respondido, sin la fecha ni cuál es su respuesta, si no quiere más correos, y cuándo hay que enviarle el siguiente |
 | `form_allowlist` | La lista de cada formulario limitado: correos y nombres de grupos |
@@ -160,6 +161,10 @@ comprobado: si no, bastaría con escribir el de otra persona en la propia cuenta
 
 También se entra con un enlace, `/join/<código>`: al abrirlo, y después de entrar con la cuenta, esa persona queda en la lista como si alguien la hubiera añadido. Anularlo es borrar el código, y no toca la lista. El código no se escribe
 en los registros. Y si está abierto a toda la universidad (`forms.everyone_role`), puede cualquiera que entre, pero no está en la lista: `form_visits` apunta quién lo ha abierto, sólo para que le salga en «Mis formularios» ([D50](decisions.md)).
+
+**Pasar un formulario (RF-DIS-32).** Un formulario es siempre de una persona o de un grupo, y sólo de uno: lo dice la vista `form_owners`. Mientras no se acepta sólo hay una fila en `handovers`, y al aceptarlo cambian los permisos en
+una transacción. Nada más se mueve, porque lo demás depende del formulario y no de quién lo tiene. El plazo termina con el día de la universidad, y una tarea apunta los que han caducado para escribir a quien lo pidió
+([D51](decisions.md)).
 
 **Quién puede crear formularios (RF-ADM-05).** Una opción dice el grupo cuyos miembros pueden crearlos. El grupo llega del inicio de sesión
 de la universidad, a través de Keycloak. Si no se configura, puede cualquiera que entre.

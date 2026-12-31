@@ -1,6 +1,8 @@
 import { Type, type Static } from 'typebox'
 import { MessageIn, Term } from './form.ts'
+import { Handover } from './handover.ts'
 import { Role } from './member.ts'
+import { FormState } from './state.ts'
 
 /** A form for who has created it, can change it or can see its submissions. */
 export const ManagedForm = Type.Object({
@@ -14,10 +16,7 @@ export const ManagedForm = Type.Object({
     }),
   ),
   title: Type.String(),
-  state: Type.Enum(['draft', 'scheduled', 'open', 'closed'], {
-    description:
-      'A draft has never been published. A scheduled one opens on its date. Only an open one receives submissions',
-  }),
+  state: FormState,
   ...Term.properties,
   closedMessage: Type.Optional(Type.String({ description: 'For who arrives when it is closed' })),
   closedMessageIn: MessageIn,
@@ -52,7 +51,8 @@ export const ManagedForm = Type.Object({
         'The one in which it is being written, and then the ones to which it is translated. Only for who can change it',
     }),
   ),
-  owner: Type.String({ description: 'The name of who has created it' }),
+  owner: Type.String({ description: 'The name of whose it is: a person, or a group' }),
+  isOfGroup: Type.Optional(Type.Boolean({ description: 'It is of all the people of a group' })),
   ownerEmail: Type.Optional(
     Type.String({ description: 'Its address, for the others. Only if somebody has checked it' }),
   ),
@@ -68,6 +68,7 @@ export type ManagedForm = Static<typeof ManagedForm>
 export const ManagedFormList = Type.Object({
   forms: Type.Array(ManagedForm),
   trashed: Type.Integer({ description: 'How many of its own are in the trash' }),
+  handovers: Type.Array(Handover, { description: 'The ones that others want to hand over to it' }),
 })
 export type ManagedFormList = Static<typeof ManagedFormList>
 

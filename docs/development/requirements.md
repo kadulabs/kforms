@@ -40,6 +40,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-DIS-28 | Publicar crea una versión que no cambia nunca. El borrador se puede seguir cambiando sin afectarla, ni a las respuestas | Imprescindible |
 | RF-DIS-30 | Imprimir el formulario en blanco, para rellenarlo en papel. Dice en palabras lo que en la pantalla pasa solo: qué hay que responder, qué no es para todos y a qué pregunta se pasa | Base |
 | RF-DIS-31 | Varias personas en un formulario: quien lo creó elige quién lo edita y quién sólo ve sus respuestas, persona a persona, por grupos, con un enlace que se puede anular o toda la universidad | Base |
+| RF-DIS-32 | Pasar un formulario a otra persona o a un grupo, que lo tiene que aceptar, sin que cambien su dirección ni sus respuestas | Base |
 | RF-DIS-33 | Compartir un formulario como plantilla, con un enlace que se puede anular: quien lo abre se hace una copia, sin respuestas ni ajustes | Base |
 | RF-DIS-37 | Papelera: un formulario eliminado se puede recuperar. Al borrarlo del todo se borran también sus respuestas, y antes se dice cuántas son. La instalación puede impedir que se eliminen formularios con respuestas | Base |
 | RF-DIS-38 | Elegir si el formulario sale en la página de inicio de la universidad. Al principio, no | Imprescindible |

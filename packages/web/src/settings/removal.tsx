@@ -5,7 +5,7 @@ import { downloadAddress, removeSubmissions, statusOf, trashForm } from '../api.
 import { described, Property } from '../edit/fields.tsx'
 import { Confirm } from '../manage/confirm.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
-import { mailTo } from '../manage/members.tsx'
+import { mailTo } from '../manage/owner.tsx'
 import { type Notice, sayNext } from '../manage/notice-line.tsx'
 import { trashedNotice } from '../manage/trash.tsx'
 import { messages } from '../messages.ts'

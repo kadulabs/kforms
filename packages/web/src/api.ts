@@ -12,6 +12,8 @@ import type {
   FormList,
   FormSettings,
   GivenRole,
+  HandedOver,
+  HandoverChoices,
   Installation,
   Invitation,
   InvitationTable,
@@ -26,9 +28,11 @@ import type {
   MemberSettings,
   NewAllowed,
   NewAttempt,
+  NewHandover,
   NewInvitations,
   NewMember,
   Next,
+  OpenedHandover,
   OwnSubmissionList,
   PublicResults,
   PublicResultsState,
@@ -204,6 +208,19 @@ export const cancelMemberLink = (slug: string) =>
 /** To open the link of a form is to stay in its list. It fails with a 404 if it has been cancelled. */
 export const joinForm = (code: string, request: Request) =>
   getSignedIn<Joined>(`/api/join/${encodeURIComponent(code)}`, request, 'POST')
+
+const handoverOf = (slug: string) => `/api/handovers/${encodeURIComponent(slug)}`
+export const getHandoverChoices = (slug: string, request: Request) =>
+  getSignedIn<HandoverChoices>(`${addressOf(slug)}/handover`, request)
+/** It fails with a 409 if it is already of that one, and with a 429 if too many people have been told today. */
+export const handOver = (slug: string, handover: NewHandover) =>
+  change<HandedOver>('PUT', `${addressOf(slug)}/handover`, handover)
+export const cancelHandover = (slug: string) => change('DELETE', `${addressOf(slug)}/handover`)
+export const getHandover = (slug: string, request: Request) =>
+  getSignedIn<OpenedHandover>(handoverOf(slug), request)
+/** They fail with a 404 if nobody offers it that form any more. */
+export const acceptHandover = (slug: string) => change('POST', `${handoverOf(slug)}/accept`)
+export const declineHandover = (slug: string) => change('POST', `${handoverOf(slug)}/decline`)
 
 export const getAllowlist = (slug: string, request: Request) =>
   getSignedIn<Allowlist>(`${addressOf(slug)}/allowlist`, request)

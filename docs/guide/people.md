@@ -1,13 +1,13 @@
 # Trabajar con otras personas
 
 Un formulario puede ser cosa de varias personas: alguien lo escribe contigo, y alguien se ocupa de lo que llega. Está en la pestaña **Personas** del
-formulario. Quien lo creó decide quién entra, y las demás lo ven.
+formulario. Decide quién entra la persona de la que es: quien lo creó, o [a quien se lo haya pasado](#pasárselo-a-otra-persona-o-a-un-grupo). Las demás lo ven.
 
 ![La página Personas: quién puede entrar y qué puede hacer, a quién se avisa y, a la derecha, si entra toda la universidad y el enlace para entrar](../images/members.png)
 
 ## Qué puede hacer cada persona
 
-| | Ver las respuestas | Editar y ver las respuestas | Quien lo creó |
+| | Ver las respuestas | Editar y ver las respuestas | De quien es |
 |---|---|---|---|
 | Leer las respuestas, su resumen y descargarlas | Sí | Sí | Sí |
 | Cambiar el formulario, sus ajustes, publicarlo y compartirlo | No | Sí | Sí |
@@ -76,12 +76,42 @@ Al principio no se avisa a nadie. Marca **Avisar por correo** en tu fila y, si e
 
 Si pone que falta comprobar un correo, o que no hay servidor de correo, lo arregla quien administra Kadu Forms en tu universidad.
 
+## Pasárselo a otra persona o a un grupo
+
+Si cambias de puesto, o el formulario lo va a llevar otra persona, pásaselo. Quien lo reciba podrá hacer todo lo que haces tú, también eliminarlo y decidir quién entra.
+
+1. En **De quién es**, pulsa **Pasarlo a otra persona**.
+2. Escribe el correo de esa persona, o el nombre de un grupo de la universidad.
+3. Elige qué podrás hacer tú después: editarlo, sólo ver las respuestas o nada.
+4. Pulsa **Pedir que lo acepte**.
+
+![La página para pasar un formulario: a quién, qué podrá hacer después quien lo tenía y qué pasa cuando se acepte](../images/hand-over.png)
+
+A esa persona le llega un correo, y le sale en **Mis formularios** hasta que contesta. Tiene catorce días. Mientras tanto el formulario sigue siendo tuyo y puedes cancelar la petición. Si dice que no, o si no
+contesta, te llega un correo y no cambia nada.
+
+**Lo demás sigue igual:** la dirección, el código QR, los enlaces, las respuestas y quién más puede entrar. Tampoco cambian el responsable y el contacto que se leen en el formulario, así que mira si siguen siendo los buenos.
+
+### Cuando es de un grupo
+
+Un formulario que lleva un servicio está mejor a nombre del servicio que de alguien que un día se irá. Si es de un grupo, cualquiera que esté en él puede hacerlo todo, y quien sale del grupo deja de poder.
+
+- **Lo puede aceptar cualquiera del grupo.** A los grupos no se les escribe: díselo tú a alguien. Nadie puede decir que no por los demás; si no lo aceptan, la petición termina sola.
+- **Si tú también estás en ese grupo,** se pasa en el momento, después de preguntártelo.
+- **Los avisos por correo son de cada persona.** Quien los quiera tiene que [estar también en la lista](#recibir-un-aviso-cuando-lleguen-respuestas). Si ya te avisábamos a ti, te quedas en ella y te siguen llegando.
+- **Para que vuelva a ser de una persona,** alguien del grupo se lo pasa a ella, o se lo queda escribiendo su propio correo.
+
+## Si te quieren pasar un formulario
+
+Llega un correo con un enlace, y en **Mis formularios** sale un aviso. Pulsa **Verlo**: pone cuántas respuestas tiene, quién puede entrar y qué contacto se lee. Desde que pulsas **Quedármelo** es tuyo, y te toca cuidar de las
+respuestas. Lo primero, mira en **Personas** quién puede entrar.
+
 ## Si el formulario es de otra persona
 
 En **Personas** pone de quién es, con un enlace para escribirle. Es a quien hay que pedir lo que tú no puedes hacer.
 
 Si ya no te hace falta, pulsa **Dejar este formulario**. Desaparece de tu lista, y para volver te tendrán que añadir otra vez, si no está abierto a toda la universidad. Si entras por un grupo, no se puede: lo tiene que quitar
-quien creó el formulario.
+la persona de la que es el formulario.
 
 ## Editarlo entre varias personas
 

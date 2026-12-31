@@ -456,7 +456,12 @@ async function ofMembers(page: Page) {
   await database.query("update forms set member_code = '8KQ4-TM2P-XW3D' where member_code is not null")
   await page.goto('/manage/material-audiovisual/members')
   await page.getByRole('textbox', { name: /^Enlace para/ }).waitFor()
-  await take(page, 'members', 572)
+  await take(page, 'members', 610)
+
+  await page.goto('/manage/material-audiovisual/members/handover')
+  await page.getByRole('combobox', { name: 'A quién' }).fill('nuria@example.org')
+  await page.getByRole('radio').first().focus()
+  await take(page, 'hand-over', 650)
 }
 
 /** Three that were removed on different days. */

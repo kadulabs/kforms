@@ -104,6 +104,10 @@ const fill = async () => {
     `insert into access_emails (form_id, email, sent_by) values ($1, 'a@example.org', $2)`,
     [id, owner],
   )
+  await database.query(
+    `insert into handovers (form_id, asked_by, email, until) values ($1, $2, 'a@example.org', now())`,
+    [id, owner],
+  )
   await database.query(`insert into form_allowlist (form_id, email) values ($1, 'a@example.org')`, [id])
   await database.query('insert into removals (form_id, user_id, total) values ($1, $2, 1)', [id, owner])
   await database.query(
@@ -135,7 +139,7 @@ describe('in the trash', () => {
     })
     expect(Date.parse(body.until) - Date.parse(body.trashedAt)).toBeCloseTo(30 * 86_400_000, -7)
     expect(await trash()).toEqual([body])
-    expect((await ask('GET', 'manage/forms')).body).toEqual({ forms: [], trashed: 1 })
+    expect((await ask('GET', 'manage/forms')).body).toEqual({ forms: [], trashed: 1, handovers: [] })
     expect((await ask('GET', 'forms')).body).toEqual({ forms: [] })
     for (const path of ['forms/rooms', 'manage/forms/rooms', 'manage/forms/rooms/draft'])
       expect([path, (await ask('GET', path)).status]).toEqual([path, path === 'forms/rooms' ? 404 : 403])

@@ -74,7 +74,7 @@ export function accessOf(
   institution: string,
   publicUrl: string,
 ) {
-  const what = title.trim() ? `«${title.trim()}»` : 'un formulario sin título'
+  const what = whatOf({ title })
   const mayEdit = role !== 'viewer'
   const canEnter = mayEdit || isPublished
   return {
@@ -93,6 +93,82 @@ export function accessOf(
     ...(byEmail && { replyTo: { name: by, address: byEmail } }),
   }
 }
+
+export interface HandoverNews {
+  /** Who receives it. Nothing if it has never entered. */
+  name: string | null
+  /** Who asks, or who answers. */
+  by: string
+  byEmail: string | null
+  slug: string
+  title: string
+  isPublished: boolean
+  /** Whose it is now. */
+  owner: string
+  isOfGroup: boolean
+  /** What who receives it can do now. */
+  role: Role | null
+  /** The last day to accept it. */
+  until: string
+  /** Who has not accepted it. */
+  other: string
+}
+
+/** What is said of a form that is handed over, to who has to accept it and to who asked it. */
+export const handoverMessages = {
+  asked: (news: HandoverNews, institution: string, publicUrl: string) => ({
+    subject: `${news.by} quiere pasarte ${whatOf(news)}`,
+    ...letter(news, institution, [
+      `${news.by} quiere que te quedes con ${whatOf(news)}. Si lo aceptas, podrás cambiarlo, ver sus respuestas, eliminarlo y decidir quién más entra.`,
+      `Mira de qué se trata y contesta en:\n${publicUrl}/handover/${news.slug}`,
+      `Tienes hasta el ${news.until}. Si no contestas, no cambia nada.`,
+      ...(news.byEmail ? [`¿Tienes dudas? Contesta a este correo y le llegará a ${news.by}.`] : []),
+    ]),
+  }),
+  accepted: (news: HandoverNews, institution: string, publicUrl: string) => ({
+    subject: `${capital(whatOf(news))} ya es de ${ownerOf(news)}`,
+    ...letter(news, institution, [
+      `${news.by} ha aceptado, y ${whatOf(news)} ya es de ${ownerOf(news)}. Su dirección y sus respuestas siguen igual.`,
+      afterwards(news, publicUrl),
+    ]),
+  }),
+  declined: (news: HandoverNews, institution: string, publicUrl: string) => ({
+    subject: `${news.by} no se queda con ${whatOf(news)}`,
+    ...letter(news, institution, [
+      `${news.by} ha dicho que no se queda con ${whatOf(news)}.`,
+      stillThere(news, publicUrl),
+      ...(news.byEmail ? [`Si contestas a este correo, le llegará a ${news.by}.`] : []),
+    ]),
+  }),
+  expired: (news: HandoverNews, institution: string, publicUrl: string) => ({
+    subject: `Nadie ha contestado sobre ${whatOf(news)}`,
+    ...letter({ ...news, byEmail: null }, institution, [
+      `Pediste pasar ${whatOf(news)} a ${news.other}, y se ha terminado el plazo sin que nadie lo acepte.`,
+      stillThere(news, publicUrl),
+    ]),
+  }),
+}
+
+const whatOf = ({ title }: { title: string }) =>
+  title.trim() ? `«${title.trim()}»` : 'un formulario sin título'
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+const ownerOf = ({ owner, isOfGroup }: HandoverNews) => (isOfGroup ? `«${owner}»` : owner)
+
+const letter = ({ name, by, byEmail }: HandoverNews, institution: string, paragraphs: string[]) => ({
+  text: [name ? `Hola, ${name}:` : 'Hola:', ...paragraphs, institution].join('\n\n'),
+  ...(byEmail && { replyTo: { name: by, address: byEmail } }),
+})
+
+function afterwards({ role, slug, isPublished }: HandoverNews, publicUrl: string) {
+  if (!role) return 'Ya no puedes entrar en él, como elegiste.'
+  if (role !== 'viewer') return `Tú lo puedes seguir editando en:\n${link(publicUrl, slug)}`
+  return isPublished
+    ? `Tú puedes seguir viendo las respuestas en:\n${link(publicUrl, slug)}`
+    : 'Tú podrás ver las respuestas cuando se publique: todavía es un borrador.'
+}
+
+const stillThere = (news: HandoverNews, publicUrl: string) =>
+  `Sigue siendo ${news.isOfGroup ? `de «${news.owner}»` : 'tuyo'}. Se lo puedes pasar a otra persona en:\n${link(publicUrl, news.slug)}/members`
 
 export interface Copy {
   /** Who receives it. */

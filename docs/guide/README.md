@@ -20,7 +20,9 @@ Aquí están los formularios que son tuyos y los que otras personas han comparti
 hace menos van primero. En los de otra persona pone de quién es cada uno, y si lo puedes editar o sólo ver.
 
 Si hay de varias clases, a la izquierda eliges si ver sólo los tuyos, los que puedes editar o los que sólo puedes ver. Cuando son más de siete sale un buscador, que encuentra un formulario por su
-título, por su dirección o por el nombre de quien lo creó.
+título, por su dirección o por el nombre de la persona de la que es.
+
+Si otra persona te quiere [pasar un formulario](people.md#si-te-quieren-pasar-un-formulario), sale un aviso encima de la lista.
 
 ![La página Mis formularios: una tabla con el título, el estado, cuántas respuestas tiene cada uno y de quién es, y arriba un buscador](../images/my-forms.png)
 
