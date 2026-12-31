@@ -212,10 +212,11 @@ describe('installed', () => {
     expect(await institution()).toBe("Universitat d'Exemple")
     expect(await signInPage()).toContain('Universitat d&#39;Exemple')
     expect(read('.env')).toBe(before.replace('Universidad de Ejemplo', "Universitat d'Exemple"))
-    // Who may create forms is still known.
+    // Who may create forms is still known. Keycloak adds `multivalued` the first time that somebody signs in: if it is not
+    // in the realm from the beginning, two people at once can make it forget the rest.
     const { stdout } = inKeycloak(`get clients/${client}/protocol-mappers/models`)
     expect(JSON.parse(stdout)).toMatchObject([
-      { config: { 'claim.name': 'groups', 'id.token.claim': 'true' } },
+      { config: { 'claim.name': 'groups', 'id.token.claim': 'true', multivalued: 'true' } },
     ])
   })
 
