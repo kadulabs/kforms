@@ -450,7 +450,13 @@ async function ofMembers(page: Page) {
   }
   await page.goto('/manage/material-audiovisual/members')
   await page.getByRole('checkbox').first().click()
-  await take(page, 'members', 470)
+  await page.getByRole('button', { name: 'Crear el enlace' }).click()
+  await page.getByRole('textbox', { name: /^Enlace para/ }).waitFor()
+  // It is another one each time.
+  await database.query("update forms set member_code = '8KQ4-TM2P-XW3D' where member_code is not null")
+  await page.goto('/manage/material-audiovisual/members')
+  await page.getByRole('textbox', { name: /^Enlace para/ }).waitFor()
+  await take(page, 'members', 572)
 }
 
 /** Three that were removed on different days. */

@@ -55,6 +55,9 @@ reconocen por su nombre: que no haya dos iguales. Ponles nombres que entienda qu
 Para que una persona esté en el suyo sin hacerlo a mano, haz que lo ponga la cuenta de la universidad, como se explica [más abajo](#con-openid-connect).
 Kadu Forms mira los grupos de cada persona cuando entra, y la sesión dura doce horas como mucho.
 
+Quien crea un formulario también lo puede [abrir a toda la universidad](guide/people.md#toda-la-universidad). Para Kadu Forms eso es **cualquiera que pueda entrar con una cuenta**: si en Keycloak pones cuentas de personas de fuera, o dejas que cada una
+se cree la suya, también verán esas respuestas.
+
 ## Conectar la cuenta de la universidad
 
 Quien entra ve un botón con la cuenta de la universidad, y debajo, el usuario y la contraseña. Se conecta en **Proveedores de

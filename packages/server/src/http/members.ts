@@ -1,11 +1,33 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, type Member, MemberList, MemberSettings, NewMember, Remaining } from '@kforms/api'
+import {
+  ApiError,
+  Everyone,
+  GivenRole,
+  Joined,
+  type Member,
+  MemberList,
+  MemberSettings,
+  NewMember,
+  Remaining,
+} from '@kforms/api'
 import { readEmail } from '@kforms/core'
 import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { chooseNotice } from '../notices.ts'
-import { changeRole, groupsToAdd, listMembers, share, shareWithGroup, stopSharing } from '../sharing.ts'
+import {
+  cancelMemberLink,
+  changeRole,
+  createMemberLink,
+  groupsToAdd,
+  howOpen,
+  join,
+  listMembers,
+  share,
+  shareWithEveryone,
+  shareWithGroup,
+  stopSharing,
+} from '../sharing.ts'
 import { formOf, personOf } from './access.ts'
 
 const params = Type.Object({ slug: Type.String() })
@@ -23,19 +45,23 @@ export const memberRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
 ) => {
   const membersOf = async (request: FastifyRequest): Promise<MemberList> => {
     const formId = formOf(request)
-    const [members, groups] = await Promise.all([
+    const [members, groups, { everyone, link }] = await Promise.all([
       listMembers(database, formId, personOf(request).id),
       isOwner(request) ? groupsToAdd(database, formId) : [],
+      howOpen(database, formId),
     ])
     return {
-      members: members.map(({ name, email, people, isNotified, ...member }): Member => ({
+      members: members.map(({ name, email, people, isByLink, isNotified, ...member }): Member => ({
         ...member,
         ...(name !== null && { name }),
         ...(email !== null && { email }),
         ...(people !== null && { people }),
+        ...(isByLink && { isByLink }),
         ...(sendsEmail && isNotified !== null && (isOwner(request) || member.isYou) && { isNotified }),
       })),
       groups: groups.toSorted(alphabet.compare),
+      ...(everyone && { everyone }),
+      ...(isOwner(request) && link && { link }),
     }
   }
 
@@ -99,15 +125,58 @@ export const memberRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
   app.delete(
     '/api/manage/forms/:slug/members/:id',
     {
-      config: { access: 'viewer' },
+      config: { access: 'owner' },
       schema: { params: memberParams, response: { 200: Remaining, ...refused } },
     },
+    (request) => stopSharing(database, formOf(request), request.params.id),
+  )
+
+  // Anybody can leave, also who is not in the list because it is open to everybody.
+  app.delete(
+    '/api/manage/forms/:slug/members/me',
+    { config: { access: 'viewer' }, schema: { params, response: { 200: Remaining, ...refused } } },
+    (request) => stopSharing(database, formOf(request), personOf(request).id),
+  )
+
+  const forOwner = {
+    config: { access: 'owner' },
+    schema: { params, response: { 200: MemberList, ...refused } },
+  } as const
+  app.put(
+    '/api/manage/forms/:slug/everyone',
+    { ...forOwner, schema: { ...forOwner.schema, body: Everyone } },
+    async (request) => {
+      await shareWithEveryone(database, formOf(request), request.body.role)
+      return membersOf(request)
+    },
+  )
+
+  app.put(
+    '/api/manage/forms/:slug/member-link',
+    { ...forOwner, schema: { ...forOwner.schema, body: Type.Object({ role: GivenRole }) } },
+    async (request) => {
+      await createMemberLink(database, formOf(request), request.body.role)
+      return membersOf(request)
+    },
+  )
+
+  app.delete('/api/manage/forms/:slug/member-link', forOwner, async (request) => {
+    await cancelMemberLink(database, formOf(request))
+    return membersOf(request)
+  })
+
+  app.post(
+    '/api/join/:code',
+    {
+      config: { access: 'signed-in' },
+      schema: {
+        params: Type.Object({ code: Type.String() }),
+        response: { 200: Joined, 401: ApiError, 403: ApiError, 404: ApiError },
+      },
+    },
     async (request, reply) => {
-      const { id } = request.params
-      // Anybody can leave.
-      if (!isOwner(request) && id !== personOf(request).id)
-        return reply.code(403).send({ error: 'not_yours' })
-      return reply.send({ groups: await stopSharing(database, formOf(request), id) })
+      const joined = await join(database, request.params.code, personOf(request).id)
+      return joined ? reply.send(joined) : reply.code(404).send({ error: 'not_found' })
     },
   )
   done()

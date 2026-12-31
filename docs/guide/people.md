@@ -3,7 +3,7 @@
 Un formulario puede ser cosa de varias personas: alguien lo escribe contigo, y alguien se ocupa de lo que llega. Está en la pestaña **Personas** del
 formulario. Quien lo creó decide quién entra, y las demás lo ven.
 
-![La página Personas: quién puede entrar, qué puede hacer cada persona y a quién se avisa](../images/members.png)
+![La página Personas: quién puede entrar y qué puede hacer, a quién se avisa y, a la derecha, si entra toda la universidad y el enlace para entrar](../images/members.png)
 
 ## Qué puede hacer cada persona
 
@@ -39,6 +39,32 @@ personas que estén en él, también las que lleguen más adelante. A un grupo n
 - **Si alguien puede entrar de varias maneras,** vale la que más le deja hacer. Por eso, si quitas a una persona que también está en un grupo de la lista, sigue entrando, y te lo dice.
 - **Si pone «Aún no ha entrado nadie»,** comprueba que el grupo se llama así.
 
+## Con un enlace
+
+Para no añadir a cada persona a mano, por ejemplo cuando sois un equipo y no tienes sus correos:
+
+1. En **Con un enlace**, elige qué podrá hacer quien lo abra.
+2. Pulsa **Crear el enlace**, cópialo y mándaselo.
+
+Quien lo abre entra con su cuenta de la universidad y se queda en la lista, donde pone «entró con el enlace». Desde ahí lo puedes quitar, o cambiar lo que puede hacer. **No es el enlace para
+responder:** ese está en [Compartir](sharing.md).
+
+- **El enlace vale para cualquiera a quien le llegue,** aunque se lo reenvíe otra persona. Mándalo a quien tenga que entrar, y no lo pongas en una web.
+- **Cuando ya no haga falta, pulsa Anular el enlace.** Deja de valer para siempre. Quienes ya han entrado siguen en la lista: si no quieres que estén, quítalos.
+- **Si quitas a alguien que tiene el enlace,** anúlalo también. Si no, puede volver a entrar con él.
+- **Sólo hay uno a la vez.** Para que deje hacer otra cosa, anúlalo y crea otro.
+
+## Toda la universidad
+
+En **Toda la universidad** se elige qué puede hacer quien no está en la lista. Al principio, nada. Si lo abres, cualquiera que entre con una cuenta de la universidad y tenga la
+dirección puede ver las respuestas, o también editar el formulario. Antes se pregunta, porque **las respuestas pueden llevar nombres, correos y otros datos de personas**.
+
+- **No le sale a nadie en «Mis formularios»** hasta que abre su dirección. Es la de la página donde se leen las respuestas, y no la de responder.
+- **Quien entra así no está en la lista:** podrían ser miles.
+- **Para cerrarlo, elige Nada.** Deja de valer desde ese momento, pero lo que alguien se haya descargado lo sigue teniendo.
+
+Si lo que quieres es que se vean los resultados, y no lo que ha puesto cada persona, es mejor [publicarlos](publishing-results.md): ahí no sale ningún nombre.
+
 ## Recibir un aviso cuando lleguen respuestas
 
 Al principio no se avisa a nadie. Marca **Avisar por correo** en tu fila y, si el formulario es tuyo, también en la de quien quieras.
@@ -54,7 +80,7 @@ Si pone que falta comprobar un correo, o que no hay servidor de correo, lo arreg
 
 En **Personas** pone de quién es, con un enlace para escribirle. Es a quien hay que pedir lo que tú no puedes hacer.
 
-Si ya no te hace falta, pulsa **Dejar este formulario**. Desaparece de tu lista, y para volver te tendrán que añadir otra vez. Si entras por un grupo, no se puede: lo tiene que quitar
+Si ya no te hace falta, pulsa **Dejar este formulario**. Desaparece de tu lista, y para volver te tendrán que añadir otra vez, si no está abierto a toda la universidad. Si entras por un grupo, no se puede: lo tiene que quitar
 quien creó el formulario.
 
 ## Editarlo entre varias personas

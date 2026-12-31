@@ -15,6 +15,10 @@ const someOf = (pieces: string[], most = 6) =>
       : pieces,
   )
 const written = (total: number) => total.toLocaleString('es-ES')
+const allOf = (submissions: number) => {
+  if (submissions === 0) return 'las respuestas que lleguen'
+  return submissions === 1 ? 'la respuesta que hay' : `las ${written(submissions)} respuestas`
+}
 
 /** The text that people read. It is never written inside the components. */
 export const messages = {
@@ -454,6 +458,7 @@ export const messages = {
         ? 'Grupo. Aún no ha entrado nadie'
         : `Grupo de la universidad, ${people === 1 ? '1 persona' : `${people.toLocaleString('es-ES')} personas`}`,
     invited: 'Aún no ha entrado',
+    byLink: (email: string) => `${email}, entró con el enlace`,
     remove: 'Quitar',
     whom: (who: string) => ` a ${who}`,
     you: ' a ti',
@@ -479,9 +484,12 @@ export const messages = {
       `Todavía no ha entrado nadie de un grupo que se llame «${group}». Si es una persona, quítalo y escribe su correo.`,
     changed: (who: string, can: string) => `${who} ahora puede ${can}.`,
     removed: (who: string) => `${who} ya no puede entrar en el formulario.`,
+    removedByLink: (who: string) =>
+      `${who} ya no puede entrar en el formulario. Si aún tiene el enlace, puede volver: para que no, anúlalo.`,
     removedGroup: (group: string) => `Quienes están en «${group}» ya no pueden entrar en el formulario.`,
-    stillIn: (who: string, groups: string[]) =>
-      `${who} ya no está en la lista, pero sigue entrando por ${list.format(groups)}.`,
+    stillIn: (who: string, ways: string[]) =>
+      `${who} ya no está en la lista, pero sigue entrando por ${list.format(ways)}.`,
+    everyoneIsIn: 'estar abierto a toda la universidad',
     undo: 'Deshacer',
     failed: 'No se ha podido guardar el cambio. Comprueba tu conexión y vuelve a intentarlo.',
     owner: {
@@ -501,9 +509,75 @@ export const messages = {
       },
       confirm: 'Dejarlo',
       done: (title: string) => `Has dejado «${title}».`,
-      stillIn: (title: string, groups: string[]) =>
-        `Ya no estás en la lista de «${title}», pero sigues entrando por ${list.format(groups)}.`,
+      stillIn: (title: string, ways: string[]) =>
+        `Ya no estás en la lista de «${title}», pero sigues entrando por ${list.format(ways)}.`,
       byGroup: (groups: string[]) => `Entras por ${list.format(groups)}.`,
+      isForEveryone: 'Saldrá de tu lista. Volverá a ella si abres su dirección.',
+      sameAsNow: 'Está abierto a toda la universidad, así que puedes volver cuando quieras.',
+      onlySeen:
+        'Ya no podrás editarlo. Podrás seguir viendo sus respuestas, porque está abierto a toda la universidad.',
+    },
+    everyone: {
+      title: 'Toda la universidad',
+      label: 'Quien no esté en la lista puede',
+      nothing: 'Nada',
+      onlyTheList: 'Sólo entra quien está en la lista.',
+      now: {
+        viewer: (total: number) =>
+          `Cualquiera que entre con una cuenta de la universidad ve ${allOf(total)}, con los datos personales que ${total === 1 ? 'lleve' : 'lleven'}.`,
+        editor: (total: number) =>
+          `Cualquiera que entre con una cuenta de la universidad cambia el formulario y ve ${allOf(total)}, con los datos personales que ${total === 1 ? 'lleve' : 'lleven'}.`,
+      },
+      ask: {
+        viewer: '¿Que toda la universidad vea las respuestas?',
+        editor: '¿Que toda la universidad edite el formulario?',
+      },
+      before: {
+        viewer: 'Cualquiera que entre con su cuenta verá y descargará ',
+        editor:
+          'Cualquiera que entre con su cuenta podrá cambiarlo, publicarlo y cerrarlo, y verá y descargará ',
+      },
+      submissions: (total: number) => allOf(total),
+      after: (total: number) =>
+        `, con los nombres y los correos que ${total === 1 ? 'lleve' : 'lleven'}. Podrás volver atrás, pero no con lo que ya se haya descargado.`,
+      confirm: { viewer: 'Que las vea toda la universidad', editor: 'Que lo edite toda la universidad' },
+      seen: {
+        viewer: 'Cualquiera que entre con una cuenta de la universidad ve las respuestas.',
+        editor:
+          'Cualquiera que entre con una cuenta de la universidad edita el formulario y ve las respuestas.',
+      },
+    },
+    link: {
+      title: 'Con un enlace',
+      detail:
+        'Para no añadir a cada persona a mano. Quien lo abra y entre con su cuenta de la universidad se queda en la lista.',
+      role: 'Quien lo abra podrá',
+      create: 'Crear el enlace',
+      label: { viewer: 'Enlace para ver las respuestas', editor: 'Enlace para editar y ver las respuestas' },
+      help: 'Quien lo abra y entre con su cuenta de la universidad se queda en la lista. No es el enlace para responder.',
+      cancel: 'Anular el enlace',
+      cancelled: 'El enlace ya no vale.',
+      ask: '¿Anular el enlace?',
+      forEver: 'Dejará de valer para siempre.',
+      stay: (people: number) =>
+        people === 0
+          ? ' Podrás crear otro enlace.'
+          : people === 1
+            ? ' La persona que ya ha entrado con él sigue en la lista: si no quieres que esté, quítala. Podrás crear otro enlace.'
+            : ` Las ${written(people)} personas que ya han entrado con él siguen en la lista: si no quieres que estén, quítalas. Podrás crear otro enlace.`,
+    },
+    joined: {
+      viewer: 'Ya puedes ver las respuestas.',
+      editor: 'Ya puedes editar el formulario y ver las respuestas.',
+      owner: 'Es el enlace para que entren otras personas. El formulario ya es tuyo.',
+      draft: (title: string) => `Ya puedes editar «${title}». Todavía es un borrador.`,
+      later: (title: string) =>
+        `Podrás ver las respuestas de «${title}» cuando se publique. Entonces lo tendrás aquí.`,
+    },
+    gone: {
+      title: 'Este enlace ya no vale',
+      detail:
+        'Quien compartió el formulario lo ha anulado, o la dirección no está completa. Pídele otro. Si ya habías entrado con él, tienes el formulario en «Mis formularios».',
     },
   },
   preview: {
