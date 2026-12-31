@@ -7,6 +7,8 @@
   "responsible": "[Tu unidad]",
   "audience": "Cualquiera de la universidad",
   "contact": "[tu correo]",
+  "purpose": "Resolver la incidencia y decirte cómo va.",
+  "retention": "Hasta [un año después de resolverla].",
   "pages": [
     {
       "id": "incident",

@@ -25,6 +25,9 @@ test('a trial needs nothing more, and only listens on the machine itself', () =>
     LARGEST_FILE: '50',
     ADMINISTRATORS: 'lorena@example.org',
     CONTACT_EMAIL: 'formularios@example.org',
+    PRIVACY_URL: '',
+    ACCESSIBILITY_URL: '',
+    LEGAL_NOTICE_URL: '',
     INVITATIONS_PER_DAY: '2000',
     DELETE_SUBMISSIONS: 'yes',
     EMAIL_SERVER: 'mail:1025',
@@ -43,6 +46,11 @@ test('a trial needs nothing more, and only listens on the machine itself', () =>
     PUBLIC_HOST: 'localhost',
     PUBLIC_SCHEME: 'http',
   })
+})
+
+test('the pages of the university are written as they are', () => {
+  const page = 'https://www.example.org:8443/datos/?a=1&b=dos%20tres#mis-derechos'
+  expect(parseEnv(updateOptions('', { ...production, PRIVACY_URL: page })).PRIVACY_URL).toBe(page)
 })
 
 test('each installation has its own password, that stays when an option changes', () => {
@@ -112,6 +120,10 @@ test.each([
   ['ADMINISTRATORS', 'lorena'],
   ['ADMINISTRATORS', 'lorena@example.org, otra@example.org'],
   ['CONTACT_EMAIL', 'Formularios <forms@example.org>'],
+  ['PRIVACY_URL', 'www.example.org/datos'],
+  ['PRIVACY_URL', 'https://www.example.org/${HOME}'],
+  ['ACCESSIBILITY_URL', 'javascript:alert(1)'],
+  ['LEGAL_NOTICE_URL', 'https://www.example.org/aviso legal'],
   ['INVITATIONS_PER_DAY', '0'],
   ['INVITATIONS_PER_DAY', 'muchas'],
   ['TIME_ZONE', '+01:00'],

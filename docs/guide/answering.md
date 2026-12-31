@@ -4,6 +4,9 @@ Para quien recibe la dirección de un formulario. Quien lo creó decide si hace 
 
 ## Rellenarlo
 
+Al principio pone de quién es el formulario, dónde preguntar, para qué son tus datos y cuánto tiempo se guardan, si quien lo creó lo ha escrito. **Tus derechos sobre ellos** lleva a la página de la universidad que explica cómo pedir que
+te los enseñen, los corrijan o los eliminen.
+
 Abre la dirección, responde y pulsa **Enviar**. Lo que escribes se guarda en ese navegador hasta que lo envías: si cierras la página, al volver sigues donde
 estabas. En otro ordenador o en el móvil empezarías de nuevo.
 

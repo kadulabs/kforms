@@ -26,6 +26,9 @@ Si lo empezaste [con una plantilla](editor.md#con-una-plantilla) y todavía hay 
 Si una pregunta parece pedir una contraseña, una clave o un PIN, la página de publicar lo dice. Nadie debería escribir eso en un formulario: las respuestas las lee quien lo creó, y cualquiera con quien lo comparta. Además, quien lo reciba puede
 pensar que es [un engaño y avisar](answering.md#si-parece-un-engaño). Si no es eso lo que preguntas, publícalo igual.
 
+Si pide datos de quien responde, como su nombre o su correo, y no pone [para qué son ni cuánto tiempo se guardan](editor.md#si-pide-datos-de-una-persona), también lo dice, con un enlace para escribirlo. Mira cómo se llaman las preguntas,
+así que se le puede pasar alguna.
+
 Si es [un cuestionario](quizzes.md#antes-de-publicar), también dice qué puede faltar para la nota.
 
 Si está [en varios idiomas](editor.md#traducirlo-a-otros-idiomas), con esa dirección cada persona lo ve en el de su navegador. Para que se abra en uno concreto, por ejemplo en un correo escrito en inglés,

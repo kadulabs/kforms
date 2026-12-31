@@ -8,6 +8,8 @@
   "responsible": "Departamento de Química",
   "audience": "Estudiantes de primer curso de Química",
   "contact": "quimica@example.org",
+  "purpose": "Comprobar que conoces las normas antes de entrar.",
+  "retention": "Hasta que acabe el curso.",
   "pages": [
     {
       "id": "before",

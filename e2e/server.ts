@@ -12,6 +12,7 @@ const [{ url }, { issuer, secret }] = await Promise.all([
 ])
 const antivirus = await startAntivirus()
 Object.assign(process.env, {
+  ACCESSIBILITY_URL: 'https://www.example.org/accesibilidad',
   ADMINISTRATORS: 'lorena@example.org',
   ANTIVIRUS_SERVER: antivirus.address,
   CONTACT_EMAIL: 'formularios@example.org',
@@ -23,6 +24,8 @@ Object.assign(process.env, {
   IDENTITY_ISSUER: issuer,
   IDENTITY_SECRET: secret,
   INSTITUTION_NAME: 'Universidad de Ejemplo',
+  LEGAL_NOTICE_URL: 'https://www.example.org/aviso-legal',
+  PRIVACY_URL: 'https://www.example.org/datos',
   PUBLIC_URL: publicUrl,
 })
 await import('../packages/server/src/main.ts')

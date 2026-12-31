@@ -60,6 +60,8 @@ const About = Type.Pick(Outline, [
   'audience',
   'responsible',
   'contact',
+  'purpose',
+  'retention',
   'look',
   'translations',
 ])

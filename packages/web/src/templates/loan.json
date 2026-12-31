@@ -7,6 +7,8 @@
   "responsible": "[Tu unidad]",
   "audience": "[Quién puede pedirlo]",
   "contact": "[tu correo]",
+  "purpose": "Gestionar el préstamo y avisarte de cuándo hay que devolverlo.",
+  "retention": "Hasta [que acabe el curso].",
   "pages": [
     {
       "id": "loan",

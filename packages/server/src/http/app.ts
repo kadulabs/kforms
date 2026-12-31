@@ -1,7 +1,7 @@
 import fastifyCookie from '@fastify/cookie'
 import fastifyStatic from '@fastify/static'
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox'
-import type { ApiError } from '@kaduforms/api'
+import type { ApiError, Links } from '@kaduforms/api'
 import { videoSites } from '@kaduforms/core'
 import fastify, { type FastifyError, type FastifyReply } from 'fastify'
 import { usualInvitations, usualTimeZone } from '../config.ts'
@@ -47,6 +47,8 @@ export interface AppOptions {
   administrators?: string[]
   /** Where people write when they have a doubt. */
   contact?: string | undefined
+  /** Its pages about the data, the accessibility and the legal notice, that are in the foot of all of them. */
+  links?: Links
   /** How many people somebody can invite in a day. */
   invitationsPerDay?: number
   /** The one of the university, for the dates that are written in an email. */
@@ -131,7 +133,7 @@ export function buildApp({
 }: AppOptions) {
   const { publicUrl, identity, creatorsGroup, email } = options
   const { invitationsPerDay = usualInvitations, timeZone = usualTimeZone } = options
-  const { administrators = [], contact } = options
+  const { administrators = [], contact, links = {} } = options
   const isAdministrator = administratorIn(administrators)
   const sendsEmail = Boolean(email)
   const limits = { ...usualLimits(), ...chosenLimits }
@@ -196,6 +198,7 @@ export function buildApp({
     attachments,
     keepsSubmissions,
     contact,
+    links,
     takesReports: administrators.length > 0,
   })
   app.register(formRoutes, { database, limits, sendsEmail })

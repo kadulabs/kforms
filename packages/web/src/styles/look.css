@@ -347,7 +347,14 @@
   .layout--top .form-intro__card > div {
     display: grid;
     grid-template-columns: 7.75rem minmax(0, 1fr);
-    gap: 0.5rem;
+    gap: 0 0.5rem;
+  }
+  /* What is under a fact goes on beside its name, that can have two lines. */
+  .layout--top .form-intro__card dt {
+    grid-row: 1 / span 2;
+  }
+  .layout--top .form-intro__card dd {
+    grid-column: 2;
   }
 
   /* When there are no steps after it, as with the number of what was sent. */

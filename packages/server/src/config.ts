@@ -1,3 +1,4 @@
+import type { Links } from '@kaduforms/api'
 import { largestSize } from '@kaduforms/core'
 import type { EmailOptions } from './email.ts'
 
@@ -24,6 +25,12 @@ export const isAddress = (text: string): boolean => new RegExp(`^${address}$`, '
 /** One or several, with commas between them. */
 export const areAddresses = (text: string): boolean => text.split(',').every(isAddress)
 
+/** Of a page of the university. Without the signs that mean something in a file of options. */
+export const isPage = (text: string): boolean =>
+  text.length <= 500 &&
+  /^https?:\/\/[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:\d{1,5})?([/?#][\w./~%?=&+,;:@!*()#-]*)?$/i.test(text) &&
+  URL.canParse(text)
+
 /** The options of the installation, read from the environment. */
 export interface Config {
   institution: string
@@ -47,6 +54,8 @@ export interface Config {
   administrators: string[]
   /** Where people write when they have a doubt. */
   contact?: string | undefined
+  /** Its pages about the data, the accessibility and the legal notice. */
+  links: Links
   /** How many people somebody can invite in a day. */
   invitationsPerDay: number
   /** What people can attach. Without it, nothing. */
@@ -108,6 +117,19 @@ export function readConfig(env: Record<string, string | undefined>): Config {
       'Falta CONTACT_EMAIL: es a donde escribe quien tiene dudas, y hace falta con ADMINISTRATORS.',
     )
 
+  const links: Links = {}
+  for (const [name, link] of [
+    ['PRIVACY_URL', 'privacy'],
+    ['ACCESSIBILITY_URL', 'accessibility'],
+    ['LEGAL_NOTICE_URL', 'legal'],
+  ] as const) {
+    const page = env[name]
+    if (!page) continue
+    if (isPage(page)) links[link] = page
+    else
+      problems.push(`${name} tiene que ser la dirección de una página, como https://www.example.org/datos.`)
+  }
+
   const invitations = env.INVITATIONS_PER_DAY || String(usualInvitations)
   if (!isInvitations(invitations))
     problems.push('INVITATIONS_PER_DAY tiene que ser un número entre 1 y 999999.')
@@ -147,6 +169,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     email: server ? { server, from, user, password } : undefined,
     administrators: administrators?.toLowerCase().split(',') ?? [],
     contact,
+    links,
     invitationsPerDay: Number(invitations),
     // In a trial they are not of anybody, and an antivirus needs more memory than all the rest.
     files: antivirus || deployment === 'trial' ? { limit: Number(limit), antivirus } : undefined,

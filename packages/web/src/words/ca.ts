@@ -8,6 +8,7 @@ export const ca: Words = {
   unanswered: 'Sense respondre',
   download: 'Descarrega',
   madeWith: 'Fet amb Kadu Forms, programari lliure.',
+  links: { privacy: 'Protecció de dades', accessibility: 'Accessibilitat', legal: 'Avís legal' },
   embedded: {
     open: 'Obre en una altra pestanya',
     openForm: 'Obre el formulari',
@@ -148,6 +149,9 @@ export const ca: Words = {
     responsible: 'Responsable',
     audience: 'A qui va dirigit',
     contact: 'Contacte',
+    purpose: 'Per a què són les teves dades',
+    retention: 'Quant de temps es guarden',
+    rights: 'Els teus drets sobre elles',
     closes: 'Es pot enviar fins al',
     about: 'De què va',
     begin: 'Comença',

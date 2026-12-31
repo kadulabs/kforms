@@ -1859,6 +1859,20 @@ export const messages = {
       detail:
         'Nadie debería escribir una contraseña ni una clave en un formulario, y quien lo reciba puede pensar que es un engaño. Si no es eso lo que pides, publícalo igual.',
     },
+    ofData: {
+      title: '¿Para qué son los datos?',
+      /** `asked`: some of the questions, or what its settings ask for. `lacks`: what is not said. */
+      detail: (asked: string[], more: number, lacks: 'both' | 'purpose' | 'retention') =>
+        `Pide datos de quien responde: ${list.format([...asked, ...(more > 0 ? [`${more} más`] : [])])}. Tiene derecho a saber, antes de responder, ${
+          {
+            both: 'para qué son y cuánto tiempo se guardan',
+            purpose: 'para qué son',
+            retention: 'cuánto tiempo se guardan',
+          }[lacks]
+        }.`,
+      account: 'su nombre y su correo, con la cuenta',
+      say: 'Decirlo en los datos del formulario',
+    },
     score: {
       title: (total: number) => (total === 1 ? '1 cosa de la nota' : `${total} cosas de la nota`),
       byPerson: (where: string) => `${where}. Si se queda así, la corrige una persona.`,
@@ -2432,6 +2446,8 @@ export const messages = {
         audience: 'Dirigido a',
         responsible: 'Responsable',
         contact: 'Contacto',
+        purpose: 'Para qué son los datos',
+        retention: 'Cuánto se guardan',
         banner: 'Imagen de cabecera',
         logo: 'Logotipo',
         page: 'Página',
@@ -2997,6 +3013,11 @@ export const messages = {
         descriptionHelp: 'Se lee al empezar a rellenarlo.',
         responsibleHelp: 'La unidad que lo gestiona.',
         contactHelp: 'Un correo o un teléfono para las dudas.',
+        purpose: 'Para qué son los datos',
+        purposeHelp: 'En una frase: «Organizar el taller y avisarte si cambia algo.»',
+        retention: 'Cuánto tiempo se guardan',
+        retentionHelp:
+          'Por ejemplo, «Hasta que acabe el curso». No se eliminan solos: hazlo tú cuando llegue.',
         numbered: 'Preguntas numeradas',
         numberedHelp: 'Los números cambian solos al mover una',
         hideSteps: 'Ocultar los pasos',

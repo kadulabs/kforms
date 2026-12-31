@@ -7,6 +7,8 @@
   "responsible": "[Tu unidad]",
   "audience": "[Quién puede venir]",
   "contact": "[tu correo]",
+  "purpose": "Organizar los turnos y avisarte si cambia algo.",
+  "retention": "Hasta [un mes después del taller].",
   "pages": [
     {
       "id": "signing-up",

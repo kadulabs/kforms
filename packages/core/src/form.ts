@@ -32,6 +32,10 @@ const formWith = <Question extends TSchema>(Question: Question) =>
       audience: Type.Optional(Label),
       /** Where to ask: an address of mail, a telephone… */
       contact: Type.Optional(Label),
+      /** What the data that it asks for is going to be used for. */
+      purpose: Type.Optional(Label),
+      /** How long the data is kept. It is only said: nothing is deleted by itself. */
+      retention: Type.Optional(Label),
       /** Who answers sees the number of each question. */
       numbered: Type.Optional(Type.Boolean()),
       /** Who answers does not see which pages there are, only how many questions. */

@@ -29,6 +29,7 @@ import { ChangeList, type SignedChange, signedChanges } from './change-list.tsx'
 import { saveFile } from './definition-file.ts'
 import { type ToCorrect, toCorrect, withFiles } from './mistakes.ts'
 import { type Again, Regrading } from './regrading.tsx'
+import { notSaidOf, personalIn } from './personal.ts'
 import { doubtsOfScore } from './score.ts'
 import { secretsAskedIn } from './secrets.ts'
 import { toFill } from './to-fill.ts'
@@ -174,6 +175,7 @@ function Publication({ draft, people, regraded }: ToPublish) {
         <Regrading changes={keyChanges} found={found} {...again} onChange={setAgain} />
       )}
       <Secrets slug={slug} form={form} />
+      <OfData form={form} />
       <OfScore slug={slug} form={form} />
       <ToFill slug={slug} form={form} />
       {changes && <Changes changes={changes} submissions={submissions} isRegrading={Boolean(found)} />}
@@ -267,6 +269,33 @@ function Secrets({ slug, form }: { slug: string; form: Form }) {
         ))}
       </ul>
       <p className="publish__note">{text.secrets.detail}</p>
+    </section>
+  )
+}
+
+/** Who answers has the right to know it. It can be published without it: only its person knows what is asked for. */
+function OfData({ form }: { form: Form }) {
+  const { slug, needsAccount, isAnonymous } = useManagedForm()
+  const lacks = notSaidOf(form)
+  const asked = [
+    ...(needsAccount && !isAnonymous ? [text.ofData.account] : []),
+    ...personalIn(form).map((label) => `«${label}»`),
+  ]
+  if (!lacks || asked.length === 0) return null
+  const field = `form-${lacks === 'retention' ? 'retention' : 'purpose'}`
+  return (
+    <section className="block block--short" aria-labelledby="of-data">
+      <h3 className="block__title" id="of-data">
+        {text.ofData.title}
+      </h3>
+      <div className="publish__part">
+        <p>{text.ofData.detail(asked.slice(0, 3), Math.max(asked.length - 3, 0), lacks)}</p>
+        <p>
+          <Link to={`/manage/${slug}/edit`} state={{ field }}>
+            {text.ofData.say}
+          </Link>
+        </p>
+      </div>
     </section>
   )
 }

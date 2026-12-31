@@ -7,6 +7,8 @@
   "responsible": "[Tu unidad]",
   "audience": "[Quién puede pedirlo]",
   "contact": "[tu correo]",
+  "purpose": "Resolver la solicitud y comunicarte la respuesta.",
+  "retention": "Hasta [cinco años después de resolverla].",
   "pages": [
     {
       "id": "request",

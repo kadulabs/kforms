@@ -6,7 +6,7 @@ import { reportForm, statusOf } from '../api.ts'
 import { FormFrame } from '../fill/form-frame.tsx'
 import type { AboutForm } from '../fill/form-intro.tsx'
 import { told } from '../fill/kept.ts'
-import { Icon, useInstallation } from '../pages/parts.tsx'
+import { FootLinks, Icon, useInstallation } from '../pages/parts.tsx'
 import { NotFound } from '../pages/problem.tsx'
 import { InLanguage, useTranslated, useWords } from '../words/reading-in.tsx'
 
@@ -31,8 +31,14 @@ function Report({ slug, about }: ToReport) {
   const { report: text, madeWith } = useWords()
   const form = useTranslated(about)
   const [reasons, setReasons] = useState<ReportReason[]>()
+  const footer = (
+    <>
+      <p>{madeWith}</p>
+      <FootLinks />
+    </>
+  )
   return (
-    <FormFrame form={form} part={reasons ? text.done.title : text.title} footer={<p>{madeWith}</p>}>
+    <FormFrame form={form} part={reasons ? text.done.title : text.title} footer={footer}>
       {reasons ? (
         <Thanks isAboutPasswords={reasons.includes('passwords')} />
       ) : (

@@ -1,5 +1,5 @@
 import { type FastifyPluginCallbackTypebox, Type } from '@fastify/type-provider-typebox'
-import { Installation } from '@kaduforms/api'
+import { Installation, type Links } from '@kaduforms/api'
 import type { Database } from '../database.ts'
 import type { Attachments } from '../files.ts'
 import { contentOfLogo, findLogo, type Logo } from '../logo.ts'
@@ -11,6 +11,7 @@ interface Options {
   color: string | undefined
   attachments: Attachments | undefined
   contact: string | undefined
+  links: Links
   takesReports: boolean
   keepsSubmissions: boolean
 }
@@ -21,7 +22,7 @@ const hasName = ({ ratio }: Logo) => ratio >= wide
 
 export const installationRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, institution, color, attachments, keepsSubmissions, contact, takesReports },
+  { database, institution, color, attachments, keepsSubmissions, contact, links, takesReports },
   done,
 ) => {
   app.get(
@@ -33,6 +34,7 @@ export const installationRoutes: FastifyPluginCallbackTypebox<Options> = (
         institution,
         keepsSubmissions,
         takesReports,
+        links,
         ...(contact && { contact }),
         ...(logo && { logo: { ...logo, hasName: hasName(logo) } }),
         ...(attachments && { files: { limit: attachments.limit, areScanned: Boolean(attachments.scan) } }),

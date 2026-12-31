@@ -66,6 +66,8 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `responsible` | Formulario | La unidad que lo gestiona. Se puede omitir |
 | `audience` | Formulario | A quién va dirigido. Se puede omitir |
 | `contact` | Formulario | Dónde preguntar: un correo, un teléfono… Se puede omitir |
+| `purpose` | Formulario | Para qué son los datos que pide. Se puede omitir |
+| `retention` | Formulario | Cuánto tiempo se guardan. Es sólo lo que se lee: no elimina nada. Se puede omitir |
 | `numbered` | Formulario | Con `true`, quien responde ve el número de cada pregunta delante de su texto. Se puede omitir |
 | `hideSteps` | Formulario | Con `true`, quien responde no ve qué páginas hay, sólo cuántas preguntas. Se puede omitir |
 | `shuffle` | Bloque | Con `true`, cada persona ve sus preguntas en un orden distinto. Se puede omitir |
@@ -373,7 +375,7 @@ El sitio de un texto es el identificador de lo que lo tiene y el nombre de la pr
 
 | Sitio | Qué texto es |
 |---|---|
-| `title`, `summary`, `description`, `audience`, `responsible`, `contact` | Los del formulario. Un `contact` que es un correo no se traduce |
+| `title`, `summary`, `description`, `audience`, `responsible`, `contact`, `purpose`, `retention` | Los del formulario. Un `contact` que es un correo no se traduce |
 | `look.banner.alt`, `look.logo.alt` | Lo que se ve en la imagen de cabecera y en el logotipo |
 | `visit.title`, `visit.description` | Los de la página o el bloque `visit` |
 | `who.label`, `who.help`, `who.message` | Los de la pregunta `who` |

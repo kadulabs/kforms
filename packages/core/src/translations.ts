@@ -49,6 +49,8 @@ export type TextKind =
   | 'audience'
   | 'responsible'
   | 'contact'
+  | 'purpose'
+  | 'retention'
   | 'banner'
   | 'logo'
   | 'page'
@@ -93,6 +95,8 @@ const ofForm: Texts = {
   audience: { kind: 'audience' },
   responsible: { kind: 'responsible' },
   contact: { kind: 'contact' },
+  purpose: { kind: 'purpose' },
+  retention: { kind: 'retention' },
 }
 const ofPage: Texts = { title: { kind: 'page' }, description }
 const ofBlock: Texts = { title: { kind: 'block' }, description }

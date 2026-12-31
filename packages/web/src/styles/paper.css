@@ -206,13 +206,13 @@
 }
 
 /* On paper it cannot be pressed: where it goes, if it does not say it. */
-.sheet .link {
+.sheet a {
   color: inherit;
 }
-.sheet .link[data-address]::after {
+.sheet a[data-address]::after {
   content: ' (' attr(data-address) ')';
 }
-.sheet .link .icon {
+.sheet a .icon {
   display: none;
 }
 .sheet [class*='ink--'],

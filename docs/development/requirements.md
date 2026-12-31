@@ -30,6 +30,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-DIS-07 | Cada pregunta tiene un identificador que no cambia. Si se le cambia el nombre, todo lo que la usa sigue funcionando | Imprescindible |
 | RF-DIS-10 | Cada formulario tiene su dirección, propuesta a partir del título. Se puede cambiar, y no puede repetir otra ni una reservada | Imprescindible |
 | RF-DIS-11 | Ficha del formulario: título, resumen, descripción, responsable, a quién va dirigido y contacto | Imprescindible |
+| RF-DIS-12 | Decir para qué son los datos que pide un formulario y cuánto tiempo se guardan. Se lee antes de responder, y al publicar se avisa si los pide y no lo dice | Base |
 | RF-DIS-16 | Texto con formato en descripciones, preguntas, ayudas y opciones: negrita, cursiva, subrayado, color, tamaño, listas y enlaces | Imprescindible |
 | RF-DIS-17 | Imagen o vídeo en una pregunta o en un bloque, con lo que se ve o se dice para quien no puede verlo u oírlo | Imprescindible |
 | RF-DIS-18 | Elegir si se numeran las preguntas y si quien responde ve los pasos que hay | Imprescindible |
@@ -163,7 +164,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-ADM-04 | Entrar con usuario y contraseña, en lugar de la cuenta de la universidad o además de ella | Imprescindible |
 | RF-ADM-05 | Decidir quién puede crear formularios, con un grupo del inicio de sesión | Imprescindible |
 | RF-ADM-06 | Decidir quién ve las respuestas de cada formulario. Al principio, quien lo crea | Imprescindible |
-| RF-ADM-01 | Identidad de la universidad: nombre, logotipo, colores, dirección y remitente de los correos | Imprescindible |
+| RF-ADM-01 | Identidad de la universidad: nombre, logotipo, colores, dirección, remitente de los correos y enlaces a sus páginas de protección de datos, accesibilidad y aviso legal | Imprescindible |
 | RF-ADM-03 | Conexión con el inicio de sesión de la universidad y con su servidor de correo | Imprescindible |
 | RF-ADM-10 | Avisar, sin cuenta, de un formulario que parece un engaño. Quien administra los formularios mira qué dicen, qué pregunta y de quién es, sin ver ninguna respuesta. Lo puede suspender mientras lo revisa, volver a abrirlo o dejarlo cerrado, y decir a quien lo creó por qué | Base |
 

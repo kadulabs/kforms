@@ -8,6 +8,7 @@ export const en: Words = {
   unanswered: 'Not answered',
   download: 'Download',
   madeWith: 'Made with Kadu Forms, free software.',
+  links: { privacy: 'Data protection', accessibility: 'Accessibility', legal: 'Legal notice' },
   embedded: {
     open: 'Open in another tab',
     openForm: 'Open the form',
@@ -150,6 +151,9 @@ export const en: Words = {
     responsible: 'Run by',
     audience: 'Who it is for',
     contact: 'Contact',
+    purpose: 'What your data is for',
+    retention: 'How long it is kept',
+    rights: 'Your rights over it',
     closes: 'Open until',
     about: 'What it is about',
     begin: 'Start',

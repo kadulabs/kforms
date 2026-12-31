@@ -223,6 +223,7 @@ Es lo primero de la izquierda.
 | Resumen | En la lista de formularios de la página de inicio |
 | Descripción | Al empezar a rellenarlo |
 | Responsable, a quién va dirigido y contacto | También al empezar. Si el contacto es un correo, se puede pulsar para escribir |
+| Para qué son los datos y cuánto tiempo se guardan | También al empezar, y en [la hoja en blanco](printing.md) |
 
 Al final hay dos casillas para cambiar cómo se ve:
 
@@ -234,6 +235,25 @@ la 3 de otra, así que no digas «mira la 3».
 
 Una dirección que ya usa otro formulario no se puede elegir. Si cambias la de uno que ya recibe respuestas, **la de antes sigue llevando a
 él**, así que los carteles y los correos que ya la tengan siguen valiendo.
+
+### Si pide datos de una persona
+
+Un nombre, un correo, un teléfono o un fichero son datos personales, y quien los da tiene derecho a saber antes para qué son. Dilo en dos frases cortas, sin citar leyes:
+
+| Dato | Por ejemplo | Mejor que |
+|---|---|---|
+| **Para qué son los datos** | «Organizar el taller y avisarte si cambia algo.» | «Gestión de la actividad.» |
+| **Cuánto tiempo se guardan** | «Hasta que acabe el curso.» | «El tiempo necesario.» |
+
+- **Pide sólo lo que vayas a usar.** Si para apuntarse a un taller no hace falta el DNI, quita la pregunta.
+- **Di en Responsable qué unidad es,** con su nombre completo: es quien responde de esos datos.
+- **Cuando llegue la fecha, elimínalos tú.** Kadu Forms no los elimina solo. Puedes [quitar las respuestas](submissions.md#eliminarlas) o el formulario entero.
+- **Lo que vale para toda la universidad no hace falta escribirlo.** Si quien la instaló ha dicho cuál es la página de protección de datos, al lado sale **Tus derechos sobre ellos**, que lleva a ella.
+
+Si el formulario pide algo de esto y no lo dices, la página de publicar te lo recuerda.
+
+> [!TIP]
+> Quien se ocupa de la protección de datos en tu universidad te puede decir cuánto tiempo se guarda cada cosa. Pregúntale también si vas a pedir datos de salud, de menores o de cientos de personas.
 
 ## Darle un aspecto propio
 

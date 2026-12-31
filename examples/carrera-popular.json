@@ -4,6 +4,8 @@
   "title": "Inscripción en la carrera popular",
   "summary": "Cinco o diez kilómetros por el campus norte. Abierta a todo el mundo.",
   "description": "Se corre por el campus norte, y puede venir cualquiera, sea o no de la universidad.",
+  "purpose": "Organizar la carrera y publicar las clasificaciones.",
+  "retention": "Hasta un año después de la carrera.",
   "pages": [
     {
       "id": "runner",

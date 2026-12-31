@@ -10,6 +10,8 @@ export const es = {
   unanswered: 'Sin responder',
   download: 'Descargar',
   madeWith: 'Hecho con Kadu Forms, software libre.',
+  /** Pages of the university. */
+  links: { privacy: 'Protección de datos', accessibility: 'Accesibilidad', legal: 'Aviso legal' },
   /** Inside the page of another web. */
   embedded: {
     open: 'Abrir en otra pestaña',
@@ -172,6 +174,10 @@ export const es = {
     responsible: 'Responsable',
     audience: 'A quién va dirigido',
     contact: 'Contacto',
+    purpose: 'Para qué son tus datos',
+    retention: 'Cuánto tiempo se guardan',
+    /** The page of the university about the data. */
+    rights: 'Tus derechos sobre ellos',
     closes: 'Se puede enviar hasta el',
     /** What is under the title, when only that is seen. */
     about: 'De qué va',
