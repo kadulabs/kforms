@@ -7,6 +7,7 @@ import type { Written } from './written.ts'
 /** A form that is only tried. */
 export interface Trial {
   form: Form
+  closesAt?: string | undefined
   respondent?: Respondent
 }
 

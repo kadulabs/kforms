@@ -1,7 +1,7 @@
 # Los ajustes de un formulario
 
-En **Ajustes** decides quién puede responder un formulario, si sale en la página de inicio y si sigue recibiendo respuestas. Sólo los ve y los
-cambia quien lo creó.
+En **Ajustes** decides quién puede responder un formulario, si sale en la página de inicio y cuándo recibe respuestas. Sólo los ve y los cambia
+quien lo creó.
 
 **Lo que cambias vale al momento, sin publicar otra vez.** Al copiar un formulario, o al descargar su definición, los ajustes no van: el nuevo empieza
 como cualquier otro.
@@ -68,12 +68,37 @@ antes de empezar.
 Al principio, un formulario sólo lo encuentra quien tiene la dirección. Si es para todo el mundo, marca **Que salga en la página de inicio**. Ahí se
 leen su título y su resumen, mientras recibe respuestas. Si sólo pueden responder algunas personas y grupos, sólo lo ven ellas, después de entrar.
 
-## Dejar de recibir respuestas
+## Cuándo se puede responder
+
+Al publicarlo, un formulario recibe respuestas hasta que lo cierras. Lo puedes hacer con el botón, o decir en qué fecha y a qué hora.
+
+### Abrir y cerrar en una fecha
+
+Escribe la fecha y la hora en **Se abre**, en **Se cierra** o en las dos. Lo que dejes vacío lo haces tú con el botón.
+
+![El grupo Cuándo: el formulario está programado, con la fecha en que se abre, la fecha en que se cierra y un mensaje](../images/dates.png)
+
+- **Antes de que se abra,** el formulario está **Programado**. Ya puedes compartir la dirección: quien la abre lee cuándo se podrá responder, y no ve las
+  preguntas. En la página de inicio sale cuando se abre.
+- **Mientras se puede responder,** hasta cuándo está a la vista desde el principio.
+- **A la hora de cierre,** se cierra solo. Lo que se envía después no se guarda, aunque alguien lo hubiera empezado antes.
+
+La hora es la de tu ordenador. Quien está en otro país lee la suya.
+
+**El botón manda sobre las fechas.** **Empezar a recibir respuestas** lo abre antes de tiempo. Si vuelves a abrirlo cuando ya se había cerrado en su fecha, esa
+fecha se borra: escribe otra si hace falta.
+
+### Dejar de recibir respuestas
 
 Pulsa **Dejar de recibir respuestas**. Desde ese momento:
 
-- Quien abre la dirección ve que ya no se puede responder y, si lo has escrito en los datos del formulario, tu contacto.
+- Quien abre la dirección ve que ya no se puede responder.
 - Si alguien lo estaba rellenando, no puede enviarlo, y se le dice.
 - Tú sigues teniendo las respuestas, y en **Mis formularios** pone **Cerrado**.
 
 Con **Volver a recibir respuestas** se abre otra vez, en la misma dirección. Publicar una versión nueva no lo abre.
+
+### Un mensaje para cuando esté cerrado
+
+Quien llega tarde lee «Ya no recibe respuestas» y que escriba a tu contacto, si está en los datos del formulario. En **Mensaje para cuando esté cerrado** puedes
+decir otra cosa, como cuándo es la próxima convocatoria.

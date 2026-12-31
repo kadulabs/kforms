@@ -99,6 +99,14 @@ async function take(page: Page, name: string, height: number) {
   await page.screenshot({ path: `${directory}/${name}.png`, animations: 'disabled', caret: 'hide' })
 }
 
+/** Only a part of a page. */
+async function takeGroup(page: Page, group: string, name: string) {
+  await page.evaluate(() => document.fonts.ready)
+  await page
+    .getByRole('region', { name: group })
+    .screenshot({ path: `${directory}/${name}.png`, animations: 'disabled', caret: 'hide' })
+}
+
 async function ofWhoManages(page: Page) {
   await openAs(page, 'ines', '/manage')
   await prepare(page)
@@ -169,8 +177,31 @@ async function ofSettings(page: Page) {
   await page.getByText('2 personas más en la lista').waitFor()
   await page.goto(settings)
   await page.getByText('1 grupo y 2 personas').waitFor()
-  await take(page, 'allowlist', 768)
+  await takeGroup(page, 'Quién puede responder', 'allowlist')
+  await ofDates(page)
   await set('radio', 'Cualquiera que tenga la dirección')
+}
+
+/** Always the same days of the next year: they have to be to come. */
+async function ofDates(page: Page) {
+  const year = new Date().getFullYear() + 1
+  const group = page.getByRole('region', { name: 'Cuándo' })
+  const saved = () => group.getByText('Guardado', { exact: true }).waitFor()
+  await page.getByLabel('Se abre').fill(`${year}-02-08T09:00`)
+  await page.getByLabel('Se cierra').fill(`${year}-02-26T14:00`)
+  await page
+    .getByLabel('Mensaje para cuando esté cerrado')
+    .fill('La próxima convocatoria será en septiembre.')
+  await group.getByText('Programado').waitFor()
+  await page.mouse.click(0, 0)
+  await saved()
+  await takeGroup(page, 'Cuándo', 'dates')
+  await page.getByLabel('Se abre').fill('')
+  await page.getByLabel('Se cierra').fill('')
+  await page.getByLabel('Mensaje para cuando esté cerrado').fill('')
+  await page.mouse.click(0, 0)
+  await group.getByText('Hasta que lo cierres.').waitFor()
+  await saved()
 }
 
 async function ofWhoAnswers(page: Page, name: string, height: number) {

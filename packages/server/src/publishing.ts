@@ -67,25 +67,59 @@ export interface FormSettings extends Partial<AnswerSettings> {
   /** An open one receives submissions. */
   state?: 'open' | 'closed'
   isListed?: boolean
+  /** Nothing in a date is that it has none. */
+  opensAt?: string | null
+  closesAt?: string | null
+  closedMessage?: string
 }
 
-/** It returns false if it cannot be opened nor closed, because it has never been published. */
+type NotChanged = 'not_published' | 'wrong_dates'
+
+/**
+ * It returns why it has not been changed, if it has not. To open it or to close it is now, whatever its dates say. To give it a
+ * date to open is to wait for it, also if it was closed.
+ */
 export async function changeSettings(
   database: Database,
   formId: string,
-  { state, isListed, needsAccount, isLimited, isAnonymous, isOnce }: FormSettings,
-): Promise<boolean> {
-  const { rowCount } = await database.query(
-    `update forms set
-      closed_at = case $2 when 'open' then null when 'closed' then coalesce(closed_at, now()) else closed_at end,
-      is_listed = coalesce($3, is_listed),
-      needs_account = coalesce($4, needs_account),
-      is_anonymous = coalesce($5, is_anonymous),
-      is_once = coalesce($6, is_once),
-      is_limited = coalesce($7, is_limited)
-    where id = $1 and ($2::text is null or published_version is not null)`,
-    [formId, state, isListed, needsAccount, isAnonymous, isOnce, isLimited],
-  )
+  settings: FormSettings,
+): Promise<NotChanged | undefined> {
+  const { state, isListed, needsAccount, isLimited, isAnonymous, isOnce } = settings
+  const { opensAt, closesAt, closedMessage } = settings
+  try {
+    const { rowCount } = await database.query(
+      `update forms set
+        closed_at = case when $2 = 'open' or $9::timestamptz > now() then null
+          when $2 = 'closed' then coalesce(closed_at, now()) else closed_at end,
+        opens_at = case when $2 = 'open' and opens_at > now() then null when $8 then $9 else opens_at end,
+        closes_at = case when $2 = 'open' and closes_at <= now() then null when $10 then $11 else closes_at end,
+        closed_message = nullif(coalesce($12, closed_message), ''),
+        is_listed = coalesce($3, is_listed),
+        needs_account = coalesce($4, needs_account),
+        is_anonymous = coalesce($5, is_anonymous),
+        is_once = coalesce($6, is_once),
+        is_limited = coalesce($7, is_limited)
+      where id = $1 and ($2::text is null or published_version is not null)`,
+      [
+        formId,
+        state,
+        isListed,
+        needsAccount,
+        isAnonymous,
+        isOnce,
+        isLimited,
+        opensAt !== undefined,
+        opensAt,
+        closesAt !== undefined,
+        closesAt,
+        closedMessage?.trim(),
+      ],
+    )
+    if (rowCount === 0) return 'not_published'
+  } catch (error) {
+    if ((error as { constraint?: string }).constraint === 'forms_dates') return 'wrong_dates'
+    throw error
+  }
   // Who had already answered cannot do it again. It is after, for the ones that were being sent.
   if (isOnce)
     await database.query(
@@ -94,7 +128,7 @@ export async function changeSettings(
       on conflict do nothing`,
       [formId],
     )
-  return rowCount === 1
+  return undefined
 }
 
 /** A form that somebody has written in a file: it is created if it is not there, it is published, and it is in the home page. */

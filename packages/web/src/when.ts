@@ -31,10 +31,32 @@ export const tableDate = (date: Date) =>
 export const longDate = (date: Date) =>
   date.toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })
 
-/** To say it inside a sentence. Today, the hour is enough. */
-export function atTime(date: Date): string {
-  const isToday = date.toDateString() === new Date().toDateString()
-  const hour = date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' })
-  const time = `${date.getHours() === 1 ? 'a la' : 'a las'} ${hour}`
-  return isToday ? time : `el ${date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })} ${time}`
+/** To say it inside a sentence. Today, the hour is enough: `a las 10:48`, `el 31 de diciembre a las 10:48`. */
+export const atTime = (date: Date, now = new Date()) =>
+  date.toDateString() === now.toDateString() ? timeOf(date) : `el ${dayOf(date, now)} ${timeOf(date)}`
+
+/** For who has to be on time, always with its day: `viernes 29 de enero a las 14:00`. */
+export const deadline = (date: Date, now = new Date()) =>
+  `${date.toLocaleDateString('es-ES', { weekday: 'long' })} ${dayOf(date, now)} ${timeOf(date)}`
+
+const timeOf = (date: Date) =>
+  `${date.getHours() === 1 ? 'a la' : 'a las'} ${date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' })}`
+
+const dayOf = (date: Date, now: Date) =>
+  date.toLocaleDateString('es-ES', {
+    day: 'numeric',
+    month: 'long',
+    ...(date.getFullYear() !== now.getFullYear() && { year: 'numeric' }),
+  })
+
+export const isPast = (date: string) => new Date(date) <= new Date()
+
+/** As a field of date and time has it, that knows nothing of time zones: `2027-01-29T14:00`. */
+export function toField(date: string | undefined): string {
+  if (!date) return ''
+  const local = new Date(date)
+  const written = [local.getFullYear(), local.getMonth() + 1, local.getDate()].map(twoDigits).join('-')
+  return `${written}T${twoDigits(local.getHours())}:${twoDigits(local.getMinutes())}`
 }
+const twoDigits = (part: number) => `${part}`.padStart(2, '0')
+export const fromField = (written: string) => (written === '' ? null : new Date(written).toISOString())

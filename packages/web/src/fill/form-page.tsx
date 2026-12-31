@@ -26,26 +26,37 @@ export const titleOf = (page: Page) => page.title.trim() || text.questions
 export function FormPage() {
   const found = useLoaderData<PublishedForm | RefusedForm>()
   if ('reason' in found) return <RefusedPage form={found} />
-  const { slug, version, form, respondent } = found
+  const { slug, version, form, respondent, closesAt } = found
   const filling = forReal(slug, respondent)
-  return <Fill key={slug} form={form} version={version} respondent={respondent} filling={filling} />
+  return (
+    <Fill
+      key={slug}
+      form={form}
+      version={version}
+      closesAt={closesAt}
+      respondent={respondent}
+      filling={filling}
+    />
+  )
 }
 
 /** The same, with what its owner is writing. It goes inside another page. */
 export function TrialPage() {
-  const { form, respondent } = useLoaderData<Trial>()
-  return <Fill form={form} version={1} respondent={respondent} filling={asTrial(useParams().slug!)} />
+  const { form, respondent, closesAt } = useLoaderData<Trial>()
+  const filling = asTrial(useParams().slug!)
+  return <Fill form={form} version={1} closesAt={closesAt} respondent={respondent} filling={filling} />
 }
 
 interface FillProps {
   form: Form
   version: number
+  closesAt: string | undefined
   /** Who answers, if the form asks for the account. */
   respondent: Respondent | undefined
   filling: Filling
 }
 
-function Fill({ form, version, respondent, filling }: FillProps) {
+function Fill({ form, version, closesAt, respondent, filling }: FillProps) {
   const navigate = useNavigate()
   const [draft, setDraft] = useState(filling.read)
   // It changes when all is erased, to start with new fields.
@@ -104,7 +115,7 @@ function Fill({ form, version, respondent, filling }: FillProps) {
           <div className={`form-intro${step > 1 ? ' form-intro--later' : ''}`}>
             <h1>{form.title}</h1>
             {form.description && <p className="form-intro__about">{form.description}</p>}
-            <FormCard form={form} />
+            <FormCard form={form} closesAt={closesAt} />
           </div>
           <div className="progress">
             {hasReview(form) ? (

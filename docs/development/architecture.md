@@ -104,7 +104,7 @@ Kadu Forms usan ese mismo registro.
 |---|---|
 | `users` | Identificador de Keycloak, nombre, correo y grupos, como estaban la última vez que entró. Sin contraseñas |
 | `sessions` | Quién ha entrado, hasta cuándo, y si puede crear formularios. De lo que guarda el navegador, sólo su resumen |
-| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo y si admite una respuesta por persona |
+| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo y si admite una respuesta por persona |
 | `form_addresses` | La dirección de cada formulario, y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
 | `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
@@ -172,6 +172,9 @@ use, y pone encima un botón que la elige. Así no hay dos aspectos que mantener
 
 **Cerrar no es despublicar.** Un formulario cerrado conserva su versión y su dirección. El servidor da su título y su contacto, pero no sus
 preguntas, y contesta con un 410 a quien envía una respuesta. Si esa respuesta ya había llegado, contesta con su número.
+
+**Nada abre ni cierra un formulario a su hora.** Su estado se calcula en cada petición con sus dos fechas y el reloj de la base de datos, también dentro de la
+consulta que guarda una respuesta. Una tarea que lo hiciera a su hora podría no estar en marcha en ese momento.
 
 ## Rellenar y enviar
 

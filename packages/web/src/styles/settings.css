@@ -19,9 +19,9 @@
 .settings .props {
   padding-block-end: var(--pad);
 }
-/* Where a problem would be said: without it, its gap is not seen. */
+/* Where a problem would be said: without it, it has no row, and so no gap. */
 .settings .props > [role='alert']:empty {
-  margin-block-start: -0.625rem;
+  position: absolute;
 }
 @media (min-width: 60em) {
   .settings {

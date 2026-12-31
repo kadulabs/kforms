@@ -7,6 +7,7 @@ import { FormState } from '../manage/form-state.tsx'
 import { ShareAddress } from '../manage/share-address.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
+import { termOf } from '../settings/term.ts'
 import { atTime } from '../when.ts'
 import { type Change, changesOf } from './changes.ts'
 import { saveFile } from './definition-file.ts'
@@ -33,7 +34,8 @@ export function PublishPage() {
 
 /** What there is to correct, what is going to change or what is already published: one of the three. */
 function Publication({ draft: { form, revision, published } }: { draft: Draft }) {
-  const { slug, state, submissions, needsAccount, isLimited } = useManagedForm()
+  const managed = useManagedForm()
+  const { slug, state, submissions, needsAccount, isLimited } = managed
   const { revalidate } = useRevalidator()
   const [problem, setProblem] = useState<string>()
   const [isPublishing, setIsPublishing] = useState(false)
@@ -80,9 +82,9 @@ function Publication({ draft: { form, revision, published } }: { draft: Draft })
           <p className="page__text">
             {!isJustNow
               ? text.nothingNew.detail(atTime(new Date(published.publishedAt)))
-              : state === 'open'
-                ? text.done.open
-                : text.done.closed}
+              : state === 'scheduled'
+                ? `${termOf(managed)} ${text.done.scheduled}`
+                : text.done[state === 'open' ? 'open' : 'closed']}
           </p>
           <ShareAddress slug={slug} />
           <div className="receipt__actions">
@@ -184,8 +186,9 @@ const whoOf = ({ needsAccount, isLimited }: Pick<ManagedForm, 'needsAccount' | '
 
 /** What is decided in another page, and matters to who is going to publish it. */
 function Answering() {
-  const { slug, state, needsAccount, isLimited, allowed, isAnonymous, isOnce, isListed, notified } =
-    useManagedForm()
+  const form = useManagedForm()
+  const { slug, state, needsAccount, isLimited, allowed, isAnonymous, isOnce, isListed, notified } = form
+  const term = state !== 'closed' && termOf(form)
   const who = whoOf({ needsAccount, isLimited })
   const { answering } = text
   return (
@@ -198,6 +201,7 @@ function Answering() {
         <ul className="publish__settings">
           <li>{who === 'anyone' ? answering.anyone : answering[who](isAnonymous, isOnce)}</li>
           {who === 'list' && allowed === 0 && <li>{answering.emptyList}</li>}
+          {term && <li>{term}</li>}
           <li>{isListed ? answering.listed : answering.notListed}</li>
         </ul>
         <Link className="button" to={`/manage/${slug}/settings`}>

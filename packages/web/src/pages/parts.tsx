@@ -63,6 +63,12 @@ const drawings = {
     </>
   ),
   draft: <circle cx="10" cy="10" r="6.5" strokeDasharray="3 2.84" />,
+  clock: (
+    <>
+      <circle cx="10" cy="10" r="6.5" />
+      <path d="M10 6.5V10l2.5 1.5" />
+    </>
+  ),
   'form-open': (
     <>
       <circle className="icon__fill" cx="10" cy="10" r="7.5" />

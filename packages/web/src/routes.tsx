@@ -36,12 +36,13 @@ async function openForm(slug: string, signal: AbortSignal) {
 
 /** What somebody is writing, as who answers will see it: also what is said of who it is. */
 async function openTrial(slug: string, request: Request): Promise<Trial> {
-  const [draft, { needsAccount, isAnonymous, isOnce }, { person }] = await Promise.all([
+  const [{ form }, { closesAt, needsAccount, isAnonymous, isOnce }, { person }] = await Promise.all([
     getDraft(slug, request),
     getManagedForm(slug, request),
     getSession(request),
   ])
-  return { form: draft.form, ...(needsAccount && { respondent: { id: '', ...person, isAnonymous, isOnce } }) }
+  const respondent = { id: '', ...person, isAnonymous, isOnce }
+  return { form, closesAt, ...(needsAccount && { respondent }) }
 }
 async function openManagedForm(slug: string, request: Request) {
   const form = await getManagedForm(slug, request)

@@ -10,6 +10,7 @@ Una instalación es para una sola universidad, y se queda en sus propios servido
 - Una máquina con Linux, y [Docker](https://docs.docker.com/engine/install/) con Compose. No hay que instalar nada más.
 - Unos 900 MB de memoria y 1,7 GB de disco, más las respuestas. Es lo medido hoy. La mayor parte es de Keycloak, el servicio de las
   cuentas.
+- La máquina en hora. Los plazos de los formularios y la fecha de cada respuesta salen de su reloj: `timedatectl` dice si está sincronizado.
 
 ## Probarlo
 
