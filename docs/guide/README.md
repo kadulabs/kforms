@@ -9,6 +9,9 @@ abrir su dirección.
 2. Pulsa **Entra en Mis formularios**, al final de la página.
 3. Usa la cuenta de la universidad o, si te han dado un usuario y una contraseña para Kadu Forms, escríbelos.
 
+Si has olvidado esa contraseña, pulsa **¿Has olvidado la contraseña?** y escribe tu usuario o tu correo. Te llega un enlace para poner otra, que
+vale media hora. Si no ves dónde pulsar, pídesela a quien te dio el usuario. La de la universidad se recupera donde siempre, y no aquí.
+
 Dentro de doce horas tendrás que volver a entrar. Si el ordenador no es tuyo, pulsa **Salir** al terminar.
 
 ## Mis formularios

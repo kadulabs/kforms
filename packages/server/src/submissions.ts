@@ -29,9 +29,14 @@ export async function submit(database: Database, slug: string, sent: Sent): Prom
 
   const values = [sent.key, found.formId, found.version, JSON.stringify(answers)]
   const created = await database.query<Receipt>(
-    `insert into submissions (key, form_id, version, answers, number)
-    select $1, id, $3, $4, $5 from forms where id = $2 and closed_at is null
-    on conflict do nothing returning number, submitted_at as "submittedAt"`,
+    `with created as (
+      insert into submissions (key, form_id, version, answers, number)
+      select $1, id, $3, $4, $5 from forms where id = $2 and closed_at is null
+      on conflict do nothing returning form_id, number, submitted_at
+    ), counted as (
+      update notices set pending = pending + 1 from created where notices.form_id = created.form_id
+    )
+    select number, submitted_at as "submittedAt" from created`,
     [...values, newNumber()],
   )
   if (created.rows[0]) return { receipt: created.rows[0], isNew: true }

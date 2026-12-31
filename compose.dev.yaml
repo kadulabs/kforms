@@ -1,4 +1,4 @@
-# What the server needs, to develop and for the tests. `pnpm services` starts both, and `pnpm dev` too.
+# What the server needs, to develop and for the tests. `pnpm services` starts them, and `pnpm dev` too.
 # They only listen on this machine, and have nothing to protect: that is why their passwords are written here.
 name: kforms-dev
 services:
@@ -28,6 +28,7 @@ services:
       - ./deploy/keycloak/login/theme.properties:/opt/keycloak/themes/kforms/login/theme.properties:ro
       - ./deploy/keycloak/login/messages:/opt/keycloak/themes/kforms/login/messages:ro
       - ./deploy/keycloak/login/resources/css:/opt/keycloak/themes/kforms/login/resources/css:ro
+      - ./deploy/keycloak/email:/opt/keycloak/themes/kforms/email:ro
       - ./packages/web/src/styles:/opt/keycloak/themes/kforms/login/resources/shared:ro
     healthcheck:
       test:
@@ -39,6 +40,17 @@ services:
         ]
       interval: 5s
       start_period: 90s
+      start_interval: 1s
+
+  # It receives what would be sent, and shows it in http://127.0.0.1:5483
+  mail:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    environment: { MP_DISABLE_VERSION_CHECK: 'true' }
+    ports: ['127.0.0.1:5482:1025', '127.0.0.1:5483:8025']
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 5s
+      start_period: 10s
       start_interval: 1s
 volumes:
   database:

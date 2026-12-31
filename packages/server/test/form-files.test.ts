@@ -1,15 +1,16 @@
-import { mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { describe, expect, test } from 'vitest'
 import { readForms } from '../src/form-files.ts'
+import { directoryWith } from './directory.ts'
 
-function directoryWith(files: Record<string, unknown>) {
-  const directory = mkdtempSync(join(tmpdir(), 'kforms-forms-'))
-  for (const [name, content] of Object.entries(files))
-    writeFileSync(join(directory, name), typeof content === 'string' ? content : JSON.stringify(content))
-  return directory
-}
+const directoryOf = (files: Record<string, unknown>) =>
+  directoryWith(
+    Object.fromEntries(
+      Object.entries(files).map(([name, content]) => [
+        name,
+        typeof content === 'string' ? content : JSON.stringify(content),
+      ]),
+    ),
+  )
 const form = {
   schemaVersion: 1,
   language: 'es',
@@ -25,7 +26,7 @@ const form = {
 
 describe('the forms of a directory', () => {
   test('the name of each file is its address', () => {
-    expect([...readForms(directoryWith({ 'one.json': form, 'notes.txt': 'x' }))]).toEqual([['one', form]])
+    expect([...readForms(directoryOf({ 'one.json': form, 'notes.txt': 'x' }))]).toEqual([['one', form]])
   })
 
   test.each([
@@ -34,6 +35,6 @@ describe('the forms of a directory', () => {
     ['nobody can answer', 'one.json', { ...form, title: '' }, 'one.json: title: falta el texto.'],
     ['has an address of the application', 'api.json', form, 'api.json'],
   ])('one that %s is refused, and it says which one', (_, name, content, message) => {
-    expect(() => readForms(directoryWith({ [name]: content }))).toThrow(message)
+    expect(() => readForms(directoryOf({ [name]: content }))).toThrow(message)
   })
 })

@@ -1,8 +1,6 @@
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { openDatabase } from '../src/database.ts'
+import { directoryWith } from './directory.ts'
 import { startApp } from './start-app.ts'
 
 // Nothing listens there. What needs the database is in the other tests.
@@ -11,10 +9,10 @@ let log: string
 let app: ReturnType<typeof startApp>
 
 function start() {
-  const web = mkdtempSync(join(tmpdir(), 'kforms-web-'))
-  mkdirSync(join(web, 'assets'))
-  writeFileSync(join(web, 'index.html'), '<!doctype html><title>Page</title>')
-  writeFileSync(join(web, 'assets', 'app-1a2b.js'), 'export {}')
+  const web = directoryWith({
+    'index.html': '<!doctype html><title>Page</title>',
+    'assets/app-1a2b.js': 'export {}',
+  })
   log = ''
   return startApp(database, { web, log: { write: (line) => void (log += line) } })
 }

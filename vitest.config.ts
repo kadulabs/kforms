@@ -7,7 +7,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           include: ['packages/*/test/**/*.test.ts', 'tests/*.test.ts'],
-          globalSetup: ['packages/server/test/start-postgres.ts'],
+          globalSetup: ['packages/server/test/start-services.ts'],
         },
       },
       // It builds the image and installs it. It needs Docker, and takes about a minute.

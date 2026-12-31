@@ -197,6 +197,53 @@ input[aria-invalid='true']:focus-visible {
   font-size: var(--size-small);
   text-align: center;
 }
+/* A link in the form: to ask for another password, and the way back. */
+form a,
+form a.pf-v5-c-button.pf-m-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: start;
+  inline-size: auto;
+  min-block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+form a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+#kc-reset-password-form .pf-v5-c-form__actions {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: start;
+}
+
+/* Keycloak writes what has to be done after the form. It is read before. */
+.pf-v5-c-login__main-body > .pf-v5-c-login__main-footer {
+  order: -1;
+  margin-block: -0.5rem 0.75rem;
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+
+.pf-v5-c-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+  font-weight: var(--weight-normal);
+}
+.pf-v5-c-check__input {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: 0;
+  accent-color: var(--accent-line);
+}
+
 main:has(#kc-social-providers) #kc-login.pf-m-primary {
   border-color: var(--field-line);
   background: var(--surface);
@@ -208,7 +255,9 @@ main:has(#kc-social-providers) #kc-login.pf-m-primary:hover {
 
 @media (pointer: coarse) {
   input:not([type='checkbox'], [type='hidden']),
-  .pf-v5-c-button:not([data-password-toggle]) {
+  .pf-v5-c-button:not([data-password-toggle]),
+  form a,
+  .pf-v5-c-check {
     min-block-size: 2.75rem;
   }
   [data-password-toggle] {

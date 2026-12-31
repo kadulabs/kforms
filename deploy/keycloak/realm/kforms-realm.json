@@ -7,6 +7,8 @@
   "supportedLocales": ["es"],
   "defaultLocale": "es",
   "loginTheme": "kforms",
+  "emailTheme": "kforms",
+  "actionTokenGeneratedByUserLifespan": 1800,
   "bruteForceProtected": true,
   "groups": [{ "name": "form-creators" }],
   "clients": [
@@ -37,6 +39,7 @@
           "config": {
             "claim.name": "groups",
             "full.path": "false",
+            "multivalued": "true",
             "id.token.claim": "true",
             "access.token.claim": "false",
             "userinfo.token.claim": "false",

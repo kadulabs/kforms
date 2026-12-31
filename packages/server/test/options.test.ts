@@ -19,6 +19,10 @@ test('a trial needs nothing more, and only listens on the machine itself', () =>
     HTTPS: 'external',
     LISTEN: '127.0.0.1:8080',
     FORM_CREATORS_GROUP: 'form-creators',
+    EMAIL_SERVER: 'mail:1025',
+    EMAIL_FROM: 'formularios@example.org',
+    EMAIL_USER: '',
+    EMAIL_PASSWORD: '',
     KEYCLOAK_ADMIN_PASSWORD: secret,
     DATABASE_PASSWORD: secret,
     KEYCLOAK_DATABASE_PASSWORD: secret,
@@ -26,7 +30,7 @@ test('a trial needs nothing more, and only listens on the machine itself', () =>
     IDENTITY_SECRET: secret,
     INSTALLED_AS: 'trial',
     COMPOSE_PROJECT_NAME: 'kforms-trial',
-    COMPOSE_PROFILES: 'http',
+    COMPOSE_PROFILES: 'http,trial',
     PUBLIC_HOST: 'localhost',
     PUBLIC_SCHEME: 'http',
   })
@@ -80,6 +84,10 @@ test.each([
   ['LISTEN', '8080'],
   ['LISTEN', '127.0.0.1:0'],
   ['LISTEN', '300.0.0.1:8080'],
+  ['EMAIL_SERVER', 'smtp.example.org'],
+  ['EMAIL_SERVER', 'smtp://smtp.example.org:587'],
+  ['EMAIL_FROM', 'Formularios <forms@example.org>'],
+  ['EMAIL_PASSWORD', '1234'],
 ])('%s cannot be «%s», and the message names it', (name, value) => {
   expect(() => updateOptions('', { ...production, [name]: value })).toThrow(name)
 })
@@ -89,13 +97,29 @@ test.each([
   ['PUBLIC_URL', 'http://192.0.2.7:8080'],
   ['HTTPS', 'automatic'],
   ['LISTEN', '0.0.0.0:8080'],
-])('a trial cannot have %s=%s: it would be open to the network', (name, value) => {
+  ['EMAIL_SERVER', 'smtp.example.org:587'],
+])('a trial cannot have %s=%s: it is only for this machine', (name, value) => {
   expect(() => updateOptions('', { ...trial, [name]: value })).toThrow(name)
 })
 
 test('an option that does not exist is refused, and the message says which ones there are', () => {
   expect(() => updateOptions('', { ...trial, NAME: 'x' })).toThrow(/NAME[^]*INSTITUTION_NAME/)
   expect(() => updateOptions('', { ...trial, COMPOSE_PROFILES: 'https' })).toThrow('COMPOSE_PROFILES')
+})
+
+test('to send emails it needs an address, and the password goes with its user', () => {
+  const email = { EMAIL_SERVER: 'smtp.example.org:587', EMAIL_FROM: 'forms@example.org' }
+  expect(parseEnv(updateOptions('', { ...production, ...email }))).toMatchObject(email)
+  expect(() => updateOptions('', { ...production, EMAIL_SERVER: email.EMAIL_SERVER })).toThrow('EMAIL_FROM')
+  const user = { ...production, ...email, EMAIL_USER: String.raw`CAMPUS\forms` }
+  expect(() => updateOptions('', user)).toThrow('EMAIL_PASSWORD')
+  expect(() => updateOptions('', { ...user, EMAIL_PASSWORD: "it's" })).toThrow('EMAIL_PASSWORD')
+  // Any other sign, although it means something in the file.
+  const EMAIL_PASSWORD = String.raw`$HOME "#\n` + '`${X}'
+  expect(parseEnv(updateOptions('', { ...user, EMAIL_PASSWORD }))).toMatchObject({
+    EMAIL_USER: String.raw`CAMPUS\forms`,
+    EMAIL_PASSWORD,
+  })
 })
 
 test.each(["Universitat d'Exemple", 'Universidade da Coruña (UDC) & Cía.', 'جامعة المثال', '例の大学'])(

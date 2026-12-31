@@ -1,3 +1,5 @@
+import type { EmailOptions } from './email.ts'
+
 /** The options of the installation, read from the environment. */
 export interface Config {
   institution: string
@@ -11,6 +13,8 @@ export interface Config {
   identity: { issuer: string; url?: string | undefined; secret: string }
   /** The group that can create forms. Without it, anybody who signs in. */
   creatorsGroup?: string | undefined
+  /** Without it, no email is sent. */
+  email?: EmailOptions | undefined
   host: string
   port: number
 }
@@ -40,6 +44,15 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   if (!secret)
     problems.push('Falta IDENTITY_SECRET: es lo que demuestra a Keycloak que quien pregunta es Kadu Forms.')
 
+  const server = env.EMAIL_SERVER ?? ''
+  if (server && !/^[^\s:/@]+:\d{1,5}$/.test(server))
+    problems.push('EMAIL_SERVER tiene que ser un nombre y un puerto, como smtp.example.org:587.')
+  const from = env.EMAIL_FROM ?? ''
+  if (server && !from) problems.push('Falta EMAIL_FROM: es la dirección desde la que se envían los correos.')
+  const [user, password] = [env.EMAIL_USER || undefined, env.EMAIL_PASSWORD || undefined]
+  if (Boolean(user) !== Boolean(password))
+    problems.push('EMAIL_USER y EMAIL_PASSWORD van juntas: falta una de las dos.')
+
   const port = env.PORT ?? '3000'
   if (!/^\d{1,5}$/.test(port) || Number(port) > 65535)
     problems.push('PORT tiene que ser un número hasta 65535.')
@@ -56,6 +69,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
       secret,
     },
     creatorsGroup: env.FORM_CREATORS_GROUP || undefined,
+    email: server ? { server, from, user, password } : undefined,
     host: env.HOST ?? '127.0.0.1',
     port: Number(port),
   }

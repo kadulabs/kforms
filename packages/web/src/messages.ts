@@ -210,10 +210,17 @@ export const messages = {
   members: {
     title: 'Quién puede ver las respuestas',
     detail: 'Las ven y las descargan. No pueden cambiar el formulario ni añadir a nadie.',
+    notices:
+      'Marca a quién avisar por correo cuando lleguen respuestas. Será un correo cada cuarto de hora, como mucho, con un enlace y sin lo que han respondido.',
+    noEmail:
+      'No se puede avisar por correo de las respuestas nuevas: falta un servidor de correo, que pone quien administra Kadu Forms.',
+    notify: 'Avisar por correo',
+    notifyWhen: 'Podrás avisarle cuando entre',
+    notChecked: { you: 'Falta comprobar tu correo', other: 'Falta comprobar su correo' },
     owner: 'Lo creaste tú',
     invited: 'Aún no ha entrado',
     remove: 'Quitar',
-    removeWho: (who: string) => ` a ${who}`,
+    who: (who: string) => ` a ${who}`,
     email: 'Añadir a alguien por su correo',
     add: 'Añadir',
     notAnEmail: 'Escribe un correo completo, como nombre@example.org.',
@@ -318,6 +325,14 @@ export const messages = {
       closed: 'Quien entre verá que ya no se puede responder.',
       close: 'Dejar de recibir respuestas',
       openAgain: 'Volver a recibir respuestas',
+      notified: (people: number) =>
+        people === 0
+          ? 'Nadie recibe avisos por correo.'
+          : people === 1
+            ? 'Se avisa por correo a una persona.'
+            : `Se avisa por correo a ${people} personas.`,
+      choose: 'Elegir a quién',
+      change: 'Cambiar',
     },
     home: {
       title: 'Página de inicio',

@@ -26,10 +26,14 @@ En **Usuarios → Crear nuevo usuario**:
 
 1. Escribe el nombre de usuario, el correo, el nombre y el apellido.
 2. Marca **Correo electrónico verificado**, si sabes que esa dirección es suya. Sin eso, nadie puede
-   [compartir respuestas](guide/submissions.md#compartirlas) con esa persona.
+   [compartir respuestas](guide/submissions.md#compartirlas) con esa persona, ni se la avisa por correo.
 3. Si puede crear formularios y sólo lo puede hacer un grupo, pulsa **Unirse a Grupos** y elígelo.
 4. Después de crearla, en **Credenciales → Establecer contraseña**, escribe una. Si queda marcada como temporal, tendrá que cambiarla
    al entrar.
+
+Si la instalación [puede enviar correos](install.md#el-correo), no hace falta que sepas su contraseña. Sáltate el último paso y dile que pulse
+**¿Has olvidado la contraseña?** en la página de entrar: le llegará un enlace, que vale media hora, para poner la suya. También sirve para quien
+la haya olvidado.
 
 ## Quién puede crear formularios
 
@@ -77,7 +81,8 @@ la [documentación de Keycloak](https://www.keycloak.org/docs/latest/server_admi
 
 ## Si alguien se va
 
-Desactiva o borra su cuenta en Keycloak, y no podrá volver a entrar. Si en ese momento estaba dentro, puede seguir hasta doce horas. Para
+Desactiva o borra su cuenta en Keycloak, y no podrá volver a entrar. Hazlo también si entraba con la cuenta de la universidad: con el enlace para
+recuperar la contraseña puede haberse puesto una aquí. Si en ese momento estaba dentro, puede seguir hasta doce horas. Para
 echar a todo el mundo, y que cada persona tenga que entrar otra vez:
 
 ```bash

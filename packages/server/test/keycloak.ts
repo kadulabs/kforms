@@ -41,6 +41,20 @@ export async function createRealm(name: string, publicUrl: string) {
       throw new Error(`${method} ${path}: ${await response.text()}`)
   }
   await ask('DELETE', `/${name}`)
-  await ask('POST', '', { ...realm, realm: name, displayName: 'Universidad de Ejemplo', users })
+  // As `apply-options.sh` does it in an installation, with the server of email of compose.dev.yaml.
+  const smtpServer = {
+    host: 'mail',
+    port: '1025',
+    from: 'formularios@example.org',
+    fromDisplayName: 'Universidad de Ejemplo',
+  }
+  await ask('POST', '', {
+    ...realm,
+    realm: name,
+    displayName: 'Universidad de Ejemplo',
+    users,
+    resetPasswordAllowed: true,
+    smtpServer,
+  })
   return { issuer: `${keycloak}/realms/${name}`, secret }
 }

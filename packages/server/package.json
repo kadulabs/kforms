@@ -16,6 +16,7 @@
     "@kforms/core": "workspace:*",
     "fastify": "catalog:",
     "fflate": "catalog:",
+    "nodemailer": "catalog:",
     "openid-client": "catalog:",
     "pg": "catalog:",
     "typebox": "catalog:"

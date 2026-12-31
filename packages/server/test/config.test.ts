@@ -17,6 +17,7 @@ test('the rest has a usual value', () => {
     publicUrl: 'https://forms.example.org',
     identity: { issuer: 'https://forms.example.org/auth/realms/kforms', url: undefined, secret: '5678' },
     creatorsGroup: undefined,
+    email: undefined,
     host: '127.0.0.1',
     port: 3000,
   })
@@ -33,6 +34,10 @@ test.each([
   ['PUBLIC_URL', 'forms.example.org'],
   ['PUBLIC_URL', 'https://forms.example.org/'],
   ['IDENTITY_SECRET', undefined],
+  ['EMAIL_SERVER', 'smtp.example.org'],
+  ['EMAIL_SERVER', 'smtp://smtp.example.org:587'],
+  ['EMAIL_USER', 'forms'],
+  ['EMAIL_PASSWORD', '1234'],
   ['PORT', 'http'],
   ['PORT', '70000'],
   ['PORT', '1e3'],
@@ -47,4 +52,15 @@ test('all that is wrong is said at once', () => {
 test('the password of the database is never in a message', () => {
   const wrong = { ...valid, DATABASE_URL: 'postgre://kforms:1234@database/kforms' }
   expect(() => readConfig(wrong)).toThrow(/^(?!.*1234)/s)
+})
+
+test('to send emails it needs a server and an address, and sometimes a user', () => {
+  const email = { EMAIL_SERVER: 'smtp.example.org:587', EMAIL_FROM: 'forms@example.org' }
+  expect(readConfig({ ...valid, ...email }).email).toEqual({
+    server: 'smtp.example.org:587',
+    from: 'forms@example.org',
+  })
+  const withUser = { ...valid, ...email, EMAIL_USER: 'forms', EMAIL_PASSWORD: '1234' }
+  expect(readConfig(withUser).email).toMatchObject({ user: 'forms', password: '1234' })
+  expect(() => readConfig({ ...valid, ...email, EMAIL_FROM: '' })).toThrow('EMAIL_FROM')
 })

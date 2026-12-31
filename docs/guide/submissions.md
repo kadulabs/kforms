@@ -56,3 +56,15 @@ está quién puede verlas:
 - **Para que deje de verlas,** pulsa **Quitar**. Vale desde ese momento. Lo que ya se haya descargado, lo sigue teniendo.
 
 Quien añades ve las respuestas y las descarga. No puede cambiar el formulario, ni ver o cambiar esta lista.
+
+## Recibir un aviso cuando lleguen
+
+Al principio no se avisa a nadie. Si el formulario es tuyo, marca **Avisar por correo** en **Personas**, al lado de tu nombre o del de cualquiera
+que pueda ver las respuestas.
+
+- El primer correo sale en cuanto llega una respuesta. Si llegan más, van juntas en otro, un cuarto de hora después.
+- Dice cuántas han llegado, y lleva a ellas. **No dice lo que han respondido**, para que esos datos no se queden en un buzón.
+- A quien aún no ha entrado no se le puede avisar. Podrás marcarlo cuando entre.
+- Para dejar de recibirlos, quita la marca. Si el formulario es de otra persona, pídeselo a ella: el correo dice quién es.
+
+Si pone que falta comprobar un correo, o que no hay servidor de correo, lo arregla quien administra Kadu Forms en tu universidad.

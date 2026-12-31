@@ -10,9 +10,17 @@ interface Option {
   initial?: (values: Values) => string | undefined
   /** What a wrong value should be, written to follow «NAME tiene que ser». */
   problem: (value: string, values: Values) => string | undefined
+  /** It can have signs that mean something in the file. Then it goes between single quotes, and it is what it says. */
+  isLiteral?: boolean
 }
 
 const isTrial = (values: Values) => values.DEPLOYMENT === 'trial'
+/** The container that keeps the emails of a trial. */
+const trialMailbox = 'mail:1025'
+const literalProblem = (value: string) =>
+  /^[ -&(-~]{0,200}$/.test(value)
+    ? undefined
+    : 'de hasta 200 letras sin acentos, números y signos, sin comillas simples'
 
 /** The options of an installation: the file, its explanations and its checks come from here. */
 const options: Record<string, Option> = {
@@ -75,6 +83,44 @@ const options: Record<string, Option> = {
         ? undefined
         : 'el nombre de un grupo, de hasta 120 letras, números, espacios y los signos . _ : / @ -',
   },
+  EMAIL_SERVER: {
+    explanation:
+      'Servidor de correo de la universidad, como smtp.example.org:587. Si está vacío, no se envía ninguno.',
+    initial: (values) => (isTrial(values) ? trialMailbox : ''),
+    problem: (value, values) => {
+      if (isTrial(values))
+        return value === trialMailbox
+          ? undefined
+          : `${trialMailbox}, porque una instalación de prueba no envía correos`
+      const [host = '', port, ...rest] = value.split(':')
+      return value === '' || (/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/i.test(host) && isPort(port) && !rest.length)
+        ? undefined
+        : 'un nombre y un puerto, como smtp.example.org:587, o nada'
+    },
+  },
+  EMAIL_FROM: {
+    explanation: 'Dirección desde la que se envían los correos.',
+    initial: (values) => (isTrial(values) ? 'formularios@example.org' : ''),
+    problem: (value, { EMAIL_SERVER: server }) =>
+      (value === '' && !server) || /^[a-z0-9._+-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(value)
+        ? undefined
+        : 'la dirección desde la que se envían los correos, como formularios@example.org',
+  },
+  EMAIL_USER: {
+    explanation: 'Usuario y contraseña del servidor de correo, si los pide. Entre comillas simples.',
+    initial: () => '',
+    problem: literalProblem,
+    isLiteral: true,
+  },
+  EMAIL_PASSWORD: {
+    explanation: '',
+    initial: () => '',
+    problem: (value, { EMAIL_USER: user }) => {
+      if (Boolean(value) === Boolean(user)) return literalProblem(value)
+      return user ? 'la contraseña de EMAIL_USER' : 'nada, si EMAIL_USER está vacío'
+    },
+    isLiteral: true,
+  },
 }
 
 const isPort = (value = '') => /^[1-9]\d{0,4}$/.test(value) && Number(value) < 65536
@@ -96,7 +142,10 @@ const calculated = (values: Values): Values => ({
   INSTALLED_AS: values.DEPLOYMENT ?? '',
   // A trial and a production deployment can be in the same machine, and share nothing.
   COMPOSE_PROJECT_NAME: isTrial(values) ? 'kforms-trial' : 'kforms',
-  COMPOSE_PROFILES: values.HTTPS === 'automatic' ? 'https' : 'http',
+  COMPOSE_PROFILES: [
+    values.HTTPS === 'automatic' ? 'https' : 'http',
+    ...(isTrial(values) ? ['trial'] : []),
+  ].join(),
   PUBLIC_HOST: new URL(values.PUBLIC_URL ?? '').hostname,
   PUBLIC_SCHEME: new URL(values.PUBLIC_URL ?? '').protocol.slice(0, -1),
 })
@@ -125,8 +174,8 @@ export function updateOptions(env: string, changes: Values): string {
   if (problems.length > 0) throw new Error(problems.join('\n'))
 
   let result = env || '# Las opciones de Kadu Forms. Después de un cambio, ejecuta: ./kforms start\n'
-  for (const [name, { explanation }] of Object.entries(options))
-    result = writeLine(result, name, values[name] ?? '', `\n# ${explanation}\n`)
+  for (const [name, { explanation, isLiteral }] of Object.entries(options))
+    result = writeLine(result, name, values[name] ?? '', explanation && `\n# ${explanation}\n`, isLiteral)
   for (const [name, explanation] of Object.entries(secrets))
     result = writeLine(
       result,
@@ -143,8 +192,8 @@ export function updateOptions(env: string, changes: Values): string {
 }
 
 /** The checks do not accept any sign that would have to be escaped. */
-function writeLine(env: string, name: string, value: string, explanation: string): string {
-  const line = `${name}="${value}"`
+function writeLine(env: string, name: string, value: string, explanation: string, isLiteral = false): string {
+  const line = isLiteral ? `${name}='${value}'` : `${name}="${value}"`
   const current = new RegExp(`^${name}=.*$`, 'm')
   return current.test(env) ? env.replace(current, () => line) : `${env}${explanation}${line}\n`
 }

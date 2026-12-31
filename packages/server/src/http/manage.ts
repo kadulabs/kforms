@@ -8,6 +8,7 @@ import {
   ManagedSubmission,
   type Member,
   MemberList,
+  MemberSettings,
   NewMember,
   SubmissionQuery,
   SubmissionTable,
@@ -18,6 +19,7 @@ import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { formats, localTimeIn } from '../downloads/index.ts'
 import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
+import { chooseNotice } from '../notices.ts'
 import { changeSettings } from '../publishing.ts'
 import { readTable, search } from '../received.ts'
 import { listMembers, share, stopSharing } from '../sharing.ts'
@@ -28,11 +30,16 @@ const refused = { 401: ApiError, 403: ApiError }
 const pageSize = 50
 
 /** What somebody can do with its forms, and with the ones that others have shared with it. */
-export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (
+export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; sendsEmail: boolean }> = (
   app,
-  { database },
+  { database, sendsEmail },
   done,
 ) => {
+  const toManagedForm = ({ lastSubmissionAt, notified, ...form }: Listed): ManagedForm => ({
+    ...form,
+    ...(lastSubmissionAt && { lastSubmissionAt: lastSubmissionAt.toISOString() }),
+    ...(sendsEmail && form.isOwn && { notified }),
+  })
   const readForm = async (request: FastifyRequest) => {
     const [form] = await listFormsOf(database, personOf(request).id, formOf(request))
     return toManagedForm(form!)
@@ -166,9 +173,10 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database }> 
     )
 
   const membersOf = async (formId: string): Promise<MemberList> => ({
-    members: (await listMembers(database, formId)).map(({ name, ...member }): Member => ({
+    members: (await listMembers(database, formId)).map(({ name, isNotified, ...member }): Member => ({
       ...member,
       ...(name !== null && { name }),
+      ...(sendsEmail && isNotified !== null && { isNotified }),
     })),
   })
 
@@ -195,12 +203,31 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database }> 
     },
   )
 
+  const memberParams = Type.Object({ slug: Type.String(), id: Type.String({ format: 'uuid' }) })
+  app.patch(
+    '/api/manage/forms/:slug/members/:id',
+    {
+      config: { access: 'owner' },
+      schema: {
+        params: memberParams,
+        body: MemberSettings,
+        response: { 200: MemberList, 400: ApiError, 409: ApiError, ...refused },
+      },
+    },
+    async (request, reply) => {
+      const { id } = request.params
+      if (!sendsEmail || !(await chooseNotice(database, formOf(request), id, request.body.isNotified)))
+        return reply.code(409).send({ error: 'cannot_be_notified' })
+      return reply.send(await membersOf(formOf(request)))
+    },
+  )
+
   app.delete(
     '/api/manage/forms/:slug/members/:id',
     {
       config: { access: 'owner' },
       schema: {
-        params: Type.Object({ slug: Type.String(), id: Type.String({ format: 'uuid' }) }),
+        params: memberParams,
         response: { 200: MemberList, 400: ApiError, ...refused },
       },
     },
@@ -211,11 +238,6 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database }> 
   )
   done()
 }
-
-const toManagedForm = ({ lastSubmissionAt, ...form }: Listed): ManagedForm => ({
-  ...form,
-  ...(lastSubmissionAt && { lastSubmissionAt: lastSubmissionAt.toISOString() }),
-})
 
 /** The page of what is in a position, that begins in 0. */
 const pageOf = (index: number) => Math.floor(index / pageSize) + 1

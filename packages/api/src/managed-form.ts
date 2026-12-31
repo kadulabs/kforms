@@ -12,6 +12,12 @@ export const ManagedForm = Type.Object({
   lastSubmissionAt: Type.Optional(Type.String({ format: 'date-time' })),
   isOwn: Type.Boolean(),
   owner: Type.String({ description: 'The name of who has created it' }),
+  notified: Type.Optional(
+    Type.Integer({
+      description:
+        'How many people receive an email with each submission, only for its owner. Nothing if no email is sent here',
+    }),
+  ),
 })
 export type ManagedForm = Static<typeof ManagedForm>
 

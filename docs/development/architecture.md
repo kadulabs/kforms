@@ -22,6 +22,7 @@ tiene que hacer está en los [requisitos](requirements.md), y por qué se eligi�
 | Acceso a la base de datos | `pg`, con las consultas y las migraciones escritas en SQL | En uso |
 | Inicio de sesión | `openid-client` | En uso |
 | Descargas | `fflate`, que comprime la hoja de cálculo | En uso |
+| Correo | `nodemailer`. En una instalación de prueba lo recibe Mailpit, y no sale de ella | En uso |
 | Pruebas | Vitest, y Playwright con axe | En uso |
 | Estilo del código | oxlint, Prettier | En uso |
 | Proxy de entrada | Caddy | En uso |
@@ -38,12 +39,13 @@ flowchart LR
   P --> K[Keycloak]
   S --> D[(PostgreSQL)]
   K --> D
-  S --> M[Servidor de correo]
+  S --> M[Servidor de correo de la universidad]
+  K --> M
   K -. opcional .-> U[Inicio de sesión de la universidad]
 ```
 
 - **Servidor de Kadu Forms:** un proceso de Node.js. Sirve la API y la aplicación web ya compilada, y envía los correos pendientes.
-- **Keycloak:** identifica a las personas y guarda las contraseñas. Tiene su propia base de datos en el mismo servidor de PostgreSQL.
+- **Keycloak:** identifica a las personas y guarda las contraseñas, y envía el enlace para recuperarlas. Tiene su propia base de datos en el mismo servidor de PostgreSQL.
 - **Proxy de entrada:** HTTPS y una sola dirección pública. Si la universidad ya tiene uno, puede usar el suyo.
 
 Hay una instalación por universidad. Ninguna tabla ni pantalla tiene un campo «universidad».
@@ -108,10 +110,10 @@ Kadu Forms usan ese mismo registro.
 | `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
 | `form_invitations` | Correos con los que se ha compartido un formulario, y con los que nadie ha entrado todavía |
 | `submissions` | Versión del formulario, número público, respuestas, inicio y envío, clave para no duplicar, y la persona, si ha entrado |
-| `outbox` | Correos pendientes, intentos y último error |
+| `notices` | A quién se avisa de las respuestas de cada formulario, cuántas han llegado desde el último correo, y cuándo se puede enviar el siguiente |
 
 - Las definiciones y las respuestas se guardan como `jsonb`. Lo demás son columnas normales, con sus restricciones.
-- Los correos se escriben en `outbox` en la misma transacción que la respuesta: si falla el servidor de correo, no se pierde ni la
+- Lo que hay que avisar se apunta en `notices` en la misma transacción que la respuesta: si falla el servidor de correo, no se pierde ni la
   respuesta ni el aviso.
 
 ## Entrar
@@ -171,7 +173,7 @@ preguntas, y contesta con un 410 a quien envía una respuesta. Si esa respuesta 
 2. `core` comprueba cada respuesta en el navegador, y el borrador se guarda allí.
 3. El navegador envía las respuestas, con la versión del formulario y una clave para no duplicar.
 4. El servidor vuelve a comprobarlo todo con el mismo código de `core`, contra esa versión (RNF-03).
-5. En una sola transacción guarda la respuesta, le da su número y deja el correo pendiente. Si se repite la petición, devuelve el mismo
+5. En una sola transacción guarda la respuesta, le da su número y apunta los avisos pendientes. Si se repite la petición, devuelve el mismo
    número (RF-CUM-18).
 
 **Si el formulario cambia mientras alguien lo rellena,** la respuesta se acepta contra la versión que abrió, siempre que el formulario siga
@@ -190,6 +192,16 @@ campo oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs
 Una descarga hace lo mismo y lo devuelve todo. La hoja de cálculo es la más lenta: 0,4 s y 2 s. Cada formato es un módulo de `server/src/downloads`.
 
 La búsqueda, el orden y la página van en la dirección, detrás de `?`, que es la parte que no se escribe en los registros.
+
+## Avisar por correo
+
+1. Cada pocos segundos, el servidor busca avisos pendientes. Aparta uno escribiendo su próxima hora, y sólo entonces habla con el servidor de
+   correo, sin tener nada bloqueado en la base de datos.
+2. Si sale, el siguiente a esa persona sobre ese formulario espera un cuarto de hora. Lo que llega mientras tanto va junto.
+3. Si no sale, la hora que se escribió es la del siguiente intento: un minuto, dos, cuatro, hasta un día.
+
+Si el servidor se para entre enviar un correo y apuntarlo, ese correo se repite. Nunca se pierde uno. En los registros queda el código del
+fallo, y no la dirección de la persona.
 
 ## La API
 

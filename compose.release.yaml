@@ -31,6 +31,10 @@ services:
       IDENTITY_URL: http://keycloak:8080/auth/realms/kforms
       IDENTITY_SECRET: ${IDENTITY_SECRET:?}
       FORM_CREATORS_GROUP: ${FORM_CREATORS_GROUP-}
+      EMAIL_SERVER: ${EMAIL_SERVER-}
+      EMAIL_FROM: ${EMAIL_FROM-}
+      EMAIL_USER: ${EMAIL_USER-}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD-}
     depends_on: { database: { condition: service_healthy } }
     healthcheck:
       test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:3000/healthz']
@@ -76,6 +80,10 @@ services:
       DEPLOYMENT: ${DEPLOYMENT:?}
       PUBLIC_URL: ${PUBLIC_URL:?}
       IDENTITY_SECRET: ${IDENTITY_SECRET:?}
+      EMAIL_SERVER: ${EMAIL_SERVER-}
+      EMAIL_FROM: ${EMAIL_FROM-}
+      EMAIL_USER: ${EMAIL_USER-}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD-}
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
       KC_BOOTSTRAP_ADMIN_CLIENT_ID: kforms-setup
@@ -107,6 +115,20 @@ services:
       start_interval: 1s
     stop_grace_period: 30s
 
+  # Only in a trial: it keeps the emails instead of sending them, and shows them in /mail.
+  mail:
+    <<: *service
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    profiles: [trial]
+    environment: { MP_WEBROOT: mail, MP_DISABLE_VERSION_CHECK: 'true' }
+    user: nobody
+    tmpfs: [/tmp]
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 5s
+      start_period: 20s
+      start_interval: 1s
+
   # One of these two starts: COMPOSE_PROFILES says which one, and it is calculated from HTTPS.
   entry-http:
     <<: *entry
@@ -128,6 +150,9 @@ services:
             header_up X-Forwarded-For {client_ip}
             header_up X-Forwarded-Proto ${PUBLIC_SCHEME:?}
           }
+          # In production it does not exist.
+          @mailbox expression `"${DEPLOYMENT:?}" == "trial" && path("/mail/*")`
+          reverse_proxy @mailbox mail:8025
           reverse_proxy server:3000 {
             header_up X-Forwarded-For {client_ip}
           }
