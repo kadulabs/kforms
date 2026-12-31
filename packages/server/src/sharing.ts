@@ -7,16 +7,19 @@ export interface Member {
   name: string | null
   email: string
   role: 'owner' | 'viewer' | 'invited'
+  /** Whether it receives an email with each submission. Nothing if it cannot: its address has not been checked. */
+  isNotified: boolean | null
 }
 
 /** First who created it, and at the end the ones that have not entered yet. */
 export async function listMembers(database: Database, formId: string): Promise<Member[]> {
   const { rows } = await database.query<Member>(
     `select * from (
-      select id, name, email, role
-      from form_members join users on users.id = user_id where form_id = $1
+      select id, name, email, role, case when is_email_verified then notices.user_id is not null end as "isNotified"
+      from form_members join users on users.id = user_id left join notices using (form_id, user_id)
+      where form_id = $1
       union all
-      select id, null, email, 'invited' from form_invitations where form_id = $1
+      select id, null, email, 'invited', null from form_invitations where form_id = $1
     ) members
     order by role = 'owner' desc, role = 'viewer' desc, name, email`,
     [formId],

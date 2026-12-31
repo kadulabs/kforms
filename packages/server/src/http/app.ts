@@ -20,6 +20,8 @@ export interface AppOptions {
   identity: Identity
   /** The group that can create forms. Without it, anybody who signs in. */
   creatorsGroup?: string | undefined
+  /** Whether there is a server of email. */
+  sendsEmail?: boolean
   /** Directory of the compiled web application. */
   web: string
   database: Database
@@ -60,7 +62,7 @@ export function buildApp({
   log,
   ...options
 }: AppOptions) {
-  const { publicUrl, identity, creatorsGroup } = options
+  const { publicUrl, identity, creatorsGroup, sendsEmail = false } = options
   const app = fastify({
     // The entry is always in front, and it says who asks. What came written before that could be invented.
     trustProxy: (_address, hop) => hop === 0,
@@ -119,7 +121,7 @@ export function buildApp({
   app.register(installationRoutes, { institution })
   app.register(formRoutes, { database, limits })
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
-  app.register(manageRoutes, { database })
+  app.register(manageRoutes, { database, sendsEmail })
   app.register(editingRoutes, { database })
 
   return app

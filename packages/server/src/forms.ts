@@ -50,6 +50,8 @@ export interface ManagedForm {
   isOwn: boolean
   /** The name of who has created it. */
   owner: string
+  /** How many people receive an email with each submission. */
+  notified: number
 }
 
 export interface Membership {
@@ -84,7 +86,8 @@ export async function listFormsOf(
     `select slug, coalesce(definition, draft) ->> 'title' as title, submissions, "lastSubmissionAt",
       case when published_version is null then 'draft' when closed_at is null then 'open' else 'closed' end as state,
       is_listed as "isListed",
-      form_members.role = 'owner' as "isOwn", users.name as owner
+      form_members.role = 'owner' as "isOwn", users.name as owner,
+      (select count(*)::integer from notices where notices.form_id = forms.id) as notified
     from form_members
       join forms on forms.id = form_members.form_id
       left join form_versions on form_versions.form_id = forms.id and number = published_version

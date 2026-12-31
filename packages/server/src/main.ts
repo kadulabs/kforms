@@ -3,8 +3,10 @@ import { type Config, readConfig } from './config.ts'
 import { migrate, openDatabase } from './database.ts'
 import { addExamples } from './examples.ts'
 import { readForms } from './form-files.ts'
+import { connectEmail, reasonOf } from './email.ts'
 import { buildApp } from './http/app.ts'
 import { connectIdentity } from './identity.ts'
+import { startNotices } from './notices.ts'
 
 let config: Config
 try {
@@ -22,6 +24,7 @@ const app = buildApp({
   publicUrl: config.publicUrl,
   identity: connectIdentity({ ...config.identity, publicUrl: config.publicUrl }),
   creatorsGroup: config.creatorsGroup,
+  sendsEmail: Boolean(config.email),
   web: fromHere('../../web/dist'),
   database,
 })
@@ -29,6 +32,16 @@ const app = buildApp({
 const done = await migrate(database)
 if (done.length > 0) app.log.info({ migrations: done }, 'The database has been updated')
 if (config.isTrial) await addExamples(database, readForms(fromHere('../../../examples')))
+
+if (config.email) {
+  const { institution, publicUrl } = config
+  const stop = startNotices(
+    { database, email: connectEmail(config.email, institution), institution, publicUrl },
+    (error) =>
+      app.log.error({ reason: reasonOf(error) }, 'A notice could not be sent: it will be tried again'),
+  )
+  app.addHook('onClose', stop)
+}
 
 // The requests that have already arrived are finished before leaving.
 app.addHook('onClose', () => database.end())

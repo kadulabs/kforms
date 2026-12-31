@@ -7,7 +7,7 @@ const server = 'postgres://postgres@127.0.0.1:5480'
 const composeFile = fileURLToPath(new URL('../../../compose.dev.yaml', import.meta.url))
 
 /** The real ones, from compose.dev.yaml. If they are already running, they are used as they are. */
-export function startServices(...names: ('database' | 'keycloak')[]): void {
+export function startServices(...names: ('database' | 'keycloak' | 'mail')[]): void {
   const args = ['compose', '--file', composeFile, 'up', '--detach', '--wait', ...names]
   execFileSync('docker', args, { stdio: 'pipe' })
 }
