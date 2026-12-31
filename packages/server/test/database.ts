@@ -6,9 +6,10 @@ import { Client } from 'pg'
 const server = 'postgres://postgres@127.0.0.1:5480'
 const composeFile = fileURLToPath(new URL('../../../compose.dev.yaml', import.meta.url))
 
-/** The real PostgreSQL. If it is already running, it is used as it is. */
-export function startPostgres(): void {
-  execFileSync('docker', ['compose', '--file', composeFile, 'up', '--detach', '--wait'], { stdio: 'pipe' })
+/** The real ones, from compose.dev.yaml. If they are already running, they are used as they are. */
+export function startServices(...names: ('database' | 'keycloak')[]): void {
+  const args = ['compose', '--file', composeFile, 'up', '--detach', '--wait', ...names]
+  execFileSync('docker', args, { stdio: 'pipe' })
 }
 
 /** An empty database, only for who asks for it. */

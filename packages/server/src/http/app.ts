@@ -1,21 +1,24 @@
+import fastifyCookie from '@fastify/cookie'
 import fastifyStatic from '@fastify/static'
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox'
 import type { ApiError } from '@kforms/api'
 import fastify, { type FastifyError, type FastifyReply } from 'fastify'
 import type { Database } from '../database.ts'
+import type { Identity } from '../identity.ts'
 import { createLimit } from '../limits.ts'
+import { checkAccess } from './access.ts'
 import { formRoutes, type SubmissionLimits } from './forms.ts'
 import { installationRoutes } from './installation.ts'
-
-declare module 'fastify' {
-  interface FastifyContextConfig {
-    /** Who can use the route. The ones of the API have to say it. */
-    access?: 'public'
-  }
-}
+import { manageRoutes } from './manage.ts'
+import { sessionRoutes } from './session.ts'
 
 export interface AppOptions {
   institution: string
+  /** What is written in the browser to arrive here, without a slash at the end. */
+  publicUrl: string
+  identity: Identity
+  /** The group that can create forms. Without it, anybody who signs in. */
+  creatorsGroup?: string | undefined
   /** Directory of the compiled web application. */
   web: string
   database: Database
@@ -47,7 +50,15 @@ const usualLimits = (): SubmissionLimits => ({
   form: createLimit(6000, tenMinutes),
 })
 
-export function buildApp({ institution, web, database, limits = usualLimits(), log }: AppOptions) {
+export function buildApp({
+  institution,
+  web,
+  database,
+  limits = usualLimits(),
+  log,
+  ...options
+}: AppOptions) {
+  const { publicUrl, identity, creatorsGroup } = options
   const app = fastify({
     // The entry is always in front, and it says who asks. What came written before that could be invented.
     trustProxy: (_address, hop) => hop === 0,
@@ -71,9 +82,12 @@ export function buildApp({ institution, web, database, limits = usualLimits(), l
   app.addHook('onRoute', ({ url, config }) => {
     if (isApi(url) && !config?.access) throw new Error(`The route ${url} does not say who can use it.`)
   })
-  app.addHook('onRequest', async (_request, reply) => {
+  app.addHook('onRequest', async (request, reply) => {
     reply.headers(securityHeaders)
+    if (isApi(request.url)) reply.header('cache-control', 'no-store')
   })
+  app.register(fastifyCookie)
+  checkAccess(app, { database, publicUrl, refuse: sendError })
 
   app.setErrorHandler((error: FastifyError, request, reply) => {
     const status = error.statusCode ?? 500
@@ -102,6 +116,8 @@ export function buildApp({ institution, web, database, limits = usualLimits(), l
   })
   app.register(installationRoutes, { institution })
   app.register(formRoutes, { database, limits })
+  app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
+  app.register(manageRoutes, { database })
 
   return app
 }

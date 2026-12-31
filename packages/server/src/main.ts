@@ -1,9 +1,10 @@
 import { fileURLToPath } from 'node:url'
 import { type Config, readConfig } from './config.ts'
 import { migrate, openDatabase } from './database.ts'
+import { addExamples } from './examples.ts'
 import { readForms } from './form-files.ts'
-import { publishForm } from './forms.ts'
 import { buildApp } from './http/app.ts'
+import { connectIdentity } from './identity.ts'
 
 let config: Config
 try {
@@ -18,14 +19,16 @@ const fromHere = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 const database = openDatabase(config.databaseUrl, (error) => app.log.error(error))
 const app = buildApp({
   institution: config.institution,
+  publicUrl: config.publicUrl,
+  identity: connectIdentity({ ...config.identity, publicUrl: config.publicUrl }),
+  creatorsGroup: config.creatorsGroup,
   web: fromHere('../../web/dist'),
   database,
 })
 
 const done = await migrate(database)
 if (done.length > 0) app.log.info({ migrations: done }, 'The database has been updated')
-if (config.isTrial)
-  for (const [slug, form] of readForms(fromHere('../../../examples'))) await publishForm(database, slug, form)
+if (config.isTrial) await addExamples(database, readForms(fromHere('../../../examples')))
 
 // The requests that have already arrived are finished before leaving.
 app.addHook('onClose', () => database.end())

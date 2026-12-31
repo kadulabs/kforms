@@ -5,6 +5,12 @@ export interface Config {
   isTrial: boolean
   /** Address of PostgreSQL, with its user and its password. */
   databaseUrl: string
+  /** What is written in the browser to arrive here, without a slash at the end. */
+  publicUrl: string
+  /** The service that knows who each person is. */
+  identity: { issuer: string; url?: string | undefined; secret: string }
+  /** The group that can create forms. Without it, anybody who signs in. */
+  creatorsGroup?: string | undefined
   host: string
   port: number
 }
@@ -25,6 +31,15 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   if (!/^postgres(ql)?:\/\//.test(databaseUrl))
     problems.push('Falta DATABASE_URL, o no empieza por postgres://: es la dirección de la base de datos.')
 
+  const publicUrl = env.PUBLIC_URL ?? ''
+  if (!URL.canParse(publicUrl) || new URL(publicUrl).origin !== publicUrl)
+    problems.push(
+      'PUBLIC_URL tiene que ser la dirección que se escribe en el navegador, como https://forms.example.org, sin nada detrás.',
+    )
+  const secret = env.IDENTITY_SECRET ?? ''
+  if (!secret)
+    problems.push('Falta IDENTITY_SECRET: es lo que demuestra a Keycloak que quien pregunta es Kadu Forms.')
+
   const port = env.PORT ?? '3000'
   if (!/^\d{1,5}$/.test(port) || Number(port) > 65535)
     problems.push('PORT tiene que ser un número hasta 65535.')
@@ -34,6 +49,13 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     institution,
     isTrial: deployment === 'trial',
     databaseUrl,
+    publicUrl,
+    identity: {
+      issuer: env.IDENTITY_ISSUER ?? `${publicUrl}/auth/realms/kforms`,
+      url: env.IDENTITY_URL,
+      secret,
+    },
+    creatorsGroup: env.FORM_CREATORS_GROUP || undefined,
     host: env.HOST ?? '127.0.0.1',
     port: Number(port),
   }

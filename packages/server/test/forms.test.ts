@@ -6,9 +6,10 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
 import { readForms } from '../src/form-files.ts'
 import { publishForm } from '../src/forms.ts'
-import { buildApp } from '../src/http/app.ts'
+import type { AppOptions } from '../src/http/app.ts'
 import { createLimit } from '../src/limits.ts'
 import { createDatabase } from './database.ts'
+import { startApp } from './start-app.ts'
 
 const examples = readForms(fileURLToPath(new URL('../../../examples', import.meta.url)))
 const survey = examples.get('encuesta-comedor')!
@@ -17,7 +18,7 @@ const answers = { 'how-often': { option: 'never' }, idea: 'Más  fruta \r\n' }
 let created: Awaited<ReturnType<typeof createDatabase>>
 let database: Database
 let log = ''
-let app: ReturnType<typeof buildApp>
+let app: ReturnType<typeof startApp>
 
 beforeAll(async () => {
   created = await createDatabase()
@@ -31,18 +32,12 @@ afterAll(async () => {
   await created.drop()
 })
 beforeEach(async () => {
-  await database.query('truncate forms, form_versions, submissions')
+  await database.query('truncate forms, form_versions, submissions, form_members')
   log = ''
 })
 
-const start = (limits?: Parameters<typeof buildApp>[0]['limits']) =>
-  buildApp({
-    institution: 'Universidad de Ejemplo',
-    web: import.meta.dirname,
-    database,
-    ...(limits && { limits }),
-    log: { write: (line) => void (log += line) },
-  })
+const start = (options: Partial<AppOptions> = {}) =>
+  startApp(database, { log: { write: (line) => void (log += line) }, ...options })
 const send = (change: Partial<Submission> = {}, { slug = 'survey', from = '192.0.2.7', to = app } = {}) =>
   to.inject({
     method: 'POST',
@@ -170,7 +165,7 @@ describe('against abuses', () => {
   let limited: typeof app
   beforeEach(async () => {
     await publishForm(database, 'survey', survey)
-    limited = start({ network: createLimit(2, 60), form: createLimit(3, 60) })
+    limited = start({ limits: { network: createLimit(2, 60), form: createLimit(3, 60) } })
     return () => limited.close()
   })
   const statusFrom = async (from: string) => (await send({}, { from, to: limited })).statusCode

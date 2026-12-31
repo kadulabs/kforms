@@ -5,15 +5,17 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "dev": "DEPLOYMENT=trial INSTITUTION_NAME=\"${INSTITUTION_NAME:-Universidad de Ejemplo}\" DATABASE_URL=postgres://postgres@127.0.0.1:5480/postgres node --watch src/main.ts",
+    "dev": "node --watch test/develop.ts",
     "types": "tsc"
   },
   "dependencies": {
+    "@fastify/cookie": "catalog:",
     "@fastify/static": "catalog:",
     "@fastify/type-provider-typebox": "catalog:",
     "@kforms/api": "workspace:*",
     "@kforms/core": "workspace:*",
     "fastify": "catalog:",
+    "openid-client": "catalog:",
     "pg": "catalog:",
     "typebox": "catalog:"
   },
