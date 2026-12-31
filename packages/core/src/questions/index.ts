@@ -12,6 +12,7 @@ import { yesNo } from './yes-no.ts'
 export const questionTypes = { text, number, date, email, choice, choices, 'yes-no': yesNo }
 
 type Types = typeof questionTypes
+export type QuestionTypeName = keyof Types
 export type Question = { [Name in keyof Types]: Static<Types[Name]['schema']> }[keyof Types]
 export type Answer = {
   [Name in keyof Types]: Extract<ReturnType<Types[Name]['read']>, { answer: unknown }>['answer']

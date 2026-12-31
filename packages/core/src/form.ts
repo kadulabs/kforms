@@ -17,6 +17,12 @@ const formWith = <Question extends TSchema>(Question: Question) =>
       /** One line, to choose it in a list. */
       summary: Type.Optional(Label),
       description: Type.Optional(LongText),
+      /** The part of the university that looks after it. */
+      responsible: Type.Optional(Label),
+      /** Who should answer it. */
+      audience: Type.Optional(Label),
+      /** Where to ask: an address of mail, a telephone… */
+      contact: Type.Optional(Label),
       pages: Type.Array(
         Type.Object(
           {

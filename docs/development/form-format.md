@@ -63,11 +63,14 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `title` | Todos | El título. En un bloque se puede omitir, y en una página se puede dejar en blanco si es la única |
 | `summary` | Formulario | Una línea, para elegirlo en una lista. Se puede omitir |
 | `description` | Todos | Un texto que explica de qué va. Se puede omitir |
+| `responsible` | Formulario | La unidad que lo gestiona. Se puede omitir |
+| `audience` | Formulario | A quién va dirigido. Se puede omitir |
+| `contact` | Formulario | Dónde preguntar: un correo, un teléfono… Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
 | `id` | Páginas, bloques, preguntas y opciones | Su identificador |
 
 **Los identificadores** llevan minúsculas, números y guiones, y los elige quien escribe el formulario. Cada respuesta se guarda con el de su
-pregunta, así que el texto se puede cambiar y el identificador, no. No se repiten en todo el formulario. Los de las opciones, sólo tienen
+pregunta, así que el texto se puede cambiar y el identificador, no. El editor los pone al azar, como `q-x7k2m9pt`. No se repiten en todo el formulario. Los de las opciones, sólo tienen
 que ser distintos dentro de su pregunta.
 
 ## Las preguntas

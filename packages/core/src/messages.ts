@@ -6,6 +6,9 @@ import type { Mistake, MistakeCode } from './questions/type.ts'
 
 // All the text of this package that people read.
 
+/** The address of a form whose title has no letters. */
+export const unnamed = 'formulario'
+
 const amount = (limit: Limit, one: string, several: string) =>
   `${formatNumber(limit)} ${Number(limit) === 1 ? one : several}`
 

@@ -1,5 +1,5 @@
 import { Type } from 'typebox'
-import { type Choice, choiceLine, Option, readChoice, reviewOptions } from './options.ts'
+import { type Choice, choiceLine, newOption, Option, readChoice, reviewOptions } from './options.ts'
 import { defineType, greaterThan, type Problem, questionSchema } from './type.ts'
 
 export const choices = defineType({
@@ -8,6 +8,7 @@ export const choices = defineType({
     minChoices: Type.Optional(Type.Integer({ minimum: 1 })),
     maxChoices: Type.Optional(Type.Integer({ minimum: 1 })),
   }),
+  start: () => ({ options: [newOption(), newOption()] }),
   review(question) {
     const { options, minChoices = 0 } = question
     return [

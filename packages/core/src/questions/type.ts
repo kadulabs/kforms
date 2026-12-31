@@ -58,6 +58,8 @@ export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown
   schema: Schema
   /** If the answer itself is a number or a day, to put several in order and for a spreadsheet. If not, it is its text. */
   kind?: 'number' | 'day'
+  /** What a new question of this type has. Without it, only what all of them have. */
+  start?(): Partial<Static<Schema>>
   /** What does not let anybody answer it well. The paths start in the question. */
   review?(question: Static<Schema>): Mistake[]
   /** The answer as it is kept, or what is wrong. Nothing, if it is blank. It can receive anything. */
