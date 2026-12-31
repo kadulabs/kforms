@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { isRouteErrorResponse, Link, NavLink, Outlet, useRouteError, useRouteLoaderData } from 'react-router'
 import { signInAddress, signOut } from '../api.ts'
 import { messages } from '../messages.ts'
-import { Footer, MessagePage, useInstitution } from '../pages/parts.tsx'
+import { Footer, Identity, MessagePage } from '../pages/parts.tsx'
 import { Problem } from '../pages/problem.tsx'
 
 const text = messages.manage
@@ -23,7 +23,7 @@ export function ManageLayout() {
     <div className="app">
       <header className="app-bar">
         <Link className="identity identity--small" to="/">
-          {useInstitution()}
+          <Identity />
         </Link>
         <nav className="tabs" aria-label={text.navigation}>
           <NavLink to="/manage" end>
@@ -51,14 +51,13 @@ export function ManageLayout() {
 /** Somebody that wanted to sign in and could not. The other problems have the usual page. */
 export function SignInProblem() {
   const error = useRouteError()
-  const institution = useInstitution()
   if (!isRouteErrorResponse(error) || error.status !== 401) return <Problem />
   const { title, detail, retry } = text.signInFailed
   return (
     <div className="layout">
       <header className="layout__side">
         <Link className="identity" to="/">
-          {institution}
+          <Identity />
         </Link>
       </header>
       <div className="layout__main">

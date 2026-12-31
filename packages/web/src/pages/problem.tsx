@@ -1,6 +1,6 @@
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router'
 import { messages } from '../messages.ts'
-import { Footer, MessagePage, useInstitution } from './parts.tsx'
+import { Footer, Identity, MessagePage } from './parts.tsx'
 
 /** It is only seen if the answer takes a while: see `loading` in the styles. */
 export function Loading() {
@@ -35,13 +35,12 @@ export function LoadError() {
 }
 
 export function NotFound() {
-  const institution = useInstitution()
   const { title, detail, goHome } = messages.notFound
   return (
     <div className="layout">
       <header className="layout__side">
         <Link className="identity" to="/">
-          {institution}
+          <Identity />
         </Link>
       </header>
       <div className="layout__main">

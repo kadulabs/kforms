@@ -15,6 +15,8 @@ Uso: ./kforms <comando>
   start [NOMBRE=valor]    Lo arranca, o aplica un cambio en las opciones, que están en .env
   stop                    Lo para, sin borrar nada
   status, logs            Qué está funcionando, y qué dice
+  logo <fichero> [--dark] Pone el logotipo de la universidad. Con --dark, uno hecho para fondo oscuro
+  logo --none             Lo quita
   try-email <dirección>   Envía un correo de prueba, y dice qué falla
   uninstall [--data]      Lo quita. Con --data, también borra las opciones y los datos
 
@@ -107,6 +109,26 @@ ask() {
   printf '%s' "$answer"
 }
 
+# Run one of its programs in the server.
+in_server() {
+  compose ps --services --status running | grep --line-regexp server > /dev/null || fail "Está parado. Ejecuta: ./kforms start"
+  compose exec --no-TTY server node "packages/server/src/install/$1.ts" "${@:2}"
+}
+
+logo() {
+  local argument file=/dev/null options=()
+  [ $# -gt 0 ] || fail "Di qué fichero: ./kforms logo logotipo.svg"
+  for argument in "$@"; do
+    case $argument in
+      --dark | --none) options+=("$argument") ;;
+      -*) fail "No existe la opción $argument. Mira: ./kforms help" ;;
+      *) file=$argument ;;
+    esac
+  done
+  [ -r "$file" ] && [ ! -d "$file" ] || fail "No se puede leer el fichero $file"
+  in_server logo "${options[@]}" < "$file"
+}
+
 install() {
   ! is_installed || fail "Ya está instalado. Para cambiar las opciones, edita .env y ejecuta: ./kforms start"
   # With options, or without a terminal, it never asks: another program is running it.
@@ -149,13 +171,14 @@ command=${1:-help}
 [ $# -eq 0 ] || shift
 case $command in
   install | start | stop | uninstall) needs_docker && lock ;;
-  status | logs | try-email) needs_docker ;;
+  status | logs | logo | try-email) needs_docker ;;
 esac
 case $command in
   install) install "$@" ;;
   start) needs_installation && write_files "$(installed_version)" "$@" && start && apply_options ;;
   stop) needs_installation && compose stop && echo "Parado. Para volver a arrancarlo: ./kforms start" ;;
-  try-email) needs_installation && compose exec --no-TTY server node packages/server/src/install/try-email.ts "$@" ;;
+  try-email) needs_installation && in_server try-email "$@" ;;
+  logo) needs_installation && logo "$@" ;;
   status) needs_installation && echo "Versión $(installed_version)" && compose ps "$@" ;;
   logs) needs_installation && compose logs "$@" ;;
   uninstall) needs_installation && uninstall "$@" ;;
