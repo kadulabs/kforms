@@ -1,0 +1,52 @@
+import { compareForms, type Form, type Question, type QuestionComparison } from '@kforms/core'
+import { messages } from '../messages.ts'
+
+const text = messages.publish.changes
+
+export interface Change {
+  kind: string
+  /** What it is about: usually, a question. */
+  name: string
+  detail: string
+}
+
+/** What will be different when `after` takes the place of `before`, for who writes it. */
+export function changesOf(before: Form, after: Form, submissions: number): Change[] {
+  const { added, removed, changed, different } = compareForms(before, after)
+  const hasSome = submissions > 0
+  return [
+    ...added.map((question) => ({
+      kind: text.added,
+      name: nameOf(question),
+      detail: hasSome ? text.addedDetail : '',
+    })),
+    ...changed.map((comparison) => ({
+      kind: text.changed,
+      name: nameOf(comparison.after),
+      detail: `${detailsOf(comparison).join('; ')}.`,
+    })),
+    ...removed.map((question) => ({
+      kind: text.removed,
+      name: `${nameOf(question)}${hasSome ? '.' : ''}`,
+      detail: hasSome ? text.removedDetail : '',
+    })),
+    ...different.map((what) => ({ kind: text.changed, name: text.outside[what], detail: '' })),
+  ]
+}
+
+const nameOf = ({ label }: Question) => `«${label}»`
+
+function detailsOf({ before, after, addedOptions, removedOptions, different }: QuestionComparison) {
+  const options = [
+    { list: addedOptions, say: text.options.added },
+    { list: removedOptions, say: text.options.removed },
+  ]
+  return [
+    ...(different.includes('label') ? [text.label(before.label)] : []),
+    ...options.flatMap(({ list, say }) => (list.length > 0 ? [say(list.length, list[0]!.label)] : [])),
+    ...(different.includes('options') ? [text.options.other] : []),
+    ...(different.includes('required') ? [after.required ? text.required : text.notRequired] : []),
+    ...(different.includes('help') ? [text.help] : []),
+    ...(different.includes('rest') ? [text.rest] : []),
+  ]
+}

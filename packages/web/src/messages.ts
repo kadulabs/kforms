@@ -14,8 +14,8 @@ export const messages = {
     manage: '¿Creas o gestionas formularios?',
     goToManage: 'Entra en Mis formularios',
     empty: {
-      title: 'Todavía no hay formularios publicados',
-      detail: 'Cuando se publique el primero, aparecerá en esta página.',
+      title: 'Aquí todavía no hay formularios',
+      detail: 'Si te han dado la dirección de uno, ábrela tal como te la han dado.',
     },
   },
   notFound: {
@@ -73,6 +73,11 @@ export const messages = {
         title: 'Hay demasiados envíos a la vez',
         detail: 'Lo que has escrito sigue aquí. Espera unos minutos y vuelve a pulsar «Enviar».',
       },
+      closed: {
+        title: 'Este formulario ya no recibe respuestas',
+        detail:
+          'Se ha cerrado antes de que enviaras la tuya, y no se ha enviado. Lo que has escrito sigue en este navegador, por si se vuelve a abrir.',
+      },
       refused: {
         title: 'No se ha aceptado la respuesta',
         detail:
@@ -87,6 +92,8 @@ export const messages = {
     note: 'Guarda este número o imprime esta página. Te hará falta si preguntas por tu respuesta.',
     print: 'Imprimir',
     goHome: 'Ir al inicio',
+    /** Only when it was a trial. */
+    again: 'Volver a empezar',
   },
   manage: {
     navigation: 'Principal',
@@ -127,9 +134,10 @@ export const messages = {
     },
   },
   managedForm: {
-    states: { draft: 'Borrador', open: 'Recibe respuestas' },
+    states: { draft: 'Borrador', open: 'Recibe respuestas', closed: 'Cerrado' },
     navigation: 'Este formulario',
     edit: 'Editar',
+    preview: 'Vista previa',
     submissions: 'Respuestas',
     members: 'Personas',
     open: 'Abrir el formulario',
@@ -217,6 +225,112 @@ export const messages = {
     undo: 'Deshacer',
     failed: 'No se ha podido guardar el cambio. Comprueba tu conexión y vuelve a intentarlo.',
   },
+  /** A form that does not receive submissions, for who arrives late. */
+  closed: {
+    title: 'Ya no recibe respuestas',
+    detail: 'Si crees que todavía deberías poder responder, pregunta a quien te dio la dirección.',
+    askContact: 'Si crees que todavía deberías poder responder, escribe al contacto del formulario.',
+  },
+  preview: {
+    title: 'Vista previa',
+    seeAs: 'Verlo como en',
+    computer: 'Ordenador',
+    phone: 'Móvil',
+    note: 'Es una prueba: nada de lo que escribas se envía ni se guarda.',
+    frame: (form: string) => `${form}, vista previa`,
+  },
+  publish: {
+    publish: 'Publicar',
+    publishing: 'Publicando…',
+    publishVersion: (version: number) => `Publicar la versión ${version}`,
+    firstTime: (address: string) =>
+      `Quien tenga la dirección, ${address}, podrá responder. Después lo podrás seguir cambiando: hasta que no vuelvas a publicar, nadie lo verá.`,
+    replaces: (version: number, when: string) =>
+      `Sustituye a la versión ${version}, publicada ${when}. La dirección es la misma.`,
+    toCorrect: (total: number) =>
+      total === 1
+        ? 'Hay una cosa que corregir antes de publicar'
+        : `Hay ${total} cosas que corregir antes de publicar`,
+    toCorrectDetail: 'Pulsa cada una para ir a su sitio.',
+    meanwhile: (version: number) => `Mientras, sigue publicada la versión ${version}.`,
+    changedElsewhere:
+      'No se ha publicado: lo has cambiado en otra ventana. Aquí tienes cómo está ahora. Míralo y vuelve a pulsar.',
+    failed: 'No se ha podido publicar. Comprueba tu conexión y vuelve a intentarlo.',
+    notChanged: 'No se ha podido cambiar. Comprueba tu conexión y vuelve a intentarlo.',
+    done: {
+      title: (version: number) => `Publicada la versión ${version}`,
+      open: 'Ya se puede responder. Comparte la dirección con quien tenga que hacerlo.',
+      closed: 'El formulario está cerrado. Para que se pueda responder, vuelve a recibir respuestas.',
+    },
+    nothingNew: {
+      title: (version: number) => `La versión ${version} está publicada`,
+      detail: (when: string) => `Se publicó ${when}. No hay cambios nuevos que publicar.`,
+    },
+    mistakes: {
+      wholeForm: 'Todo el formulario',
+      page: (title: string) => `Página «${title}»`,
+      pageNumber: (number: number) => `Página ${number}`,
+      inPage: (page: string, question: string) => `${page}, «${question}»`,
+      ofForm: { title: 'No tiene título', empty: 'No tiene ninguna pregunta' },
+      ofPage: { title: 'Le falta el título', empty: 'No tiene ninguna pregunta' },
+      ofQuestion: {
+        'no-text': 'Le falta el texto',
+        'no-options': 'No tiene opciones',
+        'greater-than': 'El mínimo es mayor que el máximo',
+        'more-than-options': 'Pide marcar más opciones de las que tiene',
+        dates: 'La primera fecha es posterior a la última',
+        option: 'Una de sus opciones no tiene texto',
+        repeated: (option: string) => `La opción «${option}» está repetida`,
+      },
+    },
+    changes: {
+      title: 'Qué cambia',
+      added: 'Nueva',
+      addedDetail: 'saldrá sin responder en las respuestas que ya tienes.',
+      changed: 'Cambia',
+      removed: 'Se quita',
+      removedDetail: 'Lo que ya te respondieron se conserva.',
+      label: (before: string) => `antes decía «${before}»`,
+      required: 'ahora es obligatoria',
+      notRequired: 'ya no es obligatoria',
+      help: 'cambia su ayuda',
+      rest: 'cambia lo que se puede responder',
+      options: {
+        added: (total: number, first: string) =>
+          total === 1 ? `tiene una opción más, «${first}»` : `tiene ${total} opciones más`,
+        removed: (total: number, first: string) =>
+          total === 1 ? `ya no tiene la opción «${first}»` : `tiene ${total} opciones menos`,
+        other: 'cambian sus opciones',
+      },
+      outside: {
+        card: 'Los datos del formulario',
+        parts: 'Los títulos o los textos de sus páginas y bloques',
+        order: 'El orden de las preguntas',
+      },
+      kept: (submissions: number) =>
+        submissions === 1
+          ? 'La respuesta que ya ha llegado se queda como está.'
+          : `Las ${submissions.toLocaleString('es-ES')} respuestas que ya han llegado se quedan como están. Nadie tiene que volver a responder.`,
+    },
+    receiving: {
+      title: 'Recibir respuestas',
+      open: 'Quien tenga la dirección puede responder.',
+      closed: 'Quien entre verá que ya no se puede responder.',
+      close: 'Dejar de recibir respuestas',
+      openAgain: 'Volver a recibir respuestas',
+    },
+    home: {
+      title: 'Página de inicio',
+      show: 'Que salga en la página de inicio',
+      detail: 'Cualquiera que entre verá su título y su resumen, mientras reciba respuestas.',
+    },
+    file: {
+      title: 'La definición, en un fichero',
+      detail:
+        'Las páginas y las preguntas, sin respuestas. Sirve para guardarla o para crear otro formulario.',
+      download: 'Descargar la definición',
+    },
+  },
   newForm: {
     title: 'Crear formulario',
     name: 'Título',
@@ -226,6 +340,25 @@ export const messages = {
     creating: 'Creando…',
     cancel: 'Cancelar',
     failed: 'No se ha podido crear. Comprueba tu conexión y vuelve a intentarlo.',
+    start: 'Punto de partida',
+    starts: {
+      blank: { name: 'En blanco', detail: 'Una página, sin preguntas' },
+      copy: { name: 'Una copia de otro formulario tuyo', detail: 'Con sus páginas y sus preguntas' },
+      file: { name: 'Un fichero', detail: 'Con la definición de un formulario' },
+    },
+    copy: {
+      which: 'Qué formulario',
+      help: 'Se copian las páginas y las preguntas, no las respuestas.',
+    },
+    file: {
+      which: 'Qué fichero',
+      help: 'El que se descarga en «Publicar», de este Kadu Forms o de otro.',
+      missing: 'Elige un fichero.',
+      notJson: 'Ese fichero no es la definición de un formulario, o le falta un trozo.',
+      other: 'Ese fichero no es la definición de un formulario.',
+      wrong: 'Esa definición tiene algo mal escrito.',
+      more: (total: number) => (total === 1 ? 'Y una cosa más.' : `Y ${total} cosas más.`),
+    },
     notAllowed: {
       title: 'No puedes crear formularios',
       detail:

@@ -1,0 +1,10 @@
+/** The identifiers in the page of what can have the focus. */
+export const ids = {
+  outline: (part: string) => `outline-${part}`,
+  pick: (part: string) => `pick-${part}`,
+  form: 'edited-form',
+  properties: 'properties',
+  /** The one that is written first. */
+  firstProperty: 'property-first',
+  option: (option: string) => `edited-option-${option}`,
+}

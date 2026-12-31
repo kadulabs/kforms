@@ -11,18 +11,10 @@ import {
   getSubmission,
   getSubmissions,
 } from './api.ts'
-import { EditPage } from './edit/edit-page.tsx'
 import { moveDraft } from './fill/draft.ts'
-import { FormPage } from './fill/form-page.tsx'
-import { SentPage } from './fill/sent-page.tsx'
-import { FormLayout } from './manage/form-layout.tsx'
-import { ManageLayout, SignInProblem } from './manage/layout.tsx'
-import { Members } from './manage/members.tsx'
-import { MyForms } from './manage/my-forms.tsx'
-import { NewForm } from './manage/new-form.tsx'
-import { ManageProblem, SubmissionNotFound } from './manage/problem.tsx'
-import { SubmissionPage } from './manage/submission-page.tsx'
-import { Submissions } from './manage/submissions.tsx'
+import { FormPage, TrialPage } from './fill/form-page.tsx'
+import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
+import type * as ManagePages from './manage/pages.ts'
 import { Home } from './pages/home.tsx'
 import { Loading, LoadError, NotFound, Problem } from './pages/problem.tsx'
 
@@ -38,6 +30,8 @@ async function openManagedForm(slug: string, request: Request) {
   if (form.slug !== slug) throw replace(`/manage/${form.slug}`)
   return form
 }
+
+const page = (name: keyof typeof ManagePages) => async () => (await import('./manage/pages.ts'))[name]
 
 export const routes: RouteObject[] = [
   {
@@ -62,47 +56,61 @@ export const routes: RouteObject[] = [
             id: 'session',
             path: 'manage',
             loader: ({ request }) => getSession(request),
-            Component: ManageLayout,
-            ErrorBoundary: SignInProblem,
+            lazy: { Component: page('ManageLayout'), ErrorBoundary: page('SignInProblem') },
             children: [
-              { index: true, loader: ({ request }) => getManagedForms(request), Component: MyForms },
-              { path: 'new', Component: NewForm },
+              {
+                index: true,
+                loader: ({ request }) => getManagedForms(request),
+                lazy: { Component: page('MyForms') },
+              },
+              {
+                path: 'new',
+                loader: ({ request }) => getManagedForms(request),
+                lazy: { Component: page('NewForm') },
+              },
               {
                 id: 'managed-form',
                 path: ':slug',
                 loader: ({ params, request }) => openManagedForm(params.slug!, request),
-                // Neither to search nor to go from an answer to another changes the form.
-                shouldRevalidate: ({ currentParams, nextParams }) => currentParams.slug !== nextParams.slug,
-                ErrorBoundary: ManageProblem,
+                // To search does not change the form, and what is done in another of its pages can.
+                shouldRevalidate: ({ currentUrl, nextUrl }) =>
+                  currentUrl.pathname !== nextUrl.pathname || currentUrl.search === nextUrl.search,
+                lazy: { ErrorBoundary: page('ManageProblem') },
                 children: [
                   {
                     path: 'edit',
                     loader: ({ params, request }) => getDraft(params.slug!, request),
-                    Component: EditPage,
+                    lazy: { Component: page('EditPage') },
                   },
                   {
-                    Component: FormLayout,
+                    lazy: { Component: page('FormLayout') },
                     children: [
                       {
-                        ErrorBoundary: ManageProblem,
+                        lazy: { ErrorBoundary: page('ManageProblem') },
                         children: [
                           {
                             index: true,
                             loader: ({ params, request }) => getSubmissions(params.slug!, request),
-                            Component: Submissions,
+                            lazy: { Component: page('Submissions') },
                           },
                           {
                             path: 'submissions/:number',
                             loader: ({ params, request }) =>
                               getSubmission(params.slug!, params.number!, request),
-                            Component: SubmissionPage,
+                            lazy: { Component: page('SubmissionPage') },
+                          },
+                          { path: 'preview', lazy: { Component: page('PreviewPage') } },
+                          {
+                            path: 'publish',
+                            loader: ({ params, request }) => getDraft(params.slug!, request),
+                            lazy: { Component: page('PublishPage') },
                           },
                           {
                             path: 'members',
                             loader: ({ params, request }) => getMembers(params.slug!, request),
-                            Component: Members,
+                            lazy: { Component: page('Members') },
                           },
-                          { path: '*', Component: SubmissionNotFound },
+                          { path: '*', lazy: { Component: page('SubmissionNotFound') } },
                         ],
                       },
                     ],
@@ -110,6 +118,18 @@ export const routes: RouteObject[] = [
                 ],
               },
             ],
+          },
+          // It goes inside its preview, without what is around the other ones.
+          {
+            path: 'manage/:slug/preview/form',
+            loader: ({ params, request }) => getDraft(params.slug!, request),
+            shouldRevalidate: () => false,
+            Component: TrialPage,
+          },
+          {
+            path: 'manage/:slug/preview/form/sent',
+            loader: ({ params, request }) => getDraft(params.slug!, request),
+            Component: TrialSentPage,
           },
           {
             path: ':slug',

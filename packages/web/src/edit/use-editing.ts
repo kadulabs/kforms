@@ -21,29 +21,26 @@ import {
 import { useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { messages } from '../messages.ts'
 import { edit, startEditing } from './history.ts'
+import { ids } from './ids.ts'
 import { nameOf } from './names.ts'
 
 const text = messages.edit
 
-/** The identifiers in the page of what can have the focus. */
-export const ids = {
-  outline: (part: string) => `outline-${part}`,
-  pick: (part: string) => `pick-${part}`,
-  form: 'edited-form',
-  properties: 'properties',
-  /** The one that is written first. */
-  firstProperty: 'property-first',
+/** Where somebody comes to: a part of the form, and the identifier in the page of one of its fields. */
+export interface Destination {
+  part?: string
+  field?: string
 }
 
 /** The form that is being changed, and everything that can be done with it. */
-export function useEditing(start: Form) {
-  const [state, dispatch] = useReducer(edit, start, startEditing)
+export function useEditing(start: Form, to: Destination = {}) {
+  const [state, dispatch] = useReducer(edit, start, (form) => startEditing(form, to.part))
   const { form, selected } = state
   const [notice, setNotice] = useState({ text: '', number: 0 })
   const say = (next: string) => setNotice(({ number }) => ({ text: next, number: number + 1 }))
 
   /** What had the focus may not be there any more. */
-  const focusNext = useRef<string>(undefined)
+  const focusNext = useRef(to.field)
   useLayoutEffect(() => {
     if (focusNext.current === undefined) return
     document.getElementById(focusNext.current)?.focus()

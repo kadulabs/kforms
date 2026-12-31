@@ -1,0 +1,12 @@
+// What only who manages forms needs. It goes in a file of its own, that who answers does not download.
+export { EditPage } from '../edit/edit-page.tsx'
+export { PreviewPage } from '../publish/preview-page.tsx'
+export { PublishPage } from '../publish/publish-page.tsx'
+export { FormLayout } from './form-layout.tsx'
+export { ManageLayout, SignInProblem } from './layout.tsx'
+export { Members } from './members.tsx'
+export { MyForms } from './my-forms.tsx'
+export { NewForm } from './new-form.tsx'
+export { ManageProblem, SubmissionNotFound } from './problem.tsx'
+export { SubmissionPage } from './submission-page.tsx'
+export { Submissions } from './submissions.tsx'

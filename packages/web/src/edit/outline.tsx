@@ -3,9 +3,9 @@ import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { useEditor } from './context.ts'
 import { pageOf } from './history.ts'
+import { ids } from './ids.ts'
 import { ItemBar } from './item-bar.tsx'
 import { nameOf, nameOfPage, untitled } from './names.ts'
-import { ids } from './use-editing.ts'
 
 const text = messages.edit
 

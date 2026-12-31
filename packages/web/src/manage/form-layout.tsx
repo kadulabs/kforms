@@ -10,13 +10,24 @@ const text = messages.managedForm
 /** The form that is being managed. */
 export const useManagedForm = () => useRouteLoaderData('managed-form') as ManagedForm
 
+/** The pages of a form, by the end of their address. The one of its submissions has none. */
+type FormPage = 'edit' | 'preview' | 'submissions' | 'members' | 'publish'
+const pageAt = (address: string) =>
+  (/^\/manage\/[^/]+\/(edit|preview|members|publish)/.exec(address)?.[1] ?? 'submissions') as FormPage
+
 /** What is around the pages of a form. The editor has its own bar. */
 export function FormLayout() {
   const { slug, title, state } = useManagedForm()
+  const page = pageAt(useLocation().pathname)
   return (
     <>
       <FormBar title={title}>
-        {state === 'open' && (
+        {page === 'preview' && (
+          <div className="form-bar__end">
+            <PublishLink />
+          </div>
+        )}
+        {state === 'open' && (page === 'submissions' || page === 'members') && (
           <a className="form-bar__open" href={`/${slug}`} target="_blank" rel="noreferrer">
             <span>
               {text.open} <span className="visually-hidden">{text.newTab}</span>
@@ -30,6 +41,13 @@ export function FormLayout() {
   )
 }
 
+/** From where it is written and tried. */
+export const PublishLink = () => (
+  <Link className="button button--primary" to={`/manage/${useManagedForm().slug}/publish`}>
+    {messages.publish.publish}
+  </Link>
+)
+
 interface FormBarProps {
   title: string
   /** What goes at the end. */
@@ -39,12 +57,17 @@ interface FormBarProps {
 /** Which form it is, and the way to each of its pages. Only its owner changes it and shares it. */
 export function FormBar({ title, children }: FormBarProps) {
   const { slug, state, isOwn } = useManagedForm()
-  const page = /^\/manage\/[^/]+\/(edit|members)/.exec(useLocation().pathname)?.[1] ?? 'submissions'
+  const page = pageAt(useLocation().pathname)
   const tabs = [
-    ...(isOwn ? [{ name: 'edit', to: `/manage/${slug}/edit` }] : []),
+    ...(isOwn
+      ? [
+          { name: 'edit', to: `/manage/${slug}/edit` },
+          { name: 'preview', to: `/manage/${slug}/preview` },
+        ]
+      : []),
     { name: 'submissions', to: `/manage/${slug}` },
     ...(isOwn ? [{ name: 'members', to: `/manage/${slug}/members` }] : []),
-  ] as { name: 'edit' | 'submissions' | 'members'; to: string }[]
+  ] as { name: Exclude<FormPage, 'publish'>; to: string }[]
   return (
     <section className="form-bar" aria-labelledby="form-title">
       <div className="form-bar__form">

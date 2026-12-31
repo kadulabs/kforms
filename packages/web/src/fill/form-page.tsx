@@ -1,13 +1,14 @@
-import type { PublishedForm } from '@kforms/api'
+import type { ClosedForm, Draft, PublishedForm } from '@kforms/api'
 import { type Form, type Page, questionsOf } from '@kforms/core'
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useLoaderData, useNavigate, useSearchParams } from 'react-router'
-import { sendSubmission } from '../api.ts'
+import { Link, Navigate, useLoaderData, useNavigate, useParams, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
-import { Footer, Icon, useInstitution } from '../pages/parts.tsx'
+import { Icon } from '../pages/parts.tsx'
 import { atTime } from '../when.ts'
-import { clearDraft, readDraft, saveDraft } from './draft.ts'
+import { ClosedPage } from './closed-page.tsx'
+import { asTrial, type Filling, forReal } from './filling.ts'
 import { FormCard } from './form-card.tsx'
+import { FormFrame } from './form-frame.tsx'
 import { PageStep } from './page-step.tsx'
 import { ReviewStep } from './review-step.tsx'
 import type { Sending, SendProblem } from './send-button.tsx'
@@ -21,14 +22,27 @@ export const titleOf = (page: Page) => page.title.trim() || text.questions
 
 /** A form, from the first page to the review. */
 export function FormPage() {
-  const published = useLoaderData<PublishedForm>()
-  return <Fill key={published.slug} {...published} />
+  const found = useLoaderData<PublishedForm | ClosedForm>()
+  if ('isClosed' in found) return <ClosedPage form={found} />
+  const { slug, version, form } = found
+  return <Fill key={slug} form={form} version={version} filling={forReal(slug)} />
 }
 
-function Fill({ slug, version, form }: PublishedForm) {
+/** The same, with what its owner is writing. It goes inside another page. */
+export function TrialPage() {
+  const { form } = useLoaderData<Draft>()
+  return <Fill form={form} version={1} filling={asTrial(useParams().slug!)} />
+}
+
+interface FillProps {
+  form: Form
+  version: number
+  filling: Filling
+}
+
+function Fill({ form, version, filling }: FillProps) {
   const navigate = useNavigate()
-  const institution = useInstitution()
-  const [draft, setDraft] = useState(() => readDraft(slug))
+  const [draft, setDraft] = useState(filling.read)
   // It changes when all is erased, to start with new fields.
   const [round, setRound] = useState(0)
   const [params] = useSearchParams()
@@ -46,19 +60,19 @@ function Fill({ slug, version, form }: PublishedForm) {
 
   // What is being sent does not change in the meantime.
   const write = (next: Written) => {
-    if (!sending.isSending) setDraft(saveDraft(slug, next))
+    if (!sending.isSending) setDraft(filling.save(next))
   }
   const send = async () => {
     if (sending.isSending) return
     setSending({ isSending: true })
     // It is saved before: if the answer does not arrive, and the page is closed, the next time it is the same one.
     const key = draft.key ?? crypto.randomUUID()
-    setDraft(saveDraft(slug, written, key))
+    setDraft(filling.save(written, key))
     try {
-      const receipt = await sendSubmission(slug, { version, key, answers: toValues(form, written) })
+      const receipt = await filling.send({ version, key, answers: toValues(form, written) })
       if (typeof receipt === 'object') {
-        clearDraft(slug)
-        await navigate(`/${slug}/sent`, { replace: true, state: { receipt } })
+        filling.clear()
+        await navigate(`${filling.address}/sent`, { replace: true, state: { receipt } })
       } else setSending({ isSending: false, problem: problemOf(receipt) })
     } catch {
       setSending({ isSending: false, problem: 'failed' })
@@ -66,7 +80,7 @@ function Fill({ slug, version, form }: PublishedForm) {
   }
   const erase = () => {
     if (!confirm(text.confirmErase)) return
-    clearDraft(slug)
+    filling.clear()
     setDraft({ written: {} })
     setRound(round + 1)
   }
@@ -76,65 +90,62 @@ function Fill({ slug, version, form }: PublishedForm) {
 
   const isBlank = Object.keys(written).length === 0
   return (
-    <div className="layout" lang={form.language}>
-      <title>{[...(hasTitle ? [title] : []), form.title, institution].join(' · ')}</title>
-      <header className="layout__side layout__side--form">
-        <Link className="identity identity--small" to="/">
-          {institution}
-        </Link>
-        <div className={`form-intro${step > 1 ? ' form-intro--later' : ''}`}>
-          <h1>{form.title}</h1>
-          {form.description && <p className="form-intro__about">{form.description}</p>}
-          <FormCard form={form} />
-        </div>
-        <div className="progress">
-          {hasReview(form) ? (
-            <Steps form={form} step={step} furthest={furthest} />
-          ) : (
-            <p className="facts">{text.total(questionsOf(form.pages).length)}</p>
-          )}
-          {!isBlank && <Saved at={savedAt} />}
-        </div>
-      </header>
-      <div className="layout__main">
-        <main className="page page--form">
-          <div className="page__head">
-            <h2 ref={heading} tabIndex={-1} className={hasTitle ? undefined : 'visually-hidden'}>
-              {title}
-            </h2>
-            <p className="page__note">
-              {isReview ? (
-                messages.review.note
-              ) : (
-                <>
-                  {text.requiredNoteStart} <span className="question__required">*</span> {text.requiredNote}
-                </>
-              )}
-            </p>
+    <FormFrame
+      form={form}
+      part={hasTitle ? title : undefined}
+      isTrial={filling.isTrial}
+      side={
+        <>
+          <div className={`form-intro${step > 1 ? ' form-intro--later' : ''}`}>
+            <h1>{form.title}</h1>
+            {form.description && <p className="form-intro__about">{form.description}</p>}
+            <FormCard form={form} />
           </div>
-          {page ? (
-            <PageStep
-              key={`${round}-${step}`}
-              form={form}
-              page={page}
-              step={step}
-              written={written}
-              onWrite={write}
-              sending={sending}
-              onSend={send}
-            />
+          <div className="progress">
+            {hasReview(form) ? (
+              <Steps form={form} step={step} furthest={furthest} />
+            ) : (
+              <p className="facts">{text.total(questionsOf(form.pages).length)}</p>
+            )}
+            {!isBlank && !filling.isTrial && <Saved at={savedAt} />}
+          </div>
+        </>
+      }
+    >
+      <div className="page__head">
+        <h2 ref={heading} tabIndex={-1} className={hasTitle ? undefined : 'visually-hidden'}>
+          {title}
+        </h2>
+        <p className="page__note">
+          {isReview ? (
+            messages.review.note
           ) : (
-            <ReviewStep form={form} written={written} sending={sending} onSend={send} />
+            <>
+              {text.requiredNoteStart} <span className="question__required">*</span> {text.requiredNote}
+            </>
           )}
-          {!isBlank && (
-            <button type="button" className="link-button erase" onClick={erase}>
-              {text.erase}
-            </button>
-          )}
-        </main>
-        <Footer />
+        </p>
       </div>
-    </div>
+      {page ? (
+        <PageStep
+          key={`${round}-${step}`}
+          form={form}
+          page={page}
+          step={step}
+          written={written}
+          onWrite={write}
+          sending={sending}
+          onSend={send}
+        />
+      ) : (
+        <ReviewStep form={form} written={written} sending={sending} onSend={send} />
+      )}
+      {!isBlank && (
+        <button type="button" className="link-button erase" onClick={erase}>
+          {text.erase}
+        </button>
+      )}
+    </FormFrame>
   )
 }
 
@@ -202,5 +213,6 @@ function useFocusOnChange(step: number) {
 /** From the status that the server has answered. */
 function problemOf(status: number): SendProblem {
   if (status === 429) return 'too-many'
+  if (status === 410) return 'closed'
   return status < 500 ? 'refused' : 'failed'
 }

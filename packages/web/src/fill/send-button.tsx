@@ -1,7 +1,7 @@
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 
-export type SendProblem = 'failed' | 'too-many' | 'refused'
+export type SendProblem = 'failed' | 'too-many' | 'closed' | 'refused'
 
 export interface Sending {
   isSending: boolean

@@ -5,9 +5,9 @@ import { Icon } from '../pages/parts.tsx'
 import { AddMenu, QuestionTypes } from './add-menu.tsx'
 import { useEditor } from './context.ts'
 import { pageOf } from './history.ts'
+import { ids } from './ids.ts'
 import { ItemBar } from './item-bar.tsx'
 import { nameOf, nameOfPage, untitled } from './names.ts'
-import { ids } from './use-editing.ts'
 
 const text = messages.edit
 
