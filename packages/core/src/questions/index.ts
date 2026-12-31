@@ -3,6 +3,7 @@ import { choice } from './choice.ts'
 import { choices } from './choices.ts'
 import { date } from './date.ts'
 import { email } from './email.ts'
+import { file } from './file.ts'
 import { matrix } from './matrix.ts'
 import { number } from './number.ts'
 import { ranking } from './ranking.ts'
@@ -17,6 +18,7 @@ export const questionTypes = {
   number,
   date,
   email,
+  file,
   choice,
   choices,
   'yes-no': yesNo,

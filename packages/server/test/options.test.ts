@@ -21,6 +21,8 @@ test('a trial needs nothing more, and only listens on the machine itself', () =>
     LISTEN: '127.0.0.1:8080',
     TIME_ZONE: 'Europe/Madrid',
     FORM_CREATORS_GROUP: 'form-creators',
+    ANTIVIRUS: 'no',
+    LARGEST_FILE: '50',
     EMAIL_SERVER: 'mail:1025',
     EMAIL_FROM: 'formularios@example.org',
     EMAIL_USER: '',
@@ -33,6 +35,7 @@ test('a trial needs nothing more, and only listens on the machine itself', () =>
     INSTALLED_AS: 'trial',
     COMPOSE_PROJECT_NAME: 'kforms-trial',
     COMPOSE_PROFILES: 'http,trial',
+    ANTIVIRUS_SERVER: '',
     PUBLIC_HOST: 'localhost',
     PUBLIC_SCHEME: 'http',
   })
@@ -54,12 +57,20 @@ test('production obtains its certificate, or stays behind another proxy', () => 
   expect(parseEnv(updateOptions('', production))).toMatchObject({
     HTTPS: 'automatic',
     COMPOSE_PROJECT_NAME: 'kforms',
-    COMPOSE_PROFILES: 'https',
+    COMPOSE_PROFILES: 'https,antivirus',
+    ANTIVIRUS_SERVER: 'antivirus:3310',
     PUBLIC_HOST: 'forms.example.org',
   })
   expect(parseEnv(updateOptions('', { ...production, HTTPS: 'external' }))).toMatchObject({
-    COMPOSE_PROFILES: 'http',
+    COMPOSE_PROFILES: 'http,antivirus',
     LISTEN: '127.0.0.1:8080',
+  })
+})
+
+test('production has an antivirus, that can be taken away', () => {
+  expect(parseEnv(updateOptions('', { ...production, ANTIVIRUS: 'no' }))).toMatchObject({
+    COMPOSE_PROFILES: 'https',
+    ANTIVIRUS_SERVER: '',
   })
 })
 
@@ -89,6 +100,10 @@ test.each([
   ['LISTEN', '127.0.0.1:0'],
   ['LISTEN', '300.0.0.1:8080'],
   ['TIME_ZONE', 'Madrid'],
+  ['ANTIVIRUS', 'sí'],
+  ['LARGEST_FILE', '0'],
+  ['LARGEST_FILE', '200'],
+  ['LARGEST_FILE', '10 MB'],
   ['TIME_ZONE', '+01:00'],
   ['EMAIL_SERVER', 'smtp.example.org'],
   ['EMAIL_SERVER', 'smtp://smtp.example.org:587'],

@@ -2,6 +2,7 @@ import { randomInt } from 'node:crypto'
 import { checkAnswers } from '@kforms/core'
 import { isAllowed, mayAnswer } from './allowlist.ts'
 import type { Database } from './database.ts'
+import { idsIn, withFiles } from './files.ts'
 import { findForm, type FormVersion, state } from './forms.ts'
 import { verifiedEmail } from './people.ts'
 
@@ -50,6 +51,7 @@ type Refusal =
   | 'already_answered'
   | 'conditions_changed'
   | 'not_started'
+  | 'files_gone'
 type Result = { receipt: Receipt; isNew: boolean } | { refused: Refusal }
 
 /** Whether somebody cannot answer a form again, because it only takes one submission from each person. */
@@ -105,7 +107,12 @@ export async function submit(
   const { needsAccount, isAnonymous } = found
   const isOpen = found.state === 'open'
   if (needsAccount && !personId && isOpen) return { refused: 'not_signed_in' }
-  const { answers, problems } = checkAnswers(found.form, sent.answers)
+  const attached = await withFiles(database, found.form, sent.answers, {
+    formId: found.formId,
+    key: sent.key,
+  })
+  if (!attached.areAll) return { refused: 'files_gone' }
+  const { answers, problems } = checkAnswers(found.form, attached.answers)
   if (problems.length > 0) return { refused: 'invalid_answers' }
 
   const keptPerson = needsAccount && !isAnonymous ? personId : undefined
@@ -134,9 +141,20 @@ export async function submit(
       update notices set pending = pending + 1 from created where notices.form_id = created.form_id
     ), copied as (
       insert into copies (submission_id) select id from created where $10
+    ), attached as (
+      update files set submission_id = created.id from created where files.id = any($11) and submission_id is null
     )
     select number, submitted_at as "submittedAt" from created`,
-    [...values, newNumber(), needsAccount, isAnonymous, personId, keptPerson, Boolean(copyTo)],
+    [
+      ...values,
+      newNumber(),
+      needsAccount,
+      isAnonymous,
+      personId,
+      keptPerson,
+      Boolean(copyTo),
+      idsIn(found.form, answers),
+    ],
   )
   if (created.rows[0]) return { receipt: receipt(created.rows[0]), isNew: true }
 

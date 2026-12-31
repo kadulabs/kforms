@@ -94,7 +94,16 @@ installed_version() {
   sed -n "s|^ *image: $image:||p" "$directory/compose.yaml"
 }
 
+# Compose does not touch what an option has just taken away, such as the antivirus: it would go on working.
+remove_unused() {
+  local unused
+  mapfile -t unused < <(compose ps --all --services \
+    | grep --invert-match --line-regexp --fixed-strings --regexp="$(compose config --services)")
+  [ ${#unused[@]} -eq 0 ] || compose --profile '*' rm --stop --force "${unused[@]}"
+}
+
 start() {
+  remove_unused
   # Docker does not wait for one that is failing, and it takes some seconds to notice that one fails because of another.
   # So, if something is not working, all from the beginning.
   if compose ps --all --format '{{.State}} {{.Health}}' | grep --invert-match '^running healthy$' > /dev/null; then
@@ -313,7 +322,7 @@ esac
 case $command in
   install) install "$@" ;;
   start) needs_installation && write_files "$(installed_version)" "$@" && start && apply_options ;;
-  stop) needs_installation && compose stop && echo "Parado. Para volver a arrancarlo: ./kforms start" ;;
+  stop) needs_installation && compose --profile '*' stop && echo "Parado. Para volver a arrancarlo: ./kforms start" ;;
   try-email) needs_installation && in_server try-email "$@" ;;
   backup) needs_installation && backup "$@" ;;
   restore) restore "$@" ;;

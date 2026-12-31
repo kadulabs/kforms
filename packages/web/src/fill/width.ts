@@ -40,6 +40,7 @@ function widthOf(question: Question, size: OptionSize | undefined): Width {
     case 'rating':
     case 'nps':
     case 'ranking':
+    case 'file':
       return 'half'
     case 'number':
     case 'date':

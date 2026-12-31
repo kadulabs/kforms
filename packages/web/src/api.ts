@@ -1,6 +1,7 @@
 import type {
   Allowlist,
   AnsweredForm,
+  ArrivedFile,
   ChangeableForm,
   ChangeReceipt,
   Draft,
@@ -197,6 +198,58 @@ export const saveAttempt = (
 ) => sendAnswers<SavedAttempt>('PUT', attemptAddress(id), { answers }, { keepalive: isLeaving })
 export const finishAttempt = (id: string, answers: Record<string, unknown>) =>
   sendAnswers<SentAttempt>('POST', `${attemptAddress(id)}/finish`, { answers })
+
+/** What somebody attaches: to the form, to the one that is being answered or to what was sent. */
+export const filesOfForm = (slug: string) => `/api/forms/${encodeURIComponent(slug)}/files`
+export const filesOfAttempt = (id: string) => `${attemptAddress(id)}/files`
+export const filesOfSubmission = (number: string) => `/api/submissions/${encodeURIComponent(number)}/files`
+/** The same, for who receives it. */
+export const filesReceived = (slug: string, number: string) =>
+  `${addressOf(slug)}/submissions/${encodeURIComponent(number)}/files`
+
+/** A file can take a long time, but not without anything moving. */
+const longestSilence = 90_000
+
+/** `fetch` does not say how much has already gone. It fails if there is no answer. */
+export const sendFile = (
+  address: string,
+  query: Record<string, string>,
+  file: File,
+  { onProgress, signal }: { onProgress: (part: number) => void; signal: AbortSignal },
+) =>
+  new Promise<ArrivedFile | Refusal>((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    const stop = () => request.abort()
+    let silence: ReturnType<typeof setTimeout> | undefined
+    const listen = () => {
+      clearTimeout(silence)
+      silence = setTimeout(stop, longestSilence)
+    }
+    signal.addEventListener('abort', stop)
+    request.upload.addEventListener('progress', ({ loaded, total }) => {
+      listen()
+      onProgress(loaded / total)
+    })
+    request.addEventListener('loadend', () => {
+      clearTimeout(silence)
+      signal.removeEventListener('abort', stop)
+      const { status, response } = request
+      if (status === 0) reject(new Error('There was no answer.'))
+      else if (status === 201 && response) resolve(response as ArrivedFile)
+      else resolve({ status, error: (response as { error?: string } | null)?.error })
+    })
+    request.open('POST', `${address}?${new URLSearchParams({ ...query, name: file.name })}`)
+    request.setRequestHeader('content-type', 'application/octet-stream')
+    request.responseType = 'json'
+    listen()
+    request.send(file)
+  })
+
+/** Nobody waits for it: if it does not arrive, the file goes by itself some days later. */
+export const forgetFile = (id: string): void =>
+  void fetch(`/api/files/${encodeURIComponent(id)}`, { method: 'DELETE', keepalive: true }).catch(
+    () => undefined,
+  )
 
 async function sendAnswers<Body>(
   method: string,

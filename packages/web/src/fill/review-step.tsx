@@ -3,8 +3,9 @@ import { Link } from 'react-router'
 import { messages } from '../messages.ts'
 import { AnswerList } from '../pages/answer-list.tsx'
 import { Icon } from '../pages/parts.tsx'
+import { usePending } from './files.tsx'
 import { titleOf } from './form-page.tsx'
-import { SendButton, SendProblemText, type Sending } from './send-button.tsx'
+import { SendButton, SendProblemText, type Sending, Waiting } from './send-button.tsx'
 import { toValues, type Written } from './written.ts'
 
 const text = messages.review
@@ -14,6 +15,7 @@ interface Props {
   form: Form
   /** What was answered went to the end, without the last pages. */
   isShort: boolean
+  /** Also with the files that are on their way. */
   written: Written
   sending: Sending
   onSend: () => void
@@ -21,6 +23,7 @@ interface Props {
 
 /** All the answers, as they will be kept. */
 export function ReviewStep({ form, isShort, written, sending, onSend }: Props) {
+  const pending = usePending()
   const { answers } = checkAnswers(form, toValues(form, written))
   return (
     <form
@@ -52,10 +55,11 @@ export function ReviewStep({ form, isShort, written, sending, onSend }: Props) {
               {text.change}
             </Link>
           </div>
-          <AnswerList page={page} answers={answers} />
+          <AnswerList page={page} answers={answers} pending={pending} />
         </section>
       ))}
       <SendProblemText {...sending} />
+      <Waiting {...sending} />
       <div className="form-actions">
         <Link className="button" to={`?step=${form.pages.length}`}>
           <Icon name="left" />

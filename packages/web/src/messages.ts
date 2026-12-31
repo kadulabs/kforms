@@ -7,6 +7,7 @@ const alternatives = new Intl.ListFormat('es', { type: 'disjunction' })
 export const messages = {
   loading: 'Cargando…',
   unanswered: 'Sin responder',
+  download: 'Descargar',
   loadError: {
     title: 'No se ha podido cargar la página',
     detail: 'Comprueba tu conexión y vuelve a intentarlo.',
@@ -72,6 +73,42 @@ export const messages = {
       down: 'Bajar',
       placed: (option: string, place: number, total: number) =>
         `«${option}», en el puesto ${place} de ${total}`,
+    },
+    /** To attach them. */
+    files: {
+      choose: 'Elegir ficheros',
+      chooseOne: 'Elegir un fichero',
+      /** With the camera at hand. */
+      orPhoto: (choose: string) => `${choose} o hacer una foto`,
+      orDrop: { one: 'o suéltalo aquí', several: 'o suéltalos aquí' },
+      drop: { one: 'Suéltalo aquí', several: 'Suéltalos aquí' },
+      count: (total: number, most: number) => `${total} de ${most}`,
+      full: (most: number) => `Ya están los ${most}. Para cambiar uno, quítalo antes.`,
+      notHere: 'Aquí ahora no se pueden adjuntar ficheros.',
+      listOf: (question: string) => `Ficheros de «${question}»`,
+      sending: (percent: number) => `Subiendo, ${percent} %`,
+      sendingName: 'Subiendo',
+      scanning: 'Buscando virus',
+      keeping: 'Guardando',
+      sent: 'Subido',
+      cancel: 'Cancelar',
+      remove: 'Quitar',
+      again: 'Reintentar',
+      waiting: 'Subiendo ficheros',
+      tooHeavy: (size: string, most: number) => `Pesa ${size}, y el máximo son ${most} MB.`,
+      noRoom: (most: number) =>
+        most === 1 ? 'Aquí sólo se admite uno.' : `Ya hay ${most}. Quita uno y vuelve a elegir este.`,
+      problems: {
+        cut: 'Se ha cortado la conexión.',
+        failed: 'No se ha podido subir.',
+        busy: 'Hay demasiados ficheros subiendo a la vez. Reinténtalo en unos minutos.',
+        'not-scanned': 'Ahora no podemos mirar si tiene virus. Reinténtalo en unos minutos.',
+        infected: 'Tiene un virus, y no lo hemos guardado.',
+        gone: 'Ha pasado demasiado tiempo y ya no lo tenemos. Quítalo y vuelve a elegirlo.',
+        'signed-out': 'Tu sesión se ha cerrado. Recarga la página, entra y vuelve a elegirlo.',
+        refused: 'Este formulario ya no lo admite. Recarga la página.',
+        'too-heavy': 'Pesa demasiado.',
+      },
     },
     yes: 'Sí',
     no: 'No',
@@ -180,6 +217,11 @@ export const messages = {
   send: {
     send: 'Enviar',
     sending: 'Enviando…',
+    waitsFor: (files: number) =>
+      files === 1
+        ? 'Falta terminar con un fichero. En cuanto acabe, podrás enviar.'
+        : `Falta terminar con ${files} ficheros. En cuanto acaben, podrás enviar.`,
+    canSend: 'Los ficheros ya están. Puedes enviar.',
     problems: {
       failed: {
         title: 'No se ha podido enviar',
@@ -222,6 +264,11 @@ export const messages = {
         title: 'Ahora se guarda tu nombre, y antes no',
         detail:
           'Quien gestiona el formulario lo ha cambiado mientras respondías. No se ha enviado nada, y lo que has escrito sigue aquí. Recarga la página y decide si quieres enviarlo.',
+      },
+      'files-gone': {
+        title: 'Hay que volver a adjuntar los ficheros',
+        detail:
+          'Ya no tenemos alguno de los que habías adjuntado, y no se ha enviado nada. Quítalos y vuelve a elegirlos. Lo demás sigue aquí.',
       },
       'now-timed': {
         title: 'Ahora hay un tiempo máximo para responder',
@@ -350,6 +397,7 @@ export const messages = {
     goToMyForms: 'Ir a mis formularios',
   },
   submissions: {
+    files: (total: number) => `${total} ficheros`,
     count: (found: number, total: number, isSearch: boolean) => {
       const all = `${total.toLocaleString('es-ES')} ${total === 1 ? 'respuesta' : 'respuestas'}`
       return isSearch ? `${found.toLocaleString('es-ES')} de ${all}` : all
@@ -538,6 +586,7 @@ export const messages = {
         'more-than-options': 'Pide marcar más opciones de las que tiene',
         dates: 'La primera fecha es posterior a la última',
         'too-many-options': 'Tiene más de siete opciones, y no caben',
+        'no-files': 'Pide un fichero, y aquí no se pueden adjuntar',
       },
       ofOptions: {
         none: 'No tiene opciones',
@@ -871,6 +920,7 @@ export const messages = {
         title: 'Pregunta de escala por filas',
       },
       ranking: { name: 'Ordenar', hint: 'Una lista, por preferencia', title: 'Pregunta de ordenar' },
+      file: { name: 'Fichero', hint: 'Un PDF, una foto…', title: 'Pregunta de fichero' },
     },
     properties: {
       back: 'Volver al formulario',
@@ -959,6 +1009,26 @@ export const messages = {
         otherHelp: 'Con un hueco para escribir cuál',
         aboveHelp: 'No se puede marcar junto con otra',
         shuffleOptions: 'Opciones en orden aleatorio',
+        file: {
+          notHere:
+            'Aquí no se pueden adjuntar ficheros, y con esta pregunta el formulario no se puede publicar. Lo activa quien administra Kadu Forms.',
+          most: 'Cuántos, como máximo',
+          kinds: 'De qué tipo',
+          names: {
+            pdf: { name: 'PDF', detail: undefined },
+            document: { name: 'Documentos de texto', detail: 'Word, OpenDocument, RTF y TXT' },
+            sheet: { name: 'Hojas de cálculo', detail: 'Excel, OpenDocument y CSV' },
+            slides: { name: 'Presentaciones', detail: 'PowerPoint y OpenDocument' },
+            image: { name: 'Imágenes', detail: 'JPG, PNG, HEIC… También fotos del móvil' },
+            audio: { name: 'Audio', detail: 'MP3, M4A, WAV, OGG…' },
+            video: { name: 'Vídeo', detail: 'MP4, MOV, WebM… Suelen pesar mucho' },
+            archive: { name: 'Comprimidos', detail: 'ZIP, 7z, RAR…' },
+          },
+          any: 'Cualquiera',
+          anyDetail: 'Menos programas. Al marcarla se quitan las demás',
+          size: 'Tamaño máximo de cada uno',
+          sizeHelp: (limit: number) => `Aquí no puede pasar de ${limit} MB.`,
+        },
         levels: 'Niveles',
         symbol: 'Dibujo',
         symbols: { star: 'Estrellas', heart: 'Corazones', number: 'Números' },

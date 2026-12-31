@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Ayudas para una estancia en otra universidad",
+  "summary": "Para pasar entre dos semanas y tres meses en otro centro.",
+  "description": "Ten a mano la carta de aceptación del centro y tu expediente académico, los dos en PDF.",
+  "responsible": "Servicio de Movilidad",
+  "audience": "Estudiantes de máster y de doctorado",
+  "contact": "movilidad@example.org",
+  "pages": [
+    {
+      "id": "stay",
+      "title": "La estancia",
+      "blocks": [
+        {
+          "id": "where",
+          "title": "Dónde y cuándo",
+          "questions": [
+            { "id": "centre", "type": "text", "label": "Universidad o centro de destino", "required": true },
+            { "id": "country", "type": "text", "label": "País", "required": true },
+            { "id": "start", "type": "date", "label": "Primer día", "required": true },
+            {
+              "id": "weeks",
+              "type": "number",
+              "label": "¿Cuántas semanas?",
+              "required": true,
+              "min": 2,
+              "max": 13
+            },
+            {
+              "id": "plan",
+              "type": "text",
+              "label": "¿Qué vas a hacer allí?",
+              "required": true,
+              "multiline": true,
+              "maxLength": 1500
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "documents",
+      "title": "Los documentos",
+      "blocks": [
+        {
+          "id": "needed",
+          "title": "Lo que hay que adjuntar",
+          "questions": [
+            {
+              "id": "letter",
+              "type": "file",
+              "label": "Carta de aceptación",
+              "required": true,
+              "kinds": ["pdf"]
+            },
+            {
+              "id": "record",
+              "type": "file",
+              "label": "Expediente académico",
+              "required": true,
+              "kinds": ["pdf"]
+            },
+            {
+              "id": "languages",
+              "type": "file",
+              "label": "Certificados de idiomas",
+              "kinds": ["pdf", "image"],
+              "maxFiles": 5
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "title": "Por si hace falta algo más",
+          "questions": [
+            {
+              "id": "others",
+              "type": "file",
+              "label": "Otros documentos",
+              "help": "El presupuesto del viaje, una carta de recomendación…",
+              "maxFiles": 3
+            },
+            { "id": "comments", "type": "text", "label": "¿Algo que debamos saber?", "multiline": true }
+          ]
+        }
+      ]
+    }
+  ]
+}

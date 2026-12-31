@@ -67,7 +67,17 @@ function mistakesIn(schema: TSchema, value: unknown, start: string): Mistake[] {
       case 'type':
         return [{ path, code: 'wrong-value', detail: `${error.params.type}` }]
       default:
-        return [{ path, code: 'wrong-value', detail: path.split('.').at(-1) ?? '' }]
+        return [
+          {
+            path,
+            code: 'wrong-value',
+            detail:
+              path
+                .split('.')
+                .at(-1)
+                ?.replace(/\[\d+\]$/, '') ?? '',
+          },
+        ]
     }
   })
 }

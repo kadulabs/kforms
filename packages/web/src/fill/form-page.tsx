@@ -8,7 +8,7 @@ import type {
   TimedForm,
 } from '@kforms/api'
 import { type Form, isBranched, type Page, questionsOf, routeOf, shuffled } from '@kforms/core'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import {
   Link,
   Navigate,
@@ -25,7 +25,8 @@ import { atTime } from '../when.ts'
 import { AsWho } from './as-who.tsx'
 import { goOn } from './attempt.ts'
 import { ChangeNote, LeaveAsItWas } from './change-note.tsx'
-import { clearDraft, readDraft } from './draft.ts'
+import { clearDraft, type Draft, readDraft } from './draft.ts'
+import { FileSender, useSender } from './files.tsx'
 import { arrived, asTrial, type Filling, forReal, inAttempt, toChange, type Trial } from './filling.ts'
 import { FormCard } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
@@ -38,6 +39,7 @@ import { StartPage, type StartProblem } from './start-page.tsx'
 import { stepOf, type Way, wayOf } from './steps.ts'
 import { SavedThere, TimeLeft, useClock } from './time-left.tsx'
 import { TimeOver } from './time-over.tsx'
+import { isPending, keptIn, withFile, withoutFiles, withUploads } from './uploads.ts'
 import { toValues, type Written } from './written.ts'
 
 const text = messages.fill
@@ -70,7 +72,7 @@ export function FormPage() {
   if ('minutes' in found)
     return <BeforeAttempt form={found} place={place} onBegin={() => setHasBegun(true)} />
   const { slug, version, form, respondent, closesAt } = found
-  const filling = forReal(slug, form, respondent)
+  const filling = forReal(slug, version, form, respondent)
   return (
     <Fill
       key={slug}
@@ -209,8 +211,22 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
   const { written, savedAt, isUntouched } = draft
   const { change, clock } = filling
   const time = useClock(clock)
-  const way = wayOf(whole, written)
+  // A file arrives when it arrives, and by then something else can have been written.
+  const last = useRef(draft)
+  const keep = (next: Draft) => {
+    last.current = next
+    setDraft(next)
+  }
+  const sender = useSender(filling, (question, file, order) =>
+    keep(filling.save(withFile(last.current.written, question, file, order))),
+  )
+  const { uploads } = useSyncExternalStore(sender.watch, sender.read)
+  const seen = withUploads(whole, written, uploads)
+  const way = wayOf(whole, seen)
   const { form } = way
+  const waitsFor = uploads.filter(
+    (each) => isPending(each) && questionsOf(form.pages).some(({ id }) => id === each.question),
+  ).length
   const asked = params.get('step')
   const step = stepOf(asked, way.furthest)
   const isReview = step > form.pages.length
@@ -221,20 +237,25 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
 
   // What is being sent does not change in the meantime.
   const write = (next: Written) => {
-    if (!sending.isSending) setDraft(filling.save(next))
+    if (!sending.isSending) keep(filling.save(next))
   }
   const send = async () => {
     if (sending.isSending) return
+    const answers = toValues(form, withUploads(form, written))
     setSending({ isSending: true })
     // It is saved before: if the answer does not arrive, and the page is closed, the next time it is the same one.
     const key = draft.key ?? crypto.randomUUID()
-    setDraft(filling.save(written, key))
+    keep(filling.save(written, key))
     try {
-      const result = await filling.send({ version, key, answers: toValues(form, written) })
+      const result = await filling.send({ version, key, answers })
       if ('to' in result) {
         filling.clear()
         await navigate(result.to, { replace: true, state: result.state })
-      } else setSending({ isSending: false, problem: problemOf(result, Boolean(change)) })
+        return
+      }
+      const problem = problemOf(result, Boolean(change))
+      if (problem === 'files-gone') keep(filling.save(withoutFiles(form, written)))
+      setSending({ isSending: false, problem })
     } catch {
       setSending({ isSending: false, problem: 'failed' })
     }
@@ -244,16 +265,23 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
     setIsTimeOver(true)
     void send()
   }
+  /** What was sent before, and is being changed, stays. */
+  const forgetFiles = () => {
+    sender.stop()
+    for (const { id, until } of Object.values(written).flatMap(keptIn)) if (until) sender.forget(id)
+    filling.clear()
+  }
   const erase = () => {
     if (!confirm(text.confirmErase)) return
-    filling.clear()
-    setDraft(filling.read())
+    forgetFiles()
+    keep(filling.read())
     setRound(round + 1)
   }
 
   // The address says the step where one is, also when it asked for one that cannot be seen yet.
   if (asked !== null && asked !== `${step}`) return <Navigate to={`?step=${step}`} replace />
 
+  const state = { ...sending, waitsFor }
   return (
     <FormFrame
       form={form}
@@ -284,7 +312,7 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
       {isTimeOver ? (
         <TimeOver {...sending} onSend={send} />
       ) : (
-        <>
+        <FileSender value={sender}>
           {respondent && step === 1 && (
             <AsWho respondent={respondent} address={filling.isTrial || clock ? undefined : filling.address} />
           )}
@@ -311,21 +339,22 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
               page={page}
               step={step}
               written={written}
+              seen={seen}
               onWrite={write}
-              sending={sending}
-              onSend={send}
+              sending={state}
+              onSend={() => waitsFor === 0 && void send()}
             />
           ) : (
             <ReviewStep
               form={form}
               isShort={form.pages.at(-1)?.id !== whole.pages.at(-1)?.id}
-              written={written}
-              sending={sending}
-              onSend={send}
+              written={seen}
+              sending={state}
+              onSend={() => waitsFor === 0 && void send()}
             />
           )}
           {change ? (
-            <LeaveAsItWas number={change.number} isUntouched={isUntouched} onLeave={filling.clear} />
+            <LeaveAsItWas number={change.number} isUntouched={isUntouched} onLeave={forgetFiles} />
           ) : (
             !isUntouched && (
               <button type="button" className="link-button erase" onClick={erase}>
@@ -333,7 +362,7 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
               </button>
             )
           )}
-        </>
+        </FileSender>
       )}
     </FormFrame>
   )
@@ -436,5 +465,6 @@ function problemOf({ status, error }: Refusal, isChange: boolean): SendProblem {
   if (error === 'already_answered') return 'already-answered'
   if (error === 'conditions_changed') return 'conditions-changed'
   if (error === 'not_started') return 'now-timed'
+  if (error === 'files_gone') return 'files-gone'
   return status < 500 ? 'refused' : 'failed'
 }

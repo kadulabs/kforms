@@ -2,6 +2,7 @@ import type { AnsweredForm, ChangeReceipt } from '@kforms/api'
 import type { Answers } from '@kforms/core'
 import { useEffect, useRef } from 'react'
 import { Link, useLoaderData, useLocation } from 'react-router'
+import { filesOfSubmission } from '../api.ts'
 import { messages } from '../messages.ts'
 import { AnswerPages } from '../pages/answer-list.tsx'
 import { Icon, useInstitution } from '../pages/parts.tsx'
@@ -47,7 +48,7 @@ export function OwnSubmissionPage() {
           </p>
         )}
       </div>
-      <AnswerPages form={form} answers={answers as Answers} level={2} />
+      <AnswerPages form={form} answers={answers as Answers} filesAt={filesOfSubmission(number)} level={2} />
     </main>
   )
 }

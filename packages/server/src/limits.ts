@@ -1,18 +1,18 @@
 import { isIPv6 } from 'node:net'
 
 /** How many times each one can do something in a while. It says how many seconds to wait, or nothing if it can. */
-export type Limit = (who: string) => number | undefined
+export type Limit = (who: string, times?: number) => number | undefined
 
 /** It is only in memory: nothing is kept about who did it, and when the time ends all is forgotten. */
 export function createLimit(most: number, seconds: number, now: () => number = Date.now): Limit {
   const counts = new Map<string, number>()
   let end = 0
-  return (who) => {
+  return (who, times = 1) => {
     if (now() >= end) {
       counts.clear()
       end = now() + seconds * 1000
     }
-    const count = (counts.get(who) ?? 0) + 1
+    const count = (counts.get(who) ?? 0) + times
     if (count > most) return Math.ceil((end - now()) / 1000)
     counts.set(who, count)
     return undefined

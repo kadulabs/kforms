@@ -58,6 +58,7 @@ test('only the entry listens outside', () => {
     database: [],
     keycloak: [],
     mail: [],
+    antivirus: [],
     'entry-http': ['127.0.0.1:8080'],
     'entry-https': ['80', '443'],
   })

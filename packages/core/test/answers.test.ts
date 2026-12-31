@@ -66,6 +66,8 @@ const ranking: Question = {
   options: options.map(({ id, label }) => ({ id, label })),
 }
 
+const file: Question = { ...base, type: 'file' }
+
 const limited = (question: Question, limits: object) => ({ ...question, ...limits }) as Question
 
 describe('what is kept', () => {
@@ -188,7 +190,21 @@ describe('what is refused', () => {
   })
 
   test('an answer of another kind, in every type', () => {
-    const questions = [text, long, number, date, email, choice, choices, yesNo, rating, nps, matrix, ranking]
+    const questions = [
+      text,
+      long,
+      number,
+      date,
+      email,
+      choice,
+      choices,
+      yesNo,
+      rating,
+      nps,
+      matrix,
+      ranking,
+      file,
+    ]
     expect(new Set(questions.map(({ type }) => type))).toEqual(new Set(Object.keys(questionTypes)))
     for (const question of questions)
       // In a scale, `{}` is to answer no row.

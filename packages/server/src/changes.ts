@@ -1,6 +1,7 @@
 import { type Answers, checkAnswers, type Form } from '@kforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
+import { idsIn, withFiles } from './files.ts'
 import { state } from './forms.ts'
 import { verifiedEmail } from './people.ts'
 
@@ -64,14 +65,15 @@ export async function changeSubmission(
   number: string,
   change: Change,
   sendsEmail = false,
-): Promise<{ copyTo?: string } | { refused: Refusal | 'invalid_answers' }> {
+): Promise<{ copyTo?: string } | { refused: Refusal | 'invalid_answers' | 'files_gone' }> {
   const { rows } = await database.query<{
     id: string
+    formId: string
     form: Form
     sendsCopy: boolean
     changes: Changes
   }>(
-    `select submissions.id, definition as form, sends_copy as "sendsCopy", ${changes} as changes
+    `select submissions.id, forms.id as "formId", definition as form, sends_copy as "sendsCopy", ${changes} as changes
     from submissions join forms on forms.id = form_id
       join form_versions on form_versions.form_id = forms.id and form_versions.number = $3
     where submissions.number = $2 and person_id = $1`,
@@ -80,7 +82,9 @@ export async function changeSubmission(
   const [found] = rows
   if (!found) return { refused: 'not_found' }
   if (found.changes !== 'open') return { refused: refusals[found.changes] }
-  const { answers, problems } = checkAnswers(found.form, change.answers)
+  const attached = await withFiles(database, found.form, change.answers, found)
+  if (!attached.areAll) return { refused: 'files_gone' }
+  const { answers, problems } = checkAnswers(found.form, attached.answers)
   if (problems.length > 0) return { refused: 'invalid_answers' }
 
   const copyTo = sendsEmail && found.sendsCopy ? await verifiedEmail(database, personId) : undefined
@@ -98,9 +102,14 @@ export async function changeSubmission(
     ), copied as (
       insert into copies (submission_id) select id from changed where $4
       on conflict (submission_id) do update set send_at = now(), attempts = 0
+    ), detached as (
+      delete from files using changed where submission_id = changed.id and not files.id = any($5)
+    ), attached as (
+      update files set submission_id = changed.id from changed
+      where files.id = any($5) and submission_id is null
     )
     select is_changed as "isChanged" from target`,
-    [found.id, change.version, JSON.stringify(answers), Boolean(copyTo)],
+    [found.id, change.version, JSON.stringify(answers), Boolean(copyTo), idsIn(found.form, answers)],
   )
   if (!kept.rows[0]) return { refused: 'closed' }
   return kept.rows[0].isChanged && copyTo ? { copyTo } : {}

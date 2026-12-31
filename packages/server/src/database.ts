@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { Pool, type PoolClient } from 'pg'
 
 export type Database = Pool
-type Connection = Pick<PoolClient, 'query'>
+/** To do something alone, or inside a transaction. */
+export type Connection = Pick<PoolClient, 'query'>
 
 /** It connects when somebody asks for something. */
 export function openDatabase(url: string, onError: (error: Error) => void): Database {

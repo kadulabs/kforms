@@ -257,7 +257,7 @@ function Row({ submission, hasChanges, hasPeople, columns, view }: RowProps) {
         </>
       )}
       {columns.map(({ id, kind }, index) => (
-        <Answer key={id} text={texts[index]!} isNumber={kind === 'number'} />
+        <Answer key={id} text={texts[index]!} kind={kind} />
       ))}
     </tr>
   )
@@ -265,17 +265,17 @@ function Row({ submission, hasChanges, hasPeople, columns, view }: RowProps) {
 
 interface AnswerProps {
   text: string
-  isNumber?: boolean
+  kind?: SubmissionTable['columns'][number]['kind']
   /** What is read if there is nothing. */
   none?: string
 }
 
-function Answer({ text: answer, isNumber = false, none = messages.unanswered }: AnswerProps) {
-  const type = isNumber ? 'table__number' : ''
+function Answer({ text: answer, kind, none = messages.unanswered }: AnswerProps) {
+  const type = kind === 'number' ? 'table__number' : ''
   if (answer)
     return (
       <td role="cell" className={`table__answer ${type}`}>
-        {answer}
+        {kind === 'file' ? <FileNames names={answer.split(' / ')} /> : answer}
       </td>
     )
   return (
@@ -287,3 +287,11 @@ function Answer({ text: answer, isNumber = false, none = messages.unanswered }: 
     </td>
   )
 }
+
+/** Its name, or how many there are: all of them are in the page of the submission. */
+const FileNames = ({ names }: { names: string[] }) => (
+  <span className="table__files">
+    <Icon name="attach" />
+    <span>{names.length === 1 ? names[0] : text.files(names.length)}</span>
+  </span>
+)

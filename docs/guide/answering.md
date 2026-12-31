@@ -10,6 +10,25 @@ estabas. En otro ordenador o en el móvil empezarías de nuevo.
 Al enviarlo lees un número y la fecha. Apunta el número, o pulsa **Imprimir** para guardarlo en papel o en PDF con todo lo que has respondido: te hará falta si
 preguntas por tu respuesta.
 
+## Adjuntar un fichero
+
+Pulsa **Elegir un fichero** o, en un ordenador, arrástralo hasta el recuadro. En el móvil, si se admiten imágenes, puedes hacer la foto en ese momento. Encima pone
+de qué tipo puede ser, cuánto puede ocupar y cuántos caben.
+
+![Una página con varias preguntas de fichero: unos ya se han subido, otro va por la mitad y otro no vale porque no es un PDF](../images/files.png)
+
+- **Se sube al elegirlo, y no al enviar.** Mientras tanto puedes seguir respondiendo. Si al llegar al final falta alguno por subir, **Enviar** espera a que termine.
+- **Para cambiarlo por otro,** pulsa **Quitar** y elige el nuevo.
+- **Hasta que envías, no lo ve nadie.** Después sólo lo pueden abrir quienes ven tu respuesta. Si no llegas a enviar, se borra a los siete días.
+
+| Qué pone | Qué hacer |
+|---|---|
+| Aquí sólo valen… | Guárdalo en uno de esos formatos. Casi todos los programas tienen **Guardar como** o **Exportar a PDF** |
+| Pesa…, y el máximo son… | Si es una foto o un documento escaneado, guárdalo con menos calidad. Si no puede ser, escribe al contacto del formulario |
+| Se ha cortado la conexión | Pulsa **Reintentar**. No hace falta que lo elijas otra vez |
+| Ahora no podemos mirar si tiene virus | Pulsa **Reintentar** dentro de unos minutos. Lo demás que has escrito sigue ahí |
+| Tiene un virus, y no lo hemos guardado | Pasa el antivirus en tu ordenador, y avisa a quien te lo haya dado |
+
 ## Leerlo mejor
 
 Pulsa **Ayudas de lectura**, junto al nombre de la universidad. Lo que elijas se ve al momento y no borra nada de lo que has escrito.
@@ -39,6 +58,7 @@ Algunos formularios, como una prueba, se tienen que responder en unos minutos. L
 - **Si se te apaga el ordenador,** vuelve a abrir la misma dirección y sigue. Si has entrado con tu cuenta y no es anónimo, puede ser en otro ordenador; si no, tiene que
   ser en el mismo navegador.
 - **Si pone «Sin guardar»,** no hay conexión. Sigue respondiendo: se vuelve a intentar cada pocos segundos. Al acabarse el tiempo se envía lo último que se guardó.
+- **Un fichero que se está subiendo al acabarse no se envía.** Adjúntalos cuanto antes.
 
 ## Volver a leer lo que enviaste
 
@@ -46,7 +66,7 @@ Si respondiste con tu cuenta, lo tienes en **Mis envíos**. Se llega desde la p�
 
 ![La página Mis envíos: una tabla con el formulario, el número y la fecha de cada envío](../images/own-submissions.png)
 
-Pulsa **Ver**, o cualquier parte de la fila, para leer tus respuestas o imprimirlas. Siguen ahí aunque el formulario se haya cerrado o tenga ahora otras preguntas:
+Pulsa **Ver**, o cualquier parte de la fila, para leer tus respuestas, imprimirlas o descargar los ficheros que adjuntaste. Siguen ahí aunque el formulario se haya cerrado o tenga ahora otras preguntas:
 lees las que respondiste tú.
 
 Sólo ves los tuyos, y nadie más los ve desde ahí. A quien creó el formulario le llegan tus respuestas en su propia página.

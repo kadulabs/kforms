@@ -27,7 +27,12 @@ export const SubmissionColumn = Type.Object({
     description: 'The one of its question. In a scale each row is a column, and it is `question.row`',
   }),
   label: Type.String(),
-  kind: Type.Union([Type.Literal('number'), Type.Literal('day'), Type.Literal('text')]),
+  kind: Type.Union(
+    [Type.Literal('number'), Type.Literal('day'), Type.Literal('text'), Type.Literal('file')],
+    {
+      description: 'The names of several files are separated by ` / `',
+    },
+  ),
 })
 export type SubmissionColumn = Static<typeof SubmissionColumn>
 

@@ -1,5 +1,6 @@
 // The real server, with the examples, an empty database and the people of a trial. Playwright starts it.
 import { createDatabase, startServices } from '../packages/server/test/database.ts'
+import { startAntivirus } from '../packages/server/test/pretend-antivirus.ts'
 import { smtp } from '../packages/server/test/mailbox.ts'
 import { createRealm } from '../packages/server/test/keycloak.ts'
 
@@ -9,7 +10,9 @@ const [{ url }, { issuer, secret }] = await Promise.all([
   createDatabase('kforms_e2e'),
   createRealm('e2e', publicUrl),
 ])
+const antivirus = await startAntivirus()
 Object.assign(process.env, {
+  ANTIVIRUS_SERVER: antivirus.address,
   DATABASE_URL: url,
   DEPLOYMENT: 'trial',
   EMAIL_FROM: 'formularios@example.org',

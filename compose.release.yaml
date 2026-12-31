@@ -37,6 +37,8 @@ services:
       EMAIL_FROM: ${EMAIL_FROM-}
       EMAIL_USER: ${EMAIL_USER-}
       EMAIL_PASSWORD: ${EMAIL_PASSWORD-}
+      ANTIVIRUS_SERVER: ${ANTIVIRUS_SERVER-}
+      LARGEST_FILE: ${LARGEST_FILE-}
     depends_on: { database: { condition: service_healthy } }
     healthcheck:
       test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:3000/healthz']
@@ -131,6 +133,53 @@ services:
       start_period: 20s
       start_interval: 1s
 
+  # It looks at each file that somebody attaches. Without it, everything that is not a file still works.
+  antivirus:
+    <<: *service
+    image: clamav/clamav:1.5.5-debian@sha256:e5e9d956ed5e67841bb82c082f65ffd0057b15d70cbcf3a4524ce2f2ce8fd72e
+    profiles: [antivirus]
+    # Its program starts as root only to change to this one.
+    user: clamav
+    environment:
+      SCANNER: |
+        TCPSocket 3310
+        Foreground yes
+        TemporaryDirectory /tmp
+        # Four at the same time, with their files in memory.
+        MaxThreads 4
+        # More than the largest file that can be sent.
+        StreamMaxLength 110M
+        # To have the old signatures and the new ones at the same time needs twice as much memory.
+        ConcurrentDatabaseReload no
+      UPDATER: |
+        DatabaseDirectory /var/lib/clamav
+        DatabaseMirror database.clamav.net
+        Foreground yes
+        # It needs as much memory as the scanner, that already finds out by itself if they are wrong.
+        TestDatabases no
+    # The image brings some signatures. The new ones are looked for when it starts and every four hours.
+    entrypoint:
+      - sh
+      - -c
+      - |
+        printf %s "$$SCANNER" > /tmp/clamd.conf
+        printf %s "$$UPDATER" > /tmp/freshclam.conf
+        while :; do freshclam --config-file=/tmp/freshclam.conf --stdout; sleep 14400; done &
+        exec clamd --config-file=/tmp/clamd.conf --foreground
+    # With the signatures it uses about 1 GB.
+    mem_limit: 2g
+    volumes: ['antivirus:/var/lib/clamav']
+    tmpfs: [/tmp]
+    healthcheck:
+      test: [CMD-SHELL, '[ "$$(echo PING | nc -w 3 127.0.0.1 3310)" = PONG ]']
+      interval: 10s
+      timeout: 5s
+      # Meanwhile it reads new signatures it does not answer.
+      retries: 6
+      start_period: 120s
+      start_interval: 1s
+    stop_grace_period: 30s
+
   # One of these two starts: COMPOSE_PROFILES says which one, and it is calculated from HTTPS.
   entry-http:
     <<: *entry
@@ -191,5 +240,6 @@ services:
     healthcheck: *entry-health
 
 volumes:
+  antivirus:
   certificates:
   database:

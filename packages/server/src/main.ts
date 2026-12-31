@@ -1,9 +1,11 @@
 import { fileURLToPath } from 'node:url'
+import { connectAntivirus } from './antivirus.ts'
 import { type Config, readConfig } from './config.ts'
 import { migrate, openDatabase } from './database.ts'
 import { addExamples } from './examples.ts'
 import { readForms } from './form-files.ts'
 import { connectEmail, reasonOf } from './email.ts'
+import { removeUnsent } from './files.ts'
 import { buildApp } from './http/app.ts'
 import { connectIdentity } from './identity.ts'
 import { finishOverdue } from './attempts.ts'
@@ -21,6 +23,7 @@ try {
 const fromHere = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 const database = openDatabase(config.databaseUrl, (error) => app.log.error(error))
+const { files } = config
 const app = buildApp({
   institution: config.institution,
   color: config.color,
@@ -30,6 +33,10 @@ const app = buildApp({
   sendsEmail: Boolean(config.email),
   web: fromHere('../../web/dist'),
   database,
+  attachments: files && {
+    limit: files.limit,
+    scan: files.antivirus ? connectAntivirus(files.antivirus) : undefined,
+  },
 })
 
 const done = await migrate(database)
@@ -41,6 +48,10 @@ const onError = (error: unknown) => app.log.error(error)
 app.addHook(
   'onClose',
   repeat(() => finishOverdue({ database, sendsEmail }, onError), onError),
+)
+app.addHook(
+  'onClose',
+  repeat(() => removeUnsent(database), onError),
 )
 
 if (config.email) {

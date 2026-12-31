@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useRouteLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
 
-const useInstallation = () => useRouteLoaderData('installation') as Installation
+export const useInstallation = () => useRouteLoaderData('installation') as Installation
 
 /** The name of the university. */
 export const useInstitution = () => useInstallation().institution
@@ -85,6 +85,7 @@ const drawings = {
       <circle cx="16" cy="15" r="1.25" />
     </>
   ),
+  file: 'M5 3.5h6.25L15 7.25v9.25H5zM11.25 3.5v3.75H15M10 14V9.75M8 11.5l2-2 2 2',
   ranking: 'M5.5 4v12M3 6.5 5.5 4 8 6.5M3 13.5 5.5 16 8 13.5M11 5h6M11 10h4.5M11 15h3',
   grip: [5.5, 10, 14.5].map((y) => (
     <g key={y}>
@@ -117,6 +118,15 @@ const drawings = {
       <path d="M9.25 14.5h1.5" />
     </>
   ),
+  sheet: 'M5 3.5h6.25L15 7.25v9.25H5zM11.25 3.5v3.75H15M7.5 10.5h5M7.5 13.25h5',
+  picture: (
+    <>
+      <path d="M4.5 4.5h11a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1M3.75 14 8 9.75l3 3L12.5 11.25l3.75 3.5" />
+      <circle className="icon__fill" cx="12.5" cy="7.75" r="1.25" />
+    </>
+  ),
+  attach:
+    'M14.75 9.25 9.4 14.6a3.05 3.05 0 0 1-4.3-4.3l5.75-5.75a2.05 2.05 0 0 1 2.9 2.9l-5.5 5.5a1 1 0 0 1-1.45-1.45l4.9-4.9',
   download: 'M10 4v8.5M6.5 9l3.5 3.5L13.5 9M4.5 16h11',
   list: 'M7.5 5.5h8.5M7.5 10h8.5M7.5 14.5h8.5M4 5.5h.01M4 10h.01M4 14.5h.01',
   shuffle:

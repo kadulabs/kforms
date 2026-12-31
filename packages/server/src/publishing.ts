@@ -1,4 +1,4 @@
-import { type Form, reviewForm } from '@kforms/core'
+import { type Form, questionsOf, reviewForm } from '@kforms/core'
 import { type Database, inTransaction } from './database.ts'
 import { addForm, asJson } from './editing.ts'
 import type { AnswerSettings } from './forms.ts'
@@ -8,7 +8,8 @@ export interface Version {
   publishedAt: Date
 }
 
-type Publication = (Version & { isNew: boolean }) | { refused: 'changed_elsewhere' | 'cannot_be_published' }
+type Publication =
+  (Version & { isNew: boolean }) | { refused: 'changed_elsewhere' | 'cannot_be_published' | 'no_files' }
 
 /** Its draft is another version, that never changes. If it says the same as the one that is published, there is no other one. */
 export async function publishDraft(
@@ -17,6 +18,8 @@ export async function publishDraft(
   /** What somebody has seen. */
   revision: number,
   personId?: string,
+  /** Whether something can be attached in this installation. */
+  acceptsFiles = true,
 ): Promise<Publication> {
   return inTransaction(database, async (connection) => {
     const { rows } = await connection.query<
@@ -34,6 +37,8 @@ export async function publishDraft(
     if (isSame) return { version: version!, publishedAt: publishedAt!, isNew: false }
     if (last !== revision) return { refused: 'changed_elsewhere' }
     if (reviewForm(form).length > 0) return { refused: 'cannot_be_published' }
+    if (!acceptsFiles && questionsOf(form.pages).some(({ type }) => type === 'file'))
+      return { refused: 'no_files' }
 
     const next = await connection.query<Version>(
       `insert into form_versions (form_id, number, definition, published_by)

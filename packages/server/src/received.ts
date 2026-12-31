@@ -116,7 +116,7 @@ function inOrder(found: Received[], columns: Column[], { by, isDescending }: Ord
   // An old address can ask for something that does not exist: then, the usual order.
   if (index === -1 && !usual) return by === byDate && !isDescending ? found.toReversed() : found
   // The number of a submission is a code, and not an amount: `2678-3N8Q` goes before `5J8R-GK3R`.
-  const isText = index === -1 ? by !== byNumber : columns[index]!.kind === 'text'
+  const isText = index === -1 ? by !== byNumber : ['text', 'file'].includes(columns[index]!.kind)
   const keyOf = (each: Received) =>
     (index === -1
       ? usual!(each)

@@ -2,6 +2,7 @@ import type { ManagedSubmission } from '@kforms/api'
 import type { Answers } from '@kforms/core'
 import { useEffect } from 'react'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
+import { filesReceived } from '../api.ts'
 import { messages } from '../messages.ts'
 import { AnswerPages } from '../pages/answer-list.tsx'
 import { Icon, useInstitution } from '../pages/parts.tsx'
@@ -60,7 +61,7 @@ export function SubmissionPage() {
         </p>
       )}
       {isTimeOver && <p className="submission-who">{text.isTimeOver}</p>}
-      <AnswerPages form={form} answers={answers as Answers} />
+      <AnswerPages form={form} answers={answers as Answers} filesAt={filesReceived(slug, number)} />
     </main>
   )
 }

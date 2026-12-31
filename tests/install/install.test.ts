@@ -20,6 +20,14 @@ const institution = async () =>
 const brand = async () => (await fetch(`${url}/brand/style.css`)).text()
 const signInPage = async () => (await fetch(`${url}/api/sign-in`)).text()
 
+/** Something that somebody sends in one of the examples. */
+const attach = async (content: string) => {
+  const address = `${url}/api/forms/ayudas-estancia/files?version=1&question=others&name=prueba.txt`
+  const headers = { 'content-type': 'application/octet-stream' }
+  const response = await fetch(address, { method: 'POST', headers, body: content })
+  return [response.status, ((await response.json()) as { error?: string }).error]
+}
+
 beforeAll(() => {
   // A test that stopped in the middle, or a person that is trying it: it is not known, so nothing is deleted.
   expect(left('container', project), 'there is already a trial in this machine').toBe('')
@@ -208,6 +216,21 @@ describe('installed', () => {
     expect(files()).toEqual(['.env', 'compose.yaml', 'kforms'])
     expect(await institution()).toBe("Universitat d'Exemple")
   })
+
+  // It is downloaded the first time, and it is the largest one.
+  test('with an antivirus, a file with a virus does not arrive, and to take it away stops it', async () => {
+    // Every antivirus says that it is one, and it does nothing: https://www.eicar.org/download-anti-malware-testfile/
+    const virus = [String.raw`X5O!P%@AP[4\PZX54(P^)7CC)7}$`, 'EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'].join(
+      '',
+    )
+    expect(await attach(virus)).toEqual([201, undefined])
+    expectOk(kforms(['start', 'ANTIVIRUS=yes']))
+    expect(await attach('nada')).toEqual([201, undefined])
+    expect(await attach(virus)).toEqual([422, 'infected'])
+    expect(kforms(['logs', 'server']).stdout).toMatch(/"virus":"[^"]*eicar/i)
+    expectOk(kforms(['start', 'ANTIVIRUS=no']))
+    expect(kforms(['status']).stdout).not.toContain('antivirus')
+  }, 300_000)
 
   test('a second trial does not take the containers of the first one', () => {
     const other = newDirectory(url, version)

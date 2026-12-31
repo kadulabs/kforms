@@ -8,8 +8,8 @@ Una instalación es para una sola universidad, y se queda en sus propios servido
 ## Qué hace falta
 
 - Una máquina con Linux, y [Docker](https://docs.docker.com/engine/install/) con Compose. No hay que instalar nada más.
-- Unos 900 MB de memoria y 1,7 GB de disco, más las respuestas. Es lo medido hoy. La mayor parte es de Keycloak, el servicio de las
-  cuentas.
+- Unos 2 GB de memoria y 2,2 GB de disco, más las respuestas y los ficheros que se adjunten. Es lo medido hoy. Casi la mitad de la memoria es del
+  [antivirus](#los-ficheros-que-se-adjuntan), que se puede quitar, y casi todo el resto, de Keycloak, el servicio de las cuentas. Para probarlo basta con 1 GB.
 - La máquina en hora. Los plazos de los formularios y la fecha de cada respuesta salen de su reloj: `timedatectl` dice si está sincronizado.
 
 ## Probarlo
@@ -140,6 +140,27 @@ Si no se puede enviar, dice por qué y qué opción hay que mirar.
 Sin servidor de correo todo lo demás funciona. Quien gestiona un formulario ve que ahí no se envían avisos, y quien olvida su contraseña tiene
 que pedir otra a quien administra las cuentas.
 
+### Los ficheros que se adjuntan
+
+Un formulario puede pedir ficheros. En producción, un antivirus, [ClamAV](https://www.clamav.net/), los mira según llegan, y los que tienen un virus no se guardan. No hay que
+prepararlo: se instala con lo demás.
+
+- **Usa 1 GB de memoria.** Si la máquina no lo tiene, instala con `ANTIVIRUS=no`. Entonces no se pueden publicar formularios que pidan ficheros. Se cambia cuando haga falta:
+  `./kforms start ANTIVIRUS=yes`.
+- **Se actualiza solo** cada cuatro horas, desde `database.clamav.net` por el puerto 443. Si la máquina no sale a Internet, se queda con los virus que conocía cuando salió esa versión.
+  `./kforms logs antivirus` dice si puede.
+- **No ve dentro de un fichero cifrado** con contraseña, y ningún antivirus los conoce todos. Quien abre un fichero que ha mandado alguien necesita también el de su ordenador.
+- **Si deja de funcionar**, no se puede adjuntar nada hasta que vuelva, y el resto de los formularios sigue igual.
+
+Cada fichero puede ocupar hasta 50 MB. Con `LARGEST_FILE` ese máximo se cambia, hasta 100. Quien crea un formulario puede pedirlos más pequeños, y cuántos.
+
+Se guardan en la base de datos, con las respuestas, así que [las copias de seguridad](#copias-de-seguridad) los llevan dentro y crecen con ellos. **Calcula el disco:** 1000 respuestas con
+dos ficheros de 2 MB son 4 GB, y otros tantos cada copia. Los que alguien sube y no llega a enviar se borran a los siete días. Desde una misma red se pueden subir 3 GB cada diez
+minutos, para que nadie llene el disco.
+
+> [!IMPORTANT]
+> Con `HTTPS=external`, el proxy de la universidad también tiene que dejar pasar ficheros de ese tamaño. En nginx es `client_max_body_size 100m;`, porque sin eso sólo admite 1 MB.
+
 ## Las opciones
 
 Están en el fichero `.env`, cada una con su explicación. Se cambian de dos formas:
@@ -159,6 +180,8 @@ Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué
 | `PUBLIC_URL` | Dirección que se escribe en el navegador | En producción, hay que decirla |
 | `HTTPS` | `automatic`, con Let's Encrypt, o `external`, detrás de otro proxy | `automatic` en producción |
 | `LISTEN` | Con `HTTPS=external`, dirección y puerto donde escucha | `127.0.0.1:8080` |
+| `ANTIVIRUS` | [El antivirus](#los-ficheros-que-se-adjuntan) de los ficheros que se adjuntan: `yes` o `no` | `yes` en producción |
+| `LARGEST_FILE` | Lo que puede ocupar cada fichero, en megabytes, hasta 100 | `50` |
 | `EMAIL_SERVER` | [Servidor de correo](#el-correo) y su puerto, como `smtp.example.org:587` | No se envía ninguno |
 | `EMAIL_FROM` | Dirección desde la que se envían los correos | Si hay servidor, hay que decirla |
 | `EMAIL_USER` y `EMAIL_PASSWORD` | Usuario y contraseña del servidor de correo | Entra sin ellos |
@@ -178,7 +201,7 @@ Para lo que no está en esta lista, crea un fichero `compose.override.yaml` junt
 ```
 
 Guarda en un solo fichero, dentro de `backups/`, todo lo que hace falta para tener lo mismo otra vez: las opciones, la versión, los formularios, las
-respuestas, las cuentas y el logotipo. No hay que parar nada, y nadie lo nota.
+respuestas con sus ficheros, las cuentas y el logotipo. No hay que parar nada, y nadie lo nota.
 
 > [!WARNING]
 > Ese fichero tiene los datos de todas las personas que han respondido y las contraseñas de la instalación, sin cifrar. Guárdalo donde sólo lo pueda

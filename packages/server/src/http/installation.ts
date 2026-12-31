@@ -1,6 +1,7 @@
 import { type FastifyPluginCallbackTypebox, Type } from '@fastify/type-provider-typebox'
 import { Installation } from '@kforms/api'
 import type { Database } from '../database.ts'
+import type { Attachments } from '../files.ts'
 import { contentOfLogo, findLogo, type Logo } from '../logo.ts'
 
 interface Options {
@@ -8,6 +9,7 @@ interface Options {
   institution: string
   /** Such as `#7b1e3a`. Without it, the one of Kadu Forms. */
   color: string | undefined
+  attachments: Attachments | undefined
 }
 
 /** From this shape on, the name of the university is already written in it. */
@@ -16,7 +18,7 @@ const hasName = ({ ratio }: Logo) => ratio >= wide
 
 export const installationRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, institution, color },
+  { database, institution, color, attachments },
   done,
 ) => {
   app.get(
@@ -24,7 +26,11 @@ export const installationRoutes: FastifyPluginCallbackTypebox<Options> = (
     { config: { access: 'public' }, schema: { response: { 200: Installation } } },
     async () => {
       const logo = await findLogo(database)
-      return { institution, ...(logo && { logo: { ...logo, hasName: hasName(logo) } }) }
+      return {
+        institution,
+        ...(logo && { logo: { ...logo, hasName: hasName(logo) } }),
+        ...(attachments && { files: { limit: attachments.limit, areScanned: Boolean(attachments.scan) } }),
+      }
     },
   )
 

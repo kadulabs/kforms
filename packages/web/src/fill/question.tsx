@@ -1,6 +1,7 @@
 import { type AnswerProblem, lengthOf, type Option, problemText, type Question, scaleOf } from '@kforms/core'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { Files } from './files.tsx'
 import { Levels } from './levels.tsx'
 import { Matrix } from './matrix.tsx'
 import { Ranking } from './ranking.tsx'
@@ -36,8 +37,11 @@ export function QuestionField(props: Props) {
   const { width, options, isHelpBeside } = shapeOf(question)
   const scale = scaleOf(question)
   const hasOptions = isGroup(question)
+  // What is wrong is said in its line.
+  const isInAFile = question.type === 'file' && problem?.code === 'wrong-kind'
   const describedBy =
-    [question.help && `${id}-help`, problem && `${id}-error`].filter(Boolean).join(' ') || undefined
+    [question.help && `${id}-help`, problem && !isInAFile && `${id}-error`].filter(Boolean).join(' ') ||
+    undefined
   const classes = [
     'question',
     `question--${width}`,
@@ -101,12 +105,21 @@ export function QuestionField(props: Props) {
           <Matrix question={question} id={id} value={value} problem={problem} onChange={onChange} />
         ) : question.type === 'ranking' ? (
           <Ranking question={question} id={id} value={value} onChange={onChange} />
+        ) : question.type === 'file' ? (
+          <Files
+            question={question}
+            id={id}
+            value={value}
+            isWrong={Boolean(problem) && !isInAFile}
+            describedBy={describedBy}
+            onChange={onChange}
+          />
         ) : hasOptions ? (
           <Options {...props} id={id} size={options} />
         ) : (
           <Field {...props} id={id} describedBy={describedBy} />
         )}
-        {problem && (
+        {problem && !isInAFile && (
           <p className="question__error" id={`${id}-error`}>
             <Icon name="alert" />
             <span>

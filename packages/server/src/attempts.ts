@@ -1,5 +1,6 @@
 import { type Answers, checkAnswers, type Form } from '@kforms/core'
 import { type Database, inTransaction } from './database.ts'
+import { idsIn, withFiles } from './files.ts'
 import { findForm, state } from './forms.ts'
 import { verifiedEmail } from './people.ts'
 import { type Kept, newNumber, type Receipt, receiptOf } from './submissions.ts'
@@ -69,6 +70,22 @@ export async function findAttempt(
     `select person_id as "personId" from attempts where id = $1
     union all select person_id from submissions where key = $1`,
     [id],
+  )
+  return rows[0]
+}
+
+/** The form of the one that somebody is answering now. Nothing if there is no time, or if it is of somebody else. */
+export async function findRunning(
+  database: Database,
+  id: string,
+  personId: string | undefined,
+): Promise<{ formId: string; form: Form } | undefined> {
+  const { rows } = await database.query<{ formId: string; form: Form }>(
+    `select forms.id as "formId", definition as form
+    from attempts join forms on forms.id = form_id
+      join form_versions on form_versions.form_id = forms.id and number = version
+    where attempts.id = $1 and (person_id is null or person_id = $2) and ${secondsLeft} > 0`,
+    [id, personId],
   )
   return rows[0]
 }
@@ -161,22 +178,34 @@ export async function finishAttempt(
   database: Database,
   id: string,
   { answers, sendsEmail }: Finish,
-): Promise<SentAttempt | { refused: 'not_found' | 'invalid_answers' }> {
-  const isRight = await inTransaction(database, async (connection) => {
+): Promise<SentAttempt | { refused: 'not_found' | 'invalid_answers' | 'files_gone' }> {
+  const refused = await inTransaction(database, async (connection) => {
     // If two arrive at the same time, the second one waits here, and finds nothing.
-    const { rows } = await connection.query<{ form: Form; saved: Unchecked; secondsLeft: number }>(
-      `select definition as form, answers as saved, ${secondsLeft} as "secondsLeft"
+    const { rows } = await connection.query<{
+      form: Form
+      formId: string
+      saved: Unchecked
+      secondsLeft: number
+    }>(
+      `select definition as form, forms.id as "formId", answers as saved, ${secondsLeft} as "secondsLeft"
       from attempts join forms on forms.id = form_id
         join form_versions on form_versions.form_id = forms.id and number = version
       where attempts.id = $1 for update of attempts`,
       [id],
     )
     const [found] = rows
-    if (!found) return true
+    if (!found) return undefined
     const isTimeOver = found.secondsLeft <= margin
     const isLate = found.secondsLeft <= -grace
-    const checked = checkAnswers(found.form, answers && !isLate ? answers : found.saved)
-    if (checked.problems.length > 0 && !isTimeOver) return false
+    const attached = await withFiles(
+      connection,
+      found.form,
+      answers && !isLate ? answers : found.saved,
+      found,
+    )
+    if (!attached.areAll && !isTimeOver) return 'files_gone'
+    const checked = checkAnswers(found.form, attached.answers)
+    if (checked.problems.length > 0 && !isTimeOver) return 'invalid_answers'
 
     // Its number can be the one of another: then there is nothing in `created`, and it is tried with another number.
     let isKept = false
@@ -200,15 +229,25 @@ export async function finishAttempt(
           update notices set pending = pending + 1 from created where notices.form_id = created.form_id
         ), copied as (
           insert into copies (submission_id) select created.id from created, attempt where is_copied and created.person_id is not null
+        ), attached as (
+          update files set submission_id = created.id from created
+          where files.id = any($6) and submission_id is null
         )
         delete from attempts using created where attempts.id = $1`,
-        [id, JSON.stringify(checked.answers), newNumber(), sendsEmail, isTimeOver],
+        [
+          id,
+          JSON.stringify(checked.answers),
+          newNumber(),
+          sendsEmail,
+          isTimeOver,
+          idsIn(found.form, checked.answers),
+        ],
       )
       isKept = rowCount === 1
     }
-    return true
+    return undefined
   })
-  if (!isRight) return { refused: 'invalid_answers' }
+  if (refused) return { refused }
   return (await sentAttempt(database, id, sendsEmail)) ?? { refused: 'not_found' }
 }
 

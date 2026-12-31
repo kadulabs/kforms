@@ -1,11 +1,21 @@
 import type { ChangeableForm, Receipt, Respondent, RunningAttempt, TimedForm } from '@kforms/api'
 import { type Answers, checkAnswers, type Form, isShuffled } from '@kforms/core'
-import { type Refusal, sendChange, sendSubmission } from '../api.ts'
+import {
+  filesOfAttempt,
+  filesOfForm,
+  filesOfSubmission,
+  forgetFile,
+  type Refusal,
+  sendChange,
+  sendFile,
+  sendSubmission,
+} from '../api.ts'
 import type { Attempt } from './attempt.ts'
 import { type Clock, startClock } from './clock.ts'
 import { clearDraft, type Draft, placeOf, readDraft, saveDraft } from './draft.ts'
 import { keepJustSent } from './just-sent.ts'
 import { attempts, seeds } from './kept.ts'
+import type { Attach } from './uploads.ts'
 import { toWritten, type Written } from './written.ts'
 
 /** A form that is only tried. */
@@ -46,6 +56,9 @@ export interface Filling {
   clear: () => void
   /** With a time limit. When it is over, what there is has to be sent. */
   clock?: Clock
+  attach: Attach
+  /** One that was attached, and is not going to be sent. */
+  forgetFile: (id: string) => void
   /** What is wrong, if something is. It fails if there is no answer. */
   send: (finished: Finished) => Promise<Arrived | Refusal>
 }
@@ -55,6 +68,12 @@ const keptIn = (place: string) => ({
   read: () => readDraft(place),
   save: (written: Written, key?: string) => saveDraft(place, written, key),
   clear: () => clearDraft(place),
+})
+
+/** Where they go until the answers are sent. */
+const filesTo = (address: string, query: Record<string, string> = {}) => ({
+  attach: ((question, file, watch) => sendFile(address, { ...query, question }, file, watch)) as Attach,
+  forgetFile,
 })
 
 export function arrived(
@@ -67,7 +86,7 @@ export function arrived(
   return { to: `${address}/sent`, state: { receipt } }
 }
 
-export function forReal(slug: string, form: Form, respondent?: Respondent): Filling {
+export function forReal(slug: string, version: number, form: Form, respondent?: Respondent): Filling {
   const address = `/${slug}`
   const place = placeOf(slug, respondent?.id)
   return {
@@ -75,6 +94,7 @@ export function forReal(slug: string, form: Form, respondent?: Respondent): Fill
     isTrial: false,
     seed: isShuffled(form) ? seedIn(place) : '',
     ...keptIn(place),
+    ...filesTo(filesOfForm(slug), { version: `${version}` }),
     send: async (finished) => {
       const told = respondent && { isAnonymous: respondent.isAnonymous }
       const receipt = await sendSubmission(slug, { ...finished, ...told })
@@ -108,6 +128,7 @@ export const inAttempt = ({ slug, form, id }: RunningAttempt, place: string, att
     return { written }
   },
   clear: () => attempt.write({}),
+  ...filesTo(filesOfAttempt(id)),
   send: async ({ answers }) => {
     const result = await attempt.finish(answers)
     if ('status' in result) return result
@@ -130,6 +151,8 @@ export function asTrial(slug: string, { form, finish, timed }: Trial): Filling {
     read: () => ({ written: {}, isUntouched: true }),
     save: (written, key) => ({ written, key }),
     clear: () => undefined,
+    attach: pretendToAttach,
+    forgetFile: () => undefined,
     send: async ({ answers }) => {
       const isTimeOver = clock && clock.read().endsAt <= Date.now()
       const receipt = {
@@ -143,13 +166,25 @@ export function asTrial(slug: string, { form, finish, timed }: Trial): Filling {
   }
 }
 
+/** The file does not leave the browser, and nobody looks at what it has inside. */
+const pretendToAttach: Attach = async (_question, { name, size }, { onProgress, signal }) => {
+  for (const part of [0.3, 0.6, 1]) {
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    if (!signal.aborted) onProgress(part)
+  }
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  return { id: crypto.randomUUID(), name, size, until: new Date(Date.now() + 86_400_000).toISOString() }
+}
+
 /** It begins with what was sent, until something is written. */
-export function toChange({ number, submittedAt, isNewVersion, form, answers }: ChangeableForm): Filling {
+export function toChange(found: ChangeableForm): Filling {
+  const { number, submittedAt, version, isNewVersion, form, answers } = found
   const kept = keptIn(number)
   const ownAddress = `/sent/${number}`
   return {
     ...kept,
     address: `${ownAddress}/change`,
+    ...filesTo(filesOfSubmission(number), { version: `${version}` }),
     isTrial: false,
     seed: number,
     change: { number, submittedAt, isNewVersion },
@@ -157,7 +192,7 @@ export function toChange({ number, submittedAt, isNewVersion, form, answers }: C
       const draft = kept.read()
       return draft.isUntouched ? { ...draft, written: toWritten(form, answers as Answers) } : draft
     },
-    send: async ({ version, answers: next }) => {
+    send: async ({ answers: next }) => {
       const receipt = await sendChange(number, { version, answers: next })
       return 'status' in receipt ? receipt : { to: ownAddress, state: { change: receipt } }
     },
