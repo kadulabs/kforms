@@ -213,7 +213,10 @@ async function openManagedForm(slug: string, request: Request) {
   return form
 }
 
-const page = (name: keyof typeof ManagePages) => async () => (await import('./manage/pages.ts'))[name]
+const page =
+  <Name extends keyof typeof ManagePages>(name: Name) =>
+  async () =>
+    (await import('./manage/pages.ts'))[name]
 const publicPage = (name: keyof typeof PublicPages) => async () =>
   (await import('./results/public-pages.ts'))[name]
 const ownPage = (name: keyof typeof OwnPages) => async () => (await import('./own/pages.ts'))[name]
@@ -488,6 +491,7 @@ export const routes: RouteObject[] = [
                 loader: openShared,
                 lazy: { Component: page('SharedTemplatePage') },
               },
+              { path: 'join/:code', lazy: { loader: page('join'), Component: page('LinkGone') } },
               {
                 path: 'sent',
                 lazy: { ErrorBoundary: ownPage('OwnProblem') },

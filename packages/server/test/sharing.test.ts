@@ -66,7 +66,7 @@ beforeEach(async () => {
 
 const members = '/api/manage/forms/trip/members'
 const ask = async (
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   url: string,
   account = ines,
   payload?: object,
@@ -84,6 +84,11 @@ const change = (title: string, account: typeof ines) =>
   ask('PATCH', '/api/manage/forms/trip', account, { finalMessage: title })
 const idOf = async (address: string) =>
   (await list()).members.find((member) => (member.email ?? member.name) === address)!.id
+
+const open = (role?: GivenRole) => ask('PUT', '/api/manage/forms/trip/everyone', ines, { role })
+const joinWith = (code: string, account = marcos) => ask('POST', `/api/join/${code}`, account)
+const formsOf = async (account: typeof ines) =>
+  (await ask('GET', '/api/manage/forms', account)).json().forms.map(({ slug }: { slug: string }) => slug)
 
 describe('to share the submissions', () => {
   test('with somebody that has already entered: from that moment', async () => {
@@ -159,7 +164,10 @@ describe('to stop sharing them', () => {
     await add('marcos@example.org')
     expect(await canSee(marcos)).toBe(true)
     const [owner, viewer] = (await ask('GET', members)).json().members
-    expect((await ask('DELETE', `${members}/${viewer.id}`)).json()).toEqual({ groups: [] })
+    expect((await ask('DELETE', `${members}/${viewer.id}`)).json()).toEqual({
+      groups: [],
+      isForEveryone: false,
+    })
     expect((await list()).members).toHaveLength(1)
     expect(await canSee(marcos)).toBe(false)
     await add('marcos@example.org')
@@ -232,7 +240,10 @@ describe('what each one can do', () => {
       groups: [],
     })
     expect((await ask('DELETE', `${members}/${seen.members[2]!.id}`, marcos)).statusCode).toBe(403)
-    expect((await ask('DELETE', `${members}/${seen.members[1]!.id}`, marcos)).json()).toEqual({ groups: [] })
+    expect((await ask('DELETE', `${members}/me`, marcos)).json()).toEqual({
+      groups: [],
+      isForEveryone: false,
+    })
     expect(await canSee(marcos)).toBe(false)
   })
 
@@ -305,15 +316,140 @@ describe('with a group', () => {
     await add('marcos@example.org')
     await addGroup('teachers')
     const [, person, group] = (await list()).members
-    expect((await ask('DELETE', `${members}/${person!.id}`)).json()).toEqual({ groups: ['teachers'] })
+    expect((await ask('DELETE', `${members}/${person!.id}`)).json()).toEqual({
+      groups: ['teachers'],
+      isForEveryone: false,
+    })
     expect(await canSee(teacher)).toBe(true)
-    expect((await ask('DELETE', `${members}/${group!.id}`)).json()).toEqual({ groups: [] })
+    expect((await ask('DELETE', `${members}/${group!.id}`)).json()).toEqual({
+      groups: [],
+      isForEveryone: false,
+    })
     expect(await canSee(teacher)).toBe(false)
   })
 
   test('it has to have a name', async () => {
     const refused = await addGroup('  ')
     expect([refused.statusCode, refused.json()]).toEqual([422, { error: 'not_a_group' }])
+  })
+})
+
+describe('for the whole university', () => {
+  test('whoever signs in can, and once it has opened it, it is in its list', async () => {
+    expect((await open('viewer')).json()).toMatchObject({ everyone: 'viewer', members: [{}] })
+    expect(await formsOf(marcos)).toEqual([])
+    expect(await canSee(marcos)).toBe(true)
+    expect(await formsOf(marcos)).toEqual(['trip'])
+    // In the one of the form it is not: there would be hundreds.
+    const seen = await list(marcos)
+    expect(seen).toMatchObject({ everyone: 'viewer', groups: [] })
+    expect(seen.members).toHaveLength(1)
+    expect((await change('Gracias', marcos)).statusCode).toBe(403)
+    await open('editor')
+    expect((await change('Gracias', marcos)).statusCode).toBe(200)
+  })
+
+  test('until it is only for the list again', async () => {
+    await open('editor')
+    await canSee(marcos)
+    expect((await open()).json()).not.toHaveProperty('everyone')
+    expect(await canSee(marcos)).toBe(false)
+    expect(await formsOf(marcos)).toEqual([])
+    await open('viewer')
+    expect(await formsOf(marcos)).toEqual([])
+  })
+
+  test('who is in the list can do what it says there, if it is more', async () => {
+    await keepPerson(database, marcos)
+    await add('marcos@example.org', 'editor')
+    await open('viewer')
+    expect((await change('Gracias', marcos)).statusCode).toBe(200)
+    const { id } = (await list()).members[1]!
+    expect((await ask('DELETE', `${members}/${id}`)).json()).toEqual({ groups: [], isForEveryone: true })
+    expect((await change('Gracias', marcos)).statusCode).toBe(403)
+    expect(await canSee(marcos)).toBe(true)
+  })
+
+  test('who has opened it can take it out of its list', async () => {
+    await open('viewer')
+    await canSee(marcos)
+    expect(await formsOf(marcos)).toEqual(['trip'])
+    expect((await ask('DELETE', `${members}/me`, marcos)).json()).toMatchObject({ isForEveryone: true })
+    expect(await formsOf(marcos)).toEqual([])
+  })
+
+  test('a draft is only of who could change it', async () => {
+    await createForm(database, newForm('Otra'), await keepPerson(database, ines))
+    const draft = '/api/manage/forms/otra'
+    await ask('PUT', `${draft}/everyone`, ines, { role: 'viewer' })
+    expect((await ask('GET', draft, marcos)).statusCode).toBe(403)
+    await ask('PUT', `${draft}/everyone`, ines, { role: 'editor' })
+    expect((await ask('GET', draft, marcos)).statusCode).toBe(200)
+  })
+
+  test('only its owner decides it, and nobody can be its owner', async () => {
+    await add('marcos@example.org', 'editor')
+    const asked = ['PUT', '/api/manage/forms/trip/everyone', marcos, { role: 'editor' }] as const
+    expect((await ask(...asked)).statusCode).toBe(403)
+    expect((await ask('PUT', asked[1], ines, { role: 'owner' })).statusCode).toBe(400)
+    expect((await list()).everyone).toBeUndefined()
+  })
+})
+
+describe('with a link', () => {
+  const link = '/api/manage/forms/trip/member-link'
+  const create = async (role: GivenRole = 'viewer') =>
+    ((await ask('PUT', link, ines, { role })).json() as MemberList).link!
+
+  test('who opens it stays in the list, with what the link gives', async () => {
+    const { code, role } = await create('editor')
+    expect([code, role]).toEqual([expect.stringMatching(/^(\w{4}-){2}\w{4}$/), 'editor'])
+    expect((await joinWith(code.toLowerCase())).json()).toEqual({
+      slug: 'trip',
+      title: 'Salida al jardín botánico',
+      role: 'editor',
+      isPublished: true,
+    })
+    expect((await list()).members[1]).toMatchObject({ email: 'marcos@example.org', isByLink: true })
+    // It is of its owner: the others do not know the code.
+    expect(await list(marcos)).not.toHaveProperty('link')
+  })
+
+  test('there is one, that is always the same until it is cancelled', async () => {
+    const first = await create('viewer')
+    expect(await create('editor')).toEqual(first)
+    await joinWith(first.code)
+    expect((await ask('DELETE', link)).json()).not.toHaveProperty('link')
+    const refused = await joinWith(first.code, { ...marcos, subject: 'nuria', email: 'nuria@example.org' })
+    expect([refused.statusCode, refused.json()]).toEqual([404, { error: 'not_found' }])
+    // Who had entered stays.
+    expect(await canSee(marcos)).toBe(true)
+    expect((await create('editor')).code).not.toBe(first.code)
+  })
+
+  test('it never takes away what somebody could already do', async () => {
+    await keepPerson(database, marcos)
+    await add('marcos@example.org', 'editor')
+    const { code } = await create('viewer')
+    expect((await joinWith(code)).json().role).toBe('editor')
+    expect((await joinWith(code, ines)).json().role).toBe('owner')
+    expect(roles(await list())).toEqual([
+      ['ines@example.org', 'owner'],
+      ['marcos@example.org', 'editor'],
+    ])
+    expect((await list()).members[1]).not.toHaveProperty('isByLink')
+  })
+
+  test('not without signing in, nor in the trash, and it is not in the log', async () => {
+    const { code } = await create()
+    const headers = { origin: publicUrl }
+    expect((await app.inject({ method: 'POST', url: `/api/join/${code}`, headers })).statusCode).toBe(401)
+    await app.inject(`/join/${code}`)
+    await ask('DELETE', '/api/manage/forms/trip')
+    expect((await joinWith(code)).statusCode).toBe(404)
+    expect(log).toContain('/api/join/-')
+    expect(log).toContain('/join/-')
+    expect(log).not.toContain(code)
   })
 })
 

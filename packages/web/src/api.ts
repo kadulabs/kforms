@@ -11,9 +11,11 @@ import type {
   FormAddress,
   FormList,
   FormSettings,
+  GivenRole,
   Installation,
   Invitation,
   InvitationTable,
+  Joined,
   KeptImage,
   Mailing,
   MailingProposal,
@@ -22,11 +24,10 @@ import type {
   ManagedSubmission,
   MemberList,
   MemberSettings,
-  NewMember,
-  Remaining,
   NewAllowed,
   NewAttempt,
   NewInvitations,
+  NewMember,
   Next,
   OwnSubmissionList,
   PublicResults,
@@ -34,6 +35,7 @@ import type {
   PublishedForm,
   Receipt,
   RefusedForm,
+  Remaining,
   RemovalList,
   Results,
   ResultsToPublish,
@@ -41,11 +43,11 @@ import type {
   RunningAttempt,
   SavedAttempt,
   SavedDraft,
-  ShortAddress,
   SentAttempt,
   SentTrial,
   Session,
   SharedTemplate,
+  ShortAddress,
   Submission,
   SubmissionChange,
   SubmissionTable,
@@ -83,8 +85,8 @@ export const getForm = (slug: string, signal: AbortSignal) =>
   get<PublishedForm | TimedForm | RefusedForm>(`/api/forms/${encodeURIComponent(slug)}`, signal)
 
 /** What needs somebody who has signed in. Without it, the browser goes to sign in, and comes back to the same page. */
-async function getSignedIn<Body>(path: string, { signal, url }: Request): Promise<Body> {
-  const response = await fetch(path, { signal })
+async function getSignedIn<Body>(path: string, { signal, url }: Request, method = 'GET'): Promise<Body> {
+  const response = await fetch(path, { signal, method })
   // If it has just failed, to try it again without saying anything could never end.
   const hasFailed = new URL(url).searchParams.get('sign-in') === 'failed'
   if (response.status === 401 && !hasFailed) throw redirectDocument(signInAddress(url))
@@ -186,11 +188,22 @@ export const getMembers = (slug: string, request: Request) =>
 /** It fails with a 409 if too many people have been told today. */
 export const addMember = (slug: string, added: NewMember) =>
   change<MemberList>('POST', `${addressOf(slug)}/members`, added)
-/** Also to leave it oneself. */
 export const removeMember = (slug: string, id: string) =>
   change<Remaining>('DELETE', `${addressOf(slug)}/members/${id}`)
+export const leaveForm = (slug: string) => change<Remaining>('DELETE', `${addressOf(slug)}/members/me`)
 export const changeMember = (slug: string, id: string, settings: MemberSettings) =>
   change<MemberList>('PATCH', `${addressOf(slug)}/members/${id}`, settings)
+
+/** Without anything, only who is in the list can enter. */
+export const shareWithEveryone = (slug: string, role: GivenRole | undefined) =>
+  change<MemberList>('PUT', `${addressOf(slug)}/everyone`, { role })
+export const createMemberLink = (slug: string, role: GivenRole) =>
+  change<MemberList>('PUT', `${addressOf(slug)}/member-link`, { role })
+export const cancelMemberLink = (slug: string) =>
+  change<MemberList>('DELETE', `${addressOf(slug)}/member-link`)
+/** To open the link of a form is to stay in its list. It fails with a 404 if it has been cancelled. */
+export const joinForm = (code: string, request: Request) =>
+  getSignedIn<Joined>(`/api/join/${encodeURIComponent(code)}`, request, 'POST')
 
 export const getAllowlist = (slug: string, request: Request) =>
   getSignedIn<Allowlist>(`${addressOf(slug)}/allowlist`, request)

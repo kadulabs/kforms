@@ -109,12 +109,13 @@ Kadu Forms usan ese mismo registro.
 |---|---|
 | `users` | Identificador de Keycloak, nombre, correo y grupos, como estaban la última vez que entró. Sin contraseñas |
 | `sessions` | Quién ha entrado, hasta cuándo, y si puede crear formularios. De lo que guarda el navegador, sólo su resumen |
-| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo, si admite una respuesta por persona, si se puede cambiar lo enviado, cuántos minutos hay para responder, y qué pasa al terminar |
+| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo, si admite una respuesta por persona, si se puede cambiar lo enviado, cuántos minutos hay para responder, qué pasa al terminar, el código del enlace con el que se entra a trabajar en él, y qué puede hacer quien no está en su lista |
 | `form_addresses` | La dirección de cada formulario, la corta y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
-| `form_members` | De quién es cada formulario, quién más lo puede editar y quién ver sus respuestas |
+| `form_members` | De quién es cada formulario, quién más lo puede editar y quién ver sus respuestas, y si entró con el enlace |
 | `form_invitations` | Lo mismo, para los correos con los que nadie ha entrado todavía |
 | `form_groups` | Lo mismo, para todas las personas de un grupo |
+| `form_visits` | Quién ha abierto un formulario al que puede entrar toda la universidad, para que lo encuentre en «Mis formularios» |
 | `access_emails` | A quién hay que decirle por correo que puede entrar en un formulario, y a quién se le ha dicho en el último día |
 | `mailings` | Lo que se escribe a quienes se invita a un formulario: quién, el asunto, el mensaje, y si es un recordatorio |
 | `invitees` | A quién se ha invitado, el código de su enlace, si ha respondido, sin la fecha ni cuál es su respuesta, si no quiere más correos, y cuándo hay que enviarle el siguiente |
@@ -156,6 +157,9 @@ respuestas están en su propia base de datos.
 **Quién entra en un formulario (RF-ADM-06 y RF-DIS-31).** Quien lo creó, y las personas y los grupos que añade, para editarlo o para ver sus respuestas. La vista `form_access` reúne lo que puede hacer cada
 persona por todos los caminos, y vale el que más le deja: es lo único que miran las consultas ([D49](decisions.md)). A una persona se la añade por su correo, y sólo vale un correo que Keycloak dé por
 comprobado: si no, bastaría con escribir el de otra persona en la propia cuenta.
+
+También se entra con un enlace, `/join/<código>`: al abrirlo, y después de entrar con la cuenta, esa persona queda en la lista como si alguien la hubiera añadido. Anularlo es borrar el código, y no toca la lista. El código no se escribe
+en los registros. Y si está abierto a toda la universidad (`forms.everyone_role`), puede cualquiera que entre, pero no está en la lista: `form_visits` apunta quién lo ha abierto, sólo para que le salga en «Mis formularios» ([D50](decisions.md)).
 
 **Quién puede crear formularios (RF-ADM-05).** Una opción dice el grupo cuyos miembros pueden crearlos. El grupo llega del inicio de sesión
 de la universidad, a través de Keycloak. Si no se configura, puede cualquiera que entre.

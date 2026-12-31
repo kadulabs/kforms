@@ -96,6 +96,7 @@ const fill = async () => {
     `insert into form_invitations (form_id, email, role) values ($1, 'a@example.org', 'viewer')`,
     [id],
   )
+  await database.query('insert into form_visits (form_id, user_id) values ($1, $2)', [id, person])
   await database.query(`insert into form_groups (form_id, name, role) values ($1, 'teachers', 'editor')`, [
     id,
   ])

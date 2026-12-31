@@ -1,4 +1,5 @@
-import type { GivenRole, Role } from '@kforms/api'
+import type { GivenRole, Joined, MemberLink, Remaining, Role } from '@kforms/api'
+import { newCode } from './codes.ts'
 import type { Database } from './database.ts'
 
 /** Somebody that can enter in a form, or a group. */
@@ -11,6 +12,8 @@ export interface Member {
   /** How many of a group have entered. */
   people: number | null
   role: Role
+  /** It is in the list because it opened the link. */
+  isByLink: boolean
   /** It is who asks, or it is in that group. */
   isYou: boolean
   /** Whether it receives an email with each submission. Nothing if it cannot: its address has not been checked. */
@@ -20,18 +23,18 @@ export interface Member {
 /** First who created it, then the people, the groups, and at the end the ones that have not entered yet. */
 export async function listMembers(database: Database, formId: string, personId: string): Promise<Member[]> {
   const { rows } = await database.query<Member>(
-    `select id, name, email, people, role, "isYou", "isNotified" from (
-      select 1 as place, id, name, email, null::integer as people, role, id = $2 as "isYou",
+    `select id, name, email, people, role, "isByLink", "isYou", "isNotified" from (
+      select 1 as place, id, name, email, null::integer as people, role, is_by_link as "isByLink", id = $2 as "isYou",
         case when is_email_verified then notices.user_id is not null end as "isNotified"
       from form_members join users on users.id = user_id left join notices using (form_id, user_id)
       where form_id = $1
       union all
-      select 2, form_groups.id, form_groups.name, null, count(users.id)::integer, role,
+      select 2, form_groups.id, form_groups.name, null, count(users.id)::integer, role, false,
         coalesce(bool_or(users.id = $2), false), null
       from form_groups left join users on form_groups.name = any(groups)
       where form_id = $1 group by form_groups.id
       union all
-      select 3, id, null, email, null, role, false, null from form_invitations where form_id = $1
+      select 3, id, null, email, null, role, false, false, null from form_invitations where form_id = $1
     ) members
     order by role = 'owner' desc, place, name, email`,
     [formId, personId],
@@ -129,9 +132,9 @@ export async function changeRole(
   )
 }
 
-/** The same way. It returns the groups with which it still can enter. */
-export async function stopSharing(database: Database, formId: string, id: string): Promise<string[]> {
-  const { rows } = await database.query<{ name: string }>(
+/** The same way. It returns how it still can enter. */
+export async function stopSharing(database: Database, formId: string, id: string): Promise<Remaining> {
+  const { rows } = await database.query<Remaining>(
     `with members as (
       delete from form_members where form_id = $1 and $2 in (user_id, invitation_id) and role <> 'owner'
       returning user_id
@@ -139,13 +142,81 @@ export async function stopSharing(database: Database, formId: string, id: string
       delete from form_groups where form_id = $1 and id = $2
     ), invitations as (
       delete from form_invitations where form_id = $1 and id = $2
+    ), visits as (
+      delete from form_visits where form_id = $1 and user_id = $2
     )
-    select form_groups.name from members
-      join users on users.id = user_id join form_groups on form_id = $1 and form_groups.name = any(groups)
-    order by form_groups.name`,
+    select everyone_role is not null as "isForEveryone", array(
+      select form_groups.name from members
+        join users on users.id = user_id join form_groups on form_id = $1 and form_groups.name = any(users.groups)
+      order by form_groups.name
+    ) as groups
+    from forms where id = $1`,
     [formId, id],
   )
-  return rows.map(({ name }) => name)
+  return rows[0]!
+}
+
+export interface Openness {
+  /** What whoever signs in can do. Nothing: only who is in the list can enter. */
+  everyone: GivenRole | null
+  link: MemberLink | null
+}
+
+/** How somebody that is not in the list can enter. */
+export async function howOpen(database: Database, formId: string): Promise<Openness> {
+  const { rows } = await database.query<Openness>(
+    `select everyone_role as everyone,
+      case when member_code is not null then json_build_object('code', member_code, 'role', member_code_role) end as link
+    from forms where id = $1`,
+    [formId],
+  )
+  return rows[0]!
+}
+
+/** Whoever signs in, or again only who is in the list. */
+export async function shareWithEveryone(
+  database: Database,
+  formId: string,
+  role: GivenRole | undefined,
+): Promise<void> {
+  await database.query(
+    `with forgotten as (delete from form_visits where form_id = $1 and $2::form_role is null)
+    update forms set everyone_role = $2 where id = $1`,
+    [formId, role],
+  )
+}
+
+/** There is only one at the same time, always for the same. To change it, it is cancelled. */
+export async function createMemberLink(database: Database, formId: string, role: GivenRole): Promise<void> {
+  await database.query(
+    'update forms set member_code = $2, member_code_role = $3 where id = $1 and member_code is null',
+    [formId, newCode(), role],
+  )
+}
+
+/** For ever. Who had already entered with it stays in the list. */
+export async function cancelMemberLink(database: Database, formId: string): Promise<void> {
+  await database.query('update forms set member_code = null, member_code_role = null where id = $1', [formId])
+}
+
+/** Who opens the link of a form stays in its list. Nothing if there is no such link, or not any more. */
+export async function join(database: Database, code: string, personId: string): Promise<Joined | undefined> {
+  const { rows } = await database.query<Joined>(
+    `with form as (
+      select forms.id, slug, member_code_role as given, published_version is not null as "isPublished",
+        coalesce(definition, draft) ->> 'title' as title
+      from forms left join form_versions on form_id = forms.id and number = published_version
+      where member_code = upper($1) and trashed_at is null
+    ), member as (
+      insert into form_members (form_id, user_id, role, is_by_link) select id, $2, given, true from form
+      on conflict (form_id, user_id) do update set role = greatest(form_members.role, excluded.role)
+    )
+    select slug, title, "isPublished",
+      greatest(given, (select role from form_access where form_id = form.id and user_id = $2)) as role
+    from form`,
+    [code, personId],
+  )
+  return rows[0]
 }
 
 /** The groups of everybody that has entered, except the ones that are already in the list. */

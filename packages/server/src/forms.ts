@@ -138,8 +138,18 @@ export async function findMembership(
   personId: string,
 ): Promise<Membership | undefined> {
   const { rows } = await database.query<Membership>(
-    `select form_id as "formId", role from form_access join forms on forms.id = form_id
-    where form_id = ${withAddress} and user_id = $2 and ${isKnown}`,
+    // If it is for everybody, from now on it is also in its list of forms.
+    `with form as (
+      select id, published_version, greatest(everyone_role,
+        (select role from form_access where form_id = forms.id and user_id = $2)) as role
+      from forms where id = ${withAddress} and trashed_at is null
+    ), known as (
+      select id, role from form where role > 'viewer' or (role = 'viewer' and published_version is not null)
+    ), visit as (
+      insert into form_visits (form_id, user_id) select id, $2 from known
+      where not exists (select from form_access where form_id = known.id and user_id = $2) on conflict do nothing
+    )
+    select id as "formId", role from known`,
     [slug, personId],
   )
   return rows[0]

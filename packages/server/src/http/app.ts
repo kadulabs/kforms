@@ -65,11 +65,11 @@ const isApi = (path: string) => /^\/api(\/|\?|$)/.test(path)
 /** Nobody writes it in the browser: it is a part of a page. */
 const isFile = (path: string) => /^\/(assets|brand)\//.test(path)
 
-/** What is written of an address. Who has the identifier of an attempt, of a file, of an invitation or of a template, can use it. */
+/** What is written of an address. Who has the identifier of an attempt, of a file, of an invitation, of a template or of the link of a form, can use it. */
 const pathOf = (url: string) =>
   url
     .replace(/\?.*/s, '')
-    .replace(/^(\/api\/(attempts|files|invitations|templates)|\/template)\/[^/]+/, '$1/-')
+    .replace(/^(\/api\/(attempts|files|invitations|join|templates)|\/(join|template))\/[^/]+/, '$1/-')
 
 /** The page of a form to go inside one of another web. It never has anybody's account: see `embedded-pages.tsx` in `web`. */
 const isEmbedded = (path: string) => path.startsWith('/embed/')
