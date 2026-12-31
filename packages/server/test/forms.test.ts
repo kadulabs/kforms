@@ -1,5 +1,5 @@
-import type { Submission } from '@kforms/api'
-import { asOffered, offeredScore, type Form } from '@kforms/core'
+import type { Submission } from '@kaduforms/api'
+import { asOffered, offeredScore, type Form } from '@kaduforms/core'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'

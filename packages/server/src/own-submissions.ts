@@ -1,5 +1,5 @@
-import type { OwnScore } from '@kforms/api'
-import { type Answers, asOffered, type Form, type Score } from '@kforms/core'
+import type { OwnScore } from '@kaduforms/api'
+import { type Answers, asOffered, type Form, type Score } from '@kaduforms/core'
 import { type Changes, changes } from './changes.ts'
 import type { Database } from './database.ts'
 import { marksOf } from './marks.ts'

@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { isIPv4 } from 'node:net'
 import { parseEnv } from 'node:util'
-import { largestSize } from '@kforms/core'
+import { largestSize } from '@kaduforms/core'
 import {
   areAddresses,
   isAddress,
@@ -206,7 +206,7 @@ const secrets: Record<string, string> = {
 const calculated = (values: Values): Values => ({
   INSTALLED_AS: values.DEPLOYMENT ?? '',
   // A trial and a production deployment can be in the same machine, and share nothing.
-  COMPOSE_PROJECT_NAME: isTrial(values) ? 'kforms-trial' : 'kforms',
+  COMPOSE_PROJECT_NAME: isTrial(values) ? 'kaduforms-trial' : 'kaduforms',
   COMPOSE_PROFILES: [
     values.HTTPS === 'automatic' ? 'https' : 'http',
     ...(isTrial(values) ? ['trial'] : []),
@@ -240,7 +240,7 @@ export function updateOptions(env: string, changes: Values): string {
     )
   if (problems.length > 0) throw new Error(problems.join('\n'))
 
-  let result = env || '# Las opciones de Kadu Forms. Después de un cambio, ejecuta: ./kforms start\n'
+  let result = env || '# Las opciones de Kadu Forms. Después de un cambio, ejecuta: ./kaduforms start\n'
   for (const [name, { explanation, isLiteral }] of Object.entries(options))
     result = writeLine(result, name, values[name] ?? '', explanation && `\n# ${explanation}\n`, isLiteral)
   for (const [name, explanation] of Object.entries(secrets))

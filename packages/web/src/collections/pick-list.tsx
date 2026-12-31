@@ -1,4 +1,4 @@
-import { simplified } from '@kforms/core'
+import { simplified } from '@kaduforms/core'
 import { useId, useState } from 'react'
 import { OptionText } from '../edit/fields.tsx'
 import { messages } from '../messages.ts'

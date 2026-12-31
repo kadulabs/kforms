@@ -3,7 +3,7 @@
 /** The browser may not let us keep anything, as in some private windows. Then it is only until the page is closed. */
 export function keptAs(name: string, storage = () => localStorage) {
   const here = new Map<string, string>()
-  const keyOf = (place: string) => `kforms.${name}.${place}`
+  const keyOf = (place: string) => `kaduforms.${name}.${place}`
   const find = (place: string): string | undefined => {
     try {
       return storage().getItem(keyOf(place)) ?? here.get(place)

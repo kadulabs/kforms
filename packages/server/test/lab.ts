@@ -1,4 +1,4 @@
-import type { Form } from '@kforms/core'
+import type { Form } from '@kaduforms/core'
 import { readFileSync } from 'node:fs'
 
 const file = new URL('../../../examples/seguridad-laboratorio.json', import.meta.url)

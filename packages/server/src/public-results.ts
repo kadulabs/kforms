@@ -1,4 +1,4 @@
-import type { QuizPicture, ToldQuestion } from '@kforms/api'
+import type { QuizPicture, ToldQuestion } from '@kaduforms/api'
 import {
   canBePublished,
   enoughToPublish,
@@ -12,7 +12,7 @@ import {
   safeScoresOf,
   safeSummaryOf,
   summaryOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import type { Database } from './database.ts'
 import { quizResultsOf, readAnswers } from './results.ts'
 

@@ -11,8 +11,8 @@ import {
   NewInvitations,
   SentTrial,
   TrialMailing,
-} from '@kforms/api'
-import { readEmail } from '@kforms/core'
+} from '@kaduforms/api'
+import { readEmail } from '@kaduforms/core'
 import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import { listAllowed } from '../allowlist.ts'

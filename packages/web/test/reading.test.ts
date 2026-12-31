@@ -1,4 +1,4 @@
-import type { Block } from '@kforms/core'
+import type { Block } from '@kaduforms/core'
 import { describe, expect, test } from 'vitest'
 import { asItWas, isAsItWas, classesOf, readChoice } from '../src/reading/choice.ts'
 import { spoken, voiceFor } from '../src/reading/speech.ts'

@@ -1,5 +1,5 @@
-import type { SharedTemplate } from '@kforms/api'
-import { type Form, questionsOf } from '@kforms/core'
+import type { SharedTemplate } from '@kaduforms/api'
+import { type Form, questionsOf } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { Link, useLoaderData } from 'react-router'
 import { sharedTrialAddress, templateTrialAddress } from '../fill/filling.ts'

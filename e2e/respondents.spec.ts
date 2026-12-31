@@ -100,7 +100,7 @@ test('what is written is not lost if the session ends, nor if the form asks for 
   await expect(other.getByLabel('Aula')).toHaveValue('3.1')
 
   await other.getByLabel('Aula').fill('3.2')
-  await other.context().clearCookies({ name: 'kforms-session' })
+  await other.context().clearCookies({ name: 'kaduforms-session' })
   await send(other)
   await other.getByRole('link', { name: 'Entrar' }).click()
   // The identity service still knows who it is.

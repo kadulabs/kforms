@@ -1,4 +1,4 @@
-import type { TimedForm } from '@kforms/api'
+import type { TimedForm } from '@kaduforms/api'
 import { type ReactNode, useState } from 'react'
 import { useTranslated, useWords } from '../words/reading-in.tsx'
 import type { Words } from '../words/words.ts'

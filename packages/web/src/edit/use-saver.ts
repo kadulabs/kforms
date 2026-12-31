@@ -1,4 +1,4 @@
-import type { Draft } from '@kforms/api'
+import type { Draft } from '@kaduforms/api'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { useBlocker } from 'react-router'
 import { saveDraft, tryToGetDraft } from '../api.ts'

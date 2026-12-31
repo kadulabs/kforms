@@ -1,6 +1,6 @@
 # To deploy. The image of each version has this file inside, with its number in place of `edge`, also in the one of Keycloak.
 # What each installation changes is in .env, or in a compose.override.yaml, which no upgrade touches.
-name: kforms
+name: kaduforms
 
 x-service: &service
   restart: unless-stopped
@@ -21,15 +21,15 @@ x-entry: &entry
 services:
   server:
     <<: *service
-    image: ghcr.io/kadulabs/kforms:edge
+    image: ghcr.io/kadulabs/kaduforms:edge
     environment:
       DEPLOYMENT: ${DEPLOYMENT:?}
       INSTITUTION_NAME: ${INSTITUTION_NAME:?}
       INSTITUTION_COLOR: ${INSTITUTION_COLOR-}
-      DATABASE_URL: postgres://kforms:${DATABASE_PASSWORD:?}@database/kforms
+      DATABASE_URL: postgres://kaduforms:${DATABASE_PASSWORD:?}@database/kaduforms
       PUBLIC_URL: ${PUBLIC_URL:?}
       # The browser goes to the public address, and the server asks inside.
-      IDENTITY_URL: http://keycloak:8080/auth/realms/kforms
+      IDENTITY_URL: http://keycloak:8080/auth/realms/kaduforms
       IDENTITY_SECRET: ${IDENTITY_SECRET:?}
       TIME_ZONE: ${TIME_ZONE-}
       FORM_CREATORS_GROUP: ${FORM_CREATORS_GROUP-}
@@ -60,7 +60,7 @@ services:
     # Its program starts as root only to change to this one.
     user: postgres
     environment:
-      POSTGRES_USER: kforms
+      POSTGRES_USER: kaduforms
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?}
       # It is only run the first time, when there is nothing.
       FIRST: |
@@ -74,7 +74,7 @@ services:
     tmpfs: [/run/postgresql, /tmp, '/docker-entrypoint-initdb.d:mode=1777']
     healthcheck:
       # With the address: while it is being prepared it already answers, but only inside.
-      test: [CMD, pg_isready, --quiet, --host=127.0.0.1, --username=kforms]
+      test: [CMD, pg_isready, --quiet, --host=127.0.0.1, --username=kaduforms]
       interval: 5s
       start_period: 60s
       start_interval: 1s
@@ -83,7 +83,7 @@ services:
   # Who each person is. Without it nobody can sign in, but the forms are still answered.
   keycloak:
     <<: *service
-    image: ghcr.io/kadulabs/kforms-keycloak:edge
+    image: ghcr.io/kadulabs/kaduforms-keycloak:edge
     environment:
       DEPLOYMENT: ${DEPLOYMENT:?}
       PUBLIC_URL: ${PUBLIC_URL:?}
@@ -94,7 +94,7 @@ services:
       EMAIL_PASSWORD: ${EMAIL_PASSWORD-}
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
-      KC_BOOTSTRAP_ADMIN_CLIENT_ID: kforms-setup
+      KC_BOOTSTRAP_ADMIN_CLIENT_ID: kaduforms-setup
       KC_BOOTSTRAP_ADMIN_CLIENT_SECRET: ${KEYCLOAK_SETUP_SECRET:?}
       KC_DB_URL: jdbc:postgresql://database/keycloak
       KC_DB_USERNAME: keycloak

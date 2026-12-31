@@ -1,4 +1,4 @@
-import type { Allowlist, PublishedScore, RemovalList } from '@kforms/api'
+import type { Allowlist, PublishedScore, RemovalList } from '@kaduforms/api'
 import { isToPractise } from './manage/practice.ts'
 import {
   type LoaderFunctionArgs,
@@ -45,7 +45,7 @@ import {
   previewRegrading,
   statusOf,
 } from './api.ts'
-import { type Form, languagesOf, offeredScore, type Told, withoutKeys, wordLanguageOf } from '@kforms/core'
+import { type Form, languagesOf, offeredScore, type Told, withoutKeys, wordLanguageOf } from '@kaduforms/core'
 import { moveDraft, placeOf } from './fill/draft.ts'
 import {
   EmbeddedFormPage,

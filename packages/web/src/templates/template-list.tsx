@@ -1,4 +1,4 @@
-import { questionsOf } from '@kforms/core'
+import { questionsOf } from '@kaduforms/core'
 import { Link } from 'react-router'
 import { useOpenCollection } from '../manage/creation.ts'
 import { messages } from '../messages.ts'

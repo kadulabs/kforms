@@ -1,5 +1,5 @@
-import type { DraftAuthor } from '@kforms/api'
-import { addAfter, change, changeForm, changeLook, type Form, move, newPage, textsOf } from '@kforms/core'
+import type { DraftAuthor } from '@kaduforms/api'
+import { addAfter, change, changeForm, changeLook, type Form, move, newPage, textsOf } from '@kaduforms/core'
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { initialsOf } from '../src/edit/names.ts'

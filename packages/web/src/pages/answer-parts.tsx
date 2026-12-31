@@ -1,4 +1,4 @@
-import { formatSize, type Mark, type Question, type SentFile } from '@kforms/core'
+import { formatSize, type Mark, type Question, type SentFile } from '@kaduforms/core'
 import { iconOf } from '../fill/files.tsx'
 import { RichText } from '../fill/rich-text.tsx'
 import { useWords } from '../words/reading-in.tsx'

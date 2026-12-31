@@ -4,8 +4,8 @@ import type { AppOptions } from '../src/http/app.ts'
 import { createDatabase } from './database.ts'
 import { headersOf, ines, marcos, publicUrl, startApp } from './start-app.ts'
 
-const session = '__Host-kforms-session'
-const signIn = '__Host-kforms-sign-in'
+const session = '__Host-kaduforms-session'
+const signIn = '__Host-kaduforms-sign-in'
 
 const refuse = () => Promise.reject(new Error('connect ECONNREFUSED'))
 const stopped = { start: refuse, finish: refuse, end: refuse }
@@ -130,7 +130,7 @@ describe('to sign in', () => {
   test('in a trial, that has no HTTPS, the cookies also work', async () => {
     const trial = startApp(database, { publicUrl: 'http://localhost:8080' })
     const { cookies } = await trial.inject('/api/sign-in')
-    expect(cookies[0]).toMatchObject({ name: 'kforms-sign-in', httpOnly: true })
+    expect(cookies[0]).toMatchObject({ name: 'kaduforms-sign-in', httpOnly: true })
     expect(cookies[0]!.secure).toBeUndefined()
     await trial.close()
   })

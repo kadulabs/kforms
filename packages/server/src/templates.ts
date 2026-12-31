@@ -1,4 +1,4 @@
-import type { Form } from '@kforms/core'
+import type { Form } from '@kaduforms/core'
 import { newCode } from './codes.ts'
 import type { Database } from './database.ts'
 

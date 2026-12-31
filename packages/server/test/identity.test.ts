@@ -4,7 +4,7 @@ import type { AddressInfo } from 'node:net'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { connectIdentity } from '../src/identity.ts'
 
-const issuer = 'https://forms.example.org/auth/realms/kforms'
+const issuer = 'https://forms.example.org/auth/realms/kaduforms'
 const secret = 'secret'
 const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 })
 
@@ -54,7 +54,7 @@ const connect = () => connectIdentity({ issuer, url, secret, publicUrl: 'https:/
 /** What the service says of somebody that has just signed in. */
 const claimsOf = (nonce: string, change = {}) => {
   const now = Math.floor(Date.now() / 1000)
-  return { iss: issuer, aud: 'kforms', sub: '42', iat: now, exp: now + 60, nonce, ...change }
+  return { iss: issuer, aud: 'kaduforms', sub: '42', iat: now, exp: now + 60, nonce, ...change }
 }
 const comesBack = (state: string) =>
   new URL(`https://forms.example.org/api/sign-in/callback?code=the-code&state=${state}&iss=${issuer}`)
@@ -64,7 +64,7 @@ test('the browser goes to the public address, with nothing secret in it', async 
   const { origin, pathname, searchParams } = new URL(address)
   expect(origin + pathname).toBe(`${issuer}/auth`)
   expect(Object.fromEntries(searchParams)).toEqual({
-    client_id: 'kforms',
+    client_id: 'kaduforms',
     response_type: 'code',
     redirect_uri: 'https://forms.example.org/api/sign-in/callback',
     scope: 'openid profile email',
@@ -94,7 +94,7 @@ test('who comes back is who the service says, asked inside the network', async (
   })
   expect(idToken.split('.')).toHaveLength(3)
   const [{ form, authorization } = asked[0]!] = asked
-  expect(authorization).toBe(`Basic ${Buffer.from(`kforms:${secret}`).toString('base64')}`)
+  expect(authorization).toBe(`Basic ${Buffer.from(`kaduforms:${secret}`).toString('base64')}`)
   expect(form.get('code_verifier')).toBe(pending.verifier)
 })
 
@@ -129,7 +129,7 @@ test('to sign out, the service knows whose session it is and where to go back', 
   const address = new URL(await connect().end('the-token', 'https://forms.example.org/survey'))
   expect(address.origin + address.pathname).toBe(`${issuer}/logout`)
   expect(Object.fromEntries(address.searchParams)).toEqual({
-    client_id: 'kforms',
+    client_id: 'kaduforms',
     id_token_hint: 'the-token',
     post_logout_redirect_uri: 'https://forms.example.org/survey',
   })

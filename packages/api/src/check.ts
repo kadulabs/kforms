@@ -1,4 +1,4 @@
-import { QuestionScore } from '@kforms/core'
+import { QuestionScore } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { Submission } from './submission.ts'
 import { WrittenForm } from './written-form.ts'

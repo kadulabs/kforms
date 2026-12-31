@@ -1,4 +1,4 @@
-import type { Collection, ManagedForm, ManagedFormList, PlacementChange } from '@kforms/api'
+import type { Collection, ManagedForm, ManagedFormList, PlacementChange } from '@kaduforms/api'
 import { useEffect, useState } from 'react'
 import { useNavigate, useRevalidator } from 'react-router'
 import {

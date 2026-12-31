@@ -1,4 +1,4 @@
-import type { OpenedHandover } from '@kforms/api'
+import type { OpenedHandover } from '@kaduforms/api'
 import { type ReactNode, useState } from 'react'
 import { Link, useLoaderData, useNavigate } from 'react-router'
 import { acceptHandover, declineHandover, statusOf } from '../api.ts'

@@ -1,4 +1,4 @@
-import { type FormSettings, longestTime, type ManagedForm } from '@kforms/api'
+import { type FormSettings, longestTime, type ManagedForm } from '@kaduforms/api'
 import { type RefObject, useEffect, useRef, useState } from 'react'
 import { NumberProperty, Property } from '../edit/fields.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'

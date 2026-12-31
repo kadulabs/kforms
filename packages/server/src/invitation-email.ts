@@ -1,4 +1,4 @@
-import { colourOf, type Form } from '@kforms/core'
+import { colourOf, type Form } from '@kaduforms/core'
 import {
   emailPage,
   type EmailPage,

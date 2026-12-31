@@ -5,8 +5,8 @@ import type {
   Receipt,
   ReleasedScores,
   SubmissionTable,
-} from '@kforms/api'
-import type { Form } from '@kforms/core'
+} from '@kaduforms/api'
+import type { Form } from '@kaduforms/core'
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'

@@ -1,4 +1,4 @@
-import { colourOf, type Form, translated } from '@kforms/core'
+import { colourOf, type Form, translated } from '@kaduforms/core'
 import { emailPage, escaped, imageOf } from './email-page.ts'
 import type { Message } from './email.ts'
 import type { Sent } from './invitation-email.ts'

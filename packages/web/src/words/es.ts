@@ -1,4 +1,4 @@
-import type { WordLanguage } from '@kforms/core'
+import type { WordLanguage } from '@kaduforms/core'
 
 /** «A, B y C». */
 const list = new Intl.ListFormat('es')

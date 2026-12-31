@@ -1,4 +1,4 @@
-import type { PublishedDraft } from '@kforms/api'
+import type { PublishedDraft } from '@kaduforms/api'
 import { useEffect, useRef, useState } from 'react'
 import { useRevalidator } from 'react-router'
 import { cancelTemplateLink, createTemplateLink } from '../api.ts'

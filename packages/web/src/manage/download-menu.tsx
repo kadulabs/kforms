@@ -1,4 +1,4 @@
-import { formatSize } from '@kforms/core'
+import { formatSize } from '@kaduforms/core'
 import { downloadAddress } from '../api.ts'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'

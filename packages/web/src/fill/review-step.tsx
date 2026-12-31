@@ -1,4 +1,4 @@
-import { checkAnswers, type Form } from '@kforms/core'
+import { checkAnswers, type Form } from '@kaduforms/core'
 import { Link } from 'react-router'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { AnswerList } from '../pages/answer-list.tsx'

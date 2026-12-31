@@ -1,4 +1,4 @@
-import type { FormSettings } from '@kforms/api'
+import type { FormSettings } from '@kaduforms/api'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useRevalidator } from 'react-router'
 import { changeSettings, statusOf } from '../api.ts'

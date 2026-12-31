@@ -1,6 +1,13 @@
 import { randomInt } from 'node:crypto'
-import type { RefusedForm } from '@kforms/api'
-import { answeredIn, type Answers, checkAnswers, emailIn, type Result as Told, resultOf } from '@kforms/core'
+import type { RefusedForm } from '@kaduforms/api'
+import {
+  answeredIn,
+  type Answers,
+  checkAnswers,
+  emailIn,
+  type Result as Told,
+  resultOf,
+} from '@kaduforms/core'
 import { isAllowed, mayAnswer } from './allowlist.ts'
 import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'

@@ -1,4 +1,4 @@
-import type { ManagedForm } from '@kforms/api'
+import type { ManagedForm } from '@kaduforms/api'
 import { type ReactNode, useLayoutEffect, useRef } from 'react'
 import { Link, Outlet, useLocation, useRouteLoaderData } from 'react-router'
 import { messages } from '../messages.ts'

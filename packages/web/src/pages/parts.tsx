@@ -1,4 +1,4 @@
-import type { Installation } from '@kforms/api'
+import type { Installation } from '@kaduforms/api'
 import type { ReactNode } from 'react'
 import { useRouteLoaderData } from 'react-router'
 import { useWords } from '../words/reading-in.tsx'

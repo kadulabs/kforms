@@ -1,4 +1,4 @@
-import type { Mark } from '@kforms/core'
+import type { Mark } from '@kaduforms/core'
 import { type CSSProperties, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { messages } from '../messages.ts'

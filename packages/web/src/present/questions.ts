@@ -1,4 +1,4 @@
-import type { QuestionResults, Results } from '@kforms/api'
+import type { QuestionResults, Results } from '@kaduforms/api'
 import {
   type Form,
   type Option,
@@ -8,7 +8,7 @@ import {
   questionsOf,
   rightText,
   withoutKey,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { es } from '../words/es.ts'
 
 /** A question of the form, with its number in it. */

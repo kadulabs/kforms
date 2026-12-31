@@ -1,4 +1,4 @@
-import { type Form, languageName, primaryOf, wordLanguageOf, wordLanguages } from '@kforms/core'
+import { type Form, languageName, primaryOf, wordLanguageOf, wordLanguages } from '@kaduforms/core'
 
 // The languages that the editor offers. In a file with a definition there can be any other.
 

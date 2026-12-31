@@ -1,4 +1,4 @@
-import type { Session } from '@kforms/api'
+import type { Session } from '@kaduforms/api'
 import { useState } from 'react'
 import {
   isRouteErrorResponse,

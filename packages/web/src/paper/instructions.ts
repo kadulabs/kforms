@@ -1,4 +1,4 @@
-import { formatNumber, mostFilesOf, type Question } from '@kforms/core'
+import { formatNumber, mostFilesOf, type Question } from '@kaduforms/core'
 import type { Words } from '../words/words.ts'
 import type { PaperWords } from './words/es.ts'
 

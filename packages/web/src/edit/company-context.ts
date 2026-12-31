@@ -1,4 +1,4 @@
-import type { OtherEditor } from '@kforms/api'
+import type { OtherEditor } from '@kaduforms/api'
 import { createContext, use } from 'react'
 import { EditorContext } from './context.ts'
 import type { Undecided } from './saver.ts'

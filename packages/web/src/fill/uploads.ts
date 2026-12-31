@@ -1,4 +1,4 @@
-import type { ArrivedFile } from '@kforms/api'
+import type { ArrivedFile } from '@kaduforms/api'
 import {
   type AnswerProblem,
   type Form,
@@ -7,7 +7,7 @@ import {
   type Question,
   questionsOf,
   type SentFile,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import type { Refusal } from '../api.ts'
 import type { Written } from './written.ts'
 

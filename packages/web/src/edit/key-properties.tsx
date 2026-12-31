@@ -1,4 +1,4 @@
-import type { Draft } from '@kforms/api'
+import type { Draft } from '@kaduforms/api'
 import {
   canBeRight,
   formatNumber,
@@ -12,7 +12,7 @@ import {
   rightText,
   scoredIn,
   totalOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { useLoaderData } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'

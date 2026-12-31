@@ -1,4 +1,4 @@
-import { type Marked, type Option, type Question, scaleOf, type Stop, wordsOf } from '@kforms/core'
+import { type Marked, type Option, type Question, scaleOf, type Stop, wordsOf } from '@kaduforms/core'
 import { Fragment } from 'react'
 import { OnlyFormulas } from '../pages/answer-parts.tsx'
 import { useWords } from '../words/reading-in.tsx'

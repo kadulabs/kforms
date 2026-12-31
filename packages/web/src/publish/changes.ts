@@ -1,4 +1,4 @@
-import { compareForms, type Form, pointsOf, type Question, type QuestionComparison } from '@kforms/core'
+import { compareForms, type Form, pointsOf, type Question, type QuestionComparison } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 
 const text = messages.publish.changes

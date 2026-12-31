@@ -1,4 +1,4 @@
-import { type Question, rightText } from '@kforms/core'
+import { type Question, rightText } from '@kaduforms/core'
 import { Icon } from '../pages/parts.tsx'
 import { useReader } from './reader.tsx'
 

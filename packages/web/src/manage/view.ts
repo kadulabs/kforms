@@ -1,4 +1,4 @@
-import { byChange, byDate, byScore, type SubmissionQuery } from '@kforms/api'
+import { byChange, byDate, byScore, type SubmissionQuery } from '@kaduforms/api'
 
 type Pile = NonNullable<SubmissionQuery['pile']>
 const piles: Pile[] = ['pending', 'corrected', 'unreleased', 'released', 'changed']

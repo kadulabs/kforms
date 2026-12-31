@@ -1,4 +1,4 @@
-import { canScore, correctorOf, type Form, pointsOf, questionsOf } from '@kforms/core'
+import { canScore, correctorOf, type Form, pointsOf, questionsOf } from '@kaduforms/core'
 import { fieldOfKey, missingIn } from '../edit/key.ts'
 import { ids } from '../edit/ids.ts'
 import { nameOf } from '../edit/names.ts'

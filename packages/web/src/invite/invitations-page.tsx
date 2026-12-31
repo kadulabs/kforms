@@ -1,6 +1,6 @@
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
    In a narrow window the table is seen as a list, and then some browsers forget that it is a table. */
-import type { InvitationTable, Invitee, InviteeState } from '@kforms/api'
+import type { InvitationTable, Invitee, InviteeState } from '@kaduforms/api'
 import { useEffect, useState } from 'react'
 import { Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router'
 import { inviteAgain, removeInvitee, restoreInvitee } from '../api.ts'

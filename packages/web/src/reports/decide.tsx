@@ -1,4 +1,4 @@
-import type { Decision, FormToReview, ReviewAction } from '@kforms/api'
+import type { Decision, FormToReview, ReviewAction } from '@kaduforms/api'
 import { useState } from 'react'
 import { useNavigate, useRevalidator } from 'react-router'
 import { decide, statusOf } from '../api.ts'

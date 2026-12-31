@@ -1,4 +1,4 @@
-import type { Collection } from '@kforms/api'
+import type { Collection } from '@kaduforms/api'
 import type { MouseEvent } from 'react'
 import { Menu } from '../manage/menu.tsx'
 import { messages } from '../messages.ts'

@@ -1,4 +1,4 @@
-import type { Image } from '@kforms/core'
+import type { Image } from '@kaduforms/core'
 import { altOf } from '../fill/alt.ts'
 import { imageAddress } from '../fill/picture.tsx'
 

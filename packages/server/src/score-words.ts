@@ -1,4 +1,4 @@
-import { type WordLanguage, wordLanguageOf } from '@kforms/core'
+import { type WordLanguage, wordLanguageOf } from '@kaduforms/core'
 import { type InvitationWords, invitationWordsOf } from './invitation-words.ts'
 
 interface Said {

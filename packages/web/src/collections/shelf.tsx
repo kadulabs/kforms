@@ -1,4 +1,4 @@
-import type { Collection, ManagedForm } from '@kforms/api'
+import type { Collection, ManagedForm } from '@kaduforms/api'
 import { Link, useNavigate } from 'react-router'
 import { type FormsView, kindsOf, writeFormsView } from '../manage/my-forms-view.ts'
 import { messages } from '../messages.ts'

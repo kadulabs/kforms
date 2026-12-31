@@ -10,7 +10,7 @@ import {
   type Score,
   seenWith,
   type SentFile,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { endsText } from '../fill/ends.ts'
 import { chosenIn, type Matrix } from '../fill/written.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'

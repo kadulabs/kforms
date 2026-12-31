@@ -1,4 +1,4 @@
-import { Verdict } from '@kforms/core'
+import { Verdict } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { WrittenForm } from './written-form.ts'
 

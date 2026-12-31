@@ -1,5 +1,12 @@
-import type { CheckedAnswer } from '@kforms/api'
-import { checkAnswer, type OfferedScore, pointsOf, type Question, questionsOf, wordsOf } from '@kforms/core'
+import type { CheckedAnswer } from '@kaduforms/api'
+import {
+  checkAnswer,
+  type OfferedScore,
+  pointsOf,
+  type Question,
+  questionsOf,
+  wordsOf,
+} from '@kaduforms/core'
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
 import { RightAnswer, Said, VerdictName, WhyRight } from '../pages/marked-answer.tsx'

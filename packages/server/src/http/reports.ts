@@ -6,8 +6,8 @@ import {
   NewReport,
   type ReportedForm as ReportedFormOut,
   ReportedFormList,
-} from '@kforms/api'
-import { readEmail } from '@kforms/core'
+} from '@kaduforms/api'
+import { readEmail } from '@kaduforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { type Limit, networkOf } from '../limits.ts'

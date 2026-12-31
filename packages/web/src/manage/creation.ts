@@ -1,4 +1,4 @@
-import type { Form, ImageContents } from '@kforms/core'
+import type { Form, ImageContents } from '@kaduforms/core'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { createForm } from '../api.ts'

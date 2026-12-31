@@ -1,4 +1,4 @@
-import { type Block, type Question, type Video, videoSourceOf } from '@kforms/core'
+import { type Block, type Question, type Video, videoSourceOf } from '@kaduforms/core'
 import { useId } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'

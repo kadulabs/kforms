@@ -1,5 +1,5 @@
 // Sends an email to the address of its argument, and says what is wrong if it cannot. The script runs it.
-import { readEmail } from '@kforms/core'
+import { readEmail } from '@kaduforms/core'
 import { readConfig } from '../config.ts'
 import { connectEmail } from '../email.ts'
 import { trialEmail } from '../messages.ts'
@@ -16,7 +16,7 @@ const causes: Record<string, string> = {
 
 async function tryEmail(address = ''): Promise<string> {
   const to = readEmail(address)
-  if (!to) throw new Error('Di a qué dirección: ./kforms try-email nombre@example.org')
+  if (!to) throw new Error('Di a qué dirección: ./kaduforms try-email nombre@example.org')
   const { email, institution, publicUrl, isTrial } = readConfig(process.env)
   if (!email)
     throw new Error('No hay ningún servidor de correo. Se dice con las opciones EMAIL_SERVER y EMAIL_FROM.')

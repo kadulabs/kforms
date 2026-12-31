@@ -24,7 +24,7 @@ export const asItWas: Choice = {
   hasVoice: false,
 }
 
-const place = 'kforms.reading'
+const place = 'kaduforms.reading'
 
 /** What there was kept, if it is something that is still offered. */
 export function readChoice(kept: string | null): Choice {

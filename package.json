@@ -1,5 +1,5 @@
 {
-  "name": "kforms-workspace",
+  "name": "kaduforms-workspace",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -10,7 +10,7 @@
   "scripts": {
     "services": "docker compose --file compose.dev.yaml up --detach --wait",
     "dev": "pnpm services && pnpm --parallel --filter \"./packages/*\" dev",
-    "build": "pnpm --filter @kforms/web build",
+    "build": "pnpm --filter @kaduforms/web build",
     "check": "pnpm lint && pnpm types && pnpm licenses:check && pnpm test",
     "format": "prettier --write . && oxlint --fix",
     "lint": "prettier --check . && oxlint --deny-warnings",

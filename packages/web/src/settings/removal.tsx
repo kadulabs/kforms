@@ -1,4 +1,4 @@
-import { daysInTrash, mostRemovals, type Removal as Removed } from '@kforms/api'
+import { daysInTrash, mostRemovals, type Removal as Removed } from '@kaduforms/api'
 import { useRef, useState } from 'react'
 import { useLoaderData, useNavigate, useRevalidator } from 'react-router'
 import { downloadAddress, removeSubmissions, statusOf, trashForm } from '../api.ts'

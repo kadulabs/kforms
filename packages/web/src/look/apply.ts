@@ -1,4 +1,4 @@
-import type { Banner, FormLook } from '@kforms/core'
+import type { Banner, FormLook } from '@kaduforms/core'
 import { useLayoutEffect } from 'react'
 
 type Colours = Pick<FormLook, 'theme' | 'color' | 'backdrop'>

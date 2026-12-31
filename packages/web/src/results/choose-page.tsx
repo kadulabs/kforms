@@ -1,5 +1,5 @@
-import type { ChosenResults, ResultsToPublish } from '@kforms/api'
-import { enoughForScores, type Question, questionsOf, type QuizPart, type SafeSummary } from '@kforms/core'
+import type { ChosenResults, ResultsToPublish } from '@kaduforms/api'
+import { enoughForScores, type Question, questionsOf, type QuizPart, type SafeSummary } from '@kaduforms/core'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useLoaderData, useNavigate } from 'react-router'
 import { publishResults, statusOf } from '../api.ts'

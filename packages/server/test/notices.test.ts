@@ -1,5 +1,5 @@
-import type { Member, MemberList } from '@kforms/api'
-import { type Form, newForm, newQuestion } from '@kforms/core'
+import type { Member, MemberList } from '@kaduforms/api'
+import { type Form, newForm, newQuestion } from '@kaduforms/core'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
 import type { Email, Message } from '../src/email.ts'

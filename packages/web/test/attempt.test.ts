@@ -1,5 +1,5 @@
-import type { RunningAttempt, SavedAttempt, SentAttempt } from '@kforms/api'
-import { type Form, newForm } from '@kforms/core'
+import type { RunningAttempt, SavedAttempt, SentAttempt } from '@kaduforms/api'
+import { type Form, newForm } from '@kaduforms/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import type { Refusal } from '../src/api.ts'
 import { goOn } from '../src/fill/attempt.ts'

@@ -1,4 +1,4 @@
-import type { InvitationTable } from '@kforms/api'
+import type { InvitationTable } from '@kaduforms/api'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'

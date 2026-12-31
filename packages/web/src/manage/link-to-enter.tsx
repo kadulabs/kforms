@@ -1,4 +1,4 @@
-import type { GivenRole, Member, MemberLink, MemberList } from '@kforms/api'
+import type { GivenRole, Member, MemberLink, MemberList } from '@kaduforms/api'
 import { useEffect, useRef, useState } from 'react'
 import { cancelMemberLink, createMemberLink } from '../api.ts'
 import { messages } from '../messages.ts'

@@ -1,4 +1,4 @@
-import { Told } from '@kforms/core'
+import { Told } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { Collection } from './collection.ts'
 import { MessageIn, Term } from './form.ts'

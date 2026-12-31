@@ -83,8 +83,8 @@ import type {
   TrashedForm,
   TrialMailing,
   WrittenAnswers,
-} from '@kforms/api'
-import type { Form } from '@kforms/core'
+} from '@kaduforms/api'
+import type { Form } from '@kaduforms/core'
 import { data, redirectDocument } from 'react-router'
 import { readInviteeView, writeInviteeView } from './invite/view.ts'
 import { readView, type View, writeView } from './manage/view.ts'

@@ -1,4 +1,4 @@
-import type { Answers, Form, Score } from '@kforms/core'
+import type { Answers, Form, Score } from '@kaduforms/core'
 
 /** What has just been sent, to print it and, if it is a questionnaire, to see its score. */
 export interface JustSent {

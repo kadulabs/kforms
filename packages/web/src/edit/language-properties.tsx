@@ -1,4 +1,4 @@
-import { languageName, progressOf } from '@kforms/core'
+import { languageName, progressOf } from '@kaduforms/core'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { messages } from '../messages.ts'

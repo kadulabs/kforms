@@ -1,4 +1,4 @@
-import { languageName, progressOf, textsOf, wordLanguageOf } from '@kforms/core'
+import { languageName, progressOf, textsOf, wordLanguageOf } from '@kaduforms/core'
 import { useState } from 'react'
 import { Menu } from '../manage/menu.tsx'
 import { messages } from '../messages.ts'

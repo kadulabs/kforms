@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { readConfig } from '../src/config.ts'
 
-const databaseUrl = 'postgres://kforms:1234@database/kforms'
+const databaseUrl = 'postgres://kaduforms:1234@database/kaduforms'
 const valid = {
   INSTITUTION_NAME: 'Universidad de Ejemplo',
   DATABASE_URL: databaseUrl,
@@ -16,7 +16,7 @@ test('the rest has a usual value', () => {
     isTrial: false,
     databaseUrl,
     publicUrl: 'https://forms.example.org',
-    identity: { issuer: 'https://forms.example.org/auth/realms/kforms', url: undefined, secret: '5678' },
+    identity: { issuer: 'https://forms.example.org/auth/realms/kaduforms', url: undefined, secret: '5678' },
     timeZone: 'Europe/Madrid',
     creatorsGroup: undefined,
     email: undefined,
@@ -41,7 +41,7 @@ test.each([
   ['INSTITUTION_COLOR', '#7b1e3a; }'],
   ['DEPLOYMENT', 'demo'],
   ['DATABASE_URL', undefined],
-  ['DATABASE_URL', 'mysql://database/kforms'],
+  ['DATABASE_URL', 'mysql://database/kaduforms'],
   ['PUBLIC_URL', undefined],
   ['PUBLIC_URL', 'forms.example.org'],
   ['PUBLIC_URL', 'https://forms.example.org/'],
@@ -74,7 +74,7 @@ test('all that is wrong is said at once', () => {
 })
 
 test('the password of the database is never in a message', () => {
-  const wrong = { ...valid, DATABASE_URL: 'postgre://kforms:1234@database/kforms' }
+  const wrong = { ...valid, DATABASE_URL: 'postgre://kaduforms:1234@database/kaduforms' }
   expect(() => readConfig(wrong)).toThrow(/^(?!.*1234)/s)
 })
 

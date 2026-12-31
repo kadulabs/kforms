@@ -6,7 +6,7 @@ import type {
   RunningAttempt,
   SentAttempt,
   TimedForm,
-} from '@kforms/api'
+} from '@kaduforms/api'
 import {
   type Form,
   isBranched,
@@ -15,7 +15,7 @@ import {
   questionsOf,
   routeOf,
   shuffled,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Link, Navigate, useLoaderData, useNavigate, useRevalidator, useSearchParams } from 'react-router'
 import { InLanguage, useLang, useTranslated, useWords } from '../words/reading-in.tsx'

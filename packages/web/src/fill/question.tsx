@@ -8,7 +8,7 @@ import {
   problemText,
   type Question,
   scaleOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'

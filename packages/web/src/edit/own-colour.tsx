@@ -1,4 +1,4 @@
-import { type Backdrop, backdrops, canWrite, readColour, toWrite } from '@kforms/core'
+import { type Backdrop, backdrops, canWrite, readColour, toWrite } from '@kaduforms/core'
 import { type CSSProperties, useState } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'

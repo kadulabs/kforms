@@ -9,8 +9,8 @@ import {
   RefusedForm,
   Submission,
   TimedForm,
-} from '@kforms/api'
-import { asOffered, type Form, offeredScore, tryAnswer } from '@kforms/core'
+} from '@kaduforms/api'
+import { asOffered, type Form, offeredScore, tryAnswer } from '@kaduforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { runningAttempt } from '../attempts.ts'

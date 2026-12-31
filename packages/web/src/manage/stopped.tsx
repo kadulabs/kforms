@@ -1,4 +1,4 @@
-import type { ManagedForm } from '@kforms/api'
+import type { ManagedForm } from '@kaduforms/api'
 import type { ReactNode } from 'react'
 import { messages } from '../messages.ts'
 import { EmptyMessage, useInstallation } from '../pages/parts.tsx'

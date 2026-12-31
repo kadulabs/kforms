@@ -1,5 +1,5 @@
-import type { Regraded } from '@kforms/api'
-import type { KeyChange } from '@kforms/core'
+import type { Regraded } from '@kaduforms/api'
+import type { KeyChange } from '@kaduforms/core'
 import { CheckProperty, PickProperty } from '../edit/fields.tsx'
 import { changedKey } from '../edit/changed-key.ts'
 import { messages } from '../messages.ts'

@@ -1,5 +1,5 @@
-import type { Draft } from '@kforms/api'
-import { findPart } from '@kforms/core'
+import type { Draft } from '@kaduforms/api'
+import { findPart } from '@kaduforms/core'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link, useLoaderData, useLocation, useNavigate } from 'react-router'
 import { changeAddress } from '../api.ts'

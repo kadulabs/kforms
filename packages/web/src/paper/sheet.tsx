@@ -12,7 +12,7 @@ import {
   stopAfter,
   type Video,
   videoSourceOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { useLayoutEffect } from 'react'
 import { FormCard } from '../fill/form-card.tsx'
 import { LongText, writtenAddress } from '../fill/rich-text.tsx'

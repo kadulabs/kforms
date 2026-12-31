@@ -1,4 +1,4 @@
-import { type Column, columnsOf, languageName, questionsOf, scoredIn } from '@kforms/core'
+import { type Column, columnsOf, languageName, questionsOf, scoredIn } from '@kaduforms/core'
 import { isPending, type Received, type Table, worthOf } from '../received.ts'
 
 /** What goes in a cell: a text, a number, a day such as `2027-03-15`, or a moment. Nothing, if it is blank. */

@@ -45,7 +45,7 @@ test.each(services)('%s has only the privileges that it needs', (_, service) => 
 
 test.each(services)('%s uses nothing of the machine, and an image that does not change', (_, service) => {
   expect((service.volumes ?? []).filter(({ type }) => type === 'bind')).toEqual([])
-  expect(service.image).toMatch(/^ghcr\.io\/kadulabs\/kforms(-keycloak)?:edge$|@sha256:[0-9a-f]{64}$/)
+  expect(service.image).toMatch(/^ghcr\.io\/kadulabs\/kaduforms(-keycloak)?:edge$|@sha256:[0-9a-f]{64}$/)
 })
 
 test('only the entry listens outside', () => {

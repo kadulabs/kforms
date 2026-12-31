@@ -1,4 +1,4 @@
-import type { Amount } from '@kforms/core'
+import type { Amount } from '@kaduforms/core'
 import type { ResultWords } from './words/es.ts'
 
 // How what has been counted is written, and how long it is drawn.

@@ -1,4 +1,4 @@
-import { formatNumber } from '@kforms/core'
+import { formatNumber } from '@kaduforms/core'
 import { type ReactNode, type Ref, useState } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'

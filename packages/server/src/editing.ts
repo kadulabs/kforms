@@ -1,4 +1,4 @@
-import { type Form, isSlug, slugFrom, touchedIn } from '@kforms/core'
+import { type Form, isSlug, slugFrom, touchedIn } from '@kaduforms/core'
 import { randomInt } from 'node:crypto'
 import { type Connection, type Database, inTransaction } from './database.ts'
 

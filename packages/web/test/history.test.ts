@@ -1,4 +1,13 @@
-import { addAfter, addLanguage, change, type Form, newForm, newPage, newQuestion, remove } from '@kforms/core'
+import {
+  addAfter,
+  addLanguage,
+  change,
+  type Form,
+  newForm,
+  newPage,
+  newQuestion,
+  remove,
+} from '@kaduforms/core'
 import { describe, expect, test } from 'vitest'
 import {
   type Action,

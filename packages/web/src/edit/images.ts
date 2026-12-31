@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import type { KeptImage } from '@kforms/api'
+import type { KeptImage } from '@kaduforms/api'
 import { type Refusal, sendImage } from '../api.ts'
 import { messages } from '../messages.ts'
 

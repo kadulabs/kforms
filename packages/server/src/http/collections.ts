@@ -6,7 +6,7 @@ import {
   CopiedCollection,
   NewCollection,
   PlacementChange,
-} from '@kforms/api'
+} from '@kaduforms/api'
 import type { Database } from '../database.ts'
 import {
   changePlacements,

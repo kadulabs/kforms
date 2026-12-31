@@ -1,5 +1,5 @@
 {
-  "name": "@kforms/api",
+  "name": "@kaduforms/api",
   "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
@@ -9,7 +9,7 @@
     "types": "tsc"
   },
   "dependencies": {
-    "@kforms/core": "workspace:*",
+    "@kaduforms/core": "workspace:*",
     "typebox": "catalog:"
   },
   "devDependencies": {

@@ -10,10 +10,10 @@ RUN /opt/keycloak/bin/kc.sh build
 
 FROM base
 COPY --from=build /opt/keycloak/lib/quarkus /opt/keycloak/lib/quarkus
-COPY deploy/keycloak/login /opt/keycloak/themes/kforms/login
-COPY deploy/keycloak/email /opt/keycloak/themes/kforms/email
-COPY packages/web/src/styles /opt/keycloak/themes/kforms/login/resources/shared
-COPY deploy/keycloak/realm /opt/keycloak/kforms/realm
-COPY --chmod=755 deploy/keycloak/start.sh deploy/keycloak/apply-options.sh /opt/keycloak/kforms/
-ENTRYPOINT ["/opt/keycloak/kforms/start.sh"]
+COPY deploy/keycloak/login /opt/keycloak/themes/kaduforms/login
+COPY deploy/keycloak/email /opt/keycloak/themes/kaduforms/email
+COPY packages/web/src/styles /opt/keycloak/themes/kaduforms/login/resources/shared
+COPY deploy/keycloak/realm /opt/keycloak/kaduforms/realm
+COPY --chmod=755 deploy/keycloak/start.sh deploy/keycloak/apply-options.sh /opt/keycloak/kaduforms/
+ENTRYPOINT ["/opt/keycloak/kaduforms/start.sh"]
 CMD ["start", "--optimized"]

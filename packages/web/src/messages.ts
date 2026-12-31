@@ -1,5 +1,5 @@
-import type { FormState, Regraded } from '@kforms/api'
-import type { Told } from '@kforms/core'
+import type { FormState, Regraded } from '@kaduforms/api'
+import type { Told } from '@kaduforms/core'
 import { es as ofResults } from './results/words/es.ts'
 import { es } from './words/es.ts'
 

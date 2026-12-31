@@ -7,7 +7,7 @@ import {
   questionsOf,
   seenWith,
   type SentFile,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import type { Scan } from './antivirus.ts'
 import type { Connection, Database } from './database.ts'
 

@@ -1,5 +1,5 @@
-import type { GivenRole, HandoverChoices } from '@kforms/api'
-import { readEmail, simplified } from '@kforms/core'
+import type { GivenRole, HandoverChoices } from '@kaduforms/api'
+import { readEmail, simplified } from '@kaduforms/core'
 import { type FormEvent, useId, useRef, useState } from 'react'
 import { Link, useLoaderData, useNavigate } from 'react-router'
 import { handOver, statusOf } from '../api.ts'

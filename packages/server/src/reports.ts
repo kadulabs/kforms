@@ -1,5 +1,5 @@
-import type { FormState, ReportReason, ReviewStatus } from '@kforms/api'
-import { type Form, withoutKeys } from '@kforms/core'
+import type { FormState, ReportReason, ReviewStatus } from '@kaduforms/api'
+import { type Form, withoutKeys } from '@kaduforms/core'
 import { type Database, inTransaction } from './database.ts'
 import { state } from './forms.ts'
 import { refusalOf } from './mailings.ts'

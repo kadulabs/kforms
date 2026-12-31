@@ -1,4 +1,4 @@
-import { type Block, primaryOf } from '@kforms/core'
+import { type Block, primaryOf } from '@kaduforms/core'
 import { useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { hush, speak, spoken } from './speech.ts'

@@ -1,4 +1,4 @@
-import { type Answers, checkAnswer, type Form, kindOf, type Question, questionsOf } from '@kforms/core'
+import { type Answers, checkAnswer, type Form, kindOf, type Question, questionsOf } from '@kaduforms/core'
 
 /** What there is in each field, by the identifier of its question. It is kept as it is, also half done. */
 export type Written = Record<string, unknown>

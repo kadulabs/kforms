@@ -1,5 +1,5 @@
-import type { FormSettings } from '@kforms/api'
-import { type Form, newForm } from '@kforms/core'
+import type { FormSettings } from '@kaduforms/api'
+import { type Form, newForm } from '@kaduforms/core'
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'

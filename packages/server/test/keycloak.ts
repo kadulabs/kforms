@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 const keycloak = 'http://localhost:5481'
 const read = (name: string) =>
   readFileSync(
-    fileURLToPath(new URL(`../../../deploy/keycloak/realm/kforms-${name}.json`, import.meta.url)),
+    fileURLToPath(new URL(`../../../deploy/keycloak/realm/kaduforms-${name}.json`, import.meta.url)),
     'utf8',
   )
 

@@ -7,7 +7,7 @@ import { createRealm } from '../packages/server/test/keycloak.ts'
 startServices('database', 'keycloak', 'mail')
 const publicUrl = `http://127.0.0.1:${process.env.PORT}`
 const [{ url }, { issuer, secret }] = await Promise.all([
-  createDatabase('kforms_e2e'),
+  createDatabase('kaduforms_e2e'),
   createRealm('e2e', publicUrl),
 ])
 const antivirus = await startAntivirus()

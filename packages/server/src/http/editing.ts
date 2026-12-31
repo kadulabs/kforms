@@ -13,8 +13,8 @@ import {
   RegradingPreview,
   SavedDraft,
   ShortAddress,
-} from '@kforms/api'
-import { isSlug, readForm } from '@kforms/core'
+} from '@kaduforms/api'
+import { isSlug, readForm } from '@kaduforms/core'
 import { Type } from 'typebox'
 import { changePlacements } from '../collections.ts'
 import type { Database } from '../database.ts'

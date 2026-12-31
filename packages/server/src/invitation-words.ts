@@ -1,4 +1,4 @@
-import { type WordLanguage, wordLanguageOf } from '@kforms/core'
+import { type WordLanguage, wordLanguageOf } from '@kaduforms/core'
 
 /** What the emails to who is invited to answer say, besides what the form and its owner say. What goes between `**` is the most important. */
 export interface InvitationWords {

@@ -3,14 +3,14 @@
 # (compose.yaml) are written next to it. It only needs Docker.
 set -euo pipefail
 
-version=${KFORMS_VERSION:-0.0.0} # x-release-please-version
-image=ghcr.io/kadulabs/kforms
+version=${KADUFORMS_VERSION:-0.0.0} # x-release-please-version
+image=ghcr.io/kadulabs/kaduforms
 directory=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 lock=$directory/.lock
 
 usage() {
   cat <<'TEXT'
-Uso: ./kforms <comando>
+Uso: ./kaduforms <comando>
 
   install [NOMBRE=valor]  Escribe las opciones y lo arranca. Sin opciones, pregunta lo que necesita
   start [NOMBRE=valor]    Lo arranca, o aplica un cambio en las opciones, que están en .env
@@ -24,7 +24,7 @@ Uso: ./kforms <comando>
   try-email <dirección>   Envía un correo de prueba, y dice qué falla
   uninstall [--data]      Lo quita. Con --data, también borra las opciones y los datos
 
-Para probarlo en esta máquina:  ./kforms install DEPLOYMENT=trial
+Para probarlo en esta máquina:  ./kaduforms install DEPLOYMENT=trial
 TEXT
 }
 
@@ -47,7 +47,7 @@ is_installed() {
 }
 
 needs_installation() {
-  is_installed || fail "No está instalado en $directory. Ejecuta: ./kforms install"
+  is_installed || fail "No está instalado en $directory. Ejecuta: ./kaduforms install"
 }
 
 # Two at the same time would mix their steps. What each one needs meanwhile is inside, and only its owner can read it.
@@ -109,14 +109,14 @@ start() {
   if compose ps --all --format '{{.State}} {{.Health}}' | grep --invert-match '^running healthy$' > /dev/null; then
     compose stop
   fi
-  compose up --detach --wait --remove-orphans || fail "No ha arrancado. Lo que dice cada servicio: ./kforms logs"
+  compose up --detach --wait --remove-orphans || fail "No ha arrancado. Lo que dice cada servicio: ./kaduforms logs"
   echo "Funcionando en $(option PUBLIC_URL)"
 }
 
 # Keycloak keeps the name and the address of the first time: they are written there again.
 apply_options() {
-  compose exec --no-TTY keycloak /opt/keycloak/kforms/apply-options.sh "$(option INSTITUTION_NAME)" > /dev/null 2>&1 \
-    || fail "Funciona, pero la página de entrar no tiene las opciones nuevas. Vuelve a ejecutar: ./kforms start"
+  compose exec --no-TTY keycloak /opt/keycloak/kaduforms/apply-options.sh "$(option INSTITUTION_NAME)" > /dev/null 2>&1 \
+    || fail "Funciona, pero la página de entrar no tiene las opciones nuevas. Vuelve a ejecutar: ./kaduforms start"
 }
 
 ask() {
@@ -127,17 +127,17 @@ ask() {
 
 # Run one of its programs in the server.
 in_server() {
-  compose ps --services --status running | grep --line-regexp server > /dev/null || fail "Está parado. Ejecuta: ./kforms start"
+  compose ps --services --status running | grep --line-regexp server > /dev/null || fail "Está parado. Ejecuta: ./kaduforms start"
   compose exec --no-TTY server node "packages/server/src/install/$1.ts" "${@:2}"
 }
 
 logo() {
   local argument file=/dev/null options=()
-  [ $# -gt 0 ] || fail "Di qué fichero: ./kforms logo logotipo.svg"
+  [ $# -gt 0 ] || fail "Di qué fichero: ./kaduforms logo logotipo.svg"
   for argument in "$@"; do
     case $argument in
       --dark | --none) options+=("$argument") ;;
-      -*) fail "No existe la opción $argument. Mira: ./kforms help" ;;
+      -*) fail "No existe la opción $argument. Mira: ./kaduforms help" ;;
       *) file=$argument ;;
     esac
   done
@@ -146,7 +146,7 @@ logo() {
 }
 
 install() {
-  ! is_installed || fail "Ya está instalado. Para cambiar las opciones, edita .env y ejecuta: ./kforms start"
+  ! is_installed || fail "Ya está instalado. Para cambiar las opciones, edita .env y ejecuta: ./kaduforms start"
   # With options, or without a terminal, it never asks: another program is running it.
   if [ $# -eq 0 ] && [ -t 0 ]; then
     echo "¿Para qué es? De prueba, con ejemplos y sólo para esta máquina, o de producción. No se puede cambiar después."
@@ -167,22 +167,22 @@ install() {
 # With only the database: it can be stopped, or not work.
 start_database() {
   compose up --detach --wait database > /dev/null 2>&1 \
-    || fail "La base de datos no arranca. Lo que dice: ./kforms logs database"
+    || fail "La base de datos no arranca. Lo que dice: ./kaduforms logs database"
 }
 
 backup() {
-  local file=${1:-} running files=(.env compose.yaml kforms.dump keycloak.dump) name
+  local file=${1:-} running files=(.env compose.yaml kaduforms.dump keycloak.dump) name
   if [ -z "$file" ]; then
     (umask 077 && mkdir -p "$directory/backups")
-    file=$directory/backups/kforms-$(date +%Y-%m-%d-%H%M%S).tar
+    file=$directory/backups/kaduforms-$(date +%Y-%m-%d-%H%M%S).tar
   fi
   [ ! -e "$file" ] || fail "Ya existe $file. No se ha guardado ninguna copia."
   running=$(compose ps --services --status running)
   start_database
   (
     umask 077
-    for name in kforms keycloak; do
-      compose exec --no-TTY database pg_dump --username=kforms --format=custom "$name" > "$lock/$name.dump" || exit 1
+    for name in kaduforms keycloak; do
+      compose exec --no-TTY database pg_dump --username=kaduforms --format=custom "$name" > "$lock/$name.dump" || exit 1
     done
     for name in .env compose.yaml compose.override.yaml; do
       if [ -f "$directory/$name" ]; then cp "$directory/$name" "$lock/" || exit 1; fi
@@ -195,22 +195,22 @@ backup() {
 }
 
 in_database() {
-  compose exec --no-TTY database psql --username=kforms --dbname=postgres --quiet --set=ON_ERROR_STOP=1 "$@"
+  compose exec --no-TTY database psql --username=kaduforms --dbname=postgres --quiet --set=ON_ERROR_STOP=1 "$@"
 }
 
 # What a copy that could not be restored has left.
 drop_restored() {
-  in_database --command='drop database if exists kforms_restored' --command='drop database if exists keycloak_restored' \
-    --command='drop database if exists kforms_old' --command='drop database if exists keycloak_old' > /dev/null 2>&1
+  in_database --command='drop database if exists kaduforms_restored' --command='drop database if exists keycloak_restored' \
+    --command='drop database if exists kaduforms_old' --command='drop database if exists keycloak_old' > /dev/null 2>&1
 }
 
 # The data goes to new databases, next to the ones that are being used.
 load_databases() {
   local name
   drop_restored || return 1
-  for name in kforms keycloak; do
+  for name in kaduforms keycloak; do
     in_database --command="create database ${name}_restored owner $name" \
-      && compose exec --no-TTY database pg_restore --username=kforms --dbname="${name}_restored" --exit-on-error \
+      && compose exec --no-TTY database pg_restore --username=kaduforms --dbname="${name}_restored" --exit-on-error \
         < "$lock/$name.dump" || return 1
   done
 }
@@ -218,22 +218,22 @@ load_databases() {
 # At once: or both of them, or none. The passwords are now the ones of the copy.
 swap_databases() {
   in_database --single-transaction << SQL
-alter database kforms rename to kforms_old;
+alter database kaduforms rename to kaduforms_old;
 alter database keycloak rename to keycloak_old;
-alter database kforms_restored rename to kforms;
+alter database kaduforms_restored rename to kaduforms;
 alter database keycloak_restored rename to keycloak;
-alter role kforms password '$(option DATABASE_PASSWORD)';
+alter role kaduforms password '$(option DATABASE_PASSWORD)';
 alter role keycloak password '$(option KEYCLOAK_DATABASE_PASSWORD)';
 SQL
 }
 
 restore() {
   local file=${1:-} name project was_installed='' had_data=''
-  [ -f "$file" ] || fail "Di qué copia: ./kforms restore backups/kforms-….tar"
-  for name in .env compose.yaml kforms.dump keycloak.dump compose.override.yaml; do
+  [ -f "$file" ] || fail "Di qué copia: ./kaduforms restore backups/kaduforms-….tar"
+  for name in .env compose.yaml kaduforms.dump keycloak.dump compose.override.yaml; do
     tar --extract --file "$file" --directory "$lock" "$name" 2> /dev/null || true
   done
-  for name in .env compose.yaml kforms.dump keycloak.dump; do
+  for name in .env compose.yaml kaduforms.dump keycloak.dump; do
     [ -s "$lock/$name" ] || fail "$file no es una copia de Kadu Forms, o está incompleta."
   done
   project=$(option COMPOSE_PROJECT_NAME .lock/.env)
@@ -290,7 +290,7 @@ upgrade() {
   (umask 077 && mkdir -p "$directory/backups")
   backup "$copy"
   write_files "$version" "$@"
-  (start && apply_options) || fail "Para volver a la versión $installed, con los datos de antes: ./kforms restore $copy"
+  (start && apply_options) || fail "Para volver a la versión $installed, con los datos de antes: ./kaduforms restore $copy"
   echo "Actualizado de la versión $installed a la $version."
 }
 
@@ -307,9 +307,9 @@ uninstall() {
       ;;
     "")
       compose --profile '*' down --remove-orphans
-      echo "Quitado. Las opciones y los datos siguen aquí. Para volver a arrancarlo: ./kforms start"
+      echo "Quitado. Las opciones y los datos siguen aquí. Para volver a arrancarlo: ./kaduforms start"
       ;;
-    *) fail "No existe la opción $1. Mira: ./kforms help" ;;
+    *) fail "No existe la opción $1. Mira: ./kaduforms help" ;;
   esac
 }
 
@@ -322,7 +322,7 @@ esac
 case $command in
   install) install "$@" ;;
   start) needs_installation && write_files "$(installed_version)" "$@" && start && apply_options ;;
-  stop) needs_installation && compose --profile '*' stop && echo "Parado. Para volver a arrancarlo: ./kforms start" ;;
+  stop) needs_installation && compose --profile '*' stop && echo "Parado. Para volver a arrancarlo: ./kaduforms start" ;;
   try-email) needs_installation && in_server try-email "$@" ;;
   backup) needs_installation && backup "$@" ;;
   restore) restore "$@" ;;

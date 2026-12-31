@@ -6,7 +6,7 @@ import {
   type Page,
   problemText,
   type Question,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { useLang, useWords } from '../words/reading-in.tsx'

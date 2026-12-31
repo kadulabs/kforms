@@ -1,4 +1,4 @@
-import { longestCollectionName } from '@kforms/api'
+import { longestCollectionName } from '@kaduforms/api'
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { Confirm } from '../manage/confirm.tsx'
 import { messages } from '../messages.ts'

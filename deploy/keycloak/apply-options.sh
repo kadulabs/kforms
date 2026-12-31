@@ -6,7 +6,7 @@ set -euo pipefail
 
 # Only what is in the JSON changes.
 update() {
-  printf '%s' "$2" | /opt/keycloak/bin/kcadm.sh update "$1" --file - --target-realm kforms --no-config \
+  printf '%s' "$2" | /opt/keycloak/bin/kcadm.sh update "$1" --file - --target-realm kaduforms --no-config \
     --server http://localhost:8080/auth --realm master \
     --client "$KC_BOOTSTRAP_ADMIN_CLIENT_ID" --secret "$KC_BOOTSTRAP_ADMIN_CLIENT_SECRET"
 }
@@ -33,7 +33,7 @@ if [ -n "${EMAIL_SERVER:-}" ]; then
     \"from\": $(quoted "$EMAIL_FROM"), \"fromDisplayName\": $(quoted "$1"),
     \"auth\": \"$has_user\", \"user\": $(quoted "${EMAIL_USER:-}"), \"password\": $(quoted "${EMAIL_PASSWORD:-}") }"
 fi
-update realms/kforms "{ \"displayName\": $(quoted "$1"), $email }"
+update realms/kaduforms "{ \"displayName\": $(quoted "$1"), $email }"
 update clients/00000000-0000-4000-8000-000000000000 "{ \"baseUrl\": \"$PUBLIC_URL/manage\",
   \"redirectUris\": [\"$PUBLIC_URL/api/sign-in/callback\"], \"webOrigins\": [],
   \"attributes\": { \"post.logout.redirect.uris\": \"$PUBLIC_URL/*\" } }"

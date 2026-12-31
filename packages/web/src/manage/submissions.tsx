@@ -10,8 +10,8 @@ import {
   byScore,
   type SubmissionRow,
   type SubmissionTable,
-} from '@kforms/api'
-import { formatNumber, languageName, type Verdict } from '@kforms/core'
+} from '@kaduforms/api'
+import { formatNumber, languageName, type Verdict } from '@kaduforms/core'
 import { type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'

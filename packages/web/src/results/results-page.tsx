@@ -1,5 +1,5 @@
-import type { PublicResultsState, QuestionResults, Results } from '@kforms/api'
-import { enoughToPublish, type Page, type Question, questionsOf, scoredIn } from '@kforms/core'
+import type { PublicResultsState, QuestionResults, Results } from '@kaduforms/api'
+import { enoughToPublish, type Page, type Question, questionsOf, scoredIn } from '@kaduforms/core'
 import { Link, useLoaderData } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { NothingYet } from '../manage/nothing-yet.tsx'

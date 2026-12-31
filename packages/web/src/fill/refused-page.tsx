@@ -1,4 +1,4 @@
-import type { Installation, RefusedForm } from '@kforms/api'
+import type { Installation, RefusedForm } from '@kaduforms/api'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { signInAddress } from '../api.ts'

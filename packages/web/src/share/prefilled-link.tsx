@@ -8,7 +8,7 @@ import {
   questionsOf,
   slugFrom,
   writePrefill,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import { nameOfPage } from '../edit/names.ts'
 import { fieldId, QuestionField } from '../fill/question.tsx'

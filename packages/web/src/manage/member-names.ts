@@ -1,4 +1,4 @@
-import type { Member, Remaining } from '@kforms/api'
+import type { Member, Remaining } from '@kaduforms/api'
 import { messages } from '../messages.ts'
 
 /** Somebody that has not entered yet has no name. */

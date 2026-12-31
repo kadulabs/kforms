@@ -9,18 +9,18 @@ y lo quita, sin leer su código.
 
 ### Requirement: Un solo comando lo instala
 
-En un directorio vacío donde sólo está el guion, `./kforms install` debe (MUST) dejar Kadu Forms funcionando y decir su dirección. Sólo
+En un directorio vacío donde sólo está el guion, `./kaduforms install` debe (MUST) dejar Kadu Forms funcionando y decir su dirección. Sólo
 debe (MUST) necesitar Docker.
 
 #### Scenario: De prueba
 
-- **WHEN** alguien ejecuta `./kforms install DEPLOYMENT=trial` en un directorio vacío
+- **WHEN** alguien ejecuta `./kaduforms install DEPLOYMENT=trial` en un directorio vacío
 - **THEN** termina sin errores y dice la dirección
 - **AND** la página de inicio está en esa dirección
 
 #### Scenario: Pregunta lo que necesita
 
-- **WHEN** alguien ejecuta `./kforms install` sin opciones en un terminal
+- **WHEN** alguien ejecuta `./kaduforms install` sin opciones en un terminal
 - **THEN** pregunta si la instalación es de prueba o de producción
 - **AND** si es de producción, pregunta el nombre de la universidad y la dirección
 
@@ -31,7 +31,7 @@ debe (MUST) necesitar Docker.
 
 #### Scenario: Ya está instalado
 
-- **WHEN** alguien ejecuta `./kforms install` donde ya está instalado
+- **WHEN** alguien ejecuta `./kaduforms install` donde ya está instalado
 - **THEN** no cambia nada, y dice cómo cambiar las opciones
 
 ### Requirement: De prueba o de producción
@@ -56,7 +56,7 @@ nada, y el mensaje de un error debe (MUST) nombrar la opción. El fichero sólo 
 
 #### Scenario: Cambiar una opción
 
-- **WHEN** alguien ejecuta `./kforms start INSTITUTION_NAME="Universitat d'Exemple"`
+- **WHEN** alguien ejecuta `./kaduforms start INSTITUTION_NAME="Universitat d'Exemple"`
 - **THEN** la página de inicio lleva el nombre nuevo
 - **AND** las demás líneas de `.env` son las mismas, también los comentarios que haya escrito esa persona
 
@@ -84,12 +84,12 @@ se le dice que hay otro proxy delante, escuchar sin él en la propia máquina.
 
 ### Requirement: Parar y quitar
 
-`./kforms stop` debe (MUST) pararlo sin borrar nada. `./kforms uninstall` debe (MUST) quitar además los contenedores, y conservar las
+`./kaduforms stop` debe (MUST) pararlo sin borrar nada. `./kaduforms uninstall` debe (MUST) quitar además los contenedores, y conservar las
 opciones y los datos. Sólo con `--data`, y después de que la persona lo confirme, los debe (MUST) borrar.
 
 #### Scenario: Quitarlo con sus datos
 
-- **WHEN** alguien ejecuta `./kforms uninstall --data` y escribe `sí`
+- **WHEN** alguien ejecuta `./kaduforms uninstall --data` y escribe `sí`
 - **THEN** no queda ningún contenedor, red, volumen ni fichero de la instalación, salvo el guion
 
 #### Scenario: Una duda en el último momento
@@ -143,8 +143,8 @@ escuchar fuera de los contenedores.
 #### Scenario: La base de datos no responde
 
 - **WHEN** la base de datos deja de funcionar
-- **THEN** `./kforms status` dice que el servidor no está bien
-- **AND** cuando se puede arrancar otra vez, `./kforms start` lo deja funcionando
+- **THEN** `./kaduforms status` dice que el servidor no está bien
+- **AND** cuando se puede arrancar otra vez, `./kaduforms start` lo deja funcionando
 
 ### Requirement: Las cuentas vienen incluidas
 
@@ -169,7 +169,7 @@ Sin él, todo lo demás debe (MUST) funcionar. Una contraseña no se debe (MUST 
 
 #### Scenario: Comprobar que funciona
 
-- **WHEN** quien instala ejecuta `./kforms try-email` con una dirección
+- **WHEN** quien instala ejecuta `./kaduforms try-email` con una dirección
 - **THEN** llega un correo de prueba o se dice por qué no
 
 #### Scenario: Falta el remitente
@@ -200,7 +200,7 @@ se puede usar se debe (MUST) rechazar diciendo por qué, y lo que había debe (M
 #### Scenario: Un logotipo
 
 - **GIVEN** una instalación que está funcionando
-- **WHEN** quien instala ejecuta `./kforms logo` con un fichero SVG o PNG
+- **WHEN** quien instala ejecuta `./kaduforms logo` con un fichero SVG o PNG
 - **THEN** se ve en cuanto alguien abre una página, sin arrancar otra vez
 
 #### Scenario: Un fichero que no vale
@@ -211,7 +211,7 @@ se puede usar se debe (MUST) rechazar diciendo por qué, y lo que había debe (M
 
 #### Scenario: Quitarlo
 
-- **WHEN** quien instala ejecuta `./kforms logo --none`
+- **WHEN** quien instala ejecuta `./kaduforms logo --none`
 - **THEN** vuelve a verse el nombre escrito
 
 #### Scenario: Un color mal escrito
@@ -227,7 +227,7 @@ quien lo crea.
 #### Scenario: Mientras se usa
 
 - **GIVEN** una instalación que está recibiendo respuestas
-- **WHEN** quien instala ejecuta `./kforms backup`
+- **WHEN** quien instala ejecuta `./kaduforms backup`
 - **THEN** dice en qué fichero está la copia
 - **AND** nadie nota nada
 
@@ -276,7 +276,7 @@ anterior se debe (MUST) rechazar.
 #### Scenario: Una versión nueva
 
 - **GIVEN** una instalación con respuestas
-- **WHEN** quien instala pone el guion nuevo y ejecuta `./kforms upgrade`
+- **WHEN** quien instala pone el guion nuevo y ejecuta `./kaduforms upgrade`
 - **THEN** funciona la versión nueva, con las mismas opciones, formularios, respuestas y cuentas
 - **AND** hay una copia de justo antes
 
@@ -314,7 +314,7 @@ se pide.
 #### Scenario: No tiene memoria para él
 
 - **GIVEN** una instalación con el antivirus
-- **WHEN** quien la administra usa `./kforms start ANTIVIRUS=no`
+- **WHEN** quien la administra usa `./kaduforms start ANTIVIRUS=no`
 - **THEN** el antivirus se para y deja libre su memoria
 - **AND** lo demás sigue funcionando
 

@@ -1,5 +1,5 @@
 import { readdirSync } from 'node:fs'
-import { blanksOf, type Form, newForm, readForm, reviewForm } from '@kforms/core'
+import { blanksOf, type Form, newForm, readForm, reviewForm } from '@kaduforms/core'
 import { describe, expect, test } from 'vitest'
 import { secretsAskedIn } from '../src/publish/secrets.ts'
 import { formFrom, templates, templateUses } from '../src/templates/index.ts'

@@ -8,7 +8,7 @@ import {
   RunningAttempt,
   SavedAttempt,
   SentAttempt,
-} from '@kforms/api'
+} from '@kaduforms/api'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import {

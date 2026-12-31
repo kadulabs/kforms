@@ -1,4 +1,4 @@
-import { checkPage, type Form, seenWith, withNumbers } from '@kforms/core'
+import { checkPage, type Form, seenWith, withNumbers } from '@kaduforms/core'
 import { toValues, type Written } from './written.ts'
 
 // The steps start in 1, as in the address. There is one for each page that is seen, and the last one is to review.

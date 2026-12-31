@@ -56,7 +56,7 @@ test('what is chosen is seen at once, and also in the other forms', async ({ pag
   expect(await letter()).toBe('16px')
 })
 
-const kept = (choice: object) => ({ name: 'kforms.reading', value: JSON.stringify(choice) })
+const kept = (choice: object) => ({ name: 'kaduforms.reading', value: JSON.stringify(choice) })
 /** As if it had been chosen another day. */
 const choose = (page: Page, choice: object) =>
   page.addInitScript(({ name, value }) => localStorage.setItem(name, value), kept(choice))

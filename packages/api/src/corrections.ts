@@ -1,4 +1,4 @@
-import { type Question, QuestionScore } from '@kforms/core'
+import { type Question, QuestionScore } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { Mark } from './managed-submission.ts'
 

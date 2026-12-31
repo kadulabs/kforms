@@ -1,4 +1,4 @@
-import { type Form, imagesOf } from '@kforms/core'
+import { type Form, imagesOf } from '@kaduforms/core'
 import type { Database } from './database.ts'
 
 type ImageType = 'image/jpeg' | 'image/png' | 'image/webp'

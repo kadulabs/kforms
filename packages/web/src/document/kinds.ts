@@ -1,5 +1,5 @@
 import type { Doubt, Guess, GuessedOption, Kind, Scale } from './guess.ts'
-import { mostColumns } from '@kforms/core'
+import { mostColumns } from '@kaduforms/core'
 import { room } from './line.ts'
 import { scaleOfOptions } from './scales.ts'
 import type { Found } from './understand.ts'

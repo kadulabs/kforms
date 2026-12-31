@@ -1,5 +1,5 @@
-import type { ManagedForm, ManagedFormList } from '@kforms/api'
-import { type Form, newForm } from '@kforms/core'
+import type { ManagedForm, ManagedFormList } from '@kaduforms/api'
+import { type Form, newForm } from '@kaduforms/core'
 import { type FormEvent, type ReactNode, useRef, useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
 import { getDraftAgain } from '../api.ts'

@@ -1,5 +1,5 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, SharedTemplate, TemplateLink } from '@kforms/api'
+import { ApiError, SharedTemplate, TemplateLink } from '@kaduforms/api'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { cancelTemplateLink, createTemplateLink, findTemplate } from '../templates.ts'

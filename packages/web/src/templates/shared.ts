@@ -1,4 +1,4 @@
-import type { Form } from '@kforms/core'
+import type { Form } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 
 const { responsible, contact } = messages.templates.toWrite

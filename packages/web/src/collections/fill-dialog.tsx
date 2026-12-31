@@ -1,4 +1,4 @@
-import type { Collection, ManagedForm } from '@kforms/api'
+import type { Collection, ManagedForm } from '@kaduforms/api'
 import { useState } from 'react'
 import { Confirm } from '../manage/confirm.tsx'
 import { isOwn, titleOf } from '../manage/my-forms-view.ts'

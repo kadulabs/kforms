@@ -7,7 +7,7 @@ import {
   scaleOf,
   type Video,
   withoutDashes,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { useSyncExternalStore } from 'react'
 import { altOf } from '../fill/alt.ts'
 import { endsText } from '../fill/ends.ts'

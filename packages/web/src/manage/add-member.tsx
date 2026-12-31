@@ -1,5 +1,5 @@
-import type { GivenRole, Member } from '@kforms/api'
-import { readEmail, simplified } from '@kforms/core'
+import type { GivenRole, Member } from '@kaduforms/api'
+import { readEmail, simplified } from '@kaduforms/core'
 import { type FormEvent, useRef, useState } from 'react'
 import { statusOf } from '../api.ts'
 import { messages } from '../messages.ts'

@@ -1,5 +1,5 @@
-import type { ManagedFormList, MemberList, NewHandover } from '@kforms/api'
-import type { Form } from '@kforms/core'
+import type { ManagedFormList, MemberList, NewHandover } from '@kaduforms/api'
+import type { Form } from '@kaduforms/core'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { sendAccess } from '../src/access-emails.ts'
 import { type Database, migrate, openDatabase } from '../src/database.ts'

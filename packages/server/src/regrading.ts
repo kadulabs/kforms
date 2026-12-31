@@ -1,5 +1,5 @@
-import type { Regraded } from '@kforms/api'
-import { type Form, keyChangesOf, regraded, rounded, type Score, scoreOf } from '@kforms/core'
+import type { Regraded } from '@kaduforms/api'
+import { type Form, keyChangesOf, regraded, rounded, type Score, scoreOf } from '@kaduforms/core'
 import type { Connection } from './database.ts'
 import { asJson } from './editing.ts'
 import { pointsIn } from './marks.ts'

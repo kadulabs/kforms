@@ -1,4 +1,4 @@
-import { correctorOf, pointsOf, type Question } from '@kforms/core'
+import { correctorOf, pointsOf, type Question } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 import { ids } from './ids.ts'
 

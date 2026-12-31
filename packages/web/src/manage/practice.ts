@@ -1,4 +1,4 @@
-import type { ManagedForm } from '@kforms/api'
+import type { ManagedForm } from '@kaduforms/api'
 
 type Chosen = Pick<ManagedForm, 'told' | 'isToldLater' | 'isPractice' | 'timeLimit'>
 

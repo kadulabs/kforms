@@ -1,4 +1,4 @@
-import type { ManagedForm } from '@kforms/api'
+import type { ManagedForm } from '@kaduforms/api'
 import { isRouteErrorResponse, Link, useParams, useRouteError } from 'react-router'
 import { messages } from '../messages.ts'
 import { MessagePage } from '../pages/parts.tsx'

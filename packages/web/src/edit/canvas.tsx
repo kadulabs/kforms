@@ -8,7 +8,7 @@ import {
   rightText,
   withNumber,
   withoutPoints,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { Picture } from '../fill/picture.tsx'
 import { LongText } from '../fill/rich-text.tsx'
 import { VideoFigure } from '../fill/video.tsx'

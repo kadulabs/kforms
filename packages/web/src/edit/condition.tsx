@@ -1,4 +1,4 @@
-import { outcomesOf, type Part, scaleOf } from '@kforms/core'
+import { outcomesOf, type Part, scaleOf } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { conditionOf, sourcesFor } from './branches.ts'

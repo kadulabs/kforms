@@ -1,4 +1,4 @@
-import type { Form } from '@kforms/core'
+import type { Form } from '@kaduforms/core'
 import { type RefObject, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { Trial } from './filling.ts'
@@ -7,7 +7,7 @@ import type { Trial } from './filling.ts'
 // it does not have to be kept first, and the page does not begin again.
 
 /** What the page to try it says when it begins to listen. */
-const ready = 'kforms:ready'
+const ready = 'kaduforms:ready'
 interface Written {
   written: Form
 }

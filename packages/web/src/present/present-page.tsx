@@ -1,5 +1,5 @@
-import type { ManagedForm, Results } from '@kforms/api'
-import type { Form } from '@kforms/core'
+import type { ManagedForm, Results } from '@kaduforms/api'
+import type { Form } from '@kaduforms/core'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useLoaderData, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { createShort } from '../api.ts'

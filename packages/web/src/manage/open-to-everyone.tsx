@@ -1,4 +1,4 @@
-import type { GivenRole, MemberList } from '@kforms/api'
+import type { GivenRole, MemberList } from '@kaduforms/api'
 import { useId, useState } from 'react'
 import { shareWithEveryone } from '../api.ts'
 import { messages } from '../messages.ts'

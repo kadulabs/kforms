@@ -1,5 +1,5 @@
-import type { ArrivedFile } from '@kforms/api'
-import { checkPage, type Form, newForm } from '@kforms/core'
+import type { ArrivedFile } from '@kaduforms/api'
+import { checkPage, type Form, newForm } from '@kaduforms/core'
 import { describe, expect, test } from 'vitest'
 import type { Refusal } from '../src/api.ts'
 import {

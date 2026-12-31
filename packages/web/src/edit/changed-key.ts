@@ -1,4 +1,4 @@
-import { type KeyChange, type Question, rightText } from '@kforms/core'
+import { type KeyChange, type Question, rightText } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 
 const text = messages.edit.quiz

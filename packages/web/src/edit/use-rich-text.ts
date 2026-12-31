@@ -1,4 +1,4 @@
-import { linkOf, type Mark, tidyMarks } from '@kforms/core'
+import { linkOf, type Mark, tidyMarks } from '@kaduforms/core'
 import { createEmptyHistoryState, registerHistory } from '@lexical/history'
 import { LinkNode } from '@lexical/link'
 import { $isListItemNode, ListItemNode, ListNode, registerList } from '@lexical/list'
@@ -65,7 +65,7 @@ export function useRichText({
   const field = useRef<HTMLDivElement>(null)
   const [editor] = useState(() =>
     createEditor({
-      namespace: 'kforms',
+      namespace: 'kaduforms',
       nodes: [LinkNode, ListNode, ListItemNode, FormulaNode],
       onError(error) {
         throw error

@@ -63,5 +63,5 @@ export const startApp = (database: Database, options: Partial<AppOptions> = {}) 
 /** The headers of the browser of who has signed in. */
 export async function headersOf(database: Database, account: Account, mayCreateForms = false) {
   const token = await openSession(database, account, 'token', mayCreateForms)
-  return { cookie: `__Host-kforms-session=${token}`, origin: publicUrl }
+  return { cookie: `__Host-kaduforms-session=${token}`, origin: publicUrl }
 }

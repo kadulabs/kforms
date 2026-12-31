@@ -1,4 +1,4 @@
-import type { WrittenAnswers } from '@kforms/api'
+import type { WrittenAnswers } from '@kaduforms/api'
 import { Link } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'

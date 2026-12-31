@@ -8,7 +8,7 @@ import {
   translate,
   type Translation,
   translationOf,
-} from '@kforms/core'
+} from '@kaduforms/core'
 import { type FocusEvent, useLayoutEffect, useRef, useState } from 'react'
 import { LongText, RichText } from '../fill/rich-text.tsx'
 import { messages } from '../messages.ts'

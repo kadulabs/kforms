@@ -126,7 +126,7 @@ describe('the examples of a trial', () => {
 
   test('its people are the ones of Keycloak', () => {
     const { users } = JSON.parse(
-      readFileSync(fromRoot('deploy/keycloak/realm/kforms-users-0.json'), 'utf8'),
+      readFileSync(fromRoot('deploy/keycloak/realm/kaduforms-users-0.json'), 'utf8'),
     ) as {
       users: {
         id: string

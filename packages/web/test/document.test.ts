@@ -1,4 +1,4 @@
-import { type Form, reviewForm } from '@kforms/core'
+import { type Form, reviewForm } from '@kaduforms/core'
 import { strToU8, zipSync } from 'fflate'
 import { describe, expect, test, vi } from 'vitest'
 import { kinds, toForm } from '../src/document/guess.ts'

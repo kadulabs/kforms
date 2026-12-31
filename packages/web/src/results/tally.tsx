@@ -1,5 +1,5 @@
-import type { QuestionResults } from '@kforms/api'
-import { formatSize, type Question, type SaidAnswers, type Summary } from '@kforms/core'
+import type { QuestionResults } from '@kaduforms/api'
+import { formatSize, type Question, type SaidAnswers, type Summary } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { filesOfQuestion } from '../api.ts'

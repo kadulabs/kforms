@@ -36,7 +36,7 @@ export interface IdentityOptions {
   publicUrl: string
 }
 
-const clientId = 'kforms'
+const clientId = 'kaduforms'
 const longestWait = 10
 
 export function connectIdentity({ issuer, url = issuer, secret, publicUrl }: IdentityOptions): Identity {

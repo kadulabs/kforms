@@ -1,4 +1,4 @@
-import { type Answers, canBeGiven, type Form, type GivenPoints, scoreOf } from '@kforms/core'
+import { type Answers, canBeGiven, type Form, type GivenPoints, scoreOf } from '@kaduforms/core'
 import type { Database } from './database.ts'
 
 /** What a person says of an answer. */

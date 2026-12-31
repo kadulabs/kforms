@@ -1,5 +1,5 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, RemovalList } from '@kforms/api'
+import { ApiError, RemovalList } from '@kaduforms/api'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { hasFiles, listRemovals, removeSubmission, removeSubmissions } from '../removals.ts'

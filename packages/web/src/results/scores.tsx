@@ -1,5 +1,5 @@
-import type { QuizResults } from '@kforms/api'
-import { type Hits, hitsOf, type SafeQuiz, type SafeScores, type ScoreSummary } from '@kforms/core'
+import type { QuizResults } from '@kaduforms/api'
+import { type Hits, hitsOf, type SafeQuiz, type SafeScores, type ScoreSummary } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { Bars } from './bars.tsx'
 import { TallyBox } from './chart.tsx'
