@@ -28,11 +28,15 @@ async function openNewForm(page: Page, labels: string[] = []): Promise<string> {
 }
 
 const pick = (page: Page, label: string) => canvas(page).getByRole('button', { name: `${label}. Texto` })
-/** The questions that are seen, in their order. */
-const labels = (page: Page) =>
-  canvas(page)
-    .locator('.slot > .pick')
-    .evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')!.split('. ')[0]))
+/** The questions that are seen, in their order. The page can be still loading. */
+const expectQuestions = (page: Page, labels: string[]) =>
+  expect
+    .poll(() =>
+      canvas(page)
+        .locator('.slot > .pick')
+        .evaluateAll((all) => all.map((one) => one.getAttribute('aria-label')!.split('. ')[0])),
+    )
+    .toEqual(labels)
 
 test.describe('in a computer', () => {
   test.skip(({ isMobile }) => isMobile)
@@ -82,7 +86,10 @@ test.describe('in a computer', () => {
     await expect(saved(page)).toBeVisible()
 
     await page.reload()
-    expect(await labels(page)).toEqual(Object.values(kinds).map((kind) => `De ${kind.toLowerCase()}`))
+    await expectQuestions(
+      page,
+      Object.values(kinds).map((kind) => `De ${kind.toLowerCase()}`),
+    )
     await page.getByRole('link', { name: 'Mis formularios' }).click()
     const row = page.getByRole('row').filter({ hasText: title })
     await expect(row).toContainText('Borrador')
@@ -151,7 +158,7 @@ test.describe('in a computer', () => {
     await page.keyboard.press('Enter')
     await press('Bajar')
     await expect(said).toHaveText('«Uno» es ahora 2 de 3.')
-    expect(await labels(page)).toEqual(['Dos', 'Uno', 'Tres'])
+    await expectQuestions(page, ['Dos', 'Uno', 'Tres'])
 
     await pick(page, 'Uno').focus()
     await press('Eliminar')
@@ -160,16 +167,16 @@ test.describe('in a computer', () => {
 
     await press('Duplicar')
     await expect(said).toHaveText('Duplicado «Tres».')
-    expect(await labels(page)).toEqual(['Dos', 'Tres', 'Tres'])
+    await expectQuestions(page, ['Dos', 'Tres', 'Tres'])
     await expect(pick(page, 'Tres').last()).toBeFocused()
 
     await page.keyboard.press('Control+z')
     await page.keyboard.press('Control+z')
     await page.keyboard.press('Control+z')
-    expect(await labels(page)).toEqual(['Uno', 'Dos', 'Tres'])
+    await expectQuestions(page, ['Uno', 'Dos', 'Tres'])
     await expect(page.getByRole('button', { name: 'Deshacer' })).toBeDisabled()
     await page.keyboard.press('Control+Shift+z')
-    expect(await labels(page)).toEqual(['Dos', 'Uno', 'Tres'])
+    await expectQuestions(page, ['Dos', 'Uno', 'Tres'])
 
     // To its properties, and back.
     await pick(page, 'Dos').focus()
@@ -195,7 +202,7 @@ test.describe('in a computer', () => {
     await page.getByLabel('Está en').selectOption({ label: 'Para acabar' })
     // The page where it is now is seen.
     await expect(canvas(page).getByRole('heading', { level: 2 })).toHaveText('El final')
-    expect(await labels(page)).toEqual(['Uno'])
+    await expectQuestions(page, ['Uno'])
     await expect(pick(page, 'Uno')).toHaveAttribute('aria-current', 'true')
 
     await outline(page).getByRole('button', { name: /^2 / }).click()
@@ -204,7 +211,7 @@ test.describe('in a computer', () => {
     await expect(outline(page).getByRole('button', { name: 'Eliminar' })).toBeDisabled()
     await page.getByRole('button', { name: 'Deshacer' }).click()
     await expect(canvas(page).getByRole('heading', { level: 2 })).toHaveText('El final')
-    expect(await labels(page)).toEqual(['Uno'])
+    await expectQuestions(page, ['Uno'])
   })
 
   test('the same form in two windows', async ({ page, context }) => {
@@ -223,7 +230,7 @@ test.describe('in a computer', () => {
     await expectAccessible(page)
     await alert.getByRole('button', { name: 'Con lo de la otra ventana' }).click()
     await expect(alert).toBeHidden()
-    expect(await labels(page)).toEqual(['De la otra'])
+    await expectQuestions(page, ['De la otra'])
 
     // And now in the other direction.
     await page.getByLabel('Ayuda').fill('Una ayuda')
@@ -232,7 +239,7 @@ test.describe('in a computer', () => {
     await other.getByRole('button', { name: 'Con lo de esta' }).click()
     await expect(saved(other)).toBeVisible()
     await page.reload()
-    await expect.poll(() => labels(page)).toEqual(['Otra vez'])
+    await expectQuestions(page, ['Otra vez'])
   })
 
   test('nothing is lost without a connection, nor when the session ends', async ({ page, context }) => {
@@ -245,8 +252,12 @@ test.describe('in a computer', () => {
     await expect(failed).toBeVisible()
     await expectAccessible(page)
     // To leave has to be confirmed.
-    page.once('dialog', (dialog) => void dialog.dismiss())
+    const asked = new Promise<void>((done) => {
+      page.once('dialog', (dialog) => void dialog.dismiss().then(done))
+    })
     await page.getByRole('link', { name: 'Mis formularios' }).click()
+    await asked
+    await expect(failed).toBeVisible()
     await expect(page).toHaveURL(`/manage/${slug}/edit`)
     await context.setOffline(false)
     await page.getByRole('button', { name: 'Reintentar' }).click()
@@ -262,7 +273,7 @@ test.describe('in a computer', () => {
     await page.getByRole('button', { name: 'Reintentar' }).click()
     await expect(saved(page)).toBeVisible()
     await page.reload()
-    await expect.poll(() => labels(page)).toEqual(['Sin sesión'])
+    await expectQuestions(page, ['Sin sesión'])
   })
 
   test('to change its address', async ({ page }) => {
