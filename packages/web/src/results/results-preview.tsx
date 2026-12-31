@@ -1,0 +1,45 @@
+import type { ChosenResults, ResultsToPublish } from '@kforms/api'
+import { formOfResults } from '@kforms/core'
+import { useEffect, useState } from 'react'
+import { useLoaderData, useParams } from 'react-router'
+import { SeenResults } from './public-page.tsx'
+
+/** What this page says to the one that has it, when it can hear what has been chosen. */
+export const isListening = 'listening'
+
+/** The results as anybody will see them, inside the page where they are chosen. What is chosen there is only seen here. */
+export function ResultsPreview() {
+  const { slug } = useParams()
+  const {
+    form,
+    questions,
+    chosen: _chosen,
+    isPublished: _isPublished,
+    arrived: _arrived,
+    ...rest
+  } = useLoaderData<ResultsToPublish>()
+  const [chosen, setChosen] = useState<ChosenResults>()
+  useEffect(() => {
+    const hear = ({ origin, source, data }: MessageEvent) => {
+      if (origin === location.origin && source === parent && data !== isListening)
+        setChosen(data as ChosenResults)
+    }
+    addEventListener('message', hear)
+    parent.postMessage(isListening, location.origin)
+    return () => removeEventListener('message', hear)
+  }, [])
+  if (!chosen) return null
+  const { message: _before, ...seen } = rest
+  return (
+    <SeenResults
+      isTrial
+      results={{
+        ...seen,
+        slug: slug!,
+        form: formOfResults(form, chosen.questions),
+        questions: questions.filter(({ id }) => chosen.questions.includes(id)),
+        ...(chosen.message?.trim() && { message: chosen.message }),
+      }}
+    />
+  )
+}

@@ -42,8 +42,11 @@ Pulsa **Ver las 65**, o el número que ponga. Los más recientes van primero. El
 
 **Presentar** lo proyecta en una clase o una reunión, pregunta por pregunta y con los resultados [según van llegando](presenting.md).
 
+**Publicar los resultados** hace una página que puede ver cualquiera, con las preguntas que elijas y [sin nada que señale a nadie](publishing-results.md).
+
 **Imprimir** lo prepara para el papel, o para guardarlo en PDF, sin los botones y sin partir una pregunta entre dos hojas. Para hacer otros cálculos,
 [descarga las respuestas](submissions.md#descargarlas) en una hoja de cálculo.
 
 > [!WARNING]
-> En el resumen se leen los textos que ha escrito cada persona. Antes de enviárselo a alguien, mira que no haya nombres, correos o algo que no debería ver.
+> En el resumen se leen los textos que ha escrito cada persona. Antes de enviárselo a alguien, mira que no haya nombres, correos o algo que no debería ver. Para enseñar los resultados
+> fuera, [publícalos](publishing-results.md).

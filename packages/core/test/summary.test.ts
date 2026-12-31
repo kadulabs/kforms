@@ -92,10 +92,11 @@ describe('what the answers to a question say together', () => {
     }
     expect(summary(order, ['b', 'a', 'c'], ['b', 'c', 'a'], ['a', 'b', 'c'])).toEqual({
       kind: 'order',
+      last: 3,
       options: [
-        { id: 'b', label: 'B', count: 3, average: 4 / 3, places: [2, 1, 0] },
-        { id: 'a', label: 'A', count: 3, average: 2, places: [1, 1, 1] },
-        { id: 'c', label: 'C', count: 3, average: 8 / 3, places: [0, 1, 2] },
+        { id: 'b', label: 'B', count: 3, average: 4 / 3 },
+        { id: 'a', label: 'A', count: 3, average: 2 },
+        { id: 'c', label: 'C', count: 3, average: 8 / 3 },
       ],
     })
   })

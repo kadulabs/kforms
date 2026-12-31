@@ -39,7 +39,7 @@ test('one submission is removed for ever, after asking', async ({ page }) => {
   await button.click()
   await page.context().setOffline(true)
   await inDialog(page, 'Eliminar').click()
-  await expect(dialog(page)).toContainText('No se ha podido eliminar. Comprueba tu conexión')
+  await expect(dialog(page)).toContainText('No se ha podido hacer. Comprueba tu conexión')
   await page.context().setOffline(false)
   await inDialog(page, 'Eliminar').click()
 

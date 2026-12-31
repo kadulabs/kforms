@@ -665,6 +665,10 @@
   inline-size: calc(100% - 2px);
   max-inline-size: none;
 }
+/* The name of one that puts together several. In a phone it takes some width from the others, so that it does not go over the next. */
+.columns tr:has(.columns__end) {
+  min-inline-size: min-content;
+}
 /* With more than ten and with words, one name of every two. The others are still there for who hears them. */
 @container (max-width: 24.99rem) {
   .columns__less {

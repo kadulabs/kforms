@@ -1,0 +1,295 @@
+/*
+  To publish the results: the piece of the summary that says so, the page to choose what is seen, and the page that anybody can read.
+  After the other sheets.
+
+
+  The charts are the ones of the summary. What is new in them is what is not said: a dotted line where there would be a bar, and
+  stripes where there would be a piece of it. Neither of them is a colour, so nobody takes them for an answer.
+*/
+
+/* ---------------------------------------------------------------- In the summary, once they are published */
+
+/* What is published and what can be done with it, and on the right where it is. */
+.published {
+  margin-block-end: var(--gap);
+}
+.block + .published {
+  margin-block: var(--gap) 0;
+}
+.published__body {
+  display: grid;
+  gap: 0.75rem 1.5rem;
+  padding: 0.5rem var(--pad) var(--pad);
+}
+.published__what {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+.published__what p {
+  text-wrap: pretty;
+}
+.published__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.published__where {
+  display: grid;
+  gap: 0.375rem;
+  align-content: start;
+  min-inline-size: 0;
+}
+.published__where .share {
+  inline-size: auto;
+  margin: 0;
+}
+.published .fold__body {
+  gap: 0.5rem;
+}
+.published .fold__body > .button {
+  justify-self: start;
+}
+@media (min-width: 60em) {
+  .published__body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (pointer: coarse) {
+  .published .fold > summary {
+    min-block-size: var(--control);
+  }
+}
+@media print {
+  .published {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- To choose what is seen */
+
+/* What is chosen on the left, and how it is seen on the right. In a narrow window it is seen before the button. */
+.releasing {
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+}
+.releasing > * {
+  min-inline-size: 0;
+}
+@media (min-width: 60em) {
+  .releasing {
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .releasing > :not(.releasing__seen) {
+    grid-column: 1;
+  }
+  .releasing__seen {
+    grid-row: 1 / span 3;
+    grid-column: 2;
+  }
+}
+.releasing__pages {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.5rem var(--pad) var(--pad);
+}
+.releasing__missing:not(:empty) {
+  padding: 0.5rem var(--pad) 0;
+}
+.releasing__pages .options {
+  grid-template-columns: minmax(0, 1fr);
+}
+.releasing__all {
+  flex: none;
+  padding-inline: var(--pad);
+}
+.releasing__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  align-items: center;
+}
+.releasing__do p {
+  flex: 1 1 14rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  text-wrap: pretty;
+}
+.releasing .prop .releasing__text {
+  --lines: 5;
+}
+.releasing__frame {
+  display: block;
+  inline-size: 100%;
+  block-size: 60rem;
+  border: 0;
+  border-radius: 0 0 calc(var(--radius-large) - 1px) calc(var(--radius-large) - 1px);
+}
+@media (max-width: 59.99em) {
+  .releasing__frame {
+    block-size: 26rem;
+  }
+}
+@media (pointer: coarse) {
+  .releasing__all {
+    min-block-size: var(--control);
+  }
+}
+
+/* ---------------------------------------------------------------- The page that anybody can read */
+
+/* It is read, and nothing is done with it: one column, a bigger letter and more room between the questions. */
+@media (min-width: 60em) {
+  .layout--results {
+    --size-title: 1.75rem;
+    --size-heading: 1.125rem;
+    --size-body: 1rem;
+    --size-small: 0.875rem;
+    --pad: 1.25rem;
+    --gap: 0.75rem;
+
+    font-size: var(--size-body);
+  }
+  .layout--top.layout--results {
+    --edge: max(var(--gutter), (100% - 50rem) / 2);
+  }
+  .layout--results.layout--top :is(.page--form, .site-footer) {
+    max-inline-size: calc(50rem + var(--gutter) * 2);
+  }
+  .layout--results.layout--top .form-intro {
+    padding-block: 1.25rem 1.375rem;
+  }
+  .layout--results .form-intro .form-intro__text {
+    max-inline-size: none;
+  }
+  .layout--results .form-logo {
+    block-size: 3.5rem;
+  }
+}
+/* It is the sentence that says that these are results, so it is not a small one. */
+.results__of {
+  margin-block-start: 0.25rem;
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
+.results__of strong {
+  color: var(--text);
+}
+/* What who publishes them wants to say. */
+.results__text {
+  display: grid;
+  gap: 0.625rem;
+  max-inline-size: 42rem;
+  margin-block-start: 0.75rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.results .tally {
+  padding-block: 0.875rem 1.125rem;
+}
+.results .tally__head {
+  margin-block-end: 0.625rem;
+}
+.results .tally__title {
+  font-size: var(--size-heading);
+}
+.results .bars tbody tr {
+  padding-block: 0.25rem;
+}
+/* In a long list the widths are the same in all the lines. What is not said has to fit too, in a bigger letter. */
+@container (min-width: 42rem) {
+  .results .bars--many tr {
+    grid-template-columns: 8.5rem minmax(0, 1fr) 2.5rem 3.75rem;
+  }
+}
+.results__note {
+  max-inline-size: 42rem;
+  margin-block-start: 1rem;
+  color: var(--on-ground-soft);
+  font-size: var(--size-small);
+  text-wrap: pretty;
+}
+.results__note a {
+  color: inherit;
+}
+
+/*
+  The summary is never dark, but this page can be, with the reading aids. There the tones go the other way: the darkest one is the
+  first, so that it does not get lost, and the edge is the lightest one.
+*/
+@media screen {
+  .ground--dark .tallies {
+    --tone-first: #4a4e5a;
+    --tone-last: #eceef3;
+  }
+  @supports (color: oklch(from red l c h)) {
+    .ground--dark .tallies {
+      --tone-first: oklch(from var(--brand) 0.4 min(c, 0.1) h);
+      --tone-last: oklch(from var(--brand) 0.93 min(c, 0.05) h);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- What is not said */
+
+.bars td.untold:last-child {
+  grid-column: span 2;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-weight: var(--weight-normal);
+}
+.bars__untold {
+  stroke: var(--field-line);
+  stroke-width: 2px;
+  stroke-dasharray: 2 5;
+}
+td > .untold {
+  color: var(--text-soft);
+}
+/* The stripes are the dashes of a line as thick as the bar. */
+.untold__swatch {
+  flex: none;
+  inline-size: 0.6875rem;
+  block-size: 0.6875rem;
+  overflow: visible;
+  shape-rendering: crispedges;
+}
+.untold__box {
+  fill: var(--surface);
+  stroke: var(--field-line);
+}
+.untold__lines {
+  stroke: var(--field-line);
+  stroke-width: 0.875rem;
+  stroke-dasharray: 1 3;
+}
+.untold__swatch .untold__lines {
+  stroke-width: 0.6875rem;
+}
+.splits__bar .untold__box {
+  fill: var(--surface);
+}
+
+/* ---------------------------------------------------------------- On paper */
+
+@media print {
+  .layout--results {
+    --size-title: 1.25rem;
+    --size-heading: 1rem;
+    --size-body: 0.8125rem;
+    --size-small: 0.75rem;
+    --gutter: 0;
+    --pad: 0.5rem;
+
+    font-size: var(--size-body);
+  }
+  .layout--results .banner {
+    max-block-size: 4cm;
+  }
+  .results .tally {
+    padding-block: 0.625rem;
+  }
+}

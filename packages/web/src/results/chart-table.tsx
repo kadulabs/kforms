@@ -52,4 +52,9 @@ export const RowName = ({ children }: Children) => (
   </th>
 )
 
-export const Cell = ({ children }: Children) => <td role="cell">{children}</td>
+/** `span` is how many columns it takes. */
+export const Cell = ({ className, span, children }: Children & { className?: string; span?: number }) => (
+  <td role="cell" className={className} colSpan={span}>
+    {children}
+  </td>
+)

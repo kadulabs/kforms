@@ -124,6 +124,8 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-PAN-02 | Cada tipo de pregunta se resume a su manera: media de las valoraciones, índice de recomendación, posición media al ordenar, una barra por fila en las escalas y la lista de respuestas en los textos | Base |
 | RF-PAN-04 | Cuánto se suele tardar en responder | Base |
 | RF-PAN-11 | Imprimir el resumen o guardarlo en PDF | Base |
+| RF-PAN-13 | Publicar los resultados en una dirección que se ve sin cuenta, también dentro de otra web. Se elige qué preguntas se ven, y se pueden actualizar y retirar | Base |
+| RF-PAN-14 | Lo publicado no contiene datos personales: ni textos ni ficheros, y donde hay menos de tres respuestas no se dice cuántas, ni nada con lo que se puedan calcular | Base |
 | RF-AVI-05 | Elegir en cada formulario si se avisa por correo de cada respuesta, y a quién | Imprescindible |
 | RF-POR-04 | Una página con los formularios que una persona ha creado o puede ver, para editarlos, abrirlos o ver sus respuestas | Imprescindible |
 

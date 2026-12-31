@@ -120,6 +120,7 @@ Kadu Forms usan ese mismo registro.
 | `attempts` | Lo que se está respondiendo en un formulario con tiempo máximo: desde cuándo, los minutos que había al empezar y lo escrito. Al enviarse, su fila se borra |
 | `files` | Los ficheros que se adjuntan: de qué formulario y de qué respuesta, su nombre, su tamaño y cuándo llegaron. Antes de enviar no tienen respuesta |
 | `file_pieces` | Lo que llevan dentro, en trozos de 1 MB |
+| `public_results` | Los resultados publicados de un formulario: de cuándo son, de cuántas respuestas, las preguntas que se ven con sus cantidades, el texto del principio, y si se han retirado |
 | `removals` | Quién ha eliminado respuestas de un formulario, cuándo, cuántas y, si fue una, su número. Nada de lo que ponía |
 | `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
 | `images` | Las imágenes de los formularios, cada una una sola vez, con su huella y cuándo se supo por última vez que hacía falta |
@@ -216,6 +217,13 @@ Con respuestas anónimas, `invitees.ts` no da a la página nada que diga quién 
 **Presentarlo (RF-COM-07)** está en `packages/web/src/present`. Usa los mismos resultados que el resumen, que se vuelven a pedir cada dos segundos y medio, o más despacio si el servidor tarda en
 darlos: no hay ninguna conexión que se quede abierta, y si se pierde una petición la siguiente lo arregla. Qué pregunta se ve está en la dirección, así que al recargar se sigue en ella. Lo que la sala no debería
 leer se decide en `present-page.tsx` y en `questions.ts` ([D43](decisions.md)).
+
+**Publicar los resultados (RF-PAN-13 y 14).** Lo que se puede decir a cualquiera lo decide `safe-summary.ts`, en `core`, a partir del mismo resumen que ve quien creó el formulario ([D46](decisions.md)). Al publicar se
+guarda en `public_results` una foto: las preguntas elegidas como estaban, y sus cantidades con lo que no se dice ya quitado. La página pública sólo lee esa foto, así que no tiene de dónde sacar otra cosa. Si se cambia qué se
+ve y han llegado menos de tres respuestas desde la foto, la nueva se hace con las de entonces.
+
+Los gráficos son los del resumen, que saben dibujar una cantidad que no se dice. Las páginas están en `packages/web/src/results`, y hay otra debajo de `/embed/` para otras webs. Ninguna la guardan los buscadores
+(`X-Robots-Tag`).
 
 ## Rellenar y enviar
 
@@ -390,6 +398,7 @@ idiomas:
 | Dónde | Qué dice |
 |---|---|
 | `web/src/words` | Los botones y los mensajes de la página. El navegador sólo descarga los de su idioma |
+| `web/src/results/words` | Los gráficos, y la página de los resultados publicados |
 | `core/src/words` | Lo que está mal en una respuesta, y qué ficheros se admiten |
 | `server/src/copy-words.ts` | La copia por correo |
 | `server/src/invitation-words.ts` | Las invitaciones y los recordatorios |

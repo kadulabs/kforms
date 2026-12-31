@@ -1,0 +1,87 @@
+import type { ResultWords } from './es.ts'
+
+// Many browsers do not know Basque, that writes the numbers as in Spanish. The words that change with what comes before them are
+// avoided: there is a colon instead.
+const locale = 'es-ES'
+const months = ['urt', 'ots', 'mar', 'api', 'mai', 'eka', 'uzt', 'abu', 'ira', 'urr', 'aza', 'abe']
+
+export const eu: ResultWords = {
+  language: 'eu',
+  locale,
+  count: (total) => (total === 1 ? 'erantzun 1' : `${total.toLocaleString(locale)} erantzun`),
+  percent: (amount) => `%\u00a0${amount}`,
+  month: (date) => months[date.getUTCMonth()]!,
+  option: 'Aukera',
+  answers: 'Erantzunak',
+  percentage: 'Ehunekoa',
+  several: 'Bat baino gehiago marka zitezkeen: ehunekoen batura 100 baino handiagoa izan daiteke.',
+  gone: '(jada ez dago)',
+  level: 'Maila',
+  ofLevels: (last, answered) => (answered === 1 ? `/ ${last}` : `/ ${last}, batez beste`),
+  mark: 'Nota',
+  score: 'Indizea,',
+  scoreRange: '−100 eta 100 artean',
+  group: 'Taldea',
+  groups: {
+    detractors: { name: 'Kontrakoak', marks: '0–6' },
+    passives: { name: 'Pasiboak', marks: '7 eta 8' },
+    promoters: { name: 'Sustatzaileak', marks: '9 eta 10' },
+  },
+  aboutScore:
+    'Indizea sustatzaileen ehunekoa ken kontrakoen ehunekoa da. 0 baino handiagoa bada, gehiago dira gomendatzen dutenak.',
+  fewForScore: 'Hain erantzun gutxirekin, oraindik gutxi esaten du.',
+  aboutPlaces: 'Aukera bakoitzari emandako batez besteko postua. Goian, lehenago geratu direnak.',
+  place: 'Postua',
+  ordinal: (place) => `${place}.`,
+  average: 'Batez bestekoa',
+  row: 'Errenkada',
+  people: 'Pertsonak',
+  unitOfPeople: () => 'pertsona',
+  others: 'Jada ez dauden beste batzuk',
+  value: 'Balioa',
+  onAverage: 'batez beste',
+  median: 'Mediana',
+  min: 'Txikiena',
+  max: 'Handiena',
+  range: (from, to) => `${from} – ${to}`,
+  upTo: (to) => `Gehienez ${to}`,
+  orMore: (from) => `${from} edo gehiago`,
+  eachBegins: 'Zutabe bakoitzaren azpian, hasten den zenbakia.',
+  date: 'Data',
+  from: 'Hasiera',
+  to: 'Amaiera',
+  units: {
+    day: { heading: 'Eguna' },
+    week: { heading: 'Astearen hasiera' },
+    month: { heading: 'Hilabetea' },
+    year: { heading: 'Urtea' },
+  },
+  before: (when) => `${when} baino lehen`,
+  since: (when) => `${when} edo geroago`,
+  noDays: 'Data hauekin ezin da ezer erakutsi pertsona baten data esan gabe.',
+  eachWeek: 'Zutabe bakoitza aste bat da, astelehenetik hasita.',
+  eachMonth: (year) =>
+    year ? `Zutabe bakoitza hilabete bat da (${year}).` : 'Zutabe bakoitza hilabete bat da.',
+  untold: {
+    few: '3 baino gutxiago',
+    kept: 'ez da esaten',
+    legend: 'Ez da esaten',
+    why: '«Ez da esaten», kenketa eginda besteak zenbat diren jakingo litzatekeelako.',
+    sign: 'ikurrak esan nahi du 3 erantzun baino gutxiago daudela, edo zenbaki horrekin kalkula daitezkeela.',
+  },
+  page: {
+    title: 'Emaitzak',
+    of: 'Emaitzak:',
+    period: (start, end) => (start === end ? ` (${end})` : ` (${start} – ${end})`),
+    why: '3 erantzun baino gutxiago dauden lekuan ez da zenbakia ematen, inork jakin ez dezan nork erantzun duen.',
+    ask: 'Galderarik?',
+    writeTo: 'Idatzi hona:',
+    publishedOn: (day) => `Argitaratze-data: ${day}.`,
+    whose: ['Hauenak dira:', ', eta ez zauden webgunearenak.'],
+    retired: {
+      title: 'Emaitza hauek jada ez daude argitaratuta',
+      detail: 'Argitaratu zituenak kendu egin ditu.',
+      ask: 'Behar badituzu, idatzi hona:',
+    },
+  },
+}

@@ -1,23 +1,19 @@
-import type { Option, Summary } from '@kforms/core'
+import { formatYesNo, isUntold, type Option, type Question, type SafeSummary } from '@kforms/core'
 import { imageAddress } from '../fill/picture.tsx'
-import { messages } from '../messages.ts'
 import { OnlyFormulas } from '../pages/answer-list.tsx'
-import { amount, barLength, most, percentage } from './amounts.ts'
+import { barLength, known, most } from './amounts.ts'
 import { Cell, ChartTable, Heading, Row, RowName } from './chart-table.tsx'
-import type { ChartProps } from './tally.tsx'
-
-const text = messages.results
+import type { ChartProps } from './chart.tsx'
+import { useReader } from './reader.tsx'
 
 /** With more, they go in columns, and all the width is for them. */
 export const manyOptions = 12
 
 /** How many people have chosen each option. */
 export function Bars({ summary, question, answered, labelledBy }: ChartProps<'options'>) {
+  const { text, amount, percentage } = useReader()
   const { options, isSeveral } = summary
   const isMany = options.length > manyOptions
-  const known = new Map(
-    question && 'options' in question ? question.options.map((option) => [option.id, option as Option]) : [],
-  )
   // Of a long list, none is near all of the people: the longest bar is the one that is chosen the most.
   const total = isMany ? most(options.map(({ count }) => count)) : answered
   return (
@@ -37,44 +33,71 @@ export function Bars({ summary, question, answered, labelledBy }: ChartProps<'op
         {options.map((option) => (
           <Row key={option.id}>
             <RowName>
-              <OptionName option={option} known={known.get(option.id)} />
+              <OptionName option={option} question={question} />
               <svg className="bars__bar" aria-hidden="true">
-                {!isMany && <rect className="bars__rest" width="100%" height="100%" />}
-                <rect width={barLength(option.count, total)} height="100%" />
+                {isUntold(option.count) ? (
+                  <line className="bars__untold" x2="100%" y1="50%" y2="50%" />
+                ) : (
+                  <>
+                    {!isMany && <rect className="bars__rest" width="100%" height="100%" />}
+                    <rect width={barLength(known(option.count), total)} height="100%" />
+                  </>
+                )}
               </svg>
             </RowName>
-            <Cell>{amount(option.count)}</Cell>
-            <Cell>{percentage(option.count, answered)}</Cell>
+            {isUntold(option.count) ? (
+              <Cell className="untold" span={2}>
+                {text.untold[option.count]}
+              </Cell>
+            ) : (
+              <>
+                <Cell>{amount(option.count)}</Cell>
+                <Cell>{percentage(option.count, answered)}</Cell>
+              </>
+            )}
           </Row>
         ))}
       </ChartTable>
+      {options.some(({ count }) => count === 'kept') && <p className="tally__note">{text.untold.why}</p>}
     </>
   )
 }
 
-type Counted = Extract<Summary, { kind: 'options' }>['options'][number]
+interface OptionNameProps {
+  option: Extract<SafeSummary, { kind: 'options' }>['options'][number]
+  question: Question | undefined
+}
 
-function OptionName({ option, known }: { option: Counted; known: Option | undefined }) {
+function OptionName({ option, question }: OptionNameProps) {
+  const { text } = useReader()
+  // Nobody has written a yes nor a no in the form: they are in the language of who reads them.
+  const label = question?.type === 'yes-no' ? formatYesNo(option.id === 'yes', text.language) : option.label
+  const own: Option | undefined =
+    question && 'options' in question ? question.options.find(({ id }) => id === option.id) : undefined
   const name = (
     <span>
-      <OnlyFormulas text={option.label} marks={known?.format?.label} />
+      <OnlyFormulas text={label} marks={own?.format?.label} />
       <Gone {...option} />
     </span>
   )
-  if (!known?.image) return name
+  if (!own?.image) return name
   return (
     <span className="bars__image">
-      <img src={imageAddress(known.image)} alt="" width={known.image.width} height={known.image.height} />
+      <img src={imageAddress(own.image)} alt="" width={own.image.width} height={own.image.height} />
       {name}
     </span>
   )
 }
 
 /** Somebody chose it, and then it was removed from the form. */
-export const Gone = ({ isGone }: { isGone?: boolean }) =>
-  isGone && (
-    <>
-      {' '}
-      <span className="gone">{text.gone}</span>
-    </>
+export function Gone({ isGone }: { isGone?: boolean }) {
+  const { text } = useReader()
+  return (
+    isGone && (
+      <>
+        {' '}
+        <span className="gone">{text.gone}</span>
+      </>
+    )
   )
+}

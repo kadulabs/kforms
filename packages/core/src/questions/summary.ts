@@ -4,7 +4,7 @@ import { type Static, type TSchema, Type } from 'typebox'
 
 const Count = Type.Integer({ minimum: 0 })
 
-const Counted = Type.Object({
+export const Counted = Type.Object({
   id: Type.String(),
   label: Type.String(),
   isGone: Type.Optional(Type.Boolean({ description: 'It is no longer in the form, and somebody chose it' })),
@@ -39,10 +39,12 @@ export const Summary = Type.Union([
   }),
   Type.Object({
     kind: Type.Literal('order'),
+    last: Type.Integer({ description: 'The last place in which one could be' }),
     options: Type.Array(
       Type.Interface([Counted], {
-        average: Type.Number({ description: 'Its place, on average: 1 is the first one' }),
-        places: Type.Array(Count, { description: 'How many times it is in each place' }),
+        average: Type.Optional(
+          Type.Number({ description: 'Its place, on average: 1 is the first one. Not if nobody has put it' }),
+        ),
       }),
       { description: 'From the one that is liked the most' },
     ),
@@ -115,22 +117,19 @@ export const summarizeLevels = (given: number[], first: number, last: number) =>
 }
 
 export function summarizeOrder(options: ReturnType<typeof withGone>, given: string[][]): SummaryOf<'order'> {
-  const longest = given.reduce((most, { length }) => Math.max(most, length), 0)
-  const places = new Map(options.map(({ id }) => [id, Array.from({ length: longest }, () => 0)]))
-  for (const each of given)
-    for (const [place, id] of each.entries()) if (places.has(id)) places.get(id)![place]!++
+  const last = given.reduce((most, { length }) => Math.max(most, length), 0)
   return {
     kind: 'order',
+    last,
     options: options
       .map((option) => {
-        const own = places.get(option.id)!
-        const count = sum(own)
-        const total = sum(own.map((times, place) => times * (place + 1)))
-        return { ...option, count, places: own, average: count > 0 ? total / count : 0 }
+        const places = given.map((each) => each.indexOf(option.id) + 1).filter((place) => place > 0)
+        const count = places.length
+        return { ...option, count, ...(count > 0 && { average: sum(places) / count }) }
       })
       .filter(isWorthIt)
       // With the same one, as they are in the form. Without any answer, at the end.
-      .toSorted((a, b) => Number(a.count === 0) - Number(b.count === 0) || a.average - b.average),
+      .toSorted((a, b) => (a.average ?? last + 1) - (b.average ?? last + 1)),
   }
 }
 
@@ -145,18 +144,28 @@ export function summarizeRows(
       count: given.flatMap((each) => Object.values(each)).filter((id) => id === option.id).length,
     }))
     .filter(isWorthIt)
+  const isLong = chosen.length > mostTones
+  const fold = (counts: number[]) =>
+    isLong ? [...counts.slice(0, mostTones - 1), sum(counts.slice(mostTones - 1))] : counts
   return {
     kind: 'rows',
-    options: chosen,
+    options: isLong
+      ? [
+          ...chosen.slice(0, mostTones - 1),
+          { id: '', label: '', isGone: true, count: fold(chosen.map(({ count }) => count)).at(-1)! },
+        ]
+      : chosen,
     rows: rows
       .map((row) => {
         const counts = countOf(given.flatMap((each) => (Object.hasOwn(each, row.id) ? [each[row.id]!] : [])))
-        const own = chosen.map(({ id }) => counts.get(id) ?? 0)
+        const own = fold(chosen.map(({ id }) => counts.get(id) ?? 0))
         return { ...row, count: sum(own), counts: own }
       })
       .filter(isWorthIt),
   }
 }
+/** Now there are seven at the most. If there are more that are gone, they are counted together, in one without a name. */
+const mostTones = 8
 
 /** With as many decimals as they have, and no more: 0.1 + 0.2 is 0.3. */
 const tidy = (value: number) => Number(value.toFixed(6))

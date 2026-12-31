@@ -11,12 +11,12 @@ interface Answered {
   answers: Answers
 }
 
-/** From the last one to the first one. */
-async function readAnswers(database: Database, formId: string) {
+/** From the last one to the first one. Without the ones that are later than `until`. */
+export async function readAnswers(database: Database, formId: string, until?: Date) {
   const { rows } = await database.query<Answered>(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", version, answers from submissions
-    where form_id = $1 order by submitted_at desc, id desc`,
-    [formId],
+    where form_id = $1 and submitted_at <= coalesce($2::timestamptz, 'infinity') order by submitted_at desc, id desc`,
+    [formId, until],
   )
   // Later, so that no submission has a version that is not here.
   const versions = await readVersions(database, formId)

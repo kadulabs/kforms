@@ -20,6 +20,7 @@ import { invitationRoutes, inviteeRoutes } from './invitations.ts'
 import { installationRoutes } from './installation.ts'
 import { manageRoutes } from './manage.ts'
 import { ownRoutes } from './own.ts'
+import { publicResultRoutes } from './public-results.ts'
 import { removalRoutes } from './removals.ts'
 import { resultRoutes } from './results.ts'
 import { sessionRoutes } from './session.ts'
@@ -69,7 +70,11 @@ const pathOf = (url: string) =>
 /** The page of a form to go inside one of another web. It never has anybody's account: see `embedded-pages.tsx` in `web`. */
 const isEmbedded = (path: string) => path.startsWith('/embed/')
 
-const securityHeadersOf = (path: string) => ({
+/** The page of some results. Its address is for who receives it: nobody finds it with a search. */
+const isOfResults = (path: string) => /^(\/embed)?\/[^/]+\/results\/?(\?|$)/.test(path)
+
+const headersOf = (path: string) => ({
+  ...(isOfResults(path) && { 'x-robots-tag': 'noindex' }),
   'content-security-policy': [
     "default-src 'self'",
     "base-uri 'none'",
@@ -133,7 +138,7 @@ export function buildApp({
     if (isApi(url) && !config?.access) throw new Error(`The route ${url} does not say who can use it.`)
   })
   app.addHook('onRequest', async (request, reply) => {
-    reply.headers(securityHeadersOf(request.url))
+    reply.headers(headersOf(request.url))
     if (isApi(request.url)) reply.header('cache-control', 'no-store')
   })
   app.register(fastifyCookie)
@@ -174,6 +179,7 @@ export function buildApp({
   app.register(inviteeRoutes, { database })
   app.register(removalRoutes, { database, keepsSubmissions })
   app.register(resultRoutes, { database })
+  app.register(publicResultRoutes, { database, timeZone })
   app.register(trashRoutes, { database, keepsSubmissions })
   app.register(editingRoutes, { database, attachments })
   app.register(fileRoutes, { database, attachments, limit: limits.files })

@@ -39,7 +39,7 @@ En **Estado** pone cómo está cada uno:
 
 ## Eliminar un formulario
 
-Si es tuyo, ve a sus **Ajustes** y, al final de la página, pulsa **Eliminar el formulario**. Va a la papelera con sus respuestas, y está ahí 30 días. Mientras tanto nadie puede responder ni ver sus respuestas,
+Si es tuyo, ve a sus **Ajustes** y, al final de la página, pulsa **Eliminar el formulario**. Va a la papelera con sus respuestas, y está ahí 30 días. Mientras tanto nadie puede responder ni ver sus respuestas, ni los resultados publicados,
 tampoco las personas con las que lo habías compartido. Quien había respondido con su cuenta sigue viendo lo suyo en **Mis envíos**.
 
 - **Si te has equivocado,** pulsa **Deshacer** en el aviso que sale. Vuelve a estar como estaba.
@@ -57,4 +57,5 @@ En algunas universidades no se puede eliminar un formulario que ya tiene respues
 Si falta uno que esperabas, pídele a quien lo creó que lo comparta contigo, y dile el correo con el que entras.
 
 Sigue con [crear y editar un formulario](editor.md), con [que aparezca sólo lo que toca](branching.md) a cada persona, con [probarlo y
-publicarlo](publishing.md), con [compartirlo](sharing.md), con [presentarlo en una clase](presenting.md), con [sus ajustes](settings.md), con [las respuestas](submissions.md) o con [su resumen](summary.md).
+publicarlo](publishing.md), con [compartirlo](sharing.md), con [presentarlo en una clase](presenting.md), con [sus ajustes](settings.md), con [las respuestas](submissions.md), con [su resumen](summary.md) o con [publicar los
+resultados](publishing-results.md).

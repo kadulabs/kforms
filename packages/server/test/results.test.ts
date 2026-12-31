@@ -160,7 +160,7 @@ describe('what all the submissions say together', () => {
     expect(questions.map(({ summary }) => summary)).toMatchObject([
       { kind: 'levels', average: 4, levels: { length: 5 } },
       { kind: 'recommendation', score: 100, promoters: 1, levels: { length: 11 } },
-      { kind: 'order', options: [{ id: 'never', average: 1, places: [1, 0] }, { id: 'daily' }] },
+      { kind: 'order', last: 2, options: [{ id: 'never', average: 1 }, { id: 'daily' }] },
       { kind: 'rows', options: [{ count: 1 }, { count: 0 }], rows: [{ id: 'row', counts: [1, 0] }] },
       { kind: 'days', unit: 'day', groups: [{ from: '2026-09-01', to: '2026-09-01', count: 1 }] },
       { kind: 'options', isSeveral: false },

@@ -2,9 +2,13 @@ import { type Answer, type Question, type Summary, summaryOf } from '@kforms/cor
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
-import { averageOf, percentage } from '../src/results/amounts.ts'
 import { dayLabels, numberLabels } from '../src/results/labels.tsx'
+import { readerOf } from '../src/results/reader.tsx'
+import { es } from '../src/results/words/es.ts'
 import { dayRange } from '../src/when.ts'
+
+const reader = readerOf(es)
+const { averageOf, percentage } = reader
 
 test.each([
   [1, 3, '33 %'],
@@ -39,11 +43,11 @@ const read = (labels: ReactNode[]) =>
   )
 
 const numbers = (...values: number[]) => {
-  const { labels, note } = numberLabels(summary('numbers', 'number', values).groups)
+  const { labels, note } = numberLabels(summary('numbers', 'number', values).groups, reader)
   return { labels: read(labels), note }
 }
 const days = (...values: string[]) => {
-  const { heading, labels, note } = dayLabels(summary('days', 'date', values))
+  const { heading, labels, note } = dayLabels(summary('days', 'date', values), reader)
   return { heading, labels: read(labels), note }
 }
 const range = (first: string, last: string) => dayRange(new Date(first), new Date(last))
@@ -79,6 +83,36 @@ describe('what goes under each column', () => {
     expect(months.note).toBe('Cada columna es un mes.')
     expect(days('2020-01-01', '2024-01-01').labels[0]).toBe('2020')
     expect(days('1950-01-01', '2004-01-01').labels[0]).toBe('1950–1954')
+  })
+
+  test('the ones of both ends do not say where they begin or end', () => {
+    const { labels } = numberLabels(
+      [
+        { to: 4, count: 3 },
+        { from: 5, to: 9, count: 6 },
+        { from: 10, count: 3 },
+      ],
+      reader,
+    )
+    expect(read(labels)).toEqual(['Hasta 4', '5–9', '10 o más'])
+    const ends = (unit: 'day' | 'week' | 'month' | 'year', to: string, from: string) =>
+      read(
+        dayLabels(
+          {
+            kind: 'days',
+            unit,
+            groups: [
+              { to, count: 3 },
+              { from, count: 3 },
+            ],
+          },
+          reader,
+        ).labels,
+      )
+    expect(ends('day', '2026-11-08', '2026-11-09')).toEqual(['Antes del 9 nov', 'Desde el 9 nov'])
+    expect(ends('week', '2026-11-01', '2026-11-02')).toEqual(['Antes del 2 nov', 'Desde el 2 nov'])
+    expect(ends('month', '2026-10-31', '2026-11-01')).toEqual(['Antes de nov 2026', 'Desde nov 2026'])
+    expect(ends('year', '2024-12-31', '2025-01-01')).toEqual(['Antes de 2025', 'Desde 2025'])
   })
 })
 

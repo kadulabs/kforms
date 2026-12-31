@@ -7,7 +7,7 @@ import { ReadingAids } from '../reading/aids.tsx'
 import { useAppliedChoice } from '../reading/choice.ts'
 import { ReadingLine } from '../reading/line.tsx'
 import { useWords } from '../words/reading-in.tsx'
-import { type AboutForm, BannerImage, CoverIntro, FormIntro, type Moment } from './form-intro.tsx'
+import { type AboutForm, BannerImage, CoverIntro, FormIntro, Logo, type Moment } from './form-intro.tsx'
 import { useIsInside } from './inside.tsx'
 import { Languages } from './languages.tsx'
 import { imageAddress } from './picture.tsx'
@@ -26,6 +26,9 @@ interface Props extends Common {
   moment?: Moment
   /** The steps, and whether it is saved. */
   progress?: ReactNode
+  /** What is opened out of another web. If it is not said, the form. */
+  apart?: string
+  footer?: ReactNode
 }
 
 const layouts: Partial<Record<Cover, string>> = {
@@ -41,37 +44,75 @@ export function FormFrame({
   part,
   moment = 'start',
   progress,
+  apart,
+  footer,
   children,
 }: Props) {
-  const { cover = 'column', banner, background } = form.look ?? {}
+  const { cover = 'column', banner } = form.look ?? {}
   // Beside the questions there is room for it in all the pages. In a phone, only in the first one.
   const hasBanner = banner && (cover === 'column' || (cover !== 'title' && moment === 'start'))
   return (
     <Window form={form} part={part} className={layouts[cover] ?? 'layout'}>
-      {background && (
-        <img
-          className="backdrop"
-          src={imageAddress(background)}
-          width={background.width}
-          height={background.height}
-          alt=""
-          // In a phone it is not seen, and then it is not asked for.
-          loading="lazy"
-        />
-      )}
+      <Backdrop form={form} />
       <header className="layout__side layout__side--form">
-        <Top language={form.language} isTrial={isTrial} />
+        <Top language={form.language} isTrial={isTrial} apart={apart} />
         {hasBanner && <BannerImage banner={banner} />}
         <FormIntro form={form} closesAt={closesAt} moment={moment} />
         {progress && <div className="progress">{progress}</div>}
       </header>
       <div className="layout__main">
         <main className="page page--form">{children}</main>
-        <End />
+        {footer ? <footer className="site-footer">{footer}</footer> : <End />}
       </div>
     </Window>
   )
 }
+
+interface PlainFrameProps extends Omit<Common, 'closesAt'> {
+  part: string
+  /** Under its title, instead of what the form is about. */
+  about: ReactNode
+  footer: ReactNode
+  apart: string
+}
+
+/** A page that is only read. It has the look of the form, but its cover is always the same. */
+export function PlainFrame({ form, isTrial = false, part, about, footer, apart, children }: PlainFrameProps) {
+  const { banner, logo } = form.look ?? {}
+  return (
+    <Window form={form} part={part} className="layout layout--top layout--results">
+      <Backdrop form={form} />
+      <header className="layout__side layout__side--form">
+        <Top language={form.language} isTrial={isTrial} apart={apart} />
+        {banner && <BannerImage banner={banner} />}
+        <div className="form-intro">
+          {logo && <Logo logo={logo} />}
+          <div className="form-intro__text">
+            <h1>{form.title}</h1>
+            {about}
+          </div>
+        </div>
+      </header>
+      <div className="layout__main">
+        <main className="page page--form results">{children}</main>
+        <footer className="site-footer">{footer}</footer>
+      </div>
+    </Window>
+  )
+}
+
+const Backdrop = ({ form: { look: { background } = {} } }: Pick<Common, 'form'>) =>
+  background && (
+    <img
+      className="backdrop"
+      src={imageAddress(background)}
+      width={background.width}
+      height={background.height}
+      alt=""
+      // In a phone it is not seen, and then it is not asked for.
+      loading="lazy"
+    />
+  )
 
 /** A page before the questions, only with what it is about. `children` is what begins it. */
 export function FormCover({
@@ -118,7 +159,15 @@ function Window({ form: { title, look }, part, className, children }: WindowProp
 }
 
 /** The university, and what helps to read. No look of a form takes them away. */
-function Top({ language, isTrial }: { language: string; isTrial: boolean }) {
+function Top({
+  language,
+  isTrial,
+  apart,
+}: {
+  language: string
+  isTrial: boolean
+  apart?: string | undefined
+}) {
   const isInside = useIsInside()
   return (
     <div className="form-top">
@@ -132,18 +181,18 @@ function Top({ language, isTrial }: { language: string; isTrial: boolean }) {
         </Link>
       )}
       <ReadingAids language={language} />
-      {isInside && <OpenApart />}
+      {isInside && <OpenApart address={apart} />}
       <Languages />
     </div>
   )
 }
 
 /** Out of the page where it is. What has been written stays in this one: most browsers do not share it. */
-function OpenApart() {
+function OpenApart({ address }: { address: string | undefined }) {
   const { embedded: text } = useWords()
   const { slug } = useParams()
   return (
-    <a className="form-top__open" href={`/${slug}`} target="_blank" rel="noopener noreferrer">
+    <a className="form-top__open" href={address ?? `/${slug}`} target="_blank" rel="noopener noreferrer">
       <span>{text.open}</span>
       <Icon name="open" />
     </a>

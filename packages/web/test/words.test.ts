@@ -1,7 +1,9 @@
-import { newForm, wordLanguages } from '@kforms/core'
+import { newForm, type WordLanguage, wordLanguages } from '@kforms/core'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { asTyped, asWritten, toValues } from '../src/fill/written.ts'
-import { atTime, deadline, longDate } from '../src/when.ts'
+import { es as ofResults } from '../src/results/words/es.ts'
+import { loadResultWords, resultWordsIn } from '../src/results/words/load.ts'
+import { atTime, deadline, endsOf, longDate } from '../src/when.ts'
 import { es } from '../src/words/es.ts'
 import { loadWords, wordsIn } from '../src/words/load.ts'
 
@@ -20,16 +22,39 @@ function said(value: unknown, place = ''): [string, string][] {
         ? [[['A']], [['A', 'B', 'C']]]
         : place.startsWith('.when.')
           ? []
-          : [
-              [1, 1],
-              [2, 3],
-            ]
+          : place === '.month'
+            ? [[new Date('2027-01-30')]]
+            : [
+                [1, 1],
+                [2, 3],
+              ]
     return examples.map((each, index) => [`${place}(${index})`, `${value(...each)}`])
   }
   return Object.entries(value as object).flatMap(([name, inside]) => said(inside, `${place}.${name}`))
 }
 
+/** The ones of who answers, and the ones of who reads some results. */
+const sets = {
+  answering: {
+    es: said(es),
+    read: async (language: WordLanguage) => {
+      await loadWords(language)
+      return said(wordsIn(language))
+    },
+  },
+  results: {
+    es: said(ofResults),
+    read: async (language: WordLanguage) => {
+      await loadResultWords(language)
+      return said(resultWordsIn(language))
+    },
+  },
+}
 const others = wordLanguages.filter((language) => language !== 'es')
+
+const places = (all: [string, string][]) => all.map(([place]) => place).toSorted()
+
+const january = (day: number) => new Date(2027, 0, day)
 
 describe.each(others)('the words in %s', (language) => {
   const words = async () => {
@@ -37,25 +62,27 @@ describe.each(others)('the words in %s', (language) => {
     return wordsIn(language)
   }
 
-  test('are all there, and none of them is blank', async () => {
-    const found = said(await words())
-    expect(found.map(([place]) => place).toSorted()).toEqual(
-      said(es)
-        .map(([place]) => place)
-        .toSorted(),
-    )
-    const blank = found.filter(([, text]) => text.trim() === '').map(([place]) => place)
+  test.each([
     // In Basque the sign goes at the beginning of the sentence.
-    expect(blank).toEqual(language === 'eu' ? ['.fill.requiredNoteStart'] : [])
+    ['answering', language === 'eu' ? ['.fill.requiredNoteStart'] : []],
+    ['results', []],
+  ] as const)('are all there for %s, and none of them is blank', async (name, blank) => {
+    const set = sets[name]
+    const found = await set.read(language)
+    expect(places(found)).toEqual(places(set.es))
+    expect(places(found.filter(([, text]) => text.trim() === ''))).toEqual(blank)
   })
 
-  test('none of the long ones has been left in Spanish', async () => {
-    const inSpanish = new Map(said(es))
-    const same = said(await words()).filter(
-      ([place, text]) => text.length > 24 && text === inSpanish.get(place),
-    )
-    expect(same).toEqual([])
-  })
+  test.each(['answering', 'results'] as const)(
+    'none of the long ones for %s has been left in Spanish',
+    async (name) => {
+      const inSpanish = new Map(sets[name].es)
+      const same = (await sets[name].read(language)).filter(
+        ([place, text]) => text.length > 24 && text === inSpanish.get(place),
+      )
+      expect(same).toEqual([])
+    },
+  )
 
   test('write the dates', async () => {
     const reader = await words()
@@ -65,6 +92,11 @@ describe.each(others)('the words in %s', (language) => {
       long: longDate(dates[1]!, reader),
       times: dates.map((date) => atTime(date, reader, now)),
       deadlines: dates.map((date) => deadline(date, reader, now)),
+      ends: [
+        endsOf(january(4), january(29), reader),
+        endsOf(january(4), january(4), reader),
+        endsOf(new Date(2026, 10, 3), january(29), reader),
+      ],
       lasts: [reader.when.lasts(0, 1), reader.when.lasts(1, 0), reader.when.lasts(2, 30)],
     }).toMatchSnapshot()
   })

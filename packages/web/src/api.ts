@@ -5,6 +5,7 @@ import type {
   AttemptAnswers,
   ChangeableForm,
   ChangeReceipt,
+  ChosenResults,
   Draft,
   EmailCheck,
   FormAddress,
@@ -26,11 +27,15 @@ import type {
   NewInvitations,
   Next,
   OwnSubmissionList,
+  PublicResults,
+  PublicResultsState,
   PublishedForm,
   Receipt,
   RefusedForm,
   RemovalList,
   Results,
+  ResultsToPublish,
+  RetiredResults,
   RunningAttempt,
   SavedAttempt,
   SavedDraft,
@@ -68,6 +73,8 @@ const get = async <Body>(path: string, signal: AbortSignal) => bodyOf<Body>(awai
 
 export const getInstallation = (signal: AbortSignal) => get<Installation>('/api/installation', signal)
 export const getForms = (signal: AbortSignal) => get<FormList>('/api/forms', signal)
+export const getPublicResults = (slug: string, signal: AbortSignal) =>
+  get<PublicResults | RetiredResults>(`/api/forms/${encodeURIComponent(slug)}/results`, signal)
 export const getForm = (slug: string, signal: AbortSignal) =>
   get<PublishedForm | TimedForm | RefusedForm>(`/api/forms/${encodeURIComponent(slug)}`, signal)
 
@@ -154,6 +161,22 @@ export const getWritten = (slug: string, question: string, request: Request) =>
     `${addressOf(slug)}/results/${encodeURIComponent(question)}${writeView({ page: readView(new URL(request.url).searchParams).page ?? 1 })}`,
     request,
   )
+const publicResultsOf = (slug: string) => `${addressOf(slug)}/public-results`
+/** Nothing in it if they have never been published. */
+export interface FoundState {
+  state?: PublicResultsState
+}
+export const getPublicResultsState = (slug: string, request: Request) =>
+  getSignedIn<FoundState>(publicResultsOf(slug), request)
+/** It fails with a 409 if there are not enough submissions. */
+export const getResultsToPublish = (slug: string, request: Request) =>
+  getSignedIn<ResultsToPublish>(`${publicResultsOf(slug)}/new`, request)
+/** It fails with a 422 if nothing can be told of any of the questions. */
+export const publishResults = (slug: string, chosen: ChosenResults) =>
+  change<FoundState>('PUT', publicResultsOf(slug), chosen)
+export const retireResults = (slug: string, isRetired: boolean) =>
+  change<FoundState>('PATCH', publicResultsOf(slug), { isRetired })
+
 export const getMembers = (slug: string, request: Request) =>
   getSignedIn<MemberList>(`${addressOf(slug)}/members`, request)
 export const addMember = (slug: string, email: string) =>

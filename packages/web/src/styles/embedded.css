@@ -49,6 +49,13 @@
     gap: 0.375rem 1rem;
   }
 }
+/* In a wide one they could be side by side, at the end of the line. */
+@media (min-width: 60em) {
+  .inside .layout--top .form-top__open {
+    margin-inline-start: 0.75rem;
+    font-size: var(--size-small);
+  }
+}
 /* In a very narrow frame, the two of them only with their drawing. */
 @media (max-width: 29.99em) {
   .inside .form-top {

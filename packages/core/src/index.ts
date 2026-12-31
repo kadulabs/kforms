@@ -3,7 +3,7 @@ export { canJump, deciderOf, isBranched, jumpsOf, outcomesOf, routeOf, seenWith 
 export { canWrite, colourOf, over, readColour, themeColours, toWrite, usualColour } from './colour.ts'
 export * from './compare-forms.ts'
 export * from './edit.ts'
-export { formatNumber, formatSize } from './format.ts'
+export { formatNumber, formatSize, formatYesNo } from './format.ts'
 export * from './form.ts'
 export { type ImageContents, imagesOf, isImageData } from './images.ts'
 export {
@@ -103,4 +103,15 @@ export {
 export { primaryOf, type WordLanguage, wordLanguageOf, wordLanguages } from './words/index.ts'
 export { type Gathered, gatherAnswers, summaryOf, writtenIn } from './summarize.ts'
 export { Summary } from './questions/summary.ts'
+export {
+  type Amount,
+  canBePublished,
+  enoughToPublish,
+  fewest,
+  formOfResults,
+  isUntold,
+  SafeSummary,
+  safeSummaryOf,
+  type Untold,
+} from './safe-summary.ts'
 export { writeForm } from './write-form.ts'

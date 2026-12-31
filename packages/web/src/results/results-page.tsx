@@ -1,28 +1,47 @@
-import type { QuestionResults, Results } from '@kforms/api'
-import { type Page, type Question, questionsOf } from '@kforms/core'
+import type { PublicResultsState, QuestionResults, Results } from '@kforms/api'
+import { enoughToPublish, type Page, type Question, questionsOf } from '@kforms/core'
 import { Link, useLoaderData } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { NothingYet } from '../manage/nothing-yet.tsx'
+import { NoticeLine, useNotice } from '../manage/notice-line.tsx'
 import { Views } from '../manage/views.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { dayRange, duration } from '../when.ts'
 import { es } from '../words/es.ts'
+import { PublishedResults, PublishResults } from './published.tsx'
 import { Tally } from './tally.tsx'
 
 const text = messages.results
 
+export interface OpenedResults {
+  results: Results
+  /** Of the ones that anybody can read. Nothing if they have never been published. */
+  state?: PublicResultsState
+}
+
 /** What all the submissions of a form say together. */
 export function ResultsPage() {
   const institution = useInstitution()
-  const { title, slug } = useManagedForm()
-  const { total, form, questions } = useLoaderData<Results>()
+  const { title, slug, isOwn } = useManagedForm()
+  const {
+    results: { total, form, questions },
+    state,
+  } = useLoaderData<OpenedResults>()
+  const [notice, setNotice] = useNotice()
+  const isPublished = state !== undefined && !state.isRetired
+  const isEnough = total >= enoughToPublish
   const gone = questions.filter(({ isGone }) => isGone)
   return (
     <main className="page page--list">
       <title>{`${text.title} · ${title} · ${institution}`}</title>
       {total === 0 ? (
-        <NothingYet />
+        <>
+          <NoticeLine notice={notice} say={setNotice} />
+          <NothingYet />
+          {/* They have been removed, but not what was published of them. */}
+          {isPublished && <PublishedResults state={state} say={setNotice} />}
+        </>
       ) : (
         <>
           <div className="toolbar toolbar--views">
@@ -33,11 +52,19 @@ export function ResultsPage() {
               <Icon name="present" />
               {messages.present.present}
             </Link>
+            {isOwn && !isPublished && <PublishResults isEnough={isEnough} />}
             <button type="button" className="button" onClick={() => print()}>
               <Icon name="print" />
               {text.print}
             </button>
           </div>
+          {isOwn && !isPublished && !isEnough && (
+            <p className="page__text" id="few">
+              {messages.publicResults.few}
+            </p>
+          )}
+          <NoticeLine notice={notice} say={setNotice} />
+          {isPublished && <PublishedResults state={state} say={setNotice} />}
           {form?.pages.map((page) => (
             <PageOfTallies key={page.id} page={page} results={questions} />
           ))}
@@ -64,7 +91,7 @@ export function ResultsPage() {
 
 /** Since when they have arrived, and how long they take. */
 function Facts() {
-  const { first, last, usualSeconds } = useLoaderData<Results>()
+  const { first, last, usualSeconds } = useLoaderData<OpenedResults>().results
   return (
     <p className="toolbar__facts">
       {first && last && <span>{dayRange(new Date(first), new Date(last))}</span>}

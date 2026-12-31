@@ -162,6 +162,7 @@ async function ofWhoManages(page: Page) {
   await page.goto('/manage/practicas-laboratorio/results')
   await page.getByText('Quien da la práctica resuelve las dudas').waitFor()
   await take(page, 'summary', 682)
+  await ofPublicResults(page)
 
   await page.goto('/manage/material-audiovisual/members')
   await page.getByLabel('Añadir a alguien por su correo').fill('marcos@example.org')
@@ -211,6 +212,29 @@ async function ofWhoManages(page: Page) {
   await page.getByText('Móvil', { exact: true }).click()
   await page.frameLocator('iframe').getByRole('button', { name: 'Siguiente' }).waitFor()
   await take(page, 'preview', 700)
+}
+
+/** They are published, and taken away again: the summary is seen without them. */
+async function ofPublicResults(page: Page) {
+  const address = '/practicas-laboratorio'
+  await page.goto(`/manage${address}/public-results`)
+  await page
+    .getByLabel('Texto del principio')
+    .fill(
+      'Gracias a quienes habéis respondido. En febrero habrá más tiempo para cada práctica, y balanzas para todos los grupos.',
+    )
+  await page.frameLocator('iframe').getByText('Gracias a quienes').waitFor()
+  await page.mouse.click(0, 0)
+  await take(page, 'publish-results', 690)
+  await page.getByRole('main').getByRole('button', { name: 'Publicar los resultados' }).click()
+  await page.getByText('Ya los puede ver cualquiera').waitFor()
+  await page.goto(`${address}/results`)
+  await page.getByText('Quien da la práctica resuelve las dudas').waitFor()
+  await take(page, 'public-results', 860)
+  await page.request.patch(`/api/manage/forms${address}/public-results`, {
+    data: { isRetired: true },
+    headers: origin(page),
+  })
 }
 
 /** One that is in another web, in a block. */

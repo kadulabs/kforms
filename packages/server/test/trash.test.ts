@@ -96,6 +96,11 @@ const fill = async () => {
   await database.query(`insert into form_allowlist (form_id, email) values ($1, 'a@example.org')`, [id])
   await database.query('insert into removals (form_id, user_id, total) values ($1, $2, 1)', [id, owner])
   await database.query(
+    `insert into public_results (form_id, taken_at, version, total, first_day, last_day, told, questions)
+    values ($1, now(), 1, 5, now(), now(), '[]', '{}')`,
+    [id],
+  )
+  await database.query(
     `insert into files (form_id, submission_id, name) select form_id, id, 'cv.pdf' from submissions
     union all select $1, null, 'other.pdf'`,
     [id],

@@ -59,23 +59,22 @@ export const shortDay = (answered: string) =>
 
 /** `El 1 de diciembre de 2026`, `Del 1 al 30 de diciembre de 2026`, `Del 3 de noviembre al 30 de diciembre de 2026`. */
 export function dayRange(first: Date, last: Date): string {
-  const end = wholeDay(last)
-  if (wholeDay(first) === end) return `El ${end}`
-  const isSameYear = first.getFullYear() === last.getFullYear()
-  const isSameMonth = isSameYear && first.getMonth() === last.getMonth()
-  const start = isSameMonth
-    ? `${first.getDate()}`
-    : first.toLocaleDateString('es-ES', {
-        day: 'numeric',
-        month: 'long',
-        ...(!isSameYear && { year: 'numeric' }),
-      })
-  return `Del ${start} al ${end}`
+  const [start, end] = endsOf(first, last)
+  return start === end ? `El ${end}` : `Del ${start} al ${end}`
 }
-const wholeDay = (date: Date) =>
-  date.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })
 
 type Reader = Pick<Words, 'when'>
+
+/** Without what both have, that is said only once: `1` and `30 de diciembre de 2026`. */
+export function endsOf(first: Date, last: Date, { when }: Reader = es): [start: string, end: string] {
+  const end = when.day(last, true)
+  if (when.day(first, true) === end) return [end, end]
+  const isSameYear = first.getFullYear() === last.getFullYear()
+  // In Basque the month goes before the day.
+  const isDayFirst = /^\d+\b/.test(when.day(first, false))
+  if (isSameYear && first.getMonth() === last.getMonth() && isDayFirst) return [`${first.getDate()}`, end]
+  return [when.day(first, !isSameYear || !isDayFirst), end]
+}
 
 /** `31 de diciembre de 2026 a las 10:48`. */
 export const longDate = (date: Date, { when }: Reader = es) =>
