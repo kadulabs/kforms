@@ -159,6 +159,7 @@ async function ofWhoManages(page: Page) {
   await ofVideos(page)
   await ofFormat(page)
   await ofFormula(page)
+  await ofLook(page)
 
   await page.goto('/manage/material-audiovisual/preview')
   await page.getByText('Móvil', { exact: true }).click()
@@ -202,6 +203,14 @@ async function ofFormula(page: Page) {
   await page.getByRole('textbox', { name: 'Pregunta', exact: true }).locator('.formula--line').click()
   await page.getByRole('dialog').locator('.formula-view math').waitFor()
   await take(page, 'formula', 690)
+}
+
+/** What is seen in the middle is the form itself, inside another page. */
+async function ofLook(page: Page) {
+  await page.goto('/manage/ciencia-calle/edit')
+  await page.getByRole('button', { name: 'Aspecto', exact: true }).click()
+  await page.frameLocator('iframe').getByRole('heading', { level: 1 }).waitFor()
+  await take(page, 'look', 690)
 }
 
 /** Then the form is again for anybody. */

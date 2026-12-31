@@ -1,5 +1,7 @@
 /** «A, B y C». */
 const list = new Intl.ListFormat('es')
+/** In the middle of a sentence. */
+const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
 /** «A, B o C». */
 const alternatives = new Intl.ListFormat('es', { type: 'disjunction' })
 
@@ -136,6 +138,10 @@ export const messages = {
     audience: 'A quién va dirigido',
     contact: 'Contacto',
     closes: 'Se puede enviar hasta el',
+    /** What is under the title, when only that is seen. */
+    about: 'De qué va',
+    begin: 'Empezar',
+    goOn: 'Seguir',
     erase: 'Borrar lo que he escrito',
     confirmErase: '¿Borrar todo lo que has escrito en este formulario? No se puede recuperar.',
     /** With a time limit. */
@@ -580,6 +586,7 @@ export const messages = {
       block: (title: string) => `bloque «${title}»`,
       ofForm: { title: 'No tiene título', empty: 'No tiene ninguna pregunta' },
       ofPage: { title: 'Le falta el título', empty: 'No tiene ninguna pregunta' },
+      ofBanner: 'No dice qué se ve en la imagen de cabecera',
       ofMedia: {
         'no-image-text': 'No dice qué se ve en su imagen',
         'no-video': 'A su vídeo le falta la dirección, o no empieza por «https://»',
@@ -640,6 +647,7 @@ export const messages = {
       },
       outside: {
         card: 'Los datos del formulario',
+        look: 'Su aspecto',
         parts: 'Los títulos, los textos, el orden o cuándo aparecen sus páginas y bloques',
         order: 'El orden de las preguntas',
       },
@@ -846,6 +854,79 @@ export const messages = {
     },
     parts: 'Partes del formulario',
     formData: 'Datos del formulario',
+    look: {
+      title: 'Aspecto',
+      stage: 'Cómo queda',
+      stageNote: 'Es el formulario: pulsa dentro para ver sus otras páginas.',
+      stageFrame: (form: string) => `${form}, cómo queda`,
+      theme: 'Tema',
+      ofUniversity: 'El de la universidad',
+      usual: 'Es el que viene puesto',
+      themes: {
+        sea: 'Mar',
+        forest: 'Bosque',
+        sand: 'Arena',
+        brick: 'Teja',
+        plum: 'Ciruela',
+        slate: 'Grafito',
+        sun: 'Sol',
+        night: 'Noche',
+      },
+      own: 'Color propio',
+      choose: 'Elegir el color',
+      written: 'El color, escrito',
+      notAColour: 'Escribe # y seis cifras o letras, como #2b50ec.',
+      tuned: {
+        detail: 'Con este color no se leería el texto. Donde hay letras y bordes usamos uno más oscuro.',
+        own: 'El tuyo',
+        toWrite: 'Para el texto',
+        option: 'Una opción',
+      },
+      backdrop: 'Fondo',
+      backdrops: { grey: 'Gris', soft: 'Suave', deep: 'Oscuro' },
+      cover: 'Portada',
+      covers: {
+        column: { name: 'En columna', help: 'De qué va el formulario se lee al lado de las preguntas.' },
+        top: { name: 'Arriba', help: 'De qué va el formulario se lee encima de las preguntas.' },
+        page: {
+          name: 'Página aparte',
+          help: 'De qué va se lee antes, y las preguntas salen al pulsar «Empezar».',
+        },
+        title: {
+          name: 'Sólo el título',
+          help: 'Las preguntas salen lo antes posible. El resto, al pulsar «De qué va».',
+        },
+      },
+      images: {
+        banner: 'Imagen de cabecera',
+        logo: 'Logotipo del formulario',
+        background: 'Imagen de fondo',
+      },
+      tooSmall: (width: number) => `Se verá borrosa. Mejor si mide ${width} píxeles de ancho o más.`,
+      unusedBanner: (cover: string) => `Con «${cover}» no sale. Se guarda por si cambias de portada.`,
+      focus: 'Lo que no puede faltar',
+      focusHelp: 'Se recorta para que quepa. Pulsa la parte que tiene que verse.',
+      focuses: {
+        'top-left': 'Arriba a la izquierda',
+        top: 'Arriba',
+        'top-right': 'Arriba a la derecha',
+        left: 'A la izquierda',
+        center: 'En el centro',
+        right: 'A la derecha',
+        'bottom-left': 'Abajo a la izquierda',
+        bottom: 'Abajo',
+        'bottom-right': 'Abajo a la derecha',
+      },
+      inComputer: 'En ordenador',
+      inPhone: 'En el móvil',
+      logoHelp: 'Sale junto al título. El de la universidad no se quita: está siempre arriba.',
+      onDark: 'Ponerle un fondo oscuro',
+      onDarkHelp: 'Si sobre blanco casi no se ve',
+      logoSays: 'Qué pone',
+      logoSaysHelp: 'Se lee en voz alta. Vacío si dice lo mismo que el título.',
+      backgroundHelp: 'Se ve alrededor de las preguntas, en pantallas anchas. Nunca debajo del texto.',
+      reset: 'Volver al aspecto de la universidad',
+    },
     questions: (total: number) => (total === 1 ? 'pregunta' : 'preguntas'),
     shuffled: 'En orden aleatorio',
     addPage: 'Añadir página',
@@ -1168,6 +1249,8 @@ export const messages = {
         add: 'Añadir imagen',
         change: 'Cambiar',
         remove: 'Quitar',
+        changeThat: (what: string) => `Cambiar ${lower(what)}`,
+        removeThat: (what: string) => `Quitar ${lower(what)}`,
         cancel: 'Cancelar',
         addIt: 'Añadir una imagen',
         changeIt: 'Cambiar la imagen',

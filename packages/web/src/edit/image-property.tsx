@@ -189,7 +189,11 @@ export function OptionImageProperty({ question, option, name, image, onChange }:
 }
 
 /** The identifiers of the buttons that take the place of each other. */
-const buttonsOf = (id: string) => ({ add: `${id}-add`, change: `${id}-change`, cancel: `${id}-cancel` })
+export const buttonsOf = (id: string) => ({
+  add: `${id}-add`,
+  change: `${id}-change`,
+  cancel: `${id}-cancel`,
+})
 
 interface ChooserProps {
   chooser: RefObject<HTMLInputElement | null>
@@ -197,7 +201,7 @@ interface ChooserProps {
 }
 
 /** The window of the browser to choose one. */
-const Chooser = ({ chooser, onChoose }: ChooserProps) => (
+export const Chooser = ({ chooser, onChoose }: ChooserProps) => (
   <input
     ref={chooser}
     type="file"
@@ -213,7 +217,10 @@ const Chooser = ({ chooser, onChoose }: ChooserProps) => (
 )
 
 interface SentProps {
-  image: OptionImage | undefined
+  image: Pick<OptionImage, 'sha256' | 'width' | 'height'> | undefined
+  /** Its name, when there is more than one in sight. */
+  what?: string
+  thumb?: string | undefined
   sender: ReturnType<typeof useSendImage>
   buttons: ReturnType<typeof buttonsOf>
   focusOn: (id: string) => void
@@ -224,7 +231,17 @@ interface SentProps {
 }
 
 /** The one that there is, or the one that is on its way. */
-function Sent({ image, sender, buttons, focusOn, onChange, onRemove, children }: SentProps) {
+export function Sent({
+  image,
+  what,
+  thumb = '',
+  sender,
+  buttons,
+  focusOn,
+  onChange,
+  onRemove,
+  children,
+}: SentProps) {
   const { sending, problem, cancel } = sender
   return (
     <>
@@ -257,18 +274,25 @@ function Sent({ image, sender, buttons, focusOn, onChange, onRemove, children }:
         </div>
       ) : image ? (
         <div className="media__one">
-          <img className="media__thumb" src={imageAddress(image)} alt="" />
+          <img className={`media__thumb ${thumb}`} src={imageAddress(image)} alt="" />
           <span className="media__name">
             {text.measures(image.width, image.height)}
             <small>{text.pixels}</small>
           </span>
           <span className="media__actions">
-            <button type="button" className="link-button" id={buttons.change} onClick={onChange}>
+            <button
+              type="button"
+              className="link-button"
+              id={buttons.change}
+              aria-label={what && text.changeThat(what)}
+              onClick={onChange}
+            >
               {text.change}
             </button>
             <button
               type="button"
               className="link-button"
+              aria-label={what && text.removeThat(what)}
               onClick={() => {
                 focusOn(buttons.add)
                 onRemove()

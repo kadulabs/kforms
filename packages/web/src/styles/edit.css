@@ -92,6 +92,8 @@
 }
 .editor__props {
   border-inline-start: 1px solid var(--line);
+  /* What gets the focus is not left under its title. */
+  scroll-padding-block: 3rem 1rem;
 }
 .editor__form {
   min-inline-size: 0;

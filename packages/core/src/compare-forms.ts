@@ -9,7 +9,7 @@ export interface FormComparison {
   removed: Question[]
   changed: QuestionComparison[]
   /** `card` is what the form says of itself; `parts`, its pages and its blocks without their questions. */
-  different: ('card' | 'parts' | 'order')[]
+  different: ('card' | 'look' | 'parts' | 'order')[]
 }
 
 export interface QuestionComparison {
@@ -27,8 +27,8 @@ export interface QuestionComparison {
 }
 
 export function compareForms(before: Form, after: Form): FormComparison {
-  const { pages: pagesBefore, ...cardBefore } = before
-  const { pages, ...card } = after
+  const { pages: pagesBefore, look: lookBefore, ...cardBefore } = before
+  const { pages, look, ...card } = after
   const questions = matchById(questionsOf(pagesBefore), questionsOf(pages))
   return {
     added: questions.added,
@@ -38,6 +38,7 @@ export function compareForms(before: Form, after: Form): FormComparison {
       .map(([one, other]) => compareQuestions(one, other)),
     different: namesOf({
       card: !isSame(cardBefore, card),
+      look: !isSame(lookBefore ?? null, look ?? null),
       parts: !isSame(partsOf(before), partsOf(after)),
       order: !isSame(placesOf(before, questions.removed), placesOf(after, questions.added)),
     }),

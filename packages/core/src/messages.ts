@@ -1,6 +1,7 @@
 import type { AnswerProblem } from './answers.ts'
 import { schemaVersion } from './form.ts'
 import { formatDay, formatNumber } from './format.ts'
+import { backdrops, covers, focuses, themes } from './look.ts'
 import { type FileKind, fileKinds, kindsOf, largestFileOf, mostFilesOf } from './questions/file.ts'
 import { inks } from './questions/format.ts'
 import { type Question, questionTypes } from './questions/index.ts'
@@ -118,6 +119,11 @@ const values: Record<string, string> = {
   kinds: `uno de estos: ${fileKinds.join(', ')}`,
   ink: `uno de estos: ${inks.join(', ')}`,
   size: 'small o large',
+  theme: `uno de estos: ${themes.join(', ')}, own`,
+  color: 'un color, como #2b50ec, en minúsculas',
+  backdrop: `uno de estos: ${backdrops.join(', ')}`,
+  cover: `uno de estos: ${covers.join(', ')}`,
+  focus: `uno de estos: ${focuses.join(', ')}`,
   link: 'una dirección completa, que empieza por https://, http:// o mailto:',
   sha256: 'la huella SHA-256 de una imagen: 64 cifras y letras de la «a» a la «f»',
 }

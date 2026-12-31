@@ -1,5 +1,4 @@
 import type { Receipt } from '@kforms/api'
-import type { Form } from '@kforms/core'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLoaderData, useLocation, useParams } from 'react-router'
 import { messages } from '../messages.ts'
@@ -9,6 +8,7 @@ import { type Trial, trialAddress } from './filling.ts'
 import type { Opened } from './form-page.tsx'
 import { Contact } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
+import type { AboutForm } from './form-intro.tsx'
 import { findJustSent, forgetJustSent, type JustSent } from './just-sent.ts'
 import { LongText } from './rich-text.tsx'
 
@@ -26,7 +26,7 @@ export function TrialSentPage() {
 }
 
 interface Props {
-  form: Pick<Form, 'language' | 'title' | 'contact'>
+  form: AboutForm
   address: string
   isTrial: boolean
 }
@@ -42,16 +42,7 @@ function Sent({ form, address, isTrial }: Props) {
   const { number, submittedAt, message, offersAnother, isNamed, canChange, copyTo, isTimeOver } = receipt
   const title = isTimeOver ? text.timeOver.title : text.title
   return (
-    <FormFrame
-      form={form}
-      part={title}
-      isTrial={isTrial}
-      side={
-        <div className="form-intro">
-          <h1>{form.title}</h1>
-        </div>
-      }
-    >
+    <FormFrame form={form} part={title} isTrial={isTrial} moment="end">
       <div className="block block--fit receipt">
         <h2 ref={heading} tabIndex={-1}>
           <svg className="receipt__mark" viewBox="0 0 20 20" aria-hidden="true">

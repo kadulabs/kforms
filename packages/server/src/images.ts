@@ -109,8 +109,8 @@ export async function removeUnused(database: Database): Promise<void> {
   if (rowCount === 0) return
   await database.query(
     `with used as (
-      select jsonb_path_query(draft, '$.**.image.sha256') #>> '{}' as sha256 from forms
-      union select jsonb_path_query(definition, '$.**.image.sha256') #>> '{}' from form_versions
+      select jsonb_path_query(draft, '$.**.sha256') #>> '{}' as sha256 from forms
+      union select jsonb_path_query(definition, '$.**.sha256') #>> '{}' from form_versions
     ), needed as (
       update images set used_at = now() where ${isOld} and sha256 in (select sha256 from used)
     )

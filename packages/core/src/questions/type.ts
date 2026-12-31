@@ -144,11 +144,13 @@ export const questionSchema = <const Name extends string, Properties extends TPr
     { additionalProperties: false },
   )
 
-/** Who does not see an image has to know what is in it, or that nothing is lost. A video has to say what it is about. */
+/** Who does not see an image has to know what is in it, or that nothing is lost. */
+export const needsAlt = ({ alt, decorative }: Pick<Image, 'alt' | 'decorative'>): boolean =>
+  !decorative && !alt?.trim()
+
+/** The image of a question or a block, and its video, that has to say what it is about. */
 export const reviewMedia = ({ image, video }: { id: string; image?: Image; video?: Video }): Mistake[] => [
-  ...(image && !image.decorative && !image.alt?.trim()
-    ? [{ path: 'image.alt', code: 'no-image-text' } as const]
-    : []),
+  ...(image && needsAlt(image) ? [{ path: 'image.alt', code: 'no-image-text' } as const] : []),
   ...(video && !videoSourceOf(video.url) ? [{ path: 'video.url', code: 'no-video' } as const] : []),
   ...(video && !video.title.trim() ? [{ path: 'video.title', code: 'no-video-title' } as const] : []),
 ]

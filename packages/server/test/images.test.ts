@@ -186,6 +186,19 @@ describe('the ones that a form has', () => {
     expect(rows).toEqual([])
   })
 
+  test('the ones of how it looks are also of the form', async () => {
+    const [jpeg, webp] = [contentOf('jpeg'), contentOf('webp that loses nothing')]
+    const [banner, background] = [jpeg, webp].map((content) => ({ sha256: hashOf(content), ...size }))
+    const form = { ...newForm('El edificio nuevo'), look: { banner: banner!, background: background! } }
+    const create = () => ask('POST', '/api/manage/forms', { form })
+    expect(await create()).toEqual({ status: 422, body: { error: 'missing_image' } })
+    for (const content of [jpeg, webp]) await send(content)
+    expect((await create()).status).toBe(201)
+    await daysLater(8)
+    await removeUnused(database)
+    expect([await isHere(banner!.sha256), await isHere(background!.sha256)]).toEqual([true, true])
+  })
+
   test('one that somebody puts back stays', async () => {
     await send(png)
     await daysLater(8)

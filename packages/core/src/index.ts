@@ -5,6 +5,20 @@ export * from './edit.ts'
 export { formatNumber, formatSize } from './format.ts'
 export * from './form.ts'
 export { type ImageContents, imagesOf, isImageData } from './images.ts'
+export {
+  type Backdrop,
+  backdrops,
+  type Background,
+  type Banner,
+  type Cover,
+  covers,
+  type Focus,
+  focuses,
+  type FormLogo,
+  type FormLook,
+  type Theme,
+  themes,
+} from './look.ts'
 export { acceptedText, mistakeText, problemText } from './messages.ts'
 export * from './new-parts.ts'
 export { type Answer, type Question, type QuestionTypeName, questionTypes } from './questions/index.ts'

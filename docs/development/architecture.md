@@ -241,6 +241,16 @@ La definición que se descarga sí las lleva dentro. Al cargarla, el navegador l
 de un marco, con el del navegador, o en otra pestaña. Antes de que se pulse no se pide nada a nadie, tampoco una portada. La política de seguridad de la página (`Content-Security-Policy`) sólo deja poner marcos
 de esas dos webs, y el marco va con `sandbox`. Al reproductor se le dice en qué web está, porque YouTube no funciona sin ese dato, pero no en qué página.
 
+**El aspecto de cada formulario (RF-DIS-19).** Es parte de su definición, y un tema son sólo dos valores: el color y el fondo ([D36](decisions.md)).
+
+1. `useAppliedLook` pone en `<html>` la clase del tema, y la quita al salir del formulario. Un color propio se escribe en la variable `--brand` con la API de estilos, que la
+   política de seguridad de la página permite.
+2. `tokens.css` calcula lo demás, igual que con el color de la universidad: así cualquiera tiene contraste.
+3. Los fondos del tema no se aplican si quien responde ha elegido otro en las ayudas de lectura.
+
+En el editor, el centro es la página de la vista previa dentro de un marco. El editor le manda con `postMessage` lo que se va escribiendo, sólo dentro de la misma web, y por eso
+se ve al momento, sin esperar a que se guarde.
+
 **Una respuesta por persona (RF-CUM-05).** Lo primero que hace el envío es apuntar a la persona en `respondents`, donde sólo cabe una vez en cada formulario.
 Si ya estaba, la respuesta no se guarda. Dos envíos a la vez esperan ahí, y sólo pasa uno.
 

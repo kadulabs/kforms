@@ -8,6 +8,7 @@ import {
   questionsOf,
   reviewForm,
 } from '@kforms/core'
+import { theLook } from '../edit/history.ts'
 import { ids } from '../edit/ids.ts'
 import { nameOf, nameOfPage } from '../edit/names.ts'
 import { partAt } from '../edit/part-at.ts'
@@ -79,6 +80,13 @@ export const toCorrect = (form: Form): ToCorrect[] =>
         where: whereIs(form, page),
         part: page.id,
         ...(field && { field }),
+      }
+    if (rest.startsWith('look.') && code === 'no-image-text')
+      return {
+        what: text.ofBanner,
+        where: messages.edit.look.title,
+        part: theLook,
+        field: ofMedia[code],
       }
     if (rest === 'title') return { what: text.ofForm.title, where: messages.edit.formData, field: field! }
     return { what: text.ofForm.empty, where: text.wholeForm, part: form.pages[0]!.id }

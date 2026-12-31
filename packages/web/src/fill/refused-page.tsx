@@ -5,7 +5,7 @@ import { signInAddress } from '../api.ts'
 import { messages } from '../messages.ts'
 import { atTime } from '../when.ts'
 import { ChangeAccount } from './change-account.tsx'
-import { Deadline, FormCard } from './form-card.tsx'
+import { Deadline } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 import { LongText } from './rich-text.tsx'
 
@@ -15,23 +15,7 @@ const text = messages.refused
 export function RefusedPage({ form }: { form: RefusedForm }) {
   const { title, detail, action, message } = whatToSay(form)
   return (
-    <FormFrame
-      form={form}
-      part={title}
-      side={
-        <div className="form-intro">
-          <h1>{form.title}</h1>
-          {form.description && (
-            <LongText
-              className="form-intro__about"
-              text={form.description}
-              marks={form.format?.description}
-            />
-          )}
-          <FormCard form={form} />
-        </div>
-      }
-    >
+    <FormFrame form={form} part={title}>
       <div className="block block--fit">
         <div className="message">
           <h2 className="message__title">{title}</h2>

@@ -1,6 +1,16 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { type Form, questionTypes, readForm, reviewForm } from '../src/index.ts'
+import {
+  backdrops,
+  covers,
+  focuses,
+  type Form,
+  questionTypes,
+  readForm,
+  reviewForm,
+  themes,
+} from '../src/index.ts'
+import { FormLook } from '../src/look.ts'
 
 const page = readFileSync(new URL('../../../docs/development/form-format.md', import.meta.url), 'utf8')
 
@@ -33,4 +43,13 @@ test.each(Object.entries(questionTypes))('the documentation has all the properti
       .toSorted(),
   )
   for (const property of common) expect(page).toContain(`\n| \`${property}\` |`)
+})
+
+test('the documentation has all that can be chosen of the look', () => {
+  const [, part = ''] = /\n## El aspecto\n(.+?)\n## /s.exec(page) ?? []
+  const { banner, logo, background, ...rest } = FormLook.properties
+  const properties = [{ banner, logo, background, ...rest }, banner.properties, logo.properties]
+  for (const property of properties.flatMap((each) => Object.keys(each)))
+    expect(part).toContain(`\n| \`${property}\` |`)
+  for (const name of [...themes, ...covers, ...backdrops, ...focuses]) expect(part).toContain(`\`${name}\``)
 })

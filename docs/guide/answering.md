@@ -43,7 +43,7 @@ Pulsa **Ayudas de lectura**, junto al nombre de la universidad. Lo que elijas se
 | Ayuda | Qué hace |
 |---|---|
 | Texto | Agranda la letra, en dos tamaños más |
-| Fondo | Claro, crema u oscuro |
+| Fondo | Claro, crema u oscuro. Con crema y con oscuro dejan de verse los colores de fondo que tenga el formulario |
 | Más separación | Separa las letras, las palabras y las líneas |
 | Línea a línea | Deja unas líneas a la vista y atenúa el resto. Te sigue con el ratón, con el dedo y con el tabulador. También se mueve con el tirador de la derecha |
 | Escuchar | Pone un botón en cada grupo de preguntas para oírlo. Mientras suena, se señala la pregunta |

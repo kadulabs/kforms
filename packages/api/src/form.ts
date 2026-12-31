@@ -48,6 +48,7 @@ const About = Type.Pick(Outline, [
   'audience',
   'responsible',
   'contact',
+  'look',
 ])
 
 /** A form that has to be answered in some minutes, for who has not begun yet, or not in this browser. */

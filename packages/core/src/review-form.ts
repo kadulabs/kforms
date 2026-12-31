@@ -1,13 +1,14 @@
 import type { Block, Form } from './form.ts'
 import { questionsOf } from './form.ts'
 import { typeOf } from './questions/index.ts'
-import { type Mistake, reviewMedia } from './questions/type.ts'
+import type { FormLook } from './look.ts'
+import { type Mistake, needsAlt, reviewMedia } from './questions/type.ts'
 import { reviewBranches } from './review-branches.ts'
 
 /** Everything that does not let anybody answer the form. A form that is published has nothing here. */
 export function reviewForm(form: Form): Mistake[] {
-  const { title, pages } = form
-  const mistakes: Mistake[] = needsText('title', title)
+  const { title, look, pages } = form
+  const mistakes: Mistake[] = [...needsText('title', title), ...reviewLook(look)]
   const isBlank = questionsOf(pages).length === 0
   if (isBlank) mistakes.push({ path: 'pages', code: 'no-questions' })
 
@@ -30,6 +31,10 @@ export function reviewForm(form: Form): Mistake[] {
   }
   return [...mistakes, ...reviewBranches(form)]
 }
+
+/** With only the title there is no image over it, and then what is missing of it does not matter. */
+const reviewLook = ({ cover, banner }: FormLook = {}): Mistake[] =>
+  banner && cover !== 'title' && needsAlt(banner) ? [{ path: 'look.banner.alt', code: 'no-image-text' }] : []
 
 const isEmpty = ({ questions, description, image, video }: Block) =>
   questions.length === 0 && !description && !image && !video
