@@ -1,14 +1,17 @@
 import { Type, type Static } from 'typebox'
 import { MessageIn, Term } from './form.ts'
+import { Role } from './member.ts'
 
-/** A form for who has created it, or can see its submissions. */
+/** A form for who has created it, can change it or can see its submissions. */
 export const ManagedForm = Type.Object({
   slug: Type.String(),
   short: Type.Optional(
     Type.String({ description: 'Another address, with a few letters. Only if it has been asked for' }),
   ),
   template: Type.Optional(
-    Type.String({ description: 'The code of the link to make a copy. Only for its owner, if there is one' }),
+    Type.String({
+      description: 'The code of the link to make a copy. Only for who can change it, if there is one',
+    }),
   ),
   title: Type.String(),
   state: Type.Enum(['draft', 'scheduled', 'open', 'closed'], {
@@ -42,18 +45,21 @@ export const ManagedForm = Type.Object({
   allowed: Type.Integer({ description: 'How many people and groups are in its list' }),
   submissions: Type.Integer({ description: 'How many it has received' }),
   lastSubmissionAt: Type.Optional(Type.String({ format: 'date-time' })),
-  isOwn: Type.Boolean(),
+  role: Role,
   languages: Type.Optional(
     Type.Array(Type.String(), {
       description:
-        'The one in which it is being written, and then the ones to which it is translated. Only for its owner',
+        'The one in which it is being written, and then the ones to which it is translated. Only for who can change it',
     }),
   ),
   owner: Type.String({ description: 'The name of who has created it' }),
+  ownerEmail: Type.Optional(
+    Type.String({ description: 'Its address, for the others. Only if somebody has checked it' }),
+  ),
   notified: Type.Optional(
     Type.Integer({
       description:
-        'How many people receive an email with each submission, only for its owner. Nothing if no email is sent here',
+        'How many people receive an email with each submission, only for who can change it. Nothing if no email is sent here',
     }),
   ),
 })
@@ -69,7 +75,7 @@ export type ManagedFormList = Static<typeof ManagedFormList>
 export const longestTime = 1440
 const dateOrNothing = Type.Union([Type.Null(), Type.String({ format: 'date-time' })])
 
-/** What its owner decides about it, apart from what it says. */
+/** What is decided about it, apart from what it says. */
 export const FormSettings = Type.Partial(
   Type.Object(
     {

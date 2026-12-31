@@ -19,7 +19,7 @@ const secondsBetween = (from: string, to: string) => (Date.parse(to) - Date.pars
 /** One submission, with the questions of the version that was answered. */
 export function SubmissionPage() {
   const institution = useInstitution()
-  const { slug, title, isOwn } = useManagedForm()
+  const { slug, title, role } = useManagedForm()
   const { keepsSubmissions } = useInstallation()
   const { number, submittedAt, startedAt, changedAt, isTimeOver, person, language, form, answers, place } =
     useLoaderData<ManagedSubmission>()
@@ -51,7 +51,7 @@ export function SubmissionPage() {
           <Icon name="print" />
           <span className="button__text">{text.print}</span>
         </button>
-        {isOwn && !keepsSubmissions && (
+        {role === 'owner' && !keepsSubmissions && (
           <RemoveSubmission key={number} number={number} hasPerson={Boolean(person)} next={table} />
         )}
         {place && place.found > 1 && (

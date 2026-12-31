@@ -16,11 +16,12 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 - [Que aparezca sólo lo que toca](guide/branching.md), según lo que responde cada persona.
 - [Probar y publicar](guide/publishing.md): la vista previa y las versiones.
 - [Compartirlo](guide/sharing.md): una dirección corta, un código QR, un enlace con respuestas ya puestas o dentro de otra web.
+- [Trabajar con otras personas](guide/people.md): quién lo edita contigo, quién sólo ve las respuestas y a quién se avisa.
 - [Invitar por correo](guide/inviting.md), ver cuántas personas han respondido y recordárselo a las demás.
 - [Imprimirlo en blanco](guide/printing.md), para quien va a responder a mano.
 - [Presentarlo en una clase o una reunión](guide/presenting.md): el código QR en la pared, y los resultados según van llegando.
 - [Los ajustes](guide/settings.md): quién puede responder, si es anónimo, y dejar de recibir respuestas.
-- [Las respuestas](guide/submissions.md): buscarlas, leerlas, descargarlas y recibir un aviso cuando lleguen.
+- [Las respuestas](guide/submissions.md): buscarlas, leerlas, descargarlas y eliminarlas.
 - [El resumen de las respuestas](guide/summary.md): qué dicen todas juntas, con un gráfico para cada pregunta.
 - [Publicar los resultados](guide/publishing-results.md), en una página que puede ver cualquiera y que no señala a nadie.
 

@@ -1,3 +1,4 @@
+import { sendAccess } from './access-emails.ts'
 import { sendCopies } from './copies.ts'
 import type { Database } from './database.ts'
 import type { Email } from './email.ts'
@@ -19,7 +20,7 @@ export interface Sender {
 /** Send the emails that are waiting, while the server is running. What it returns stops it, after the one that is being sent. */
 export function startSending(sender: Sender, onError: (error: unknown) => void): () => Promise<void> {
   // What cannot be sent in one of them does not stop the others, and they do not wait for all the invitations.
-  const kinds = [sendNotices, sendCopies, sendInvitations]
+  const kinds = [sendNotices, sendAccess, sendCopies, sendInvitations]
   const stops = kinds.map((kind) => repeat((isStopped) => kind(sender, isStopped), onError))
   return async () => {
     await Promise.all(stops.map((stop) => stop()))

@@ -48,13 +48,11 @@ async function take(database: Database): Promise<Taken | undefined> {
       returning notices.*
     )
     select taken.form_id as "formId", taken.user_id as "userId", pending, changes, person.email as to, person.name, slug,
-      definition ->> 'title' as title, owner.name as owner, owner.id = person.id as "isOwner"
+      definition ->> 'title' as title
     from taken
       join users person on person.id = taken.user_id
       join forms on forms.id = taken.form_id
-      join form_versions on form_versions.form_id = forms.id and number = published_version
-      join form_members ownership on ownership.form_id = forms.id and ownership.role = 'owner'
-      join users owner on owner.id = ownership.user_id`)
+      join form_versions on form_versions.form_id = forms.id and number = published_version`)
   return rows[0]
 }
 

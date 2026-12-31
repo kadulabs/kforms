@@ -1,3 +1,4 @@
+import type { Role } from '@kforms/api'
 import { type Form, languagesOf } from '@kforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
@@ -104,7 +105,7 @@ export interface ManagedForm extends AnswerSettings, Term, Finish {
   /** The code of the link with which others copy it, if there is one. */
   template: string | null
   title: string
-  /** Only its owner knows that there is a draft. */
+  /** Only who can change it knows that there is a draft. */
   state: State
   /** Whether it is in the home page, while it is open. */
   isListed: boolean
@@ -112,9 +113,11 @@ export interface ManagedForm extends AnswerSettings, Term, Finish {
   allowed: number
   submissions: number
   lastSubmissionAt: Date | null
-  isOwn: boolean
+  role: Role
   /** The name of who has created it. */
   owner: string
+  /** Its address, if it has been checked. */
+  ownerEmail: string | null
   /** The one in which it is being written, and then the others that it has, also the ones that are not offered yet. */
   languages: string[]
   /** How many people receive an email with each submission. */
@@ -123,11 +126,10 @@ export interface ManagedForm extends AnswerSettings, Term, Finish {
 
 export interface Membership {
   formId: string
-  /** The owner created it. A viewer can see its submissions. */
-  role: 'owner' | 'viewer'
+  role: Role
 }
 
-const isKnown = `(trashed_at is null and (form_members.role = 'owner' or published_version is not null))`
+const isKnown = `(trashed_at is null and (form_access.role > 'viewer' or published_version is not null))`
 
 /** What somebody can do with a form. Nothing if it does not exist, or is not its own nor shared with it. */
 export async function findMembership(
@@ -136,23 +138,23 @@ export async function findMembership(
   personId: string,
 ): Promise<Membership | undefined> {
   const { rows } = await database.query<Membership>(
-    `select form_id as "formId", role from form_members join forms on forms.id = form_id
+    `select form_id as "formId", role from form_access join forms on forms.id = form_id
     where form_id = ${withAddress} and user_id = $2 and ${isKnown}`,
     [slug, personId],
   )
   return rows[0]
 }
 
-/** Whether there is any that somebody has created, or also that can see. */
+/** Whether there is any that somebody can see or, at least, do that with it. */
 export async function hasForms(
   database: Database,
   personId: string,
-  { onlyOwn = false } = {},
+  role: Role = 'viewer',
 ): Promise<boolean> {
   const { rowCount } = await database.query(
-    `select from form_members join forms on forms.id = form_id where user_id = $1 and ${isKnown}
-      and (not $2 or role = 'owner') limit 1`,
-    [personId, onlyOwn],
+    `select from form_access join forms on forms.id = form_id where user_id = $1 and ${isKnown}
+      and role >= $2 limit 1`,
+    [personId, role],
   )
   return rowCount === 1
 }
@@ -168,11 +170,11 @@ export async function listFormsOf(
       ${state} as state, ${term}, ${finish},
       is_listed as "isListed", ${answerSettings},
       (select count(*)::integer from form_allowlist where form_allowlist.form_id = forms.id) as allowed,
-      form_members.role = 'owner' as "isOwn", users.name as owner,
+      form_access.role, users.name as owner, case when is_email_verified then users.email end as "ownerEmail",
       array[draft ->> 'language'] || array(select jsonb_object_keys(draft -> 'translations')) as languages,
       (select count(*)::integer from notices where notices.form_id = forms.id) as notified
-    from form_members
-      join forms on forms.id = form_members.form_id
+    from form_access
+      join forms on forms.id = form_access.form_id
       left join form_versions on form_versions.form_id = forms.id and number = published_version
       join form_members ownership on ownership.form_id = forms.id and ownership.role = 'owner'
       join users on users.id = ownership.user_id
@@ -180,7 +182,7 @@ export async function listFormsOf(
         select count(*)::integer as submissions, max(submitted_at) as "lastSubmissionAt"
         from submissions where submissions.form_id = forms.id
       ) received
-    where form_members.user_id = $1 and forms.id = coalesce($2, forms.id) and ${isKnown}
+    where form_access.user_id = $1 and forms.id = coalesce($2, forms.id) and ${isKnown}
     order by greatest(draft_saved_at, "lastSubmissionAt") desc, forms.id desc`,
     [personId, formId],
   )

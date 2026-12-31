@@ -32,11 +32,16 @@ test('an empty database is prepared once', async () => {
   expect(await migrate(database)).toEqual([])
 })
 
-test('a form that was already published starts its draft with what it says', async () => {
+/** Only the ones before that one: what an older version left. */
+const migrateBefore = (next: string) => {
   const source = new URL('../migrations/', import.meta.url)
-  const before = own.filter((name) => name < '0004')
+  const before = own.filter((name) => name < next)
   const files = before.map((name) => [name, readFileSync(new URL(name, source), 'utf8')] as const)
-  await migrate(database, directoryWith(Object.fromEntries(files)))
+  return migrate(database, directoryWith(Object.fromEntries(files)))
+}
+
+test('a form that was already published starts its draft with what it says', async () => {
+  await migrateBefore('0004')
   await database.query(`
     with form as (insert into forms (slug) values ('trip') returning id)
     insert into form_versions (form_id, number, definition) select id, 1, '{"title": "Salida"}' from form;
@@ -46,6 +51,28 @@ test('a form that was already published starts its draft with what it says', asy
     'select draft, form_addresses.slug from forms join form_addresses on form_id = id',
   )
   expect(rows).toEqual([{ draft: { title: 'Salida' }, slug: 'trip' }])
+})
+
+test('who could see the submissions still can only see them, and who invited is known', async () => {
+  await migrateBefore('0027')
+  await database.query(`
+    insert into users (subject, name, email) values ('ines', 'Inés', 'i@example.org'), ('marcos', 'Marcos', 'm@example.org');
+    with form as (insert into forms (slug, draft) values ('trip', '{}') returning id)
+    insert into form_addresses (slug, form_id) select 'trip', id from form;
+    insert into form_members (form_id, user_id, role)
+      select forms.id, users.id, case subject when 'ines' then 'owner' else 'viewer' end from forms, users;
+    insert into form_invitations (form_id, email) select id, 'n@example.org' from forms;
+    insert into mailings (form_id, subject, message, is_reminder) select id, '', '', false from forms;
+    insert into invitees (form_id, email, code, mailing_id) select form_id, 'a@example.org', 'A', id from mailings`)
+  await migrate(database)
+  const { rows } = await database.query(`
+    select subject, form_access.role, (select role from form_invitations) as invited,
+      (select sent_by from mailings) = users.id as sent, (select added_by from invitees) = users.id as added
+    from form_access join users on users.id = user_id order by subject`)
+  expect(rows).toEqual([
+    { subject: 'ines', role: 'owner', invited: 'viewer', sent: true, added: true },
+    { subject: 'marcos', role: 'viewer', invited: 'viewer', sent: false, added: false },
+  ])
 })
 
 test('two servers that start at the same time prepare it once', async () => {

@@ -105,7 +105,7 @@ Sólo puede hacerlo quien creó el formulario. **No se pueden recuperar**: si te
 
 Con cada respuesta se van sus ficheros, y deja de salir en **Mis envíos** a quien la envió. No le llega ningún aviso.
 
-En **Ajustes** queda apuntado quién eliminó respuestas, cuándo y el número de cada una, y no lo que ponía en ellas. Sólo lo ve quien creó el formulario.
+En **Ajustes** queda apuntado quién eliminó respuestas, cuándo y el número de cada una, y no lo que ponía en ellas. Lo ve quien puede editar el formulario.
 
 Si el formulario admite [una respuesta por persona](settings.md#una-respuesta-por-persona), quien había enviado la que eliminas puede volver a responder. Si era anónima no se sabe quién fue, y no puede: sólo
 podrá si eliminas todas.
@@ -117,26 +117,9 @@ Si no ves el botón, tu universidad ha decidido que las respuestas no se elimine
 
 ## Compartirlas
 
-Al principio, las respuestas sólo las ve quien creó el formulario. Si es tuyo, tienes al lado de **Respuestas** la página **Personas**, donde
-está quién puede verlas:
-
-![La página Personas, con quien creó el formulario y alguien que aún no ha entrado](../images/members.png)
-
-- **Para añadir a alguien,** escribe el correo con el que entra en Kadu Forms y pulsa **Añadir**. No le llega ningún aviso: díselo tú.
-- **Si pone «Aún no ha entrado»,** nadie ha entrado todavía con ese correo. Podrá verlas en cuanto lo haga. Si te dice que ya ha entrado,
-  comprueba que la dirección es la misma.
-- **Para que deje de verlas,** pulsa **Quitar**. Vale desde ese momento. Lo que ya se haya descargado, lo sigue teniendo.
-
-Quien añades ve las respuestas y las descarga. No puede cambiar el formulario, ni ver o cambiar esta lista.
+Al principio, las respuestas sólo las ve quien creó el formulario. En la pestaña **Personas** puede [añadir a otras personas o a un grupo](people.md#añadir-a-alguien), para que las vean o para que
+también lo editen.
 
 ## Recibir un aviso cuando lleguen
 
-Al principio no se avisa a nadie. Si el formulario es tuyo, marca **Avisar por correo** en **Personas**, al lado de tu nombre o del de cualquiera
-que pueda ver las respuestas.
-
-- El primer correo sale en cuanto llega una respuesta. Si llegan más, van juntas en otro, un cuarto de hora después.
-- Dice cuántas han llegado y si alguien ha cambiado la suya, y lleva a ellas. **No dice lo que han respondido**, para que esos datos no se queden en un buzón.
-- A quien aún no ha entrado no se le puede avisar. Podrás marcarlo cuando entre.
-- Para dejar de recibirlos, quita la marca. Si el formulario es de otra persona, pídeselo a ella: el correo dice quién es.
-
-Si pone que falta comprobar un correo, o que no hay servidor de correo, lo arregla quien administra Kadu Forms en tu universidad.
+En **Personas**, marca [**Avisar por correo**](people.md#recibir-un-aviso-cuando-lleguen-respuestas).

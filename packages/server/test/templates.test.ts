@@ -85,7 +85,7 @@ describe('the link to copy a form', () => {
       [await keepPerson(database, marcos)],
     )
     const [seen] = (await ask('GET', '/api/manage/forms', marcos)).body.forms
-    expect(seen).toMatchObject({ slug: 'aulas', isOwn: false })
+    expect(seen).toMatchObject({ slug: 'aulas', role: 'viewer' })
     expect(seen).not.toHaveProperty('template')
   })
 })

@@ -161,3 +161,79 @@
     min-block-size: var(--control);
   }
 }
+
+/* On the left, what is seen. When there is no room for the list at its side, it is a field over it. */
+.shelves {
+  display: flex;
+  flex: 1;
+  gap: var(--gap) 0.75rem;
+}
+.shelf {
+  display: none;
+}
+.shelf__forms {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.shelf__pick {
+  display: flex;
+  gap: 0.5rem;
+  margin-block-end: var(--gap);
+}
+.shelf .outline__item {
+  min-block-size: var(--row);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+@media (min-width: 75em) {
+  .shelf {
+    display: block;
+    flex: 0 0 12rem;
+    min-inline-size: 0;
+  }
+  .shelf__pick {
+    display: none;
+  }
+}
+
+/* The address goes away when there is no room for it: it is also looked for in the search. */
+.forms--mine {
+  grid-template-columns: minmax(12rem, 1fr) repeat(5, auto);
+  column-gap: 1.25rem;
+}
+.forms--mine .forms__address {
+  display: none;
+}
+.forms--mine tr {
+  min-block-size: 2.25rem;
+}
+.forms--mine .forms__owner > span {
+  display: block;
+}
+.forms--mine .forms__owner .forms__can {
+  display: flex;
+  gap: 0.1875rem;
+  align-items: center;
+  font-size: var(--size-small);
+}
+.forms__can .icon {
+  inline-size: 0.9375rem;
+  block-size: 0.9375rem;
+}
+@container (min-width: 74rem) {
+  .forms--mine {
+    grid-template-columns: minmax(14rem, 3fr) minmax(8rem, 2fr) repeat(5, auto);
+  }
+  .forms--mine .forms__address {
+    display: revert;
+  }
+}
+@media (max-width: 59.99em) {
+  .forms--mine .forms__owner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+  }
+}

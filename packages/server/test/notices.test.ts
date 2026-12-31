@@ -63,7 +63,7 @@ const ask = async (
 ) => from.inject({ method, url, headers: await headersOf(database, account), ...(payload && { payload }) })
 const listed = async (from = app): Promise<Member[]> =>
   ((await ask('GET', members, { from })).json() as MemberList).members
-const share = (address: string) => ask('POST', members, { payload: { email: address } })
+const share = (address: string) => ask('POST', members, { payload: { email: address, role: 'viewer' } })
 const choose = async (address: string, isNotified = true) => {
   const { id } = (await listed()).find((member) => member.email === address)!
   return ask('PATCH', `${members}/${id}`, { payload: { isNotified } })
@@ -87,7 +87,7 @@ describe('who receives an email with each submission', () => {
     expect(sent).toEqual([])
   })
 
-  test('who the owner has chosen, until it changes its mind', async () => {
+  test('who has been chosen, until somebody changes its mind', async () => {
     await share('marcos@example.org')
     expect((await choose('ines@example.org')).json().members).toMatchObject([
       { email: 'ines@example.org', isNotified: true },
@@ -120,7 +120,7 @@ describe('who receives an email with each submission', () => {
 
   test('nobody that has not entered, or whose address has not been checked', async () => {
     await share('nuria@example.org')
-    const invited = (await listed()).find(({ role }) => role === 'invited')!
+    const invited = (await listed()).find(({ name }) => !name)!
     expect(invited.isNotified).toBeUndefined()
     expect((await choose('nuria@example.org')).json()).toEqual({ error: 'cannot_be_notified' })
 
@@ -135,12 +135,19 @@ describe('who receives an email with each submission', () => {
     expect(sent).toEqual([])
   })
 
-  test('only its owner chooses, and only somebody of that form', async () => {
+  test('its owner chooses for everybody, and the others only for themselves', async () => {
     await share('marcos@example.org')
-    const [owner] = (await listed()) as [Member]
+    const [owner, other] = (await listed()) as [Member, Member]
     const payload = { isNotified: true }
     const refused = await ask('PATCH', `${members}/${owner.id}`, { account: marcos, payload })
-    expect(refused.statusCode).toBe(403)
+    expect([refused.statusCode, refused.json()]).toEqual([403, { error: 'not_yours' }])
+    const accepted = await ask('PATCH', `${members}/${other.id}`, { account: marcos, payload })
+    expect(accepted.statusCode).toBe(200)
+    // It does not know whether the others are told.
+    expect((accepted.json() as MemberList).members.map(({ isNotified }) => isNotified)).toEqual([
+      undefined,
+      true,
+    ])
     expect((await ask('PATCH', `${members}/${crypto.randomUUID()}`, { payload })).statusCode).toBe(409)
     // Who only sees them does not know who is told.
     expect((await ask('GET', '/api/manage/forms/trip', { account: marcos })).json()).not.toHaveProperty(
@@ -172,7 +179,7 @@ describe('the email', () => {
     expect([to, subject]).toEqual(['marcos@example.org', 'Respuesta nueva en «Salida al jardín botánico»'])
     expect(text).toContain('Hola, Marcos Vidal:')
     expect(text).toContain('https://forms.example.org/manage/trip\n')
-    expect(text).toContain('lo ha elegido Inés Robledo')
+    expect(text).toContain('quita la marca en:\nhttps://forms.example.org/manage/trip/members')
     expect(text).not.toContain('secreto')
   })
 
@@ -190,7 +197,6 @@ describe('the email', () => {
       'Respuesta nueva en «Salida al jardín botánico»',
       '3 respuestas nuevas en «Salida al jardín botánico»',
     ])
-    expect(sent[1]!.text).toContain('Te avisamos porque lo has elegido')
     // And then there is nothing else to send.
     await later(60)
     await sendNotices(sender())

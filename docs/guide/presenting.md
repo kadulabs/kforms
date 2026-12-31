@@ -1,7 +1,7 @@
 # Presentarlo en una clase o una reunión
 
 Proyecta el formulario para que la sala lo responda con el móvil, y enseña después los resultados de cada pregunta según van llegando. Lo puede hacer cualquiera que
-[vea sus respuestas](submissions.md#compartirlas), y no sólo quien lo creó.
+[vea sus respuestas](people.md), y no sólo quien lo creó.
 
 1. En **Compartir** o en **Resumen**, pulsa **Presentar**. Sale a tamaño de proyector, con el código QR y la dirección corta. Si no la tenía, se crea en ese momento.
 2. Pulsa **F** para que ocupe toda la pantalla.

@@ -2,7 +2,7 @@ import { newCode } from './codes.ts'
 import { type Database, inTransaction } from './database.ts'
 import { isAllowed } from './allowlist.ts'
 
-// Who has been invited to answer a form, by email. In an anonymous one, its owner knows how many have answered, and nothing that
+// Who has been invited to answer a form, by email. In an anonymous one, who invites them knows how many have answered, and nothing that
 // says who: neither who has been reminded, nor which reminders could not be sent.
 
 export type InviteeState = 'answered' | 'unanswered' | 'sent' | 'waiting' | 'failed' | 'opted_out'
@@ -57,19 +57,20 @@ const isAwaited = `(removed_at is null and not has_opted_out and failure is null
 export interface Mailing {
   subject: string
   message: string
+  /** Who sends it. */
+  by: string
 }
 
-/** What somebody can invite in a day, in all its forms, besides the ones of today. */
+/** How many more people somebody can invite today, in all the forms together. */
 export async function leftToday(
   database: Pick<Database, 'query'>,
-  formId: string,
+  personId: string,
   most: number,
 ): Promise<number> {
   const { rows } = await database.query<{ total: number }>(
-    `select count(*)::integer as total from invitees join form_members owned using (form_id)
-    where owned.role = 'owner' and added_at > now() - interval '1 day'
-      and owned.user_id = (select user_id from form_members where form_id = $1 and role = 'owner')`,
-    [formId],
+    `select count(*)::integer as total from invitees
+    where added_by = $1 and added_at > now() - interval '1 day'`,
+    [personId],
   )
   return Math.max(0, most - rows[0]!.total)
 }
@@ -81,7 +82,7 @@ export async function leftToday(
 export async function invite(
   database: Database,
   formId: string,
-  { emails, subject, message, most }: Mailing & { emails: string[]; most: number },
+  { emails, subject, message, by, most }: Mailing & { emails: string[]; most: number },
 ): Promise<'too_many' | undefined> {
   const asked = [...new Set(emails.map((email) => email.toLowerCase()))]
   return inTransaction(database, async (connection) => {
@@ -91,10 +92,10 @@ export async function invite(
       'select from invitees where form_id = $1 and email = any($2) for update',
       [formId, asked],
     )
-    if (asked.length - known.rowCount! > (await leftToday(connection, formId, most))) return 'too_many'
+    if (asked.length - known.rowCount! > (await leftToday(connection, by, most))) return 'too_many'
     await connection.query(
       `with mailing as (
-        insert into mailings (form_id, subject, message, is_reminder) values ($1, $4, $5, false) returning id
+        insert into mailings (form_id, subject, message, is_reminder, sent_by) values ($1, $4, $5, false, $6) returning id
       ), account as (
         -- It can have answered before being invited, if the form asks for the account.
         select lower(users.email) as email from users join forms on forms.id = $1
@@ -102,15 +103,15 @@ export async function invite(
           exists (select from respondents where form_id = $1 and user_id = users.id)
           or exists (select from submissions where form_id = $1 and person_id = users.id))
       )
-      insert into invitees (form_id, email, code, mailing_id, has_answered)
-      select $1, asked.email, code, mailing.id, asked.email in (select email from account)
+      insert into invitees (form_id, email, code, mailing_id, has_answered, added_by)
+      select $1, asked.email, code, mailing.id, asked.email in (select email from account), $6
       from mailing, unnest($2::text[], $3::text[]) as asked (email, code)
       on conflict (form_id, email) do update
       -- It had just been taken away.
       set removed_at = null, mailing_id = excluded.mailing_id, attempts = 0, failure = null,
         send_at = case when not invitees.has_opted_out then now() end
       where invitees.removed_at is not null`,
-      [formId, asked, asked.map(newCode), subject, message],
+      [formId, asked, asked.map(newCode), subject, message, by],
     )
     return undefined
   })
@@ -120,21 +121,21 @@ export async function invite(
 export async function remind(
   database: Database,
   formId: string,
-  { subject, message }: Mailing,
+  { subject, message, by }: Mailing,
 ): Promise<'nobody_to_remind' | undefined> {
   const { rows } = await database.query<{ total: number }>(
     `with form as (select id, ${isAnonymous} as is_anonymous from forms where id = $1),
       awaited as (select invitees.id, has_answered from invitees, form where form_id = $1 and ${isAwaited}),
       mailing as (
-        insert into mailings (form_id, subject, message, is_reminder)
-        select id, $2, $3, true from form where exists (select from awaited where not has_answered) returning id
+        insert into mailings (form_id, subject, message, is_reminder, sent_by)
+        select id, $2, $3, true, $4 from form where exists (select from awaited where not has_answered) returning id
       ), written as (
         update invitees set mailing_id = mailing.id, send_at = now(), attempts = 0 from mailing
         where invitees.id in (select id from awaited where not has_answered)
       )
     -- In an anonymous one, that there is nobody left would say that all have answered.
     select (select count(*) from awaited where is_anonymous or not has_answered)::integer as total from form`,
-    [formId, subject, message],
+    [formId, subject, message, by],
   )
   return rows[0]!.total === 0 ? 'nobody_to_remind' : undefined
 }

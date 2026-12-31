@@ -19,6 +19,7 @@ import { imageRoutes } from './images.ts'
 import { invitationRoutes, inviteeRoutes } from './invitations.ts'
 import { installationRoutes } from './installation.ts'
 import { manageRoutes } from './manage.ts'
+import { memberRoutes } from './members.ts'
 import { ownRoutes } from './own.ts'
 import { publicResultRoutes } from './public-results.ts'
 import { removalRoutes } from './removals.ts'
@@ -177,6 +178,7 @@ export function buildApp({
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
   app.register(ownRoutes, { database, limits, sendsEmail })
   app.register(manageRoutes, { database, sendsEmail })
+  app.register(memberRoutes, { database, sendsEmail })
   const sent = { institution, color, publicUrl, timeZone }
   app.register(invitationRoutes, { database, email, most: invitationsPerDay, ...sent })
   app.register(inviteeRoutes, { database })

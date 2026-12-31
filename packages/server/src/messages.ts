@@ -1,4 +1,4 @@
-import { byChange } from '@kforms/api'
+import { byChange, type Role } from '@kforms/api'
 import {
   type Answers,
   answerLines,
@@ -22,14 +22,11 @@ export interface Notice {
   pending: number
   /** How many times one that was already there has been changed: it can be several times the same one. */
   changes: number
-  /** Who has chosen it. */
-  owner: string
-  isOwner: boolean
 }
 
 /** What says that something has arrived, and not what: it would stay in a mailbox, where nobody decides who reads it. */
 export function noticeOf(
-  { name, slug, title, pending, changes, owner, isOwner }: Notice,
+  { name, slug, title, pending, changes }: Notice,
   institution: string,
   publicUrl: string,
 ) {
@@ -52,12 +49,48 @@ export function noticeOf(
       `Hola, ${name}:`,
       ...(pending > 0 ? arrived : []),
       ...(changes > 0 ? changed : []),
-      isOwner
-        ? `Te avisamos porque lo has elegido. Para no recibir estos correos, quita tu aviso en:\n${members}`
-        : `Te avisamos porque lo ha elegido ${owner}. Para no recibir estos correos, pídele que quite tu aviso.`,
+      `Recibes este correo porque en «Personas» está marcado que te avisemos. Para no recibir más, quita la marca en:\n${members}`,
       `Si llegan muchas seguidas, van juntas en un solo correo cada cuarto de hora.`,
       institution,
     ].join('\n\n'),
+  }
+}
+
+export interface AccessGiven {
+  /** Who receives it. Nothing if it has never entered. */
+  name: string | null
+  role: Role
+  /** Who has given it. */
+  by: string
+  byEmail: string | null
+  slug: string
+  title: string
+  isPublished: boolean
+}
+
+/** That somebody can enter in a form, and where. */
+export function accessOf(
+  { name, role, by, byEmail, slug, title, isPublished }: AccessGiven,
+  institution: string,
+  publicUrl: string,
+) {
+  const what = title.trim() ? `«${title.trim()}»` : 'un formulario sin título'
+  const mayEdit = role !== 'viewer'
+  const canEnter = mayEdit || isPublished
+  return {
+    subject: `${by} te ha añadido a ${what}`,
+    text: [
+      name ? `Hola, ${name}:` : 'Hola:',
+      `${by} te ha añadido a ${title.trim() ? `${what}, un formulario de Kadu Forms` : what}. ${
+        mayEdit
+          ? 'Puedes cambiarlo, publicarlo y ver sus respuestas.'
+          : `Puedes ver sus respuestas${isPublished ? '' : ' cuando se publique: todavía es un borrador'}.`
+      }`,
+      `Entra con tu cuenta en:\n${canEnter ? link(publicUrl, slug) : `${publicUrl}/manage`}`,
+      ...(byEmail ? [`¿No sabes de qué se trata? Contesta a este correo y le llegará a ${by}.`] : []),
+      institution,
+    ].join('\n\n'),
+    ...(byEmail && { replyTo: { name: by, address: byEmail } }),
   }
 }
 

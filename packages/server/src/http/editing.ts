@@ -52,7 +52,7 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
 
   app.get(
     '/api/manage/forms/:slug/draft',
-    { config: { access: 'owner' }, schema: { params, response: { 200: Draft, ...refused } } },
+    { config: { access: 'editor' }, schema: { params, response: { 200: Draft, ...refused } } },
     async (request) => {
       const { savedAt, ...draft } = await readDraft(database, formOf(request))
       const published = await readPublished(database, formOf(request))
@@ -67,7 +67,7 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.put(
     '/api/manage/forms/:slug/draft',
     {
-      config: { access: 'owner' },
+      config: { access: 'editor' },
       schema: {
         params,
         body: DraftChange,
@@ -87,7 +87,7 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.post(
     '/api/manage/forms/:slug/versions',
     {
-      config: { access: 'owner' },
+      config: { access: 'editor' },
       schema: {
         params,
         body: NewVersion,
@@ -111,7 +111,7 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.put(
     '/api/manage/forms/:slug/address',
     {
-      config: { access: 'owner' },
+      config: { access: 'editor' },
       schema: {
         params,
         body: FormAddress,
@@ -130,7 +130,7 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.put(
     '/api/manage/forms/:slug/short',
     {
-      config: { access: 'owner' },
+      config: { access: 'editor' },
       schema: { params, response: { 200: ShortAddress, 409: ApiError, ...refused } },
     },
     async (request, reply) => {

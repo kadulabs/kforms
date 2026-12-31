@@ -36,14 +36,13 @@ async function take(database: Database): Promise<Taken | undefined> {
       from next where invitees.id = next.id returning invitees.*
     )
     select taken.id, taken.email as to, code, attempts, slug, definition as form, is_reminder as "isReminder",
-      needs_account and is_anonymous as "isAnonymous", mailings.subject, message, owner.name as owner,
-      case when owner.is_email_verified then owner.email end as "ownerEmail", opens_at as "opensAt", closes_at as "closesAt"
+      needs_account and is_anonymous as "isAnonymous", mailings.subject, message, sender.name as owner,
+      case when sender.is_email_verified then sender.email end as "ownerEmail", opens_at as "opensAt", closes_at as "closesAt"
     from taken
       join mailings on mailings.id = mailing_id
       join forms on forms.id = taken.form_id
       join form_versions on form_versions.form_id = forms.id and number = published_version
-      join form_members owned on owned.form_id = forms.id and owned.role = 'owner'
-      join users owner on owner.id = owned.user_id`,
+      join users sender on sender.id = mailings.sent_by`,
   )
   return rows[0]
 }

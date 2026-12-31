@@ -55,9 +55,10 @@ interface FormBarProps {
   children: ReactNode
 }
 
-/** Which form it is, and the way to each of its pages. Only its owner changes it and shares it. */
+/** Which form it is, and the way to each of its pages. Who can only see its submissions does not change it. */
 export function FormBar({ title, children }: FormBarProps) {
-  const { slug, state, isOwn } = useManagedForm()
+  const { slug, state, role } = useManagedForm()
+  const mayEdit = role !== 'viewer'
   const page = pageAt(useLocation().pathname)
   const navigation = useRef<HTMLElement>(null)
   // In a narrow window the tabs do not all fit. With the current one in the middle, a piece of the ones at its sides is seen.
@@ -68,7 +69,7 @@ export function FormBar({ title, children }: FormBarProps) {
       all.scrollLeft = current.offsetLeft - all.offsetLeft - (all.clientWidth - current.offsetWidth) / 2
   }, [page])
   const tabs = [
-    ...(isOwn
+    ...(mayEdit
       ? [
           { name: 'edit', to: `/manage/${slug}/edit` },
           { name: 'preview', to: `/manage/${slug}/preview` },
@@ -76,12 +77,8 @@ export function FormBar({ title, children }: FormBarProps) {
         ]
       : []),
     { name: 'submissions', to: `/manage/${slug}` },
-    ...(isOwn
-      ? [
-          { name: 'members', to: `/manage/${slug}/members` },
-          { name: 'settings', to: `/manage/${slug}/settings` },
-        ]
-      : []),
+    { name: 'members', to: `/manage/${slug}/members` },
+    ...(mayEdit ? [{ name: 'settings', to: `/manage/${slug}/settings` }] : []),
   ] as { name: Exclude<FormPage, 'publish'>; to: string }[]
   return (
     <section className="form-bar" aria-labelledby="form-title">

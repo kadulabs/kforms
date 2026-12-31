@@ -60,7 +60,7 @@ const ReminderQuery = Type.Object({ reminder: Type.Optional(Type.Boolean()) })
 /** As the ones of the links, to see how it is. */
 const codeOfExample = '8KQ4-TM2P-XW3D'
 
-/** The owner of a form invites people to answer it, by email, and reminds the ones that have not. */
+/** Who can change a form invites people to answer it, by email, and reminds the ones that have not. */
 export const invitationRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
   { database, email, most, ...installation },
@@ -70,7 +70,7 @@ export const invitationRoutes: FastifyPluginCallbackTypebox<Options> = (
   /** For each person, in ten minutes: they arrive to its own mailbox. */
   const trials = createLimit(20, 600)
   const address = '/api/manage/forms/:slug/invitations'
-  const access = { access: 'owner' } as const
+  const access = { access: 'editor' } as const
 
   /** What is published, that is what they are invited to. Nothing if nobody can answer it any more, or yet. */
   const openForm = async ({ slug }: { slug: string }): Promise<FormVersion | undefined> => {
@@ -130,7 +130,12 @@ export const invitationRoutes: FastifyPluginCallbackTypebox<Options> = (
       if (read.includes(undefined)) return reply.code(422).send({ error: 'not_an_email' })
       if (!email) return reply.code(409).send({ error: 'no_email' })
       if (!(await openForm(request.params))) return reply.code(409).send({ error: 'not_open' })
-      const problem = await invite(database, formOf(request), { ...mailing, emails: read as string[], most })
+      const problem = await invite(database, formOf(request), {
+        ...mailing,
+        emails: read as string[],
+        by: personOf(request).id,
+        most,
+      })
       if (problem) return reply.code(409).send({ error: problem })
       return reply.send(await tableOf(request))
     },
@@ -167,7 +172,7 @@ export const invitationRoutes: FastifyPluginCallbackTypebox<Options> = (
         ...proposalOf(form, name, Boolean(request.query.reminder)),
         allowed,
         groups: list.length - allowed.length,
-        left: await leftToday(database, formOf(request), most),
+        left: await leftToday(database, personOf(request).id, most),
       })
     },
   )
@@ -255,7 +260,7 @@ export const invitationRoutes: FastifyPluginCallbackTypebox<Options> = (
     async (request, reply) => {
       if (!email) return reply.code(409).send({ error: 'no_email' })
       if (!(await openForm(request.params))) return reply.code(409).send({ error: 'not_open' })
-      const problem = await remind(database, formOf(request), request.body)
+      const problem = await remind(database, formOf(request), { ...request.body, by: personOf(request).id })
       if (problem) return reply.code(409).send({ error: problem })
       return reply.send(await tableOf(request))
     },

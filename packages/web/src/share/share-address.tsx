@@ -9,11 +9,11 @@ export const addressOf = (slug: string) => `${location.origin}/${slug}`
 
 /** The address of the form, to send it to who has to answer it, and the way to the other ways. */
 export function ShareAddress() {
-  const { slug, isOwn } = useManagedForm()
+  const { slug, role } = useManagedForm()
   return (
     <div className="share-address">
       <AddressField label={text.addressOfForm} value={addressOf(slug)} done={text.copiedAddress} />
-      {isOwn && (
+      {role !== 'viewer' && (
         <Link className="share__more" to={`/manage/${slug}/share`}>
           {text.more}
         </Link>

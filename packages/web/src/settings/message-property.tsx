@@ -17,7 +17,7 @@ interface Props {
   onTranslate: (inLanguages: Record<string, string>) => Promise<unknown>
 }
 
-/** What the owner of a form says to who answers it, in one or several lines. And in each one of the languages of the form. */
+/** What a form says to who answers it, in one or several lines. And in each one of the languages of the form. */
 export function MessageProperty({ id, label, help, value, inLanguages, onChange, onTranslate }: Props) {
   const { languages: [original = 'es', ...others] = [] } = useManagedForm()
   return (

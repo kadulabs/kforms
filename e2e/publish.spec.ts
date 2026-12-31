@@ -133,7 +133,7 @@ test('what is changed is not seen until it is published again', async ({ page, b
   questions.pop()
   await changeDraft(page, slug, form)
   await publish(page, 'Publicar la versión 2')
-  await expect(page.getByRole('alert').filter({ hasText: 'lo has cambiado en otra ventana' })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'se ha cambiado en otra ventana' })).toBeVisible()
   await expect(changes.getByRole('listitem')).toHaveCount(1)
   await publish(page, 'Publicar la versión 2')
   await expect(heading(page)).toHaveText('Publicada la versión 2')

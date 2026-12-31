@@ -27,7 +27,7 @@ En **Usuarios → Crear nuevo usuario**:
 
 1. Escribe el nombre de usuario, el correo, el nombre y el apellido.
 2. Marca **Correo electrónico verificado**, si sabes que esa dirección es suya. Sin eso, nadie puede
-   [compartir respuestas](guide/submissions.md#compartirlas) con esa persona, ni se la avisa por correo.
+   [compartir un formulario](guide/people.md) con esa persona, ni se la avisa por correo.
 3. Si puede crear formularios y sólo lo puede hacer un grupo, pulsa **Unirse a Grupos** y elígelo.
 4. Después de crearla, en **Credenciales → Establecer contraseña**, escribe una. Si queda marcada como temporal, tendrá que cambiarla
    al entrar.
@@ -49,7 +49,7 @@ El grupo `form-creators` ya existe, sin nadie. Los cambios de grupo se notan la 
 
 ## Los grupos
 
-Un formulario se puede limitar a [unos grupos](guide/settings.md#sólo-algunas-personas-y-grupos). Son los grupos de Keycloak, en **Grupos**, y se
+Un formulario se puede limitar a [unos grupos](guide/settings.md#sólo-algunas-personas-y-grupos). También se puede [compartir con uno](guide/people.md#añadir-un-grupo), para que todas las personas que están en él lo editen o vean sus respuestas. Son los grupos de Keycloak, en **Grupos**, y se
 reconocen por su nombre: que no haya dos iguales. Ponles nombres que entienda quien hace formularios, como «Profesorado de Química», porque los verá al elegir.
 
 Para que una persona esté en el suyo sin hacerlo a mano, haz que lo ponga la cuenta de la universidad, como se explica [más abajo](#con-openid-connect).

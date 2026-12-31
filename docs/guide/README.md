@@ -17,22 +17,25 @@ Dentro de doce horas tendrás que volver a entrar. Si el ordenador no es tuyo, p
 ## Mis formularios
 
 Aquí están los formularios que son tuyos y los que otras personas han compartido contigo. Los que han cambiado o han recibido una respuesta
-hace menos van primero.
+hace menos van primero. En los de otra persona pone de quién es cada uno, y si lo puedes editar o sólo ver.
 
-![La página Mis formularios: una tabla con el título, la dirección, el estado y cuántas respuestas tiene cada uno](../images/my-forms.png)
+Si hay de varias clases, a la izquierda eliges si ver sólo los tuyos, los que puedes editar o los que sólo puedes ver. Cuando son más de siete sale un buscador, que encuentra un formulario por su
+título, por su dirección o por el nombre de quien lo creó.
+
+![La página Mis formularios: una tabla con el título, el estado, cuántas respuestas tiene cada uno y de quién es, y arriba un buscador](../images/my-forms.png)
 
 | Qué quieres hacer | Qué pulsar |
 |---|---|
 | Leer lo que ha llegado, de una en una o [en un resumen](summary.md) | **Ver respuestas**, o cualquier parte de la fila |
 | Ver el formulario como quien lo rellena | **Abrir**. Sólo está si recibe respuestas |
-| Cambiarlo, si es tuyo | **Editar** |
+| Cambiarlo, si es tuyo o te dejan editarlo | **Editar** |
 | Hacer uno nuevo | **Crear formulario**. Sólo aparece si tu cuenta tiene permiso |
 
 En **Estado** pone cómo está cada uno:
 
 | Estado | Qué significa |
 |---|---|
-| Borrador | No se ha publicado nunca. Sólo lo ve quien lo está haciendo |
+| Borrador | No se ha publicado nunca. Sólo lo ve quien lo puede editar |
 | Programado | Está publicado, y se abrirá en la fecha que se ha puesto en [Ajustes](settings.md). Hasta entonces no se puede responder |
 | Recibe respuestas | Puede responder quien tenga su dirección. En [Ajustes](settings.md) se puede pedir también que entre con su cuenta |
 | Cerrado | Ya no se puede responder. Las respuestas siguen ahí |
@@ -54,8 +57,8 @@ Si sólo quieres que deje de recibir respuestas, [ciérralo](settings.md#dejar-d
 
 En algunas universidades no se puede eliminar un formulario que ya tiene respuestas. Lo pone en **Ajustes**.
 
-Si falta uno que esperabas, pídele a quien lo creó que lo comparta contigo, y dile el correo con el que entras.
+Si falta uno que esperabas, pídele a quien lo creó que te [añada](people.md#añadir-a-alguien), y dile el correo con el que entras.
 
 Sigue con [crear y editar un formulario](editor.md), con [que aparezca sólo lo que toca](branching.md) a cada persona, con [probarlo y
-publicarlo](publishing.md), con [compartirlo](sharing.md), con [presentarlo en una clase](presenting.md), con [sus ajustes](settings.md), con [las respuestas](submissions.md), con [su resumen](summary.md) o con [publicar los
+publicarlo](publishing.md), con [compartirlo](sharing.md), con [trabajar con otras personas](people.md), con [presentarlo en una clase](presenting.md), con [sus ajustes](settings.md), con [las respuestas](submissions.md), con [su resumen](summary.md) o con [publicar los
 resultados](publishing-results.md).

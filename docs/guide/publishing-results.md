@@ -1,7 +1,7 @@
 # Publicar los resultados
 
-Cuenta lo que ha salido a quienes respondieron, o a cualquiera: una página con los gráficos de las preguntas que elijas, que se ve sin cuenta. Está en **Respuestas**, en **Resumen**, y sólo lo puede
-hacer quien creó el formulario.
+Cuenta lo que ha salido a quienes respondieron, o a cualquiera: una página con los gráficos de las preguntas que elijas, que se ve sin cuenta. Está en **Respuestas**, en **Resumen**, y lo puede
+hacer quien [puede editar](people.md) el formulario.
 
 Hacen falta **cinco respuestas**. Con menos se podría adivinar quién ha respondido qué.
 

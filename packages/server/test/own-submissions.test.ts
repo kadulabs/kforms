@@ -122,7 +122,7 @@ const manages = async (account: typeof marcos) => (await ask('/api/session', acc
 test('the session says whether somebody manages forms', async () => {
   expect([await manages(ines), await manages(marcos)]).toEqual([true, false])
   const url = '/api/manage/forms/trip/members'
-  const payload = { email: marcos.email }
+  const payload = { email: marcos.email, role: 'viewer' }
   await app.inject({ method: 'POST', url, payload, headers: await headersOf(database, ines) })
   expect(await manages(marcos)).toBe(true)
 })

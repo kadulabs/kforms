@@ -22,6 +22,8 @@ import type {
   ManagedSubmission,
   MemberList,
   MemberSettings,
+  NewMember,
+  Remaining,
   NewAllowed,
   NewAttempt,
   NewInvitations,
@@ -181,11 +183,12 @@ export const retireResults = (slug: string, isRetired: boolean) =>
 
 export const getMembers = (slug: string, request: Request) =>
   getSignedIn<MemberList>(`${addressOf(slug)}/members`, request)
-export const addMember = (slug: string, email: string) =>
-  change<MemberList>('POST', `${addressOf(slug)}/members`, { email })
+/** It fails with a 409 if too many people have been told today. */
+export const addMember = (slug: string, added: NewMember) =>
+  change<MemberList>('POST', `${addressOf(slug)}/members`, added)
+/** Also to leave it oneself. */
 export const removeMember = (slug: string, id: string) =>
-  change<MemberList>('DELETE', `${addressOf(slug)}/members/${id}`)
-
+  change<Remaining>('DELETE', `${addressOf(slug)}/members/${id}`)
 export const changeMember = (slug: string, id: string, settings: MemberSettings) =>
   change<MemberList>('PATCH', `${addressOf(slug)}/members/${id}`, settings)
 

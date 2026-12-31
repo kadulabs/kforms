@@ -96,7 +96,7 @@ describe('to publish', () => {
 
   test('only its owner', async () => {
     await publish(1)
-    await ask('POST', `${forms}/${slug}/members`, { email: marcos.email })
+    await ask('POST', `${forms}/${slug}/members`, { email: marcos.email, role: 'viewer' })
     expect(await publish(1, marcos)).toEqual(refused(403, 'not_shared'))
     expect(await set({ state: 'closed' }, marcos)).toEqual(refused(403, 'not_shared'))
   })
