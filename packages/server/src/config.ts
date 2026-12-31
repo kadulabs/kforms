@@ -1,5 +1,16 @@
 import type { EmailOptions } from './email.ts'
 
+export const usualTimeZone = 'Europe/Madrid'
+
+/** Whether it is the name of a zone, and not only a difference of hours, that would not change in summer. */
+export function isTimeZone(name: string): boolean {
+  try {
+    return /^[a-z]/i.test(name) && Boolean(new Intl.DateTimeFormat('es', { timeZone: name }))
+  } catch {
+    return false
+  }
+}
+
 /** The options of the installation, read from the environment. */
 export interface Config {
   institution: string
@@ -13,6 +24,8 @@ export interface Config {
   publicUrl: string
   /** The service that knows who each person is. */
   identity: { issuer: string; url?: string | undefined; secret: string }
+  /** The one of the university, such as `Europe/Madrid`. */
+  timeZone: string
   /** The group that can create forms. Without it, anybody who signs in. */
   creatorsGroup?: string | undefined
   /** Without it, no email is sent. */
@@ -59,6 +72,10 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   if (Boolean(user) !== Boolean(password))
     problems.push('EMAIL_USER y EMAIL_PASSWORD van juntas: falta una de las dos.')
 
+  const timeZone = env.TIME_ZONE || usualTimeZone
+  if (!isTimeZone(timeZone))
+    problems.push('TIME_ZONE tiene que ser una zona horaria, como Europe/Madrid o Atlantic/Canary.')
+
   const port = env.PORT ?? '3000'
   if (!/^\d{1,5}$/.test(port) || Number(port) > 65535)
     problems.push('PORT tiene que ser un número hasta 65535.')
@@ -75,6 +92,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
       url: env.IDENTITY_URL,
       secret,
     },
+    timeZone,
     creatorsGroup: env.FORM_CREATORS_GROUP || undefined,
     email: server ? { server, from, user, password } : undefined,
     host: env.HOST ?? '127.0.0.1',

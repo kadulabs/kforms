@@ -591,8 +591,19 @@
   user-select: all;
 }
 
+.receipt__message {
+  margin-block-start: 0.5rem;
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+
 .receipt__note {
   text-wrap: pretty;
+}
+
+/* What has been answered, after its number. */
+.only-printed {
+  display: none;
 }
 
 .receipt__actions {
@@ -630,8 +641,14 @@
   }
 
   .receipt__actions,
+  .receipt__note,
   .site-footer {
     display: none;
+  }
+
+  .only-printed {
+    display: block;
+    margin-block-start: var(--gap);
   }
 }
 

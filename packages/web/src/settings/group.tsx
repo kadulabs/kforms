@@ -37,22 +37,22 @@ export function useSettings() {
 }
 
 /** What is written is kept a moment after the last letter, or when its field is left. */
-export function useWhenWritten(set: (settings: FormSettings) => unknown) {
-  const waiting = useRef<{ settings: FormSettings; timer: number }>(undefined)
+export function useWhenWritten<Value>(onChange: (value: Value) => unknown) {
+  const waiting = useRef<{ value: Value; timer: number }>(undefined)
   const keep = () => {
     if (!waiting.current) return
-    const { settings, timer } = waiting.current
+    const { value, timer } = waiting.current
     clearTimeout(timer)
     waiting.current = undefined
-    set(settings)
+    onChange(value)
   }
   const forget = () => {
     clearTimeout(waiting.current?.timer)
     waiting.current = undefined
   }
-  const write = (settings: FormSettings) => {
+  const write = (value: Value) => {
     forget()
-    waiting.current = { settings, timer: window.setTimeout(keep, 1000) }
+    waiting.current = { value, timer: window.setTimeout(keep, 1000) }
   }
   const keepLast = useRef(keep)
   useEffect(() => {

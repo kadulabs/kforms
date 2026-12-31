@@ -18,6 +18,14 @@ export const ManagedForm = Type.Object({
     description: 'Who has sent each submission is not kept. Only if it asks for the account',
   }),
   isOnce: Type.Boolean({ description: 'One submission from each person. Only if it asks for the account' }),
+  finalMessage: Type.Optional(Type.String({ description: 'For who has just answered' })),
+  offersAnother: Type.Boolean({
+    description: 'After sending one, another. Not if it takes one from each person',
+  }),
+  sendsCopy: Type.Boolean({
+    description:
+      'What has been sent, by email to who sends it. Only if it asks for the account and is not anonymous',
+  }),
   allowed: Type.Integer({ description: 'How many people and groups are in its list' }),
   submissions: Type.Integer({ description: 'How many it has received' }),
   lastSubmissionAt: Type.Optional(Type.String({ format: 'date-time' })),
@@ -45,8 +53,16 @@ export const FormSettings = Type.Partial(
       opensAt: dateOrNothing,
       closesAt: dateOrNothing,
       closedMessage: Type.String({ maxLength: 1000 }),
-      ...Type.Pick(ManagedForm, ['isListed', 'needsAccount', 'isLimited', 'isAnonymous', 'isOnce'])
-        .properties,
+      finalMessage: Type.String({ maxLength: 1000 }),
+      ...Type.Pick(ManagedForm, [
+        'isListed',
+        'needsAccount',
+        'isLimited',
+        'isAnonymous',
+        'isOnce',
+        'offersAnother',
+        'sendsCopy',
+      ]).properties,
     },
     { additionalProperties: false, minProperties: 1 },
   ),

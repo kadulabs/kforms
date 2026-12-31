@@ -31,6 +31,7 @@ services:
       # The browser goes to the public address, and the server asks inside.
       IDENTITY_URL: http://keycloak:8080/auth/realms/kforms
       IDENTITY_SECRET: ${IDENTITY_SECRET:?}
+      TIME_ZONE: ${TIME_ZONE-}
       FORM_CREATORS_GROUP: ${FORM_CREATORS_GROUP-}
       EMAIL_SERVER: ${EMAIL_SERVER-}
       EMAIL_FROM: ${EMAIL_FROM-}

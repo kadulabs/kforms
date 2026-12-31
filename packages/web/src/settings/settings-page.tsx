@@ -3,6 +3,7 @@ import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { useInstitution } from '../pages/parts.tsx'
 import { Allowlist } from './allowlist.tsx'
+import { Finish } from './finish.tsx'
 import { Group, useSettings } from './group.tsx'
 import { When } from './when.tsx'
 
@@ -26,6 +27,7 @@ export function SettingsPage() {
         </div>
         <div className="settings__side">
           <When />
+          <Finish />
         </div>
       </div>
     </main>

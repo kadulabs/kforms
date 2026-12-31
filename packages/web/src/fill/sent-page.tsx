@@ -1,12 +1,14 @@
 import type { PublishedForm, Receipt, RefusedForm } from '@kforms/api'
 import type { Form } from '@kforms/core'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLoaderData, useLocation, useParams } from 'react-router'
 import { messages } from '../messages.ts'
+import { AnswerPages } from '../pages/answer-list.tsx'
 import { longDate } from '../when.ts'
 import { asTrial, forReal, type Trial } from './filling.ts'
 import { Contact } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
+import { findJustSent, forgetJustSent, type JustSent } from './just-sent.ts'
 
 const text = messages.sent
 
@@ -17,7 +19,8 @@ export function SentPage() {
 }
 
 export function TrialSentPage() {
-  return <Sent form={useLoaderData<Trial>().form} {...asTrial(useParams().slug!)} />
+  const { form, finish } = useLoaderData<Trial>()
+  return <Sent form={form} {...asTrial(useParams().slug!, finish)} />
 }
 
 interface Props {
@@ -29,10 +32,12 @@ interface Props {
 function Sent({ form, address, isTrial }: Props) {
   // It is only in the history of this browser: a link that is shared does not have it.
   const receipt = (useLocation().state as { receipt?: Receipt } | null)?.receipt
+  const sent = useJustSent(receipt?.number)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
   if (!receipt) return <Navigate to={address} replace />
 
+  const { number, submittedAt, message, offersAnother, copyTo } = receipt
   return (
     <FormFrame
       form={form}
@@ -52,15 +57,16 @@ function Sent({ form, address, isTrial }: Props) {
           </svg>
           {text.title}
         </h2>
+        {message && <p className="receipt__message">{message}</p>}
         <dl className="receipt__facts">
           <div>
             <dt>{text.number}</dt>
-            <dd className="receipt__number">{receipt.number}</dd>
+            <dd className="receipt__number">{number}</dd>
           </div>
           <div>
             <dt>{text.when}</dt>
             <dd>
-              <time dateTime={receipt.submittedAt}>{longDate(new Date(receipt.submittedAt))}</time>
+              <time dateTime={submittedAt}>{longDate(new Date(submittedAt))}</time>
             </dd>
           </div>
           {form.contact?.trim() && (
@@ -72,16 +78,49 @@ function Sent({ form, address, isTrial }: Props) {
             </div>
           )}
         </dl>
-        <p className="receipt__note">{text.note}</p>
+        <p className="receipt__note">
+          {sent ? text.noteWithAnswers : text.note} {copyTo && text.copy(copyTo)}
+        </p>
         <div className="receipt__actions">
           <button type="button" className="button button--primary" onClick={() => print()}>
             {text.print}
           </button>
-          <Link className="button" to={isTrial ? address : '/'}>
-            {isTrial ? text.again : text.goHome}
-          </Link>
+          <Next address={address} isTrial={isTrial} offersAnother={offersAnother} />
         </div>
       </div>
+      {sent && (
+        <div className="only-printed">
+          <AnswerPages {...sent} />
+        </div>
+      )}
     </FormFrame>
   )
+}
+
+function Next({ address, isTrial, offersAnother }: Omit<Props, 'form'> & { offersAnother: boolean }) {
+  const [to, label] = offersAnother
+    ? [address, text.another]
+    : isTrial
+      ? [address, text.again]
+      : ['/', text.goHome]
+  return (
+    <Link className="button" to={to}>
+      {label}
+    </Link>
+  )
+}
+
+/** What was sent with that number, while the page is not left. */
+function useJustSent(number: string | undefined): JustSent | undefined {
+  const [sent, setSent] = useState(() => findJustSent(number))
+  useEffect(() => {
+    // To go back to a page that was left, the browser can keep it whole.
+    const leave = () => setSent(undefined)
+    addEventListener('pagehide', leave)
+    return () => {
+      removeEventListener('pagehide', leave)
+      forgetJustSent()
+    }
+  }, [])
+  return sent
 }

@@ -59,7 +59,10 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CUM-16 | Revisión final de todas las respuestas, con la forma de cambiar cada parte | Imprescindible |
 | RF-CUM-17 | Al enviar, un número, con la fecha y la hora del servidor | Imprescindible |
 | RF-CUM-18 | Repetir un envío por un fallo de conexión no crea otra respuesta | Imprescindible |
+| RF-CUM-19 | Mensaje final propio, y ofrecer o no enviar otra respuesta | Imprescindible |
+| RF-CUM-20 | Al terminar, guardar o imprimir en PDF lo respondido y recibir una copia por correo | Imprescindible |
 | RF-CUM-26 | Frenar las respuestas automáticas y los abusos en los formularios abiertos, sin pedir datos personales | Imprescindible |
+| RF-AVI-01 | Copia por correo al enviar, si el formulario lo pide: número, fecha y hora, y lo respondido | Imprescindible |
 
 ## Ver las respuestas
 

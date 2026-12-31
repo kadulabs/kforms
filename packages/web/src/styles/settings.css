@@ -41,6 +41,22 @@
   visibility: visible;
 }
 
+/* It cannot be chosen with what is already chosen. Its description says why. */
+.option:has([aria-disabled='true']) {
+  border-style: dashed;
+  border-color: var(--line);
+  background: var(--muted);
+  cursor: default;
+}
+.option [aria-disabled='true'] {
+  border-color: var(--line);
+  background: transparent;
+  cursor: default;
+}
+.option:has([aria-disabled='true']) .option__name {
+  color: var(--text-soft);
+}
+
 /* Whether it receives submissions now, and the button to change it. */
 .receiving {
   display: flex;

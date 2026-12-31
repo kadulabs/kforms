@@ -2,15 +2,10 @@ import { expect, type Page, test } from '@playwright/test'
 import { newForm, newQuestion } from '../packages/core/src/index.ts'
 import { lastEmailTo } from '../packages/server/test/mailbox.ts'
 import { expectAccessible } from './accessible.ts'
+import { emailTo } from './mailbox.ts'
 import { aTitle, createForm } from './new-form.ts'
 import { openAs, writeAccount } from './sign-in.ts'
 
-/** What somebody has received, when it arrives. Not the one that it already had. */
-async function emailTo(address: string, subject: string, earlier?: string) {
-  const last = () => lastEmailTo(address, subject)
-  await expect.poll(async () => (await last())?.ID ?? earlier, { timeout: 15_000 }).not.toBe(earlier)
-  return (await last())!
-}
 const linkIn = (text: string) => /https?:\/\/\S+/.exec(text)![0]
 
 test('who is chosen receives an email with each submission, that leads to it', async ({ page, browser }) => {

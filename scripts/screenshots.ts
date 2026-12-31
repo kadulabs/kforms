@@ -132,6 +132,7 @@ async function ofWhoManages(page: Page) {
   await take(page, 'members', 400)
 
   await ofSettings(page)
+  await ofSent(page)
 
   await page.goto('/manage/material-audiovisual/edit')
   await page.getByRole('button', { name: /^2 / }).click()
@@ -153,15 +154,15 @@ async function ofWhoManages(page: Page) {
 
 /** Then the form is again for anybody. */
 async function ofSettings(page: Page) {
-  const set = async (role: 'radio' | 'checkbox', name: string) => {
+  const set = async (role: 'radio' | 'checkbox', name: string | RegExp) => {
     await page.getByRole(role, { name }).click()
     await page.getByText('Guardado', { exact: true }).waitFor()
   }
   const settings = '/manage/material-audiovisual/settings'
   await page.goto(settings)
   await set('radio', 'Quien entre con su cuenta')
-  await set('checkbox', 'Una respuesta por persona')
-  await take(page, 'settings', 528)
+  await set('checkbox', /^Una respuesta por persona/)
+  await take(page, 'settings', 668)
   await page.goto('/material-audiovisual')
   await page.getByText('Respondes como').waitFor()
   await take(page, 'fill-account', 412)
@@ -202,6 +203,22 @@ async function ofDates(page: Page) {
   await page.mouse.click(0, 0)
   await group.getByText('Hasta que lo cierres.').waitFor()
   await saved()
+}
+
+/** After sending a form that has only one page. */
+async function ofSent(page: Page) {
+  const settings = '/manage/encuesta-comedor/settings'
+  await page.goto(settings)
+  await page
+    .getByLabel('Mensaje al terminar')
+    .fill('Gracias. En febrero publicaremos los resultados en la web del comedor.')
+  await page.getByRole('checkbox', { name: 'Ofrecer enviar otra respuesta' }).click()
+  await page.getByText('Guardado', { exact: true }).waitFor()
+  await page.goto('/encuesta-comedor')
+  await page.getByRole('radio', { name: 'Uno o dos' }).check()
+  await page.getByRole('button', { name: 'Enviar' }).click()
+  await page.getByText('Enviar otra respuesta').waitFor()
+  await take(page, 'sent', 360)
 }
 
 async function ofWhoAnswers(page: Page, name: string, height: number) {

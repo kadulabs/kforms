@@ -3,7 +3,7 @@ import type { Answers } from '@kforms/core'
 import { useEffect } from 'react'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
-import { AnswerList } from '../pages/answer-list.tsx'
+import { AnswerPages } from '../pages/answer-list.tsx'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { longDate } from '../when.ts'
 import { useManagedForm } from './form-layout.tsx'
@@ -52,14 +52,7 @@ export function SubmissionPage() {
           {person.email && ` · ${person.email}`}
         </p>
       )}
-      {form.pages.map((page) => (
-        <section key={page.id} className="block" aria-labelledby={`page-${page.id}`}>
-          <h3 className="block__title" id={`page-${page.id}`}>
-            {page.title.trim() || messages.fill.questions}
-          </h3>
-          <AnswerList page={page} answers={answers as Answers} />
-        </section>
-      ))}
+      <AnswerPages form={form} answers={answers as Answers} />
     </main>
   )
 }

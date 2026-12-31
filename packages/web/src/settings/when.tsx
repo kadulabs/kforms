@@ -1,12 +1,13 @@
 import type { FormSettings, ManagedForm } from '@kforms/api'
 import { type RefObject, useEffect, useRef, useState } from 'react'
-import { described, Property } from '../edit/fields.tsx'
+import { Property } from '../edit/fields.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { FormState } from '../manage/form-state.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { fromField, isPast, toField } from '../when.ts'
 import { Group, useSettings, useWhenWritten } from './group.tsx'
+import { MessageProperty } from './message-property.tsx'
 import { termOf } from './term.ts'
 
 const text = messages.settings.when
@@ -33,7 +34,13 @@ export function When() {
         )}
       </div>
       <Dates onChange={set} />
-      <ClosedMessage onChange={set} />
+      <MessageProperty
+        id="closed-message"
+        label={text.message}
+        help={text.messageHelp}
+        value={form.closedMessage}
+        onChange={(closedMessage) => set({ closedMessage })}
+      />
     </Group>
   )
 }
@@ -54,7 +61,9 @@ function Dates({ onChange }: { onChange: (term: FormSettings) => Promise<boolean
   const fields = useRef<HTMLDivElement>(null)
   /** The ones that are written could not be kept, and are still there. */
   const [isWrong, setIsWrong] = useState(false)
-  const { write, keep, forget } = useWhenWritten(async (term) => setIsWrong(await onChange(term)))
+  const { write, keep, forget } = useWhenWritten(async (term: FormSettings) =>
+    setIsWrong(await onChange(term)),
+  )
   const read = () => {
     const written = names.map((name) => ({ name, field: fieldOf(fields, name) }))
     if (!written.every(({ field }) => isWhole(field))) return forget()
@@ -132,21 +141,3 @@ const fieldOf = (fields: RefObject<HTMLDivElement | null>, name: string) =>
 /** Half written, or in the first century, while its year is written, it is not a date yet. */
 const isWhole = ({ value, validity }: HTMLInputElement) =>
   !validity.badInput && (value === '' || value >= '2000')
-
-function ClosedMessage({ onChange }: { onChange: (message: FormSettings) => unknown }) {
-  const { closedMessage } = useManagedForm()
-  const { write, keep } = useWhenWritten(onChange)
-  return (
-    <Property id="closed-message" label={text.message} help={text.messageHelp}>
-      <textarea
-        {...described({ id: 'closed-message', help: text.messageHelp })}
-        className="input"
-        rows={1}
-        maxLength={1000}
-        defaultValue={closedMessage}
-        onChange={({ target }) => write({ closedMessage: target.value })}
-        onBlur={keep}
-      />
-    </Property>
-  )
-}

@@ -71,9 +71,25 @@ export interface FormSettings extends Partial<AnswerSettings> {
   opensAt?: string | null
   closesAt?: string | null
   closedMessage?: string
+  finalMessage?: string
+  offersAnother?: boolean
+  sendsCopy?: boolean
 }
 
 type NotChanged = 'not_published' | 'wrong_dates'
+
+/** The ones that are only kept. The rest have something to do with each other. */
+const columns = {
+  isListed: 'is_listed',
+  needsAccount: 'needs_account',
+  isLimited: 'is_limited',
+  isAnonymous: 'is_anonymous',
+  isOnce: 'is_once',
+  closedMessage: 'closed_message',
+  finalMessage: 'final_message',
+  offersAnother: 'offers_another',
+  sendsCopy: 'sends_copy',
+} as const
 
 /**
  * It returns why it has not been changed, if it has not. To open it or to close it is now, whatever its dates say. To give it a
@@ -84,36 +100,25 @@ export async function changeSettings(
   formId: string,
   settings: FormSettings,
 ): Promise<NotChanged | undefined> {
-  const { state, isListed, needsAccount, isLimited, isAnonymous, isOnce } = settings
-  const { opensAt, closesAt, closedMessage } = settings
+  const { state, opensAt, closesAt } = settings
+  const values = [formId, state, opensAt !== undefined, opensAt, closesAt !== undefined, closesAt]
+  const rest = Object.entries(columns).flatMap(([name, column]) => {
+    const value = settings[name as keyof typeof columns]
+    if (value === undefined) return []
+    // A text that says nothing is not there.
+    values.push(typeof value === 'string' ? value.trim() || null : value)
+    return [`, ${column} = $${values.length}`]
+  })
   try {
     const { rowCount } = await database.query(
       `update forms set
-        closed_at = case when $2 = 'open' or $9::timestamptz > now() then null
+        closed_at = case when $2 = 'open' or $4::timestamptz > now() then null
           when $2 = 'closed' then coalesce(closed_at, now()) else closed_at end,
-        opens_at = case when $2 = 'open' and opens_at > now() then null when $8 then $9 else opens_at end,
-        closes_at = case when $2 = 'open' and closes_at <= now() then null when $10 then $11 else closes_at end,
-        closed_message = nullif(coalesce($12, closed_message), ''),
-        is_listed = coalesce($3, is_listed),
-        needs_account = coalesce($4, needs_account),
-        is_anonymous = coalesce($5, is_anonymous),
-        is_once = coalesce($6, is_once),
-        is_limited = coalesce($7, is_limited)
+        opens_at = case when $2 = 'open' and opens_at > now() then null when $3 then $4 else opens_at end,
+        closes_at = case when $2 = 'open' and closes_at <= now() then null when $5 then $6 else closes_at end
+        ${rest.join('')}
       where id = $1 and ($2::text is null or published_version is not null)`,
-      [
-        formId,
-        state,
-        isListed,
-        needsAccount,
-        isAnonymous,
-        isOnce,
-        isLimited,
-        opensAt !== undefined,
-        opensAt,
-        closesAt !== undefined,
-        closesAt,
-        closedMessage?.trim(),
-      ],
+      values,
     )
     if (rowCount === 0) return 'not_published'
   } catch (error) {
@@ -121,7 +126,7 @@ export async function changeSettings(
     throw error
   }
   // Who had already answered cannot do it again. It is after, for the ones that were being sent.
-  if (isOnce)
+  if (settings.isOnce)
     await database.query(
       `insert into respondents (form_id, user_id)
       select distinct form_id, person_id from submissions where form_id = $1 and person_id is not null
