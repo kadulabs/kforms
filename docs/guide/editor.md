@@ -6,11 +6,12 @@ Hace falta un ordenador: en un móvil no caben la página y sus propiedades a la
 
 En **Mis formularios**, pulsa **Crear formulario** y elige cómo empezar. Se abre el editor.
 
-![La página Crear formulario: en blanco, con una copia de otro o con una plantilla de opinión, de inscripción, de investigación o de trámites](../images/new-form.png)
+![La página Crear formulario: en blanco, desde un documento, con una copia de otro o con una plantilla de opinión, de inscripción, de investigación o de trámites](../images/new-form.png)
 
 | Cómo empezar | Qué tiene |
 |---|---|
 | En blanco | El título que escribas y una página, sin preguntas |
+| [Desde un documento](from-document.md) | Las preguntas de una encuesta o de una solicitud que ya tienes en Word o en PDF |
 | Una copia de otro tuyo | Sus páginas y sus preguntas, tal como están ahora en el editor. No se copian ni las respuestas ni los [ajustes](settings.md) |
 | [Con una plantilla](#con-una-plantilla) | Las preguntas que suele tener un formulario como el que necesitas |
 | Importar un formulario de Kadu Forms | Lo que dice una [definición que alguien ha descargado](publishing.md#guardar-la-definición-en-un-fichero), con su título |

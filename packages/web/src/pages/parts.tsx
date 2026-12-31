@@ -163,6 +163,12 @@ const drawings = {
       <path d="M10 6.5v4M10 13.4v.1" />
     </>
   ),
+  doubt: (
+    <>
+      <circle cx="10" cy="10" r="7" />
+      <path d="M8 8.25a2 2 0 1 1 2.9 1.8c-.6.3-.9.7-.9 1.35M10 13.75v.1" />
+    </>
+  ),
   clock: (
     <>
       <circle cx="10" cy="10" r="6.5" />

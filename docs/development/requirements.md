@@ -25,6 +25,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-DIS-02 | El borrador se guarda solo, con deshacer y rehacer | Imprescindible |
 | RF-DIS-03 | Empezar con un formulario en blanco, con una copia de otro o con una definición guardada en un fichero | Imprescindible |
 | RF-DIS-04 | Plantillas incluidas: encuestas de opinión, inscripciones, investigación y trámites. Se prueban antes de usarlas, y al publicar se dice si queda algo por rellenar | Base |
+| RF-DIS-05 | Importar un formulario de un documento de Word o de un PDF: sus títulos, sus preguntas, sus opciones y sus escalas. Señala lo que no está claro, para revisarlo antes de crearlo | Base |
 | RF-DIS-06 | La definición completa de un formulario se exporta y se importa como texto, y dice lo mismo que el editor | Imprescindible |
 | RF-DIS-07 | Cada pregunta tiene un identificador que no cambia. Si se le cambia el nombre, todo lo que la usa sigue funcionando | Imprescindible |
 | RF-DIS-10 | Cada formulario tiene su dirección, propuesta a partir del título. Se puede cambiar, y no puede repetir otra ni una reservada | Imprescindible |
