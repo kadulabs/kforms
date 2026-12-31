@@ -15,6 +15,7 @@ import { atTime } from '../when.ts'
 import { ChangeList, type SignedChange, signedChanges } from './change-list.tsx'
 import { saveFile } from './definition-file.ts'
 import { type ToCorrect, toCorrect, withFiles } from './mistakes.ts'
+import { secretsAskedIn } from './secrets.ts'
 import { toFill } from './to-fill.ts'
 
 const text = messages.publish
@@ -146,6 +147,7 @@ function Publication({ draft, people }: ToPublish) {
       </p>
       <Problem problem={problem} />
       <StillEditing slug={slug} form={form} people={people} />
+      <Secrets slug={slug} form={form} />
       <ToFill slug={slug} form={form} />
       {changes && <Changes changes={changes} submissions={submissions} />}
       <HalfTranslated slug={slug} form={form} />
@@ -185,6 +187,30 @@ const Mistakes = ({ slug, mistakes }: { slug: string; mistakes: ToCorrect[] }) =
     </ul>
   </div>
 )
+
+/** Most of the times who writes it has not thought about it. It can be published: a word is not enough to know what it asks for. */
+function Secrets({ slug, form }: { slug: string; form: Form }) {
+  const asked = secretsAskedIn(form)
+  if (asked.length === 0) return null
+  return (
+    <section className="block block--short" aria-labelledby="secrets">
+      <h3 className="block__title" id="secrets">
+        {text.secrets.title}
+      </h3>
+      <ul className="form-list">
+        {asked.map(({ label, where, part }) => (
+          <li key={part} className="form-list__item">
+            <Link className="form-list__link" to={{ pathname: `/manage/${slug}/edit`, hash: part }}>
+              {label}
+            </Link>
+            <p className="form-list__summary">{where}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="publish__note">{text.secrets.detail}</p>
+    </section>
+  )
+}
 
 /** What came between brackets in a template, and nobody has written. It can be published with it. */
 function ToFill({ slug, form }: { slug: string; form: Form }) {

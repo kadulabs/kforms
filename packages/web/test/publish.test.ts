@@ -14,6 +14,7 @@ import { describe, expect, test } from 'vitest'
 import { changesOf } from '../src/publish/changes.ts'
 import { readFile } from '../src/publish/definition-file.ts'
 import { toCorrect, withFiles } from '../src/publish/mistakes.ts'
+import { secretsAskedIn } from '../src/publish/secrets.ts'
 import { toFill } from '../src/publish/to-fill.ts'
 
 const content = readFileSync(new URL('../../../examples/material-audiovisual.json', import.meta.url), 'utf8')
@@ -38,6 +39,60 @@ describe('what is still between brackets, and where', () => {
       { blanks: ['[Qué se ve]'], where: 'Aspecto', part: '/look' },
       { blanks: ['[lo que haga falta]'], where: expect.stringContaining('bloque'), part: block!.id },
       { blanks: ['[cuántos]'], where: expect.stringContaining(question!.label), part: question!.id },
+    ])
+  })
+})
+
+/** What is found in a form with only that question. */
+const asking = (label: string) => {
+  const form = newForm('Una prueba')
+  form.pages[0]!.blocks[0]!.questions = [{ ...newQuestion('text'), label }]
+  return secretsAskedIn(form)
+}
+
+describe('what nobody should write in a form', () => {
+  test.each([
+    'Contraseña',
+    'Repite la CONTRASEÑA actual:',
+    'Usuario y contraseña del campus virtual',
+    'La teva contrasenya',
+    'Contrasinal da conta',
+    'Zure pasahitza',
+    'Your current password',
+    'Clave',
+    'Escribe tu clave',
+    'Clave de acceso al correo',
+    'Clau d’accés',
+    'PIN de la tarjeta',
+    'Número de la tarjeta y CVV',
+    'Código de verificación que te ha llegado',
+  ])('«%s» asks for it', (label) => {
+    expect(asking(label)).toEqual([{ label, where: 'Página 1', part: expect.any(String) }])
+  })
+
+  test.each([
+    'Nombre y apellidos',
+    'Palabras clave',
+    'Clave de la asignatura',
+    'Puntos clave de la sesión',
+    '¿Quieres un pin de recuerdo?',
+    'Opinión sobre el código de conducta',
+    'Número de la tarjeta universitaria',
+    'Spinoza',
+  ])('«%s» does not', (label) => {
+    expect(asking(label)).toEqual([])
+  })
+
+  test('in a row of a table, and not in what is explained', () => {
+    const form = structuredClone(example)
+    const [question] = form.pages[0]!.blocks[0]!.questions
+    question!.help = 'No escribas tu contraseña.'
+    expect(secretsAskedIn(form)).toEqual([])
+    const table = newQuestion('matrix')
+    Object.assign(table, { label: 'Tus datos', rows: [newOption('Usuario'), newOption('Contraseña')] })
+    form.pages[0]!.blocks[0]!.questions.push(table)
+    expect(secretsAskedIn(form)).toEqual([
+      { label: 'Contraseña', where: expect.stringContaining('«Tus datos»'), part: table.id },
     ])
   })
 })

@@ -7,6 +7,10 @@
 .publish > * {
   min-inline-size: 0;
 }
+/* What there is to look at before publishing, one after another. */
+.publish > div:first-of-type > .block + .block {
+  margin-block-start: var(--gap);
+}
 .publish__side {
   display: grid;
   gap: var(--gap);

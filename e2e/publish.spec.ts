@@ -323,3 +323,20 @@ test.describe('in a computer', () => {
     await expect(page.getByLabel('Aula')).toBeVisible()
   })
 })
+
+test('a question that asks for a password is said before publishing it, but it can be', async ({ page }) => {
+  await openAs(page, 'ines', '/manage')
+  const slug = await createForm(page, aForm('Tu usuario', 'Contraseña del campus virtual'))
+  await page.goto(`/manage/${slug}/publish`)
+  const asked = page.getByRole('region', { name: '¿Pide una contraseña?' })
+  await expect(asked.getByRole('listitem')).toHaveCount(1)
+  await expect(asked.getByRole('listitem')).toContainText('Página «Parte 2»')
+  await expect(asked.getByRole('link', { name: 'Contraseña del campus virtual' })).toHaveAttribute(
+    'href',
+    /\/edit#./,
+  )
+  await expectAccessible(page)
+  await publish(page)
+  await expect(heading(page)).toHaveText('Publicada la versión 1')
+  await expect(asked).toBeHidden()
+})
