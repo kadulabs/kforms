@@ -91,7 +91,7 @@ export async function findForm(
     `select form_id as "formId", slug, number as version, definition as form,
       ${state} as state, ${term}, ${finish}, ${answerSettings}
     from forms join form_versions on form_id = forms.id and number = coalesce($2, published_version)
-    where forms.id = ${withAddress} and published_version is not null`,
+    where forms.id = ${withAddress} and published_version is not null and trashed_at is null`,
     [slug, version],
   )
   return rows[0]
@@ -123,7 +123,7 @@ export interface Membership {
   role: 'owner' | 'viewer'
 }
 
-const isKnown = `(form_members.role = 'owner' or published_version is not null)`
+const isKnown = `(trashed_at is null and (form_members.role = 'owner' or published_version is not null))`
 
 /** What somebody can do with a form. Nothing if it does not exist, or is not its own nor shared with it. */
 export async function findMembership(

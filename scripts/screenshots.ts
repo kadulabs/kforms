@@ -5,7 +5,7 @@ import { once } from 'node:events'
 import { readFileSync } from 'node:fs'
 import { chromium, type Locator, type Page } from '@playwright/test'
 import { type Form, newForm, newQuestion } from '../packages/core/src/index.ts'
-import { createForm } from '../e2e/new-form.ts'
+import { createForm, origin } from '../e2e/new-form.ts'
 import { openAs } from '../e2e/sign-in.ts'
 import { openDatabase } from '../packages/server/src/database.ts'
 import { keepLogo, readLogo } from '../packages/server/src/logo.ts'
@@ -201,6 +201,8 @@ async function ofWhoManages(page: Page) {
   await ofLook(page)
   await ofLanguages(page)
 
+  await ofTrash(page)
+
   await page.goto('/manage/material-audiovisual/preview')
   await page.getByText('Móvil', { exact: true }).click()
   await page.frameLocator('iframe').getByRole('button', { name: 'Siguiente' }).waitFor()
@@ -302,6 +304,32 @@ async function ofMessages(page: Page, settings: string) {
   await page.getByRole('region', { name: 'Al terminar' }).getByText('Guardado').waitFor()
   await page.mouse.click(0, 0)
   await takeGroup(page, 'Al terminar', 'messages')
+}
+
+/** Three that were removed on different days. */
+async function ofTrash(page: Page) {
+  await page.goto('/manage')
+  for (const [title, answers] of [
+    ['Torneo de ajedrez', 14],
+    ['Menú de Navidad (prueba)', 1],
+    ['Reserva de taquillas', 0],
+  ] as const) {
+    const form = newForm(title)
+    form.pages[0]!.blocks[0]!.questions = [{ ...newQuestion('text'), id: 'name', label: 'Nombre' }]
+    const slug = await createForm(page, form)
+    const address = `/api/manage/forms/${slug}`
+    await page.request.post(`${address}/versions`, { data: { revision: 1 }, headers: origin(page) })
+    for (let index = 0; index < answers; index++) await send(slug, { name: pick(names, index) })
+    await page.request.delete(address, { headers: origin(page) })
+  }
+  await database.query(
+    `update forms set trashed_at = now() - days * interval '1 day' - days * interval '37 minutes'
+    from (values ('torneo-de-ajedrez', 28), ('menu-de-navidad-prueba', 11), ('reserva-de-taquillas', 1)) places (which, days)
+    where slug = which`,
+  )
+  await page.goto('/manage/trash')
+  await page.getByText('Torneo de ajedrez').waitFor()
+  await take(page, 'trash', 300)
 }
 
 /** Then the form is again for anybody. */
@@ -407,7 +435,8 @@ async function ofOwnSubmissions(page: Page) {
     `update submissions set person_id = users.id, submitted_at = now() - place * interval '2 days 3 hours 41 minutes'
     from users, (select id as which, row_number() over (partition by form_id order by id) as nth,
       row_number() over (order by form_id, id) as place
-      from submissions where form_id <> (select id from forms where slug = 'practicas-laboratorio')) places
+      from submissions where form_id not in
+        (select id from forms where trashed_at is not null or slug = 'practicas-laboratorio')) places
     where submissions.id = which and nth <= 2 and email = 'marcos@example.org'`,
   )
   await database.query(

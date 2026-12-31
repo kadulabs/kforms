@@ -1,11 +1,12 @@
-import { mostRemovals, type Removal as Removed } from '@kforms/api'
+import { daysInTrash, mostRemovals, type Removal as Removed } from '@kforms/api'
 import { useRef, useState } from 'react'
-import { useLoaderData, useRevalidator } from 'react-router'
-import { downloadAddress, removeSubmissions, statusOf } from '../api.ts'
+import { useLoaderData, useNavigate, useRevalidator } from 'react-router'
+import { downloadAddress, removeSubmissions, statusOf, trashForm } from '../api.ts'
 import { described, Property } from '../edit/fields.tsx'
 import { Confirm } from '../manage/confirm.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
-import type { Notice } from '../manage/notice-line.tsx'
+import { type Notice, sayNext } from '../manage/notice-line.tsx'
+import { trashedNotice } from '../manage/trash.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstallation } from '../pages/parts.tsx'
 import type { OpenedSettings } from '../routes.tsx'
@@ -21,6 +22,7 @@ interface Props {
 
 /** What cannot be undone goes at the end, apart from what is chosen. */
 export function Removal({ onDone }: Props) {
+  const { state } = useManagedForm()
   const { removals } = useLoaderData<OpenedSettings>().removed
   return (
     <section className="block block--removal" aria-labelledby="remove">
@@ -28,7 +30,8 @@ export function Removal({ onDone }: Props) {
         {text.remove}
       </h3>
       <div className="removals">
-        <Submissions onDone={onDone} />
+        {state !== 'draft' && <Submissions onDone={onDone} />}
+        <Form />
       </div>
       {removals.length > 0 && <Before removals={removals} />}
     </section>
@@ -164,6 +167,57 @@ function AskForAll({ onRemoved, onClose }: AskProps) {
         </Property>
       )}
     </Confirm>
+  )
+}
+
+/** With all that it has, and only for some days. */
+function Form() {
+  const { keepsSubmissions } = useInstallation()
+  const { slug, title: written, state, submissions: total } = useManagedForm()
+  const { revalidate } = useRevalidator()
+  const navigate = useNavigate()
+  const [isAsking, setIsAsking] = useState(false)
+  const { form } = text
+  const title = written.trim() || messages.myForms.untitled
+  const isDraft = state === 'draft'
+  const isKept = keepsSubmissions && total > 0
+  const remove = async () => {
+    sayNext(trashedNotice(await trashForm(slug), revalidate))
+    await navigate('/manage', { replace: true })
+  }
+  return (
+    <div className="removal">
+      <div className="removal__what">
+        <h4 className="removal__title">{form.title}</h4>
+        <p>
+          {isKept
+            ? form.isKept(total, state === 'open')
+            : isDraft
+              ? form.draft(daysInTrash)
+              : form.detail(total, daysInTrash)}
+        </p>
+      </div>
+      {!isKept && (
+        <button
+          type="button"
+          className="button button--remove"
+          aria-haspopup="dialog"
+          onClick={() => setIsAsking(true)}
+        >
+          <Icon name="remove" />
+          {isDraft ? form.removeDraft : form.remove}
+        </button>
+      )}
+      {isAsking && (
+        <Confirm
+          title={form.ask(title)}
+          detail={isDraft ? form.detail(0, daysInTrash) : form.askDetail(total, daysInTrash)}
+          action={text.remove}
+          onConfirm={remove}
+          onClose={() => setIsAsking(false)}
+        />
+      )}
+    </div>
   )
 }
 

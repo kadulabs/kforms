@@ -38,8 +38,8 @@ interface Taken extends Notice {
 async function take(database: Database): Promise<Taken | undefined> {
   const { rows } = await database.query<Taken>(`
     with next as (
-      select form_id, user_id from notices join users on users.id = user_id
-      where (pending > 0 or changes > 0) and send_at <= now() and is_email_verified
+      select form_id, user_id from notices join users on users.id = user_id join forms on forms.id = form_id
+      where trashed_at is null and (pending > 0 or changes > 0) and send_at <= now() and is_email_verified
       order by send_at limit 1 for update of notices skip locked
     ), taken as (
       update notices

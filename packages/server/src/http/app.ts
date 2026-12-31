@@ -20,6 +20,7 @@ import { ownRoutes } from './own.ts'
 import { removalRoutes } from './removals.ts'
 import { resultRoutes } from './results.ts'
 import { sessionRoutes } from './session.ts'
+import { trashRoutes } from './trash.ts'
 
 export interface AppOptions {
   institution: string
@@ -157,6 +158,7 @@ export function buildApp({
   app.register(manageRoutes, { database, sendsEmail })
   app.register(removalRoutes, { database, keepsSubmissions })
   app.register(resultRoutes, { database })
+  app.register(trashRoutes, { database, keepsSubmissions })
   app.register(editingRoutes, { database, attachments })
   app.register(fileRoutes, { database, attachments, limit: limits.files })
   app.register(imageRoutes, { database, limit: limits.files })

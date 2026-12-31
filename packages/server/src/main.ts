@@ -12,6 +12,7 @@ import { connectIdentity } from './identity.ts'
 import { finishOverdue } from './attempts.ts'
 import { startSending } from './outbox.ts'
 import { repeat } from './repeat.ts'
+import { emptyTrash } from './trash.ts'
 
 let config: Config
 try {
@@ -58,6 +59,10 @@ app.addHook(
 app.addHook(
   'onClose',
   repeat(() => removeUnused(database), onError),
+)
+app.addHook(
+  'onClose',
+  repeat(() => emptyTrash(database, config.keepsSubmissions), onError),
 )
 
 if (config.email) {

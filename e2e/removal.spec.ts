@@ -59,7 +59,7 @@ test('one submission is removed for ever, after asking', async ({ page }) => {
 test('all of them are removed, writing how many they are', async ({ page }) => {
   const { slug } = await openSettings(page)
   await expect(group(page)).toContainText('Todavía no hay ninguna.')
-  await expect(group(page).getByRole('button')).toBeHidden()
+  await expect(group(page).getByRole('button', { name: /respuesta/ })).toBeHidden()
   await answer(page, slug, ['3.1', '3.2', '3.3'])
   await page.reload()
   await group(page).getByRole('button', { name: 'Eliminar las 3 respuestas' }).click()

@@ -176,7 +176,7 @@ describe('to keep the draft', () => {
     await create('Encuesta')
     await keepPerson(database, marcos)
     await ask('POST', `${forms}/encuesta/members`, { email: 'marcos@example.org' })
-    expect((await ask('GET', forms, undefined, marcos)).body).toEqual({ forms: [] })
+    expect((await ask('GET', forms, undefined, marcos)).body).toEqual({ forms: [], trashed: 0 })
     expect((await ask('GET', `${forms}/encuesta`, undefined, marcos)).status).toBe(403)
     await publish('encuesta')
     expect((await ask('GET', forms, undefined, marcos)).body.forms).toMatchObject([{ slug: 'encuesta' }])

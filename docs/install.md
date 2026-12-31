@@ -185,7 +185,7 @@ Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué
 | `LISTEN` | Con `HTTPS=external`, dirección y puerto donde escucha | `127.0.0.1:8080` |
 | `ANTIVIRUS` | [El antivirus](#los-ficheros-que-se-adjuntan) de los ficheros que se adjuntan: `yes` o `no` | `yes` en producción |
 | `LARGEST_FILE` | Lo que puede ocupar cada fichero, en megabytes, hasta 100 | `50` |
-| `DELETE_SUBMISSIONS` | [Si se pueden eliminar respuestas](#lo-que-se-ha-eliminado): `yes` o `no` | `yes` |
+| `DELETE_SUBMISSIONS` | [Si se pueden eliminar respuestas](#lo-que-se-ha-eliminado), y los formularios que las tienen: `yes` o `no` | `yes` |
 | `EMAIL_SERVER` | [Servidor de correo](#el-correo) y su puerto, como `smtp.example.org:587` | No se envía ninguno |
 | `EMAIL_FROM` | Dirección desde la que se envían los correos | Si hay servidor, hay que decirla |
 | `EMAIL_USER` y `EMAIL_PASSWORD` | Usuario y contraseña del servidor de correo | Entra sin ellos |
@@ -225,11 +225,13 @@ no servir.
 
 ### Lo que se ha eliminado
 
-Quien crea un formulario puede [eliminar sus respuestas](guide/submissions.md#eliminarlas), con sus ficheros. En la instalación desaparecen al momento, pero **siguen en las copias que ya había**. Por eso
+Quien crea un formulario puede [eliminar sus respuestas](guide/submissions.md#eliminarlas), con sus ficheros, y también [el formulario](guide/README.md#eliminar-un-formulario), que está 30 días en una papelera. En la instalación
+desaparecen, pero **siguen en las copias que ya había**. Por eso
 conviene borrar las copias antiguas, como hace el ejemplo de arriba con las de más de un mes: así se sabe cuánto tarda en no quedar nada. Si recuperas una copia, vuelve también lo que se eliminó después de
 hacerla, y hay que eliminarlo otra vez.
 
-Si la universidad tiene que conservar todo lo que recibe, instala o arranca con `DELETE_SUBMISSIONS=no`. Entonces nadie puede eliminar ninguna respuesta. Se cambia cuando haga falta.
+Si la universidad tiene que conservar todo lo que recibe, instala o arranca con `DELETE_SUBMISSIONS=no`. Entonces nadie puede eliminar ninguna respuesta, ni un
+formulario que las tenga. Se cambia cuando haga falta.
 
 ### Recuperar una copia
 

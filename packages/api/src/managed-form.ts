@@ -53,7 +53,10 @@ export const ManagedForm = Type.Object({
 })
 export type ManagedForm = Static<typeof ManagedForm>
 
-export const ManagedFormList = Type.Object({ forms: Type.Array(ManagedForm) })
+export const ManagedFormList = Type.Object({
+  forms: Type.Array(ManagedForm),
+  trashed: Type.Integer({ description: 'How many of its own are in the trash' }),
+})
 export type ManagedFormList = Static<typeof ManagedFormList>
 
 /** A day, in minutes. */

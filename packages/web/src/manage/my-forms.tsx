@@ -7,13 +7,15 @@ import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
 import { shortDate } from '../when.ts'
 import { FormState } from './form-state.tsx'
 import { usePerson } from './layout.tsx'
+import { NoticeLine, useNotice } from './notice-line.tsx'
 
 const text = messages.myForms
 
 /** The forms that somebody has created or can see. */
 export function MyForms() {
   const institution = useInstitution()
-  const { forms } = useLoaderData<ManagedFormList>()
+  const { forms, trashed } = useLoaderData<ManagedFormList>()
+  const [notice, setNotice] = useNotice()
   const { mayCreateForms } = usePerson()
   return (
     <main className="page page--list">
@@ -23,8 +25,15 @@ export function MyForms() {
           {messages.manage.myForms}
           {forms.length > 0 && <span className="toolbar__count"> {forms.length}</span>}
         </h1>
+        {trashed > 0 && (
+          <Link className="toolbar__link" to="/manage/trash">
+            <Icon name="remove" />
+            {messages.trash.title} <span className="toolbar__count">{trashed}</span>
+          </Link>
+        )}
         {mayCreateForms && forms.length > 0 && <CreateForm />}
       </div>
+      <NoticeLine notice={notice} say={setNotice} />
       <div className="block">{forms.length > 0 ? <Forms forms={forms} /> : <NoForms />}</div>
     </main>
   )

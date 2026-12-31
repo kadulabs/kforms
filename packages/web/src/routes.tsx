@@ -18,6 +18,7 @@ import {
   getOwnSubmissions,
   getSubmission,
   getSubmissions,
+  getTrash,
   getWritten,
   statusOf,
 } from './api.ts'
@@ -158,10 +159,6 @@ async function openWritten({ params, request }: LoaderFunctionArgs) {
   }
 }
 
-/** The first page of a visit always has the same key, whichever it is: without its address, it would open as far down as the one before. */
-const placeInHistory = ({ key, pathname }: { key: string; pathname: string }) =>
-  key === 'default' ? pathname : key
-
 export const routes: RouteObject[] = [
   {
     id: 'installation',
@@ -171,7 +168,7 @@ export const routes: RouteObject[] = [
     element: (
       <>
         <Outlet />
-        <ScrollRestoration getKey={placeInHistory} />
+        <ScrollRestoration />
       </>
     ),
     HydrateFallback: Loading,
@@ -198,6 +195,11 @@ export const routes: RouteObject[] = [
                     path: 'new',
                     loader: ({ request }) => getManagedForms(request),
                     lazy: { Component: page('NewForm') },
+                  },
+                  {
+                    path: 'trash',
+                    loader: ({ request }) => getTrash(request),
+                    lazy: { Component: page('Trash') },
                   },
                   {
                     id: 'managed-form',

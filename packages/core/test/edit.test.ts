@@ -206,6 +206,6 @@ describe('the address that is proposed', () => {
   })
 
   test('the pages of the application are never one', () => {
-    expect(['new', 'api', 'manage'].filter(isSlug)).toEqual([])
+    expect(['new', 'trash', 'api', 'manage'].filter(isSlug)).toEqual([])
   })
 })
