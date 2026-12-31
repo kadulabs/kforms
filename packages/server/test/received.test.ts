@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { strFromU8, unzipSync } from 'fflate'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
-import { publishForm } from '../src/editing.ts'
+import { publishForm } from '../src/publishing.ts'
 import { keepPerson } from '../src/people.ts'
 import { submit } from '../src/submissions.ts'
 import { createDatabase } from './database.ts'
@@ -159,6 +159,8 @@ describe('to search and to order', () => {
     expect(await names('?sort=people&order=desc')).toEqual(['b', 'a2', 'Á', 'c'])
     expect(await names('?sort=day')).toEqual(['Á', 'a2', 'b', 'c'])
     expect(await names('?sort=place')).toEqual(['Á', 'b', 'a2', 'c'])
+    await database.query(`update submissions set number = '2678-3N8Q' where answers ->> 'name' = 'c'`)
+    await database.query(`update submissions set number = '5J8R-GK3R' where answers ->> 'name' = 'b'`)
     const { submissions } = await table('?sort=submissionNumber')
     const numbers = submissions.map(({ number }: { number: string }) => number)
     expect(numbers).toEqual(numbers.toSorted())
@@ -212,6 +214,7 @@ describe('who can see them', () => {
       slug: 'trip',
       title: trip.title,
       state: 'open',
+      isListed: true,
       submissions: 0,
       isOwn: true,
       owner: 'Inés Robledo',

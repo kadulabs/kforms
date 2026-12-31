@@ -47,6 +47,25 @@ const drawings = {
       <path className="icon__over" d="m6.75 10.2 2.2 2.2 4.3-4.7" />
     </>
   ),
+  'form-closed': (
+    <>
+      <circle cx="10" cy="10" r="6.5" />
+      <path d="M7.25 10h5.5" />
+    </>
+  ),
+  computer: (
+    <>
+      <rect x="3" y="4" width="14" height="9" rx="1" />
+      <path d="M10 13v3M7 16h6" />
+    </>
+  ),
+  phone: (
+    <>
+      <rect x="6" y="3" width="8" height="14" rx="1.5" />
+      <path d="M9.25 14.5h1.5" />
+    </>
+  ),
+  download: 'M10 4v8.5M6.5 9l3.5 3.5L13.5 9M4.5 16h11',
   list: 'M7.5 5.5h8.5M7.5 10h8.5M7.5 14.5h8.5M4 5.5h.01M4 10h.01M4 14.5h.01',
   check: 'm4.5 10.5 3.5 3.5 7.5-8',
   saved:

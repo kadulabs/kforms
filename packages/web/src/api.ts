@@ -1,7 +1,9 @@
 import type {
+  ClosedForm,
   Draft,
   FormAddress,
   FormList,
+  FormSettings,
   Installation,
   ManagedForm,
   ManagedFormList,
@@ -14,6 +16,7 @@ import type {
   Session,
   Submission,
   SubmissionTable,
+  Version,
 } from '@kforms/api'
 import type { Form } from '@kforms/core'
 import { data, redirectDocument } from 'react-router'
@@ -35,7 +38,7 @@ const get = async <Body>(path: string, signal: AbortSignal) => bodyOf<Body>(awai
 export const getInstallation = (signal: AbortSignal) => get<Installation>('/api/installation', signal)
 export const getForms = (signal: AbortSignal) => get<FormList>('/api/forms', signal)
 export const getForm = (slug: string, signal: AbortSignal) =>
-  get<PublishedForm>(`/api/forms/${encodeURIComponent(slug)}`, signal)
+  get<PublishedForm | ClosedForm>(`/api/forms/${encodeURIComponent(slug)}`, signal)
 
 /** What needs somebody who has signed in. Without it, the browser goes to sign in, and comes back to the same page. */
 async function getSignedIn<Body>(path: string, { signal, url }: Request): Promise<Body> {
@@ -104,6 +107,15 @@ export const saveDraft = (slug: string, form: Form, revision: number) =>
   tryToChange<SavedDraft>('PUT', `${addressOf(slug)}/draft`, { form, revision })
 export const changeAddress = (slug: string, next: string) =>
   tryToChange<FormAddress>('PUT', `${addressOf(slug)}/address`, { slug: next })
+
+/** What has been seen of the draft is what is published. It fails with a 409 if there is something else since then. */
+export const publishDraft = (slug: string, revision: number) =>
+  change<Version>('POST', `${addressOf(slug)}/versions`, { revision })
+export const changeSettings = (slug: string, settings: FormSettings) =>
+  change<ManagedForm>('PATCH', addressOf(slug), settings)
+
+/** What the server has answered, from what is thrown when it says no. Nothing if there was no answer. */
+export const statusOf = (error: unknown) => (error as { init?: { status?: number } | null }).init?.status
 
 /** The dates of the file are the ones that are seen in the page. */
 export function downloadAddress(slug: string, extension: string, view: View): string {

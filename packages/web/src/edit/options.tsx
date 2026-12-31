@@ -4,11 +4,12 @@ import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { CheckProperty } from './fields.tsx'
 import { IconButton } from './icon-button.tsx'
+import { ids } from './ids.ts'
 
 const text = messages.edit.properties.question
 const bar = messages.edit.bar
 
-const fieldOf = (option: Option) => `edited-option-${option.id}`
+const fieldOf = ({ id }: Option) => ids.option(id)
 /** A line of a list that comes from another program, without its dash or its number. */
 const cleanLine = (line: string) => line.replace(/^\s*([-*•·]|\d+[.)])\s+/, '').trim()
 

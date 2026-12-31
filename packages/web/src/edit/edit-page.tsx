@@ -1,8 +1,8 @@
 import type { Draft } from '@kforms/api'
 import { useEffect, useEffectEvent } from 'react'
-import { Link, useLoaderData, useNavigate } from 'react-router'
+import { Link, useLoaderData, useLocation, useNavigate } from 'react-router'
 import { changeAddress } from '../api.ts'
-import { FormBar, useManagedForm } from '../manage/form-layout.tsx'
+import { FormBar, PublishLink, useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { useInstitution } from '../pages/parts.tsx'
 import { Canvas } from './canvas.tsx'
@@ -27,7 +27,10 @@ function FormEditor({ draft }: { draft: Draft }) {
   const institution = useInstitution()
   const navigate = useNavigate()
   const { slug } = useManagedForm()
-  const editor = useEditing(draft.form)
+  // The page to publish it says where something has to be corrected.
+  const { hash, state } = useLocation()
+  const { field } = (state ?? {}) as { field?: string }
+  const editor = useEditing(draft.form, { part: hash.slice(1), ...(field && { field }) })
   const { form, done, undone } = editor.state
   const { saver, status } = useSaver(slug, draft, form)
   useShortcuts(editor.undo, editor.redo)
@@ -61,6 +64,7 @@ function FormEditor({ draft }: { draft: Draft }) {
               onPress={editor.redo}
             />
           </div>
+          <PublishLink />
         </div>
       </FormBar>
       <SaveProblem

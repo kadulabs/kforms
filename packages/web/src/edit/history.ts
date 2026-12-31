@@ -31,10 +31,9 @@ export type Action =
 
 const longest = 200
 
-export const startEditing = (form: Form): Editing => ({
-  form,
-  selected: undefined,
-  pageId: form.pages[0]!.id,
+/** With a part of it already selected, if there is such a part. */
+export const startEditing = (form: Form, part?: string): Editing => ({
+  ...at({ pageId: form.pages[0]!.id }, { form, selected: part }),
   done: [],
   undone: [],
 })
@@ -66,7 +65,7 @@ export function edit(state: Editing, action: Action): Editing {
   }
 }
 
-const at = ({ pageId }: Editing, { form, selected }: Moment) => {
+const at = ({ pageId }: Pick<Editing, 'pageId'>, { form, selected }: Moment) => {
   const found = selected === undefined ? undefined : findPart(form, selected)
   return { form, selected: found && selected, pageId: found?.page.id ?? pageId }
 }

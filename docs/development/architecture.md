@@ -102,7 +102,7 @@ Kadu Forms usan ese mismo registro.
 |---|---|
 | `users` | Identificador de Keycloak, nombre y correo. Sin contraseñas |
 | `sessions` | Quién ha entrado, hasta cuándo, y si puede crear formularios. De lo que guarda el navegador, sólo su resumen |
-| `forms` | Dirección, borrador, su revisión y cuándo se guardó, versión publicada, y si acepta respuestas |
+| `forms` | Dirección, borrador, su revisión y cuándo se guardó, versión publicada, desde cuándo está cerrado, y si sale en la página de inicio |
 | `form_addresses` | La dirección de cada formulario, y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
 | `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
@@ -152,6 +152,18 @@ Mientras se edita, un formulario puede estar a medias: una pregunta sin texto se
 
 **Las piezas de la página son las de verdad.** El editor enseña cada pregunta con el mismo componente que usa quien responde, sin dejar que se
 use, y pone encima un botón que la elige. Así no hay dos aspectos que mantener iguales.
+
+## Probar y publicar
+
+1. La vista previa es la página de rellenar, dentro de un marco y con el borrador. Enviar no llega al servidor: el número lo inventa el navegador.
+   Por eso el servidor deja que sus páginas vayan en un marco, pero sólo en uno suyo (`frame-ancestors 'self'`).
+2. `core` dice qué impide responder el formulario, y en qué parte está. Compara también el borrador con lo publicado, por identificador, para decir
+   qué cambia.
+3. El navegador pide publicar el borrador que ha enseñado, con su revisión. Si ha cambiado en otra ventana, el servidor lo rechaza con un 409.
+4. El servidor lo comprueba otra vez con el mismo código de `core`, y guarda una versión nueva, que no cambia nunca.
+
+**Cerrar no es despublicar.** Un formulario cerrado conserva su versión y su dirección. El servidor da su título y su contacto, pero no sus
+preguntas, y contesta con un 410 a quien envía una respuesta. Si esa respuesta ya había llegado, contesta con su número.
 
 ## Rellenar y enviar
 

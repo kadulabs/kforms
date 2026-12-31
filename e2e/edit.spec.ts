@@ -1,28 +1,20 @@
 import { expect, type Page, test } from '@playwright/test'
 import { newForm, newQuestion, type QuestionTypeName } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
+import { aTitle, createForm } from './new-form.ts'
 import { openAs } from './sign-in.ts'
-
-/** A title that no other test uses: they all have the same server. */
-const aTitle = () => `Prueba ${crypto.randomUUID().slice(0, 8)}`
 
 const outline = (page: Page) => page.getByRole('navigation', { name: 'Partes del formulario' })
 const canvas = (page: Page) => page.getByRole('region', { name: /^Página: / })
 const properties = (page: Page) => page.getByRole('main').locator('#properties')
 const saved = (page: Page) => page.getByText('Guardado', { exact: true })
 
-/** Another form of who has signed in, with a question of text for each label. It ends in the editor. */
+/** The editor of another form, with a question of text for each label. */
 async function openNewForm(page: Page, labels: string[] = []): Promise<string> {
-  await openAs(page, 'ines', '/manage')
-  await expect(page.getByRole('heading', { name: 'Mis formularios' })).toBeVisible()
   const form = newForm(aTitle())
   form.pages[0]!.blocks[0]!.questions = labels.map((label) => ({ ...newQuestion('text'), label }))
-  const response = await page.request.post('/api/manage/forms', {
-    data: { form },
-    headers: { origin: new URL(page.url()).origin },
-  })
-  expect(response.status()).toBe(201)
-  const { slug } = await response.json()
+  await openAs(page, 'ines', '/manage')
+  const slug = await createForm(page, form)
   await page.goto(`/manage/${slug}/edit`)
   return slug
 }

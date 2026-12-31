@@ -10,7 +10,7 @@ qué pasa cuando una dirección no existe y qué no se guarda de quien la visita
 ### Requirement: Página de inicio de la universidad
 
 La página de inicio debe (MUST) mostrar el nombre de la universidad, que sale de las opciones de la instalación, y la lista de los
-formularios, por orden alfabético y con el resumen de cada uno. Está en castellano.
+formularios que reciben respuestas y que quien los creó ha querido que salgan, por orden alfabético y con el resumen de cada uno. Está en castellano.
 
 #### Scenario: Alguien abre la instalación
 
@@ -25,9 +25,9 @@ formularios, por orden alfabético y con el resumen de cada uno. Está en castel
 
 #### Scenario: Todavía no hay ninguno
 
-- **GIVEN** una instalación sin formularios
+- **GIVEN** una instalación sin formularios que enseñar
 - **WHEN** alguien abre su dirección
-- **THEN** dice que todavía no hay ningún formulario publicado
+- **THEN** dice que todavía no hay ninguno
 
 #### Scenario: El servidor no puede dar el nombre
 

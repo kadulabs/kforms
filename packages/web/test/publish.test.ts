@@ -1,0 +1,160 @@
+import { readFileSync } from 'node:fs'
+import {
+  addInside,
+  change,
+  changeForm,
+  type Form,
+  newForm,
+  newOption,
+  newQuestion,
+  remove,
+  writeForm,
+} from '@kforms/core'
+import { describe, expect, test } from 'vitest'
+import { changesOf } from '../src/publish/changes.ts'
+import { readFile } from '../src/publish/definition-file.ts'
+import { toCorrect } from '../src/publish/mistakes.ts'
+
+const content = readFileSync(new URL('../../../examples/material-audiovisual.json', import.meta.url), 'utf8')
+const example = JSON.parse(content) as Form
+
+describe('what there is to correct, and where', () => {
+  test('nothing, in a form that can be published', () => {
+    expect(toCorrect(example)).toEqual([])
+  })
+
+  test('a form that has just been created', () => {
+    const form = newForm(' ')
+    expect(toCorrect(form)).toEqual([
+      { what: 'No tiene título', where: 'Datos del formulario', field: 'property-first' },
+      { what: 'No tiene ninguna pregunta', where: 'Todo el formulario', part: form.pages[0]!.id },
+    ])
+  })
+
+  test('a page', () => {
+    const [first, ...rest] = example.pages
+    const empty = { id: 'empty', title: '', blocks: [] }
+    expect(toCorrect({ ...example, pages: [first!, empty, ...rest] })).toEqual([
+      { what: 'Le falta el título', where: 'Página 2', part: 'empty', field: 'property-first' },
+      { what: 'No tiene ninguna pregunta', where: 'Página 2', part: 'empty' },
+    ])
+  })
+
+  test.each([
+    ['text', { label: '' }, 'Le falta el texto', 'property-first'],
+    ['text', { minLength: 9, maxLength: 5 }, 'El mínimo es mayor que el máximo', 'min-length'],
+    ['number', { min: 10, max: 5 }, 'El mínimo es mayor que el máximo', 'min'],
+    ['date', { min: '2027-02-01', max: '2027-01-01' }, 'La primera fecha es posterior a la última', 'min'],
+    ['choice', { options: [] }, 'No tiene opciones', undefined],
+    [
+      'choice',
+      { options: [{ id: 'a', label: '' }] },
+      'Una de sus opciones no tiene texto',
+      'edited-option-a',
+    ],
+    [
+      'choice',
+      { options: ['a', 'b'].map((id) => ({ id, label: 'Norte' })) },
+      'La opción «Norte» está repetida',
+      'edited-option-b',
+    ],
+    [
+      'choices',
+      { options: [{ id: 'a', label: 'Norte' }], minChoices: 2 },
+      'Pide marcar más opciones de las que tiene',
+      'min-choices',
+    ],
+  ] as const)('a question of %s with %j', (type, changes, what, field) => {
+    const form = newForm('Título')
+    const question = { ...newQuestion(type), label: 'Pregunta', ...changes }
+    const block = form.pages[0]!.blocks[0]!
+    block.questions = [question as (typeof block.questions)[number]]
+    const where = `«${question.label || 'Pregunta sin texto'}»`
+    expect(toCorrect(form)).toEqual([{ what, where, part: question.id, ...(field && { field }) }])
+  })
+
+  test('with the name of its page, if it has one', () => {
+    const [{ where }] = toCorrect(change(example, 'people', { label: '' })) as [{ where: string }]
+    expect(where).toBe('El préstamo, «Pregunta sin texto»')
+  })
+})
+
+describe('what changes for who answers', () => {
+  const question = { ...newQuestion('text'), label: 'Aula' }
+
+  test('questions that are new, and that go away', () => {
+    const after = remove(addInside(example, 'activity', question), 'people')
+    expect(changesOf(example, after, 0)).toMatchObject([
+      { kind: 'Nueva', name: '«Aula»', detail: '' },
+      { kind: 'Se quita', name: '«¿Cuántas personas participan?»', detail: '' },
+    ])
+    // What happens with the submissions is only said if there are some.
+    expect(changesOf(example, after, 3).map(({ detail }) => detail)).toEqual([
+      'saldrá sin responder en las respuestas que ya tienes.',
+      'Lo que ya te respondieron se conserva.',
+    ])
+  })
+
+  test('all that is different in a question', () => {
+    const changed = change(example, 'people', { label: 'Personas', required: false, help: 'Más o menos.' })
+    expect(changesOf(example, changed, 0)).toMatchObject([
+      {
+        kind: 'Cambia',
+        name: '«Personas»',
+        detail: 'antes decía «¿Cuántas personas participan?»; ya no es obligatoria; cambia su ayuda.',
+      },
+    ])
+  })
+
+  test('the options', () => {
+    const before = newForm('Título')
+    const options = ['Norte', 'Sur'].map((label) => ({ ...newOption(), label }))
+    const choice = { ...newQuestion('choice'), label: 'Lugar', options }
+    before.pages[0]!.blocks[0]!.questions = [choice]
+    const detailWith = (...labels: string[]) => {
+      const kept = options.filter(({ label }) => labels.includes(label))
+      const added = labels
+        .filter((label) => !options.some((option) => option.label === label))
+        .map((label) => ({ ...newOption(), label }))
+      return changesOf(before, change(before, choice.id, { options: [...kept, ...added] }), 0)[0]!.detail
+    }
+    expect(detailWith('Norte', 'Sur', 'Este')).toBe('tiene una opción más, «Este».')
+    expect(detailWith('Norte', 'Sur', 'Este', 'Oeste')).toBe('tiene 2 opciones más.')
+    expect(detailWith('Sur')).toBe('ya no tiene la opción «Norte».')
+    expect(detailWith('Norte', 'Este')).toBe('tiene una opción más, «Este»; ya no tiene la opción «Sur».')
+  })
+
+  test('what is not in a question', () => {
+    expect(changesOf(example, changeForm(example, { title: 'Otro' }), 0)).toMatchObject([
+      { kind: 'Cambia', name: 'Los datos del formulario', detail: '' },
+    ])
+  })
+})
+
+const problemOf = (written: string) => (readFile(written) as { problem: string }).problem
+
+describe('a form that comes in a file', () => {
+  test('is the one that was written', () => {
+    expect(readFile(writeForm(example))).toEqual({ form: example })
+  })
+
+  test('something that is not a form', () => {
+    expect(problemOf(content.slice(0, 200))).toContain('le falta un trozo')
+    for (const written of ['{"name": "kforms"}', '[]', 'null', '3'])
+      expect(problemOf(written)).toBe('Ese fichero no es la definición de un formulario.')
+  })
+
+  test('a form that has something wrong: it says what, without a list that does not end', () => {
+    expect(problemOf(writeForm({ ...example, title: 3 as unknown as string }))).toBe(
+      'Esa definición tiene algo mal escrito. title: tiene que ser un texto.',
+    )
+    const wrong = { ...example, one: 1, two: 2, three: 3, four: 4, five: 5 }
+    expect(problemOf(writeForm(wrong))).toMatch(/ Y 2 cosas más\.$/)
+  })
+
+  test('a form of a newer Kadu Forms', () => {
+    expect(problemOf(content.replace('"schemaVersion": 1', '"schemaVersion": 99'))).toMatch(
+      /^Está escrito con la versión 99 .* Hace falta una versión más nueva de Kadu Forms\.$/,
+    )
+  })
+})

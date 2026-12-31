@@ -1,8 +1,8 @@
 import type { Database } from './database.ts'
-import { publishForm } from './editing.ts'
 import type { Forms } from './form-files.ts'
 import { findForm } from './forms.ts'
 import { keepPerson } from './people.ts'
+import { publishForm } from './publishing.ts'
 
 /** The people of a trial, as they are in deploy/keycloak/realm/kforms-users-0.json. They can be used before they enter. */
 export const examplePeople = {

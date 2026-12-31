@@ -36,7 +36,8 @@ const securityHeaders = {
     "default-src 'self'",
     "base-uri 'none'",
     "form-action 'self'",
-    "frame-ancestors 'none'",
+    // The one of the form that is being written goes inside the page to try it.
+    "frame-ancestors 'self'",
     "object-src 'none'",
   ].join('; '),
   'cross-origin-opener-policy': 'same-origin',

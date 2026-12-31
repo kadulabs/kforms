@@ -4,6 +4,7 @@ import {
   type Form,
   isSlug,
   mistakeText,
+  newForm,
   questionsOf,
   questionTypes,
   readForm,
@@ -157,7 +158,7 @@ describe('what nobody could answer', () => {
   test.each([
     ['a title', { ...withQuestion(text), title: ' ' }, 'title: falta el texto.'],
     ['a question without text', withQuestion({ ...text, label: '' }), `${place}.label: falta el texto.`],
-    ['no pages', { ...withQuestion(text), pages: [] }, 'pages: hace falta al menos una pregunta.'],
+    ['no questions', newForm('Título'), 'pages: hace falta al menos una pregunta.'],
     [
       'limits that contradict each other',
       withQuestion({ id: 'q', type: 'number', label: 'Pregunta', min: 10, max: 5 }),

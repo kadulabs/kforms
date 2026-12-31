@@ -4,9 +4,10 @@ import { Type, type Static } from 'typebox'
 export const ManagedForm = Type.Object({
   slug: Type.String(),
   title: Type.String(),
-  state: Type.Enum(['draft', 'open'], {
+  state: Type.Enum(['draft', 'open', 'closed'], {
     description: 'An open one receives submissions. A draft has never been published',
   }),
+  isListed: Type.Boolean({ description: 'Whether it is in the home page, while it is open' }),
   submissions: Type.Integer({ description: 'How many it has received' }),
   lastSubmissionAt: Type.Optional(Type.String({ format: 'date-time' })),
   isOwn: Type.Boolean(),
@@ -16,3 +17,12 @@ export type ManagedForm = Static<typeof ManagedForm>
 
 export const ManagedFormList = Type.Object({ forms: Type.Array(ManagedForm) })
 export type ManagedFormList = Static<typeof ManagedFormList>
+
+/** What its owner decides about it, apart from what it says. */
+export const FormSettings = Type.Partial(
+  Type.Object(
+    { state: Type.Enum(['open', 'closed']), isListed: Type.Boolean() },
+    { additionalProperties: false, minProperties: 1 },
+  ),
+)
+export type FormSettings = Static<typeof FormSettings>

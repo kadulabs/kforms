@@ -7,12 +7,14 @@ import type { Mistake } from './questions/type.ts'
 export function reviewForm(form: Form): Mistake[] {
   const { title, pages } = form
   const mistakes: Mistake[] = needsText('title', title)
-  if (questionsOf(pages).length === 0) mistakes.push({ path: 'pages', code: 'no-questions' })
+  const isBlank = questionsOf(pages).length === 0
+  if (isBlank) mistakes.push({ path: 'pages', code: 'no-questions' })
 
   for (const [p, page] of pages.entries()) {
     // With only one page, the title of the form is enough.
     if (pages.length > 1) mistakes.push(...needsText(`pages[${p}].title`, page.title))
-    if (page.blocks.every(({ questions, description }) => questions.length === 0 && !description))
+    // If there are no questions anywhere, it has already been said.
+    if (!isBlank && page.blocks.every(({ questions, description }) => questions.length === 0 && !description))
       mistakes.push({ path: `pages[${p}].blocks`, code: 'empty-page' })
     for (const [b, block] of page.blocks.entries())
       for (const [q, question] of block.questions.entries()) {

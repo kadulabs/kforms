@@ -43,6 +43,7 @@ const formWith = <Question extends TSchema>(Question: Question) =>
           },
           strict,
         ),
+        { minItems: 1 },
       ),
     },
     strict,

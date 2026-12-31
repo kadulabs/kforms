@@ -1,0 +1,99 @@
+import { type Form, questionsOf } from './form.ts'
+import type { Question } from './questions/index.ts'
+import type { Option } from './questions/options.ts'
+import { inOrder } from './write-form.ts'
+
+/** What there is in a form that was not in another one. Something is the same one if it has the same identifier. */
+export interface FormComparison {
+  added: Question[]
+  removed: Question[]
+  changed: QuestionComparison[]
+  /** `card` is what the form says of itself; `parts`, its pages and its blocks without their questions. */
+  different: ('card' | 'parts' | 'order')[]
+}
+
+export interface QuestionComparison {
+  before: Question
+  after: Question
+  addedOptions: Option[]
+  removedOptions: Option[]
+  /** `options` is what the ones that stay say, or their order; `rest`, everything that the others are not. */
+  different: ('label' | 'help' | 'required' | 'options' | 'rest')[]
+}
+
+export function compareForms(before: Form, after: Form): FormComparison {
+  const { pages: pagesBefore, ...cardBefore } = before
+  const { pages, ...card } = after
+  const questions = matchById(questionsOf(pagesBefore), questionsOf(pages))
+  return {
+    added: questions.added,
+    removed: questions.removed,
+    changed: questions.kept
+      .filter(([one, other]) => !isSame(one, other))
+      .map(([one, other]) => compareQuestions(one, other)),
+    different: namesOf({
+      card: !isSame(cardBefore, card),
+      parts: !isSame(partsOf(before), partsOf(after)),
+      order: !isSame(placesOf(before, questions.removed), placesOf(after, questions.added)),
+    }),
+  }
+}
+
+function compareQuestions(before: Question, after: Question): QuestionComparison {
+  const options = matchById(optionsOf(before), optionsOf(after))
+  return {
+    before,
+    after,
+    addedOptions: options.added,
+    removedOptions: options.removed,
+    different: namesOf({
+      label: before.label !== after.label,
+      help: before.help !== after.help,
+      required: (before.required ?? false) !== (after.required ?? false),
+      options: !isSame(
+        options.kept.map(([option]) => option),
+        optionsOf(after).filter((option) => !options.added.includes(option)),
+      ),
+      rest: !isSame(restOf(before), restOf(after)),
+    }),
+  }
+}
+
+const optionsOf = (question: Question): Option[] => ('options' in question ? question.options : [])
+const restOf = (question: Question) => ({
+  ...question,
+  label: '',
+  help: undefined,
+  required: undefined,
+  options: undefined,
+})
+
+const partsOf = ({ pages }: Form) =>
+  pages.map((page) => ({ ...page, blocks: page.blocks.map((block) => ({ ...block, questions: undefined })) }))
+
+/** In which block is each question, in order, without the ones that the other form does not have. */
+const placesOf = ({ pages }: Form, others: Question[]) =>
+  pages.flatMap(({ blocks }) =>
+    blocks.flatMap(({ id, questions }) =>
+      questions.filter((question) => !others.includes(question)).map((question) => [id, question.id]),
+    ),
+  )
+
+/** `kept` has each one as it was and as it is, in the order in which they were. */
+function matchById<Each extends { id: string }>(before: Each[], after: Each[]) {
+  const [idsBefore, idsAfter] = [before, after].map((list) => new Map(list.map((each) => [each.id, each])))
+  return {
+    added: after.filter(({ id }) => !idsBefore!.has(id)),
+    removed: before.filter(({ id }) => !idsAfter!.has(id)),
+    kept: before.flatMap((each): [Each, Each][] => {
+      const other = idsAfter!.get(each.id)
+      return other ? [[each, other]] : []
+    }),
+  }
+}
+
+const isSame = (one: unknown, other: unknown) =>
+  JSON.stringify(inOrder(one)) === JSON.stringify(inOrder(other))
+
+const namesOf = <Name extends string>(facts: Record<Name, boolean>): Name[] =>
+  (Object.keys(facts) as Name[]).filter((name) => facts[name])

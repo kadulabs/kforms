@@ -9,8 +9,8 @@ La página donde cada persona encuentra los formularios que ha creado y los que 
 ### Requirement: Los formularios de una persona
 
 Quien ha entrado debe (MUST) ver en una página los formularios que ha creado y los que han compartido con ella, y ninguno más. De cada uno, su título, su
-dirección, si es un borrador o recibe respuestas, cuántas tiene, cuándo llegó la última y de quién es. Los que han cambiado o han recibido algo más tarde van
-primero.
+dirección, si es un borrador, recibe respuestas o está cerrado, cuántas tiene, cuándo llegó la última y de quién es. Los que han cambiado o han recibido algo más
+tarde van primero.
 
 #### Scenario: Suyos y compartidos
 
@@ -25,6 +25,12 @@ primero.
 - **WHEN** abre «Mis formularios»
 - **THEN** es el primero, y pone que es un borrador
 
+#### Scenario: Uno cerrado
+
+- **GIVEN** un formulario con respuestas que ya no recibe más
+- **WHEN** quien lo creó abre «Mis formularios»
+- **THEN** pone que está cerrado, y puede ver las respuestas
+
 #### Scenario: Ninguno
 
 - **WHEN** una persona que no tiene ninguno abre «Mis formularios»
@@ -38,7 +44,7 @@ primero.
 
 ### Requirement: Ir a las respuestas
 
-Desde cada formulario publicado de la lista se debe (MUST) poder ir a sus respuestas, y también abrirlo como quien lo responde.
+Desde cada formulario publicado de la lista se debe (MUST) poder ir a sus respuestas y, si las recibe, también abrirlo como quien lo responde.
 
 #### Scenario: Ver las respuestas
 

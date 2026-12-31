@@ -144,10 +144,10 @@ describe('installed', () => {
   })
 
   test('the tests of the browser pass here too', () => {
-    // In its own directory: the usual one can be in use at the same time.
-    const output = '--output=test-results-install'
-    expectOk(run('pnpm', ['exec', 'playwright', 'test', output], '', process.cwd()))
-  })
+    // In its own directory: the usual one can be in use at the same time. With the image, a phone sees nothing else.
+    const options = ['--output=test-results-install', '--project=computer']
+    expectOk(run('pnpm', ['exec', 'playwright', 'test', ...options], '', process.cwd()))
+  }, 300_000)
 
   test('its accounts are in its own address, and what is not needed outside is not there', async () => {
     expect((await fetch(`${url}/api/sign-in`, { redirect: 'manual' })).headers.get('location')).toMatch(

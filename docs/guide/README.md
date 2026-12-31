@@ -19,12 +19,18 @@ hace menos van primero.
 | Qué quieres hacer | Qué pulsar |
 |---|---|
 | Leer lo que ha llegado | **Ver respuestas**, o cualquier parte de la fila |
-| Ver el formulario como quien lo rellena | **Abrir** |
+| Ver el formulario como quien lo rellena | **Abrir**. Sólo está si recibe respuestas |
 | Cambiarlo, si es tuyo | **Editar** |
 | Hacer uno nuevo | **Crear formulario**. Sólo aparece si tu cuenta tiene permiso |
 
-En **Estado** pone si recibe respuestas o todavía es un borrador, que sólo ve quien lo está haciendo.
+En **Estado** pone cómo está cada uno:
+
+| Estado | Qué significa |
+|---|---|
+| Borrador | No se ha publicado nunca. Sólo lo ve quien lo está haciendo |
+| Recibe respuestas | Puede responder cualquiera que tenga su dirección |
+| Cerrado | Ya no se puede responder. Las respuestas siguen ahí |
 
 Si falta uno que esperabas, pídele a quien lo creó que lo comparta contigo, y dile el correo con el que entras.
 
-Sigue con [crear y editar un formulario](editor.md) o con [las respuestas](submissions.md).
+Sigue con [crear y editar un formulario](editor.md), con [probarlo y publicarlo](publishing.md) o con [las respuestas](submissions.md).

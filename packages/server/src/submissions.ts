@@ -17,7 +17,8 @@ export interface Receipt {
 }
 
 type Result =
-  { receipt: Receipt; isNew: boolean } | { refused: 'not_found' | 'invalid_answers' | 'key_already_used' }
+  | { receipt: Receipt; isNew: boolean }
+  | { refused: 'not_found' | 'invalid_answers' | 'closed' | 'key_already_used' }
 
 /** Check the answers again and keep them. To send the same thing twice gives the same number. */
 export async function submit(database: Database, slug: string, sent: Sent): Promise<Result> {
@@ -27,26 +28,28 @@ export async function submit(database: Database, slug: string, sent: Sent): Prom
   if (problems.length > 0) return { refused: 'invalid_answers' }
 
   const values = [sent.key, found.formId, found.version, JSON.stringify(answers)]
-  for (;;) {
-    const created = await database.query<Receipt>(
-      `insert into submissions (key, form_id, version, answers, number) values ($1, $2, $3, $4, $5)
-      on conflict do nothing returning number, submitted_at as "submittedAt"`,
-      [...values, newNumber()],
-    )
-    if (created.rows[0]) return { receipt: created.rows[0], isNew: true }
+  const created = await database.query<Receipt>(
+    `insert into submissions (key, form_id, version, answers, number)
+    select $1, id, $3, $4, $5 from forms where id = $2 and closed_at is null
+    on conflict do nothing returning number, submitted_at as "submittedAt"`,
+    [...values, newNumber()],
+  )
+  if (created.rows[0]) return { receipt: created.rows[0], isNew: true }
 
-    const earlier = await database.query<Receipt & { isSame: boolean }>(
-      `select number, submitted_at as "submittedAt",
-        form_id = $2 and version = $3 and answers = $4::jsonb as "isSame"
-      from submissions where key = $1`,
-      values,
-    )
-    const [first] = earlier.rows
-    if (first?.isSame)
-      return { receipt: { number: first.number, submittedAt: first.submittedAt }, isNew: false }
-    if (first) return { refused: 'key_already_used' }
-    // Then it was the number that somebody had: with another one.
-  }
+  // If it had already arrived, it has its number, also when the form has been closed since then.
+  const earlier = await database.query<Receipt & { isSame: boolean }>(
+    `select number, submitted_at as "submittedAt",
+      form_id = $2 and version = $3 and answers = $4::jsonb as "isSame"
+    from submissions where key = $1`,
+    values,
+  )
+  const [first] = earlier.rows
+  if (first?.isSame)
+    return { receipt: { number: first.number, submittedAt: first.submittedAt }, isNew: false }
+  if (first) return { refused: 'key_already_used' }
+  if (found.isClosed) return { refused: 'closed' }
+  // Then it was the number that somebody had, or it has just been closed.
+  return submit(database, slug, sent)
 }
 
 /** Without vowels, so that it is never a word, and without the signs that are confused when they are read aloud or written. */

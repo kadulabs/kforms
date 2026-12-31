@@ -7,16 +7,19 @@ export interface FormVersion {
   slug: string
   version: number
   form: Form
+  /** Then nobody can answer it. */
+  isClosed: boolean
 }
 
 /** The form of the first parameter, that can be an address that it had before. */
 const withAddress = '(select form_id from form_addresses where slug = $1)'
 
-/** What is read in a list, in no special order. */
+/** The ones of the home page, in no special order. */
 export async function listForms(database: Database) {
   const { rows } = await database.query<{ slug: string; title: string; summary: string | null }>(`
     select slug, definition ->> 'title' as title, definition ->> 'summary' as summary
-    from forms join form_versions on form_id = forms.id and number = published_version`)
+    from forms join form_versions on form_id = forms.id and number = published_version
+    where is_listed and closed_at is null`)
   return rows.map(({ slug, title, summary }) => ({ slug, title, ...(summary !== null && { summary }) }))
 }
 
@@ -27,7 +30,7 @@ export async function findForm(
   version?: number,
 ): Promise<FormVersion | undefined> {
   const { rows } = await database.query<FormVersion>(
-    `select form_id as "formId", slug, number as version, definition as form
+    `select form_id as "formId", slug, number as version, definition as form, closed_at is not null as "isClosed"
     from forms join form_versions on form_id = forms.id and number = coalesce($2, published_version)
     where forms.id = ${withAddress} and published_version is not null`,
     [slug, version],
@@ -39,7 +42,9 @@ export interface ManagedForm {
   slug: string
   title: string
   /** An open one receives submissions. A draft has never been published, and only its owner knows that it exists. */
-  state: 'draft' | 'open'
+  state: 'draft' | 'open' | 'closed'
+  /** Whether it is in the home page, while it is open. */
+  isListed: boolean
   submissions: number
   lastSubmissionAt: Date | null
   isOwn: boolean
@@ -77,7 +82,8 @@ export async function listFormsOf(
 ): Promise<ManagedForm[]> {
   const { rows } = await database.query<ManagedForm>(
     `select slug, coalesce(definition, draft) ->> 'title' as title, submissions, "lastSubmissionAt",
-      case when published_version is null then 'draft' else 'open' end as state,
+      case when published_version is null then 'draft' when closed_at is null then 'open' else 'closed' end as state,
+      is_listed as "isListed",
       form_members.role = 'owner' as "isOwn", users.name as owner
     from form_members
       join forms on forms.id = form_members.form_id

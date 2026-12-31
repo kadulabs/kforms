@@ -6,6 +6,8 @@ export async function expectAccessible(page: Page, part = 'html') {
   // Before that, what is measured can move.
   await page.evaluate(() => document.fonts.ready)
   const { violations } = await new AxeBuilder({ page })
+    // A page that is inside another one is checked on its own.
+    .options({ iframes: false })
     .include(part)
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
     .analyze()

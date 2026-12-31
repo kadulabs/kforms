@@ -4,13 +4,14 @@ Formularios y trámites para universidades. Cualquier unidad crea un formulario 
 respuestas en un solo sitio. Es software libre, y cada universidad lo instala en sus propios servidores.
 
 > [!NOTE]
-> El proyecto está empezando y todavía no hay una versión publicada. De momento se pueden rellenar y enviar unos formularios de ejemplo,
-> leer y descargar las respuestas, y crear otros formularios, pero todavía no publicarlos.
+> El proyecto está empezando y todavía no hay una versión publicada. Ya se puede crear un formulario, publicarlo, y leer y descargar sus
+> respuestas. Faltan los avisos por correo, el aspecto de cada universidad y las copias de seguridad.
 
 ## Para quien lo usa
 
 - [Entrar y encontrar tus formularios](guide/README.md).
 - [Crear y editar un formulario](guide/editor.md): páginas, preguntas y opciones.
+- [Probar y publicar](guide/publishing.md): la vista previa, las versiones, y dejar de recibir respuestas.
 - [Las respuestas](guide/submissions.md): buscarlas, leerlas y descargarlas.
 
 ## Para quien lo instala

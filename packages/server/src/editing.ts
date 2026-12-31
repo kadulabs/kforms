@@ -12,7 +12,7 @@ export interface Draft {
 export type SavedDraft = Omit<Draft, 'id' | 'form'>
 
 /** What PostgreSQL does not accept inside a text goes away. Nobody writes it, but it can come from a file. */
-const asJson = (form: Form) =>
+export const asJson = (form: Form) =>
   JSON.stringify(form, (_name, value: unknown) =>
     typeof value === 'string' ? value.toWellFormed().replaceAll('\0', '') : value,
   )
@@ -27,7 +27,12 @@ export async function createForm(database: Database, form: Form, ownerId: string
 }
 
 /** All in one sentence, so that it is done whole or not at all. It returns false if somebody already has the address. */
-async function addForm(database: Database, slug: string, form: Form, ownerId?: string): Promise<boolean> {
+export async function addForm(
+  database: Database,
+  slug: string,
+  form: Form,
+  ownerId?: string,
+): Promise<boolean> {
   const { rowCount } = await database.query(
     `with address as (
       insert into form_addresses (slug, form_id) values ($1, uuidv7()) on conflict do nothing returning *
@@ -92,41 +97,5 @@ export async function changeAddress(database: Database, formId: string, slug: st
       [formId],
     )
     return true
-  })
-}
-
-/** Create it if it is not there, and publish it. If it says the same as the one that is published, there is no other version. */
-export async function publishForm(
-  database: Database,
-  slug: string,
-  form: Form,
-  ownerId?: string,
-): Promise<number> {
-  await addForm(database, slug, form, ownerId)
-  const definition = asJson(form)
-  return inTransaction(database, async (connection) => {
-    const { rows } = await connection.query<{ id: string; version: number | null }>(
-      'select id, published_version as version from forms where slug = $1 for update',
-      [slug],
-    )
-    const { id, version } = rows[0]!
-    const same = await connection.query(
-      'select from form_versions where form_id = $1 and number = $2 and definition = $3',
-      [id, version, definition],
-    )
-    if (version !== null && same.rowCount) return version
-    const next = (version ?? 0) + 1
-    await connection.query('insert into form_versions (form_id, number, definition) values ($1, $2, $3)', [
-      id,
-      next,
-      definition,
-    ])
-    await connection.query(
-      `update forms
-      set published_version = $2, draft = $3, draft_revision = draft_revision + 1, draft_saved_at = now()
-      where id = $1`,
-      [id, next, definition],
-    )
-    return next
   })
 }

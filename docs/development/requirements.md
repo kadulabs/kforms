@@ -31,6 +31,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-DIS-24 | Comprobación antes de publicar. Dice qué está mal, lleva a cada problema y no deja publicar con errores | Imprescindible |
 | RF-DIS-25 | Vista previa como la verá quien responde, en ordenador y en móvil | Imprescindible |
 | RF-DIS-28 | Publicar crea una versión que no cambia nunca. El borrador se puede seguir cambiando sin afectarla, ni a las respuestas | Imprescindible |
+| RF-DIS-38 | Elegir si el formulario sale en la página de inicio de la universidad. Al principio, no | Imprescindible |
 
 ## Preguntas
 

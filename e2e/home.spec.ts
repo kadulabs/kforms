@@ -10,7 +10,8 @@ test('the home page is of the university', async ({ page }) => {
 
 test('the list leads to each form', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('listitem').getByRole('link')).toHaveText([
+  // There can be others, of the test that publishes one.
+  await expect(page.getByRole('listitem').getByRole('link')).toContainText([
     'Encuesta sobre el comedor',
     'Inscripción en la carrera popular',
     'Préstamo de material audiovisual',
@@ -24,7 +25,7 @@ test('the list leads to each form', async ({ page }) => {
 test('without forms, it says that there are none yet', async ({ page }) => {
   await page.route('/api/forms', (route) => route.fulfill({ json: { forms: [] } }))
   await page.goto('/')
-  await expect(page.getByText('Todavía no hay formularios publicados')).toBeVisible()
+  await expect(page.getByText('Aquí todavía no hay formularios')).toBeVisible()
   await expectAccessible(page)
 })
 

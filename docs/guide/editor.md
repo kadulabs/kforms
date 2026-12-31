@@ -4,14 +4,17 @@ Hace falta un ordenador: en un móvil no caben la página y sus propiedades a la
 
 ## Crear uno
 
-En **Mis formularios**, pulsa **Crear formulario**, escribe el título y pulsa **Crear**. Se abre el editor.
+En **Mis formularios**, pulsa **Crear formulario**, escribe el título, elige el punto de partida y pulsa **Crear**. Se abre el editor.
+
+| Punto de partida | Qué tiene |
+|---|---|
+| En blanco | Una página, sin preguntas |
+| Una copia de otro formulario tuyo | Sus páginas y sus preguntas. Las respuestas no se copian |
+| Un fichero | Lo que dice una [definición que alguien ha descargado](publishing.md#guardar-la-definición-en-un-fichero) |
 
 Si no te aparece el botón, tu cuenta no tiene permiso para crear formularios. Pídeselo a quien se ocupa de Kadu Forms en tu universidad.
 
-El formulario nace como **borrador**: sólo lo ves tú.
-
-> [!NOTE]
-> Todavía no se puede publicar un borrador desde el navegador. Será lo siguiente que añadamos.
+El formulario nace como **borrador**: sólo lo ves tú, hasta que [lo publicas](publishing.md).
 
 ## Cómo es el editor
 
@@ -82,7 +85,8 @@ No hay ningún botón para guardar. Arriba a la derecha pone **Guardado** cuando
 | **Tu sesión ha terminado** | Entra en otra pestaña, vuelve a esta y pulsa **Reintentar** |
 | **Lo has cambiado en otra ventana** | Lo tenías abierto dos veces. Elige con cuál sigues; lo de la otra se pierde |
 
-Lo que cambias se queda en tu borrador. Si el formulario ya recibe respuestas, quien lo abre sigue viendo el de antes.
+Lo que cambias se queda en tu borrador. Si el formulario ya recibe respuestas, quien lo abre sigue viendo el de antes hasta que
+[lo vuelves a publicar](publishing.md#cambiarlo-después).
 
 ## Con el teclado
 

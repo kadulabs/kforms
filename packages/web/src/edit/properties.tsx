@@ -14,9 +14,9 @@ import { messages } from '../messages.ts'
 import { Icon, type IconName } from '../pages/parts.tsx'
 import { useEditor } from './context.ts'
 import { CheckProperty, FinishedProperty, SelectProperty, TextProperty } from './fields.tsx'
+import { ids } from './ids.ts'
 import { nameOf, nameOfPage } from './names.ts'
 import { hasLimits, OwnProperties } from './question-properties.tsx'
-import { ids } from './use-editing.ts'
 
 const text = messages.edit.properties
 const types = messages.edit.types

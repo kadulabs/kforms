@@ -16,7 +16,7 @@ interface Common {
 }
 
 /** What is around a field. */
-function Property({
+export function Property({
   id,
   label,
   help,
@@ -50,7 +50,7 @@ function Property({
 }
 
 /** What a field says of itself to who does not see it. */
-const described = ({
+export const described = ({
   id,
   help,
   problem,
@@ -189,7 +189,7 @@ export const CheckProperty = ({ label, help, isChecked, onChange }: CheckProps) 
 )
 
 /** The text of something that is chosen, as in a question. */
-const OptionText = ({ name, description }: { name: string; description?: string | undefined }) => (
+export const OptionText = ({ name, description }: { name: string; description?: string | undefined }) => (
   <span className="option__text">
     <span className="option__name" data-name={name}>
       {name}

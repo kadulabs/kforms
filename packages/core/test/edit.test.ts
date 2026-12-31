@@ -63,7 +63,7 @@ describe('a form that is just created', () => {
   test('it is a form that can be read, and only questions are missing', () => {
     const created = newForm('Solicitud de aulas')
     expect(readForm(created)).toEqual({ form: created })
-    expect(reviewForm(created).map(({ code }) => code)).toEqual(['no-questions', 'empty-page'])
+    expect(reviewForm(created).map(({ code }) => code)).toEqual(['no-questions'])
   })
 
   test.each(Object.keys(questionTypes) as QuestionTypeName[])(

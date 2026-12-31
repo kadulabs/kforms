@@ -105,9 +105,11 @@ function Row({ form }: { form: ManagedForm }) {
             <Link className="forms__main" to={slug} aria-label={text.submissionsOf(title)}>
               {text.seeSubmissions}
             </Link>
-            <Link to={`/${slug}`} aria-label={text.openWhat(title)}>
-              {text.open}
-            </Link>
+            {state === 'open' && (
+              <Link to={`/${slug}`} aria-label={text.openWhat(title)}>
+                {text.open}
+              </Link>
+            )}
           </>
         )}
         {isOwn && (

@@ -71,6 +71,7 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'unknown-type': () =>
     `ese tipo de pregunta no existe. Los que hay son: ${Object.keys(questionTypes).join(', ')}.`,
   'repeated-id': (detail, other) => `«${detail}» ya está en ${other}.`,
+  'no-pages': () => 'hace falta al menos una página.',
   'no-text': () => 'falta el texto.',
   'no-questions': () => 'hace falta al menos una pregunta.',
   'empty-page': () => 'la página está vacía.',
