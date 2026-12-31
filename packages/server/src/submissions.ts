@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto'
 import { checkAnswers } from '@kforms/core'
+import { isAllowed, mayAnswer } from './allowlist.ts'
 import type { Database } from './database.ts'
 import { findForm } from './forms.ts'
 
@@ -24,6 +25,7 @@ type Refusal =
   | 'closed'
   | 'key_already_used'
   | 'not_signed_in'
+  | 'not_allowed'
   | 'already_answered'
   | 'conditions_changed'
 type Result = { receipt: Receipt; isNew: boolean } | { refused: Refusal }
@@ -62,6 +64,7 @@ export async function submit(
     `with form as (
       select id, needs_account and is_once as is_once from forms
       where id = $2 and closed_at is null and needs_account = $6 and is_anonymous = $7
+        and (not (needs_account and is_limited) or ${isAllowed('$2', '$8')})
     ), respondent as (
       insert into respondents (form_id, user_id) select id, $8 from form
       where is_once and not exists (select from submissions where key = $1 or number = $5)
@@ -92,6 +95,8 @@ export async function submit(
   if (isClosed) return { refused: 'closed' }
   if (personId && (await hasAnswered(database, found.formId, personId)))
     return { refused: 'already_answered' }
+  if (needsAccount && personId && !(await mayAnswer(database, found.formId, personId)))
+    return { refused: 'not_allowed' }
   // Then it was the number that somebody had, or its owner has just changed something.
   return submit(database, slug, sent, personId)
 }

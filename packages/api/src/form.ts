@@ -34,9 +34,12 @@ export type PublishedForm = Static<typeof PublishedForm>
 /** What is said of a form to who cannot answer it now. Its questions, no. */
 export const RefusedForm = Type.Object({
   slug: Type.String(),
-  reason: Type.Enum(['closed', 'not_signed_in', 'already_answered']),
+  reason: Type.Enum(['closed', 'not_signed_in', 'not_allowed', 'already_answered']),
   isAnonymous: Type.Optional(
     Type.Boolean({ description: 'For who has not signed in yet: whether its name will be kept' }),
+  ),
+  account: Type.Optional(
+    Type.String({ description: 'For who is not in its list: the address that it has signed in with' }),
   ),
   ...Type.Pick(Outline, ['language', 'title', 'description', 'audience', 'responsible', 'contact'])
     .properties,

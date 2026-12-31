@@ -8,19 +8,22 @@ export interface NewPerson {
   email: string
   /** Somebody has checked that the address is its own. */
   isEmailVerified: boolean
+  /** The ones that it is in, in the identity service. */
+  groups: string[]
 }
 
 /** Keep who somebody is, as it is today, and give it what was waiting for it. It returns its identifier here. */
 export async function keepPerson(
   database: Database,
-  { subject, name, email, isEmailVerified }: NewPerson,
+  { subject, name, email, isEmailVerified, groups }: NewPerson,
 ): Promise<string> {
   const { rows } = await database.query<{ id: string }>(
-    `insert into users (subject, name, email, is_email_verified) values ($1, $2, $3, $4)
+    `insert into users (subject, name, email, is_email_verified, groups) values ($1, $2, $3, $4, $5)
     on conflict (subject) do update
-    set name = excluded.name, email = excluded.email, is_email_verified = excluded.is_email_verified
+    set name = excluded.name, email = excluded.email, is_email_verified = excluded.is_email_verified,
+      groups = excluded.groups
     returning id`,
-    [subject, name, email, isEmailVerified],
+    [subject, name, email, isEmailVerified, groups],
   )
   const { id } = rows[0]!
   if (isEmailVerified) await acceptInvitations(database, id, email)

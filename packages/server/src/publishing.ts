@@ -73,7 +73,7 @@ export interface FormSettings extends Partial<AnswerSettings> {
 export async function changeSettings(
   database: Database,
   formId: string,
-  { state, isListed, needsAccount, isAnonymous, isOnce }: FormSettings,
+  { state, isListed, needsAccount, isLimited, isAnonymous, isOnce }: FormSettings,
 ): Promise<boolean> {
   const { rowCount } = await database.query(
     `update forms set
@@ -81,9 +81,10 @@ export async function changeSettings(
       is_listed = coalesce($3, is_listed),
       needs_account = coalesce($4, needs_account),
       is_anonymous = coalesce($5, is_anonymous),
-      is_once = coalesce($6, is_once)
+      is_once = coalesce($6, is_once),
+      is_limited = coalesce($7, is_limited)
     where id = $1 and ($2::text is null or published_version is not null)`,
-    [formId, state, isListed, needsAccount, isAnonymous, isOnce],
+    [formId, state, isListed, needsAccount, isAnonymous, isOnce, isLimited],
   )
   // Who had already answered cannot do it again. It is after, for the ones that were being sent.
   if (isOnce)

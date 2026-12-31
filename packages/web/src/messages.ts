@@ -97,6 +97,11 @@ export const messages = {
         detail:
           'Todavía no se ha enviado. Lo que has escrito sigue en este navegador: entra y vuelve a pulsar «Enviar».',
       },
+      'not-allowed': {
+        title: 'Ya no estás entre quienes pueden responder',
+        detail:
+          'Quien gestiona el formulario ha cambiado la lista mientras respondías. No se ha enviado, y lo que has escrito sigue en este navegador.',
+      },
       'already-answered': {
         title: 'Ya habías respondido',
         detail: 'Sólo se admite una respuesta por persona, y ya tenemos la tuya. Esta no se ha enviado.',
@@ -275,6 +280,12 @@ export const messages = {
       anonymous: 'Tu respuesta será anónima: tu nombre no se guarda con ella.',
       action: 'Entrar',
     },
+    notAllowed: {
+      title: 'No estás entre quienes pueden responder',
+      detail: (account: string, hasContact: boolean) =>
+        `Has entrado como ${account}.${hasContact ? ' Si crees que deberías poder, escribe al contacto del formulario.' : ''}`,
+      action: 'Entrar con otra cuenta',
+    },
     already: {
       title: 'Ya has respondido',
       detail: 'Sólo se admite una respuesta por persona, y ya tenemos la tuya.',
@@ -292,8 +303,8 @@ export const messages = {
     publish: 'Publicar',
     publishing: 'Publicando…',
     publishVersion: (version: number) => `Publicar la versión ${version}`,
-    firstTime: (address: string, needsAccount: boolean) =>
-      `${needsAccount ? 'Quien entre con su cuenta podrá responder, en la dirección' : 'Quien tenga la dirección podrá responder:'} ${address}. Después lo podrás seguir cambiando: hasta que no vuelvas a publicar, nadie lo verá.`,
+    firstTime: (address: string, who: 'anyone' | 'account' | 'list') =>
+      `${{ anyone: 'Quien tenga la dirección podrá responder:', account: 'Quien entre con su cuenta podrá responder, en la dirección', list: 'Quien esté en la lista podrá responder, en la dirección' }[who]} ${address}. Después lo podrás seguir cambiando: hasta que no vuelvas a publicar, nadie lo verá.`,
     replaces: (version: number, when: string) =>
       `Sustituye a la versión ${version}, publicada ${when}. La dirección es la misma.`,
     toCorrect: (total: number) =>
@@ -365,6 +376,9 @@ export const messages = {
       anyone: 'Responde cualquiera que tenga la dirección.',
       account: (isAnonymous: boolean, isOnce: boolean) =>
         `Responde quien entre con su cuenta${isOnce ? ', una vez' : ''}. ${isAnonymous ? 'Las respuestas son anónimas.' : 'Se guarda quién es.'}`,
+      list: (isAnonymous: boolean, isOnce: boolean) =>
+        `Responden sólo las personas y grupos de la lista${isOnce ? ', una vez' : ''}. ${isAnonymous ? 'Las respuestas son anónimas.' : 'Se guarda quién es.'}`,
+      emptyList: 'La lista está vacía: ahora no puede responder nadie.',
       listed: 'Sale en la página de inicio.',
       notListed: 'No sale en la página de inicio.',
       change: 'Cambiar los ajustes',
@@ -392,6 +406,7 @@ export const messages = {
       title: 'Quién puede responder',
       anyone: { name: 'Cualquiera que tenga la dirección', detail: 'Sin entrar con ninguna cuenta' },
       account: { name: 'Quien entre con su cuenta', detail: 'Se guarda quién responde, y se le dice' },
+      list: { name: 'Sólo las personas y grupos que digas', detail: 'También entran con su cuenta' },
       once: 'Una respuesta por persona',
       onceAnonymous: 'Si son anónimas, cuenta desde que lo marcas',
       anonymous: 'Respuestas anónimas',
@@ -410,6 +425,51 @@ export const messages = {
       title: 'Página de inicio',
       show: 'Que salga en la página de inicio',
       detail: 'Cualquiera que entre verá su título y su resumen, mientras reciba respuestas',
+      limited: 'Sólo lo verá ahí quien esté en la lista, después de entrar',
+    },
+    allowlist: {
+      title: 'En la lista',
+      count: (groups: number, people: number) =>
+        [
+          groups > 0 && (groups === 1 ? '1 grupo' : `${groups.toLocaleString('es-ES')} grupos`),
+          people > 0 && (people === 1 ? '1 persona' : `${people.toLocaleString('es-ES')} personas`),
+        ]
+          .filter(Boolean)
+          .join(' y '),
+      empty: 'Está vacía: ahora no puede responder nadie.',
+      search: 'Buscar en la lista',
+      found: (total: number) =>
+        total === 1 ? '1 en la lista' : `${total.toLocaleString('es-ES')} en la lista`,
+      nobody: 'No hay nadie con ese nombre ni ese correo.',
+      rest: (total: number) =>
+        total === 1 ? 'Ver la que falta' : `Ver las ${total.toLocaleString('es-ES')} que faltan`,
+      group: 'Grupo',
+      unknownGroup: 'Grupo. Aún no ha entrado nadie',
+      removed: (who: string) => `${who} ya no está en la lista.`,
+      failed: 'No se ha podido guardar el cambio. Comprueba tu conexión y vuelve a intentarlo.',
+      people: {
+        label: 'Añadir personas por su correo',
+        help: 'Puedes pegar muchos a la vez.',
+        wrong: (pieces: string[]) => {
+          const some = pieces.slice(0, 3).map((piece) => `«${piece.slice(0, 60)}»`)
+          const rest = pieces.length - some.length
+          return `No se ha añadido a nadie. ${pieces.length === 1 ? 'Esto no es un correo' : 'Esto no son correos'}: ${some.join(', ')}${rest > 0 ? ` y ${rest} más` : ''}.`
+        },
+        tooMany: (total: number, most: number) =>
+          `Hay ${total.toLocaleString('es-ES')} correos. Añade como mucho ${most.toLocaleString('es-ES')} cada vez.`,
+        added: (total: number) =>
+          total === 0
+            ? 'Ya estaban en la lista.'
+            : total === 1
+              ? 'Una persona más en la lista. No le llega ningún aviso: díselo tú.'
+              : `${total.toLocaleString('es-ES')} personas más en la lista. No les llega ningún aviso: díselo tú.`,
+      },
+      groups: {
+        label: 'Añadir un grupo',
+        help: 'Elige uno o escribe su nombre. Sólo salen los grupos de quienes ya han entrado.',
+        missing: 'Elige un grupo, o escribe su nombre.',
+        added: (total: number) => (total === 0 ? 'Ya estaba en la lista.' : 'Un grupo más en la lista.'),
+      },
     },
   },
   newForm: {

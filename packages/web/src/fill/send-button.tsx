@@ -3,7 +3,14 @@ import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 
 export type SendProblem =
-  'failed' | 'too-many' | 'closed' | 'refused' | 'signed-out' | 'already-answered' | 'conditions-changed'
+  | 'failed'
+  | 'too-many'
+  | 'closed'
+  | 'refused'
+  | 'signed-out'
+  | 'not-allowed'
+  | 'already-answered'
+  | 'conditions-changed'
 
 export interface Sending {
   isSending: boolean

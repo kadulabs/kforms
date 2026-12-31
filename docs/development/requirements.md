@@ -47,7 +47,8 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | Requisito | Qué | Prioridad |
 |---|---|---|
 | RF-CUM-02 | Responder sin tener cuenta, si el formulario lo permite: basta con la dirección | Imprescindible |
-| RF-CUM-03 | Elegir quién puede responder: cualquiera que tenga la dirección, o quien entre con su cuenta | Imprescindible |
+| RF-CUM-03 | Elegir quién puede responder: cualquiera que tenga la dirección, quien entre con su cuenta, o sólo las personas y grupos que se indiquen | Imprescindible |
+| RF-CUM-04 | A quien no puede responder un formulario no se le ofrece en la página de inicio | Imprescindible |
 | RF-CUM-05 | Una sola respuesta por persona, si el formulario lo pide | Imprescindible |
 | RF-CUM-06 | Respuestas anónimas también cuando se entra con la cuenta: no se guarda quién responde, se le dice antes de empezar, y se puede seguir limitando a una por persona | Imprescindible |
 | RF-CUM-07 | Dejar de aceptar respuestas en cualquier momento, y volver a aceptarlas | Imprescindible |

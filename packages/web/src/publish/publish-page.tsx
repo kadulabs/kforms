@@ -1,4 +1,4 @@
-import type { Draft } from '@kforms/api'
+import type { Draft, ManagedForm } from '@kforms/api'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router'
 import { publishDraft, statusOf } from '../api.ts'
@@ -33,7 +33,7 @@ export function PublishPage() {
 
 /** What there is to correct, what is going to change or what is already published: one of the three. */
 function Publication({ draft: { form, revision, published } }: { draft: Draft }) {
-  const { slug, state, submissions, needsAccount } = useManagedForm()
+  const { slug, state, submissions, needsAccount, isLimited } = useManagedForm()
   const { revalidate } = useRevalidator()
   const [problem, setProblem] = useState<string>()
   const [isPublishing, setIsPublishing] = useState(false)
@@ -118,7 +118,7 @@ function Publication({ draft: { form, revision, published } }: { draft: Draft })
       <p className="page__text">
         {published
           ? text.replaces(published.version, atTime(new Date(published.publishedAt)))
-          : text.firstTime(`${location.host}/${slug}`, needsAccount)}
+          : text.firstTime(`${location.host}/${slug}`, whoOf({ needsAccount, isLimited }))}
       </p>
       <Problem problem={problem} />
       {changes && <Changes changes={changes} submissions={submissions} />}
@@ -178,9 +178,15 @@ const Changes = ({ changes, submissions }: { changes: Change[]; submissions: num
   </section>
 )
 
+/** Who can answer, as it is chosen in its settings. */
+const whoOf = ({ needsAccount, isLimited }: Pick<ManagedForm, 'needsAccount' | 'isLimited'>) =>
+  !needsAccount ? 'anyone' : isLimited ? 'list' : 'account'
+
 /** What is decided in another page, and matters to who is going to publish it. */
 function Answering() {
-  const { slug, state, needsAccount, isAnonymous, isOnce, isListed, notified } = useManagedForm()
+  const { slug, state, needsAccount, isLimited, allowed, isAnonymous, isOnce, isListed, notified } =
+    useManagedForm()
+  const who = whoOf({ needsAccount, isLimited })
   const { answering } = text
   return (
     <section className="block block--short" aria-labelledby="answering">
@@ -190,7 +196,8 @@ function Answering() {
       <div className="publish__part">
         {state !== 'draft' && <FormState state={state} />}
         <ul className="publish__settings">
-          <li>{needsAccount ? answering.account(isAnonymous, isOnce) : answering.anyone}</li>
+          <li>{who === 'anyone' ? answering.anyone : answering[who](isAnonymous, isOnce)}</li>
+          {who === 'list' && allowed === 0 && <li>{answering.emptyList}</li>}
           <li>{isListed ? answering.listed : answering.notListed}</li>
         </ul>
         <Link className="button" to={`/manage/${slug}/settings`}>

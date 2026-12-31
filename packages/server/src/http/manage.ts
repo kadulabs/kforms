@@ -1,5 +1,6 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
 import {
+  Allowlist,
   ApiError,
   byDate,
   FormSettings,
@@ -9,6 +10,7 @@ import {
   type Member,
   MemberList,
   MemberSettings,
+  NewAllowed,
   NewMember,
   SubmissionQuery,
   SubmissionTable,
@@ -16,6 +18,7 @@ import {
 import { readEmail } from '@kforms/core'
 import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
+import { allow, groupsToAllow, listAllowed, stopAllowing } from '../allowlist.ts'
 import type { Database } from '../database.ts'
 import { formats, localTimeIn } from '../downloads/index.ts'
 import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
@@ -28,6 +31,7 @@ import { formOf, personOf } from './access.ts'
 const params = Type.Object({ slug: Type.String() })
 const refused = { 401: ApiError, 403: ApiError }
 const pageSize = 50
+const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 
 /** What somebody can do with its forms, and with the ones that others have shared with it. */
 export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; sendsEmail: boolean }> = (
@@ -237,6 +241,67 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     async (request) => {
       await stopSharing(database, formOf(request), request.params.id)
       return membersOf(formOf(request))
+    },
+  )
+
+  const allowlistOf = async (formId: string): Promise<Allowlist> => {
+    const [allowed, groups] = await Promise.all([
+      listAllowed(database, formId),
+      groupsToAllow(database, formId),
+    ])
+    return {
+      // First the groups, and then the people.
+      allowed: allowed
+        .toSorted(
+          (a, b) =>
+            Number(a.email !== null) - Number(b.email !== null) ||
+            alphabet.compare(a.name ?? a.email!, b.name ?? b.email!),
+        )
+        .map(({ id, name, email, hasEntered }) => ({
+          id,
+          ...(name !== null && { name }),
+          ...(email !== null && { email }),
+          hasEntered,
+        })),
+      groups: groups.toSorted(alphabet.compare),
+    }
+  }
+
+  app.get(
+    '/api/manage/forms/:slug/allowlist',
+    { config: { access: 'owner' }, schema: { params, response: { 200: Allowlist, ...refused } } },
+    (request) => allowlistOf(formOf(request)),
+  )
+
+  app.post(
+    '/api/manage/forms/:slug/allowlist',
+    {
+      config: { access: 'owner' },
+      schema: {
+        params,
+        body: NewAllowed,
+        response: { 200: Allowlist, 400: ApiError, 422: ApiError, ...refused },
+      },
+    },
+    async (request, reply) => {
+      const emails = (request.body.emails ?? []).map(readEmail)
+      const group = request.body.group?.trim()
+      if (emails.includes(undefined)) return reply.code(422).send({ error: 'not_an_email' })
+      if (group === '') return reply.code(422).send({ error: 'not_a_group' })
+      await allow(database, formOf(request), { emails: emails as string[], ...(group && { group }) })
+      return reply.send(await allowlistOf(formOf(request)))
+    },
+  )
+
+  app.delete(
+    '/api/manage/forms/:slug/allowlist/:id',
+    {
+      config: { access: 'owner' },
+      schema: { params: memberParams, response: { 200: Allowlist, 400: ApiError, ...refused } },
+    },
+    async (request) => {
+      await stopAllowing(database, formOf(request), request.params.id)
+      return allowlistOf(formOf(request))
     },
   )
   done()

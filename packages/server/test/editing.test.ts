@@ -72,6 +72,8 @@ describe('to create a form', () => {
         needsAccount: false,
         isAnonymous: false,
         isOnce: false,
+        isLimited: false,
+        allowed: 0,
         submissions: 0,
         isOwn: true,
         owner: 'Inés Robledo',
