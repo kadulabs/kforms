@@ -27,8 +27,11 @@ interface Term {
   closesAt: Date | null
   /** For who arrives when it is closed. */
   closedMessage: string | null
+  /** In minutes, since somebody begins. */
+  timeLimit: number | null
 }
-const term = `opens_at as "opensAt", closes_at as "closesAt", closed_message as "closedMessage"`
+const term = `opens_at as "opensAt", closes_at as "closesAt", closed_message as "closedMessage",
+  time_limit as "timeLimit"`
 
 interface Finish {
   /** For who has just answered. */

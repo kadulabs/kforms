@@ -1,8 +1,11 @@
-import type { ChangeableForm, Receipt, Respondent } from '@kforms/api'
+import type { ChangeableForm, Receipt, Respondent, TimedForm } from '@kforms/api'
 import { type Answers, checkAnswers, type Form } from '@kforms/core'
 import { type Refusal, sendChange, sendSubmission } from '../api.ts'
+import type { Attempt } from './attempt.ts'
+import { type Clock, startClock } from './clock.ts'
 import { clearDraft, type Draft, placeOf, readDraft, saveDraft } from './draft.ts'
 import { keepJustSent } from './just-sent.ts'
+import { forgetAttempt } from './kept-attempt.ts'
 import { toWritten, type Written } from './written.ts'
 
 /** A form that is only tried. */
@@ -12,6 +15,8 @@ export interface Trial {
   respondent?: Respondent
   /** What would be said after sending it. */
   finish: Finish
+  /** What would be read before beginning, with a time limit. */
+  timed?: TimedForm
 }
 type Finish = Omit<Receipt, 'number' | 'submittedAt'>
 
@@ -37,6 +42,8 @@ export interface Filling {
   read: () => Draft
   save: (written: Written, key?: string) => Draft
   clear: () => void
+  /** With a time limit. When it is over, what there is has to be sent. */
+  clock?: Clock
   /** What is wrong, if something is. It fails if there is no answer. */
   send: (finished: Finished) => Promise<Arrived | Refusal>
 }
@@ -48,7 +55,12 @@ const keptIn = (place: string) => ({
   clear: () => clearDraft(place),
 })
 
-function arrived(address: string, form: Form, answers: Finished['answers'], receipt: Receipt): Arrived {
+export function arrived(
+  address: string,
+  form: Form,
+  answers: Finished['answers'],
+  receipt: Receipt,
+): Arrived {
   keepJustSent({ number: receipt.number, form, answers: checkAnswers(form, answers).answers })
   return { to: `${address}/sent`, state: { receipt } }
 }
@@ -67,19 +79,49 @@ export function forReal(slug: string, form: Form, respondent?: Respondent): Fill
   }
 }
 
+/** With a time limit. What is written is in the server, and not here. */
+export const inAttempt = (slug: string, place: string, form: Form, attempt: Attempt): Filling => ({
+  address: `/${slug}`,
+  isTrial: false,
+  clock: attempt,
+  read: () => ({
+    written: attempt.written(),
+    isUntouched: Object.keys(attempt.written()).length === 0,
+  }),
+  save: (written) => {
+    attempt.write(written)
+    return { written }
+  },
+  clear: () => attempt.write({}),
+  send: async ({ answers }) => {
+    const result = await attempt.finish(answers)
+    if ('status' in result) return result
+    forgetAttempt(place)
+    return arrived(`/${slug}`, form, result.answers, result.receipt)
+  },
+})
+
 export const trialAddress = (slug: string) => `/manage/${slug}/preview/form`
 
 /** Nothing leaves the page, and nothing is there the next time. */
-export function asTrial(slug: string, { form, finish }: Pick<Trial, 'form' | 'finish'>): Filling {
+export function asTrial(slug: string, { form, finish, timed }: Trial): Filling {
   const address = trialAddress(slug)
+  const clock = timed && startClock(timed.available)
   return {
+    ...(clock && { clock }),
     address,
     isTrial: true,
     read: () => ({ written: {}, isUntouched: true }),
     save: (written, key) => ({ written, key }),
     clear: () => undefined,
     send: async ({ answers }) => {
-      const receipt = { number: 'K7QM-2VXD', submittedAt: new Date().toISOString(), ...finish }
+      const isTimeOver = clock && clock.read().endsAt <= Date.now()
+      const receipt = {
+        number: 'K7QM-2VXD',
+        submittedAt: new Date().toISOString(),
+        ...finish,
+        ...(isTimeOver && { isTimeOver }),
+      }
       return arrived(address, form, answers, receipt)
     },
   }

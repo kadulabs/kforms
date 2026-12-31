@@ -1,0 +1,226 @@
+import { type Answers, checkAnswers, type Form } from '@kforms/core'
+import { type Database, inTransaction } from './database.ts'
+import { findForm, state } from './forms.ts'
+import { verifiedEmail } from './people.ts'
+import { type Kept, newNumber, type Receipt, receiptOf } from './submissions.ts'
+
+// To answer a form with a time limit. What is written is kept here while the time runs, and when it is over it is sent, with
+// what there is. Nobody else sees it until then.
+
+/** What was written in the last moment can take a while to arrive. In seconds. */
+const grace = 30
+/** The clock of the browser is not exactly this one. In seconds. */
+const margin = 2
+
+/** The minutes that there were when it began, or less if the form is closed before that, on its date or by hand. */
+const endsAt = `least(started_at + minutes * interval '1 minute', closes_at, closed_at)`
+const secondsLeft = `extract(epoch from ${endsAt} - now())::float`
+
+/** What has been written, by the identifier of each question. It can be half done. */
+type Unchecked = Record<string, unknown>
+
+/**
+ * Begin, or go on with what somebody had begun with its name. It returns its identifier. Nothing if the form has just been
+ * closed, or if it takes one from each person, without its name, and this one has already begun: it is not known which one it is.
+ */
+export async function startAttempt(
+  database: Database,
+  formId: string,
+  personId: string | undefined,
+): Promise<string | undefined> {
+  const { rows } = await database.query<{ id: string }>(
+    `with form as (
+      select id, published_version, time_limit, needs_account and not is_anonymous as is_named,
+        needs_account and is_anonymous and is_once as is_only_one
+      from forms where id = $1 and time_limit is not null and ${state} = 'open'
+    ), respondent as (
+      -- When it is sent it would be late: it could have begun again in another browser.
+      insert into respondents (form_id, user_id) select id, $2 from form where is_only_one
+      on conflict do nothing returning form_id
+    )
+    insert into attempts (form_id, version, minutes, person_id)
+    select id, published_version, time_limit, case when is_named then $2::uuid end from form
+    where not is_only_one or exists (select from respondent)
+    on conflict (form_id, person_id) do nothing returning id`,
+    [formId, personId],
+  )
+  return rows[0]?.id ?? (personId && (await runningAttempt(database, formId, personId)))
+}
+
+/** The one that somebody has begun with its name, if it has not been sent yet. */
+export async function runningAttempt(
+  database: Database,
+  formId: string,
+  personId: string,
+): Promise<string | undefined> {
+  const { rows } = await database.query<{ id: string }>(
+    'select id from attempts where form_id = $1 and person_id = $2',
+    [formId, personId],
+  )
+  return rows[0]?.id
+}
+
+/** Whether there is one, that can have been sent, and whose it is. Without a name, it is of who has its identifier. */
+export async function findAttempt(
+  database: Database,
+  id: string,
+): Promise<{ personId: string | null } | undefined> {
+  const { rows } = await database.query<{ personId: string | null }>(
+    `select person_id as "personId" from attempts where id = $1
+    union all select person_id from submissions where key = $1`,
+    [id],
+  )
+  return rows[0]
+}
+
+export interface RunningAttempt {
+  id: string
+  slug: string
+  version: number
+  form: Form
+  minutes: number
+  /** Less than nothing, if it is about to be sent. */
+  secondsLeft: number
+  answers: Unchecked
+  needsAccount: boolean
+  isAnonymous: boolean
+  isOnce: boolean
+}
+
+export interface SentAttempt {
+  slug: string
+  form: Form
+  answers: Answers
+  receipt: Receipt
+}
+
+/** How it is now. */
+export async function readAttempt(
+  database: Database,
+  id: string,
+  sendsEmail: boolean,
+): Promise<RunningAttempt | SentAttempt | undefined> {
+  const { rows } = await database.query<RunningAttempt>(
+    `select attempts.id, slug, version, definition as form, minutes, ${secondsLeft} as "secondsLeft", answers,
+      needs_account as "needsAccount", is_anonymous or person_id is null as "isAnonymous", is_once as "isOnce"
+    from attempts join forms on forms.id = form_id
+      join form_versions on form_versions.form_id = forms.id and number = version
+    where attempts.id = $1`,
+    [id],
+  )
+  return rows[0] ?? sentAttempt(database, id, sendsEmail)
+}
+
+async function sentAttempt(
+  database: Database,
+  id: string,
+  sendsEmail: boolean,
+): Promise<SentAttempt | undefined> {
+  const { rows } = await database.query<
+    Kept & { slug: string; version: number; answers: Answers; personId: string | null; isTimeOver: boolean }
+  >(
+    `select slug, version, answers, submissions.number, submitted_at as "submittedAt", person_id as "personId",
+      is_time_over as "isTimeOver"
+    from submissions join forms on forms.id = form_id where key = $1`,
+    [id],
+  )
+  if (!rows[0]) return undefined
+  const { slug, version, answers, personId, ...kept } = rows[0]
+  const form = (await findForm(database, slug, version))!
+  const copyTo =
+    sendsEmail && form.sendsCopy && personId ? await verifiedEmail(database, personId) : undefined
+  return { slug, form: form.form, answers, receipt: receiptOf(form, kept, { personId, copyTo }) }
+}
+
+/** Keep what is being written. It returns the seconds that are left, or nothing if there is no time. */
+export async function saveAttempt(
+  database: Database,
+  id: string,
+  answers: Unchecked,
+): Promise<number | undefined> {
+  const { rows } = await database.query<{ secondsLeft: number }>(
+    `update attempts set answers = $2 from forms
+    where attempts.id = $1 and forms.id = form_id and ${secondsLeft} > -${grace}
+    returning ${secondsLeft} as "secondsLeft"`,
+    [id, JSON.stringify(answers)],
+  )
+  return rows[0]?.secondsLeft
+}
+
+interface Finish {
+  /** What there is in the page. Without it, or if it arrives too late, it is what was kept. */
+  answers?: Unchecked
+  sendsEmail: boolean
+}
+
+/**
+ * Send it. While there is time, all of it has to be right. When there is none, it is what can be kept of it. To ask for it
+ * again gives the same receipt.
+ */
+export async function finishAttempt(
+  database: Database,
+  id: string,
+  { answers, sendsEmail }: Finish,
+): Promise<SentAttempt | { refused: 'not_found' | 'invalid_answers' }> {
+  const isRight = await inTransaction(database, async (connection) => {
+    // If two arrive at the same time, the second one waits here, and finds nothing.
+    const { rows } = await connection.query<{ form: Form; saved: Unchecked; secondsLeft: number }>(
+      `select definition as form, answers as saved, ${secondsLeft} as "secondsLeft"
+      from attempts join forms on forms.id = form_id
+        join form_versions on form_versions.form_id = forms.id and number = version
+      where attempts.id = $1 for update of attempts`,
+      [id],
+    )
+    const [found] = rows
+    if (!found) return true
+    const isTimeOver = found.secondsLeft <= margin
+    const isLate = found.secondsLeft <= -grace
+    const checked = checkAnswers(found.form, answers && !isLate ? answers : found.saved)
+    if (checked.problems.length > 0 && !isTimeOver) return false
+
+    // Its number can be the one of another: then there is nothing in `created`, and it is tried with another number.
+    let isKept = false
+    while (!isKept) {
+      const { rowCount } = await connection.query(
+        `with attempt as (
+          select attempts.id, form_id, version, ${endsAt} as ends_at, is_once,
+            case when needs_account and not is_anonymous then person_id end as person_id,
+            sends_copy and is_email_verified and $4 as is_copied
+          from attempts join forms on forms.id = form_id left join users on users.id = person_id
+          where attempts.id = $1
+        ), created as (
+          insert into submissions (key, form_id, version, answers, number, person_id, is_time_over, submitted_at)
+          select id, form_id, version, $2, $3, person_id, $5, least(now(), ends_at) from attempt
+          on conflict (number) do nothing returning id, form_id, person_id
+        ), respondent as (
+          insert into respondents (form_id, user_id)
+          select form_id, person_id from attempt where is_once and person_id is not null
+          on conflict do nothing
+        ), counted as (
+          update notices set pending = pending + 1 from created where notices.form_id = created.form_id
+        ), copied as (
+          insert into copies (submission_id) select created.id from created, attempt where is_copied and created.person_id is not null
+        )
+        delete from attempts using created where attempts.id = $1`,
+        [id, JSON.stringify(checked.answers), newNumber(), sendsEmail, isTimeOver],
+      )
+      isKept = rowCount === 1
+    }
+    return true
+  })
+  if (!isRight) return { refused: 'invalid_answers' }
+  return (await sentAttempt(database, id, sendsEmail)) ?? { refused: 'not_found' }
+}
+
+/** Send the ones that nobody has sent when their time was over: the page was closed, or it had no connection. */
+export async function finishOverdue(
+  { database, sendsEmail }: { database: Database; sendsEmail: boolean },
+  onError: (error: unknown) => void,
+): Promise<void> {
+  const { rows } = await database.query<{ id: string }>(
+    `select attempts.id from attempts join forms on forms.id = form_id
+    where ${secondsLeft} <= -${grace} order by started_at limit 100`,
+  )
+  // One that cannot be sent does not stop the others.
+  for (const { id } of rows) await finishAttempt(database, id, { sendsEmail }).catch(onError)
+}

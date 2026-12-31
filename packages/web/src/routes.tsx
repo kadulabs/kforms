@@ -1,6 +1,7 @@
 import { type LoaderFunctionArgs, Outlet, replace, type RouteObject, ScrollRestoration } from 'react-router'
 import {
   getAllowlist,
+  getAttempt,
   getChangeable,
   getDraft,
   getForm,
@@ -18,7 +19,8 @@ import {
 } from './api.ts'
 import { moveDraft, placeOf } from './fill/draft.ts'
 import type { Trial } from './fill/filling.ts'
-import { ChangePage, FormPage, TrialPage } from './fill/form-page.tsx'
+import { ChangePage, FormPage, type Opened, TrialPage } from './fill/form-page.tsx'
+import { findAttempt, forgetAttempt, keepAttempt } from './fill/kept-attempt.ts'
 import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
 import type * as ManagePages from './manage/pages.ts'
 import type * as OwnPages from './own/pages.ts'
@@ -26,9 +28,9 @@ import { Home } from './pages/home.tsx'
 import { Loading, LoadError, NotFound, Problem } from './pages/problem.tsx'
 
 /** A form can be asked for with an address that it had before. Then the browser goes to the one that it has now. */
-async function openForm(slug: string, signal: AbortSignal) {
+async function openForm(slug: string, signal: AbortSignal): Promise<Opened> {
   const form = await getForm(slug, signal)
-  const personId = 'form' in form ? form.respondent?.id : undefined
+  const personId = 'reason' in form ? form.personId : form.respondent?.id
   if (form.slug !== slug) {
     moveDraft(slug, form.slug)
     if (personId) moveDraft(placeOf(slug, personId), placeOf(form.slug, personId))
@@ -36,7 +38,20 @@ async function openForm(slug: string, signal: AbortSignal) {
   }
   // It may have been begun before the form asked for the account.
   if (personId) moveDraft(slug, placeOf(slug, personId))
-  return form
+  return { form, place: placeOf(slug, personId) }
+}
+
+/** With a time limit, the attempt that this browser has begun, or the one that its person has begun in another one. */
+async function openToAnswer(slug: string, signal: AbortSignal): Promise<Opened> {
+  const opened = await openForm(slug, signal)
+  const { form, place } = opened
+  const kept = findAttempt(place)
+  const id = 'minutes' in form ? (form.attempt ?? kept) : kept
+  if (!id) return opened
+  const attempt = await getAttempt(id, signal)
+  if (attempt) keepAttempt(place, id)
+  else forgetAttempt(place)
+  return { ...opened, attempt }
 }
 
 /** What somebody is writing, as who answers will see it: also what is said of who it is. */
@@ -48,6 +63,7 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
   ])
   const {
     closesAt,
+    timeLimit: minutes,
     needsAccount,
     isAnonymous,
     isOnce,
@@ -59,13 +75,19 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
   } = managed
   const finish = {
     isNamed: needsAccount && !isAnonymous,
-    canChange: needsAccount && !isAnonymous && allowsChanges,
+    canChange: needsAccount && !isAnonymous && allowsChanges && !minutes,
     ...(finalMessage && { message: finalMessage }),
     offersAnother: offersAnother && !(needsAccount && isOnce),
     ...(sendsCopy && notified !== undefined && needsAccount && !isAnonymous && { copyTo: person.email }),
   }
-  const respondent = { id: '', ...person, isAnonymous, isOnce }
-  return { form, closesAt, finish, ...(needsAccount && { respondent }) }
+  const respondent = needsAccount && { id: '', ...person, isAnonymous, isOnce }
+  const said = { ...(closesAt && { closesAt }), ...(respondent && { respondent }) }
+  return {
+    form,
+    finish,
+    ...said,
+    ...(minutes && { timed: { ...form, slug, ...said, minutes, available: minutes } }),
+  }
 }
 async function openManagedForm(slug: string, request: Request) {
   const form = await getManagedForm(slug, request)
@@ -217,9 +239,10 @@ export const routes: RouteObject[] = [
           },
           {
             path: ':slug',
-            loader: ({ params, request }) => openForm(params.slug!, request.signal),
+            loader: ({ params, request }) => openToAnswer(params.slug!, request.signal),
             // To go from a step to another does not ask for the form again.
-            shouldRevalidate: ({ currentParams, nextParams }) => currentParams.slug !== nextParams.slug,
+            shouldRevalidate: ({ currentUrl, nextUrl }) =>
+              currentUrl.pathname !== nextUrl.pathname || currentUrl.search === nextUrl.search,
             Component: FormPage,
           },
           {

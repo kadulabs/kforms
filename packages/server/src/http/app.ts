@@ -7,6 +7,7 @@ import type { Database } from '../database.ts'
 import type { Identity } from '../identity.ts'
 import { createLimit } from '../limits.ts'
 import { checkAccess } from './access.ts'
+import { attemptRoutes } from './attempts.ts'
 import { editingRoutes } from './editing.ts'
 import { formRoutes, type SubmissionLimits } from './forms.ts'
 import { installationRoutes } from './installation.ts'
@@ -37,6 +38,9 @@ export interface AppOptions {
 const isApi = (path: string) => /^\/api(\/|\?|$)/.test(path)
 /** Nobody writes it in the browser: it is a part of a page. */
 const isFile = (path: string) => /^\/(assets|brand)\//.test(path)
+
+/** What is written of an address. Who has the identifier of an attempt can read what somebody is answering. */
+const pathOf = (url: string) => url.replace(/\?.*/s, '').replace(/^(\/api\/attempts)\/[^/]+/, '$1/-')
 
 const securityHeaders = {
   'content-security-policy': [
@@ -76,7 +80,7 @@ export function buildApp({
       ...(log && { stream: log }),
       // Without the network address, the headers and what goes after `?`: they are data of people.
       serializers: {
-        req: (request) => ({ method: request.method, path: request.url.split('?', 1)[0] }),
+        req: (request) => ({ method: request.method, path: pathOf(request.url) }),
         res: (reply) => ({ status: reply.statusCode }),
         // PostgreSQL adds a part of what it could not keep, that can be what somebody has answered.
         err: ({ name, code, message, stack }: FastifyError) => ({
@@ -125,6 +129,7 @@ export function buildApp({
   })
   app.register(installationRoutes, { database, institution, color })
   app.register(formRoutes, { database, limits, sendsEmail })
+  app.register(attemptRoutes, { database, limits, sendsEmail })
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
   app.register(ownRoutes, { database, limits, sendsEmail })
   app.register(manageRoutes, { database, sendsEmail })

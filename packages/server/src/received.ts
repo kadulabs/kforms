@@ -14,6 +14,8 @@ export interface Received {
   submittedAt: Date
   /** The last time. Nothing if it never was. */
   changedAt: Date | null
+  /** Something that has to be answered can be missing. */
+  isTimeOver: boolean
   /** Who has sent it. Nothing if it is not known. */
   person?: { name: string; email: string }
   version: number
@@ -44,7 +46,7 @@ export async function readTable(database: Database, formId: string): Promise<Tab
   const { rows } = await database.query<
     Omit<Received, 'texts' | 'person'> & { person: Received['person'] | null }
   >(
-    `select number, submitted_at as "submittedAt", changed_at as "changedAt", version, answers,
+    `select number, submitted_at as "submittedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers,
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
     from submissions left join users on users.id = person_id
     where form_id = $1 order by submitted_at desc, submissions.id desc`,

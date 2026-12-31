@@ -32,6 +32,9 @@ export type SubmissionColumn = Static<typeof SubmissionColumn>
 /** When it was changed for the last time. Nothing if it never was. */
 const changedAt = Type.Optional(Type.String({ format: 'date-time' }))
 
+/** It was sent because the time was over: something that has to be answered can be missing. */
+const isTimeOver = Type.Optional(Type.Boolean())
+
 /** Who has sent it. Nothing if the form did not ask for the account, or if it was anonymous. */
 const person = Type.Optional(Type.Object({ name: Type.String(), email: Type.String() }))
 
@@ -63,6 +66,7 @@ export const ManagedSubmission = Type.Object({
   number: Type.String(),
   submittedAt: Type.String({ format: 'date-time' }),
   changedAt,
+  isTimeOver,
   person,
   form: Form,
   answers: Type.Record(Type.String(), Type.Unknown()),

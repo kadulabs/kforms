@@ -35,7 +35,8 @@ export function SettingsPage() {
 }
 
 function Who() {
-  const { needsAccount, isLimited, isAnonymous, isOnce, allowsChanges, submissions } = useManagedForm()
+  const { needsAccount, isLimited, isAnonymous, isOnce, allowsChanges, timeLimit, submissions } =
+    useManagedForm()
   const { status, set } = useSettings()
   const { who } = text
   const kinds = [
@@ -78,7 +79,7 @@ function Who() {
             <CheckProperty
               label={who.changes}
               help={who.changesDetail}
-              whyNot={isAnonymous ? who.noChanges : undefined}
+              whyNot={isAnonymous ? who.noChanges : timeLimit ? who.noChangesInTime : undefined}
               isChecked={allowsChanges}
               onChange={(isChecked) => void set({ allowsChanges: isChecked })}
             />

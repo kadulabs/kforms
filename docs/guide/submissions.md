@@ -60,6 +60,11 @@ quitado: no se pierde nada de lo respondido.
 Sólo pasa si lo has permitido en [los ajustes](settings.md#cambiar-lo-enviado). En la tabla y en las descargas aparece la columna **Cambiada**, con la fecha de la
 última vez. Pulsa su título para ver primero las que han cambiado. Lo que lees es siempre lo último que se ha enviado; lo que ponía antes no se guarda.
 
+## Si a alguien se le acabó el tiempo
+
+Sólo pasa si el formulario tiene un [tiempo máximo](settings.md#un-tiempo-máximo-para-responder). Su respuesta llega con lo que había respondido, y al abrirla pone que se
+envió sola: puede que falten preguntas obligatorias. En la descarga `.json` lleva `isTimeOver`.
+
 ## Compartirlas
 
 Al principio, las respuestas sólo las ve quien creó el formulario. Si es tuyo, tienes al lado de **Respuestas** la página **Personas**, donde

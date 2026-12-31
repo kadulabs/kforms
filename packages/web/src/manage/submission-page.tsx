@@ -17,7 +17,8 @@ const text = messages.submission
 export function SubmissionPage() {
   const institution = useInstitution()
   const { slug, title } = useManagedForm()
-  const { number, submittedAt, changedAt, person, form, answers, place } = useLoaderData<ManagedSubmission>()
+  const { number, submittedAt, changedAt, isTimeOver, person, form, answers, place } =
+    useLoaderData<ManagedSubmission>()
   const view = readView(useSearchParams()[0])
   useEffect(() => rememberSeen(number), [number])
   const addressOf = (other: string | undefined) =>
@@ -58,6 +59,7 @@ export function SubmissionPage() {
           {person.email && ` · ${person.email}`}
         </p>
       )}
+      {isTimeOver && <p className="submission-who">{text.isTimeOver}</p>}
       <AnswerPages form={form} answers={answers as Answers} />
     </main>
   )

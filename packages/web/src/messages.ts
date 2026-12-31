@@ -57,6 +57,19 @@ export const messages = {
     closes: 'Se puede enviar hasta el',
     erase: 'Borrar lo que he escrito',
     confirmErase: '¿Borrar todo lo que has escrito en este formulario? No se puede recuperar.',
+    /** With a time limit. */
+    time: {
+      left: (isOne: boolean) => (isOne ? 'Te queda' : 'Te quedan'),
+      of: (time: string) => `de ${time}`,
+      warning: (time: string, minutes: number) => `${minutes === 1 ? 'Te queda' : 'Te quedan'} ${time}.`,
+      notSavedDetail: 'No hay conexión. Sigue: lo volvemos a intentar cada pocos segundos.',
+      over: {
+        title: 'Se ha acabado el tiempo',
+        sending: 'Estamos enviando lo que has respondido.',
+        failed: 'No hay conexión. Lo que ya estaba guardado se envía solo, aunque cierres la página.',
+        again: 'Volver a intentarlo',
+      },
+    },
     /** What is kept of who answers. */
     asWho: {
       start: 'Respondes como',
@@ -65,6 +78,22 @@ export const messages = {
       anonymous: 'Tu respuesta es anónima.',
       anonymousDetail: 'Hace falta tu cuenta para responder, pero no se guarda con lo que escribes.',
       anonymousOnce: 'Se apunta que has respondido, para que sea una por persona, pero no cuál es la tuya.',
+    },
+  },
+  /** Before beginning, with a time limit. */
+  start: {
+    title: (time: string) => `Tienes ${time} para responder`,
+    aMoment: 'menos de un minuto',
+    isLess: (time: string, closes: string) => `No llega a ${time} porque el formulario se cierra ${closes}.`,
+    detail:
+      'El tiempo corre desde que pulses «Empezar», aunque cierres la página. Al acabarse, se envía lo que hayas respondido.',
+    start: 'Empezar',
+    starting: 'Empezando…',
+    problems: {
+      failed:
+        'No se ha podido empezar, y el tiempo no corre todavía. Comprueba tu conexión y vuelve a pulsar «Empezar».',
+      'too-many': 'Hay demasiada gente empezando a la vez. Espera unos minutos y vuelve a pulsar «Empezar».',
+      changed: 'El formulario acaba de cambiar. Vuelve a leer lo que dice aquí antes de empezar.',
     },
   },
   review: {
@@ -128,6 +157,11 @@ export const messages = {
         detail:
           'Quien gestiona el formulario lo ha cambiado mientras respondías. No se ha enviado nada, y lo que has escrito sigue aquí. Recarga la página y decide si quieres enviarlo.',
       },
+      'now-timed': {
+        title: 'Ahora hay un tiempo máximo para responder',
+        detail:
+          'Quien gestiona el formulario lo ha puesto mientras respondías. No se ha enviado nada. Recarga la página y pulsa «Empezar»: seguirás con lo que has escrito.',
+      },
     },
     signIn: 'Entrar',
     reload: 'Recargar la página',
@@ -143,6 +177,11 @@ export const messages = {
       start: 'La tienes en',
       read: 'para leerla cuando quieras.',
       change: 'y ahí puedes cambiarla mientras el formulario reciba respuestas.',
+    },
+    /** It was not its person who sent it. */
+    timeOver: {
+      title: 'Se ha acabado el tiempo',
+      detail: 'Hemos enviado lo que habías respondido. No tienes que hacer nada más.',
     },
     another: 'Enviar otra respuesta',
     print: 'Imprimir',
@@ -298,6 +337,7 @@ export const messages = {
     by: 'Enviado por',
     back: 'Volver a las respuestas',
     backToSearch: (search: string) => `Volver a la búsqueda «${search}»`,
+    isTimeOver: 'Se envió sola al acabarse el tiempo: puede que falten respuestas obligatorias.',
     others: 'Otras respuestas',
     place: (position: number, found: number) =>
       `${position.toLocaleString('es-ES')} de ${found.toLocaleString('es-ES')}`,
@@ -362,6 +402,12 @@ export const messages = {
       detail: 'Sólo se admite una respuesta por persona, y ya tenemos la tuya.',
       detailWhen: (when: string, canChange: boolean) =>
         `Enviaste tu respuesta ${when}, y sólo se puede una vez.${canChange ? ' Pero la puedes cambiar.' : ''}`,
+      /** Without its name, and with a time limit. */
+      elsewhere: {
+        title: 'Ya has empezado a responder',
+        detail:
+          'Sólo se admite una respuesta por persona. Si todavía no la has enviado, sigue en el navegador donde la empezaste.',
+      },
       see: 'Ver mi respuesta',
       seeOrChange: 'Ver o cambiar mi respuesta',
     },
@@ -491,6 +537,7 @@ export const messages = {
       changes: 'Se puede cambiar lo enviado',
       changesDetail: 'Mientras el formulario reciba respuestas',
       noChanges: 'Con respuestas anónimas no se puede: no se sabe cuál es de cada persona',
+      noChangesInTime: 'Con un tiempo máximo no se puede: se podría seguir después',
     },
     when: {
       title: 'Cuándo',
@@ -510,6 +557,8 @@ export const messages = {
       closesAt: 'Se cierra',
       datesHelp: 'Fecha y hora. Lo que dejes vacío lo haces tú con el botón.',
       wrong: 'No se han guardado: se tiene que cerrar después de abrirse.',
+      timeLimit: 'Tiempo máximo para responder, en minutos',
+      timeLimitHelp: 'Vacío, sin límite. Al acabarse, se envía lo que se haya respondido.',
       message: 'Mensaje para cuando esté cerrado',
       messageHelp: 'Se lee debajo de «Ya no recibe respuestas».',
     },

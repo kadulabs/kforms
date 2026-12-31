@@ -6,7 +6,9 @@ import { readForms } from './form-files.ts'
 import { connectEmail, reasonOf } from './email.ts'
 import { buildApp } from './http/app.ts'
 import { connectIdentity } from './identity.ts'
+import { finishOverdue } from './attempts.ts'
 import { startSending } from './outbox.ts'
+import { repeat } from './repeat.ts'
 
 let config: Config
 try {
@@ -33,6 +35,13 @@ const app = buildApp({
 const done = await migrate(database)
 if (done.length > 0) app.log.info({ migrations: done }, 'The database has been updated')
 if (config.isTrial) await addExamples(database, readForms(fromHere('../../../examples')))
+
+const sendsEmail = Boolean(config.email)
+const onError = (error: unknown) => app.log.error(error)
+app.addHook(
+  'onClose',
+  repeat(() => finishOverdue({ database, sendsEmail }, onError), onError),
+)
 
 if (config.email) {
   const { institution, publicUrl, timeZone } = config

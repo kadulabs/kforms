@@ -16,9 +16,17 @@ export function toWritten(form: Form, answers: Answers): Written {
   const written = questionsOf(form.pages)
     .map((question) => [question.id, checkAnswer(question, answers[question.id]).answer] as const)
     .filter(([, answer]) => answer !== undefined)
-    .map(([id, answer]) => [id, typeof answer === 'number' ? `${answer}`.replace('.', ',') : answer])
-  return Object.fromEntries(written)
+  return fromValues(Object.fromEntries(written))
 }
+
+/** The same, without looking at what they are: what was half done still is. */
+export const fromValues = (values: Record<string, unknown>): Written =>
+  Object.fromEntries(
+    Object.entries(values).map(([id, value]) => [
+      id,
+      typeof value === 'number' ? `${value}`.replace('.', ',') : value,
+    ]),
+  )
 
 /** With a comma or a dot, but not with both: it would not be known which one is of the decimals. */
 function toNumber(value: unknown): unknown {

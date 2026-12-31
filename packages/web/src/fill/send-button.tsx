@@ -12,6 +12,7 @@ export type SendProblem =
   | 'not-allowed'
   | 'already-answered'
   | 'conditions-changed'
+  | 'now-timed'
 
 export interface Sending {
   isSending: boolean
@@ -36,7 +37,7 @@ export function SendProblemText({ problem }: Sending) {
               {text.signIn}
             </a>
           )}
-          {problem === 'conditions-changed' && (
+          {(problem === 'conditions-changed' || problem === 'now-timed') && (
             <button type="button" className="button" onClick={() => location.reload()}>
               {text.reload}
             </button>

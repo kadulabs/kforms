@@ -63,12 +63,6 @@ const drawings = {
     </>
   ),
   draft: <circle cx="10" cy="10" r="6.5" strokeDasharray="3 2.84" />,
-  clock: (
-    <>
-      <circle cx="10" cy="10" r="6.5" />
-      <path d="M10 6.5V10l2.5 1.5" />
-    </>
-  ),
   'form-open': (
     <>
       <circle className="icon__fill" cx="10" cy="10" r="7.5" />
@@ -102,6 +96,12 @@ const drawings = {
     <>
       <circle cx="10" cy="10" r="7" />
       <path d="M10 6.5v4M10 13.4v.1" />
+    </>
+  ),
+  clock: (
+    <>
+      <circle cx="10" cy="10" r="6.5" />
+      <path d="M10 6.5V10l2.5 1.5" />
     </>
   ),
   left: 'M15.5 10h-11M9 5.5 4.5 10 9 14.5',

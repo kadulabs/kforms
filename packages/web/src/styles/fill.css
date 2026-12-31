@@ -675,3 +675,53 @@
   padding-block: 0.1875rem;
   margin-block: -0.1875rem;
 }
+
+/* The time that is left, always in sight. */
+.time-left {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  font-size: var(--size-small);
+  font-variant-numeric: tabular-nums;
+}
+.time-left strong {
+  font-weight: var(--weight-semibold);
+}
+.time-left .icon {
+  color: var(--accent-text);
+}
+/* The last five minutes. */
+.time-left--short,
+.time-left--short .icon {
+  color: var(--danger);
+}
+
+@media (min-width: 60em) {
+  /* The column is as high as the window, and this is its first line. */
+  .progress > .time-left {
+    padding-block: 0.5rem;
+    border-block-start: 1px solid var(--line-soft);
+  }
+}
+@media (max-width: 59.99em) {
+  .time-left {
+    flex: none;
+    order: 1;
+  }
+  /* There is no room for the drawing of the steps: it is already said in which one one is. */
+  .progress:has(.time-left) .steps__list {
+    display: none;
+  }
+  .progress:has(.time-left) .saved {
+    order: 2;
+    margin-inline-start: 0;
+  }
+  /* As `visually-hidden`. */
+  .time-left__detail {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

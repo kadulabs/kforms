@@ -1,21 +1,43 @@
-import type { ChangeableForm, PublishedForm, RefusedForm, Respondent } from '@kforms/api'
+import type {
+  ChangeableForm,
+  PublishedForm,
+  RefusedForm,
+  Respondent,
+  RunningAttempt,
+  SentAttempt,
+  TimedForm,
+} from '@kforms/api'
 import { type Form, type Page, questionsOf } from '@kforms/core'
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useLoaderData, useNavigate, useParams, useSearchParams } from 'react-router'
+import {
+  Link,
+  Navigate,
+  useLoaderData,
+  useNavigate,
+  useParams,
+  useRevalidator,
+  useSearchParams,
+} from 'react-router'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
-import type { Refusal } from '../api.ts'
+import { type Refusal, saveAttempt, startAttempt } from '../api.ts'
 import { atTime } from '../when.ts'
 import { AsWho } from './as-who.tsx'
+import { goOn } from './attempt.ts'
 import { ChangeNote, LeaveAsItWas } from './change-note.tsx'
-import { asTrial, type Filling, forReal, toChange, type Trial } from './filling.ts'
+import { clearDraft, readDraft } from './draft.ts'
+import { arrived, asTrial, type Filling, forReal, inAttempt, toChange, type Trial } from './filling.ts'
 import { FormCard } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
+import { forgetAttempt, keepAttempt } from './kept-attempt.ts'
 import { PageStep } from './page-step.tsx'
 import { RefusedPage } from './refused-page.tsx'
 import { ReviewStep } from './review-step.tsx'
 import type { Sending, SendProblem } from './send-button.tsx'
+import { StartPage, type StartProblem } from './start-page.tsx'
 import { furthestStep, hasReview, lastStep, stepOf } from './steps.ts'
+import { SavedThere, TimeLeft, useClock } from './time-left.tsx'
+import { TimeOver } from './time-over.tsx'
 import { toValues, type Written } from './written.ts'
 
 const text = messages.fill
@@ -23,10 +45,25 @@ const text = messages.fill
 /** With only one page, its title is usually blank. */
 export const titleOf = (page: Page) => page.title.trim() || text.questions
 
+/** What there is in the address of a form, for who opens it. */
+export interface Opened {
+  form: PublishedForm | TimedForm | RefusedForm
+  /** Where this browser keeps what its person writes there. */
+  place: string
+  /** With a time limit, the one that it has begun. */
+  attempt?: RunningAttempt | SentAttempt | undefined
+}
+
 /** A form, from the first page to the review. */
 export function FormPage() {
-  const found = useLoaderData<PublishedForm | RefusedForm>()
+  const { form: found, place, attempt } = useLoaderData<Opened>()
+  /** Who has just pressed the button of the page before goes on from its first line. */
+  const [hasBegun, setHasBegun] = useState(false)
+  if (attempt && 'receipt' in attempt) return <SentMeanwhile sent={attempt} place={place} />
+  if (attempt) return <AttemptPage key={attempt.id} attempt={attempt} place={place} takesFocus={hasBegun} />
   if ('reason' in found) return <RefusedPage form={found} />
+  if ('minutes' in found)
+    return <BeforeAttempt form={found} place={place} onBegin={() => setHasBegun(true)} />
   const { slug, version, form, respondent, closesAt } = found
   const filling = forReal(slug, form, respondent)
   return (
@@ -41,6 +78,71 @@ export function FormPage() {
   )
 }
 
+function BeforeAttempt({ form, place, onBegin }: { form: TimedForm; place: string; onBegin: () => void }) {
+  const { revalidate } = useRevalidator()
+  const start = async (): Promise<StartProblem | undefined> => {
+    const result = await startAttempt(form.slug, form.respondent?.isAnonymous).catch(() => undefined)
+    if (!result) return 'failed'
+    if ('status' in result) {
+      if (result.status === 429) return 'too-many'
+      if (result.status >= 500) return 'failed'
+      // The page has changed since it was opened. If it still can be begun, what it says has to be read again.
+      await revalidate()
+      return 'changed'
+    }
+    keepAttempt(place, result.id)
+    // It was being answered before there was a time limit.
+    const { written, isUntouched } = readDraft(place)
+    if (!isUntouched) {
+      await saveAttempt(result.id, toValues(result.form, written)).catch(() => undefined)
+      clearDraft(place)
+    }
+    onBegin()
+    await revalidate()
+    return undefined
+  }
+  return <StartPage form={form} onStart={start} />
+}
+
+interface AttemptPageProps {
+  attempt: RunningAttempt
+  place: string
+  takesFocus: boolean
+}
+
+/** The same form, while its time runs. */
+function AttemptPage({ attempt, place, takesFocus }: AttemptPageProps) {
+  const { slug, form, version, respondent } = attempt
+  const [filling] = useState(() => inAttempt(slug, place, form, goOn(attempt)))
+  return (
+    <Fill
+      form={form}
+      version={version}
+      closesAt={undefined}
+      respondent={respondent}
+      filling={filling}
+      takesFocus={takesFocus}
+    />
+  )
+}
+
+/** The time was over while its person was not here. It is told once. */
+function SentMeanwhile({
+  sent: { slug, form, answers, receipt },
+  place,
+}: {
+  sent: SentAttempt
+  place: string
+}) {
+  const navigate = useNavigate()
+  useEffect(() => {
+    forgetAttempt(place)
+    const { to, state } = arrived(`/${slug}`, form, answers, receipt)
+    void navigate(to, { replace: true, state })
+  }, [slug, form, answers, receipt, place, navigate])
+  return null
+}
+
 /** The same, to change what was sent. */
 export function ChangePage() {
   const found = useLoaderData<ChangeableForm>()
@@ -51,9 +153,30 @@ export function ChangePage() {
 /** The same, with what its owner is writing. It goes inside another page. */
 export function TrialPage() {
   const trial = useLoaderData<Trial>()
-  const { form, respondent, closesAt } = trial
-  const filling = asTrial(useParams().slug!, trial)
-  return <Fill form={form} version={1} closesAt={closesAt} respondent={respondent} filling={filling} />
+  const { form, respondent, closesAt, timed } = trial
+  const slug = useParams().slug!
+  const [filling, setFilling] = useState(() => (timed ? undefined : asTrial(slug, trial)))
+  if (!filling)
+    return (
+      <StartPage
+        form={timed!}
+        isTrial
+        onStart={async () => {
+          setFilling(asTrial(slug, trial))
+          return undefined
+        }}
+      />
+    )
+  return (
+    <Fill
+      form={form}
+      version={1}
+      closesAt={timed ? undefined : closesAt}
+      respondent={respondent}
+      filling={filling}
+      takesFocus={Boolean(timed)}
+    />
+  )
 }
 
 interface FillProps {
@@ -63,18 +186,22 @@ interface FillProps {
   /** Who answers, if the form asks for the account. */
   respondent?: Respondent | undefined
   filling: Filling
+  /** When it takes the place of another page. */
+  takesFocus?: boolean
 }
 
-function Fill({ form, version, closesAt, respondent, filling }: FillProps) {
+function Fill({ form, version, closesAt, respondent, filling, takesFocus = false }: FillProps) {
   const navigate = useNavigate()
   const [draft, setDraft] = useState(filling.read)
   // It changes when all is erased, to start with new fields.
   const [round, setRound] = useState(0)
   const [params] = useSearchParams()
   const [sending, setSending] = useState<Sending>({ isSending: false })
+  const [isTimeOver, setIsTimeOver] = useState(false)
 
   const { written, savedAt, isUntouched } = draft
-  const { change } = filling
+  const { change, clock } = filling
+  const time = useClock(clock)
   const furthest = furthestStep(form, written)
   const asked = params.get('step')
   const step = stepOf(asked, furthest)
@@ -82,7 +209,7 @@ function Fill({ form, version, closesAt, respondent, filling }: FillProps) {
   const page = form.pages[step - 1]
   const title = page ? titleOf(page) : messages.review.title
   const hasTitle = page?.title.trim() !== ''
-  const heading = useFocusOnChange(step)
+  const heading = useFocusOnChange(step, takesFocus)
 
   // What is being sent does not change in the meantime.
   const write = (next: Written) => {
@@ -103,6 +230,11 @@ function Fill({ form, version, closesAt, respondent, filling }: FillProps) {
     } catch {
       setSending({ isSending: false, problem: 'failed' })
     }
+  }
+  // What was being sent when it ended can still arrive.
+  const end = () => {
+    setIsTimeOver(true)
+    void send()
   }
   const erase = () => {
     if (!confirm(text.confirmErase)) return
@@ -127,56 +259,66 @@ function Fill({ form, version, closesAt, respondent, filling }: FillProps) {
             <FormCard form={form} closesAt={closesAt} />
           </div>
           <div className="progress">
+            {clock && time && !isTimeOver && (
+              <TimeLeft minutes={clock.minutes} endsAt={time.endsAt} onOver={end} />
+            )}
             {hasReview(form) ? (
               <Steps form={form} step={step} furthest={furthest} />
             ) : (
               <p className="facts">{text.total(questionsOf(form.pages).length)}</p>
             )}
-            {!isUntouched && !filling.isTrial && <Saved at={savedAt} />}
+            {!isTimeOver && <SavedThere saving={time?.saving} />}
+            {!clock && !isUntouched && !filling.isTrial && <Saved at={savedAt} />}
           </div>
         </>
       }
     >
-      {respondent && step === 1 && (
-        <AsWho respondent={respondent} address={filling.isTrial ? undefined : filling.address} />
-      )}
-      {change && (step === 1 || isReview) && <ChangeNote {...change} />}
-      <div className="page__head">
-        <h2 ref={heading} tabIndex={-1} className={hasTitle ? undefined : 'visually-hidden'}>
-          {title}
-        </h2>
-        <p className="page__note">
-          {isReview ? (
-            messages.review[change ? 'changeNote' : 'note']
-          ) : (
-            <>
-              {text.requiredNoteStart} <span className="question__required">*</span> {text.requiredNote}
-            </>
+      {isTimeOver ? (
+        <TimeOver {...sending} onSend={send} />
+      ) : (
+        <>
+          {respondent && step === 1 && (
+            <AsWho respondent={respondent} address={filling.isTrial || clock ? undefined : filling.address} />
           )}
-        </p>
-      </div>
-      {page ? (
-        <PageStep
-          key={`${round}-${step}`}
-          form={form}
-          page={page}
-          step={step}
-          written={written}
-          onWrite={write}
-          sending={sending}
-          onSend={send}
-        />
-      ) : (
-        <ReviewStep form={form} written={written} sending={sending} onSend={send} />
-      )}
-      {change ? (
-        <LeaveAsItWas number={change.number} isUntouched={isUntouched} onLeave={filling.clear} />
-      ) : (
-        !isUntouched && (
-          <button type="button" className="link-button erase" onClick={erase}>
-            {text.erase}
-          </button>
-        )
+          {change && (step === 1 || isReview) && <ChangeNote {...change} />}
+          <div className="page__head">
+            <h2 ref={heading} tabIndex={-1} className={hasTitle ? undefined : 'visually-hidden'}>
+              {title}
+            </h2>
+            <p className="page__note">
+              {isReview ? (
+                messages.review[change ? 'changeNote' : 'note']
+              ) : (
+                <>
+                  {text.requiredNoteStart} <span className="question__required">*</span> {text.requiredNote}
+                </>
+              )}
+            </p>
+          </div>
+          {page ? (
+            <PageStep
+              key={`${round}-${step}`}
+              form={form}
+              page={page}
+              step={step}
+              written={written}
+              onWrite={write}
+              sending={sending}
+              onSend={send}
+            />
+          ) : (
+            <ReviewStep form={form} written={written} sending={sending} onSend={send} />
+          )}
+          {change ? (
+            <LeaveAsItWas number={change.number} isUntouched={isUntouched} onLeave={filling.clear} />
+          ) : (
+            !isUntouched && (
+              <button type="button" className="link-button erase" onClick={erase}>
+                {text.erase}
+              </button>
+            )
+          )}
+        </>
       )}
     </FormFrame>
   )
@@ -233,9 +375,9 @@ function Saved({ at }: { at: Date | undefined }) {
 }
 
 /** Without it, who does not see the page would not know that it has changed. The first time, it is the browser that says it. */
-function useFocusOnChange(step: number) {
+function useFocusOnChange(step: number, takesFocus: boolean) {
   const heading = useRef<HTMLHeadingElement>(null)
-  const last = useRef(step)
+  const last = useRef(takesFocus ? undefined : step)
   useEffect(() => {
     if (last.current !== step) heading.current?.focus({ preventScroll: true })
     last.current = step
@@ -252,5 +394,6 @@ function problemOf({ status, error }: Refusal, isChange: boolean): SendProblem {
   if (error === 'not_allowed') return 'not-allowed'
   if (error === 'already_answered') return 'already-answered'
   if (error === 'conditions_changed') return 'conditions-changed'
+  if (error === 'not_started') return 'now-timed'
   return status < 500 ? 'refused' : 'failed'
 }

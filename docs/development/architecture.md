@@ -104,13 +104,14 @@ Kadu Forms usan ese mismo registro.
 |---|---|
 | `users` | Identificador de Keycloak, nombre, correo y grupos, como estaban la última vez que entró. Sin contraseñas |
 | `sessions` | Quién ha entrado, hasta cuándo, y si puede crear formularios. De lo que guarda el navegador, sólo su resumen |
-| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo, si admite una respuesta por persona, si se puede cambiar lo enviado, y qué pasa al terminar |
+| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, cuándo se abre y se cierra, lo que lee quien llega tarde, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo, si admite una respuesta por persona, si se puede cambiar lo enviado, cuántos minutos hay para responder, y qué pasa al terminar |
 | `form_addresses` | La dirección de cada formulario, y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
 | `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
 | `form_invitations` | Correos con los que se ha compartido un formulario, y con los que nadie ha entrado todavía |
 | `form_allowlist` | La lista de cada formulario limitado: correos y nombres de grupos |
 | `submissions` | Versión del formulario, número público, respuestas, inicio, envío y último cambio, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo |
+| `attempts` | Lo que se está respondiendo en un formulario con tiempo máximo: desde cuándo, los minutos que había al empezar y lo escrito. Al enviarse, su fila se borra |
 | `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
 | `logo` | El logotipo de la universidad, su forma y si es para fondo oscuro. Una fila, o ninguna |
 | `copies` | Las copias que faltan por enviar a quien ha respondido. Al enviar una, su fila se borra |
@@ -209,6 +210,18 @@ busque sólo por el número: el de otra persona y uno que no existe dan el mismo
 **Cambiar un envío (RF-CUM-21).** El navegador recibe la versión publicada ahora y lo que se había respondido, y al terminar lo envía todo. El servidor lo comprueba
 igual que una respuesta nueva, lo escribe encima ([D26](decisions.md)) y anota la fecha en `changed_at`. Las condiciones se miran dentro de la consulta que lo guarda.
 Si llega lo mismo que ya había, no cambia nada: por eso se puede repetir después de un fallo de conexión.
+
+**Tiempo máximo (RF-CUM-09).** Es el único caso en que lo que está a medias sale del navegador ([D27](decisions.md)):
+
+1. El servidor no da las preguntas hasta que alguien empieza. Entonces crea una fila en `attempts`, con un identificador que no se adivina.
+2. El navegador envía lo escrito cada dos segundos, si ha cambiado, y al salir de la página. El servidor contesta con los segundos que quedan.
+3. El final no está escrito en ningún sitio: se calcula en cada consulta, con los minutos que había al empezar, y es antes si el formulario se cierra.
+4. Al llegar a cero, el navegador envía lo que hay. Se guarda lo que vale, aunque falten preguntas obligatorias. Si nadie lo envía, lo hace el propio servidor
+   medio minuto después, con lo último que tenía; también al arrancar, si estaba parado.
+
+El identificador pasa a ser la clave para no duplicar, así que pedirlo dos veces da el mismo número. Quien ha empezado con su nombre puede seguir en otro
+navegador. Si es anónimo, en la fila no pone de quién es, y sólo puede seguir el navegador que tiene el identificador; por eso no se escribe en los registros.
+Si además es de una respuesta por persona, se apunta en `respondents` al empezar: al enviar sería tarde.
 
 **Abusos (RF-CUM-26).** Hay un límite de envíos desde cada red y otro a cada formulario, que se cuentan en memoria. Son altos, porque un
 campus entero puede salir a Internet con una sola dirección. Sin servicios de terceros, y sin guardar desde dónde se envía. Por qué no hay un

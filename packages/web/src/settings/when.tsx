@@ -1,6 +1,6 @@
-import type { FormSettings, ManagedForm } from '@kforms/api'
+import { type FormSettings, longestTime, type ManagedForm } from '@kforms/api'
 import { type RefObject, useEffect, useRef, useState } from 'react'
-import { Property } from '../edit/fields.tsx'
+import { NumberProperty, Property } from '../edit/fields.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { FormState } from '../manage/form-state.tsx'
 import { messages } from '../messages.ts'
@@ -34,6 +34,7 @@ export function When() {
         )}
       </div>
       <Dates onChange={set} />
+      <TimeLimit onChange={set} />
       <MessageProperty
         id="closed-message"
         label={text.message}
@@ -42,6 +43,24 @@ export function When() {
         onChange={(closedMessage) => set({ closedMessage })}
       />
     </Group>
+  )
+}
+
+function TimeLimit({ onChange }: { onChange: (settings: FormSettings) => unknown }) {
+  const { timeLimit } = useManagedForm()
+  const { write, keep } = useWhenWritten(onChange)
+  return (
+    <div onBlur={keep}>
+      <NumberProperty
+        id="time-limit"
+        label={text.timeLimit}
+        help={text.timeLimitHelp}
+        value={timeLimit}
+        min={1}
+        max={longestTime}
+        onChange={(minutes) => write({ timeLimit: minutes ?? null })}
+      />
+    </div>
   )
 }
 

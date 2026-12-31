@@ -162,7 +162,7 @@ async function ofSettings(page: Page) {
   await page.goto(settings)
   await set('radio', 'Quien entre con su cuenta')
   await set('checkbox', /^Una respuesta por persona/)
-  await take(page, 'settings', 668)
+  await take(page, 'settings', 708)
   await page.goto('/material-audiovisual')
   await page.getByText('Respondes como').waitFor()
   await take(page, 'fill-account', 412)
@@ -180,6 +180,7 @@ async function ofSettings(page: Page) {
   await page.getByText('1 grupo y 2 personas').waitFor()
   await takeGroup(page, 'Quién puede responder', 'allowlist')
   await ofDates(page)
+  await ofTimeLimit(page)
   await set('radio', 'Cualquiera que tenga la dirección')
 }
 
@@ -203,6 +204,20 @@ async function ofDates(page: Page) {
   await page.mouse.click(0, 0)
   await group.getByText('Hasta que lo cierres.').waitFor()
   await saved()
+}
+
+async function ofTimeLimit(page: Page) {
+  const setLimit = async (minutes: string) => {
+    await page.goto('/manage/material-audiovisual/settings')
+    await page.getByLabel('Tiempo máximo para responder, en minutos').fill(minutes)
+    const group = page.getByRole('region', { name: 'Cuándo' })
+    await group.getByText('Guardado', { exact: true }).waitFor()
+  }
+  await setLimit('30')
+  await page.goto('/material-audiovisual')
+  await page.getByText('Tienes 30 minutos para responder').waitFor()
+  await take(page, 'time-limit', 250)
+  await setLimit('')
 }
 
 /** After sending a form that has only one page. */

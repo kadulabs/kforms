@@ -11,6 +11,7 @@ export const ManagedForm = Type.Object({
   }),
   ...Term.properties,
   closedMessage: Type.Optional(Type.String({ description: 'For who arrives when it is closed' })),
+  timeLimit: Type.Optional(Type.Integer({ description: 'The minutes that there are to answer it' })),
   isListed: Type.Boolean({ description: 'Whether it is in the home page, while it is open' }),
   needsAccount: Type.Boolean({ description: 'Only who has signed in can answer it' }),
   isLimited: Type.Boolean({ description: 'Only who is in its list. Only if it asks for the account' }),
@@ -20,7 +21,7 @@ export const ManagedForm = Type.Object({
   isOnce: Type.Boolean({ description: 'One submission from each person. Only if it asks for the account' }),
   allowsChanges: Type.Boolean({
     description:
-      'Who has answered can change it, while it is open. Only if it asks for the account and is not anonymous',
+      'Who has answered can change it, while it is open. Only if it asks for the account, is not anonymous and has no time limit',
   }),
   finalMessage: Type.Optional(Type.String({ description: 'For who has just answered' })),
   offersAnother: Type.Boolean({
@@ -47,6 +48,8 @@ export type ManagedForm = Static<typeof ManagedForm>
 export const ManagedFormList = Type.Object({ forms: Type.Array(ManagedForm) })
 export type ManagedFormList = Static<typeof ManagedFormList>
 
+/** A day, in minutes. */
+export const longestTime = 1440
 const dateOrNothing = Type.Union([Type.Null(), Type.String({ format: 'date-time' })])
 
 /** What its owner decides about it, apart from what it says. */
@@ -57,6 +60,7 @@ export const FormSettings = Type.Partial(
       opensAt: dateOrNothing,
       closesAt: dateOrNothing,
       closedMessage: Type.String({ maxLength: 1000 }),
+      timeLimit: Type.Union([Type.Null(), Type.Integer({ minimum: 1, maximum: longestTime })]),
       finalMessage: Type.String({ maxLength: 1000 }),
       ...Type.Pick(ManagedForm, [
         'isListed',

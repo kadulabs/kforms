@@ -71,6 +71,8 @@ export interface FormSettings extends Partial<AnswerSettings> {
   opensAt?: string | null
   closesAt?: string | null
   closedMessage?: string
+  /** In minutes. */
+  timeLimit?: number | null
   finalMessage?: string
   offersAnother?: boolean
   sendsCopy?: boolean
@@ -87,6 +89,7 @@ const columns = {
   isOnce: 'is_once',
   allowsChanges: 'allows_changes',
   closedMessage: 'closed_message',
+  timeLimit: 'time_limit',
   finalMessage: 'final_message',
   offersAnother: 'offers_another',
   sendsCopy: 'sends_copy',
@@ -102,7 +105,7 @@ export async function changeSettings(
   settings: FormSettings,
 ): Promise<NotChanged | undefined> {
   const { state, opensAt, closesAt } = settings
-  const values = [formId, state, opensAt !== undefined, opensAt, closesAt !== undefined, closesAt]
+  const values: unknown[] = [formId, state, opensAt !== undefined, opensAt, closesAt !== undefined, closesAt]
   const rest = Object.entries(columns).flatMap(([name, column]) => {
     const value = settings[name as keyof typeof columns]
     if (value === undefined) return []
