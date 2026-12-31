@@ -424,7 +424,8 @@
   font-size: var(--size-small);
   white-space: nowrap;
 }
-.right-one .icon {
+.right-one .icon,
+.tally__note .icon {
   inline-size: 1rem;
   block-size: 1rem;
   margin-inline-end: 0.1875rem;

@@ -65,10 +65,14 @@ export const Hits = Type.Object({
   partly: Count,
   wrong: Count,
   blank: Type.Integer({ minimum: 0, description: 'The ones that saw it and did not answer it' }),
+  pending: Type.Integer({
+    minimum: 0,
+    description: 'The ones that are still to be corrected, and do not count',
+  }),
 })
 export type Hits = Static<typeof Hits>
 
-/** Of each question with points. The versions go from the last one to the first one. What is still to be corrected does not count. */
+/** Of each question with points. The versions go from the last one to the first one. */
 export function countHits(versions: Form[], scores: Score[]): Hits[] {
   const all = new Map<string, Hits>()
   for (const [index, form] of versions.entries())
@@ -82,9 +86,9 @@ export function countHits(versions: Form[], scores: Score[]): Hits[] {
           partly: 0,
           wrong: 0,
           blank: 0,
+          pending: 0,
         })
-  for (const { id, verdict } of scores.flatMap(({ questions = [] }) => questions))
-    if (verdict !== 'pending') all.get(id)![verdict] += 1
+  for (const { id, verdict } of scores.flatMap(({ questions = [] }) => questions)) all.get(id)![verdict] += 1
   return [...all.values()].filter((hits) => !hits.isGone || hitsOf(hits) > 0)
 }
 export const hitsOf = (hits: Record<Exclude<Verdict, 'pending'>, number>) =>

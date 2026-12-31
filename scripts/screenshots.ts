@@ -869,6 +869,20 @@ async function ofCorrecting(page: Page) {
   await page.getByText('Correcta', { exact: true }).waitFor()
   await take(page, 'present-quiz', 720)
   await page.setViewportSize(before)
+  await database.query(
+    `insert into marks (submission_id, question, points)
+    select submissions.id, question, 1 from submissions join forms on forms.id = form_id
+      cross join (values ('burn'), ('photo')) asked (question)
+    where slug = $1 on conflict do nothing`,
+    [slug],
+  )
+  await page.request.put(`${new URL(page.url()).origin}/api/manage/forms/${slug}/public-results`, {
+    headers: origin(page),
+    data: { questions: ['spill', 'wear', 'drink'], quizParts: ['scores', 'hits', 'right'] },
+  })
+  await page.goto(`${new URL(page.url()).origin}/${slug}/results`)
+  await page.getByText('Aciertos de cada pregunta').waitFor()
+  await take(page, 'quiz-public-results', 900)
 }
 
 async function ofWhoAnswers(page: Page, name: string, height: number) {

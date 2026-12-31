@@ -2,7 +2,7 @@ import { type Static, type TSchema, Type } from 'typebox'
 import type { Form } from './form.ts'
 import { type Question, typeOf } from './questions/index.ts'
 import { Counted, type Summary, sum } from './questions/summary.ts'
-import { withoutKeys } from './quiz.ts'
+import { pointsOf, withoutKeys } from './quiz.ts'
 
 // What can be told to anybody of the answers to a question, so that nobody can find out what a person has answered.
 
@@ -16,7 +16,7 @@ const enoughForAverage = 100
 /** They are fewer than three, or none. Or they are more, but with their number the others could be calculated. */
 const Untold = Type.Union([Type.Literal('few'), Type.Literal('kept')])
 export type Untold = Static<typeof Untold>
-const Amount = Type.Union([Type.Integer({ minimum: 0 }), Untold])
+export const Amount = Type.Union([Type.Integer({ minimum: 0 }), Untold])
 export type Amount = Static<typeof Amount>
 
 const average = Type.Optional(Type.Number())
@@ -256,14 +256,19 @@ const reversed = <End>(groups: Group<End>[]): Group<End>[] =>
 
 /**
  * The form, to see the results of some of its questions: only them, and of each one only what its results need. What it asks and
- * is not published, when each question is seen, and its other languages are not there.
+ * is not published, when each question is seen, and its other languages are not there. Of a questionnaire, which one is right is
+ * only there if somebody wants to tell it.
  */
-export function formOfResults(form: Form, questions: string[]): Form {
-  const { schemaVersion, language, title, look, contact, responsible, pages } = withoutKeys(form)
+export function formOfResults(form: Form, questions: string[], showsRight = false): Form {
+  const isQuiz = showsRight && form.quiz === true
+  const { schemaVersion, language, title, look, contact, responsible, pages } = isQuiz
+    ? form
+    : withoutKeys(form)
   return {
     schemaVersion,
     language,
     title,
+    ...(isQuiz && { quiz: true }),
     ...(look && { look }),
     ...(contact !== undefined && { contact }),
     ...(responsible !== undefined && { responsible }),
@@ -274,7 +279,9 @@ export function formOfResults(form: Form, questions: string[]): Form {
         blocks: blocks
           .map((block) => ({
             id: block.id,
-            questions: block.questions.filter((question) => questions.includes(question.id)).map(toldOf),
+            questions: block.questions
+              .filter((question) => questions.includes(question.id))
+              .map((question) => ({ ...toldOf(question), ...(isQuiz && rightOf(question)) })),
           }))
           .filter((block) => block.questions.length > 0),
       }))
@@ -295,6 +302,11 @@ function toldOf(question: Question): Question {
       })),
     }),
   } as Question
+}
+/** Only which one it is: what is said to who chooses each one, and what to look at to correct it, are not told. */
+function rightOf(question: Question): object {
+  if (!('answerKey' in question) || pointsOf(question) === 0) return {}
+  return { points: question.points, answerKey: pick(question.answerKey ?? {}, ['right', 'margin']) }
 }
 const pick = (from: object, names: string[]) =>
   Object.fromEntries(Object.entries(from).filter(([name]) => names.includes(name)))

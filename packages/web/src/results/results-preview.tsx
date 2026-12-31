@@ -1,5 +1,5 @@
 import type { ChosenResults, ResultsToPublish } from '@kforms/api'
-import { formOfResults } from '@kforms/core'
+import { formOfResults, type QuizPart } from '@kforms/core'
 import { useEffect, useState } from 'react'
 import { useLoaderData, useParams } from 'react-router'
 import { SeenResults } from './public-page.tsx'
@@ -13,7 +13,9 @@ export function ResultsPreview() {
   const {
     form,
     questions,
+    quiz,
     chosen: _chosen,
+    quizParts: _quizParts,
     isPublished: _isPublished,
     arrived: _arrived,
     ...rest
@@ -30,14 +32,17 @@ export function ResultsPreview() {
   }, [])
   if (!chosen) return null
   const { message: _before, ...seen } = rest
+  const has = (part: QuizPart) => chosen.quizParts?.includes(part) ?? false
+  const { scores, hits } = quiz?.told ?? {}
   return (
     <SeenResults
       isTrial
       results={{
         ...seen,
         slug: slug!,
-        form: formOfResults(form, chosen.questions),
+        form: formOfResults(form, chosen.questions, has('right')),
         questions: questions.filter(({ id }) => chosen.questions.includes(id)),
+        quiz: { ...(scores && has('scores') && { scores }), ...(hits && has('hits') && { hits }) },
         ...(chosen.message?.trim() && { message: chosen.message }),
       }}
     />

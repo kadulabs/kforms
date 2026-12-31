@@ -94,12 +94,16 @@ function Actions({ state, say }: Props): ReactNode {
   const { revalidate } = useRevalidator()
   const [isAsking, setIsAsking] = useState(false)
   const [isUpdating, setIsUpdating] = useState(false)
-  const { canUpdate, arrived, questions, message } = state
+  const { canUpdate, arrived, questions, quizParts = [], message } = state
   const update = async () => {
     if (!canUpdate || isUpdating) return
     setIsUpdating(true)
     try {
-      const { state: next } = await publishResults(slug, { questions, ...(message && { message }) })
+      const { state: next } = await publishResults(slug, {
+        questions,
+        quizParts,
+        ...(message && { message }),
+      })
       await revalidate()
       say({ text: text.done.updated(messages.results.count(next!.total)) })
     } catch (error) {

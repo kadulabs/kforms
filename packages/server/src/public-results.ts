@@ -1,15 +1,20 @@
-import type { ToldQuestion } from '@kforms/api'
+import type { QuizPicture, ToldQuestion } from '@kforms/api'
 import {
   canBePublished,
   enoughToPublish,
   fewest,
   type Form,
   formOfResults,
+  questionsOf,
+  type QuizPart,
+  type SafeQuiz,
+  safeHitsOf,
+  safeScoresOf,
   safeSummaryOf,
   summaryOf,
 } from '@kforms/core'
 import type { Database } from './database.ts'
-import { readAnswers } from './results.ts'
+import { quizResultsOf, readAnswers } from './results.ts'
 
 // The results that anybody can read. They are not calculated each time: they are as they were when they were published.
 
@@ -22,11 +27,15 @@ interface Picture {
   firstDay: string
   lastDay: string
   told: ToldQuestion[]
+  /** Nothing if it is not a questionnaire. */
+  quiz: QuizPicture | null
 }
 
 interface Chosen {
   /** The ones that are seen. */
   questions: string[]
+  /** Of a questionnaire, what else is seen. */
+  quizParts: QuizPart[]
   message: string | null
 }
 
@@ -36,6 +45,8 @@ export interface PublicResults extends Picture, Chosen {
   arrived: number
   /** Whether another picture can be taken. With fewer changes, with both, it would be known what they say. */
   canUpdate: boolean
+  /** The submissions that it has are still as they were. */
+  isUntouched: boolean
 }
 
 /** Nothing if they have never been published. */
@@ -44,9 +55,10 @@ export async function findPublicResults(
   formId: string,
 ): Promise<PublicResults | undefined> {
   const { rows } = await database.query<PublicResults>(
-    `select taken_at as "takenAt", version, total, first_day::text as "firstDay", last_day::text as "lastDay", told, questions,
-      message, is_retired as "isRetired", arrived,
-      arrived + changed + greatest(total - remaining, 0) >= $2 and arrived + remaining >= $3 as "canUpdate"
+    `select taken_at as "takenAt", version, total, first_day::text as "firstDay", last_day::text as "lastDay", told, quiz, questions,
+      quiz_parts as "quizParts", message, is_retired as "isRetired", arrived,
+      arrived + changed + greatest(total - remaining, 0) >= $2 and arrived + remaining >= $3 as "canUpdate",
+      changed = 0 and remaining = total as "isUntouched"
     from public_results cross join lateral (
       select count(*) filter (where submitted_at > taken_at)::integer as arrived,
         count(*) filter (where submitted_at <= taken_at)::integer as remaining,
@@ -70,34 +82,73 @@ async function takePicture(
     `select date_trunc('milliseconds', now()) + interval '1 millisecond' as "takenAt"`,
   )
   const { takenAt } = rows[0]!
-  const { submissions, versions, gathered } = await readAnswers(database, formId, takenAt)
+  const answers = await readAnswers(database, formId, takenAt)
+  const { submissions, versions, gathered } = answers
   if (submissions.length < enoughToPublish) return undefined
   const dayOf = ({ submittedAt }: { submittedAt: Date }) =>
     submittedAt.toLocaleDateString('sv-SE', { timeZone })
+  const version = Math.max(...versions.keys())
+  const told = gathered
+    .filter(({ question, isGone }) => !isGone && canBePublished(question))
+    .flatMap((each) => {
+      const summary = summaryOf(each)
+      const answered = each.given.length
+      const safe = summary && safeSummaryOf(summary, answered)
+      return safe ? [{ id: each.question.id, answered, summary: safe }] : []
+    })
   return {
     takenAt,
-    version: Math.max(...versions.keys()),
+    version,
     total: submissions.length,
     firstDay: dayOf(submissions.at(-1)!),
     lastDay: dayOf(submissions[0]!),
-    told: gathered
-      .filter(({ question, isGone }) => !isGone && canBePublished(question))
-      .flatMap((each) => {
-        const summary = summaryOf(each)
-        const answered = each.given.length
-        const safe = summary && safeSummaryOf(summary, answered)
-        return safe ? [{ id: each.question.id, answered, summary: safe }] : []
-      }),
+    told,
+    quiz: quizOf(answers, version, told),
   }
+}
+
+/** What can be told of a questionnaire, as it was in one of its versions. */
+function quizOf(
+  { submissions, versions }: Awaited<ReturnType<typeof readAnswers>>,
+  version: number,
+  told: ToldQuestion[],
+): QuizPicture | null {
+  const results = quizResultsOf(new Map([...versions].filter(([number]) => number <= version)), submissions)
+  if (!results) return null
+  const { scores, complete, pending } = results
+  const safe = safeScoresOf(scores, results)
+  const questions = questionsOf(versions.get(version)!.pages)
+  const hits = results.hits.flatMap((each) => {
+    const question = questions.find(({ id }) => id === each.id)
+    const summary = told.find(({ id }) => id === each.id)?.summary
+    const right = question && !each.isGone && safeHitsOf(each, question, summary)
+    return right ? [right] : []
+  })
+  return { told: { ...(safe && { scores: safe }), ...(hits.length > 0 && { hits }) }, complete, pending }
 }
 
 /** What would be published now. Nothing if there are not enough submissions. */
 export async function readyToPublish(database: Database, formId: string, timeZone: string) {
   const last = await findPublicResults(database, formId)
   // Also if they were retired: somebody can have kept them.
-  const picture = last && !last.canUpdate ? last : await takePicture(database, formId, timeZone)
-  return picture && { picture, last }
+  if (last && !last.canUpdate)
+    return { picture: await corrected(database, formId, last), last, isAsBefore: true }
+  const picture = await takePicture(database, formId, timeZone)
+  return picture && { picture, last, isAsBefore: false }
 }
+
+/** To correct changes the scores, but not what somebody has answered: they are the ones of now, if the answers are the same ones. */
+async function corrected(database: Database, formId: string, last: PublicResults): Promise<Picture> {
+  if (!last.isUntouched) return last
+  const { takenAt, version, told } = last
+  return { ...last, quiz: quizOf(await readAnswers(database, formId, takenAt), version, told) }
+}
+
+/** Only what has been chosen, if it can be told. */
+const chosenOf = ({ told: { scores, hits } }: QuizPicture, parts: QuizPart[]): SafeQuiz => ({
+  ...(scores && parts.includes('scores') && { scores }),
+  ...(hits && parts.includes('hits') && { hits }),
+})
 
 type Refusal = 'few_submissions' | 'nothing_to_tell'
 
@@ -105,20 +156,33 @@ type Refusal = 'few_submissions' | 'nothing_to_tell'
 export async function publishResults(
   database: Database,
   formId: string,
-  { questions, message, timeZone }: Chosen & { timeZone: string },
+  { questions, quizParts, message, timeZone }: Chosen & { timeZone: string },
 ): Promise<Refusal | undefined> {
   const ready = await readyToPublish(database, formId, timeZone)
   if (!ready) return 'few_submissions'
-  const { takenAt, version, total, firstDay, lastDay, told } = ready.picture
+  const { takenAt, version, total, firstDay, lastDay, told, quiz } = ready.picture
   const seen = told.map(({ id }) => id).filter((id) => questions.includes(id))
-  if (seen.length === 0) return 'nothing_to_tell'
+  const isAny = seen.length > 0 || (quiz && Object.keys(chosenOf(quiz, quizParts)).length > 0)
+  if (!isAny) return 'nothing_to_tell'
   await database.query(
-    `insert into public_results (form_id, taken_at, version, total, first_day, last_day, told, questions, message)
-    values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+    `insert into public_results (form_id, taken_at, version, total, first_day, last_day, told, questions, message, quiz, quiz_parts)
+    values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
     on conflict (form_id) do update set taken_at = excluded.taken_at, version = excluded.version, total = excluded.total,
       first_day = excluded.first_day, last_day = excluded.last_day, told = excluded.told, questions = excluded.questions,
-      message = excluded.message, is_retired = false`,
-    [formId, takenAt, version, total, firstDay, lastDay, JSON.stringify(told), seen, message],
+      message = excluded.message, quiz = excluded.quiz, quiz_parts = excluded.quiz_parts, is_retired = false`,
+    [
+      formId,
+      takenAt,
+      version,
+      total,
+      firstDay,
+      lastDay,
+      JSON.stringify(told),
+      seen,
+      message,
+      quiz && JSON.stringify(quiz),
+      quizParts,
+    ],
   )
   return undefined
 }
@@ -174,12 +238,13 @@ export async function readPublicResults(database: Database, slug: string) {
   const results = rows[0] && (await findPublicResults(database, rows[0].formId))
   if (!results) return undefined
   const { formId, slug: own } = rows[0]!
-  const { questions, told, ...rest } = results
+  const { questions, told, quiz, quizParts, ...rest } = results
   const form = await formOfPicture(database, formId, results)
   return {
     ...rest,
     slug: own,
-    form: formOfResults(form, questions),
+    form: formOfResults(form, questions, quizParts.includes('right')),
     told: told.filter(({ id }) => questions.includes(id)),
+    quiz: quiz ? chosenOf(quiz, quizParts) : undefined,
   }
 }

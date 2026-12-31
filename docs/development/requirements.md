@@ -88,6 +88,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CUE-08 | Resumen de un cuestionario: la nota media, cómo se reparten las notas, cuántas personas aciertan cada pregunta y cuál es la respuesta correcta | Base |
 | RF-CUE-09 | La descarga de un cuestionario lleva los puntos y los comentarios de cada pregunta, y la nota | Base |
 | RF-CUE-12 | Presentar un cuestionario: los resultados empiezan ocultos, y la respuesta correcta sólo se ve cuando la pide quien presenta | Base |
+| RF-CUE-13 | Publicar, con los resultados de un cuestionario, el reparto de las notas, los aciertos de cada pregunta y cuál es la correcta, sin que se pueda saber la nota de nadie | Base |
 | RF-CUE-11 | Tapar las notas de la tabla en la pantalla de quien corrige, para que no las lea quien esté al lado. Al presentar un cuestionario se tapan solas | Base |
 
 ## Ficheros

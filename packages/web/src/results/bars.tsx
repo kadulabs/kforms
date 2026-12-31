@@ -20,16 +20,29 @@ export const manyOptions = 12
 interface BarsProps extends ChartProps<'options'> {
   /** The ones that are right, if the question does not say it. */
   right?: string[]
+  /** What each row is. If not, an option. */
+  heading?: string
+  /** How many people there are in each row, if they are not all the ones that have answered. */
+  of?: Map<string, number>
 }
 
 /** How many people have chosen each option. */
-export function Bars({ summary, question, answered, labelledBy, showsRight = false, right }: BarsProps) {
+export function Bars({
+  summary,
+  question,
+  answered,
+  labelledBy,
+  showsRight = false,
+  right,
+  heading,
+  of,
+}: BarsProps) {
   const isRight = new Set(right ?? (showsRight ? rightOptions(question) : []))
   const { text, amount, percentage } = useReader()
   const { options, isSeveral } = summary
-  const isMany = options.length > manyOptions
+  const isMany = !of && options.length > manyOptions
   // Of a long list, none is near all of the people: the longest bar is the one that is chosen the most.
-  const total = isMany ? most(options.map(({ count }) => count)) : answered
+  const longest = isMany ? most(options.map(({ count }) => count)) : undefined
   return (
     <>
       {isSeveral && <p className="tally__note">{text.several}</p>}
@@ -38,39 +51,42 @@ export function Bars({ summary, question, answered, labelledBy, showsRight = fal
         labelledBy={labelledBy}
         headings={
           <>
-            <Heading>{text.option}</Heading>
+            <Heading>{heading ?? text.option}</Heading>
             <Heading>{text.answers}</Heading>
             <Heading>{text.percentage}</Heading>
           </>
         }
       >
-        {options.map((option) => (
-          <Row key={option.id}>
-            <RowName>
-              <OptionName option={option} question={question} isRight={isRight.has(option.id)} />
-              <svg className="bars__bar" aria-hidden="true">
-                {isUntold(option.count) ? (
-                  <line className="bars__untold" x2="100%" y1="50%" y2="50%" />
-                ) : (
-                  <>
-                    {!isMany && <rect className="bars__rest" width="100%" height="100%" />}
-                    <rect width={barLength(known(option.count), total)} height="100%" />
-                  </>
-                )}
-              </svg>
-            </RowName>
-            {isUntold(option.count) ? (
-              <Cell className="untold" span={2}>
-                {text.untold[option.count]}
-              </Cell>
-            ) : (
-              <>
-                <Cell>{amount(option.count)}</Cell>
-                <Cell>{percentage(option.count, answered)}</Cell>
-              </>
-            )}
-          </Row>
-        ))}
+        {options.map((option) => {
+          const total = of?.get(option.id) ?? answered
+          return (
+            <Row key={option.id}>
+              <RowName>
+                <OptionName option={option} question={question} isRight={isRight.has(option.id)} />
+                <svg className="bars__bar" aria-hidden="true">
+                  {isUntold(option.count) ? (
+                    <line className="bars__untold" x2="100%" y1="50%" y2="50%" />
+                  ) : (
+                    <>
+                      {!isMany && <rect className="bars__rest" width="100%" height="100%" />}
+                      <rect width={barLength(known(option.count), longest ?? total)} height="100%" />
+                    </>
+                  )}
+                </svg>
+              </RowName>
+              {isUntold(option.count) ? (
+                <Cell className="untold" span={2}>
+                  {text.untold[option.count]}
+                </Cell>
+              ) : (
+                <>
+                  <Cell>{amount(option.count)}</Cell>
+                  <Cell>{percentage(option.count, total)}</Cell>
+                </>
+              )}
+            </Row>
+          )
+        })}
       </ChartTable>
       {options.some(({ count }) => count === 'kept') && <p className="tally__note">{text.untold.why}</p>}
     </>

@@ -82,8 +82,8 @@ describe('how many have each question right', () => {
       scoreOf(form, { one: { option: 'a' }, essay: 'Hielo' }, { essay: 1 }),
     ]
     expect(countHits([form], scores)).toEqual([
-      { id: 'one', label: 'Una', right: 2, partly: 0, wrong: 1, blank: 1 },
-      { id: 'essay', label: 'Cuenta', right: 0, partly: 1, wrong: 0, blank: 2 },
+      { id: 'one', label: 'Una', right: 2, partly: 0, wrong: 1, blank: 1, pending: 0 },
+      { id: 'essay', label: 'Cuenta', right: 0, partly: 1, wrong: 0, blank: 2, pending: 1 },
     ])
   })
 

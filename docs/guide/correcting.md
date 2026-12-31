@@ -123,6 +123,10 @@ También puedes dar puntos a algo que está sin responder, por ejemplo si te lo 
 
 Cada una ve lo que ha corregido la otra al abrir la respuesta, con su nombre. Si dos escriben a la vez los puntos de la misma respuesta, se quedan los últimos: repartíos las preguntas antes de empezar, y [corregid cada una las suyas](#corregir-por-pregunta).
 
+## Enseñar cómo le ha ido al grupo
+
+Puedes [publicar los resultados](publishing-results.md#si-es-un-cuestionario) con el reparto de las notas y los aciertos de cada pregunta, sin decir quién tiene cada una.
+
 ## Pasar las notas a otro sitio
 
 [Descarga las respuestas](submissions.md#descargarlas): en la hoja de cálculo están la nota de cada persona, los puntos de cada pregunta y tus comentarios. Escribe algo en el buscador, o pulsa **Publicadas** encima de la tabla, para

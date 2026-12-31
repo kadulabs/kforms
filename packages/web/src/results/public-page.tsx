@@ -1,5 +1,5 @@
 import type { PublicResults, RetiredResults } from '@kforms/api'
-import { questionsOf, readEmail, wordLanguageOf } from '@kforms/core'
+import { questionsOf, readEmail, scoredIn, wordLanguageOf } from '@kforms/core'
 import type { ReactNode } from 'react'
 import { useLoaderData } from 'react-router'
 import { FormFrame, PlainFrame } from '../fill/form-frame.tsx'
@@ -10,6 +10,8 @@ import { endsOf } from '../when.ts'
 import { InLanguage, useWords } from '../words/reading-in.tsx'
 import { Chart, TallyBox } from './chart.tsx'
 import { ReadIn, useReader } from './reader.tsx'
+import { RightNote } from './right.tsx'
+import { PublicScores } from './scores.tsx'
 import { resultWordsIn } from './words/load.ts'
 
 /** Not of the time zone of who reads it: the day is the one of the university. */
@@ -49,9 +51,11 @@ export const SeenResults = ({ results, isTrial }: { results: PublicResults; isTr
 )
 
 function Results({ results, isTrial }: { results: PublicResults; isTrial: boolean }) {
-  const { slug, form, total, firstDay, lastDay, message, questions } = results
+  const { slug, form, total, firstDay, lastDay, message, questions, quiz } = results
   const { text } = useReader()
   const words = useWords()
+  // Only if it is told which one is right.
+  const scored = new Set(scoredIn(form).map(({ id }) => id))
   const [start, end] = endsOf(dateOf(firstDay), dateOf(lastDay), words)
   return (
     <PlainFrame
@@ -70,6 +74,7 @@ function Results({ results, isTrial }: { results: PublicResults; isTrial: boolea
         </>
       }
     >
+      {quiz && <PublicScores quiz={quiz} />}
       {form.pages.map((page) => (
         <section key={page.id} className="block block--tallies" aria-labelledby={`page-${page.id}`}>
           <h2 className="block__title" id={`page-${page.id}`}>
@@ -90,11 +95,13 @@ function Results({ results, isTrial }: { results: PublicResults; isTrial: boolea
                     summary={told.summary}
                     labelledBy={labelledBy}
                   >
+                    {scored.has(question.id) && <RightNote question={question} isAlone />}
                     <Chart
                       summary={told.summary}
                       question={question}
                       answered={told.answered}
                       labelledBy={labelledBy}
+                      showsRight={scored.has(question.id)}
                     />
                   </TallyBox>
                 )
