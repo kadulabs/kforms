@@ -157,6 +157,7 @@ async function ofWhoManages(page: Page) {
   await take(page, 'publish', 584)
 
   await ofVideos(page)
+  await ofFormat(page)
 
   await page.goto('/manage/material-audiovisual/preview')
   await page.getByText('Móvil', { exact: true }).click()
@@ -182,6 +183,15 @@ async function ofVideos(page: Page) {
   await page.getByRole('button', { name: 'Bloque: Cómo será' }).click()
   await page.locator('.media__one').evaluate((video) => video.scrollIntoView({ block: 'center' }))
   await take(page, 'video', 690)
+}
+
+/** The bar is only seen in what is being written. */
+async function ofFormat(page: Page) {
+  await page.goto('/manage/ayudas-estancia/edit')
+  const description = page.getByRole('textbox', { name: 'Descripción' })
+  await description.getByText('en PDF').click()
+  await description.evaluate((field) => field.closest('.prop')!.scrollIntoView({ block: 'center' }))
+  await take(page, 'format', 690)
 }
 
 /** Then the form is again for anybody. */

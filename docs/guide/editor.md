@@ -99,6 +99,27 @@ Si al publicar pone que **aquí no se pueden adjuntar ficheros**, a tu universid
 - **Opciones en orden aleatorio** las saca en un orden distinto para cada persona, para que no se marquen más las primeras. «Otro», «Ninguna…» y «Todas…» se quedan
   donde están. No lo marques si tienen un orden propio, como los meses o de menos a más.
 
+## Dar formato al texto
+
+Las descripciones, las preguntas, su ayuda y las opciones pueden llevar negrita, colores o enlaces. Al escribir en una de ellas salen los botones encima:
+
+![El editor con la descripción de un formulario: tiene una lista, una parte en negrita y un enlace, y encima del campo están los botones para dar formato](../images/format.png)
+
+| Botón | Qué hace |
+|---|---|
+| **N**, *C* y S | Negrita, cursiva y subrayado |
+| La letra con una línea debajo | El color y el tamaño |
+| La lista | Con puntos o con números. En una pregunta y en una opción, que son una sola línea, no está |
+| La cadena | Un enlace a una web o a un correo. En una opción no está, porque se pulsa para elegirla |
+
+- **En una opción,** los botones salen al pulsar el que hay al final de su campo.
+- **Para quitarlo todo de una vez,** selecciona el texto y elige **Quitar el formato**, donde los colores.
+- **Si pegas de otro programa,** se queda lo que hay en la tabla, y lo demás se va: los tipos de letra, las tablas, las imágenes…
+- **Una dirección completa, como `https://example.org`, se puede pulsar** aunque no le pongas el enlace. Los enlaces a una web se abren en otra pestaña, para que nadie pierda lo que llevaba respondido.
+
+El formato es para quien responde. En la tabla de respuestas, en las descargas, en los correos y al escucharlo en voz alta sólo está el texto, así que **no digas nada sólo con un color**: «las que están en rojo
+son obligatorias» no lo entiende quien no lo ve.
+
 ## Poner imágenes
 
 Una imagen puede ir en un bloque, en una pregunta o en cada opción:
@@ -203,5 +224,8 @@ Todo se puede hacer sin ratón.
 | **Tab** e **Intro** | Ir a una parte y elegirla. Después, con **Tab** llegas a **Ir a sus propiedades** y a los botones para moverla, duplicarla o eliminarla |
 | **Ctrl + Z** | Deshacer |
 | **Ctrl + Mayús + Z**, o **Ctrl + Y** | Rehacer |
+| **Ctrl + B**, **Ctrl + I** y **Ctrl + U** | Al escribir: negrita, cursiva y subrayado |
+| **Ctrl + K** | Al escribir: poner o cambiar un enlace |
+| **Alt + F10**, o **Mayús + Tab** | Al escribir: ir a los botones del formato. Con las flechas vas de uno a otro, y con **Escape** vuelves al texto |
 
 En un Mac, **⌘** en lugar de **Ctrl**. Dentro de un campo deshacen lo que has escrito en él, como en cualquier programa.

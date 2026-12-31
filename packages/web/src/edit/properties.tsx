@@ -2,6 +2,7 @@ import {
   type Block,
   findPart,
   type Form,
+  type FormChanges,
   type Found,
   isSlug,
   type Page,
@@ -19,6 +20,7 @@ import { ids } from './ids.ts'
 import { MediaProperties } from './media-properties.tsx'
 import { nameOf, nameOfPage } from './names.ts'
 import { hasLimits, OwnProperties } from './question-properties.tsx'
+import { RichProperty, withMarks } from './rich-property.tsx'
 import { EndProperty, OutcomesProperty } from './routes.tsx'
 
 const text = messages.edit.properties
@@ -86,7 +88,7 @@ function FormProperties({ form, onChangeAddress }: { form: Form; onChangeAddress
   const { writeForm } = useEditor()
   const { host } = location
   /** The ones that can be left blank. */
-  const optional = (name: 'summary' | 'description' | 'responsible' | 'audience' | 'contact') => ({
+  const optional = (name: 'summary' | 'responsible' | 'audience' | 'contact') => ({
     id: `form-${name}`,
     value: form[name],
     onChange: (value: string) => writeForm({ [name]: value || undefined }, name),
@@ -107,13 +109,7 @@ function FormProperties({ form, onChangeAddress }: { form: Form; onChangeAddress
         help={text.form.summaryHelp}
         rows={2}
       />
-      <TextProperty
-        {...optional('description')}
-        label={text.description}
-        help={text.form.descriptionHelp}
-        rows={4}
-        isLong
-      />
+      <Description part={form} help={text.form.descriptionHelp} rows={3} onChange={writeForm} />
       <TextProperty
         {...optional('responsible')}
         label={messages.fill.responsible}
@@ -185,27 +181,41 @@ function PageProperties({ page, total }: { page: Page; total: number }) {
         value={page.title}
         onChange={(title) => write(page.id, { title }, 'title')}
       />
-      <Description part={page} help={text.page.descriptionHelp} />
+      <Description
+        part={page}
+        help={text.page.descriptionHelp}
+        onChange={(changes, field) => write(page.id, changes, field)}
+      />
       <EndProperty page={page} />
       {total > 1 && <ConditionProperty part={page} />}
     </>
   )
 }
 
-const Description = ({ part, help }: { part: Page | Block; help: string }) => {
-  const { write } = useEditor()
-  return (
-    <TextProperty
-      id="description"
-      label={text.description}
-      help={help}
-      rows={3}
-      isLong
-      value={part.description}
-      onChange={(value) => write(part.id, { description: value || undefined }, 'description')}
-    />
-  )
+interface DescriptionProps {
+  part: Form | Page | Block
+  help: string
+  rows?: number
+  onChange: (changes: Pick<FormChanges, 'description' | 'format'>, field: string) => void
 }
+
+const Description = ({ part, help, rows = 2, onChange }: DescriptionProps) => (
+  <RichProperty
+    id="description"
+    kind="long"
+    label={text.description}
+    help={help}
+    rows={rows}
+    value={part.description}
+    marks={part.format?.description}
+    onChange={({ text: description, marks }) =>
+      onChange(
+        { description: description || undefined, format: withMarks(part.format, 'description', marks) },
+        'description',
+      )
+    }
+  />
+)
 
 function BlockProperties({ block, page }: { block: Block; page: Page }) {
   const { state, write, moveInside } = useEditor()
@@ -218,7 +228,11 @@ function BlockProperties({ block, page }: { block: Block; page: Page }) {
         value={block.title}
         onChange={(title) => write(block.id, { title: title || undefined }, 'title')}
       />
-      <Description part={block} help={text.block.descriptionHelp} />
+      <Description
+        part={block}
+        help={text.block.descriptionHelp}
+        onChange={(changes, field) => write(block.id, changes, field)}
+      />
       <MediaProperties part={block} />
       <CheckProperty
         label={text.block.shuffle}
@@ -254,23 +268,27 @@ interface QuestionPropertiesProps {
 function QuestionProperties({ question, block, page: ownPage }: QuestionPropertiesProps) {
   const { state, write, moveInside } = useEditor()
   const { pages } = state.form
-  const { id } = question
+  const { id, format } = question
   return (
     <>
-      <TextProperty
+      <RichProperty
         id={ids.firstProperty}
         label={text.question.label}
-        rows={2}
         value={question.label}
-        onChange={(label) => write(id, { label }, 'label')}
+        marks={format?.label}
+        onChange={({ text: label, marks }) =>
+          write(id, { label, format: withMarks(format, 'label', marks) }, 'label')
+        }
       />
-      <TextProperty
+      <RichProperty
         id="help"
+        kind="long"
         label={text.question.help}
-        rows={2}
-        isLong
         value={question.help}
-        onChange={(help) => write(id, { help: help || undefined }, 'help')}
+        marks={format?.help}
+        onChange={({ text: help, marks }) =>
+          write(id, { help: help || undefined, format: withMarks(format, 'help', marks) }, 'help')
+        }
       />
       <CheckProperty
         label={text.question.required}

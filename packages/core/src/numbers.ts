@@ -19,7 +19,21 @@ export function withNumbers(form: Form): Form {
   }
 }
 
-export const withNumber = (question: Question, number: number): Question => ({
-  ...question,
-  label: `${number}. ${question.label}`,
-})
+export function withNumber(question: Question, number: number): Question {
+  const before = `${number}. `
+  const { label, format } = question
+  return {
+    ...question,
+    label: `${before}${label}`,
+    ...(format?.label && {
+      format: {
+        ...format,
+        label: format.label.map((mark) => ({
+          ...mark,
+          from: mark.from + before.length,
+          to: mark.to + before.length,
+        })),
+      },
+    }),
+  }
+}

@@ -1,0 +1,88 @@
+/* What somebody has written with its own look: in a description, in a question, in its help or in an option. */
+
+:is(.long-text, .rich, .option__name--rich) strong {
+  font-weight: 700;
+}
+/* A title is already semibold: what stands out in it has to weigh more. */
+.question__label strong {
+  font-weight: 850;
+}
+/* Where the text is softer than the rest, what is highlighted is not. */
+.long-text strong {
+  color: var(--text);
+}
+u {
+  text-underline-offset: 0.15em;
+}
+.size--small {
+  font-size: var(--letter-small);
+}
+.size--large {
+  font-size: var(--letter-large);
+}
+.ink--gray {
+  color: var(--ink-gray);
+}
+.ink--red {
+  color: var(--ink-red);
+}
+.ink--orange {
+  color: var(--ink-orange);
+}
+.ink--green {
+  color: var(--ink-green);
+}
+.ink--blue {
+  color: var(--ink-blue);
+}
+.ink--purple {
+  color: var(--ink-purple);
+}
+
+/* The bold of the option that is chosen would move what already has its own look. The mark, the border and the ground are enough. */
+.option__name--rich {
+  display: block;
+}
+.option__name--rich::after {
+  content: none;
+}
+.option:has(:checked) .option__name--rich {
+  font-weight: inherit;
+}
+
+/* ---------------------------------------------------------------- A long one, and where it is written */
+
+.long-text > p > span {
+  display: block;
+}
+:is(.long-text, .rich) > * + * {
+  margin-block-start: 0.25rem;
+}
+:is(.long-text, .rich) :is(ul, ol) {
+  padding-inline-start: 1.25rem;
+}
+:is(.long-text, .rich) ul {
+  list-style: disc;
+}
+:is(.long-text, .rich) ol {
+  list-style: decimal;
+}
+:is(.long-text, .rich) li::marker {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Its icon says that it goes to another tab, and that it is not only text that is underlined. */
+.link {
+  color: var(--accent-text);
+  text-underline-offset: 0.15em;
+  overflow-wrap: anywhere;
+}
+.link__end {
+  white-space: nowrap;
+}
+.link .icon {
+  inline-size: 0.875em;
+  block-size: 0.875em;
+  margin-inline-start: 0.125em;
+  vertical-align: -0.0625em;
+}

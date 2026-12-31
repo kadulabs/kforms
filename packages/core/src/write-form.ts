@@ -1,6 +1,7 @@
 import { type Form, Outline } from './form.ts'
 import { type ImageContents, imagesOf } from './images.ts'
 import { questionTypes } from './questions/index.ts'
+import { Mark } from './questions/format.ts'
 import { Image } from './questions/image.ts'
 import { Option } from './questions/options.ts'
 import { Video } from './questions/video.ts'
@@ -15,6 +16,7 @@ const schemas = [
   Option,
   Image,
   Video,
+  Mark,
 ]
 /** What says which one it is goes first. The rest, as the format describes it. */
 const names = [

@@ -6,6 +6,7 @@ import {
   type Question,
   scaleOf,
   type Video,
+  withoutDashes,
 } from '@kforms/core'
 import { useSyncExternalStore } from 'react'
 import { altOf } from '../fill/alt.ts'
@@ -31,7 +32,7 @@ export const spoken = (
 ): Piece[] =>
   [
     { block, text: sentences(...before) },
-    { block, text: sentences(title, description, spokenImage(image), spokenVideo(video)) },
+    { block, text: sentences(title, withoutLines(description), spokenImage(image), spokenVideo(video)) },
     ...questions.map((question) => ({ block, question: question.id, text: spokenQuestion(question) })),
   ].filter((piece) => piece.text !== '')
 
@@ -57,7 +58,7 @@ function spokenQuestion(question: Question): string {
   return sentences(
     question.label,
     question.required ? text.required : undefined,
-    question.help,
+    withoutLines(question.help),
     spokenImage(question.image),
     spokenVideo(question.video),
     // Its real limit is in the page.
@@ -72,6 +73,8 @@ const spokenImage = (image: Image | undefined) => {
   const alt = image && altOf(image)
   return alt ? `${text.image}: ${alt}` : undefined
 }
+const withoutLines = (written: string | undefined) => written && withoutDashes(written)
+
 const spokenVideo = (video: Video | undefined) => video && `${text.video}: ${video.title}`
 
 /** Its images are not seen. */

@@ -2,6 +2,7 @@ import type { AnswerProblem } from './answers.ts'
 import { schemaVersion } from './form.ts'
 import { formatDay, formatNumber } from './format.ts'
 import { type FileKind, fileKinds, kindsOf, largestFileOf, mostFilesOf } from './questions/file.ts'
+import { inks } from './questions/format.ts'
 import { type Question, questionTypes } from './questions/index.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
 
@@ -115,6 +116,9 @@ const values: Record<string, string> = {
   max: 'una fecha, como 2027-03-15',
   goTo: 'el identificador de una página, o «#end»',
   kinds: `uno de estos: ${fileKinds.join(', ')}`,
+  ink: `uno de estos: ${inks.join(', ')}`,
+  size: 'small o large',
+  link: 'una dirección completa, que empieza por https://, http:// o mailto:',
   sha256: 'la huella SHA-256 de una imagen: 64 cifras y letras de la «a» a la «f»',
 }
 

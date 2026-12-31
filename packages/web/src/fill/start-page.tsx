@@ -6,6 +6,7 @@ import { AsWho } from './as-who.tsx'
 import { inWords } from './clock.ts'
 import { FormCard } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
+import { LongText } from './rich-text.tsx'
 
 const text = messages.start
 
@@ -20,7 +21,7 @@ interface Props {
 
 /** What has to be known before the time begins. The questions, not yet. */
 export function StartPage({ form, isTrial = false, onStart }: Props) {
-  const { slug, title, description, respondent, closesAt, minutes, available } = form
+  const { slug, title, description, format, respondent, closesAt, minutes, available } = form
   const [isStarting, setIsStarting] = useState(false)
   const [problem, setProblem] = useState<StartProblem>()
   const start = async () => {
@@ -37,7 +38,9 @@ export function StartPage({ form, isTrial = false, onStart }: Props) {
       side={
         <div className="form-intro">
           <h1>{title}</h1>
-          {description && <p className="form-intro__about">{description}</p>}
+          {description && (
+            <LongText className="form-intro__about" text={description} marks={format?.description} />
+          )}
           <FormCard form={form} closesAt={closesAt} />
         </div>
       }

@@ -6,12 +6,13 @@ import { CheckProperty } from './fields.tsx'
 import { IconButton } from '../pages/icon-button.tsx'
 import { ids } from './ids.ts'
 import { OptionImageProperty } from './image-property.tsx'
+import { RichField, withMarks } from './rich-property.tsx'
 
 const text = messages.edit.properties.question
 const bar = messages.edit.bar
 
 /** A row, or an option. */
-type Item = Pick<Option, 'id' | 'label' | 'description' | 'image'>
+type Item = Pick<Option, 'id' | 'label' | 'description' | 'format' | 'image'>
 
 /** A line of a list that comes from another program, without its dash or its number. */
 const cleanLine = (line: string) => line.replace(/^\s*([-*•·]|\d+[.)])\s+/, '').trim()
@@ -30,6 +31,8 @@ interface ListProps<Each extends Item> {
   /** No more of them can be added. */
   most?: number
   hasDescriptions?: boolean
+  /** Each one can have its own look. */
+  areRich?: boolean
   /** They are sentences, that take several lines. */
   areLong?: boolean
   /** Where a new one goes, if it is not at the end. */
@@ -44,7 +47,7 @@ interface ListProps<Each extends Item> {
 /** A list of texts. To press Enter in one goes to the next one, and to paste a list adds all of them. */
 export function ListProperty<Each extends Item>(props: ListProps<Each>) {
   const { names, items, newItem, fieldOf, help, most = Infinity, renderBeside, onChange, children } = props
-  const { hasDescriptions = false, areLong = false, placeFor = () => items.length } = props
+  const { hasDescriptions = false, areRich = false, areLong = false, placeFor = () => items.length } = props
   const focusNext = useRef<Each>(undefined)
   useLayoutEffect(() => {
     if (!focusNext.current) return
@@ -76,20 +79,20 @@ export function ListProperty<Each extends Item>(props: ListProps<Each>) {
     focusNext.current = items[index + 1] ?? items[index - 1]
     onChange(items.toSpliced(index, 1))
   }
-  const paste = (event: ClipboardEvent, index: number) => {
-    const labels = event.clipboardData
-      .getData('text')
+  /** It says whether there were several. */
+  const paste = (pasted: string, index: number): boolean => {
+    const labels = pasted
       .split(/[\r\n]+/)
       .map((line) => cleanLine(line).slice(0, 500))
       .filter(Boolean)
-    if (labels.length < 2) return
-    event.preventDefault()
+    if (labels.length < 2) return false
     // The ones that were waiting for a text are not needed any more.
     const room = most - items.filter((item) => !isBlank(item)).length
     const added = labels.slice(0, Math.max(0, room)).map((label) => newItem(label))
-    if (added.length === 0) return
+    if (added.length === 0) return true
     focusNext.current = added.at(-1)
     onChange(items.flatMap((item, at) => [...(isBlank(item) ? [] : [item]), ...(at === index ? added : [])]))
+    return true
   }
   return (
     <fieldset className="choices" aria-describedby={help && helpId}>
@@ -97,13 +100,12 @@ export function ListProperty<Each extends Item>(props: ListProps<Each>) {
       <ol>
         {items.map((item, index) => {
           const name = item.label.trim() || names.one(index + 1)
+          const common = { id: fieldOf(item.id), value: item.label, 'aria-label': names.one(index + 1) }
           const field = {
+            ...common,
             className: 'input',
-            id: fieldOf(item.id),
             maxLength: 500,
             autoComplete: 'off',
-            'aria-label': names.one(index + 1),
-            value: item.label,
             onChange: ({ target }: { target: { value: string } }) =>
               write(index, { label: target.value.replace(/\s*[\r\n]+\s*/g, ' ') }),
             onKeyDown: (event: KeyboardEvent) => {
@@ -111,11 +113,29 @@ export function ListProperty<Each extends Item>(props: ListProps<Each>) {
               event.preventDefault()
               goToNext(index)
             },
-            onPaste: (event: ClipboardEvent) => paste(event, index),
+            onPaste: (event: ClipboardEvent) => {
+              if (paste(event.clipboardData.getData('text'), index)) event.preventDefault()
+            },
           }
           return (
             <li key={item.id} className="choice">
-              {areLong ? <textarea {...field} rows={1} /> : <input {...field} type="text" />}
+              {areRich ? (
+                <RichField
+                  {...common}
+                  name={name}
+                  kind="option"
+                  marks={item.format?.label}
+                  onChange={({ text: label, marks }) =>
+                    write(index, { label, format: withMarks(item.format, 'label', marks) }, 'label')
+                  }
+                  onEnter={() => goToNext(index)}
+                  onPasteLines={(pasted) => paste(pasted, index)}
+                />
+              ) : areLong ? (
+                <textarea {...field} rows={1} />
+              ) : (
+                <input {...field} type="text" />
+              )}
               <IconButton
                 icon="up"
                 label={bar.up}
@@ -137,15 +157,25 @@ export function ListProperty<Each extends Item>(props: ListProps<Each>) {
                 onPress={() => remove(index)}
               />
               {hasDescriptions && (
-                <input
-                  className="input choice__more"
-                  type="text"
-                  maxLength={500}
-                  autoComplete="off"
+                <RichField
+                  id={`${fieldOf(item.id)}-more`}
+                  name={text.descriptionOf(name)}
+                  kind="option"
+                  className="choice__more"
                   aria-label={text.optionDescription(index + 1)}
                   placeholder={text.optionDescriptionHint}
-                  value={item.description ?? ''}
-                  onChange={({ target }) => write(index, { description: target.value || undefined })}
+                  value={item.description}
+                  marks={item.format?.description}
+                  onChange={({ text: description, marks }) =>
+                    write(
+                      index,
+                      {
+                        description: description || undefined,
+                        format: withMarks(item.format, 'description', marks),
+                      },
+                      'description',
+                    )
+                  }
                 />
               )}
               {renderBeside?.(item, name, (changes, written) => write(index, changes, written))}
@@ -204,8 +234,9 @@ export function OptionsProperty(props: OptionsProps) {
       items={options}
       newItem={newOption}
       fieldOf={ids.option}
-      help={text.optionsHelp}
+      help={areClosed ? text.closedOptionsHelp : text.optionsHelp}
       hasDescriptions
+      areRich
       placeFor={placeFor}
       {...(!areClosed && {
         renderBeside: ({ id, image }, name, write) => (

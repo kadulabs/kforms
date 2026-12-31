@@ -13,7 +13,19 @@ test('the example of the documentation is right', () => {
 
 test.each(Object.entries(questionTypes))('the documentation has all the properties of %s', (name, type) => {
   const row = page.split('\n').find((line) => line.startsWith(`| \`${name}\` |`))
-  const common = ['id', 'type', 'label', 'help', 'image', 'video', 'required', 'message', 'fixed', 'showIf']
+  const common = [
+    'id',
+    'type',
+    'label',
+    'help',
+    'format',
+    'image',
+    'video',
+    'required',
+    'message',
+    'fixed',
+    'showIf',
+  ]
   const written = [...(row?.split('|')[3] ?? '').matchAll(/`(\w+)`/g)].map(([, property]) => property)
   expect(written.toSorted()).toEqual(
     Object.keys(type.schema.properties)

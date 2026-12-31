@@ -106,7 +106,8 @@ function Narrow({ slug }: { slug: string }) {
 /** In a field where somebody writes, the ones of the browser. */
 const isWriting = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
-  target.matches('textarea, input:not([type="checkbox"], [type="radio"]), select')
+  (target.isContentEditable ||
+    target.matches('textarea, input:not([type="checkbox"], [type="radio"]), select'))
 
 function useShortcuts(undo: () => void, redo: () => void) {
   const press = useEffectEvent((event: KeyboardEvent) => {

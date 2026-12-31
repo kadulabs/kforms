@@ -3,7 +3,13 @@
   "language": "es",
   "title": "Ayudas para una estancia en otra universidad",
   "summary": "Para pasar entre dos semanas y tres meses en otro centro.",
-  "description": "Ten a mano la carta de aceptación del centro y tu expediente académico, los dos en PDF.",
+  "description": "Ten a mano, en PDF:\n- La carta de aceptación del centro.\n- Tu expediente académico.\nPara saber quién puede pedirlas, lee las bases.",
+  "format": {
+    "description": [
+      { "from": 12, "to": 18, "bold": true },
+      { "from": 121, "to": 130, "link": "https://example.org/estancias/bases" }
+    ]
+  },
   "responsible": "Servicio de Movilidad",
   "audience": "Estudiantes de máster y de doctorado",
   "contact": "movilidad@example.org",

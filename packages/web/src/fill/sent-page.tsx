@@ -10,6 +10,7 @@ import type { Opened } from './form-page.tsx'
 import { Contact } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 import { findJustSent, forgetJustSent, type JustSent } from './just-sent.ts'
+import { LongText } from './rich-text.tsx'
 
 const text = messages.sent
 
@@ -60,7 +61,7 @@ function Sent({ form, address, isTrial }: Props) {
           {title}
         </h2>
         {isTimeOver && <p className="receipt__message">{text.timeOver.detail}</p>}
-        {message && <p className="receipt__message">{message}</p>}
+        {message && <LongText className="receipt__message" text={message} />}
         <dl className="receipt__facts">
           <div>
             <dt>{text.number}</dt>

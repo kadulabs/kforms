@@ -1,5 +1,6 @@
 import { type CSSProperties, type PointerEvent, useRef, useState } from 'react'
 import { messages } from '../messages.ts'
+import { RichText } from './rich-text.tsx'
 import { IconButton } from '../pages/icon-button.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { type Ranking as RankingQuestion, orderIn } from './written.ts'
@@ -96,7 +97,7 @@ export function Ranking({ question, id, value, onChange }: Props) {
       </p>
       <ol className={`rank${isSorted ? '' : ' rank--unsorted'}`} ref={list}>
         {order.map((option, index) => {
-          const { label, description } = question.options.find((each) => each.id === option)!
+          const { label, description, format } = question.options.find((each) => each.id === option)!
           const isDragged = option === dragged?.option
           const place = next.indexOf(option)
           return (
@@ -120,8 +121,12 @@ export function Ranking({ question, id, value, onChange }: Props) {
                 {isSorted ? place + 1 : <span className="visually-hidden">{text.noPlace}</span>}
               </span>
               <span className="rank__name">
-                {label}
-                {description && <span className="option__description">{description}</span>}
+                <RichText text={label} marks={format?.label} />
+                {description && (
+                  <span className="option__description">
+                    <RichText text={description} marks={format?.description} />
+                  </span>
+                )}
               </span>
               <span className="rank__buttons">
                 <IconButton

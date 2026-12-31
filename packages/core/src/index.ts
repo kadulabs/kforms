@@ -25,6 +25,22 @@ export {
   mostFilesOf,
   type SentFile,
 } from './questions/file.ts'
+export {
+  dashOf,
+  type Ink,
+  inks,
+  type Line,
+  linesOf,
+  linkOf,
+  type Look,
+  type Mark,
+  type Paragraph,
+  paragraphsOf,
+  type Run,
+  runsOf,
+  tidyMarks,
+  withoutDashes,
+} from './questions/format.ts'
 export type { Image, OptionImage } from './questions/image.ts'
 export { type Video, type VideoSource, videoSites, videoSourceOf } from './questions/video.ts'
 export { mostColumns, newRow } from './questions/matrix.ts'

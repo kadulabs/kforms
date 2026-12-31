@@ -22,6 +22,7 @@ tiene que hacer está en los [requisitos](requirements.md), y por qué se eligi�
 | Acceso a la base de datos | `pg`, con las consultas y las migraciones escritas en SQL | En uso |
 | Inicio de sesión | `openid-client` | En uso |
 | Descargas | `fflate`, que comprime la hoja de cálculo | En uso |
+| Escribir textos con formato | Lexical, que sólo se descarga con el editor | En uso |
 | Correo | `nodemailer`. En una instalación de prueba lo recibe Mailpit, y no sale de ella | En uso |
 | Pruebas | Vitest, y Playwright con axe | En uso |
 | Estilo del código | oxlint, Prettier | En uso |

@@ -40,7 +40,15 @@ export const PublishedForm = Type.Object({
 export type PublishedForm = Static<typeof PublishedForm>
 
 /** What is said of a form without its questions. */
-const About = Type.Pick(Outline, ['language', 'title', 'description', 'audience', 'responsible', 'contact'])
+const About = Type.Pick(Outline, [
+  'language',
+  'title',
+  'description',
+  'format',
+  'audience',
+  'responsible',
+  'contact',
+])
 
 /** A form that has to be answered in some minutes, for who has not begun yet, or not in this browser. */
 export const TimedForm = Type.Object({

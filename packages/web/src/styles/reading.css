@@ -34,6 +34,11 @@
     --danger: #ab2016;
     --danger-soft: #f8dacd;
     --ok: #1a6b41;
+    --ink-red: #bd1019;
+    --ink-orange: #984605;
+    --ink-green: #046d36;
+    --ink-blue: #0060a8;
+    --ink-purple: #8639b4;
 
     /* The cream is darker than the white, so the brand is darkened a little more. */
     --as-text: min(1, 0.108 / max(y, 0.0001));
@@ -56,6 +61,11 @@
     --danger: #ff9c91;
     --danger-soft: #43211f;
     --ok: #63c795;
+    --ink-red: #fe766b;
+    --ink-orange: #f2823b;
+    --ink-green: #54b272;
+    --ink-blue: #41a4ff;
+    --ink-purple: #ca7ffe;
     --dim: 66%;
 
     /* For browsers without relative colours: without the brand, but it can be read. */

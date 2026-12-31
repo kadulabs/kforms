@@ -41,6 +41,7 @@ import { SavedThere, TimeLeft, useClock } from './time-left.tsx'
 import { TimeOver } from './time-over.tsx'
 import { isPending, keptIn, withFile, withoutFiles, withUploads } from './uploads.ts'
 import { toValues, type Written } from './written.ts'
+import { LongText } from './rich-text.tsx'
 
 const text = messages.fill
 
@@ -291,7 +292,13 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
         <>
           <div className={`form-intro${step > 1 ? ' form-intro--later' : ''}`}>
             <h1>{form.title}</h1>
-            {form.description && <p className="form-intro__about">{form.description}</p>}
+            {form.description && (
+              <LongText
+                className="form-intro__about"
+                text={form.description}
+                marks={form.format?.description}
+              />
+            )}
             <FormCard form={form} closesAt={closesAt} />
           </div>
           <div className="progress">

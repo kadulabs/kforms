@@ -1,6 +1,7 @@
 import { type Static, type TSchema, Type } from 'typebox'
 import { showIf, Target } from './questions/branches.ts'
 import { type Question, questionTypes } from './questions/index.ts'
+import { formatOf } from './questions/format.ts'
 import { Id } from './questions/id.ts'
 import { Image } from './questions/image.ts'
 import { Video } from './questions/video.ts'
@@ -21,6 +22,7 @@ const formWith = <Question extends TSchema>(Question: Question) =>
       /** One line, to choose it in a list. */
       summary: Type.Optional(Label),
       description: Type.Optional(LongText),
+      format: formatOf(['description']),
       /** The part of the university that looks after it. */
       responsible: Type.Optional(Label),
       /** Who should answer it. */
@@ -37,6 +39,7 @@ const formWith = <Question extends TSchema>(Question: Question) =>
             id: Id,
             title: Label,
             description: Type.Optional(LongText),
+            format: formatOf(['description']),
             showIf,
             goTo: Type.Optional(Target),
             blocks: Type.Array(
@@ -45,6 +48,7 @@ const formWith = <Question extends TSchema>(Question: Question) =>
                   id: Id,
                   title: Type.Optional(Label),
                   description: Type.Optional(LongText),
+                  format: formatOf(['description']),
                   image: Type.Optional(Image),
                   video: Type.Optional(Video),
                   showIf,

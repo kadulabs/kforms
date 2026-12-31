@@ -1,10 +1,16 @@
 import { Type } from 'typebox'
+import { formatOf, OptionMark } from './format.ts'
 import { Id } from './id.ts'
 import { newOption, reviewOptions } from './options.ts'
 import { defineType, Label, questionSchema } from './type.ts'
 
 const Ranked = Type.Object(
-  { id: Id, label: Label, description: Type.Optional(Label) },
+  {
+    id: Id,
+    label: Label,
+    description: Type.Optional(Label),
+    format: formatOf(['label', 'description'], OptionMark),
+  },
   { additionalProperties: false },
 )
 

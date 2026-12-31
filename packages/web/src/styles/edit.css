@@ -599,7 +599,8 @@
 .choice .input {
   position: relative;
 }
-.choice .input:first-child {
+.choice > .input:first-child,
+.choice > .rich-area:first-child > .input {
   margin-inline-end: 0;
   font-weight: var(--weight-medium);
   border-end-start-radius: 0;
@@ -609,7 +610,7 @@
   z-index: 1;
 }
 /* Without a description it is a whole field. A row can take several lines. */
-.choice:not(:has(.choice__more)) .input:first-child {
+.choice:not(:has(.choice__more)) > .input:first-child {
   border-radius: var(--radius);
   font-weight: var(--weight-normal);
 }
@@ -623,17 +624,15 @@
 .choice:has(textarea) .icon-button {
   block-size: var(--control);
 }
-.choice .choice__more {
+.choice .rich-area:has(.choice__more) {
   grid-column: 1;
   margin-block-start: -1px;
+}
+.choice .choice__more {
   border-start-start-radius: 0;
   border-start-end-radius: 0;
   color: var(--text-soft);
   font-size: var(--size-small);
-}
-.choice__more::placeholder {
-  color: var(--text-soft);
-  opacity: 1;
 }
 .choices__add {
   justify-self: start;

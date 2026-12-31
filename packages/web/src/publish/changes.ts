@@ -52,6 +52,7 @@ function detailsOf({ before, after, addedOptions, removedOptions, different }: Q
     ...(different.includes('options') ? [text.options.other] : []),
     ...(different.includes('required') ? [after.required ? text.required : text.notRequired] : []),
     ...(different.includes('help') ? [text.help] : []),
+    ...(different.includes('format') ? [text.format] : []),
     ...(different.includes('image') ? [text.image] : []),
     ...(different.includes('video') ? [text.video] : []),
     ...(different.includes('rest') ? [text.rest] : []),
