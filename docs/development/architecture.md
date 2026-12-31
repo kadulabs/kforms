@@ -113,6 +113,8 @@ Kadu Forms usan ese mismo registro.
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
 | `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
 | `form_invitations` | Correos con los que se ha compartido un formulario, y con los que nadie ha entrado todavía |
+| `mailings` | Lo que quien creó un formulario escribe a quienes invita: asunto, mensaje, y si es un recordatorio |
+| `invitees` | A quién se ha invitado, el código de su enlace, si ha respondido, sin la fecha ni cuál es su respuesta, si no quiere más correos, y cuándo hay que enviarle el siguiente |
 | `form_allowlist` | La lista de cada formulario limitado: correos y nombres de grupos |
 | `submissions` | Versión del formulario, número público, respuestas, inicio, envío y último cambio, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo |
 | `attempts` | Lo que se está respondiendo en un formulario con tiempo máximo: desde cuándo, los minutos que había al empezar y lo escrito. Al enviarse, su fila se borra |
@@ -204,6 +206,12 @@ demás: una página donde alguien ha entrado, en un marco ajeno, permitiría que
 
 **Un enlace con respuestas (RF-COM-06)** las lleva detrás de `#`, y su formato está en `prefill.ts`, en `core`. El navegador las guarda mientras dure la pestaña, porque para entrar con la cuenta hay que salir de
 la página y volver. Las lee con las comprobaciones de siempre, y lo que no vale para el formulario de ahora se descarta ([D41](decisions.md)).
+
+**Invitar por correo (RF-COM-04 y 05).** El enlace de cada persona es la dirección del formulario con su código detrás, como `?i=8KQ4-TM2P-XW3D`. El navegador lo guarda mientras dure la pestaña y lo quita
+de la dirección, para que quien la copie no reparta el suyo. Al enviar, el código va con la respuesta, y en la misma transacción se apunta que esa persona ha respondido. Si el formulario pide la cuenta, también se la
+reconoce por su correo. Lo que se apunta no lleva a la respuesta, ni la respuesta a quien la envió ([D44](decisions.md)).
+
+Con respuestas anónimas, `invitees.ts` no da a la página nada que diga quién falta: ni a quién se ha recordado, ni qué recordatorios han fallado, ni cuántos hay que enviar.
 
 **Presentarlo (RF-COM-07)** está en `packages/web/src/present`. Usa los mismos resultados que el resumen, que se vuelven a pedir cada dos segundos y medio, o más despacio si el servidor tarda en
 darlos: no hay ninguna conexión que se quede abierta, y si se pierde una petición la siguiente lo arregla. Qué pregunta se ve está en la dirección, así que al recargar se sigue en ella. Lo que la sala no debería
@@ -347,6 +355,14 @@ La búsqueda, el orden y la página van en la dirección, detrás de `?`, que es
 Las copias a quien responde siguen el mismo camino, de una en una y sin esperar el cuarto de hora. Si en cuatro días no ha salido, una copia ya no se
 intenta más. Un fallo en los avisos no detiene las copias, ni al revés.
 
+**Las invitaciones** se buscan cada cinco segundos, y salen también de una en una. Mientras el formulario está cerrado, esperan. Hay dos clases de fallo:
+
+- **De una dirección,** como un buzón que no existe. Se apunta por qué y se sigue con la siguiente. Si puede ser pasajero, se vuelve a intentar durante cuatro días.
+- **Del servidor de correo,** que no contesta o ha llegado a su límite. No se culpa a ninguna dirección: todas esperan un minuto y se prueba con una.
+
+Cada una lleva `List-Unsubscribe`, con el que los programas de correo ponen su propio botón para no recibir más ([RFC 8058](https://www.rfc-editor.org/rfc/rfc8058)). Kadu Forms no recibe correo, así que no se
+entera de los que otro servidor devuelve más tarde.
+
 Si el servidor se para entre enviar un correo y apuntarlo, ese correo se repite. Nunca se pierde uno. En los registros queda el código del
 fallo, y no la dirección de la persona.
 
@@ -376,8 +392,9 @@ idiomas:
 | `web/src/words` | Los botones y los mensajes de la página. El navegador sólo descarga los de su idioma |
 | `core/src/words` | Lo que está mal en una respuesta, y qué ficheros se admiten |
 | `server/src/copy-words.ts` | La copia por correo |
+| `server/src/invitation-words.ts` | Las invitaciones y los recordatorios |
 
-En cada sitio, `es` dice qué textos hay, y a los demás idiomas TypeScript no les deja olvidarse de ninguno. Para añadir uno se escribe en los tres, y se pone en `wordLanguages`, en `core`. Los meses, los
+En cada sitio, `es` dice qué textos hay, y a los demás idiomas TypeScript no les deja olvidarse de ninguno. Para añadir uno se escribe en los cuatro, y se pone en `wordLanguages`, en `core`. Los meses, los
 días y las listas los escribe el navegador, menos en euskera y en gallego: Chrome no los trae, y los nombres están en su fichero.
 
 ## La instalación
@@ -437,4 +454,5 @@ La interfaz está en castellano y el código, en inglés. Estas son las parejas.
 | Resguardo | `receipt` |
 | Ajustes, pedir la cuenta, limitado, anónimo, una por persona | `settings`, `needsAccount`, `isLimited`, `isAnonymous`, `isOnce` |
 | Quién puede responder, en la lista | `allowlist`, `allowed` |
+| Invitación, recordatorio, a quién se invita | `invitation`, `reminder`, `invitee` |
 | Quien responde, diseñador, gestor | `respondent`, `designer`, `manager` |

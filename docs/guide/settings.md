@@ -36,7 +36,7 @@ Debajo aparece la lista. Mientras está vacía, no puede responder nadie.
 Quien abre la dirección sin estar en la lista lee que no puede responder y con qué cuenta ha entrado, por si tiene otra. Para que deje de poder,
 pulsa **Quitar**: vale al momento, aunque estuviera a medias. Lo que ya haya enviado se conserva.
 
-A nadie le llega un aviso al añadirlo: díselo tú. Y si tú también tienes que responder, ponte en la lista.
+A nadie le llega un aviso al añadirlo: díselo tú, o [invita por correo](inviting.md) a las personas de la lista. Y si tú también tienes que responder, ponte en la lista.
 
 > [!NOTE]
 > Los grupos de cada persona se miran cuando entra. Si alguien acaba de cambiar de grupo, tiene que pulsar **Salir** y volver a entrar.
@@ -56,6 +56,7 @@ antes de empezar.
 
 - **También puede ser una por persona.** Se apunta quién ha respondido, aparte, y no cuál es su respuesta. Tú no ves esa lista.
 - **No preguntes lo que descubre a la persona.** Si pides el puesto y la edad en un departamento de seis, las respuestas ya no son anónimas.
+- **Si has [invitado por correo](inviting.md#si-las-respuestas-son-anónimas),** ya no puedes dejar de marcarlo.
 - **Las que tenían nombre lo conservan.** Al marcarlo, son anónimas las que llegan desde entonces.
 - **Si dejas de marcarlo,** quien ya estaba respondiendo no envía nada con su nombre sin saberlo: se le dice qué ha cambiado, y decide.
 

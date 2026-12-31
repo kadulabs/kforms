@@ -12,12 +12,13 @@ export type StartProblem = keyof Words['start']['problems']
 interface Props {
   form: TimedForm
   isTrial?: boolean
+  isInvited?: boolean
   /** It returns what is wrong, if something is. */
   onStart: () => Promise<StartProblem | undefined>
 }
 
 /** What has to be known before the time begins. The questions, not yet. */
-export function StartPage({ form: whole, isTrial = false, onStart }: Props) {
+export function StartPage({ form: whole, isTrial = false, isInvited = false, onStart }: Props) {
   const words = useWords()
   const { start: text } = words
   const form = useTranslated(whole)
@@ -31,7 +32,9 @@ export function StartPage({ form: whole, isTrial = false, onStart }: Props) {
     setIsStarting(false)
   }
   const isLess = available < minutes
-  const who = respondent && <AsWho respondent={respondent} address={isTrial ? undefined : `/${slug}`} />
+  const who = (
+    <AsWho respondent={respondent} isInvited={isInvited} address={isTrial ? undefined : `/${slug}`} />
+  )
   const about = (
     <>
       <h2 className="message__title">

@@ -40,6 +40,26 @@ test('it arrives as it was written, in the name of the university', async () => 
   expect(await headersOfLastEmailTo(to)).toMatchObject({ 'Auto-Submitted': ['auto-generated'] })
 })
 
+test('it can be of somebody of the university, that receives what is replied', async () => {
+  const to = anAddress()
+  await connectEmail({ server: smtp, from }, 'Universidad').send({
+    to,
+    ...message,
+    html: '<p>Hola</p>',
+    fromName: 'Inés Robledo, de Universidad',
+    replyTo: { name: 'Inés Robledo', address: 'ines@example.org' },
+    headers: { 'List-Unsubscribe': '<https://forms.example.org/no>' },
+  })
+  expect(await lastEmailTo(to)).toMatchObject({
+    From: { Name: 'Inés Robledo, de Universidad', Address: from },
+  })
+  expect(await headersOfLastEmailTo(to)).toMatchObject({
+    'Reply-To': [expect.stringContaining('<ines@example.org>')],
+    'List-Unsubscribe': ['<https://forms.example.org/no>'],
+    'Auto-Submitted': ['auto-generated'],
+  })
+})
+
 test('the password is never sent to a server that does not encrypt', async () => {
   const server = await pretendServer('220 smtp.example.org', '250 AUTH PLAIN LOGIN')
   const options = { server: server.address, from, user: 'forms', password: 'a-secret' }

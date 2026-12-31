@@ -348,3 +348,13 @@ Quien administra la instalación debe (MUST) poder impedir que se eliminen respu
 - **WHEN** quien creó un formulario abre una respuesta, o los ajustes
 - **THEN** no hay ningún botón para eliminar, y en Ajustes lee que la universidad no lo permite
 - **AND** el servidor rechaza una petición preparada a mano
+
+### Requirement: El máximo de invitaciones
+
+Quien instala debe (MUST) poder decidir a cuántas personas puede invitar cada una en un día, entre todos sus formularios. Si no lo decide, son 2000.
+
+#### Scenario: Se pasa
+
+- **GIVEN** una instalación en la que se puede invitar a 100 personas al día
+- **WHEN** alguien que ya ha invitado a 80 quiere invitar a otras 30
+- **THEN** lee que hoy sólo puede enviar 20, y no se envía ninguna

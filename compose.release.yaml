@@ -39,6 +39,7 @@ services:
       EMAIL_PASSWORD: ${EMAIL_PASSWORD-}
       ANTIVIRUS_SERVER: ${ANTIVIRUS_SERVER-}
       LARGEST_FILE: ${LARGEST_FILE-}
+      INVITATIONS_PER_DAY: ${INVITATIONS_PER_DAY-}
       DELETE_SUBMISSIONS: ${DELETE_SUBMISSIONS-}
     depends_on: { database: { condition: service_healthy } }
     healthcheck:

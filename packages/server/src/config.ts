@@ -5,6 +5,8 @@ export const usualTimeZone = 'Europe/Madrid'
 
 /** In megabytes. */
 export const usualLargestFile = 50
+export const usualInvitations = 2000
+export const isInvitations = (text: string): boolean => /^[1-9]\d{0,5}$/.test(text)
 export const isLargestFile = (text: string): boolean => /^[1-9]\d*$/.test(text) && Number(text) <= largestSize
 
 /** Whether it is the name of a zone, and not only a difference of hours, that would not change in summer. */
@@ -35,6 +37,8 @@ export interface Config {
   creatorsGroup?: string | undefined
   /** Without it, no email is sent. */
   email?: EmailOptions | undefined
+  /** How many people somebody can invite in a day. */
+  invitationsPerDay: number
   /** What people can attach. Without it, nothing. */
   files?: { limit: number; antivirus?: string | undefined } | undefined
   /** Nobody can remove what a form has received. */
@@ -81,6 +85,10 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   if (Boolean(user) !== Boolean(password))
     problems.push('EMAIL_USER y EMAIL_PASSWORD van juntas: falta una de las dos.')
 
+  const invitations = env.INVITATIONS_PER_DAY || String(usualInvitations)
+  if (!isInvitations(invitations))
+    problems.push('INVITATIONS_PER_DAY tiene que ser un número entre 1 y 999999.')
+
   const timeZone = env.TIME_ZONE || usualTimeZone
   if (!isTimeZone(timeZone))
     problems.push('TIME_ZONE tiene que ser una zona horaria, como Europe/Madrid o Atlantic/Canary.')
@@ -114,6 +122,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     timeZone,
     creatorsGroup: env.FORM_CREATORS_GROUP || undefined,
     email: server ? { server, from, user, password } : undefined,
+    invitationsPerDay: Number(invitations),
     // In a trial they are not of anybody, and an antivirus needs more memory than all the rest.
     files: antivirus || deployment === 'trial' ? { limit: Number(limit), antivirus } : undefined,
     keepsSubmissions: deletes === 'no',

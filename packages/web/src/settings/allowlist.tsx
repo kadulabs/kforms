@@ -125,7 +125,7 @@ interface AddProps {
 function AddPeople(props: AddProps) {
   const read = (value: string) => {
     const { emails, wrong } = readEmails(value)
-    if (wrong.length > 0) return { problem: text.people.wrong(wrong) }
+    if (wrong.length > 0) return { problem: text.people.wrong(wrong.map(({ written }) => written)) }
     if (emails.length === 0) return { problem: messages.members.notAnEmail }
     if (emails.length > mostAtOnce) return { problem: text.people.tooMany(emails.length, mostAtOnce) }
     return { added: { emails } }

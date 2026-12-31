@@ -169,6 +169,10 @@ export const en: Words = {
       anonymousDetail: 'You need your account to answer, but it is not kept with what you write.',
       anonymousOnce:
         'We note that you have answered, so that each person answers once, but not which answers are yours.',
+      invited:
+        'You have been invited by email: whoever created the form will know whether you have answered.',
+      invitedAnonymous:
+        'You have been invited by email: whoever created the form will know how many people have answered, but not whether you have.',
     },
   },
   reading: {
@@ -327,6 +331,17 @@ export const en: Words = {
     changeUntil: (when) => `You can change it until ${when}.`,
     over: 'It can no longer be changed.',
     justChanged: 'We have received the changes. These are your answers now.',
+  },
+  noMoreEmails: {
+    title: 'No more emails about this form?',
+    detail:
+      'You will not receive any more invitations or reminders. You can still answer, and whoever invited you will see that you do not want more.',
+    action: 'I do not want more emails',
+    failed: 'It could not be saved. Please try again.',
+    done: 'You will not receive more emails about this form',
+    still: 'If you want to answer, you still can.',
+    goToForm: 'Go to the form',
+    again: 'Receive emails again',
   },
   refused: {
     notYet: {

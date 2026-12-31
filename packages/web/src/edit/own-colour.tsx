@@ -1,6 +1,5 @@
-import { type Backdrop, backdrops } from '@kforms/core'
+import { type Backdrop, backdrops, canWrite, readColour, toWrite } from '@kforms/core'
 import { type CSSProperties, useState } from 'react'
-import { canWrite, readColour, toWrite } from '../look/colour.ts'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { useEditor } from './context.ts'

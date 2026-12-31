@@ -59,11 +59,15 @@ export const imageRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databa
     async (request, reply) => {
       const image = await findImage(database, request.params.sha256)
       if (!image) return reply.code(404).send({ error: 'not_found' } satisfies ApiError)
-      return reply
-        .header('cache-control', 'public, max-age=31536000, immutable')
-        .header('content-security-policy', "default-src 'none'; sandbox")
-        .type(image.type)
-        .send(image.content)
+      return (
+        reply
+          .header('cache-control', 'public, max-age=31536000, immutable')
+          .header('content-security-policy', "default-src 'none'; sandbox")
+          // The programs of email that are pages show it in theirs.
+          .header('cross-origin-resource-policy', 'cross-origin')
+          .type(image.type)
+          .send(image.content)
+      )
     },
   )
   done()

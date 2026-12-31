@@ -1,5 +1,8 @@
 // What only who manages forms needs. It goes in a file of its own, that who answers does not download.
 export { EditPage } from '../edit/edit-page.tsx'
+export { InvitationsPage } from '../invite/invitations-page.tsx'
+export { InvitePage } from '../invite/invite-page.tsx'
+export { RemindPage } from '../invite/remind-page.tsx'
 export { PreviewPage } from '../publish/preview-page.tsx'
 export { PresentPage } from '../present/present-page.tsx'
 export { PublishPage } from '../publish/publish-page.tsx'

@@ -15,6 +15,9 @@ import {
   getForm,
   getForms,
   getInstallation,
+  getInvitation,
+  getInvitations,
+  getMailingProposal,
   getManagedForm,
   getManagedForms,
   getMembers,
@@ -37,8 +40,12 @@ import {
   EmbeddedSentPage,
 } from './fill/embedded-pages.tsx'
 import type { Trial } from './fill/filling.ts'
+import type { ToRemind } from './invite/remind-page.tsx'
+import type { OpenedShare } from './share/share-page.tsx'
 import { ChangePage, formOf, FormPage, type Opened, TrialPage } from './fill/form-page.tsx'
-import { attempts } from './fill/kept.ts'
+import { takeInvitation } from './fill/invited.ts'
+import { attempts, invitationCodes } from './fill/kept.ts'
+import { type Invited, NoMoreEmails } from './fill/no-more-emails.tsx'
 import { takeLink } from './fill/prefilled.ts'
 import type { Presentation } from './present/present-page.tsx'
 import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
@@ -59,6 +66,7 @@ const embedded = '/embed'
 async function openForm(slug: string, signal: AbortSignal, before = ''): Promise<Opened> {
   const form = await getForm(slug, signal)
   takeLink(`${before}/${slug}`, form.slug)
+  if (form.slug !== slug) invitationCodes.move(slug, form.slug)
   const personId = 'reason' in form ? form.personId : form.respondent?.id
   if (form.slug !== slug) {
     moveDraft(slug, form.slug)
@@ -90,9 +98,19 @@ async function inItsLanguage(
   before?: string,
 ): Promise<Opened> {
   takeLanguage(request)
+  takeInvitation(request, params.slug!)
   const opened = await open(params.slug!, request.signal, before)
   await prepareLanguage(formOf(opened))
   return opened
+}
+
+/** What the link has stays in the address: without it, this page would not know whose emails they are. */
+async function openInvitation({ request }: LoaderFunctionArgs): Promise<Invited> {
+  takeLanguage(request)
+  const code = new URL(request.url).searchParams.get('i') ?? ''
+  const invitation = await getInvitation(code, request.signal)
+  await prepareLanguage(invitation)
+  return { code, invitation }
 }
 
 /** What somebody is writing, as who answers will see it: also what is said of who it is. */
@@ -170,6 +188,32 @@ async function openPresentation({ params, request }: LoaderFunctionArgs): Promis
   if (slug !== params.slug) throw replace(`/manage/${slug}/present`)
   if (!results.form) throw replace(`/manage/${slug}`)
   return { managed, results, form: results.form }
+}
+
+async function openShare({ params, request }: LoaderFunctionArgs): Promise<OpenedShare> {
+  const [draft, invitations] = await Promise.all([
+    getDraft(params.slug!, request),
+    getInvitations(params.slug!, request),
+  ])
+  return { draft, invitations }
+}
+
+/** Nobody can be invited to a form that is not published, or that is closed: the page before says it. */
+async function openMailing({ params, request }: LoaderFunctionArgs, isReminder: boolean) {
+  try {
+    return await getMailingProposal(params.slug!, request, { isReminder })
+  } catch (error) {
+    if (statusOf(error) !== 409) throw error
+    throw replace(`/manage/${params.slug}/share`)
+  }
+}
+
+async function openReminder(args: LoaderFunctionArgs): Promise<ToRemind> {
+  const [proposal, invitations] = await Promise.all([
+    openMailing(args, true),
+    getInvitations(args.params.slug!, args.request),
+  ])
+  return { proposal, invitations }
 }
 
 export interface OpenedSettings {
@@ -283,8 +327,23 @@ export const routes: RouteObject[] = [
                               { path: 'preview', lazy: { Component: page('PreviewPage') } },
                               {
                                 path: 'share',
-                                loader: ({ params, request }) => getDraft(params.slug!, request),
+                                loader: openShare,
                                 lazy: { Component: page('SharePage') },
+                              },
+                              {
+                                path: 'share/invite',
+                                loader: (args) => openMailing(args, false),
+                                lazy: { Component: page('InvitePage') },
+                              },
+                              {
+                                path: 'share/invitations',
+                                loader: ({ params, request }) => getInvitations(params.slug!, request),
+                                lazy: { Component: page('InvitationsPage') },
+                              },
+                              {
+                                path: 'share/remind',
+                                loader: openReminder,
+                                lazy: { Component: page('RemindPage') },
                               },
                               {
                                 path: 'settings',
@@ -364,6 +423,7 @@ export const routes: RouteObject[] = [
             loader: (args) => inItsLanguage(openForm, args),
             Component: SentPage,
           },
+          { path: ':slug/no-more-emails', loader: openInvitation, Component: NoMoreEmails },
           {
             ErrorBoundary: EmbeddedProblem,
             children: [

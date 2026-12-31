@@ -4,6 +4,16 @@ import { es } from './words/es.ts'
 const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
 /** «A, B o C». */
 const alternatives = new Intl.ListFormat('es', { type: 'disjunction' })
+/** «A, B y C». */
+const list = new Intl.ListFormat('es')
+/** «A, B, C y 12 más». */
+const someOf = (pieces: string[], most = 6) =>
+  list.format(
+    pieces.length > most
+      ? [...pieces.slice(0, most - 1), `${written(pieces.length - most + 1)} más`]
+      : pieces,
+  )
+const written = (total: number) => total.toLocaleString('es-ES')
 
 /** The text that people read. It is never written inside the components. */
 export const messages = {
@@ -476,6 +486,247 @@ export const messages = {
         'Es sólo una muestra: aquí no se puede rellenar. Si el formulario no cabe, se desplaza dentro del marco. Para que se vea más, cambia el número de',
     },
   },
+  /** To invite people to answer by email, to know how many have, and to remind it to the rest. */
+  invitations: {
+    title: 'Invitaciones',
+    /** In the page to share it. */
+    block: {
+      title: 'Invitar por correo',
+      detail:
+        'Escribe a quien quieras que responda. Verás cuántas personas lo han hecho y podrás recordárselo a las demás.',
+      invite: 'Invitar',
+      see: 'Ver las invitaciones',
+      invited: (total: number) => `Has invitado a **${written(total)}**.`,
+      answered: (total: number) =>
+        total === 0
+          ? 'Todavía no ha respondido nadie.'
+          : total === 1
+            ? 'Ha respondido **1**.'
+            : `Han respondido **${written(total)}**.`,
+      untold: (total: number) =>
+        `Has invitado a **${written(total)}**. Con tan pocas personas no se dice cuántas han respondido, porque las respuestas son anónimas.`,
+      noServer:
+        'No se puede: falta un servidor de correo, que pone quien administra Kadu Forms. Mientras tanto, copia la dirección y mándala desde tu correo.',
+      closed: 'Está cerrado: ábrelo antes de invitar a nadie.',
+    },
+    /** What is written in an email. */
+    mailing: {
+      who: 'A quién',
+      what: 'Qué les dices',
+      subject: 'Asunto',
+      noSubject: 'Escribe un asunto.',
+      message: 'Mensaje',
+      messageHelp:
+        'De qué es el formulario, hasta cuándo se puede responder y el botón para hacerlo ya van en el correo.',
+      sample: 'Cómo queda el correo',
+      asReceived: 'El correo, como se recibe',
+      from: 'De',
+      trial: {
+        send: 'Enviarme una prueba',
+        sending: 'Enviando…',
+        sent: (to: string) => `Enviada a ${to}`,
+        failed: 'No se ha podido enviar la prueba. Vuelve a intentarlo.',
+        noAddress: 'No hay ninguna dirección tuya comprobada a la que enviarla.',
+        wait: 'Has enviado muchas seguidas. Espera unos minutos.',
+      },
+      send: 'Enviar',
+    },
+    invite: {
+      back: 'Volver a «Compartir»',
+      emails: 'Correos',
+      emailsHelp:
+        'Pégalos todos a la vez: uno por línea, separados por comas o copiados de una hoja de cálculo. Cada persona recibe el suyo y no ve los demás.',
+      noEmails: 'Escribe al menos un correo.',
+      allInvited: 'Ya has invitado a todas estas personas.',
+      tooMany: (left: number, rest: number) =>
+        left === 0
+          ? 'Hoy ya no puedes enviar más. Déjalas para mañana.'
+          : `Hoy sólo puedes enviar ${written(left)}. Deja ${written(rest)} para mañana.`,
+      tooManyAtOnce: (most: number) => `Envía como mucho ${written(most)} cada vez.`,
+      /** The people of the list of who can answer. */
+      list: {
+        add: (total: number) =>
+          total === 1
+            ? 'Añadir a quien está en la lista'
+            : `Añadir las ${written(total)} personas de la lista`,
+        added: (total: number) =>
+          total === 1
+            ? 'Añadida la persona de la lista'
+            : `Añadidas las ${written(total)} personas de la lista`,
+        groups: (total: number) =>
+          total === 1
+            ? 'Al grupo no se le puede invitar: no tenemos sus correos.'
+            : `A los ${written(total)} grupos no se les puede invitar: no tenemos sus correos.`,
+      },
+      /** What has been understood of what was pasted. */
+      found: {
+        good: (total: number) =>
+          total === 1 ? '**1 correo** para invitar' : `**${written(total)} correos** para invitar`,
+        wrong: (total: number) =>
+          total === 1
+            ? '**1 no es un correo** y no se le enviará nada'
+            : `**${written(total)} no son un correo** y no se les enviará nada`,
+        inLine: (piece: string, line: number) => `${piece.slice(0, 60)} (línea ${written(line)})`,
+        wrongOnes: (pieces: string[]) =>
+          `${someOf(pieces)}. ${pieces.length === 1 ? 'Corrígelo arriba o quítalo' : 'Corrígelos arriba o quítalos'}.`,
+        notAllowed: (total: number) =>
+          total === 1
+            ? '**1 no está en la lista** y, si le escribes, no podrá responder'
+            : `**${written(total)} no están en la lista** y, si les escribes, no podrán responder`,
+        allow: (total: number) => (total === 1 ? 'Añadirlo a la lista' : 'Añadirlos a la lista'),
+        invited: (total: number) =>
+          total === 1
+            ? '**1 ya tiene su invitación** y no recibirá otra'
+            : `**${written(total)} ya tienen su invitación** y no recibirán otra`,
+        repeated: (total: number) =>
+          total === 1
+            ? '**1 está repetido** y sólo se le enviará una vez'
+            : `**${written(total)} están repetidos** y sólo se les enviará una vez`,
+        remove: (total: number) => (total === 1 ? 'Quitarlo' : 'Quitarlos'),
+        whichWrong: (total: number) =>
+          total === 1 ? 'el que no es un correo' : `los ${written(total)} que no son un correo`,
+        whichNotAllowed: (total: number) =>
+          total === 1 ? 'el que no está en la lista' : `los ${written(total)} que no están en la lista`,
+        whichInvited: (total: number) =>
+          total === 1 ? 'el que ya tiene su invitación' : `los ${written(total)} que ya tienen su invitación`,
+        whichRepeated: (total: number) =>
+          total === 1 ? 'el correo repetido' : `los ${written(total)} correos repetidos`,
+        some: (emails: string[]) => someOf(emails),
+      },
+      send: (total: number) =>
+        total === 0
+          ? 'Enviar las invitaciones'
+          : total === 1
+            ? 'Enviar 1 invitación'
+            : `Enviar ${written(total)} invitaciones`,
+      ask: (total: number) =>
+        total === 1 ? '¿Enviar 1 invitación?' : `¿Enviar ${written(total)} invitaciones?`,
+      askDetail:
+        'Un correo enviado no se puede deshacer. Mira antes si el asunto y el mensaje están como quieres.',
+      sent: (total: number) =>
+        total === 1 ? 'Enviada 1 invitación.' : `Enviadas ${written(total)} invitaciones.`,
+    },
+    /** Without a number, it is of an anonymous form, and it is not said how many are missing. */
+    remind: {
+      title: (isAnonymous: boolean) =>
+        isAnonymous ? 'Recordárselo a quien falte' : 'Recordárselo a quien falta',
+      back: 'Volver a las invitaciones',
+      to: (total: number) =>
+        total === 1
+          ? 'A **la persona** que no ha respondido.'
+          : `A **${written(total)} personas** que no han respondido.`,
+      toUnknown:
+        'Se enviará a quien falte. No te decimos a quién ni a cuántas personas, porque las respuestas son anónimas.',
+      notYet: (total: number) =>
+        total === 1
+          ? 'A otra más le escribiste hace menos de un día: podrás recordárselo mañana.'
+          : `A otras ${written(total)} les escribiste hace menos de un día: podrás recordárselo mañana.`,
+      /** To who it does not arrive. Nothing if there is nobody. */
+      others: (failed: number, optedOut: number) => {
+        const some = [
+          ...(failed === 1 ? ['a la que no se pudo enviar la invitación'] : []),
+          ...(failed > 1 ? [`a las ${written(failed)} a las que no se pudo enviar la invitación`] : []),
+          ...(optedOut === 1 ? ['a la que no quiere más correos'] : []),
+          ...(optedOut > 1 ? [`a las ${written(optedOut)} que no quieren más correos`] : []),
+        ]
+        return some.length > 0 ? `No les llegará ${some.join(' ni ')}.` : undefined
+      },
+      note: 'Sólo se puede uno cada 24 horas.',
+      send: (total: number | undefined) =>
+        total === undefined
+          ? 'Enviar el recordatorio'
+          : total === 1
+            ? 'Enviar 1 recordatorio'
+            : `Enviar ${written(total)} recordatorios`,
+      ask: (total: number | undefined) =>
+        total === undefined
+          ? '¿Enviar el recordatorio?'
+          : total === 1
+            ? '¿Enviar 1 recordatorio?'
+            : `¿Enviar ${written(total)} recordatorios?`,
+      askDetail: (isAnonymous: boolean) =>
+        `${isAnonymous ? 'Le llegará a quien falte, y no se puede deshacer' : 'Un correo enviado no se puede deshacer'}. Hasta mañana a esta hora no podrás enviar otro.`,
+      sent: (total: number | undefined) =>
+        total === undefined
+          ? 'Enviado el recordatorio a quien faltaba.'
+          : total === 1
+            ? 'Enviado 1 recordatorio.'
+            : `Enviados ${written(total)} recordatorios.`,
+    },
+    search: 'Buscar un correo',
+    /** What can be done with all of them. */
+    next: {
+      inviteMore: 'Invitar a más',
+      remind: (total: number) =>
+        total === 1 ? 'Recordárselo a quien falta' : `Recordárselo a las ${written(total)} sin responder`,
+      /** The others have just received an email. */
+      remindSome: (total: number) =>
+        total === 1 ? 'Recordárselo a 1 persona' : `Recordárselo a ${written(total)} personas`,
+      remindUnknown: 'Recordárselo a quien falte',
+      notYet: 'Podrás recordárselo cuando pase un día.',
+      noServer:
+        'Ahora no se puede enviar ningún correo: falta un servidor de correo, que pone quien administra Kadu Forms.',
+    },
+    anonymous: 'Las respuestas son anónimas: sabes cuántas personas han respondido, pero no quiénes.',
+    sending: {
+      invitations: (sent: number, total: number) =>
+        `Enviando las invitaciones: van ${written(sent)} de ${written(total)}`,
+      reminders: (sent: number, total: number) =>
+        `Enviando los recordatorios: van ${written(sent)} de ${written(total)}`,
+      unknown: 'Enviando los recordatorios',
+      canLeave: 'Puedes cerrar esta página: se siguen enviando.',
+    },
+    counts: {
+      label: 'Personas invitadas, según su estado',
+      invited: (total: number) => (total === 1 ? 'Persona invitada' : 'Personas invitadas'),
+      answered: (total: number) => (total === 1 ? 'Ha respondido' : 'Han respondido'),
+      untold: 'No se dice',
+      whyUntold: 'Cuántas han respondido: con menos de cinco se podría adivinar quién',
+      unanswered: () => 'Sin responder',
+      failed: () => 'No se pudo enviar',
+      opted_out: (total: number) => (total === 1 ? 'No quiere más correos' : 'No quieren más correos'),
+      waiting: () => 'Por enviar',
+    },
+    empty: {
+      title: 'Todavía no has invitado a nadie',
+      detail: 'Aquí verás a quién has escrito, cuántas personas han respondido y a cuáles les falta.',
+    },
+    notFound: (search: string) => `Ningún correo tiene «${search}»`,
+    nobody: 'Ahora no hay nadie aquí',
+    seeAll: 'Ver todas',
+    pages: 'Páginas de invitaciones',
+    columns: {
+      email: 'Correo',
+      state: 'Estado',
+      invitation: 'Invitación',
+      reminder: 'Recordatorio',
+      sentAt: 'Se envió',
+      actions: 'Qué puedes hacer',
+    },
+    states: {
+      answered: 'Ha respondido',
+      unanswered: 'Sin responder',
+      sent: 'Enviada',
+      waiting: 'Por enviar',
+      failed: 'No se pudo enviar',
+      opted_out: 'No quiere más correos',
+    },
+    /** Why it could not be sent. */
+    failures: {
+      unknown: 'Esa dirección no existe',
+      full: 'Su buzón está lleno',
+      refused: 'Su servidor de correo no lo acepta',
+    },
+    again: 'Volver a intentarlo',
+    with: (email: string) => `con ${email}`,
+    who: (email: string) => `a ${email}`,
+    removed: (email: string, wasSent: boolean) =>
+      `Has quitado a ${email}. ${wasSent ? 'El correo que ya recibió no se puede deshacer.' : 'No le llegará nada.'}`,
+    /** If the number was another one now, it would say whether it had answered. */
+    removedAnonymous: (email: string) =>
+      `Has quitado a ${email}. Su dirección ya no está, pero sigue contando arriba: si no, se sabría si ha respondido.`,
+    failed: 'No se ha podido hacer. Comprueba tu conexión y vuelve a intentarlo.',
+  },
   /** To project the form and its results in a room. */
   present: {
     title: 'Presentación',
@@ -696,6 +947,8 @@ export const messages = {
     title: 'Ajustes',
     detail: 'Lo que cambies aquí vale al momento, sin publicar.',
     failed: 'No se ha podido cambiar. Comprueba tu conexión y vuelve a intentarlo.',
+    toldAnonymous:
+      'No se puede cambiar: has invitado por correo a personas, y su correo les dice que las respuestas son anónimas.',
     who: {
       title: 'Quién puede responder',
       anyone: { name: 'Cualquiera que tenga la dirección', detail: 'Sin entrar con ninguna cuenta' },

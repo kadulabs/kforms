@@ -4,7 +4,9 @@ import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox'
 import type { ApiError } from '@kforms/api'
 import { videoSites } from '@kforms/core'
 import fastify, { type FastifyError, type FastifyReply } from 'fastify'
+import { usualInvitations, usualTimeZone } from '../config.ts'
 import type { Database } from '../database.ts'
+import type { Email } from '../email.ts'
 import type { Attachments } from '../files.ts'
 import type { Identity } from '../identity.ts'
 import { createLimit, type Limit } from '../limits.ts'
@@ -14,6 +16,7 @@ import { editingRoutes } from './editing.ts'
 import { fileRoutes } from './files.ts'
 import { formRoutes, type SubmissionLimits } from './forms.ts'
 import { imageRoutes } from './images.ts'
+import { invitationRoutes, inviteeRoutes } from './invitations.ts'
 import { installationRoutes } from './installation.ts'
 import { manageRoutes } from './manage.ts'
 import { ownRoutes } from './own.ts'
@@ -31,8 +34,12 @@ export interface AppOptions {
   identity: Identity
   /** The group that can create forms. Without it, anybody who signs in. */
   creatorsGroup?: string | undefined
-  /** Whether there is a server of email. */
-  sendsEmail?: boolean
+  /** Without it, no email is sent. */
+  email?: Email | undefined
+  /** How many people somebody can invite in a day. */
+  invitationsPerDay?: number
+  /** The one of the university, for the dates that are written in an email. */
+  timeZone?: string
   /** Directory of the compiled web application. */
   web: string
   database: Database
@@ -55,8 +62,9 @@ const isApi = (path: string) => /^\/api(\/|\?|$)/.test(path)
 /** Nobody writes it in the browser: it is a part of a page. */
 const isFile = (path: string) => /^\/(assets|brand)\//.test(path)
 
-/** What is written of an address. Who has the identifier of an attempt, or of a file, can use it. */
-const pathOf = (url: string) => url.replace(/\?.*/s, '').replace(/^(\/api\/(attempts|files))\/[^/]+/, '$1/-')
+/** What is written of an address. Who has the identifier of an attempt, of a file or of an invitation, can use it. */
+const pathOf = (url: string) =>
+  url.replace(/\?.*/s, '').replace(/^(\/api\/(attempts|files|invitations))\/[^/]+/, '$1/-')
 
 /** The page of a form to go inside one of another web. It never has anybody's account: see `embedded-pages.tsx` in `web`. */
 const isEmbedded = (path: string) => path.startsWith('/embed/')
@@ -97,7 +105,9 @@ export function buildApp({
   log,
   ...options
 }: AppOptions) {
-  const { publicUrl, identity, creatorsGroup, sendsEmail = false } = options
+  const { publicUrl, identity, creatorsGroup, email } = options
+  const { invitationsPerDay = usualInvitations, timeZone = usualTimeZone } = options
+  const sendsEmail = Boolean(email)
   const limits = { ...usualLimits(), ...chosenLimits }
   const app = fastify({
     // The entry is always in front, and it says who asks. What came written before that could be invented.
@@ -159,6 +169,9 @@ export function buildApp({
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
   app.register(ownRoutes, { database, limits, sendsEmail })
   app.register(manageRoutes, { database, sendsEmail })
+  const sent = { institution, color, publicUrl, timeZone }
+  app.register(invitationRoutes, { database, email, most: invitationsPerDay, ...sent })
+  app.register(inviteeRoutes, { database })
   app.register(removalRoutes, { database, keepsSubmissions })
   app.register(resultRoutes, { database })
   app.register(trashRoutes, { database, keepsSubmissions })

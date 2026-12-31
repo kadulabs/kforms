@@ -117,6 +117,8 @@ describe('to send one', () => {
       'cache-control': 'public, max-age=31536000, immutable',
       'content-security-policy': "default-src 'none'; sandbox",
       'x-content-type-options': 'nosniff',
+      // Also in an invitation, that is read in the page of the email of each person.
+      'cross-origin-resource-policy': 'cross-origin',
     })
     expect(await isHere(hashOf(contentOf('jpeg')))).toBe(false)
   })

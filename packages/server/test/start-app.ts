@@ -1,5 +1,6 @@
 import type { Account, Identity } from '../src/identity.ts'
 import type { Database } from '../src/database.ts'
+import type { Email } from '../src/email.ts'
 import { type AppOptions, buildApp } from '../src/http/app.ts'
 import { openSession } from '../src/sessions.ts'
 
@@ -34,6 +35,9 @@ export const pretendIdentity: Identity = {
   },
   end: async (idToken, to) => `https://id.example.org/sign-out?token=${idToken}&to=${to}`,
 }
+
+/** Without it, nobody can choose anything that is sent by email. */
+export const pretendEmail: Email = { send: async () => undefined }
 
 /** The server of the tests, with what each one changes. */
 export const startApp = (database: Database, options: Partial<AppOptions> = {}) =>

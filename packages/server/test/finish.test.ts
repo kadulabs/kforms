@@ -8,7 +8,7 @@ import type { Message } from '../src/email.ts'
 import { keepPerson } from '../src/people.ts'
 import { publishForm } from '../src/publishing.ts'
 import { createDatabase } from './database.ts'
-import { headersOf, ines, marcos, publicUrl, startApp } from './start-app.ts'
+import { headersOf, ines, marcos, publicUrl, startApp, pretendEmail } from './start-app.ts'
 
 const form: Form = { ...newForm('Salida al jardín botánico'), contact: 'salidas@example.org' }
 form.pages[0]!.title = 'Tus datos'
@@ -40,7 +40,7 @@ beforeAll(async () => {
   created = await createDatabase()
   database = openDatabase(created.url, () => undefined)
   await migrate(database)
-  app = startApp(database, { sendsEmail: true })
+  app = startApp(database, { email: pretendEmail })
 })
 afterAll(async () => {
   await app.close()

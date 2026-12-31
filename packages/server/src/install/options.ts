@@ -2,7 +2,14 @@ import { randomBytes } from 'node:crypto'
 import { isIPv4 } from 'node:net'
 import { parseEnv } from 'node:util'
 import { largestSize } from '@kforms/core'
-import { isLargestFile, isTimeZone, usualLargestFile, usualTimeZone } from '../config.ts'
+import {
+  isInvitations,
+  isLargestFile,
+  isTimeZone,
+  usualInvitations,
+  usualLargestFile,
+  usualTimeZone,
+} from '../config.ts'
 
 type Values = Record<string, string>
 
@@ -153,6 +160,12 @@ const options: Record<string, Option> = {
       return user ? 'la contraseña de EMAIL_USER' : 'nada, si EMAIL_USER está vacío'
     },
     isLiteral: true,
+  },
+  INVITATIONS_PER_DAY: {
+    explanation:
+      'A cuántas personas puede invitar cada una, por correo y en un día, a responder sus formularios. No cuentan los recordatorios.',
+    initial: () => String(usualInvitations),
+    problem: (value) => (isInvitations(value) ? undefined : 'un número entre 1 y 999999'),
   },
 }
 

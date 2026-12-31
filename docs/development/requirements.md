@@ -46,6 +46,8 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-COM-01 | Copiar la dirección del formulario, también en una versión corta | Base |
 | RF-COM-02 | Código QR que se descarga como imagen | Base |
 | RF-COM-03 | Código para poner el formulario dentro de otra web | Base |
+| RF-COM-04 | Invitar por correo a una lista de personas, y ver quién ha respondido y quién no; o sólo cuántas, si las respuestas son anónimas | Base |
+| RF-COM-05 | Enviar un recordatorio sólo a quien no ha respondido | Base |
 | RF-COM-06 | Enlaces con respuestas ya puestas, distintos para cada grupo de destinatarios | Base |
 | RF-COM-07 | Modo presentación: el formulario a pantalla completa, con su código QR y su dirección corta, y los resultados al momento | Base |
 

@@ -1,8 +1,9 @@
-import type { Draft, ManagedForm } from '@kforms/api'
+import type { Draft, InvitationTable, ManagedForm } from '@kforms/api'
 import type { Form } from '@kforms/core'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router'
 import { createShort } from '../api.ts'
+import { InviteBlock } from '../invite/invite-block.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
@@ -16,15 +17,25 @@ import { addressOf } from './share-address.tsx'
 
 const text = messages.share
 
+export interface OpenedShare {
+  draft: Draft
+  invitations: InvitationTable
+}
+
 /** The ways to take a form to who has to answer it. */
 export function SharePage() {
   const institution = useInstitution()
   const { title, state } = useManagedForm()
-  const { published } = useLoaderData<Draft>()
+  const { draft, invitations } = useLoaderData<OpenedShare>()
+  const { published } = draft
   return (
     <main className="page page--list">
       <title>{`${text.title} · ${title} · ${institution}`}</title>
-      {state === 'draft' || !published ? <NotYet /> : <Ways form={published.form} />}
+      {state === 'draft' || !published ? (
+        <NotYet />
+      ) : (
+        <Ways form={published.form} invitations={invitations} />
+      )}
     </main>
   )
 }
@@ -48,7 +59,7 @@ function NotYet() {
 }
 
 /** What is shared is what is published, and not what is being written. */
-function Ways({ form }: { form: Form }) {
+function Ways({ form, invitations }: { form: Form; invitations: InvitationTable }) {
   return (
     <>
       <WhoCanAnswer />
@@ -56,6 +67,7 @@ function Ways({ form }: { form: Form }) {
         <Address />
         <div className="settings__side">
           <PrefilledLink form={form} />
+          <InviteBlock invitations={invitations} />
         </div>
         <div className="settings__side">
           <Embed title={form.title} />

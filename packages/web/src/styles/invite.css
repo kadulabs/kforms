@@ -1,0 +1,368 @@
+/*
+  To invite people by email, to know how many have answered and to remind it to the rest. After 110-eliminar.css and
+  120-compartir.css.
+
+  Only what is new: the fields, the lists, the table with its pages, the notices and the question before sending are the ones
+  that there are.
+*/
+
+/* ---------------------------------------------------------------- To write to them */
+
+/* Who, what is said to them and the button on the left. On the right, the email. In a narrow window, the email goes before the button. */
+.invite {
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+}
+.invite > * {
+  min-inline-size: 0;
+}
+.invite .block {
+  flex: none;
+}
+.invite .props {
+  padding-block-end: var(--pad);
+}
+@media (min-width: 60em) {
+  .invite {
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .invite__mail {
+    grid-row: 1 / span 3;
+    grid-column: 2;
+  }
+}
+
+/* What is pasted can be two thousand lines. It is seen that there are more, and the rest does not go far. */
+.invite .prop .invite__box {
+  --lines: 6;
+
+  max-block-size: 14rem;
+}
+/* Before pasting there is nothing to say, and so no gap. */
+.invite [role='status']:empty {
+  position: absolute;
+}
+/* The message has the room of a letter. */
+.invite .prop .invite__letter {
+  --lines: 8;
+}
+/* To put there the ones of the list of the form. */
+.invite__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+}
+.invite__list p {
+  flex: 1 1 14rem;
+}
+
+/* What has been understood of what was pasted, each thing with what can be done with it. */
+.found {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.found > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0 0.5rem;
+  align-items: start;
+  padding: 0.375rem 0.625rem 0.375rem 0.5rem;
+}
+.found > li + li {
+  border-block-start: 1px solid var(--line-soft);
+}
+.found .icon {
+  margin-block-start: 0.0625rem;
+  color: var(--text-soft);
+}
+.found__good .icon {
+  color: var(--ok);
+}
+.found__wrong .icon {
+  color: var(--danger);
+}
+.found strong {
+  font-weight: var(--weight-semibold);
+}
+.found__which {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.found__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  justify-content: end;
+}
+.found .link-button {
+  min-block-size: 1.5rem;
+  margin-block: -0.125rem;
+  font-size: inherit;
+}
+@media (max-width: 29.99em) {
+  .found > li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .found__do {
+    grid-column: 2;
+    justify-content: start;
+  }
+}
+@media (pointer: coarse) {
+  .found .link-button {
+    min-block-size: var(--control);
+  }
+}
+
+.invite__send {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  align-items: center;
+}
+.invite__send p {
+  flex: 1 1 14rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  text-wrap: pretty;
+}
+
+/* The email, as it will be received: it is the same page that is sent, in a frame. */
+.invite__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.125rem 0.75rem;
+  padding: 0.5rem var(--pad);
+  border-block-end: 1px solid var(--line-soft);
+}
+.invite__head > div {
+  display: contents;
+}
+.invite__head dt {
+  color: var(--text-soft);
+}
+.invite__head dd {
+  overflow-wrap: anywhere;
+}
+.invite__head div:last-child dd {
+  font-weight: var(--weight-semibold);
+}
+.invite__frame {
+  display: block;
+  inline-size: 100%;
+  /* The one of the email, once it has arrived. */
+  block-size: var(--height, 40rem);
+  border: 0;
+  border-radius: 0 0 calc(var(--radius-large) - 1px) calc(var(--radius-large) - 1px);
+}
+@media (max-width: 59.99em) {
+  .invite__frame {
+    block-size: min(var(--height, 26rem), 26rem);
+  }
+}
+
+/* ---------------------------------------------------------------- What has happened */
+
+/* How many there are of each thing. Each number shows, in the table, the ones that it counts. */
+.counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  margin-block-end: var(--gap);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: var(--line);
+}
+.counts > * {
+  position: relative;
+  display: grid;
+  align-content: start;
+  padding: 0.375rem var(--pad) 0.4375rem;
+  background: var(--surface);
+  color: var(--text-soft);
+  line-height: 1.3;
+  text-decoration: none;
+}
+.counts b {
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.counts small {
+  margin-inline-start: 0.375rem;
+  color: var(--text-soft);
+  font-size: var(--size-body);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0;
+}
+.counts a:hover {
+  background: var(--hover);
+}
+.counts a[aria-current] {
+  background: var(--accent-soft);
+  box-shadow: inset 0 -2px var(--accent-line);
+  color: var(--text);
+}
+.counts a:focus-visible {
+  outline-offset: -2px;
+}
+/* With so few people it is not said, and why. */
+.counts .counts__untold {
+  font-size: var(--size-heading);
+  letter-spacing: 0;
+  line-height: 1.8rem;
+}
+
+.forms--invited {
+  grid-template-columns: minmax(14rem, 22rem) minmax(12rem, 1fr) repeat(3, auto);
+}
+.forms--anonymous {
+  grid-template-columns: minmax(14rem, 22rem) minmax(12rem, 1fr) repeat(2, auto);
+}
+.forms--invited :is(tbody th, .forms__reason) {
+  overflow-wrap: anywhere;
+}
+.forms--invited .link-button {
+  font-size: inherit;
+}
+.forms__reason {
+  display: block;
+  padding-inline-start: 1.375rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.state--failed .icon {
+  color: var(--danger);
+}
+/* No line does anything when it is pressed, so none of them changes under the mouse. */
+@media (hover: hover) {
+  .forms--invited tbody tr:hover {
+    background: none;
+    box-shadow: none;
+  }
+}
+@media (max-width: 59.99em) {
+  .counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .counts > :first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .forms--invited tbody tr {
+    padding-block: 0.5rem;
+  }
+  .forms--invited tbody td:nth-child(2) {
+    flex: 0 0 100%;
+  }
+  .forms--invited .forms__actions .link-button {
+    justify-content: start;
+    padding-inline: 0;
+  }
+}
+@media (pointer: coarse) {
+  .forms--invited .link-button {
+    min-block-size: var(--control);
+  }
+}
+
+/* While they are being sent. */
+.sending {
+  display: grid;
+  gap: 0.375rem;
+  margin-block-end: var(--gap);
+  padding: 0.5rem var(--pad) 0.625rem;
+  border: 1px solid var(--line);
+  border-inline-start: 0.25rem solid var(--accent-line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+}
+.sending p:first-child {
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.sending p:last-child {
+  color: var(--text-soft);
+}
+.sending .done__bar {
+  inline-size: 100%;
+  max-inline-size: none;
+}
+@media (forced-colors: active) {
+  .counts a[aria-current] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .sending .done__bar {
+    border: 1px solid CanvasText;
+    forced-color-adjust: none;
+    background: Canvas;
+  }
+  .sending .done__bar::-webkit-progress-bar {
+    background: Canvas;
+  }
+  .sending .done__bar::-webkit-progress-value {
+    background: Highlight;
+  }
+  .sending .done__bar::-moz-progress-bar {
+    background: Highlight;
+  }
+}
+
+.invite__mail .block__bar {
+  align-items: center;
+}
+.invite__mail .block__bar .link-button {
+  flex: none;
+  padding-inline: var(--pad);
+  font-size: var(--size-small);
+}
+@media (pointer: coarse) {
+  .invite__mail .block__bar .link-button {
+    min-block-size: var(--control);
+  }
+}
+/* It has been sent to who writes it. */
+.invite__tried {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  padding: 0.375rem var(--pad);
+  border-block-end: 1px solid var(--line-soft);
+}
+.invite__tried .icon {
+  flex: none;
+  color: var(--ok);
+}
+
+/* At the end of each line, and quieter than what is there only in some of them. */
+.forms--invited .forms__actions {
+  justify-content: end;
+}
+.forms--invited .forms__out {
+  color: var(--text-soft);
+  font-weight: var(--weight-medium);
+}
+.forms--invited .forms__out:hover {
+  color: var(--accent-text);
+}
+/* In a phone it is in the corner, so that no line is taller because of it. */
+@media (max-width: 59.99em) {
+  .forms--invited .forms__actions {
+    justify-content: start;
+  }
+  .forms--invited .forms__actions .forms__out {
+    position: absolute;
+    inset-block-end: 0.25rem;
+    inset-inline-end: 0;
+    padding-inline: var(--pad);
+  }
+}

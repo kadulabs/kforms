@@ -2,6 +2,7 @@ import { type Form, questionsOf, reviewForm } from '@kforms/core'
 import { type Database, inTransaction } from './database.ts'
 import { addForm, asJson } from './editing.ts'
 import type { AnswerSettings } from './forms.ts'
+import { hasAnonymousInvitees } from './invitees.ts'
 
 export interface Version {
   version: number
@@ -86,7 +87,7 @@ export interface FormSettings extends Partial<AnswerSettings> {
   sendsCopy?: boolean
 }
 
-type NotChanged = 'not_published' | 'wrong_dates'
+type NotChanged = 'not_published' | 'wrong_dates' | 'told_anonymous'
 
 /** The ones that are only kept. The rest have something to do with each other. */
 const columns = {
@@ -117,7 +118,10 @@ export async function changeSettings(
   formId: string,
   settings: FormSettings,
 ): Promise<NotChanged | undefined> {
-  const { state, opensAt, closesAt } = settings
+  const { state, opensAt, closesAt, needsAccount, isAnonymous } = settings
+  // The emails say that nobody will know who has answered.
+  if ((needsAccount === false || isAnonymous === false) && (await hasAnonymousInvitees(database, formId)))
+    return 'told_anonymous'
   const values: unknown[] = [formId, state, opensAt !== undefined, opensAt, closesAt !== undefined, closesAt]
   const rest = Object.entries(columns).flatMap(([name, column]) => {
     const value = settings[name as keyof typeof columns]
