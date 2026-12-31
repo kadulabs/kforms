@@ -11,7 +11,8 @@ import {
   getSubmission,
   getSubmissions,
 } from './api.ts'
-import { moveDraft } from './fill/draft.ts'
+import { moveDraft, placeOf } from './fill/draft.ts'
+import type { Trial } from './fill/filling.ts'
 import { FormPage, TrialPage } from './fill/form-page.tsx'
 import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
 import type * as ManagePages from './manage/pages.ts'
@@ -21,9 +22,25 @@ import { Loading, LoadError, NotFound, Problem } from './pages/problem.tsx'
 /** A form can be asked for with an address that it had before. Then the browser goes to the one that it has now. */
 async function openForm(slug: string, signal: AbortSignal) {
   const form = await getForm(slug, signal)
-  if (form.slug === slug) return form
-  moveDraft(slug, form.slug)
-  throw replace(`/${form.slug}`)
+  const personId = 'form' in form ? form.respondent?.id : undefined
+  if (form.slug !== slug) {
+    moveDraft(slug, form.slug)
+    if (personId) moveDraft(placeOf(slug, personId), placeOf(form.slug, personId))
+    throw replace(`/${form.slug}`)
+  }
+  // It may have been begun before the form asked for the account.
+  if (personId) moveDraft(slug, placeOf(slug, personId))
+  return form
+}
+
+/** What somebody is writing, as who answers will see it: also what is said of who it is. */
+async function openTrial(slug: string, request: Request): Promise<Trial> {
+  const [draft, { needsAccount, isAnonymous, isOnce }, { person }] = await Promise.all([
+    getDraft(slug, request),
+    getManagedForm(slug, request),
+    getSession(request),
+  ])
+  return { form: draft.form, ...(needsAccount && { respondent: { id: '', ...person, isAnonymous, isOnce } }) }
 }
 async function openManagedForm(slug: string, request: Request) {
   const form = await getManagedForm(slug, request)
@@ -100,6 +117,7 @@ export const routes: RouteObject[] = [
                             lazy: { Component: page('SubmissionPage') },
                           },
                           { path: 'preview', lazy: { Component: page('PreviewPage') } },
+                          { path: 'settings', lazy: { Component: page('SettingsPage') } },
                           {
                             path: 'publish',
                             loader: ({ params, request }) => getDraft(params.slug!, request),
@@ -122,13 +140,13 @@ export const routes: RouteObject[] = [
           // It goes inside its preview, without what is around the other ones.
           {
             path: 'manage/:slug/preview/form',
-            loader: ({ params, request }) => getDraft(params.slug!, request),
+            loader: ({ params, request }) => openTrial(params.slug!, request),
             shouldRevalidate: () => false,
             Component: TrialPage,
           },
           {
             path: 'manage/:slug/preview/form/sent',
-            loader: ({ params, request }) => getDraft(params.slug!, request),
+            loader: ({ params, request }) => openTrial(params.slug!, request),
             Component: TrialSentPage,
           },
           {

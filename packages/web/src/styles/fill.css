@@ -440,15 +440,19 @@
 .error-summary--send {
   margin-block: var(--gap) 0;
 }
+.error-summary .button {
+  margin-block: 0.375rem 0.1875rem;
+  margin-inline-start: 1.5rem;
+}
 
-.error-summary a {
+.error-summary a:not(.button) {
   display: flex;
   align-items: center;
   min-block-size: 1.5rem;
   text-underline-offset: 0.2em;
 }
 
-.error-summary a:hover {
+.error-summary a:not(.button):hover {
   text-decoration-thickness: 2px;
 }
 
@@ -457,7 +461,7 @@
     display: block;
   }
 
-  .error-summary a {
+  .error-summary a:not(.button) {
     min-block-size: var(--control);
   }
 }
@@ -629,4 +633,28 @@
   .site-footer {
     display: none;
   }
+}
+
+/* Only one line, at the beginning of the first step: with what name, or with none. */
+.as-who {
+  display: flex;
+  gap: 0.375rem;
+  margin-block-end: var(--gap);
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  text-wrap: pretty;
+}
+.as-who .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-block-start: 0.0625rem;
+}
+.as-who strong {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+.as-who .link-button {
+  min-block-size: 0;
+  padding-block: 0.1875rem;
+  margin-block: -0.1875rem;
 }

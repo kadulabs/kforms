@@ -99,6 +99,11 @@ describe('to sign in', () => {
     const broken = startApp(database, { identity: stopped })
     const response = await broken.inject('/api/sign-in')
     expect(response.headers.location).toBe(`${publicUrl}/manage?sign-in=failed`)
+    // Who was going to answer a form can try again to go there.
+    const answering = await broken.inject('/api/sign-in?to=/survey?step=2')
+    expect(answering.headers.location).toBe(
+      `${publicUrl}/manage?sign-in=failed&to=${encodeURIComponent('/survey?step=2')}`,
+    )
     await broken.close()
   })
 
@@ -179,9 +184,20 @@ describe('to sign out', () => {
       cookies: { [session]: value },
       headers: { origin: publicUrl },
     })
-    expect(response.json()).toEqual({ next: 'https://id.example.org/sign-out?token=token-of-ines' })
+    expect(response.json()).toEqual({
+      next: `https://id.example.org/sign-out?token=token-of-ines&to=${publicUrl}/`,
+    })
     expect(sessionOf(response)!.value).toBe('')
     expect((await askWith(value)).statusCode).toBe(401)
+  })
+
+  test.each([
+    ['/survey', `${publicUrl}/survey`],
+    ['https://evil.example.com/survey', `${publicUrl}/manage`],
+  ])('from %s, another person enters in %s', async (to, page) => {
+    const headers = await headersOf(database, marcos)
+    const response = await app.inject({ method: 'POST', url: '/api/sign-out', query: { to }, headers })
+    expect(response.json().next).toBe(`https://id.example.org/sign-out?token=token&to=${page}`)
   })
 
   test.each(['https://evil.example.com', undefined])('from %s it is refused', async (origin) => {
@@ -199,7 +215,7 @@ describe('to sign out', () => {
     const broken = startApp(database, { identity: stopped })
     const headers = await headersOf(database, ines)
     const response = await broken.inject({ method: 'POST', url: '/api/sign-out', headers })
-    expect(response.json()).toEqual({ next: '/' })
+    expect(response.json()).toEqual({ next: `${publicUrl}/` })
     expect((await broken.inject({ url: '/api/session', headers })).statusCode).toBe(401)
     await broken.close()
   })

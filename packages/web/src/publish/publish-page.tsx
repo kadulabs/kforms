@@ -1,8 +1,7 @@
-import type { Draft, FormSettings } from '@kforms/api'
+import type { Draft } from '@kforms/api'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router'
-import { changeSettings, publishDraft, statusOf } from '../api.ts'
-import { CheckProperty } from '../edit/fields.tsx'
+import { publishDraft, statusOf } from '../api.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { FormState } from '../manage/form-state.tsx'
 import { ShareAddress } from '../manage/share-address.tsx'
@@ -15,18 +14,17 @@ import { type ToCorrect, toCorrect } from './mistakes.ts'
 
 const text = messages.publish
 
-/** To publish what has been written, and to decide whether it receives submissions. */
+/** To publish what has been written. */
 export function PublishPage() {
   const institution = useInstitution()
-  const { title, state } = useManagedForm()
+  const { title } = useManagedForm()
   const draft = useLoaderData<Draft>()
   return (
     <main className="page publish">
       <title>{`${text.publish} · ${title} · ${institution}`}</title>
       <Publication draft={draft} />
       <div className="publish__side">
-        {state !== 'draft' && <Receiving />}
-        <InHomePage />
+        <Answering />
         <DefinitionFile draft={draft} />
       </div>
     </main>
@@ -35,7 +33,7 @@ export function PublishPage() {
 
 /** What there is to correct, what is going to change or what is already published: one of the three. */
 function Publication({ draft: { form, revision, published } }: { draft: Draft }) {
-  const { slug, state, submissions } = useManagedForm()
+  const { slug, state, submissions, needsAccount } = useManagedForm()
   const { revalidate } = useRevalidator()
   const [problem, setProblem] = useState<string>()
   const [isPublishing, setIsPublishing] = useState(false)
@@ -120,7 +118,7 @@ function Publication({ draft: { form, revision, published } }: { draft: Draft })
       <p className="page__text">
         {published
           ? text.replaces(published.version, atTime(new Date(published.publishedAt)))
-          : text.firstTime(`${location.host}/${slug}`)}
+          : text.firstTime(`${location.host}/${slug}`, needsAccount)}
       </p>
       <Problem problem={problem} />
       {changes && <Changes changes={changes} submissions={submissions} />}
@@ -180,74 +178,33 @@ const Changes = ({ changes, submissions }: { changes: Change[]; submissions: num
   </section>
 )
 
-/** Change what is decided apart from what the form says. */
-function useSettings() {
-  const { slug } = useManagedForm()
-  const { revalidate } = useRevalidator()
-  const [hasFailed, setHasFailed] = useState(false)
-  const set = async (settings: FormSettings) => {
-    setHasFailed(false)
-    try {
-      await changeSettings(slug, settings)
-      await revalidate()
-    } catch {
-      setHasFailed(true)
-    }
-  }
-  return {
-    set: (settings: FormSettings) => void set(settings),
-    problem: hasFailed ? text.notChanged : undefined,
-  }
-}
-
-function Receiving() {
-  const { slug, state, notified } = useManagedForm()
-  const { set, problem } = useSettings()
-  const isOpen = state === 'open'
+/** What is decided in another page, and matters to who is going to publish it. */
+function Answering() {
+  const { slug, state, needsAccount, isAnonymous, isOnce, isListed, notified } = useManagedForm()
+  const { answering } = text
   return (
-    <section className="block block--short" aria-labelledby="receiving">
-      <h3 className="block__title" id="receiving">
-        {text.receiving.title}
+    <section className="block block--short" aria-labelledby="answering">
+      <h3 className="block__title" id="answering">
+        {answering.title}
       </h3>
       <div className="publish__part">
-        <div role="status">
-          <FormState state={state} />
-          <p>{isOpen ? text.receiving.open : text.receiving.closed}</p>
-        </div>
-        <button type="button" className="button" onClick={() => set({ state: isOpen ? 'closed' : 'open' })}>
-          {isOpen ? text.receiving.close : text.receiving.openAgain}
-        </button>
-        <Problem problem={problem} />
+        {state !== 'draft' && <FormState state={state} />}
+        <ul className="publish__settings">
+          <li>{needsAccount ? answering.account(isAnonymous, isOnce) : answering.anyone}</li>
+          <li>{isListed ? answering.listed : answering.notListed}</li>
+        </ul>
+        <Link className="button" to={`/manage/${slug}/settings`}>
+          {answering.change}
+        </Link>
       </div>
-      {notified !== undefined && (
+      {state !== 'draft' && notified !== undefined && (
         <p className="publish__note publish__notices">
-          {text.receiving.notified(notified)}{' '}
+          {answering.notified(notified)}{' '}
           <Link to={`/manage/${slug}/members`}>
-            {notified === 0 ? text.receiving.choose : text.receiving.change}
+            {notified === 0 ? answering.choose : answering.changeNotified}
           </Link>
         </p>
       )}
-    </section>
-  )
-}
-
-function InHomePage() {
-  const { isListed } = useManagedForm()
-  const { set, problem } = useSettings()
-  return (
-    <section className="block block--short" aria-labelledby="in-home">
-      <h3 className="block__title" id="in-home">
-        {text.home.title}
-      </h3>
-      <div className="publish__part">
-        <CheckProperty
-          label={text.home.show}
-          help={text.home.detail}
-          isChecked={isListed}
-          onChange={(isChecked) => set({ isListed: isChecked })}
-        />
-        <Problem problem={problem} />
-      </div>
     </section>
   )
 }

@@ -6,13 +6,14 @@ import { findSession, type Person } from '../sessions.ts'
 declare module 'fastify' {
   interface FastifyContextConfig {
     /**
-     * Who can use the route. The ones of the API have to say it. The last three have also signed in: a creator can create
-     * forms, a viewer can see the submissions of the form of the address, that is called `slug`, and its owner also changes it.
+     * Who can use the route. The ones of the API have to say it. A respondent is anybody, and it is known who if it has signed
+     * in. The ones after it have to sign in: a creator can create forms, a viewer can see the submissions of the form of the
+     * address, that is called `slug`, and its owner also changes it.
      */
-    access?: 'public' | 'signed-in' | 'creator' | 'viewer' | 'owner'
+    access?: 'public' | 'respondent' | 'signed-in' | 'creator' | 'viewer' | 'owner'
   }
   interface FastifyRequest {
-    /** Who asks. Only in the routes that need somebody who has signed in. */
+    /** Who asks. Only in the routes that look at it. */
     signedIn: Person | undefined
     /** What it can do with the form of the address. Only in the routes that need it. */
     membership: Membership | undefined
@@ -60,11 +61,11 @@ export function checkAccess(app: FastifyInstance, { database, publicUrl, refuse 
     if (access === undefined || access === 'public') return
     const token = request.cookies[session]
     request.signedIn = token ? await findSession(database, token) : undefined
-    if (!request.signedIn) return refuse(reply, 401, 'not_signed_in')
+    if (!request.signedIn) return access === 'respondent' ? undefined : refuse(reply, 401, 'not_signed_in')
     // The browser says from which page it is asked. Another one could be using the session of who is looking at it.
     if (request.method !== 'GET' && request.headers.origin !== origin)
       return refuse(reply, 403, 'other_origin')
-    if (access === 'signed-in') return
+    if (access === 'respondent' || access === 'signed-in') return
     if (access === 'creator')
       return request.signedIn.mayCreateForms ? undefined : refuse(reply, 403, 'may_not_create')
     const { slug } = request.params as { slug: string }

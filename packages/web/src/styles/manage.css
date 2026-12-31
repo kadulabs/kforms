@@ -169,9 +169,25 @@
     flex: 1;
     padding-block: 0.375rem 0;
   }
+  /* Five do not fit. In a phone a form is not edited, so that one is only seen when somebody is already there. */
   .form-bar .tabs {
+    gap: 0.875rem;
     order: 1;
     inline-size: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .form-bar .tabs a {
+    flex: none;
+    font-size: var(--size-small);
+  }
+  .form-bar .tabs .tabs__wide:not([aria-current]) {
+    display: none;
+  }
+  /* What is outside is cut, so the line under the current one goes inside. */
+  .form-bar .tabs a[aria-current]::after {
+    inset-block-end: 0;
   }
   .form-bar__open {
     justify-content: end;

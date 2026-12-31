@@ -1,6 +1,7 @@
 # Las cuentas
 
-Responder un formulario no necesita cuenta. Quien los crea, o ve sus respuestas, tiene que entrar.
+Responder un formulario no necesita cuenta, salvo que [quien lo creó la pida](guide/settings.md#quién-puede-responder). Quien los crea, o ve sus
+respuestas, tiene que entrar siempre.
 
 De las cuentas se encarga [Keycloak](https://www.keycloak.org), que viene en la instalación. Sabe quién es cada persona, y guarda las
 contraseñas de las que no usan la cuenta de la universidad. Kadu Forms nunca las ve.

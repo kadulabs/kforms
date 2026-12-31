@@ -59,6 +59,11 @@
   padding: 0.5rem var(--pad);
   text-wrap: pretty;
 }
+/* The settings, in two or three lines. */
+.publish__settings {
+  color: var(--text-soft);
+  text-wrap: pretty;
+}
 /* Whether somebody is told, and the way to change it. */
 .publish__notices {
   border-block-start: 1px solid var(--line-soft);

@@ -1,0 +1,53 @@
+/* What is decided of a form apart from what it says. */
+
+.settings__intro {
+  margin-block-end: 0.5rem;
+}
+.settings__intro .page__text {
+  margin-block: 0.125rem 0;
+}
+.settings,
+.settings__side {
+  display: grid;
+  gap: var(--gap);
+  align-content: start;
+  min-inline-size: 0;
+}
+.settings .block {
+  flex: none;
+}
+.settings .props {
+  padding-block-end: var(--pad);
+}
+@media (min-width: 60em) {
+  .settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Whether the last change is saved, in the bar of the group where it was made. */
+/* In a narrow window too, where the one of the editor is not seen. */
+.block__bar .save-state {
+  position: static;
+  flex: none;
+  inline-size: auto;
+  block-size: auto;
+  padding-inline: 0.5rem var(--pad);
+  clip-path: none;
+  visibility: visible;
+}
+
+/* Whether it receives submissions now, and the button to change it. */
+.receiving {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.receiving .state {
+  font-weight: var(--weight-semibold);
+}
+.receiving p {
+  color: var(--text-soft);
+}

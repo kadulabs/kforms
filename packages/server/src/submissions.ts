@@ -9,6 +9,8 @@ export interface Sent {
   /** The browser chooses it, and repeats it if it does not know whether it arrived. */
   key: string
   answers: Record<string, unknown>
+  /** What its person has been told. Nothing if it has not been told anything. */
+  isAnonymous?: boolean
 }
 
 export interface Receipt {
@@ -16,28 +18,63 @@ export interface Receipt {
   submittedAt: Date
 }
 
-type Result =
-  | { receipt: Receipt; isNew: boolean }
-  | { refused: 'not_found' | 'invalid_answers' | 'closed' | 'key_already_used' }
+type Refusal =
+  | 'not_found'
+  | 'invalid_answers'
+  | 'closed'
+  | 'key_already_used'
+  | 'not_signed_in'
+  | 'already_answered'
+  | 'conditions_changed'
+type Result = { receipt: Receipt; isNew: boolean } | { refused: Refusal }
+
+/** Whether somebody cannot answer a form again, because it only takes one submission from each person. */
+export async function hasAnswered(database: Database, formId: string, personId: string): Promise<boolean> {
+  const { rowCount } = await database.query(
+    `select from respondents join forms on forms.id = form_id
+    where form_id = $1 and user_id = $2 and needs_account and is_once`,
+    [formId, personId],
+  )
+  return rowCount === 1
+}
 
 /** Check the answers again and keep them. To send the same thing twice gives the same number. */
-export async function submit(database: Database, slug: string, sent: Sent): Promise<Result> {
+export async function submit(
+  database: Database,
+  slug: string,
+  sent: Sent,
+  /** Who sends it, if it has signed in. */
+  personId?: string,
+): Promise<Result> {
   const found = await findForm(database, slug, sent.version)
   if (!found) return { refused: 'not_found' }
+  const { needsAccount, isAnonymous, isClosed } = found
+  if (needsAccount && !personId && !isClosed) return { refused: 'not_signed_in' }
   const { answers, problems } = checkAnswers(found.form, sent.answers)
   if (problems.length > 0) return { refused: 'invalid_answers' }
 
+  const keptPerson = needsAccount && !isAnonymous ? personId : undefined
+  if (keptPerson && sent.isAnonymous !== false && !isClosed) return { refused: 'conditions_changed' }
+
   const values = [sent.key, found.formId, found.version, JSON.stringify(answers)]
+  // If it only takes one from each person, the first thing is to know that this is the first one: two at the same time wait here.
   const created = await database.query<Receipt>(
-    `with created as (
-      insert into submissions (key, form_id, version, answers, number)
-      select $1, id, $3, $4, $5 from forms where id = $2 and closed_at is null
+    `with form as (
+      select id, needs_account and is_once as is_once from forms
+      where id = $2 and closed_at is null and needs_account = $6 and is_anonymous = $7
+    ), respondent as (
+      insert into respondents (form_id, user_id) select id, $8 from form
+      where is_once and not exists (select from submissions where key = $1 or number = $5)
+      on conflict do nothing returning form_id
+    ), created as (
+      insert into submissions (key, form_id, version, answers, number, person_id)
+      select $1, id, $3, $4, $5, $9 from form where not is_once or exists (select from respondent)
       on conflict do nothing returning form_id, number, submitted_at
     ), counted as (
       update notices set pending = pending + 1 from created where notices.form_id = created.form_id
     )
     select number, submitted_at as "submittedAt" from created`,
-    [...values, newNumber()],
+    [...values, newNumber(), needsAccount, isAnonymous, personId, keptPerson],
   )
   if (created.rows[0]) return { receipt: created.rows[0], isNew: true }
 
@@ -52,9 +89,11 @@ export async function submit(database: Database, slug: string, sent: Sent): Prom
   if (first?.isSame)
     return { receipt: { number: first.number, submittedAt: first.submittedAt }, isNew: false }
   if (first) return { refused: 'key_already_used' }
-  if (found.isClosed) return { refused: 'closed' }
-  // Then it was the number that somebody had, or it has just been closed.
-  return submit(database, slug, sent)
+  if (isClosed) return { refused: 'closed' }
+  if (personId && (await hasAnswered(database, found.formId, personId)))
+    return { refused: 'already_answered' }
+  // Then it was the number that somebody had, or its owner has just changed something.
+  return submit(database, slug, sent, personId)
 }
 
 /** Without vowels, so that it is never a word, and without the signs that are confused when they are read aloud or written. */

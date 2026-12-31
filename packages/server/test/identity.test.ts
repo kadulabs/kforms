@@ -126,12 +126,12 @@ test('an address that is not the answer to that sign-in is refused, without aski
 })
 
 test('to sign out, the service knows whose session it is and where to go back', async () => {
-  const address = new URL(await connect().end('the-token'))
+  const address = new URL(await connect().end('the-token', 'https://forms.example.org/survey'))
   expect(address.origin + address.pathname).toBe(`${issuer}/logout`)
   expect(Object.fromEntries(address.searchParams)).toEqual({
     client_id: 'kforms',
     id_token_hint: 'the-token',
-    post_logout_redirect_uri: 'https://forms.example.org/',
+    post_logout_redirect_uri: 'https://forms.example.org/survey',
   })
 })
 

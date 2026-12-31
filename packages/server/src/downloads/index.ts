@@ -27,8 +27,16 @@ export const formats: Record<'xlsx' | 'csv' | 'json', Format> = {
   json: { type: 'application/json; charset=utf-8', write: writeJson },
 }
 
-/** The first two columns, before the questions. */
-export const headings = ['Número', 'Fecha']
+/** The columns that are before the questions. */
+export const headingsOf = ({ hasPeople }: Table) => [
+  'Número',
+  'Fecha',
+  ...(hasPeople ? ['Enviado por', 'Correo de la cuenta'] : []),
+]
+
+/** What goes in the last two, if they are there. */
+export const personOf = ({ hasPeople }: Table, { person }: Received) =>
+  hasPeople ? [person?.name ?? '', person?.email ?? ''] : []
 
 /** It fails if the time zone does not exist. */
 export function localTimeIn(timeZone: string): Download['localTime'] {

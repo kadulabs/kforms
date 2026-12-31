@@ -1,15 +1,17 @@
-import type { ClosedForm, Draft, PublishedForm } from '@kforms/api'
+import type { PublishedForm, RefusedForm, Respondent } from '@kforms/api'
 import { type Form, type Page, questionsOf } from '@kforms/core'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLoaderData, useNavigate, useParams, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import type { Refusal } from '../api.ts'
 import { atTime } from '../when.ts'
-import { ClosedPage } from './closed-page.tsx'
-import { asTrial, type Filling, forReal } from './filling.ts'
+import { AsWho } from './as-who.tsx'
+import { asTrial, type Filling, forReal, type Trial } from './filling.ts'
 import { FormCard } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 import { PageStep } from './page-step.tsx'
+import { RefusedPage } from './refused-page.tsx'
 import { ReviewStep } from './review-step.tsx'
 import type { Sending, SendProblem } from './send-button.tsx'
 import { furthestStep, hasReview, lastStep, stepOf } from './steps.ts'
@@ -22,25 +24,28 @@ export const titleOf = (page: Page) => page.title.trim() || text.questions
 
 /** A form, from the first page to the review. */
 export function FormPage() {
-  const found = useLoaderData<PublishedForm | ClosedForm>()
-  if ('isClosed' in found) return <ClosedPage form={found} />
-  const { slug, version, form } = found
-  return <Fill key={slug} form={form} version={version} filling={forReal(slug)} />
+  const found = useLoaderData<PublishedForm | RefusedForm>()
+  if ('reason' in found) return <RefusedPage form={found} />
+  const { slug, version, form, respondent } = found
+  const filling = forReal(slug, respondent)
+  return <Fill key={slug} form={form} version={version} respondent={respondent} filling={filling} />
 }
 
 /** The same, with what its owner is writing. It goes inside another page. */
 export function TrialPage() {
-  const { form } = useLoaderData<Draft>()
-  return <Fill form={form} version={1} filling={asTrial(useParams().slug!)} />
+  const { form, respondent } = useLoaderData<Trial>()
+  return <Fill form={form} version={1} respondent={respondent} filling={asTrial(useParams().slug!)} />
 }
 
 interface FillProps {
   form: Form
   version: number
+  /** Who answers, if the form asks for the account. */
+  respondent: Respondent | undefined
   filling: Filling
 }
 
-function Fill({ form, version, filling }: FillProps) {
+function Fill({ form, version, respondent, filling }: FillProps) {
   const navigate = useNavigate()
   const [draft, setDraft] = useState(filling.read)
   // It changes when all is erased, to start with new fields.
@@ -70,7 +75,7 @@ function Fill({ form, version, filling }: FillProps) {
     setDraft(filling.save(written, key))
     try {
       const receipt = await filling.send({ version, key, answers: toValues(form, written) })
-      if (typeof receipt === 'object') {
+      if ('number' in receipt) {
         filling.clear()
         await navigate(`${filling.address}/sent`, { replace: true, state: { receipt } })
       } else setSending({ isSending: false, problem: problemOf(receipt) })
@@ -112,6 +117,9 @@ function Fill({ form, version, filling }: FillProps) {
         </>
       }
     >
+      {respondent && step === 1 && (
+        <AsWho respondent={respondent} address={filling.isTrial ? undefined : filling.address} />
+      )}
       <div className="page__head">
         <h2 ref={heading} tabIndex={-1} className={hasTitle ? undefined : 'visually-hidden'}>
           {title}
@@ -210,9 +218,12 @@ function useFocusOnChange(step: number) {
   return heading
 }
 
-/** From the status that the server has answered. */
-function problemOf(status: number): SendProblem {
+/** From what the server has answered. */
+function problemOf({ status, error }: Refusal): SendProblem {
+  if (status === 401) return 'signed-out'
   if (status === 429) return 'too-many'
   if (status === 410) return 'closed'
+  if (error === 'already_answered') return 'already-answered'
+  if (error === 'conditions_changed') return 'conditions-changed'
   return status < 500 ? 'refused' : 'failed'
 }

@@ -10,11 +10,14 @@ export interface Draft {
   key?: string | undefined
 }
 
-const keyOf = (slug: string) => `kforms.draft.${slug}`
+/** Where it is saved. With an account, each person has its own one: the browser can be of several. */
+export const placeOf = (slug: string, personId?: string) => (personId ? `${slug}.${personId}` : slug)
 
-export function readDraft(slug: string): Draft {
+const keyOf = (place: string) => `kforms.draft.${place}`
+
+export function readDraft(place: string): Draft {
   try {
-    const { written, savedAt, key } = JSON.parse(localStorage.getItem(keyOf(slug)) ?? 'null') as Record<
+    const { written, savedAt, key } = JSON.parse(localStorage.getItem(keyOf(place)) ?? 'null') as Record<
       keyof Draft,
       unknown
     >
@@ -28,17 +31,17 @@ export function readDraft(slug: string): Draft {
 }
 
 /** With when it was saved. Without it if the browser does not let us, as in some private windows. */
-export function saveDraft(slug: string, written: Written, key?: string): Draft {
+export function saveDraft(place: string, written: Written, key?: string): Draft {
   const savedAt = new Date()
   try {
-    localStorage.setItem(keyOf(slug), JSON.stringify({ written, savedAt, key }))
+    localStorage.setItem(keyOf(place), JSON.stringify({ written, savedAt, key }))
     return { written, savedAt, key }
   } catch {
     return { written, key }
   }
 }
 
-/** The form has another address now. */
+/** The form has another address now, or it asks for the account since then. */
 export function moveDraft(from: string, to: string): void {
   try {
     const kept = localStorage.getItem(keyOf(from))
@@ -49,9 +52,9 @@ export function moveDraft(from: string, to: string): void {
   }
 }
 
-export function clearDraft(slug: string): void {
+export function clearDraft(place: string): void {
   try {
-    localStorage.removeItem(keyOf(slug))
+    localStorage.removeItem(keyOf(place))
   } catch {
     // Then there was nothing saved.
   }

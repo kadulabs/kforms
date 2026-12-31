@@ -11,9 +11,10 @@ const text = messages.managedForm
 export const useManagedForm = () => useRouteLoaderData('managed-form') as ManagedForm
 
 /** The pages of a form, by the end of their address. The one of its submissions has none. */
-type FormPage = 'edit' | 'preview' | 'submissions' | 'members' | 'publish'
+type FormPage = 'edit' | 'preview' | 'submissions' | 'members' | 'settings' | 'publish'
 const pageAt = (address: string) =>
-  (/^\/manage\/[^/]+\/(edit|preview|members|publish)/.exec(address)?.[1] ?? 'submissions') as FormPage
+  (/^\/manage\/[^/]+\/(edit|preview|members|settings|publish)/.exec(address)?.[1] ??
+    'submissions') as FormPage
 
 /** What is around the pages of a form. The editor has its own bar. */
 export function FormLayout() {
@@ -27,7 +28,7 @@ export function FormLayout() {
             <PublishLink />
           </div>
         )}
-        {state === 'open' && (page === 'submissions' || page === 'members') && (
+        {state === 'open' && ['submissions', 'members', 'settings'].includes(page) && (
           <a className="form-bar__open" href={`/${slug}`} target="_blank" rel="noreferrer">
             <span>
               {text.open} <span className="visually-hidden">{text.newTab}</span>
@@ -48,6 +49,12 @@ export const PublishLink = () => (
   </Link>
 )
 
+/** In a narrow window the tabs do not all fit, and the current one has to be seen. */
+function showCurrent(tab: HTMLAnchorElement | null) {
+  const tabs = tab?.parentElement
+  if (tabs) tabs.scrollLeft = tab.offsetLeft - tabs.offsetLeft
+}
+
 interface FormBarProps {
   title: string
   /** What goes at the end. */
@@ -66,7 +73,12 @@ export function FormBar({ title, children }: FormBarProps) {
         ]
       : []),
     { name: 'submissions', to: `/manage/${slug}` },
-    ...(isOwn ? [{ name: 'members', to: `/manage/${slug}/members` }] : []),
+    ...(isOwn
+      ? [
+          { name: 'members', to: `/manage/${slug}/members` },
+          { name: 'settings', to: `/manage/${slug}/settings` },
+        ]
+      : []),
   ] as { name: Exclude<FormPage, 'publish'>; to: string }[]
   return (
     <section className="form-bar" aria-labelledby="form-title">
@@ -78,7 +90,12 @@ export function FormBar({ title, children }: FormBarProps) {
       </div>
       <nav className="tabs" aria-label={text.navigation}>
         {tabs.map(({ name, to }) => (
-          <Link key={name} to={to} aria-current={name === page ? 'page' : undefined}>
+          <Link
+            key={name}
+            className={name === 'edit' ? 'tabs__wide' : undefined}
+            to={to}
+            {...(name === page && { ref: showCurrent, 'aria-current': 'page' })}
+          >
             {text[name]}
           </Link>
         ))}

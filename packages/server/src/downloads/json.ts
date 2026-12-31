@@ -6,9 +6,10 @@ export function writeJson({ slug, table: { versions }, submissions }: Download):
     {
       slug,
       versions: [...versions].map(([version, form]) => ({ version, form })),
-      submissions: submissions.map(({ number, submittedAt, version, answers }) => ({
+      submissions: submissions.map(({ number, submittedAt, person, version, answers }) => ({
         number,
         submittedAt,
+        person,
         version,
         answers,
       })),

@@ -104,12 +104,13 @@ Kadu Forms usan ese mismo registro.
 |---|---|
 | `users` | Identificador de Keycloak, nombre y correo. Sin contraseñas |
 | `sessions` | Quién ha entrado, hasta cuándo, y si puede crear formularios. De lo que guarda el navegador, sólo su resumen |
-| `forms` | Dirección, borrador, su revisión y cuándo se guardó, versión publicada, desde cuándo está cerrado, y si sale en la página de inicio |
+| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, si sale en la página de inicio, si pide la cuenta, si es anónimo y si admite una respuesta por persona |
 | `form_addresses` | La dirección de cada formulario, y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
 | `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
 | `form_invitations` | Correos con los que se ha compartido un formulario, y con los que nadie ha entrado todavía |
-| `submissions` | Versión del formulario, número público, respuestas, inicio y envío, clave para no duplicar, y la persona, si ha entrado |
+| `submissions` | Versión del formulario, número público, respuestas, inicio y envío, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo |
+| `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
 | `logo` | El logotipo de la universidad, su forma y si es para fondo oscuro. Una fila, o ninguna |
 | `notices` | A quién se avisa de las respuestas de cada formulario, cuántas han llegado desde el último correo, y cuándo se puede enviar el siguiente |
 
@@ -138,7 +139,7 @@ comprobado: si no, bastaría con escribir el de otra persona en la propia cuenta
 **Quién puede crear formularios (RF-ADM-05).** Una opción dice el grupo cuyos miembros pueden crearlos. El grupo llega del inicio de sesión
 de la universidad, a través de Keycloak. Si no se configura, puede cualquiera que entre.
 
-**Si Keycloak no funciona,** nadie puede entrar, pero los formularios se siguen respondiendo.
+**Si Keycloak no funciona,** nadie puede entrar, pero los formularios se siguen respondiendo. Los que piden la cuenta, por quien ya había entrado.
 
 Kadu Forms sólo habla OpenID Connect. Conectar el directorio de una universidad es configurar Keycloak, y no programar.
 
@@ -165,6 +166,9 @@ use, y pone encima un botón que la elige. Así no hay dos aspectos que mantener
 3. El navegador pide publicar el borrador que ha enseñado, con su revisión. Si ha cambiado en otra ventana, el servidor lo rechaza con un 409.
 4. El servidor lo comprueba otra vez con el mismo código de `core`, y guarda una versión nueva, que no cambia nunca.
 
+**Los ajustes no se publican.** Quién puede responder, si sale en la página de inicio y si está cerrado son columnas de `forms`, y no parte de la definición
+([D24](decisions.md)).
+
 **Cerrar no es despublicar.** Un formulario cerrado conserva su versión y su dirección. El servidor da su título y su contacto, pero no sus
 preguntas, y contesta con un 410 a quien envía una respuesta. Si esa respuesta ya había llegado, contesta con su número.
 
@@ -179,6 +183,16 @@ preguntas, y contesta con un 410 a quien envía una respuesta. Si esa respuesta 
 
 **Si el formulario cambia mientras alguien lo rellena,** la respuesta se acepta contra la versión que abrió, siempre que el formulario siga
 aceptando respuestas.
+
+**Si el formulario pide la cuenta (RF-CUM-03),** el servidor no da sus preguntas a quien no ha entrado, y contesta con un 401 a lo que envíe. Lo que está
+a medias se guarda en el navegador con el identificador de la persona, para que en un ordenador compartido nadie vea lo de otra.
+
+**Una respuesta por persona (RF-CUM-05).** Lo primero que hace el envío es apuntar a la persona en `respondents`, donde sólo cabe una vez en cada formulario.
+Si ya estaba, la respuesta no se guarda. Dos envíos a la vez esperan ahí, y sólo pasa uno.
+
+**Lo anónimo (RF-CUM-06).** El navegador envía con la respuesta lo que ha dicho a la persona, si se guarda su nombre o no. Si había dicho que no y ya no es
+así, el servidor lo rechaza con un 409, y ella decide. Lo que no se puede evitar es que quien tenga acceso a la base de datos compare en qué orden se han
+escrito las dos tablas: está dicho en [la guía](../guide/settings.md#respuestas-anónimas).
 
 **Abusos (RF-CUM-26).** Hay un límite de envíos desde cada red y otro a cada formulario, que se cuentan en memoria. Son altos, porque un
 campus entero puede salir a Internet con una sola dirección. Sin servicios de terceros, y sin guardar desde dónde se envía. Por qué no hay un
@@ -208,7 +222,7 @@ fallo, y no la dirección de la persona.
 
 - Cada ruta declara lo que recibe y lo que devuelve. Fastify rechaza cualquier otra cosa y
   [quita de la respuesta lo que no se ha declarado](https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/).
-- Cada ruta declara quién puede usarla: cualquiera, quien ha entrado, quien puede ver el formulario o quien lo creó. Si a una le falta, el
+- Cada ruta declara quién puede usarla: cualquiera, quien puede responder el formulario, quien ha entrado, quien puede ver sus respuestas o quien lo creó. Si a una le falta, el
   servidor no arranca.
 - La descripción OpenAPI sale de los mismos esquemas. De momento la API es interna y puede cambiar sin aviso.
 
@@ -280,4 +294,5 @@ La interfaz está en castellano y el código, en inglés. Estas son las parejas.
 | Borrador, versión | `draft`, `version` |
 | Envío, respuesta | `submission`, `answer` |
 | Resguardo | `receipt` |
-| Quien rellena, diseñador, gestor | `respondent`, `designer`, `manager` |
+| Ajustes, pedir la cuenta, anónimo, una por persona | `settings`, `needsAccount`, `isAnonymous`, `isOnce` |
+| Quien responde, diseñador, gestor | `respondent`, `designer`, `manager` |

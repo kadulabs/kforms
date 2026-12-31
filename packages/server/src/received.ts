@@ -1,4 +1,4 @@
-import { byDate, byNumber } from '@kforms/api'
+import { byDate, byNumber, byPersonEmail, byPersonName } from '@kforms/api'
 import { type AnswerKind, type Answers, answerLines, type Form, kindOf, questionsOf } from '@kforms/core'
 import type { Database } from './database.ts'
 
@@ -12,6 +12,8 @@ export interface Column {
 export interface Received {
   number: string
   submittedAt: Date
+  /** Who has sent it. Nothing if it is not known. */
+  person?: { name: string; email: string }
   version: number
   answers: Answers
   /** What people read in each column. Blank, if it has no answer. */
@@ -23,20 +25,26 @@ export interface Table {
   /** The definition of each version, from the last one to the first one. */
   versions: Map<number, Form>
   columns: Column[]
+  /** It is known who has sent some of them. */
+  hasPeople: boolean
   /** From the last one to the first one. */
   submissions: Received[]
 }
 
 export interface Order {
-  /** `byDate`, `byNumber` or the identifier of a question. */
+  /** One of the four that are always there, such as `byDate`, or the identifier of a question. */
   by: string
   isDescending: boolean
 }
 
 export async function readTable(database: Database, formId: string): Promise<Table> {
-  const { rows } = await database.query<Omit<Received, 'texts'>>(
-    `select number, submitted_at as "submittedAt", version, answers
-    from submissions where form_id = $1 order by submitted_at desc, id desc`,
+  const { rows } = await database.query<
+    Omit<Received, 'texts' | 'person'> & { person: Received['person'] | null }
+  >(
+    `select number, submitted_at as "submittedAt", version, answers,
+      case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
+    from submissions left join users on users.id = person_id
+    where form_id = $1 order by submitted_at desc, submissions.id desc`,
     [formId],
   )
   // Later, so that no submission has a version that is not here.
@@ -49,15 +57,15 @@ export async function readTable(database: Database, formId: string): Promise<Tab
   const questions = new Map(
     [...forms].map(([version, { pages }]) => [version, new Map(questionsOf(pages).map((q) => [q.id, q]))]),
   )
-  const submissions = rows.map((row) => {
+  const submissions = rows.map(({ person, ...row }) => {
     const answered = questions.get(row.version)!
     const texts = columns.map(({ id }) => {
       const [question, answer] = [answered.get(id), row.answers[id]]
       return question && answer !== undefined ? answerLines(question, answer).join(', ') : ''
     })
-    return { ...row, texts }
+    return { ...row, ...(person && { person }), texts }
   })
-  return { versions: forms, columns, submissions }
+  return { versions: forms, columns, hasPeople: submissions.some(({ person }) => person), submissions }
 }
 
 /** First the questions of the last version, as they are there. Then the ones that are no longer in it. */
@@ -81,8 +89,8 @@ export function search({ columns, submissions }: Table, text: string, order: Ord
   return inOrder(found, columns, order)
 }
 
-function hasAll({ number, texts }: Received, words: string[]): boolean {
-  const all = plain([number, number.replace('-', ''), ...texts].join('\n'))
+function hasAll({ number, person, texts }: Received, words: string[]): boolean {
+  const all = plain([number, number.replace('-', ''), person?.name, person?.email, ...texts].join('\n'))
   return words.every((word) => all.includes(word))
 }
 
@@ -91,14 +99,26 @@ const plain = (text: string) => text.normalize('NFD').replaceAll(/\p{M}/gu, '').
 
 const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 
+/** What they are put in order by, when it is not a question. */
+const usualKeys: Record<string, (each: Received) => string | undefined> = {
+  [byNumber]: ({ number }) => number,
+  [byPersonName]: ({ person }) => person?.name,
+  [byPersonEmail]: ({ person }) => person?.email,
+}
+
 function inOrder(found: Received[], columns: Column[], { by, isDescending }: Order): Received[] {
   const index = columns.findIndex(({ id }) => id === by)
+  const usual = usualKeys[by]
   // An old address can ask for something that does not exist: then, the usual order.
-  if (index === -1 && by !== byNumber) return by === byDate && !isDescending ? found.toReversed() : found
+  if (index === -1 && !usual) return by === byDate && !isDescending ? found.toReversed() : found
   // The number of a submission is a code, and not an amount: `2678-3N8Q` goes before `5J8R-GK3R`.
-  const isText = index !== -1 && columns[index]!.kind === 'text'
-  const keyOf = ({ number, texts, answers }: Received) =>
-    (index === -1 ? number : isText ? texts[index] : (answers[by] as string | number | undefined)) ?? ''
+  const isText = index === -1 ? by !== byNumber : columns[index]!.kind === 'text'
+  const keyOf = (each: Received) =>
+    (index === -1
+      ? usual!(each)
+      : isText
+        ? each.texts[index]
+        : (each.answers[by] as string | number | undefined)) ?? ''
   return found
     .map((each) => ({ each, key: keyOf(each) }))
     .toSorted((a, b) => {

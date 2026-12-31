@@ -17,7 +17,7 @@ const text = messages.submission
 export function SubmissionPage() {
   const institution = useInstitution()
   const { slug, title } = useManagedForm()
-  const { number, submittedAt, form, answers, place } = useLoaderData<ManagedSubmission>()
+  const { number, submittedAt, person, form, answers, place } = useLoaderData<ManagedSubmission>()
   const view = readView(useSearchParams()[0])
   useEffect(() => rememberSeen(number), [number])
   const addressOf = (other: string | undefined) =>
@@ -46,6 +46,12 @@ export function SubmissionPage() {
           </nav>
         )}
       </div>
+      {person && (
+        <p className="submission-who">
+          {text.by} <strong>{person.name}</strong>
+          {person.email && ` · ${person.email}`}
+        </p>
+      )}
       {form.pages.map((page) => (
         <section key={page.id} className="block" aria-labelledby={`page-${page.id}`}>
           <h3 className="block__title" id={`page-${page.id}`}>

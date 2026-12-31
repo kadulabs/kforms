@@ -61,7 +61,7 @@ test('without a server of email, there is nothing to choose, and the page says w
   await expect(page.getByRole('checkbox')).toHaveCount(0)
   await expectAccessible(page)
   await page.goto('/manage/encuesta-comedor/publish')
-  await expect(page.getByText('Quien tenga la dirección puede responder.')).toBeVisible()
+  await expect(page.getByText('Responde cualquiera que tenga la dirección.')).toBeVisible()
   await expect(page.getByText(/avis/)).toHaveCount(0)
 })
 

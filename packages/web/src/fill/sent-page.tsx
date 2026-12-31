@@ -1,10 +1,10 @@
-import type { ClosedForm, Draft, PublishedForm, Receipt } from '@kforms/api'
+import type { PublishedForm, Receipt, RefusedForm } from '@kforms/api'
 import type { Form } from '@kforms/core'
 import { useEffect, useRef } from 'react'
 import { Link, Navigate, useLoaderData, useLocation, useParams } from 'react-router'
 import { messages } from '../messages.ts'
 import { longDate } from '../when.ts'
-import { asTrial, forReal } from './filling.ts'
+import { asTrial, forReal, type Trial } from './filling.ts'
 import { Contact } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 
@@ -12,12 +12,12 @@ const text = messages.sent
 
 /** The number of what was sent. The form may have been closed since then. */
 export function SentPage() {
-  const found = useLoaderData<PublishedForm | ClosedForm>()
+  const found = useLoaderData<PublishedForm | RefusedForm>()
   return <Sent form={'form' in found ? found.form : found} {...forReal(found.slug)} />
 }
 
 export function TrialSentPage() {
-  return <Sent form={useLoaderData<Draft>().form} {...asTrial(useParams().slug!)} />
+  return <Sent form={useLoaderData<Trial>().form} {...asTrial(useParams().slug!)} />
 }
 
 interface Props {
