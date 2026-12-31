@@ -1,0 +1,294 @@
+import { formatNumber } from '@kforms/core'
+import { type ReactNode, type Ref, useState } from 'react'
+import { messages } from '../messages.ts'
+import { Icon } from '../pages/parts.tsx'
+
+// The fields of the properties. Each one only passes on what can be in a form: what cannot stays in its field, with what is
+// wrong, and the form has what it had.
+
+const text = messages.edit.properties
+
+interface Common {
+  /** Different in each field that is seen at the same time. */
+  id: string
+  label: string
+  help?: string | undefined
+}
+
+/** What is around a field. */
+function Property({
+  id,
+  label,
+  help,
+  problem,
+  className = '',
+  children,
+}: Common & { problem?: string | undefined; className?: string; children: ReactNode }) {
+  return (
+    <div className={`prop ${className}`}>
+      <label className="question__label" htmlFor={id}>
+        {label}
+      </label>
+      <div>
+        {children}
+        {problem && (
+          <p className="question__error" id={`${id}-problem`}>
+            <Icon name="alert" />
+            <span>
+              <span className="visually-hidden">{messages.fill.error}</span> {problem}
+            </span>
+          </p>
+        )}
+      </div>
+      {help && (
+        <p className="prop__help" id={`${id}-help`}>
+          {help}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** What a field says of itself to who does not see it. */
+const described = ({
+  id,
+  help,
+  problem,
+}: Pick<Common, 'id' | 'help'> & { problem?: string | undefined }) => ({
+  id,
+  'aria-invalid': problem ? true : undefined,
+  'aria-describedby':
+    [problem && `${id}-problem`, help && `${id}-help`].filter(Boolean).join(' ') || undefined,
+})
+
+interface TextProps extends Common {
+  value: string | undefined
+  onChange: (value: string) => void
+  /** How many lines are seen. */
+  rows?: number
+  /** What is said in several lines, or only in one, that can still take several when it does not fit. */
+  isLong?: boolean
+}
+
+export function TextProperty({ value = '', onChange, rows = 1, isLong = false, ...common }: TextProps) {
+  return (
+    <Property {...common}>
+      <textarea
+        {...described(common)}
+        className="input"
+        rows={rows}
+        maxLength={isLong ? 10_000 : 500}
+        value={value}
+        onChange={({ target }) =>
+          onChange(isLong ? target.value : target.value.replace(/\s*[\r\n]+\s*/g, ' '))
+        }
+      />
+    </Property>
+  )
+}
+
+interface NumberProps extends Common {
+  value: number | undefined
+  onChange: (value: number | undefined) => void
+  min?: number
+  max?: number
+  /** Without it, only whole numbers. */
+  hasDecimals?: boolean
+}
+
+export function NumberProperty({
+  value,
+  onChange,
+  min = -Infinity,
+  max = Infinity,
+  hasDecimals = false,
+  ...common
+}: NumberProps) {
+  const [written, setWritten] = useState(() => toText(value))
+  const [last, setLast] = useState(value)
+  // It has changed from outside, such as when it is undone.
+  if (value !== last) {
+    setLast(value)
+    setWritten(toText(value))
+  }
+  const problemOf = (next: string) => {
+    const number = toNumber(next)
+    if (next.trim() === '') return undefined
+    if (number === undefined) return text.notANumber
+    if (!hasDecimals && !Number.isInteger(number)) return text.notAWholeNumber
+    if (number >= min && number <= max) return undefined
+    return max === Infinity
+      ? text.atLeast(formatNumber(min))
+      : text.between(formatNumber(min), formatNumber(max))
+  }
+  const problem = problemOf(written)
+  const write = (next: string) => {
+    setWritten(next)
+    if (problemOf(next)) return
+    setLast(toNumber(next))
+    onChange(toNumber(next))
+  }
+  return (
+    <Property {...common} problem={problem}>
+      <input
+        {...described({ ...common, problem })}
+        className="input"
+        type="text"
+        inputMode={hasDecimals ? 'decimal' : 'numeric'}
+        autoComplete="off"
+        value={written}
+        onChange={({ target }) => write(target.value)}
+      />
+    </Property>
+  )
+}
+
+const toText = (value: number | undefined) => (value === undefined ? '' : `${value}`.replace('.', ','))
+const toNumber = (written: string) =>
+  /^-?\d{1,15}([.,]\d{1,6})?$/.test(written.trim()) ? Number(written.trim().replace(',', '.')) : undefined
+
+interface DateProps extends Common {
+  value: string | undefined
+  onChange: (value: string | undefined) => void
+}
+
+export const DateProperty = ({ value = '', onChange, ...common }: DateProps) => (
+  <Property {...common}>
+    <input
+      {...described(common)}
+      className="input"
+      type="date"
+      min="1000-01-01"
+      max="9999-12-31"
+      value={value}
+      // Half written, the browser says that it is blank, and nothing changes until it is a day.
+      onChange={({ target }) => {
+        if (!target.validity.badInput) onChange(target.value || undefined)
+      }}
+    />
+  </Property>
+)
+
+interface CheckProps {
+  label: string
+  help?: string
+  isChecked: boolean
+  onChange: (isChecked: boolean) => void
+}
+
+export const CheckProperty = ({ label, help, isChecked, onChange }: CheckProps) => (
+  <label className="option">
+    <input
+      className="option__mark"
+      type="checkbox"
+      checked={isChecked}
+      onChange={({ target }) => onChange(target.checked)}
+    />
+    <OptionText name={label} description={help} />
+  </label>
+)
+
+/** The text of something that is chosen, as in a question. */
+const OptionText = ({ name, description }: { name: string; description?: string | undefined }) => (
+  <span className="option__text">
+    <span className="option__name" data-name={name}>
+      {name}
+    </span>
+    {description && <span className="option__description">{description}</span>}
+  </span>
+)
+
+interface EitherProps {
+  id: string
+  label: string
+  /** The name when it is false, and when it is true. */
+  names: [string, string]
+  value: boolean
+  onChange: (value: boolean) => void
+}
+
+/** One of two. */
+export const EitherProperty = ({ id, label, names, value, onChange }: EitherProps) => (
+  <fieldset className="prop">
+    <legend className="question__label">{label}</legend>
+    <div className="options options--pair">
+      {names.map((name, index) => (
+        <label key={name} className="option">
+          <input
+            className="option__mark"
+            type="radio"
+            name={id}
+            checked={value === (index === 1)}
+            onChange={() => onChange(index === 1)}
+          />
+          <OptionText name={name} />
+        </label>
+      ))}
+    </div>
+  </fieldset>
+)
+
+interface PlaceProps extends Common {
+  value: string
+  onChange: (value: string) => void
+  /** `<option>` and `<optgroup>`. */
+  children: ReactNode
+}
+
+export const SelectProperty = ({ value, onChange, children, ...common }: PlaceProps) => (
+  <Property {...common}>
+    <select
+      {...described(common)}
+      className="input"
+      value={value}
+      onChange={({ target }) => onChange(target.value)}
+    >
+      {children}
+    </select>
+  </Property>
+)
+
+/** For the ones that go together, with one help for the two of them. */
+export const Pair = ({ help, children }: { help: string; children: ReactNode }) => (
+  <div className="props__pair">
+    {children}
+    <p className="prop__help">{help}</p>
+  </div>
+)
+
+interface WrittenProps extends Common {
+  value: string
+  problem: string | undefined
+  onChange: (value: string) => void
+  /** With the Enter key, or when somebody goes to another place. */
+  onFinish: () => void
+  fieldRef?: Ref<HTMLInputElement>
+}
+
+/** One that does not change anything until it is finished. */
+export const FinishedProperty = ({
+  value,
+  problem,
+  onChange,
+  onFinish,
+  fieldRef,
+  ...common
+}: WrittenProps) => (
+  <Property {...common} problem={problem}>
+    <input
+      {...described({ ...common, problem })}
+      ref={fieldRef}
+      className="input"
+      type="text"
+      autoComplete="off"
+      autoCapitalize="none"
+      spellCheck={false}
+      value={value}
+      onChange={({ target }) => onChange(target.value)}
+      onBlur={onFinish}
+      onKeyDown={({ key }) => {
+        if (key === 'Enter') onFinish()
+      }}
+    />
+  </Property>
+)

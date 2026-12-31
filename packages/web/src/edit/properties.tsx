@@ -1,0 +1,282 @@
+import {
+  type Block,
+  findPart,
+  type Form,
+  type Found,
+  isSlug,
+  type Page,
+  type Question,
+  slugFrom,
+} from '@kforms/core'
+import { type ReactNode, useRef, useState } from 'react'
+import { useManagedForm } from '../manage/form-layout.tsx'
+import { messages } from '../messages.ts'
+import { Icon, type IconName } from '../pages/parts.tsx'
+import { useEditor } from './context.ts'
+import { CheckProperty, FinishedProperty, SelectProperty, TextProperty } from './fields.tsx'
+import { nameOf, nameOfPage } from './names.ts'
+import { hasLimits, OwnProperties } from './question-properties.tsx'
+import { ids } from './use-editing.ts'
+
+const text = messages.edit.properties
+const types = messages.edit.types
+
+/** It returns what is wrong, if it could not be. */
+export type ChangeAddress = (slug: string) => Promise<string | undefined>
+
+/** On the right: how is what is selected. */
+export function Properties({ onChangeAddress }: { onChangeAddress: ChangeAddress }) {
+  const { state } = useEditor()
+  const { form, selected } = state
+  const found = selected === undefined ? undefined : findPart(form, selected)
+  const { icon, title } = headingOf(found)
+  return (
+    // Another one for each thing, that starts at the top: what is half written in a field is not of the next thing.
+    <section
+      key={selected ?? ''}
+      className="editor__props"
+      id={ids.properties}
+      aria-labelledby="properties-title"
+      tabIndex={-1}
+    >
+      <h2 className="props__title" id="properties-title">
+        <Icon name={icon} />
+        {title}
+      </h2>
+      <div className="props">
+        {found ? (
+          <PartProperties found={found} />
+        ) : (
+          <FormProperties form={form} onChangeAddress={onChangeAddress} />
+        )}
+        <button
+          type="button"
+          className="jump"
+          onClick={() => document.getElementById(goBackTo(found))?.focus()}
+        >
+          {text.back}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+const headingOf = (found: Found | undefined): { icon: IconName; title: string } => {
+  if (!found) return { icon: 'form', title: messages.edit.formData }
+  if (found.kind === 'question') return { icon: found.part.type, title: types[found.part.type].title }
+  return { icon: found.kind === 'page' ? 'form' : 'block', title: messages.edit[found.kind] }
+}
+const goBackTo = (found: Found | undefined) => (found ? ids.pick(found.part.id) : ids.form)
+
+function PartProperties({ found }: { found: Found }) {
+  switch (found.kind) {
+    case 'page':
+      return <PageProperties page={found.part} total={found.total} />
+    case 'block':
+      return <BlockProperties block={found.part} page={found.page} />
+    case 'question':
+      return <QuestionProperties question={found.part} block={found.block} />
+  }
+}
+
+function FormProperties({ form, onChangeAddress }: { form: Form; onChangeAddress: ChangeAddress }) {
+  const { writeForm } = useEditor()
+  const { host } = location
+  /** The ones that can be left blank. */
+  const optional = (name: 'summary' | 'description' | 'responsible' | 'audience' | 'contact') => ({
+    id: `form-${name}`,
+    value: form[name],
+    onChange: (value: string) => writeForm({ [name]: value || undefined }, name),
+  })
+  return (
+    <>
+      <TextProperty
+        id={ids.firstProperty}
+        label={text.title}
+        rows={2}
+        value={form.title}
+        onChange={(title) => writeForm({ title }, 'title')}
+      />
+      <AddressProperty host={host} onChange={onChangeAddress} />
+      <TextProperty
+        {...optional('summary')}
+        label={text.form.summary}
+        help={text.form.summaryHelp}
+        rows={2}
+      />
+      <TextProperty
+        {...optional('description')}
+        label={text.description}
+        help={text.form.descriptionHelp}
+        rows={4}
+        isLong
+      />
+      <TextProperty
+        {...optional('responsible')}
+        label={messages.fill.responsible}
+        help={text.form.responsibleHelp}
+      />
+      <TextProperty {...optional('audience')} label={messages.fill.audience} />
+      <TextProperty {...optional('contact')} label={messages.fill.contact} help={text.form.contactHelp} />
+    </>
+  )
+}
+
+/** It is changed when it is finished, and not while it is written: until then it would be another address. */
+function AddressProperty({ host, onChange }: { host: string; onChange: ChangeAddress }) {
+  const { slug, state } = useManagedForm()
+  const [written, setWritten] = useState(slug)
+  const [last, setLast] = useState(slug)
+  const [problem, setProblem] = useState<string>()
+  const isChanging = useRef(false)
+  if (slug !== last) {
+    setLast(slug)
+    setWritten(slug)
+  }
+  const finish = async () => {
+    // To accept it with the Enter key, and then to go to another field, finishes it twice.
+    if (isChanging.current) return
+    const next = written.trim() ? slugFrom(written) : slug
+    setWritten(next)
+    if (next === slug) return setProblem(undefined)
+    if (!isSlug(next)) return setProblem(text.form.addressReserved)
+    isChanging.current = true
+    setProblem(await onChange(next))
+    isChanging.current = false
+  }
+  const help = [text.form.addressHelp(host), ...(state === 'open' ? [text.form.addressOpen] : [])].join('. ')
+  return (
+    <FinishedProperty
+      id="form-address"
+      label={text.form.address}
+      help={help}
+      value={written}
+      problem={problem}
+      onChange={setWritten}
+      onFinish={() => void finish()}
+    />
+  )
+}
+
+function PageProperties({ page, total }: { page: Page; total: number }) {
+  const { write } = useEditor()
+  return (
+    <>
+      <TextProperty
+        id={ids.firstProperty}
+        label={text.title}
+        help={total === 1 ? text.page.onlyTitleHelp : text.page.titleHelp}
+        value={page.title}
+        onChange={(title) => write(page.id, { title }, 'title')}
+      />
+      <Description part={page} help={text.page.descriptionHelp} />
+    </>
+  )
+}
+
+const Description = ({ part, help }: { part: Page | Block; help: string }) => {
+  const { write } = useEditor()
+  return (
+    <TextProperty
+      id="description"
+      label={text.description}
+      help={help}
+      rows={3}
+      isLong
+      value={part.description}
+      onChange={(value) => write(part.id, { description: value || undefined }, 'description')}
+    />
+  )
+}
+
+function BlockProperties({ block, page }: { block: Block; page: Page }) {
+  const { state, write, moveInside } = useEditor()
+  const { pages } = state.form
+  return (
+    <>
+      <TextProperty
+        id={ids.firstProperty}
+        label={text.title}
+        value={block.title}
+        onChange={(title) => write(block.id, { title: title || undefined }, 'title')}
+      />
+      <Description part={block} help={text.block.descriptionHelp} />
+      {pages.length > 1 && (
+        <SelectProperty
+          id="where"
+          label={text.where}
+          value={page.id}
+          onChange={(into) => moveInside(block.id, into)}
+        >
+          {pages.map((each, index) => (
+            <option key={each.id} value={each.id}>
+              {text.pageNumber(index + 1, nameOfPage(each))}
+            </option>
+          ))}
+        </SelectProperty>
+      )}
+    </>
+  )
+}
+
+function QuestionProperties({ question, block }: { question: Question; block: Block }) {
+  const { state, write, moveInside } = useEditor()
+  const { pages } = state.form
+  const { id } = question
+  return (
+    <>
+      <TextProperty
+        id={ids.firstProperty}
+        label={text.question.label}
+        rows={2}
+        value={question.label}
+        onChange={(label) => write(id, { label }, 'label')}
+      />
+      <TextProperty
+        id="help"
+        label={text.question.help}
+        rows={2}
+        isLong
+        value={question.help}
+        onChange={(help) => write(id, { help: help || undefined }, 'help')}
+      />
+      <CheckProperty
+        label={text.question.required}
+        isChecked={question.required ?? false}
+        onChange={(isRequired) => write(id, { required: isRequired || undefined })}
+      />
+      <OwnProperties question={question} onChange={(changes, field) => write(id, changes, field)} />
+      {hasLimits(question) && (
+        <TextProperty
+          id="message"
+          label={text.question.message}
+          help={text.question.messageHelp}
+          value={question.message}
+          onChange={(message) => write(id, { message: message || undefined }, 'message')}
+        />
+      )}
+      {pages.flatMap(({ blocks }) => blocks).length > 1 && (
+        <SelectProperty
+          id="where"
+          label={text.where}
+          value={block.id}
+          onChange={(into) => moveInside(id, into)}
+        >
+          {pages.map((page, index) => (
+            <Blocks key={page.id} page={page} label={text.pageNumber(index + 1, nameOfPage(page))} />
+          ))}
+        </SelectProperty>
+      )}
+    </>
+  )
+}
+
+const Blocks = ({ page, label }: { page: Page; label: string }): ReactNode => (
+  <optgroup label={label}>
+    {page.blocks.map((block) => (
+      <option key={block.id} value={block.id}>
+        {nameOf({ kind: 'block', part: block })}
+      </option>
+    ))}
+  </optgroup>
+)

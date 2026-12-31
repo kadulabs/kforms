@@ -1,5 +1,6 @@
 export * from './answers.ts'
 export * from './edit.ts'
+export { formatNumber } from './format.ts'
 export * from './form.ts'
 export { mistakeText, problemText } from './messages.ts'
 export * from './new-parts.ts'

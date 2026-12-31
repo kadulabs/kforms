@@ -15,11 +15,48 @@ export function Footer() {
 }
 
 const drawings = {
+  plus: 'M10 4.5v11M4.5 10h11',
+  up: 'M10 15.5v-11M5.5 9 10 4.5 14.5 9',
+  undo: 'M7 4.5 3.5 8 7 11.5M3.5 8H12a4 4 0 0 1 0 8H8.5',
+  redo: 'M13 4.5 16.5 8 13 11.5M16.5 8H8a4 4 0 0 0 0 8h3.5',
+  remove: 'M4.5 6h11M8 6V4h4v2M6 6l.6 10h6.8L14 6M8.75 9v4M11.25 9v4',
+  form: 'M5.5 3.5h9v13h-9zM8 7h4M8 10h4M8 13h2',
+  block: 'M4.5 4.5h11a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1M3.5 8h13',
+  text: 'M4 6h12M4 10h12M4 14h7',
+  number: 'M8 4 6.5 16M13.5 4 12 16M4.5 8h12M3.5 12h12',
+  date: 'M5 5h10a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1M4 8.5h12M7 3.5V6M13 3.5V6',
+  email: 'M4.5 5h11a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1M4 6l6 5 6-5',
+  choice: (
+    <>
+      <circle cx="10" cy="10" r="6" />
+      <circle className="icon__fill" cx="10" cy="10" r="2.5" />
+    </>
+  ),
+  choices:
+    'M5.5 4h9A1.5 1.5 0 0 1 16 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5v-9A1.5 1.5 0 0 1 5.5 4M7 10l2.25 2.25L13 8',
+  'yes-no': (
+    <>
+      <rect x="3" y="6" width="14" height="8" rx="4" />
+      <circle className="icon__fill" cx="13" cy="10" r="2" />
+    </>
+  ),
+  draft: <circle cx="10" cy="10" r="6.5" strokeDasharray="3 2.84" />,
+  'form-open': (
+    <>
+      <circle className="icon__fill" cx="10" cy="10" r="7.5" />
+      <path className="icon__over" d="m6.75 10.2 2.2 2.2 4.3-4.7" />
+    </>
+  ),
   list: 'M7.5 5.5h8.5M7.5 10h8.5M7.5 14.5h8.5M4 5.5h.01M4 10h.01M4 14.5h.01',
   check: 'm4.5 10.5 3.5 3.5 7.5-8',
   saved:
     'M6.5 15.5a3.75 3.75 0 0 1-.6-7.45 4.5 4.5 0 0 1 8.7 1.1 3.2 3.2 0 0 1-.6 6.35zM8 11.5l1.5 1.5 2.75-3',
-  alert: 'M10 6.5v4M10 13.4v.1',
+  alert: (
+    <>
+      <circle cx="10" cy="10" r="7" />
+      <path d="M10 6.5v4M10 13.4v.1" />
+    </>
+  ),
   left: 'M15.5 10h-11M9 5.5 4.5 10 9 14.5',
   right: 'M4.5 10h11M11 5.5l4.5 4.5-4.5 4.5',
   back: 'M12 5 7 10l5 5',
@@ -32,14 +69,14 @@ const drawings = {
   print: 'M6.5 8V4h7v4M6.5 13.5H4V8h12v5.5h-2.5M6.5 11.5h7V16h-7z',
 }
 
-type IconName = keyof typeof drawings
+export type IconName = keyof typeof drawings
 
 /** Only decoration: what it means is always written too. */
 export function Icon({ name }: { name: IconName }) {
+  const drawing = drawings[name]
   return (
     <svg className={`icon icon--${name}`} viewBox="0 0 20 20" aria-hidden="true">
-      {name === 'alert' && <circle cx="10" cy="10" r="7" />}
-      <path d={drawings[name]} />
+      {typeof drawing === 'string' ? <path d={drawing} /> : drawing}
     </svg>
   )
 }

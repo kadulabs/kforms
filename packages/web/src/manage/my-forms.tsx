@@ -3,8 +3,9 @@
 import type { ManagedForm, ManagedFormList } from '@kforms/api'
 import { Link, useLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
-import { EmptyMessage, useInstitution } from '../pages/parts.tsx'
+import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
 import { shortDate } from '../when.ts'
+import { FormState } from './form-state.tsx'
 import { usePerson } from './layout.tsx'
 
 const text = messages.myForms
@@ -13,6 +14,7 @@ const text = messages.myForms
 export function MyForms() {
   const institution = useInstitution()
   const { forms } = useLoaderData<ManagedFormList>()
+  const { mayCreateForms } = usePerson()
   return (
     <main className="page page--list">
       <title>{`${messages.manage.myForms} · ${institution}`}</title>
@@ -21,11 +23,19 @@ export function MyForms() {
           {messages.manage.myForms}
           {forms.length > 0 && <span className="toolbar__count"> {forms.length}</span>}
         </h1>
+        {mayCreateForms && forms.length > 0 && <CreateForm />}
       </div>
       <div className="block">{forms.length > 0 ? <Forms forms={forms} /> : <NoForms />}</div>
     </main>
   )
 }
+
+const CreateForm = () => (
+  <Link className="button button--primary" to="/manage/new">
+    <Icon name="plus" />
+    {text.create}
+  </Link>
+)
 
 function Forms({ forms }: { forms: ManagedForm[] }) {
   const { columns } = text
@@ -35,6 +45,7 @@ function Forms({ forms }: { forms: ManagedForm[] }) {
         <tr role="row">
           <th role="columnheader">{columns.title}</th>
           <th role="columnheader">{columns.address}</th>
+          <th role="columnheader">{columns.state}</th>
           <th role="columnheader" className="forms__count">
             {columns.submissions}
           </th>
@@ -46,44 +57,79 @@ function Forms({ forms }: { forms: ManagedForm[] }) {
         </tr>
       </thead>
       <tbody role="rowgroup">
-        {forms.map(({ slug, title, submissions, lastSubmissionAt, isOwn, owner }) => (
-          <tr role="row" key={slug}>
-            <th role="rowheader">{title}</th>
-            <td role="cell" className="forms__address">
-              /{slug}
-            </td>
-            <td role="cell" className="forms__count">
-              {submissions.toLocaleString('es-ES')}
-              <span className="forms__unit">{text.submissions(submissions)}</span>
-            </td>
-            <td role="cell" className="forms__last">
-              {lastSubmissionAt && (
-                <>
-                  <span className="forms__unit">{text.last}</span>
-                  <time dateTime={lastSubmissionAt}>{shortDate(new Date(lastSubmissionAt))}</time>
-                </>
-              )}
-            </td>
-            <td role="cell" className="forms__owner">
-              {isOwn ? text.own : text.of(owner)}
-            </td>
-            <td role="cell" className="forms__actions">
-              <Link className="forms__main" to={slug} aria-label={text.submissionsOf(title)}>
-                {text.seeSubmissions}
-              </Link>
-              <Link to={`/${slug}`} aria-label={text.openWhat(title)}>
-                {text.open}
-              </Link>
-            </td>
-          </tr>
+        {forms.map((form) => (
+          <Row key={form.slug} form={form} />
         ))}
       </tbody>
     </table>
   )
 }
 
+function Row({ form }: { form: ManagedForm }) {
+  const { slug, state, submissions, lastSubmissionAt, isOwn, owner } = form
+  const title = form.title.trim() || text.untitled
+  const isDraft = state === 'draft'
+  return (
+    <tr role="row">
+      <th role="rowheader" className={form.title.trim() ? undefined : 'untitled'}>
+        {title}
+      </th>
+      <td role="cell" className="forms__address">
+        /{slug}
+      </td>
+      <td role="cell">
+        <FormState state={state} />
+      </td>
+      <td role="cell" className="forms__count">
+        {!isDraft && (
+          <>
+            {submissions.toLocaleString('es-ES')}
+            <span className="forms__unit">{text.submissions(submissions)}</span>
+          </>
+        )}
+      </td>
+      <td role="cell" className="forms__last">
+        {lastSubmissionAt && (
+          <>
+            <span className="forms__unit">{text.last}</span>
+            <time dateTime={lastSubmissionAt}>{shortDate(new Date(lastSubmissionAt))}</time>
+          </>
+        )}
+      </td>
+      <td role="cell" className="forms__owner">
+        {isOwn ? text.own : text.of(owner)}
+      </td>
+      <td role="cell" className="forms__actions">
+        {!isDraft && (
+          <>
+            <Link className="forms__main" to={slug} aria-label={text.submissionsOf(title)}>
+              {text.seeSubmissions}
+            </Link>
+            <Link to={`/${slug}`} aria-label={text.openWhat(title)}>
+              {text.open}
+            </Link>
+          </>
+        )}
+        {isOwn && (
+          <Link
+            className={isDraft ? 'forms__main' : undefined}
+            to={`${slug}/edit`}
+            aria-label={text.editWhat(title)}
+          >
+            {text.edit}
+          </Link>
+        )}
+      </td>
+    </tr>
+  )
+}
+
 function NoForms() {
   const { mayCreateForms } = usePerson()
   const { title, creator, viewer } = text.empty
-  return <EmptyMessage icon="list" title={title} detail={mayCreateForms ? creator : viewer} />
+  return (
+    <EmptyMessage icon="list" title={title} detail={mayCreateForms ? creator : viewer}>
+      {mayCreateForms && <CreateForm />}
+    </EmptyMessage>
+  )
 }

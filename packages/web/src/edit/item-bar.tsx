@@ -1,0 +1,50 @@
+import type { Found } from '@kforms/core'
+import { messages } from '../messages.ts'
+import { useEditor } from './context.ts'
+import { IconButton } from './icon-button.tsx'
+import { nameOf } from './names.ts'
+import { ids } from './use-editing.ts'
+
+const text = messages.edit.bar
+
+interface Props {
+  found: Found
+  isInOutline?: boolean
+}
+
+/** What can be done with what is selected. */
+export function ItemBar({ found, isInOutline = false }: Props) {
+  const editor = useEditor()
+  const { kind, part, index, total } = found
+  return (
+    <div
+      className={`item-bar${isInOutline ? ' item-bar--outline' : ''}`}
+      role="group"
+      aria-label={text.what(nameOf(found))}
+    >
+      <button type="button" className="jump" onClick={() => document.getElementById(ids.properties)?.focus()}>
+        {text.properties}
+      </button>
+      <IconButton
+        icon="up"
+        label={text.up}
+        isDisabled={index === 0}
+        onPress={() => editor.move(part.id, -1)}
+      />
+      <IconButton
+        icon="down"
+        label={text.down}
+        isDisabled={index === total - 1}
+        onPress={() => editor.move(part.id, 1)}
+      />
+      <IconButton icon="copy" label={text.duplicate} onPress={() => editor.duplicate(part.id)} />
+      {/* There is always a page. */}
+      <IconButton
+        icon="remove"
+        label={text.remove}
+        isDisabled={kind === 'page' && total === 1}
+        onPress={() => editor.remove(part.id)}
+      />
+    </div>
+  )
+}

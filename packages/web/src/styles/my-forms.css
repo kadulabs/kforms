@@ -3,7 +3,7 @@
 /* A table that in a narrow window is a list, so its roles are written in the HTML. */
 .forms {
   display: grid;
-  grid-template-columns: minmax(14rem, 3fr) minmax(8rem, 2fr) repeat(4, auto);
+  grid-template-columns: minmax(14rem, 3fr) minmax(8rem, 2fr) repeat(5, auto);
   column-gap: 1.5rem;
 }
 .forms thead,

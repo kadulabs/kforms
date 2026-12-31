@@ -38,6 +38,17 @@ export function saveDraft(slug: string, written: Written, key?: string): Draft {
   }
 }
 
+/** The form has another address now. */
+export function moveDraft(from: string, to: string): void {
+  try {
+    const kept = localStorage.getItem(keyOf(from))
+    if (kept && !localStorage.getItem(keyOf(to))) localStorage.setItem(keyOf(to), kept)
+    localStorage.removeItem(keyOf(from))
+  } catch {
+    // Then there was nothing saved.
+  }
+}
+
 export function clearDraft(slug: string): void {
   try {
     localStorage.removeItem(keyOf(slug))

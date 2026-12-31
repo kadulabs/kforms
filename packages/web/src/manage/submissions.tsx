@@ -20,7 +20,7 @@ const headingId = 'submissions'
 /** All that a form has received. */
 export function Submissions() {
   const institution = useInstitution()
-  const { slug, title } = useManagedForm()
+  const { slug, title, state } = useManagedForm()
   const table = useLoaderData<SubmissionTable>()
   const view = readView(useSearchParams()[0])
   const { total, found, page, pageSize } = table
@@ -31,9 +31,17 @@ export function Submissions() {
       <title>{`${messages.managedForm.submissions} · ${title} · ${institution}`}</title>
       {total === 0 ? (
         <div className="block">
-          <EmptyMessage icon="inbox" title={text.none.title} detail={text.none.detail}>
-            <ShareAddress slug={slug} />
-          </EmptyMessage>
+          {state === 'draft' ? (
+            <EmptyMessage icon="inbox" title={text.draft.title} detail={text.draft.detail}>
+              <Link className="button button--primary" to="edit">
+                {text.draft.edit}
+              </Link>
+            </EmptyMessage>
+          ) : (
+            <EmptyMessage icon="inbox" title={text.none.title} detail={text.none.detail}>
+              <ShareAddress slug={slug} />
+            </EmptyMessage>
+          )}
         </div>
       ) : (
         <>
