@@ -101,6 +101,46 @@ export const messages = {
       viewer: 'Aquí estarán los que otras personas compartan contigo.',
     },
   },
+  trash: {
+    title: 'Papelera',
+    back: 'Volver a mis formularios',
+    detail: (days: number) =>
+      `A los ${days} días, cada formulario se borra del todo con sus respuestas. Si recuperas uno, vuelve cerrado: tú decides cuándo recibe respuestas otra vez.`,
+    detailIfKept: (days: number) =>
+      `A los ${days} días, cada formulario sin respuestas se borra del todo. Si recuperas uno, vuelve cerrado: tú decides cuándo recibe respuestas otra vez.`,
+    emptyDetail: (days: number) => `Lo que elimines estará aquí ${days} días.`,
+    empty: 'La papelera está vacía',
+    seeForms: 'Ver mis formularios',
+    columns: {
+      title: 'Formulario',
+      trashedAt: 'Se eliminó',
+      submissions: 'Respuestas',
+      until: 'Estará hasta',
+      actions: 'Qué puedes hacer',
+    },
+    trashedAt: 'Se eliminó: ',
+    until: 'Hasta el ',
+    left: (days: number) => (days === 0 ? 'hoy' : days === 1 ? 'mañana' : `quedan ${days} días`),
+    isKept: 'No se borrará',
+    restore: 'Recuperar',
+    restoreWhat: (title: string) => `Recuperar «${title}»`,
+    restored: (title: string, isPublished: boolean) =>
+      `«${title}» vuelve a estar en tus formularios${isPublished ? ', cerrado' : ''}.`,
+    isGone: (title: string) => `«${title}» ya no está en la papelera.`,
+    goToSettings: 'Ir a sus ajustes',
+    goToEditor: 'Editarlo',
+    erase: 'Borrar del todo',
+    eraseWhat: (title: string) => `Borrar del todo «${title}»`,
+    askErase: (title: string) => `¿Borrar del todo «${title}»?`,
+    eraseSubmissions: (total: number) =>
+      total === 1
+        ? 'Se borra también su respuesta, con los ficheros que lleve.'
+        : `Se borran también sus ${total.toLocaleString('es-ES')} respuestas, con los ficheros que lleven.`,
+    erased: (title: string) => `«${title}» se ha borrado del todo.`,
+    failed: 'No se ha podido hacer. Comprueba tu conexión y vuelve a intentarlo.',
+    trashed: (title: string, until: string) => `«${title}» está en la papelera hasta el ${until}.`,
+    undone: (title: string) => `«${title}» vuelve a estar como estaba.`,
+  },
   managedForm: {
     states: {
       draft: 'Borrador',
@@ -300,6 +340,22 @@ export const messages = {
       noneYet: 'Todavía no hay ninguna.',
       noneLeft: 'Ya no queda ninguna.',
       areKept: (institution: string) => `${institution} no permite eliminarlas.`,
+    },
+    form: {
+      title: 'El formulario',
+      detail: (total: number, days: number) =>
+        total === 0
+          ? `Estará ${days} días en la papelera, por si lo quieres recuperar.`
+          : `Con ${total === 1 ? 'su respuesta' : `sus ${total.toLocaleString('es-ES')} respuestas`}. Estará ${days} días en la papelera.`,
+      draft: (days: number) =>
+        `Es un borrador: nadie lo ha visto. Estará ${days} días en la papelera, por si lo quieres recuperar.`,
+      isKept: (total: number, isOpen: boolean) =>
+        `Tiene ${total === 1 ? '1 respuesta' : `${total.toLocaleString('es-ES')} respuestas`}, así que tampoco se puede eliminar.${isOpen ? ' Si ya no lo necesitas, puedes dejar de recibir respuestas.' : ''}`,
+      remove: 'Eliminar el formulario',
+      removeDraft: 'Eliminar el borrador',
+      ask: (title: string) => `¿Eliminar «${title}»?`,
+      askDetail: (total: number, days: number) =>
+        `Estará ${days} días en la papelera${total === 0 ? '' : total === 1 ? ', con su respuesta' : `, con sus ${total.toLocaleString('es-ES')} respuestas`}, y podrás recuperarlo. Mientras tanto, nadie puede responder ni ver las respuestas.`,
     },
     log: {
       title: 'Respuestas eliminadas',

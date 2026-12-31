@@ -38,6 +38,16 @@ export const dayAndMonth = (date: Date, now = new Date()) =>
     ...(date.getFullYear() !== now.getFullYear() && { year: 'numeric' }),
   })
 
+/** Always with its year, but without its hour: `30 ene 2027`. */
+export const wholeShortDay = (date: Date) =>
+  date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' })
+
+/** How many days are left until then, as they are counted in a calendar: none if it is today. */
+export const daysUntil = (date: Date, now = new Date()) =>
+  Math.max(0, (midnightOf(date) - midnightOf(now)) / day)
+// Without the hour that some days have more, or fewer.
+const midnightOf = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+
 /** Of a day that has no hour, as somebody has answered it: `30 nov 2026`. */
 export const shortDay = (answered: string) =>
   new Date(`${answered}T12:00:00Z`).toLocaleDateString('es-ES', {

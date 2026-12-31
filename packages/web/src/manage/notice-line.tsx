@@ -1,10 +1,15 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { messages } from '../messages.ts'
+
+type Say = (notice: Notice | undefined) => void
 
 /** What has just happened, and how to undo it. */
 export interface Notice {
   text: ReactNode
-  undo?: () => Promise<void>
+  /** It can have something else to say then. */
+  undo?: (say: Say) => Promise<void>
+  link?: { to: string; text: string }
   isProblem?: boolean
 }
 
@@ -22,7 +27,7 @@ export function useNotice() {
 }
 
 /** It takes the focus, because what was pressed may no longer be there. */
-export function NoticeLine({ notice }: { notice: Notice | undefined }) {
+export function NoticeLine({ notice, say = () => undefined }: { notice: Notice | undefined; say?: Say }) {
   const line = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (notice) line.current?.focus()
@@ -38,9 +43,14 @@ export function NoticeLine({ notice }: { notice: Notice | undefined }) {
     >
       <p id="notice-text">{notice.text}</p>
       {notice.undo && (
-        <button type="button" className="link-button" onClick={() => void notice.undo!()}>
+        <button type="button" className="link-button" onClick={() => void notice.undo!(say)}>
           {messages.members.undo}
         </button>
+      )}
+      {notice.link && (
+        <Link className="link-button" to={notice.link.to}>
+          {notice.link.text}
+        </Link>
       )}
     </div>
   )

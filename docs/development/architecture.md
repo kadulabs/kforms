@@ -126,6 +126,7 @@ Kadu Forms usan ese mismo registro.
 | `notices` | A quién se avisa de las respuestas de cada formulario, cuántas han llegado y cuántas veces se ha cambiado alguna desde el último correo, y cuándo se puede enviar el siguiente |
 
 - Las definiciones y las respuestas se guardan como `jsonb`. Lo demás son columnas normales, con sus restricciones.
+- Un formulario eliminado sigue en `forms`, con `trashed_at`: ninguna consulta lo encuentra, menos la de la papelera. A los 30 días, el servidor lo borra con todo lo que es suyo, de uno en uno.
 - Eliminar una respuesta borra su fila y, con ella, sus ficheros y la copia que faltara por enviar. No queda marcada: no está. Para eliminarlas todas, el navegador dice cuántas ha enseñado, y si hay
   otras el servidor lo rechaza con un 409.
 - Lo que hay que avisar se apunta en `notices` y en `copies` en la misma transacción que la respuesta: si falla el servidor de correo, no se pierde ni la

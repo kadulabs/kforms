@@ -37,11 +37,16 @@ test('a page begins at its beginning, wherever the one before was', async ({ pag
   await page.goto('/encuesta-comedor')
   await page.getByRole('radio').first().waitFor()
   expect(await scrolled()).toBe(0)
-  // But the same one stays as it was.
+  // But if it is loaded again, it stays as it was.
   await page.evaluate(() => scrollTo(0, 100))
   await page.reload()
   await page.getByRole('radio').first().waitFor()
   await expect.poll(scrolled).toBe(100)
+  // Unless it is another visit.
+  await page.goto('/material-audiovisual')
+  await page.goto('/encuesta-comedor')
+  await page.getByRole('radio').first().waitFor()
+  expect(await scrolled()).toBe(0)
 })
 
 test('without forms, it says that there are none yet', async ({ page }) => {

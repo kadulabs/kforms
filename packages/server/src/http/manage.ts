@@ -30,6 +30,7 @@ import { chooseNotice } from '../notices.ts'
 import { changeSettings } from '../publishing.ts'
 import { filesOf, readTable, search } from '../received.ts'
 import { listMembers, share, stopSharing } from '../sharing.ts'
+import { listTrash } from '../trash.ts'
 import { formOf, personOf } from './access.ts'
 import { termOf } from './term.ts'
 
@@ -72,7 +73,11 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
   app.get(
     '/api/manage/forms',
     { config: { access: 'signed-in' }, schema: { response: { 200: ManagedFormList, 401: ApiError } } },
-    async (request) => ({ forms: (await listFormsOf(database, personOf(request).id)).map(toManagedForm) }),
+    async (request) => {
+      const { id } = personOf(request)
+      const [forms, trash] = await Promise.all([listFormsOf(database, id), listTrash(database, id)])
+      return { forms: forms.map(toManagedForm), trashed: trash.length }
+    },
   )
 
   app.get(

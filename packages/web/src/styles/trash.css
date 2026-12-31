@@ -1,0 +1,86 @@
+/* ---------------------------------------------------------------- The trash */
+
+/* The way to it, beside the button to create a form. It is only there when there is something inside. */
+.toolbar__link {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  min-block-size: var(--control);
+  margin-inline-end: 0.5rem;
+  text-decoration: none;
+}
+.toolbar__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.toolbar__link .icon {
+  color: var(--text-soft);
+}
+@media (max-width: 59.99em) {
+  .toolbar__link {
+    order: 1;
+  }
+}
+
+.forms--trash {
+  grid-template-columns: minmax(14rem, 1fr) repeat(4, auto);
+}
+.forms--trash .link-button {
+  font-size: inherit;
+}
+.forms__until span {
+  color: var(--text-soft);
+}
+.forms__until span:last-child {
+  display: inline-block;
+}
+/* It is about to be lost. */
+.forms .forms__until--soon,
+.forms__until--soon span {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+.forms--trash .forms__actions {
+  gap: 1.25rem;
+}
+/* What is not done often does not have the colour of what is. */
+.forms__erase {
+  color: var(--text);
+  font-weight: var(--weight-medium);
+}
+/* No line does anything when it is pressed, so none of them changes under the mouse. */
+@media (hover: hover) {
+  .forms--trash tbody tr:hover {
+    background: none;
+    box-shadow: none;
+  }
+}
+@media (max-width: 59.99em) {
+  .forms--trash .forms__until {
+    flex: 0 0 100%;
+  }
+}
+@media (pointer: coarse) {
+  .forms--trash .link-button {
+    min-block-size: var(--control);
+  }
+}
+
+/* A notice can lead somewhere, and not only undo. In a phone, that goes under what it says. */
+.notice a.link-button {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+.notice a.link-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 29.99em) {
+  .notice:has(> a) {
+    flex-wrap: wrap;
+  }
+  .notice:has(> a) p {
+    flex-basis: 100%;
+  }
+}

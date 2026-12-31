@@ -15,7 +15,7 @@ const text = messages.settings
 /** What is decided of a form apart from what it says. It is so as soon as it is chosen. */
 export function SettingsPage() {
   const institution = useInstitution()
-  const { title, state } = useManagedForm()
+  const { title } = useManagedForm()
   const [notice, setNotice] = useState<Notice>()
   return (
     <main className="page page--list">
@@ -34,7 +34,7 @@ export function SettingsPage() {
           <When />
           <Finish />
         </div>
-        {state !== 'draft' && <Removal onDone={setNotice} />}
+        <Removal onDone={setNotice} />
       </div>
     </main>
   )

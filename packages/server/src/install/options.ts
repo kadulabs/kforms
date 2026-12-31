@@ -111,7 +111,8 @@ const options: Record<string, Option> = {
     problem: (value) => (isLargestFile(value) ? undefined : `un número entre 1 y ${largestSize}`),
   },
   DELETE_SUBMISSIONS: {
-    explanation: 'yes, quien crea un formulario puede eliminar sus respuestas; o no, y nadie puede.',
+    explanation:
+      'yes, quien crea un formulario puede eliminar sus respuestas; o no, y nadie puede, ni un formulario que las tenga.',
     initial: () => 'yes',
     problem: (value) => (['yes', 'no'].includes(value) ? undefined : 'yes o no'),
   },

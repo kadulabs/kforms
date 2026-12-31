@@ -34,6 +34,8 @@ import type {
   SubmissionChange,
   SubmissionTable,
   TimedForm,
+  Trash,
+  TrashedForm,
   Version,
   WrittenAnswers,
 } from '@kforms/api'
@@ -159,6 +161,14 @@ export const removeSubmission = (slug: string, number: string) =>
 /** All of them, if there are as many as it is said. It fails with a 409 if there are not. */
 export const removeSubmissions = (slug: string, total: number) =>
   change<RemovalList>('DELETE', `${addressOf(slug)}/submissions?total=${total}`)
+
+export const getTrash = (request: Request) => getSignedIn<Trash>('/api/manage/trash', request)
+export const trashForm = (slug: string) => change<TrashedForm>('DELETE', addressOf(slug))
+/** Closed. If it is being undone, as it was. */
+export const restoreForm = (id: string, { isUndone = false } = {}) =>
+  change<FormAddress>('POST', `/api/manage/trash/${id}/restore${isUndone ? '?undo=true' : ''}`)
+/** For ever. */
+export const deleteTrashed = (id: string) => change<Trash>('DELETE', `/api/manage/trash/${id}`)
 
 export const createForm = (form: Form) => change<FormAddress>('POST', '/api/manage/forms', { form })
 export const getDraft = (slug: string, request: Request) =>

@@ -1,5 +1,14 @@
 import { expect, test } from 'vitest'
-import { atTime, deadline, duration, fromField, shortDate, shortDeadline, toField } from '../src/when.ts'
+import {
+  atTime,
+  daysUntil,
+  deadline,
+  duration,
+  fromField,
+  shortDate,
+  shortDeadline,
+  toField,
+} from '../src/when.ts'
 import { es } from '../src/words/es.ts'
 
 const now = new Date(2027, 0, 1, 9, 30)
@@ -55,4 +64,14 @@ test('a field of date and time writes the time of the browser', () => {
 test('a field without a date', () => {
   expect(toField(undefined)).toBe('')
   expect(fromField('')).toBeNull()
+})
+
+test('the days that are left are the ones of the calendar, and not the ones that fit', () => {
+  const until = new Date(2027, 0, 30, 9, 0)
+  expect(daysUntil(until, new Date(2026, 11, 31, 23, 0))).toBe(30)
+  expect(daysUntil(until, new Date(2027, 0, 29, 23, 59))).toBe(1)
+  expect(daysUntil(until, new Date(2027, 0, 30, 0, 1))).toBe(0)
+  expect(daysUntil(until, new Date(2027, 1, 2))).toBe(0)
+  // One of them has 23 hours.
+  expect(daysUntil(new Date(2027, 3, 1), new Date(2027, 2, 27))).toBe(5)
 })

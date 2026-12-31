@@ -144,7 +144,9 @@ async function sentAttempt(
   )
   if (!rows[0]) return undefined
   const { slug, version, answers, personId, ...kept } = rows[0]
-  const form = (await findForm(database, slug, version))!
+  const form = await findForm(database, slug, version)
+  // Meanwhile, its owner has removed it.
+  if (!form) return undefined
   const copyTo =
     sendsEmail && form.sendsCopy && personId ? await verifiedEmail(database, personId) : undefined
   return { slug, form: asOffered(form.form), answers, receipt: receiptOf(form, kept, { personId, copyTo }) }

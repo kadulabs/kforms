@@ -37,6 +37,23 @@ En **Estado** pone cómo está cada uno:
 | Recibe respuestas | Puede responder quien tenga su dirección. En [Ajustes](settings.md) se puede pedir también que entre con su cuenta |
 | Cerrado | Ya no se puede responder. Las respuestas siguen ahí |
 
+## Eliminar un formulario
+
+Si es tuyo, ve a sus **Ajustes** y, al final de la página, pulsa **Eliminar el formulario**. Va a la papelera con sus respuestas, y está ahí 30 días. Mientras tanto nadie puede responder ni ver sus respuestas,
+tampoco las personas con las que lo habías compartido. Quien había respondido con su cuenta sigue viendo lo suyo en **Mis envíos**.
+
+- **Si te has equivocado,** pulsa **Deshacer** en el aviso que sale. Vuelve a estar como estaba.
+- **Si te arrepientes otro día,** pulsa **Papelera**, encima de tus formularios, y después **Recuperar**. Vuelve con la misma dirección, pero cerrado: ábrelo en [Ajustes](settings.md#dejar-de-recibir-respuestas)
+  cuando quieras.
+- **Si no quieres esperar,** pulsa **Borrar del todo** en la papelera. Eso no se puede deshacer, y es lo mismo que pasa solo a los 30 días: se borran el formulario, sus respuestas y los ficheros que lleven.
+  Su dirección queda libre.
+
+![La papelera, con tres formularios, cuántas respuestas tiene cada uno y hasta cuándo estará](../images/trash.png)
+
+Si sólo quieres que deje de recibir respuestas, [ciérralo](settings.md#dejar-de-recibir-respuestas). Si lo que sobra son las respuestas, puedes [eliminarlas](submissions.md#eliminarlas) y seguir con él.
+
+En algunas universidades no se puede eliminar un formulario que ya tiene respuestas. Lo pone en **Ajustes**.
+
 Si falta uno que esperabas, pídele a quien lo creó que lo comparta contigo, y dile el correo con el que entras.
 
 Sigue con [crear y editar un formulario](editor.md), con [que aparezca sólo lo que toca](branching.md) a cada persona, con [probarlo y
