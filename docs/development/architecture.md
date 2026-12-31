@@ -102,7 +102,8 @@ Kadu Forms usan ese mismo registro.
 |---|---|
 | `users` | Identificador de Keycloak, nombre y correo. Sin contraseñas |
 | `sessions` | Quién ha entrado, hasta cuándo, y si puede crear formularios. De lo que guarda el navegador, sólo su resumen |
-| `forms` | Dirección, propietario, borrador y su revisión, versión publicada, y si acepta respuestas |
+| `forms` | Dirección, borrador, su revisión y cuándo se guardó, versión publicada, y si acepta respuestas |
+| `form_addresses` | La dirección de cada formulario, y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
 | `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
 | `form_invitations` | Correos con los que se ha compartido un formulario, y con los que nadie ha entrado todavía |
@@ -110,8 +111,6 @@ Kadu Forms usan ese mismo registro.
 | `outbox` | Correos pendientes, intentos y último error |
 
 - Las definiciones y las respuestas se guardan como `jsonb`. Lo demás son columnas normales, con sus restricciones.
-- Al guardar un borrador se envía la revisión de la que partía. Si no es la última, el servidor lo rechaza, para no pisar el trabajo de otra
-  persona.
 - Los correos se escriben en `outbox` en la misma transacción que la respuesta: si falla el servidor de correo, no se pierde ni la
   respuesta ni el aviso.
 
@@ -139,6 +138,20 @@ de la universidad, a través de Keycloak. Si no se configura, puede cualquiera q
 **Si Keycloak no funciona,** nadie puede entrar, pero los formularios se siguen respondiendo.
 
 Kadu Forms sólo habla OpenID Connect. Conectar el directorio de una universidad es configurar Keycloak, y no programar.
+
+## Editar un formulario
+
+1. El navegador pide el borrador, que sólo puede leer quien creó el formulario.
+2. Cada cambio es una función de `core` que recibe un formulario y devuelve otro. Se guardan los dos, y con eso se deshace y se rehace. Lo que
+   se escribe seguido en un campo es un solo cambio.
+3. Un segundo después del último cambio, el navegador envía el formulario entero, con la revisión de la que partía.
+4. El servidor lo lee como leería un fichero de fuera, y lo guarda si esa revisión es la última. Si no lo es, lo rechaza con un 409, y la persona
+   elige con cuál sigue.
+
+Mientras se edita, un formulario puede estar a medias: una pregunta sin texto se guarda. Lo que le falta se comprueba al publicar.
+
+**Las piezas de la página son las de verdad.** El editor enseña cada pregunta con el mismo componente que usa quien responde, sin dejar que se
+use, y pone encima un botón que la elige. Así no hay dos aspectos que mantener iguales.
 
 ## Rellenar y enviar
 
