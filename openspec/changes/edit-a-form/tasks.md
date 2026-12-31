@@ -2,15 +2,15 @@
 
 ## 1. El formato y los cambios
 
-- [ ] 1.1 Pruebas y código: la ficha en el formato, y la dirección que se propone desde un título
-- [ ] 1.2 Pruebas y código: añadir, cambiar, duplicar, mover y quitar páginas, bloques y preguntas
+- [x] 1.1 Pruebas y código: la ficha en el formato, y la dirección que se propone desde un título
+- [x] 1.2 Pruebas y código: añadir, cambiar, duplicar, mover y quitar páginas, bloques y preguntas
 
 ## 2. El servidor
 
-- [ ] 2.1 Pruebas y código: crear un formulario, sólo quien puede, con una dirección libre
-- [ ] 2.2 Pruebas y código: leer y guardar el borrador, y qué pasa si no es el último
-- [ ] 2.3 Pruebas y código: cambiar la dirección, y las antiguas
-- [ ] 2.4 Pruebas y código: el estado en la lista
+- [x] 2.1 Pruebas y código: crear un formulario, sólo quien puede, con una dirección libre
+- [x] 2.2 Pruebas y código: leer y guardar el borrador, y qué pasa si no es el último
+- [x] 2.3 Pruebas y código: cambiar la dirección, y las antiguas
+- [x] 2.4 Pruebas y código: el estado en la lista
 
 ## 3. El navegador
 

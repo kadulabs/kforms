@@ -40,7 +40,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database }> 
     '/api/manage/forms/:slug',
     { config: { access: 'viewer' }, schema: { params, response: { 200: ManagedForm, ...refused } } },
     async (request) => {
-      const [form] = await listFormsOf(database, personOf(request).id, request.params.slug)
+      const [form] = await listFormsOf(database, personOf(request).id, formOf(request))
       return toManagedForm(form!)
     },
   )

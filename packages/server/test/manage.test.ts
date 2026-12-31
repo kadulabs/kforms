@@ -5,7 +5,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
 import { addExamples, examplePeople } from '../src/examples.ts'
 import { readForms } from '../src/form-files.ts'
-import { publishForm } from '../src/forms.ts'
+import { publishForm } from '../src/editing.ts'
 import { keepPerson } from '../src/people.ts'
 import { submit } from '../src/submissions.ts'
 import { createDatabase } from './database.ts'
@@ -56,7 +56,7 @@ describe('the forms of a person', () => {
     await publishForm(database, 'survey', survey, owner)
     await publishForm(database, 'run', run, viewer)
     expect(await formsOf(marcos)).toEqual([
-      { slug: 'run', title: run.title, submissions: 0, isOwn: true, owner: 'Marcos Vidal' },
+      { slug: 'run', title: run.title, state: 'open', submissions: 0, isOwn: true, owner: 'Marcos Vidal' },
     ])
 
     await database.query(

@@ -33,7 +33,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databas
     { config: { access }, schema: { params, response: { 200: PublishedForm, 404: ApiError } } },
     async ({ params: { slug } }, reply) => {
       const found = await findForm(database, slug)
-      if (found) return { slug, version: found.version, form: found.form }
+      if (found) return { slug: found.slug, version: found.version, form: found.form }
       reply.code(404)
       return { error: 'not_found' }
     },

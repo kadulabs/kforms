@@ -4,6 +4,9 @@ import { Type, type Static } from 'typebox'
 export const ManagedForm = Type.Object({
   slug: Type.String(),
   title: Type.String(),
+  state: Type.Enum(['draft', 'open'], {
+    description: 'An open one receives submissions. A draft has never been published',
+  }),
   submissions: Type.Integer({ description: 'How many it has received' }),
   lastSubmissionAt: Type.Optional(Type.String({ format: 'date-time' })),
   isOwn: Type.Boolean(),
