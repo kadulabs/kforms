@@ -1,5 +1,6 @@
 import { type Form, Outline } from './form.ts'
 import { type ImageContents, imagesOf } from './images.ts'
+import { Background, Banner, FormLogo, FormLook } from './look.ts'
 import { questionTypes } from './questions/index.ts'
 import { Mark } from './questions/format.ts'
 import { Image } from './questions/image.ts'
@@ -10,6 +11,10 @@ const { items: Page } = Outline.properties.pages
 const { items: Block } = Page.properties.blocks
 const schemas = [
   Outline,
+  FormLook,
+  Banner,
+  FormLogo,
+  Background,
   Page,
   Block,
   ...Object.values(questionTypes).map(({ schema }) => schema),

@@ -1,15 +1,20 @@
 import type { Form } from './form.ts'
+import type { Background, Banner, FormLogo } from './look.ts'
 import type { Image, OptionImage } from './questions/image.ts'
 
-/** Where it is: `path` is like `pages[0].blocks[1].image`. */
+/** Where it is: `path` is like `pages[0].blocks[1].image`, or `look.banner`. */
 export interface PlacedImage {
   path: string
-  image: Image | OptionImage
+  image: Image | OptionImage | Banner | FormLogo | Background
 }
 
 /** All the images of a form, in order. One that is used twice is twice. */
-export const imagesOf = ({ pages }: Form): PlacedImage[] =>
-  pages.flatMap(({ blocks }, p) =>
+export const imagesOf = ({ look, pages }: Form): PlacedImage[] => [
+  ...(['banner', 'logo', 'background'] as const).flatMap((name) => {
+    const image = look?.[name]
+    return image ? [{ path: `look.${name}`, image }] : []
+  }),
+  ...pages.flatMap(({ blocks }, p) =>
     blocks.flatMap((block, b) => [
       ...placed(`pages[${p}].blocks[${b}]`, block),
       ...block.questions.flatMap((question, q) => {
@@ -21,7 +26,8 @@ export const imagesOf = ({ pages }: Form): PlacedImage[] =>
         ]
       }),
     ]),
-  )
+  ),
+]
 
 const placed = (path: string, { image }: { id: string; image?: PlacedImage['image'] }): PlacedImage[] =>
   image ? [{ path: `${path}.image`, image }] : []

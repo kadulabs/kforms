@@ -9,9 +9,14 @@ interface Props {
   closesAt?: string | undefined
 }
 
+const factsOf = ({ audience, responsible, contact }: Props['form']) =>
+  Object.entries({ audience, responsible, contact }).filter(([, fact]) => fact?.trim())
+export const hasCard = (form: Props['form'], closesAt?: string): boolean =>
+  Boolean(closesAt) || factsOf(form).length > 0
+
 /** Until when it can be answered, who should do it, whose it is and where to ask. */
-export function FormCard({ form: { audience, responsible, contact }, closesAt }: Props) {
-  const facts = Object.entries({ audience, responsible, contact }).filter(([, fact]) => fact?.trim())
+export function FormCard({ form, closesAt }: Props) {
+  const facts = factsOf(form)
   if (facts.length === 0 && !closesAt) return null
   return (
     <dl className="form-intro__card">

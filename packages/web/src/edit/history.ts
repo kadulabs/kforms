@@ -1,9 +1,12 @@
 import { findPart, type Form, type Page } from '@kforms/core'
 
+/** What is selected while the look of the form is chosen. It cannot be the identifier of a part. */
+export const theLook = '/look'
+
 /** What is seen in the editor at a moment. */
 interface Moment {
   form: Form
-  /** The identifier of a page, a block or a question. Nothing for the data of the form. */
+  /** The identifier of a page, a block or a question, or `theLook`. Nothing for the data of the form. */
   selected: string | undefined
 }
 
@@ -71,7 +74,11 @@ export function edit(state: Editing, action: Action): Editing {
 
 const at = ({ pageId }: Pick<Editing, 'pageId'>, { form, selected }: Moment) => {
   const found = selected === undefined ? undefined : findPart(form, selected)
-  return { form, selected: found && selected, pageId: found?.page.id ?? pageId }
+  return {
+    form,
+    selected: found || selected === theLook ? selected : undefined,
+    pageId: found?.page.id ?? pageId,
+  }
 }
 
 /** The page that is seen. */

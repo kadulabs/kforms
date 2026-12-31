@@ -1,5 +1,6 @@
 import { type Static, type TSchema, Type } from 'typebox'
 import { showIf, Target } from './questions/branches.ts'
+import { FormLook } from './look.ts'
 import { type Question, questionTypes } from './questions/index.ts'
 import { formatOf } from './questions/format.ts'
 import { Id } from './questions/id.ts'
@@ -33,6 +34,7 @@ const formWith = <Question extends TSchema>(Question: Question) =>
       numbered: Type.Optional(Type.Boolean()),
       /** Who answers does not see which pages there are, only how many questions. */
       hideSteps: Type.Optional(Type.Boolean()),
+      look: Type.Optional(FormLook),
       pages: Type.Array(
         Type.Object(
           {

@@ -111,6 +111,9 @@ depende cómo se enseña:
 - Para cambiarlo, repite el comando con otro fichero. Para quitarlo, `./kforms logo --none`. Se nota al recargar la página.
 - Se guarda con los datos. El fichero no hace falta después.
 
+Quien crea un formulario puede darle [otros colores, imágenes y un logotipo suyo](guide/editor.md#darle-un-aspecto-propio). El de la universidad, o su nombre, sigue
+estando arriba en todos.
+
 ### El correo
 
 Kadu Forms avisa por correo de las respuestas nuevas y envía a quien responde una copia de la suya, si el formulario lo pide. Keycloak envía el enlace para

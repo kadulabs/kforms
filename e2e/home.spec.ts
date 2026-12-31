@@ -17,6 +17,7 @@ test('the list leads to each form', async ({ page }) => {
     'Encuesta sobre el edificio nuevo',
     'Encuesta sobre las prácticas de laboratorio',
     'Inscripción en la carrera popular',
+    'Jornadas de ciencia en la calle',
     'Préstamo de material audiovisual',
     'Prueba de nivel de Matemáticas',
   ])

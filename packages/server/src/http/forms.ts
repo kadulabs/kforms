@@ -155,10 +155,11 @@ const minutesUntil = (date: Date | null) =>
 
 /** What is said of a form without its questions. Of a closed one, what it was for can be of another time. */
 function outlineOf(form: Form, reason?: RefusedForm['reason']) {
-  const { language, title, responsible, contact, description, format, audience } = form
+  const { language, title, responsible, contact, description, format, audience, look } = form
   return {
     language,
     title,
+    ...(look && { look }),
     ...(responsible && { responsible }),
     ...(contact && { contact }),
     ...(reason !== 'closed' && {

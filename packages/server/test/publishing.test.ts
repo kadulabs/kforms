@@ -128,6 +128,13 @@ describe('to stop receiving submissions', () => {
     expect((await answer(crypto.randomUUID(), 2)).status).toBe(201)
   })
 
+  test('it still looks as it did', async () => {
+    await save(1, { ...form, look: { theme: 'sea', cover: 'page' } })
+    await publish(2)
+    await set({ state: 'closed' })
+    expect(await open()).toMatchObject({ reason: 'closed', look: { theme: 'sea', cover: 'page' } })
+  })
+
   test('what had already arrived has its number', async () => {
     await publish(1)
     const key = crypto.randomUUID()

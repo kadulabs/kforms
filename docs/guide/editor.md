@@ -22,7 +22,7 @@ El formulario nace como **borrador**: sólo lo ves tú, hasta que [lo publicas](
 
 | Dónde | Qué hay |
 |---|---|
-| A la izquierda | Las partes del formulario: sus páginas y, dentro de cada una, sus bloques |
+| A la izquierda | Los datos del formulario, su aspecto y sus partes: las páginas y, dentro de cada una, sus bloques |
 | En el centro | La página que has elegido, como la verá quien responda |
 | A la derecha | Las propiedades de lo que está elegido |
 
@@ -219,6 +219,39 @@ la 3 de otra, así que no digas «mira la 3».
 
 Una dirección que ya usa otro formulario no se puede elegir. Si cambias la de uno que ya recibe respuestas, **la de antes sigue llevando a
 él**, así que los carteles y los correos que ya la tengan siguen valiendo.
+
+## Darle un aspecto propio
+
+Si no haces nada, el formulario se ve con el color y el logotipo de tu universidad. Para unas jornadas, un concurso o una encuesta que quieras que se distinga, pulsa **Aspecto**, a la
+izquierda. En el centro sale el formulario de verdad, que cambia mientras eliges, en **Ordenador** o en **Móvil**:
+
+![El editor en «Aspecto»: en el centro, un formulario con una imagen de cabecera y su logotipo, y a la derecha, los temas y las portadas para elegir](../images/look.png)
+
+**El tema** son sus colores. Hay ocho hechos, y con **Color propio** pones el tuyo, por ejemplo el de tu facultad, y eliges si el fondo es gris, suave u oscuro. Vale cualquier color: si es
+tan claro que no se leería, te lo dice, y en los textos usa uno más oscuro.
+
+**La portada** es dónde se lee de qué va el formulario:
+
+| Portada | Cuándo va bien |
+|---|---|
+| En columna | Casi siempre. En un ordenador, lo que has explicado sigue a la vista mientras se responde |
+| Arriba | Con una imagen apaisada, o si las preguntas necesitan todo el ancho |
+| Página aparte | Cuando hay que leer algo antes. Las preguntas salen al pulsar **Empezar** |
+| Sólo el título | Con dos o tres preguntas, para que se vean enseguida. Lo demás se lee al pulsar **De qué va** |
+
+**Las imágenes** pueden ser tres, y ninguna hace falta:
+
+- **Imagen de cabecera.** Va con el título, recortada para que quepa. En **Lo que no puede faltar**, pulsa la parte que tiene que verse siempre, y debajo comprueba cómo queda en un ordenador y
+  en un móvil. Escribe qué se ve en ella o marca **Es sólo un adorno**, como en [las demás](#poner-imágenes).
+- **Logotipo del formulario.** El de unas jornadas o el de un departamento, junto al título. El de la universidad no se quita: está siempre arriba, para que quien responde sepa dónde está.
+- **Imagen de fondo.** Se ve alrededor de las preguntas en las pantallas anchas, y nunca debajo de un texto. En un móvil ni se ve ni se descarga.
+
+No pongas en una imagen nada que haya que leer, como una fecha o un plazo: en un móvil puede quedar cortado, y quien no la ve no se entera. Escríbelo en la descripción.
+
+El aspecto se publica como lo demás: lo que cambies no se ve hasta que vuelves a [publicar](publishing.md). Para quitarlo todo, pulsa **Volver al aspecto de la universidad**.
+
+> [!NOTE]
+> Quien responde puede cambiar el fondo y el tamaño de la letra con las [ayudas de lectura](answering.md#leerlo-mejor). Si lo hace, se ve como esa persona ha elegido, y no con tu tema.
 
 ## Se guarda solo
 

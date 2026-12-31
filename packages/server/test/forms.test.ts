@@ -58,6 +58,7 @@ describe('the forms', () => {
       'Encuesta sobre el edificio nuevo',
       'Encuesta sobre las prácticas de laboratorio',
       'Inscripción en la carrera popular',
+      'Jornadas de ciencia en la calle',
       'Préstamo de material audiovisual',
       'Prueba de nivel de Matemáticas',
       'Visita al observatorio',

@@ -1,5 +1,6 @@
 import { jumpsOf, outcomesOf } from './branching.ts'
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
+import type { FormLook } from './look.ts'
 import type { Question } from './questions/index.ts'
 import { newId } from './questions/id.ts'
 
@@ -42,6 +43,13 @@ export type PartChanges = Changes<Part>
 export type FormChanges = Omit<Changes<Form>, 'schemaVersion' | 'pages'>
 
 export const changeForm = (form: Form, changes: FormChanges): Form => withChanges(form, changes)
+
+/** Without anything left, the form has none. */
+export type LookChanges = { [Name in keyof FormLook]?: FormLook[Name] | undefined }
+export function changeLook(form: Form, changes: LookChanges): Form {
+  const look = withChanges(form.look ?? {}, changes)
+  return changeForm(form, { look: Object.keys(look).length > 0 ? look : undefined })
+}
 
 export function change(form: Form, id: string, changes: PartChanges): Form {
   const next = inItsList(form, id, (list, index) => list.with(index, withChanges(list[index]!, changes)))

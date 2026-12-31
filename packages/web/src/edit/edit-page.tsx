@@ -7,6 +7,8 @@ import { messages } from '../messages.ts'
 import { useInstitution } from '../pages/parts.tsx'
 import { Canvas } from './canvas.tsx'
 import { EditorContext } from './context.ts'
+import { theLook } from './history.ts'
+import { LookStage } from './look-stage.tsx'
 import { IconButton } from '../pages/icon-button.tsx'
 import { Outline } from './outline.tsx'
 import { type ChangeAddress, Properties } from './properties.tsx'
@@ -78,7 +80,7 @@ function FormEditor({ draft }: { draft: Draft }) {
       </p>
       <main className="editor">
         <Outline />
-        <Canvas />
+        {editor.state.selected === theLook ? <LookStage /> : <Canvas />}
         <Properties onChangeAddress={rename} />
       </main>
       <Narrow slug={slug} />

@@ -69,6 +69,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `numbered` | Formulario | Con `true`, quien responde ve el número de cada pregunta delante de su texto. Se puede omitir |
 | `hideSteps` | Formulario | Con `true`, quien responde no ve qué páginas hay, sólo cuántas preguntas. Se puede omitir |
 | `shuffle` | Bloque | Con `true`, cada persona ve sus preguntas en un orden distinto. Se puede omitir |
+| `look` | Formulario | Sus colores, sus imágenes y cómo es su portada. Está explicado en [El aspecto](#el-aspecto). Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
 | `image` | Bloque, pregunta y opción | Una imagen. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
 | `video` | Bloque y pregunta | Un vídeo. Está explicado en [Los vídeos](#los-vídeos). Se puede omitir |
@@ -278,6 +279,62 @@ Según la dirección se ve de una manera o de otra:
 | De un vídeo de YouTube o de Vimeo, tal como se copia de su página | En el formulario, con el reproductor de esa web |
 | De un fichero `.mp4`, `.m4v`, `.webm` u `.ogv` | En el formulario, con el reproductor del navegador |
 | Cualquier otra | En otra pestaña |
+
+## El aspecto
+
+`look` dice cómo se ve el formulario. Sin él, se ve con el color de la universidad:
+
+```json
+{
+  "look": {
+    "theme": "own",
+    "color": "#2b50ec",
+    "backdrop": "soft",
+    "cover": "top",
+    "banner": {
+      "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "width": 1600,
+      "height": 900,
+      "decorative": true,
+      "focus": "bottom-right"
+    }
+  }
+}
+```
+
+Todas las propiedades se pueden omitir:
+
+| Propiedad | Qué es |
+|---|---|
+| `theme` | `sea`, `forest`, `sand`, `brick`, `plum`, `slate`, `sun` y `night` son los de Kadu Forms. Con `own`, sale de `color` |
+| `color` | El color, con almohadilla y seis cifras en minúsculas. Sólo se usa si el tema es `own` |
+| `backdrop` | Lo que hay detrás de las preguntas si el tema es `own`: `grey`, `soft` o `deep`. Sin ella, `soft`, que es el color muy aclarado |
+| `cover` | Dónde se lee de qué va el formulario. Sin ella, `column` |
+| `banner` | La imagen de cabecera, que va con el título |
+| `logo` | El logotipo del formulario. El de la universidad sale siempre en su sitio, y no se dice aquí |
+| `background` | La imagen que hay alrededor de las preguntas en una pantalla ancha |
+
+| `cover` | Cómo es la portada |
+|---|---|
+| `column` | Al lado de las preguntas |
+| `top` | Encima de ellas |
+| `page` | En una página aparte, antes de la primera |
+| `title` | Sólo se ve el título. El resto sale al pulsarlo, y la imagen de cabecera no se ve |
+
+Las tres imágenes llevan `sha256`, `width` y `height`, como [las demás](#las-imágenes), y su contenido se guarda y se descarga con ellas:
+
+| Propiedad | Dónde | Qué es |
+|---|---|---|
+| `sha256` | Las tres | La huella de su contenido |
+| `width` | Las tres | Cuánto mide de ancho, en píxeles |
+| `height` | Las tres | Cuánto mide de alto, en píxeles |
+| `alt` | `banner` y `logo` | Lo que se ve o lo que pone, para quien no la ve. En `logo` se puede omitir si dice lo mismo que el título |
+| `decorative` | `banner` | Con `true` es sólo un adorno. En `banner` hace falta esta o `alt`, si se ve |
+| `focus` | `banner` | La parte que no se puede perder al recortarla: `top-left`, `top`, `top-right`, `left`, `right`, `bottom-left`, `bottom` o `bottom-right`. Sin ella, el centro |
+| `onDark` | `logo` | Con `true` se ve sobre una placa oscura |
+
+Un color que no se leería sobre blanco vale: el texto y los bordes usan uno más oscuro. Quien responde puede cambiar los colores con las
+[ayudas de lectura](../guide/answering.md#leerlo-mejor), y lo que elige va antes que `look`.
 
 ## Lo que ve cada persona
 

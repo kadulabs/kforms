@@ -1,0 +1,592 @@
+/*
+  The look of a form: its theme, its images and how its first page is. After all the other sheets.
+
+  A theme is two values, --brand and --backdrop, in a class of <html>. The --brand of a colour of one's own is written there too.
+  From the first one, `tokens.css` derives what it derived from the colour of the university. From the second one, the greys.
+  A theme never changes a size: the letter, the fields and the space between things are the same in all of them.
+*/
+
+/* ---------------------------------------------------------------- The themes */
+
+/* `:root` is twice to win to the colour of the university, that the server writes. */
+:is(.theme--sea, :root:root.theme--sea) {
+  --brand: #0b7a8c;
+  --backdrop: #dcedf0;
+}
+:is(.theme--forest, :root:root.theme--forest) {
+  --brand: #2c7a4b;
+  --backdrop: #e0ecdf;
+}
+:is(.theme--sand, :root:root.theme--sand) {
+  --brand: #8c621b;
+  --backdrop: #f3e8d3;
+}
+:is(.theme--brick, :root:root.theme--brick) {
+  --brand: #b4492a;
+  --backdrop: #f7e4db;
+}
+:is(.theme--plum, :root:root.theme--plum) {
+  --brand: #7d3c86;
+  --backdrop: #efe2f1;
+}
+:is(.theme--slate, :root:root.theme--slate) {
+  --brand: #3b4252;
+  --backdrop: #d9dde4;
+}
+:is(.theme--sun, :root:root.theme--sun) {
+  --brand: #f5b81c;
+  --backdrop: #fcf0cc;
+}
+:is(.theme--night, :root:root.theme--night) {
+  --brand: #4a63d8;
+  --backdrop: #1c2747;
+}
+
+/* A colour of one's own. Its backdrop is not asked for: it is made from it, so it cannot be a bad one. */
+.theme--own {
+  --backdrop: color-mix(in oklab, var(--brand) 14%, #fff);
+}
+.theme--own.backdrop--grey {
+  --backdrop: #f2f3f6;
+}
+.theme--own.backdrop--deep {
+  --backdrop: oklch(from var(--brand) 0.28 min(c, 0.07) h);
+}
+
+/* What is written on the backdrop itself, and not on something white over it. */
+:root {
+  --on-ground: var(--text);
+  --on-ground-soft: var(--text-soft);
+}
+
+/*
+  Who reads decides: with the cream or the dark one of the reading aids, nothing of this is used, except the brand, which is
+  adjusted there as the one of the university. The greys keep how light they always are, so the contrast is the same with any
+  backdrop, and take a little of its hue. `l` over 0.6 is a light one, and what is written on it is dark.
+*/
+:root.themed:not(.ground--cream, .ground--dark) {
+  --ground: var(--backdrop);
+}
+@supports (color: oklch(from red l c h)) {
+  :root.themed:not(.ground--cream, .ground--dark) {
+    --muted: oklch(from var(--backdrop) 0.978 min(c, 0.008) h);
+    --hover: oklch(from var(--backdrop) 0.947 min(c, 0.016) h);
+    --line: oklch(from var(--backdrop) 0.865 min(c, 0.022) h);
+    --line-soft: oklch(from var(--backdrop) 0.918 min(c, 0.016) h);
+    --field-line: oklch(from var(--backdrop) 0.61 min(c, 0.026) h);
+    --text: oklch(from var(--backdrop) 0.225 min(c, 0.018) h);
+    --text-soft: oklch(from var(--backdrop) 0.455 min(c, 0.026) h);
+    --on-ground: oklch(from var(--backdrop) clamp(0.225, (0.6 - l) * 1000, 0.985) min(c, 0.018) h);
+    --on-ground-soft: oklch(from var(--backdrop) clamp(0.44, (0.6 - l) * 1000, 0.87) min(c, 0.026) h);
+  }
+}
+
+.layout__main :is(.page__head, .as-who),
+.themed .layout__main .erase {
+  color: var(--on-ground);
+}
+.layout__main :is(.page__note, .page__description, .site-footer) {
+  color: var(--on-ground-soft);
+}
+.themed .layout__main :is(.page__note .question__required, .as-who .link-button, .as-who strong) {
+  color: inherit;
+}
+/* Its colour is no longer the one of what can be pressed, so it is underlined. */
+.themed .layout__main :is(.erase, .as-who .link-button) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.themed .layout__main :is(.erase, .form-actions .button, .as-who .link-button):focus-visible {
+  outline-color: var(--on-ground);
+}
+
+/* ---------------------------------------------------------------- The images */
+
+/* It is cut to the shape of its place. What was chosen as important stays in sight, and not against an edge. */
+.banner {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 3;
+  object-fit: cover;
+  object-position: var(--crop-x, 50%) var(--crop-y, 50%);
+  border-block-end: 1px solid var(--line);
+  background: var(--muted);
+}
+.crop--left {
+  --crop-x: 10%;
+}
+.crop--right {
+  --crop-x: 90%;
+}
+.crop--top {
+  --crop-y: 10%;
+}
+.crop--bottom {
+  --crop-y: 90%;
+}
+
+/* The logo of the form, with its title. The one of the university is where it always is. */
+.form-logo {
+  display: block;
+  inline-size: auto;
+  block-size: 2.75rem;
+  max-inline-size: 100%;
+  margin-block-end: 0.375rem;
+  object-fit: contain;
+  object-position: left center;
+}
+.form-logo--on-dark {
+  padding: 0.1875rem 0.5rem;
+  border-radius: var(--radius);
+  background: var(--text);
+}
+
+/* Behind everything. What is read is never on it: the page has its own sheet of the colour of the backdrop. */
+.backdrop {
+  display: none;
+}
+
+@media screen {
+  .ground--dark .form-logo {
+    padding: 0.1875rem 0.5rem;
+    border-radius: var(--radius);
+    background: #fff;
+  }
+  .ground--dark .form-logo--on-dark {
+    padding-inline: 0;
+    background: none;
+  }
+}
+
+/* In a phone there is no room around the questions, so it is not even downloaded (`loading="lazy"`). */
+@media screen and (min-width: 60em) {
+  :root:not(.ground--cream, .ground--dark) .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  :root:not(.ground--cream, .ground--dark) .layout:has(> .backdrop) :is(.page--form, .site-footer) {
+    inline-size: auto;
+    margin-inline: 1.25rem;
+    padding-inline: 0.75rem;
+    background: var(--ground);
+  }
+  :root:not(.ground--cream, .ground--dark) .layout--top:has(> .backdrop) :is(.page--form, .site-footer) {
+    inline-size: min(100% - 2.5rem, 63.5rem + var(--gutter) * 2);
+    margin-inline: auto;
+  }
+  :root:not(.ground--cream, .ground--dark) .layout:has(> .backdrop) .page--form {
+    flex: none;
+    margin-block-start: 1.25rem;
+    padding-block-end: 0.25rem;
+    border-radius: var(--radius-large) var(--radius-large) 0 0;
+  }
+  :root:not(.ground--cream, .ground--dark) .layout:has(> .backdrop) .site-footer {
+    margin-block-end: 1.25rem;
+    /* Over the other one by a hair, so that nothing is seen between them. */
+    max-inline-size: calc(63.5rem + var(--gutter) * 2);
+    margin-block-start: -1px;
+    border-radius: 0 0 var(--radius-large) var(--radius-large);
+  }
+}
+@media (forced-colors: active), (prefers-contrast: more) {
+  .layout > .backdrop {
+    display: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- How the first page is: in a column, that is the one of always */
+
+@media (min-width: 60em) {
+  .layout__side--form > .banner {
+    aspect-ratio: 2;
+    padding: 0;
+  }
+  .layout__side--form > .banner + .form-intro {
+    border-block-start: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- Above, and only the title */
+
+/* In a phone they are all one above the other, so there is nothing to say but this. */
+@media (max-width: 59.99em) {
+  .form-intro--later :is(.form-logo, .about) {
+    display: none;
+  }
+  .layout__side--form:has(.form-intro--later) > .banner {
+    display: none;
+  }
+}
+
+.about > summary {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  min-block-size: 1.75rem;
+  color: var(--accent-text);
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+  list-style: none;
+  cursor: pointer;
+}
+.about > summary::-webkit-details-marker {
+  display: none;
+}
+.about > summary .icon {
+  transition: rotate var(--quick);
+}
+.about[open] > summary .icon {
+  rotate: 180deg;
+}
+.about > :is(.form-intro__about, .form-intro__card) {
+  margin-block: 0 0.5rem;
+}
+
+@media (pointer: coarse) {
+  .about > summary {
+    min-block-size: var(--control);
+  }
+}
+
+@media (min-width: 60em) {
+  .layout--top {
+    --edge: max(var(--gutter), (100% - 63.5rem) / 2);
+
+    display: flex;
+  }
+  /* Without a box of its own, as in a phone: the strip of the steps stays in sight for the whole page. */
+  .layout--top > .layout__side--form {
+    display: contents;
+  }
+  .layout--top > .layout__side--form > :not(.banner) {
+    padding-inline: var(--edge);
+    background: var(--surface);
+  }
+  .layout--top .page--form,
+  .layout--top .site-footer {
+    max-inline-size: calc(63.5rem + var(--gutter) * 2);
+    margin-inline: auto;
+  }
+
+  /* The panel of the reading aids opens as one more line, and pushes what comes after it. */
+  .layout--top .form-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    padding-block-end: 0;
+  }
+  .layout--top .reading {
+    display: contents;
+  }
+  .layout--top .reading__panel {
+    flex: 1 0 100%;
+    grid-template-columns: repeat(2, 13rem) minmax(0, 1fr) auto;
+    gap: 0.5rem 1rem;
+    align-items: end;
+    padding-block: 0 0.625rem;
+  }
+  .layout--top .reading__panel .reading__checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+  }
+  .layout--top .reading__panel .reading__note {
+    display: none;
+  }
+  /* All of it on one line. */
+  .layout--top .reading__checks .option__description {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .layout--top .banner {
+    flex: none;
+    block-size: min(clamp(11.5rem, 15.6vw, 17rem), 32dvh);
+    aspect-ratio: auto;
+    border-block-start: 1px solid var(--line-soft);
+  }
+
+  .layout--top .form-intro {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0 1.25rem;
+    align-items: start;
+    padding-block: 0.625rem;
+  }
+  .layout--top .form-logo {
+    margin: 0;
+  }
+  .layout--top .form-intro__text {
+    grid-column: 2;
+    max-inline-size: 40rem;
+  }
+  .layout--top .form-intro__text:first-child {
+    grid-column: 1 / 3;
+  }
+  .layout--top .form-intro__about {
+    margin-block-start: 0.1875rem;
+  }
+  .layout--top .form-intro__card {
+    grid-column: 3;
+    gap: 0.125rem;
+    max-inline-size: 26rem;
+    margin: 0;
+    padding-inline-start: 1.25rem;
+    border-inline-start: 1px solid var(--line-soft);
+  }
+  .layout--top .form-intro__card > div {
+    display: grid;
+    grid-template-columns: 7.75rem minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  /* When there are no steps after it, as with the number of what was sent. */
+  .layout--top .form-intro:last-child {
+    border-block-end: 1px solid var(--line);
+  }
+  /* Past the first page, only what it is. */
+  .layout--top .form-intro--later {
+    align-items: center;
+    padding-block: 0.375rem;
+  }
+  .layout--top .form-intro--later :is(.form-intro__about, .form-intro__card) {
+    display: none;
+  }
+  .layout--top .form-intro--later .form-logo {
+    block-size: 2rem;
+  }
+
+  .layout--top > .layout__side--form > .progress {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    display: flex;
+    flex: none;
+    flex-direction: row;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: 2.25rem;
+    padding-inline: var(--edge);
+    border-block: 1px solid var(--line);
+  }
+  .layout--top .progress > * {
+    flex: 0 1 auto;
+    padding: 0;
+    border: 0;
+  }
+  .layout--top .steps {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+  .layout--top .steps__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    margin: 0;
+  }
+  .layout--top .step {
+    display: flex;
+    align-items: center;
+  }
+  /* The line that joins each step with the next one lies down here. */
+  .layout--top .step:not(:last-child)::before {
+    position: static;
+    order: 1;
+    inline-size: 1.25rem;
+    margin-inline-start: 0.5rem;
+    border-block-start: 1.5px solid var(--line);
+    border-inline-start: 0;
+  }
+  .layout--top .step--done:not(:last-child)::before {
+    border-color: var(--accent-line);
+  }
+  .layout--top .saved {
+    flex: none;
+    margin: 0;
+  }
+  html:has(.layout--top) {
+    scroll-padding-block-start: 3.25rem;
+  }
+
+  /* Only the title: the rest is one press away, on its same line. */
+  .layout--title .form-intro {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0 1rem;
+    align-items: center;
+    padding-block: 0.375rem;
+  }
+  .layout--title .form-logo {
+    block-size: 2.25rem;
+  }
+  .layout--title .about {
+    display: contents;
+  }
+  .layout--title .about > :not(summary) {
+    grid-column: 1 / -1;
+  }
+  .layout--title .form-intro__card {
+    padding: 0;
+    border: 0;
+  }
+  /* What is inside is one piece in the browsers that have a name for it. */
+  .layout--title .about::details-content {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------------------------------------------------------------- A page of its own */
+
+.cover {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  background: var(--surface);
+}
+/* Only so that they are inside something with a name: each one has its own place. */
+.cover__top {
+  display: contents;
+}
+.cover__image {
+  flex: none;
+  aspect-ratio: 16 / 9;
+  max-block-size: 40dvh;
+}
+.cover__page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0.75rem var(--gutter) 0;
+}
+.cover__page h1 {
+  font-size: 1.625rem;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+}
+.cover__page .form-logo {
+  align-self: flex-start;
+}
+.cover__page .form-intro__about {
+  font-size: var(--size-body);
+}
+/* With a time limit, how much there is, before the button that begins it. */
+.cover__page .as-who,
+.cover__time {
+  margin-block: 0.875rem 0;
+}
+.cover__time {
+  margin-block-end: 0.875rem;
+}
+/* To start is always in sight, however long is what there is to read. */
+.cover__start {
+  position: sticky;
+  inset-block-end: 0;
+  margin: auto calc(var(--gutter) * -1) 0;
+  padding: 0.625rem var(--gutter);
+  border-block-start: 1px solid var(--line-soft);
+  background: var(--surface);
+}
+.cover__start .button {
+  inline-size: 100%;
+}
+/* Unless it begins to count the time: that has to be read before. */
+.cover__time + .cover__start {
+  position: static;
+  margin-block-start: 0;
+  border: 0;
+}
+.cover .site-footer {
+  color: var(--text-soft);
+}
+
+@media (min-width: 60em) {
+  .cover {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    grid-template-columns: minmax(26rem, 5fr) minmax(0, 7fr);
+  }
+  .cover :is(.form-top, .cover__page, .site-footer) {
+    grid-column: 1;
+    padding-inline: max(1.5rem, 100% - 32rem) 2rem;
+  }
+  .cover .cover__image {
+    position: sticky;
+    inset-block-start: 0;
+    grid-row: 1 / -1;
+    grid-column: 2;
+    block-size: 100dvh;
+    max-block-size: none;
+    aspect-ratio: auto;
+    border-block-end: 0;
+    border-inline-start: 1px solid var(--line);
+  }
+  .cover .form-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    align-items: center;
+    justify-content: space-between;
+    padding-block-end: 0;
+    border-block-end: 1px solid var(--line-soft);
+  }
+  /* Without an image there is only one, in the middle. */
+  .cover:not(:has(.cover__image)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cover:not(:has(.cover__image)) :is(.form-top, .cover__page, .site-footer) {
+    padding-inline: max(1.5rem, (100% - 32rem) / 2);
+  }
+  /* A little above the middle, as what is alone in its page. */
+  .cover__page {
+    padding-block: 1rem;
+  }
+  .cover__page::before {
+    flex: 2;
+    content: '';
+  }
+  .cover__page::after {
+    flex: 3;
+    content: '';
+  }
+  .cover__page h1 {
+    font-size: 2rem;
+  }
+  .cover__page .form-logo {
+    block-size: 4rem;
+    margin-block-end: 0.75rem;
+  }
+  .cover__page .form-intro__card > div {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .cover__start,
+  .cover__time + .cover__start {
+    position: static;
+    margin: 1.125rem 0 0;
+    padding: 0;
+    border: 0;
+  }
+  .cover__start .button {
+    inline-size: auto;
+    min-inline-size: 9rem;
+  }
+}
+
+@media print {
+  .banner,
+  .backdrop {
+    display: none !important;
+  }
+}

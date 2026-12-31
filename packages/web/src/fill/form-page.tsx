@@ -27,9 +27,9 @@ import { goOn } from './attempt.ts'
 import { ChangeNote, LeaveAsItWas } from './change-note.tsx'
 import { clearDraft, type Draft, readDraft } from './draft.ts'
 import { FileSender, useSender } from './files.tsx'
+import { useWhatIsWritten } from './being-written.ts'
 import { arrived, asTrial, type Filling, forReal, inAttempt, toChange, type Trial } from './filling.ts'
-import { FormCard } from './form-card.tsx'
-import { FormFrame } from './form-frame.tsx'
+import { FormCover, FormFrame } from './form-frame.tsx'
 import { attempts } from './kept.ts'
 import { PageStep } from './page-step.tsx'
 import { RefusedPage } from './refused-page.tsx'
@@ -41,7 +41,6 @@ import { SavedThere, TimeLeft, useClock } from './time-left.tsx'
 import { TimeOver } from './time-over.tsx'
 import { isPending, keptIn, withFile, withoutFiles, withUploads } from './uploads.ts'
 import { toValues, type Written } from './written.ts'
-import { LongText } from './rich-text.tsx'
 
 const text = messages.fill
 
@@ -160,7 +159,8 @@ export function ChangePage() {
 
 /** The same, with what its owner is writing. It goes inside another page. */
 export function TrialPage() {
-  const trial = useLoaderData<Trial>()
+  const loaded = useLoaderData<Trial>()
+  const trial = useWhatIsWritten(loaded)
   const { form, respondent, closesAt, timed } = trial
   const slug = useParams().slug!
   const [filling, setFilling] = useState(() => (timed ? undefined : asTrial(slug, trial)))
@@ -234,7 +234,9 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
   const page = form.pages[step - 1]
   const title = page ? titleOf(page) : messages.review.title
   const hasTitle = page?.title.trim() !== ''
-  const heading = useFocusOnChange(step, takesFocus)
+  // What is already being answered, or was already sent, is not begun again.
+  const isAtCover = definition.look?.cover === 'page' && asked === null && !change && !clock
+  const heading = useFocusOnChange(isAtCover ? 0 : step, takesFocus)
 
   // What is being sent does not change in the meantime.
   const write = (next: Written) => {
@@ -282,37 +284,38 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
   // The address says the step where one is, also when it asked for one that cannot be seen yet.
   if (asked !== null && asked !== `${step}`) return <Navigate to={`?step=${step}`} replace />
 
+  if (isAtCover)
+    return (
+      <FormCover form={definition} closesAt={closesAt} isTrial={filling.isTrial} heading={heading}>
+        <p className="cover__start">
+          <Link className="button button--primary" to="?step=1">
+            {isUntouched ? text.begin : text.goOn}
+            <Icon name="right" />
+          </Link>
+        </p>
+      </FormCover>
+    )
+
   const state = { ...sending, waitsFor }
   return (
     <FormFrame
       form={form}
       part={hasTitle ? title : undefined}
       isTrial={filling.isTrial}
-      side={
+      closesAt={closesAt}
+      moment={step > 1 ? 'later' : 'start'}
+      progress={
         <>
-          <div className={`form-intro${step > 1 ? ' form-intro--later' : ''}`}>
-            <h1>{form.title}</h1>
-            {form.description && (
-              <LongText
-                className="form-intro__about"
-                text={form.description}
-                marks={form.format?.description}
-              />
-            )}
-            <FormCard form={form} closesAt={closesAt} />
-          </div>
-          <div className="progress">
-            {clock && time && !isTimeOver && (
-              <TimeLeft minutes={clock.minutes} endsAt={time.endsAt} onOver={end} />
-            )}
-            {way.hasReview && !form.hideSteps ? (
-              <Steps way={way} step={step} route={routeOf(whole, toValues(whole, written), page?.id)} />
-            ) : (
-              <p className="facts">{totalOf(whole)}</p>
-            )}
-            {!isTimeOver && <SavedThere saving={time?.saving} />}
-            {!clock && !isUntouched && !filling.isTrial && <Saved at={savedAt} />}
-          </div>
+          {clock && time && !isTimeOver && (
+            <TimeLeft minutes={clock.minutes} endsAt={time.endsAt} onOver={end} />
+          )}
+          {way.hasReview && !form.hideSteps ? (
+            <Steps way={way} step={step} route={routeOf(whole, toValues(whole, written), page?.id)} />
+          ) : (
+            <p className="facts">{totalOf(whole)}</p>
+          )}
+          {!isTimeOver && <SavedThere saving={time?.saving} />}
+          {!clock && !isUntouched && !filling.isTrial && <Saved at={savedAt} />}
         </>
       }
     >

@@ -3,12 +3,18 @@ import { messages } from '../messages.ts'
 import { Icon, type IconName } from '../pages/parts.tsx'
 import { conditionOf, routesOf } from './branches.ts'
 import { useEditor } from './context.ts'
-import { pageOf } from './history.ts'
+import { pageOf, theLook } from './history.ts'
 import { ids } from './ids.ts'
 import { ItemBar } from './item-bar.tsx'
 import { nameOf, nameOfPage, untitled } from './names.ts'
 
 const text = messages.edit
+
+/** What is of the whole form, and not of a page. */
+const ofForm = [
+  { part: undefined, icon: 'form', name: text.formData },
+  { part: theLook, icon: 'look', name: text.look.title },
+] as const
 
 /** On the left: the data of the form, its pages, and inside them their blocks. */
 export function Outline() {
@@ -20,15 +26,21 @@ export function Outline() {
     <nav className="editor__pages" aria-label={text.parts}>
       <ul className="outline">
         <li className="outline__form">
-          <button
-            type="button"
-            className="outline__item"
-            aria-current={selected === undefined ? 'true' : undefined}
-            onClick={() => select(undefined)}
-          >
-            <Icon name="form" />
-            <span className="outline__name">{text.formData}</span>
-          </button>
+          <ul>
+            {ofForm.map(({ part, icon, name }) => (
+              <li key={icon}>
+                <button
+                  type="button"
+                  className="outline__item"
+                  aria-current={selected === part ? 'true' : undefined}
+                  onClick={() => select(part)}
+                >
+                  <Icon name={icon} />
+                  <span className="outline__name">{name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </li>
         {form.pages.map((page, index) => (
           <li key={page.id} className="outline__page">

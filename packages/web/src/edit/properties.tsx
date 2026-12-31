@@ -16,7 +16,9 @@ import { Icon, type IconName } from '../pages/parts.tsx'
 import { useEditor } from './context.ts'
 import { ConditionProperty } from './condition.tsx'
 import { CheckProperty, FinishedProperty, SelectProperty, TextProperty } from './fields.tsx'
+import { theLook } from './history.ts'
 import { ids } from './ids.ts'
+import { LookProperties } from './look-properties.tsx'
 import { MediaProperties } from './media-properties.tsx'
 import { nameOf, nameOfPage } from './names.ts'
 import { hasLimits, OwnProperties } from './question-properties.tsx'
@@ -34,7 +36,10 @@ export function Properties({ onChangeAddress }: { onChangeAddress: ChangeAddress
   const { state } = useEditor()
   const { form, selected } = state
   const found = selected === undefined ? undefined : findPart(form, selected)
-  const { icon, title } = headingOf(found)
+  const isLook = selected === theLook
+  const { icon, title } = isLook
+    ? ({ icon: 'look', title: messages.edit.look.title } as const)
+    : headingOf(found)
   return (
     // Another one for each thing, that starts at the top: what is half written in a field is not of the next thing.
     <section
@@ -51,6 +56,8 @@ export function Properties({ onChangeAddress }: { onChangeAddress: ChangeAddress
       <div className="props">
         {found ? (
           <PartProperties found={found} />
+        ) : isLook ? (
+          <LookProperties />
         ) : (
           <FormProperties form={form} onChangeAddress={onChangeAddress} />
         )}

@@ -3,10 +3,12 @@ import {
   addInside,
   change,
   changeForm,
+  changeLook,
   duplicate,
   findPart,
   type Form,
   type FormChanges,
+  type LookChanges,
   move,
   moveInside,
   newBlock,
@@ -82,6 +84,13 @@ export function useEditing(start: Form, to: Destination = {}) {
     /** In a field, that is `field`: what is written there without a pause is undone at once. */
     writeForm: (changes: FormChanges, field?: string) =>
       dispatch({ type: 'change', form: changeForm(form, changes), field }),
+    /** Without anything, the one of the university again. */
+    writeLook: (changes: LookChanges | undefined, field?: string) =>
+      dispatch({
+        type: 'change',
+        form: changes ? changeLook(form, changes) : changeForm(form, { look: undefined }),
+        field: field && `look ${field}`,
+      }),
     write: (part: string, changes: PartChanges, field?: string) =>
       dispatch({
         type: 'change',
