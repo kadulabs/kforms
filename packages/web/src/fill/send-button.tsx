@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { signInAddress } from '../api.ts'
-import { messages } from '../messages.ts'
+import { useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 
 export type SendProblem =
@@ -23,10 +23,9 @@ export interface Sending {
   waitsFor?: number
 }
 
-const text = messages.send
-
 /** What has gone wrong, before the button: it is read there, and what is written is still in its place. */
 export function SendProblemText({ problem }: Sending) {
+  const { send: text } = useWords()
   return (
     <div role="alert">
       {problem && (
@@ -54,13 +53,14 @@ export function SendProblemText({ problem }: Sending) {
 
 /** Why it cannot be sent yet, that is only a matter of time. */
 export function Waiting({ waitsFor = 0 }: Sending) {
+  const { send: text, fill } = useWords()
   const [hasWaited, setHasWaited] = useState(false)
   if (waitsFor > 0 && !hasWaited) setHasWaited(true)
   return (
     <div role="status">
       {waitsFor > 0 ? (
         <p className="wait">
-          <progress className="file__bar" aria-label={messages.fill.files.waiting} />
+          <progress className="file__bar" aria-label={fill.files.waiting} />
           {text.waitsFor(waitsFor)}
         </p>
       ) : (
@@ -72,6 +72,7 @@ export function Waiting({ waitsFor = 0 }: Sending) {
 
 /** It is never `disabled`: the focus would be lost. */
 export function SendButton({ isSending, waitsFor = 0 }: Sending) {
+  const { send: text } = useWords()
   return (
     <button
       className="button button--primary"

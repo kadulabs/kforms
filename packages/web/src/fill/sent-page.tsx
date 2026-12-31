@@ -1,28 +1,36 @@
 import type { Receipt } from '@kforms/api'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLoaderData, useLocation, useParams } from 'react-router'
-import { messages } from '../messages.ts'
+import { InLanguage, useTranslated, useWords } from '../words/reading-in.tsx'
 import { AnswerPages } from '../pages/answer-list.tsx'
 import { longDate } from '../when.ts'
 import { type Trial, trialAddress } from './filling.ts'
-import type { Opened } from './form-page.tsx'
+import { formOf, type Opened } from './form-page.tsx'
 import { Contact } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 import type { AboutForm } from './form-intro.tsx'
 import { findJustSent, forgetJustSent, type JustSent } from './just-sent.ts'
 import { LongText } from './rich-text.tsx'
 
-const text = messages.sent
-
 /** The number of what was sent. The form may have been closed since then. */
 export function SentPage() {
-  const { form: found } = useLoaderData<Opened>()
-  return <Sent form={'form' in found ? found.form : found} address={`/${found.slug}`} isTrial={false} />
+  const opened = useLoaderData<Opened>()
+  const form = formOf(opened)
+  return (
+    <InLanguage form={form}>
+      <Sent form={form} address={`/${opened.form.slug}`} isTrial={false} />
+    </InLanguage>
+  )
 }
 
 export function TrialSentPage() {
   const { form } = useLoaderData<Trial>()
-  return <Sent form={form} address={trialAddress(useParams().slug!)} isTrial />
+  const { slug } = useParams()
+  return (
+    <InLanguage form={form} isTrial>
+      <Sent form={form} address={trialAddress(slug!)} isTrial />
+    </InLanguage>
+  )
 }
 
 interface Props {
@@ -31,7 +39,10 @@ interface Props {
   isTrial: boolean
 }
 
-function Sent({ form, address, isTrial }: Props) {
+function Sent({ form: whole, address, isTrial }: Props) {
+  const words = useWords()
+  const { sent: text } = words
+  const form = useTranslated(whole)
   // It is only in the history of this browser: a link that is shared does not have it.
   const receipt = (useLocation().state as { receipt?: Receipt } | null)?.receipt
   const sent = useJustSent(receipt?.number)
@@ -61,12 +72,12 @@ function Sent({ form, address, isTrial }: Props) {
           <div>
             <dt>{text.when}</dt>
             <dd>
-              <time dateTime={submittedAt}>{longDate(new Date(submittedAt))}</time>
+              <time dateTime={submittedAt}>{longDate(new Date(submittedAt), words)}</time>
             </dd>
           </div>
           {form.contact?.trim() && (
             <div>
-              <dt>{messages.fill.contact}</dt>
+              <dt>{words.fill.contact}</dt>
               <dd>
                 <Contact contact={form.contact} />
               </dd>
@@ -77,7 +88,7 @@ function Sent({ form, address, isTrial }: Props) {
           {isNamed ? (
             <>
               {text.own.start}{' '}
-              {isTrial ? messages.own.title : <Link to={`/sent/${number}`}>{messages.own.title}</Link>},{' '}
+              {isTrial ? words.own.title : <Link to={`/sent/${number}`}>{words.own.title}</Link>},{' '}
               {canChange ? text.own.change : text.own.read}
             </>
           ) : sent ? (
@@ -96,14 +107,19 @@ function Sent({ form, address, isTrial }: Props) {
       </div>
       {sent && (
         <div className="only-printed">
-          <AnswerPages {...sent} />
+          <SentAnswers {...sent} />
         </div>
       )}
     </FormFrame>
   )
 }
 
+const SentAnswers = ({ form, answers }: JustSent) => (
+  <AnswerPages form={useTranslated(form)} answers={answers} />
+)
+
 function Next({ address, isTrial, offersAnother }: Omit<Props, 'form'> & { offersAnother: boolean }) {
+  const { sent: text } = useWords()
   const [to, label] = offersAnother
     ? [address, text.another]
     : isTrial

@@ -1,5 +1,6 @@
 import { type Static, type TSchema, Type } from 'typebox'
 import { showIf, Target } from './questions/branches.ts'
+import { languagePattern } from './languages.ts'
 import { FormLook } from './look.ts'
 import { type Question, questionTypes } from './questions/index.ts'
 import { formatOf } from './questions/format.ts'
@@ -7,6 +8,7 @@ import { Id } from './questions/id.ts'
 import { Image } from './questions/image.ts'
 import { Video } from './questions/video.ts'
 import { Label, LongText } from './questions/type.ts'
+import { Translations } from './translations.ts'
 
 /** The version of the format. When it changes, what is written with the previous ones is converted when it is read. */
 export const schemaVersion = 1
@@ -18,7 +20,7 @@ const formWith = <Question extends TSchema>(Question: Question) =>
     {
       schemaVersion: Type.Literal(schemaVersion),
       /** The language of its texts, such as `es` or `es-MX`. */
-      language: Type.String({ pattern: '^[a-z]{2,3}(-[A-Z]{2})?$' }),
+      language: Type.String({ pattern: languagePattern }),
       title: Label,
       /** One line, to choose it in a list. */
       summary: Type.Optional(Label),
@@ -66,6 +68,8 @@ const formWith = <Question extends TSchema>(Question: Question) =>
         ),
         { minItems: 1 },
       ),
+      /** Its texts in other languages, by the code of each one. */
+      translations: Type.Optional(Translations),
     },
     strict,
   )

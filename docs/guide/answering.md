@@ -10,7 +10,21 @@ estabas. En otro ordenador o en el móvil empezarías de nuevo.
 Al enviarlo lees un número y la fecha. Apunta el número, o pulsa **Imprimir** para guardarlo en papel o en PDF con todo lo que has respondido: te hará falta si
 preguntas por tu respuesta.
 
-**Los números** se pueden escribir con el punto de los miles o sin él: 1.500 y 1500 son lo mismo. Los decimales van detrás de una coma.
+**Los números** se pueden escribir con el punto de los miles o sin él: 1.500 y 1500 son lo mismo. Los decimales van detrás de una coma. Si lo estás leyendo en inglés es al revés, como se escribe
+en ese idioma: 1,500 y 2.5.
+
+## Leerlo en otro idioma
+
+Si el formulario está en varios idiomas, se abre en el de tu navegador. Para cambiarlo, púlsalo arriba, junto a **Ayudas de lectura**. No se pierde nada de lo que has escrito.
+
+![Un formulario en inglés, con los tres idiomas en los que se puede leer arriba](../images/languages.png)
+
+- **Vale para los demás formularios** que abras en ese navegador, si están también en ese idioma.
+- **Si pone «Parte del texto está sin traducir»,** lo que falta se ve en el idioma en que se escribió el formulario.
+- **Los botones y los mensajes** están en castellano, catalán, euskera, gallego e inglés. En un formulario en otro idioma, salen en el del original.
+- **La copia por correo** te llega en el idioma en que respondiste, y lo que enviaste se lee después igual.
+
+Quien recibe las respuestas ve en qué idioma respondiste. Puedes escribirlas en el que quieras: no se traducen.
 
 ## Ver un vídeo
 
@@ -53,7 +67,7 @@ Pulsa **Ayudas de lectura**, junto al nombre de la universidad. Lo que elijas se
 Vale para todos los formularios que abras después en ese navegador, y no lo sabe nadie más. Para quitarlo todo, pulsa **Volver a como estaba**. Si imprimes, sale siempre
 sobre blanco.
 
-**Si no aparece «Escuchar»,** tu navegador no tiene ninguna voz en castellano que funcione sin internet. No se usan las otras porque envían el texto a otra empresa. En Windows,
+**Si no aparece «Escuchar»,** tu navegador no tiene ninguna voz que funcione sin internet en el idioma en que estás leyendo. No se usan las otras porque envían el texto a otra empresa. En Windows,
 en macOS y en los móviles se añaden desde los ajustes del sistema, donde se elige la voz para leer en alto.
 
 ## Si hay un tiempo máximo

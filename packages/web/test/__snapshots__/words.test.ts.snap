@@ -1,0 +1,85 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the words in ca > write the dates 1`] = `
+{
+  "deadlines": [
+    "divendres 29 de gener a la 1:05",
+    "dissabte 11 de maig del 2030 a les 14:00",
+    "divendres 1 de gener a les 14:00",
+  ],
+  "lasts": [
+    "1 minut",
+    "1 hora",
+    "2 hores i 30 minuts",
+  ],
+  "long": "11 de maig del 2030 a les 14:00",
+  "times": [
+    "el 29 de gener a la 1:05",
+    "el 11 de maig del 2030 a les 14:00",
+    "a les 14:00",
+  ],
+}
+`;
+
+exports[`the words in en > write the dates 1`] = `
+{
+  "deadlines": [
+    "Friday 29 January at 1:05",
+    "Saturday 11 May 2030 at 14:00",
+    "Friday 1 January at 14:00",
+  ],
+  "lasts": [
+    "1 minute",
+    "1 hour",
+    "2 hours and 30 minutes",
+  ],
+  "long": "11 May 2030 at 14:00",
+  "times": [
+    "on 29 January at 1:05",
+    "on 11 May 2030 at 14:00",
+    "at 14:00",
+  ],
+}
+`;
+
+exports[`the words in eu > write the dates 1`] = `
+{
+  "deadlines": [
+    "urtarrilaren 29a, ostirala, 1:05",
+    "2030eko maiatzaren 11, larunbata, 14:00",
+    "urtarrilaren 1a, ostirala, 14:00",
+  ],
+  "lasts": [
+    "minutu 1",
+    "ordu 1",
+    "2 ordu eta 30 minutu",
+  ],
+  "long": "2030eko maiatzaren 11, 14:00",
+  "times": [
+    "urtarrilaren 29a, 1:05",
+    "2030eko maiatzaren 11, 14:00",
+    "14:00",
+  ],
+}
+`;
+
+exports[`the words in gl > write the dates 1`] = `
+{
+  "deadlines": [
+    "venres 29 de xaneiro á 1:05",
+    "sábado 11 de maio de 2030 ás 14:00",
+    "venres 1 de xaneiro ás 14:00",
+  ],
+  "lasts": [
+    "1 minuto",
+    "1 hora",
+    "2 horas e 30 minutos",
+  ],
+  "long": "11 de maio de 2030 ás 14:00",
+  "times": [
+    "o 29 de xaneiro á 1:05",
+    "o 11 de maio de 2030 ás 14:00",
+    "ás 14:00",
+  ],
+}
+`;

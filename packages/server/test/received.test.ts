@@ -88,7 +88,15 @@ describe('the table', () => {
       { number, texts: ['Bea', '', '', ''] },
       { texts: ['Ana', '1200,5', '15/03/2027', 'Campus sur'] },
     ])
-    expect(rest).toEqual({ hasChanges: false, hasPeople: false, total: 2, found: 2, page: 1, pageSize: 50 })
+    expect(rest).toEqual({
+      hasChanges: false,
+      hasPeople: false,
+      hasLanguages: false,
+      total: 2,
+      found: 2,
+      page: 1,
+      pageSize: 50,
+    })
   })
 
   test('fifty in each page, and after the last one, the last one', async () => {

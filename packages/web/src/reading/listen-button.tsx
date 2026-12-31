@@ -1,9 +1,7 @@
-import type { Block } from '@kforms/core'
-import { messages } from '../messages.ts'
+import { type Block, primaryOf } from '@kforms/core'
+import { useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { hush, speak, spoken } from './speech.ts'
-
-const text = messages.reading
 
 interface Props {
   block: Block
@@ -14,17 +12,25 @@ interface Props {
 }
 
 /** To hear a block, and to stop it. */
-export const ListenButton = ({ block, language, before, isAloud }: Props) => (
-  <button
-    type="button"
-    className={`link-button listen${isAloud ? ' listen--on' : ''}`}
-    onClick={() => (isAloud ? hush() : speak(spoken(block, before), language))}
-  >
-    <Icon name={isAloud ? 'stop' : 'listen'} />
-    {isAloud ? text.stop : text.listen}
-    <span className="visually-hidden">
-      {' '}
-      {block.title?.trim() ? `«${block.title.trim()}»` : text.theQuestions}
-    </span>
-  </button>
-)
+export function ListenButton({ block, language, before, isAloud }: Props) {
+  const words = useWords()
+  const { reading: text } = words
+  return (
+    <button
+      type="button"
+      className={`link-button listen${isAloud ? ' listen--on' : ''}`}
+      onClick={() =>
+        isAloud
+          ? hush()
+          : speak(spoken(block, primaryOf(language) === words.language ? words : undefined, before), language)
+      }
+    >
+      <Icon name={isAloud ? 'stop' : 'listen'} />
+      {isAloud ? text.stop : text.listen}
+      <span className="visually-hidden">
+        {' '}
+        {block.title?.trim() ? words.quoted(block.title.trim()) : text.theQuestions}
+      </span>
+    </button>
+  )
+}

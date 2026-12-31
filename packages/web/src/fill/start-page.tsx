@@ -1,14 +1,13 @@
 import type { TimedForm } from '@kforms/api'
 import { type ReactNode, useState } from 'react'
-import { messages } from '../messages.ts'
+import { useTranslated, useWords } from '../words/reading-in.tsx'
+import type { Words } from '../words/words.ts'
 import { atTime } from '../when.ts'
 import { AsWho } from './as-who.tsx'
 import { inWords } from './clock.ts'
 import { FormCover, FormFrame } from './form-frame.tsx'
 
-const text = messages.start
-
-export type StartProblem = keyof typeof text.problems
+export type StartProblem = keyof Words['start']['problems']
 
 interface Props {
   form: TimedForm
@@ -18,7 +17,10 @@ interface Props {
 }
 
 /** What has to be known before the time begins. The questions, not yet. */
-export function StartPage({ form, isTrial = false, onStart }: Props) {
+export function StartPage({ form: whole, isTrial = false, onStart }: Props) {
+  const words = useWords()
+  const { start: text } = words
+  const form = useTranslated(whole)
   const { slug, respondent, closesAt, minutes, available } = form
   const [isStarting, setIsStarting] = useState(false)
   const [problem, setProblem] = useState<StartProblem>()
@@ -32,9 +34,11 @@ export function StartPage({ form, isTrial = false, onStart }: Props) {
   const who = respondent && <AsWho respondent={respondent} address={isTrial ? undefined : `/${slug}`} />
   const about = (
     <>
-      <h2 className="message__title">{text.title(available < 1 ? text.aMoment : inWords(available))}</h2>
+      <h2 className="message__title">
+        {text.title(available < 1 ? text.aMoment : inWords(available, words))}
+      </h2>
       <p className="message__text">
-        {isLess && `${text.isLess(inWords(minutes), atTime(new Date(closesAt!)))} `}
+        {isLess && `${text.isLess(inWords(minutes, words), atTime(new Date(closesAt!), words))} `}
         {text.detail}
       </p>
       <Problem>{problem && text.problems[problem]}</Problem>

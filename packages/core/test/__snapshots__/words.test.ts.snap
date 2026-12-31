@@ -1,0 +1,316 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`in ca > what a question of files takes 1`] = `
+[
+  "Un PDF o una imatge, de 10 MB com a màxim.",
+  "Fins a 3 fitxers. PDF o imatge, de 10 MB com a màxim cadascun.",
+  "Fins a 3 imatges, de 10 MB com a màxim cadascuna.",
+  "Un fitxer de qualsevol tipus, de 10 MB com a màxim.",
+  "Fins a 3 fitxers de qualsevol tipus, de 50 MB com a màxim cadascun.",
+  "Aquí només s’admeten PDF i imatges.",
+  "Adjunta un fitxer.",
+  "Ordena la llista, o digues que et va bé com està.",
+]
+`;
+
+exports[`in ca > what is said to who answers 1`] = `
+[
+  "Falta respondre aquesta pregunta.",
+  "Escriu almenys 1 caràcter.",
+  "Escriu almenys 20 caràcters.",
+  "El màxim és de 1.500 caràcters.",
+  "Escriu un nombre.",
+  "Escriu un nombre sense decimals.",
+  "Escriu com a màxim 1 decimal.",
+  "Escriu com a màxim 2 decimals.",
+  "El mínim és 1,5.",
+  "El màxim és 12.000.",
+  "Aquesta data no existeix.",
+  "La primera data possible és el 05/03/2027.",
+  "L’última data possible és el 15/03/2027.",
+  "Escriu un correu complet, com ara nom@example.org.",
+  "Tria una de les opcions.",
+  "Escriu quina.",
+  "Tria almenys 2.",
+  "Tria com a màxim 3.",
+  "Has marcat dues opcions que no poden anar juntes.",
+  "Falta respondre alguna fila.",
+  "Adjunta com a màxim 1 fitxer.",
+  "Els programes no s’admeten. Si cal, comprimeix-lo en un .zip.",
+  "Està buit.",
+  "El màxim són 10 MB.",
+]
+`;
+
+exports[`in ca > what somebody has answered 1`] = `
+[
+  [
+    "12.345,5",
+  ],
+  [
+    "05/03/2027",
+  ],
+  [
+    "Sí",
+  ],
+  [
+    "4 de 5",
+  ],
+  [
+    "1,2 MB",
+    "900 bytes",
+  ],
+]
+`;
+
+exports[`in en > what a question of files takes 1`] = `
+[
+  "A PDF or an image, 10 MB at most.",
+  "Up to 3 files. PDF or image, 10 MB at most each.",
+  "Up to 3 images, 10 MB at most each.",
+  "A file of any type, 10 MB at most.",
+  "Up to 3 files of any type, 50 MB at most each.",
+  "Only these are accepted here: PDFs and images.",
+  "Attach a file.",
+  "Put the list in order, or say that it is fine as it is.",
+]
+`;
+
+exports[`in en > what is said to who answers 1`] = `
+[
+  "This question still needs an answer.",
+  "Write at least 1 character.",
+  "Write at least 20 characters.",
+  "The most you can write is 1,500 characters.",
+  "Write a number.",
+  "Write a whole number.",
+  "Use no more than 1 decimal place.",
+  "Use no more than 2 decimal places.",
+  "The minimum is 1.5.",
+  "The maximum is 12,000.",
+  "That date does not exist.",
+  "The earliest date you can choose is 5 March 2027.",
+  "The latest date you can choose is 15 March 2027.",
+  "Write a full email address, such as name@example.org.",
+  "Choose one of the options.",
+  "Write which one.",
+  "Choose at least 2.",
+  "Choose no more than 3.",
+  "You have chosen two options that cannot go together.",
+  "Some rows still need an answer.",
+  "Attach no more than 1 file.",
+  "Programs are not accepted. If you need to send one, put it in a .zip file.",
+  "It is empty.",
+  "The maximum is 10 MB.",
+]
+`;
+
+exports[`in en > what somebody has answered 1`] = `
+[
+  [
+    "12,345.5",
+  ],
+  [
+    "5 March 2027",
+  ],
+  [
+    "Yes",
+  ],
+  [
+    "4 out of 5",
+  ],
+  [
+    "1.2 MB",
+    "900 bytes",
+  ],
+]
+`;
+
+exports[`in es > what a question of files takes 1`] = `
+[
+  "Un PDF o una imagen, de 10 MB como máximo.",
+  "Hasta 3 ficheros. PDF o imagen, de 10 MB como máximo cada uno.",
+  "Hasta 3 imágenes, de 10 MB como máximo cada una.",
+  "Un fichero de cualquier tipo, de 10 MB como máximo.",
+  "Hasta 3 ficheros de cualquier tipo, de 50 MB como máximo cada uno.",
+  "Aquí sólo valen PDF e imágenes.",
+  "Adjunta un fichero.",
+  "Ordena la lista, o di que te vale como está.",
+]
+`;
+
+exports[`in es > what is said to who answers 1`] = `
+[
+  "Falta responder esta pregunta.",
+  "Escribe al menos 1 carácter.",
+  "Escribe al menos 20 caracteres.",
+  "El máximo es de 1500 caracteres.",
+  "Escribe un número.",
+  "Escribe un número sin decimales.",
+  "Escribe como mucho 1 decimal.",
+  "Escribe como mucho 2 decimales.",
+  "El mínimo es 1,5.",
+  "El máximo es 12.000.",
+  "Esa fecha no existe.",
+  "La primera fecha posible es el 05/03/2027.",
+  "La última fecha posible es el 15/03/2027.",
+  "Escribe un correo completo, como nombre@example.org.",
+  "Elige una de las opciones.",
+  "Escribe cuál.",
+  "Elige al menos 2.",
+  "Elige como mucho 3.",
+  "Has marcado dos opciones que no pueden ir juntas.",
+  "Falta responder alguna fila.",
+  "Adjunta como mucho 1 fichero.",
+  "Los programas no se admiten. Si hace falta, comprímelo en un .zip.",
+  "Está vacío.",
+  "El máximo son 10 MB.",
+]
+`;
+
+exports[`in es > what somebody has answered 1`] = `
+[
+  [
+    "12.345,5",
+  ],
+  [
+    "05/03/2027",
+  ],
+  [
+    "Sí",
+  ],
+  [
+    "4 de 5",
+  ],
+  [
+    "1,2 MB",
+    "900 bytes",
+  ],
+]
+`;
+
+exports[`in eu > what a question of files takes 1`] = `
+[
+  "PDF bat edo irudi bat, gehienez 10 MB.",
+  "Gehienez 3 fitxategi. PDFa edo irudia. Bakoitza, gehienez 10 MB.",
+  "Gehienez 3 fitxategi: irudiak. Bakoitza, gehienez 10 MB.",
+  "Edozein motatako fitxategi bat, gehienez 10 MB.",
+  "Gehienez 3 fitxategi, edozein motatakoak. Bakoitza, gehienez 50 MB.",
+  "Hemen hauek bakarrik onartzen dira: PDFak eta irudiak.",
+  "Erantsi fitxategi bat.",
+  "Ordenatu zerrenda, edo esan dagoen bezala balio dizula.",
+]
+`;
+
+exports[`in eu > what is said to who answers 1`] = `
+[
+  "Galdera hau erantzuteke dago.",
+  "Idatzi gutxienez 1 karaktere.",
+  "Idatzi gutxienez 20 karaktere.",
+  "Gehienez 1500 karaktere idatz daitezke.",
+  "Idatzi zenbaki bat.",
+  "Idatzi hamartarrik gabeko zenbaki bat.",
+  "Idatzi gehienez 1 hamartar.",
+  "Idatzi gehienez 2 hamartar.",
+  "Gutxienekoa 1,5 da.",
+  "Gehienekoa 12.000 da.",
+  "Data hori ez da existitzen.",
+  "Lehen data posiblea hau da: 2027/03/05.",
+  "Azken data posiblea hau da: 2027/03/15.",
+  "Idatzi helbide elektroniko osoa, adibidez izena@example.org.",
+  "Aukeratu aukeretako bat.",
+  "Idatzi zein.",
+  "Aukeratu gutxienez 2.",
+  "Aukeratu gehienez 3.",
+  "Batera joan ezin diren bi aukera markatu dituzu.",
+  "Errenkadaren bat erantzuteke dago.",
+  "Erantsi gehienez 1 fitxategi.",
+  "Programak ez dira onartzen. Beharrezkoa bada, konprimitu .zip batean.",
+  "Hutsik dago.",
+  "Gehienekoa 10 MB da.",
+]
+`;
+
+exports[`in eu > what somebody has answered 1`] = `
+[
+  [
+    "12.345,5",
+  ],
+  [
+    "2027/03/05",
+  ],
+  [
+    "Bai",
+  ],
+  [
+    "4 / 5",
+  ],
+  [
+    "1,2 MB",
+    "900 bytes",
+  ],
+]
+`;
+
+exports[`in gl > what a question of files takes 1`] = `
+[
+  "Un PDF ou unha imaxe, de 10 MB como máximo.",
+  "Ata 3 ficheiros. PDF ou imaxe, de 10 MB como máximo cada un.",
+  "Ata 3 imaxes, de 10 MB como máximo cada unha.",
+  "Un ficheiro de calquera tipo, de 10 MB como máximo.",
+  "Ata 3 ficheiros de calquera tipo, de 50 MB como máximo cada un.",
+  "Aquí só valen PDF e imaxes.",
+  "Achega un ficheiro.",
+  "Ordena a lista, ou di que che vale como está.",
+]
+`;
+
+exports[`in gl > what is said to who answers 1`] = `
+[
+  "Falta responder esta pregunta.",
+  "Escribe polo menos 1 carácter.",
+  "Escribe polo menos 20 caracteres.",
+  "O máximo é de 1500 caracteres.",
+  "Escribe un número.",
+  "Escribe un número sen decimais.",
+  "Escribe como moito 1 decimal.",
+  "Escribe como moito 2 decimais.",
+  "O mínimo é 1,5.",
+  "O máximo é 12.000.",
+  "Esa data non existe.",
+  "A primeira data posible é o 05/03/2027.",
+  "A última data posible é o 15/03/2027.",
+  "Escribe un correo completo, como nome@example.org.",
+  "Escolle unha das opcións.",
+  "Escribe cal.",
+  "Escolle polo menos 2.",
+  "Escolle como moito 3.",
+  "Marcaches dúas opcións que non poden ir xuntas.",
+  "Falta responder algunha fila.",
+  "Achega como moito 1 ficheiro.",
+  "Os programas non se admiten. Se fai falta, comprímeo nun .zip.",
+  "Está baleiro.",
+  "O máximo son 10 MB.",
+]
+`;
+
+exports[`in gl > what somebody has answered 1`] = `
+[
+  [
+    "12.345,5",
+  ],
+  [
+    "05/03/2027",
+  ],
+  [
+    "Si",
+  ],
+  [
+    "4 de 5",
+  ],
+  [
+    "1,2 MB",
+    "900 bytes",
+  ],
+]
+`;

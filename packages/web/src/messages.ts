@@ -1,5 +1,5 @@
-/** «A, B y C». */
-const list = new Intl.ListFormat('es')
+import { es } from './words/es.ts'
+
 /** In the middle of a sentence. */
 const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
 /** «A, B o C». */
@@ -7,9 +7,9 @@ const alternatives = new Intl.ListFormat('es', { type: 'disjunction' })
 
 /** The text that people read. It is never written inside the components. */
 export const messages = {
+  // What who answers reads is also seen in the editor and in other pages.
+  ...es,
   loading: 'Cargando…',
-  unanswered: 'Sin responder',
-  download: 'Descargar',
   loadError: {
     title: 'No se ha podido cargar la página',
     detail: 'Comprueba tu conexión y vuelve a intentarlo.',
@@ -33,293 +33,8 @@ export const messages = {
     detail: 'Puede que la dirección esté mal escrita o que el formulario ya no esté publicado.',
     goHome: 'Ir al inicio',
   },
-  fill: {
-    step: (step: number, total: number) => `Paso ${step} de ${total}`,
-    /** While what comes after depends on what is answered. */
-    stepSoFar: (step: number) => `Paso ${step}`,
-    unknownStep: 'Depende de lo que respondas',
-    steps: 'Pasos del formulario',
-    done: 'completo',
-    questions: 'Preguntas',
-    total: (total: number) => (total === 1 ? 'Una pregunta' : `${total} preguntas`),
-    video: {
-      play: (title: string) => `Ver el vídeo «${title}»`,
-      open: (title: string) => `Ver el vídeo «${title}» en otra pestaña`,
-      here: (site: string) => `Está en ${site}. Al verlo te conectas con esa web.`,
-      apart: (site: string) => `Está en ${site}. Se abre en otra pestaña.`,
-      failed: 'Aquí no se puede ver. Prueba a abrirlo.',
-      transcript: 'Leer lo que se dice',
-    },
-    /** Not everybody sees all of them. */
-    atMost: (total: number) => `Hasta ${total} preguntas`,
-    /** What appears with an answer. */
-    arrivals: {
-      block: (title: string | undefined, questions: number) =>
-        `Aparece un bloque más${title ? `: ${title}` : ''}, con ${questions === 1 ? 'una pregunta' : `${questions} preguntas`}.`,
-      questions: (labels: string[]) =>
-        labels.length === 1
-          ? `Aparece una pregunta más: ${labels[0]}`
-          : `Aparecen ${labels.length} preguntas más: ${list.format(labels)}`,
-    },
-    required: 'obligatoria',
-    requiredNote: 'son obligatorias.',
-    requiredNoteStart: 'Las preguntas con',
-    chooseOne: 'Elige una opción',
-    which: 'Escribe cuál',
-    clear: 'Desmarcar',
-    alone: 'Al marcarla se quitan las demás',
-    levelOf: (level: number, last: number) => `${level} de ${last}`,
-    end: (level: number, meaning: string) => `${level} es «${meaning}»`,
-    ends: (low: [number, string], high: [number, string]) =>
-      `${low[0]} es «${low[1]}» y ${high[0]}, «${high[1]}»`,
-    /** To put in order. */
-    ranking: {
-      unsorted: 'Sin ordenar todavía',
-      accept: 'Me vale este orden',
-      sorted: 'Ordenada',
-      undo: 'Quitar el orden',
-      noPlace: 'Sin puesto',
-      up: 'Subir',
-      down: 'Bajar',
-      placed: (option: string, place: number, total: number) =>
-        `«${option}», en el puesto ${place} de ${total}`,
-    },
-    /** To attach them. */
-    files: {
-      choose: 'Elegir ficheros',
-      chooseOne: 'Elegir un fichero',
-      /** With the camera at hand. */
-      orPhoto: (choose: string) => `${choose} o hacer una foto`,
-      orDrop: { one: 'o suéltalo aquí', several: 'o suéltalos aquí' },
-      drop: { one: 'Suéltalo aquí', several: 'Suéltalos aquí' },
-      count: (total: number, most: number) => `${total} de ${most}`,
-      full: (most: number) => `Ya están los ${most}. Para cambiar uno, quítalo antes.`,
-      notHere: 'Aquí ahora no se pueden adjuntar ficheros.',
-      listOf: (question: string) => `Ficheros de «${question}»`,
-      sending: (percent: number) => `Subiendo, ${percent} %`,
-      sendingName: 'Subiendo',
-      scanning: 'Buscando virus',
-      keeping: 'Guardando',
-      sent: 'Subido',
-      cancel: 'Cancelar',
-      remove: 'Quitar',
-      again: 'Reintentar',
-      waiting: 'Subiendo ficheros',
-      tooHeavy: (size: string, most: number) => `Pesa ${size}, y el máximo son ${most} MB.`,
-      noRoom: (most: number) =>
-        most === 1 ? 'Aquí sólo se admite uno.' : `Ya hay ${most}. Quita uno y vuelve a elegir este.`,
-      problems: {
-        cut: 'Se ha cortado la conexión.',
-        failed: 'No se ha podido subir.',
-        busy: 'Hay demasiados ficheros subiendo a la vez. Reinténtalo en unos minutos.',
-        'not-scanned': 'Ahora no podemos mirar si tiene virus. Reinténtalo en unos minutos.',
-        infected: 'Tiene un virus, y no lo hemos guardado.',
-        gone: 'Ha pasado demasiado tiempo y ya no lo tenemos. Quítalo y vuelve a elegirlo.',
-        'signed-out': 'Tu sesión se ha cerrado. Recarga la página, entra y vuelve a elegirlo.',
-        refused: 'Este formulario ya no lo admite. Recarga la página.',
-        'too-heavy': 'Pesa demasiado.',
-      },
-    },
-    yes: 'Sí',
-    no: 'No',
-    left: (left: number, limit: number) =>
-      left >= 0 ? `Te quedan ${left} de ${limit} caracteres` : `Te sobran ${-left} caracteres`,
-    back: 'Anterior',
-    next: 'Siguiente',
-    toReview: 'Volver a la revisión',
-    error: 'Error:',
-    toCorrect: (total: number) =>
-      total === 1 ? 'Hay una respuesta que corregir' : `Hay ${total} respuestas que corregir`,
-    saved: 'Guardado',
-    savedDetail: (time: string) => `en este navegador ${time}`,
-    notSaved: 'Sin guardar.',
-    notSavedDetail: 'Este navegador no deja guardar lo que escribes: si cierras la página, se pierde.',
-    responsible: 'Responsable',
-    audience: 'A quién va dirigido',
-    contact: 'Contacto',
-    closes: 'Se puede enviar hasta el',
-    /** What is under the title, when only that is seen. */
-    about: 'De qué va',
-    begin: 'Empezar',
-    goOn: 'Seguir',
-    erase: 'Borrar lo que he escrito',
-    confirmErase: '¿Borrar todo lo que has escrito en este formulario? No se puede recuperar.',
-    /** With a time limit. */
-    time: {
-      left: (isOne: boolean) => (isOne ? 'Te queda' : 'Te quedan'),
-      of: (time: string) => `de ${time}`,
-      warning: (time: string, minutes: number) => `${minutes === 1 ? 'Te queda' : 'Te quedan'} ${time}.`,
-      notSavedDetail: 'No hay conexión. Sigue: lo volvemos a intentar cada pocos segundos.',
-      over: {
-        title: 'Se ha acabado el tiempo',
-        sending: 'Estamos enviando lo que has respondido.',
-        failed: 'No hay conexión. Lo que ya estaba guardado se envía solo, aunque cierres la página.',
-        again: 'Volver a intentarlo',
-      },
-    },
-    /** What is kept of who answers. */
-    asWho: {
-      start: 'Respondes como',
-      end: ', y se guardará tu nombre.',
-      change: 'Cambiar de cuenta',
-      anonymous: 'Tu respuesta es anónima.',
-      anonymousDetail: 'Hace falta tu cuenta para responder, pero no se guarda con lo que escribes.',
-      anonymousOnce: 'Se apunta que has respondido, para que sea una por persona, pero no cuál es la tuya.',
-    },
-  },
-  /** Before beginning, with a time limit. */
-  reading: {
-    title: 'Ayudas de lectura',
-    close: 'Cerrar',
-    size: 'Texto',
-    sizes: { normal: 'Normal', large: 'Grande', larger: 'Muy grande' },
-    ground: 'Fondo',
-    grounds: { light: 'Claro', cream: 'Crema', dark: 'Oscuro' },
-    checks: {
-      isSpaced: { name: 'Más separación', detail: 'Entre letras, palabras y líneas' },
-      hasLine: { name: 'Línea a línea', detail: 'Atenúa lo demás' },
-      hasVoice: { name: 'Escuchar', detail: 'Con un botón en cada bloque' },
-    },
-    asItWas: 'Volver a como estaba',
-    note: 'Vale para todos los formularios, en este navegador.',
-    moveLine: 'Mover la línea de lectura',
-    listen: 'Escuchar',
-    stop: 'Parar',
-    theQuestions: 'las preguntas',
-    spoken: {
-      required: 'Obligatoria',
-      one: 'Opciones',
-      several: 'Se pueden elegir varias',
-      rows: 'Filas',
-      inEachRow: 'Opciones para cada fila',
-      toOrder: 'Para poner en orden',
-      image: 'Imagen',
-      video: 'Vídeo',
-      levels: (first: number, last: number) => `Del ${first} al ${last}`,
-    },
-  },
-  start: {
-    title: (time: string) => `Tienes ${time} para responder`,
-    aMoment: 'menos de un minuto',
-    isLess: (time: string, closes: string) => `No llega a ${time} porque el formulario se cierra ${closes}.`,
-    detail:
-      'El tiempo corre desde que pulses «Empezar», aunque cierres la página. Al acabarse, se envía lo que hayas respondido.',
-    start: 'Empezar',
-    starting: 'Empezando…',
-    problems: {
-      failed:
-        'No se ha podido empezar, y el tiempo no corre todavía. Comprueba tu conexión y vuelve a pulsar «Empezar».',
-      'too-many': 'Hay demasiada gente empezando a la vez. Espera unos minutos y vuelve a pulsar «Empezar».',
-      changed: 'El formulario acaba de cambiar. Vuelve a leer lo que dice aquí antes de empezar.',
-    },
-  },
-  review: {
-    title: 'Revisar y enviar',
-    note: 'Todavía no se ha enviado nada.',
-    changeNote: 'Todavía no se ha cambiado nada.',
-    change: 'Cambiar',
-    changeWhat: (page: string) => `Cambiar «${page}»`,
-    short: 'Con lo que has respondido no hace falta más.',
-    shortDetail: 'Las demás páginas ni se rellenan ni se envían.',
-  },
-  /** To change what was sent. */
-  change: {
-    start: 'Estás cambiando tu respuesta',
-    until: (when: string) => `Hasta que pulses «Enviar», vale la que enviaste ${when}.`,
-    isNewVersion: 'El formulario ha cambiado desde entonces: repásalo entero.',
-    leave: 'Dejarla como estaba',
-    confirmLeave: '¿Dejar tu respuesta como estaba? Se pierde lo que has escrito ahora.',
-  },
-  send: {
-    send: 'Enviar',
-    sending: 'Enviando…',
-    waitsFor: (files: number) =>
-      files === 1
-        ? 'Falta terminar con un fichero. En cuanto acabe, podrás enviar.'
-        : `Falta terminar con ${files} ficheros. En cuanto acaben, podrás enviar.`,
-    canSend: 'Los ficheros ya están. Puedes enviar.',
-    problems: {
-      failed: {
-        title: 'No se ha podido enviar',
-        detail: 'Lo que has escrito sigue aquí. Comprueba tu conexión y vuelve a pulsar «Enviar».',
-      },
-      'too-many': {
-        title: 'Hay demasiados envíos a la vez',
-        detail: 'Lo que has escrito sigue aquí. Espera unos minutos y vuelve a pulsar «Enviar».',
-      },
-      closed: {
-        title: 'Este formulario ya no recibe respuestas',
-        detail:
-          'Se ha cerrado antes de que enviaras la tuya, y no se ha enviado. Lo que has escrito sigue en este navegador, por si se vuelve a abrir.',
-      },
-      'not-changed': {
-        title: 'Ya no se puede cambiar',
-        detail:
-          'Quien gestiona el formulario lo ha cerrado o ha cambiado quién puede responder. Sigue valiendo lo que habías enviado.',
-      },
-      refused: {
-        title: 'No se ha aceptado la respuesta',
-        detail:
-          'Puede que el formulario haya cambiado. Lo que has escrito sigue aquí: recarga la página y revísalo.',
-      },
-      'signed-out': {
-        title: 'Para enviarlo tienes que entrar con tu cuenta',
-        detail:
-          'Todavía no se ha enviado. Lo que has escrito sigue en este navegador: entra y vuelve a pulsar «Enviar».',
-      },
-      'not-allowed': {
-        title: 'Ya no estás entre quienes pueden responder',
-        detail:
-          'Quien gestiona el formulario ha cambiado la lista mientras respondías. No se ha enviado, y lo que has escrito sigue en este navegador.',
-      },
-      'already-answered': {
-        title: 'Ya habías respondido',
-        detail: 'Sólo se admite una respuesta por persona, y ya tenemos la tuya. Esta no se ha enviado.',
-      },
-      'conditions-changed': {
-        title: 'Ahora se guarda tu nombre, y antes no',
-        detail:
-          'Quien gestiona el formulario lo ha cambiado mientras respondías. No se ha enviado nada, y lo que has escrito sigue aquí. Recarga la página y decide si quieres enviarlo.',
-      },
-      'files-gone': {
-        title: 'Hay que volver a adjuntar los ficheros',
-        detail:
-          'Ya no tenemos alguno de los que habías adjuntado, y no se ha enviado nada. Quítalos y vuelve a elegirlos. Lo demás sigue aquí.',
-      },
-      'now-timed': {
-        title: 'Ahora hay un tiempo máximo para responder',
-        detail:
-          'Quien gestiona el formulario lo ha puesto mientras respondías. No se ha enviado nada. Recarga la página y pulsa «Empezar»: seguirás con lo que has escrito.',
-      },
-    },
-    signIn: 'Entrar',
-    reload: 'Recargar la página',
-  },
-  sent: {
-    title: 'Hemos recibido tu respuesta',
-    number: 'Número',
-    when: 'Fecha y hora',
-    note: 'Guarda este número o imprime esta página. Te hará falta si preguntas por tu respuesta.',
-    noteWithAnswers: 'Guarda este número, o imprime esta página con todo lo que has respondido.',
-    copy: (email: string) => `Te enviamos una copia a ${email}.`,
-    own: {
-      start: 'La tienes en',
-      read: 'para leerla cuando quieras.',
-      change: 'y ahí puedes cambiarla mientras el formulario reciba respuestas.',
-    },
-    /** It was not its person who sent it. */
-    timeOver: {
-      title: 'Se ha acabado el tiempo',
-      detail: 'Hemos enviado lo que habías respondido. No tienes que hacer nada más.',
-    },
-    another: 'Enviar otra respuesta',
-    print: 'Imprimir',
-    goHome: 'Ir al inicio',
-    /** Only when it was a trial. */
-    again: 'Volver a empezar',
-  },
   own: {
-    title: 'Mis envíos',
+    ...es.own,
     columns: {
       form: 'Formulario',
       number: 'Número',
@@ -335,11 +50,7 @@ export const messages = {
       until: (when: string) => `Se puede cambiar hasta ${when}`,
     },
     see: 'Ver',
-    change: 'Cambiar',
     changeWhat: (title: string, number: string) => `Cambiar ${title}, ${number}`,
-    changedAt: (when: string) => `Cambiada el ${when}`,
-    changeUntil: (when: string) => `Puedes cambiarla hasta ${when}.`,
-    justChanged: 'Hemos recibido los cambios. Esta es ahora tu respuesta.',
     seeWhat: (title: string, number: string) => `Ver ${title}, ${number}`,
     note: 'Las respuestas anónimas no salen aquí: no se guarda cuál es la tuya.',
     empty: {
@@ -426,6 +137,7 @@ export const messages = {
     personName: 'Enviado por',
     personEmail: 'Correo de la cuenta',
     nobody: 'No se sabe',
+    language: 'Idioma',
     sort: 'Ordenar',
     newest: 'Las más recientes primero',
     oldest: 'Las más antiguas primero',
@@ -466,6 +178,7 @@ export const messages = {
   submission: {
     title: (number: string) => `Respuesta ${number}`,
     by: 'Enviado por',
+    answeredIn: (language: string) => `Respondida en ${language}`,
     back: 'Volver a las respuestas',
     backToSearch: (search: string) => `Volver a la búsqueda «${search}»`,
     isTimeOver: 'Se envió sola al acabarse el tiempo: puede que falten respuestas obligatorias.',
@@ -503,45 +216,6 @@ export const messages = {
     removed: (who: string) => `${who} ya no puede ver las respuestas.`,
     undo: 'Deshacer',
     failed: 'No se ha podido guardar el cambio. Comprueba tu conexión y vuelve a intentarlo.',
-  },
-  /** A form, for who cannot answer it. */
-  refused: {
-    notYet: {
-      title: 'Todavía no se puede responder',
-      opens: 'Se abre el',
-      closes: 'y se cierra el',
-    },
-    closed: {
-      title: 'Ya no recibe respuestas',
-      detail: 'Si crees que todavía deberías poder responder, pregunta a quien te dio la dirección.',
-      askContact: 'Si crees que todavía deberías poder responder, escribe al contacto del formulario.',
-    },
-    signIn: {
-      title: 'Entra con tu cuenta para responder',
-      named: 'Con tu respuesta se guardará tu nombre.',
-      anonymous: 'Tu respuesta será anónima: tu nombre no se guarda con ella.',
-      action: 'Entrar',
-    },
-    notAllowed: {
-      title: 'No estás entre quienes pueden responder',
-      detail: (account: string, hasContact: boolean) =>
-        `Has entrado como ${account}.${hasContact ? ' Si crees que deberías poder, escribe al contacto del formulario.' : ''}`,
-      action: 'Entrar con otra cuenta',
-    },
-    already: {
-      title: 'Ya has respondido',
-      detail: 'Sólo se admite una respuesta por persona, y ya tenemos la tuya.',
-      detailWhen: (when: string, canChange: boolean) =>
-        `Enviaste tu respuesta ${when}, y sólo se puede una vez.${canChange ? ' Pero la puedes cambiar.' : ''}`,
-      /** Without its name, and with a time limit. */
-      elsewhere: {
-        title: 'Ya has empezado a responder',
-        detail:
-          'Sólo se admite una respuesta por persona. Si todavía no la has enviado, sigue en el navegador donde la empezaste.',
-      },
-      see: 'Ver mi respuesta',
-      seeOrChange: 'Ver o cambiar mi respuesta',
-    },
   },
   preview: {
     title: 'Vista previa',
@@ -1394,5 +1068,4 @@ export const messages = {
       atLeast: (min: string) => `El mínimo es ${min}.`,
     },
   },
-  madeWith: 'Hecho con Kadu Forms, software libre.',
 }

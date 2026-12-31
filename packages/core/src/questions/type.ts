@@ -98,8 +98,8 @@ export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown
   review?(question: Static<Schema>): Mistake[]
   /** The answer as it is kept, or what is wrong. Nothing, if it is blank. It can receive anything. */
   read(value: unknown, question: Static<Schema>): Reading<Answer> | undefined
-  /** The answer as a person reads it. Several, if there are several. */
-  lines(answer: Answer, question: Static<Schema>): string[]
+  /** The answer as a person reads it, in its language. Several, if there are several. */
+  lines(answer: Answer, question: Static<Schema>, language?: string): string[]
   /** Only for the ones with a few answers, that can decide what is seen later. */
   outcomes?: {
     all(question: Static<Schema>): Outcome[]

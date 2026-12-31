@@ -1,6 +1,7 @@
 import { type Mark, paragraphsOf, type Run, runsOf } from '@kforms/core'
 import { Fragment, type ReactNode } from 'react'
 import { Icon } from '../pages/parts.tsx'
+import { useLang } from '../words/reading-in.tsx'
 import { Formula } from '../formulas/formula.tsx'
 
 interface Props {
@@ -9,28 +10,35 @@ interface Props {
 }
 
 /** A text of one line, as its marks say. */
-export const RichText = ({ text, marks }: Props) => <Runs runs={runsOf(text, marks)} />
+export function RichText({ text, marks }: Props) {
+  const lang = useLang()(text)
+  const runs = <Runs runs={runsOf(text, marks)} />
+  return lang ? <span lang={lang}>{runs}</span> : runs
+}
 
 /** A long one, that can have lists. */
-export const LongText = ({ text, marks, className, id }: Props & { className: string; id?: string }) => (
-  <div className={`long-text ${className}`} id={id}>
-    {withKeys(paragraphsOf(text, marks), ({ kind, first, lines }) => {
-      const Line = kind === 'text' ? 'span' : 'li'
-      const content = withKeys(lines, (runs) => (
-        <Line>
-          <Runs runs={runs} />
-        </Line>
-      ))
-      return kind === 'text' ? (
-        <p>{content}</p>
-      ) : kind === 'dots' ? (
-        <ul>{content}</ul>
-      ) : (
-        <ol start={first}>{content}</ol>
-      )
-    })}
-  </div>
-)
+export function LongText({ text, marks, className, id }: Props & { className: string; id?: string }) {
+  const langOf = useLang()
+  return (
+    <div className={`long-text ${className}`} id={id} lang={langOf(text)}>
+      {withKeys(paragraphsOf(text, marks), ({ kind, first, lines }) => {
+        const Line = kind === 'text' ? 'span' : 'li'
+        const content = withKeys(lines, (runs) => (
+          <Line>
+            <Runs runs={runs} />
+          </Line>
+        ))
+        return kind === 'text' ? (
+          <p>{content}</p>
+        ) : kind === 'dots' ? (
+          <ul>{content}</ul>
+        ) : (
+          <ol start={first}>{content}</ol>
+        )
+      })}
+    </div>
+  )
+}
 
 /** All of it is painted again at once, so its place is enough to say which one it is. */
 const withKeys = <Each,>(list: Each[], render: (each: Each) => ReactNode) =>

@@ -1,3 +1,6 @@
+import { es } from '../words/es.ts'
+import type { Words } from '../words/words.ts'
+
 /** The time that there is to answer. */
 export interface Clock {
   /** All that there was. */
@@ -32,10 +35,5 @@ export function shortTime(minutes: number): string {
 }
 
 /** The same, to say it in a sentence: `30 minutos`, `2 horas y 5 minutos`. */
-export function inWords(minutes: number): string {
-  if (minutes < 120) return count(minutes, 'minuto')
-  const rest = minutes % 60
-  return `${count(Math.floor(minutes / 60), 'hora')}${rest > 0 ? ` y ${count(rest, 'minuto')}` : ''}`
-}
-
-const count = (total: number, name: string) => `${total} ${name}${total === 1 ? '' : 's'}`
+export const inWords = (minutes: number, { when }: Pick<Words, 'when'> = es): string =>
+  minutes < 120 ? when.lasts(0, minutes) : when.lasts(Math.floor(minutes / 60), minutes % 60)

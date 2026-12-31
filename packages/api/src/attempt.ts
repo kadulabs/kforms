@@ -6,7 +6,7 @@ import { Receipt, Submission } from './submission.ts'
 // What is being answered with a time limit.
 
 /** To begin. The time runs since then. */
-export const NewAttempt = Type.Pick(Submission, ['isAnonymous'])
+export const NewAttempt = Type.Pick(Submission, ['isAnonymous', 'language'])
 export type NewAttempt = Static<typeof NewAttempt>
 
 export const AttemptId = Type.Object({
@@ -20,7 +20,7 @@ export type AttemptId = Static<typeof AttemptId>
 const secondsLeft = Type.Number({ description: 'Less than nothing, if it is about to be sent' })
 
 /** What is written: all of it, each time. It can be half done. */
-export const AttemptAnswers = Type.Pick(Submission, ['answers'])
+export const AttemptAnswers = Type.Pick(Submission, ['answers', 'language'])
 export type AttemptAnswers = Static<typeof AttemptAnswers>
 
 export const SavedAttempt = Type.Object({ secondsLeft })

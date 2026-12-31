@@ -2,105 +2,56 @@ import type { AnswerProblem } from './answers.ts'
 import { schemaVersion } from './form.ts'
 import { formatDay, formatNumber } from './format.ts'
 import { backdrops, covers, focuses, themes } from './look.ts'
-import { type FileKind, fileKinds, kindsOf, largestFileOf, mostFilesOf } from './questions/file.ts'
+import { fileKinds, kindsOf, largestFileOf, mostFilesOf } from './questions/file.ts'
 import { inks } from './questions/format.ts'
 import { type Question, questionTypes } from './questions/index.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
+import { wordsOf } from './words/index.ts'
 
-// All the text of this package that people read.
+// What people read of this package. For who answers, each language has its own file in `words`. The rest is only for who makes
+// the forms, in Spanish.
 
 /** The address of a form whose title has no letters. */
 export const unnamed = 'formulario'
 
-const amount = (limit: Limit, one: string, several: string) =>
-  `${formatNumber(limit)} ${Number(limit) === 1 ? one : several}`
-
-type Limit = number | string
-/** The ones of a limit, which is what the message of a question explains. */
-const limits: Partial<Record<AnswerProblem['code'], (limit: Limit) => string>> = {
-  'too-short': (limit) => `Escribe al menos ${amount(limit, 'carácter', 'caracteres')}.`,
-  'too-long': (limit) => `El máximo es de ${amount(limit, 'carácter', 'caracteres')}.`,
-  'too-many-decimals': (limit) =>
-    Number(limit) === 0
-      ? 'Escribe un número sin decimales.'
-      : `Escribe como mucho ${amount(limit, 'decimal', 'decimales')}.`,
-  'too-small': (limit) => `El mínimo es ${formatNumber(limit)}.`,
-  'too-big': (limit) => `El máximo es ${formatNumber(limit)}.`,
-  'too-early': (limit) => `La primera fecha posible es el ${formatDay(limit)}.`,
-  'too-late': (limit) => `La última fecha posible es el ${formatDay(limit)}.`,
-  'too-few': (limit) => `Elige al menos ${formatNumber(limit)}.`,
-  'too-many': (limit) => `Elige como mucho ${formatNumber(limit)}.`,
-  'too-many-files': (limit) => `Adjunta como mucho ${amount(limit, 'fichero', 'ficheros')}.`,
-  'too-heavy': (limit) => `El máximo son ${formatNumber(limit)} MB.`,
-}
-const others: Partial<Record<AnswerProblem['code'], string>> = {
-  missing: 'Falta responder esta pregunta.',
-  'not-a-number': 'Escribe un número.',
-  'not-a-date': 'Esa fecha no existe.',
-  'not-an-email': 'Escribe un correo completo, como nombre@example.org.',
-  'not-an-option': 'Elige una de las opciones.',
-  'missing-text': 'Escribe cuál.',
-  'not-together': 'Has marcado dos opciones que no pueden ir juntas.',
-  'missing-rows': 'Falta responder alguna fila.',
-  program: 'Los programas no se admiten. Si hace falta, comprímelo en un .zip.',
-  'empty-file': 'Está vacío.',
-}
-
-/** What is said to the person who answers. */
-export function problemText({ code, limit }: AnswerProblem, question?: Question): string {
-  const limitText = limits[code]
-  if (limitText && limit !== undefined) return question?.message || limitText(limit)
-  // As it is, it looks as if it were already done.
-  if (code === 'missing' && question?.type === 'ranking')
-    return 'Ordena la lista, o di que te vale como está.'
-  if (code === 'missing' && question?.type === 'file') return 'Adjunta un fichero.'
-  if (code === 'other-kind-of-file' && question?.type === 'file') {
-    const kinds = kindsOf(question)
-    if (kinds) return `Aquí sólo valen ${list.format(kinds.map((kind) => files[kind].several))}.`
+/** What is said to the person who answers, in its language. */
+export function problemText({ code, limit }: AnswerProblem, question?: Question, language?: string): string {
+  const { limits, noDecimals, problems, problem, unsorted, noFile, onlyKinds, files, and } = wordsOf(language)
+  const limitText = code in limits ? limits[code as keyof typeof limits] : undefined
+  if (limitText && limit !== undefined) {
+    if (question?.message) return question.message
+    if (code === 'too-many-decimals' && Number(limit) === 0) return noDecimals
+    const isDay = code === 'too-early' || code === 'too-late'
+    const written = isDay ? formatDay(limit, language) : formatNumber(limit, language)
+    return limitText(written, Number(limit) === 1)
   }
-  // The browser never sends the rest: it is another program.
-  return others[code] ?? 'Esta respuesta no vale para esta pregunta.'
+  // As it is, it looks as if it were already done.
+  if (code === 'missing' && question?.type === 'ranking') return unsorted
+  if (code === 'missing' && question?.type === 'file') return noFile
+  if (code === 'other-kind-of-file' && question?.type === 'file') {
+    const kinds = kindsOf(question)?.map((kind) => files[kind].several)
+    if (kinds) return onlyKinds(and(kinds))
+  }
+  return (code !== 'unknown-question' && problems[code]) || problem
 }
 
-const list = new Intl.ListFormat('es', { type: 'conjunction' })
-const alternatives = new Intl.ListFormat('es', { type: 'disjunction' })
-
-const files: Record<FileKind, { one: string; name: string; several: string; isFeminine?: true }> = {
-  pdf: { one: 'un PDF', name: 'PDF', several: 'PDF' },
-  document: { one: 'un documento de texto', name: 'documento de texto', several: 'documentos de texto' },
-  sheet: {
-    one: 'una hoja de cálculo',
-    name: 'hoja de cálculo',
-    several: 'hojas de cálculo',
-    isFeminine: true,
-  },
-  slides: { one: 'una presentación', name: 'presentación', several: 'presentaciones', isFeminine: true },
-  image: { one: 'una imagen', name: 'imagen', several: 'imágenes', isFeminine: true },
-  audio: { one: 'un audio', name: 'audio', several: 'audios' },
-  video: { one: 'un vídeo', name: 'vídeo', several: 'vídeos' },
-  archive: { one: 'un fichero comprimido', name: 'fichero comprimido', several: 'ficheros comprimidos' },
-}
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 /** What a question of files takes, to read it before choosing them. The limit is the one of the installation. */
-export function acceptedText(question: Extract<Question, { type: 'file' }>, limit?: number): string {
-  const kinds = kindsOf(question)
+export function acceptedText(
+  question: Extract<Question, { type: 'file' }>,
+  limit?: number,
+  language?: string,
+): string {
+  const { files, anyFile, accepted, or: either } = wordsOf(language)
+  const kinds = kindsOf(question)?.map((kind) => files[kind])
   const most = mostFilesOf(question)
-  const size = `de ${formatNumber(largestFileOf(question, limit))} MB como máximo`
-  if (most === 1) {
-    const what = kinds
-      ? alternatives.format(kinds.map((kind) => files[kind].one))
-      : 'un fichero de cualquier tipo'
-    return `${capital(what)}, ${size}.`
-  }
-  if (!kinds) return `Hasta ${most} ficheros de cualquier tipo, ${size} cada uno.`
-  const [first] = kinds
-  if (kinds.length === 1) {
-    const { several, isFeminine } = files[first!]
-    return `Hasta ${most} ${several}, ${size} cada ${isFeminine ? 'una' : 'uno'}.`
-  }
-  const names = alternatives.format(kinds.map((kind) => files[kind].name))
-  return `Hasta ${most} ficheros. ${capital(names)}, ${size} cada uno.`
+  const size = formatNumber(largestFileOf(question, limit), language)
+  const or = (names: string[]) => capital(either(names))
+  if (most === 1) return accepted.one(kinds ? or(kinds.map(({ one }) => one)) : capital(anyFile), size)
+  if (!kinds) return accepted.any(most, size)
+  if (kinds.length === 1) return accepted.ofOneKind(most, kinds[0]!, size)
+  return accepted.ofSeveral(most, or(kinds.map(({ name }) => name)), size)
 }
 
 const values: Record<string, string> = {

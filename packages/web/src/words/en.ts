@@ -1,0 +1,353 @@
+import type { Words } from './words.ts'
+
+const list = new Intl.ListFormat('en-GB')
+const locale = 'en-GB'
+
+export const en: Words = {
+  language: 'en',
+  unanswered: 'Not answered',
+  download: 'Download',
+  madeWith: 'Made with Kadu Forms, free software.',
+  languages: {
+    title: 'Language',
+    partly: 'Some of the text has not been translated.',
+  },
+  decimalSign: '.',
+  quoted: (text) => `“${text}”`,
+  when: {
+    day: (date, hasYear) =>
+      date.toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(hasYear && { year: 'numeric' }) }),
+    at: (time) => `at ${time}`,
+    onDay: (day, at) => `on ${day} ${at}`,
+    moment: (day, at) => `${day} ${at}`,
+    deadline: (date, day, at) => `${date.toLocaleDateString(locale, { weekday: 'long' })} ${day} ${at}`,
+    lasts: (hours, minutes) =>
+      [
+        ...(hours > 0 ? [`${hours} ${hours === 1 ? 'hour' : 'hours'}`] : []),
+        ...(minutes > 0 ? [`${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`] : []),
+      ].join(' and '),
+  },
+  fill: {
+    step: (step, total) => `Step ${step} of ${total}`,
+    stepSoFar: (step) => `Step ${step}`,
+    unknownStep: 'It depends on your answers',
+    steps: 'Steps of the form',
+    done: 'completed',
+    questions: 'Questions',
+    total: (total) => (total === 1 ? 'One question' : `${total} questions`),
+    video: {
+      play: (title) => `Watch the video “${title}”`,
+      open: (title) => `Watch the video “${title}” in another tab`,
+      here: (site) => `It is on ${site}. Watching it connects you to that website.`,
+      apart: (site) => `It is on ${site}. It opens in another tab.`,
+      failed: 'It cannot be played here. Try opening it.',
+      transcript: 'Read what is said',
+    },
+    atMost: (total) => `Up to ${total} questions`,
+    arrivals: {
+      block: (title, questions) =>
+        `Another section appears${title ? `: ${title}` : ''}, with ${questions === 1 ? 'one question' : `${questions} questions`}.`,
+      questions: (labels) =>
+        labels.length === 1
+          ? `Another question appears: ${labels[0]}`
+          : `${labels.length} more questions appear: ${list.format(labels)}`,
+    },
+    required: 'required',
+    requiredNoteStart: 'Questions marked with',
+    requiredNote: 'are required.',
+    chooseOne: 'Choose an option',
+    which: 'Write which one',
+    clear: 'Clear',
+    alone: 'Choosing it clears the others',
+    levelOf: (level, last) => `${level} out of ${last}`,
+    end: (level, meaning) => `${level} is “${meaning}”`,
+    ends: (low, high) => `${low[0]} is “${low[1]}” and ${high[0]} is “${high[1]}”`,
+    ranking: {
+      unsorted: 'Not in order yet',
+      accept: 'This order is fine',
+      sorted: 'In order',
+      undo: 'Undo the order',
+      noPlace: 'No position',
+      up: 'Move up',
+      down: 'Move down',
+      placed: (option, place, total) => `“${option}”, in position ${place} of ${total}`,
+    },
+    files: {
+      choose: 'Choose files',
+      chooseOne: 'Choose a file',
+      orPhoto: (choose) => `${choose} or take a photo`,
+      orDrop: { one: 'or drop it here', several: 'or drop them here' },
+      drop: { one: 'Drop it here', several: 'Drop them here' },
+      count: (total, most) => `${total} of ${most}`,
+      full: (most) => `You have attached all ${most}. To change one, remove it first.`,
+      notHere: 'Files cannot be attached here at the moment.',
+      listOf: (question) => `Files for “${question}”`,
+      sending: (percent) => `Uploading, ${percent}%`,
+      sendingName: 'Uploading',
+      scanning: 'Checking for viruses',
+      keeping: 'Saving',
+      sent: 'Uploaded',
+      cancel: 'Cancel',
+      remove: 'Remove',
+      again: 'Try again',
+      waiting: 'Uploading files',
+      tooHeavy: (size, most) => `It is ${size}, and the maximum is ${most} MB.`,
+      noRoom: (most) =>
+        most === 1
+          ? 'Only one is accepted here.'
+          : `There are already ${most}. Remove one and choose this one again.`,
+      problems: {
+        cut: 'The connection was lost.',
+        failed: 'It could not be uploaded.',
+        busy: 'Too many files are being uploaded at the same time. Try again in a few minutes.',
+        'not-scanned': 'We cannot check it for viruses at the moment. Try again in a few minutes.',
+        infected: 'It has a virus, and we have not kept it.',
+        gone: 'Too much time has passed and we no longer have it. Remove it and choose it again.',
+        'signed-out': 'You have been signed out. Reload the page, sign in and choose it again.',
+        refused: 'This form no longer accepts it. Reload the page.',
+        'too-heavy': 'It is too big.',
+      },
+    },
+    yes: 'Yes',
+    no: 'No',
+    left: (left, limit) =>
+      left >= 0 ? `${left} of ${limit} characters left` : `${-left} characters too many`,
+    back: 'Back',
+    next: 'Next',
+    toReview: 'Back to the review',
+    error: 'Error:',
+    toCorrect: (total) =>
+      total === 1 ? 'There is one answer to correct' : `There are ${total} answers to correct`,
+    saved: 'Saved',
+    savedDetail: (time) => `in this browser ${time}`,
+    notSaved: 'Not saved.',
+    notSavedDetail: 'This browser does not let us save what you write: if you close the page, it is lost.',
+    responsible: 'Run by',
+    audience: 'Who it is for',
+    contact: 'Contact',
+    closes: 'Open until',
+    about: 'What it is about',
+    begin: 'Start',
+    goOn: 'Continue',
+    erase: 'Delete what I have written',
+    confirmErase: 'Delete everything you have written in this form? You cannot get it back.',
+    time: {
+      saved: 'Saved',
+      saving: 'Saving…',
+      left: () => 'You have',
+      of: (time) => `left of ${time}`,
+      warning: (time) => `You have ${time} left.`,
+      notSavedDetail: 'There is no connection. Carry on: we try again every few seconds.',
+      over: {
+        title: 'Your time is up',
+        sending: 'We are sending your answers.',
+        failed:
+          'There is no connection. What was already saved is sent by itself, even if you close the page.',
+        again: 'Try again',
+      },
+    },
+    asWho: {
+      start: 'You are answering as',
+      end: ', and your name will be kept.',
+      change: 'Change account',
+      anonymous: 'Your answers are anonymous.',
+      anonymousDetail: 'You need your account to answer, but it is not kept with what you write.',
+      anonymousOnce:
+        'We note that you have answered, so that each person answers once, but not which answers are yours.',
+    },
+  },
+  reading: {
+    title: 'Reading aids',
+    close: 'Close',
+    size: 'Text',
+    sizes: { normal: 'Normal', large: 'Large', larger: 'Very large' },
+    ground: 'Background',
+    grounds: { light: 'Light', cream: 'Cream', dark: 'Dark' },
+    checks: {
+      isSpaced: { name: 'More spacing', detail: 'Between letters, words and lines' },
+      hasLine: { name: 'Line by line', detail: 'It dims the rest' },
+      hasVoice: { name: 'Listen', detail: 'With a button in each section' },
+    },
+    asItWas: 'Back to how it was',
+    note: 'It applies to all the forms, in this browser.',
+    moveLine: 'Move the reading line',
+    listen: 'Listen',
+    stop: 'Stop',
+    theQuestions: 'to the questions',
+    spoken: {
+      required: 'Required',
+      one: 'Options',
+      several: 'You can choose more than one',
+      rows: 'Rows',
+      inEachRow: 'Options for each row',
+      toOrder: 'To put in order',
+      image: 'Image',
+      video: 'Video',
+      levels: (first, last) => `From ${first} to ${last}`,
+    },
+  },
+  start: {
+    title: (time) => `You have ${time} to answer`,
+    aMoment: 'less than a minute',
+    isLess: (time, closes) => `It is less than ${time} because the form closes ${closes}.`,
+    detail:
+      'The time starts when you press “Start”, and it runs even if you close the page. When it is up, the answers you have given are sent.',
+    start: 'Start',
+    starting: 'Starting…',
+    problems: {
+      failed:
+        'It could not be started, and the time is not running yet. Check your connection and press “Start” again.',
+      'too-many':
+        'Too many people are starting at the same time. Wait a few minutes and press “Start” again.',
+      changed: 'The form has just changed. Read what it says here again before you start.',
+    },
+  },
+  review: {
+    title: 'Review and send',
+    note: 'Nothing has been sent yet.',
+    changeNote: 'Nothing has been changed yet.',
+    change: 'Change',
+    changeWhat: (page) => `Change “${page}”`,
+    short: 'With your answers, nothing else is needed.',
+    shortDetail: 'The other pages are neither filled in nor sent.',
+  },
+  change: {
+    start: 'You are changing your submission',
+    until: (when) => `Until you press “Send”, the one you sent ${when} is the one that counts.`,
+    isNewVersion: 'The form has changed since then: go through all of it.',
+    leave: 'Leave it as it was',
+    confirmLeave: 'Leave your answers as they were? What you have written now is lost.',
+  },
+  send: {
+    send: 'Send',
+    sending: 'Sending…',
+    waitsFor: (files) =>
+      files === 1
+        ? 'One file is not ready yet. As soon as it is, you will be able to send.'
+        : `${files} files are not ready yet. As soon as they are, you will be able to send.`,
+    canSend: 'The files are ready. You can send now.',
+    problems: {
+      failed: {
+        title: 'It could not be sent',
+        detail: 'What you have written is still here. Check your connection and press “Send” again.',
+      },
+      'too-many': {
+        title: 'Too many people are sending at the same time',
+        detail: 'What you have written is still here. Wait a few minutes and press “Send” again.',
+      },
+      closed: {
+        title: 'This form is no longer open',
+        detail:
+          'It was closed before you sent your answers, and they have not been sent. What you have written is still in this browser, in case it opens again.',
+      },
+      'not-changed': {
+        title: 'It can no longer be changed',
+        detail:
+          'The people who run the form have closed it, or have changed who can answer it. What you had sent still counts.',
+      },
+      refused: {
+        title: 'Your answers were not accepted',
+        detail:
+          'The form may have changed. What you have written is still here: reload the page and check it.',
+      },
+      'signed-out': {
+        title: 'You have to sign in to send it',
+        detail:
+          'It has not been sent yet. What you have written is still in this browser: sign in and press “Send” again.',
+      },
+      'not-allowed': {
+        title: 'You are no longer among the people who can answer',
+        detail:
+          'The people who run the form changed the list while you were answering. It has not been sent, and what you have written is still in this browser.',
+      },
+      'already-answered': {
+        title: 'You had already answered',
+        detail:
+          'Each person can answer only once, and we already have your answers. These have not been sent.',
+      },
+      'conditions-changed': {
+        title: 'Your name is kept now, and before it was not',
+        detail:
+          'The people who run the form changed this while you were answering. Nothing has been sent, and what you have written is still here. Reload the page and decide whether you want to send it.',
+      },
+      'files-gone': {
+        title: 'You have to attach the files again',
+        detail:
+          'We no longer have some of the files you had attached, and nothing has been sent. Remove them and choose them again. The rest is still here.',
+      },
+      'now-timed': {
+        title: 'There is a time limit now',
+        detail:
+          'The people who run the form set it while you were answering. Nothing has been sent. Reload the page and press “Start”: you will continue with what you have written.',
+      },
+    },
+    signIn: 'Sign in',
+    reload: 'Reload the page',
+  },
+  sent: {
+    title: 'We have received your answers',
+    number: 'Number',
+    when: 'Date and time',
+    note: 'Keep this number or print this page. You will need it if you ask about your answers.',
+    noteWithAnswers: 'Keep this number, or print this page with all your answers.',
+    copy: (email) => `We are sending a copy to ${email}.`,
+    own: {
+      start: 'You have them in',
+      read: 'to read them whenever you want.',
+      change: 'and you can change them there while the form is open.',
+    },
+    timeOver: {
+      title: 'Your time is up',
+      detail: 'We have sent the answers you had given. You do not have to do anything else.',
+    },
+    another: 'Send another one',
+    print: 'Print',
+    goHome: 'Go to the home page',
+    again: 'Start again',
+  },
+  own: {
+    title: 'My submissions',
+    change: 'Change',
+    changedAt: (when) => `Changed on ${when}`,
+    changeUntil: (when) => `You can change it until ${when}.`,
+    over: 'It can no longer be changed.',
+    justChanged: 'We have received the changes. These are your answers now.',
+  },
+  refused: {
+    notYet: {
+      title: 'It is not open yet',
+      opens: 'It opens on',
+      closes: 'and closes on',
+    },
+    closed: {
+      title: 'This form is closed',
+      detail: 'If you think you should still be able to answer, ask whoever gave you the address.',
+      askContact: 'If you think you should still be able to answer, write to the contact of the form.',
+    },
+    signIn: {
+      title: 'Sign in to answer',
+      named: 'Your name will be kept with your answers.',
+      anonymous: 'Your answers will be anonymous: your name is not kept with them.',
+      action: 'Sign in',
+    },
+    notAllowed: {
+      title: 'You are not among the people who can answer',
+      detail: (account, hasContact) =>
+        `You have signed in as ${account}.${hasContact ? ' If you think you should be able to answer, write to the contact of the form.' : ''}`,
+      action: 'Sign in with another account',
+    },
+    already: {
+      title: 'You have already answered',
+      detail: 'Each person can answer only once, and we already have your answers.',
+      detailWhen: (when, canChange) =>
+        `You sent your answers ${when}, and you can only do it once.${canChange ? ' But you can change them.' : ''}`,
+      elsewhere: {
+        title: 'You have already started to answer',
+        detail:
+          'Each person can answer only once. If you have not sent your answers yet, continue in the browser where you started.',
+      },
+      see: 'See my answers',
+      seeOrChange: 'See or change my answers',
+    },
+  },
+}

@@ -1,4 +1,4 @@
-import { type Answers, checkAnswers, type Form } from '@kforms/core'
+import { answeredIn, type Answers, asOffered, checkAnswers, type Form } from '@kforms/core'
 import { type Database, inTransaction } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
 import { findForm, state } from './forms.ts'
@@ -27,7 +27,7 @@ type Unchecked = Record<string, unknown>
 export async function startAttempt(
   database: Database,
   formId: string,
-  personId: string | undefined,
+  { personId, language }: { personId?: string | undefined; language?: string | undefined },
 ): Promise<string | undefined> {
   const { rows } = await database.query<{ id: string }>(
     `with form as (
@@ -39,11 +39,11 @@ export async function startAttempt(
       insert into respondents (form_id, user_id) select id, $2 from form where is_only_one
       on conflict do nothing returning form_id
     )
-    insert into attempts (form_id, version, minutes, person_id)
-    select id, published_version, time_limit, case when is_named then $2::uuid end from form
+    insert into attempts (form_id, version, minutes, person_id, language)
+    select id, published_version, time_limit, case when is_named then $2::uuid end, $3 from form
     where not is_only_one or exists (select from respondent)
     on conflict (form_id, person_id) do nothing returning id`,
-    [formId, personId],
+    [formId, personId, language],
   )
   return rows[0]?.id ?? (personId && (await runningAttempt(database, formId, personId)))
 }
@@ -125,7 +125,8 @@ export async function readAttempt(
     where attempts.id = $1`,
     [id],
   )
-  return rows[0] ?? sentAttempt(database, id, sendsEmail)
+  if (!rows[0]) return sentAttempt(database, id, sendsEmail)
+  return { ...rows[0], form: asOffered(rows[0].form) }
 }
 
 async function sentAttempt(
@@ -146,20 +147,20 @@ async function sentAttempt(
   const form = (await findForm(database, slug, version))!
   const copyTo =
     sendsEmail && form.sendsCopy && personId ? await verifiedEmail(database, personId) : undefined
-  return { slug, form: form.form, answers, receipt: receiptOf(form, kept, { personId, copyTo }) }
+  return { slug, form: asOffered(form.form), answers, receipt: receiptOf(form, kept, { personId, copyTo }) }
 }
 
 /** Keep what is being written. It returns the seconds that are left, or nothing if there is no time. */
 export async function saveAttempt(
   database: Database,
   id: string,
-  answers: Unchecked,
+  { answers, language }: { answers: Unchecked; language?: string },
 ): Promise<number | undefined> {
   const { rows } = await database.query<{ secondsLeft: number }>(
-    `update attempts set answers = $2 from forms
+    `update attempts set answers = $2, language = coalesce($3, language) from forms
     where attempts.id = $1 and forms.id = form_id and ${secondsLeft} > -${grace}
     returning ${secondsLeft} as "secondsLeft"`,
-    [id, JSON.stringify(answers)],
+    [id, JSON.stringify(answers), language],
   )
   return rows[0]?.secondsLeft
 }
@@ -167,6 +168,7 @@ export async function saveAttempt(
 interface Finish {
   /** What there is in the page. Without it, or if it arrives too late, it is what was kept. */
   answers?: Unchecked
+  language?: string
   sendsEmail: boolean
 }
 
@@ -177,7 +179,7 @@ interface Finish {
 export async function finishAttempt(
   database: Database,
   id: string,
-  { answers, sendsEmail }: Finish,
+  { answers, language, sendsEmail }: Finish,
 ): Promise<SentAttempt | { refused: 'not_found' | 'invalid_answers' | 'files_gone' }> {
   const refused = await inTransaction(database, async (connection) => {
     // If two arrive at the same time, the second one waits here, and finds nothing.
@@ -185,9 +187,10 @@ export async function finishAttempt(
       form: Form
       formId: string
       saved: Unchecked
+      savedLanguage: string | null
       secondsLeft: number
     }>(
-      `select definition as form, forms.id as "formId", answers as saved, ${secondsLeft} as "secondsLeft"
+      `select definition as form, forms.id as "formId", answers as saved, language as "savedLanguage", ${secondsLeft} as "secondsLeft"
       from attempts join forms on forms.id = form_id
         join form_versions on form_versions.form_id = forms.id and number = version
       where attempts.id = $1 for update of attempts`,
@@ -218,8 +221,8 @@ export async function finishAttempt(
           from attempts join forms on forms.id = form_id left join users on users.id = person_id
           where attempts.id = $1
         ), created as (
-          insert into submissions (key, form_id, version, answers, number, person_id, is_time_over, submitted_at)
-          select id, form_id, version, $2, $3, person_id, $5, least(now(), ends_at) from attempt
+          insert into submissions (key, form_id, version, answers, number, person_id, is_time_over, submitted_at, language)
+          select id, form_id, version, $2, $3, person_id, $5, least(now(), ends_at), $7 from attempt
           on conflict (number) do nothing returning id, form_id, person_id
         ), respondent as (
           insert into respondents (form_id, user_id)
@@ -241,6 +244,7 @@ export async function finishAttempt(
           sendsEmail,
           isTimeOver,
           idsIn(found.form, checked.answers),
+          answeredIn(found.form, language ?? found.savedLanguage),
         ],
       )
       isKept = rowCount === 1

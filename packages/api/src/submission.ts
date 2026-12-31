@@ -12,6 +12,13 @@ export const Submission = Type.Object({
     description: 'It is chosen before sending. If it is repeated, there is only one submission',
   }),
   answers: Type.Record(Type.String(), Type.Unknown(), { description: 'By the identifier of each question' }),
+  language: Type.Optional(
+    Type.String({
+      maxLength: 20,
+      description:
+        'The one in which it has been read, if the form has several. It is not kept if it is none of them',
+    }),
+  ),
   isAnonymous: Type.Optional(
     Type.Boolean({
       description:

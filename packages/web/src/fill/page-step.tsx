@@ -9,7 +9,7 @@ import {
 } from '@kforms/core'
 import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { messages } from '../messages.ts'
+import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { useChoice } from '../reading/choice.ts'
 import { ListenButton } from '../reading/listen-button.tsx'
@@ -24,8 +24,6 @@ import { SendButton, SendProblemText, type Sending, Waiting } from './send-butto
 import type { Way } from './steps.ts'
 import { withOwnLine } from './width.ts'
 import { toValues, type Written } from './written.ts'
-
-const text = messages.fill
 
 interface Props {
   /** Also with what is not seen. */
@@ -42,6 +40,8 @@ interface Props {
 }
 
 export function PageStep({ whole, way, page, step, written, seen, onWrite, sending, onSend }: Props) {
+  const { fill: text, language } = useWords()
+  const langOf = useLang()
   const { form, hasReview, last } = way
   const navigate = useNavigate()
   // Who comes from the review to change something goes back to it.
@@ -118,7 +118,7 @@ export function PageStep({ whole, way, page, step, written, seen, onWrite, sendi
     <form noValidate onSubmit={next}>
       {/* It is there from the beginning, because a reader only says what changes inside. */}
       <p className="visually-hidden" role="status">
-        {announced && `${toAnnounce.label}: ${problemText(announced, toAnnounce)}`}
+        {announced && `${toAnnounce.label}: ${problemText(announced, toAnnounce, language)}`}
       </p>
       <p className="visually-hidden" role="status">
         {arrivals.said}
@@ -139,7 +139,7 @@ export function PageStep({ whole, way, page, step, written, seen, onWrite, sendi
                     focusField(question)
                   }}
                 >
-                  {question.label}
+                  <span lang={langOf(question.label)}>{question.label}</span>
                 </a>
               </li>
             ))}
@@ -224,8 +224,9 @@ const isWrong = ({ code }: AnswerProblem) => code !== 'missing' && code !== 'mis
 
 /** Its title, and at its side the button to listen to it, if there is one. */
 function BlockHead({ block: { id, title }, children }: { block: Block; children: ReactNode }) {
+  const langOf = useLang()
   const heading = title && (
-    <h3 className="block__title" id={`block-${id}`}>
+    <h3 className="block__title" id={`block-${id}`} lang={langOf(title)}>
       {title}
     </h3>
   )

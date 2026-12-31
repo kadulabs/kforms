@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page } from '@playwright/test'
-import { newForm, newQuestion } from '../packages/core/src/index.ts'
+import { type Form, newForm, newQuestion } from '../packages/core/src/index.ts'
 import { aTitle, createForm, origin } from './new-form.ts'
 import { openAs, writeAccount } from './sign-in.ts'
 
@@ -7,9 +7,9 @@ export const heading = (page: Page) => page.getByRole('main').getByRole('heading
 export const send = (page: Page) => page.getByRole('button', { name: 'Enviar' }).click()
 
 /** A form of Inés with only one question, that receives submissions, with its settings open. */
-export async function openSettings(page: Page) {
-  const form = newForm(aTitle())
-  form.pages[0]!.blocks[0]!.questions = [{ ...newQuestion('text'), label: 'Aula' }]
+export async function openSettings(page: Page, { translations }: Pick<Form, 'translations'> = {}) {
+  const form = { ...newForm(aTitle()), ...(translations && { translations }) }
+  form.pages[0]!.blocks[0]!.questions = [{ ...newQuestion('text'), id: 'room', label: 'Aula' }]
   await openAs(page, 'ines', '/manage')
   const slug = await createForm(page, form)
   const address = `/api/manage/forms/${slug}/versions`

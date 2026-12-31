@@ -1,4 +1,7 @@
-// The dates that somebody reads, in its own time.
+import { es } from './words/es.ts'
+import type { Words } from './words/words.ts'
+
+// The dates that somebody reads, in its own time. The ones that who answers can read are in its language.
 
 const day = 24 * 60 * 60 * 1000
 
@@ -27,13 +30,17 @@ export const tableDate = (date: Date) =>
     minute: '2-digit',
   })
 
+type Reader = Pick<Words, 'when'>
+
 /** `31 de diciembre de 2026 a las 10:48`. */
-export const longDate = (date: Date) =>
-  date.toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })
+export const longDate = (date: Date, { when }: Reader = es) =>
+  when.moment(when.day(date, true), timeOf(date, when))
 
 /** To say it inside a sentence. Today, the hour is enough: `a las 10:48`, `el 31 de diciembre a las 10:48`. */
-export const atTime = (date: Date, now = new Date()) =>
-  date.toDateString() === now.toDateString() ? timeOf(date) : `el ${dayOf(date, now)} ${timeOf(date)}`
+export const atTime = (date: Date, { when }: Reader = es, now = new Date()) =>
+  date.toDateString() === now.toDateString()
+    ? timeOf(date, when)
+    : when.onDay(dayOf(date, when, now), timeOf(date, when))
 
 /** Short, when it is still to come, to say it after «hasta»: `hoy, 14:00`, `mañana, 14:00`, `el 29 ene, 14:00`. */
 export function shortDeadline(date: Date, now = new Date()): string {
@@ -53,18 +60,14 @@ export function shortDeadline(date: Date, now = new Date()): string {
 }
 
 /** For who has to be on time, always with its day: `viernes 29 de enero a las 14:00`. */
-export const deadline = (date: Date, now = new Date()) =>
-  `${date.toLocaleDateString('es-ES', { weekday: 'long' })} ${dayOf(date, now)} ${timeOf(date)}`
+export const deadline = (date: Date, { when }: Reader = es, now = new Date()) =>
+  when.deadline(date, dayOf(date, when, now), timeOf(date, when))
 
-const timeOf = (date: Date) =>
-  `${date.getHours() === 1 ? 'a la' : 'a las'} ${date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' })}`
+const timeOf = (date: Date, when: Words['when']) =>
+  when.at(date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' }), date.getHours() === 1)
 
-const dayOf = (date: Date, now: Date) =>
-  date.toLocaleDateString('es-ES', {
-    day: 'numeric',
-    month: 'long',
-    ...(date.getFullYear() !== now.getFullYear() && { year: 'numeric' }),
-  })
+const dayOf = (date: Date, when: Words['when'], now: Date) =>
+  when.day(date, date.getFullYear() !== now.getFullYear())
 
 export const isPast = (date: string) => new Date(date) <= new Date()
 

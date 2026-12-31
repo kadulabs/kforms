@@ -24,9 +24,9 @@ export function checkAnswer(question: Question, value: unknown): { answer?: Answ
   return reading ?? (question.required ? { problem: { code: 'missing' } } : {})
 }
 
-/** An answer that is already checked, as a person reads it. */
-export const answerLines = (question: Question, answer: Answer): string[] =>
-  typeOf(question).lines(answer, question)
+/** An answer that is already checked, as a person reads it. Without the language, in Spanish. */
+export const answerLines = (question: Question, answer: Answer, language?: string): string[] =>
+  typeOf(question).lines(answer, question, language)
 
 /** What an answer is for a program: a number, a day such as `2027-03-15`, or a text. The one of a file is its name. */
 export type AnswerKind = 'number' | 'day' | 'text' | 'file'

@@ -1,11 +1,9 @@
 import { type CSSProperties, type PointerEvent, useRef, useState } from 'react'
-import { messages } from '../messages.ts'
+import { useWords } from '../words/reading-in.tsx'
 import { RichText } from './rich-text.tsx'
 import { IconButton } from '../pages/icon-button.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { type Ranking as RankingQuestion, orderIn } from './written.ts'
-
-const text = messages.fill.ranking
 
 interface Props {
   question: RankingQuestion
@@ -29,6 +27,8 @@ interface Dragged {
 
 /** Some options to put in order: with the buttons of each one, or dragging it from its handle. */
 export function Ranking({ question, id, value, onChange }: Props) {
+  const words = useWords()
+  const text = words.fill.ranking
   const list = useRef<HTMLOListElement>(null)
   const [dragged, setDragged] = useState<Dragged>()
   const [said, setSaid] = useState('')
@@ -132,14 +132,14 @@ export function Ranking({ question, id, value, onChange }: Props) {
                 <IconButton
                   icon="up"
                   label={text.up}
-                  longLabel={`${text.up} «${label}»`}
+                  longLabel={`${text.up} ${words.quoted(label)}`}
                   isDisabled={index === 0}
                   onPress={() => leave(option, index - 1)}
                 />
                 <IconButton
                   icon="down"
                   label={text.down}
-                  longLabel={`${text.down} «${label}»`}
+                  longLabel={`${text.down} ${words.quoted(label)}`}
                   isDisabled={index === order.length - 1}
                   onPress={() => leave(option, index + 1)}
                 />

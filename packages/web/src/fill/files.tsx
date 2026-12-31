@@ -17,7 +17,8 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react'
-import { messages } from '../messages.ts'
+import { useWords } from '../words/reading-in.tsx'
+import type { Words } from '../words/words.ts'
 import { Icon, useInstallation } from '../pages/parts.tsx'
 import type { Filling } from './filling.ts'
 import {
@@ -33,8 +34,6 @@ import {
   type Uploads,
 } from './uploads.ts'
 import type { Written } from './written.ts'
-
-const text = messages.fill.files
 
 interface Sender extends Uploads {
   /** What has already arrived, and nobody wants to send. */
@@ -84,6 +83,8 @@ interface Props {
 
 /** To choose files, and how each one goes. */
 export function Files({ question, id, value, isWrong, describedBy, onChange }: Props) {
+  const words = useWords()
+  const text = words.fill.files
   const { files: accepted } = useInstallation()
   const sender = use(FileSender)
   const { uploads, last } = useSyncExternalStore(sender.watch, sender.read)
@@ -144,10 +145,10 @@ export function Files({ question, id, value, isWrong, describedBy, onChange }: P
   return (
     <div className="files">
       <p className="visually-hidden" role="status">
-        {last?.question === question.id && saidOf(last, question)}
+        {last?.question === question.id && saidOf(last, question, words)}
       </p>
       <p className="files__limits" id={limits}>
-        {acceptedText(question, accepted.limit)}
+        {acceptedText(question, accepted.limit, words.language)}
       </p>
       {room > 0 ? (
         // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Without dropping them, they are chosen.
@@ -219,6 +220,8 @@ interface LineProps {
 }
 
 function FileLine({ file, question, checking, onAgain, onRemove }: LineProps) {
+  const words = useWords()
+  const { files: text, error } = words.fill
   const { name, size, state, progress, problem } = file
   const percent = Math.floor(progress * 100)
   return (
@@ -228,12 +231,12 @@ function FileLine({ file, question, checking, onAgain, onRemove }: LineProps) {
       <span className="file__state">
         {problem ? (
           <>
-            <span className="visually-hidden">{messages.fill.error}</span> {textOf(problem, question, file)}
+            <span className="visually-hidden">{error}</span> {textOf(problem, question, file, words)}
           </>
         ) : state === 'kept' ? (
           <>
             <Icon name="check" />
-            <span className="visually-hidden">{text.sent},</span> {formatSize(size)}
+            <span className="visually-hidden">{text.sent},</span> {formatSize(size, words.language)}
           </>
         ) : state === 'sending' ? (
           text.sending(percent)
@@ -249,7 +252,7 @@ function FileLine({ file, question, checking, onAgain, onRemove }: LineProps) {
         <progress
           className="file__bar"
           max={100}
-          aria-label={`${state === 'sending' ? text.sendingName : checking} «${name}»`}
+          aria-label={`${state === 'sending' ? text.sendingName : checking} ${words.quoted(name)}`}
           // Without it, it is not known how much is left.
           {...(state === 'sending' && { value: percent })}
         />
@@ -258,27 +261,36 @@ function FileLine({ file, question, checking, onAgain, onRemove }: LineProps) {
   )
 }
 
-const Action = ({ label, name, onClick }: { label: string; name: string; onClick: () => void }) => (
-  <button type="button" className="link-button" onClick={onClick}>
-    {label}
-    <span className="visually-hidden"> «{name}»</span>
-  </button>
-)
+function Action({ label, name, onClick }: { label: string; name: string; onClick: () => void }) {
+  const { quoted } = useWords()
+  return (
+    <button type="button" className="link-button" onClick={onClick}>
+      {label}
+      <span className="visually-hidden"> {quoted(name)}</span>
+    </button>
+  )
+}
 
 export const iconOf = (name: string) => (kindOfFile(name) === 'image' ? 'picture' : 'sheet')
 
-function textOf(problem: FileProblem, question: FileQuestion, { size }: Pick<Attached, 'size'>): string {
+function textOf(
+  problem: FileProblem,
+  question: FileQuestion,
+  { size }: Pick<Attached, 'size'>,
+  { language, fill: { files: text } }: Words,
+): string {
   const { code } = problem
   if (code === 'no-room') return text.noRoom(problem.limit)
   if (code === 'too-heavy' && 'limit' in problem && problem.limit !== undefined)
-    return text.tooHeavy(formatSize(size), Number(problem.limit))
+    return text.tooHeavy(formatSize(size, language), Number(problem.limit))
   if (code in text.problems) return text.problems[code as keyof typeof text.problems]
-  return problemText(problem as Parameters<typeof problemText>[0], question)
+  return problemText(problem as Parameters<typeof problemText>[0], question, language)
 }
 
 /** What has just happened to one. */
-function saidOf({ state, file, problem }: Upload, question: FileQuestion): string {
-  if (state === 'failed' && problem) return `${file.name}: ${textOf(problem, question, file)}`
+function saidOf({ state, file, problem }: Upload, question: FileQuestion, words: Words): string {
+  const { files: text } = words.fill
+  if (state === 'failed' && problem) return `${file.name}: ${textOf(problem, question, file, words)}`
   return `${state === 'arrived' ? text.sent : text.sendingName}: ${file.name}`
 }
 

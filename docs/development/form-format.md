@@ -70,6 +70,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `hideSteps` | Formulario | Con `true`, quien responde no ve qué páginas hay, sólo cuántas preguntas. Se puede omitir |
 | `shuffle` | Bloque | Con `true`, cada persona ve sus preguntas en un orden distinto. Se puede omitir |
 | `look` | Formulario | Sus colores, sus imágenes y cómo es su portada. Está explicado en [El aspecto](#el-aspecto). Se puede omitir |
+| `translations` | Formulario | Sus textos en otros idiomas. Está explicado en [Los idiomas](#los-idiomas). Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
 | `image` | Bloque, pregunta y opción | Una imagen. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
 | `video` | Bloque y pregunta | Un vídeo. Está explicado en [Los vídeos](#los-vídeos). Se puede omitir |
@@ -335,6 +336,50 @@ Las tres imágenes llevan `sha256`, `width` y `height`, como [las demás](#las-i
 
 Un color que no se leería sobre blanco vale: el texto y los bordes usan uno más oscuro. Quien responde puede cambiar los colores con las
 [ayudas de lectura](../guide/answering.md#leerlo-mejor), y lo que elige va antes que `look`.
+
+## Los idiomas
+
+Los textos van en el idioma que dice `language`. En `translations` pueden estar también en otros, cada uno con su código: `en`, `ca`, `pt-BR`, `ca-valencia`…
+
+```json
+{
+  "language": "es",
+  "title": "Jornadas de puertas abiertas",
+  "translations": {
+    "en": {
+      "offered": true,
+      "texts": {
+        "title": { "text": "Open days", "from": "Jornadas de puertas abiertas" },
+        "who.label": { "text": "Who is coming with you?" },
+        "who.options.nobody.label": { "text": "Nobody" }
+      }
+    }
+  }
+}
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `offered` | Con `true`, quien responde lo puede elegir. Sin ella se está traduciendo, y no lo ve nadie |
+| `texts` | Cada texto traducido, por el sitio en el que está |
+| `text` | Lo que dice en ese idioma |
+| `format` | Cómo se ve, como en [El formato de los textos](#el-formato-de-los-textos). El del original no vale, porque sus palabras son otras. Se puede omitir |
+| `from` | Lo que decía el original cuando se tradujo. Si ahora dice otra cosa, hay que volver a mirarlo. Quien responde no lo recibe. Se puede omitir |
+
+El sitio de un texto es el identificador de lo que lo tiene y el nombre de la propiedad:
+
+| Sitio | Qué texto es |
+|---|---|
+| `title`, `summary`, `description`, `audience`, `responsible`, `contact` | Los del formulario. Un `contact` que es un correo no se traduce |
+| `look.banner.alt`, `look.logo.alt` | Lo que se ve en la imagen de cabecera y en el logotipo |
+| `visit.title`, `visit.description` | Los de la página o el bloque `visit` |
+| `who.label`, `who.help`, `who.message` | Los de la pregunta `who` |
+| `who.lowLabel`, `who.highLabel` | Los extremos de una valoración o una recomendación |
+| `who.options.nobody.label`, `who.options.nobody.description` | Los de una opción |
+| `who.rows.food.label` | El de una fila |
+| `who.image.alt`, `who.video.title`, `who.video.transcript` | Los de la imagen y el vídeo de una pregunta o de un bloque |
+
+Un texto que no está traducido se ve en el idioma del original. Uno de un sitio que ya no existe no se ve, y no es un error.
 
 ## Lo que ve cada persona
 

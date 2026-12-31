@@ -7,6 +7,7 @@ export const byChange = 'changedAt'
 export const byNumber = 'submissionNumber'
 export const byPersonName = 'personName'
 export const byPersonEmail = 'personEmail'
+export const byLanguage = 'answerLanguage'
 
 /** What is seen of the submissions of a form: all of these together, and by default all of them, the last ones first. */
 export const SubmissionQuery = Type.Object({
@@ -15,7 +16,7 @@ export const SubmissionQuery = Type.Object({
     Type.String({
       maxLength: 129,
       description:
-        '`submittedAt`, `changedAt`, `submissionNumber`, `personName`, `personEmail` or the identifier of a column',
+        '`submittedAt`, `changedAt`, `submissionNumber`, `personName`, `personEmail`, `answerLanguage` or the identifier of a column',
     }),
   ),
   order: Type.Optional(Type.Union([Type.Literal('asc'), Type.Literal('desc')])),
@@ -45,11 +46,15 @@ const isTimeOver = Type.Optional(Type.Boolean())
 /** Who has sent it. Nothing if the form did not ask for the account, or if it was anonymous. */
 const person = Type.Optional(Type.Object({ name: Type.String(), email: Type.String() }))
 
+/** The one in which it was answered. Nothing if the form only had one. */
+const language = Type.Optional(Type.String())
+
 export const SubmissionRow = Type.Object({
   number: Type.String(),
   submittedAt: Type.String({ format: 'date-time' }),
   changedAt,
   person,
+  language,
   texts: Type.Array(Type.String(), { description: 'What is read in each column. Blank without an answer' }),
 })
 export type SubmissionRow = Static<typeof SubmissionRow>
@@ -60,6 +65,7 @@ export const SubmissionTable = Type.Object({
   }),
   hasChanges: Type.Boolean({ description: 'Some of them have been changed' }),
   hasPeople: Type.Boolean({ description: 'It is known who has sent some of them' }),
+  hasLanguages: Type.Boolean({ description: 'Some of them could be answered in several languages' }),
   submissions: Type.Array(SubmissionRow),
   total: Type.Integer({ description: 'All that the form has received' }),
   found: Type.Integer({ description: 'The ones that have what is searched' }),
@@ -80,6 +86,7 @@ export const ManagedSubmission = Type.Object({
   changedAt,
   isTimeOver,
   person,
+  language,
   form: Form,
   answers: Type.Record(Type.String(), Type.Unknown()),
   place: Type.Optional(

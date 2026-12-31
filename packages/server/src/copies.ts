@@ -21,7 +21,7 @@ async function take(database: Database): Promise<Taken | undefined> {
       from next where copies.submission_id = next.submission_id returning copies.submission_id as id
     )
     select taken.id, email as to, name, submissions.number, submitted_at as "submittedAt", changed_at as "changedAt", final_message as message,
-      definition as form, answers
+      definition as form, answers, submissions.language
     from taken
       join submissions on submissions.id = taken.id
       join users on users.id = person_id

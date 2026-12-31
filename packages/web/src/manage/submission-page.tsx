@@ -1,5 +1,5 @@
 import type { ManagedSubmission } from '@kforms/api'
-import type { Answers } from '@kforms/core'
+import { type Answers, languageName } from '@kforms/core'
 import { useEffect } from 'react'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { filesReceived } from '../api.ts'
@@ -18,7 +18,7 @@ const text = messages.submission
 export function SubmissionPage() {
   const institution = useInstitution()
   const { slug, title } = useManagedForm()
-  const { number, submittedAt, changedAt, isTimeOver, person, form, answers, place } =
+  const { number, submittedAt, changedAt, isTimeOver, person, language, form, answers, place } =
     useLoaderData<ManagedSubmission>()
   const view = readView(useSearchParams()[0])
   useEffect(() => rememberSeen(number), [number])
@@ -60,6 +60,7 @@ export function SubmissionPage() {
           {person.email && ` · ${person.email}`}
         </p>
       )}
+      {language && <p className="submission-who">{text.answeredIn(languageName(language))}</p>}
       {isTimeOver && <p className="submission-who">{text.isTimeOver}</p>}
       <AnswerPages form={form} answers={answers as Answers} filesAt={filesReceived(slug, number)} />
     </main>

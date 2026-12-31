@@ -22,5 +22,5 @@ export const number = defineType({
     // JSON has no minus zero.
     return { answer: value === 0 ? 0 : value }
   },
-  lines: (answer) => [formatNumber(answer)],
+  lines: (answer, _question, language) => [formatNumber(answer, language)],
 })

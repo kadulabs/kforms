@@ -16,8 +16,8 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 ![El editor de formularios, con una pregunta elegida y sus propiedades a la derecha](docs/images/editor.png)
 
 > [!NOTE]
-> El proyecto está empezando. Funciona, pero todavía no hay una versión publicada: de momento se instala desde el código. La interfaz está
-> sólo en castellano.
+> El proyecto está empezando. Funciona, pero todavía no hay una versión publicada: de momento se instala desde el código. Un formulario
+> se puede responder en castellano, catalán, euskera, gallego e inglés; crearlo y gestionarlo, sólo en castellano.
 
 ## Probarlo
 

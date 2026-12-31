@@ -94,3 +94,13 @@ Con el fondo crema o el oscuro, el fondo del tema y la imagen de fondo no se deb
 - **WHEN** quien responde elige el fondo oscuro
 - **THEN** lo ve oscuro, sin la imagen
 - **AND** los botones y lo que está marcado conservan el color del tema, con contraste suficiente
+
+### Requirement: Escuchar en el idioma en que se lee
+
+Sólo se debe (MUST) ofrecer escuchar si el aparato tiene una voz en el idioma en que se está leyendo el formulario.
+
+#### Scenario: Cambia al inglés
+
+- **GIVEN** alguien que lee en inglés en un aparato que sólo tiene voces en castellano
+- **WHEN** abre las ayudas de lectura
+- **THEN** no se le ofrece escuchar

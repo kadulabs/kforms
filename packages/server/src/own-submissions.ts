@@ -1,4 +1,4 @@
-import type { Answers, Form } from '@kforms/core'
+import { type Answers, asOffered, type Form } from '@kforms/core'
 import { type Changes, changes } from './changes.ts'
 import type { Database } from './database.ts'
 
@@ -17,6 +17,8 @@ interface OwnWithAnswers extends Own {
   changedAt: Date | null
   form: Form
   answers: Answers
+  /** The one in which it was answered, if it had several. */
+  language: string | null
 }
 
 const own = `submissions.number, submitted_at as "submittedAt", ${changes} as changes, closes_at as "closesAt"`
@@ -40,10 +42,10 @@ export async function findOwn(
   number: string,
 ): Promise<OwnWithAnswers | undefined> {
   const { rows } = await database.query<OwnWithAnswers>(
-    `select ${own}, changed_at as "changedAt", definition as form, answers ${ofPerson} and submissions.number = $2`,
+    `select ${own}, changed_at as "changedAt", definition as form, answers, submissions.language ${ofPerson} and submissions.number = $2`,
     [personId, number],
   )
-  return rows[0]
+  return rows[0] && { ...rows[0], form: asOffered(rows[0].form) }
 }
 
 /** The last one that somebody has sent to a form. Nothing if it was anonymous. */

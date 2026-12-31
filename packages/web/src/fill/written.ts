@@ -56,6 +56,24 @@ export const fromValues = (values: Record<string, unknown>): Written =>
     ]),
   )
 
+// In some languages the comma and the dot are the other way round. What is written is always kept in the same way, because its
+// person can change the language in the middle: there the comma is of the decimals, and their thousands have a space that is not
+// in any keyboard.
+const comma = ','
+const thin = '\u2009'
+
+/** What there is in a field of number, from what has been typed in it. */
+export const asWritten = (typed: string, sign: string): string =>
+  sign === comma ? typed : typed.replaceAll(/[.,]/g, (each) => (each === comma ? thin : comma))
+
+/** What is seen in it. */
+export function asTyped(written: string, decimals: number | undefined, sign: string): string {
+  if (sign === comma) return written
+  // It was typed in another language, and there the dot can be of the thousands.
+  const value = written.includes('.') ? toNumber(written, decimals) : written
+  return `${value}`.replaceAll(/[,\u2009]/g, (each) => (each === comma ? '.' : comma))
+}
+
 /** `1.500`, `1 500` or `1.234.567,8`. */
 const withThousands = /^(-?[1-9]\d{0,2}(?:([.\s])\d{3}(?:\2\d{3})*))(?:,(\d+))?$/
 

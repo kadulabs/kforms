@@ -17,7 +17,7 @@ export const date = defineType({
     if (max !== undefined && value > max) return { problem: { code: 'too-late', limit: max } }
     return { answer: value }
   },
-  lines: (answer) => [formatDay(answer)],
+  lines: (answer, _question, language) => [formatDay(answer, language)],
 })
 
 function isDay(value: string): boolean {

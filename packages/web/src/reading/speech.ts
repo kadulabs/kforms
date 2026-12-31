@@ -11,11 +11,9 @@ import {
 import { useSyncExternalStore } from 'react'
 import { altOf } from '../fill/alt.ts'
 import { endsText } from '../fill/ends.ts'
-import { messages } from '../messages.ts'
+import type { Words } from '../words/words.ts'
 
 // To hear what a page says, with the voices of the device.
-
-const text = messages.reading.spoken
 
 /** What is said without stopping. */
 export interface Piece {
@@ -25,21 +23,31 @@ export interface Piece {
   text: string
 }
 
-/** A block of a form, from the beginning to the end. Before the first one, what is above it in the page. */
+/**
+ * A block of a form, from the beginning to the end. Before the first one, what is above it in the page. Without words, only what
+ * the form says: the voice of a language does not know how to say the ones of another.
+ */
 export const spoken = (
   { id: block, title, description, image, video, questions }: Block,
+  words: Words | undefined,
   before: (string | undefined)[] = [],
 ): Piece[] =>
   [
     { block, text: sentences(...before) },
-    { block, text: sentences(title, withoutLines(description), spokenImage(image), spokenVideo(video)) },
-    ...questions.map((question) => ({ block, question: question.id, text: spokenQuestion(question) })),
+    {
+      block,
+      text: sentences(title, withoutLines(description), spokenImage(image, words), spokenVideo(video, words)),
+    },
+    ...questions.map((question) => ({ block, question: question.id, text: spokenQuestion(question, words) })),
   ].filter((piece) => piece.text !== '')
 
-function spokenQuestion(question: Question): string {
+function spokenQuestion(question: Question, words: Words | undefined): string {
+  const text = words?.reading.spoken
   const options =
     question.type === 'yes-no'
-      ? [messages.fill.yes, messages.fill.no]
+      ? words
+        ? [words.fill.yes, words.fill.no]
+        : []
       : 'options' in question
         ? question.options.map(({ label, description, image }: Option) =>
             sentences(label, description, isClosed(question) ? undefined : image?.alt),
@@ -47,35 +55,36 @@ function spokenQuestion(question: Question): string {
         : []
   const before =
     question.type === 'choices'
-      ? text.several
+      ? text?.several
       : question.type === 'matrix'
-        ? text.inEachRow
+        ? text?.inEachRow
         : question.type === 'ranking'
-          ? text.toOrder
-          : text.one
+          ? text?.toOrder
+          : text?.one
   const rows = question.type === 'matrix' ? question.rows.map(({ label }) => label) : []
   const scale = scaleOf(question)
   return sentences(
     question.label,
-    question.required ? text.required : undefined,
+    question.required ? text?.required : undefined,
     withoutLines(question.help),
-    spokenImage(question.image),
-    spokenVideo(question.video),
+    spokenImage(question.image, words),
+    spokenVideo(question.video, words),
     // Its real limit is in the page.
-    question.type === 'file' ? acceptedText(question) : undefined,
-    ...(rows.length > 0 ? [`${text.rows}:`, ...rows] : []),
-    ...(options.length > 0 ? [`${before}:`, ...options] : []),
-    ...(scale ? [text.levels(scale.first, scale.last), endsText(scale)] : []),
+    question.type === 'file' && words ? acceptedText(question, undefined, words.language) : undefined,
+    ...(rows.length > 0 ? [text && `${text.rows}:`, ...rows] : []),
+    ...(options.length > 0 ? [before && `${before}:`, ...options] : []),
+    ...(scale && words ? [words.reading.spoken.levels(scale.first, scale.last), endsText(scale, words)] : []),
   )
 }
 
-const spokenImage = (image: Image | undefined) => {
+const spokenImage = (image: Image | undefined, words: Words | undefined) => {
   const alt = image && altOf(image)
-  return alt ? `${text.image}: ${alt}` : undefined
+  return alt && words ? `${words.reading.spoken.image}: ${alt}` : alt
 }
 const withoutLines = (written: string | undefined) => written && withoutDashes(written)
 
-const spokenVideo = (video: Video | undefined) => video && `${text.video}: ${video.title}`
+const spokenVideo = (video: Video | undefined, words: Words | undefined) =>
+  video && (words ? `${words.reading.spoken.video}: ${video.title}` : video.title)
 
 /** Its images are not seen. */
 const isClosed = (question: Question) => question.type === 'choice' && question.dropdown === true

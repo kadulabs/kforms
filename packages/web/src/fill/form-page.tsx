@@ -18,7 +18,10 @@ import {
   useRevalidator,
   useSearchParams,
 } from 'react-router'
-import { messages } from '../messages.ts'
+import { InLanguage, useLang, useTranslated, useWords } from '../words/reading-in.tsx'
+import { es } from '../words/es.ts'
+import { languageToSend } from '../words/choice.ts'
+import type { Words } from '../words/words.ts'
 import { Icon } from '../pages/parts.tsx'
 import { type Refusal, saveAttempt, startAttempt } from '../api.ts'
 import { atTime } from '../when.ts'
@@ -42,14 +45,12 @@ import { TimeOver } from './time-over.tsx'
 import { isPending, keptIn, withFile, withoutFiles, withUploads } from './uploads.ts'
 import { toValues, type Written } from './written.ts'
 
-const text = messages.fill
-
 /** With only one page, its title is usually blank. */
-export const titleOf = (page: Page) => page.title.trim() || text.questions
+export const titleOf = (page: Page, { fill }: Pick<Words, 'fill'> = es) => page.title.trim() || fill.questions
 
-const totalOf = (form: Form) => {
+const totalOf = (form: Form, { fill }: Words) => {
   const total = questionsOf(form.pages).length
-  return isBranched(form) ? text.atMost(total) : text.total(total)
+  return isBranched(form) ? fill.atMost(total) : fill.total(total)
 }
 
 /** What there is in the address of a form, for who opens it. */
@@ -63,7 +64,18 @@ export interface Opened {
 
 /** A form, from the first page to the review. */
 export function FormPage() {
-  const { form: found, place, attempt } = useLoaderData<Opened>()
+  const opened = useLoaderData<Opened>()
+  return (
+    <InLanguage form={formOf(opened)}>
+      <Answering {...opened} />
+    </InLanguage>
+  )
+}
+
+/** The one that is seen, with all its languages. */
+export const formOf = ({ form, attempt }: Opened) => attempt?.form ?? ('version' in form ? form.form : form)
+
+function Answering({ form: found, place, attempt }: Opened) {
   /** Who has just pressed the button of the page before goes on from its first line. */
   const [hasBegun, setHasBegun] = useState(false)
   if (attempt && 'receipt' in attempt) return <SentMeanwhile sent={attempt} place={place} />
@@ -88,7 +100,10 @@ export function FormPage() {
 function BeforeAttempt({ form, place, onBegin }: { form: TimedForm; place: string; onBegin: () => void }) {
   const { revalidate } = useRevalidator()
   const start = async (): Promise<StartProblem | undefined> => {
-    const result = await startAttempt(form.slug, form.respondent?.isAnonymous).catch(() => undefined)
+    const result = await startAttempt(form.slug, {
+      isAnonymous: form.respondent?.isAnonymous,
+      language: languageToSend(form),
+    }).catch(() => undefined)
     if (!result) return 'failed'
     if ('status' in result) {
       if (result.status === 429) return 'too-many'
@@ -101,7 +116,10 @@ function BeforeAttempt({ form, place, onBegin }: { form: TimedForm; place: strin
     // It was being answered before there was a time limit.
     const { written, isUntouched } = readDraft(place)
     if (!isUntouched) {
-      await saveAttempt(result.id, toValues(result.form, written)).catch(() => undefined)
+      await saveAttempt(result.id, {
+        answers: toValues(result.form, written),
+        language: languageToSend(result.form),
+      }).catch(() => undefined)
       clearDraft(place)
     }
     onBegin()
@@ -153,14 +171,26 @@ function SentMeanwhile({
 /** The same, to change what was sent. */
 export function ChangePage() {
   const found = useLoaderData<ChangeableForm>()
-  const { number, form, version, closesAt } = found
-  return <Fill key={number} form={form} version={version} closesAt={closesAt} filling={toChange(found)} />
+  const { number, form, version, closesAt, language } = found
+  return (
+    <InLanguage form={form} before={language}>
+      <Fill key={number} form={form} version={version} closesAt={closesAt} filling={toChange(found)} />
+    </InLanguage>
+  )
 }
 
 /** The same, with what its owner is writing. It goes inside another page. */
 export function TrialPage() {
   const loaded = useLoaderData<Trial>()
   const trial = useWhatIsWritten(loaded)
+  return (
+    <InLanguage form={trial.form} isTrial>
+      <Trying {...trial} />
+    </InLanguage>
+  )
+}
+
+function Trying(trial: Trial) {
   const { form, respondent, closesAt, timed } = trial
   const slug = useParams().slug!
   const [filling, setFilling] = useState(() => (timed ? undefined : asTrial(slug, trial)))
@@ -198,8 +228,12 @@ interface FillProps {
   takesFocus?: boolean
 }
 
-function Fill({ form: definition, version, closesAt, respondent, filling, takesFocus = false }: FillProps) {
+function Fill({ form: untranslated, version, closesAt, respondent, filling, takesFocus = false }: FillProps) {
   const navigate = useNavigate()
+  const words = useWords()
+  const { fill: text, review } = words
+  const langOf = useLang()
+  const definition = useTranslated(untranslated)
   const [seed] = useState(filling.seed)
   const whole = useMemo(() => shuffled(definition, seed), [definition, seed])
   const [draft, setDraft] = useState(filling.read)
@@ -232,7 +266,7 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
   const step = stepOf(asked, way.furthest)
   const isReview = step > form.pages.length
   const page = form.pages[step - 1]
-  const title = page ? titleOf(page) : messages.review.title
+  const title = page ? titleOf(page, words) : review.title
   const hasTitle = page?.title.trim() !== ''
   // What is already being answered, or was already sent, is not begun again.
   const isAtCover = definition.look?.cover === 'page' && asked === null && !change && !clock
@@ -312,7 +346,7 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
           {way.hasReview && !form.hideSteps ? (
             <Steps way={way} step={step} route={routeOf(whole, toValues(whole, written), page?.id)} />
           ) : (
-            <p className="facts">{totalOf(whole)}</p>
+            <p className="facts">{totalOf(whole, words)}</p>
           )}
           {!isTimeOver && <SavedThere saving={time?.saving} />}
           {!clock && !isUntouched && !filling.isTrial && <Saved at={savedAt} />}
@@ -328,12 +362,17 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
           )}
           {change && (step === 1 || isReview) && <ChangeNote {...change} />}
           <div className="page__head">
-            <h2 ref={heading} tabIndex={-1} className={hasTitle ? undefined : 'visually-hidden'}>
+            <h2
+              ref={heading}
+              tabIndex={-1}
+              className={hasTitle ? undefined : 'visually-hidden'}
+              lang={langOf(page?.title)}
+            >
               {title}
             </h2>
             <p className="page__note">
               {isReview ? (
-                messages.review[change ? 'changeNote' : 'note']
+                review[change ? 'changeNote' : 'note']
               ) : (
                 <>
                   {text.requiredNoteStart} <span className="question__required">*</span> {text.requiredNote}
@@ -386,12 +425,15 @@ interface StepsProps {
 }
 
 function Steps({ way: { form, last, furthest }, step, route }: StepsProps) {
+  const words = useWords()
+  const { fill: text } = words
+  const langOf = useLang()
   const steps = [
     ...route.map((id) => {
       const index = form.pages.findIndex((page) => page.id === id)
-      return index < 0 ? undefined : { name: titleOf(form.pages[index]!), number: index + 1 }
+      return index < 0 ? undefined : { name: titleOf(form.pages[index]!, words), number: index + 1 }
     }),
-    { name: messages.review.title, number: last },
+    { name: words.review.title, number: last },
   ]
   return (
     <nav className="steps" aria-label={text.steps}>
@@ -417,7 +459,7 @@ function Steps({ way: { form, last, furthest }, step, route }: StepsProps) {
             <>
               <span className="step__mark">{isDone && <Icon name="check" />}</span>
               <span className="step__name">
-                {name}
+                <span lang={number === last ? undefined : langOf(name)}>{name}</span>
                 {isDone && <span className="visually-hidden"> ({text.done})</span>}
               </span>
             </>
@@ -443,12 +485,17 @@ function Steps({ way: { form, last, furthest }, step, route }: StepsProps) {
 
 /** In a narrow window, only if it is saved or not is seen. */
 function Saved({ at }: { at: Date | undefined }) {
+  const words = useWords()
+  const { fill: text } = words
   return (
     <p className="saved">
       <Icon name={at ? 'saved' : 'alert'} />
       <span>
         {at ? text.saved : text.notSaved}
-        <span className="saved__detail"> {at ? text.savedDetail(atTime(at)) : text.notSavedDetail}</span>
+        <span className="saved__detail">
+          {' '}
+          {at ? text.savedDetail(atTime(at, words)) : text.notSavedDetail}
+        </span>
       </span>
     </p>
   )

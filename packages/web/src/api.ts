@@ -2,6 +2,7 @@ import type {
   Allowlist,
   AnsweredForm,
   ArrivedFile,
+  AttemptAnswers,
   ChangeableForm,
   ChangeReceipt,
   Draft,
@@ -16,6 +17,7 @@ import type {
   MemberList,
   MemberSettings,
   NewAllowed,
+  NewAttempt,
   Next,
   OwnSubmissionList,
   PublishedForm,
@@ -171,16 +173,17 @@ export async function signOut(to = '/'): Promise<string> {
 }
 
 /** The receipt, or what is wrong. It fails if there is no answer. */
-export const sendSubmission = (slug: string, submission: Submission) =>
+/** What is `undefined` is not written in the JSON. */
+type Sent<Body> = { [Name in keyof Body]: Body[Name] | undefined }
+
+export const sendSubmission = (slug: string, submission: Sent<Submission>) =>
   sendAnswers<Receipt>('POST', `/api/forms/${encodeURIComponent(slug)}/submissions`, submission)
-export const sendChange = (number: string, answers: SubmissionChange) =>
+export const sendChange = (number: string, answers: Sent<SubmissionChange>) =>
   sendAnswers<ChangeReceipt>('PUT', `/api/submissions/${encodeURIComponent(number)}`, answers)
 
 const attemptAddress = (id: string) => `/api/attempts/${encodeURIComponent(id)}`
-export const startAttempt = (slug: string, isAnonymous?: boolean) =>
-  sendAnswers<RunningAttempt>('POST', `/api/forms/${encodeURIComponent(slug)}/attempts`, {
-    ...(isAnonymous !== undefined && { isAnonymous }),
-  })
+export const startAttempt = (slug: string, attempt: Sent<NewAttempt>) =>
+  sendAnswers<RunningAttempt>('POST', `/api/forms/${encodeURIComponent(slug)}/attempts`, attempt)
 /** Nothing if it is not there, or it is of somebody else that has used this browser. */
 export async function getAttempt(
   id: string,
@@ -194,11 +197,11 @@ export async function getAttempt(
 /** What is sent when the page is being left arrives too, but nobody will read what is answered. */
 export const saveAttempt = (
   id: string,
-  answers: Record<string, unknown>,
+  answers: Sent<AttemptAnswers>,
   { isLeaving = false }: { isLeaving?: boolean } = {},
-) => sendAnswers<SavedAttempt>('PUT', attemptAddress(id), { answers }, { keepalive: isLeaving })
-export const finishAttempt = (id: string, answers: Record<string, unknown>) =>
-  sendAnswers<SentAttempt>('POST', `${attemptAddress(id)}/finish`, { answers })
+) => sendAnswers<SavedAttempt>('PUT', attemptAddress(id), answers, { keepalive: isLeaving })
+export const finishAttempt = (id: string, answers: Sent<AttemptAnswers>) =>
+  sendAnswers<SentAttempt>('POST', `${attemptAddress(id)}/finish`, answers)
 
 /** What somebody attaches: to the form, to the one that is being answered or to what was sent. */
 export const filesOfForm = (slug: string) => `/api/forms/${encodeURIComponent(slug)}/files`

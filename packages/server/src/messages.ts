@@ -1,5 +1,14 @@
 import { byChange } from '@kforms/api'
-import { type Answers, answerLines, type Form, type Page, questionsOf, seenWith } from '@kforms/core'
+import {
+  type Answers,
+  answerLines,
+  type Form,
+  type Page,
+  questionsOf,
+  seenWith,
+  translated,
+} from '@kforms/core'
+import { copyWordsOf } from './copy-words.ts'
 
 // What the server writes to people. What it writes in the terminal is next to what checks it.
 
@@ -62,42 +71,44 @@ export interface Copy {
   message: string | null
   form: Form
   answers: Answers
+  /** The one in which it was answered, if the form has several. */
+  language: string | null
 }
 
-/** What somebody has sent, for itself. */
+/** What somebody has sent, for itself, in the language in which it answered. */
 export function copyOf(
-  { name, number, submittedAt, changedAt, message, form, answers }: Copy,
+  { name, number, submittedAt, changedAt, message, form: original, answers, language }: Copy,
   institution: string,
   publicUrl: string,
   timeZone: string,
 ) {
+  const form = translated(original, language ?? original.language)
+  const words = copyWordsOf(form.language, original.language)
   const written = (date: Date) =>
-    date.toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short', timeZone })
+    date.toLocaleString(words.locale, { dateStyle: 'long', timeStyle: 'short', timeZone })
   const facts = [
-    `Número: ${number}`,
-    `Fecha y hora: ${written(submittedAt)}`,
-    ...(changedAt ? [`Cambiada: ${written(changedAt)}`] : []),
-    ...(form.contact?.trim() ? [`Contacto: ${form.contact.trim()}`] : []),
+    `${words.number}: ${number}`,
+    `${words.sentAt}: ${written(submittedAt)}`,
+    ...(changedAt ? [`${words.changedAt}: ${written(changedAt)}`] : []),
+    ...(form.contact?.trim() ? [`${words.contact}: ${form.contact.trim()}`] : []),
   ]
   const answersOf = (page: Page) =>
     questionsOf([page]).map((question) => {
       const answer = answers[question.id]
-      const lines = answer === undefined ? ['Sin responder'] : answerLines(question, answer)
+      const lines = answer === undefined ? [words.unanswered] : answerLines(question, answer, form.language)
       return [question.label, ...lines.flatMap((line) => line.split('\n')).map((line) => `  ${line}`)].join(
         '\n',
       )
     })
   return {
-    subject: `Tu respuesta a «${form.title}»`,
+    subject: words.subject(form.title),
     text: [
-      `Hola, ${name}:`,
-      changedAt
-        ? `Has cambiado tu respuesta a «${form.title}». Vale esta, y no la anterior.`
-        : `Hemos recibido tu respuesta a «${form.title}».`,
+      words.hello(name),
+      changedAt ? words.changed(form.title) : words.received(form.title),
       ...(message ? [message] : []),
       facts.join('\n'),
-      `Para volver a leerla, entra en:\n${publicUrl}/sent/${number}`,
-      'Esto es lo que has respondido:',
+      `${words.readAgain}\n${publicUrl}/sent/${number}`,
+      words.answers,
       ...seenWith(form, answers).pages.flatMap((page) => [
         ...(page.title.trim() ? [`— ${page.title.trim()} —`] : []),
         ...answersOf(page),

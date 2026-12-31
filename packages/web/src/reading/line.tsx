@@ -1,5 +1,5 @@
 import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react'
-import { messages } from '../messages.ts'
+import { useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { useAloud } from './speech.ts'
 
@@ -8,6 +8,7 @@ const steps: Record<string, number> = { ArrowUp: -0.2, ArrowDown: 0.2, PageUp: -
 
 /** Some lines in full sight, and the rest dimmed. It is over the page, but what is pressed is what is under it. */
 export function ReadingLine() {
+  const { reading: text } = useWords()
   const band = useRef<HTMLDivElement>(null)
   /** Where its first line is, from the top of the window. Nothing until it is moved. */
   const [at, setAt] = useState<number>()
@@ -84,7 +85,7 @@ export function ReadingLine() {
           type="button"
           className="reading-line__handle"
           role="slider"
-          aria-label={messages.reading.moveLine}
+          aria-label={text.moveLine}
           aria-orientation="vertical"
           aria-valuemin={0}
           aria-valuemax={100}

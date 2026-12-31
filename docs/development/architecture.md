@@ -93,8 +93,8 @@ en [su formato](form-format.md).
 - **Identificadores estables.** Cada página, bloque, pregunta y opción tiene uno que no cambia nunca. Las respuestas, las reglas y las
   traducciones se refieren a él. El nombre legible que aparece en las fórmulas se puede cambiar sin romper nada (RF-DIS-07).
 - **El mismo formato en todas partes.** El editor, la exportación, la importación y la base de datos usan el mismo documento (RF-DIS-06).
-- **Idioma.** Cada definición dice su idioma desde el principio. Las traducciones se guardarán aparte, por identificador, así que añadirlas
-  no cambiará los formularios que ya existan.
+- **Idiomas.** Cada definición dice en cuál están sus textos. Las traducciones van aparte, por el sitio de cada texto, y quien no sabe de idiomas no se las
+  encuentra.
 - **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
   ellas se hacen deshacer, rehacer y el guardado automático.
 
@@ -251,6 +251,15 @@ de esas dos webs, y el marco va con `sandbox`. Al reproductor se le dice en qué
 En el editor, el centro es la página de la vista previa dentro de un marco. El editor le manda con `postMessage` lo que se va escribiendo, sólo dentro de la misma web, y por eso
 se ve al momento, sin esperar a que se guarde.
 
+**Idiomas (RF-DIS-21).** Las traducciones van en la definición ([D37](decisions.md)):
+
+1. El servidor sólo envía los idiomas que se ofrecen. `translated`, en `core`, cambia los textos y devuelve un formulario como cualquier otro, así que el resto de la página no sabe de idiomas.
+2. El idioma lo elige el navegador: el que se eligió la última vez, que se guarda allí, o el primero de los suyos que tenga el formulario. Con `?lang=en` lo dice el enlace.
+3. El componente `InLanguage` pone el idioma y el sentido de la escritura en `<html>`. Lo que no está traducido lleva su propio `lang`, para que un lector de pantalla cambie de voz.
+4. Con la respuesta va el idioma en que se leía. Se guarda en su fila, y en él se escriben la copia por correo y la página de «Mis envíos».
+
+Los mismos identificadores sirven para todos los idiomas: por eso una opción elegida en inglés cae en la misma columna que una elegida en castellano.
+
 **Una respuesta por persona (RF-CUM-05).** Lo primero que hace el envío es apuntar a la persona en `respondents`, donde sólo cabe una vez en cada formulario.
 Si ya estaba, la respuesta no se guarda. Dos envíos a la vez esperan ahí, y sólo pasa uno.
 
@@ -325,8 +334,17 @@ El logotipo puede ser un SVG, que puede llevar programas dentro. Se sirve con un
 
 ## Los textos de la interfaz
 
-De momento, sólo en castellano. Van en ficheros de mensajes, uno por cada parte de `web`, `server` y `core`, nunca dentro de los
-componentes. Añadir un idioma será añadir ficheros, y no buscar por el código.
+Van en ficheros de mensajes, nunca dentro de los componentes. Los de quien edita y gestiona están sólo en castellano, en `messages.ts`. Los de quien responde están en cinco
+idiomas:
+
+| Dónde | Qué dice |
+|---|---|
+| `web/src/words` | Los botones y los mensajes de la página. El navegador sólo descarga los de su idioma |
+| `core/src/words` | Lo que está mal en una respuesta, y qué ficheros se admiten |
+| `server/src/copy-words.ts` | La copia por correo |
+
+En cada sitio, `es` dice qué textos hay, y a los demás idiomas TypeScript no les deja olvidarse de ninguno. Para añadir uno se escribe en los tres, y se pone en `wordLanguages`, en `core`. Los meses, los
+días y las listas los escribe el navegador, menos en euskera y en gallego: Chrome no los trae, y los nombres están en su fichero.
 
 ## La instalación
 

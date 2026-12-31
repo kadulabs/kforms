@@ -1,7 +1,7 @@
 import type { Installation } from '@kforms/api'
 import type { ReactNode } from 'react'
 import { useRouteLoaderData } from 'react-router'
-import { messages } from '../messages.ts'
+import { useWords } from '../words/reading-in.tsx'
 
 export const useInstallation = () => useRouteLoaderData('installation') as Installation
 
@@ -31,7 +31,7 @@ export function Identity() {
 export function Footer() {
   return (
     <footer className="site-footer">
-      <p>{messages.madeWith}</p>
+      <p>{useWords().madeWith}</p>
     </footer>
   )
 }

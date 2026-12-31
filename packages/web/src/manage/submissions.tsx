@@ -3,12 +3,14 @@
 import {
   byChange,
   byDate,
+  byLanguage,
   byNumber,
   byPersonEmail,
   byPersonName,
   type SubmissionRow,
   type SubmissionTable,
 } from '@kforms/api'
+import { languageName } from '@kforms/core'
 import { type MouseEvent, useEffect } from 'react'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
@@ -96,9 +98,8 @@ interface TableProps {
   view: View
 }
 
-/** Who has sent each one, if it is known of any of them. */
 /** The ones that are only there if they have something. */
-const extraColumns = ({ hasChanges, hasPeople }: SubmissionTable) => [
+const extraColumns = ({ hasChanges, hasPeople, hasLanguages }: SubmissionTable) => [
   ...(hasChanges ? [{ id: byChange, label: text.changedAt }] : []),
   ...(hasPeople
     ? [
@@ -106,10 +107,11 @@ const extraColumns = ({ hasChanges, hasPeople }: SubmissionTable) => [
         { id: byPersonEmail, label: text.personEmail },
       ]
     : []),
+  ...(hasLanguages ? [{ id: byLanguage, label: text.language }] : []),
 ]
 
 function Table({ table, view }: TableProps) {
-  const { columns, hasChanges, hasPeople, submissions } = table
+  const { columns, submissions } = table
   useEffect(() => {
     const seen = takeSeen()
     const link = seen && document.getElementById(seen)
@@ -135,14 +137,7 @@ function Table({ table, view }: TableProps) {
         </thead>
         <tbody role="rowgroup">
           {submissions.map((submission) => (
-            <Row
-              key={submission.number}
-              submission={submission}
-              hasChanges={hasChanges}
-              hasPeople={hasPeople}
-              columns={columns}
-              view={view}
-            />
+            <Row key={submission.number} submission={submission} table={table} view={view} />
           ))}
         </tbody>
       </table>
@@ -215,16 +210,13 @@ function SortSelect({ table, view }: TableProps) {
   )
 }
 
-interface RowProps {
+interface RowProps extends TableProps {
   submission: SubmissionRow
-  hasChanges: boolean
-  hasPeople: boolean
-  columns: SubmissionTable['columns']
-  view: View
 }
 
-function Row({ submission, hasChanges, hasPeople, columns, view }: RowProps) {
-  const { number, submittedAt, changedAt, person, texts } = submission
+function Row({ submission, table, view }: RowProps) {
+  const { number, submittedAt, changedAt, person, language, texts } = submission
+  const { columns, hasChanges, hasPeople, hasLanguages } = table
   const navigate = useNavigate()
   const { slug } = useManagedForm()
   const address = `/manage/${slug}/submissions/${number}${writeView({ ...view, page: 1 })}`
@@ -256,6 +248,7 @@ function Row({ submission, hasChanges, hasPeople, columns, view }: RowProps) {
           <Answer text={person?.email ?? ''} none={text.nobody} />
         </>
       )}
+      {hasLanguages && <Answer text={language ? languageName(language) : ''} none={text.nobody} />}
       {columns.map(({ id, kind }, index) => (
         <Answer key={id} text={texts[index]!} kind={kind} />
       ))}
