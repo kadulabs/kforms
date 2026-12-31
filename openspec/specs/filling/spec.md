@@ -26,7 +26,7 @@ que están escritas.
 ### Requirement: Rellenar por pasos
 
 Cada página de un formulario es un paso, y el último es revisar. Se debe (MUST) ver en qué paso se está y cuántos hay. Volver atrás no debe
-(MUST NOT) perder nada, tampoco con el botón del navegador.
+(MUST NOT) perder nada, tampoco con el botón del navegador. Un formulario de una sola página no tiene pasos: se envía desde ella.
 
 #### Scenario: Ir y volver
 
@@ -43,7 +43,7 @@ Cada página de un formulario es un paso, y el último es revisar. Se debe (MUST
 
 - **GIVEN** un formulario con una página
 - **WHEN** alguien lo abre
-- **THEN** los pasos son dos: rellenar y revisar
+- **THEN** ve cuántas preguntas tiene, y el botón de enviar
 
 ### Requirement: Cada error, junto a su pregunta
 
@@ -76,8 +76,8 @@ debe (MUST NOT) pasar al paso siguiente, y un resumen debe (MUST) llevar a cada 
 
 ### Requirement: Seguir más tarde
 
-Lo escrito se debe (MUST) guardar en el navegador en cuanto se escribe, también si está a medias, y se debe (MUST) poder borrar. No debe (MUST
-NOT) salir de él.
+Lo escrito se debe (MUST) guardar en el navegador en cuanto se escribe, también si está a medias, y se debe (MUST) poder borrar. Al enviarlo, se
+borra solo. Hasta entonces, no debe (MUST NOT) salir de él.
 
 #### Scenario: Cerrar y volver
 
@@ -89,6 +89,11 @@ NOT) salir de él.
 
 - **WHEN** alguien pide borrar lo que ha escrito, y lo confirma
 - **THEN** el formulario está en blanco, y en el navegador no queda nada
+
+#### Scenario: Después de enviar
+
+- **WHEN** alguien envía el formulario y lo vuelve a abrir
+- **THEN** está en blanco
 
 #### Scenario: El navegador no deja guardar
 

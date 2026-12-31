@@ -2,14 +2,15 @@
 
 > [!NOTE]
 > Todavía no hay una versión publicada: esta guía describe la que se está preparando. De momento, una instalación
-> de prueba tiene formularios de ejemplo que se pueden rellenar, pero todavía no enviar, y una de producción no tiene ninguno.
+> de prueba tiene formularios de ejemplo que se pueden rellenar y enviar, y una de producción no tiene ninguno. Todavía no hay copias de
+> seguridad: no la uses para nada que no puedas perder.
 
 Una instalación es para una sola universidad, y se queda en sus propios servidores.
 
 ## Qué hace falta
 
 - Una máquina con Linux, y [Docker](https://docs.docker.com/engine/install/) con Compose. No hay que instalar nada más.
-- Unos 60 MB de memoria y 400 MB de disco. Es lo medido hoy, y crecerá cuando lleguen la base de datos y el inicio de sesión.
+- Unos 110 MB de memoria y 900 MB de disco, más las respuestas. Es lo medido hoy, y crecerá cuando llegue el inicio de sesión.
 
 ## Probarlo
 
@@ -76,6 +77,8 @@ Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué
 | `PUBLIC_URL` | Dirección que se escribe en el navegador | En producción, hay que decirla |
 | `HTTPS` | `automatic`, con Let's Encrypt, o `external`, detrás de otro proxy | `automatic` en producción |
 | `LISTEN` | Con `HTTPS=external`, dirección y puerto donde escucha | `127.0.0.1:8080` |
+
+El fichero tiene también la contraseña de la base de datos, que se genera al instalar. No la cambies ni la compartas.
 
 Para lo que no está en esta lista, crea un fichero `compose.override.yaml` junto al guion, con las normas de
 [Docker Compose](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/). El guion no lo toca nunca.

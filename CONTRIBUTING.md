@@ -4,7 +4,8 @@ Gracias por acercarte a Kadu Forms. Una incidencia que cuenta qué falta, o qué
 
 ## Preparar el equipo
 
-Hacen falta Git, Node.js 24 o posterior y [pnpm](https://pnpm.io/installation):
+Hacen falta Git, Node.js 24 o posterior, [pnpm](https://pnpm.io/installation) y [Docker](https://docs.docker.com/engine/install/), que
+arranca la base de datos (`compose.dev.yaml`):
 
 ```bash
 pnpm install
@@ -20,13 +21,13 @@ pnpm exec playwright install --only-shell chromium   # una vez
 pnpm test:e2e
 ```
 
-La instalación se prueba entera, en un directorio vacío, con Docker:
+La instalación se prueba entera, en un directorio vacío:
 
 ```bash
 pnpm test:install
 ```
 
-Para la documentación y el resto de comprobaciones hacen falta además Docker y [uv](https://docs.astral.sh/uv/):
+Para la documentación y el resto de comprobaciones hace falta además [uv](https://docs.astral.sh/uv/):
 
 ```bash
 uvx pre-commit install   # las comprobaciones de cada commit

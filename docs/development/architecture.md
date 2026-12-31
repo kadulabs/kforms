@@ -13,14 +13,14 @@ tiene que hacer está en los [requisitos](requirements.md), y por qué se eligi�
 | Lenguaje | TypeScript 7 en modo estricto, sobre Node.js 26 LTS | En uso |
 | Servidor | Fastify 5, con sus extensiones para ficheros y para TypeBox | En uso |
 | Navegador | React 19, como aplicación del navegador | En uso |
-| Base de datos | PostgreSQL 18 | Decidido |
+| Base de datos | PostgreSQL 18 | En uso |
 | Autenticación | Keycloak 26 | Decidido |
 | Documentación | [Zensical](https://zensical.org) | En uso |
 | Espacio de trabajo y compilación | pnpm workspaces, Vite | En uso |
 | Direcciones de las páginas | React Router, en modo *data* | En uso |
 | Otras bibliotecas del navegador | TanStack Query, TanStack Table, React Aria Components | Propuesto |
 | Esquemas de los formularios y de la API | TypeBox | En uso |
-| Acceso a la base de datos | Kysely, con las migraciones escritas en SQL | Propuesto |
+| Acceso a la base de datos | `pg`, con las consultas y las migraciones escritas en SQL | En uso |
 | Inicio de sesión | `openid-client` | Propuesto |
 | Pruebas | Vitest, y Playwright con axe | En uso |
 | Estilo del código | oxlint, Prettier | En uso |
@@ -143,8 +143,9 @@ Kadu Forms sólo habla OpenID Connect. Conectar el directorio de una universidad
 **Si el formulario cambia mientras alguien lo rellena,** la respuesta se acepta contra la versión que abrió, siempre que el formulario siga
 aceptando respuestas.
 
-**Abusos (RF-CUM-26).** Límites por dirección y por formulario, un campo oculto y un tiempo mínimo. Sin servicios de terceros, y sin guardar
-la dirección de red con la respuesta.
+**Abusos (RF-CUM-26).** Hay un límite de envíos desde cada red y otro a cada formulario, que se cuentan en memoria. Son altos, porque un
+campus entero puede salir a Internet con una sola dirección. Sin servicios de terceros, y sin guardar desde dónde se envía. Por qué no hay un
+campo oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs/kforms/tree/main/openspec/changes/archive/2026-12-31-send-a-form).
 
 ## La API
 
@@ -175,7 +176,7 @@ componentes. Añadir un idioma será añadir ficheros, y no buscar por el códig
 | Nivel | Qué cubre |
 |---|---|
 | `core` | Cada tipo de pregunta y cada comprobación, sin navegador ni base de datos |
-| `server` | Las rutas y los permisos, contra un PostgreSQL real |
+| `server` | Las rutas y los permisos, contra un PostgreSQL real, cada fichero con su propia base de datos |
 | `e2e` | El [recorrido](requirements.md#el-recorrido), también sólo con el teclado y con el tamaño de un móvil, con comprobaciones automáticas de accesibilidad |
 | `e2e`, actualización | Instalar la versión anterior, meter datos, actualizar y ver que no se pierde nada |
 
