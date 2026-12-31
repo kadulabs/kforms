@@ -1,7 +1,7 @@
-import { Form } from '@kforms/core'
 import { Type, type Static } from 'typebox'
 import { Respondent } from './form.ts'
 import { Receipt, Submission } from './submission.ts'
+import { WrittenForm } from './written-form.ts'
 
 // What is being answered with a time limit.
 
@@ -31,7 +31,7 @@ export const RunningAttempt = Type.Object({
   id: AttemptId.properties.id,
   slug: Type.String(),
   version: Type.Integer(),
-  form: Form,
+  form: WrittenForm,
   minutes: Type.Integer({ description: 'The ones that there were when it began' }),
   secondsLeft,
   answers: AttemptAnswers.properties.answers,
@@ -42,7 +42,7 @@ export type RunningAttempt = Static<typeof RunningAttempt>
 /** When it has been sent, by its person or because the time was over. */
 export const SentAttempt = Type.Object({
   slug: Type.String(),
-  form: Form,
+  form: WrittenForm,
   answers: AttemptAnswers.properties.answers,
   receipt: Receipt,
 })

@@ -1,6 +1,6 @@
-import { Form } from '@kforms/core'
 import { Type, type Static } from 'typebox'
 import { FormState } from './state.ts'
+import { WrittenForm } from './written-form.ts'
 
 /** What somebody finds strange in a form. */
 export const ReportReason = Type.Enum(['passwords', 'impostor', 'personal', 'offensive', 'other'], {
@@ -77,7 +77,7 @@ export const FormToReview = Type.Object({
   submissions: Type.Integer(),
   lastSubmissionAt: Type.Optional(Type.String({ format: 'date-time' })),
   others: Type.Integer({ description: 'How many more forms its owner has' }),
-  form: Form,
+  form: WrittenForm,
   told: Type.Array(Report, { description: 'From the last one to the first one' }),
   hidesSubmissions: Type.Boolean({
     description: 'Nobody can see what it has received. Only if it is stopped',

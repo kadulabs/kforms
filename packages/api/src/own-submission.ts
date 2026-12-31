@@ -1,7 +1,7 @@
-import { Form } from '@kforms/core'
 import { Type, type Static } from 'typebox'
 import { PublishedForm, Term } from './form.ts'
 import { Submission } from './submission.ts'
+import { WrittenForm } from './written-form.ts'
 
 const Own = Type.Object({
   number: Type.String(),
@@ -35,7 +35,7 @@ const language = Type.Optional(Type.String({ description: 'The one in which it w
 export const AnsweredForm = Type.Object({
   ...Own.properties,
   changedAt: Type.Optional(Type.String({ format: 'date-time', description: 'The last time' })),
-  form: Form,
+  form: WrittenForm,
   answers,
   language,
 })

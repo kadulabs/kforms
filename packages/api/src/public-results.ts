@@ -1,5 +1,6 @@
-import { Form, Outline, SafeSummary } from '@kforms/core'
+import { Outline, SafeSummary } from '@kforms/core'
 import { Type, type Static } from 'typebox'
+import { WrittenForm } from './written-form.ts'
 
 /** What can be told of a question without letting anybody find out what a person has answered. */
 export const ToldQuestion = Type.Object({
@@ -23,7 +24,7 @@ const message = Type.Optional(
 /** The results of a form, for anybody. */
 export const PublicResults = Type.Object({
   slug: Type.String(),
-  form: Type.Unsafe<Form>(Form),
+  form: WrittenForm,
   message,
   ...seen,
 })
@@ -38,7 +39,7 @@ export type RetiredResults = Static<typeof RetiredResults>
 
 /** What there is to choose from. */
 export const ResultsToPublish = Type.Object({
-  form: Type.Unsafe<Form>(Form),
+  form: WrittenForm,
   ...seen,
   chosen: Type.Optional(
     Type.Array(Type.String(), {

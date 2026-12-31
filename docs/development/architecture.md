@@ -442,6 +442,7 @@ fallo, y no la dirección de la persona.
 
 - Cada ruta declara lo que recibe y lo que devuelve. Fastify rechaza cualquier otra cosa y
   [quita de la respuesta lo que no se ha declarado](https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/).
+- La definición de un formulario se manda como está guardada, sin repasarla: ya se comprobó al guardarla. Con el esquema de todos los tipos de pregunta, la primera respuesta de cada ruta tardaba un segundo.
 - Cada ruta declara quién puede usarla: cualquiera, quien puede responder el formulario, quien ha entrado, quien puede ver sus respuestas, quien lo puede editar o quien lo creó. Si a una le falta, el
   servidor no arranca.
 - La descripción OpenAPI sale de los mismos esquemas. De momento la API es interna y puede cambiar sin aviso.
