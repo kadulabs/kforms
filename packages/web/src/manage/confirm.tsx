@@ -1,0 +1,107 @@
+import { type FormEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react'
+import { messages } from '../messages.ts'
+import { Icon } from '../pages/parts.tsx'
+
+const text = messages.confirm
+
+interface Props {
+  title: string
+  detail: ReactNode
+  /** What its button says, that does it. */
+  action: string
+  /** It cannot be undone. */
+  isFinal?: boolean
+  /** What has changed while it was being decided. */
+  news?: string | undefined
+  /** If it fails, it is said, and it can be tried again. */
+  onConfirm: () => Promise<void>
+  onClose: () => void
+  /** What has to be written. */
+  children?: ReactNode
+}
+
+/** A question before what nobody wants to do by mistake. It is there while it is being asked. */
+export function Confirm({
+  title,
+  detail,
+  action,
+  isFinal = false,
+  news,
+  onConfirm,
+  onClose,
+  children,
+}: Props) {
+  const id = useId()
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [status, setStatus] = useState<'doing' | 'failed'>()
+  const isDoing = status === 'doing'
+  // Before what is around goes, so that the focus goes back to where it was.
+  useLayoutEffect(() => {
+    const shown = dialog.current!
+    shown.showModal()
+    // What cannot be undone is not what Enter does.
+    shown.querySelector<HTMLElement>(isFinal ? 'input, .confirm__actions button' : '[type=submit]')!.focus()
+    return () => shown.close()
+  }, [isFinal])
+  const confirm = async (event: FormEvent) => {
+    event.preventDefault()
+    if (isDoing) return
+    setStatus('doing')
+    try {
+      await onConfirm()
+      setStatus(undefined)
+    } catch {
+      setStatus('failed')
+    }
+  }
+  return (
+    <dialog
+      ref={dialog}
+      className="confirm"
+      role="alertdialog"
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-text`}
+      // What is being done would go on.
+      onCancel={(event) => isDoing && event.preventDefault()}
+      // If it is open, it is what closed it before that arrives late.
+      onClose={() => !dialog.current?.open && onClose()}
+    >
+      <form noValidate onSubmit={(event) => void confirm(event)}>
+        <div className="confirm__body">
+          <h2 className="confirm__title" id={`${id}-title`}>
+            {title}
+          </h2>
+          <div role="alert">
+            {status === 'failed' ? (
+              <p className="notice notice--problem">{text.failed}</p>
+            ) : (
+              news && <p className="notice notice--changed">{news}</p>
+            )}
+          </div>
+          <p className="confirm__text" id={`${id}-text`}>
+            {detail}
+          </p>
+          {children}
+        </div>
+        <div className="confirm__actions">
+          <button
+            type="button"
+            className="button"
+            aria-disabled={isDoing || undefined}
+            onClick={() => !isDoing && onClose()}
+          >
+            {text.cancel}
+          </button>
+          <button
+            type="submit"
+            className={`button ${isFinal ? 'button--danger' : 'button--primary'}`}
+            aria-disabled={isDoing || undefined}
+          >
+            {isFinal && <Icon name="remove" />}
+            {action}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  )
+}

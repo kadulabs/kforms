@@ -23,6 +23,7 @@ import type {
   PublishedForm,
   Receipt,
   RefusedForm,
+  RemovalList,
   Results,
   RunningAttempt,
   SavedAttempt,
@@ -149,6 +150,15 @@ export const allow = (slug: string, added: NewAllowed) =>
   change<Allowlist>('POST', `${addressOf(slug)}/allowlist`, added)
 export const stopAllowing = (slug: string, id: string) =>
   change<Allowlist>('DELETE', `${addressOf(slug)}/allowlist/${id}`)
+
+export const getRemovals = (slug: string, request: Request) =>
+  getSignedIn<RemovalList>(`${addressOf(slug)}/removals`, request)
+/** They are not anywhere since then. */
+export const removeSubmission = (slug: string, number: string) =>
+  change<RemovalList>('DELETE', `${addressOf(slug)}/submissions/${encodeURIComponent(number)}`)
+/** All of them, if there are as many as it is said. It fails with a 409 if there are not. */
+export const removeSubmissions = (slug: string, total: number) =>
+  change<RemovalList>('DELETE', `${addressOf(slug)}/submissions?total=${total}`)
 
 export const createForm = (form: Form) => change<FormAddress>('POST', '/api/manage/forms', { form })
 export const getDraft = (slug: string, request: Request) =>

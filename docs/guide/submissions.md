@@ -93,6 +93,28 @@ Sólo pasa si lo has permitido en [los ajustes](settings.md#cambiar-lo-enviado).
 Sólo pasa si el formulario tiene un [tiempo máximo](settings.md#un-tiempo-máximo-para-responder). Su respuesta llega con lo que había respondido, y al abrirla pone que se
 envió sola: puede que falten preguntas obligatorias. En la descarga `.json` lleva `isTimeOver`.
 
+## Eliminarlas
+
+Sólo puede hacerlo quien creó el formulario. **No se pueden recuperar**: si te van a hacer falta, [descárgalas](#descargarlas) antes.
+
+- **Una.** Ábrela y pulsa **Eliminar**, al lado de **Imprimir**.
+- **Todas.** En **Ajustes**, al final de la página, pulsa **Eliminar las respuestas**. Tienes que escribir cuántas son. Si llega otra mientras lo decides, no se elimina ninguna hasta que lo confirmes otra
+  vez. El formulario se queda como está y, si estaba abierto, sigue recibiendo respuestas.
+
+![La pregunta antes de eliminar todas las respuestas, que pide escribir cuántas son](../images/remove.png)
+
+Con cada respuesta se van sus ficheros, y deja de salir en **Mis envíos** a quien la envió. No le llega ningún aviso.
+
+En **Ajustes** queda apuntado quién eliminó respuestas, cuándo y el número de cada una, y no lo que ponía en ellas. Sólo lo ve quien creó el formulario.
+
+Si el formulario admite [una respuesta por persona](settings.md#una-respuesta-por-persona), quien había enviado la que eliminas puede volver a responder. Si era anónima no se sabe quién fue, y no puede: sólo
+podrá si eliminas todas.
+
+**Si alguien te pide que borres sus datos,** busca su nombre y su correo en el buscador de la tabla, y elimina lo que haya enviado. Borra también los ficheros que te hayas descargado. En las
+[copias de seguridad](../install.md#lo-que-se-ha-eliminado) sigue estando hasta que caducan: díselo a quien administra Kadu Forms.
+
+Si no ves el botón, tu universidad ha decidido que las respuestas no se eliminen. Lo pone en **Ajustes**.
+
 ## Compartirlas
 
 Al principio, las respuestas sólo las ve quien creó el formulario. Si es tuyo, tienes al lado de **Respuestas** la página **Personas**, donde

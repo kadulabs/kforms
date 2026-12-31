@@ -118,6 +118,7 @@ Kadu Forms usan ese mismo registro.
 | `attempts` | Lo que se está respondiendo en un formulario con tiempo máximo: desde cuándo, los minutos que había al empezar y lo escrito. Al enviarse, su fila se borra |
 | `files` | Los ficheros que se adjuntan: de qué formulario y de qué respuesta, su nombre, su tamaño y cuándo llegaron. Antes de enviar no tienen respuesta |
 | `file_pieces` | Lo que llevan dentro, en trozos de 1 MB |
+| `removals` | Quién ha eliminado respuestas de un formulario, cuándo, cuántas y, si fue una, su número. Nada de lo que ponía |
 | `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
 | `images` | Las imágenes de los formularios, cada una una sola vez, con su huella y cuándo se supo por última vez que hacía falta |
 | `logo` | El logotipo de la universidad, su forma y si es para fondo oscuro. Una fila, o ninguna |
@@ -125,6 +126,8 @@ Kadu Forms usan ese mismo registro.
 | `notices` | A quién se avisa de las respuestas de cada formulario, cuántas han llegado y cuántas veces se ha cambiado alguna desde el último correo, y cuándo se puede enviar el siguiente |
 
 - Las definiciones y las respuestas se guardan como `jsonb`. Lo demás son columnas normales, con sus restricciones.
+- Eliminar una respuesta borra su fila y, con ella, sus ficheros y la copia que faltara por enviar. No queda marcada: no está. Para eliminarlas todas, el navegador dice cuántas ha enseñado, y si hay
+  otras el servidor lo rechaza con un 409.
 - Lo que hay que avisar se apunta en `notices` y en `copies` en la misma transacción que la respuesta: si falla el servidor de correo, no se pierde ni la
   respuesta ni el aviso.
 

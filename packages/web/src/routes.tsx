@@ -1,3 +1,4 @@
+import type { Allowlist, RemovalList } from '@kforms/api'
 import { type LoaderFunctionArgs, Outlet, replace, type RouteObject, ScrollRestoration } from 'react-router'
 import {
   getAllowlist,
@@ -10,6 +11,7 @@ import {
   getManagedForm,
   getManagedForms,
   getMembers,
+  getRemovals,
   getResults,
   getSession,
   getOwnSubmission,
@@ -134,6 +136,18 @@ async function openToChange({ params, request }: LoaderFunctionArgs) {
   }
 }
 
+export interface OpenedSettings {
+  allowlist: Allowlist
+  removed: RemovalList
+}
+async function openSettings({ params, request }: LoaderFunctionArgs): Promise<OpenedSettings> {
+  const [allowlist, removed] = await Promise.all([
+    getAllowlist(params.slug!, request),
+    getRemovals(params.slug!, request),
+  ])
+  return { allowlist, removed }
+}
+
 /** Nobody has written its address: if it does not exist, it is from another time. */
 async function openWritten({ params, request }: LoaderFunctionArgs) {
   try {
@@ -144,6 +158,10 @@ async function openWritten({ params, request }: LoaderFunctionArgs) {
   }
 }
 
+/** The first page of a visit always has the same key, whichever it is: without its address, it would open as far down as the one before. */
+const placeInHistory = ({ key, pathname }: { key: string; pathname: string }) =>
+  key === 'default' ? pathname : key
+
 export const routes: RouteObject[] = [
   {
     id: 'installation',
@@ -153,7 +171,7 @@ export const routes: RouteObject[] = [
     element: (
       <>
         <Outlet />
-        <ScrollRestoration />
+        <ScrollRestoration getKey={placeInHistory} />
       </>
     ),
     HydrateFallback: Loading,
@@ -225,7 +243,7 @@ export const routes: RouteObject[] = [
                               { path: 'preview', lazy: { Component: page('PreviewPage') } },
                               {
                                 path: 'settings',
-                                loader: ({ params, request }) => getAllowlist(params.slug!, request),
+                                loader: openSettings,
                                 lazy: { Component: page('SettingsPage') },
                               },
                               {

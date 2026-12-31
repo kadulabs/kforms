@@ -27,6 +27,23 @@ test('the list leads to each form', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Préstamo de material audiovisual')
 })
 
+test('a page begins at its beginning, wherever the one before was', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 200 })
+  const scrolled = () => page.evaluate(() => scrollY)
+  await page.goto('/material-audiovisual')
+  await page.getByRole('textbox').first().waitFor()
+  await page.evaluate(() => scrollTo(0, 100))
+  await expect.poll(scrolled).toBe(100)
+  await page.goto('/encuesta-comedor')
+  await page.getByRole('radio').first().waitFor()
+  expect(await scrolled()).toBe(0)
+  // But the same one stays as it was.
+  await page.evaluate(() => scrollTo(0, 100))
+  await page.reload()
+  await page.getByRole('radio').first().waitFor()
+  await expect.poll(scrolled).toBe(100)
+})
+
 test('without forms, it says that there are none yet', async ({ page }) => {
   await page.route('/api/forms', (route) => route.fulfill({ json: { forms: [] } }))
   await page.goto('/')

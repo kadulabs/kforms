@@ -5,11 +5,12 @@ import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { filesReceived } from '../api.ts'
 import { messages } from '../messages.ts'
 import { AnswerPages } from '../pages/answer-list.tsx'
-import { Icon, useInstitution } from '../pages/parts.tsx'
+import { Icon, useInstallation, useInstitution } from '../pages/parts.tsx'
 import { duration, longDate } from '../when.ts'
 import { useManagedForm } from './form-layout.tsx'
 import { rememberSeen } from './last-seen.ts'
 import { MoveButton } from './move-button.tsx'
+import { RemoveSubmission } from './remove-submission.tsx'
 import { readView, writeView } from './view.ts'
 
 const text = messages.submission
@@ -18,17 +19,19 @@ const secondsBetween = (from: string, to: string) => (Date.parse(to) - Date.pars
 /** One submission, with the questions of the version that was answered. */
 export function SubmissionPage() {
   const institution = useInstitution()
-  const { slug, title } = useManagedForm()
+  const { slug, title, isOwn } = useManagedForm()
+  const { keepsSubmissions } = useInstallation()
   const { number, submittedAt, startedAt, changedAt, isTimeOver, person, language, form, answers, place } =
     useLoaderData<ManagedSubmission>()
   const view = readView(useSearchParams()[0])
   useEffect(() => rememberSeen(number), [number])
   const addressOf = (other: string | undefined) =>
     other && `/manage/${slug}/submissions/${other}${writeView({ ...view, page: 1 })}`
+  const table = `/manage/${slug}${writeView({ ...view, page: place?.page ?? 1 })}`
   return (
     <main className="page page--form">
       <title>{`${text.title(number)} · ${title} · ${institution}`}</title>
-      <Link className="back" to={`/manage/${slug}${writeView({ ...view, page: place?.page ?? 1 })}`}>
+      <Link className="back" to={table}>
         <Icon name="back" />
         {view.search ? text.backToSearch(view.search) : text.back}
       </Link>
@@ -46,8 +49,11 @@ export function SubmissionPage() {
         </p>
         <button type="button" className="button" onClick={() => print()}>
           <Icon name="print" />
-          {text.print}
+          <span className="button__text">{text.print}</span>
         </button>
+        {isOwn && !keepsSubmissions && (
+          <RemoveSubmission key={number} number={number} hasPerson={Boolean(person)} next={table} />
+        )}
         {place && place.found > 1 && (
           <nav className="submission-head__move" aria-label={text.others}>
             <p>{text.place(place.position, place.found)}</p>

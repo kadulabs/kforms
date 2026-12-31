@@ -110,6 +110,11 @@ const options: Record<string, Option> = {
     initial: () => String(usualLargestFile),
     problem: (value) => (isLargestFile(value) ? undefined : `un número entre 1 y ${largestSize}`),
   },
+  DELETE_SUBMISSIONS: {
+    explanation: 'yes, quien crea un formulario puede eliminar sus respuestas; o no, y nadie puede.',
+    initial: () => 'yes',
+    problem: (value) => (['yes', 'no'].includes(value) ? undefined : 'yes o no'),
+  },
   EMAIL_SERVER: {
     explanation:
       'Servidor de correo de la universidad, como smtp.example.org:587. Si está vacío, no se envía ninguno.',

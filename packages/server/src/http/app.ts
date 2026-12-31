@@ -17,6 +17,7 @@ import { imageRoutes } from './images.ts'
 import { installationRoutes } from './installation.ts'
 import { manageRoutes } from './manage.ts'
 import { ownRoutes } from './own.ts'
+import { removalRoutes } from './removals.ts'
 import { resultRoutes } from './results.ts'
 import { sessionRoutes } from './session.ts'
 
@@ -36,6 +37,8 @@ export interface AppOptions {
   database: Database
   /** Without them, no file can be attached. */
   attachments?: Attachments | undefined
+  /** Nobody can remove what a form has received. */
+  keepsSubmissions?: boolean
   /** How much can be sent. By default, what lets a whole classroom answer at the same time. */
   limits?: Partial<Limits>
   /** Where the log is written. By default, the standard output. */
@@ -85,6 +88,7 @@ export function buildApp({
   web,
   database,
   attachments,
+  keepsSubmissions = false,
   limits: chosenLimits,
   log,
   ...options
@@ -145,12 +149,13 @@ export function buildApp({
     await database.query('select 1')
     return { status: 'ok' }
   })
-  app.register(installationRoutes, { database, institution, color, attachments })
+  app.register(installationRoutes, { database, institution, color, attachments, keepsSubmissions })
   app.register(formRoutes, { database, limits, sendsEmail })
   app.register(attemptRoutes, { database, limits, sendsEmail })
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup })
   app.register(ownRoutes, { database, limits, sendsEmail })
   app.register(manageRoutes, { database, sendsEmail })
+  app.register(removalRoutes, { database, keepsSubmissions })
   app.register(resultRoutes, { database })
   app.register(editingRoutes, { database, attachments })
   app.register(fileRoutes, { database, attachments, limit: limits.files })
