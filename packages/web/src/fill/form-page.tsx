@@ -36,6 +36,7 @@ import { FormCover, FormFrame } from './form-frame.tsx'
 import { useIsInside } from './inside.tsx'
 import { attempts, invitationCodes } from './kept.ts'
 import { PageStep } from './page-step.tsx'
+import { usePractice } from './practice.tsx'
 import { onAnotherLink, prefilled } from './prefilled.ts'
 import { RefusedPage } from './refused-page.tsx'
 import { ReviewStep } from './review-step.tsx'
@@ -304,6 +305,7 @@ function Fill({
   const hasTitle = page?.title.trim() !== ''
   // What is already being answered, or was already sent, is not begun again.
   const isAtCover = definition.look?.cover === 'page' && asked === null && !change && !clock
+  const practice = usePractice(score?.practice, filling.check)
   const heading = useFocusOnChange(isAtCover ? 0 : step, takesFocus)
 
   // What is being sent does not change in the meantime.
@@ -346,6 +348,7 @@ function Fill({
     if (!confirm(text.confirmErase)) return
     forgetFiles()
     keep(filling.read())
+    practice?.forget()
     setRound(round + 1)
   }
 
@@ -405,6 +408,12 @@ function Fill({
               address={filling.isTrial || clock ? undefined : filling.address}
             />
           )}
+          {practice && step === 1 && (
+            <p className="as-who">
+              <Icon name="quiz" />
+              <span>{words.practice.note}</span>
+            </p>
+          )}
           {change && (step === 1 || isReview) && <ChangeNote {...change} />}
           <div className="page__head">
             <h2
@@ -436,6 +445,7 @@ function Fill({
               written={written}
               seen={seen}
               onWrite={write}
+              practice={practice}
               sending={state}
               onSend={() => waitsFor === 0 && void send()}
             />

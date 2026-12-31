@@ -1,5 +1,5 @@
 import { type Static, Type } from 'typebox'
-import type { Answers } from './answers.ts'
+import { type Answers, checkAnswer } from './answers.ts'
 import { isAlwaysIn, isDecider, seenWith } from './branching.ts'
 import { type Form, questionsOf } from './form.ts'
 import { type Answer, type Question, typeOf } from './questions/index.ts'
@@ -111,6 +111,39 @@ export function resultOf(form: Form, answers: Answers, told: Told): Result | und
   return { score: { ...score, questions }, form: inItsLanguages(known) }
 }
 
+/** What is said of only one answer. */
+export interface Tried {
+  mark: QuestionScore
+  /** Only with its question, and everything that is said of it. */
+  form: Form
+}
+
+/** Before sending it, to practise. Nothing if it cannot be known, or if it is not an answer yet. */
+export function tryAnswer(form: Form, id: string, value: unknown): Tried | undefined {
+  const question = scoredIn(form).find((each) => each.id === id)
+  if (!question || correctorOf(question) !== 'itself') return undefined
+  const { answer, problem } = checkAnswer(question, value)
+  if (answer === undefined || problem) return undefined
+  const { schemaVersion, language, title, translations } = form
+  // Whether it is seen depends on others, that are not here.
+  const { showIf: _showIf, ...alone } = question
+  const blocks = [{ id: 'block', questions: [alone] }]
+  const found = resultOf(
+    {
+      schemaVersion,
+      language,
+      title,
+      quiz: true,
+      pages: [{ id: 'page', title: '', blocks }],
+      ...(translations && { translations }),
+    },
+    { [id]: answer },
+    'everything',
+  )
+  const [mark] = found?.score.questions ?? []
+  return mark && found?.form && { mark, form: found.form }
+}
+
 /** The messages of what it has chosen, and nothing of what it could have chosen. */
 function withWhatIsTold(question: Question, answer: Answer | undefined, isEverything: boolean): Question {
   // What to look at to correct it is only for who corrects it.
@@ -136,13 +169,25 @@ export const OfferedScore = Type.Object({
     }),
   ),
   told: Told,
+  practice: Type.Optional(
+    Type.Object(
+      { byPerson: Type.Array(Type.String(), { description: 'The questions that cannot be checked' }) },
+      { description: 'Each answer can be checked before sending them' },
+    ),
+  ),
 })
 export type OfferedScore = Static<typeof OfferedScore>
 
-export function offeredScore(form: Form, told: Told): OfferedScore | undefined {
+/** To practise, everything has to be told: it is what is read each time that an answer is checked. */
+export function offeredScore(form: Form, told: Told, isPractice = false): OfferedScore | undefined {
   const scored = scoredIn(form)
   if (scored.length === 0) return undefined
-  return { ...(isAskedToAll(form, scored) && { total: totalOf(scored) }), told }
+  const byPerson = scored.filter((question) => correctorOf(question) !== 'itself').map(({ id }) => id)
+  return {
+    ...(isAskedToAll(form, scored) && { total: totalOf(scored) }),
+    told,
+    ...(isPractice && told === 'everything' && { practice: { byPerson } }),
+  }
 }
 
 /** Whether nobody can finish the form without having seen all of them. */

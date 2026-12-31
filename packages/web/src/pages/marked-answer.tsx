@@ -63,37 +63,51 @@ export function MarkedAnswer({ question, answer, mark, filesAt }: MarkedProps) {
   const { language, marks: text } = useWords()
   const { verdict, points, of } = mark
   const number = (value: number) => formatNumber(value, language)
-  const key = 'answerKey' in question ? question.answerKey : undefined
-  const messages = key && 'messages' in key ? Object.entries(key.messages ?? {}) : []
   return (
     <dd className="result">
       <p className="result__head">
-        <span className={`verdict verdict--${verdict}`}>
-          <Icon name={drawings[verdict]} />
-          {text.verdicts[verdict]}
-        </span>
+        <VerdictName verdict={verdict} />
         <span className="result__points">
           {points === undefined ? <Worth points={of} /> : text.given(number(points), number(of), of === 1)}
         </span>
       </p>
       {answer !== undefined && <Given question={question} answer={answer} mark={mark} filesAt={filesAt} />}
-      {messages.map(([option, message]) => (
-        <Said key={option}>{message}</Said>
-      ))}
+      <Said question={question} />
       {verdict !== 'right' && <RightAnswer question={question} hasAnswer={answer !== undefined} />}
-      {key?.explanation && (
-        <LongText className="result__says" text={key.explanation} marks={key.format?.explanation} />
-      )}
+      <WhyRight question={question} />
     </dd>
   )
 }
 
-function Said({ children }: { children: string }) {
+/** Always with its drawing: it is never only a colour. */
+export function VerdictName({ verdict }: { verdict: Verdict }) {
+  const { marks: text } = useWords()
   return (
-    <p className="result__says" lang={useLang()(children)}>
-      {children}
-    </p>
+    <span className={`verdict verdict--${verdict}`}>
+      <Icon name={drawings[verdict]} />
+      {text.verdicts[verdict]}
+    </span>
   )
+}
+
+const keyOf = (question: Question) => ('answerKey' in question ? question.answerKey : undefined)
+
+/** The messages of what was chosen. */
+export function Said({ question }: { question: Question }) {
+  const langOf = useLang()
+  const key = keyOf(question)
+  const messages = key && 'messages' in key ? Object.entries(key.messages ?? {}) : []
+  return messages.map(([option, message]) => (
+    <p key={option} className="result__says" lang={langOf(message)}>
+      {message}
+    </p>
+  ))
+}
+
+/** The explanation, if there is one. */
+export function WhyRight({ question }: { question: Question }) {
+  const { explanation, format } = keyOf(question) ?? {}
+  return explanation && <LongText className="result__says" text={explanation} marks={format?.explanation} />
 }
 
 function Worth({ points }: { points: number }) {
@@ -191,7 +205,7 @@ function Rows({ question, answer, parts }: RowsProps) {
 }
 
 /** Which one was right, if it can be known. */
-function RightAnswer({ question, hasAnswer }: { question: Question; hasAnswer: boolean }) {
+export function RightAnswer({ question, hasAnswer }: { question: Question; hasAnswer: boolean }) {
   const { language, marks: text } = useWords()
   // Without a key it cannot be known. In the ones of a table, each row says its own.
   if (!('answerKey' in question) || (question.type === 'matrix' && hasAnswer)) return null

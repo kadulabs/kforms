@@ -86,6 +86,7 @@ export const gl: Words = {
       total: (points) => `${points} en total.`,
       each: 'Cada pregunta di os seus puntos.',
       onSending: 'Ao enviar ves a túa.',
+      atTheEnd: 'Conta o que envíes ao final.',
     },
     requiredNoteStart: 'As preguntas con',
     requiredNote: 'son obrigatorias.',
@@ -372,6 +373,23 @@ export const gl: Words = {
     right: 'Correcta:',
     rights: 'Correctas:',
     keep: 'Imprime esta páxina se queres gardar a túa nota: cando saias non a poderás volver ver.',
+  },
+  practice: {
+    note: 'É un cuestionario para practicar: podes comprobar cada resposta e cambiala antes de enviar.',
+    check: 'Comprobar',
+    again: 'Comprobar outra vez',
+    blank: 'Responde primeiro, e despois compróbala.',
+    changed: 'Cambiaches a resposta.',
+    failed: 'Non se puido comprobar. Proba outra vez.',
+    byPerson: 'Non se pode comprobar: corríxea unha persoa cando o envías.',
+    chosen: (hits, all, extra) =>
+      `Marcaches ${hits < all ? `${hits} das ${all} correctas` : all === 1 ? 'a correcta' : `as ${all} correctas`}${extra === 0 ? '' : extra === 1 ? ' e 1 que non o é' : ` e ${extra} que non o son`}.`,
+    rows: (hits, all) => `Tes ben ${hits} de ${all}.`,
+    places: (hits, all) =>
+      hits === 1 ? `1 de ${all} está no seu sitio.` : `${hits} de ${all} están no seu sitio.`,
+    lookAgain: (rows) => `Mira outra vez ${rows}.`,
+    canChange: 'Podes cambiala e comprobala outra vez.',
+    seeRight: 'Ver a correcta',
   },
   own: {
     title: 'Os meus envíos',

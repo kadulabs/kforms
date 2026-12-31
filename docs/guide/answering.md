@@ -23,6 +23,9 @@ correo a otra persona para que responda ella: contaría como si fueras tú. Para
 **Si es un cuestionario,** cada pregunta dice cuántos puntos vale, y al principio pone si verás tu nota. La lees al enviar. Si no has entrado con tu cuenta, sólo sale esa vez: imprime la página si la quieres guardar.
 Con «Por corregir» están las preguntas que tiene que leer una persona, y sus puntos todavía no se han sumado.
 
+**Si es para practicar,** lo dice al principio, y debajo de cada pregunta hay un botón **Comprobar**. Si no has acertado, puedes cambiarla y comprobarla otra vez, o pulsar **Ver la correcta**. Cuenta lo que envíes
+al final. Nadie sabe cuántas veces lo has intentado.
+
 ## Leerlo en otro idioma
 
 Si el formulario está en varios idiomas, se abre en el de tu navegador. Para cambiarlo, púlsalo arriba, junto a **Ayudas de lectura**. No se pierde nada de lo que has escrito.

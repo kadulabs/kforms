@@ -95,12 +95,14 @@ export {
 export {
   offeredScore,
   OfferedScore,
-  type QuestionScore,
+  QuestionScore,
   type Result,
   resultOf,
   Score,
   scoreOf,
   Told,
+  type Tried,
+  tryAnswer,
   type Verdict,
 } from './score.ts'
 export { mostPoints } from './questions/answer-key.ts'

@@ -17,6 +17,7 @@ import { hush, useAloud, useCanSpeak } from '../reading/speech.ts'
 import { useAfterPress } from './after-press.ts'
 import { useArrivals } from './arrivals.ts'
 import { Picture } from './picture.tsx'
+import { Attempt, type Practice } from './practice.tsx'
 import { LongText } from './rich-text.tsx'
 import { VideoFigure } from './video.tsx'
 import { fieldId, QuestionField } from './question.tsx'
@@ -35,11 +36,14 @@ interface Props {
   /** The same, with the files that are on their way. */
   seen: Written
   onWrite: (written: Written) => void
+  /** If each answer can be checked before sending them. */
+  practice?: Practice | undefined
   sending: Sending
   onSend: () => void
 }
 
-export function PageStep({ whole, way, page, step, written, seen, onWrite, sending, onSend }: Props) {
+export function PageStep(props: Props) {
+  const { whole, way, page, step, written, seen, onWrite, practice, sending, onSend } = props
   const { fill: text, language } = useWords()
   const langOf = useLang()
   const { form, hasReview, last } = way
@@ -101,6 +105,7 @@ export function PageStep({ whole, way, page, step, written, seen, onWrite, sendi
   const write = ({ id }: Question, value: unknown) => {
     onWrite({ ...written, [id]: value })
     setLastLeft(undefined)
+    practice?.changed(id)
     arrivals.answered(id)
   }
 
@@ -192,6 +197,16 @@ export function PageStep({ whole, way, page, step, written, seen, onWrite, sendi
                 hasOwnLine={ownLine.has(question.id)}
                 onChange={(value) => write(question, value)}
                 onLeave={() => leave(question)}
+                note={
+                  practice?.has(question) && (
+                    <Attempt
+                      question={question}
+                      practice={practice}
+                      value={toValues(form, seen)[question.id]}
+                      onWrong={() => leave(question)}
+                    />
+                  )
+                }
               />
             ))}
           </div>

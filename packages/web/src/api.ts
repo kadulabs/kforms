@@ -1,4 +1,6 @@
 import type {
+  AnswerToCheck,
+  CheckedAnswer,
   Allowlist,
   AnsweredForm,
   ArrivedFile,
@@ -399,6 +401,9 @@ type Sent<Body> = { [Name in keyof Body]: Body[Name] | undefined }
 
 export const sendSubmission = (slug: string, submission: Sent<Submission>) =>
   sendAnswers<Receipt>('POST', `/api/forms/${encodeURIComponent(slug)}/submissions`, submission)
+/** Before sending it, in a questionnaire to practise. */
+export const checkAnswer = (slug: string, answer: AnswerToCheck) =>
+  sendAnswers<CheckedAnswer>('POST', `/api/forms/${encodeURIComponent(slug)}/checks`, answer)
 export const sendChange = (number: string, answers: Sent<SubmissionChange>) =>
   sendAnswers<ChangeReceipt>('PUT', `/api/submissions/${encodeURIComponent(number)}`, answers)
 

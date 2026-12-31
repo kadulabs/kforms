@@ -87,6 +87,8 @@ export const es = {
       /** It is not the same for everybody. */
       each: 'Cada pregunta dice sus puntos.',
       onSending: 'Al enviar ves la tuya.',
+      /** To practise: what is checked before does not count. */
+      atTheEnd: 'Cuenta lo que envíes al final.',
     },
     requiredNote: 'son obligatorias.',
     requiredNoteStart: 'Las preguntas con',
@@ -393,6 +395,25 @@ export const es = {
     keep: 'Imprime esta página si quieres guardar tu nota: cuando salgas no la podrás volver a ver.',
   },
   /** What somebody has sent with its account. */
+  /** To try each answer before sending them. */
+  practice: {
+    note: 'Es un cuestionario para practicar: puedes comprobar cada respuesta y cambiarla antes de enviar.',
+    check: 'Comprobar',
+    again: 'Comprobar otra vez',
+    blank: 'Responde primero, y luego la compruebas.',
+    changed: 'Has cambiado la respuesta.',
+    failed: 'No se ha podido comprobar. Prueba otra vez.',
+    byPerson: 'No se puede comprobar: la corrige una persona cuando lo envías.',
+    /** Of the options that are right, and how many are not. */
+    chosen: (hits: number, all: number, extra: number) =>
+      `Has marcado ${hits < all ? `${hits} de las ${all} correctas` : all === 1 ? 'la correcta' : `las ${all} correctas`}${extra === 0 ? '' : extra === 1 ? ' y 1 que no lo es' : ` y ${extra} que no lo son`}.`,
+    rows: (hits: number, all: number) => `Tienes bien ${hits} de ${all}.`,
+    places: (hits: number, all: number) =>
+      hits === 1 ? `1 de ${all} está en su sitio.` : `${hits} de ${all} están en su sitio.`,
+    lookAgain: (rows: string) => `Mira otra vez ${rows}.`,
+    canChange: 'Puedes cambiarla y comprobarla otra vez.',
+    seeRight: 'Ver la correcta',
+  },
   own: {
     title: 'Mis envíos',
     change: 'Cambiar',

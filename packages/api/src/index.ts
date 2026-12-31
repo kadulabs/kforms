@@ -1,5 +1,6 @@
 export * from './allowlist.ts'
 export * from './attempt.ts'
+export * from './check.ts'
 export * from './collection.ts'
 export * from './editing.ts'
 export * from './error.ts'

@@ -95,6 +95,7 @@ export interface FormSettings extends Partial<AnswerSettings> {
   offersAnother?: boolean
   sendsCopy?: boolean
   told?: Told
+  isPractice?: boolean
 }
 
 type NotChanged = 'not_published' | 'wrong_dates' | 'told_anonymous'
@@ -113,6 +114,7 @@ const columns = {
   offersAnother: 'offers_another',
   sendsCopy: 'sends_copy',
   told: 'told',
+  isPractice: 'is_practice',
 } as const
 /** By language: the ones that do not come stay as they are. */
 const inLanguages = { closedMessageIn: 'closed_message_in', finalMessageIn: 'final_message_in' } as const

@@ -1,9 +1,9 @@
 import type { FormSettings } from '@kforms/api'
-import type { AnsweredForm, Receipt, SentAttempt } from '@kforms/api'
+import type { AnsweredForm, CheckedAnswer, Receipt, SentAttempt } from '@kforms/api'
 import { type Form, questionsOf, type Told } from '@kforms/core'
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
 import { keepPerson } from '../src/people.ts'
 import { publishForm } from '../src/publishing.ts'
@@ -245,6 +245,59 @@ test('who has seen which ones are right cannot change what it has sent', async (
   expect(await read(number)).toMatchObject({ changes: 'open' })
   expect((await send(marcos)).canChange).toBe(true)
   await ask(url, marcos, 'PUT', payload)
+})
+
+const check = (sent: object) => {
+  const payload = { version: 1, ...sent }
+  return app.inject({ url: '/api/forms/lab/checks', method: 'POST', payload })
+}
+describe('to practise', () => {
+  const spill = { question: 'spill', answer: { option: 'water' } }
+
+  test('each answer can be checked, and nothing is kept', async () => {
+    await set({ told: 'everything', isPractice: true })
+    expect((await ask('/api/forms/lab')).json()).toMatchObject({
+      score: { practice: { byPerson: ['burn'] } },
+    })
+    const { mark, form } = (await check(spill)).json() as CheckedAnswer
+    expect(mark).toEqual({ id: 'spill', verdict: 'wrong', points: 0, of: 1 })
+    expect(keysOf(form)).toMatchObject({
+      spill: { right: ['tell'], messages: { water: expect.any(String) } },
+    })
+    expect(questionsOf(form.pages)).toHaveLength(1)
+    expect((await check({ question: 'spill', answer: { option: 'tell' } })).json()).toMatchObject({
+      mark: { verdict: 'right', points: 1 },
+    })
+    // Until it is checked, the browser still knows nothing.
+    await expectNothing('/api/forms/lab')
+    const { rowCount } = await database.query('select from submissions')
+    expect(rowCount).toBe(0)
+  })
+
+  test.each([
+    ['a blank one', { question: 'spill', answer: null }],
+    ['one that a person corrects', { question: 'burn', answer: 'Llamar' }],
+    ['one of another form', { question: 'fire', answer: true }],
+  ])('%s cannot', async (_name, sent) => {
+    await set({ told: 'everything', isPractice: true })
+    const response = await check(sent)
+    expect([response.statusCode, response.json()]).toEqual([422, { error: 'invalid_answers' }])
+  })
+
+  test.each([
+    ['it is not to practise', { told: 'everything' }, 409, 'conditions_changed'],
+    ['not everything is told', { isPractice: true, told: 'marks' }, 409, 'conditions_changed'],
+    ['it has a time', { isPractice: true, told: 'everything', timeLimit: 10 }, 409, 'conditions_changed'],
+    ['it is closed', { isPractice: true, told: 'everything', state: 'closed' }, 410, 'closed'],
+    ['it asks who it is', { isPractice: true, told: 'everything', needsAccount: true }, 401, 'not_signed_in'],
+  ] satisfies [string, FormSettings, number, string][])(
+    'not if %s',
+    async (_name, settings, status, error) => {
+      await set(settings)
+      const response = await check(spill)
+      expect([response.statusCode, response.json()]).toEqual([status, { error }])
+    },
+  )
 })
 
 test('with a time, what there was when it was over', async () => {

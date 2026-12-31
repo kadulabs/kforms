@@ -107,9 +107,28 @@ Si se ve la nota, no se puede [cambiar lo enviado](settings.md#cambiar-lo-enviad
 
 **En la vista previa** también sale una nota al terminar, con lo que escribas. Sirve para comprobar que las correctas son las que querías.
 
+## Practicar antes de enviar
+
+Con el **modo práctica**, quien responde comprueba cada pregunta cuando quiere, y la cambia si no ha acertado. Sirve para aprender, no para examinar: antes de enviar puede ver todas las respuestas correctas.
+
+En **Ajustes**, en **Cuestionario**, elige **Todo** y marca **Modo práctica**. No se puede con [un tiempo máximo](settings.md#un-tiempo-máximo-para-responder).
+
+![Un cuestionario para practicar: debajo de cada pregunta hay un botón «Comprobar»; en una se lee que está acertada y por qué, y en otra que lo está en parte, qué falla y un botón para ver la correcta](../images/practice.png)
+
+Debajo de cada pregunta sale **Comprobar**. Al pulsarlo se lee:
+
+- **Si ha acertado:** «Acertada», y la explicación.
+- **Si no, o si le falta una parte:** el mensaje de lo que ha elegido, para que lo piense otra vez. Puede cambiarla y comprobarla de nuevo, o pulsar **Ver la correcta**, que enseña también la explicación.
+
+En las que corrige una persona se dice que no se pueden comprobar.
+
+**La nota es la de lo que envíe al final.** Cuántas veces ha comprobado cada pregunta, o si ha mirado la correcta, no se guarda: no lo puedes saber.
+
+Escribe mensajes en las opciones que no son. Sin ellos, quien falla sólo lee que no ha acertado.
+
 ## Quién ve las respuestas correctas
 
-- **Quien responde, sólo después de enviar, y si eliges «Todo».** Antes ve cuántos puntos vale cada pregunta, y nada más. Hasta entonces las correctas ni siquiera llegan a su navegador, así que tampoco las puede encontrar quien sepa buscar en él.
+- **Quien responde, sólo después de enviar, y si eliges «Todo».** Con el [modo práctica](#practicar-antes-de-enviar) también antes, las de las preguntas que compruebe. Antes ve cuántos puntos vale cada pregunta, y nada más. Hasta entonces las correctas ni siquiera llegan a su navegador, así que tampoco las puede encontrar quien sepa buscar en él.
 - **[En papel](printing.md)** no salen. Puedes imprimir el cuestionario y repartirlo.
 - **Quien puede [editar el formulario](people.md)** las ve y las puede cambiar.
 - **Quien abre su [enlace de plantilla](sharing.md#como-plantilla)** también las ve, porque se lleva una copia entera. No lo compartas con quien vaya a responder.
