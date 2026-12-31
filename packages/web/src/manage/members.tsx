@@ -1,23 +1,17 @@
 import type { Member, MemberList } from '@kforms/api'
 import { readEmail } from '@kforms/core'
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 import { useLoaderData } from 'react-router'
 import { addMember, changeMember, removeMember } from '../api.ts'
 import { OptionText } from '../edit/fields.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { useManagedForm } from './form-layout.tsx'
+import { type Notice, NoticeLine } from './notice-line.tsx'
 
 const text = messages.members
 const headingId = 'members'
 const nameOf = ({ name, email }: Member) => name ?? email
-
-/** What has just happened, and how to undo it. */
-interface Notice {
-  text: string
-  undo?: () => Promise<void>
-  isProblem?: boolean
-}
 
 /** Who can see the submissions of a form. Only who created it arrives here. */
 export function Members() {
@@ -124,31 +118,6 @@ function Notify({ member, onChange }: NotifyProps) {
       <OptionText name={text.notify} />
       <span className="visually-hidden">{text.who(nameOf(member))}</span>
     </label>
-  )
-}
-
-/** It takes the focus, because what was pressed may no longer be there. */
-function NoticeLine({ notice }: { notice: Notice | undefined }) {
-  const line = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (notice) line.current?.focus()
-  }, [notice])
-  if (!notice) return null
-  return (
-    <div
-      className={`notice ${notice.isProblem ? 'notice--problem' : ''}`}
-      role="group"
-      aria-labelledby="member-notice"
-      tabIndex={-1}
-      ref={line}
-    >
-      <p id="member-notice">{notice.text}</p>
-      {notice.undo && (
-        <button type="button" className="link-button" onClick={() => void notice.undo!()}>
-          {text.undo}
-        </button>
-      )}
-    </div>
   )
 }
 

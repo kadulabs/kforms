@@ -2,6 +2,7 @@ import type { RefusedForm } from '@kforms/api'
 import type { ReactNode } from 'react'
 import { signInAddress } from '../api.ts'
 import { messages } from '../messages.ts'
+import { ChangeAccount } from './change-account.tsx'
 import { FormCard } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 
@@ -33,7 +34,7 @@ export function RefusedPage({ form }: { form: RefusedForm }) {
   )
 }
 
-function whatToSay({ slug, reason, isAnonymous, contact }: RefusedForm): {
+function whatToSay({ slug, reason, isAnonymous, account, contact }: RefusedForm): {
   title: string
   detail: string
   action?: ReactNode
@@ -50,5 +51,16 @@ function whatToSay({ slug, reason, isAnonymous, contact }: RefusedForm): {
     }
   if (reason === 'already_answered') return text.already
   const { title, detail, askContact } = text.closed
-  return { title, detail: contact?.trim() ? askContact : detail }
+  const hasContact = Boolean(contact?.trim())
+  if (reason === 'not_allowed')
+    return {
+      title: text.notAllowed.title,
+      detail: text.notAllowed.detail(account!, hasContact),
+      action: (
+        <ChangeAccount className="button" address={`/${slug}`}>
+          {text.notAllowed.action}
+        </ChangeAccount>
+      ),
+    }
+  return { title, detail: hasContact ? askContact : detail }
 }

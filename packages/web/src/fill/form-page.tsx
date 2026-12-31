@@ -223,6 +223,7 @@ function problemOf({ status, error }: Refusal): SendProblem {
   if (status === 401) return 'signed-out'
   if (status === 429) return 'too-many'
   if (status === 410) return 'closed'
+  if (error === 'not_allowed') return 'not-allowed'
   if (error === 'already_answered') return 'already-answered'
   if (error === 'conditions_changed') return 'conditions-changed'
   return status < 500 ? 'refused' : 'failed'

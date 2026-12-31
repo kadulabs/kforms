@@ -11,12 +11,14 @@ export const examplePeople = {
     name: 'Inés Robledo',
     email: 'ines@example.org',
     isEmailVerified: true,
+    groups: ['form-creators'],
   },
   marcos: {
     subject: '00000000-0000-4000-8000-000000000002',
     name: 'Marcos Vidal',
     email: 'marcos@example.org',
     isEmailVerified: true,
+    groups: [],
   },
 }
 

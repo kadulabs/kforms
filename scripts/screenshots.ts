@@ -153,11 +153,23 @@ async function ofSettings(page: Page) {
   await page.goto(settings)
   await set('radio', 'Quien entre con su cuenta')
   await set('checkbox', 'Una respuesta por persona')
-  await take(page, 'settings', 500)
+  await take(page, 'settings', 528)
   await page.goto('/material-audiovisual')
   await page.getByText('Respondes como').waitFor()
   await take(page, 'fill-account', 412)
   await page.goto(settings)
+  await set('radio', 'Sólo las personas y grupos que digas')
+  const add = async (label: string, text: string) => {
+    const form = page.locator('form').filter({ has: page.getByLabel(label) })
+    await form.getByLabel(label).fill(text)
+    await form.getByRole('button', { name: 'Añadir' }).click()
+  }
+  await add('Añadir un grupo', 'Profesorado de Química')
+  await add('Añadir personas por su correo', 'marcos@example.org, ines@example.org')
+  await page.getByText('2 personas más en la lista').waitFor()
+  await page.goto(settings)
+  await page.getByText('1 grupo y 2 personas').waitFor()
+  await take(page, 'allowlist', 768)
   await set('radio', 'Cualquiera que tenga la dirección')
 }
 

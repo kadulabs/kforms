@@ -1,40 +1,7 @@
-import { type Browser, expect, type Page, test } from '@playwright/test'
-import { newForm, newQuestion } from '../packages/core/src/index.ts'
+import { expect, test } from '@playwright/test'
 import { expectAccessible } from './accessible.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
-import { openAs, writeAccount } from './sign-in.ts'
-
-const heading = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 })
-const send = (page: Page) => page.getByRole('button', { name: 'Enviar' }).click()
-
-/** A form of Inés with only one question, that receives submissions, with its settings open. */
-async function openSettings(page: Page) {
-  const form = newForm(aTitle())
-  form.pages[0]!.blocks[0]!.questions = [{ ...newQuestion('text'), label: 'Aula' }]
-  await openAs(page, 'ines', '/manage')
-  const slug = await createForm(page, form)
-  const address = `/api/manage/forms/${slug}/versions`
-  const published = await page.request.post(address, { data: { revision: 1 }, headers: origin(page) })
-  expect(published.status()).toBe(201)
-  await page.goto(`/manage/${slug}/settings`)
-  await expect(page.getByRole('radio', { name: 'Cualquiera que tenga la dirección' })).toBeChecked()
-  return { slug, title: form.title }
-}
-
-const choose = async (page: Page, name: string, role: 'radio' | 'checkbox' = 'checkbox') => {
-  await page.getByRole(role, { name }).click()
-  await expect(page.getByRole(role, { name })).toBeChecked()
-}
-const askForAccount = (page: Page) => choose(page, 'Quien entre con su cuenta', 'radio')
-
-/** The browser of another person, that opens the form and signs in. */
-async function openAsMarcos(browser: Browser, slug: string) {
-  const other = await (await browser.newContext()).newPage()
-  await other.goto(`/${slug}`)
-  await other.getByRole('main').getByRole('link', { name: 'Entrar' }).click()
-  await writeAccount(other, 'marcos')
-  return other
-}
+import { askForAccount, choose, heading, openAsMarcos, openSettings, send } from './settings.ts'
+import { writeAccount } from './sign-in.ts'
 
 test('only who signs in can answer, and it is known who', async ({ page, browser }) => {
   const { slug, title } = await openSettings(page)

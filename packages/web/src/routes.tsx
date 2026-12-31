@@ -1,5 +1,6 @@
 import { Outlet, replace, type RouteObject, ScrollRestoration } from 'react-router'
 import {
+  getAllowlist,
   getDraft,
   getForm,
   getForms,
@@ -117,7 +118,11 @@ export const routes: RouteObject[] = [
                             lazy: { Component: page('SubmissionPage') },
                           },
                           { path: 'preview', lazy: { Component: page('PreviewPage') } },
-                          { path: 'settings', lazy: { Component: page('SettingsPage') } },
+                          {
+                            path: 'settings',
+                            loader: ({ params, request }) => getAllowlist(params.slug!, request),
+                            lazy: { Component: page('SettingsPage') },
+                          },
                           {
                             path: 'publish',
                             loader: ({ params, request }) => getDraft(params.slug!, request),

@@ -1,4 +1,5 @@
 import type {
+  Allowlist,
   Draft,
   FormAddress,
   FormList,
@@ -9,6 +10,7 @@ import type {
   ManagedSubmission,
   MemberList,
   MemberSettings,
+  NewAllowed,
   Next,
   PublishedForm,
   Receipt,
@@ -108,6 +110,13 @@ export const removeMember = (slug: string, id: string) =>
 
 export const changeMember = (slug: string, id: string, settings: MemberSettings) =>
   change<MemberList>('PATCH', `${addressOf(slug)}/members/${id}`, settings)
+
+export const getAllowlist = (slug: string, request: Request) =>
+  getSignedIn<Allowlist>(`${addressOf(slug)}/allowlist`, request)
+export const allow = (slug: string, added: NewAllowed) =>
+  change<Allowlist>('POST', `${addressOf(slug)}/allowlist`, added)
+export const stopAllowing = (slug: string, id: string) =>
+  change<Allowlist>('DELETE', `${addressOf(slug)}/allowlist/${id}`)
 
 export const createForm = (form: Form) => change<FormAddress>('POST', '/api/manage/forms', { form })
 export const getDraft = (slug: string, request: Request) =>

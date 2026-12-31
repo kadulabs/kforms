@@ -64,6 +64,8 @@ describe('the forms of a person', () => {
         needsAccount: false,
         isAnonymous: false,
         isOnce: false,
+        isLimited: false,
+        allowed: 0,
         submissions: 0,
         isOwn: true,
         owner: 'Marcos Vidal',
@@ -116,11 +118,18 @@ describe('the examples of a trial', () => {
         lastName: string
         email: string
         emailVerified: boolean
+        groups?: string[]
       }[]
     }
-    const people = users.map(({ id, username, firstName, lastName, email, emailVerified }) => [
+    const people = users.map(({ id, username, firstName, lastName, email, emailVerified, groups = [] }) => [
       username,
-      { subject: id, name: `${firstName} ${lastName}`, email, isEmailVerified: emailVerified },
+      {
+        subject: id,
+        name: `${firstName} ${lastName}`,
+        email,
+        isEmailVerified: emailVerified,
+        groups: groups.map((path) => path.slice(1)),
+      },
     ])
     expect(Object.fromEntries(people)).toEqual(examplePeople)
   })

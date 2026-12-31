@@ -1,8 +1,7 @@
 import type { Respondent } from '@kforms/api'
-import { useState } from 'react'
-import { signOut } from '../api.ts'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { ChangeAccount } from './change-account.tsx'
 
 const text = messages.fill.asWho
 
@@ -14,11 +13,6 @@ interface Props {
 
 /** What is kept of who answers. It has to be known before beginning. */
 export function AsWho({ respondent: { name, isAnonymous, isOnce }, address }: Props) {
-  const [isLeaving, setIsLeaving] = useState(false)
-  const leave = async (page: string) => {
-    setIsLeaving(true)
-    location.assign(await signOut(page).catch(() => page))
-  }
   return (
     <p className="as-who">
       <Icon name={isAnonymous ? 'anonymous' : 'person'} />
@@ -32,14 +26,9 @@ export function AsWho({ respondent: { name, isAnonymous, isOnce }, address }: Pr
             {text.start} <strong>{name}</strong>
             {text.end}{' '}
             {address && (
-              <button
-                type="button"
-                className="link-button"
-                aria-disabled={isLeaving || undefined}
-                onClick={() => void leave(address)}
-              >
+              <ChangeAccount className="link-button" address={address}>
                 {text.change}
-              </button>
+              </ChangeAccount>
             )}
           </>
         )}

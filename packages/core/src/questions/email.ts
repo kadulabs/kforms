@@ -14,6 +14,30 @@ export function readEmail(value: string): string | undefined {
   return address.length <= 254 && pattern.test(address) ? address : undefined
 }
 
+/**
+ * The addresses of a text that comes from another program, each of them once, and what is not one. There can be a name beside
+ * them, as in `Ana García <ana@example.org>`.
+ */
+export function readEmails(text: string): { emails: string[]; wrong: string[] } {
+  const emails = new Map<string, string>()
+  const wrong: string[] = []
+  // The name can have a comma, as in `García, Ana <ana@example.org>`.
+  const pieces = text
+    .split(/[\n;]/)
+    .flatMap((line) => (line.includes('<') ? [line] : line.split(',')))
+    .filter((piece) => piece.trim())
+  for (const piece of pieces) {
+    const words = piece.split(/[\s,<>"()]+/).filter((word) => word.includes('@'))
+    if (words.length === 0) wrong.push(piece.trim())
+    for (const word of words) {
+      const address = readEmail(word)
+      if (address) emails.set(address.toLowerCase(), emails.get(address.toLowerCase()) ?? address)
+      else wrong.push(word)
+    }
+  }
+  return { emails: [...emails.values()], wrong }
+}
+
 export const email = defineType({
   schema: questionSchema('email', {}),
   read(value) {

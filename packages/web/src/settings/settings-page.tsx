@@ -7,6 +7,7 @@ import { useManagedForm } from '../manage/form-layout.tsx'
 import { FormState } from '../manage/form-state.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
+import { Allowlist } from './allowlist.tsx'
 
 const text = messages.settings
 
@@ -59,9 +60,11 @@ interface GroupProps {
   title: string
   status: Status | undefined
   children: ReactNode
+  /** What goes under it, from side to side. */
+  after?: ReactNode
 }
 
-function Group({ id, title, status, children }: GroupProps) {
+function Group({ id, title, status, children, after }: GroupProps) {
   return (
     <section className="block" aria-labelledby={id}>
       <div className="block__bar">
@@ -83,29 +86,32 @@ function Group({ id, title, status, children }: GroupProps) {
           {status === 'failed' && <p className="notice notice--problem">{text.failed}</p>}
         </div>
       </div>
+      {after}
     </section>
   )
 }
 
 function Who() {
-  const { needsAccount, isAnonymous, isOnce, submissions } = useManagedForm()
+  const { needsAccount, isLimited, isAnonymous, isOnce, submissions } = useManagedForm()
   const { status, set } = useSettings()
   const { who } = text
   const kinds = [
-    { ...who.anyone, value: false },
-    { ...who.account, value: true },
+    { ...who.anyone, settings: { needsAccount: false } },
+    { ...who.account, settings: { needsAccount: true, isLimited: false } },
+    { ...who.list, settings: { needsAccount: true, isLimited: true } },
   ]
+  const chosen = !needsAccount ? 0 : isLimited ? 2 : 1
   return (
-    <Group id="who" title={who.title} status={status}>
+    <Group id="who" title={who.title} status={status} after={chosen === 2 && <Allowlist />}>
       <div className="options" role="radiogroup" aria-labelledby="who">
-        {kinds.map(({ name, detail, value }) => (
+        {kinds.map(({ name, detail, settings }, index) => (
           <label key={name} className="option">
             <input
               className="option__mark"
               type="radio"
               name="who"
-              checked={needsAccount === value}
-              onChange={() => set({ needsAccount: value })}
+              checked={index === chosen}
+              onChange={() => set(settings)}
             />
             <OptionText name={name} description={detail} />
           </label>
@@ -156,13 +162,13 @@ function When() {
 }
 
 function InHomePage() {
-  const { isListed } = useManagedForm()
+  const { isListed, needsAccount, isLimited } = useManagedForm()
   const { status, set } = useSettings()
   return (
     <Group id="home" title={text.home.title} status={status}>
       <CheckProperty
         label={text.home.show}
-        help={text.home.detail}
+        help={needsAccount && isLimited ? text.home.limited : text.home.detail}
         isChecked={isListed}
         onChange={(isChecked) => set({ isListed: isChecked })}
       />

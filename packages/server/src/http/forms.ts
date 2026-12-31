@@ -3,6 +3,7 @@ import { ApiError, FormList, PublishedForm, Receipt, RefusedForm, Submission } f
 import type { Form } from '@kforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
+import { mayAnswer } from '../allowlist.ts'
 import { findForm, type FormVersion, listForms } from '../forms.ts'
 import { type Limit, networkOf } from '../limits.ts'
 import type { Person } from '../sessions.ts'
@@ -21,10 +22,10 @@ interface Options {
 }
 
 const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
-const access = 'public' as const
 const params = Type.Object({ slug: Type.String() })
 const refusals = {
   not_signed_in: 401,
+  not_allowed: 403,
   not_found: 404,
   key_already_used: 409,
   already_answered: 409,
@@ -34,9 +35,13 @@ const refusals = {
 } as const
 
 export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { database, limits }, done) => {
-  app.get('/api/forms', { config: { access }, schema: { response: { 200: FormList } } }, async () => ({
-    forms: (await listForms(database)).toSorted((a, b) => alphabet.compare(a.title, b.title)),
-  }))
+  app.get(
+    '/api/forms',
+    { config: { access: 'respondent' }, schema: { response: { 200: FormList } } },
+    async ({ signedIn }) => ({
+      forms: (await listForms(database, signedIn?.id)).toSorted((a, b) => alphabet.compare(a.title, b.title)),
+    }),
+  )
 
   /** Nothing if who asks can answer it. */
   const whyNot = async (
@@ -46,7 +51,8 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databas
     if (isClosed) return 'closed'
     if (!needsAccount) return undefined
     if (!person) return 'not_signed_in'
-    return (await hasAnswered(database, formId, person.id)) ? 'already_answered' : undefined
+    if (await hasAnswered(database, formId, person.id)) return 'already_answered'
+    return (await mayAnswer(database, formId, person.id)) ? undefined : 'not_allowed'
   }
 
   app.get(
@@ -65,6 +71,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databas
           slug,
           reason,
           ...(reason === 'not_signed_in' && { isAnonymous }),
+          ...(reason === 'not_allowed' && { account: signedIn!.email }),
           ...outlineOf(form, reason),
         })
       const respondent = needsAccount && signedIn && { ...signedIn, isAnonymous, isOnce }

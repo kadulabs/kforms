@@ -102,13 +102,14 @@ Kadu Forms usan ese mismo registro.
 
 | Tabla | Contenido |
 |---|---|
-| `users` | Identificador de Keycloak, nombre y correo. Sin contraseñas |
+| `users` | Identificador de Keycloak, nombre, correo y grupos, como estaban la última vez que entró. Sin contraseñas |
 | `sessions` | Quién ha entrado, hasta cuándo, y si puede crear formularios. De lo que guarda el navegador, sólo su resumen |
-| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, si sale en la página de inicio, si pide la cuenta, si es anónimo y si admite una respuesta por persona |
+| `forms` | Dirección, borrador, su revisión y cuándo se guardó, y versión publicada. También sus ajustes: desde cuándo está cerrado, si sale en la página de inicio, si pide la cuenta, si está limitado a una lista, si es anónimo y si admite una respuesta por persona |
 | `form_addresses` | La dirección de cada formulario, y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. No se cambia nunca |
 | `form_members` | De quién es cada formulario, y quién más puede ver sus respuestas |
 | `form_invitations` | Correos con los que se ha compartido un formulario, y con los que nadie ha entrado todavía |
+| `form_allowlist` | La lista de cada formulario limitado: correos y nombres de grupos |
 | `submissions` | Versión del formulario, número público, respuestas, inicio y envío, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo |
 | `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
 | `logo` | El logotipo de la universidad, su forma y si es para fondo oscuro. Una fila, o ninguna |
@@ -186,6 +187,10 @@ aceptando respuestas.
 
 **Si el formulario pide la cuenta (RF-CUM-03),** el servidor no da sus preguntas a quien no ha entrado, y contesta con un 401 a lo que envíe. Lo que está
 a medias se guarda en el navegador con el identificador de la persona, para que en un ordenador compartido nadie vea lo de otra.
+
+**Si está limitado a una lista,** se compara con el correo de la persona, si Keycloak lo da por comprobado, y con sus grupos. Se hace al abrirlo y dentro de la
+consulta que guarda la respuesta, así que quitar a alguien vale al momento. Kadu Forms no pregunta a Keycloak por los grupos: guarda los que llegan cada vez
+que alguien entra.
 
 **Una respuesta por persona (RF-CUM-05).** Lo primero que hace el envío es apuntar a la persona en `respondents`, donde sólo cabe una vez en cada formulario.
 Si ya estaba, la respuesta no se guarda. Dos envíos a la vez esperan ahí, y sólo pasa uno.
@@ -294,5 +299,6 @@ La interfaz está en castellano y el código, en inglés. Estas son las parejas.
 | Borrador, versión | `draft`, `version` |
 | Envío, respuesta | `submission`, `answer` |
 | Resguardo | `receipt` |
-| Ajustes, pedir la cuenta, anónimo, una por persona | `settings`, `needsAccount`, `isAnonymous`, `isOnce` |
+| Ajustes, pedir la cuenta, limitado, anónimo, una por persona | `settings`, `needsAccount`, `isLimited`, `isAnonymous`, `isOnce` |
+| Quién puede responder, en la lista | `allowlist`, `allowed` |
 | Quien responde, diseñador, gestor | `respondent`, `designer`, `manager` |

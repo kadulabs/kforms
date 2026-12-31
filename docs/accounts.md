@@ -47,6 +47,14 @@ entre, y con la cuenta de la universidad eso incluye al alumnado.
 
 El grupo `form-creators` ya existe, sin nadie. Los cambios de grupo se notan la próxima vez que la persona entra.
 
+## Los grupos
+
+Un formulario se puede limitar a [unos grupos](guide/settings.md#sólo-algunas-personas-y-grupos). Son los grupos de Keycloak, en **Grupos**, y se
+reconocen por su nombre: que no haya dos iguales. Ponles nombres que entienda quien hace formularios, como «Profesorado de Química», porque los verá al elegir.
+
+Para que una persona esté en el suyo sin hacerlo a mano, haz que lo ponga la cuenta de la universidad, como se explica [más abajo](#con-openid-connect).
+Kadu Forms mira los grupos de cada persona cuando entra, y la sesión dura doce horas como mucho.
+
 ## Conectar la cuenta de la universidad
 
 Quien entra ve un botón con la cuenta de la universidad, y debajo, el usuario y la contraseña. Se conecta en **Proveedores de
@@ -69,8 +77,8 @@ identidad**, con OpenID Connect o con SAML. Si la universidad sólo tiene un dir
 3. En sus configuraciones avanzadas, activa **Confianza en el correo electrónico**, para que se puedan compartir respuestas con esas
    personas, y en **Modo de sincronización** elige **Forzar**. Así, el nombre y los grupos se actualizan cada vez que alguien entra.
 
-Para que un grupo de la universidad pueda crear formularios, añade en la pestaña **Mapeadores** uno de tipo **Advanced Claim to
-Group**: di qué dato y qué valor manda la universidad, y elige el grupo `form-creators`.
+Para que los grupos de la universidad valgan aquí, añade en la pestaña **Mapeadores** uno de tipo **Advanced Claim to Group** por cada grupo: di
+qué dato y qué valor manda la universidad, y elige el grupo de Keycloak. Con el grupo `form-creators` dices quién puede crear formularios.
 
 ### Con SAML
 
