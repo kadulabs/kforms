@@ -4,6 +4,8 @@ import { messages } from '../messages.ts'
 const text = messages.publish.changes
 
 export interface Change {
+  /** Different in each one of the list. */
+  id: string
   kind: string
   /** What it is about: usually, a question. */
   name: string
@@ -16,21 +18,24 @@ export function changesOf(before: Form, after: Form, submissions: number): Chang
   const hasSome = submissions > 0
   return [
     ...added.map((question) => ({
+      id: question.id,
       kind: text.added,
       name: nameOf(question),
       detail: hasSome ? text.addedDetail : '',
     })),
     ...changed.map((comparison) => ({
+      id: comparison.after.id,
       kind: text.changed,
       name: nameOf(comparison.after),
       detail: `${detailsOf(comparison).join('; ')}.`,
     })),
     ...removed.map((question) => ({
+      id: question.id,
       kind: text.removed,
       name: `${nameOf(question)}${hasSome ? '.' : ''}`,
       detail: hasSome ? text.removedDetail : '',
     })),
-    ...different.map((what) => ({ kind: text.changed, name: text.outside[what], detail: '' })),
+    ...different.map((what) => ({ id: what, kind: text.changed, name: text.outside[what], detail: '' })),
   ]
 }
 

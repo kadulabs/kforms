@@ -26,6 +26,7 @@ export function readFile(content: string): { form: Form } | { problem: string } 
   const result = readForm(value)
   if ('form' in result) return result
   const { mistakes } = result
+  if (mistakes[0]!.code === 'newer-version') return { problem: mistakeText(mistakes[0]!) }
   const more = mistakes.length - mostMistakes
   const written = mistakes.slice(0, mostMistakes).map(mistakeText)
   return { problem: [text.wrong, ...written, ...(more > 0 ? [text.more(more)] : [])].join(' ') }

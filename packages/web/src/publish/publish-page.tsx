@@ -167,8 +167,8 @@ const Changes = ({ changes, submissions }: { changes: Change[]; submissions: num
       {text.changes.title}
     </h3>
     <ul>
-      {changes.map(({ kind, name, detail }) => (
-        <li key={`${kind} ${name}`} className="change">
+      {changes.map(({ id, kind, name, detail }) => (
+        <li key={`${kind} ${id}`} className="change">
           <span className="change__kind">{kind}</span>
           <p>
             <strong>{name}</strong> {detail}
