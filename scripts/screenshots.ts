@@ -861,6 +861,14 @@ async function ofCorrecting(page: Page) {
   await page.goto(`${new URL(page.url()).origin}/manage/${slug}/results`)
   await page.getByText('Aciertos de cada pregunta').waitFor()
   await take(page, 'quiz-summary', 760)
+  const before = page.viewportSize()!
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto(`${new URL(page.url()).origin}/manage/${slug}/present?question=2`)
+  await page.getByRole('button', { name: 'Enseñar los resultados' }).click()
+  await page.getByRole('button', { name: 'Enseñar la correcta' }).click()
+  await page.getByText('Correcta', { exact: true }).waitFor()
+  await take(page, 'present-quiz', 720)
+  await page.setViewportSize(before)
 }
 
 async function ofWhoAnswers(page: Page, name: string, height: number) {

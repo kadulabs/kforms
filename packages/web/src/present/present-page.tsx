@@ -42,7 +42,7 @@ export function PresentPage() {
   // It can be published again meanwhile.
   const form = results.form ?? firstForm
   const asked = useMemo(() => askedIn(form, results), [form, results])
-  const { current, goTo } = useCurrent(asked)
+  const { current, goTo: show } = useCurrent(asked)
   const where = useWhere(managed)
   const { isFull, change: changeFull } = useFullScreen()
   const leaveTo = useLeaveTo(slug)
@@ -59,9 +59,16 @@ export function PresentPage() {
   const [isCodeSeen, setIsCodeSeen] = useState(false)
   const [open, setOpen] = useState<'keys' | 'questions'>()
   const [hasLetters, setHasLetters] = useState(letters.find(here) !== 'no')
-  const { hidden, change: changeResults } = useHidden(current)
+  const { hidden, change: changeResults } = useHidden(current, managed.isQuiz)
+  /** The question whose right answer is seen: in the next one, nobody has asked for it yet. */
+  const [answered, setAnswered] = useState<number>()
+  const isRightSeen = current?.right !== undefined && answered === current.number
   const isJoining = !current || isCodeSeen
 
+  const goTo = (number: number) => {
+    setAnswered(undefined)
+    show(number)
+  }
   const next = nextOf(asked, current?.number ?? 0)
   const goOn = isJoining && current ? () => setIsCodeSeen(false) : next && (() => goTo(next.number))
   const goBack = () => {
@@ -69,12 +76,17 @@ export function PresentPage() {
     if (current) goTo(previousOf(asked, current.number)?.number ?? 0)
   }
   const canHide = !isJoining && hidden !== 'nobody'
+  const changeRight =
+    !isJoining && current.right !== undefined
+      ? () => setAnswered(isRightSeen ? undefined : current.number)
+      : undefined
   const list = asked.length > 0 ? () => setOpen('questions') : undefined
   useKeys(
     {
       ArrowRight: goOn,
       ArrowLeft: goBack,
       R: canHide ? changeResults : undefined,
+      C: changeRight,
       Q: current && (() => setIsCodeSeen(!isCodeSeen)),
       L: list,
       F: changeFull,
@@ -98,6 +110,7 @@ export function PresentPage() {
             asked={current}
             hidden={hidden}
             onShow={changeResults}
+            showsRight={isRightSeen}
             where={where}
           />
         )}
@@ -107,6 +120,7 @@ export function PresentPage() {
         {isJoining
           ? form.title
           : `${text.placeHeard(current.number, asked.length)} ${current.question.label}`}
+        {!isJoining && isRightSeen && ` ${text.rightHeard(current.right!)}`}
       </p>
       <Bar
         where={isJoining ? undefined : where}
@@ -126,6 +140,7 @@ export function PresentPage() {
           )
         }
         results={canHide ? { isHidden: Boolean(hidden), onChange: changeResults } : undefined}
+        right={changeRight && { isShown: isRightSeen, onChange: changeRight }}
         onCode={isJoining ? undefined : () => setIsCodeSeen(true)}
         hasLetters={hasLetters}
         isFull={isFull}
@@ -135,6 +150,7 @@ export function PresentPage() {
       />
       {open === 'keys' && (
         <KeyList
+          isQuiz={managed.isQuiz}
           hasLetters={hasLetters}
           onLetters={(uses) => {
             setHasLetters(uses)
@@ -205,7 +221,7 @@ function useWhere({ slug, short, role, state }: ManagedForm): Where | undefined 
 }
 
 /** Whether the results of a question are seen. What is chosen is for all of them, except what people have written. */
-function useHidden(current: Asked | undefined) {
+function useHidden(current: Asked | undefined, isQuiz: boolean) {
   const [isHidden, setIsHidden] = useState<boolean>()
   /** What people have written is shown each time: the room can read anything there. */
   const [shown, setShown] = useState<string>()
@@ -214,7 +230,8 @@ function useHidden(current: Asked | undefined) {
     const { question, results } = current
     if (results.answered === 0) return 'nobody'
     if (results.summary?.kind === 'texts') return shown === question.id ? undefined : 'written'
-    if (isHidden === undefined) return results.answered < few ? 'few' : undefined
+    // In a questionnaire, first the room thinks about it.
+    if (isHidden === undefined) return results.answered < few ? 'few' : isQuiz ? 'chosen' : undefined
     return isHidden ? 'chosen' : undefined
   })()
   const change = () => {

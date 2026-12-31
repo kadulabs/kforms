@@ -122,6 +122,19 @@
 .show__head h1.show__long {
   font-size: 1.625rem;
 }
+/* Which one is right, if there is no place for it in its chart. */
+.show__head .tally__note {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-block-start: 0.5rem;
+  color: var(--text);
+  font-size: 1.25rem;
+}
+.show__head .tally__note .icon {
+  flex: none;
+  color: var(--ok);
+}
 .show__answered {
   flex: none;
   color: var(--text-soft);
@@ -260,6 +273,10 @@
 }
 .show .splits td {
   font-size: 1.125rem;
+}
+/* «100 %» fits with these letters. */
+.show .splits {
+  --number: 4rem;
 }
 .show .splits__bar {
   block-size: 1.625rem;

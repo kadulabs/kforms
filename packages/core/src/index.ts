@@ -91,6 +91,7 @@ export {
   rightText,
   scoredIn,
   totalOf,
+  withoutKey,
   withoutKeys,
   withoutPoints,
 } from './quiz.ts'

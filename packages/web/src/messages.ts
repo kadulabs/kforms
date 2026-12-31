@@ -1587,6 +1587,10 @@ export const messages = {
     few: 'Con tan pocas se podría adivinar quién ha respondido qué',
     showResults: 'Enseñar los resultados',
     hideResults: 'Ocultar los resultados',
+    showRight: 'Enseñar la correcta',
+    hideRight: 'Ocultar la correcta',
+    /** For who does not see the screen. */
+    rightHeard: (right: string) => `Correcta: ${right}.`,
     show: 'Enseñarlos',
     writtenHidden: 'Las respuestas las leerá toda la sala',
     showWritten: 'Enseñarlas',
@@ -1631,6 +1635,7 @@ export const messages = {
       next: 'Siguiente',
       previous: 'Anterior',
       results: 'Enseñar u ocultar los resultados',
+      right: 'Enseñar u ocultar la correcta',
       code: 'Enseñar el código QR, o volver',
       goTo: 'Ir a una pregunta',
       more: 'Ver más, si no cabe todo',
@@ -1638,7 +1643,7 @@ export const messages = {
       leave: 'Salir',
     },
     remote: 'Un mando de presentaciones también pasa las preguntas.',
-    withLetters: 'Usar las teclas R, Q, L, F, ? y Espacio',
+    withLetters: (isQuiz: boolean) => `Usar las teclas R, ${isQuiz ? 'C, ' : ''}Q, L, F, ? y Espacio`,
   },
   publish: {
     publish: 'Publicar',

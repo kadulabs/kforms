@@ -9,6 +9,7 @@ import { type Asked, isShown, search } from './questions.ts'
 const text = messages.present
 
 interface KeysProps {
+  isQuiz: boolean
   hasLetters: boolean
   onLetters: (hasLetters: boolean) => void
   onClose: () => void
@@ -18,6 +19,7 @@ const list: [name: keyof typeof text.keyList, keys: string[]][] = [
   ['next', ['→', text.keyNames.space]],
   ['previous', ['←']],
   ['results', ['R']],
+  ['right', ['C']],
   ['code', ['Q']],
   ['goTo', ['L']],
   ['more', ['↓']],
@@ -26,21 +28,23 @@ const list: [name: keyof typeof text.keyList, keys: string[]][] = [
 ]
 
 /** What each key does. */
-export const KeyList = ({ hasLetters, onLetters, onClose }: KeysProps) => (
+export const KeyList = ({ isQuiz, hasLetters, onLetters, onClose }: KeysProps) => (
   <Panel title={text.keys} onClose={onClose}>
     <dl className="keycaps">
-      {list.map(([name, keys]) => (
-        <div key={name}>
-          <dt>{text.keyList[name]}</dt>
-          <dd>
-            {keys.map((key) => (
-              <kbd key={key} className="keycap">
-                {key}
-              </kbd>
-            ))}
-          </dd>
-        </div>
-      ))}
+      {list
+        .filter(([name]) => isQuiz || name !== 'right')
+        .map(([name, keys]) => (
+          <div key={name}>
+            <dt>{text.keyList[name]}</dt>
+            <dd>
+              {keys.map((key) => (
+                <kbd key={key} className="keycap">
+                  {key}
+                </kbd>
+              ))}
+            </dd>
+          </div>
+        ))}
     </dl>
     <p className="keycaps__more">{text.remote}</p>
     <label className="option">
@@ -50,7 +54,7 @@ export const KeyList = ({ hasLetters, onLetters, onClose }: KeysProps) => (
         checked={hasLetters}
         onChange={({ target }) => onLetters(target.checked)}
       />
-      <span className="option__text">{text.withLetters}</span>
+      <span className="option__text">{text.withLetters(isQuiz)}</span>
     </label>
   </Panel>
 )
