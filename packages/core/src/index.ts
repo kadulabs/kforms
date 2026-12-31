@@ -110,6 +110,7 @@ export {
   Verdict,
   withPoints,
 } from './score.ts'
+export { acceptedIn, withAccepted, withoutAccepted } from './accepted.ts'
 export { emailIn, emailQuestionOf } from './written-email.ts'
 export { mostPoints } from './questions/answer-key.ts'
 export { rightRange } from './questions/number.ts'

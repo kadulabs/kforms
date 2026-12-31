@@ -1,4 +1,6 @@
 import type {
+  AcceptedAnswer,
+  AcceptedIn,
   AnswerToCheck,
   CheckedAnswer,
   Allowlist,
@@ -395,6 +397,13 @@ export const markAnswer = (slug: string, number: string, question: string, mark:
     'PATCH',
     `${addressOf(slug)}/submissions/${encodeURIComponent(number)}/marks/${encodeURIComponent(question)}`,
     mark,
+  )
+/** That what somebody has answered is also right, for everybody that says it. Or that it no longer is. */
+export const acceptAnswer = (slug: string, question: string, accepted: AcceptedAnswer) =>
+  change<AcceptedIn>(
+    'PUT',
+    `${addressOf(slug)}/corrections/${encodeURIComponent(question)}/accepted`,
+    accepted,
   )
 /** To publish the scores of some submissions, or to hide them. */
 export const releaseScores = (slug: string, release: ScoreRelease) =>

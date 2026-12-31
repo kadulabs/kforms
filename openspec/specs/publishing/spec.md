@@ -48,7 +48,7 @@ debe (MUST) llevar a su sitio en el editor. Con alguna pendiente no se debe (MUS
 
 ### Requirement: Publicar
 
-Publicar debe (MUST) crear una versión con lo que se lee en la página de publicar, que no cambia nunca, aunque otra persona siga cambiando el borrador. Desde ese momento, quien abre la dirección ve esa versión. Después se debe (MUST) poder copiar la dirección.
+Publicar debe (MUST) crear una versión con lo que se lee en la página de publicar, aunque otra persona siga cambiando el borrador. Lo que pregunta esa versión no debe (MUST NOT) cambiar nunca. Desde ese momento, quien abre la dirección ve esa versión. Después se debe (MUST) poder copiar la dirección.
 
 #### Scenario: La primera vez
 
@@ -79,6 +79,12 @@ Publicar debe (MUST) crear una versión con lo que se lee en la página de publi
 - **GIVEN** un borrador que dice lo mismo que lo publicado
 - **WHEN** alguien abre «Publicar»
 - **THEN** la página lo dice, y no hay nada que publicar
+
+#### Scenario: Cambia cuál es la correcta
+
+- **GIVEN** un cuestionario publicado en el que se da por buena otra respuesta
+- **WHEN** se mira qué se preguntó a quien ya había respondido
+- **THEN** es lo mismo que se publicó, y se conserva cuáles eran entonces las respuestas correctas
 
 ### Requirement: Qué cambia
 

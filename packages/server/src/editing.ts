@@ -75,18 +75,27 @@ export async function saveDraft(
     // It can be the same thing again, because the answer did not arrive.
     if (isSame) return kept
     if (kept.revision !== revision) return undefined
-    const saved = await connection.query<SavedDraft>(
-      `update forms set draft = $2, draft_revision = draft_revision + 1, draft_saved_at = now()
-      where id = $1 returning draft_revision as revision, draft_saved_at as "savedAt"`,
-      [formId, definition],
-    )
-    await connection.query(
-      `insert into draft_authors (form_id, part, user_id, revision) select $1, unnest($2::text[]), $3, $4
-      on conflict (form_id, part, user_id) do update set revision = excluded.revision`,
-      [formId, touchedIn(before, form), personId, saved.rows[0]!.revision],
-    )
-    return saved.rows[0]!
+    return replaceDraft(connection, formId, { before, form, personId })
   })
+}
+
+/** Another revision, with who has changed each part. */
+export async function replaceDraft(
+  connection: Connection,
+  formId: string,
+  { before, form, personId }: { before: Form; form: Form; personId: string },
+): Promise<SavedDraft> {
+  const saved = await connection.query<SavedDraft>(
+    `update forms set draft = $2, draft_revision = draft_revision + 1, draft_saved_at = now()
+    where id = $1 returning draft_revision as revision, draft_saved_at as "savedAt"`,
+    [formId, asJson(form)],
+  )
+  await connection.query(
+    `insert into draft_authors (form_id, part, user_id, revision) select $1, unnest($2::text[]), $3, $4
+    on conflict (form_id, part, user_id) do update set revision = excluded.revision`,
+    [formId, touchedIn(before, form), personId, saved.rows[0]!.revision],
+  )
+  return saved.rows[0]!
 }
 
 /** Somebody that has changed a part of the draft since it was published, or since there is one. */

@@ -41,8 +41,22 @@ export const SameAnswers = Type.Object({
   ...asked,
   total: Type.Integer(),
   points: Type.Optional(Type.Number({ description: 'The ones that a person has given them' })),
+  isAccepted: Type.Optional(
+    Type.Boolean({ description: 'It is right because somebody accepted it after the form was published' }),
+  ),
 })
 export type SameAnswers = Static<typeof SameAnswers>
+
+/** That something that nobody had thought of is also right, for all the ones that say it. */
+export const AcceptedAnswer = Type.Object({
+  answer: Type.String({ minLength: 1, maxLength: 500 }),
+  isAccepted: Type.Boolean({ description: 'If not, what was accepted before no longer is' }),
+})
+export type AcceptedAnswer = Static<typeof AcceptedAnswer>
+export const AcceptedIn = Type.Object({
+  changed: Type.Integer({ description: 'How many answers have other points now' }),
+})
+export type AcceptedIn = Static<typeof AcceptedIn>
 
 /** What everybody has answered to each question of a questionnaire. */
 export const Corrections = Type.Object({

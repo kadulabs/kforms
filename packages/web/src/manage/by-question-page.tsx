@@ -9,8 +9,8 @@ import {
   withPoints,
 } from '@kforms/core'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useLoaderData, useLocation } from 'react-router'
-import { filesReceived, markAnswer } from '../api.ts'
+import { Link, useLoaderData, useLocation, useRevalidator } from 'react-router'
+import { acceptAnswer, filesReceived, markAnswer } from '../api.ts'
 import { CheckProperty } from '../edit/fields.tsx'
 import { messages } from '../messages.ts'
 import { Given, RightAnswer, verdictIcons } from '../pages/marked-answer.tsx'
@@ -20,12 +20,14 @@ import { useManagedForm } from './form-layout.tsx'
 import { Comment, GivenBy, goTo, Guide, MarkingState, moveOn, Points } from './giving.tsx'
 import { type Marking, useMarking } from './marking.ts'
 import { NothingYet } from './nothing-yet.tsx'
+import { type Notice, NoticeLine } from './notice-line.tsx'
 import { addressOfQuestion, type isPicked, QuestionQueue } from './question-queue.tsx'
 import { Views } from './views.tsx'
 
 const text = messages.byQuestion
 /** The ones that are seen at first, and how many more each time. */
 const step = 100
+const longestAccepted = 500
 /** With what somebody goes on correcting, one question after another. */
 const isGoingOn = { isCorrecting: true }
 type Arrival = Partial<typeof isGoingOn & typeof isPicked> | null
@@ -70,6 +72,7 @@ function ByQuestion({ total, questions, current }: Found) {
   const next = now[now.findIndex((each) => each.id === id) + 1]
   const place = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  const { notice, accept } = useAccepting(current)
   const arrival = useRef(useLocation().state as Arrival)
   const first = pending[0]?.number
   useEffect(() => {
@@ -97,12 +100,13 @@ function ByQuestion({ total, questions, current }: Found) {
       <div className="batching">
         <QuestionQueue questions={now} current={id} />
         <div ref={place} onKeyDown={(event) => moveOn(event, place)} role="presentation">
+          <NoticeLine notice={notice} />
           <section className="block" aria-labelledby="now">
             <h3 className="block__title" id="now" ref={heading} tabIndex={-1}>
               {question.label} <Worth question={question} />
             </h3>
             {same ? (
-              <Together question={question} variants={variants} same={same} />
+              <Together question={question} variants={variants} same={same} onAccept={accept} />
             ) : (
               <OneByOne question={question} variants={variants} answers={answers} marking={marking} />
             )}
@@ -249,14 +253,54 @@ function OneByOne({ question, variants, answers, marking }: OneByOneProps) {
   )
 }
 
-interface TogetherProps {
+/** To say that something that nobody had thought of is also right. */
+function useAccepting({ id, variants }: Current) {
+  const { slug } = useManagedForm()
+  const { revalidate } = useRevalidator()
+  const [notice, setNotice] = useState<Notice>()
+  const [points, ...others] = new Set(variants.map(pointsOf))
+  const accept = async (answer: string, isAccepted: boolean) => {
+    try {
+      const { changed } = await acceptAnswer(slug, id, { answer, isAccepted })
+      await revalidate()
+      const scores = text.scores(isAccepted, changed, others.length === 0 ? points : undefined)
+      setNotice({
+        text: (isAccepted ? text.accepted : text.rejected)(answer, scores),
+        undo: () => accept(answer, !isAccepted),
+      })
+    } catch {
+      setNotice({ text: text.notAccepted, isProblem: true })
+    }
+  }
+  return { notice, accept }
+}
+
+interface AcceptProps {
+  answer: string
+  /** Whether it is right only because somebody has said it here. */
+  isAccepted: boolean
+  onAccept: (answer: string, isAccepted: boolean) => void
+}
+
+const Accept = ({ answer, isAccepted, onAccept }: AcceptProps) =>
+  // What is longer is not a way of writing what is right.
+  answer.length <= longestAccepted && (
+    <button type="button" className="button" onClick={() => onAccept(answer, !isAccepted)}>
+      {isAccepted ? text.reject : text.accept}
+      <span className="visually-hidden"> «{answer}»</span>
+    </button>
+  )
+
+interface TogetherProps extends Pick<AcceptProps, 'onAccept'> {
   question: Question
   variants: Question[]
   same: SameAnswers[]
 }
 
 /** The ones that are corrected by themselves: what people have said, and how many of them. */
-function Together({ question, variants, same }: TogetherProps) {
+function Together({ question, variants, same, onAccept }: TogetherProps) {
+  // Who only corrects does not change what is right.
+  const mayAccept = useManagedForm().role !== 'viewer' && question.type === 'text'
   const found = same.map((each) => ({
     ...each,
     mark: each.points === undefined ? each.own : withPoints(each.own, each.points),
@@ -268,7 +312,11 @@ function Together({ question, variants, same }: TogetherProps) {
     <>
       <div className="batch__about">
         <RightAnswer question={question} hasAnswer={false} />
-        {question.type === 'text' && <p className="result__says">{text.together}</p>}
+        {question.type === 'text' && (
+          <p className="result__says">
+            {text.together} {mayAccept && text.ifAccepted}
+          </p>
+        )}
       </div>
       {groups.length === 0 && <p className="batch__none">{text.nobody}</p>}
       {groups.map(({ verdict, alike }) => (
@@ -280,7 +328,7 @@ function Together({ question, variants, same }: TogetherProps) {
             </span>
           </h4>
           <ul className="batch">
-            {alike.map(({ variant, answer, mark, total, points }) => (
+            {alike.map(({ variant, answer, mark, total, points, isAccepted = false }) => (
               <li key={JSON.stringify([variant, answer, points])} className="batch__item batch__item--same">
                 <div className="batch__said">
                   <Given
@@ -299,6 +347,9 @@ function Together({ question, variants, same }: TogetherProps) {
                   <span className="batch__points">
                     {messages.correcting.of(formatNumber(mark.points!), formatNumber(mark.of))}
                   </span>
+                )}
+                {mayAccept && points === undefined && (isAccepted || verdict === 'wrong') && (
+                  <Accept answer={answer as string} isAccepted={isAccepted} onAccept={onAccept} />
                 )}
               </li>
             ))}

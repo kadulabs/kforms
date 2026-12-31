@@ -20,7 +20,6 @@ const written = (total: number) => total.toLocaleString('es-ES')
 /** «What somebody has written.» */
 const quoted = (said: string) => `«${said}»${/[.!?…]$/.test(said) ? '' : '.'}`
 const ofPeople = (people: number) => `Grupo de ${people === 1 ? '1 persona' : `${written(people)} personas`}.`
-/** «0,5 puntos», with two decimals at most. */
 /** What is only known when somebody publishes the scores: all of it, or what a person corrects. */
 const whatIsLater = (isLater: boolean) => (isLater ? 'su nota' : 'después lo que corrijas')
 
@@ -31,6 +30,7 @@ const whatIsTold: Record<Exclude<Told, 'nothing'>, string> = {
   everything: 'su nota, sus aciertos y las respuestas correctas',
 }
 
+/** «0,5 puntos», with two decimals at most. */
 const ofPoints = (points: number) => {
   const text = points.toLocaleString('es-ES', { maximumFractionDigits: 2 })
   return es.fill.points(text, text === '1')
@@ -722,6 +722,17 @@ export const messages = {
         : `${people.toLocaleString('es-ES')} personas la han dejado sin responder.`,
     verdicts: { wrong: 'No acertadas', partly: 'En parte', right: 'Acertadas' },
     together: 'Las que dicen lo mismo están juntas.',
+    ifAccepted: 'Si das una por buena, vale también para quien responda desde ahora.',
+    accept: 'Dar por buena',
+    reject: 'Ya no vale',
+    accepted: (answer: string, scores: string) => `«${answer}» ya vale. ${scores}`,
+    rejected: (answer: string, scores: string) => `«${answer}» ya no vale. ${scores}`,
+    /** Without the points, if they are not the same for all of them. */
+    scores: (isMore: boolean, people: number, points?: number) =>
+      people === 0
+        ? 'No cambia ninguna nota.'
+        : `${isMore ? 'Sube' : 'Baja'}${points ? ` ${ofPoints(points)}` : ''} la nota de ${people === 1 ? '1 persona' : `${written(people)} personas`}.`,
+    notAccepted: 'No se ha podido cambiar. Vuelve a intentarlo.',
     people: (total: number) => (total === 1 ? '1 persona' : `${total.toLocaleString('es-ES')} personas`),
     byHand: 'Con los puntos cambiados a mano',
     thisQuestion: 'Esta pregunta',
