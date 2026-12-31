@@ -44,10 +44,16 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Una opción | Elegir una de una lista | Las opciones, y si se ven todas o al desplegar |
 | Varias opciones | Marcar las que hagan falta | Las opciones, y cuántas se pueden marcar |
 | Sí o no | Una respuesta de dos | |
+| Valoración | Saber si algo ha gustado o ha quedado claro | De 2 a 10 niveles, con estrellas, corazones o números, y qué significa cada extremo |
+| Recomendación | Saber si alguien lo recomendaría, del 0 al 10 | Qué significa cada extremo |
 
 En todas puedes escribir una **Ayuda**, que se lee junto a la pregunta, y marcar **Obligatoria**.
 
 Al responder, si alguien se pasa de un límite, se le explica cuál es. Si prefieres decirlo con tus palabras, escríbelo en **Mensaje propio**.
+
+Una valoración o una recomendación te llega como un número, así que en la hoja de cálculo se puede hacer la media. Quien responde las ve así:
+
+![Una encuesta con una valoración de cinco estrellas, de muy mala a muy buena, y una recomendación del 0 al 10, de nada probable a muy probable](../images/rating.png)
 
 ### Las opciones
 

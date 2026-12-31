@@ -37,6 +37,8 @@ function widthOf(question: Question, size: OptionSize | undefined): Width {
       if (question.multiline) return 'full'
       return (question.maxLength ?? Infinity) <= 20 ? 'quarter' : 'half'
     case 'email':
+    case 'rating':
+    case 'nps':
       return 'half'
     case 'number':
     case 'date':
@@ -76,7 +78,7 @@ function roomAtTheEnd(question: Question): number {
 
 /** The browser has no way to leave without mark a group of this kind. */
 export const isClearable = (question: Question) =>
-  !question.required && (question.type === 'yes-no' || isRadio(question))
+  !question.required && (['yes-no', 'rating', 'nps'].includes(question.type) || isRadio(question))
 
 const atLeast = (one: Width, other: Width) =>
   widths[Math.max(widths.indexOf(one), widths.indexOf(other))] as Width

@@ -56,6 +56,8 @@ test.describe('in a computer', () => {
       choice: 'Una opción',
       choices: 'Varias opciones',
       'yes-no': 'Sí o no',
+      rating: 'Valoración',
+      nps: 'Recomendación',
     }
     await canvas(page)
       .getByRole('button', { name: /^Texto/ })

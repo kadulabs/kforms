@@ -62,6 +62,30 @@ describe('from what was answered to what is written', () => {
   })
 })
 
+test('a level comes back as it was chosen', () => {
+  const survey: Form = {
+    ...form,
+    pages: [
+      {
+        id: 'page',
+        title: '',
+        blocks: [
+          {
+            id: 'block',
+            questions: [
+              { id: 'food', type: 'rating', label: '¿Qué tal?' },
+              { id: 'again', type: 'nps', label: '¿Volverías?' },
+            ],
+          },
+        ],
+      },
+    ],
+  }
+  const answers = { food: 4, again: 0 }
+  expect(toValues(survey, answers)).toEqual(answers)
+  expect(toValues(survey, toWritten(survey, answers))).toEqual(answers)
+})
+
 describe('the steps', () => {
   test('one cannot go further than the first page with something wrong', () => {
     expect(furthestStep(form, {})).toBe(1)

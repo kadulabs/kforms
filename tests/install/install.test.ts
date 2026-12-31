@@ -100,10 +100,17 @@ describe('installed', () => {
   })
 
   test('the tests of the browser pass here too', () => {
+    // The ones of what an installation can break: its entry, its accounts, its emails and the page inside another one. The
+    // rest would be the same as with the server of the tests, where all of them run.
+    const specs = ['home', 'send', 'publish', 'submissions', 'members', 'email'].map(
+      (name) => `e2e/${name}.spec.ts`,
+    )
     // In its own directory: the usual one can be in use at the same time. With the image, a phone sees nothing else.
     const options = ['--output=test-results-install', '--project=computer']
     const env = { ...process.env, E2E_URL: url }
-    expectOk(spawnSync('pnpm', ['exec', 'playwright', 'test', ...options], { encoding: 'utf8', env }))
+    expectOk(
+      spawnSync('pnpm', ['exec', 'playwright', 'test', ...specs, ...options], { encoding: 'utf8', env }),
+    )
   }, 300_000)
 
   test('its accounts are in its own address, and what is not needed outside is not there', async () => {

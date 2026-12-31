@@ -1,6 +1,7 @@
-import { type AnswerProblem, lengthOf, type Option, problemText, type Question } from '@kforms/core'
+import { type AnswerProblem, lengthOf, type Option, problemText, type Question, scaleOf } from '@kforms/core'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { Levels } from './levels.tsx'
 import { isClearable, type OptionSize, shapeOf } from './width.ts'
 
 const text = messages.fill
@@ -27,7 +28,8 @@ export function QuestionField(props: Props) {
   const { question, value, problem, onChange, onLeave, isAloud, isSample = false } = props
   const id = fieldId(question)
   const { width, options, isHelpBeside } = shapeOf(question)
-  const hasOptions = options !== undefined || question.type === 'yes-no'
+  const scale = scaleOf(question)
+  const hasOptions = options !== undefined || scale !== undefined || question.type === 'yes-no'
   const describedBy =
     [question.help && `${id}-help`, problem && `${id}-error`].filter(Boolean).join(' ') || undefined
   const classes = [
@@ -85,7 +87,9 @@ export function QuestionField(props: Props) {
         </p>
       )}
       <div className="question__field">
-        {hasOptions ? (
+        {scale ? (
+          <Levels scale={scale} id={id} value={value} onChange={onChange} />
+        ) : hasOptions ? (
           <Options {...props} id={id} size={options} />
         ) : (
           <Field {...props} id={id} describedBy={describedBy} />

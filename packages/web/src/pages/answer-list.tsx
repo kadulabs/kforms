@@ -1,4 +1,13 @@
-import { type Answers, answerLines, type Form, type Page, questionsOf } from '@kforms/core'
+import {
+  type Answers,
+  answerLines,
+  type Form,
+  type Page,
+  type Question,
+  questionsOf,
+  scaleOf,
+} from '@kforms/core'
+import { endsText } from '../fill/ends.ts'
 import { messages } from '../messages.ts'
 
 /** All the answers of a form, with a block for each page. */
@@ -33,11 +42,23 @@ export function AnswerList({ page, answers }: { page: Page; answers: Answers }) 
             {answer === undefined ? (
               <dd className="answer__none">{messages.unanswered}</dd>
             ) : (
-              answerLines(question, answer).map((line) => <dd key={line}>{line}</dd>)
+              <>
+                {answerLines(question, answer).map((line) => (
+                  <dd key={line}>{line}</dd>
+                ))}
+                <Ends question={question} />
+              </>
             )}
           </div>
         )
       })}
     </dl>
   )
+}
+
+/** What the number means, if its question says it. */
+function Ends({ question }: { question: Question }) {
+  const scale = scaleOf(question)
+  const ends = scale && endsText(scale)
+  return ends && <dd className="answer__note">{ends}</dd>
 }

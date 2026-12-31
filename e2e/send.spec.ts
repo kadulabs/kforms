@@ -48,7 +48,7 @@ test('a form is sent after its review, and the number is still there after loadi
 
 test('a form with only one page is sent from there', async ({ page }) => {
   await page.goto('/encuesta-comedor')
-  await expect(page.getByText('4 preguntas')).toBeVisible()
+  await expect(page.getByText('6 preguntas')).toBeVisible()
   await expect(page.getByText(/^Paso/)).toHaveCount(0)
   await send(page)
   await expect(page.getByRole('group', { name: 'Hay una respuesta que corregir' })).toBeFocused()

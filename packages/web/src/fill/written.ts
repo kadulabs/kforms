@@ -1,4 +1,4 @@
-import { type Answers, checkAnswer, type Form, questionsOf } from '@kforms/core'
+import { type Answers, checkAnswer, type Form, kindOf, questionsOf } from '@kforms/core'
 
 /** What there is in each field, by the identifier of its question. It is kept as it is, also half done. */
 export type Written = Record<string, unknown>
@@ -7,7 +7,8 @@ export type Written = Record<string, unknown>
 export function toValues(form: Form, written: Written): Record<string, unknown> {
   const values = questionsOf(form.pages)
     .filter(({ id }) => Object.hasOwn(written, id))
-    .map(({ id, type }) => [id, type === 'number' ? toNumber(written[id]) : written[id]] as const)
+    .map((question) => [question, written[question.id]] as const)
+    .map(([question, value]) => [question.id, kindOf(question) === 'number' ? toNumber(value) : value])
   return Object.fromEntries(values)
 }
 

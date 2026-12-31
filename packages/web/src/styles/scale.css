@@ -1,0 +1,140 @@
+/* A rating, and a recommendation: one of several levels. After the sheet of the questions. */
+
+/* The levels, and under them what the first and the last ones mean. As wide as the levels need, and never more than the question. */
+.scale {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+.levels {
+  display: flex;
+}
+.level {
+  position: relative;
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  inline-size: 2.5rem;
+  min-inline-size: 0;
+  min-block-size: var(--control);
+  border-radius: var(--radius);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.level:has(:focus-visible) {
+  z-index: 2;
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* With a drawing: all of them are filled up to the one that is chosen. */
+.level .icon {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  color: var(--field-line);
+  stroke-width: 1.4;
+}
+.level:is(:has(:checked), :has(~ .level :checked)) .icon {
+  color: var(--accent-line);
+  fill: currentColor;
+}
+@media (hover: hover) {
+  .level:hover .icon {
+    color: var(--accent-line);
+  }
+}
+
+/* With numbers, joined: eleven fit in a phone, each one wider than 24px. */
+.levels--number .level {
+  margin-inline-start: -1px;
+  border: 1px solid var(--field-line);
+  border-radius: 0;
+  background: var(--surface);
+}
+.levels--number .level:first-child {
+  margin-inline-start: 0;
+  border-start-start-radius: var(--radius);
+  border-end-start-radius: var(--radius);
+}
+.levels--number .level:last-child {
+  border-start-end-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+}
+.levels--number .level:hover {
+  background: var(--hover);
+}
+.levels--number .level:has(:checked) {
+  z-index: 1;
+  border-color: var(--accent-line);
+  background: var(--button, var(--brand));
+  color: var(--on-accent);
+  font-weight: var(--weight-semibold);
+}
+
+/* In the middle, which one is chosen, in words. Its room is always kept. */
+.scale__ends {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.5rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+.scale__ends > :last-child {
+  text-align: end;
+}
+.scale__chosen {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+
+.question--error .level .icon {
+  color: var(--danger);
+}
+.question--error .levels--number .level {
+  border-color: var(--danger);
+}
+
+/* With so many levels, half of a medium block is not enough. */
+@container (min-width: 32rem) and (max-width: 53.99rem) {
+  :is(.question--half, .slot):has(.level:nth-child(7)) {
+    grid-column: 1 / -1;
+  }
+}
+/* With a big letter in a phone: from nine on, in lines of six, and what is chosen, over the two ends. */
+@container (max-width: 17rem) {
+  .levels:has(> :nth-child(9)) {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+  .levels:has(> :nth-child(9)) > .level {
+    flex: 0 0 calc(100% / 6);
+  }
+  .scale__ends {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 0.5rem;
+  }
+  .scale__chosen {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+
+  /* The title needs all the line, so this goes after the field. */
+  .question--clearable .question__label {
+    padding-inline-end: 0;
+  }
+  .question__clear {
+    position: static;
+    grid-row: 4;
+    justify-self: start;
+  }
+}
+
+/* Without the colours of the page, a line. */
+@media (forced-colors: active) {
+  .levels--number .level:has(:checked) {
+    border: 3px solid Highlight;
+  }
+}

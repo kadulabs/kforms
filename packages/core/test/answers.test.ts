@@ -47,6 +47,8 @@ const withNone: Question = {
   options: [...options, { id: 'none', label: 'Ninguna', above: 'none' }],
 }
 const yesNo: Question = { ...base, type: 'yes-no' }
+const rating: Question = { ...base, type: 'rating' }
+const nps: Question = { ...base, type: 'nps' }
 
 const limited = (question: Question, limits: object) => ({ ...question, ...limits }) as Question
 
@@ -78,6 +80,9 @@ describe('what is kept', () => {
       [{ option: 'none' }],
     ],
     ['a no', yesNo, false, false],
+    ['the best rating', rating, 5, 5],
+    ['the best one of ten', limited(rating, { levels: 10 }), 10, 10],
+    ['a zero, that is also an answer', nps, 0, 0],
     ['the same, with something that is not seen in the middle', text, 'Mari\u0000\u0301a', 'María'],
   ])('%s', (_, question, value, answer) => {
     expect(checkAnswer(question, value)).toEqual({ answer })
@@ -130,6 +135,10 @@ describe('what is refused', () => {
       [{ option: 'a' }, { option: 'b' }],
       'Elige como mucho 1.',
     ],
+    ['a rating without stars', rating, 0, 'Elige una de las opciones.'],
+    ['one over the last level', limited(rating, { levels: 3 }), 4, 'Elige una de las opciones.'],
+    ['half a star', rating, 2.5, 'Elige una de las opciones.'],
+    ['more than ten', nps, 11, 'Elige una de las opciones.'],
     [
       '«none of the above» with another one',
       withNone,
@@ -143,7 +152,7 @@ describe('what is refused', () => {
   })
 
   test('an answer of another kind, in every type', () => {
-    const questions = [text, long, number, date, email, choice, choices, yesNo]
+    const questions = [text, long, number, date, email, choice, choices, yesNo, rating, nps]
     expect(new Set(questions.map(({ type }) => type))).toEqual(new Set(Object.keys(questionTypes)))
     for (const question of questions)
       for (const value of [{}, { option: 3 }, [3], [null], () => 0, Symbol('x')])
@@ -166,6 +175,9 @@ describe('as a person reads it', () => {
     [choices, [{ option: 'a' }, { option: 'c', text: 'rojo' }], ['A', 'Otro: rojo']],
     [yesNo, true, ['Sí']],
     [yesNo, false, ['No']],
+    [rating, 4, ['4 de 5']],
+    [limited(rating, { levels: 10 }), 4, ['4 de 10']],
+    [nps, 0, ['0 de 10']],
   ])('%j', (question, value, lines) => {
     const { answer } = checkAnswer(question, value)
     expect(answerLines(question, answer!)).toEqual(lines)
@@ -182,6 +194,8 @@ describe('without an answer', () => {
     [choice, null],
     [choices, []],
     [yesNo, undefined],
+    [rating, ''],
+    [nps, null],
   ])('%j with %j: it is only a problem if it is required', (question, value) => {
     expect(checkAnswer(question, value)).toEqual({})
     const required = { ...question, required: true }
