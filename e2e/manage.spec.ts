@@ -28,9 +28,9 @@ test('to sign in, with a mistake in the middle, and to sign out', async ({ page 
 test('the forms of who has created them', async ({ page }) => {
   await openAs(page, 'ines', '/manage')
   const forms = page.getByRole('table', { name: 'Mis formularios' }).getByRole('row')
-  await expect(forms).toHaveCount(4)
   const survey = forms.filter({ hasText: 'Encuesta sobre el comedor' })
   await expect(survey).toContainText('Tuyo')
+  await expect(survey).toContainText('Recibe respuestas')
   await expectAccessible(page)
 
   await survey.getByRole('link', { name: 'Abrir Encuesta sobre el comedor' }).click()

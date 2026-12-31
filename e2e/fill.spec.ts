@@ -274,3 +274,27 @@ test('the whole form, only with the keyboard', async ({ page }) => {
   await press('Enter')
   await expect(heading(page)).toHaveText('Hemos recibido tu respuesta')
 })
+
+test('an old address leads to the form, which says who it is for and who answers for it', async ({
+  page,
+}) => {
+  // None of the examples has had another one.
+  await page.route(/\/api\/forms\/(comedor|encuesta-comedor)$/, async (route) => {
+    const address = route
+      .request()
+      .url()
+      .replace(/[^/]+$/, 'encuesta-comedor')
+    const response = await route.fetch({ url: address })
+    const published = await response.json()
+    Object.assign(published.form, { audience: 'Quien come en el campus', contact: 'comedor@example.org' })
+    await route.fulfill({ response, json: published })
+  })
+  await page.goto('/comedor')
+  await expect(page).toHaveURL('/encuesta-comedor')
+  await expect(page.getByText('Quien come en el campus')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'comedor@example.org' })).toHaveAttribute(
+    'href',
+    'mailto:comedor@example.org',
+  )
+  await expectAccessible(page)
+})
