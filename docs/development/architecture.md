@@ -22,6 +22,7 @@ tiene que hacer está en los [requisitos](requirements.md), y por qué se eligi�
 | Acceso a la base de datos | `pg`, con las consultas y las migraciones escritas en SQL | En uso |
 | Inicio de sesión | `openid-client` | En uso |
 | Descargas | `fflate`, que comprime la hoja de cálculo | En uso |
+| Leer un documento | `fflate` abre los de Word, y `pdfjs-dist` lee los PDF. Sólo se descargan al elegir uno | En uso |
 | Escribir textos con formato | Lexical, que sólo se descarga con el editor | En uso |
 | Dibujar fórmulas | Temml, que sólo se descarga si hay alguna | En uso |
 | Correo | `nodemailer`. En una instalación de prueba lo recibe Mailpit, y no sale de ella | En uso |
@@ -176,6 +177,16 @@ use, y pone encima un botón que la elige. Así no hay dos aspectos que mantener
 
 **Las plantillas (RF-DIS-04)** están en `packages/web/src/templates`. Cada una es la definición de un formulario, como la que se descarga, y `index.ts` dice en qué orden salen y para qué son. El navegador las descarga con las páginas
 de quien gestiona, y al usar una se crea un formulario como cualquier otro: después no queda nada que lo una a la plantilla. Lo que queda entre corchetes lo busca `blanks.ts`, en `core`.
+
+**Importar un documento (RF-DIS-05)** está en `packages/web/src/document`, y todo pasa en el navegador: al servidor sólo llega el formulario, como cualquier otro que se crea ([D48](decisions.md)).
+
+1. `read-document.ts` mira qué es por cómo empieza el fichero, y no por su nombre. `word.ts` lee los de Word, que son varios ficheros XML comprimidos. `pdf.ts` saca de un PDF dónde está cada letra, en un *worker* para que la página siga
+   respondiendo, y `layout.ts` ve en ellas las líneas, los párrafos, los títulos y las tablas.
+2. De los dos sale lo mismo: líneas y tablas (`line.ts`). Un hueco para escribir es siempre `____`, y un cuadro, siempre `☐`.
+3. `understand.ts` decide qué es una pregunta y qué va con ella, y `kinds.ts`, de qué tipo es. Son reglas, con las palabras de `words.ts`. Lo que no está claro lleva su motivo (`Doubt`).
+4. La persona lo revisa en `review-page.tsx`, y `toForm` lo convierte en un formulario.
+
+Una regla nueva va con su prueba en `understand.test.ts`, donde cada documento se escribe como texto.
 
 ## Probar y publicar
 

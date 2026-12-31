@@ -1,0 +1,202 @@
+/* What has been understood of a document, before it is a form. */
+
+/* No wider than what lets the eye go from a question to its type. */
+.page--guesses {
+  max-inline-size: calc(60rem + var(--gutter) * 2);
+}
+
+.guesses {
+  display: grid;
+  gap: var(--gap);
+}
+.guesses__title {
+  display: grid;
+  gap: var(--label-gap);
+  padding: 0.5rem var(--pad) 0.625rem;
+}
+
+/* A line for each question: its number, what it says, of what type it seems and the button to take it out. */
+.guess {
+  display: grid;
+  grid-template-columns: 1.375rem minmax(0, 1fr) var(--control);
+  gap: 0.25rem 0.5rem;
+  align-items: start;
+  padding: 0.5rem var(--pad);
+}
+.guess + .guess {
+  border-block-start: 1px solid var(--line-soft);
+}
+.guess__number {
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+.guess__what {
+  grid-column: 2 / -1;
+  line-height: 1.35;
+}
+.guess__title {
+  font-weight: var(--weight-semibold);
+  text-wrap: pretty;
+}
+.guess__more {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  text-wrap: pretty;
+}
+/* The options one after another, as in a sentence. */
+.guess__more li {
+  display: inline;
+}
+.guess__more li:not(:last-child)::after {
+  content: ' · ' / ', ';
+}
+.guess__type {
+  grid-column: 2;
+}
+/* It is not asked: it is only read. */
+.guess--text .guess__title {
+  color: var(--text-soft);
+  font-weight: var(--weight-normal);
+}
+
+/* What is not clear, and why. It is not a mistake: it is not red, and nothing has to be done with it. */
+.guess--doubt {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 var(--accent-line);
+}
+.guess__doubt {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  gap: 0.125rem 0.75rem;
+  align-items: center;
+}
+.guess__doubt p {
+  display: flex;
+  gap: 0.3125rem;
+  align-items: start;
+  text-wrap: pretty;
+}
+.guess__doubt .icon {
+  color: var(--accent-text);
+}
+.guess__doubt .link-button {
+  min-block-size: 1.5rem;
+  font-size: inherit;
+}
+
+@media (forced-colors: active) {
+  .guess--doubt {
+    border-inline-start: 4px solid Highlight;
+  }
+}
+
+/* It has been taken out, but it can come back until the form is created. */
+.guess--gone {
+  display: flex;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0.125rem;
+  background: var(--muted);
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.guess--gone p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.guess--gone .link-button {
+  flex: none;
+}
+
+@container (min-width: 44rem) {
+  .guess {
+    grid-template-columns: 1.375rem minmax(0, 1fr) 11.5rem var(--control);
+    column-gap: 0.75rem;
+    padding-block: 0.3125rem;
+  }
+  .guess > :not(.guess__doubt) {
+    grid-row: 1;
+  }
+  .guess__number,
+  .guess__what {
+    padding-block: 0.3125rem;
+  }
+  .guess__what {
+    grid-column: 2;
+  }
+  .guess__type {
+    grid-column: 3;
+  }
+  .guess__doubt {
+    margin-block: -0.25rem 0.1875rem;
+  }
+  .guess--gone {
+    padding-block: 0.125rem;
+    padding-inline-start: calc(var(--pad) + 2.125rem);
+  }
+}
+
+/* How many there are and the button to create it, always in sight: a document can have a hundred questions. */
+.guesses__do {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  align-items: center;
+  padding: 0.5rem var(--pad);
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: 0 -6px 16px -6px rgb(26 28 34 / 14%);
+}
+.guesses__do p {
+  font-variant-numeric: tabular-nums;
+}
+.guesses__do .button--primary {
+  margin-inline-start: auto;
+}
+.guesses__do .link-button {
+  display: flex;
+  gap: 0.125rem;
+  align-items: center;
+  min-block-size: var(--control);
+  font-size: inherit;
+  text-decoration: none;
+}
+.guesses__do .link-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+/* What gets the focus is not left under it. */
+.guess--doubt,
+.guess :is(select, button) {
+  scroll-margin-block: 1rem 7rem;
+}
+@media (max-width: 40em) {
+  .guesses__do {
+    row-gap: 0;
+  }
+  .guesses__do p {
+    flex: 0 0 100%;
+  }
+}
+@media (max-height: 29.99em) {
+  .guesses__do {
+    position: static;
+  }
+}
+@media (pointer: coarse) {
+  .guess__doubt .link-button,
+  .guess--gone .link-button {
+    min-block-size: var(--control);
+  }
+  .guess > .icon-button {
+    inline-size: var(--control);
+    block-size: var(--control);
+  }
+}

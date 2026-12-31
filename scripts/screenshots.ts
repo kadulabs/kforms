@@ -2,6 +2,7 @@
 // It starts the server of the browser tests, so not at the same time, and fills it with people that do not exist.
 import { type ChildProcess, spawn } from 'node:child_process'
 import { once } from 'node:events'
+import { Buffer } from 'node:buffer'
 import { readFileSync } from 'node:fs'
 import { chromium, type Locator, type Page } from '@playwright/test'
 import { type Form, newForm, newQuestion } from '../packages/core/src/index.ts'
@@ -10,6 +11,7 @@ import { openAs } from '../e2e/sign-in.ts'
 import { openDatabase } from '../packages/server/src/database.ts'
 import { keepLogo, readLogo } from '../packages/server/src/logo.ts'
 import { addressOf } from '../packages/server/test/database.ts'
+import { aWord, paragraph, table } from '../packages/web/test/a-document.ts'
 
 const port = 3101
 const baseURL = `http://127.0.0.1:${port}`
@@ -123,6 +125,33 @@ async function spreadInTime() {
   )
 }
 
+/** A survey that somebody has written with Word. */
+const canteen = Buffer.from(
+  aWord(
+    paragraph('Encuesta sobre el comedor', { style: 'Ttulo' }),
+    paragraph('Es anónima y se tarda tres minutos. Los resultados se publicarán en febrero.'),
+    paragraph('Sobre ti', { style: 'Ttulo1' }),
+    paragraph('¿Qué haces en la universidad? *', { list: [1, 0] }),
+    ...['○ Estudio', '○ Doy clase o investigo', '○ Trabajo en los servicios'].map((text) => paragraph(text)),
+    paragraph('¿Cuántos días comes aquí cada semana? (del 0 al 5)', { list: [1, 0] }),
+    paragraph('El comedor', { style: 'Ttulo1' }),
+    paragraph('¿Qué sueles pedir?', { list: [1, 0] }),
+    ...['Menú del día', 'Plato único', 'Bocadillo'].map((text) => paragraph(text, { list: [2, 0] })),
+    paragraph('¿Hasta qué punto estás de acuerdo?', { list: [1, 0] }),
+    table([
+      ['', 'Nada', 'Poco', 'Bastante', 'Mucho'],
+      ['La comida llega caliente', '', '', '', ''],
+      ['Hay variedad', '', '', '', ''],
+      ['El precio me parece justo', '', '', '', ''],
+    ]),
+    paragraph('¿Cómo valoras el comedor, del 1 al 5?', { list: [1, 0] }),
+    paragraph('Para terminar', { style: 'Ttulo1' }),
+    paragraph('¿Se lo recomendarías a alguien?  Sí / No', { list: [1, 0] }),
+    paragraph('¿Qué mejorarías?', { list: [1, 0] }),
+    paragraph('Tu correo, si quieres que te contestemos: __________', { list: [1, 0] }),
+  ),
+)
+
 /** Only as high as what there is to see. */
 async function take(page: Page, name: string, height: number) {
   const { width } = page.viewportSize()!
@@ -152,7 +181,10 @@ async function ofWhoManages(page: Page) {
 
   await page.goto('/manage/new')
   await page.getByText('Encuesta de satisfacción').waitFor()
-  await take(page, 'new-form', 730)
+  await take(page, 'new-form', 818)
+  await page.setInputFiles('#document', { name: 'encuesta-comedor.docx', mimeType: '', buffer: canteen })
+  await page.getByText('Ir a la siguiente').waitFor()
+  await take(page, 'from-document', 760)
 
   await page.goto('/manage/material-audiovisual')
   await page.getByText('Lucía Marín').waitFor()

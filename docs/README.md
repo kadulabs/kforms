@@ -12,6 +12,7 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 - [Responder un formulario](guide/answering.md), y volver a leer o cambiar lo que enviaste.
 - [Entrar y encontrar tus formularios](guide/README.md).
 - [Crear y editar un formulario](guide/editor.md): páginas, preguntas y opciones.
+- [Crearlo con un documento](guide/from-document.md) de Word o un PDF que ya tengas.
 - [Que aparezca sólo lo que toca](guide/branching.md), según lo que responde cada persona.
 - [Probar y publicar](guide/publishing.md): la vista previa y las versiones.
 - [Compartirlo](guide/sharing.md): una dirección corta, un código QR, un enlace con respuestas ya puestas o dentro de otra web.

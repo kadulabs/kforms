@@ -1144,6 +1144,118 @@ export const messages = {
         'En tu universidad sólo puede hacerlo quien tiene permiso. Pídeselo a quien se ocupa de Kadu Forms y, cuando lo tengas, sal y vuelve a entrar.',
     },
   },
+  /** To begin a form with a document of Word or a PDF. */
+  fromDocument: {
+    title: 'Desde un documento',
+    limits:
+      'Un Word (.docx) o un PDF, de 10 MB como máximo. Se lee en tu navegador: no se envía a ningún sitio.',
+    choose: 'Elegir un documento',
+    chooseAnother: 'Elegir otro',
+    orDrop: 'o suéltalo aquí',
+    drop: 'Suéltalo',
+    opening: 'Abriéndolo…',
+    reading: (name: string) => `Leyendo «${name}»`,
+    page: (page: number, pages: number) => `Leyendo la página ${page} de ${pages}`,
+    cancel: 'Cancelar',
+    error: 'Error:',
+    problems: {
+      'too-heavy': {
+        what: 'Pesa más de 10 MB.',
+        instead:
+          'Si tiene imágenes, quítalas o guárdalas con menos calidad: aquí sólo hacen falta los textos.',
+      },
+      'other-kind': {
+        what: 'No es un Word (.docx) ni un PDF.',
+        instead: 'Ábrelo con el programa con el que se escribió y guárdalo como .docx o como PDF.',
+      },
+      'old-word': {
+        what: 'Es un Word antiguo (.doc), y no se puede leer aquí.',
+        instead: 'Ábrelo y guárdalo como .docx o como PDF.',
+      },
+      password: {
+        what: 'Tiene contraseña.',
+        instead: 'Ábrelo, guarda una copia sin contraseña y elige esa.',
+      },
+      scanned: {
+        what: 'Es un escaneado: son fotos de las páginas, sin texto.',
+        instead:
+          'Prueba con el Word del que salió. Si no lo tienes, pásalo antes por un programa que reconozca el texto.',
+      },
+      'no-questions': {
+        what: 'No tiene ninguna pregunta que reconozcamos.',
+        instead:
+          'Buscamos frases que acaban en «?», las que van numeradas y las que dejan un hueco para escribir. Si las tuyas son de otra forma, empieza en blanco.',
+      },
+      broken: {
+        what: 'No se puede abrir. Puede que esté dañado.',
+        instead: 'Ábrelo con su programa, guárdalo otra vez y prueba con ese.',
+      },
+    },
+    review: {
+      title: 'Revisa lo que hemos entendido',
+      intro: (name: string) =>
+        `De «${name}». Mira si cada pregunta es del tipo que toca. Lo demás lo cambias luego en el editor. Todavía no se ha creado nada.`,
+      untitled: 'Sin texto',
+      untitledPart: 'Preguntas',
+      required: '(obligatoria)',
+      kindOf: (name: string) => `Tipo de ${name}`,
+      groups: {
+        write: 'Escribir',
+        choose: 'Elegir',
+        rate: 'Valorar',
+        attach: 'Adjuntar',
+        read: 'No es una pregunta',
+      },
+      kinds: {
+        text: 'Texto corto',
+        'long-text': 'Texto largo',
+        number: 'Número',
+        date: 'Fecha',
+        email: 'Correo',
+        choice: 'Una opción',
+        choices: 'Varias opciones',
+        'yes-no': 'Sí o no',
+        rating: 'Valoración',
+        nps: 'Recomendación',
+        matrix: 'Escala por filas',
+        ranking: 'Ordenar',
+        file: 'Fichero',
+        note: 'Explicación',
+      },
+      doubts: {
+        several: 'No dice si se puede marcar más de una.',
+        table: 'Estaba en una tabla. Mira si están todas las frases y todas las respuestas.',
+        rows: 'Parecen varias frases con las mismas respuestas. Mira si están todas.',
+        'two-questions': 'Parecen dos preguntas en una. Podrás separarlas en el editor.',
+        label:
+          'No tiene número ni acaba en «?», pero parece que hay que contestar algo. Puede ser una pregunta o un título.',
+        'no-answers': 'No trae las respuestas. Por cómo pregunta, parece de sí o no.',
+        condition:
+          'Parece que sólo hay que contestarla a veces, o que hace saltar a otra. Podrás ponerlo en el editor.',
+      },
+      right: 'Está bien',
+      rightFor: (name: string) => `así ${name}`,
+      remove: 'Quitar',
+      gone: (name: string) => `Quitada: «${name}»`,
+      recover: 'Recuperar',
+      rows: 'Frases:',
+      answers: 'Respuestas:',
+      /** The option «Other», that asks which one. */
+      other: (name: string) => `${name} (pide cuál)`,
+      noOptions: 'El documento no trae las opciones. Las escribirás en el editor.',
+      scale: ({ min, max, low, high }: { min: number; max: number; low?: string; high?: string }) =>
+        low && high ? `Del ${min} (${low}) al ${max} (${high}).` : `Del ${min} al ${max}.`,
+      questions: (total: number) => (total === 1 ? '1 pregunta' : `${total} preguntas`),
+      left: (total: number) =>
+        total === 0
+          ? 'Están todas claras.'
+          : total === 1
+            ? 'Queda 1 por mirar.'
+            : `Quedan ${total} por mirar.`,
+      next: 'Ir a la siguiente',
+      theForm: 'el formulario',
+    },
+  },
   templates: {
     title: 'Con una plantilla',
     uses: {

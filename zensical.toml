@@ -14,6 +14,7 @@ nav = [
     "guide/README.md",
     { "Responder un formulario" = "guide/answering.md" },
     { "Crear y editar un formulario" = "guide/editor.md" },
+    { "Crearlo con un documento" = "guide/from-document.md" },
     { "Que aparezca sólo lo que toca" = "guide/branching.md" },
     { "Probar y publicar" = "guide/publishing.md" },
     { "Compartir" = "guide/sharing.md" },

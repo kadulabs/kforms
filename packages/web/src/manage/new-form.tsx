@@ -3,6 +3,7 @@ import { type Form, newForm } from '@kforms/core'
 import { type FormEvent, type ReactNode, useRef, useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
 import { getDraftAgain } from '../api.ts'
+import { FromDocument } from '../document/from-document.tsx'
 import { described, Property } from '../edit/fields.tsx'
 import { messages } from '../messages.ts'
 import { Icon, MessagePage, useInstitution } from '../pages/parts.tsx'
@@ -35,6 +36,7 @@ export function NewForm() {
       <h1 className="toolbar__title start__title">{text.title}</h1>
       <div className="settings">
         <Blank />
+        <FromDocument />
         {own.length > 0 && <Copy own={own} />}
         <section className="block block--short start__templates" aria-labelledby="templates">
           <h2 className="block__title" id="templates">
@@ -136,7 +138,7 @@ function Copy({ own }: { own: ManagedForm[] }) {
   const [slug, setSlug] = useState(own[0]!.slug)
   const { title, which, name, help, action } = text.copy
   return (
-    <section className="block block--short" aria-labelledby="copy">
+    <section className="block block--short start__copy" aria-labelledby="copy">
       <h2 className="block__title" id="copy">
         {title}
       </h2>

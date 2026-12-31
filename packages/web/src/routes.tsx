@@ -382,6 +382,7 @@ export const routes: RouteObject[] = [
                     loader: openBeginnings,
                     lazy: { Component: page('NewForm') },
                   },
+                  { path: 'new/document', lazy: { Component: page('ReviewPage') } },
                   {
                     path: 'new/:template',
                     loader: openTemplate,
