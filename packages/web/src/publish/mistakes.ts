@@ -1,6 +1,15 @@
-import { type Form, type Mistake, type Page, type Question, reviewForm } from '@kforms/core'
+import {
+  type Block,
+  type Form,
+  type Mistake,
+  outcomesOf,
+  type Page,
+  type Question,
+  reviewForm,
+} from '@kforms/core'
 import { ids } from '../edit/ids.ts'
 import { nameOf, nameOfPage } from '../edit/names.ts'
+import { partAt } from '../edit/part-at.ts'
 import { messages } from '../messages.ts'
 
 const text = messages.publish.mistakes
@@ -26,11 +35,15 @@ const fields: Record<string, string> = {
 
 export const toCorrect = (form: Form): ToCorrect[] =>
   reviewForm(form).map((mistake) => {
-    // `pages[1].blocks[0].questions[2].options[1].label`
-    const [, p, b, q, rest = ''] =
-      /^(?:pages\[(\d+)\]\.?)?(?:blocks\[(\d+)\]\.?)?(?:questions\[(\d+)\]\.?)?(.*)$/.exec(mistake.path) ?? []
-    const page = p === undefined ? undefined : form.pages[Number(p)]
-    const question = q === undefined ? undefined : page?.blocks[Number(b)]?.questions[Number(q)]
+    const { page, block, question, rest } = partAt(form, mistake.path)
+    const { code } = mistake
+    if (page && code in text.ofBranches)
+      return {
+        what: text.ofBranches[code as keyof typeof text.ofBranches],
+        where: whereInPage(form, page, block, question),
+        part: (question ?? block ?? page).id,
+        ...ofBranch(rest, question),
+      }
     if (question) return ofQuestion(mistake, question, page!, rest)
     const field = fields[rest]
     if (page)
@@ -46,6 +59,27 @@ export const toCorrect = (form: Form): ToCorrect[] =>
 
 const whereIs = ({ pages }: Form, page: Page) =>
   page.title.trim() ? text.page(page.title.trim()) : text.pageNumber(pages.indexOf(page) + 1)
+
+function whereInPage(form: Form, page: Page, block: Block | undefined, question: Question | undefined) {
+  if (question) return whereInQuestion(page, question)
+  if (!block) return whereIs(form, page)
+  const name = text.block(nameOf({ kind: 'block', part: block }))
+  return page.title.trim() ? `${nameOfPage(page)}, ${name}` : name
+}
+
+const whereInQuestion = (page: Page, question: Question) => {
+  const name = nameOf({ kind: 'question', part: question })
+  return page.title.trim() ? text.inPage(nameOfPage(page), name) : `«${name}»`
+}
+
+/** The field that says with what it appears, or where it goes. */
+function ofBranch(rest: string, question: Question | undefined): { field?: string } {
+  if (rest === 'showIf') return { field: ids.condition }
+  if (rest === '') return {}
+  if (!question) return { field: ids.end }
+  const answer = /^goTo\.(.+)$/.exec(rest)?.[1] ?? outcomesOf(question)[0]?.id
+  return answer === undefined ? {} : { field: ids.jump(answer) }
+}
 
 function ofQuestion({ code }: Mistake, question: Question, page: Page, rest: string): ToCorrect {
   const [, list, index] = /^(options|rows)\[(\d+)\]/.exec(rest) ?? []
@@ -66,10 +100,9 @@ function ofQuestion({ code }: Mistake, question: Question, page: Page, rest: str
           : code === 'repeated-label'
             ? words.repeated(item?.label.trim() ?? '')
             : text.ofQuestion[code as keyof typeof text.ofQuestion]
-  const name = nameOf({ kind: 'question', part: question })
   return {
     what,
-    where: page.title.trim() ? text.inPage(nameOfPage(page), name) : `«${name}»`,
+    where: whereInQuestion(page, question),
     part: question.id,
     ...(field && { field }),
   }

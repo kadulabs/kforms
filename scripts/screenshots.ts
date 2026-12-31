@@ -115,7 +115,7 @@ async function ofWhoManages(page: Page) {
 
   await page.goto('/manage')
   await page.getByText('Visita al jardín botánico').waitFor()
-  await take(page, 'my-forms', 352)
+  await take(page, 'my-forms', 385)
 
   await page.goto('/manage/material-audiovisual')
   await page.getByText('Lucía Marín').waitFor()
@@ -139,6 +139,15 @@ async function ofWhoManages(page: Page) {
   await page.getByRole('button', { name: /^2 / }).click()
   await page.getByRole('button', { name: /^¿Qué necesitas\?/ }).click()
   await take(page, 'editor', 690)
+
+  await page.goto('/manage/visita-observatorio/edit')
+  await page.getByRole('button', { name: /^¿Vas a venir\?/ }).click()
+  await page.locator('.props .fold').evaluate((fold) => fold.scrollIntoView({ block: 'end' }))
+  await page.getByText('¿Por qué no puedes?').first().scrollIntoViewIfNeeded()
+  await take(page, 'branching', 690)
+  await page.goto('/manage/material-audiovisual/edit')
+  await page.getByRole('button', { name: /^2 / }).click()
+  await page.getByRole('button', { name: /^¿Qué necesitas\?/ }).click()
 
   // What is changed here is seen in the page to publish.
   await page.getByLabel('Pregunta', { exact: true }).fill('¿Qué material necesitas?')

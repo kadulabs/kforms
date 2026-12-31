@@ -1,7 +1,7 @@
 import { type Static, Type } from 'typebox'
-import { newId } from './new-id.ts'
+import { Id, newId } from './id.ts'
 import { cleanText, lengthOf } from './text.ts'
-import { Id, Label, type Mistake, type Reading } from './type.ts'
+import { Label, type Mistake, type Outcome, type Reading } from './type.ts'
 
 export const Option = Type.Object(
   {
@@ -44,6 +44,8 @@ export function choiceLine({ option: id, text }: Choice, options: Option[]): str
   const label = options.find((option) => option.id === id)?.label ?? id
   return text === undefined ? label : `${label}: ${text}`
 }
+
+export const toOutcome = ({ id, label }: Option): Outcome => ({ id, label })
 
 /** `list` is the property that has them. */
 export function reviewOptions(options: Option[], list = 'options'): Mistake[] {

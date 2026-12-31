@@ -18,8 +18,9 @@ import {
   type QuestionTypeName,
   remove,
 } from '@kforms/core'
-import { useLayoutEffect, useReducer, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { messages } from '../messages.ts'
+import { branchProblems } from './branches.ts'
 import { edit, startEditing } from './history.ts'
 import { ids } from './ids.ts'
 import { nameOf } from './names.ts'
@@ -57,10 +58,17 @@ export function useEditing(start: Form, to: Destination = {}) {
     focusNext.current = ids.firstProperty
     dispatch({ type: 'change', form: next, select: part.id })
   }
+  const problems = useMemo(() => branchProblems(form), [form])
   return {
     state,
     notice,
+    problems,
     select: (part: string | undefined) => dispatch({ type: 'select', part }),
+    /** From another part of the editor, that then has what it says of this one. */
+    show(part: string) {
+      focusNext.current = ids.pick(part)
+      dispatch({ type: 'select', part })
+    },
     /** All of it at once, such as the one of another window. */
     replace: (next: Form) => dispatch({ type: 'change', form: next }),
     undo() {

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { checkAnswers, type Form } from '@kforms/core'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { clearDraft, readDraft, saveDraft } from '../src/fill/draft.ts'
-import { furthestStep, stepOf } from '../src/fill/steps.ts'
+import { stepOf, wayOf } from '../src/fill/steps.ts'
 import { toValues, toWritten } from '../src/fill/written.ts'
 
 const form = JSON.parse(
@@ -123,16 +123,16 @@ test('what the form no longer has is left out of a scale, and of an order', () =
 
 describe('the steps', () => {
   test('one cannot go further than the first page with something wrong', () => {
-    expect(furthestStep(form, {})).toBe(1)
-    expect(furthestStep(form, first)).toBe(2)
-    expect(furthestStep(form, { ...first, ...third })).toBe(2)
-    expect(furthestStep(form, { ...first, ...second })).toBe(3)
-    expect(furthestStep(form, { ...first, ...second, ...third })).toBe(4)
+    expect(wayOf(form, {}).furthest).toBe(1)
+    expect(wayOf(form, first).furthest).toBe(2)
+    expect(wayOf(form, { ...first, ...third }).furthest).toBe(2)
+    expect(wayOf(form, { ...first, ...second }).furthest).toBe(3)
+    expect(wayOf(form, { ...first, ...second, ...third }).furthest).toBe(4)
   })
 
   test('with only one page, there is nothing after it', () => {
     const short = { ...form, pages: form.pages.slice(0, 1) }
-    expect([furthestStep(short, {}), furthestStep(short, first)]).toEqual([1, 1])
+    expect([wayOf(short, {}).furthest, wayOf(short, first).furthest]).toEqual([1, 1])
   })
 
   test.each([
@@ -144,7 +144,7 @@ describe('the steps', () => {
     ['1.5', 1],
     ['x', 1],
   ])('the address asks for %j, and the step is %i', (asked, step) => {
-    expect(stepOf(asked, furthestStep(form, first))).toBe(step)
+    expect(stepOf(asked, wayOf(form, first).furthest)).toBe(step)
   })
 })
 

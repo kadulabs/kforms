@@ -1,7 +1,7 @@
 import { type Static, Type } from 'typebox'
-import { newId } from './new-id.ts'
+import { Id, newId } from './id.ts'
 import { newOption, reviewOptions } from './options.ts'
-import { defineType, Id, Label, type Mistake, questionSchema } from './type.ts'
+import { defineType, Label, type Mistake, questionSchema } from './type.ts'
 
 /** A row, or an option. */
 const Item = Type.Object({ id: Id, label: Label }, { additionalProperties: false })

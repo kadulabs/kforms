@@ -48,6 +48,14 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CAM-20 | Restricciones de cada pregunta: si es obligatoria, su longitud, su mínimo y su máximo, con un mensaje propio | Imprescindible |
 | RF-CAM-21 | Texto de ayuda bajo cada pregunta, que explica sus límites antes de que haya un error | Imprescindible |
 
+## Condiciones
+
+| Requisito | Qué | Prioridad |
+|---|---|---|
+| RF-LOG-05 | Desde una pregunta, elegir qué aparece con cada respuesta: otras preguntas, bloques o páginas | Imprescindible |
+| RF-LOG-06 | Ir a una página posterior, o terminar el formulario, según una respuesta o al acabar una página | Imprescindible |
+| RF-LOG-09 | Lo que no aparece no se comprueba ni se envía | Imprescindible |
+
 ## Responder
 
 | Requisito | Qué | Prioridad |

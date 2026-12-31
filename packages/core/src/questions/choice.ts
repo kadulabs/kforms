@@ -1,5 +1,6 @@
 import { Type } from 'typebox'
-import { choiceLine, newOption, Option, readChoice, reviewOptions } from './options.ts'
+import { jumps } from './branches.ts'
+import { choiceLine, newOption, Option, readChoice, reviewOptions, toOutcome } from './options.ts'
 import { defineType, questionSchema } from './type.ts'
 
 export const choice = defineType({
@@ -9,9 +10,11 @@ export const choice = defineType({
     dropdown: Type.Optional(Type.Boolean()),
     /** Each person sees them in another order. */
     shuffleOptions: Type.Optional(Type.Boolean()),
+    ...jumps,
   }),
   start: () => ({ options: [newOption(), newOption()] }),
   review: ({ options }) => reviewOptions(options),
   read: (value, { options }) => readChoice(value, options),
   lines: (answer, { options }) => [choiceLine(answer, options)],
+  outcomes: { all: ({ options }) => options.map(toOutcome), of: ({ option }) => [option] },
 })

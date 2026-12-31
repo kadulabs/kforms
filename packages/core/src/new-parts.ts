@@ -1,6 +1,6 @@
 import { type Block, type Form, type Page, schemaVersion } from './form.ts'
 import { type Question, questionTypes, type QuestionTypeName } from './questions/index.ts'
-import { newId } from './questions/new-id.ts'
+import { newId } from './questions/id.ts'
 
 // What is added to a form, as it is before anybody writes anything in it.
 

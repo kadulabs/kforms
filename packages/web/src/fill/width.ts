@@ -1,4 +1,4 @@
-import type { Option, Question } from '@kforms/core'
+import type { Form, Option, Question } from '@kforms/core'
 
 /** The part of the line that a question takes, in a wide window. In a narrower one, the styles give it more. */
 export type Width = 'quarter' | 'half' | 'wide' | 'full'
@@ -90,3 +90,18 @@ export const isClearable = (question: Question) =>
 
 const atLeast = (one: Width, other: Width) =>
   widths[Math.max(widths.indexOf(one), widths.indexOf(other))] as Width
+
+/**
+ * The questions that appear with an answer, and the ones that make another one of their block appear. With the line for them,
+ * what was already seen only goes down.
+ */
+export function withOwnLine({ pages }: Form): ReadonlySet<string> {
+  const ids = new Set<string>()
+  for (const { questions } of pages.flatMap(({ blocks }) => blocks))
+    for (const { id, showIf } of questions) {
+      if (!showIf) continue
+      ids.add(id)
+      if (questions.some((each) => each.id === showIf.question)) ids.add(showIf.question)
+    }
+  return ids
+}

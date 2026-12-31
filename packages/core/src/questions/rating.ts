@@ -1,6 +1,7 @@
 import { Type } from 'typebox'
+import { jumps } from './branches.ts'
 import type { Question } from './index.ts'
-import { defineType, Label, questionSchema, type Reading } from './type.ts'
+import { defineType, Label, type Outcome, questionSchema, type Reading } from './type.ts'
 
 /** What one of each end means, such as «Nada claro» and «Muy claro». */
 const ends = { lowLabel: Type.Optional(Label), highLabel: Type.Optional(Label) }
@@ -14,20 +15,26 @@ export const rating = defineType({
     /** What it is seen with. If it is not said, with stars. */
     symbol: Type.Optional(Type.Union([Type.Literal('star'), Type.Literal('heart'), Type.Literal('number')])),
     ...ends,
+    ...jumps,
   }),
   kind: 'number',
   read: (value, { levels = usual.levels }) => readLevel(value, 1, levels),
   lines: (answer, { levels = usual.levels }) => [`${answer} de ${levels}`],
+  outcomes: { all: ({ levels = usual.levels }) => levelsFrom(1, levels), of: (answer) => [`${answer}`] },
 })
 
 /** How likely somebody is to recommend something: https://en.wikipedia.org/wiki/Net_promoter_score */
 export const nps = defineType({
-  schema: questionSchema('nps', ends),
+  schema: questionSchema('nps', { ...ends, ...jumps }),
   kind: 'number',
   start: () => ({ lowLabel: 'Nada probable', highLabel: 'Muy probable' }),
   read: (value) => readLevel(value, 0, 10),
   lines: (answer) => [`${answer} de 10`],
+  outcomes: { all: () => levelsFrom(0, 10), of: (answer) => [`${answer}`] },
 })
+
+const levelsFrom = (first: number, last: number): Outcome[] =>
+  Array.from({ length: last - first + 1 }, (_, index) => `${first + index}`).map((id) => ({ id, label: id }))
 
 function readLevel(value: unknown, first: number, last: number): Reading<number> | undefined {
   if (value === '') return undefined

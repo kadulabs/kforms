@@ -6,6 +6,9 @@ export const ids = {
   properties: 'properties',
   /** The one that is written first. */
   firstProperty: 'property-first',
+  condition: 'condition',
+  end: 'end',
+  jump: (answer: string) => `jump-${answer}`,
   row: (row: string) => `edited-row-${row}`,
   option: (option: string) => `edited-option-${option}`,
 }

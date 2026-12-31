@@ -70,6 +70,8 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `hideSteps` | Formulario | Con `true`, quien responde no ve qué páginas hay, sólo cuántas preguntas. Se puede omitir |
 | `shuffle` | Bloque | Con `true`, cada persona ve sus preguntas en un orden distinto. Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
+| `showIf` | Página, bloque y pregunta | Lo que hay que responder antes para que aparezca. Se puede omitir |
+| `goTo` | Página | La página a la que se va al acabar esta, en lugar de la siguiente. Se puede omitir |
 | `id` | Páginas, bloques, preguntas y opciones | Su identificador |
 
 **Los identificadores** llevan minúsculas, números y guiones. Los elige quien escribe el fichero, y el editor los pone al azar, como
@@ -88,6 +90,7 @@ Todas tienen estas propiedades:
 | `help` | Una explicación que se ve antes de responder. Se puede omitir |
 | `required` | Con `true`, hay que responderla |
 | `message` | Lo que se dice cuando la respuesta se pasa de un límite, en lugar del texto habitual |
+| `showIf` | Lo que hay que responder antes para que aparezca. Está explicado en [Lo que ve cada persona](#lo-que-ve-cada-persona). Se puede omitir |
 | `fixed` | Con `true`, se queda en su sitio aunque su bloque tenga `shuffle` |
 
 Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
@@ -98,11 +101,11 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
 | `number` | Un número, sin decimales si no se dice cuántos | `min`, `max`, `decimals` | `25` |
 | `date` | Un día | `min`, `max` | `"2027-03-15"` |
 | `email` | Una dirección de correo | | `"ines@example.org"` |
-| `choice` | Una opción, a la vista o en un desplegable | `options`, `dropdown`, `shuffleOptions` | `{ "option": "camera" }` |
+| `choice` | Una opción, a la vista o en un desplegable | `options`, `dropdown`, `shuffleOptions`, `goTo` | `{ "option": "camera" }` |
 | `choices` | Varias opciones | `options`, `minChoices`, `maxChoices`, `shuffleOptions` | `[{ "option": "camera" }]` |
-| `yes-no` | Sí o no | | `true` |
-| `rating` | Un nivel, del 1 al que se diga | `levels`, `symbol`, `lowLabel`, `highLabel` | `4` |
-| `nps` | Un número del 0 al 10: si se recomendaría | `lowLabel`, `highLabel` | `9` |
+| `yes-no` | Sí o no | `goTo` | `true` |
+| `rating` | Un nivel, del 1 al que se diga | `levels`, `symbol`, `lowLabel`, `highLabel`, `goTo` | `4` |
+| `nps` | Un número del 0 al 10: si se recomendaría | `lowLabel`, `highLabel`, `goTo` | `9` |
 | `matrix` | Una opción en cada fila, con las mismas opciones en todas | `rows`, `options` | `{ "sound": "good" }` |
 | `ranking` | Todas las opciones, en orden | `options`, `shuffleOptions` | `["evening", "morning"]` |
 
@@ -121,11 +124,42 @@ En `matrix`, `rows` y `options` sólo tienen `id` y `label`, y las opciones son 
 identificadores de las dos. Con `required` hacen falta todas las filas; sin él, puede haber filas sin responder. En `ranking`, la respuesta lleva todos los
 identificadores, del primero al último.
 
+## Lo que ve cada persona
+
+Una página, un bloque o una pregunta con `showIf` sólo aparecen si se ha respondido una cosa antes. Esta pregunta aparece si en la pregunta `needs` se ha elegido la opción
+`camera` o la opción `light`:
+
+```json
+{
+  "id": "plug",
+  "type": "yes-no",
+  "label": "¿Hay enchufe cerca?",
+  "showIf": { "question": "needs", "answers": ["camera", "light"] }
+}
+```
+
+`question` es una pregunta que va antes, de uno de estos tipos, y `answers`, las respuestas con las que aparece:
+
+| Tipo de `question` | Cómo se escribe cada respuesta |
+|---|---|
+| `choice`, `choices` | El identificador de la opción. En `choices` basta con que esté entre las marcadas |
+| `yes-no` | `"yes"` o `"no"` |
+| `rating`, `nps` | El número, entre comillas: `"0"`, `"1"`… |
+
+Con `goTo` se va a otra página, siempre posterior. También puede ser `"#end"`, que termina el formulario: se pasa a revisar y enviar.
+
+- **En una página,** `goTo` dice a dónde se va al acabarla: `"goTo": "food"`.
+- **En una pregunta** de tipo `choice`, `yes-no`, `rating` o `nps`, dice a dónde va cada respuesta: `"goTo": { "alone": "food", "no": "#end" }`. Las que no están siguen a donde
+  diga la página. Se salta al acabar la página, y no en el momento de responder. En cada página, sólo una pregunta puede tener `goTo`.
+
+Lo que no aparece no se comprueba, aunque tenga `required`, y no se guarda. Un bloque o una página que se queda sin ninguna de sus preguntas tampoco aparece.
+
 ## Qué se comprueba
 
 1. **Que sea un formulario.** Una propiedad mal escrita, un tipo que no existe o un identificador repetido son errores, y se dice dónde está
    cada uno: `pages[0].blocks[0].questions[1].requiered: esa propiedad no existe.` Hace falta al menos una página.
 2. **Que se pueda responder.** Se comprueba aparte, porque un borrador puede estar a medias: que haya preguntas, que tengan texto y opciones, y
-   que sus límites no se contradigan. Sin eso no se puede publicar.
+   que sus límites no se contradigan. También que cada `showIf` dependa de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
+   páginas pueda llegar alguien. Sin eso no se puede publicar.
 3. **Cada respuesta**, con el mismo código en el navegador y en el servidor. Se guarda sin espacios alrededor. Lo que está en blanco no se
    guarda.

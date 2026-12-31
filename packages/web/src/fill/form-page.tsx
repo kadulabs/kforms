@@ -7,7 +7,7 @@ import type {
   SentAttempt,
   TimedForm,
 } from '@kforms/api'
-import { type Form, type Page, questionsOf, shuffled, withNumbers } from '@kforms/core'
+import { type Form, isBranched, type Page, questionsOf, routeOf, shuffled } from '@kforms/core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Link,
@@ -35,7 +35,7 @@ import { RefusedPage } from './refused-page.tsx'
 import { ReviewStep } from './review-step.tsx'
 import type { Sending, SendProblem } from './send-button.tsx'
 import { StartPage, type StartProblem } from './start-page.tsx'
-import { furthestStep, hasReview, lastStep, stepOf } from './steps.ts'
+import { stepOf, type Way, wayOf } from './steps.ts'
 import { SavedThere, TimeLeft, useClock } from './time-left.tsx'
 import { TimeOver } from './time-over.tsx'
 import { toValues, type Written } from './written.ts'
@@ -44,6 +44,11 @@ const text = messages.fill
 
 /** With only one page, its title is usually blank. */
 export const titleOf = (page: Page) => page.title.trim() || text.questions
+
+const totalOf = (form: Form) => {
+  const total = questionsOf(form.pages).length
+  return isBranched(form) ? text.atMost(total) : text.total(total)
+}
 
 /** What there is in the address of a form, for who opens it. */
 export interface Opened {
@@ -193,7 +198,7 @@ interface FillProps {
 function Fill({ form: definition, version, closesAt, respondent, filling, takesFocus = false }: FillProps) {
   const navigate = useNavigate()
   const [seed] = useState(filling.seed)
-  const form = useMemo(() => withNumbers(shuffled(definition, seed)), [definition, seed])
+  const whole = useMemo(() => shuffled(definition, seed), [definition, seed])
   const [draft, setDraft] = useState(filling.read)
   // It changes when all is erased, to start with new fields.
   const [round, setRound] = useState(0)
@@ -204,9 +209,10 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
   const { written, savedAt, isUntouched } = draft
   const { change, clock } = filling
   const time = useClock(clock)
-  const furthest = furthestStep(form, written)
+  const way = wayOf(whole, written)
+  const { form } = way
   const asked = params.get('step')
-  const step = stepOf(asked, furthest)
+  const step = stepOf(asked, way.furthest)
   const isReview = step > form.pages.length
   const page = form.pages[step - 1]
   const title = page ? titleOf(page) : messages.review.title
@@ -264,10 +270,10 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
             {clock && time && !isTimeOver && (
               <TimeLeft minutes={clock.minutes} endsAt={time.endsAt} onOver={end} />
             )}
-            {hasReview(form) && !form.hideSteps ? (
-              <Steps form={form} step={step} furthest={furthest} />
+            {way.hasReview && !form.hideSteps ? (
+              <Steps way={way} step={step} route={routeOf(whole, toValues(whole, written), page?.id)} />
             ) : (
-              <p className="facts">{text.total(questionsOf(form.pages).length)}</p>
+              <p className="facts">{totalOf(whole)}</p>
             )}
             {!isTimeOver && <SavedThere saving={time?.saving} />}
             {!clock && !isUntouched && !filling.isTrial && <Saved at={savedAt} />}
@@ -299,8 +305,9 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
           </div>
           {page ? (
             <PageStep
-              key={`${round}-${step}`}
-              form={form}
+              key={`${round}-${page.id}`}
+              whole={whole}
+              way={way}
               page={page}
               step={step}
               written={written}
@@ -309,7 +316,13 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
               onSend={send}
             />
           ) : (
-            <ReviewStep form={form} written={written} sending={sending} onSend={send} />
+            <ReviewStep
+              form={form}
+              isShort={form.pages.at(-1)?.id !== whole.pages.at(-1)?.id}
+              written={written}
+              sending={sending}
+              onSend={send}
+            />
           )}
           {change ? (
             <LeaveAsItWas number={change.number} isUntouched={isUntouched} onLeave={filling.clear} />
@@ -326,14 +339,40 @@ function Fill({ form: definition, version, closesAt, respondent, filling, takesF
   )
 }
 
-function Steps({ form, step, furthest }: { form: Form; step: number; furthest: number }) {
-  const names = [...form.pages.map((page) => titleOf(page)), messages.review.title]
+interface StepsProps {
+  way: Way
+  step: number
+  /** The pages, with a blank where it is not known yet. */
+  route: (string | undefined)[]
+}
+
+function Steps({ way: { form, last, furthest }, step, route }: StepsProps) {
+  const steps = [
+    ...route.map((id) => {
+      const index = form.pages.findIndex((page) => page.id === id)
+      return index < 0 ? undefined : { name: titleOf(form.pages[index]!), number: index + 1 }
+    }),
+    { name: messages.review.title, number: last },
+  ]
   return (
     <nav className="steps" aria-label={text.steps}>
-      <p className="steps__count">{text.step(step, lastStep(form))}</p>
+      <p className="steps__count">
+        {steps.includes(undefined) ? text.stepSoFar(step) : text.step(step, last)}
+      </p>
       <ol className="steps__list">
-        {names.map((name, index) => {
-          const number = index + 1
+        {steps.map((each, index) => {
+          if (!each)
+            return (
+              // It is not one of the pages, and it is always the same.
+              // oxlint-disable-next-line react/no-array-index-key
+              <li key={`unknown-${index}`} className="step step--unknown">
+                <span>
+                  <span className="step__mark" />
+                  <span className="step__name">{text.unknownStep}</span>
+                </span>
+              </li>
+            )
+          const { name, number } = each
           const isDone = number < furthest && number !== step
           const inside = (
             <>

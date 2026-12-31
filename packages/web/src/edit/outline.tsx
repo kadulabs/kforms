@@ -1,6 +1,7 @@
-import { findPart } from '@kforms/core'
+import { type Block, findPart, type Page } from '@kforms/core'
 import { messages } from '../messages.ts'
-import { Icon } from '../pages/parts.tsx'
+import { Icon, type IconName } from '../pages/parts.tsx'
+import { conditionOf, routesOf } from './branches.ts'
 import { useEditor } from './context.ts'
 import { pageOf } from './history.ts'
 import { ids } from './ids.ts'
@@ -40,6 +41,7 @@ export function Outline() {
             >
               <span className="outline__number">{index + 1}</span>
               <span className={`outline__name ${untitled(page.title)}`}>{nameOfPage(page)}</span>
+              <Marks part={page} />
             </button>
             {barOf(page.id)}
             <ul>
@@ -55,6 +57,7 @@ export function Outline() {
                     <span className={`outline__name ${untitled(block.title)}`}>
                       {nameOf({ kind: 'block', part: block })}
                     </span>
+                    <Marks part={block} />
                     <span className="outline__count">
                       {block.questions.length}
                       <span className="visually-hidden"> {text.questions(block.questions.length)}</span>
@@ -74,3 +77,30 @@ export function Outline() {
     </nav>
   )
 }
+
+/** That it is not always there, or that it goes to another page. If something is wrong, only that. */
+function Marks({ part }: { part: Page | Block }) {
+  const { state, problems } = useEditor()
+  const { form } = state
+  const inside = 'questions' in part ? part.questions : []
+  const problem = [part, ...inside].map(({ id }) => problems.get(id)).find(Boolean)
+  if (problem) return <Mark icon="alert" name={problem.what} />
+  const condition = part.showIf && conditionOf(form, part.showIf)
+  const routes = 'blocks' in part && routesOf(form, part)
+  const { onlyIf, endDiffers, endGoes } = text.branches
+  return (
+    <>
+      {condition && (
+        <Mark icon="when" name={`${onlyIf} ${condition.question} ${condition.verb} ${condition.answers}`} />
+      )}
+      {routes && <Mark icon="jump" name={routes.decider ? endDiffers : `${endGoes} ${routes.otherwise}`} />}
+    </>
+  )
+}
+
+const Mark = ({ icon, name }: { icon: IconName; name: string }) => (
+  <span className={`outline__mark${icon === 'alert' ? ' outline__mark--wrong' : ''}`} title={name}>
+    <Icon name={icon} />
+    <span className="visually-hidden">{name}</span>
+  </span>
+)

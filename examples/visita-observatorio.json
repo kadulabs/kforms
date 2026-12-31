@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Visita al observatorio",
+  "summary": "Es el viernes 12 de marzo. Cuéntanos si vienes y cómo.",
+  "description": "Es el viernes 12 de marzo. Cuéntanos si vienes y cómo.",
+  "responsible": "Departamento de Física",
+  "audience": "Estudiantes de Física",
+  "contact": "fisica@example.org",
+  "pages": [
+    {
+      "id": "attendance",
+      "title": "La asistencia",
+      "blocks": [
+        {
+          "id": "person",
+          "title": "Tus datos",
+          "questions": [
+            { "id": "name", "type": "text", "label": "Nombre y apellidos", "required": true },
+            { "id": "email", "type": "email", "label": "Correo", "required": true },
+            { "id": "minor", "type": "yes-no", "label": "¿Eres menor de edad?", "required": true }
+          ]
+        },
+        {
+          "id": "permission",
+          "title": "La autorización",
+          "description": "Hace falta la de quien es responsable de ti.",
+          "showIf": { "question": "minor", "answers": ["yes"] },
+          "questions": [
+            {
+              "id": "guardian",
+              "type": "text",
+              "label": "Nombre de tu madre, padre o tutor",
+              "required": true
+            },
+            { "id": "phone", "type": "text", "label": "Su teléfono", "required": true, "maxLength": 20 }
+          ]
+        },
+        {
+          "id": "visit",
+          "title": "La visita",
+          "questions": [
+            {
+              "id": "comes",
+              "type": "choice",
+              "label": "¿Vas a venir?",
+              "required": true,
+              "options": [
+                { "id": "bus", "label": "En el autobús del grupo" },
+                { "id": "alone", "label": "Por mi cuenta" },
+                { "id": "no", "label": "No voy a asistir" }
+              ],
+              "goTo": { "alone": "own-way", "no": "#end" }
+            },
+            {
+              "id": "stop",
+              "type": "choice",
+              "label": "¿Dónde lo coges?",
+              "required": true,
+              "options": [
+                { "id": "north", "label": "Campus Norte, a las 8:30" },
+                { "id": "south", "label": "Campus Sur, a las 8:50" }
+              ],
+              "showIf": { "question": "comes", "answers": ["bus"] }
+            },
+            {
+              "id": "eats",
+              "type": "yes-no",
+              "label": "¿Te quedas a comer?",
+              "required": true,
+              "showIf": { "question": "comes", "answers": ["bus", "alone"] }
+            },
+            {
+              "id": "why-not",
+              "type": "text",
+              "label": "¿Por qué no puedes?",
+              "showIf": { "question": "comes", "answers": ["no"] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bus",
+      "title": "En el autobús",
+      "goTo": "food",
+      "blocks": [
+        {
+          "id": "trip",
+          "questions": [
+            {
+              "id": "sick",
+              "type": "yes-no",
+              "label": "¿Te mareas en el autobús?",
+              "help": "Te guardamos un sitio delante."
+            },
+            {
+              "id": "wheelchair",
+              "type": "yes-no",
+              "label": "¿Llevas silla de ruedas o carrito?",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "own-way",
+      "title": "Por tu cuenta",
+      "blocks": [
+        {
+          "id": "arrival",
+          "questions": [
+            {
+              "id": "how",
+              "type": "choice",
+              "label": "¿Cómo llegas?",
+              "required": true,
+              "options": [
+                { "id": "car", "label": "En coche" },
+                { "id": "train", "label": "En tren" },
+                { "id": "other", "label": "De otra forma", "asksWhich": true }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "title": "La comida",
+      "description": "Se come en el comedor del observatorio, a las 14:00.",
+      "showIf": { "question": "eats", "answers": ["yes"] },
+      "blocks": [
+        {
+          "id": "menu",
+          "questions": [
+            {
+              "id": "dish",
+              "type": "choice",
+              "label": "¿Qué menú quieres?",
+              "required": true,
+              "options": [
+                { "id": "meat", "label": "Con carne" },
+                { "id": "fish", "label": "Con pescado" },
+                { "id": "vegetarian", "label": "Vegetariano" },
+                { "id": "vegan", "label": "Vegano" }
+              ]
+            },
+            {
+              "id": "allergies",
+              "type": "text",
+              "label": "¿Qué no puedes comer?",
+              "help": "Por alergia o por otra razón."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interests",
+      "title": "Lo que te interesa",
+      "blocks": [
+        {
+          "id": "workshops",
+          "questions": [
+            {
+              "id": "workshop",
+              "type": "choices",
+              "label": "¿A qué talleres quieres ir?",
+              "options": [
+                { "id": "sun", "label": "El Sol" },
+                { "id": "stars", "label": "Las estrellas dobles" },
+                { "id": "telescope", "label": "El telescopio" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

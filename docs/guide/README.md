@@ -39,5 +39,5 @@ En **Estado** pone cómo está cada uno:
 
 Si falta uno que esperabas, pídele a quien lo creó que lo comparta contigo, y dile el correo con el que entras.
 
-Sigue con [crear y editar un formulario](editor.md), con [probarlo y publicarlo](publishing.md), con [sus ajustes](settings.md) o con [las
-respuestas](submissions.md).
+Sigue con [crear y editar un formulario](editor.md), con [que aparezca sólo lo que toca](branching.md) a cada persona, con [probarlo y
+publicarlo](publishing.md), con [sus ajustes](settings.md) o con [las respuestas](submissions.md).

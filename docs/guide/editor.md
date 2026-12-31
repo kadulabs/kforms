@@ -49,7 +49,8 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Escala por filas | Preguntar lo mismo de varias cosas | Las filas, y hasta 7 opciones iguales para todas |
 | Ordenar | Saber qué se prefiere antes y qué después | Las opciones, y si cada persona las encuentra en un orden distinto |
 
-En todas puedes escribir una **Ayuda**, que se lee junto a la pregunta, y marcar **Obligatoria**.
+En todas puedes escribir una **Ayuda**, que se lee junto a la pregunta, y marcar **Obligatoria**. Si una sólo es para algunas personas, haz que [aparezca según lo que han
+respondido antes](branching.md).
 
 Al responder, si alguien se pasa de un límite, se le explica cuál es. Si prefieres decirlo con tus palabras, escríbelo en **Mensaje propio**.
 

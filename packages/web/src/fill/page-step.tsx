@@ -7,7 +7,7 @@ import {
   problemText,
   type Question,
 } from '@kforms/core'
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
+import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
@@ -15,15 +15,19 @@ import { useChoice } from '../reading/choice.ts'
 import { ListenButton } from '../reading/listen-button.tsx'
 import { hush, useAloud, useCanSpeak } from '../reading/speech.ts'
 import { useAfterPress } from './after-press.ts'
+import { useArrivals } from './arrivals.ts'
 import { fieldId, QuestionField } from './question.tsx'
 import { SendButton, SendProblemText, type Sending } from './send-button.tsx'
-import { hasReview, lastStep } from './steps.ts'
+import type { Way } from './steps.ts'
+import { withOwnLine } from './width.ts'
 import { toValues, type Written } from './written.ts'
 
 const text = messages.fill
 
 interface Props {
-  form: Form
+  /** Also with what is not seen. */
+  whole: Form
+  way: Way
   page: Page
   step: number
   written: Written
@@ -32,10 +36,17 @@ interface Props {
   onSend: () => void
 }
 
-export function PageStep({ form, page, step, written, onWrite, sending, onSend }: Props) {
+export function PageStep({ whole, way, page, step, written, onWrite, sending, onSend }: Props) {
+  const { form, hasReview, last } = way
   const navigate = useNavigate()
   // Who comes from the review to change something goes back to it.
-  const toReview = (useLocation().state as { toReview?: boolean } | null)?.toReview === true
+  const wantsReview = (useLocation().state as { toReview?: boolean } | null)?.toReview === true
+  // If there are now other pages after this one, they have to be seen before.
+  const pagesNow = form.pages.map(({ id }) => id).join(' ')
+  const [pagesBefore] = useState(pagesNow)
+  const toReview = wantsReview && pagesNow === pagesBefore
+  const arrivals = useArrivals(page)
+  const ownLine = useMemo(() => withOwnLine(whole), [whole])
   const summary = useRef<HTMLDivElement>(null)
   // The errors are not said while somebody is writing for the first time, but when they leave the question.
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set())
@@ -74,7 +85,7 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
   const next = (event: FormEvent) => {
     event.preventDefault()
     if (problems.size > 0) setAttempts(attempts + 1)
-    else if (hasReview(form)) void navigate(`?step=${toReview ? lastStep(form) : step + 1}`)
+    else if (hasReview) void navigate(`?step=${toReview ? last : step + 1}`)
     else onSend()
   }
   const leave = ({ id }: Question) =>
@@ -85,6 +96,7 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
   const write = ({ id }: Question, value: unknown) => {
     onWrite({ ...written, [id]: value })
     setLastLeft(undefined)
+    arrivals.answered(id)
   }
 
   /** What is read before the first block. */
@@ -101,6 +113,9 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
       {/* It is there from the beginning, because a reader only says what changes inside. */}
       <p className="visually-hidden" role="status">
         {announced && `${toAnnounce.label}: ${problemText(announced, toAnnounce)}`}
+      </p>
+      <p className="visually-hidden" role="status">
+        {arrivals.said}
       </p>
       {toCorrect.length > 0 && (
         <div className="error-summary" ref={summary} tabIndex={-1} role="group" aria-labelledby="to-correct">
@@ -129,7 +144,13 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
       {page.blocks.map((block, index) => (
         <section
           key={block.id}
-          className={`block${aloud?.block === block.id ? ' block--aloud' : ''}`}
+          className={[
+            'block',
+            aloud?.block === block.id && 'block--aloud',
+            arrivals.blocks.includes(block) && 'block--new',
+          ]
+            .filter(Boolean)
+            .join(' ')}
           {...(block.title && { 'aria-labelledby': `block-${block.id}` })}
         >
           <BlockHead block={block}>
@@ -151,6 +172,8 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
                 value={written[question.id]}
                 problem={problemOf(question)}
                 isAloud={aloud?.question === question.id}
+                isNew={arrivals.questions.includes(question)}
+                hasOwnLine={ownLine.has(question.id)}
                 onChange={(value) => write(question, value)}
                 onLeave={() => leave(question)}
               />
@@ -160,13 +183,13 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
       ))}
       <SendProblemText {...sending} />
       <div className="form-actions">
-        {step > 1 && !toReview && (
+        {step > 1 && !wantsReview && (
           <Link className="button" to={`?step=${step - 1}`}>
             <Icon name="left" />
             {text.back}
           </Link>
         )}
-        {hasReview(form) ? (
+        {hasReview ? (
           <button className="button button--primary" type="submit">
             {toReview ? text.toReview : text.next}
             <Icon name="right" />
