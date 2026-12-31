@@ -29,6 +29,8 @@ test.each<[string, Omit<Question, 'id'>, string, string?]>([
   ['seven short options', { type: 'choices', label, options: options(7, 30) }, 'full', 'short'],
   ['options of a certain length', { type: 'choice', label, options: options(2, 31) }, 'wide', 'medium'],
   ['long options', { type: 'choice', label, options: options(2, 51) }, 'full', 'long'],
+  ['a scale by rows', { type: 'matrix', label, rows: options(3, 20), options: options(5, 10) }, 'full'],
+  ['something to put in order', { type: 'ranking', label, options: options(4, 20) }, 'half'],
 ])('%s', (_, question, width, size) => {
   expect(shapeOf({ id: 'one', ...question } as Question)).toEqual({
     width,

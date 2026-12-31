@@ -1,4 +1,4 @@
-import { Icon, type IconName } from '../pages/parts.tsx'
+import { Icon, type IconName } from './parts.tsx'
 
 interface Props {
   icon: IconName

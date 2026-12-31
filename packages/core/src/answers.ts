@@ -12,6 +12,7 @@ export interface AnswerProblem extends Omit<Problem, 'code'> {
 }
 
 export interface Checked {
+  /** Also the ones that are half done, that have a problem too. */
   answers: Answers
   problems: AnswerProblem[]
 }
@@ -29,6 +30,23 @@ export const answerLines = (question: Question, answer: Answer): string[] =>
 /** What an answer is for a program: a number, a day such as `2027-03-15`, or a text. */
 export type AnswerKind = 'number' | 'day' | 'text'
 export const kindOf = (question: Question): AnswerKind => typeOf(question).kind ?? 'text'
+
+/** What a question takes in a table. Almost all of them, only one column, with the identifier of the question. */
+export interface Column {
+  id: string
+  label: string
+  kind: AnswerKind
+}
+
+export function columnsOf(question: Question): Column[] {
+  const { id, label } = question
+  const columns = typeOf(question).columns?.(question) ?? [{ id, label }]
+  return columns.map((column) => ({ ...column, kind: kindOf(question) }))
+}
+
+/** What is read in each one of its columns. */
+export const cellsOf = (question: Question, answer: Answer): string[] =>
+  typeOf(question).cells?.(answer, question) ?? [answerLines(question, answer).join(', ')]
 
 /** What the browser checks before going to the next page. */
 export const checkPage = (page: Page, values: Record<string, unknown>): Checked =>
@@ -54,7 +72,7 @@ function check(questions: Question[], values: Record<string, unknown>): Checked 
     // An object has more names than the ones that somebody wrote, such as `constructor`.
     const result = checkAnswer(question, Object.hasOwn(values, question.id) ? values[question.id] : undefined)
     if (result.problem) problems.push({ question: question.id, ...result.problem })
-    else if (result.answer !== undefined) answers.push([question.id, result.answer])
+    if (result.answer !== undefined) answers.push([question.id, result.answer])
   }
   return { answers: Object.fromEntries(answers), problems }
 }

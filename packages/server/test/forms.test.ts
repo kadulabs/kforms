@@ -54,6 +54,7 @@ describe('the forms', () => {
     const { forms } = (await app.inject('/api/forms')).json()
     expect(forms.map(({ title }: { title: string }) => title)).toEqual([
       'Encuesta sobre el comedor',
+      'Encuesta sobre las prácticas de laboratorio',
       'Inscripción en la carrera popular',
       'Préstamo de material audiovisual',
     ])

@@ -143,4 +143,7 @@ const withNames = (question: Question): Question => ({
       label: option.label.trim() || text.untitled.option,
     })),
   }),
+  ...('rows' in question && {
+    rows: question.rows.map((row) => ({ ...row, label: row.label.trim() || text.untitled.row })),
+  }),
 })

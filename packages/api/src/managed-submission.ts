@@ -13,9 +13,9 @@ export const SubmissionQuery = Type.Object({
   search: Type.Optional(Type.String({ maxLength: 200, description: 'Words that have to be in them' })),
   sort: Type.Optional(
     Type.String({
-      maxLength: 64,
+      maxLength: 129,
       description:
-        '`submittedAt`, `changedAt`, `submissionNumber`, `personName`, `personEmail` or the identifier of a question',
+        '`submittedAt`, `changedAt`, `submissionNumber`, `personName`, `personEmail` or the identifier of a column',
     }),
   ),
   order: Type.Optional(Type.Union([Type.Literal('asc'), Type.Literal('desc')])),
@@ -23,7 +23,9 @@ export const SubmissionQuery = Type.Object({
 export type SubmissionQuery = Static<typeof SubmissionQuery>
 
 export const SubmissionColumn = Type.Object({
-  id: Type.String(),
+  id: Type.String({
+    description: 'The one of its question. In a scale each row is a column, and it is `question.row`',
+  }),
   label: Type.String(),
   kind: Type.Union([Type.Literal('number'), Type.Literal('day'), Type.Literal('text')]),
 })

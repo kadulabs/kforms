@@ -24,6 +24,7 @@ export type ProblemCode =
   | 'too-few'
   | 'too-many'
   | 'not-together'
+  | 'missing-rows'
 
 /** Something that has to be corrected in a form, and where: `path` is like `pages[0].blocks[1].id`. */
 export interface Mistake {
@@ -51,8 +52,10 @@ export type MistakeCode =
   | 'repeated-label'
   | 'greater-than'
   | 'more-than-options'
+  | 'too-many-options'
 
-export type Reading<Answer> = { answer: Answer } | { problem: Problem }
+/** When it is only half done, it has both: what is right, and what is missing. */
+export type Reading<Answer> = { answer: Answer } | { problem: Problem; answer?: Answer }
 
 /** A type of question. To add one is to write another of these, and to put it in the list of `index.ts`. */
 export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown> {
@@ -68,6 +71,10 @@ export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown
   read(value: unknown, question: Static<Schema>): Reading<Answer> | undefined
   /** The answer as a person reads it. Several, if there are several. */
   lines(answer: Answer, question: Static<Schema>): string[]
+  /** Only for the ones that take several columns of a table. Its identifiers are not the one of any question. */
+  columns?(question: Static<Schema>): { id: string; label: string }[]
+  /** What goes in each one of its `columns`. Blank, if it has no answer. */
+  cells?(answer: Answer, question: Static<Schema>): string[]
 }
 
 /** Only to have the types of each one. */

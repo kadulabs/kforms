@@ -130,6 +130,53 @@ describe('the table', () => {
   })
 })
 
+describe('a scale', () => {
+  const options = [
+    { id: 'no', label: 'En desacuerdo' },
+    { id: 'yes', label: 'De acuerdo' },
+  ]
+  const scale = { id: 'talk', type: 'matrix', label: 'La charla', options }
+  const [clear, long] = [
+    { id: 'clear', label: 'Se entendió' },
+    { id: 'long', label: '=Fue larga' },
+  ]
+
+  test('each row is a column, also the one that is no longer there', async () => {
+    await publishForm(database, 'trip', formWith([{ ...scale, rows: [clear, long] }, name]))
+    await answer({ talk: { clear: 'yes', long: 'no' }, name: 'Ana' }, 2)
+    await publishForm(
+      database,
+      'trip',
+      formWith([{ ...scale, rows: [{ id: 'short', label: 'Fue corta' }, clear] }, name]),
+    )
+    await answer({ talk: { clear: 'no' }, name: 'Bea' }, 3)
+    const { columns, submissions } = await table('?sort=talk.clear&order=asc')
+    expect(columns.slice(0, 4).map(({ id, label }: Record<string, string>) => [id, label])).toEqual([
+      ['talk.short', 'Fue corta · La charla'],
+      ['talk.clear', 'Se entendió · La charla'],
+      ['name', 'Nombre'],
+      ['talk.long', '=Fue larga · La charla'],
+    ])
+    expect(submissions.map(({ texts }: { texts: string[] }) => texts.slice(0, 4))).toEqual([
+      ['', 'De acuerdo', 'Ana', 'En desacuerdo'],
+      ['', 'En desacuerdo', 'Bea', ''],
+    ])
+  })
+
+  test('it is downloaded in the same way', async () => {
+    minute = 0
+    await publishForm(database, 'trip', formWith([{ ...scale, rows: [clear, long] }]))
+    const number = await answer({ talk: { clear: 'yes' } }, 2)
+    const [titles, row] = (await get('/submissions.csv?timeZone=UTC')).body.split('\r\n')
+    expect(titles).toContain("Fecha,Se entendió · La charla,'=Fue larga · La charla,Nombre")
+    expect(row).toBe(`${number},2026-12-31 09:01:00,De acuerdo,,,,,`)
+    const files = unzipSync((await get('/submissions.xlsx?timeZone=UTC')).rawPayload)
+    const sheet = strFromU8(files['xl/worksheets/sheet1.xml']!)
+    expect(sheet).toMatch(/<c r="C2"[^>]*>.*De acuerdo/)
+    expect(sheet).not.toContain('<c r="D2"')
+  })
+})
+
 describe('to search and to order', () => {
   test('all the words, in any question, without accents nor capital letters', async () => {
     await answer({ name: 'Óscar García', place: { option: 'north' } })

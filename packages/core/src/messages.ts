@@ -36,12 +36,16 @@ const others: Partial<Record<AnswerProblem['code'], string>> = {
   'not-an-option': 'Elige una de las opciones.',
   'missing-text': 'Escribe cuál.',
   'not-together': 'Has marcado dos opciones que no pueden ir juntas.',
+  'missing-rows': 'Falta responder alguna fila.',
 }
 
 /** What is said to the person who answers. */
 export function problemText({ code, limit }: AnswerProblem, question?: Question): string {
   const limitText = limits[code]
   if (limitText && limit !== undefined) return question?.message || limitText(limit)
+  // As it is, it looks as if it were already done.
+  if (code === 'missing' && question?.type === 'ranking')
+    return 'Ordena la lista, o di que te vale como está.'
   // The browser never sends the rest: it is another program.
   return others[code] ?? 'Esta respuesta no vale para esta pregunta.'
 }
@@ -77,9 +81,10 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'no-questions': () => 'hace falta al menos una pregunta.',
   'empty-page': () => 'la página está vacía.',
   'no-options': () => 'hace falta al menos una.',
-  'repeated-label': () => 'dice lo mismo que otra opción.',
+  'repeated-label': () => 'dice lo mismo que otra.',
   'greater-than': (detail) => `es mayor que ${detail}.`,
   'more-than-options': () => 'es mayor que el número de opciones.',
+  'too-many-options': (detail) => `el máximo es de ${detail}.`,
 }
 
 /** What is said to the person who writes the form. */

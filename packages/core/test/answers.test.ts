@@ -4,9 +4,11 @@ import {
   type Form,
   type Question,
   answerLines,
+  cellsOf,
   checkAnswer,
   checkAnswers,
   checkPage,
+  columnsOf,
   problemText,
   questionsOf,
   questionTypes,
@@ -49,6 +51,20 @@ const withNone: Question = {
 const yesNo: Question = { ...base, type: 'yes-no' }
 const rating: Question = { ...base, type: 'rating' }
 const nps: Question = { ...base, type: 'nps' }
+const matrix: Question = {
+  ...base,
+  type: 'matrix',
+  rows: [
+    { id: 'clear', label: 'Se entiende' },
+    { id: 'constructor', label: 'Da tiempo' },
+  ],
+  options: options.slice(0, 2),
+}
+const ranking: Question = {
+  ...base,
+  type: 'ranking',
+  options: options.map(({ id, label }) => ({ id, label })),
+}
 
 const limited = (question: Question, limits: object) => ({ ...question, ...limits }) as Question
 
@@ -83,6 +99,9 @@ describe('what is kept', () => {
     ['the best rating', rating, 5, 5],
     ['the best one of ten', limited(rating, { levels: 10 }), 10, 10],
     ['a zero, that is also an answer', nps, 0, 0],
+    ['an option in each row', matrix, { constructor: 'b', clear: 'a' }, { clear: 'a', constructor: 'b' }],
+    ['only in some rows, if it is not required', matrix, { clear: 'a' }, { clear: 'a' }],
+    ['all of them, in order', ranking, ['c', 'a', 'b'], ['c', 'a', 'b']],
     ['the same, with something that is not seen in the middle', text, 'Mari\u0000\u0301a', 'María'],
   ])('%s', (_, question, value, answer) => {
     expect(checkAnswer(question, value)).toEqual({ answer })
@@ -139,6 +158,15 @@ describe('what is refused', () => {
     ['one over the last level', limited(rating, { levels: 3 }), 4, 'Elige una de las opciones.'],
     ['half a star', rating, 2.5, 'Elige una de las opciones.'],
     ['more than ten', nps, 11, 'Elige una de las opciones.'],
+    ['a row with an option that is not there', matrix, { clear: 'z' }, 'Elige una de las opciones.'],
+    [
+      'a row that is not there',
+      matrix,
+      { clear: 'a', toString: 'a' },
+      'Esta respuesta no vale para esta pregunta.',
+    ],
+    ['only some of them in order', ranking, ['c', 'a'], 'Esta respuesta no vale para esta pregunta.'],
+    ['one of them twice', ranking, ['c', 'a', 'a'], 'Esta respuesta no vale para esta pregunta.'],
     [
       '«none of the above» with another one',
       withNone,
@@ -151,11 +179,27 @@ describe('what is refused', () => {
     expect(problemText(result.problem!, question)).toBe(message)
   })
 
+  test('rows without an answer, if it is required: what there is is not lost', () => {
+    const required = limited(matrix, { required: true })
+    const result = checkAnswer(required, { clear: 'a' })
+    expect(result).toEqual({ problem: { code: 'missing-rows' }, answer: { clear: 'a' } })
+    expect(problemText(result.problem!, required)).toBe('Falta responder alguna fila.')
+    expect(checkAnswer(required, { clear: 'a', constructor: 'b' })).not.toHaveProperty('problem')
+  })
+
   test('an answer of another kind, in every type', () => {
-    const questions = [text, long, number, date, email, choice, choices, yesNo, rating, nps]
+    const questions = [text, long, number, date, email, choice, choices, yesNo, rating, nps, matrix, ranking]
     expect(new Set(questions.map(({ type }) => type))).toEqual(new Set(Object.keys(questionTypes)))
     for (const question of questions)
-      for (const value of [{}, { option: 3 }, [3], [null], () => 0, Symbol('x')])
+      // In a scale, `{}` is to answer no row.
+      for (const value of [
+        ...(question.type === 'matrix' ? [] : [{}]),
+        { option: 3 },
+        [3],
+        [null],
+        () => 0,
+        Symbol('x'),
+      ])
         expect(checkAnswer(question, value), question.type).toHaveProperty('problem')
   })
 
@@ -178,9 +222,27 @@ describe('as a person reads it', () => {
     [rating, 4, ['4 de 5']],
     [limited(rating, { levels: 10 }), 4, ['4 de 10']],
     [nps, 0, ['0 de 10']],
+    [matrix, { constructor: 'b', clear: 'a' }, ['Se entiende: A', 'Da tiempo: B']],
+    [matrix, { clear: 'b' }, ['Se entiende: B']],
+    [ranking, ['c', 'a', 'b'], ['1. Otro', '2. A', '3. B']],
   ])('%j', (question, value, lines) => {
     const { answer } = checkAnswer(question, value)
     expect(answerLines(question, answer!)).toEqual(lines)
+  })
+})
+
+describe('in a table', () => {
+  test('almost every question is a column', () => {
+    expect(columnsOf(date)).toEqual([{ id: 'q', label: 'Pregunta', kind: 'day' }])
+    expect(cellsOf(choices, [{ option: 'a' }, { option: 'b' }])).toEqual(['A, B'])
+  })
+
+  test('each row of a scale is another one', () => {
+    expect(columnsOf(matrix)).toEqual([
+      { id: 'q.clear', label: 'Se entiende · Pregunta', kind: 'text' },
+      { id: 'q.constructor', label: 'Da tiempo · Pregunta', kind: 'text' },
+    ])
+    expect(cellsOf(matrix, { constructor: 'b' })).toEqual(['', 'B'])
   })
 })
 
@@ -196,6 +258,8 @@ describe('without an answer', () => {
     [yesNo, undefined],
     [rating, ''],
     [nps, null],
+    [matrix, {}],
+    [ranking, []],
   ])('%j with %j: it is only a problem if it is required', (question, value) => {
     expect(checkAnswer(question, value)).toEqual({})
     const required = { ...question, required: true }
@@ -231,6 +295,15 @@ describe('the whole form', () => {
     ])
     const { name: _name, people: _people, ...right } = complete
     expect(answers).toEqual(right)
+  })
+
+  test('what is half done is kept, and it is a problem', () => {
+    const scale = { ...form, pages: [{ id: 'p', title: '', blocks: [{ id: 'b', questions: [matrix] }] }] }
+    scale.pages[0]!.blocks[0]!.questions = [limited(matrix, { required: true })]
+    expect(checkAnswers(scale, { q: { clear: 'a' } })).toEqual({
+      answers: { q: { clear: 'a' } },
+      problems: [{ question: 'q', code: 'missing-rows' }],
+    })
   })
 
   test('a page is checked without the others', () => {

@@ -46,6 +46,8 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Sí o no | Una respuesta de dos | |
 | Valoración | Saber si algo ha gustado o ha quedado claro | De 2 a 10 niveles, con estrellas, corazones o números, y qué significa cada extremo |
 | Recomendación | Saber si alguien lo recomendaría, del 0 al 10 | Qué significa cada extremo |
+| Escala por filas | Preguntar lo mismo de varias cosas | Las filas, y hasta 7 opciones iguales para todas |
+| Ordenar | Saber qué se prefiere antes y qué después | Las opciones, y si cada persona las encuentra en un orden distinto |
 
 En todas puedes escribir una **Ayuda**, que se lee junto a la pregunta, y marcar **Obligatoria**.
 
@@ -54,6 +56,24 @@ Al responder, si alguien se pasa de un límite, se le explica cuál es. Si prefi
 Una valoración o una recomendación te llega como un número, así que en la hoja de cálculo se puede hacer la media. Quien responde las ve así:
 
 ![Una encuesta con una valoración de cinco estrellas, de muy mala a muy buena, y una recomendación del 0 al 10, de nada probable a muy probable](../images/rating.png)
+
+### Escala por filas
+
+Cada fila es una frase, y todas se responden con las mismas opciones. Al crearla ya están puestas las cinco más habituales, de «Muy en desacuerdo» a «Muy de acuerdo»: cámbialas si
+preguntas por otra cosa, como la frecuencia.
+
+![Una escala con cuatro filas, que se responden de muy en desacuerdo a muy de acuerdo, y debajo una lista de cuatro cosas para poner en orden](../images/matrix.png)
+
+- Si la marcas **Obligatoria**, hay que responder todas las filas, y a quien se deja una se le dice cuál. Si no, se puede dejar cualquiera en blanco.
+- En un móvil no caben las opciones en columnas, y salen debajo de cada frase. Con muchas filas la página se hace larga: mejor dos escalas de cinco que una de diez.
+- En la tabla de respuestas y en las descargas, cada fila es una columna.
+
+### Ordenar
+
+Quien responde arrastra cada opción a su sitio, o la mueve con las flechas. Si ya le parece bien como está, pulsa **Me vale este orden**; hasta entonces cuenta como sin responder. Así
+no se confunde a quien ha elegido ese orden con quien no ha tocado nada.
+
+Mucha gente deja arriba lo que ya estaba arriba. Para que no pese, marca **Opciones en orden aleatorio**.
 
 ### Las opciones
 

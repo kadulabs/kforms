@@ -39,11 +39,11 @@ export function writeSpreadsheet({ table, submissions, localTime }: Download): U
         ...changeOf(table, submission).map((date) => (date ? momentCell(date) : undefined)),
         ...personOf(table, submission).map((text) => (text ? textCell(text) : undefined)),
         ...columns.map(({ id, kind }, column) => {
-          const answer = submission.answers[id]
-          if (answer === undefined) return undefined
+          const [answer, text] = [submission.answers[id], submission.texts[column]!]
+          if (text === '') return undefined
           if (kind === 'number') return numberCell(answer as number)
           if (kind === 'day') return numberCell(daysTo(`${answer as string}T00:00:00`), styles.day)
-          return textCell(submission.texts[column]!)
+          return textCell(text)
         }),
       ]),
     ),

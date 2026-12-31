@@ -86,6 +86,41 @@ test('a level comes back as it was chosen', () => {
   expect(toValues(survey, toWritten(survey, answers))).toEqual(answers)
 })
 
+test('what the form no longer has is left out of a scale, and of an order', () => {
+  const options = ['a', 'b'].map((id) => ({ id, label: id }))
+  const survey = structuredClone(form)
+  survey.pages = [
+    {
+      id: 'page',
+      title: '',
+      blocks: [
+        {
+          id: 'block',
+          questions: [
+            {
+              id: 'room',
+              type: 'matrix',
+              label: 'El aula',
+              rows: [...options, { id: 'c', label: 'c' }],
+              options,
+            },
+            { id: 'order', type: 'ranking', label: '¿Qué va antes?', options },
+          ],
+        },
+      ],
+    },
+  ]
+  const answers = { room: { a: 'b', c: 'a' }, order: ['b', 'a'] }
+  expect(toValues(survey, toWritten(survey, answers))).toEqual(answers)
+  const older = { room: { a: 'b', b: 'z', old: 'a' }, order: ['b', 'a', 'old'] }
+  expect(toValues(survey, older)).toEqual({ room: { a: 'b' }, order: undefined })
+  // Without a mark in any row, it is blank.
+  expect(checkAnswers(survey, toValues(survey, { room: { old: 'a' } }))).toEqual({
+    answers: {},
+    problems: [],
+  })
+})
+
 describe('the steps', () => {
   test('one cannot go further than the first page with something wrong', () => {
     expect(furthestStep(form, {})).toBe(1)

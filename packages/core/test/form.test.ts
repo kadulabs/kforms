@@ -148,6 +148,11 @@ describe('identifiers', () => {
     expect(mistakesOf(withQuestion(repeated))).toEqual([
       `${place}.options[2].id: «a» ya está en ${place}.options[0].`,
     ])
+    const scale = { id: 'q', type: 'matrix', label: 'Pregunta', rows: options, options }
+    expect(mistakesOf(withQuestion(scale))).toEqual([])
+    expect(mistakesOf(withQuestion({ ...scale, rows: [...options, { id: 'b', label: 'C' }] }))).toEqual([
+      `${place}.rows[2].id: «b» ya está en ${place}.rows[1].`,
+    ])
   })
 })
 
@@ -186,7 +191,7 @@ describe('what nobody could answer', () => {
     [
       'two options that say the same',
       withQuestion({ id: 'q', type: 'choice', label: 'P', options: [...options, { id: 'c', label: 'a ' }] }),
-      `${place}.options[2].label: dice lo mismo que otra opción.`,
+      `${place}.options[2].label: dice lo mismo que otra.`,
     ],
     [
       'more choices than options',
@@ -203,6 +208,32 @@ describe('what nobody could answer', () => {
         minChoices: 3,
       }),
       `${place}.minChoices: es mayor que el número de opciones.`,
+    ],
+    [
+      'a scale without rows',
+      withQuestion({ id: 'q', type: 'matrix', label: 'Pregunta', rows: [], options }),
+      `${place}.rows: hace falta al menos una.`,
+    ],
+    [
+      'a row without text',
+      withQuestion({ id: 'q', type: 'matrix', label: 'Pregunta', rows: [{ id: 'a', label: '' }], options }),
+      `${place}.rows[0].label: falta el texto.`,
+    ],
+    [
+      'more columns than the ones that fit',
+      withQuestion({
+        id: 'q',
+        type: 'matrix',
+        label: 'Pregunta',
+        rows: options,
+        options: [1, 2, 3, 4, 5, 6, 7, 8].map((each) => ({ id: `${each}`, label: `${each}` })),
+      }),
+      `${place}.options: el máximo es de 7.`,
+    ],
+    [
+      'nothing to put in order',
+      withQuestion({ id: 'q', type: 'ranking', label: 'Pregunta', options: [] }),
+      `${place}.options: hace falta al menos una.`,
     ],
   ])('%s', (_, form, mistake) => {
     expect(reviewOf(form)).toEqual([mistake])

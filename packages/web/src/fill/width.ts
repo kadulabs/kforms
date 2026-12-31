@@ -1,4 +1,4 @@
-import type { Question } from '@kforms/core'
+import type { Option, Question } from '@kforms/core'
 
 /** The part of the line that a question takes, in a wide window. In a narrower one, the styles give it more. */
 export type Width = 'quarter' | 'half' | 'wide' | 'full'
@@ -39,6 +39,7 @@ function widthOf(question: Question, size: OptionSize | undefined): Width {
     case 'email':
     case 'rating':
     case 'nps':
+    case 'ranking':
       return 'half'
     case 'number':
     case 'date':
@@ -53,16 +54,23 @@ function widthOf(question: Question, size: OptionSize | undefined): Width {
       if (total <= 2 || total === 4) return 'half'
       return total <= 6 ? 'wide' : 'full'
     }
+    case 'matrix':
+      return 'full'
   }
 }
 
 const isRadio = (question: Question) => question.type === 'choice' && !question.dropdown
 
+/** It has several things to press, and not only a field. */
+export const isGroup = (question: Question) =>
+  !['text', 'number', 'date', 'email'].includes(question.type) &&
+  !(question.type === 'choice' && question.dropdown)
+
 const longestOption = (question: Question) =>
   'options' in question
     ? Math.max(
         0,
-        ...question.options.map(({ label, description }) =>
+        ...question.options.map(({ label, description }: Option) =>
           description === undefined ? label.length : label.length + 1 + description.length,
         ),
       )
@@ -78,7 +86,7 @@ function roomAtTheEnd(question: Question): number {
 
 /** The browser has no way to leave without mark a group of this kind. */
 export const isClearable = (question: Question) =>
-  !question.required && (['yes-no', 'rating', 'nps'].includes(question.type) || isRadio(question))
+  !question.required && (['yes-no', 'rating', 'nps', 'matrix'].includes(question.type) || isRadio(question))
 
 const atLeast = (one: Width, other: Width) =>
   widths[Math.max(widths.indexOf(one), widths.indexOf(other))] as Width

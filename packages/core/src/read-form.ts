@@ -91,10 +91,14 @@ function repeatedIds({ pages }: Form): Mistake[] {
       for (const [q, question] of block.questions.entries()) {
         const path = `pages[${p}].blocks[${b}].questions[${q}]`
         look(question.id, path, places)
-        const options = new Map<string, string>()
-        if ('options' in question)
-          for (const [o, option] of question.options.entries())
-            look(option.id, `${path}.options[${o}]`, options)
+        const lists = {
+          options: 'options' in question ? question.options : [],
+          rows: 'rows' in question ? question.rows : [],
+        }
+        for (const [name, items] of Object.entries(lists)) {
+          const ids = new Map<string, string>()
+          for (const [i, { id }] of items.entries()) look(id, `${path}.${name}[${i}]`, ids)
+        }
       }
     }
   }

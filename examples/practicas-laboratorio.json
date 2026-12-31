@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Encuesta sobre las prácticas de laboratorio",
+  "summary": "Qué ha ido bien y qué cambiarías, en dos minutos.",
+  "description": "Nos ayuda a preparar el curso que viene. No hace falta decir quién eres.",
+  "responsible": "Departamento de Química",
+  "audience": "Estudiantes de Química",
+  "contact": "quimica@example.org",
+  "pages": [
+    {
+      "id": "labs",
+      "title": "Las prácticas",
+      "blocks": [
+        {
+          "id": "general",
+          "title": "En general",
+          "questions": [
+            {
+              "id": "clear",
+              "type": "rating",
+              "label": "¿Se entiende lo que hay que hacer?",
+              "required": true,
+              "lowLabel": "Nada claro",
+              "highLabel": "Muy claro"
+            },
+            {
+              "id": "hard",
+              "type": "rating",
+              "label": "¿Cómo de difíciles te han parecido?",
+              "levels": 7,
+              "symbol": "number",
+              "lowLabel": "Muy fáciles",
+              "highLabel": "Muy difíciles"
+            }
+          ]
+        },
+        {
+          "id": "detail",
+          "title": "Con más detalle",
+          "questions": [
+            {
+              "id": "opinions",
+              "type": "matrix",
+              "label": "¿Qué te parece cada cosa?",
+              "help": "Contesta lo primero que pienses.",
+              "required": true,
+              "rows": [
+                {
+                  "id": "guide",
+                  "label": "El guion explica con claridad lo que hay que hacer, también a quien falta un día"
+                },
+                { "id": "material", "label": "Hay material para todas las personas" },
+                { "id": "time", "label": "Da tiempo a terminar" },
+                { "id": "doubts", "label": "Quien da la práctica resuelve las dudas" }
+              ],
+              "options": [
+                { "id": "strongly-disagree", "label": "Muy en desacuerdo" },
+                { "id": "disagree", "label": "En desacuerdo" },
+                { "id": "neither", "label": "Ni una cosa ni otra" },
+                { "id": "agree", "label": "De acuerdo" },
+                { "id": "strongly-agree", "label": "Muy de acuerdo" }
+              ]
+            },
+            {
+              "id": "first",
+              "type": "ranking",
+              "label": "¿Qué mejorarías antes?",
+              "help": "Pon arriba lo que más te importa.",
+              "shuffleOptions": true,
+              "options": [
+                { "id": "groups", "label": "Grupos más pequeños" },
+                { "id": "guides", "label": "Guiones más claros" },
+                { "id": "hours", "label": "Más tiempo en el laboratorio" },
+                { "id": "equipment", "label": "Material más nuevo" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "title": "Para terminar",
+      "blocks": [
+        {
+          "id": "ideas",
+          "questions": [
+            {
+              "id": "best",
+              "type": "text",
+              "label": "¿Qué práctica te ha servido más?",
+              "maxLength": 200
+            },
+            {
+              "id": "change",
+              "type": "text",
+              "label": "¿Qué cambiarías?",
+              "multiline": true,
+              "maxLength": 1000
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

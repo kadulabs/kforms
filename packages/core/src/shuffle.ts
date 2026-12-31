@@ -1,13 +1,14 @@
 import type { Block, Form } from './form.ts'
 import type { Question } from './questions/index.ts'
-import { placeAtTheEnd } from './questions/options.ts'
+import { type Option, placeAtTheEnd } from './questions/options.ts'
 
 /** Whether somebody can see its questions or their options in other order than another person. */
 export const isShuffled = ({ pages }: Form): boolean =>
   pages.some(({ blocks }) =>
     blocks.some(({ shuffle, questions }) => shuffle || questions.some(hasShuffledOptions)),
   )
-const hasShuffledOptions = (question: Question) => 'options' in question && question.shuffleOptions === true
+const hasShuffledOptions = (question: Question) =>
+  'shuffleOptions' in question && question.shuffleOptions === true
 
 /**
  * The form with the questions of some blocks, and the options of some questions, in another order, that is always the same one
@@ -30,8 +31,9 @@ function shuffledBlock(block: Block, seed: string): Block {
 }
 
 function shuffledQuestion(question: Question, seed: string): Question {
-  if (!('options' in question) || !question.shuffleOptions) return question
-  const { id, options } = question
+  if (!('shuffleOptions' in question) || !question.shuffleOptions) return question
+  const { id } = question
+  const options: Option[] = question.options
   return { ...question, options: inOrder(options, (option) => placeAtTheEnd(option) > 0, `${seed} ${id}`) }
 }
 

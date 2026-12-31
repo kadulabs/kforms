@@ -58,6 +58,8 @@ test.describe('in a computer', () => {
       'yes-no': 'Sí o no',
       rating: 'Valoración',
       nps: 'Recomendación',
+      matrix: 'Escala por filas',
+      ranking: 'Ordenar',
     }
     await canvas(page)
       .getByRole('button', { name: /^Texto/ })

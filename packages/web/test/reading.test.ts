@@ -61,6 +61,23 @@ describe('what is said of a block', () => {
         text: 'Días. Se pueden elegir varias: Lunes. Por la tarde. Martes.',
       },
     ])
+    const options = [
+      { id: 'no', label: 'No' },
+      { id: 'yes', label: 'Sí' },
+    ]
+    const rows = [{ id: 'one', label: 'Se oye bien' }]
+    expect(
+      spoken({
+        id: 'block',
+        questions: [
+          { id: 'room', type: 'matrix', label: 'El aula', rows, options },
+          { id: 'order', type: 'ranking', label: '¿Qué va antes?', options },
+        ],
+      }).map(({ text }) => text),
+    ).toEqual([
+      'El aula. Filas: Se oye bien. Opciones para cada fila: No. Sí.',
+      '¿Qué va antes? Para poner en orden: No. Sí.',
+    ])
     expect(spoken({ id: 'block', questions: [] }, ['Encuesta', undefined, ' '])).toEqual([
       { block: 'block', text: 'Encuesta.' },
     ])

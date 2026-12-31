@@ -1,7 +1,7 @@
 # Las respuestas
 
 En **Mis formularios**, pulsa **Ver respuestas**. Hay una fila por cada respuesta, con las más recientes primero, y una columna por cada
-pregunta.
+pregunta. Una escala por filas tiene una columna por cada fila.
 
 ![Las respuestas de un formulario, en una tabla, con el buscador y el botón Descargar encima](../images/submissions.png)
 

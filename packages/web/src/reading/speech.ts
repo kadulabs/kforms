@@ -1,4 +1,4 @@
-import { type Block, type Question, scaleOf } from '@kforms/core'
+import { type Block, type Option, type Question, scaleOf } from '@kforms/core'
 import { useSyncExternalStore } from 'react'
 import { endsText } from '../fill/ends.ts'
 import { messages } from '../messages.ts'
@@ -31,14 +31,24 @@ function spokenQuestion(question: Question): string {
     question.type === 'yes-no'
       ? [messages.fill.yes, messages.fill.no]
       : 'options' in question
-        ? question.options.map(({ label, description }) => sentences(label, description))
+        ? question.options.map((option: Option) => sentences(option.label, option.description))
         : []
+  const before =
+    question.type === 'choices'
+      ? text.several
+      : question.type === 'matrix'
+        ? text.inEachRow
+        : question.type === 'ranking'
+          ? text.toOrder
+          : text.one
+  const rows = question.type === 'matrix' ? question.rows.map(({ label }) => label) : []
   const scale = scaleOf(question)
   return sentences(
     question.label,
     question.required ? text.required : undefined,
     question.help,
-    ...(options.length > 0 ? [`${question.type === 'choices' ? text.several : text.one}:`, ...options] : []),
+    ...(rows.length > 0 ? [`${text.rows}:`, ...rows] : []),
+    ...(options.length > 0 ? [`${before}:`, ...options] : []),
     ...(scale ? [text.levels(scale.first, scale.last), endsText(scale)] : []),
   )
 }

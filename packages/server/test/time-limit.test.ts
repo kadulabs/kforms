@@ -315,6 +315,19 @@ describe('without its name', () => {
 })
 
 describe('when the time is over', () => {
+  test('a scale that is half done is not lost', async () => {
+    const form = formOf('¿Qué es?')
+    const items = ['a', 'b'].map((id) => ({ id, label: id }))
+    form.pages[0]!.blocks[0]!.questions = [
+      { id: 'talk', type: 'matrix', label: 'La charla', required: true, rows: items, options: items },
+    ]
+    await publishForm(database, 'exam', form)
+    const { id } = await start()
+    expect((await finish(id, { talk: { a: 'b' } })).status).toBe(422)
+    await goBack(1799)
+    expect((await finish(id, { talk: { a: 'b' } })).body.answers).toEqual({ talk: { a: 'b' } })
+  })
+
   test('what there is in the page is sent, also if something is missing', async () => {
     const { id } = await start()
     await goBack(1799)
