@@ -81,6 +81,26 @@ export const messages = {
     },
   },
   /** Before beginning, with a time limit. */
+  reading: {
+    title: 'Ayudas de lectura',
+    close: 'Cerrar',
+    size: 'Texto',
+    sizes: { normal: 'Normal', large: 'Grande', larger: 'Muy grande' },
+    ground: 'Fondo',
+    grounds: { light: 'Claro', cream: 'Crema', dark: 'Oscuro' },
+    checks: {
+      isSpaced: { name: 'Más separación', detail: 'Entre letras, palabras y líneas' },
+      hasLine: { name: 'Línea a línea', detail: 'Atenúa lo demás' },
+      hasVoice: { name: 'Escuchar', detail: 'Con un botón en cada bloque' },
+    },
+    asItWas: 'Volver a como estaba',
+    note: 'Vale para todos los formularios, en este navegador.',
+    moveLine: 'Mover la línea de lectura',
+    listen: 'Escuchar',
+    stop: 'Parar',
+    theQuestions: 'las preguntas',
+    spoken: { required: 'Obligatoria', one: 'Opciones', several: 'Se pueden elegir varias' },
+  },
   start: {
     title: (time: string) => `Tienes ${time} para responder`,
     aMoment: 'menos de un minuto',

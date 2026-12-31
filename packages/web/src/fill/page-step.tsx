@@ -1,8 +1,19 @@
-import { type AnswerProblem, checkPage, type Form, type Page, problemText, type Question } from '@kforms/core'
-import { type FormEvent, useEffect, useRef, useState } from 'react'
+import {
+  type AnswerProblem,
+  type Block,
+  checkPage,
+  type Form,
+  type Page,
+  problemText,
+  type Question,
+} from '@kforms/core'
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { useChoice } from '../reading/choice.ts'
+import { ListenButton } from '../reading/listen-button.tsx'
+import { hush, useAloud, useCanSpeak } from '../reading/speech.ts'
 import { useAfterPress } from './after-press.ts'
 import { fieldId, QuestionField } from './question.tsx'
 import { SendButton, SendProblemText, type Sending } from './send-button.tsx'
@@ -46,6 +57,21 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
     if (attempts > 0) summary.current?.focus()
   }, [attempts])
 
+  const canSpeak = useCanSpeak(form.language)
+  const { hasVoice } = useChoice()
+  const aloud = useAloud()
+  // The voice does not go on without its page.
+  useEffect(() => {
+    addEventListener('pagehide', hush)
+    return () => {
+      removeEventListener('pagehide', hush)
+      hush()
+    }
+  }, [])
+  useEffect(() => {
+    if (aloud?.question) document.querySelector('.question--aloud')?.scrollIntoView({ block: 'nearest' })
+  }, [aloud])
+
   const next = (event: FormEvent) => {
     event.preventDefault()
     if (problems.size > 0) setAttempts(attempts + 1)
@@ -62,6 +88,8 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
     setLastLeft(undefined)
   }
 
+  /** What is read before the first block. */
+  const aboveIt = [...(step === 1 ? [form.title, form.description] : []), page.title, page.description]
   const questions = page.blocks.flatMap((block) => block.questions)
   const toAnnounce = questions.find(({ id }) => id === lastLeft && problems.get(id)?.code !== 'missing')
   const announced = toAnnounce && problemOf(toAnnounce)
@@ -96,17 +124,22 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
         </div>
       )}
       {page.description && <p className="page__description">{page.description}</p>}
-      {page.blocks.map((block) => (
+      {page.blocks.map((block, index) => (
         <section
           key={block.id}
-          className="block"
+          className={`block${aloud?.block === block.id ? ' block--aloud' : ''}`}
           {...(block.title && { 'aria-labelledby': `block-${block.id}` })}
         >
-          {block.title && (
-            <h3 className="block__title" id={`block-${block.id}`}>
-              {block.title}
-            </h3>
-          )}
+          <BlockHead block={block}>
+            {canSpeak && hasVoice && (
+              <ListenButton
+                block={block}
+                language={form.language}
+                before={index === 0 ? aboveIt : []}
+                isAloud={aloud?.block === block.id}
+              />
+            )}
+          </BlockHead>
           {block.description && <p className="block__description">{block.description}</p>}
           <div className="questions">
             {block.questions.map((question) => (
@@ -115,6 +148,7 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
                 question={question}
                 value={written[question.id]}
                 problem={problemOf(question)}
+                isAloud={aloud?.question === question.id}
                 onChange={(value) => write(question, value)}
                 onLeave={() => leave(question)}
               />
@@ -140,6 +174,22 @@ export function PageStep({ form, page, step, written, onWrite, sending, onSend }
         )}
       </div>
     </form>
+  )
+}
+
+/** Its title, and at its side the button to listen to it, if there is one. */
+function BlockHead({ block: { id, title }, children }: { block: Block; children: ReactNode }) {
+  const heading = title && (
+    <h3 className="block__title" id={`block-${id}`}>
+      {title}
+    </h3>
+  )
+  if (!children) return heading
+  return (
+    <div className="block__bar">
+      {heading}
+      {children}
+    </div>
   )
 }
 

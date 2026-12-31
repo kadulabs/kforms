@@ -10,6 +10,26 @@ estabas. En otro ordenador o en el móvil empezarías de nuevo.
 Al enviarlo lees un número y la fecha. Apunta el número, o pulsa **Imprimir** para guardarlo en papel o en PDF con todo lo que has respondido: te hará falta si
 preguntas por tu respuesta.
 
+## Leerlo mejor
+
+Pulsa **Ayudas de lectura**, junto al nombre de la universidad. Lo que elijas se ve al momento y no borra nada de lo que has escrito.
+
+![El panel de las ayudas de lectura en un móvil: el tamaño del texto, el fondo, más separación, línea a línea y escuchar](../images/reading-aids.png)
+
+| Ayuda | Qué hace |
+|---|---|
+| Texto | Agranda la letra, en dos tamaños más |
+| Fondo | Claro, crema u oscuro |
+| Más separación | Separa las letras, las palabras y las líneas |
+| Línea a línea | Deja unas líneas a la vista y atenúa el resto. Te sigue con el ratón, con el dedo y con el tabulador. También se mueve con el tirador de la derecha |
+| Escuchar | Pone un botón en cada grupo de preguntas para oírlo. Mientras suena, se señala la pregunta |
+
+Vale para todos los formularios que abras después en ese navegador, y no lo sabe nadie más. Para quitarlo todo, pulsa **Volver a como estaba**. Si imprimes, sale siempre
+sobre blanco.
+
+**Si no aparece «Escuchar»,** tu navegador no tiene ninguna voz en castellano que funcione sin internet. No se usan las otras porque envían el texto a otra empresa. En Windows,
+en macOS y en los móviles se añaden desde los ajustes del sistema, donde se elige la voz para leer en alto.
+
 ## Si hay un tiempo máximo
 
 Algunos formularios, como una prueba, se tienen que responder en unos minutos. La primera página dice cuántos, y las preguntas no salen hasta que pulsas **Empezar**.

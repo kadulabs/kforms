@@ -272,6 +272,19 @@ async function ofWhoAnswers(page: Page, name: string, height: number) {
   await take(page, name, height)
 }
 
+/** With one of its voices, that this browser does not have. */
+async function ofReadingAids(page: Page) {
+  await page.addInitScript(() => {
+    const voices = [{ lang: 'es-ES', localService: true, default: true }]
+    Object.defineProperty(globalThis, 'speechSynthesis', { value: { getVoices: () => voices, cancel() {} } })
+  })
+  await page.goto('/encuesta-comedor')
+  await page.getByRole('button', { name: 'Ayudas de lectura' }).click()
+  await page.getByText('Crema', { exact: true }).click()
+  await page.getByText('Más separación', { exact: true }).click()
+  await take(page, 'reading-aids', 700)
+}
+
 /** The same page, of a university that has said its colour and its logo. */
 async function ofAnotherUniversity(page: Page) {
   const shield = Buffer.from(
@@ -285,7 +298,7 @@ async function ofAnotherUniversity(page: Page) {
   await page.route('/brand/style.css', (route) =>
     route.fulfill({ contentType: 'text/css', body: ':root:root { --brand: #7b1e3a; }' }),
   )
-  await ofWhoAnswers(page, 'brand', 412)
+  await ofWhoAnswers(page, 'brand', 452)
 }
 async function startServer(): Promise<ChildProcess> {
   const server = spawn('node', ['e2e/server.ts'], {
@@ -315,8 +328,9 @@ try {
     context.setDefaultTimeout(8000)
     return context.newPage()
   }
-  await ofWhoAnswers(await open(1180), 'fill', 412)
+  await ofWhoAnswers(await open(1180), 'fill', 452)
   await ofWhoAnswers(await open(360, true), 'fill-phone', 672)
+  await ofReadingAids(await open(360, true))
   await ofWhoManages(await open(1180))
   await ofOwnSubmissions(await open(1180))
   await ofAnotherUniversity(await open(1180))
