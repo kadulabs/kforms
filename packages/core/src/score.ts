@@ -110,10 +110,13 @@ export interface Result {
   form?: Form
 }
 
+/** Whether nobody has to correct anything of it. */
+export const isCorrectedAlone = (form: Form, answers: Answers): boolean => !scoreOf(form, answers).pending
+
 /** Nothing if it is not a questionnaire, or if nothing is told. */
-export function resultOf(form: Form, answers: Answers, told: Told): Result | undefined {
+export function resultOf(form: Form, answers: Answers, told: Told, given?: GivenPoints): Result | undefined {
   if (told === 'nothing') return undefined
-  const { questions, ...score } = scoreOf(form, answers)
+  const { questions, ...score } = scoreOf(form, answers, given)
   if (questions.length === 0) return undefined
   if (told === 'score') return { score }
   const marked = new Map(questions.map((each) => [each.id, each]))
@@ -185,6 +188,9 @@ export const OfferedScore = Type.Object({
     }),
   ),
   told: Told,
+  isLater: Type.Optional(
+    Type.Boolean({ description: 'It is told when somebody publishes it, and not when it is sent' }),
+  ),
   practice: Type.Optional(
     Type.Object(
       { byPerson: Type.Array(Type.String(), { description: 'The questions that cannot be checked' }) },
@@ -194,15 +200,21 @@ export const OfferedScore = Type.Object({
 })
 export type OfferedScore = Static<typeof OfferedScore>
 
-/** To practise, everything has to be told: it is what is read each time that an answer is checked. */
-export function offeredScore(form: Form, told: Told, isPractice = false): OfferedScore | undefined {
+/** To practise, everything has to be told at once: it is what is read each time that an answer is checked. */
+export function offeredScore(
+  form: Form,
+  told: Told,
+  { isToldLater = false, isPractice = false }: { isToldLater?: boolean; isPractice?: boolean } = {},
+): OfferedScore | undefined {
   const scored = scoredIn(form)
   if (scored.length === 0) return undefined
+  const isLater = isToldLater && told !== 'nothing'
   const byPerson = scored.filter((question) => correctorOf(question) !== 'itself').map(({ id }) => id)
   return {
     ...(isAskedToAll(form, scored) && { total: totalOf(scored) }),
     told,
-    ...(isPractice && told === 'everything' && { practice: { byPerson } }),
+    ...(isLater && { isLater }),
+    ...(isPractice && told === 'everything' && !isLater && { practice: { byPerson } }),
   }
 }
 

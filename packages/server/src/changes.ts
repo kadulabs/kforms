@@ -9,7 +9,7 @@ import { verifiedEmail } from './people.ts'
 export type Changes = 'never' | 'open' | 'over'
 
 /** Who has seen which ones were right would only have to correct them. */
-const hasScore = `(told <> 'nothing' and exists (select from form_versions as answered
+const hasScore = `(told <> 'nothing' and (not is_told_later or released_at is not null) and exists (select from form_versions as answered
   where answered.form_id = forms.id and answered.number = submissions.version and (answered.definition -> 'quiz')::boolean))`
 const isPermitted = `allows_changes and needs_account and not is_anonymous and time_limit is null and not ${hasScore}`
 const isOpen = `(${state} = 'open' and (not is_limited or ${isAllowed('forms.id', 'person_id')}))`

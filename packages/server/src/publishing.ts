@@ -95,6 +95,7 @@ export interface FormSettings extends Partial<AnswerSettings> {
   offersAnother?: boolean
   sendsCopy?: boolean
   told?: Told
+  isToldLater?: boolean
   isPractice?: boolean
 }
 
@@ -114,6 +115,7 @@ const columns = {
   offersAnother: 'offers_another',
   sendsCopy: 'sends_copy',
   told: 'told',
+  isToldLater: 'is_told_later',
   isPractice: 'is_practice',
 } as const
 /** By language: the ones that do not come stay as they are. */

@@ -50,14 +50,15 @@ export function FormCard({ form, closesAt, score, className = 'form-intro__card'
 }
 
 /** How many points there are, and whether it will see its own ones. */
-function AboutScore({ score: { total, told, practice } }: { score: OfferedScore }) {
+function AboutScore({ score: { total, told, isLater, practice } }: { score: OfferedScore }) {
   const { fill: text, language } = useWords()
   const most =
     total === undefined
       ? text.score.each
       : text.score.total(text.points(formatNumber(total, language), total === 1))
   if (told === 'nothing') return most
-  return `${most} ${practice ? text.score.atTheEnd : text.score.onSending}`
+  const { atTheEnd, later, onSending } = text.score
+  return `${most} ${practice ? atTheEnd : isLater ? later : onSending}`
 }
 
 export function Deadline({ date }: { date: string }) {

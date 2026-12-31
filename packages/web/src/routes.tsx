@@ -160,14 +160,16 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
     sendsCopy,
     notified,
     told,
+    isToldLater,
   } = managed
-  const score = offeredScore(written, told, isToPractise(managed))
-  const isTold = score && told !== 'nothing'
+  const score = offeredScore(written, told, { isToldLater, isPractice: isToPractise(managed) })
+  const isTold = score && told !== 'nothing' && !isToldLater
   const finish = {
     isNamed: needsAccount && !isAnonymous,
     canChange: needsAccount && !isAnonymous && allowsChanges && !minutes && !isTold,
     ...(finalMessage && { message: finalMessage, messageIn: finalMessageIn }),
     offersAnother: offersAnother && !(needsAccount && isOnce),
+    ...(score?.isLater && { isScoreLater: true }),
     ...(sendsCopy && notified !== undefined && needsAccount && !isAnonymous && { copyTo: person.email }),
   }
   const form = withoutKeys(written)
@@ -181,7 +183,8 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
   return {
     address: trialAddress(slug),
     form,
-    quiz: { form: written, told },
+    // What is told later is not told now, although who tries it knows it.
+    quiz: { form: written, told: score?.isLater ? 'nothing' : told },
     finish,
     ...said,
     ...(minutes && { timed: { ...form, slug, ...said, minutes, available: minutes } }),

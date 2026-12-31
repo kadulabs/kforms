@@ -1,13 +1,15 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, MarkChange, SubmissionComment } from '@kforms/api'
+import { ApiError, MarkChange, ReleasedScores, ScoreRelease, SubmissionComment } from '@kforms/api'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { commentSubmission, markAnswer } from '../marks.ts'
+import { readTable } from '../received.ts'
+import { release } from '../release.ts'
 import { formOf, personOf } from './access.ts'
 
 const refused = { 400: ApiError, 401: ApiError, 403: ApiError, 404: ApiError }
 
-/** To correct what somebody has answered to a questionnaire. Who can see the answers can do it. */
+/** To correct what somebody has answered to a questionnaire, that who can see the answers can do, and to publish the scores. */
 export const markRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (app, { database }, done) => {
   app.patch(
     '/api/manage/forms/:slug/submissions/:number/marks/:question',
@@ -42,6 +44,32 @@ export const markRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = 
       const { comment } = request.body
       const isKept = await commentSubmission(database, formOf(request), request.params.number, comment)
       return isKept ? reply.send({ comment }) : reply.code(404).send({ error: 'not_found' })
+    },
+  )
+
+  app.put(
+    '/api/manage/forms/:slug/scores',
+    {
+      config: { access: 'editor', readsSubmissions: true },
+      schema: {
+        params: Type.Object({ slug: Type.String() }),
+        body: ScoreRelease,
+        response: { 200: ReleasedScores, ...refused },
+      },
+    },
+    async (request) => {
+      const { isReleased, numbers } = request.body
+      const formId = formOf(request)
+      const asked = new Set(numbers)
+      // A score without all its points would be another one tomorrow.
+      const { submissions } = await readTable(database, formId)
+      const chosen = submissions
+        .filter(
+          ({ number, release: now, canChangeRelease }) =>
+            asked.has(number) && canChangeRelease && (now === 'released') !== isReleased,
+        )
+        .map(({ number }) => number)
+      return { changed: await release(database, formId, chosen, isReleased) }
     },
   )
   done()

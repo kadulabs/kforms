@@ -44,6 +44,8 @@ export interface Receipt extends Kept {
   copyTo?: string
   /** What it can know of its score. */
   result?: Told
+  /** Nothing yet, but it will be told. */
+  isScoreLater?: boolean
 }
 
 interface Sender {
@@ -103,12 +105,14 @@ export function receiptOf(
     allowsChanges,
     timeLimit,
     told,
+    isToldLater,
   }: FormVersion,
   answers: Answers,
   { number, submittedAt, isTimeOver }: Kept,
   { personId, copyTo }: { personId?: string | null | undefined; copyTo?: string | undefined },
 ): Receipt {
-  const result = resultOf(form, answers, told)
+  const known = resultOf(form, answers, told)
+  const result = isToldLater ? undefined : known
   return {
     number,
     submittedAt,
@@ -119,6 +123,7 @@ export function receiptOf(
     ...(copyTo && { copyTo }),
     ...(isTimeOver && { isTimeOver }),
     ...(result && { result }),
+    ...(known && !result && { isScoreLater: true }),
   }
 }
 

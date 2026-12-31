@@ -826,10 +826,20 @@ async function ofCorrecting(page: Page) {
       `insert into marks (submission_id, question, points) values ($1, 'burn', $2), ($1, 'photo', 1)`,
       [rows[0]!.id, pick([0.5, 0, 1], index)],
     )
+    // And two of them, published.
+    if (index !== 5 && index !== 6) continue
+    await database.query(
+      'update submissions set is_released = true, released_at = submitted_at where id = $1',
+      [rows[0]!.id],
+    )
   }
   await openAs(page, 'ines', `/manage/${slug}`)
   await page.getByText('Lucía Marín').waitFor()
   await take(page, 'quiz-submissions', 480)
+  for (const name of ['Ana García', 'Hugo Santamaría'])
+    await page.getByRole('row').filter({ hasText: name }).getByRole('checkbox').check()
+  await take(page, 'release-scores', 480)
+  await page.getByRole('button', { name: 'Cancelar' }).click()
   await page.getByRole('link', { name: '6WTR-2KJN' }).click()
   await page.getByRole('button', { name: 'Faltan 2 por corregir' }).click()
   await page.getByRole('radio', { name: '0,5' }).first().check()

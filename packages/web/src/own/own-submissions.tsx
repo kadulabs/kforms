@@ -3,7 +3,7 @@
 import type { OwnSubmission, OwnSubmissionList } from '@kforms/api'
 import { Link, useLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
-import { EmptyMessage, useInstitution } from '../pages/parts.tsx'
+import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
 import { shortDate, shortDeadline } from '../when.ts'
 
 const text = messages.own
@@ -37,7 +37,7 @@ export function OwnSubmissions() {
 
 function Submissions({ submissions }: OwnSubmissionList) {
   // If nothing can ever be changed, to say it in every line helps nobody.
-  const hasChanges = submissions.some(({ changes }) => changes !== 'never')
+  const hasChanges = submissions.some(({ changes, scoreState }) => changes !== 'never' || scoreState)
   return (
     <table
       className={`forms forms--sent${hasChanges ? ' forms--changes' : ''}`}
@@ -49,7 +49,7 @@ function Submissions({ submissions }: OwnSubmissionList) {
           <th role="columnheader">{text.columns.form}</th>
           <th role="columnheader">{text.columns.number}</th>
           <th role="columnheader">{text.columns.when}</th>
-          {hasChanges && <th role="columnheader">{text.columns.changes}</th>}
+          {hasChanges && <th role="columnheader">{text.columns.state}</th>}
           <th role="columnheader">
             <span className="visually-hidden">{text.columns.actions}</span>
           </th>
@@ -69,7 +69,10 @@ interface RowProps {
   hasChanges: boolean
 }
 
-const Row = ({ submission: { title, number, submittedAt, changes, closesAt }, hasChanges }: RowProps) => (
+const Row = ({
+  submission: { title, number, submittedAt, changes, closesAt, scoreState },
+  hasChanges,
+}: RowProps) => (
   <tr role="row">
     <th role="rowheader">{title}</th>
     <td role="cell" className="forms__number">
@@ -81,9 +84,18 @@ const Row = ({ submission: { title, number, submittedAt, changes, closesAt }, ha
     </td>
     {hasChanges && (
       <td role="cell" className="forms__change">
-        {changes === 'open' && closesAt
-          ? text.changes.until(shortDeadline(new Date(closesAt)))
-          : text.changes[changes]}
+        {changes === 'open' && closesAt ? (
+          text.changes.until(shortDeadline(new Date(closesAt)))
+        ) : changes === 'open' || !scoreState ? (
+          text.changes[changes]
+        ) : scoreState === 'ready' ? (
+          <span className="state state--open">
+            <Icon name="hit" />
+            {text.score.ready}
+          </span>
+        ) : (
+          text.score[scoreState]
+        )}
       </td>
     )}
     <td role="cell" className="forms__actions">

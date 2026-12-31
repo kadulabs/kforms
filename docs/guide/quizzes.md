@@ -4,7 +4,7 @@ Un cuestionario es un formulario en el que las preguntas tienen puntos y una res
 
 Todo lo demás es igual: se escribe en el mismo editor, se publica y se comparte de la misma manera, y puede tener páginas, condiciones y [un tiempo máximo](settings.md#un-tiempo-máximo-para-responder).
 
-La nota de cada persona se ve en **Respuestas**. Lo que no se puede corregir solo [lo corriges tú](correcting.md).
+La nota de cada persona se ve en **Respuestas**. Lo que no se puede corregir solo [lo corriges tú](correcting.md), y después [publicas las notas](correcting.md#publicar-las-notas).
 
 ## Convertir un formulario en cuestionario
 
@@ -84,7 +84,7 @@ Si cambias una respuesta correcta y vuelves a publicar, vale para quien responda
 
 ## Qué ve quien responde
 
-Antes de empezar, lee cuántos puntos hay en total y si verá su nota. Lo que ve al enviar lo eliges en **Ajustes**, en **Qué ve quien responde, al enviar**:
+Antes de empezar, lee cuántos puntos hay en total y si verá su nota. Qué ve después lo eliges en **Ajustes**, en **Qué ve quien responde**:
 
 | Si eliges | Qué ve |
 |---|---|
@@ -98,11 +98,18 @@ Antes de empezar, lee cuántos puntos hay en total y si verá su nota. Lo que ve
 Se puede cambiar en cualquier momento, y vale también para lo que ya se ha enviado. Si pides la cuenta y las respuestas no son anónimas, cada persona vuelve a ver su nota en
 [Mis envíos](answering.md#volver-a-leer-lo-que-enviaste), con lo que hayas elegido entonces. Si no, sólo la ve al enviar, y la página le dice que la imprima si la quiere guardar.
 
-**Si es un examen,** elige **Nada** o **Su nota** mientras quede alguien por responder: quien termina el primero puede contar lo que ha visto. Cuando acaben todos, cambia a **Todo**.
-
 **Pide la cuenta, y una respuesta por persona.** Si no, cualquiera puede enviar una para ver qué ha fallado y después enviar la buena.
 
-Si se ve la nota, no se puede [cambiar lo enviado](settings.md#cambiar-lo-enviado). [La copia por correo](settings.md#al-terminar) lleva lo respondido, y no la nota.
+### Cuándo lo ve
+
+En **Cuándo lo ve**, debajo, eliges entre dos:
+
+- **Al enviar.** Es lo que hay al principio. Lo que corrige una persona sale como «Por corregir», y lo ve cuando [publicas su nota](correcting.md#publicar-las-notas).
+- **Cuando publiques las notas.** Al enviar sólo lee que su nota se publicará más adelante. Elígelo **si es un examen**: si no, quien termina el primero puede contar las correctas a quien todavía está respondiendo.
+
+Para leer una nota que se publica después hay que haber respondido con la cuenta, y que las respuestas no sean anónimas. Si no es así, los ajustes te avisan.
+
+Si la nota se ve al enviar, no se puede [cambiar lo enviado](settings.md#cambiar-lo-enviado). Si se publica más adelante, sí, hasta que la publiques. [La copia por correo](settings.md#al-terminar) lleva lo respondido, y no la nota.
 
 **En la vista previa** también sale una nota al terminar, con lo que escribas. Sirve para comprobar que las correctas son las que querías.
 
@@ -110,7 +117,7 @@ Si se ve la nota, no se puede [cambiar lo enviado](settings.md#cambiar-lo-enviad
 
 Con el **modo práctica**, quien responde comprueba cada pregunta cuando quiere, y la cambia si no ha acertado. Sirve para aprender, no para examinar: antes de enviar puede ver todas las respuestas correctas.
 
-En **Ajustes**, en **Cuestionario**, elige **Todo** y marca **Modo práctica**. No se puede con [un tiempo máximo](settings.md#un-tiempo-máximo-para-responder).
+En **Ajustes**, en **Cuestionario**, elige **Todo**, que lo vea **Al enviar**, y marca **Modo práctica**. No se puede con [un tiempo máximo](settings.md#un-tiempo-máximo-para-responder).
 
 ![Un cuestionario para practicar: debajo de cada pregunta hay un botón «Comprobar»; en una se lee que está acertada y por qué, y en otra que lo está en parte, qué falla y un botón para ver la correcta](../images/practice.png)
 
@@ -127,7 +134,7 @@ Escribe mensajes en las opciones que no son. Sin ellos, quien falla sólo lee qu
 
 ## Quién ve las respuestas correctas
 
-- **Quien responde, sólo después de enviar, y si eliges «Todo».** Con el [modo práctica](#practicar-antes-de-enviar) también antes, las de las preguntas que compruebe. Antes ve cuántos puntos vale cada pregunta, y nada más. Hasta entonces las correctas ni siquiera llegan a su navegador, así que tampoco las puede encontrar quien sepa buscar en él.
+- **Quien responde, sólo si eliges «Todo», y al enviar o cuando publiques su nota.** Con el [modo práctica](#practicar-antes-de-enviar) también antes, las de las preguntas que compruebe. Antes ve cuántos puntos vale cada pregunta, y nada más. Hasta entonces las correctas ni siquiera llegan a su navegador, así que tampoco las puede encontrar quien sepa buscar en él.
 - **[En papel](printing.md)** no salen. Puedes imprimir el cuestionario y repartirlo.
 - **Quien puede [editar el formulario](people.md)** las ve y las puede cambiar.
 - **Quien abre su [enlace de plantilla](sharing.md#como-plantilla)** también las ve, porque se lleva una copia entera. No lo compartas con quien vaya a responder.

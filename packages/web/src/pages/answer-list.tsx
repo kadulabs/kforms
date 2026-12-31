@@ -15,10 +15,11 @@ import { endsText } from '../fill/ends.ts'
 import { chosenIn, type Matrix } from '../fill/written.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { FileList, OnlyFormulas, optionThatSays } from './answer-parts.tsx'
-import { type GivingOf, MarkedAnswer } from './marked-answer.tsx'
+import { type GivingOf, MarkedAnswer, Remark } from './marked-answer.tsx'
 
 /** All the answers of a form, with a block for each page. What did not appear is not here either. */
-export function AnswerPages({ form, answers, score, givingOf, filesAt, level = 3 }: AnswerPagesProps) {
+export function AnswerPages({ level = 3, ...props }: AnswerPagesProps) {
+  const { form, answers, score } = props
   const { fill: text } = useWords()
   const langOf = useLang()
   const Heading = `h${level}` as const
@@ -31,7 +32,7 @@ export function AnswerPages({ form, answers, score, givingOf, filesAt, level = 3
       <Heading className="block__title" id={`page-${page.id}`} lang={langOf(page.title)}>
         {page.title.trim() || text.questions}
       </Heading>
-      <AnswerList page={page} answers={answers} score={score} givingOf={givingOf} filesAt={filesAt} />
+      <AnswerList {...props} page={page} />
     </section>
   ))
 }
@@ -41,6 +42,8 @@ interface AnswerPagesProps {
   answers: Answers
   /** Of a questionnaire. With its questions, it is said whether each answer is right. */
   score?: Score | undefined
+  /** What a person says of each one, by question. */
+  comments?: Record<string, string> | undefined
   /** For who corrects it. */
   givingOf?: GivingOf | undefined
   /** Where its files are, if they can be downloaded. */
@@ -53,13 +56,13 @@ interface AnswerPagesProps {
 
 interface AnswerListProps extends Pick<
   AnswerPagesProps,
-  'answers' | 'score' | 'givingOf' | 'filesAt' | 'pending'
+  'answers' | 'score' | 'comments' | 'givingOf' | 'filesAt' | 'pending'
 > {
   page: Page
 }
 
 /** The questions of a page, each one with what was answered. */
-export function AnswerList({ page, answers, score, givingOf, filesAt, pending }: AnswerListProps) {
+export function AnswerList({ page, answers, score, comments, givingOf, filesAt, pending }: AnswerListProps) {
   const { unanswered, language } = useWords()
   return (
     <dl>
@@ -98,6 +101,11 @@ export function AnswerList({ page, answers, score, givingOf, filesAt, pending }:
                 ))}
                 <Ends question={question} />
               </>
+            )}
+            {comments?.[question.id] && (
+              <dd>
+                <Remark text={comments[question.id]!} />
+              </dd>
             )}
           </div>
         )

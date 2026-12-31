@@ -6,6 +6,7 @@ import {
   byPersonEmail,
   byPersonName,
   byScore,
+  type Release,
   type SubmissionQuery,
 } from '@kforms/api'
 import {
@@ -15,6 +16,7 @@ import {
   columnsOf,
   correctorOf,
   type Form,
+  isCorrectedAlone,
   languageName,
   type Question,
   questionsOf,
@@ -26,6 +28,7 @@ import {
 } from '@kforms/core'
 import type { Database } from './database.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
+import { releaseOf, type Telling } from './release.ts'
 
 export interface Received {
   number: string
@@ -52,6 +55,10 @@ export interface Received {
   marks: Record<string, Mark>
   /** What they have said of all of it. */
   comment: string | null
+  /** Whether who has sent it knows its score. Nothing if it is never told, or if it has none. */
+  release: Release | undefined
+  /** It can be published, or hidden if it already is. */
+  canChangeRelease: boolean
 }
 
 /** All that a form has received. */
@@ -68,6 +75,8 @@ export interface Table {
   hasLanguages: boolean
   /** Some questions are corrected by a person. */
   isByPerson: boolean
+  /** Somebody publishes the scores, or some of them. */
+  isReleasing: boolean
   /** From the last one to the first one. */
   submissions: Received[]
 }
@@ -80,26 +89,31 @@ export interface Order {
 
 export async function readTable(database: Database, formId: string): Promise<Table> {
   const { rows } = await database.query<
-    Omit<Received, 'texts' | 'person' | 'language' | 'marks' | 'score' | 'verdicts'> & {
+    Omit<Received, 'texts' | 'person' | 'language' | 'marks' | 'score' | 'verdicts' | 'release'> & {
+      isReleased: boolean
       person: Received['person'] | null
       language: string | null
       marks: Received['marks'] | null
     }
   >(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
-      submissions.comment, ${marksOf} as marks,
+      submissions.comment, ${marksOf} as marks, is_released as "isReleased",
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
     from submissions left join users on users.id = person_id
     where form_id = $1 order by submitted_at desc, submissions.id desc`,
     [formId],
   )
   // Later, so that no submission has a version that is not here.
-  const forms = await readVersions(database, formId)
+  const [forms, telling] = await Promise.all([readVersions(database, formId), readTelling(database, formId)])
   const columns = columnsOfAll([...forms.values()])
   const questions = new Map([...forms].map(([version, { pages }]) => [version, questionsOf(pages)]))
-  const submissions = rows.map(({ person, language, marks: said, ...row }) => {
+  const submissions = rows.map(({ person, language, marks: said, isReleased, ...row }) => {
     const marks = said ?? {}
-    const score = scoreOf(forms.get(row.version)!, row.answers, pointsIn(marks))
+    const form = forms.get(row.version)!
+    const score = scoreOf(form, row.answers, pointsIn(marks))
+    // Without anything that people have said, it is what has just been calculated.
+    const isAlone = said ? isCorrectedAlone(form, row.answers) : !score.pending
+    const release = score.questions.length > 0 ? releaseOf(telling, { isAlone, isReleased }) : undefined
     const cells = new Map(
       questions.get(row.version)!.flatMap((question) => {
         const answer = row.answers[question.id]
@@ -116,8 +130,16 @@ export async function readTable(database: Database, formId: string): Promise<Tab
       ...(score.questions.length > 0 && { score }),
       verdicts: verdictsIn(score, questions.get(row.version)!),
       marks,
+      release,
+      canChangeRelease:
+        release === 'released'
+          ? isReleased && (telling.isToldLater || !isAlone)
+          : Boolean(release && !score.pending),
     }
   })
+  const isByPerson = [...forms.values()].some((form) =>
+    scoredIn(form).some((question) => correctorOf(question) !== 'itself'),
+  )
   return {
     versions: forms,
     columns,
@@ -125,11 +147,18 @@ export async function readTable(database: Database, formId: string): Promise<Tab
     hasChanges: submissions.some(({ changedAt }) => changedAt),
     hasPeople: submissions.some(({ person }) => person),
     hasLanguages: submissions.some(({ language }) => language),
-    isByPerson: [...forms.values()].some((form) =>
-      scoredIn(form).some((question) => correctorOf(question) !== 'itself'),
-    ),
+    isByPerson,
+    isReleasing: (isByPerson || telling.isToldLater) && submissions.some(({ release }) => release),
     submissions,
   }
+}
+
+async function readTelling(database: Database, formId: string): Promise<Telling> {
+  const { rows } = await database.query<Telling>(
+    'select told, is_told_later as "isToldLater" from forms where id = $1',
+    [formId],
+  )
+  return rows[0]!
 }
 
 /** In a scale, each row has its own. */
@@ -180,9 +209,28 @@ export const filesOf = (
 /** Whether somebody still has to correct something of it. */
 export const isPending = ({ score }: Received): boolean => Boolean(score?.pending)
 
-/** The ones that are in one of the two piles. Without a pile, all of them. */
+/** The ones that are in one of the piles. Without a pile, all of them. */
 export const inPile = (submissions: Received[], pile: SubmissionQuery['pile']): Received[] =>
-  pile ? submissions.filter((each) => isPending(each) === (pile === 'pending')) : submissions
+  submissions.filter(
+    (each) =>
+      !pile ||
+      (pile === 'pending'
+        ? isPending(each)
+        : !isPending(each) && (pile === 'corrected' || each.release === pile)),
+  )
+
+/** How many there are in each pile, if they are in some. */
+export function pilesOf({ isByPerson, isReleasing }: Table, submissions: Received[]) {
+  const countOf = (pile: SubmissionQuery['pile']) => inPile(submissions, pile).length
+  if (!isByPerson && !isReleasing) return undefined
+  return {
+    all: submissions.length,
+    ...(isByPerson && { pending: countOf('pending') }),
+    ...(isReleasing
+      ? { unreleased: countOf('unreleased'), released: countOf('released') }
+      : { corrected: countOf('corrected') }),
+  }
+}
 
 /** The submissions that have all the words, in any place. */
 export function search({ columns, submissions }: Table, text: string, order: Order): Received[] {

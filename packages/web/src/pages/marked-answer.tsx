@@ -98,6 +98,17 @@ export function MarkedAnswer({ question, answer, mark, giving, filesAt }: Marked
   )
 }
 
+/** What a person says of an answer, or of all of them. It does not say who: it can be somebody that its reader does not know. */
+export function Remark({ text: said }: { text: string }) {
+  const { marks: text } = useWords()
+  return (
+    <div className="remark">
+      <p className="remark__who">{text.comment}</p>
+      <p className="remark__said">{said}</p>
+    </div>
+  )
+}
+
 /** Always with its drawing: it is never only a colour. */
 export function VerdictName({ verdict }: { verdict: Verdict }) {
   const { marks: text } = useWords()

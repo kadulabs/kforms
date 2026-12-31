@@ -63,5 +63,8 @@ export const Receipt = Type.Object({
   ),
   /** Its form says also what can be known of the right answers. Nothing if it is not a questionnaire, or if nothing is told. */
   result: Type.Optional(Type.Object({ score: Score, form: Type.Optional(WrittenForm) })),
+  isScoreLater: Type.Optional(
+    Type.Boolean({ description: 'Its score will be known when somebody publishes it' }),
+  ),
 })
 export type Receipt = Static<typeof Receipt>

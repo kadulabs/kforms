@@ -23,8 +23,9 @@ export const SubmissionQuery = Type.Object({
   ),
   order: Type.Optional(Type.Union([Type.Literal('asc'), Type.Literal('desc')])),
   pile: Type.Optional(
-    Type.Enum(['pending', 'corrected'], {
-      description: 'Of a questionnaire, the ones with something that a person has to correct, or the others',
+    Type.Enum(['pending', 'corrected', 'unreleased', 'released'], {
+      description:
+        'Of a questionnaire, the ones with something that a person has to correct, or the others: all of them, or by whether their score is published',
     }),
   ),
 })
@@ -59,6 +60,12 @@ const person = Type.Optional(Type.Object({ name: Type.String(), email: Type.Stri
 /** The one in which it was answered. Nothing if the form only had one. */
 const language = Type.Optional(Type.String())
 
+/** Whether who has sent it knows its score, with what a person has said of it. */
+export const Release = Type.Enum(['released', 'unreleased'], {
+  description: 'Nothing if its score is never told',
+})
+export type Release = Static<typeof Release>
+
 export const SubmissionRow = Type.Object({
   number: Type.String(),
   submittedAt: Type.String({ format: 'date-time' }),
@@ -79,6 +86,10 @@ export const SubmissionRow = Type.Object({
   verdicts: Type.Optional(
     Type.Record(Type.String(), Verdict, { description: 'By column. Only the questions with points' }),
   ),
+  release: Type.Optional(Release),
+  canChangeRelease: Type.Optional(
+    Type.Boolean({ description: 'Its score can be published, or hidden if it already is' }),
+  ),
 })
 export type SubmissionRow = Static<typeof SubmissionRow>
 
@@ -92,9 +103,27 @@ export const SubmissionTable = Type.Object({
   hasScores: Type.Boolean({ description: 'Some of them are of a questionnaire' }),
   piles: Type.Optional(
     Type.Object(
-      { pending: Type.Integer(), corrected: Type.Integer() },
-      { description: 'Of the ones that have what is searched. Only if a person corrects some question' },
+      {
+        all: Type.Integer(),
+        pending: Type.Optional(Type.Integer({ description: 'Only if a person corrects some question' })),
+        corrected: Type.Optional(Type.Integer({ description: 'Only if no score is published' })),
+        unreleased: Type.Optional(Type.Integer()),
+        released: Type.Optional(Type.Integer()),
+      },
+      {
+        description:
+          'Of the ones that have what is searched. Only if a person corrects some question, or publishes the scores',
+      },
     ),
+  ),
+  toRelease: Type.Optional(
+    Type.Array(Type.String(), {
+      description:
+        'The numbers of the ones whose score can be published now, of the ones that have what is searched',
+    }),
+  ),
+  toHide: Type.Optional(
+    Type.Array(Type.String(), { description: 'The ones whose score is published, and can be hidden' }),
   ),
   submissions: Type.Array(SubmissionRow),
   total: Type.Integer({ description: 'All that the form has received' }),
@@ -155,6 +184,8 @@ export const ManagedSubmission = Type.Object({
     Type.Record(Type.String(), Mark, { description: 'By question. Only if it is of a questionnaire' }),
   ),
   comment: Type.Optional(Type.String({ description: 'Of all of it together' })),
+  release: Type.Optional(Release),
+  canChangeRelease: SubmissionRow.properties.canChangeRelease,
   nextPending: Type.Optional(
     Type.String({
       description:
@@ -175,3 +206,17 @@ export const ManagedSubmission = Type.Object({
   ),
 })
 export type ManagedSubmission = Static<typeof ManagedSubmission>
+
+/** To publish some scores, or to hide them again. */
+export const ScoreRelease = Type.Object({
+  isReleased: Type.Boolean(),
+  numbers: Type.Array(Type.String({ maxLength: 20 }), {
+    minItems: 1,
+    maxItems: 50_000,
+    description: 'The ones that are still to be corrected are not published',
+  }),
+})
+export type ScoreRelease = Static<typeof ScoreRelease>
+
+export const ReleasedScores = Type.Object({ changed: Type.Integer({ description: 'How many scores' }) })
+export type ReleasedScores = Static<typeof ReleasedScores>

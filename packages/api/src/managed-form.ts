@@ -57,9 +57,12 @@ export const ManagedForm = Type.Object({
     description: 'It is a questionnaire, or it is going to be one when it is published',
   }),
   told: Told,
+  isToldLater: Type.Boolean({
+    description: 'It is told when somebody publishes the scores, and not as soon as it is sent',
+  }),
   isPractice: Type.Boolean({
     description:
-      'Each answer can be checked before sending them. Only if everything is told and there is no time limit',
+      'Each answer can be checked before sending them. Only if everything is told at once and there is no time limit',
   }),
   allowed: Type.Integer({ description: 'How many people and groups are in its list' }),
   submissions: Type.Integer({ description: 'How many it has received' }),
@@ -120,6 +123,7 @@ export const FormSettings = Type.Partial(
         'offersAnother',
         'sendsCopy',
         'told',
+        'isToldLater',
         'isPractice',
       ]).properties,
     },

@@ -381,8 +381,12 @@ describe('to practise', () => {
   })
 
   test('which ones cannot be checked is known from the beginning, and only if everything is told', () => {
-    expect(offeredScore(form, 'everything', true)?.practice).toEqual({ byPerson: ['why'] })
-    expect(offeredScore(form, 'marks', true)?.practice).toBeUndefined()
+    expect(offeredScore(form, 'everything', { isPractice: true })?.practice).toEqual({ byPerson: ['why'] })
+    expect(offeredScore(form, 'marks', { isPractice: true })?.practice).toBeUndefined()
+    const later = offeredScore(form, 'everything', { isPractice: true, isToldLater: true })
+    expect(later).toMatchObject({ isLater: true })
+    expect(later?.practice).toBeUndefined()
+    expect(offeredScore(form, 'nothing', { isToldLater: true })?.isLater).toBeUndefined()
     expect(offeredScore(form, 'everything')?.practice).toBeUndefined()
   })
 })

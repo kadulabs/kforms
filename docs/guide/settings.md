@@ -72,7 +72,8 @@ respuesta](answering.md#cambiar-lo-que-enviaste) mientras el formulario las reci
 escribirte.
 
 - **Hace falta saber de quién es cada respuesta.** Por eso hay que pedir la cuenta, y no puede ser anónima.
-- **No se puede en [un cuestionario](quizzes.md#qué-ve-quien-responde) si se ve la nota.** Bastaría con enviarlo para saber qué hay que corregir.
+- **No se puede en [un cuestionario](quizzes.md#cuándo-lo-ve) si la nota se ve al enviar.** Bastaría con enviarlo para saber qué hay que corregir. Si la publicas más adelante, sí: cada persona puede cambiar su respuesta
+  hasta que publiques su nota, y ya no, aunque la ocultes después.
 - **Tú ves siempre lo último.** Lo que ponía antes no se guarda. En [las respuestas](submissions.md#si-alguien-cambia-la-suya) pone cuáles han cambiado y cuándo.
 - **Cierra el formulario antes de ponerte a trabajar con las respuestas.** Mientras esté abierto, cualquiera puede cambiar la suya.
 
@@ -170,6 +171,6 @@ respondido. Al salir de ella ya no está en el navegador, por si es un ordenador
 
 ## Si es un cuestionario
 
-En un [cuestionario](quizzes.md) hay un grupo más, **Cuestionario**, para elegir [qué ve quien responde](quizzes.md#qué-ve-quien-responde) al enviar: nada, su nota, también sus aciertos, o también las respuestas correctas.
+En un [cuestionario](quizzes.md) hay un grupo más, **Cuestionario**, para elegir [qué ve quien responde](quizzes.md#qué-ve-quien-responde): nada, su nota, también sus aciertos, o también las respuestas correctas. Y [cuándo lo ve](quizzes.md#cuándo-lo-ve): al enviar, o cuando publiques las notas.
 
 Con **Todo** se puede marcar además **Modo práctica**, para [practicar antes de enviar](quizzes.md#practicar-antes-de-enviar).

@@ -64,6 +64,8 @@ import type {
   SharedTemplate,
   ShortAddress,
   MarkChange,
+  ReleasedScores,
+  ScoreRelease,
   Submission,
   SubmissionChange,
   SubmissionComment,
@@ -383,6 +385,9 @@ export const markAnswer = (slug: string, number: string, question: string, mark:
     `${addressOf(slug)}/submissions/${encodeURIComponent(number)}/marks/${encodeURIComponent(question)}`,
     mark,
   )
+/** To publish the scores of some submissions, or to hide them. */
+export const releaseScores = (slug: string, release: ScoreRelease) =>
+  change<ReleasedScores>('PUT', `${addressOf(slug)}/scores`, release)
 /** And of all of it together. */
 export const commentSubmission = (slug: string, number: string, comment: string) =>
   change<SubmissionComment>('PATCH', `${addressOf(slug)}/submissions/${encodeURIComponent(number)}`, {

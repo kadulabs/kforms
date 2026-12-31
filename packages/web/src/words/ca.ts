@@ -71,6 +71,7 @@ export const ca: Words = {
       total: (points) => `${points} en total.`,
       each: 'Cada pregunta diu els seus punts.',
       onSending: 'Quan l’enviïs veuràs la teva.',
+      later: 'La teva es publica més endavant.',
       atTheEnd: 'Compta el que enviïs al final.',
     },
     requiredNoteStart: 'Les preguntes amb',
@@ -359,6 +360,10 @@ export const ca: Words = {
     right: 'Correcta:',
     rights: 'Correctes:',
     keep: 'Imprimeix aquesta pàgina si vols guardar la teva nota: quan en surtis no la podràs tornar a veure.',
+    later: 'La teva nota es publicarà més endavant.',
+    waiting: 'La teva nota encara no s’ha publicat.',
+    readThere: 'i allà podràs llegir la teva nota.',
+    comment: 'Comentari',
   },
   practice: {
     note: 'És un qüestionari per practicar: pots comprovar cada resposta i canviar-la abans d’enviar.',

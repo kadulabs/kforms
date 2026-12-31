@@ -71,6 +71,7 @@ export const en: Words = {
       total: (points) => `${points} in total.`,
       each: 'Each question says how many points it is worth.',
       onSending: 'You will see yours when you send it.',
+      later: 'Yours will be published later.',
       atTheEnd: 'What you send at the end is what counts.',
     },
     requiredNoteStart: 'Questions marked with',
@@ -366,6 +367,10 @@ export const en: Words = {
     right: 'Correct answer:',
     rights: 'Correct answers:',
     keep: 'Print this page if you want to keep your score: once you leave, you will not be able to see it again.',
+    later: 'Your score will be published later.',
+    waiting: 'Your score has not been published yet.',
+    readThere: 'and you will be able to read your score there.',
+    comment: 'Comment',
   },
   practice: {
     note: 'This quiz is for practice: you can check each answer and change it before you send it.',

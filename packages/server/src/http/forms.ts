@@ -194,8 +194,8 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
 }
 
 /** What is said of its score before sending it. With a time limit it is not to practise. */
-const scoreIn = ({ form, told, isPractice, timeLimit }: FormVersion) =>
-  offeredScore(form, told, isPractice && timeLimit === null)
+const scoreIn = ({ form, told, isToldLater, isPractice, timeLimit }: FormVersion) =>
+  offeredScore(form, told, { isToldLater, isPractice: isPractice && timeLimit === null })
 
 const minutesUntil = (date: Date | null) =>
   date ? Math.max(Math.floor((date.getTime() - Date.now()) / 60_000), 0) : Infinity

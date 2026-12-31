@@ -27,7 +27,16 @@ import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
 import { listHandovers } from '../handovers.ts'
 import { changeSettings } from '../publishing.ts'
 import type { Mark } from '../marks.ts'
-import { filesOf, inPile, isPending, readTable, search, worthOf } from '../received.ts'
+import {
+  filesOf,
+  inPile,
+  isPending,
+  pilesOf,
+  readTable,
+  type Received,
+  search,
+  worthOf,
+} from '../received.ts'
 import { listTrash } from '../trash.ts'
 import { formOf, personOf } from './access.ts'
 import { toHandover } from './handovers.ts'
@@ -149,7 +158,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
       const { pile } = request.query
       const matching = searchAs(table, request.query)
       const found = inPile(matching, pile)
-      const pending = matching.filter(isPending).length
+      const piles = pilesOf(table, matching)
       const page = Math.min(request.query.page ?? 1, pageOf(Math.max(found.length - 1, 0)))
       const files = found.flatMap((each) => filesOf(table, each))
       return {
@@ -158,10 +167,14 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
         hasPeople: table.hasPeople,
         hasLanguages: table.hasLanguages,
         hasScores: table.submissions.some(({ score }) => score),
-        ...(table.isByPerson && { piles: { pending, corrected: matching.length - pending } }),
+        ...(piles && { piles }),
+        ...(table.isReleasing && {
+          toRelease: numbersOf(matching, 'unreleased'),
+          toHide: numbersOf(matching, 'released'),
+        }),
         submissions: found
           .slice((page - 1) * pageSize, page * pageSize)
-          .map(({ number, submittedAt, changedAt, person, language, texts, score, verdicts }) => ({
+          .map(({ number, submittedAt, changedAt, person, language, texts, score, verdicts, ...each }) => ({
             number,
             submittedAt: submittedAt.toISOString(),
             ...(changedAt && { changedAt: changedAt.toISOString() }),
@@ -176,6 +189,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
               },
               verdicts,
             }),
+            ...releaseIn(each),
           })),
         total: table.submissions.length,
         found: found.length,
@@ -222,6 +236,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
         answers: submission.answers,
         ...(submission.score && { marks: marksFor(submission.marks, personOf(request).id) }),
         ...(submission.comment !== null && { comment: submission.comment }),
+        ...releaseIn(submission),
         ...(nextPending && { nextPending: nextPending.number }),
         ...(index >= 0 && {
           place: {
@@ -347,6 +362,17 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
 
 /** The page of what is in a position, that begins in 0. */
 const pageOf = (index: number) => Math.floor(index / pageSize) + 1
+
+/** The ones whose score can be published, or hidden. */
+const numbersOf = (submissions: Received[], what: Received['release']) =>
+  submissions
+    .filter(({ release, canChangeRelease }) => release === what && canChangeRelease)
+    .map(({ number }) => number)
+
+const releaseIn = ({ release, canChangeRelease }: Pick<Received, 'release' | 'canChangeRelease'>) => ({
+  ...(release && { release }),
+  ...(canChangeRelease && { canChangeRelease }),
+})
 
 /** What is said of its answers, for one of the people who correct them. */
 const marksFor = (marks: Record<string, Mark>, personId: string) =>

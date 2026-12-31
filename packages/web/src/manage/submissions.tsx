@@ -12,7 +12,7 @@ import {
   type SubmissionTable,
 } from '@kforms/api'
 import { formatNumber, languageName, type Verdict } from '@kforms/core'
-import { type MouseEvent, useEffect } from 'react'
+import { type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
@@ -26,6 +26,7 @@ import { takeSeen } from './last-seen.ts'
 import { NothingYet } from './nothing-yet.tsx'
 import { NoticeLine, useNotice } from './notice-line.tsx'
 import { Pager } from './pager.tsx'
+import { mayRelease, type Release, ReleaseDialog } from './release-scores.tsx'
 import { SearchBox } from './search-box.tsx'
 import { readView, sortedBy, usualOrder, type View, writeView } from './view.ts'
 import { Views } from './views.tsx'
@@ -36,11 +37,22 @@ const headingId = 'submissions'
 /** All that a form has received. */
 export function Submissions() {
   const institution = useInstitution()
-  const { slug, title } = useManagedForm()
+  const managed = useManagedForm()
+  const { slug, title } = managed
   const table = useLoaderData<SubmissionTable>()
   const view = readView(useSearchParams()[0])
   const { total, found, page, pageSize, piles } = table
-  const [notice] = useNotice()
+  const [notice, setNotice] = useNotice()
+  const [picked, setPicked] = useState<string[]>([])
+  const [releasing, setReleasing] = useState<Release>()
+  // Only the ones that are in what is seen: another search can have left some of them out.
+  const toRelease = mayRelease(managed) ? (table.toRelease ?? []) : []
+  const toHide = mayRelease(managed) ? (table.toHide ?? []) : []
+  const chosen = {
+    toRelease: toRelease.filter((number) => picked.includes(number)),
+    toHide: toHide.filter((number) => picked.includes(number)),
+  }
+  const isPicking = chosen.toRelease.length + chosen.toHide.length > 0
   const pageAt = (other: number) => `/manage/${slug}${writeView({ ...view, page: other })}`
   return (
     <main className="page page--table">
@@ -63,16 +75,42 @@ export function Submissions() {
               addressOf={(search) => writeView({ ...view, search, page: 1 })}
             />
             <DownloadMenu slug={slug} view={view} found={found} filesSize={table.filesSize} />
+            {!isPicking && toRelease.length > 0 ? (
+              <button
+                type="button"
+                className="button button--primary toolbar__last"
+                aria-haspopup="dialog"
+                onClick={() =>
+                  setReleasing({
+                    isReleased: true,
+                    numbers: toRelease,
+                    pending: piles?.pending,
+                    search: view.search,
+                  })
+                }
+              >
+                {messages.release.publishAll}
+              </button>
+            ) : (
+              !isPicking &&
+              toHide.length > 0 && (
+                <button
+                  type="button"
+                  className="button toolbar__last"
+                  aria-haspopup="dialog"
+                  onClick={() => setReleasing({ isReleased: false, numbers: toHide, search: view.search })}
+                >
+                  {messages.release.hideAll}
+                </button>
+              )
+            )}
             {found > 0 && <SortSelect table={table} view={view} />}
           </div>
           <NoticeLine notice={notice} />
           {piles && <Piles {...piles} view={view} />}
-          {found === 0 && view.pile && (!view.search || (piles && piles.pending + piles.corrected > 0)) ? (
+          {found === 0 && view.pile && (!view.search || (piles && piles.all > 0)) ? (
             <div className="block">
-              <EmptyMessage
-                icon={view.pile === 'pending' ? 'hit' : 'pending'}
-                {...text.piles.none[view.pile]}
-              >
+              <EmptyMessage icon={emptyIcons[view.pile]} {...text.piles.none[view.pile]}>
                 <Link className="button" to={{ search: writeView({ ...view, pile: undefined }) }}>
                   {text.piles.seeAll}
                 </Link>
@@ -92,9 +130,31 @@ export function Submissions() {
             </div>
           ) : (
             <div className="block block--table">
-              <Table table={table} view={view} />
+              <Table
+                table={table}
+                view={view}
+                {...(toRelease.length + toHide.length > 0 && { picking: { picked, setPicked } })}
+              />
               <Pager page={page} pageSize={pageSize} total={found} pageAt={pageAt} />
             </div>
+          )}
+          {isPicking && (
+            <Picked
+              {...chosen}
+              all={toRelease}
+              setPicked={setPicked}
+              onRelease={(isReleased, numbers) => setReleasing({ isReleased, numbers })}
+            />
+          )}
+          {releasing && (
+            <ReleaseDialog
+              {...releasing}
+              onDone={(said) => {
+                setPicked([])
+                setNotice({ text: said })
+              }}
+              onClose={() => setReleasing(undefined)}
+            />
           )}
         </>
       )}
@@ -102,25 +162,87 @@ export function Submissions() {
   )
 }
 
-/** Of a questionnaire that a person has to correct, the ones that are still to be corrected, and the others. */
-function Piles({ pending, corrected, view }: { pending: number; corrected: number; view: View }) {
-  const { label, all, pending: toCorrect, corrected: done } = text.piles
+const emptyIcons = { pending: 'hit', corrected: 'pending', unreleased: 'hit', released: 'hide' } as const
+
+/** Of a questionnaire that a person has to correct, or whose scores are published, how many are in each moment. */
+function Piles({ all, view, ...piles }: NonNullable<SubmissionTable['piles']> & { view: View }) {
   const only = (pile: View['pile']) => ({
     isCurrent: view.pile === pile,
     to: `?${writeView({ ...view, pile, page: 1 }).slice(1)}`,
   })
   return (
-    <nav className="counts" aria-label={label}>
-      <Count total={pending + corrected} name={all} {...only(undefined)} />
-      <Count total={pending} name={toCorrect} {...only('pending')} />
-      <Count total={corrected} name={done(corrected)} {...only('corrected')} />
+    <nav className="counts" aria-label={text.piles.label}>
+      <Count total={all} name={text.piles.all} {...only(undefined)} />
+      {(['pending', 'corrected', 'unreleased', 'released'] as const).map((pile) => {
+        const [total, name] = [piles[pile], text.piles[pile]]
+        if (total === undefined) return null
+        const said = typeof name === 'string' ? name : name(total)
+        return <Count key={pile} total={total} name={said} {...only(pile)} />
+      })}
     </nav>
+  )
+}
+
+interface PickedProps {
+  toRelease: string[]
+  toHide: string[]
+  /** The ones whose score can be published. */
+  all: string[]
+  setPicked: (numbers: string[]) => void
+  onRelease: (isReleased: boolean, numbers: string[]) => void
+}
+
+/** What can be done with the ones that are chosen. It is always seen, under the table. */
+function Picked({ toRelease, toHide, all, setPicked, onRelease }: PickedProps) {
+  const { pick, publish, hide } = messages.release
+  return (
+    <div className="picked" role="group" aria-label={pick.with}>
+      <p role="status">
+        <strong>{pick.total(toRelease.length + toHide.length)}</strong>
+      </p>
+      {all.length > toRelease.length && (
+        <button type="button" className="link-button" onClick={() => setPicked(all)}>
+          {pick.others(all.length)} <span className="picked__which">{pick.unreleased}</span>
+        </button>
+      )}
+      <button type="button" className="link-button" onClick={() => setPicked([])}>
+        {messages.confirm.cancel}
+      </button>
+      <div className="picked__do">
+        {toHide.length > 0 && (
+          <button
+            type="button"
+            className="button"
+            aria-haspopup="dialog"
+            onClick={() => onRelease(false, toHide)}
+          >
+            {hide.action(toHide.length)}
+          </button>
+        )}
+        {toRelease.length > 0 && (
+          <button
+            type="button"
+            className="button button--primary"
+            aria-haspopup="dialog"
+            onClick={() => onRelease(true, toRelease)}
+          >
+            {publish.action(toRelease.length)}
+          </button>
+        )}
+      </div>
+    </div>
   )
 }
 
 interface TableProps {
   table: SubmissionTable
   view: View
+}
+
+/** To choose some of them. */
+interface Picking {
+  picked: string[]
+  setPicked: (numbers: string[]) => void
 }
 
 /** The ones that are only there if they have something. */
@@ -141,8 +263,13 @@ function mostIn({ submissions }: SubmissionTable): number | undefined {
   return others.length > 0 ? undefined : most
 }
 
-function Table({ table, view }: TableProps) {
+function Table({ table, view, picking }: TableProps & { picking?: Picking }) {
   const { columns, submissions, hasScores, piles } = table
+  const pickable = submissions.filter(({ canChangeRelease }) => canChangeRelease).map(({ number }) => number)
+  const pick = (numbers: string[], isPicked: boolean) => {
+    const others = picking!.picked.filter((number) => !numbers.includes(number))
+    picking!.setPicked(isPicked ? [...others, ...numbers] : others)
+  }
   const most = mostIn(table)
   useEffect(() => {
     const seen = takeSeen()
@@ -157,7 +284,23 @@ function Table({ table, view }: TableProps) {
       <table className={hasScores ? 'table table--marked' : 'table'} role="table" aria-labelledby={headingId}>
         <thead role="rowgroup">
           <tr role="row">
-            <SortHeader view={view} column={byNumber} label={text.number} />
+            <SortHeader
+              view={view}
+              column={byNumber}
+              label={text.number}
+              before={
+                picking && (
+                  <Pick
+                    label={messages.release.pick.all}
+                    isPicked={
+                      pickable.length > 0 && pickable.every((number) => picking.picked.includes(number))
+                    }
+                    isDisabled={pickable.length === 0}
+                    onPick={(isPicked) => pick(pickable, isPicked)}
+                  />
+                )
+              }
+            />
             <SortHeader view={view} column={byDate} label={text.date} />
             {extraColumns(table).map(({ id, label }) => (
               <SortHeader key={id} view={view} column={id} label={label} />
@@ -182,7 +325,17 @@ function Table({ table, view }: TableProps) {
         </thead>
         <tbody role="rowgroup">
           {submissions.map((submission) => (
-            <Row key={submission.number} submission={submission} table={table} most={most} view={view} />
+            <Row
+              key={submission.number}
+              submission={submission}
+              table={table}
+              most={most}
+              view={view}
+              {...(picking && {
+                isPicked: picking.picked.includes(submission.number),
+                onPick: (isPicked: boolean) => pick([submission.number], isPicked),
+              })}
+            />
           ))}
         </tbody>
       </table>
@@ -190,16 +343,47 @@ function Table({ table, view }: TableProps) {
   )
 }
 
+interface PickProps {
+  label: string
+  isPicked: boolean
+  isDisabled?: boolean
+  onPick: (isPicked: boolean) => void
+}
+
+const Pick = ({ label, isPicked, isDisabled = false, onPick }: PickProps) => (
+  <label className="table__pick">
+    <input
+      className="option__mark"
+      type="checkbox"
+      aria-label={label}
+      checked={isPicked}
+      disabled={isDisabled}
+      onChange={({ target }) => onPick(target.checked)}
+    />
+  </label>
+)
+
 interface SortHeaderProps {
   view: View
   column: string
   label: string
   isNumber?: boolean
+  before?: ReactNode
 }
 
-function SortHeader({ view, column, label, isNumber = false }: SortHeaderProps) {
+function SortHeader({ view, column, label, isNumber = false, before }: SortHeaderProps) {
   const navigate = useNavigate()
   const { sort = byDate, order = usualOrder(sort) } = view
+  const button = (
+    <button
+      type="button"
+      className="sort"
+      onClick={() => navigate({ search: writeView(sortedBy(view, column)) }, { replace: true })}
+    >
+      <span className="sort__text">{label}</span>
+      <Icon name="down" />
+    </button>
+  )
   return (
     <th
       role="columnheader"
@@ -207,14 +391,14 @@ function SortHeader({ view, column, label, isNumber = false }: SortHeaderProps) 
       className={isNumber ? 'table__number' : undefined}
       aria-sort={column === sort ? (order === 'asc' ? 'ascending' : 'descending') : undefined}
     >
-      <button
-        type="button"
-        className="sort"
-        onClick={() => navigate({ search: writeView(sortedBy(view, column)) }, { replace: true })}
-      >
-        <span className="sort__text">{label}</span>
-        <Icon name="down" />
-      </button>
+      {before ? (
+        <div className="table__first">
+          {before}
+          {button}
+        </div>
+      ) : (
+        button
+      )}
     </th>
   )
 }
@@ -265,21 +449,33 @@ interface RowProps extends TableProps {
   submission: SubmissionRow
   /** Said once, in the title of the column. */
   most: number | undefined
+  isPicked?: boolean
+  /** Nothing if none can be chosen. */
+  onPick?: (isPicked: boolean) => void
 }
 
-function Row({ submission, table, most, view }: RowProps) {
-  const { number, submittedAt, changedAt, person, language, texts, score, verdicts } = submission
+function Row({ submission, table, most, view, isPicked = false, onPick }: RowProps) {
+  const { number, submittedAt, changedAt, person, language, texts, verdicts } = submission
   const { columns, hasChanges, hasPeople, hasLanguages, hasScores, piles } = table
   const navigate = useNavigate()
   const { slug } = useManagedForm()
   const address = `/manage/${slug}/submissions/${number}${writeView({ ...view, page: 1 })}`
   // The link does the same with the keyboard. To select a text to copy it is not to press it.
   const open = ({ target }: MouseEvent) => {
-    if (!(target as Element).closest('a') && getSelection()?.isCollapsed !== false) void navigate(address)
+    if (!(target as Element).closest('a, label') && getSelection()?.isCollapsed !== false)
+      void navigate(address)
   }
   return (
-    <tr role="row" onClick={open}>
+    <tr role="row" className={isPicked ? 'table__picked' : undefined} onClick={open}>
       <th role="rowheader" scope="row">
+        {onPick && (
+          <Pick
+            label={messages.release.pick.one(number)}
+            isPicked={isPicked}
+            isDisabled={!submission.canChangeRelease}
+            onPick={onPick}
+          />
+        )}
         <Link id={number} to={address}>
           {number}
         </Link>
@@ -302,7 +498,7 @@ function Row({ submission, table, most, view }: RowProps) {
         </>
       )}
       {hasLanguages && <Answer text={language ? languageName(language) : ''} none={text.nobody} />}
-      {hasScores && <ScoreCells score={score} most={most} isByPerson={Boolean(piles)} />}
+      {hasScores && <ScoreCells submission={submission} most={most} hasState={Boolean(piles)} />}
       {columns.map(({ id, kind }, index) => (
         <Answer key={id} text={texts[index]!} kind={kind} verdict={verdicts?.[id]} />
       ))}
@@ -311,17 +507,17 @@ function Row({ submission, table, most, view }: RowProps) {
 }
 
 interface ScoreProps {
-  score: SubmissionRow['score']
+  submission: SubmissionRow
   most: number | undefined
-  isByPerson: boolean
+  hasState: boolean
 }
 
-function ScoreCells({ score, most, isByPerson }: ScoreProps) {
+function ScoreCells({ submission: { score, release }, most, hasState }: ScoreProps) {
   if (!score)
     return (
       <>
         <Answer text="" />
-        {isByPerson && <Answer text="" />}
+        {hasState && <Answer text="" />}
       </>
     )
   const { points, of, pending } = score
@@ -339,12 +535,22 @@ function ScoreCells({ score, most, isByPerson }: ScoreProps) {
           <b>{said}</b>
         )}
       </td>
-      {isByPerson && (
+      {hasState && (
         <td role="cell" className="table__state">
           {pending ? (
             <span className="table__todo">
               <Icon name="pending" />
               {text.missing(pending)}
+            </span>
+          ) : release === 'released' ? (
+            <span className="table__released">
+              <Icon name="show" />
+              {text.released}
+            </span>
+          ) : release ? (
+            <span className="table__soft">
+              <Icon name="hide" />
+              {text.unreleased}
             </span>
           ) : (
             text.corrected
