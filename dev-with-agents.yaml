@@ -34,8 +34,11 @@ practices:
     deployments: one-with-options
   backup-and-way-back:
     copies: local
+  releases:
+    notes: release-please
+    approval: new-features
 
-# Llega con la primera versión: releases. Y después: dependency-lanes y upgrade-without-interruptions.
+# Llegan después de la primera versión: dependency-lanes y upgrade-without-interruptions.
 
 not-used:
   little-own-code: Los formularios son el producto, así que hay que escribir la mayor parte. A cambio, la lista de bibliotecas está cerrada.

@@ -42,5 +42,6 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 - [El formato de un formulario](development/form-format.md): cómo se escribe, y qué se comprueba.
 - [Decisiones](development/decisions.md): qué se ha elegido, por qué y qué se ha descartado.
 - [Proceso](development/process.md): cómo se desarrolla y quién decide.
+- [Publicar una versión](development/releases.md): qué se comprueba antes y después.
 
 El código, las incidencias y cómo colaborar están en [GitHub](https://github.com/kadulabs/kforms).
