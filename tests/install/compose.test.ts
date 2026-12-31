@@ -13,6 +13,7 @@ interface Service {
 }
 
 const options = {
+  DATABASE_PASSWORD: 'x',
   DEPLOYMENT: 'production',
   INSTITUTION_NAME: 'X',
   LISTEN: '127.0.0.1:8080',
@@ -48,6 +49,7 @@ test('only the entry listens outside', () => {
   ])
   expect(Object.fromEntries(open)).toEqual({
     server: [],
+    database: [],
     'entry-http': ['127.0.0.1:8080'],
     'entry-https': ['80', '443'],
   })

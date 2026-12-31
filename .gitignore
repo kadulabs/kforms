@@ -7,7 +7,7 @@ node_modules/
 dist/
 coverage/
 playwright-report/
-test-results/
+test-results*/
 /site/
 /.cache/
 

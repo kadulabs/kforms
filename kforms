@@ -88,6 +88,8 @@ installed_version() {
 }
 
 start() {
+  # Docker does not wait for one that was already failing, and one that fails takes others with it: all from the beginning.
+  if compose ps --format '{{.Health}}' | grep unhealthy > /dev/null; then compose stop; fi
   compose up --detach --wait --remove-orphans || fail "No ha arrancado. Lo que dice cada servicio: ./kforms logs"
   echo "Funcionando en $(option PUBLIC_URL)"
 }
