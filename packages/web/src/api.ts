@@ -10,6 +10,7 @@ import type {
   ChosenResults,
   CollectionId,
   CopiedCollection,
+  Corrections,
   Decision,
   Draft,
   EditingNow,
@@ -191,6 +192,12 @@ export const getSubmissions = (slug: string, request: Request) =>
 export const getSubmission = (slug: string, number: string, request: Request) =>
   getSignedIn<ManagedSubmission>(
     `${addressOf(slug)}/submissions/${encodeURIComponent(number)}${viewOf(request)}`,
+    request,
+  )
+/** Of the question that is asked for or, without it, of the first one with something to correct. */
+export const getCorrections = (slug: string, question: string | undefined, request: Request) =>
+  getSignedIn<Corrections>(
+    `${addressOf(slug)}/corrections${question ? `?question=${encodeURIComponent(question)}` : ''}`,
     request,
   )
 export const getResults = (slug: string, request: Request) =>

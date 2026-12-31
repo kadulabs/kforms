@@ -104,6 +104,8 @@ en [su formato](form-format.md).
   ([D61](decisions.md)).
 - **Lo que corrige una persona** va aparte de lo respondido, en `marks`: los puntos de una pregunta, quién los ha puesto y un comentario (RF-CUE-06). `scoreOf` los recibe y cuentan en lugar de los que tendría sola. Si quien respondió cambia una respuesta,
   lo que se había dicho de ella se borra ([D62](decisions.md)).
+- **Corregir por pregunta** lee toda la tabla y la reparte por preguntas, en `corrections.ts`. Una misma pregunta puede haber cambiado de una versión a otra: cada respuesta dice con cuál se corrige. El orden sale de un resumen criptográfico del número del envío
+  y de la pregunta. `gistOf`, en `core`, dice qué respuestas se escriben distinto y son la misma ([D65](decisions.md))
 - **Publicar una nota** es una marca en cada envío (RF-CUE-07). `releaseOf` dice si quien lo envió ya la conoce, y `knownOf` es el único sitio donde se decide qué se le manda: los puntos y los comentarios de una persona no salen hasta entonces.
   `released_at` apunta la primera vez, y desde ahí ese envío ya no se cambia, aunque la nota se oculte ([D63](decisions.md)).
 - **El aviso de que ya está la nota** va en la misma cola que los demás correos, en `score_emails`, y se apunta en la misma operación que publica. Al enviarlo se vuelve a mirar si la nota sigue publicada, y al ocultarla se borra lo que quedaba por salir.

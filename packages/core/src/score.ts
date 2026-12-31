@@ -97,8 +97,8 @@ function markOf(question: Question, answer: Answer | undefined): QuestionScore {
   }
 }
 
-/** Nobody can have more than what the question is worth. What has not been answered stays so, unless it has some. */
-function withPoints(mark: QuestionScore, given: number): QuestionScore {
+/** With the points that a person gives. Nobody can have more than what the question is worth. What has not been answered stays so, unless it has some. */
+export function withPoints(mark: QuestionScore, given: number): QuestionScore {
   const most = Math.min(given, mark.of)
   const verdict = most === mark.of ? 'right' : most > 0 ? 'partly' : 'wrong'
   return { ...mark, verdict: mark.verdict === 'blank' && most === 0 ? 'blank' : verdict, points: most }

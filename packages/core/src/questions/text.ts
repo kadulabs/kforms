@@ -34,6 +34,7 @@ export const text = defineType({
     right: ({ answerKey: { right = [] } = {} }) => right.map(cleanText).filter(Boolean),
     isAnyRight: true,
     isByHand: ({ multiline = false, answerKey }) => multiline || !answerKey?.right,
+    gist: withoutDetails,
     share(answer, { answerKey: { right = [], inside } = {} }) {
       const said = withoutDetails(answer)
       const ways = right.map(withoutDetails).filter(Boolean)

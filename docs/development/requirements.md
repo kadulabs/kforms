@@ -83,7 +83,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CUE-03 | Un mensaje propio al elegir cada opción, y una explicación de la respuesta correcta | Base |
 | RF-CUE-04 | Quien creó el cuestionario elige qué ve al enviar quien responde: nada, su nota, sus aciertos o todo | Base |
 | RF-CUE-05 | Modo práctica: quien responde comprueba cada pregunta antes de enviar, y puede cambiarla | Base |
-| RF-CUE-06 | Corregir las respuestas de una persona: poner los puntos de lo que no se corrige solo, cambiar los demás y dejar un comentario en cada una o en el conjunto | Base |
+| RF-CUE-06 | Corregir las respuestas de una persona, o las de todas a una pregunta sin ver de quién es cada una: poner los puntos de lo que no se corrige solo, cambiar los demás y dejar un comentario en cada una o en el conjunto | Base |
 | RF-CUE-07 | Publicar las notas de una persona, de varias o de todas, y decírselo por correo. Hasta entonces no las ven, y se pueden volver a ocultar. Quien respondió sin cuenta lee la suya con un enlace que sólo recibe esa persona | Base |
 
 ## Ficheros

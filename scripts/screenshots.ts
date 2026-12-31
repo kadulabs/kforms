@@ -850,6 +850,10 @@ async function ofCorrecting(page: Page) {
   await page.keyboard.type('Bien el agua. Falta avisar al responsable mientras tanto.')
   await page.getByText('Guardado', { exact: true }).waitFor()
   await take(page, 'correcting', 640)
+  await page.goto(`${new URL(page.url()).origin}/manage/${slug}/correct`)
+  await page.getByRole('radio', { name: '0,5' }).first().check()
+  await page.getByText('Guardado', { exact: true }).waitFor()
+  await take(page, 'by-question', 560)
 }
 
 async function ofWhoAnswers(page: Page, name: string, height: number) {

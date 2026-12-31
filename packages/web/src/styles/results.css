@@ -117,8 +117,10 @@
 .views a:first-child {
   border-radius: var(--radius) 0 0 var(--radius);
 }
-.views a:last-child {
+.views a + a {
   margin-inline-start: -1px;
+}
+.views a:last-child {
   border-radius: 0 var(--radius) var(--radius) 0;
 }
 .views a:hover {

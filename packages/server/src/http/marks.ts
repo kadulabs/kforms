@@ -1,6 +1,14 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, MarkChange, ReleasedScores, ScoreRelease, SubmissionComment } from '@kforms/api'
+import {
+  ApiError,
+  Corrections,
+  MarkChange,
+  ReleasedScores,
+  ScoreRelease,
+  SubmissionComment,
+} from '@kforms/api'
 import { Type } from 'typebox'
+import { readCorrections } from '../corrections.ts'
 import type { Database } from '../database.ts'
 import { commentSubmission, markAnswer } from '../marks.ts'
 import { readTable } from '../received.ts'
@@ -15,6 +23,28 @@ export const markRoutes: FastifyPluginCallbackTypebox<{ database: Database; send
   { database, sendsEmail },
   done,
 ) => {
+  app.get(
+    '/api/manage/forms/:slug/corrections',
+    {
+      config: { access: 'viewer', readsSubmissions: true },
+      schema: {
+        params: Type.Object({ slug: Type.String() }),
+        querystring: Type.Object({
+          question: Type.Optional(
+            Type.String({ description: 'Without it, the first one with something to correct' }),
+          ),
+        }),
+        response: { 200: Corrections, ...refused },
+      },
+    },
+    async (request, reply) => {
+      const { question } = request.query
+      const personId = personOf(request).id
+      const found = await readCorrections(database, { formId: formOf(request), personId, question })
+      return found ?? reply.code(404).send({ error: 'not_found' })
+    },
+  )
+
   app.patch(
     '/api/manage/forms/:slug/submissions/:number/marks/:question',
     {

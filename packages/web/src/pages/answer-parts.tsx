@@ -15,37 +15,43 @@ export const optionThatSays = (question: Question, line: string) =>
     ? question.options.find(({ label }) => label === line)
     : undefined
 
-interface FileListProps {
+export interface FileListProps {
   files: SentFile[]
   /** Where they are, if they can be downloaded. */
   at: string | undefined
   /** The ones that are still on their way. */
   pending?: ReadonlySet<string> | undefined
+  /** What it is called here, if it is not with its own name. */
+  nameOf?: ((file: SentFile, index: number) => string) | undefined
 }
 
 /** They are downloaded, and never opened here: nobody knows what they have inside. */
-export function FileList({ files, at, pending }: FileListProps) {
+export function FileList({ files, at, pending, nameOf }: FileListProps) {
   const { download, fill, language, quoted } = useWords()
   return (
     <ul className="answer__files">
-      {files.map(({ id, name, size }) => (
-        <li key={id} className="answer__file">
-          <Icon name={iconOf(name)} />
-          <span className="answer__name">
-            <span>{name}</span>{' '}
-            <span className="answer__size">
-              {pending?.has(id) ? fill.files.sendingName : formatSize(size, language)}
+      {files.map((file, index) => {
+        const { id, size } = file
+        const name = nameOf ? nameOf(file, index) : file.name
+        return (
+          <li key={id} className="answer__file">
+            <Icon name={iconOf(file.name)} />
+            <span className="answer__name">
+              <span>{name}</span>{' '}
+              <span className="answer__size">
+                {pending?.has(id) ? fill.files.sendingName : formatSize(size, language)}
+              </span>
             </span>
-          </span>
-          {at && (
-            <a href={`${at}/${id}`} download>
-              <Icon name="download" />
-              {download}
-              <span className="visually-hidden"> {quoted(name)}</span>
-            </a>
-          )}
-        </li>
-      ))}
+            {at && (
+              <a href={`${at}/${id}`} download>
+                <Icon name="download" />
+                {download}
+                <span className="visually-hidden"> {quoted(name)}</span>
+              </a>
+            )}
+          </li>
+        )
+      })}
     </ul>
   )
 }

@@ -1,32 +1,38 @@
-import type { ManagedSubmission, Mark, MarkChange } from '@kforms/api'
+import type { Mark, MarkChange } from '@kforms/api'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRevalidator } from 'react-router'
-import { commentSubmission, markAnswer } from '../api.ts'
-import { useManagedForm } from './form-layout.tsx'
 
 /** After the last letter, before what is written is kept. */
 const pause = 1000
-/** Of all of it together, and not of a question. No question has an identifier without letters. */
-const ofAll = ''
+/** Of all of it together, and not of one of its answers. No question has an identifier without letters. */
+export const ofAll = ''
 
 export type MarkingStatus = 'saving' | 'saved' | 'failed'
 
 export interface Marking {
+  /** By the answer of which they are. */
   marks: Readonly<Record<string, Mark>>
   comment: string
   /** Nothing until something changes. */
   status: MarkingStatus | undefined
   /** With `null`, the ones that it has by itself. What is written with the keyboard can wait for the next letter. */
-  give: (question: string, points: number | null, isWritten?: boolean) => void
-  /** Without a question, of all of it. */
-  say: (question: string | undefined, comment: string) => void
+  give: (answer: string, points: number | null, isWritten?: boolean) => void
+  /** Without an answer, of all of it. */
+  say: (answer: string | undefined, comment: string) => void
   /** What was waiting is kept now, and also what could not be kept before. */
   keep: () => void
 }
 
-/** What somebody says of a submission. It is seen at once, and it is kept by itself. */
-export function useMarking({ number, marks: before = {}, comment: said = '' }: ManagedSubmission): Marking {
-  const { slug } = useManagedForm()
+interface Marked {
+  /** What was already said, when the page was opened. */
+  marks: Record<string, Mark>
+  comment?: string | undefined
+  /** To keep it. It has to be always the same one. */
+  send: (answer: string, change: MarkChange) => Promise<unknown>
+}
+
+/** What somebody says of several answers: the ones of a person, or the ones to a question. It is seen at once, and it is kept by itself. */
+export function useMarking({ marks: before, comment: said = '', send }: Marked): Marking {
   const { revalidate } = useRevalidator()
   const [marks, setMarks] = useState(before)
   const [comment, setComment] = useState(said)
@@ -40,16 +46,12 @@ export function useMarking({ number, marks: before = {}, comment: said = '' }: M
     clearTimeout(timer.current)
     if (isSending.current || queue.current.size === 0) return
     isSending.current = true
-    const isKept = await sendAll(queue.current, (question, change) =>
-      question === ofAll
-        ? commentSubmission(slug, number, change.comment!)
-        : markAnswer(slug, number, question, change),
-    )
+    const isKept = await sendAll(queue.current, send)
     isSending.current = false
     setStatus(isKept ? 'saved' : 'failed')
     // Who has already gone to another page can have read it before it was kept.
     if (!isHere.current) void revalidate()
-  }, [number, revalidate, slug])
+  }, [revalidate, send])
 
   useEffect(() => {
     isHere.current = true
@@ -59,8 +61,8 @@ export function useMarking({ number, marks: before = {}, comment: said = '' }: M
     }
   }, [keep])
 
-  const change = (question: string, next: MarkChange, isWritten: boolean) => {
-    queue.current.set(question, { ...queue.current.get(question), ...next })
+  const change = (answer: string, next: MarkChange, isWritten: boolean) => {
+    queue.current.set(answer, { ...queue.current.get(answer), ...next })
     setStatus('saving')
     clearTimeout(timer.current)
     if (isWritten) timer.current = window.setTimeout(() => void keep(), pause)
@@ -71,14 +73,14 @@ export function useMarking({ number, marks: before = {}, comment: said = '' }: M
     marks,
     comment,
     status,
-    give: (question, points, isWritten = false) => {
-      setMarks((all) => ({ ...all, [question]: withPoints(all[question], points) }))
-      change(question, { points }, isWritten)
+    give: (answer, points, isWritten = false) => {
+      setMarks((all) => ({ ...all, [answer]: withPoints(all[answer], points) }))
+      change(answer, { points }, isWritten)
     },
-    say: (question, words) => {
-      if (question === undefined) setComment(words)
-      else setMarks((all) => ({ ...all, [question]: { ...all[question], comment: words } }))
-      change(question ?? ofAll, { comment: words }, true)
+    say: (answer, words) => {
+      if (answer === undefined) setComment(words)
+      else setMarks((all) => ({ ...all, [answer]: { ...all[answer], comment: words } }))
+      change(answer ?? ofAll, { comment: words }, true)
     },
     keep: () => void keep(),
   }
@@ -90,18 +92,15 @@ function withPoints({ comment }: Mark = {}, points: number | null): Mark {
 }
 
 /** One after another. What fails stays in the queue, with what has been changed in the meantime. */
-async function sendAll(
-  queue: Map<string, MarkChange>,
-  send: (question: string, change: MarkChange) => Promise<unknown>,
-): Promise<boolean> {
+async function sendAll(queue: Map<string, MarkChange>, send: Marked['send']): Promise<boolean> {
   const [first] = queue
   if (!first) return true
-  const [question, change] = first
-  queue.delete(question)
+  const [answer, change] = first
+  queue.delete(answer)
   try {
-    await send(question, change)
+    await send(answer, change)
   } catch {
-    queue.set(question, { ...change, ...queue.get(question) })
+    queue.set(answer, { ...change, ...queue.get(answer) })
     return false
   }
   return sendAll(queue, send)

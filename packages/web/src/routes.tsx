@@ -12,6 +12,7 @@ import {
   getAllowlist,
   getAttempt,
   getChangeable,
+  getCorrections,
   getDraft,
   getEditingNow,
   getForm,
@@ -378,6 +379,13 @@ async function openPublishing({ params, request }: LoaderFunctionArgs): Promise<
   return { draft, people }
 }
 
+/** If it is not a questionnaire, there is nothing to correct. */
+async function openCorrections({ params, request }: LoaderFunctionArgs) {
+  const found = await getCorrections(params.slug!, params.question, request)
+  if (!found.current) throw replace(`/manage/${params.slug}`)
+  return found
+}
+
 async function openResults({ params, request }: LoaderFunctionArgs): Promise<OpenedResults> {
   const [results, { state }] = await Promise.all([
     getResults(params.slug!, request),
@@ -498,6 +506,11 @@ export const routes: RouteObject[] = [
                                 loader: ({ params, request }) =>
                                   getSubmission(params.slug!, params.number!, request),
                                 lazy: { Component: page('SubmissionPage') },
+                              },
+                              {
+                                path: 'correct/:question?',
+                                loader: openCorrections,
+                                lazy: { Component: page('ByQuestionPage') },
                               },
                               {
                                 path: 'results',
