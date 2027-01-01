@@ -544,7 +544,7 @@ interface RowProps extends TableProps {
 }
 
 function Row({ submission, table, most, view, isCovered, isPicked = false, onPick }: RowProps) {
-  const { number, submittedAt, changedAt, person, language, texts, verdicts, state, correctUntil } =
+  const { number, submittedAt, changedAt, person, language, texts, verdicts, state, correctUntil, notes } =
     submission
   const { columns, hasChanges, hasPeople, hasLanguages, hasScores } = table
   const navigate = useNavigate()
@@ -569,6 +569,12 @@ function Row({ submission, table, most, view, isCovered, isPicked = false, onPic
         <Link id={number} to={address}>
           {number}
         </Link>
+        {notes && (
+          <span className="table__notes" title={messages.notes.count(notes)}>
+            <Icon name="note" />
+            <span className="visually-hidden">{messages.notes.count(notes)}</span>
+          </span>
+        )}
       </th>
       <td role="cell" className="table__date">
         <time dateTime={submittedAt}>{tableDate(new Date(submittedAt))}</time>

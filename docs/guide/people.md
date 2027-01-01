@@ -10,6 +10,7 @@ formulario. Decide quién entra la persona de la que es: quien lo creó, o [a qu
 | | Ver las respuestas | Editar y ver las respuestas | De quien es |
 |---|---|---|---|
 | Leer las respuestas, su resumen y descargarlas | Sí | Sí | Sí |
+| Escribir [notas internas](submissions.md#notas-internas) en ellas | Sí | Sí | Sí |
 | Si es un cuestionario, [corregirlo](correcting.md) | Sí | Sí | Sí |
 | Y [publicar las notas](correcting.md#publicar-las-notas) | No | Sí | Sí |
 | Si es una solicitud, [revisarlas](requests.md): aceptar, denegar y pedir que se corrijan | Sí | Sí | Sí |

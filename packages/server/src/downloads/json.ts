@@ -22,6 +22,9 @@ export function writeJson({ slug, table: { versions }, submissions }: Download):
           answers,
           ...correctionOf(submission),
           ...requestOf(submission),
+          ...(submission.notes.length > 0 && {
+            notes: submission.notes.map(({ at, text }) => ({ at, text })),
+          }),
         }
       }),
     },

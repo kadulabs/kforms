@@ -66,6 +66,8 @@ Pulsa **Volver a revisarla**. Pasa a «En revisión», y la puedes aceptar o den
 
 En **Qué se ha hecho** pone quién la ha cambiado, cuándo, qué escribió y si se avisó por correo.
 
+Para deciros algo que no tiene que leer quien la envió, añadid [una nota interna](submissions.md#notas-internas).
+
 Si otra persona la resuelve mientras tú la estás mirando, vale lo que ha hecho ella. Al pulsar el botón te lo dice, y no pierdes lo que habías escrito. Pasa lo mismo si quien la envió la cambia antes de que empieces.
 
 ## Pedir que se corrija algo

@@ -199,6 +199,27 @@ async function takePart(part: Locator, name: string) {
 const takeGroup = (page: Page, name: string, file: string) =>
   takePart(page.getByRole('region', { name }), file)
 
+/** Two of them in the submission that is open, written by two people. */
+async function ofNotes(page: Page) {
+  const number = new URL(page.url()).pathname.split('/').at(-1)
+  await database.query(
+    `with others as (
+      insert into users (subject, name, email) values ('nuria', 'Nuria Ferrer', 'nuria@example.org')
+      on conflict (subject) do update set name = excluded.name returning id, subject
+    ), writers as (select id, subject from others union all select id, subject from users where email = 'ines@example.org')
+    insert into submission_notes (submission_id, written_by, written_at, text)
+    select submissions.id, writers.id, submitted_at + said.later, said.text from submissions, writers
+      join (values ('nuria', interval '2 hours 10 minutes', 'La cámara que pide está en reparación hasta el lunes.'),
+        (null, interval '3 hours 25 minutes', 'He llamado: le sirve la pequeña. Viene a por ella el viernes.')) said (subject, later, text)
+        on said.subject = writers.subject or (said.subject is null and writers.subject <> 'nuria')
+    where number = $1`,
+    [number],
+  )
+  await page.reload()
+  await page.getByText('He llamado').waitFor()
+  await take(page, 'notes', 480)
+}
+
 async function ofWhoManages(page: Page) {
   await openAs(page, 'ines', '/manage')
   await prepare(page)
@@ -221,6 +242,7 @@ async function ofWhoManages(page: Page) {
   await page.locator('tbody a').first().click()
   await page.getByText('Imprimir').waitFor()
   await take(page, 'submission', 640)
+  await ofNotes(page)
   await page.goto('/manage/material-audiovisual/settings')
   await page.getByRole('button', { name: /^Eliminar las/ }).click()
   await takePart(page.getByRole('alertdialog'), 'remove')

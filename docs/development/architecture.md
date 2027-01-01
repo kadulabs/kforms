@@ -122,6 +122,7 @@ en [su formato](form-format.md).
 - **Pedir que se corrija** es un cambio de estado más, a `correcting`, con lo que se pide (`asked`, por pregunta) y hasta cuándo (RF-GES-19). Mientras dura, quien la envió la abre con las mismas rutas `…/change` que para cambiar lo enviado, por su número o por el
   código de su enlace, y con la versión que respondió. Al enviarla, `correct` guarda en `state_changes.corrected` cada respuesta de antes y de después, y vuelve a `reviewing`. Es el único sitio donde se guarda lo que ponía antes, y sus ficheros no se borran mientras
   exista el envío ([D95](decisions.md))
+- **Las notas internas** son filas de `submission_notes` (RF-GES-15). Sólo salen en la respuesta de quien gestiona (`ManagedSubmission`) y en el `.json`: lo que recibe quien envió algo se construye aparte, en `own-submissions.ts`, y no las lee ([D96](decisions.md))
 - **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
   ellas se hacen deshacer, rehacer y el guardado automático.
 

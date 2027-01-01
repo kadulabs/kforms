@@ -34,6 +34,7 @@ import {
 import type { Connection } from './database.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
 import { releaseOf, type Telling } from './release.ts'
+import { type Note, notesOf } from './notes.ts'
 import { type StateChange, stateChangesOf } from './requests.ts'
 
 export interface Received {
@@ -73,6 +74,8 @@ export interface Received {
   stateChanges: StateChange[]
   /** Until when who has sent it can correct it, if it has been asked. */
   correctUntil: Date | null
+  /** What who sees them has written down of it, from the first one. */
+  notes: Note[]
   /** There is a link to read it without an account. */
   hasCode: boolean
   /** The one of its account, if it has been checked, or the one that it wrote if it answered without it. */
@@ -124,6 +127,7 @@ export async function readTable(connection: Connection, formId: string): Promise
       | 'email'
       | 'state'
       | 'stateChanges'
+      | 'notes'
     > & {
       isReleased: boolean
       accountEmail: string | null
@@ -132,11 +136,12 @@ export async function readTable(connection: Connection, formId: string): Promise
       marks: Received['marks'] | null
       stateId: string | null
       stateChanges: StateChange[] | null
+      notes: Note[] | null
     }
   >(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
       submissions.comment, ${marksOf} as marks, is_released as "isReleased",
-      submissions.state as "stateId", correct_until as "correctUntil", reply_code is not null as "hasCode", ${stateChangesOf} as "stateChanges",
+      submissions.state as "stateId", correct_until as "correctUntil", reply_code is not null as "hasCode", ${stateChangesOf} as "stateChanges", ${notesOf} as notes,
       case when is_email_verified then email end as "accountEmail",
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
     from submissions left join users on users.id = person_id
@@ -152,7 +157,17 @@ export async function readTable(connection: Connection, formId: string): Promise
   const [latest] = forms.values()
   const states = latest ? statesOf(latest) : []
   const submissions = rows.map((found) => {
-    const { person, language, marks: said, isReleased, accountEmail, stateId, stateChanges, ...row } = found
+    const {
+      person,
+      language,
+      marks: said,
+      isReleased,
+      accountEmail,
+      stateId,
+      stateChanges,
+      notes,
+      ...row
+    } = found
     const marks = said ?? {}
     const state = states.find(({ id }) => id === stateId) ?? states[0]
     const form = forms.get(row.version)!
@@ -179,6 +194,7 @@ export async function readTable(connection: Connection, formId: string): Promise
       ...(before !== undefined && before !== score.points && { before }),
       ...(state && { state }),
       stateChanges: stateChanges ?? [],
+      notes: notes ?? [],
       verdicts: verdictsIn(score, questions.get(row.version)!),
       marks,
       release,

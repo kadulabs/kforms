@@ -1,0 +1,86 @@
+/* What who sees the submissions writes down of one of them. Without any, it is only a line with its button. */
+
+.page--form .notes {
+  flex: none;
+}
+.notes__start {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  padding-inline: var(--pad);
+}
+.notes > .block__bar:last-child {
+  border-block-end: 0;
+  border-radius: calc(var(--radius-large) - 1px);
+}
+.notes__new {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.5rem var(--pad);
+}
+.notes__new .input {
+  inline-size: 100%;
+}
+.notes__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+.notes__do p {
+  flex: 1 1 16rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.notes__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notes__list > li {
+  padding: 0.375rem var(--pad);
+  line-height: 1.4;
+}
+.notes__list > li + li,
+.notes__new + .notes__list {
+  border-block-start: 1px solid var(--line-soft);
+}
+.notes__who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  align-items: center;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.notes__who strong {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+.notes__who .link-button {
+  min-block-size: 1.5rem;
+  margin-inline-start: auto;
+}
+.notes__text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+/* In the table, the ones that have some. */
+.table__notes {
+  margin-inline-start: 0.375rem;
+  color: var(--text-soft);
+  vertical-align: -0.1875rem;
+}
+.table__notes .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+@media print {
+  .notes:not(:has(.notes__list)),
+  .notes__start,
+  .notes__new,
+  .notes__who .link-button {
+    display: none;
+  }
+}
