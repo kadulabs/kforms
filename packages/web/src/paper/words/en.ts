@@ -105,6 +105,8 @@ export const en: PaperWords = {
     between: (least, most) =>
       least === most ? `Fill in ${most} rows.` : `Fill in between ${least} and ${most} rows.`,
     oneOf: (column, options) => `Under “${column}”, write ${options}.`,
+    calculated: (columns: string) =>
+      `This is worked out from the rest, and you can leave it blank: ${columns}.`,
     more: 'If you need more rows, go on in another sheet.',
   },
   sentence: 'Statement',

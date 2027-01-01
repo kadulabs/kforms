@@ -1,6 +1,5 @@
 import type { Form } from './form.ts'
 import { calculationOf } from './questions/calculation.ts'
-import type { Question } from './questions/index.ts'
 import { isFromToday, placeOfLimit, withLimits } from './questions/limits.ts'
 
 /** The day that it is in a place, such as `2027-03-15`. */
@@ -33,7 +32,9 @@ export const onDay = (form: Form, day: string): Form => ({
   })),
 })
 
-function withToday(question: Question, today: string): Question {
+function withToday<Each extends object>(question: Each, today: string): Each {
+  if ('columns' in question && Array.isArray(question.columns))
+    return { ...question, columns: question.columns.map((column: object) => withToday(column, today)) }
   const calculation = calculationOf(question)
-  return calculation ? ({ ...question, calculation: { ...calculation, today } } as Question) : question
+  return calculation ? { ...question, calculation: { ...calculation, today } } : question
 }

@@ -122,6 +122,8 @@ export const es = {
       least === most ? `Rellena ${most} filas.` : `Rellena entre ${least} y ${most} filas.`,
     /** What can be written in a column. */
     oneOf: (column: string, options: string) => `En «${column}», escribe ${options}.`,
+    /** The columns that nobody has to write. */
+    calculated: (columns: string) => `Esto se calcula con lo demás, y lo puedes dejar en blanco: ${columns}.`,
     more: 'Si te faltan filas, sigue en otra hoja.',
   },
   /** Of a table with sentences. */

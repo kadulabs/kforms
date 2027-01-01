@@ -1713,6 +1713,7 @@ export const messages = {
       ofColumns: {
         none: 'No tiene columnas',
         tooMany: 'Tiene más de diez columnas, y no caben',
+        onlyCalculated: 'Todas sus columnas se calculan: no hay nada que rellenar',
         blank: 'Una de sus columnas no tiene nombre',
         repeated: (column: string) => `La columna «${column}» está repetida`,
         options: (column: string, isRepeated: boolean) =>
@@ -1720,6 +1721,14 @@ export const messages = {
             ? `En la columna «${column}» hay una opción repetida`
             : `En la columna «${column}» falta escribir las opciones`,
         limits: (column: string) => `En la columna «${column}», el mínimo va después del máximo`,
+        formula: (column: string, what: string) => `Columna «${column}». ${what}`,
+        inFormula: {
+          'no-source': 'Usa una columna o una pregunta que ya no existe',
+          'source-not-before': 'Usa una columna o una pregunta que está después',
+          'source-moves': 'Usa una pregunta que cambia de sitio',
+          'no-formula': 'Falta decir cómo se calcula',
+          'wrong-formula': 'Su cálculo no está bien escrito',
+        },
       },
       ofRows: {
         none: 'No tiene filas',
@@ -2666,6 +2675,17 @@ export const messages = {
       nothing: 'Todavía no sale nada.',
       gone: 'pregunta que ya no existe',
       isSource: 'Con esta pregunta se calcula',
+      /** In a column of a table, with the others of its row. */
+      inRow: {
+        howHelp: 'Con las columnas de antes: [Kilómetros]\u00a0*\u00a00,26',
+        add: 'Añadir una columna o una pregunta',
+        columns: 'De la misma fila',
+        questions: 'Preguntas de antes de la tabla',
+        none: 'Antes no hay ninguna columna ni ninguna pregunta.',
+        'unknown-name': (name: string) => `No hay ninguna columna ni ninguna pregunta que se llame «${name}»`,
+        'other-result': (got: string, wanted: string) =>
+          `Sale ${got}, y esta columna es para ${wanted}. Cambia qué se escribe en ella`,
+      },
       groups: {
         number: 'Números',
         day: 'Fechas y horas',
@@ -3337,6 +3357,7 @@ export const messages = {
         },
         column: {
           typeOf: (column: string) => `Qué se escribe en «${column}»`,
+          isCalculated: 'Se calcula',
           number: 'Unidad y límites',
           date: 'Primer y último día',
           time: 'Primera y última hora',

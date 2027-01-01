@@ -1,5 +1,4 @@
 import {
-  calculationOf,
   type Check,
   checksOf,
   type Condition,
@@ -12,19 +11,20 @@ import {
   isFromToday,
   jumpsOf,
   limitsFrom,
+  type MistakeCode,
   outcomesOf,
   type Page,
   type Part,
   type Question,
-  questionsIn,
   questionsOf,
   requiredIfOf,
   reviewBranches,
   scaleOf,
   theEnd,
+  usedToCalculate,
 } from '@kaduforms/core'
 import { messages } from '../messages.ts'
-import { faultText } from './formula-names.ts'
+import { faultText, isUsable, nameOfColumn, type Table } from './formula-names.ts'
 import { nameOf, nameOfPage } from './names.ts'
 import { partAt } from './part-at.ts'
 
@@ -43,6 +43,8 @@ export interface BranchProblem {
   isOptions?: boolean
   /** Of how it is calculated. */
   isFormula?: boolean
+  /** Of how a column of a table is calculated: which one, and what is wrong, without saying its name. */
+  column?: { id: string; what: string }
   /** Of a block that does not let anybody go on. */
   isNotice?: boolean
 }
@@ -53,6 +55,19 @@ export const conditionIn = (rest: string): ConditionName | undefined =>
 /** From `showIf.all[1]` to 1. With a single one, it is the first. */
 export const placeOfCheck = (rest: string): number => Number(/\[(\d+)\]/.exec(rest)?.[1] ?? 0)
 
+/** What is wrong in the formula of a column of a table. Nothing, if it is not of one. */
+export function problemInColumn(form: Form, code: MistakeCode, question: Question | undefined, rest: string) {
+  const [, index] = /^columns\[(\d+)\]\.calculation/.exec(rest) ?? []
+  if (question?.type !== 'table' || index === undefined) return undefined
+  const table: Table = question
+  const column = table.columns[Number(index)]!
+  const { inFormula, formula } = messages.publish.mistakes.ofColumns
+  const what =
+    (code === 'wrong-formula' && faultText(form, column as Question, table)) ||
+    inFormula[code as keyof typeof inFormula]
+  return { id: column.id, what, whole: formula(nameOfColumn(column), what) }
+}
+
 /** What is wrong with the conditions and the jumps, by the identifier of its part. What is only half done is not here. */
 export function branchProblems(form: Form): ReadonlyMap<string, BranchProblem> {
   const problems = new Map<string, BranchProblem>()
@@ -60,11 +75,14 @@ export function branchProblems(form: Form): ReadonlyMap<string, BranchProblem> {
     const { page, block, question, rest } = partAt(form, path)
     const { id } = (question ?? block ?? page)!
     const of = conditionIn(rest)
+    const inColumn = problemInColumn(form, code, question, rest)
     if (code !== 'no-answers' && code !== 'no-formula' && !problems.has(id))
       problems.set(id, {
         what:
-          (code === 'wrong-formula' && question && faultText(form, question)) ||
-          messages.publish.mistakes.ofBranches[code as keyof typeof messages.publish.mistakes.ofBranches],
+          inColumn?.whole ??
+          ((code === 'wrong-formula' && question && faultText(form, question)) ||
+            messages.publish.mistakes.ofBranches[code as keyof typeof messages.publish.mistakes.ofBranches]),
+        ...(inColumn && { column: inColumn }),
         ...(of && { of, check: placeOfCheck(rest) }),
         ...((rest === 'min' || rest === 'max') && { limit: rest }),
         ...(rest === 'notice' && { isNotice: true }),
@@ -164,6 +182,12 @@ export function sourcesFor({ pages }: Form, part: string): { page: Page; questio
   return sources
 }
 
+/** The ones of them that can be in a formula. */
+export const usableBefore = (form: Form, part: string): Question[] =>
+  sourcesFor(form, part)
+    .flatMap(({ questions }) => questions)
+    .filter(isUsable)
+
 /** What appears with an answer, or has to be answered with it. */
 export const changedBy = (form: Form, question: string, answer: string) =>
   changedWith(form, question, ({ answers, answered }) => answered === true || !!answers?.includes(answer))
@@ -195,7 +219,7 @@ export const offeredBy = ({ pages }: Form, question: string): Shown[] =>
 /** The ones that are calculated with the answer to a question. */
 export const calculatedBy = ({ pages }: Form, question: string): Shown[] =>
   questionsOf(pages)
-    .filter((each) => questionsIn(calculationOf(each)?.formula ?? '').includes(question))
+    .filter((each) => usedToCalculate(each).includes(question))
     .map((each) => ({ id: each.id, name: nameOfQuestion(each) }))
 
 /** The name of the question on which the options of another one depend, if it is there. */

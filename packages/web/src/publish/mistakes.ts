@@ -8,7 +8,7 @@ import {
   questionsOf,
   reviewForm,
 } from '@kaduforms/core'
-import { conditionIn, placeOfCheck } from '../edit/branches.ts'
+import { conditionIn, placeOfCheck, problemInColumn } from '../edit/branches.ts'
 import { faultText } from '../edit/formula-names.ts'
 import { theLook, theQuiz } from '../edit/history.ts'
 import { ids } from '../edit/ids.ts'
@@ -62,6 +62,14 @@ export const toCorrect = (form: Form): ToCorrect[] =>
   reviewForm(form).map((mistake) => {
     const { page, block, question, rest } = partAt(form, mistake.path)
     const { code } = mistake
+    const inColumn = problemInColumn(form, code, question, rest)
+    if (inColumn)
+      return {
+        what: inColumn.whole,
+        where: whereInQuestion(page!, question!),
+        part: question!.id,
+        field: ids.formulaOf(inColumn.id),
+      }
     if (page && code in text.ofBranches)
       return {
         what:
@@ -139,7 +147,15 @@ function ofColumn(question: Table, { code }: Mistake, rest: string): Pick<ToCorr
   const [, index, inside = ''] = /^columns\[(\d+)\]\.?(.*)$/.exec(rest) ?? []
   const column = question.columns[Number(index)]
   const words = text.ofColumns
-  if (!column) return { what: code === 'no-columns' ? words.none : words.tooMany }
+  if (!column)
+    return {
+      what:
+        code === 'no-columns'
+          ? words.none
+          : code === 'only-calculated'
+            ? words.onlyCalculated
+            : words.tooMany,
+    }
   const name = column.label.trim()
   const place = ids.column(column.id)
   if (inside.startsWith('options')) {

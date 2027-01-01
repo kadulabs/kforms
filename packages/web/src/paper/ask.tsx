@@ -1,5 +1,6 @@
 import {
   formatNumber,
+  isCalculated,
   neededFor,
   offeredFor,
   type Option,
@@ -323,11 +324,11 @@ function ToFill({ question }: { question: Extract<Question, { type: 'table' }> }
           <th scope="col">
             <span className="visually-hidden">{fill.rows.number}</span>
           </th>
-          {columns.map(({ id, label, required, ...column }) => (
-            <th key={id} scope="col" className={`to-fill__${column.type}`}>
-              <span lang={langOf(label)}>{label}</span>
+          {columns.map((column) => (
+            <th key={column.id} scope="col" className={`to-fill__${column.type}`}>
+              <span lang={langOf(column.label)}>{column.label}</span>
               {'unit' in column && column.unit && <span lang={langOf(column.unit)}> ({column.unit})</span>}
-              {required && '\u00a0*'}
+              {column.required && !isCalculated(column) && '\u00a0*'}
             </th>
           ))}
         </tr>

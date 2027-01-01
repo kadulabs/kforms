@@ -150,6 +150,7 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'more-than-options': () => 'es mayor que el número de opciones.',
   'too-many-options': (detail) => `el máximo es de ${detail}.`,
   'no-columns': () => 'hace falta al menos una.',
+  'only-calculated': () => 'hace falta al menos una que se rellene: todas se calculan.',
   'too-many-columns': (detail) => `el máximo es de ${detail}.`,
   'no-source': (detail) => `no hay ninguna pregunta «${detail}».`,
   'source-not-before': (detail) => `«${detail}» no va antes.`,

@@ -1,7 +1,10 @@
 import {
   type AnswerProblem,
   cellProblemText,
+  cellText,
+  isCalculated,
   type Question,
+  rowCalculationOf,
   rowNameOf,
   type TableColumn,
 } from '@kaduforms/core'
@@ -51,13 +54,14 @@ export function Rows({ question, id, value, problem, onChange, children: fieldOf
       setGone(removed)
       onChange(next)
     })
+  /** Where somebody starts to write in a row. */
+  const first = columns.find((column) => !isCalculated(column)) ?? columns[0]!
   const idOf = (row: WrittenRow, column: TableColumn) => `${id}-${row[rowKey]}-${column.id}`
-  const firstIn = (row: WrittenRow) => (row === rows[0] ? id : idOf(row, columns[0]!))
 
   const add = () => {
     const row = newRowAfter(rows)
     write([...rows, row])
-    document.getElementById(idOf(row, columns[0]!))?.focus()
+    document.getElementById(idOf(row, first))?.focus()
   }
   const remove = (index: number) => {
     const row = rows[index]!
@@ -75,13 +79,13 @@ export function Rows({ question, id, value, problem, onChange, children: fieldOf
     const last = rows.at(-1)!
     const there = isReplaced && isBlankRow(question, last) ? rows.slice(0, -1) : rows
     write(there.toSpliced(at, 0, row))
-    document.getElementById(at === 0 ? id : idOf(row, columns[0]!))?.focus()
+    document.getElementById(at === 0 ? id : idOf(row, first))?.focus()
   }
 
-  const names = columns.map(({ id: column, label, required }) => (
-    <span key={column}>
-      <span lang={langOf(label)}>{label}</span>
-      {required && (
+  const names = columns.map((column) => (
+    <span key={column.id}>
+      <span lang={langOf(column.label)}>{column.label}</span>
+      {column.required && !isCalculated(column) && (
         <>
           {'\u00a0'}
           <span className="question__required">*</span>
@@ -123,24 +127,28 @@ export function Rows({ question, id, value, problem, onChange, children: fieldOf
                 {index + 1}
               </span>
               {columns.map((column, place) => {
-                const cell = place === 0 ? firstIn(row) : idOf(row, column)
+                const cell = index === 0 && column === first ? id : idOf(row, column)
                 const wrong = problem?.cells?.find((each) => each.row === index && each.column === column.id)
                 return (
                   <div key={column.id} className="rows__cell">
                     <label className="rows__label" htmlFor={cell}>
                       {names[place]}
                     </label>
-                    {fieldOf({
-                      question: asField(column, cell),
-                      id: cell,
-                      value: row[column.id],
-                      problem: wrong && { code: wrong.code },
-                      describedBy:
-                        ['unit' in column && column.unit && `${cell}-unit`, wrong && `${cell}-error`]
-                          .filter(Boolean)
-                          .join(' ') || undefined,
-                      onChange: (next) => onChange(rows.with(index, { ...row, [column.id]: next })),
-                    })}
+                    {isCalculated(column) ? (
+                      <Result column={column} row={index} id={cell} isWrong={wrong !== undefined} />
+                    ) : (
+                      fieldOf({
+                        question: asField(column, cell),
+                        id: cell,
+                        value: row[column.id],
+                        problem: wrong && { code: wrong.code },
+                        describedBy:
+                          ['unit' in column && column.unit && `${cell}-unit`, wrong && `${cell}-error`]
+                            .filter(Boolean)
+                            .join(' ') || undefined,
+                        onChange: (next) => onChange(rows.with(index, { ...row, [column.id]: next })),
+                      })
+                    )}
                     {wrong && (
                       <p className="question__error" id={`${cell}-error`}>
                         <Icon name="alert" />
@@ -178,6 +186,31 @@ export function Rows({ question, id, value, problem, onChange, children: fieldOf
         )}
       </div>
     </div>
+  )
+}
+
+interface ResultProps {
+  column: TableColumn
+  row: number
+  id: string
+  isWrong: boolean
+}
+
+/** What comes out in a row with what has been written in it. */
+function Result({ column, row, id, isWrong }: ResultProps) {
+  const { fill, language } = useWords()
+  const answer = rowCalculationOf(column)?.results?.[row]?.answer
+  const isBlank = answer === undefined
+  return (
+    <output
+      id={id}
+      className={`question__result${isBlank ? ' question__result--blank' : ''}`}
+      // To go to it when what comes out cannot be sent.
+      tabIndex={-1}
+      aria-describedby={isWrong ? `${id}-error` : undefined}
+    >
+      {isBlank ? fill.rows.calculated : cellText(answer, column, language)}
+    </output>
   )
 }
 

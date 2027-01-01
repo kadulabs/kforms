@@ -143,11 +143,19 @@ const withSource = (
     ? { ...question, ...sourceFor(question.optionsBy, question.options) }
     : question
 
-const withFormula = (question: Question, write: (formula: string) => string): Question => {
-  const calculation = calculationOf(question)
-  return calculation
-    ? ({ ...question, calculation: { ...calculation, formula: write(calculation.formula) } } as Question)
-    : question
+/** The same question, calculated with others. In a table, the columns of a row are not questions: they stay as they are. */
+function withSources(question: Question, sourceFor: (source: string) => string): Question {
+  const write = <Each extends object>(each: Each, ofRow: string[] = []): Each => {
+    const calculation = calculationOf(each)
+    if (!calculation) return each
+    const formula = withQuestionsOf(calculation.formula, (source) =>
+      ofRow.includes(source) ? source : sourceFor(source),
+    )
+    return { ...each, calculation: { ...calculation, formula } }
+  }
+  if (question.type !== 'table') return write(question)
+  const ofRow = question.columns.map(({ id }) => id)
+  return { ...question, columns: question.columns.map((column) => write(column, ofRow)) }
 }
 
 /** What each type can say of its right answer. */
@@ -209,11 +217,11 @@ function copyOf(part: Part, copies: Map<string, string>): Part {
   const ofQuestion = (question: Question): Question =>
     withLimits(
       withCondition(
-        withFormula(
+        withSources(
           withSource({ ...question, id: idOf('q', question) }, (source) => ({
             optionsBy: copies.get(source) ?? source,
           })),
-          (formula) => withQuestionsOf(formula, (source) => copies.get(source) ?? source),
+          (source) => copies.get(source) ?? source,
         ),
       ),
       (from) => (isFromToday(from) ? from : newOf(from)),

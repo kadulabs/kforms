@@ -263,6 +263,7 @@ async function ofWhoManages(page: Page) {
   await ofOffered(page)
   await ofLongList(page)
   await ofTable(page)
+  await ofRowCalculation(page)
   await ofCalculation(page)
   await ofNotices(page)
   await ofVideos(page)
@@ -506,6 +507,57 @@ async function ofTable(page: Page) {
   await page.mouse.move(0, 0)
   await page.evaluate(() => document.fonts.ready)
   await page.locator('.block').screenshot({ path: `${directory}/table.png` })
+}
+
+/** What is paid for each trip, calculated in its row, and the sum of all of them. */
+async function ofRowCalculation(page: Page) {
+  const money = { type: 'number', decimals: 2, unit: '€' } as const
+  const form = newForm('Liquidación de un viaje')
+  const [first] = form.pages
+  first!.title = 'Los viajes'
+  first!.blocks[0]!.questions = [
+    {
+      id: 'trips',
+      type: 'table',
+      label: '¿Qué viajes has hecho?',
+      rowName: 'viaje',
+      columns: [
+        { id: 'why', type: 'text', label: 'Motivo' },
+        {
+          id: 'transport',
+          type: 'choice',
+          label: 'Transporte',
+          options: [
+            { id: 'car', label: 'Coche' },
+            { id: 'train', label: 'Tren' },
+          ],
+        },
+        { id: 'distance', type: 'number', label: 'Kilómetros' },
+        { id: 'ticket', ...money, label: 'Billete' },
+        {
+          id: 'amount',
+          ...money,
+          label: 'Importe',
+          calculation: { formula: 'if({transport:car}, {distance} * 0.26, {ticket})' },
+        },
+      ],
+    },
+    { id: 'total', ...money, label: 'En total', calculation: { formula: 'sum({trips:amount})' } },
+  ]
+  await page.goto('/manage')
+  await page.goto(`/manage/${await createForm(page, form)}/preview/form`)
+  const row = (number: number) => page.getByRole('group', { name: `Viaje ${number}`, exact: true })
+  await row(1).getByLabel('Motivo').fill('Un tribunal de tesis')
+  await row(1).getByLabel('Transporte').selectOption('Coche')
+  await row(1).getByLabel('Kilómetros').fill('120')
+  await page.getByRole('button', { name: 'Añadir viaje' }).click()
+  await row(2).getByLabel('Motivo').fill('Un congreso')
+  await row(2).getByLabel('Transporte').selectOption('Tren')
+  await row(2).getByLabel('Billete').fill('45,50')
+  await page.getByLabel('En total').focus()
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('.block').screenshot({ path: `${directory}/row-calculation.png` })
 }
 
 /** Several of a long list, while somebody looks for another one. */

@@ -105,6 +105,7 @@ export const gl: PaperWords = {
     between: (least, most) =>
       least === most ? `Enche ${most} filas.` : `Enche entre ${least} e ${most} filas.`,
     oneOf: (column, options) => `En «${column}», escribe ${options}.`,
+    calculated: (columns: string) => `Isto calcúlase co resto, e pódelo deixar en branco: ${columns}.`,
     more: 'Se che faltan filas, segue noutra folla.',
   },
   sentence: 'Frase',

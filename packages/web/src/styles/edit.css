@@ -664,6 +664,12 @@
   flex: 1 1 8rem;
   inline-size: auto;
 }
+/* How it is calculated, with the same gaps as in a question. */
+.column__own > .calculation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.375rem;
+}
 /* What opens them already says it. */
 .column .choices > legend {
   position: absolute;

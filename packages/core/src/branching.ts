@@ -1,5 +1,6 @@
 import { checkAnswer } from './answers.ts'
-import { calculate } from './calculation/calculate.ts'
+import { type Around, calculate } from './calculation/calculate.ts'
+import { withRowResults } from './calculation/rows.ts'
 import type { Form, Page } from './form.ts'
 import { questionsOf } from './form.ts'
 import {
@@ -122,16 +123,20 @@ function walk(form: Form, values: Record<string, unknown>, current?: string) {
     const offered = offeredWith(question, given ? chosenIn(other, given) : [])
     return { offered, isAny: hasOptions(offered) || (given ? !hasOptions(question) : undefined) }
   }
+  const around: Around = {
+    find(id) {
+      const source = passed.get(id)
+      return source && { question: source.question, answer: source.given?.answer }
+    },
+    language: form.language,
+  }
   const withResult = (question: Question): Question => {
+    if (question.type === 'table') return withRowResults(question, valueIn(values, question), around)
     const calculation = calculationOf(question)
     if (!calculation) return question
     const { value, needsDay } = calculate(calculation.formula, question, {
-      find(id) {
-        const source = passed.get(id)
-        return source && { question: source.question, answer: source.given?.answer }
-      },
+      ...around,
       today: calculation.today,
-      language: form.language,
     })
     const result = value === undefined ? {} : { answer: value }
     return { ...question, calculation: { ...calculation, ...(!needsDay && { result }) } } as Question
@@ -207,10 +212,13 @@ interface Given {
 
 /** Nothing, if it is blank or it is not right. */
 function givenTo(question: Question, values: Record<string, unknown>): Given | undefined {
-  const value = Object.hasOwn(values, question.id) ? values[question.id] : undefined
-  const { answer } = checkAnswer(question, value)
+  const { answer } = checkAnswer(question, valueIn(values, question))
   return answer === undefined ? undefined : { answer }
 }
+
+/** An object has more names than the ones that somebody wrote, such as `constructor`. */
+const valueIn = (values: Record<string, unknown>, { id }: Question): unknown =>
+  Object.hasOwn(values, id) ? values[id] : undefined
 
 const chosenIn = (question: Question, { answer }: Given): string[] =>
   answer === undefined ? [] : (typeOf(question).outcomes?.of(answer as Answer) ?? [])
