@@ -205,8 +205,7 @@ describe('installed', () => {
     )
     // Who may create forms is still known. Keycloak adds `multivalued` the first time that somebody signs in: if it is not
     // in the realm from the beginning, two people at once can make it forget the rest.
-    const { stdout } = inKeycloak(`get clients/${client}/protocol-mappers/models`)
-    expect(JSON.parse(stdout)).toMatchObject([
+    expect(JSON.parse(inKeycloak(`get clients/${client}/protocol-mappers/models`))).toMatchObject([
       { config: { 'claim.name': 'groups', 'id.token.claim': 'true', multivalued: 'true' } },
     ])
   })
@@ -257,7 +256,7 @@ describe('installed', () => {
   test('stopped, and removed without its data, it starts again as it was', async () => {
     const sent = inDatabase('select count(*) from submissions')
     expect(Number(sent), 'the tests of the browser send some').toBeGreaterThan(0)
-    expectOk(inKeycloak('create users --set username=nuria'))
+    inKeycloak('create users --set username=nuria')
     expectOk(kaduforms(['stop']))
     await expect(institution()).rejects.toThrow()
     expectOk(kaduforms(['start']))
@@ -266,7 +265,7 @@ describe('installed', () => {
     expectOk(kaduforms(['start']))
     expect(await institution()).toBe("Universitat d'Exemple")
     expect(inDatabase('select count(*) from submissions')).toBe(sent)
-    expect(inKeycloak('get users --query username=nuria').stdout).toContain('"nuria"')
+    expect(inKeycloak('get users --query username=nuria')).toContain('"nuria"')
   })
 
   test('without the service of the accounts, the forms are still answered', async () => {

@@ -52,7 +52,7 @@ async function attach() {
 const attached = () =>
   place.inDatabase("select count(*), md5(string_agg(content, '' order by place)) from file_pieces")
 const accounts = () =>
-  [...place.inKeycloak('get users --fields username').stdout.matchAll(/"username" : "(.+)"/g)].map(
+  [...place.inKeycloak('get users --fields username').matchAll(/"username" : "(.+)"/g)].map(
     ([, name]) => name,
   )
 const color = async () => /--brand: (.+);/.exec(await (await fetch(`${url}/brand/style.css`)).text())?.[1]
@@ -83,7 +83,7 @@ beforeAll(async () => {
   expectOk(
     run('docker', ['compose', 'exec', '--no-TTY', 'server', 'node', '--input-type=module', '-e', code]),
   )
-  expectOk(first.inKeycloak('create users --set username=nuria'))
+  first.inKeycloak('create users --set username=nuria')
   kept = [await answer(), await answer()]
   await attach()
   attachment = attached()
@@ -151,7 +151,7 @@ describe('to restore it', () => {
   test('it is as it was: the options, the answers and the accounts', async () => {
     expectOk(kaduforms(['start', 'INSTITUTION_COLOR=#1f4e5f']))
     expect(await color()).toBe('#1f4e5f')
-    expectOk(first.inKeycloak('create users --set username=pablo'))
+    first.inKeycloak('create users --set username=pablo')
     expectOk(kaduforms(['restore', copies()[0]!], 'sí\n'))
     expect(numbers()).toEqual(kept)
     expect(accounts()).toEqual(['nuria'])
