@@ -1,4 +1,5 @@
 import { type Form, newForm } from '@kaduforms/core'
+import { strFromU8, unzipSync } from 'fflate'
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
@@ -108,4 +109,51 @@ test('it is changed as any other answer, and it is downloaded in one cell', asyn
   expect(rows.at(-1)).toContain(
     '"Concepto: Tren · Fecha: 20/11/2026 · Importe: 45,50\u00a0€; Concepto: Hotel · Importe: 1200\u00a0€"',
   )
+})
+
+async function sendTo(version: number, rows: object[]): Promise<string> {
+  const payload = { version, key: randomUUID(), answers: { costs: rows }, isAnonymous: false }
+  return (await ask('POST', '/api/forms/trips/submissions', payload)).body.number
+}
+
+test('in a spreadsheet its rows have their own sheet, also after changing its columns', async () => {
+  const other: Form = structuredClone(form)
+  const [costs] = other.pages[0]!.blocks[0]!.questions
+  Object.assign(costs!, {
+    label: '¿En qué se ha gastado?',
+    columns: [
+      { id: 'amount', type: 'number', label: 'Cuánto', decimals: 2, unit: '€' },
+      { id: 'what', type: 'text', label: 'Concepto' },
+      { id: 'hour', type: 'time', label: 'Hora' },
+      { id: 'kind', type: 'choice', label: 'Tipo', options: [{ id: 'bus', label: 'Autobús & metro' }] },
+    ],
+  })
+  await publishForm(database, 'trips', form, await keepPerson(database, ines))
+  const first = await sendTo(1, [train, { what: 'Hotel' }])
+  await publishForm(database, 'trips', other, await keepPerson(database, ines))
+  const second = await sendTo(2, [{ amount: 3, hour: '12:00', kind: { option: 'bus' } }])
+
+  const { rawPayload } = await app.inject({
+    url: '/api/manage/forms/trips/submissions.xlsx?order=asc',
+    headers: await headersOf(database, ines),
+  })
+  const files = unzipSync(rawPayload)
+  const workbook = strFromU8(files['xl/workbook.xml']!)
+  expect([...workbook.matchAll(/<sheet name="([^"]*)"/g)].map(([, name]) => name)).toEqual([
+    'Respuestas',
+    'En qué se ha gastado',
+  ])
+  const sheet = strFromU8(files['xl/worksheets/sheet2.xml']!)
+  const rows = [...sheet.matchAll(/<row [^>]*>(.*?)<\/row>/g)].map(([, cells]) =>
+    [...cells!.matchAll(/<c r="([A-Z]+)\d+"[^>]*>(?:<v>|<is><t[^>]*>)([^<]*)/g)].map(
+      ([, column, value]) => `${column}: ${value}`,
+    ),
+  )
+  // What is no longer asked is at the end, and each cell is as its version.
+  expect(rows).toEqual([
+    ['A: Número', 'B: Fila', 'C: Cuánto (€)', 'D: Concepto', 'E: Hora', 'F: Tipo', 'G: Fecha'],
+    [`A: ${first}`, 'B: 1', 'C: 45.5', 'D: Tren', 'G: 46346'],
+    [`A: ${first}`, 'B: 2', 'D: Hotel'],
+    [`A: ${second}`, 'B: 1', 'C: 3', 'E: 0.5', 'F: Autobús &amp; metro'],
+  ])
 })

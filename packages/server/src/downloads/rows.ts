@@ -1,0 +1,63 @@
+import { cellText, questionsOf, type Row, type TableColumn } from '@kaduforms/core'
+import type { Received, Table } from '../received.ts'
+import { headingOf, type Value } from './sheet.ts'
+
+/** The rows that people have added to a table, one under the other. */
+export interface RowsSheet {
+  /** The question. */
+  label: string
+  headings: string[]
+  /** The number of the submission goes first, to find it in the other sheets. */
+  rowsOf: (submissions: Received[]) => Value[][]
+}
+
+/** One for each table of the form, also the ones that are no longer in it. */
+export function rowsSheetsOf({ versions }: Table): RowsSheet[] {
+  const tables = new Map<string, { label: string; columns: Map<string, TableColumn> }>()
+  // As it is in each version: who chose an option read its name there.
+  const columnsIn = new Map<number, Map<string, TableColumn[]>>()
+  for (const [version, { pages }] of versions) {
+    const own = new Map<string, TableColumn[]>()
+    for (const question of questionsOf(pages)) {
+      if (question.type !== 'table') continue
+      own.set(question.id, question.columns)
+      const known = tables.get(question.id) ?? { label: question.label, columns: new Map() }
+      for (const column of question.columns) {
+        if (!known.columns.has(column.id)) known.columns.set(column.id, column)
+      }
+      tables.set(question.id, known)
+    }
+    columnsIn.set(version, own)
+  }
+  return [...tables].map(([id, { label, columns }]) => ({
+    label,
+    headings: ['Número', 'Fila', ...[...columns.values()].map(headingOfColumn)],
+    rowsOf: (submissions) =>
+      submissions.flatMap(({ number, version, answers }) => {
+        const own = columnsIn.get(version)?.get(id)
+        const rows = answers[id] as Row[] | undefined
+        if (!own || !rows) return []
+        return rows.map((row, index) => [
+          number,
+          index + 1,
+          ...[...columns.keys()].map((column) =>
+            valueOf(
+              row,
+              own.find((each) => each.id === column),
+            ),
+          ),
+        ])
+      }),
+  }))
+}
+
+const headingOfColumn = (column: TableColumn): string =>
+  headingOf(column.label, column.type === 'number' ? column.unit : undefined)
+
+function valueOf(row: Row, column: TableColumn | undefined): Value {
+  const cell = column && row[column.id]
+  if (cell === undefined) return undefined
+  if (column!.type === 'number') return cell as number
+  if (column!.type === 'date') return { day: cell as string }
+  return column!.type === 'time' ? { time: cell as string } : cellText(cell, column!)
+}

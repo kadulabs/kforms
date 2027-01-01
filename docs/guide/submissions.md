@@ -68,18 +68,34 @@ Se descargan todas las respuestas, y no sólo las de la página que estás viend
 > El fichero tiene los datos de las personas que han respondido, y ya no está protegido por tu cuenta. Guárdalo donde sólo lo vea quien
 > tenga que verlo, y bórralo cuando no haga falta.
 
+En el `.zip` hay una carpeta por cada respuesta, con su número, y cada fichero lleva delante el nombre de su pregunta: `K9TR-4WLC/Carta de aceptación - carta.pdf`. Con el número
+encuentras su fila en la hoja de cálculo. Si ocupa mucho, escribe algo en el buscador y descárgalo por partes.
+
+En el `.csv`, si una respuesta empieza por `=`, `+`, `-` o `@`, lleva delante un apóstrofo, como en `'+34 600 000 000`. Es para que ningún
+programa la tome por una fórmula.
+
+### Las filas de una tabla
+
+Si el formulario tiene [una tabla](editor.md#tablas), la hoja de cálculo `.xlsx` lleva una hoja más por cada una, con el nombre de la pregunta. Hay una línea por cada fila que alguien ha rellenado, y así se pueden sumar, filtrar y ordenar los gastos de todo el mundo:
+
+| Número | Fila | Concepto | Fecha | Importe (€) |
+|---|---|---|---|---|
+| K9TR-4WLC | 1 | Tren | 20/11/2026 | 45,5 |
+| K9TR-4WLC | 2 | Hotel | 21/11/2026 | 120 |
+| P2MX-7HQD | 1 | Autobús | 03/12/2026 | 12 |
+
+El **Número** dice de qué respuesta es cada línea: búscalo en la primera hoja para saber quién la envió.
+
+En la primera hoja, y en el `.csv`, todas las filas de una persona van en una sola casilla.
+
+### La nota de un cuestionario
+
 En un [cuestionario](quizzes.md), los tres primeros llevan también lo que se ha corregido:
 
 - **Nota y nota máxima** de cada persona. Si a la suya le falta algo por corregir, la nota va en blanco, para que no cuente en una media como si estuviera terminada.
 - **Estado:** por corregir, corregida, sin publicar o publicada. Sólo sale si hay algo que corregir a mano o que publicar.
 - **Puntos** de cada pregunta, en una columna detrás de lo que se respondió.
 - **Comentarios,** si has escrito alguno: el de todo el cuestionario, al lado de la nota; el de una pregunta, detrás de sus puntos.
-
-En el `.zip` hay una carpeta por cada respuesta, con su número, y cada fichero lleva delante el nombre de su pregunta: `K9TR-4WLC/Carta de aceptación - carta.pdf`. Con el número
-encuentras su fila en la hoja de cálculo. Si ocupa mucho, escribe algo en el buscador y descárgalo por partes.
-
-En el `.csv`, si una respuesta empieza por `=`, `+`, `-` o `@`, lleva delante un apóstrofo, como en `'+34 600 000 000`. Es para que ningún
-programa la tome por una fórmula.
 
 ## Si el formulario ha cambiado
 
