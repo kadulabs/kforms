@@ -62,6 +62,7 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Valoración | Saber si algo ha gustado o ha quedado claro | De 2 a 10 niveles, con estrellas, corazones o números, y qué significa cada extremo |
 | Recomendación | Saber si alguien lo recomendaría, del 0 al 10 | Qué significa cada extremo |
 | Escala por filas | Preguntar lo mismo de varias cosas | Las filas, y hasta 7 opciones iguales para todas |
+| Tabla | [Las filas que hagan falta](#tablas), todas con los mismos datos: gastos, autores, asignaturas | Las columnas, qué se escribe en cada una, y cuántas filas caben |
 | Ordenar | Saber qué se prefiere antes y qué después | Las opciones, y si cada persona las encuentra en un orden distinto |
 | Correo | Una dirección de correo | |
 | Teléfono | Un número de aquí, o de otro país con su prefijo | |
@@ -201,6 +202,21 @@ Con asignaturas, países o edificios, nadie encuentra lo suyo en una lista de oc
 - **«Otra» sale siempre al final,** también cuando no se encuentra nada.
 - **Pega la lista entera,** por ejemplo una columna de una hoja de cálculo: cada línea es una opción.
 - Con doce opciones o menos, y si sólo se elige una, sale la lista desplegable del navegador, sin buscador.
+
+## Tablas
+
+Para pedir lo mismo varias veces, sin saber cuántas: los gastos de un viaje, las personas de un equipo, los libros de una donación. Quien responde tiene una fila y añade las que necesite:
+
+![Una pregunta, «¿En qué se ha gastado?», con una tabla de tres gastos: el concepto, la fecha, el importe y el tipo de cada uno, y debajo el botón Añadir gasto](../images/table.png)
+
+- **Cada columna tiene su nombre y su tipo:** un texto, un número, una fecha, una hora, una opción de una lista, un correo, un teléfono, una página web, un DNI, un código postal o una cuenta bancaria. Se comprueba igual que una pregunta de ese tipo, y lo que está mal se dice en su casilla.
+- **Una columna obligatoria** lo es en las filas que se usan. Una fila en blanco es como si no estuviera.
+- **En «Cada fila es»** escribe en singular lo que es: `gasto`, `autor`, `libro`. El botón dirá «Añadir gasto».
+- **Filas, como mínimo,** es para quien empiece a rellenarla: salen ya puestas. Si la tabla no es obligatoria, se puede dejar entera en blanco. Para que no se pueda, marca **Obligatoria**.
+- **Pon las columnas justas.** Caben diez, pero con más de cinco o seis ya no se ve como una tabla en muchas pantallas. En un móvil, cada fila es una ficha con sus datos uno debajo de otro.
+- **Si lo que quieres es una opinión sobre varias cosas** que tú ya sabes, usa **Escala por filas**.
+
+En la hoja de cálculo, todas las filas de una persona van en una sola casilla. Una tabla no tiene puntos en un [cuestionario](quizzes.md), no se usa en las [fórmulas](calculations.md) ni se [publica](publishing-results.md).
 
 ## Dar formato al texto
 

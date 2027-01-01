@@ -5,6 +5,7 @@ import { readEmail } from './questions/email.ts'
 import { type Mark, Mark as MarkSchema } from './questions/format.ts'
 import { withoutKeys } from './quiz.ts'
 import type { Question } from './questions/index.ts'
+import type { TableColumn } from './questions/table.ts'
 
 // The texts of a form in other languages. They are apart: a form says everything without them, and what does not know about
 // languages has it in the one in which it was written.
@@ -63,6 +64,8 @@ export type TextKind =
   | 'option'
   | 'detail'
   | 'row'
+  | 'column'
+  | 'rowName'
   | 'low'
   | 'high'
   | 'unit'
@@ -105,7 +108,12 @@ const ofQuestion: Texts = {
   label: { kind: 'question', format: 'line' },
   help: { kind: 'help', format: 'lines' },
 }
-const ofEnds: Texts = { lowLabel: { kind: 'low' }, highLabel: { kind: 'high' }, unit: { kind: 'unit' } }
+const ofEnds: Texts = {
+  lowLabel: { kind: 'low' },
+  highLabel: { kind: 'high' },
+  unit: { kind: 'unit' },
+  rowName: { kind: 'rowName' },
+}
 const ofLimits: Texts = { message: { kind: 'message' } }
 const ofOption: Texts = {
   label: { kind: 'option', format: 'option' },
@@ -113,6 +121,7 @@ const ofOption: Texts = {
 }
 const ofPlainOption: Texts = { label: { kind: 'option' } }
 const ofRow: Texts = { label: { kind: 'row' } }
+const ofColumn: Texts = { label: { kind: 'column' }, unit: { kind: 'unit' } }
 const ofKey: Texts = { explanation: { kind: 'explanation', format: 'lines' } }
 const ofVideo: Texts = { title: { kind: 'video' }, transcript: { kind: 'transcript' } }
 
@@ -157,6 +166,10 @@ function inQuestion(question: Question, change: Change): Question {
     question.type === 'matrix'
       ? { rows: question.rows.map((row) => inPart(row, `${id}.rows.${row.id}.`, ofRow, change)) }
       : {}
+  const columns =
+    question.type === 'table'
+      ? { columns: question.columns.map((column) => inColumn(column, `${id}.columns.${column.id}`, change)) }
+      : {}
   const names = question.type === 'matrix' ? ofPlainOption : ofOption
   const options =
     'options' in question
@@ -171,11 +184,23 @@ function inQuestion(question: Question, change: Change): Question {
         }
       : {}
   return inPart(
-    inPart({ ...next, ...rows, ...options } as Question, `${id}.`, ofEnds, change),
+    inPart({ ...next, ...rows, ...columns, ...options } as Question, `${id}.`, ofEnds, change),
     `${id}.`,
     ofLimits,
     change,
   )
+}
+
+const inColumn = (column: TableColumn, place: string, change: Change): TableColumn => {
+  const next = inPart(column, `${place}.`, ofColumn, change)
+  return 'options' in next
+    ? {
+        ...next,
+        options: next.options.map((option) =>
+          inPart(option, `${place}.options.${option.id}.`, ofPlainOption, change),
+        ),
+      }
+    : next
 }
 
 /** What is said of the right answer. What it can be written as is not translated: there can be several in any language. */

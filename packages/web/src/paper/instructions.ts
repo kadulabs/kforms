@@ -7,6 +7,7 @@ import {
   limitsFrom,
   mostFilesOf,
   type Question,
+  wordsOf,
 } from '@kaduforms/core'
 import type { Words } from '../words/words.ts'
 import type { PaperWords } from './words/es.ts'
@@ -103,6 +104,22 @@ function ownInstructions(
       return question.options.length > 1 ? [text.order(question.options.length)] : []
     case 'file':
       return [text.attach(number, mostFilesOf(question))]
+    case 'table': {
+      const { columns, minRows = 1, maxRows } = question
+      return [
+        ...(minRows > 1
+          ? [maxRows === undefined ? text.rows.atLeast(minRows) : text.rows.between(minRows, maxRows)]
+          : maxRows === undefined
+            ? []
+            : [text.rows.atMost(maxRows)]),
+        ...columns.flatMap((column) =>
+          'options' in column
+            ? [text.rows.oneOf(column.label, wordsOf(language).or(column.options.map(({ label }) => label)))]
+            : [],
+        ),
+        ...(rowsToWrite(question) < (maxRows ?? Infinity) ? [text.rows.more] : []),
+      ]
+    }
     default:
       return []
   }
@@ -119,6 +136,14 @@ const ofAnother = (question: Question, numberOf: (id: string) => number, { anoth
     const when = (question.type === 'date' ? another.day : another.hour)(number, plus)
     return (name === 'min' ? another.since : another.until)(when)
   })
+
+/** The ones that fit in a sheet with the other questions. Who needs more goes on in another sheet. */
+const usualRows = 6
+/** How many rows of a table there are to write in. */
+export const rowsToWrite = ({
+  minRows = 1,
+  maxRows = Infinity,
+}: Extract<Question, { type: 'table' }>): number => Math.max(minRows, Math.min(maxRows, usualRows))
 
 /** What fits in a line written by hand. */
 const inALine = 70

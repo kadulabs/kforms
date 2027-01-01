@@ -692,6 +692,7 @@ export const messages = {
         file: 'No se puede: un fichero puede llevar datos personales.',
         somebody: 'No se puede: puede decir de quién es.',
         consent: 'No se publica: no dice qué piensa nadie.',
+        table: 'No se publica: cada tabla sólo es de quien la ha rellenado.',
         few: 'No se puede: tiene menos de 5 respuestas.',
       },
       say: 'Qué quieres contar',
@@ -1781,6 +1782,17 @@ export const messages = {
         blank: 'Una de sus opciones no tiene texto',
         repeated: (option: string) => `La opción «${option}» está repetida`,
       },
+      ofColumns: {
+        none: 'No tiene columnas',
+        tooMany: 'Tiene más de diez columnas, y no caben',
+        blank: 'Una de sus columnas no tiene nombre',
+        repeated: (column: string) => `La columna «${column}» está repetida`,
+        options: (column: string, isRepeated: boolean) =>
+          isRepeated
+            ? `En la columna «${column}» hay una opción repetida`
+            : `En la columna «${column}» falta escribir las opciones`,
+        limits: (column: string) => `En la columna «${column}», el mínimo va después del máximo`,
+      },
       ofRows: {
         none: 'No tiene filas',
         blank: 'Una de sus filas no tiene texto',
@@ -1803,6 +1815,7 @@ export const messages = {
       image: 'cambia su imagen',
       video: 'cambia su vídeo',
       rest: 'cambia lo que se puede responder',
+      columns: 'cambian sus columnas',
       calculation: 'cambia cómo se calcula',
       points: (points: number) => (points > 0 ? `vale ${ofPoints(points)}` : 'ya no tiene puntos'),
       key: 'cambia su respuesta correcta, o lo que se dice de ella',
@@ -2486,6 +2499,8 @@ export const messages = {
         option: 'Opción',
         detail: 'Descripción',
         row: 'Fila',
+        column: 'Columna',
+        rowName: 'Cada fila es',
         low: 'Mínimo',
         high: 'Máximo',
         unit: 'Unidad',
@@ -2493,7 +2508,7 @@ export const messages = {
         said: 'Si se elige',
         explanation: 'Explicación',
       },
-      several: { option: 'Opciones', row: 'Filas' },
+      several: { option: 'Opciones', row: 'Filas', column: 'Columnas' },
       notTranslated: 'Sin traducir',
       withFormat: 'Con formato',
       copy: 'Copiar el original',
@@ -2696,6 +2711,7 @@ export const messages = {
       question: 'Pregunta sin texto',
       option: 'Opción sin texto',
       row: 'Fila sin texto',
+      column: 'Columna sin nombre',
     },
     /** What is calculated with other answers. */
     calculation: {
@@ -3027,6 +3043,11 @@ export const messages = {
         title: 'Pregunta de escala por filas',
       },
       ranking: { name: 'Ordenar', hint: 'Una lista, por preferencia', title: 'Pregunta de ordenar' },
+      table: {
+        name: 'Tabla',
+        hint: 'Las filas que hagan falta',
+        title: 'Pregunta de tabla',
+      },
       file: { name: 'Fichero', hint: 'Un PDF, una foto…', title: 'Pregunta de fichero' },
     },
     properties: {
@@ -3368,6 +3389,32 @@ export const messages = {
           title: 'Filas',
           one: (number: number) => `Fila ${number}`,
           add: 'Añadir fila',
+        },
+        /** Of a table that somebody fills in. */
+        columns: {
+          id: 'columns',
+          title: 'Columnas',
+          one: (number: number) => `Columna ${number}`,
+          add: 'Añadir columna',
+          help: (most: number) => `Caben ${most} como máximo. En el móvil, cada fila es una ficha.`,
+        },
+        column: {
+          typeOf: (column: string) => `Qué se escribe en «${column}»`,
+          number: 'Unidad y límites',
+          date: 'Primer y último día',
+          time: 'Primera y última hora',
+          decimals: (total: number) => (total === 1 ? '1 decimal' : `${total} decimales`),
+          options: (total: number) => (total === 1 ? '1 opción' : `${total} opciones`),
+          yes: 'Sí',
+          no: 'No',
+        },
+        table: {
+          rowName: 'Cada fila es',
+          rowNameHelp: 'En singular: gasto, autor, asignatura… Sale en «Añadir gasto» y en «Gasto 1».',
+          least: 'Filas, como mínimo',
+          most: 'Como máximo',
+          rowsHelp: (most: number) =>
+            `El mínimo es para quien la empiece: si puede dejarla en blanco, no le obliga. Hasta ${most}.`,
         },
         columnsHelp: (most: number) => `Caben ${most} como máximo. Son las mismas en todas las filas.`,
         rankingHelp: 'Salen en este orden hasta que cada persona las ordena.',

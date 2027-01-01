@@ -27,6 +27,7 @@ import { Finder } from './finder.tsx'
 import { LongText, RichText } from './rich-text.tsx'
 import { VideoFigure } from './video.tsx'
 import { Ranking } from './ranking.tsx'
+import { Rows } from './rows.tsx'
 import { Terms } from './terms.tsx'
 import { asTyped, asWritten, proposedIn, toValue } from './written.ts'
 import { isClearable, isGroup, isSearched, type OptionSize, shapeOf } from './width.ts'
@@ -165,6 +166,10 @@ function AnyQuestion(props: Props) {
           <Matrix question={question} id={id} value={value} problem={problem} onChange={onChange} />
         ) : question.type === 'ranking' ? (
           <Ranking question={question} id={id} value={value} onChange={onChange} />
+        ) : question.type === 'table' ? (
+          <Rows question={question} id={id} value={value} problem={problem} onChange={onChange}>
+            {(cell) => <Field {...props} {...cell} />}
+          </Rows>
         ) : question.type === 'file' ? (
           <Files
             question={question}

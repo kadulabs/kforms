@@ -34,8 +34,11 @@ export const ids = {
   explanation: 'explanation',
   guide: 'guide',
   row: (row: string) => `edited-row-${row}`,
+  column: (column: string) => `edited-column-${column}`,
   option: (option: string) => `edited-option-${option}`,
   /** The description of an option, and what is seen in its image. */
   moreOf: (option: string) => `${option}-more`,
   imageOf: (option: string) => `${option}-alt`,
+  /** What the numbers of a column are of. */
+  unitOf: (column: string) => `${column}-unit`,
 }

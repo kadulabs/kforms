@@ -83,6 +83,7 @@ function spokenQuestion(question: Question, words: Words | undefined): string {
           ? text?.toOrder
           : text?.one
   const rows = question.type === 'matrix' ? question.rows.map(({ label }) => label) : []
+  const columns = question.type === 'table' ? question.columns.map(({ label }) => label) : []
   const scale = scaleOf(question)
   return sentences(
     question.label,
@@ -94,6 +95,7 @@ function spokenQuestion(question: Question, words: Words | undefined): string {
     // Its real limit is in the page.
     question.type === 'file' && words ? acceptedText(question, undefined, words.language) : undefined,
     ...(rows.length > 0 ? [text && `${text.rows}:`, ...rows] : []),
+    ...(columns.length > 0 ? [text && `${text.columns}:`, ...columns] : []),
     ...(options.length > 0 ? [before && `${before}:`, ...options] : []),
     isLong ? text?.inAList(question.options.length) : undefined,
     ...(scale && words ? [words.reading.spoken.levels(scale.first, scale.last), endsText(scale, words)] : []),

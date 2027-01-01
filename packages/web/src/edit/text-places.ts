@@ -15,6 +15,7 @@ const ofPart: Record<string, string> = {
   help: 'help',
   description: 'description',
   message: 'message',
+  rowName: 'row-name',
   lowLabel: 'low-label',
   highLabel: 'high-label',
   'image.alt': ids.imageText,
@@ -38,6 +39,12 @@ export function fieldOf(place: string): FieldPlace {
   const name = place.slice(part.length + 1)
   const [, said] = /^answerKey\.messages\.(.+)$/.exec(name) ?? []
   if (said) return { part, field: ids.said(said) }
+  const [, column, inColumn] = /^columns\.([^.]+)\.(.+)$/.exec(name) ?? []
+  if (column) {
+    const [, option] = /^options\.([^.]+)\./.exec(inColumn!) ?? []
+    const field = ids.column(column)
+    return { part, field: option ? ids.option(option) : inColumn === 'unit' ? ids.unitOf(field) : field }
+  }
   const [, list, item, what] = /^(options|rows)\.([^.]+)\.(.+)$/.exec(name) ?? []
   if (!item) return { part, field: ofPart[name] ?? name }
   if (list === 'rows') return { part, field: ids.row(item) }

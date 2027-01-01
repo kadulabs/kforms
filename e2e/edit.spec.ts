@@ -67,6 +67,7 @@ test.describe('in a computer', () => {
       rating: 'Valoración',
       nps: 'Recomendación',
       matrix: 'Escala por filas',
+      table: 'Tabla',
       file: 'Fichero',
       consent: 'Aceptar un texto',
       ranking: 'Ordenar',

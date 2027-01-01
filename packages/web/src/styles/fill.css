@@ -572,6 +572,11 @@
   }
 }
 
+/* A table takes all the width, under its question. */
+.answer--whole {
+  display: block;
+}
+
 /* The rows of a scale, each one with its option. */
 .answer__rows > div + div {
   margin-block-start: 0.375rem;

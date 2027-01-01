@@ -5,12 +5,14 @@ import {
   covers,
   focuses,
   type Form,
+  columnTypeNames,
   questionTypes,
   readForm,
   reviewForm,
   themes,
 } from '../src/index.ts'
 import { FormLook } from '../src/look.ts'
+import { columnSchemas } from '../src/questions/table.ts'
 
 const page = readFileSync(new URL('../../../docs/development/form-format.md', import.meta.url), 'utf8')
 
@@ -69,6 +71,23 @@ const page1 = (question: string) => ({
   id: 'lab',
   title: '',
   blocks: [{ id: 'basics', questions: [JSON.parse(question)] }],
+})
+
+test('the documentation has all that a column of a table can have', () => {
+  const [, part = ''] = /\n## Las tablas\n(.+?)\n## /s.exec(page) ?? []
+  for (const type of columnTypeNames) {
+    const row = part.split('\n').find((line) => line.startsWith(`| \`${type}\` |`))
+    const written = [...(row?.split('|')[2] ?? '').matchAll(/`(\w+)`/g)].map(([, property]) => property)
+    const own = Object.keys(columnSchemas[type].properties).filter(
+      (name) => !['required', 'type'].includes(name),
+    )
+    expect(own, type).toEqual(expect.arrayContaining(written))
+    expect(['id', 'label', ...written], type).toEqual(expect.arrayContaining(own))
+  }
+  const [, example = ''] = /```json\n(.+?)\n```/s.exec(part) ?? []
+  const form = { schemaVersion: 1, language: 'es', title: 'Viaje', pages: [page1(example)] }
+  expect(readForm(form)).toEqual({ form })
+  expect(reviewForm(form as unknown as Form)).toEqual([])
 })
 
 test('the documentation has all that can be chosen of the look', () => {

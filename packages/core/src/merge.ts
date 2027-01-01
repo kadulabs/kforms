@@ -119,7 +119,7 @@ export function merge(base: Form, mine: Form, theirs: Form, winner: Side = 'mine
       ),
     )
 
-  /** The options and the rows of a question. */
+  /** The options, the rows and the columns of a question. */
   const inList = (place: string, b: Item[], m: Item[], t: Item[]): Item[] => {
     const [inBase, inMine, inTheirs] = [b, m, t].map((list) => new Map(list.map((each) => [each.id, each])))
     const next = new Map<string, Item>()
@@ -252,12 +252,13 @@ const textNames = new Set([
   'lowLabel',
   'highLabel',
   'unit',
+  'rowName',
   'alt',
   'transcript',
   'explanation',
   'guide',
 ])
-const lists = new Set(['options', 'rows'])
+const lists = new Set(['options', 'rows', 'columns'])
 /** What there is for each answer of a question, or for each one of its rows. */
 const byAnswer = new Set(['goTo', 'right'])
 const objects = new Set(['look', 'banner', 'logo', 'image', 'video'])

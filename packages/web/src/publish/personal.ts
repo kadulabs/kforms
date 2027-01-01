@@ -15,7 +15,12 @@ const isPersonal = (label: string) => personal.some((words) => words.test(simpli
 /** The questions that ask for something of who answers: for what they are, or for what their words say. */
 export const personalIn = ({ pages }: Pick<Form, 'pages'>): string[] =>
   questionsOf(pages)
-    .filter((question) => isOfSomebody(question) || isPersonal(question.label))
+    .filter(
+      (question) =>
+        isOfSomebody(question) ||
+        isPersonal(question.label) ||
+        (question.type === 'table' && question.columns.some(({ label }) => isPersonal(label))),
+    )
     .map(({ label }) => label)
 
 const isSaid = (text: string | undefined) => Boolean(text?.trim())

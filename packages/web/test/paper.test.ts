@@ -81,6 +81,17 @@ describe('what a screen would not let anybody do', () => {
     )
   })
 
+  test('how many rows, and what is written in the ones of a table', () => {
+    const kind = { id: 'kind', type: 'choice', label: 'Tipo', ...options('Tren', 'Hotel') }
+    const name = { id: 'name', type: 'text', label: 'Nombre' }
+    const another = 'Si te faltan filas, sigue en otra hoja.'
+    expect(said('table', { columns: [name] })).toBe(another)
+    expect(said('table', { columns: [name], maxRows: 4 })).toBe('Rellena 4 filas como mucho.')
+    expect(said('table', { columns: [name, kind], minRows: 2, maxRows: 30 })).toBe(
+      `Rellena entre 2 y 30 filas. En «Tipo», escribe Tren u Hotel. ${another}`,
+    )
+  })
+
   test('what is put in order, and what is attached', () => {
     expect(said('ranking', options('A'))).toBe('')
     expect(said('ranking', options('A', 'B'))).toBe('Escribe un 1 en la primera y un 2 en la segunda.')

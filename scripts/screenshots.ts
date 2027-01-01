@@ -262,6 +262,7 @@ async function ofWhoManages(page: Page) {
   await ofLimits(page)
   await ofOffered(page)
   await ofLongList(page)
+  await ofTable(page)
   await ofCalculation(page)
   await ofNotices(page)
   await ofVideos(page)
@@ -453,6 +454,58 @@ async function ofOffered(page: Page) {
     .getByText('No siempre las mismas')
     .evaluate((label) => label.closest('label')!.scrollIntoView({ block: 'start' }))
   await take(page, 'offered', 672)
+}
+
+/** The expenses of a trip, with one in each row. */
+async function ofTable(page: Page) {
+  const form = newForm('Gastos de un viaje')
+  const [first] = form.pages
+  first!.title = 'Los gastos'
+  first!.blocks[0]!.questions = [
+    {
+      id: 'costs',
+      type: 'table',
+      label: '¿En qué se ha gastado?',
+      help: 'Una fila por factura.',
+      required: true,
+      rowName: 'gasto',
+      maxRows: 20,
+      columns: [
+        { id: 'what', type: 'text', label: 'Concepto', required: true },
+        { id: 'day', type: 'date', label: 'Fecha', required: true },
+        { id: 'amount', type: 'number', label: 'Importe', decimals: 2, unit: '€', required: true },
+        {
+          id: 'kind',
+          type: 'choice',
+          label: 'Tipo',
+          options: [
+            { id: 'travel', label: 'Transporte' },
+            { id: 'hotel', label: 'Alojamiento' },
+            { id: 'food', label: 'Comidas' },
+          ],
+        },
+      ],
+    },
+  ]
+  await page.goto('/manage')
+  await page.goto(`/manage/${await createForm(page, form)}/preview/form`)
+  const costs = [
+    ['Tren de ida y vuelta', '2027-03-09', '91,40', 'travel'],
+    ['Dos noches de hotel', '2027-03-11', '168', 'hotel'],
+    ['Taxi a la estación', '2027-03-11', '14,25', 'travel'],
+  ] as const
+  for (const [index, [what, day, amount, kind]] of costs.entries()) {
+    if (index > 0) await page.getByRole('button', { name: 'Añadir gasto' }).click()
+    const row = page.getByRole('group', { name: `Gasto ${index + 1}` })
+    await row.getByLabel('Concepto').fill(what)
+    await row.getByLabel('Fecha').fill(day)
+    await row.getByLabel('Importe').fill(amount)
+    await row.getByLabel('Tipo').selectOption(kind)
+  }
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('.block').screenshot({ path: `${directory}/table.png` })
 }
 
 /** Several of a long list, while somebody looks for another one. */

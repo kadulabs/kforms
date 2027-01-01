@@ -24,6 +24,9 @@ export const eu: Words = {
     'too-few': (limit) => `Aukeratu gutxienez ${limit}.`,
     'too-many': (limit) => `Aukeratu gehienez ${limit}.`,
     'too-many-files': (limit) => `Erantsi gehienez ${limit} fitxategi.`,
+    'too-few-rows': (limit, isOne) =>
+      isOne ? 'Bete gutxienez errenkada bat.' : `Bete gutxienez ${limit} errenkada.`,
+    'too-many-rows': (limit, isOne) => (isOne ? 'Gehienez errenkada bat.' : `Gehienez ${limit} errenkada.`),
     'too-heavy': (limit) => `Gehienekoa ${limit} MB da.`,
   },
   noDecimals: 'Idatzi hamartarrik gabeko zenbaki bat.',
@@ -50,6 +53,10 @@ export const eu: Words = {
     'empty-file': 'Hutsik dago.',
   },
   problem: 'Erantzun honek ez du balio galdera honetarako.',
+  wrongCells: (count) =>
+    count === 1 ? 'Gelaxka bat dago zuzentzeko.' : `${count} gelaxka daude zuzentzeko.`,
+  blankCell: 'Bete gabe dago.',
+  row: 'errenkada',
   unsorted: 'Ordenatu zerrenda, edo esan dagoen bezala balio dizula.',
   noFile: 'Erantsi fitxategi bat.',
   notAccepted: 'Formularioa bidaltzeko, markatu lauki hau.',

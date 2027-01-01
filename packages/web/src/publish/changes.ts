@@ -63,6 +63,7 @@ function detailsOf({ before, after, addedOptions, removedOptions, different }: Q
     ...options.flatMap(({ list, say }) => (list.length > 0 ? [say(list.length, list[0]!.label)] : [])),
     ...(different.includes('options') ? [text.options.other] : []),
     ...(different.includes('offered') ? [text.options.offered] : []),
+    ...(different.includes('columns') ? [text.columns] : []),
     ...(different.includes('required')
       ? [requiredIfOf(after) ? text.requiredIf : after.required ? text.required : text.notRequired]
       : []),

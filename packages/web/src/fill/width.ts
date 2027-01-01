@@ -74,6 +74,7 @@ function widthOf(question: Question, size: OptionSize | undefined): Width {
       return total <= 6 ? 'wide' : 'full'
     }
     case 'matrix':
+    case 'table':
     case 'consent':
       return 'full'
   }

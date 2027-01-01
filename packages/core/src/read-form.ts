@@ -5,6 +5,7 @@ import { type ImageContents, imagesOf, isImageData } from './images.ts'
 import { conditionNames, type ConditionName, schemaOfCheck, schemaOfCondition } from './questions/branches.ts'
 import { questionTypes } from './questions/index.ts'
 import { limitsFrom, schemaOfLimit, withLimits } from './questions/limits.ts'
+import { columnSchemas, columnTypeNames, isColumnType } from './questions/table.ts'
 import type { Mistake } from './questions/type.ts'
 
 /** Turn into a form what comes from a file, or say everything that is wrong. A draft that is half done is a form. */
@@ -57,6 +58,17 @@ function mistakesInQuestions(value: unknown): Mistake[] {
         if (typeof type !== 'string' || !Object.hasOwn(questionTypes, type))
           return [{ path: `${path}.type`, code: 'unknown-type' } as const]
         const { schema } = questionTypes[type as keyof typeof questionTypes]
+        if (type === 'table') {
+          const columns = list(question, 'columns')
+          return [
+            ...mistakesIn(
+              schema,
+              columns.length > 0 ? { ...(question as object), columns: [] } : question,
+              path,
+            ),
+            ...columns.flatMap((column, c) => mistakesInColumn(column, `${path}.columns[${c}]`)),
+          ]
+        }
         const fixed = 'min' in schema.properties ? withLimits(question as object, () => undefined) : question
         const found = [
           ...mistakesIn(schema, fixed, path),
@@ -64,15 +76,23 @@ function mistakesInQuestions(value: unknown): Mistake[] {
             mistakesIn(schemaOfLimit(type, from), from, `${path}.${name}`),
           ),
         ]
-        // The limits of a date have the same names.
-        return type === 'time'
-          ? found.map((each) =>
-              ['min', 'max'].includes(each.detail ?? '') ? { ...each, detail: 'time' } : each,
-            )
-          : found
+        return type === 'time' ? found.map(inHours) : found
       }),
     ),
   )
+}
+
+/** The limits of a date have the same names. */
+const inHours = (mistake: Mistake): Mistake =>
+  ['min', 'max'].includes(mistake.detail ?? '') ? { ...mistake, detail: 'time' } : mistake
+
+function mistakesInColumn(column: unknown, path: string): Mistake[] {
+  const { type } = Object(column) as { type?: unknown }
+  if (type === undefined) return [{ path: `${path}.type`, code: 'missing-property' }]
+  if (!isColumnType(type))
+    return [{ path: `${path}.type`, code: 'unknown-column', detail: columnTypeNames.join(', ') }]
+  const found = mistakesIn(columnSchemas[type], column, path)
+  return type === 'time' ? found.map(inHours) : found
 }
 
 /** Each condition, and each one of its checks, with what it seems to be. */
@@ -170,6 +190,14 @@ function repeatedIds({ pages }: Form): Mistake[] {
         const lists = {
           options: 'options' in question ? question.options : [],
           rows: 'rows' in question ? question.rows : [],
+          columns: question.type === 'table' ? question.columns : [],
+          ...(question.type === 'table' &&
+            Object.fromEntries(
+              question.columns.map((column, c) => [
+                `columns[${c}].options`,
+                'options' in column ? column.options : [],
+              ]),
+            )),
         }
         for (const [name, items] of Object.entries(lists)) {
           const ids = new Map<string, string>()

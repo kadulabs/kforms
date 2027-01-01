@@ -149,7 +149,7 @@ const isHeading = ({ kind }: FormText) => ['title', 'page', 'block', 'question']
 function kindIn(texts: FormText[], index: number): RowKind {
   const { kind } = texts[index]!
   const name = text.kinds[kind]
-  if (kind !== 'option' && kind !== 'row') return { name, seen: name }
+  if (kind !== 'option' && kind !== 'row' && kind !== 'column') return { name, seen: name }
   if (texts[index - 1]?.kind === kind) return { name, seen: '' }
   const heading = texts.slice(0, index).findLastIndex(isHeading)
   const isFirst = !texts.slice(heading + 1, index).some((each) => each.kind === kind)

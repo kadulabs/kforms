@@ -5,8 +5,8 @@ import { Icon } from '../pages/parts.tsx'
 
 const text = messages.edit
 /**
- * In the order in which they are offered: what is written, chosen and rated, what says who somebody is, and what is attached,
- * accepted or calculated.
+ * In the order in which they are offered: what is written, chosen and rated, what says who somebody is, and what is listed in a
+ * table, attached, accepted or calculated.
  */
 export type NewQuestion = QuestionTypeName | 'calculation'
 const groups: NewQuestion[][] = [
@@ -14,7 +14,7 @@ const groups: NewQuestion[][] = [
   ['choice', 'choices', 'yes-no'],
   ['rating', 'nps', 'matrix', 'ranking'],
   ['email', 'phone', 'web', 'identity', 'postcode', 'iban'],
-  ['file', 'consent', 'calculation'],
+  ['table', 'file', 'consent', 'calculation'],
 ]
 
 interface TypesProps {

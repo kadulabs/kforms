@@ -22,14 +22,16 @@ function said(value: unknown, place = ''): [string, string][] {
         ]
       : place.includes('arrivals.questions')
         ? [[['A']], [['A', 'B', 'C']]]
-        : place.startsWith('.when.')
-          ? []
-          : place === '.month'
-            ? [[new Date('2027-01-30')]]
-            : [
-                [1, 1],
-                [2, 3],
-              ]
+        : place.endsWith('rows.name')
+          ? [['gasto', 1]]
+          : place.startsWith('.when.')
+            ? []
+            : place === '.month'
+              ? [[new Date('2027-01-30')]]
+              : [
+                  [1, 1],
+                  [2, 3],
+                ]
     return examples.map((each, index) => [`${place}(${index})`, `${value(...each)}`])
   }
   return Object.entries(value as object).flatMap(([name, inside]) => said(inside, `${place}.${name}`))

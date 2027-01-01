@@ -40,7 +40,7 @@ export {
   type Theme,
   themes,
 } from './look.ts'
-export { acceptedText, mistakeText, problemText } from './messages.ts'
+export { acceptedText, cellProblemText, mistakeText, problemText } from './messages.ts'
 export {
   type Clash,
   merge,
@@ -126,6 +126,21 @@ export {
 export type { Image, OptionImage } from './questions/image.ts'
 export { type Video, type VideoSource, videoSites, videoSourceOf } from './questions/video.ts'
 export { mostColumns, newRow } from './questions/matrix.ts'
+export {
+  type Cell,
+  type CellProblem,
+  cellText,
+  type ColumnType,
+  columnTypeNames,
+  longestCell,
+  longestRowName,
+  mostRows,
+  mostTableColumns,
+  newColumn,
+  type Row,
+  rowNameOf,
+  type TableColumn,
+} from './questions/table.ts'
 export { type Scale, scaleOf } from './questions/rating.ts'
 export { lengthOf, longestText } from './questions/text.ts'
 export type { Mistake, MistakeCode, Outcome, Problem, ProblemCode } from './questions/type.ts'

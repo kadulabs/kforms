@@ -217,6 +217,7 @@ describe('what is refused', () => {
       nps,
       matrix,
       ranking,
+      { ...base, type: 'table', columns: [{ id: 'what', type: 'text', label: 'Qué' }] } as const,
       file,
     ]
     expect(new Set(questions.map(({ type }) => type))).toEqual(new Set(Object.keys(questionTypes)))
