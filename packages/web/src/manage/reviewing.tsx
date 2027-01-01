@@ -13,6 +13,7 @@ import { flushSync } from 'react-dom'
 import { Link, useRevalidator } from 'react-router'
 import { filesReceived, moveSubmission } from '../api.ts'
 import { CheckProperty, TextProperty } from '../edit/fields.tsx'
+import { inboxAddress } from '../inbox/inbox-page.tsx'
 import { messages } from '../messages.ts'
 import { AnswerPages } from '../pages/answer-list.tsx'
 import { AskedList } from '../pages/asked-list.tsx'
@@ -22,6 +23,7 @@ import { isPast, shortDeadline } from '../when.ts'
 import { AskBar, AskDialog, AskFor, type Asking, Before, WhatHasChanged } from './asking.tsx'
 import { Confirm } from './confirm.tsx'
 import { useManagedForm } from './form-layout.tsx'
+import { useRequests } from './layout.tsx'
 import { longest } from './giving.tsx'
 
 const text = messages.reviewing
@@ -40,6 +42,7 @@ export function Reviewing({ submission, request, addressOf }: Props) {
   const { number, submittedAt, changedAt, form, answers, nextPending } = submission
   const { state, phase, next, changes, reader, email } = request
   const { revalidate } = useRevalidator()
+  const requests = useRequests()
   const isToDo = phase === 'open'
   const [moving, setMoving] = useState<UsualState>()
   const [notice, setNotice] = useState<string>()
@@ -54,6 +57,8 @@ export function Reviewing({ submission, request, addressOf }: Props) {
   const last = changes.at(-1)
   const until = state === 'correcting' ? last?.until : undefined
   const isLate = until !== undefined && isPast(until)
+  /** Without this one, that is also in them while somebody has to review it. */
+  const inOtherForms = requests - (isToDo || isLate ? 1 : 0)
   /** What there was before it was corrected the last time. */
   const corrected = changes.findLast((change) => change.corrected)?.corrected
 
@@ -177,7 +182,18 @@ export function Reviewing({ submission, request, addressOf }: Props) {
                 <Icon name="right" />
               </Link>
             ) : (
-              <p className="picked__hint">{isToDo ? text.isLast : text.noneLeft}</p>
+              <>
+                <p className="picked__hint">{isToDo ? text.isLast : text.noneLeft}</p>
+                {inOtherForms > 0 && (
+                  <Link
+                    className={isToDo ? 'button picked__next' : 'button button--primary picked__next'}
+                    to={inboxAddress()}
+                  >
+                    {messages.inbox.others}
+                    <Icon name="right" />
+                  </Link>
+                )}
+              </>
             )}
           </div>
         </div>

@@ -583,6 +583,7 @@ export const eu: Words = {
     },
     navigation: 'Nagusia',
     myForms: 'Nire formularioak',
+    toReview: 'Berrikusteko',
     reports: 'Salaketak',
     waiting: 'berrikusteko',
     signOut: 'Irten',

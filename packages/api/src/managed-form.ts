@@ -78,6 +78,12 @@ export const ManagedForm = Type.Object({
   allowed: Type.Integer({ description: 'How many people and groups are in its list' }),
   submissions: Type.Integer({ description: 'How many it has received' }),
   lastSubmissionAt: Type.Optional(Type.String({ format: 'date-time' })),
+  toReview: Type.Optional(
+    Type.Integer({
+      description:
+        'Of a request, how many of them wait for somebody to review them. Only if they can be seen',
+    }),
+  ),
   role: Role,
   languages: Type.Optional(
     Type.Array(Type.String(), {

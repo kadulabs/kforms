@@ -3,6 +3,7 @@ import {
   afterWorkingDays,
   atTime,
   dayAndTime,
+  daysSince,
   daysUntil,
   deadline,
   duration,
@@ -89,6 +90,11 @@ test('the days that are left are the ones of the calendar, and not the ones that
   expect(daysUntil(until, new Date(2027, 1, 2))).toBe(0)
   // One of them has 23 hours.
   expect(daysUntil(new Date(2027, 3, 1), new Date(2027, 2, 27))).toBe(5)
+})
+
+test('the days that something has waited are also the ones of the calendar', () => {
+  expect(daysSince(new Date(2026, 11, 30, 23, 50), now)).toBe(2)
+  expect(daysSince(new Date(2027, 0, 1, 0, 5), now)).toBe(0)
 })
 
 test.each([

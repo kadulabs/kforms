@@ -1,4 +1,5 @@
 import type {
+  Inbox,
   AcceptedAnswer,
   AcceptedIn,
   AnswerToCheck,
@@ -333,6 +334,9 @@ export const optOut = (code: string, isOut: boolean) =>
 export const reportForm = (slug: string, report: NewReport) =>
   tell('POST', `/api/forms/${encodeURIComponent(slug)}/reports`, report)
 export const getReportedForms = (request: Request) => getSignedIn<ReportedFormList>('/api/reports', request)
+/** The requests that wait for this person, or only the ones of a form, as the address says. */
+export const getInbox = (request: Request) =>
+  getSignedIn<Inbox>(`/api/manage/requests${new URL(request.url).search}`, request)
 const reportedAt = (slug: string) => `/api/reports/${encodeURIComponent(slug)}`
 export const getFormToReview = (slug: string, request: Request) =>
   getSignedIn<FormToReview>(reportedAt(slug), request)

@@ -22,6 +22,8 @@ hace menos van primero. En los de otra persona pone de quién es cada uno, y si 
 Si hay de varias clases, a la izquierda eliges si ver sólo los tuyos, los que puedes editar o los que sólo puedes ver. Cuando son más de siete sale un buscador, que encuentra un formulario por su
 título, por su dirección o por el nombre de la persona de la que es. Busca siempre en todos. También puedes [juntarlos en colecciones](collections.md), que sólo ves tú.
 
+Si alguno es una [solicitud](requests.md), debajo de sus respuestas pone cuántas faltan por revisar, y arriba sale **Por revisar**, con las de todos.
+
 Si otra persona te quiere [pasar un formulario](people.md#si-te-quieren-pasar-un-formulario), sale un aviso encima de la lista.
 
 ![La página Mis formularios: una tabla con el título, el estado, cuántas respuestas tiene cada uno y de quién es, a la izquierda cuáles ver y arriba un buscador](../images/my-forms.png)
@@ -84,6 +86,7 @@ Si falta uno que esperabas, pídele a quien lo creó que te [añada](people.md#a
 | El formulario | [Crearlo y editarlo](editor.md), [hacerlo con un documento](from-document.md), [que aparezca sólo lo que toca](branching.md) a cada persona o [que se calcule solo](calculations.md) un importe |
 | Quién responde | [Probarlo y publicarlo](publishing.md), [compartirlo](sharing.md), [invitar por correo](inviting.md), [presentarlo en una clase](presenting.md), [imprimirlo en blanco](printing.md) y [sus ajustes](settings.md) |
 | Lo que llega | [Las respuestas](submissions.md), [su resumen](summary.md) y [publicar los resultados](publishing-results.md) |
+| Una solicitud | [Revisarla](requests.md), pedir que la corrijan y ver [las que faltan](requests.md#en-todos-tus-formularios) en todos tus formularios |
 | Un cuestionario | [Hacerlo](quizzes.md) y [corregirlo](correcting.md) |
 | Otras personas | [Trabajar con ellas](people.md) en el mismo formulario |
 | Muchos formularios | [Juntarlos en colecciones](collections.md) |

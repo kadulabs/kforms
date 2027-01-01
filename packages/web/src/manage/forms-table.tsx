@@ -3,6 +3,7 @@
 import type { ManagedForm } from '@kaduforms/api'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { inboxAddress } from '../inbox/inbox-page.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { shortDate } from '../when.ts'
@@ -88,7 +89,7 @@ interface RowProps {
 }
 
 function Row({ form, before, after }: RowProps) {
-  const { slug, state, submissions, lastSubmissionAt, role, owner } = form
+  const { slug, state, submissions, lastSubmissionAt, toReview = 0, role, owner } = form
   return (
     <tr role="row">
       {before}
@@ -106,6 +107,12 @@ function Row({ form, before, after }: RowProps) {
           <>
             {submissions.toLocaleString('es-ES')}
             <span className="forms__unit">{text.submissions(submissions)}</span>
+            {toReview > 0 && !before && (
+              <Link className="forms__waiting" to={inboxAddress(slug)}>
+                {messages.inbox.toReview(toReview)}
+                <span className="visually-hidden">{text.submissionsIn(titleOf(form))}</span>
+              </Link>
+            )}
           </>
         )}
       </td>

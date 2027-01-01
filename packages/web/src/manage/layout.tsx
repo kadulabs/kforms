@@ -19,6 +19,8 @@ import { useWords } from '../words/reading-in.tsx'
 /** Who has signed in. */
 const useSession = () => useRouteLoaderData('session') as Session
 export const usePerson = () => useSession().person
+/** How many requests wait for it, in all its forms. */
+export const useRequests = () => useSession().requests ?? 0
 
 /** What is around the pages of who has signed in. What is to manage is in Spanish, and what is for everybody, in its language. */
 export const SignedInLayout = () => (
@@ -29,7 +31,7 @@ export const SignedInLayout = () => (
 
 function Layout() {
   const { app: text, own } = useWords()
-  const { person, managesForms, toReview } = useSession()
+  const { person, managesForms, requests, toReview } = useSession()
   const [isLeaving, setIsLeaving] = useState(false)
   const leave = async () => {
     setIsLeaving(true)
@@ -41,10 +43,19 @@ function Layout() {
         <Link className="identity identity--small" to="/">
           <Identity />
         </Link>
-        <nav className={`tabs${toReview === undefined ? '' : ' tabs--many'}`} aria-label={text.navigation}>
+        <nav
+          className={`tabs${requests === undefined && toReview === undefined ? '' : ' tabs--many'}`}
+          aria-label={text.navigation}
+        >
           {managesForms && (
             <NavLink to="/manage" end>
               {text.myForms}
+            </NavLink>
+          )}
+          {requests !== undefined && (
+            <NavLink to="/to-review">
+              {text.toReview}
+              {requests > 0 && <span className="toolbar__count"> {requests.toLocaleString('es-ES')}</span>}
             </NavLink>
           )}
           <NavLink to="/sent" end>

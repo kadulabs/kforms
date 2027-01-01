@@ -42,12 +42,25 @@ En **Respuestas**, la columna **Estado** dice en qué está cada una.
 - **Arriba** está cuántas hay en cada estado. Pulsa uno para ver sólo ésas.
 - **Pulsa «Estado»** para ordenarlas: primero las que faltan por revisar.
 
+### En todos tus formularios
+
+Si te ocupas de varias solicitudes, pulsa **Por revisar**, arriba. Ahí está junto lo que falta en todas, y primero lo que lleva más tiempo esperando. El número que hay al lado es cuántas son.
+
+![La página Por revisar: a la izquierda, cuántas faltan en cada formulario; en la tabla, el número de cada una, de qué formulario es, quién la envió, cuándo llegó y en qué está](../images/to-review.png)
+
+- **Pulsa una** para abrirla y resolverla.
+- **A la izquierda** eliges si ver las de un solo formulario. En un móvil se elige encima de la lista.
+- **Al lado de «En revisión»** pone quién se está ocupando. Si pone «ya corregida», quien la envió ha corregido lo que le pedisteis.
+- **Las que esperan a que alguien las corrija** no salen hasta que lo hace o se le acaba el plazo. Debajo de la tabla pone cuántas hay.
+
+Salen las de los formularios que están en **Mis formularios**, también los que otra persona ha compartido contigo. En esa lista, debajo de cuántas respuestas tiene cada uno, pone cuántas faltan por revisar.
+
 ## Resolver una
 
 1. Ábrela y lee lo que pide.
 2. Si vas a tardar, pulsa **Poner en revisión**. Se hace al momento.
 3. Pulsa **Aceptar** o **Denegar**, y confírmalo.
-4. Pulsa **Siguiente por revisar** para pasar a otra sin volver a la tabla.
+4. Pulsa **Siguiente por revisar** para pasar a otra sin volver a la tabla. Cuando no queda ninguna de ese formulario, el botón te lleva a las de los demás.
 
 ![Una solicitud en revisión: arriba, lo que se ha hecho con ella; debajo, lo que pide; al pie, los botones Pedir que la corrija, Denegar y Aceptar](../images/review-request.png)
 

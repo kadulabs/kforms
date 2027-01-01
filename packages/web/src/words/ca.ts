@@ -551,6 +551,7 @@ export const ca: Words = {
     },
     navigation: 'Principal',
     myForms: 'Els meus formularis',
+    toReview: 'Per revisar',
     reports: 'Denúncies',
     waiting: 'per revisar',
     signOut: 'Surt',

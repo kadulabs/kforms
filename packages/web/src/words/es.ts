@@ -610,6 +610,8 @@ export const es = {
     },
     navigation: 'Principal',
     myForms: 'Mis formularios',
+    /** The requests that wait for who reads it. */
+    toReview: 'Por revisar',
     /** Only for who reviews the ones that look like a trick. */
     reports: 'Denuncias',
     waiting: 'por revisar',

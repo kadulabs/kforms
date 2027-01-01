@@ -170,7 +170,8 @@ test('to stop receiving submissions, also from who is answering, and to receive 
   await expect(other.getByLabel('Aula')).toHaveCount(0)
   await expectAccessible(other)
 
-  await page.goto('/manage')
+  // Not with the forms of all the other tests, that take long to be checked.
+  await page.goto(`/manage?search=${encodeURIComponent(form.title)}`)
   const row = page.getByRole('row').filter({ hasText: form.title })
   await expect(row).toContainText('Cerrado')
   await expect(row.getByRole('link', { name: `Abrir ${form.title}` })).toHaveCount(0)
