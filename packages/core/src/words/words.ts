@@ -1,5 +1,6 @@
 import type { ProblemCode } from '../questions/type.ts'
 import type { FileKind } from '../questions/file.ts'
+import type { PatternRule } from '../questions/pattern.ts'
 
 /** What each limit is for is said with it. `limit` is how it is written: a number, a day or a time. */
 type LimitCode =
@@ -37,6 +38,9 @@ export interface Words {
   levelOf: (level: string, last: string) => string
   limits: Record<LimitCode, (limit: string, isOne: boolean) => string>
   noDecimals: string
+  /** What a text has to be like. `texts` are already quoted: «A», «B» or «C». */
+  patterns: Record<PatternRule, (texts: string) => string>
+  quoted: (text: string) => string
   problems: Partial<Record<ProblemCode, string>>
   /** Of any other thing. The browser never sends it: it is another program. */
   problem: string

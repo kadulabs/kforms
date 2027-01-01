@@ -30,6 +30,14 @@ export const eu: Words = {
     'too-heavy': (limit) => `Gehienekoa ${limit} MB da.`,
   },
   noDecimals: 'Idatzi hamartarrik gabeko zenbaki bat.',
+  patterns: {
+    digits: () => 'Idatzi zifrak bakarrik.',
+    starts: (texts) => `Honela hasi behar du: ${texts}.`,
+    ends: (texts) => `Honela amaitu behar du: ${texts}.`,
+    has: (texts) => `Hau eduki behar du: ${texts}.`,
+    lacks: (texts) => `Ezin du hau eduki: ${texts}.`,
+  },
+  quoted: (text) => `«${text}»`,
   problems: {
     missing: 'Galdera hau erantzuteke dago.',
     'not-a-number': 'Idatzi zenbaki bat.',

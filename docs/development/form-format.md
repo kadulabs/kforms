@@ -112,11 +112,11 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options`, `rows` y `c
 
 | `type` | Qué se responde | Propiedades | La respuesta que se guarda |
 |---|---|---|---|
-| `text` | Un texto. Con `multiline`, de varias líneas | `multiline`, `minLength`, `maxLength`, `calculation` | `"Muestra de cortos"` |
+| `text` | Un texto. Con `multiline`, de varias líneas | `multiline`, `minLength`, `maxLength`, `pattern`, `calculation` | `"Muestra de cortos"` |
 | `number` | Un número, sin decimales si no se dice cuántos | `min`, `max`, `decimals`, `unit`, `calculation` | `25` |
 | `date` | Un día | `min`, `max`, `calculation` | `"2027-03-15"` |
 | `time` | Una hora del día, de `00:00` a `23:59` | `min`, `max`, `calculation` | `"09:30"` |
-| `email` | Una dirección de correo | | `"ines@example.org"` |
+| `email` | Una dirección de correo | `pattern` | `"ines@example.org"` |
 | `phone` | Un teléfono: de España, o de otro país con su prefijo | | `"600123456"`, `"+351912345678"` |
 | `web` | La dirección de una página | | `"https://www.example.org"` |
 | `identity` | Un documento de identidad de España: DNI o NIE | `passport` | `"12345678Z"` |
@@ -134,6 +134,18 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options`, `rows` y `c
 | `file` | Uno o varios ficheros | `kinds`, `maxFiles`, `maxSize` | `[{ "id": "0b9c…", "name": "carta.pdf", "size": 318000 }]` |
 
 Un texto sin `maxLength` admite 10 000 caracteres.
+
+**`pattern`** dice cómo tiene que ser lo que se escribe: `{ "rule": "starts", "texts": ["TFG-", "TFM-"] }`. Da igual en mayúsculas o en minúsculas.
+
+| `rule` | Qué se admite |
+|---|---|
+| `digits` | Sólo cifras. Se guardan sin los espacios, los puntos ni los guiones que se escriban entre ellas. No lleva `texts` |
+| `starts` | Lo que empieza por alguno de `texts` |
+| `ends` | Lo que acaba en alguno de ellos. Es la única que puede tener `email` |
+| `has` | Lo que lleva alguno de ellos |
+| `lacks` | Lo que no lleva ninguno |
+
+`texts` tiene 20 como máximo, de 100 caracteres cada uno. En `email`, `@example.org` es sólo ese dominio, y `example.org`, también los que están dentro de él, como `alumnos.example.org`.
 
 En `number`, `unit` es lo que se lee detrás del número, como `€`, `%` u `horas`, con 20 caracteres como máximo. No forma parte de la respuesta, que sigue siendo un número.
 

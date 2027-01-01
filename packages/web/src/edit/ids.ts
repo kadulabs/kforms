@@ -31,6 +31,8 @@ export const ids = {
   /** What says which answer is the right one, and what is said to who chooses it. */
   right: 'right',
   way: (index: number) => (index === 0 ? 'right' : `right-${index}`),
+  /** One of the texts that the answer begins with, ends with, or has in it. */
+  patternText: (index: number) => (index === 0 ? 'pattern-text' : `pattern-text-${index}`),
   rightOption: (option: string) => `right-${option}`,
   said: (option: string) => `said-${option}`,
   explanation: 'explanation',

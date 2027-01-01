@@ -37,6 +37,14 @@ export const en: Words = {
     'too-heavy': (limit) => `The maximum is ${limit} MB.`,
   },
   noDecimals: 'Write a whole number.',
+  patterns: {
+    digits: () => 'Write only digits.',
+    starts: (texts) => `It has to start with ${texts}.`,
+    ends: (texts) => `It has to end with ${texts}.`,
+    has: (texts) => `It has to contain ${texts}.`,
+    lacks: (texts) => `It cannot contain ${texts}.`,
+  },
+  quoted: (text) => `“${text}”`,
   problems: {
     missing: 'This question still needs an answer.',
     'not-a-number': 'Write a number.',

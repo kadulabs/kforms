@@ -1,6 +1,6 @@
 import { type Form, questionsOf } from './form.ts'
 import { type Question, typeOf } from './questions/index.ts'
-import { cleanText } from './questions/text.ts'
+import { cleanText } from './questions/clean.ts'
 import { correctorOf, gistOf, withQuestions } from './quiz.ts'
 
 // An answer that nobody thought of when the question was written, and that is also right.

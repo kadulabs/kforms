@@ -29,6 +29,14 @@ export const gl: Words = {
     'too-heavy': (limit) => `O máximo son ${limit} MB.`,
   },
   noDecimals: 'Escribe un número sen decimais.',
+  patterns: {
+    digits: () => 'Escribe só cifras.',
+    starts: (texts) => `Ten que comezar por ${texts}.`,
+    ends: (texts) => `Ten que rematar en ${texts}.`,
+    has: (texts) => `Ten que levar ${texts}.`,
+    lacks: (texts) => `Non pode levar ${texts}.`,
+  },
+  quoted: (text) => `«${text}»`,
   problems: {
     missing: 'Falta responder esta pregunta.',
     'not-a-number': 'Escribe un número.',

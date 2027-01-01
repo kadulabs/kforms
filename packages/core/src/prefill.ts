@@ -37,7 +37,11 @@ export function readPrefill(form: Form, given: Given): Answers {
 
 /** Who opens it can add what is missing. */
 function atEase(question: Question): Question {
-  if (question.type === 'text') return { ...question, minLength: 0 }
+  if (question.type === 'text') {
+    const { pattern, ...others } = question
+    const isForAll = pattern?.rule === 'digits' || pattern?.rule === 'lacks'
+    return { ...others, ...(isForAll && { pattern }), minLength: 0 }
+  }
   return question.type === 'choices' ? { ...question, minChoices: 0 } : question
 }
 

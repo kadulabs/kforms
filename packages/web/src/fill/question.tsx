@@ -381,7 +381,15 @@ function Field(props: FieldProps) {
   }
   switch (question.type) {
     case 'text':
-      return question.multiline ? <textarea {...input} rows={2} /> : <input {...input} type="text" />
+      return question.multiline ? (
+        <textarea {...input} rows={2} />
+      ) : (
+        <input
+          {...input}
+          type="text"
+          {...(question.pattern?.rule === 'digits' && { inputMode: 'numeric' })}
+        />
+      )
     case 'number': {
       // Not `type="number"`: the wheel of the mouse changes it, and what it does not understand is lost.
       const amount = (

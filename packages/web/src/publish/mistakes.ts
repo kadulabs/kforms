@@ -37,6 +37,7 @@ const fields: Record<string, string> = {
   minChoices: 'min-choices',
   'answerKey.right': ids.right,
   minRows: 'min-rows',
+  'pattern.texts': ids.patternText(0),
 }
 
 /** What cannot be answered, because in this installation nothing can be attached. */
@@ -195,7 +196,9 @@ function ofQuestion(mistake: Mistake, question: Question, page: Page, rest: stri
           ? words.blank
           : code === 'repeated-label'
             ? words.repeated(item?.label.trim() ?? '')
-            : text.ofQuestion[code as keyof typeof text.ofQuestion]
+            : rest === 'pattern.texts'
+              ? text.ofQuestion.pattern
+              : text.ofQuestion[code as keyof typeof text.ofQuestion]
   return {
     what,
     where: whereInQuestion(page, question),

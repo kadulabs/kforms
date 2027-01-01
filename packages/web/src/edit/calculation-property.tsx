@@ -19,6 +19,7 @@ const ofAnswered = {
   multiline: undefined,
   minLength: undefined,
   maxLength: undefined,
+  pattern: undefined,
 }
 
 /** In the properties: whether it is calculated instead of being answered, and how. */

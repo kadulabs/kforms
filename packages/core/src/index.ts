@@ -40,7 +40,7 @@ export {
   type Theme,
   themes,
 } from './look.ts'
-export { acceptedText, cellProblemText, mistakeText, problemText } from './messages.ts'
+export { acceptedText, cellProblemText, mistakeText, patternText, problemText } from './messages.ts'
 export {
   type Clash,
   merge,
@@ -162,7 +162,15 @@ export {
   type TableColumn,
 } from './questions/table.ts'
 export { type Scale, scaleOf } from './questions/rating.ts'
-export { lengthOf, longestText } from './questions/text.ts'
+export { lengthOf } from './questions/clean.ts'
+export {
+  longestPatternText,
+  mostPatternTexts,
+  type Pattern,
+  type PatternRule,
+  patternTexts,
+} from './questions/pattern.ts'
+export { longestText } from './questions/text.ts'
 export type { Mistake, MistakeCode, Outcome, Problem, ProblemCode } from './questions/type.ts'
 export { type Blank, blanksOf } from './blanks.ts'
 export { withNumber, withNumbers } from './numbers.ts'

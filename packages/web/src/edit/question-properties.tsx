@@ -47,6 +47,7 @@ import {
 import { LimitsProperty } from './limit-properties.tsx'
 import { OfferedOptions } from './offered-options.tsx'
 import { ListProperty, OptionsProperty } from './options.tsx'
+import { PatternProperty } from './pattern-property.tsx'
 
 const text = messages.edit.properties.question
 const quiz = messages.edit.quiz
@@ -78,6 +79,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
           <KeyChanged question={question} />
         </>
       )}
+      <PatternProperty question={question} onChange={(pattern, field) => onChange({ pattern }, field)} />
       <Pair help={text.lengthHelp}>
         <NumberProperty
           id="min-length"
@@ -311,6 +313,12 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
         />
       </Pair>
     </>
+  ),
+  email: ({ question, onChange }) => (
+    <PatternProperty
+      question={question}
+      onChange={(pattern, field) => onChange({ pattern: pattern as typeof question.pattern }, field)}
+    />
   ),
   identity: ({ question, onChange }) => (
     <CheckProperty

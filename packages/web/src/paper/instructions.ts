@@ -6,6 +6,7 @@ import {
   isFromToday,
   limitsFrom,
   mostFilesOf,
+  patternText,
   type Question,
   wordsOf,
 } from '@kaduforms/core'
@@ -100,6 +101,9 @@ function ownInstructions(
         ...ofAnother(question, numberOf, text),
       ]
     }
+    case 'text':
+    case 'email':
+      return question.pattern ? [patternText(question.pattern, language)] : []
     case 'ranking':
       return question.options.length > 1 ? [text.order(question.options.length)] : []
     case 'file':

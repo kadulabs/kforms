@@ -1,0 +1,51 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`what a text has to be like > is said in ca > ca 1`] = `
+[
+  "Escriu només xifres.",
+  "Ha de començar per «ab» o «cd».",
+  "Ha d’acabar en «ab» o «cd».",
+  "Ha de contenir «ab» o «cd».",
+  "No pot contenir «ab» o «cd».",
+]
+`;
+
+exports[`what a text has to be like > is said in en > en 1`] = `
+[
+  "Write only digits.",
+  "It has to start with “ab” or “cd”.",
+  "It has to end with “ab” or “cd”.",
+  "It has to contain “ab” or “cd”.",
+  "It cannot contain “ab” or “cd”.",
+]
+`;
+
+exports[`what a text has to be like > is said in es > es 1`] = `
+[
+  "Escribe sólo cifras.",
+  "Tiene que empezar por «ab» o «cd».",
+  "Tiene que acabar en «ab» o «cd».",
+  "Tiene que llevar «ab» o «cd».",
+  "No puede llevar «ab» o «cd».",
+]
+`;
+
+exports[`what a text has to be like > is said in eu > eu 1`] = `
+[
+  "Idatzi zifrak bakarrik.",
+  "Honela hasi behar du: «ab» edo «cd».",
+  "Honela amaitu behar du: «ab» edo «cd».",
+  "Hau eduki behar du: «ab» edo «cd».",
+  "Ezin du hau eduki: «ab» edo «cd».",
+]
+`;
+
+exports[`what a text has to be like > is said in gl > gl 1`] = `
+[
+  "Escribe só cifras.",
+  "Ten que comezar por «ab» ou «cd».",
+  "Ten que rematar en «ab» ou «cd».",
+  "Ten que levar «ab» ou «cd».",
+  "Non pode levar «ab» ou «cd».",
+]
+`;

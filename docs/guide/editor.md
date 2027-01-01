@@ -54,7 +54,7 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 
 | Tipo | Para qué | Qué se puede ajustar |
 |---|---|---|
-| Texto | Un nombre, una explicación | Una línea o varias, y cuántos caracteres |
+| Texto | Un nombre, una explicación | Una línea o varias, cuántos caracteres, y [cómo tiene que ser](#cómo-tiene-que-ser-un-texto) |
 | Número | Una cantidad, un importe, un porcentaje | [Mínimo y máximo](#un-límite-que-depende-de-otra-respuesta), decimales y [de qué es](#una-cantidad-de-algo) |
 | Fecha | Un día | [Desde cuándo y hasta cuándo](#un-límite-que-depende-de-otra-respuesta) |
 | Hora | Una hora del día, de 00:00 a 23:59 | [Desde qué hora y hasta cuál](#un-límite-que-depende-de-otra-respuesta) |
@@ -66,7 +66,7 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Escala por filas | Preguntar lo mismo de varias cosas | Las filas, y hasta 7 opciones iguales para todas |
 | Tabla | [Las filas que hagan falta](#tablas), todas con los mismos datos: gastos, autores, asignaturas | Las columnas, qué se escribe en cada una, y cuántas filas caben |
 | Ordenar | Saber qué se prefiere antes y qué después | Las opciones, y si cada persona las encuentra en un orden distinto |
-| Correo | Una dirección de correo | |
+| Correo | Una dirección de correo | [De qué dominio tiene que ser](#cómo-tiene-que-ser-un-texto) |
 | Teléfono | Un número de aquí, o de otro país con su prefijo | |
 | Página web | La dirección de una página | |
 | DNI o NIE | Un documento de identidad | Si también vale un pasaporte |
@@ -79,11 +79,30 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 En todas puedes escribir una **Ayuda**, que se lee junto a la pregunta, y marcar **Obligatoria**. Si una sólo es para algunas personas, haz que [aparezca según lo que han
 respondido antes](branching.md), o que [sólo sea obligatoria para ellas](branching.md#que-sólo-sea-obligatoria-a-veces).
 
-Al responder, si alguien se pasa de un límite, se le explica cuál es. Si prefieres decirlo con tus palabras, escríbelo en **Mensaje propio**.
+Si una respuesta no se admite, porque se pasa de un límite o no es [como tiene que ser](#cómo-tiene-que-ser-un-texto), se explica por qué. Si prefieres decirlo con tus palabras, escríbelo en **Mensaje propio**.
 
 Una valoración o una recomendación te llega como un número, así que en la hoja de cálculo se puede hacer la media. Quien responde las ve así:
 
 ![Una encuesta con una valoración de cinco estrellas, de muy mala a muy buena, y una recomendación del 0 al 10, de nada probable a muy probable](../images/rating.png)
+
+### Cómo tiene que ser un texto
+
+En un texto o un correo, **Qué se admite** sirve para que no llegue algo que no vale:
+
+- **Sólo cifras,** para un número de expediente o de carné. Se puede escribir en grupos, como `100 123 456`, y se guarda sin los espacios. Para que sean nueve, pon 9 en **Mínimo** y en **Máximo**. Los ceros del principio no se pierden, que es lo que pasaría con una pregunta de número.
+- **Lo que empiece por…** o **Lo que acabe en…,** para un código, como `TFG-`. Escribe uno en cada línea y basta con que cumpla uno.
+- **Lo que lleve…** o **Lo que no lleve…,** para pedir que aparezca algo, o que no aparezca.
+
+En un correo sólo se elige en qué acaba:
+
+| Si escribes | Vale |
+|---|---|
+| `@example.org` | `ana@example.org` |
+| `example.org` | `ana@example.org` y también `ana@alumnos.example.org` |
+
+Esto no comprueba de quién es el correo: cualquiera puede escribir el de otra persona. Para saber quién responde, [pide que entre con su cuenta](settings.md#quién-puede-responder).
+
+Dilo también en la **Ayuda**, para que se lea antes de escribir. En papel sale solo.
 
 ### Una cantidad de algo
 

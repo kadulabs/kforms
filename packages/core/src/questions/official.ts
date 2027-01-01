@@ -1,5 +1,5 @@
 import { Type } from 'typebox'
-import { cleanText } from './text.ts'
+import { cleanText } from './clean.ts'
 import { defineType, questionSchema } from './type.ts'
 
 // What an official paper says of somebody. Each one is checked with its own arithmetic: with a digit that is wrong, it does not
