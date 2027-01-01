@@ -175,6 +175,7 @@ Kadu Forms usan ese mismo registro.
 | `removals` | Quién ha eliminado respuestas de un formulario, cuándo, cuántas y, si fue una, su número. Nada de lo que ponía |
 | `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
 | `images` | Las imágenes de los formularios, cada una una sola vez, con su huella y cuándo se supo por última vez que hacía falta |
+| `form_documents` | Los documentos que los formularios dan a descargar. Igual que las imágenes, y con cuánto ocupan |
 | `logo` | El logotipo de la universidad, su forma y si es para fondo oscuro. Una fila, o ninguna |
 | `copies` | Las copias que faltan por enviar a quien ha respondido. Al enviar una, su fila se borra |
 | `notices` | A quién se avisa de las respuestas de cada formulario, cuántas han llegado y cuántas veces se ha cambiado alguna desde el último correo, y cuándo se puede enviar el siguiente |
@@ -406,6 +407,14 @@ dirección de la universidad, lo que ha mandado un desconocido.
 
 La definición que se descarga sí las lleva dentro. Al cargarla, el navegador las sube una a una y crea el formulario al final. Al crear o guardar uno, el servidor comprueba que tiene todas las suyas.
 
+**Documentos para descargar (RF-ADJ-03).** Son como las imágenes: la definición dice la huella, y el contenido está aparte, en `form_documents` ([D106](decisions.md)). Cambian tres cosas:
+
+1. Pasan por el antivirus antes de guardarse, como los que se adjuntan al responder. En producción sin antivirus no se pueden subir, y el editor no ofrece hacerlo.
+2. Su dirección lleva la huella y el nombre del fichero, `/api/documents/…/modelo.docx`. Cualquiera puede escribir otro nombre en ella, así que el servidor no entrega nada con el nombre de un programa.
+3. Van siempre como algo que guardar (`Content-Disposition: attachment`) y sin decir de qué tipo son: el navegador no los abre nunca con la dirección de la universidad.
+
+`missingIn`, en `kept.ts`, mira antes de guardar un formulario que estén todas sus imágenes y todos sus documentos, y `removeUnused` borra los que no están en ninguno.
+
 **Vídeos (RF-DIS-17).** Están en otras webs, y la definición sólo dice su dirección ([D32](decisions.md)). `videoSourceOf`, en `core`, decide cómo se ve cada uno: con el reproductor de YouTube o de Vimeo dentro
 de un marco, con el del navegador, o en otra pestaña. Antes de que se pulse no se pide nada a nadie, tampoco una portada. La política de seguridad de la página (`Content-Security-Policy`) sólo deja poner marcos
 de esas dos webs, y el marco va con `sandbox`. Al reproductor se le dice en qué web está, porque YouTube no funciona sin ese dato, pero no en qué página.
@@ -459,7 +468,7 @@ El identificador pasa a ser la clave para no duplicar, así que pedirlo dos vece
 navegador. Si es anónimo, en la fila no pone de quién es, y sólo puede seguir el navegador que tiene el identificador; por eso no se escribe en los registros.
 Si además es de una respuesta por persona, se apunta en `respondents` al empezar: al enviar sería tarde.
 
-**Abusos (RF-CUM-26).** Hay un límite de envíos desde cada red y otro a cada formulario, que se cuentan en memoria, y otro de lo que ocupan los ficheros y las imágenes que
+**Abusos (RF-CUM-26).** Hay un límite de envíos desde cada red y otro a cada formulario, que se cuentan en memoria, y otro de lo que ocupan los ficheros, las imágenes y los documentos que
 sube cada red. Son altos, porque un campus entero puede salir a Internet con una sola dirección. Sin servicios de terceros, y sin guardar desde dónde se envía. Por qué no hay un campo
 oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs/kforms/tree/main/openspec/changes/archive/2026-12-31-send-a-form).
 

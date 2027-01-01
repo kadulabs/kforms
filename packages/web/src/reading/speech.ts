@@ -4,6 +4,7 @@ import {
   answerLines,
   type Block,
   calculationOf,
+  type FormDocument,
   type Image,
   isCalculated,
   type Option,
@@ -49,7 +50,7 @@ export const spoken = (
 
 /** What it says before its questions. */
 export const spokenBlock = (
-  { notice, title, description, image, video }: Block,
+  { notice, title, description, image, video, documents }: Block,
   words: Words | undefined,
 ): string =>
   sentences(
@@ -58,6 +59,7 @@ export const spokenBlock = (
     withoutLines(description),
     spokenImage(image, words),
     spokenVideo(video, words),
+    ...spokenDocuments(documents, words),
   )
 
 function spokenQuestion(question: Question, words: Words | undefined): string {
@@ -91,6 +93,7 @@ function spokenQuestion(question: Question, words: Words | undefined): string {
     withoutLines(question.help),
     spokenImage(question.image, words),
     spokenVideo(question.video, words),
+    ...spokenDocuments(question.documents, words),
     ...calculatedIn(question, words),
     // Its real limit is in the page.
     question.type === 'file' && words ? acceptedText(question, undefined, words.language) : undefined,
@@ -123,6 +126,11 @@ const withoutLines = (written: string | undefined) => written && withoutDashes(w
 
 const spokenVideo = (video: Video | undefined, words: Words | undefined) =>
   video && (words ? `${words.reading.spoken.video}: ${video.title}` : video.title)
+
+const spokenDocuments = (documents: FormDocument[] = [], words: Words | undefined) => [
+  documents.length > 0 && words ? `${words.reading.spoken.documents}:` : undefined,
+  ...documents.map(({ title }) => title),
+]
 
 /** With something at the end of each one, that is where the voice rests. */
 const sentences = (...parts: (string | undefined)[]): string =>

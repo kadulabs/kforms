@@ -58,6 +58,7 @@ test.each<[string, Omit<Question, 'id'>, string, string?]>([
   ['four images', { type: 'choice', label, options: withImages(4) }, 'full', 'images'],
   ['images that are not seen', { type: 'choice', label, dropdown: true, options: withImages(4) }, 'quarter'],
   ['yes or no with an image', { type: 'yes-no', label, image }, 'half'],
+  ['yes or no with a document', { type: 'yes-no', label, documents: [] }, 'half'],
   ['yes or no with a video', { type: 'yes-no', label, video }, 'half'],
   ['a wide image', { type: 'date', label, image: { ...image, wide: true } }, 'full'],
   ['something to put in order', { type: 'ranking', label, options: options(4, 20) }, 'half'],

@@ -1,5 +1,5 @@
 import type { FormState, Regraded } from '@kaduforms/api'
-import type { RequestState, Told, UsualState } from '@kaduforms/core'
+import { mostDocuments, type RequestState, type Told, type UsualState } from '@kaduforms/core'
 import { es as ofResults } from './results/words/es.ts'
 import { es } from './words/es.ts'
 
@@ -2089,6 +2089,8 @@ export const messages = {
         'no-image-text': 'No dice qué se ve en su imagen',
         'no-video': 'A su vídeo le falta la dirección, o no empieza por «https://»',
         'no-video-title': 'No dice de qué trata su vídeo',
+        'no-document-title': 'Uno de sus documentos no dice qué es',
+        'too-many-documents': `Tiene más de ${mostDocuments} documentos`,
       },
       ofBranches: {
         'no-source': 'Depende de una pregunta que ya no existe',
@@ -2178,6 +2180,7 @@ export const messages = {
       format: 'cambia el formato de su texto',
       image: 'cambia su imagen',
       video: 'cambia su vídeo',
+      documents: 'cambian sus documentos',
       rest: 'cambia lo que se puede responder',
       columns: 'cambian sus columnas',
       calculation: 'cambia cómo se calcula',
@@ -2528,6 +2531,7 @@ export const messages = {
       other: 'Ese fichero no es la definición de un formulario.',
       wrong: 'Esa definición tiene algo mal escrito.',
       image: 'Una de sus imágenes no se puede abrir, o pesa más de 5 MB.',
+      document: 'Uno de sus documentos no se puede usar aquí, o pesa más de 10 MB.',
       more: (total: number) => (total === 1 ? 'Y una cosa más.' : `Y ${total} cosas más.`),
     },
     notAllowed: {
@@ -2877,6 +2881,7 @@ export const messages = {
         image: 'Imagen',
         video: 'Vídeo',
         transcript: 'Lo que se dice',
+        document: 'Documento',
         option: 'Opción',
         detail: 'Descripción',
         row: 'Fila',
@@ -3737,8 +3742,9 @@ export const messages = {
         transcriptHelp: 'Para quien no puede oírlo. Se despliega debajo del vídeo.',
       },
       image: {
-        titleOfBoth: 'Imagen o vídeo',
         title: 'Imagen',
+        /** «Imagen, vídeo o documento»: what can be added there. */
+        titleOf: ([first = '', ...others]: string[]) => alternatives.format([first, ...others.map(lower)]),
         add: 'Añadir imagen',
         change: 'Cambiar',
         remove: 'Quitar',
@@ -3767,6 +3773,29 @@ export const messages = {
           broken: 'Esa imagen no se puede abrir. Puede que le falte un trozo.',
           heavy: 'Pesa demasiado. Prueba con otra más pequeña.',
           tooMany: 'Has subido muchas en poco tiempo. Espera unos minutos.',
+          failed: 'No se ha podido subir. Comprueba tu conexión y vuelve a intentarlo.',
+        },
+      },
+      /** A model to fill in, or what has to be read before answering. */
+      documents: {
+        title: 'Documentos para descargar',
+        one: 'Documento',
+        add: 'Añadir documento',
+        another: 'Añadir otro documento',
+        most: (total: number) => `Caben ${total}. Para añadir otro, quita uno.`,
+        change: 'Cambiar',
+        remove: 'Quitar',
+        changeThat: (name: string) => `Cambiar «${name}»`,
+        removeThat: (name: string) => `Quitar «${name}»`,
+        name: 'Qué es',
+        nameHelp: 'Es lo que se pulsa para descargarlo.',
+        problems: {
+          heavy: (megabytes: number) => `Pesa demasiado. Puede ser de hasta ${megabytes} MB.`,
+          empty: 'Ese fichero está vacío.',
+          program: 'Los programas no se pueden dar a descargar.',
+          infected: 'Tiene un virus, así que no se ha subido.',
+          tooMany: 'Has subido muchos en poco tiempo. Espera unos minutos.',
+          notHere: 'Ahora mismo no se pueden subir ficheros.',
           failed: 'No se ha podido subir. Comprueba tu conexión y vuelve a intentarlo.',
         },
       },

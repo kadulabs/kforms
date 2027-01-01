@@ -38,6 +38,7 @@ describe('where each text is written', () => {
     expect(fieldOf('items.options.camera.label')).toEqual({ part: 'items', field: 'edited-option-camera' })
     expect(fieldOf('items.options.camera.description').field).toBe('edited-option-camera-more')
     expect(fieldOf('items.options.camera.image.alt').field).toBe('edited-option-camera-alt')
+    expect(fieldOf('people.documents.model.title')).toEqual({ part: 'people', field: 'document-model' })
     expect(fieldOf('en/people.help')).toEqual({ part: '/languages/en', field: 'translation-people.help' })
   })
 

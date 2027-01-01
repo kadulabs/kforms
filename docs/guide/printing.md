@@ -25,6 +25,7 @@ Un formulario en la pantalla enseña a cada persona sólo sus preguntas. El pape
 | Se añaden filas a [una tabla](editor.md#tablas) | Hay seis en blanco, o las que se admitan si son menos, y «Si te faltan filas, sigue en otra hoja» |
 | Se adjunta un fichero | «Adjúntalo a estas hojas y escribe en él «Pregunta 25»» |
 | Se ve un vídeo | Su título, su dirección y lo que se dice en él |
+| Hay [documentos para descargar](editor.md#dar-documentos-para-descargar) | Cuáles son. Dáselos impresos a quien responda en papel |
 
 - **Las preguntas van siempre numeradas,** aunque en la pantalla no lo estén. Son los números que usan las frases.
 - **Las opciones van en el orden en que las escribiste,** aunque en la pantalla salgan en otro para cada persona.

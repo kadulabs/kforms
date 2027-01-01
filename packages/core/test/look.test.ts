@@ -81,7 +81,7 @@ test('it says what is seen over the title, unless it is not seen there', () => {
 test('its file has its images', () => {
   const form = formWith(whole)
   const file = writeForm(form, contents)
-  expect(readFormFile(JSON.parse(file))).toEqual({ form, images: contents })
+  expect(readFormFile(JSON.parse(file))).toEqual({ form, images: contents, documents: {} })
   const names = Object.keys((JSON.parse(file) as Form).look!)
   expect(names).toEqual(['theme', 'color', 'backdrop', 'cover', 'banner', 'logo', 'background'])
   const { [badge]: _, ...others } = contents

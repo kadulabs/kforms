@@ -200,7 +200,8 @@ Quien administra puede [suspender un formulario](guide/reports.md#suspender-un-f
 Un formulario puede pedir ficheros. En producción, un antivirus, [ClamAV](https://www.clamav.net/), los mira según llegan, y los que tienen un virus no se guardan. No hay que
 prepararlo: se instala con lo demás.
 
-- **Usa 1 GB de memoria.** Si la máquina no lo tiene, instala con `ANTIVIRUS=no`. Entonces no se pueden publicar formularios que pidan ficheros. Se cambia cuando haga falta:
+- **Usa 1 GB de memoria.** Si la máquina no lo tiene, instala con `ANTIVIRUS=no`. Entonces no se pueden publicar formularios que pidan ficheros, ni dar documentos para descargar. Se cambia cuando
+  haga falta:
   `./kaduforms start ANTIVIRUS=yes`.
 - **Se actualiza solo** cada cuatro horas, desde `database.clamav.net` por el puerto 443. Si la máquina no sale a Internet, se queda con los virus que conocía cuando salió esa versión.
   `./kaduforms logs antivirus` dice si puede.

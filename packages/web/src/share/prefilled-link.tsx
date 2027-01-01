@@ -27,7 +27,7 @@ const text = messages.share.prefilled
 
 /** As it is answered, without what is only to understand it better, and without having to answer it. */
 function alone(question: Question): Question {
-  const { image: _image, video: _video, required: _required, ...rest } = question
+  const { image: _image, video: _video, documents: _documents, required: _required, ...rest } = question
   return rest as Question
 }
 

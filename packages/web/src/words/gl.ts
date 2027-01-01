@@ -73,6 +73,7 @@ export const gl: Words = {
     done: 'completo',
     questions: 'Preguntas',
     total: (total) => (total === 1 ? 'Unha pregunta' : `${total} preguntas`),
+    documents: 'Documentos que podes descargar',
     video: {
       play: (title) => `Ver o vídeo «${title}»`,
       open: (title) => `Ver o vídeo «${title}» noutra lapela`,
@@ -263,6 +264,7 @@ export const gl: Words = {
       toOrder: 'Para poñer en orde',
       image: 'Imaxe',
       video: 'Vídeo',
+      documents: 'Para descargar',
       columns: 'En cada fila',
       inAList: (total) => `Para buscar nunha lista de ${total} opcións`,
       levels: (first, last) => `Do ${first} ao ${last}`,

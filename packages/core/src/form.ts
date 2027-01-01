@@ -5,6 +5,7 @@ import { FormLook } from './look.ts'
 import { type Question, questionTypes } from './questions/index.ts'
 import { formatOf } from './questions/format.ts'
 import { Id } from './questions/id.ts'
+import { Documents } from './questions/document.ts'
 import { Image } from './questions/image.ts'
 import { Video } from './questions/video.ts'
 import { Label, LongText } from './questions/type.ts'
@@ -30,6 +31,7 @@ const blocksWith = <Question extends TSchema>(Question: Question) =>
         format: formatOf(['description']),
         image: Type.Optional(Image),
         video: Type.Optional(Video),
+        documents: Type.Optional(Documents),
         showIf,
         /** It says something that matters to who sees it. With `stop`, they cannot go on, nor send the form. */
         notice: Type.Optional(Type.Enum([...notices])),

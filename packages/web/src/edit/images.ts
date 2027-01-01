@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react'
 import type { KeptImage } from '@kaduforms/api'
 import { type Refusal, sendImage } from '../api.ts'
 import { messages } from '../messages.ts'
+import { useSending } from './use-sending.ts'
 
 const text = messages.edit.properties.image
 
@@ -43,57 +43,19 @@ async function prepare(file: Blob, longest: number): Promise<Blob> {
   }
 }
 
-const problemOf = ({ status }: Refusal): string =>
+const whyNot = ({ status }: Refusal): string =>
   status === 413 ? text.problems.heavy : status === 429 ? text.problems.tooMany : text.problems.failed
 
-interface Sending {
-  name: string
-  /** How much has already gone, from 0 to 1. */
-  part: number
-}
-
-/** To send an image that somebody chooses. `onArrive` receives it some time later, when the form can already be another one. */
-export function useSendImage(longest: number, onArrive: (image: KeptImage) => void) {
-  const [sending, setSending] = useState<Sending>()
-  const [problem, setProblem] = useState<string>()
-  const running = useRef<AbortController>(undefined)
-
-  const send = async (file: File) => {
-    if (!accepted.includes(file.type)) return setProblem(text.problems.other)
-    const controller = new AbortController()
-    running.current?.abort()
-    running.current = controller
-    setProblem(undefined)
-    setSending({ name: file.name, part: 0 })
-    const finish = (what?: string) => {
-      // It has been cancelled, or there is another one.
-      if (running.current !== controller || controller.signal.aborted) return
-      setSending(undefined)
-      setProblem(what)
-    }
-    let prepared: Blob
-    try {
-      prepared = await prepare(file, longest)
-    } catch {
-      return finish(text.problems.broken)
-    }
-    try {
-      const result = await sendImage(prepared, {
-        signal: controller.signal,
-        onProgress: (part) => {
-          if (running.current === controller) setSending({ name: file.name, part })
-        },
-      })
-      if ('status' in result) return finish(problemOf(result))
-      if (!controller.signal.aborted) onArrive(result)
-      return finish()
-    } catch {
-      return finish(text.problems.failed)
-    }
-  }
-  const cancel = () => {
-    running.current?.abort()
-    setSending(undefined)
-  }
-  return { sending, problem, send: (file: File) => void send(file), cancel }
-}
+/** To send an image that somebody chooses. */
+export const useSendImage = (longest: number, onArrive: (image: KeptImage) => void) =>
+  useSending<KeptImage>(
+    {
+      review: ({ type }) => (accepted.includes(type) ? undefined : text.problems.other),
+      prepare: (file) => prepare(file, longest),
+      send: (content, _name, options) => sendImage(content, options),
+      whyNot,
+      broken: text.problems.broken,
+      failed: text.problems.failed,
+    },
+    onArrive,
+  )

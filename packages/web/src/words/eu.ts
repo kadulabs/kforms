@@ -90,6 +90,7 @@ export const eu: Words = {
     done: 'osatuta',
     questions: 'Galderak',
     total: (total) => (total === 1 ? 'Galdera bat' : `${total} galdera`),
+    documents: 'Deskargatzeko dokumentuak',
     video: {
       play: (title) => `Ikusi bideoa: «${title}»`,
       open: (title) => `Ikusi bideoa beste fitxa batean: «${title}»`,
@@ -284,6 +285,7 @@ export const eu: Words = {
       toOrder: 'Ordenan jartzeko',
       image: 'Irudia',
       video: 'Bideoa',
+      documents: 'Deskargatzeko',
       columns: 'Errenkada bakoitzean',
       inAList: (total) => `${total} aukerako zerrenda batean bilatzeko`,
       levels: (first, last) => `${first} eta ${last} artean`,

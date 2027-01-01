@@ -71,6 +71,7 @@ function detailsOf({ before, after, addedOptions, removedOptions, different }: Q
     ...(different.includes('format') ? [text.format] : []),
     ...(different.includes('image') ? [text.image] : []),
     ...(different.includes('video') ? [text.video] : []),
+    ...(different.includes('documents') ? [text.documents] : []),
     ...(different.includes('calculation') ? [text.calculation] : []),
     ...(different.includes('rest') ? [text.rest] : []),
     ...(different.includes('points') ? [text.points(pointsOf(after))] : []),

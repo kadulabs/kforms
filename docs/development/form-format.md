@@ -80,6 +80,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `team` | Formulario | Lo que rellena la unidad en cada envío, cuando ya ha llegado. Está explicado en [Lo que rellena la unidad](#lo-que-rellena-la-unidad). Se puede omitir |
 | `image` | Bloque, pregunta y opción | Una imagen. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
 | `video` | Bloque y pregunta | Un vídeo. Está explicado en [Los vídeos](#los-vídeos). Se puede omitir |
+| `documents` | Bloque y pregunta | Lo que se da a descargar. Está explicado en [Los documentos para descargar](#los-documentos-para-descargar). Se puede omitir |
 | `format` | Todos, y las opciones | Cómo se ven sus textos. Está explicado en [El formato de los textos](#el-formato-de-los-textos). Se puede omitir |
 | `showIf` | Página, bloque y pregunta | Lo que hay que responder antes para que aparezca. Se puede omitir |
 | `notice` | Bloque | Con `"warning"` es un aviso. Con `"stop"`, quien lo ve no puede seguir. Está explicado en [Lo que ve cada persona](#lo-que-ve-cada-persona). Se puede omitir |
@@ -103,6 +104,7 @@ Todas tienen estas propiedades:
 | `format` | Cómo se ven `label` y `help`. Está explicado en [El formato de los textos](#el-formato-de-los-textos). Se puede omitir |
 | `image` | Una imagen, que se ve antes de responder. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
 | `video` | Un vídeo, que está en otra web. Está explicado en [Los vídeos](#los-vídeos). Se puede omitir |
+| `documents` | Lo que se da a descargar antes de responder, como un modelo que hay que rellenar. Está explicado en [Los documentos para descargar](#los-documentos-para-descargar). Se puede omitir |
 | `required` | Con `true`, hay que responderla |
 | `requiredIf` | Lo que hay que responder antes para que haga falta responderla. Se escribe como `showIf`. Con `required`, no cuenta. Se puede omitir |
 | `message` | Lo que se dice cuando la respuesta se pasa de un límite, en lugar del texto habitual |
@@ -385,6 +387,35 @@ Según la dirección se ve de una manera o de otra:
 | De un fichero `.mp4`, `.m4v`, `.webm` u `.ogv` | En el formulario, con el reproductor del navegador |
 | Cualquier otra | En otra pestaña |
 
+## Los documentos para descargar
+
+`documents` es una lista, de cinco como máximo en cada sitio. Como con las imágenes, la definición dice cuáles son y no los lleva dentro:
+
+```json
+{
+  "documents": [
+    {
+      "id": "model",
+      "title": "Modelo de carta de aceptación",
+      "name": "carta-de-aceptacion.docx",
+      "size": 2354,
+      "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    }
+  ]
+}
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `id` | Su identificador. Con él se sabe de cuál es cada traducción |
+| `title` | Qué es. Es lo que se pulsa para descargarlo, y lo único que se traduce |
+| `name` | El nombre del fichero, con su terminación |
+| `size` | Lo que ocupa, en bytes. 10 MB como máximo |
+| `sha256` | La huella SHA-256 de su contenido |
+
+Puede ser de cualquier tipo, menos un programa. En el fichero que se descarga, el contenido va al final, en `documents`, igual que el de las
+imágenes en `images`: la huella y una dirección `data:`.
+
 ## El aspecto
 
 `look` dice cómo se ve el formulario. Sin él, se ve con el color de la universidad:
@@ -487,6 +518,7 @@ El sitio de un texto es el identificador de lo que lo tiene y el nombre de la pr
 | `costs.columns.kind.options.train.label` | Una opción de una columna |
 | `who.answerKey.explanation`, `who.answerKey.messages.nobody` | En un cuestionario, la explicación y lo que se dice a quien elige una opción |
 | `who.image.alt`, `who.video.title`, `who.video.transcript` | Los de la imagen y el vídeo de una pregunta o de un bloque |
+| `who.documents.model.title` | Qué es uno de los documentos que da a descargar |
 
 Todo esto se escribe en el editor, en [Idiomas](../guide/editor.md#traducirlo-a-otros-idiomas). También se puede traducir el fichero de la definición con otro programa y crear con él el formulario.
 

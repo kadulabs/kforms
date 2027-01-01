@@ -352,6 +352,20 @@ describe('what there is to correct, and where', () => {
     expect(toCorrect(change(example, 'activity', { image: { ...image, decorative: true } }))).toEqual([])
   })
 
+  test('a document that does not say what it is, and too many of them', () => {
+    const documents = ['a', 'b', 'c', 'd', 'e', 'f'].map((id) => ({ ...model, id }))
+    const [where, part] = ['El préstamo, «¿Cuántas personas participan?»', 'people']
+    expect(
+      toCorrect(change(example, part, { documents: [documents[0]!, { ...documents[1]!, title: ' ' }] })),
+    ).toEqual([{ what: 'Uno de sus documentos no dice qué es', where, part, field: 'document-b' }])
+    expect(toCorrect(change(example, part, { documents }))).toEqual([
+      { what: 'Tiene más de 5 documentos', where, part, field: 'document-f' },
+    ])
+    expect(toCorrect(change(example, 'activity', { documents }))).toMatchObject([
+      { where: 'El préstamo, bloque «La actividad»', part: 'activity' },
+    ])
+  })
+
   test('a video that does not say where it is, or what it is about', () => {
     const video = { url: 'video.example.org/a', title: '' }
     expect(toCorrect(change(example, 'people', { video }))).toMatchObject([
@@ -420,6 +434,13 @@ describe('what changes for who answers', () => {
     expect(detail).toBe('cambia su imagen.')
   })
 
+  test('a document', () => {
+    const [{ detail }] = changesOf(example, change(example, 'people', { documents: [model] }), 0) as [
+      { detail: string },
+    ]
+    expect(detail).toBe('cambian sus documentos.')
+  })
+
   test('a video', () => {
     const video = { url: 'https://video.example.org/a', title: 'Un paseo' }
     const [{ detail }] = changesOf(example, change(example, 'people', { video }), 0) as [{ detail: string }]
@@ -475,9 +496,16 @@ describe('what changes in a questionnaire', () => {
   })
 })
 
+/** To download. */
+const model = { id: 'model', title: 'El modelo', name: 'modelo.pdf', size: 4, sha256: 'b'.repeat(64) }
+
 describe('a form that comes in a file', () => {
   test('is the one that was written', () => {
-    expect(readFile(writeForm(example))).toEqual({ form: example, images: {} })
+    expect(readFile(writeForm(example))).toEqual({ form: example, images: {}, documents: {} })
+    const form = change(example, 'people', { documents: [model] })
+    const documents = { [model.sha256]: 'data:application/pdf;base64,JVBERg==' }
+    expect(readFile(writeForm(form, {}, documents))).toEqual({ form, images: {}, documents })
+    expect(problemOf(writeForm(form))).toMatch(/documents\[0\]/)
   })
 
   test('something that is not a form', () => {

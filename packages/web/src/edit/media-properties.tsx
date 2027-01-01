@@ -3,14 +3,15 @@ import { useId } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { useEditor } from './context.ts'
+import { DocumentsProperty, useDocuments } from './documents-property.tsx'
 import { TextProperty } from './fields.tsx'
 import { ids } from './ids.ts'
 import { ImageProperty } from './image-property.tsx'
 import { useFocus } from './use-focus.ts'
 
-const text = messages.edit.properties.video
+const { video: text, documents: ofDocuments } = messages.edit.properties
 
-/** What is seen in a question, or in a block, besides its text: an image, a video or both. */
+/** What there is in a question, or in a block, besides its text: an image, a video, and documents to download. */
 export function MediaProperties({ part }: { part: Question | Block }) {
   const { write } = useEditor()
   const { id, video } = part
@@ -21,24 +22,41 @@ export function MediaProperties({ part }: { part: Question | Block }) {
     const next = Object.entries({ ...video, ...changes }).filter(([, value]) => value !== undefined)
     write(id, { video: Object.fromEntries(next) as Video }, field)
   }
+  const documents = useDocuments(part)
+  const addVideo = (
+    <button
+      type="button"
+      className="choices__add"
+      id={add}
+      onClick={() => {
+        focusOn(ids.videoAddress)
+        set({ url: '', title: '' })
+      }}
+    >
+      <Icon name="video" />
+      {text.add}
+    </button>
+  )
+  const addDocument = (
+    <button
+      type="button"
+      className="choices__add"
+      id={documents.buttons.add}
+      onClick={() => documents.choose()}
+    >
+      <Icon name="sheet" />
+      {ofDocuments.add}
+    </button>
+  )
   return (
     <>
-      <ImageProperty part={part}>
-        {!video && (
-          <button
-            type="button"
-            className="choices__add"
-            id={add}
-            onClick={() => {
-              focusOn(ids.videoAddress)
-              set({ url: '', title: '' })
-            }}
-          >
-            <Icon name="video" />
-            {text.add}
-          </button>
-        )}
-      </ImageProperty>
+      <ImageProperty
+        part={part}
+        others={[
+          ...(video ? [] : [{ name: text.title, button: addVideo }]),
+          ...(documents.canAdd && !documents.isUsed ? [{ name: ofDocuments.one, button: addDocument }] : []),
+        ]}
+      />
       {video && (
         <div className="props__own" role="group" aria-labelledby={label}>
           <p className="question__label" id={label}>
@@ -87,6 +105,7 @@ export function MediaProperties({ part }: { part: Question | Block }) {
           />
         </div>
       )}
+      <DocumentsProperty {...documents} />
     </>
   )
 }

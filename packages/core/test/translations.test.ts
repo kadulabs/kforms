@@ -62,9 +62,10 @@ const inEnglish = (texts: Translations[string]['texts'], offered = true): Form =
 })
 
 describe('the texts of a form', () => {
-  // What a program reads and not a person, the texts in the other languages, and what who answers never reads.
+  // What a program reads and not a person, the texts in the other languages, what who answers never reads, and the name of
+  // a file.
   const notTexts = new Set(
-    'id type kind language translations sha256 url link ink size math theme color backdrop cover focus symbol above question answers goTo min max kinds right guide formula forStates'.split(
+    'id type kind name language translations sha256 url link ink size math theme color backdrop cover focus symbol above question answers goTo min max kinds right guide formula forStates'.split(
       ' ',
     ),
   )

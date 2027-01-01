@@ -1,4 +1,3 @@
-import { type Form, imagesOf } from '@kaduforms/core'
 import type { Database } from './database.ts'
 
 type ImageType = 'image/jpeg' | 'image/png' | 'image/webp'
@@ -12,8 +11,6 @@ interface ImageFile {
 
 /** In bytes. The browser makes them smaller before sending them. */
 export const largestImage = 5_000_000
-/** How long one that no form has is kept: who took it away can still think better of it. */
-const daysUnused = 7
 
 /** Whether a file is an image that can be in a form. Its name says nothing. A drawing (SVG) can have programs inside. */
 export function readImage(content: Buffer): ImageFile | undefined {
@@ -85,35 +82,4 @@ export async function findImage(
     [sha256],
   )
   return rows[0]
-}
-
-/** Whether all the ones of a form are here. From now on they are needed. */
-export async function hasImages(database: Database, form: Form): Promise<boolean> {
-  const needed = new Set(imagesOf(form).map(({ image }) => image.sha256))
-  if (needed.size === 0) return true
-  const { rows } = await database.query<{ found: number }>(
-    `with needed as (
-      update images set used_at = now() where sha256 = any($1) and used_at < now() - interval '1 day'
-    )
-    select count(*)::integer as found from images where sha256 = any($1)`,
-    [[...needed]],
-  )
-  return rows[0]!.found === needed.size
-}
-
-/** The ones that no form has, neither now nor in what it published before. */
-export async function removeUnused(database: Database): Promise<void> {
-  const isOld = `used_at < now() - interval '${daysUnused} days'`
-  // To look inside all the forms takes a while, and almost always there is no reason to do it.
-  const { rowCount } = await database.query(`select from images where ${isOld} limit 1`)
-  if (rowCount === 0) return
-  await database.query(
-    `with used as (
-      select jsonb_path_query(draft, '$.**.sha256') #>> '{}' as sha256 from forms
-      union select jsonb_path_query(definition, '$.**.sha256') #>> '{}' from form_versions
-    ), needed as (
-      update images set used_at = now() where ${isOld} and sha256 in (select sha256 from used)
-    )
-    delete from images where ${isOld} and sha256 not in (select sha256 from used)`,
-  )
 }

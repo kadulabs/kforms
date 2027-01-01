@@ -21,6 +21,8 @@ export const ids = {
   logoText: 'logo-says',
   videoAddress: 'video-url',
   videoTitle: 'video-title',
+  /** What one of the documents to download is. */
+  documentTitle: (document: string) => `document-${document}`,
   translation: (key: string) => `translation-${key}`,
   end: 'end',
   jump: (answer: string) => `jump-${answer}`,

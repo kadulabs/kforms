@@ -112,6 +112,7 @@ export const eu: PaperWords = {
     more: 'Errenkadak falta bazaizkizu, jarraitu beste orri batean.',
   },
   sentence: 'Esaldia',
+  documents: 'Formularioaren orrian deskarga daitezke:',
   video: 'Bideoa:',
   seenAt: (address) => `Hemen ikus dezakezu: ${address}`,
   said: 'Hau da bertan esaten dena:',

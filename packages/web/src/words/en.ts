@@ -61,6 +61,7 @@ export const en: Words = {
     done: 'completed',
     questions: 'Questions',
     total: (total) => (total === 1 ? 'One question' : `${total} questions`),
+    documents: 'Documents to download',
     video: {
       play: (title) => `Watch the video “${title}”`,
       open: (title) => `Watch the video “${title}” in another tab`,
@@ -256,6 +257,7 @@ export const en: Words = {
       toOrder: 'To put in order',
       image: 'Image',
       video: 'Video',
+      documents: 'To download',
       columns: 'In each row',
       inAList: (total) => `To look for in a list of ${total} options`,
       levels: (first, last) => `From ${first} to ${last}`,

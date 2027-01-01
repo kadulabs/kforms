@@ -74,7 +74,7 @@ test('a page with only an image is not empty', () => {
 test('what is not an image is said', () => {
   const read = readForm(formWith({ image: { ...image('../logo'), width: 0 } }))
   expect('mistakes' in read && textsOf(read.mistakes)).toEqual([
-    'pages[0].blocks[0].image.sha256: tiene que ser la huella SHA-256 de una imagen: 64 cifras y letras de la «a» a la «f».',
+    'pages[0].blocks[0].image.sha256: tiene que ser la huella SHA-256 de su contenido: 64 cifras y letras de la «a» a la «f».',
     'pages[0].blocks[0].image.width: el mínimo es 1.',
   ])
 })
@@ -99,6 +99,7 @@ test('a file has them inside, once each one', () => {
   expect(readFormFile(JSON.parse(written))).toEqual({
     form: twice,
     images: { [plan]: contents[plan], [rows]: contents[rows] },
+    documents: {},
   })
   expect(writeForm(formWith({ questions: [] }), contents)).not.toContain('"images"')
 })

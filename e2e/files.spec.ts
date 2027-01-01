@@ -43,7 +43,7 @@ test('files are attached, reviewed and sent, and who manages the form downloads 
   await expect(letter).toContainText('Adjunta un fichero.')
   await expectAccessible(page)
   await acceptRules(page)
-  await page.getByRole('link', { name: 'Carta de aceptación' }).click()
+  await page.getByRole('link', { name: 'Carta de aceptación', exact: true }).click()
   await expect(field(letter)).toBeFocused()
 
   await field(letter).setInputFiles(fileOf('carta.pdf'))

@@ -109,6 +109,7 @@ export const ca: PaperWords = {
     more: 'Si et falten files, continua en un altre full.',
   },
   sentence: 'Frase',
+  documents: 'A la pàgina del formulari es poden descarregar:',
   video: 'Vídeo:',
   seenAt: (address) => `El pots veure a ${address}`,
   said: 'Això és el que s’hi diu:',

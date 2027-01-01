@@ -79,8 +79,8 @@ function reviewStates({ requestStates = [] }: Form): Mistake[] {
   })
 }
 
-const isEmpty = ({ questions, description, image, video, notice }: Block) =>
-  questions.length === 0 && !description && !image && !video && !notice
+const isEmpty = ({ questions, description, image, video, documents, notice }: Block) =>
+  questions.length === 0 && !description && !image && !video && !documents?.length && !notice
 
 const inside = (place: string, mistakes: Mistake[]): Mistake[] =>
   mistakes.map((mistake) => ({ ...mistake, path: `${place}.${mistake.path}` }))

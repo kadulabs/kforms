@@ -110,6 +110,7 @@ export const en: PaperWords = {
     more: 'If you need more rows, go on in another sheet.',
   },
   sentence: 'Statement',
+  documents: 'These can be downloaded from the page of the form:',
   video: 'Video:',
   seenAt: (address) => `You can watch it at ${address}`,
   said: 'This is what is said in it:',

@@ -15,6 +15,7 @@ import { blockClass, NoticeMark } from '../fill/notice.tsx'
 import { Picture } from '../fill/picture.tsx'
 import { LongText } from '../fill/rich-text.tsx'
 import { VideoFigure } from '../fill/video.tsx'
+import { Handouts } from '../fill/handouts.tsx'
 import { QuestionField } from '../fill/question.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
@@ -105,7 +106,7 @@ interface BlockProps {
 
 function BlockPart({ block, isBlank, isOfTeam }: BlockProps) {
   const { problems, addQuestion } = useEditor()
-  const { id, title, description, format, image, video, shuffle, questions } = block
+  const { id, title, description, format, image, video, documents, shuffle, questions } = block
   const name = nameOf({ kind: 'block', part: block })
   const last = questions.length - 1
   return (
@@ -131,6 +132,7 @@ function BlockPart({ block, isBlank, isOfTeam }: BlockProps) {
         )}
         {image && <Picture image={image} />}
         {video && <VideoFigure video={video} isSample />}
+        {documents && <Handouts documents={documents} isSample />}
         <Pick id={id} name={`${text.block}: ${name}`} />
       </div>
       {questions.length > 0 && (

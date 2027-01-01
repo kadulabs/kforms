@@ -1,6 +1,7 @@
 import type { Page, Question } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { blockClass, NoticeMark } from '../fill/notice.tsx'
+import { Handouts } from '../fill/handouts.tsx'
 import { Picture } from '../fill/picture.tsx'
 import { LongText } from '../fill/rich-text.tsx'
 import { VideoFigure } from '../fill/video.tsx'
@@ -31,6 +32,7 @@ export const BlocksToFill = ({ page, children }: Props) =>
       )}
       {block.image && <Picture image={block.image} />}
       {block.video && <VideoFigure video={block.video} />}
+      {block.documents && <Handouts documents={block.documents} />}
       <div className="questions">{block.questions.map(children)}</div>
     </section>
   ))

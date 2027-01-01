@@ -1,13 +1,13 @@
-import type { Form, ImageContents } from '@kaduforms/core'
+import type { Form } from '@kaduforms/core'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { createForm } from '../api.ts'
 import { messages } from '../messages.ts'
-import { sendImages } from '../publish/definition-file.ts'
+import { type FormFile, sendContents } from '../publish/definition-file.ts'
 import { readFormsView, writeFormsView } from './my-forms-view.ts'
 
 /** What is created, or what does not let it. */
-export type Start = { form: Form; images?: ImageContents } | { problem: string }
+export type Start = { form: Form } | FormFile | { problem: string }
 
 /** The collection that was open, where the form is created. It is in the address of all the pages that there are until then. */
 export function useOpenCollection() {
@@ -25,7 +25,8 @@ export function useCreation(refuse: (problem: string) => void) {
     setIsCreating(true)
     try {
       const start = await read()
-      const problem = 'problem' in start ? start.problem : start.images && (await sendImages(start.images))
+      const problem =
+        'problem' in start ? start.problem : 'images' in start ? await sendContents(start) : undefined
       if (problem || 'problem' in start) refuse(problem!)
       else {
         const { slug } = await createForm(start.form, collection)

@@ -52,6 +52,14 @@ Quien recibe las respuestas ve en qué idioma respondiste. Puedes escribirlas en
 Algunas preguntas llevan un vídeo, que está en otra web: junto al botón para verlo dice en cuál. Hasta que lo pulsas no te conectas con ella. Si no puedes oírlo y quien lo puso ha escrito lo que se
 dice, está debajo, en **Leer lo que se dice**.
 
+## Descargar un documento
+
+Algunas preguntas dan un documento, como un modelo que hay que rellenar. Púlsalo para descargarlo: al lado pone de qué tipo es y cuánto ocupa. Si te lo piden de vuelta, rellénalo, guárdalo y [adjúntalo](#adjuntar-un-fichero).
+
+![Una pregunta que pide una carta de aceptación, con el modelo para descargar encima del botón de elegir el fichero](../images/to-download.png)
+
+Mientras lo rellenas puedes cerrar la página: lo que has respondido [se queda en tu navegador](#rellenarlo).
+
 ## Adjuntar un fichero
 
 Pulsa **Elegir un fichero** o, en un ordenador, arrástralo hasta el recuadro. En el móvil, si se admiten imágenes, puedes hacer la foto en ese momento. Encima pone
