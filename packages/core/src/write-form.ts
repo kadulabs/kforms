@@ -9,6 +9,7 @@ import { Image } from './questions/image.ts'
 import { Option } from './questions/options.ts'
 import { columnSchemas } from './questions/table.ts'
 import { Video } from './questions/video.ts'
+import { Letter } from './letter.ts'
 import { OwnState } from './request.ts'
 import { Translation, type Translations, translationsInOrder } from './translations.ts'
 
@@ -36,6 +37,7 @@ const schemas = [
   Mark,
   Translation,
   OwnState,
+  Letter,
 ]
 /** What says which one it is goes first. The rest, as the format describes it. */
 const names = [

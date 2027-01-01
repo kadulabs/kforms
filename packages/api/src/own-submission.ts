@@ -1,5 +1,6 @@
 import { Score } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
+import { LetterTitle } from './letter.ts'
 import { PublishedForm, Term } from './form.ts'
 import { Asked, RequestState } from './managed-submission.ts'
 import { Submission } from './submission.ts'
@@ -138,6 +139,7 @@ export const AnsweredForm = Type.Object({
       { description: 'Who has sent it can send another one now, that begins with these answers' },
     ),
   ),
+  letters: Type.Optional(Type.Array(LetterTitle, { description: 'The ones that can be read now' })),
   told: Type.Optional(
     Type.Array(Type.Object({ label: Type.String(), lines: Type.Array(Type.String()) }), {
       description:

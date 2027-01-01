@@ -12,6 +12,7 @@ import {
   themes,
 } from '../src/index.ts'
 import { FormLook } from '../src/look.ts'
+import { Letter, submissionData } from '../src/letter.ts'
 import { columnSchemas } from '../src/questions/table.ts'
 
 const page = readFileSync(new URL('../../../docs/development/form-format.md', import.meta.url), 'utf8')
@@ -100,4 +101,23 @@ test('the documentation has all that can be chosen of the look', () => {
   for (const property of properties.flatMap((each) => Object.keys(each)))
     expect(part).toContain(`\n| \`${property}\` |`)
   for (const name of [...themes, ...covers, ...backdrops, ...focuses]) expect(part).toContain(`\`${name}\``)
+})
+
+test('the documentation has all that a letter can have, and all that can be put in it', () => {
+  const [, part = ''] = /\n## Los documentos con los datos puestos\n(.+?)\n## /s.exec(page) ?? []
+  for (const property of Object.keys(Letter.properties)) expect(part).toContain(`\n| \`${property}\` |`)
+  for (const datum of submissionData) expect(part).toContain(`\`{$${datum}}\``)
+  const [, example = ''] = /```json\n(.+?)\n```/s.exec(part) ?? []
+  const questions = ['name', 'city', 'phone'].map((id) => ({ id, type: 'text', label: id }))
+  const blocks = [{ id: 'trip', questions: [...questions, { id: 'day', type: 'date', label: 'day' }] }]
+  const form = {
+    schemaVersion: 1,
+    language: 'es',
+    title: 'Salidas',
+    request: true,
+    pages: [{ id: 'one', title: '', blocks }],
+    ...JSON.parse(example),
+  }
+  expect(readForm(form)).toEqual({ form })
+  expect(reviewForm(form as unknown as Form)).toEqual([])
 })

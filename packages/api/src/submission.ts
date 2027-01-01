@@ -1,5 +1,6 @@
 import { Score } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
+import { LetterTitle } from './letter.ts'
 import { MessageIn } from './form.ts'
 import { WrittenForm } from './written-form.ts'
 
@@ -55,6 +56,9 @@ export const Receipt = Type.Object({
     description: 'Whether it has the name of who has sent it, that can read it again',
   }),
   canChange: Type.Boolean({ description: 'Whether that person can also change it, while the form is open' }),
+  letters: Type.Optional(
+    Type.Array(LetterTitle, { description: 'What can already be read, written with what it says' }),
+  ),
   isRequest: Type.Optional(
     Type.Boolean({ description: 'Somebody is going to review it, and it can be seen in what state it is' }),
   ),

@@ -11,6 +11,7 @@ import { formOf, type Opened } from './form-page.tsx'
 import { Contact } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
 import type { AboutForm } from './form-intro.tsx'
+import { LetterList } from '../letter/letter-list.tsx'
 import { useIsInside } from './inside.tsx'
 import { findJustSent, forgetJustSent, type JustSent } from './just-sent.ts'
 import { OwnerMessage } from './owner-message.tsx'
@@ -61,11 +62,13 @@ function Sent({ form: whole, address, isTrial }: Props) {
     isNamed,
     canChange,
     isRequest,
+    letters,
     copyTo,
     isTimeOver,
     isScoreLater,
     scoreTo,
   } = receipt
+  const lettersAt = isNamed ? `/sent/${number}` : sent?.code && `/reply/${sent.code}`
   const title = isTimeOver ? text.timeOver.title : text.title
   return (
     <FormFrame form={form} part={title} isTrial={isTrial} moment="end">
@@ -105,9 +108,15 @@ function Sent({ form: whole, address, isTrial }: Props) {
             </div>
           )}
         </dl>
+        {lettersAt && letters && (
+          <section className="receipt__letters" aria-labelledby="letters">
+            <h3 id="letters">{words.own.letters.title}</h3>
+            <LetterList letters={letters} address={lettersAt} />
+          </section>
+        )}
         {sent?.code && (
           <AddressField
-            label={text.link.label}
+            label={isRequest ? text.link.label : words.own.letters.keep}
             help={text.link.help}
             copy={text.link.copy}
             done={text.link.copied}

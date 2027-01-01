@@ -486,6 +486,19 @@ export const gl: Words = {
     over: 'Xa non se pode cambiar.',
     justChanged: 'Recibimos os cambios. Esta é agora a túa resposta.',
     told: 'O que engade quen a recibiu',
+    letters: {
+      title: 'Documentos',
+      back: 'Volver ao teu envío',
+      advice: 'Para gardalo nun ficheiro, escolle «Gardar como PDF» onde se escolle a impresora.',
+      print: 'Imprimir ou gardar en PDF',
+      foot: (number, day) => `Número ${number}, enviado o ${day}`,
+      keep: 'Garda esta ligazón para volver lelo',
+      onlyYours: 'Esta ligazón é só túa: quen a teña pode ler o que respondiches.',
+      gone: {
+        title: 'Agora non se pode ler este documento',
+        detail: 'Pode que aínda non estea, ou que xa non faga falta. Mira como está o teu envío.',
+      },
+    },
     download: {
       action: 'Descargar',
       note: 'Todo o que enviaches coa túa conta.',

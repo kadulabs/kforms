@@ -7,7 +7,8 @@ import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { useCompanyOfEditor, useField } from './company-context.ts'
 import { useEditor } from './context.ts'
-import { languageOf, theLanguages, theLook, theQuiz, theRequest } from './history.ts'
+import { dataOf, isLetterText, withNames } from './datum-names.ts'
+import { languageOf, letterOf, theLanguages, theLetters, theLook, theQuiz, theRequest } from './history.ts'
 import { initialsOf, nameOf } from './names.ts'
 import type { Undecided } from './saver.ts'
 import { fieldOf } from './text-places.ts'
@@ -97,6 +98,7 @@ function whereIs(form: Form, place: string | undefined): string {
   if (place === theLook) return text.where.look
   if (place === theQuiz) return text.where.quiz
   if (place === theRequest) return text.where.request
+  if (place === theLetters || letterOf(place)) return text.where.letters
   if (place === theLanguages) return text.where.languages
   const found = findPart(form, place)
   // It has just been added, and it is still not here.
@@ -199,8 +201,12 @@ export function Clash({ field, className = '' }: { field: string; className?: st
 
 function Choice({ undecided, field, className }: { undecided: Undecided; field: string; className: string }) {
   const { decide } = useCompanyOfEditor()
-  const { say } = useEditor()
-  const { theirs, by, wasOffline } = undecided
+  const { say, state } = useEditor()
+  const { by, wasOffline, place } = undecided
+  const { text: written = '', marks } = undecided.theirs
+  const theirs = isLetterText(place)
+    ? withNames({ text: written, marks }, dataOf(state.form))
+    : undecided.theirs
   const choose = (whose: 'mine' | 'theirs') => {
     decide(undecided, whose)
     // The button is not there any more.

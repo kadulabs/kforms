@@ -3,12 +3,28 @@ import type { Words } from './words.ts'
 const and = new Intl.ListFormat('es-ES')
 const or = new Intl.ListFormat('es-ES', { type: 'disjunction' })
 
+const longMonths = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+]
+
 export const es: Words = {
   locale: 'es-ES',
   and: (names) => and.format(names),
   or: (names) => or.format(names),
   fromTo: (from, to) => `de ${from} a ${to}`,
   day: (year, month, day) => `${day}/${month}/${year}`,
+  longDay: (year, month, day) => `${day} de ${longMonths[month - 1]} de ${year}`,
   yes: 'Sí',
   no: 'No',
   agreed: 'Aceptado',

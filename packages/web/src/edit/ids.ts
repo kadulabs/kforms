@@ -23,6 +23,8 @@ export const ids = {
   videoTitle: 'video-title',
   /** What one of the documents to download is. */
   documentTitle: (document: string) => `document-${document}`,
+  letterTitle: 'letter-title',
+  letterText: 'letter-text',
   translation: (key: string) => `translation-${key}`,
   end: 'end',
   jump: (answer: string) => `jump-${answer}`,

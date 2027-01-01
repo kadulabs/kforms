@@ -32,6 +32,8 @@ export interface Words {
   fromTo: (from: string, to: string) => string
   /** Each one with the two digits that it has in `2027-03-15`. */
   day: (year: string, month: string, day: string) => string
+  /** Such as «15 March 2027», for a letter. `month` goes from 1 to 12. */
+  longDay: (year: number, month: number, day: number) => string
   yes: string
   no: string
   /** Somebody has accepted a text. */

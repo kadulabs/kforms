@@ -1,5 +1,5 @@
 import { jumpsOf, outcomesOf } from './branching.ts'
-import { type Block, everyPage, type Form, inEveryPage, type Page, questionsOf, withoutTeam } from './form.ts'
+import { type Block, everyPage, type Form, inEveryPage, type Page, questionsOf } from './form.ts'
 import type { FormLook } from './look.ts'
 import { copyTranslations, idsIn, isOfPart, placesInside, removeTranslations } from './translate.ts'
 import { withQuestionsOf } from './calculation/parse.ts'
@@ -283,5 +283,6 @@ function inItsList(form: Form, id: string, next: (list: Part[], index: number) =
   const own = form.team && changed([form.team])
   if (!own) return inEveryPage(form, inPage)
   const [team] = own
-  return { ...withoutTeam(form), ...(team && { team }) }
+  const { team: _, ...rest } = form
+  return { ...rest, ...(team && { team }) }
 }

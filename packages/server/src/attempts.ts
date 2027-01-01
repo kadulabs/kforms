@@ -162,15 +162,22 @@ async function sentAttempt(
   sendsEmail: boolean,
 ): Promise<SentAttempt | undefined> {
   const { rows } = await database.query<
-    Kept & { slug: string; version: number; answers: Answers; personId: string | null; isTimeOver: boolean }
+    Kept & {
+      slug: string
+      version: number
+      answers: Answers
+      personId: string | null
+      isTimeOver: boolean
+      language: string | null
+    }
   >(
     `select slug, version, answers, submissions.number, submitted_at as "submittedAt", person_id as "personId",
-      is_time_over as "isTimeOver", reply_code as code
+      is_time_over as "isTimeOver", reply_code as code, submissions.language
     from submissions join forms on forms.id = form_id where key = $1`,
     [id],
   )
   if (!rows[0]) return undefined
-  const { slug, version, answers, personId, ...kept } = rows[0]
+  const { slug, version, answers, personId, language, ...kept } = rows[0]
   const form = await findForm(database, slug, version)
   // Meanwhile, its owner has removed it.
   if (!form) return undefined
@@ -180,7 +187,12 @@ async function sentAttempt(
     slug,
     form: asOffered(form.form),
     answers,
-    receipt: receiptOf(form, answers, kept, { personId, copyTo, sendsEmail }),
+    receipt: receiptOf(form, answers, kept, {
+      personId,
+      copyTo,
+      sendsEmail,
+      language: language ?? undefined,
+    }),
   }
 }
 

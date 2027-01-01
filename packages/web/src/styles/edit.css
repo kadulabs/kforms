@@ -80,6 +80,12 @@
   }
 }
 
+/* What is only for who does not see it is out of the flow: here inside, it does not make the page longer than the window. */
+.editor__pages,
+.editor__form,
+.editor__props {
+  position: relative;
+}
 .editor__pages,
 .editor__props {
   min-inline-size: 0;

@@ -272,8 +272,9 @@ const textNames = new Set([
   'explanation',
   'guide',
   'meaning',
+  'text',
 ])
-const lists = new Set(['options', 'rows', 'columns', 'requestStates', 'documents'])
+const lists = new Set(['options', 'rows', 'columns', 'requestStates', 'documents', 'letters'])
 /** What there is for each answer of a question, or for each one of its rows. */
 const byAnswer = new Set(['goTo', 'right'])
 const objects = new Set(['look', 'banner', 'logo', 'image', 'video'])
@@ -428,15 +429,27 @@ export function touchedIn(before: Form, after: Form): string[] {
     quiz: quizBefore,
     request: requestBefore,
     requestStates: statesBefore,
+    letters: lettersBefore,
     look: lookBefore,
     translations: languagesBefore,
     ...cardBefore
   } = before
-  const { pages: _a, team: _after, quiz, request, requestStates, look, translations, ...card } = after
+  const {
+    pages: _a,
+    team: _after,
+    quiz,
+    request,
+    requestStates,
+    letters,
+    look,
+    translations,
+    ...card
+  } = after
   const ofForm: [string, boolean][] = [
     ['/card', !isSame(cardBefore, card)],
     ['/quiz', !isSame(quizBefore, quiz)],
     ['/request', !isSame([requestBefore, statesBefore], [request, requestStates])],
+    ['/letters', !isSame(lettersBefore, letters)],
     ['/look', !isSame(lookBefore, look)],
     ['/languages', !isSame(languagesBefore, translations)],
     [

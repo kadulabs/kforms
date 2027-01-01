@@ -53,6 +53,8 @@ export type TextKind =
   | 'purpose'
   | 'retention'
   | 'state'
+  | 'letter'
+  | 'letterText'
   | 'meaning'
   | 'banner'
   | 'logo'
@@ -106,6 +108,7 @@ const ofForm: Texts = {
   retention: { kind: 'retention' },
 }
 const ofState: Texts = { label: { kind: 'state' }, meaning: { kind: 'meaning' } }
+const ofLetter: Texts = { title: { kind: 'letter' }, text: { kind: 'letterText', format: 'lines' } }
 const ofPage: Texts = { title: { kind: 'page' }, description }
 const ofBlock: Texts = { title: { kind: 'block' }, description }
 const ofQuestion: Texts = {
@@ -132,7 +135,7 @@ const ofVideo: Texts = { title: { kind: 'video' }, transcript: { kind: 'transcri
 
 /** All of them pass through here, in the order in which they are read. It returns the same thing with what `change` says. */
 function withTexts<Each extends Translatable>(form: Each, change: Change): Each {
-  const { look, pages, team, request, requestStates } = form
+  const { look, pages, team, request, requestStates, letters } = form
   const next = inPart(contactOf(form) ? form : { ...form, contact: undefined }, '', ofForm, change)
   return {
     ...next,
@@ -152,6 +155,9 @@ function withTexts<Each extends Translatable>(form: Each, change: Change): Each 
       }),
     ...(pages && { pages: pages.map((page) => inPage(page, form.quiz ?? false, change)) }),
     ...(team && { team: inPage(team, false, change) }),
+    ...(letters && {
+      letters: letters.map((letter) => inPart(letter, `letters.${letter.id}.`, ofLetter, change)),
+    }),
   }
 }
 

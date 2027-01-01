@@ -1,6 +1,7 @@
 import {
   type Block,
   type Form,
+  type Letter,
   type Mistake,
   outcomesOf,
   type Page,
@@ -10,9 +11,9 @@ import {
 } from '@kaduforms/core'
 import { conditionIn, placeOfCheck, problemInColumn } from '../edit/branches.ts'
 import { faultText } from '../edit/formula-names.ts'
-import { theLook, theQuiz, theRequest } from '../edit/history.ts'
+import { placeOfLetter, theLook, theQuiz, theRequest } from '../edit/history.ts'
 import { ids } from '../edit/ids.ts'
-import { nameOf, nameOfPage } from '../edit/names.ts'
+import { nameOf, nameOfLetter, nameOfPage } from '../edit/names.ts'
 import { partAt } from '../edit/part-at.ts'
 import { messages } from '../messages.ts'
 
@@ -71,6 +72,8 @@ export const toCorrect = (form: Form): ToCorrect[] =>
   reviewForm(form).map((mistake) => {
     const { page, block, question, rest } = partAt(form, mistake.path)
     const { code } = mistake
+    const letter = form.letters?.[Number(/^letters\[(\d+)\]/.exec(rest)?.[1])]
+    if (letter) return ofLetter(letter, code)
     const inColumn = problemInColumn(form, code, question, rest)
     if (inColumn)
       return {
@@ -149,6 +152,23 @@ export const toCorrect = (form: Form): ToCorrect[] =>
     if (rest === 'title') return { what: text.ofForm.title, where: messages.edit.formData, field: field! }
     return { what: text.ofForm.empty, where: text.wholeForm, part: form.pages[0]!.id }
   })
+
+/** The field where each one is corrected. */
+const ofLetters = {
+  'no-text': ids.letterTitle,
+  'empty-letter': ids.letterText,
+  'unknown-datum': ids.letterText,
+  'no-state': ids.forStates,
+}
+function ofLetter(letter: Letter, code: Mistake['code']): ToCorrect {
+  const its = code as keyof typeof ofLetters
+  return {
+    what: text.ofLetters[its],
+    where: text.ofLetters.letter(nameOfLetter(letter)),
+    part: placeOfLetter(letter.id),
+    field: ofLetters[its],
+  }
+}
 
 const whereIs = ({ pages, team }: Form, page: Page) =>
   page === team

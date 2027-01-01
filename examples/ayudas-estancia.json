@@ -328,6 +328,44 @@
       }
     ]
   },
+  "letters": [
+    {
+      "id": "receipt",
+      "title": "Resguardo de la solicitud",
+      "text": "{name}, con documento de identidad {identity}, envió el {$sent} la solicitud número {$number} para hacer una estancia en {centre} ({country}).\n\nEste resguardo dice sólo que la solicitud ha llegado, y lo que ponía.\n\n{$answers}",
+      "format": {
+        "text": [
+          { "from": 0, "to": 6, "bold": true },
+          { "from": 84, "to": 93, "bold": true }
+        ]
+      }
+    },
+    {
+      "id": "certificate",
+      "title": "Certificado de la ayuda",
+      "text": "El Servicio de Movilidad certifica que {name}, con documento de identidad {identity}, tiene concedida una ayuda de {granted} para hacer una estancia en otra universidad:\n\n- Centro: {centre}, {country}.\n- Fechas: del {start} al {last}.\n- Número de la solicitud: {$number}.\n- Número de expediente: {file-number}.\n\nLa ayuda se concedió el {$since}. La mitad se paga al empezar la estancia, y la otra mitad con el informe de la vuelta.",
+      "format": {
+        "text": [
+          { "from": 39, "to": 45, "bold": true },
+          { "from": 115, "to": 124, "bold": true }
+        ]
+      },
+      "forStates": ["accepted", "in-part"]
+    },
+    {
+      "id": "summary",
+      "title": "Resumen para la comisión",
+      "text": "{name} pide una ayuda para pasar {weeks} semanas en {centre} ({country}), desde el {start}.\n\nQué va a hacer\n{plan}\n\nEl dinero\n- El viaje: {trip}.\n- Otras ayudas, entre todas: {aids-total}.\n- Lo que se propone: {granted}.\n\n{aids}\n\n{grounds}",
+      "format": {
+        "text": [
+          { "from": 0, "to": 6, "bold": true },
+          { "from": 93, "to": 107, "bold": true },
+          { "from": 116, "to": 125, "bold": true }
+        ]
+      },
+      "onlyTeam": true
+    }
+  ],
   "documents": {
     "cc12ae3ecf57c747057d12c3ae4567bbc03e6f0b83e50c231ba01460e7291ca3": "data:application/vnd.openxmlformats-officedocument.wordprocessingml.document;base64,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"
   }

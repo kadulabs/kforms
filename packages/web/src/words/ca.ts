@@ -476,6 +476,19 @@ export const ca: Words = {
     over: 'Ja no es pot canviar.',
     justChanged: 'Hem rebut els canvis. Aquesta és ara la teva resposta.',
     told: 'El que hi afegeix qui la va rebre',
+    letters: {
+      title: 'Documents',
+      back: 'Torna al teu enviament',
+      advice: 'Per desar-lo en un fitxer, tria «Desa com a PDF» on es tria la impressora.',
+      print: 'Imprimeix o desa en PDF',
+      foot: (number, day) => `Número ${number}, enviat el ${day}`,
+      keep: 'Guarda aquest enllaç per tornar-lo a llegir',
+      onlyYours: 'Aquest enllaç és només teu: qui el tingui pot llegir el que has respost.',
+      gone: {
+        title: 'Ara no es pot llegir aquest document',
+        detail: 'Pot ser que encara no hi sigui, o que ja no faci falta. Mira com està el teu enviament.',
+      },
+    },
     download: {
       action: 'Baixa',
       note: 'Tot el que has enviat amb el teu compte.',

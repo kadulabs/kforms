@@ -87,6 +87,7 @@ Si falta uno que esperabas, pídele a quien lo creó que te [añada](people.md#a
 | Quién responde | [Probarlo y publicarlo](publishing.md), [compartirlo](sharing.md), [invitar por correo](inviting.md), [presentarlo en una clase](presenting.md), [imprimirlo en blanco](printing.md) y [sus ajustes](settings.md) |
 | Lo que llega | [Las respuestas](submissions.md), [su resumen](summary.md) y [publicar los resultados](publishing-results.md) |
 | Una solicitud | [Revisarla](requests.md), pedir que la corrijan y ver [las que faltan](requests.md#en-todos-tus-formularios) en todos tus formularios |
+| Un certificado o un resguardo | [Escribirlo una vez](letters.md), y que salga con los datos de cada respuesta |
 | Un cuestionario | [Hacerlo](quizzes.md) y [corregirlo](correcting.md) |
 | Otras personas | [Trabajar con ellas](people.md) en el mismo formulario |
 | Muchos formularios | [Juntarlos en colecciones](collections.md) |

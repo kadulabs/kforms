@@ -52,6 +52,8 @@ siguiente, tardó un día.
 
 ![Una respuesta entera: su número, su fecha y lo que se respondió a cada pregunta](../images/submission.png)
 
+Si el formulario [escribe documentos](letters.md), están debajo del número, en **Documentos**: pulsa uno para leerlo, imprimirlo o guardarlo en PDF. Si pone **borrador**, quien respondió todavía no lo puede leer.
+
 ## Notas internas
 
 Para apuntar algo de una respuesta, como que has llamado a esa persona, ábrela y pulsa **Añadir una nota**. Pone quién la ha escrito y cuándo, y en la tabla sale un dibujo al lado del número de las que tienen alguna.

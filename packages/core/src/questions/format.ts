@@ -182,10 +182,13 @@ export interface Paragraph {
 }
 
 /** A long text, to see it. A blank line is only to put another paragraph after it. */
-export function paragraphsOf(text: string, marks?: readonly Mark[]): Paragraph[] {
+export const paragraphsOf = (text: string, marks?: readonly Mark[]): Paragraph[] =>
+  paragraphsIn(linesOf(text, marks))
+
+export function paragraphsIn(all: Line[]): Paragraph[] {
   const paragraphs: Paragraph[] = []
   let open: Paragraph | undefined
-  for (const { kind, number, runs } of linesOf(text, marks)) {
+  for (const { kind, number, runs } of all) {
     const isBlank = runs.every((run) => run.text.trim() === '')
     if (isBlank) open = undefined
     else if (open?.kind === kind) open.lines.push(runs.flatMap(withLinks))

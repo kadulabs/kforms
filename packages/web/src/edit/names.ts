@@ -1,6 +1,7 @@
 import {
   calculationOf,
   type Form,
+  type Letter,
   type Found,
   isOwnKind,
   type Page,
@@ -37,8 +38,11 @@ export function nameOfState(form: Form, state: RequestState): string {
   const alike = statesToPut(form).filter((each) => each.kind === kind)
   return placed(ofKind[kind], alike.findIndex((each) => each.id === id) + 1)
 }
-/** The ones for which is a question that the unit fills in. None if the form is not a request. */
-export const statesFor = (form: Form, { forStates = [] }: Question): string[] =>
+/** What is written with each submission. */
+export const nameOfLetter = ({ title }: Letter): string => title.trim() || messages.edit.untitled.letter
+
+/** The ones for which is a question that the unit fills in, or a letter. None if the form is not a request. */
+export const statesFor = (form: Form, { forStates = [] }: { forStates?: string[] | undefined }): string[] =>
   statesToPut(form)
     .filter(({ id }) => forStates.includes(id))
     .map((state) => nameOfState(form, state))

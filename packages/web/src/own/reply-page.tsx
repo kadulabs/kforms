@@ -27,10 +27,12 @@ export const ReplyLayout = () => (
 /** What somebody sent without its account, with its score or, if it is a request, in which state it is. */
 export function ReplyPage() {
   const found = useLoaderData<Reply>()
+  const { code } = useParams()
   return (
     <InLanguage form={found.form} only={found.language ?? found.form.language}>
       <AnsweredWithScore
         {...found}
+        address={`/reply/${code}`}
         head={
           <>
             <JustChanged />
@@ -50,7 +52,9 @@ function Said(found: Reply) {
     <>
       <p className="as-who">
         <Icon name="email" />
-        <span>{found.stateChanges ? own.request.onlyYours : marks.onlyYours}</span>
+        <span>
+          {found.stateChanges ? own.request.onlyYours : found.score ? marks.onlyYours : own.letters.onlyYours}
+        </span>
       </p>
       <OwnState {...found} address={replyAt(code!)} />
     </>

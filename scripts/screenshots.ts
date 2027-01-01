@@ -1523,6 +1523,7 @@ async function ofOwnStates(page: Page) {
     .click()
   await take(page, 'unit-questions', 790)
   await ofFillingIn(page, slug)
+  await ofLetters(page, slug)
 }
 
 /** What the unit has written in a spreadsheet, before it is kept. */
@@ -1552,6 +1553,27 @@ async function ofFillingIn(page: Page, slug: string) {
   })
   await page.getByRole('button', { name: 'Guardar 3 respuestas' }).waitFor()
   await take(page, 'fill-in', 668)
+}
+
+/** What the form writes with a submission: where it is written, with what can be put in it, and how it is read. */
+async function ofLetters(page: Page, slug: string) {
+  await page.goto(`/manage/${slug}/edit`)
+  await page.getByRole('button', { name: 'Documentos', exact: true }).click()
+  await page.getByRole('button', { name: 'Certificado de la ayuda' }).first().click()
+  await page.getByRole('button', { name: 'Poner un dato de la respuesta' }).click()
+  await take(page, 'letter-editor', 690)
+  await database.query(
+    `with accepted as (
+      update submissions set state = 'accepted', own_state = 'in-part', answers = answers || '{"identity": "12345678Z"}',
+        team_answers = '{"file-number": "2027/014", "weekly": 150, "granted": 600}'
+      where number = '6TNB-X4RC' returning id
+    )
+    insert into state_changes (submission_id, state, own_state, changed_at, is_told)
+    select id, 'accepted', 'in-part', date_trunc('day', now()) + interval '9 hours', false from accepted`,
+  )
+  await page.goto(`/manage/${slug}/submissions/6TNB-X4RC/letters/certificate`)
+  await page.getByRole('heading', { name: 'Certificado de la ayuda' }).waitFor()
+  await take(page, 'letter', 560)
 }
 
 /** Which submissions a group sees. */

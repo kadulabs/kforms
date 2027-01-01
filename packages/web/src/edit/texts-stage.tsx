@@ -39,8 +39,8 @@ export function TextsStage({ language }: { language: string }) {
   const isIn = (one: FormText, which: Filter) =>
     which === 'all' || stateOf(one, translationOf(form, language, one.key)) === which
 
-  const all: Group[] = textsByPage(form).map(({ page, texts }) => ({
-    name: page ? placeName(form, page) : messages.edit.formData,
+  const all: Group[] = textsByPage(form).map(({ page, isOfLetters, texts }) => ({
+    name: page ? placeName(form, page) : isOfLetters ? messages.edit.letters.title : messages.edit.formData,
     texts,
     seen: texts.filter((one) => kept.has(one.key) || isIn(one, filter)),
   }))
@@ -143,7 +143,7 @@ function Texts({ language, texts }: { language: string; texts: PlacedText[] }) {
   )
 }
 
-const isHeading = ({ kind }: FormText) => ['title', 'page', 'block', 'question'].includes(kind)
+const isHeading = ({ kind }: FormText) => ['title', 'page', 'block', 'question', 'letter'].includes(kind)
 
 /** What it is. The options of a question are named once, if there is nothing between them. */
 function kindIn(texts: FormText[], index: number): RowKind {

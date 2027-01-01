@@ -1162,6 +1162,21 @@ export const messages = {
     },
   },
   submission: {
+    /** What the form writes with it. */
+    letters: {
+      title: 'Documentos',
+      back: 'Volver a la respuesta',
+      advice: 'Para guardarlo en un fichero, elige «Guardar como PDF» donde se elige la impresora.',
+      print: 'Imprimir o guardar en PDF',
+      draft: {
+        short: 'borrador',
+        long: 'Es un borrador: quien la envió todavía no lo puede leer, porque es para cuando la solicitud esté en otro estado.',
+      },
+      onlyForTeam: {
+        short: 'sólo para quien la recibe',
+        long: 'Este documento es sólo para quien ve las respuestas: quien la envió no sabe que existe.',
+      },
+    },
     title: (number: string) => `Respuesta ${number}`,
     by: 'Enviado por',
     answeredIn: (language: string) => `Respondida en ${language}`,
@@ -2134,6 +2149,13 @@ export const messages = {
         blank: 'Uno de sus estados no tiene nombre',
         repeated: (state: string) => `El estado «${state}» está repetido`,
       },
+      ofLetters: {
+        'no-text': 'Le falta el título',
+        'empty-letter': 'No dice nada',
+        'unknown-datum': 'Tiene un dato de una pregunta que ya no está',
+        'no-state': 'Se lee en un estado que ya no está',
+        letter: (title: string) => `Documento «${title}»`,
+      },
       ofOptions: {
         none: 'No tiene opciones',
         blank: 'Una de sus opciones no tiene texto',
@@ -2205,6 +2227,7 @@ export const messages = {
         order: 'El orden de las preguntas',
         languages: 'Los idiomas en los que se puede leer, o lo que dice en ellos',
         team: 'Lo que rellena la unidad',
+        letters: 'Los documentos que se escriben con cada respuesta',
       },
       quiz: (isQuiz: boolean) => (isQuiz ? 'Pasa a ser un cuestionario' : 'Deja de ser un cuestionario'),
       request: (isRequest: boolean) => (isRequest ? 'Pasa a ser una solicitud' : 'Deja de ser una solicitud'),
@@ -2741,6 +2764,7 @@ export const messages = {
         look: 'en el aspecto',
         quiz: 'en el cuestionario',
         request: 'en la solicitud',
+        letters: 'en los documentos',
         languages: 'en los idiomas',
         language: (name: string) => `en la traducción al ${name}`,
         new: 'en algo que acaba de añadir',
@@ -2800,6 +2824,62 @@ export const messages = {
     },
     parts: 'Partes del formulario',
     formData: 'Datos del formulario',
+    /** What is written with the answers of each submission. */
+    letters: {
+      title: 'Documentos',
+      one: 'Documento',
+      ofForm: 'Documentos del formulario',
+      whatFor:
+        'Un certificado, una autorización, un resguardo… Se escribe aquí una vez, y en cada respuesta sale con los datos de quien la envió.',
+      add: 'Añadir documento',
+      noMore: (most: number) => `Un formulario puede tener ${most} documentos como mucho.`,
+      titleLabel: 'Título',
+      textLabel: 'Qué dice',
+      textHelp:
+        'Con «Dato» pones lo que se responda a una pregunta. Si alguien no responde, la línea que sólo tenga ese dato no sale.',
+      /** Under the name of each one. */
+      readBy: {
+        team: 'Sólo para quien ve las respuestas',
+        person: (states: string[]) =>
+          states.length > 0
+            ? `Lo lee también quien responde, cuando la solicitud queda en ${anyOf(states)}`
+            : 'Lo lee también quien responde, en cuanto lo envía',
+      },
+      howItWorks: [
+        'Cada documento se abre en la página de cada respuesta. Se puede imprimir o guardar en PDF.',
+        'No se guarda: se escribe cada vez, con lo que diga aquí la versión publicada. Si corriges una falta, sale corregida en todos.',
+      ],
+      forPerson: 'Lo lee también quien responde',
+      forPersonHelp: (states: string[]) =>
+        states.length > 0
+          ? 'Lo encuentra en la página de lo que envió, al llegar a uno de los estados de abajo.'
+          : 'Lo encuentra al enviar y en la página de lo que envió.',
+      states: 'Cuándo lo lee',
+      statesHelp: 'Si no marcas ninguno, desde que lo envía.',
+      /** The unit wrote them for itself. */
+      untold: (names: string[]) =>
+        `Aquí leerá ${list.format(names.map((name) => `«${name}»`))}, que ${names.length === 1 ? 'es' : 'son'} de la unidad y en ningún otro sitio lee.`,
+      remove: 'Eliminar documento',
+      removed: (name: string) => `Eliminado «${name}». Se puede deshacer.`,
+      /** What is put in it. */
+      data: {
+        name: 'Dato',
+        title: 'Poner un dato de la respuesta',
+        search: 'Buscar un dato',
+        nothing: 'No hay ninguno que se llame así.',
+        gone: 'Un dato que ya no está',
+        ofSubmission: 'De la respuesta',
+        names: {
+          number: { name: 'Número' },
+          sent: { name: 'Fecha en que se envió' },
+          person: { name: 'Nombre de quien responde', hint: 'Si entró con su cuenta.' },
+          email: { name: 'Correo de quien responde', hint: 'Si entró con su cuenta.' },
+          state: { name: 'Estado de la solicitud' },
+          since: { name: 'Fecha del estado' },
+          answers: { name: 'Todas las respuestas', hint: 'Cada pregunta con lo que ha respondido.' },
+        },
+      },
+    },
     languages: {
       title: 'Idiomas',
       ofForm: 'Idiomas del formulario',
@@ -2872,6 +2952,8 @@ export const messages = {
         retention: 'Cuánto se guardan',
         state: 'Estado',
         meaning: 'Qué significa',
+        letter: 'Documento',
+        letterText: 'Qué dice',
         banner: 'Imagen de cabecera',
         logo: 'Logotipo',
         page: 'Página',
@@ -3150,6 +3232,7 @@ export const messages = {
       option: 'Opción sin texto',
       row: 'Fila sin texto',
       column: 'Columna sin nombre',
+      letter: 'Documento sin título',
     },
     /** What is calculated with other answers. */
     calculation: {

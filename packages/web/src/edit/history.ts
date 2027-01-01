@@ -6,6 +6,11 @@ export const theLook = '/look'
 export const theQuiz = '/quiz'
 /** The same, while it is said whether it is a request. */
 export const theRequest = '/request'
+/** The same, while what is written with each submission is seen, or one of them. */
+export const theLetters = '/letters'
+export const placeOfLetter = (id: string) => `${theLetters}/${id}`
+export const letterOf = (place: string | undefined) =>
+  place?.startsWith(`${theLetters}/`) ? place.slice(theLetters.length + 1) : undefined
 /** The same, while its languages are seen, or one of them. */
 export const theLanguages = '/languages'
 export const placeOfLanguage = (language: string) => `${theLanguages}/${language}`
@@ -106,15 +111,18 @@ const at = ({ pageId }: Pick<Editing, 'pageId'>, { form, selected }: Moment) => 
   const found = selected === undefined ? undefined : findPart(form, selected)
   return {
     form,
-    selected: found || isPlace(form, selected) ? selected : undefined,
+    // Without the one that was being written, the others.
+    selected: found || isPlace(form, selected) ? selected : letterOf(selected) ? theLetters : undefined,
     pageId: found?.page.id ?? pageId,
   }
 }
 
-const isPlace = ({ translations = {} }: Form, selected: string | undefined) =>
+const isPlace = ({ translations = {}, letters = [] }: Form, selected: string | undefined) =>
   selected === theLook ||
   selected === theQuiz ||
   selected === theRequest ||
+  selected === theLetters ||
+  letters.some(({ id }) => selected === placeOfLetter(id)) ||
   selected === theLanguages ||
   Object.keys(translations).some((language) => selected === placeOfLanguage(language))
 

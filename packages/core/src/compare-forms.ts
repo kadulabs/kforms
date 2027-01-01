@@ -16,9 +16,11 @@ export interface FormComparison {
    * `card` is what the form says of itself; `parts`, its pages and its blocks without their questions; `languages`, the ones that
    * who answers can choose, and what the texts that were already there say in them; `quiz`, that it is a questionnaire or that it
    * is not any more; `request`, the same of a request; `states`, the names of the ones in which a request can be; `team`, what
-   * the unit fills in.
+   * the unit fills in; `letters`, what is written with each submission.
    */
-  different: ('card' | 'quiz' | 'request' | 'states' | 'look' | 'languages' | 'parts' | 'order' | 'team')[]
+  different: (
+    'card' | 'quiz' | 'request' | 'states' | 'look' | 'languages' | 'parts' | 'order' | 'team' | 'letters'
+  )[]
 }
 
 export interface QuestionComparison {
@@ -60,9 +62,10 @@ export function compareForms(one: Form, other: Form): FormComparison {
     translations: _before,
     request: _was,
     requestStates: statesBefore,
+    letters: lettersBefore,
     ...cardBefore
   } = before
-  const { pages, team, look, translations: _after, request: _is, requestStates, ...card } = after
+  const { pages, team, look, translations: _after, request: _is, requestStates, letters, ...card } = after
   const questions = matchById(questionsOf(pagesBefore), questionsOf(pages))
   return {
     added: questions.added,
@@ -80,6 +83,7 @@ export function compareForms(one: Form, other: Form): FormComparison {
       parts: !isSame(partsOf(before), partsOf(after)),
       order: !isSame(placesOf(before, questions.removed), placesOf(after, questions.added)),
       team: !isSame(teamBefore ?? null, team ?? null),
+      letters: !isSame(lettersBefore ?? [], letters ?? []),
     }),
   }
 }

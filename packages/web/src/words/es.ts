@@ -537,6 +537,21 @@ export const es = {
     justChanged: 'Hemos recibido los cambios. Esta es ahora tu respuesta.',
     /** What the unit has filled in for who has sent it. */
     told: 'Lo que añade quien la recibió',
+    /** What the form writes with what somebody has sent. */
+    letters: {
+      title: 'Documentos',
+      back: 'Volver a tu envío',
+      advice: 'Para guardarlo en un fichero, elige «Guardar como PDF» donde se elige la impresora.',
+      print: 'Imprimir o guardar en PDF',
+      foot: (number: string, day: string) => `Número ${number}, enviado el ${day}`,
+      /** After it has been sent without an account: it is the only way to read them again. */
+      keep: 'Guarda este enlace para volver a leerlo',
+      onlyYours: 'Este enlace es sólo tuyo: quien lo tenga puede leer lo que has respondido.',
+      gone: {
+        title: 'Ahora no se puede leer este documento',
+        detail: 'Puede que todavía no esté, o que ya no haga falta. Mira cómo está tu envío.',
+      },
+    },
     /** In a file, all of them. */
     download: {
       action: 'Descargar',

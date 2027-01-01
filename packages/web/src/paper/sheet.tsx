@@ -14,15 +14,14 @@ import {
   type Video,
   videoSourceOf,
 } from '@kaduforms/core'
-import { useLayoutEffect } from 'react'
 import { FormCard } from '../fill/form-card.tsx'
 import { LongText, writtenAddress } from '../fill/rich-text.tsx'
 import { useInstitution } from '../pages/parts.tsx'
 import { useLang, useReadingIn, useTranslated, useWords } from '../words/reading-in.tsx'
 import { Ask } from './ask.tsx'
+import { useFoot } from './foot.ts'
 import { PaperPicture } from './paper-picture.tsx'
 import { alone, goOnTo, Sentence, usePaperWords } from './sentence.tsx'
-import type { PaperWords } from './words/es.ts'
 
 /** All the form at once, with room to write in it. */
 export function Sheet({ form: whole }: { form: Form }) {
@@ -55,21 +54,6 @@ export function Sheet({ form: whole }: { form: Form }) {
 const shortened = (title: string) => {
   const letters = [...title.trim()]
   return letters.length > 70 ? `${letters.slice(0, 69).join('').trimEnd()}…` : letters.join('')
-}
-
-/** The foot of the sheets is of the styles. There is nowhere else to say what goes in it. */
-function useFoot(what: string, { sheet }: PaperWords): void {
-  const [before, between, after] = sheet.map((part) => JSON.stringify(part))
-  const number = `${before} counter(page) ${between} counter(pages) ${after}`
-  useLayoutEffect(() => {
-    const { style } = document.documentElement
-    style.setProperty('--sheet-foot', JSON.stringify(what))
-    style.setProperty('--sheet-number', number)
-    return () => {
-      style.removeProperty('--sheet-foot')
-      style.removeProperty('--sheet-number')
-    }
-  }, [what, number])
 }
 
 /** What each mark means. Only the ones that there are. */

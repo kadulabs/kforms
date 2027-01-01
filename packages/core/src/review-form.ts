@@ -1,4 +1,5 @@
-import { type Block, type Form, type Page, questionsOf } from './form.ts'
+import { type Block, everyPage, type Form, type Page, questionsOf } from './form.ts'
+import { dataIn, isSubmissionDatum, writeDatum } from './letter.ts'
 import { pointsOf, scoredIn } from './quiz.ts'
 import { type Question, typeOf } from './questions/index.ts'
 import type { FormLook } from './look.ts'
@@ -33,7 +34,7 @@ export function reviewForm(form: Form): Mistake[] {
       for (const [q, question] of questions.entries())
         mistakes.push(...inside(`team.blocks[${b}].questions[${q}]`, reviewOfTeam(question, form)))
   }
-  return [...mistakes, ...reviewBranches(form)]
+  return [...mistakes, ...reviewLetters(form), ...reviewBranches(form)]
 }
 
 function reviewPage(page: Page, inPage: string, isQuiz: boolean): Mistake[] {
@@ -63,6 +64,25 @@ function reviewOfTeam({ type, forStates = [] }: Question, form: Form): Mistake[]
     ...(canBeOfTeam(type) ? [] : [{ path: 'type', code: 'not-for-team' } as const]),
     ...(unknown ? [{ path: 'forStates', code: 'no-state', detail: unknown } as const] : []),
   ]
+}
+
+/** What is written with something that is not there any more would have a hole. */
+function reviewLetters(form: Form): Mistake[] {
+  const known = new Set(questionsOf(everyPage(form)).map(({ id }) => id))
+  const states = statesToPut(form).map(({ id }) => id)
+  return (form.letters ?? []).flatMap((letter, index): Mistake[] => {
+    const { title, text = '', forStates = [] } = letter
+    const gone = dataIn(letter).filter((datum) =>
+      'question' in datum ? !known.has(datum.question) : !isSubmissionDatum(datum.submission),
+    )
+    const unknown = form.request && forStates.find((state) => !states.includes(state))
+    return inside(`letters[${index}]`, [
+      ...needsText('title', title),
+      ...(text.trim() === '' ? [{ path: 'text', code: 'empty-letter' } as const] : []),
+      ...gone.map((datum) => ({ path: 'text', code: 'unknown-datum', detail: writeDatum(datum) }) as const),
+      ...(unknown ? [{ path: 'forStates', code: 'no-state', detail: unknown } as const] : []),
+    ])
+  })
 }
 
 /** With only the title there is no image over it, and then what is missing of it does not matter. */

@@ -1,6 +1,14 @@
 import { randomInt } from 'node:crypto'
-import type { RefusedForm } from '@kaduforms/api'
-import { answeredIn, type Answers, emailIn, type Form, type Result as Told, resultOf } from '@kaduforms/core'
+import type { LetterTitle, RefusedForm } from '@kaduforms/api'
+import {
+  answeredIn,
+  type Answers,
+  emailIn,
+  type Form,
+  hasLettersForPerson,
+  type Result as Told,
+  resultOf,
+} from '@kaduforms/core'
 import { isAllowed, mayAnswer } from './allowlist.ts'
 import { newCode } from './codes.ts'
 import { usualTimeZone } from './config.ts'
@@ -8,6 +16,7 @@ import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
 import { findForm, type FormVersion, messageOf, state } from './forms.ts'
 import { markAnswered } from './invitees.ts'
+import { lettersToRead } from './letters.ts'
 import { noticesOf } from './parts.ts'
 import { verifiedEmail } from './people.ts'
 import { checkToday } from './today.ts'
@@ -50,9 +59,11 @@ export interface Receipt extends Kept {
   copyTo?: string
   /** What it can know of its score. */
   result?: Told
+  /** What has been written with it, if it can already be read: with its name, or with the code. */
+  letters?: LetterTitle[]
   /** What it asks for is going to be accepted, or not. */
   isRequest?: boolean
-  /** Of the link where it can see in which state it is, if its name is not kept. */
+  /** Of the link where it can see in which state it is, or read what has been written, if its name is not kept. */
   code?: string
   /** Nothing yet, but it will be told. */
   isScoreLater?: boolean
@@ -127,11 +138,19 @@ export function receiptOf(
     personId,
     copyTo,
     sendsEmail,
-  }: Omit<Sender, 'personId'> & { personId?: string | null | undefined; copyTo?: string | undefined },
+    language,
+  }: Omit<Sender, 'personId'> & {
+    personId?: string | null | undefined
+    copyTo?: string | undefined
+    /** The one in which it has been answered. */
+    language?: string | undefined
+  },
 ): Receipt {
   const known = resultOf(form, answers, told)
   const result = isToldLater ? undefined : known
   const isMissing = known && (!result || result.score.pending)
+  const canRead = personId || code
+  const letters = canRead ? lettersToRead(form, form.request ? 'received' : undefined, language) : []
   const scoreTo = isMissing && sendsEmail && !personId ? emailIn(form, answers) : undefined
   return {
     number,
@@ -140,7 +159,9 @@ export function receiptOf(
     offersAnother: offersAnother && !(needsAccount && isOnce),
     isNamed: Boolean(personId),
     canChange: Boolean(personId && allowsChanges && timeLimit === null && !result),
-    ...(form.request && { isRequest: true, ...(!personId && code && { code }) }),
+    ...(form.request && { isRequest: true }),
+    ...(letters.length > 0 && { letters }),
+    ...(!personId && code && hasLink(form) && { code }),
     ...(copyTo && { copyTo }),
     ...(isTimeOver && { isTimeOver }),
     ...(result && { result }),
@@ -175,7 +196,12 @@ export async function submit(
   const copyTo =
     sendsEmail && found.sendsCopy && keptPerson ? await verifiedEmail(database, keptPerson) : undefined
   const receipt = (kept: Kept) =>
-    receiptOf(found, answers, kept, { personId: keptPerson, copyTo, sendsEmail })
+    receiptOf(found, answers, kept, {
+      personId: keptPerson,
+      copyTo,
+      sendsEmail,
+      language: answeredIn(found.form, sent.language),
+    })
 
   const values = [sent.key, found.formId, found.version, JSON.stringify(answers)]
   // If it only takes one from each person, the first thing is to know that this is the first one: two at the same time wait here.
@@ -240,9 +266,12 @@ export async function submit(
   return submit(database, slug, sent, { personId, sendsEmail, timeZone })
 }
 
-/** Who asks for something without its name has no other way to know what is said of it. */
-export const replyCodeOf = ({ request }: Pick<Form, 'request'>, personId: string | null | undefined) =>
-  request && !personId ? newCode() : undefined
+const hasLink = (form: Pick<Form, 'request' | 'letters'>) => form.request || hasLettersForPerson(form)
+/** Who asks for something without its name has no other way to know what is said of it, or to read what is written with it. */
+export const replyCodeOf = (
+  form: Pick<Form, 'request' | 'letters'>,
+  personId: string | null | undefined,
+): string | undefined => (hasLink(form) && !personId ? newCode() : undefined)
 
 /** Without vowels, so that it is never a word, and without the signs that are confused when they are read aloud or written. */
 const alphabet = '23456789BCDFGHJKMNPQRSTVWXYZ'

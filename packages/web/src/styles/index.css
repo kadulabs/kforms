@@ -40,12 +40,14 @@
 @import './invite.css';
 @import './reports.css';
 @import './paper.css';
+@import './letter.css';
 @import './identity.css';
 @import './reading.css';
 @import './look.css';
 @import './edit-look.css';
 @import './languages.css';
 @import './edit-languages.css';
+@import './edit-letters.css';
 @import './embedded.css';
 @import './public-results.css';
 @import './present.css';

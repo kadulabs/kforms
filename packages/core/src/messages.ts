@@ -10,6 +10,7 @@ import { type Question, questionTypes } from './questions/index.ts'
 import { type Pattern, patternTexts, ruleOf } from './questions/pattern.ts'
 import type { CellProblem, TableColumn } from './questions/table.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
+import { mostLetters } from './letter.ts'
 import { mostOwnStates, ownKinds } from './request.ts'
 import { wordsOf } from './words/index.ts'
 
@@ -112,6 +113,7 @@ const values: Record<string, string> = {
   kinds: `uno de estos: ${fileKinds.join(', ')}`,
   kind: `uno de estos: ${ownKinds.join(', ')}`,
   requestStates: `una lista de ${mostOwnStates} como mucho`,
+  letters: `una lista de ${mostLetters} como mucho`,
   ink: `uno de estos: ${inks.join(', ')}`,
   size: 'small o large',
   theme: `uno de estos: ${themes.join(', ')}, own`,
@@ -161,6 +163,8 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'empty-team': () => 'lo que rellena la unidad no tiene ninguna pregunta.',
   'not-for-team': () => 'la unidad no puede rellenar una pregunta de este tipo.',
   'no-state': (detail) => `«${detail}» no es ninguno de los estados en los que se puede poner.`,
+  'empty-letter': () => 'el documento no dice nada.',
+  'unknown-datum': (detail) => `«${detail}» no es ninguna pregunta, ni nada que se sepa del envío.`,
   'no-options': () => 'hace falta al menos una.',
   'repeated-label': () => 'dice lo mismo que otra.',
   'greater-than': (detail) => `es mayor que ${detail}.`,

@@ -4,6 +4,8 @@ import { flushSync } from 'react-dom'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { Clash, PropertyTop, useWriter } from './company.tsx'
+import { DatumBox } from './datum-box.tsx'
+import type { FormData } from './datum-names.ts'
 import { FormulaBox } from './formula-box.tsx'
 import { RichBar } from './rich-bar.tsx'
 import { type BoxName, LinkBox, ListBox, LookBox } from './rich-box.tsx'
@@ -21,6 +23,8 @@ interface FieldProps {
   value: string | undefined
   marks: Mark[] | undefined
   onChange: (written: Written) => void
+  /** What each submission says, that can be put in the text. */
+  data?: FormData | undefined
   /** How many lines are seen when it is blank. */
   rows?: number
   /** An option that does have a line for its bar, over it. */
@@ -50,6 +54,7 @@ export function RichField(props: FieldProps) {
     value = '',
     marks,
     rows = 1,
+    data,
     hasRoom = kind !== 'option',
     className = '',
     placeholder,
@@ -65,9 +70,11 @@ export function RichField(props: FieldProps) {
     onChange,
     onEnter,
     onPasteLines,
+    data,
     onFormula: () => setBox('formula'),
   })
   const tools = useLook(editor)
+  const area = useRef<HTMLDivElement>(null)
   const bar = useRef<HTMLDivElement>(null)
   const [box, setBox] = useState<BoxName>()
   const [isAsked, setIsAsked] = useState(false)
@@ -81,9 +88,10 @@ export function RichField(props: FieldProps) {
     flushSync(() => setIsAsked(true))
     bar.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
   }
-  const Opened = box && boxes[box]
+  const Opened = box && box !== 'datum' && boxes[box]
   return (
     <div
+      ref={area}
       className={`rich-area${hasRoom ? '' : ' rich-area--option'}`}
       role="presentation"
       onBlur={({ currentTarget, relatedTarget }) => {
@@ -124,7 +132,12 @@ export function RichField(props: FieldProps) {
           kind={kind}
           tools={tools}
           box={box}
+          hasData={data !== undefined}
           onBox={setBox}
+          onTouch={() => {
+            // Where it is always in sight, it can be pressed from anywhere else.
+            if (!area.current?.contains(document.activeElement)) editor.focus()
+          }}
           onLeave={goToText}
         />
       )}
@@ -142,12 +155,15 @@ export function RichField(props: FieldProps) {
         style={{ '--rows': rows } as CSSProperties}
         onFocus={() => setBox(undefined)}
       />
+      {box === 'datum' && data && (
+        <DatumBox groups={data.groups} onChoose={(datum) => tools.putDatum(datum, data)} onDone={goToText} />
+      )}
       {Opened && <Opened kind={kind} tools={tools} onDone={goToText} />}
     </div>
   )
 }
 
-interface Props extends Pick<FieldProps, 'id' | 'value' | 'marks' | 'rows' | 'onChange'> {
+interface Props extends Pick<FieldProps, 'id' | 'value' | 'marks' | 'rows' | 'data' | 'onChange'> {
   kind?: RichKind
   label: string
   help?: string | undefined

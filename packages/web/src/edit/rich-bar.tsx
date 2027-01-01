@@ -13,6 +13,8 @@ interface Tool {
   label: string
   /** The key that does the same, with Ctrl. */
   shortcut?: string
+  /** It is also read, beside its icon. */
+  isNamed?: boolean
   className?: string
   isOn?: boolean
   onPress: () => void
@@ -29,15 +31,20 @@ interface Props {
   kind: RichKind
   tools: LookTools
   box: BoxName | undefined
+  /** What each submission says can be put in it. */
+  hasData: boolean
   onBox: (box: BoxName | undefined) => void
+  /** With the mouse, that does not take the focus away from the text. */
+  onTouch: () => void
   /** Back to the text. */
   onLeave: () => void
 }
 
 /** The buttons for the look of what is being written. With the keyboard they are only one stop, and the arrows go from one to another. */
-export function RichBar({ ref, name, kind, tools, box, onBox, onLeave }: Props) {
+export function RichBar({ ref, name, kind, tools, box, hasData, onBox, onTouch, onLeave }: Props) {
   const { chosen, toggle } = tools
-  const [stop, setStop] = useState<string>(text.bold)
+  const { title: datum, name: datumName } = messages.edit.letters.data
+  const [stop, setStop] = useState<string>(hasData ? datum : text.bold)
   const format = (icon: 'bold' | 'italic' | 'underline', shortcut: string): Tool => ({
     icon,
     label: text[icon],
@@ -55,6 +62,7 @@ export function RichBar({ ref, name, kind, tools, box, onBox, onLeave }: Props) 
   /** A formula has no other look: to write it is all that can be done. */
   const isFormula = chosen.formula !== undefined
   const groups: Tool[][] = [
+    ...(hasData ? [[{ ...opens('plus', 'datum', datum), isNamed: true }]] : []),
     [format('bold', 'B'), format('italic', 'I'), format('underline', 'U')],
     [
       {
@@ -90,17 +98,20 @@ export function RichBar({ ref, name, kind, tools, box, onBox, onLeave }: Props) 
       aria-label={text.of(name)}
       onKeyDown={goTo}
       // What is selected in the text still is.
-      onMouseDown={(event) => event.preventDefault()}
+      onMouseDown={(event) => {
+        event.preventDefault()
+        onTouch()
+      }}
     >
       {groups.map((group) => (
         <span className="format__group" key={group[0]!.icon}>
-          {group.map(({ icon, label, shortcut, isOn, className = '', onPress, ...state }) => {
+          {group.map(({ icon, label, shortcut, isNamed, isOn, className = '', onPress, ...state }) => {
             const isOff = isFormula && icon !== 'formula'
             return (
               <button
                 key={icon}
                 type="button"
-                className={`format__button ${isOn ? 'format__button--on' : ''} ${className}`}
+                className={`format__button ${isOn ? 'format__button--on' : ''} ${isNamed ? 'format__button--named' : ''} ${className}`}
                 title={shortcut ? `${label} (${isMac ? '⌘' : 'Ctrl+'}${shortcut})` : label}
                 aria-label={label}
                 {...state}
@@ -110,6 +121,7 @@ export function RichBar({ ref, name, kind, tools, box, onBox, onLeave }: Props) 
                 onClick={isOff ? undefined : onPress}
               >
                 <Icon name={icon} />
+                {isNamed && datumName}
               </button>
             )
           })}
