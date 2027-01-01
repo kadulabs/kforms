@@ -34,6 +34,7 @@ import type {
   ManagedForm,
   ManagedFormList,
   ManagedSubmission,
+  NewNote,
   MemberList,
   MemberSettings,
   NewAllowed,
@@ -435,6 +436,13 @@ export async function moveSubmission(slug: string, number: string, move: StateMo
   if (done === 409 || done === 422) return false
   throw new Error(`The server has answered ${done}`)
 }
+const notesAt = (slug: string, number: string) =>
+  `${addressOf(slug)}/submissions/${encodeURIComponent(number)}/notes`
+/** To write down something of a submission, only for who sees them. */
+export const addNote = (slug: string, number: string, text: string) =>
+  change<{ isDone: true }>('POST', notesAt(slug, number), { text } satisfies NewNote)
+export const removeNote = (slug: string, number: string, id: string) =>
+  change<{ isDone: true }>('DELETE', `${notesAt(slug, number)}/${id}`)
 /** And of all of it together. */
 export const commentSubmission = (slug: string, number: string, comment: string) =>
   change<SubmissionComment>('PATCH', `${addressOf(slug)}/submissions/${encodeURIComponent(number)}`, {

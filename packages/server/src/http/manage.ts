@@ -208,6 +208,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
               verdicts,
               state,
               correctUntil,
+              notes,
               ...each
             }) => ({
               number,
@@ -227,6 +228,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
               }),
               ...(state && { state: state.id }),
               ...(state && correctUntil && { correctUntil: correctUntil.toISOString() }),
+              ...(notes.length > 0 && { notes: notes.length }),
               ...releaseIn(each),
             }),
           ),
@@ -292,6 +294,14 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
             reader: followerOf(submission),
             ...(sendsEmail && submission.email && { email: submission.email }),
           },
+        }),
+        notes: submission.notes.map(({ by, ...note }) => {
+          const isYou = by?.id === personOf(request).id
+          return {
+            ...note,
+            ...(by && { by: { name: by.name, isYou } }),
+            ...((isYou || request.membership?.role === 'owner') && { canRemove: true }),
+          }
         }),
         ...(index >= 0 && {
           place: {

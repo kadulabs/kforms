@@ -121,6 +121,7 @@ export const SubmissionRow = Type.Object({
       description: 'Until when who has sent it can correct it, if it has been asked to',
     }),
   ),
+  notes: Type.Optional(Type.Integer({ minimum: 1, description: 'How many have been written down of it' })),
 })
 export type SubmissionRow = Static<typeof SubmissionRow>
 
@@ -275,6 +276,21 @@ export const StateMove = Type.Object({
 })
 export type StateMove = Static<typeof StateMove>
 
+/** What somebody writes down of a submission. Only who sees the submissions reads it. */
+export const Note = Type.Object({
+  id: Type.String({ format: 'uuid' }),
+  at: Type.String({ format: 'date-time' }),
+  by: Type.Optional(Type.Object({ name: Type.String(), isYou: Type.Boolean() })),
+  text: Type.String(),
+  canRemove: Type.Optional(Type.Boolean({ description: "One's own. Who owns the form, any of them" })),
+})
+export type Note = Static<typeof Note>
+
+export const NewNote = Type.Object({
+  text: Type.String({ maxLength: 2000, pattern: '\\S', description: 'It cannot be blank' }),
+})
+export type NewNote = Static<typeof NewNote>
+
 /** One, with what is needed to read it as it was answered. */
 export const ManagedSubmission = Type.Object({
   number: Type.String(),
@@ -318,6 +334,7 @@ export const ManagedSubmission = Type.Object({
       { description: 'Only if the form is one' },
     ),
   ),
+  notes: Type.Array(Note, { description: 'From the first one' }),
   place: Type.Optional(
     Type.Object(
       {

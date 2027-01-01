@@ -39,6 +39,19 @@ siguiente, tardó un día.
 
 ![Una respuesta entera: su número, su fecha y lo que se respondió a cada pregunta](../images/submission.png)
 
+## Notas internas
+
+Para apuntar algo de una respuesta, como que has llamado a esa persona, ábrela y pulsa **Añadir una nota**. Pone quién la ha escrito y cuándo, y en la tabla sale un dibujo al lado del número de las que tienen alguna.
+
+![Una respuesta con dos notas internas, cada una con quién la escribió y cuándo](../images/notes.png)
+
+- **Las leen todas las personas que ven las respuestas,** y no quien la envió. Tampoco le llega ningún aviso.
+- **Una nota no se cambia.** Si te has equivocado, pulsa **Quitar** y escribe otra. Cada persona quita las suyas, y quien creó el formulario, cualquiera.
+- **Salen al imprimir la respuesta.** De las descargas, van sólo en el `.json`.
+
+> [!IMPORTANT]
+> Cualquiera puede pedir a la universidad los datos que guarda sobre su persona, y una nota es uno de ellos. Apunta lo que haga falta para el trabajo, y nada que no quisieras que leyera.
+
 ## Los ficheros que han adjuntado
 
 En la tabla está el nombre del fichero o, si son varios, cuántos hay. Abre la respuesta y pulsa **Descargar** al lado de cada uno, o [descárgalos todos a la vez](#descargarlas). También se busca por

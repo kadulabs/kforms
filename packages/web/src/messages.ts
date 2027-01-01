@@ -687,6 +687,22 @@ export const messages = {
     isReleased: 'Su nota está publicada: verá en el momento lo que cambies aquí.',
   },
   /** To accept what arrives to a request, or not. */
+  /** What who sees the submissions writes down of one of them. */
+  notes: {
+    title: 'Notas internas',
+    start: 'Añadir una nota',
+    label: 'Nota',
+    help: 'La leen todas las personas que ven las respuestas, y no quien la envió.',
+    add: 'Añadir',
+    blank: 'Escribe la nota.',
+    you: 'Tú',
+    somebody: 'Alguien que ya no está',
+    remove: 'Quitar',
+    which: (day: string) => `la nota del ${day}`,
+    ask: '¿Quitar esta nota?',
+    /** In the table. */
+    count: (notes: number) => (notes === 1 ? '1 nota interna' : `${notes} notas internas`),
+  },
   reviewing: {
     state: 'En qué está',
     done: 'Qué se ha hecho',
