@@ -23,12 +23,13 @@ import { Files } from './files.tsx'
 import { Levels } from './levels.tsx'
 import { Matrix } from './matrix.tsx'
 import { OptionPicture, Picture } from './picture.tsx'
+import { Finder } from './finder.tsx'
 import { LongText, RichText } from './rich-text.tsx'
 import { VideoFigure } from './video.tsx'
 import { Ranking } from './ranking.tsx'
 import { Terms } from './terms.tsx'
 import { asTyped, asWritten, proposedIn, toValue } from './written.ts'
-import { isClearable, isGroup, type OptionSize, shapeOf } from './width.ts'
+import { isClearable, isGroup, isSearched, type OptionSize, shapeOf } from './width.ts'
 
 export const fieldId = (question: Question) => `question-${question.id}`
 
@@ -366,6 +367,13 @@ function Field(props: FieldProps) {
     value: written,
     onChange: (event: { target: { value: string } }) => onChange(event.target.value),
   }
+  const finder = {
+    id,
+    label: question.label,
+    describedBy,
+    isRequired: question.required,
+    isInvalid: common['aria-invalid'] === true,
+  }
   switch (question.type) {
     case 'text':
       return question.multiline ? <textarea {...input} rows={2} /> : <input {...input} type="text" />
@@ -408,8 +416,47 @@ function Field(props: FieldProps) {
     case 'date':
     case 'time':
       return <PickedField {...common} type={question.type} value={written} onChange={onChange} />
+    case 'choices': {
+      const chosen = asChoices(value)
+      const change = choosing(question.options, chosen, onChange)
+      return (
+        <>
+          <Finder
+            {...finder}
+            options={question.options}
+            chosen={chosen.map(({ option }) => option)}
+            isSeveral
+            onChoose={(option) => option !== undefined && change(option, { option })}
+            onDrop={(option) => change(option, undefined)}
+          />
+          {chosen.map((each) => (
+            <Which
+              {...props}
+              key={each.option}
+              options={question.options}
+              chosen={each}
+              onChange={(next) => change(each.option, next as Chosen)}
+            />
+          ))}
+        </>
+      )
+    }
     case 'choice': {
       const chosen = asChoice(value)
+      if (isSearched(question))
+        return (
+          <>
+            <Finder
+              {...finder}
+              options={question.options}
+              chosen={chosen ? [chosen.option] : []}
+              isSeveral={false}
+              onChoose={(option) => onChange(option === undefined ? null : { option })}
+              onDrop={() => onChange(null)}
+            />
+            <Which {...props} options={question.options} chosen={chosen} />
+          </>
+        )
       return (
         <>
           <select
@@ -462,6 +509,23 @@ const asChoice = (value: unknown): Chosen | undefined =>
 const asChoices = (value: unknown): Chosen[] =>
   Array.isArray(value) ? value.flatMap((each) => asChoice(each) ?? []) : []
 
+/** To add one of them, to change what is written in it, or to take it away. */
+function choosing(options: Option[], chosen: Chosen[], onChange: (value: unknown) => void) {
+  const alone = new Set(options.filter(({ above }) => above).map(({ id }) => id))
+  return (option: string, next: Chosen | undefined) => {
+    // «None of the above» takes away the others, and any of them takes it away.
+    const left = chosen.filter(
+      (each) => each.option === option || !(next && (alone.has(option) || alone.has(each.option))),
+    )
+    const isThere = left.some((each) => each.option === option)
+    onChange(
+      isThere
+        ? left.flatMap((each) => (each.option === option ? (next ?? []) : each))
+        : [...left, ...(next ? [next] : [])],
+    )
+  }
+}
+
 /** All the options are seen, with a mark in each one. */
 function Options(props: Props & { id: string; size: OptionSize | undefined }) {
   const { fill: text } = useWords()
@@ -507,15 +571,7 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
   }
   if (question.type !== 'choices') return null
   const chosen = asChoices(value)
-  const alone = new Set(question.options.filter(({ above }) => above).map(({ id: option }) => option))
-  // «None of the above» takes away the others, and any of them takes it away.
-  const change = (option: string, next: Chosen | undefined) =>
-    onChange([
-      ...chosen.filter(
-        (each) => each.option !== option && !(next && (alone.has(option) || alone.has(each.option))),
-      ),
-      ...(next ? [next] : []),
-    ])
+  const change = choosing(question.options, chosen, onChange)
   return (
     <div className={`options options--${size}`}>
       {question.options.map((option, index) => (
@@ -528,7 +584,7 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
           description={option.description}
           format={option.format}
           image={size === 'images' ? (option.image ?? null) : undefined}
-          isAlone={alone.has(option.id)}
+          isAlone={Boolean(option.above)}
           checked={chosen.some((each) => each.option === option.id)}
           onChange={(checked) => change(option.id, checked ? { option: option.id } : undefined)}
         />

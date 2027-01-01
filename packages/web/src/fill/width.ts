@@ -20,7 +20,7 @@ const fits: Record<Width, number> = { quarter: 37, half: 76, wide: 116, full: 13
 /** The one that asks for it does not choose it: it comes from the type of the question and from what it says. */
 export function shapeOf(question: Question): Shape {
   const options =
-    question.type === 'choices' || isRadio(question)
+    (question.type === 'choices' && !question.dropdown) || isRadio(question)
       ? hasImages(question)
         ? 'images'
         : sizeOf(longestOption(question))
@@ -63,7 +63,8 @@ function widthOf(question: Question, size: OptionSize | undefined): Width {
       return 'quarter'
     case 'choice':
     case 'choices': {
-      if (!size) return longestOption(question) <= 26 ? 'quarter' : 'half'
+      // What is chosen has to fit under it, one beside another.
+      if (!size) return question.type === 'choice' && longestOption(question) <= 26 ? 'quarter' : 'half'
       const total = question.options.length
       // One beside another, as many as fit.
       if (size === 'images') return total <= 2 ? 'half' : total === 3 ? 'wide' : 'full'
@@ -79,6 +80,20 @@ function widthOf(question: Question, size: OptionSize | undefined): Width {
 }
 
 const isRadio = (question: Question) => question.type === 'choice' && !question.dropdown
+
+/** Its options are not seen until somebody opens it. */
+export const isClosed = (question: Question): boolean =>
+  (question.type === 'choice' || question.type === 'choices') && Boolean(question.dropdown)
+
+/** With more than these, nobody finds theirs at a glance. */
+export const fewOptions = 12
+/** There is a field to look for the options. The list of the browser is enough if they are only a few names. */
+export const isSearched = (question: Question): boolean =>
+  isClosed(question) &&
+  (question.type === 'choices' ||
+    ('options' in question &&
+      (question.options.length > fewOptions ||
+        question.options.some((option) => 'description' in option || 'format' in option))))
 
 /** What is seen before choosing. In a list that is closed there is nowhere to see it. */
 const hasImages = (question: Question) =>
@@ -98,8 +113,7 @@ const fields = [
   'consent',
 ]
 /** It has several things to press, and not only a field. */
-export const isGroup = (question: Question) =>
-  !fields.includes(question.type) && !(question.type === 'choice' && question.dropdown)
+export const isGroup = (question: Question) => !fields.includes(question.type) && !isClosed(question)
 
 const longestOption = (question: Question) =>
   'options' in question

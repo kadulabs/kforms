@@ -261,6 +261,7 @@ async function ofWhoManages(page: Page) {
   await ofConditions(page)
   await ofLimits(page)
   await ofOffered(page)
+  await ofLongList(page)
   await ofCalculation(page)
   await ofNotices(page)
   await ofVideos(page)
@@ -452,6 +453,44 @@ async function ofOffered(page: Page) {
     .getByText('No siempre las mismas')
     .evaluate((label) => label.closest('label')!.scrollIntoView({ block: 'start' }))
   await take(page, 'offered', 672)
+}
+
+/** Several of a long list, while somebody looks for another one. */
+async function ofLongList(page: Page) {
+  const subjects =
+    'Álgebra lineal, Análisis matemático, Arquitectura de computadores, Bases de datos, Cálculo, Estadística, ' +
+    'Estructuras de datos, Física, Ingeniería del software, Lógica, Programación concurrente, ' +
+    'Programación orientada a objetos, Redes, Sistemas operativos'
+  const form = newForm('Encargo docente')
+  const [first] = form.pages
+  first!.title = 'Las asignaturas'
+  first!.blocks[0]!.questions = [
+    {
+      ...newQuestion('choices'),
+      id: 'subjects',
+      label: '¿Qué asignaturas podrías dar?',
+      dropdown: true,
+      options: subjects.split(', ').map((label, index) => ({ id: `subject-${index}`, label })),
+    },
+  ] as Question[]
+  await page.goto('/manage')
+  await page.goto(`/manage/${await createForm(page, form)}/preview/form`)
+  const field = page.getByRole('combobox')
+  await field.fill('redes')
+  await field.press('Enter')
+  await field.fill('bases')
+  await field.press('Enter')
+  await field.fill('progra')
+  await field.press('ArrowDown')
+  await page.mouse.move(0, 0)
+  const { x, y, width } = (await page.locator('.question').boundingBox())!
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({
+    path: `${directory}/long-list.png`,
+    clip: { x: x - 12, y: y - 12, width: width + 24, height: 160 },
+    animations: 'disabled',
+    caret: 'hide',
+  })
 }
 
 /** What a room costs, while it is written and as somebody sees it. */

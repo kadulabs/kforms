@@ -44,6 +44,7 @@ test.each<[string, Omit<Question, 'id'>, string, string?]>([
   ['yes or no', { type: 'yes-no', label }, 'quarter'],
   ['a short list', { type: 'choice', label, dropdown: true, options: options(9, 26) }, 'quarter'],
   ['a long list', { type: 'choice', label, dropdown: true, options: options(9, 27) }, 'half'],
+  ['several of a short list', { type: 'choices', label, dropdown: true, options: options(20, 9) }, 'half'],
   ['two short options', { type: 'choice', label, options: options(2, 30) }, 'half', 'short'],
   ['three short options', { type: 'choice', label, options: options(3, 30) }, 'wide', 'short'],
   ['four short options', { type: 'choices', label, options: options(4, 30) }, 'half', 'short'],

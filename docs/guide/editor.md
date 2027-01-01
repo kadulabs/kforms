@@ -56,8 +56,8 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Número | Una cantidad, un importe, un porcentaje | [Mínimo y máximo](#un-límite-que-depende-de-otra-respuesta), decimales y [de qué es](#una-cantidad-de-algo) |
 | Fecha | Un día | [Desde cuándo y hasta cuándo](#un-límite-que-depende-de-otra-respuesta) |
 | Hora | Una hora del día, de 00:00 a 23:59 | [Desde qué hora y hasta cuál](#un-límite-que-depende-de-otra-respuesta) |
-| Una opción | Elegir una de una lista | Las opciones, y si se ven todas o al desplegar |
-| Varias opciones | Marcar las que hagan falta | Las opciones, y cuántas se pueden marcar |
+| Una opción | Elegir una de una lista | Las opciones, y si se ven todas o [al desplegar](#listas-largas) |
+| Varias opciones | Marcar las que hagan falta | Las opciones, cuántas se pueden marcar, y si se ven todas o [al desplegar](#listas-largas) |
 | Sí o no | Una respuesta de dos | |
 | Valoración | Saber si algo ha gustado o ha quedado claro | De 2 a 10 niveles, con estrellas, corazones o números, y qué significa cada extremo |
 | Recomendación | Saber si alguien lo recomendaría, del 0 al 10 | Qué significa cada extremo |
@@ -190,6 +190,17 @@ tienes que escribirle después.
 - **Opciones en orden aleatorio** las saca en un orden distinto para cada persona, para que no se marquen más las primeras. «Otro», «Ninguna…» y «Todas…» se quedan
   donde están. No lo marques si tienen un orden propio, como los meses o de menos a más.
 - **No siempre las mismas** ofrece unas u otras [según lo que se haya respondido antes](branching.md#opciones-según-otra-respuesta): sólo los edificios del campus elegido.
+
+### Listas largas
+
+Con asignaturas, países o edificios, nadie encuentra lo suyo en una lista de ochenta casillas. En **Se ven**, elige **Al desplegar**. Quien responde escribe una parte del nombre y elige entre lo que sale. Si se pueden elegir varias, las elegidas quedan debajo, siempre a la vista:
+
+![Una pregunta, «¿Qué asignaturas podrías dar?», en la que alguien ha escrito «progra» y le salen dos asignaturas](../images/long-list.png)
+
+- **No hace falta escribirlo bien del todo.** Dan igual las mayúsculas, las tildes y el orden de las palabras, y también se busca en la descripción de cada opción. Ahí puedes poner el código o la titulación.
+- **«Otra» sale siempre al final,** también cuando no se encuentra nada.
+- **Pega la lista entera,** por ejemplo una columna de una hoja de cálculo: cada línea es una opción.
+- Con doce opciones o menos, y si sólo se elige una, sale la lista desplegable del navegador, sin buscador.
 
 ## Dar formato al texto
 

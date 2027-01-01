@@ -122,8 +122,8 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
 | `identity` | Un documento de identidad de España: DNI o NIE | `passport` | `"12345678Z"` |
 | `postcode` | Un código postal de España | | `"47001"` |
 | `iban` | El número de una cuenta del banco, de cualquier país que use el IBAN | | `"ES9121000418450200051332"` |
-| `choice` | Una opción, a la vista o en un desplegable | `options`, `optionsBy`, `dropdown`, `shuffleOptions`, `goTo` | `{ "option": "camera" }` |
-| `choices` | Varias opciones | `options`, `optionsBy`, `minChoices`, `maxChoices`, `shuffleOptions` | `[{ "option": "camera" }]` |
+| `choice` | Una opción, a la vista o en una lista que se despliega | `options`, `optionsBy`, `dropdown`, `shuffleOptions`, `goTo` | `{ "option": "camera" }` |
+| `choices` | Varias opciones, a la vista o en una lista en la que se buscan | `options`, `optionsBy`, `dropdown`, `minChoices`, `maxChoices`, `shuffleOptions` | `[{ "option": "camera" }]` |
 | `yes-no` | Sí o no | `goTo` | `true` |
 | `consent` | Una casilla para aceptar un texto | | `true` |
 | `rating` | Un nivel, del 1 al que se diga | `levels`, `symbol`, `lowLabel`, `highLabel`, `goTo` | `4` |
