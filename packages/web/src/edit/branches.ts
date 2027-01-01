@@ -7,6 +7,7 @@ import {
   formatAmount,
   formatDay,
   isAnyEnough,
+  isFromToday,
   jumpsOf,
   limitsFrom,
   outcomesOf,
@@ -161,7 +162,7 @@ export interface Shown {
 /** The ones whose limit is the answer to a question. */
 export const limitedBy = ({ pages }: Form, question: string): Shown[] =>
   questionsOf(pages)
-    .filter((each) => limitsFrom(each).some(({ from }) => from.question === question))
+    .filter((each) => limitsFrom(each).some(({ from }) => !isFromToday(from) && from.question === question))
     .map((each) => ({ id: each.id, name: nameOfQuestion(each) }))
 
 function shownWith({ pages }: Form, question: string, isSo: (check: Check) => boolean): Shown[] {

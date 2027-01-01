@@ -51,7 +51,7 @@ export interface AppOptions {
   links?: Links
   /** How many people somebody can invite in a day. */
   invitationsPerDay?: number
-  /** The one of the university, for the dates that are written in an email. */
+  /** The one of the university, to know which day it is and for the dates that are written in an email. */
   timeZone?: string
   /** Directory of the compiled web application. */
   web: string
@@ -200,11 +200,12 @@ export function buildApp({
     contact,
     links,
     takesReports: administrators.length > 0,
+    timeZone,
   })
-  app.register(formRoutes, { database, limits, sendsEmail })
-  app.register(attemptRoutes, { database, limits, sendsEmail })
+  app.register(formRoutes, { database, limits, sendsEmail, timeZone })
+  app.register(attemptRoutes, { database, limits, sendsEmail, timeZone })
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup, isAdministrator })
-  app.register(ownRoutes, { database, limits, sendsEmail })
+  app.register(ownRoutes, { database, limits, sendsEmail, timeZone })
   app.register(manageRoutes, { database, sendsEmail })
   app.register(collectionRoutes, { database })
   app.register(memberRoutes, { database, sendsEmail })

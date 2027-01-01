@@ -67,7 +67,16 @@ export {
   mostChecks,
   theEnd,
 } from './questions/branches.ts'
-export { fixedOf, isFrom, type LimitFrom, limitsFrom, mostPlus, placeOfLimit } from './questions/limits.ts'
+export { dayIn, onDay } from './on-day.ts'
+export {
+  fixedOf,
+  isFrom,
+  isFromToday,
+  type LimitFrom,
+  limitsFrom,
+  mostPlus,
+  placeOfLimit,
+} from './questions/limits.ts'
 export { type Choice, newOption, type Option, placeAtTheEnd } from './questions/options.ts'
 export { type FoundEmail, readEmail, readEmails, withoutEmails } from './questions/email.ts'
 export {

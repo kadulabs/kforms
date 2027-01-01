@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest'
 import {
   checkAnswers,
+  dayIn,
   duplicate,
   type Form,
   newForm,
+  onDay,
   type Question,
   questionsOf,
   readForm,
@@ -136,6 +138,48 @@ test('what depends on an answer that passes its limit does not appear', () => {
   expect(routeOf(form, {}, 'one')).toEqual(['one'])
 })
 
+describe('the day when it is answered', () => {
+  const trip15 = formOf(ask('date', 'leaves', { min: { today: true, plus: 15 }, max: '2027-12-31' }))
+
+  test('it is a limit as any other, from that day', () => {
+    expect(readForm(trip15)).toEqual({ form: trip15 })
+    expect(reviewForm(trip15)).toEqual([])
+    const today = onDay(trip15, '2027-03-10')
+    expect(problemsOf(today, { leaves: '2027-03-24' })).toEqual([
+      { question: 'leaves', code: 'too-early', limit: '2027-03-25' },
+    ])
+    expect(problemsOf(today, { leaves: '2027-03-25' })).toEqual([])
+    expect(problemsOf(today, { leaves: '2028-01-01' })).toHaveLength(1)
+  })
+
+  test('without knowing which day it is there is no limit: what was sent is still right later', () => {
+    expect(problemsOf(trip15, { leaves: '2020-01-01' })).toEqual([])
+    const after = formOf(
+      ...questionsOf(trip15.pages),
+      ask('date', 'returns', { min: { question: 'leaves' } }),
+    )
+    expect(limitOf(after, { leaves: '2020-01-01' }).min).toBe('2020-01-01')
+  })
+
+  test('nobody is born tomorrow', () => {
+    const form = onDay(formOf(ask('date', 'birth', { max: { today: true } })), '2027-03-10')
+    expect(problemsOf(form, { birth: '2027-03-11' })).toHaveLength(1)
+    expect(problemsOf(form, { birth: '2027-03-10' })).toEqual([])
+  })
+
+  test('it does not change the form that there was', () => {
+    onDay(trip15, '2027-03-10')
+    expect(questionsOf(trip15.pages)[0]).toMatchObject({ min: { today: true, plus: 15 } })
+  })
+
+  test('which day it is depends on where', () => {
+    const moment = new Date('2027-03-10T23:30:00Z')
+    expect(dayIn('Europe/Madrid', moment)).toBe('2027-03-11')
+    expect(dayIn('Atlantic/Canary', moment)).toBe('2027-03-10')
+    expect(dayIn('America/Bogota', moment)).toBe('2027-03-10')
+  })
+})
+
 describe('what cannot be', () => {
   const first = ask('date', 'first')
   const last = (min: object, more: object = {}) => ask('date', 'last', { min, ...more })
@@ -165,6 +209,11 @@ describe('what cannot be', () => {
     expect(checkAnswers(form, { first: '2027-03-10', last: '2027-03-12' }).problems.length).toBeLessThan(2)
   })
 
+  test('two limits from the same day that contradict each other', () => {
+    const form = formOf(last({ today: true, plus: 3 }, { max: { today: true } }))
+    expect(mistakesOf(form)).toEqual(['questions[0].min greater-than'])
+  })
+
   test('of two limits that depend on something different, nothing is known', () => {
     expect(mistakesOf(formOf(first, last({ question: 'first' }, { max: '2020-01-01' })))).toEqual([])
   })
@@ -182,6 +231,8 @@ describe('what cannot be', () => {
     [{ max: { question: 'first', plus: 40_000 } }, 'max.plus above-maximum'],
     [{ max: { question: 'first', days: 2 } }, 'max.days unknown-property'],
     [{ min: ['first'] }, 'min wrong-value'],
+    [{ min: { today: false } }, 'min.today wrong-value'],
+    [{ min: { today: true, question: 'first' } }, 'min.question unknown-property'],
   ])('badly written: %j', (limits, mistake) => {
     const read = readForm(formOf(first, ask('date', 'last', limits)))
     expect('mistakes' in read && read.mistakes.map(({ path, code }) => `${path} ${code}`)).toEqual([
@@ -196,6 +247,14 @@ describe('what cannot be', () => {
     expect('mistakes' in read && read.mistakes.map(({ path, code }) => `${path} ${code}`)).toEqual([
       'pages[0].blocks[0].questions[1].min.plus unknown-property',
       'pages[0].blocks[0].questions[2].min unknown-property',
+    ])
+  })
+
+  test('only a day can depend on the day', () => {
+    const read = readForm(formOf(ask('time', 'hour', { min: { today: true } })))
+    expect('mistakes' in read && read.mistakes.map(({ path, code }) => `${path} ${code}`)).toEqual([
+      'pages[0].blocks[0].questions[0].min.question missing-property',
+      'pages[0].blocks[0].questions[0].min.today unknown-property',
     ])
   })
 })

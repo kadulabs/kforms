@@ -20,6 +20,7 @@ interface Options {
   database: Database
   limits: SubmissionLimits
   sendsEmail: boolean
+  timeZone: string
 }
 
 const params = Type.Object({ number: Type.String() })
@@ -60,7 +61,7 @@ const answered = ({
 /** What each person has sent. */
 export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, limits, sendsEmail },
+  { database, limits, sendsEmail, timeZone },
   done,
 ) => {
   app.get(
@@ -161,7 +162,10 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
         return { error: 'too_many_requests' }
       }
       const { id } = personOf(request)
-      const result = await changeSubmission(database, id, request.params.number, request.body, sendsEmail)
+      const result = await changeSubmission(database, id, request.params.number, request.body, {
+        sendsEmail,
+        timeZone,
+      })
       if ('refused' in result) {
         reply.code(changeRefusals[result.refused])
         return { error: result.refused }

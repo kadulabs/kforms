@@ -14,6 +14,7 @@ interface Options {
   links: Links
   takesReports: boolean
   keepsSubmissions: boolean
+  timeZone: string
 }
 
 /** From this shape on, the name of the university is already written in it. */
@@ -22,7 +23,7 @@ const hasName = ({ ratio }: Logo) => ratio >= wide
 
 export const installationRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, institution, color, attachments, keepsSubmissions, contact, links, takesReports },
+  { database, institution, color, attachments, keepsSubmissions, contact, links, takesReports, timeZone },
   done,
 ) => {
   app.get(
@@ -34,6 +35,7 @@ export const installationRoutes: FastifyPluginCallbackTypebox<Options> = (
         institution,
         keepsSubmissions,
         takesReports,
+        timeZone,
         links,
         ...(contact && { contact }),
         ...(logo && { logo: { ...logo, hasName: hasName(logo) } }),

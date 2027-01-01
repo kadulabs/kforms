@@ -69,8 +69,13 @@ export const es = {
     since: (first: string) => `${first} o más tarde.`,
     until: (last: string) => `${last} o más temprano.`,
   },
-  /** When the limit is what has been answered in another question. */
+  /** When the limit is what has been answered in another question, or the day when it is filled in. */
   another: {
+    today: (days: number) => {
+      const total = Math.abs(days)
+      const later = `${total} ${total === 1 ? 'día' : 'días'} ${days > 0 ? 'después' : 'antes'} del`
+      return `${days === 0 ? 'el' : later} día en que rellenas esta hoja`
+    },
     day: (number: number, days: number) => {
       const total = Math.abs(days)
       const later = `${total} ${total === 1 ? 'día' : 'días'} ${days > 0 ? 'después' : 'antes'} del`

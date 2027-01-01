@@ -2701,6 +2701,11 @@ export const messages = {
       date: {
         name: { min: 'No antes que otra fecha', max: 'No después que otra fecha' },
         ways: { same: 'El mismo día vale', after: 'Días después', before: 'Días antes' },
+        today: 'El día en que se responde',
+        exampleToday: {
+          min: (there: string, here: string) => `Si se responde el ${there}, vale desde el ${here}.`,
+          max: (there: string, here: string) => `Si se responde el ${there}, vale hasta el ${here}.`,
+        },
         example: {
           min: (there: string, here: string) => `Si allí se pone el ${there}, aquí vale desde el ${here}.`,
           max: (there: string, here: string) => `Si allí se pone el ${there}, aquí vale hasta el ${here}.`,
@@ -2719,6 +2724,7 @@ export const messages = {
       remove: 'Quitar el límite',
       gone: 'La que había ya no existe, está después o es de otro tipo. Elige otra, o quita el límite.',
       ifBlank: 'Si se deja en blanco, no hay límite.',
+      source: 'Se compara con',
       isLimitOf: 'Su respuesta es el límite de',
     },
     /** What only appears with an answer, and where each page goes. */

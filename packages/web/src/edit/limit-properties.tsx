@@ -3,6 +3,7 @@ import {
   formatAmount,
   formatDay,
   isFrom,
+  isFromToday,
   type LimitFrom,
   limitsFrom,
   mostPlus,
@@ -25,7 +26,10 @@ const { question: ofQuestion } = messages.edit.properties
 type Limited = Extract<Question, { type: 'number' | 'date' | 'time' }>
 type Name = 'min' | 'max'
 
-/** The first one and the last one that can be answered: always the same, or what is answered to a question of before. */
+/**
+ * The first one and the last one that can be answered: always the same, what is answered to a question of before, or for a day,
+ * the one when it is answered.
+ */
 export function LimitsProperty({ question }: { question: Limited }) {
   const { state, write } = useEditor()
   const focusOn = useFocus()
@@ -34,6 +38,11 @@ export function LimitsProperty({ question }: { question: Limited }) {
     .map(({ page, questions }) => ({ page, questions: questions.filter((each) => each.type === type) }))
     .filter(({ questions }) => questions.length > 0)
   const nearest = sources.at(-1)?.questions.at(-1)
+  const usual: LimitFrom | undefined = nearest
+    ? { question: nearest.id }
+    : type === 'date'
+      ? { today: true }
+      : undefined
   const names = (['min', 'max'] as const).filter((name) => !isFrom(question[name]))
   const change = (name: Name, value: number | string | LimitFrom | undefined, field?: string) =>
     write(id, { [name]: value } as PartChanges, field)
@@ -65,14 +74,14 @@ export function LimitsProperty({ question }: { question: Limited }) {
           }}
         />
       ))}
-      {nearest &&
+      {usual &&
         names.map((name) => (
           <button
             key={name}
             type="button"
             className="choices__add"
             onClick={() => {
-              change(name, { question: nearest.id })
+              change(name, usual)
               focusOn(name)
             }}
           >
@@ -99,6 +108,9 @@ function Fixed({ question, name, onChange }: FixedProps) {
   return <Field {...common} label={label} value={fixedOf(question[name])} />
 }
 
+/** In place of a question. It cannot be the identifier of any. */
+const today = '#today'
+
 type Way = 'same' | 'after' | 'before'
 const wayOf = ({ plus = 0 }: LimitFrom): Way => (plus === 0 ? 'same' : plus > 0 ? 'after' : 'before')
 
@@ -116,11 +128,19 @@ function OfAnother({ question, name, from, sources, onChange, onRemove }: OfAnot
   const { problems } = useEditor()
   const { type } = question
   const words = text[type]
-  const source = sources.flatMap(({ questions }) => questions).find((each) => each.id === from.question)
+  const source = isFromToday(from)
+    ? today
+    : sources.flatMap(({ questions }) => questions).find((each) => each.id === from.question)?.id
   const problem = problems.get(question.id)
   const way = wayOf(from)
-  const write = (next: number, field?: string) =>
-    onChange({ question: from.question, ...(next !== 0 && { plus: next }) }, field)
+  const write = (next: number, field?: string) => {
+    const { plus: _, ...rest } = from
+    onChange({ ...rest, ...(next !== 0 && { plus: next }) }, field)
+  }
+  const choose = (chosen: string) => {
+    const margin = from.plus !== undefined && { plus: from.plus }
+    onChange(chosen === today ? { today: true, ...margin } : { question: chosen, ...margin })
+  }
   return (
     <div className="check" role="group" aria-label={words.name[name]}>
       <div className="check__head">
@@ -134,12 +154,13 @@ function OfAnother({ question, name, from, sources, onChange, onRemove }: OfAnot
       </div>
       <SelectProperty
         id={name}
-        label={messages.edit.branches.source}
+        label={text.source}
         problem={source ? (problem?.limit === name ? problem.what : undefined) : text.gone}
-        value={source?.id ?? ''}
-        onChange={(chosen) => onChange({ ...from, question: chosen })}
+        value={source ?? ''}
+        onChange={choose}
       >
         {!source && <option value="">{messages.edit.branches.chooseSource}</option>}
+        {type === 'date' && <option value={today}>{text.date.today}</option>}
         <SourceOptions sources={sources} />
       </SelectProperty>
       {type !== 'number' && (
@@ -172,7 +193,7 @@ function OfAnother({ question, name, from, sources, onChange, onRemove }: OfAnot
         </div>
       )}
       <p className="prop__help">
-        {exampleOf(question, name, from)} {text.ifBlank}
+        {exampleOf(question, name, from)} {!isFromToday(from) && text.ifBlank}
       </p>
     </div>
   )
@@ -191,5 +212,6 @@ function exampleOf(question: Limited, name: Name, from: LimitFrom): string {
         ? formatDay(value)
         : `${value}`
   const sample = samples[question.type]
-  return text[question.type].example[name](say(sample), say(placeOfLimit(from, sample)!))
+  const words = isFromToday(from) ? text.date.exampleToday : text[question.type].example
+  return words[name](say(sample), say(placeOfLimit(from, sample)!))
 }

@@ -81,7 +81,8 @@
             {
               "id": "date",
               "type": "date",
-              "label": "¿Para cuándo lo necesitas?"
+              "label": "¿Para cuándo lo necesitas?",
+              "min": { "today": true }
             }
           ]
         },

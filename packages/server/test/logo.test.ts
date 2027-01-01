@@ -73,6 +73,7 @@ describe('in the pages', () => {
     expect(await installation()).toEqual({
       institution: 'Universidad de Ejemplo',
       keepsSubmissions: false,
+      timeZone: 'Europe/Madrid',
       takesReports: false,
       links: {},
     })

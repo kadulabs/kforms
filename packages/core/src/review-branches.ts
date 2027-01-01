@@ -2,7 +2,7 @@ import { deciderOf, isAlwaysIn, isDecider, jumpsOf, mistakeIn, outcomesOf, place
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import { type Check, checksOf, type Condition } from './questions/branches.ts'
 import type { Question } from './questions/index.ts'
-import { limitsFrom } from './questions/limits.ts'
+import { isFromToday, limitsFrom } from './questions/limits.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
 
 /** The conditions, the jumps and the limits that depend on another answer, when they cannot be. */
@@ -30,6 +30,7 @@ export function reviewBranches({ pages }: Form): Mistake[] {
   }
   const reviewLimitsOf = (question: Question, path: string, before: number, block: Block) => {
     for (const { name, from } of limitsFrom(question)) {
+      if (isFromToday(from)) continue
       const source = sourceOf(from.question, `${path}.${name}`, before, block)
       if (source && source.type !== question.type)
         mistakes.push({ path: `${path}.${name}`, code: 'source-of-other-type', detail: from.question })

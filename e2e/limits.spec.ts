@@ -1,6 +1,13 @@
 // A limit that is what has been answered to another question.
 import { expect, type Page, test } from '@playwright/test'
-import { newForm, newQuestion, type Question, type QuestionTypeName } from '../packages/core/src/index.ts'
+import {
+  dayIn,
+  formatDay,
+  newForm,
+  newQuestion,
+  type Question,
+  type QuestionTypeName,
+} from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
 import { aTitle, createForm } from './new-form.ts'
 import { openAs } from './sign-in.ts'
@@ -42,6 +49,28 @@ test('the day to go back depends on the one to go', async ({ page }) => {
   await expect(page.getByText('Como pronto, 1 día después del día de la 1.')).toBeVisible()
 })
 
+const inDays = (days: number) => dayIn('Europe/Madrid', new Date(Date.now() + days * 86_400_000))
+
+test('a day from the one when it is answered', async ({ page }) => {
+  await openAs(page, 'ines', '/manage')
+  const slug = await publish(page, trip({ min: { today: true, plus: 15 } }), [])
+  await page.goto(`/${slug}`)
+  await page.getByLabel('¿Qué día vuelves?').fill(inDays(13))
+  await page.getByLabel('¿Cuántas noches?').focus()
+  await expect(page.getByText('La primera fecha posible es el').first()).toBeVisible()
+  await page.getByLabel('¿Qué día vuelves?').fill(inDays(16))
+  await expect(page.getByText('La primera fecha posible es el')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Enviar' }).click()
+  await expect(page).toHaveURL(/\/sent$/)
+  // What was sent, that is folded.
+  await expect(page.getByText(formatDay(inDays(16)))).toBeAttached()
+
+  await page.goto(`/manage/${slug}/share/paper`)
+  await expect(
+    page.getByText('Como pronto, 15 días después del día en que rellenas esta hoja.'),
+  ).toBeVisible()
+})
+
 const properties = (page: Page) => page.getByRole('main').locator('#properties')
 const pick = (page: Page, name: string) =>
   page
@@ -57,16 +86,30 @@ test.describe('in a computer', () => {
     const slug = await createForm(page, trip())
     await page.goto(`/manage/${slug}/edit`)
     const fields = properties(page)
-    // Before it there is no other day.
+    // Before it there is no other number.
+    await pick(page, '¿Cuántas noches?. Número')
+    await expect(fields.getByLabel('Mínimo')).toBeVisible()
+    await expect(fields.getByRole('button', { name: 'No menor que otro número' })).toHaveCount(0)
+    // With a day there is always the one when it is answered.
     await pick(page, '¿Qué día sales?. Fecha')
-    await expect(fields.getByLabel('Desde')).toBeVisible()
-    await expect(fields.getByRole('button', { name: 'No antes que otra fecha' })).toHaveCount(0)
+    await fields.getByRole('button', { name: 'No antes que otra fecha' }).click()
+    const source = fields.getByLabel('Se compara con')
+    await expect(source).toBeFocused()
+    await expect(source.locator('option')).toHaveText(['El día en que se responde'])
+    await fields.getByLabel('Margen').selectOption('Días después')
+    await fields.getByLabel('Cuántos').fill('15')
+    await expect(fields.getByText('Si se responde el 10/03/2027, vale desde el 25/03/2027.')).toBeVisible()
+    await expectAccessible(page)
 
     await pick(page, '¿Qué día vuelves?. Fecha')
     await fields.getByRole('button', { name: 'No antes que otra fecha' }).click()
     const least = fields.getByRole('group', { name: 'No antes que otra fecha' })
-    await expect(least.getByLabel('La pregunta')).toBeFocused()
-    await expect(least.getByLabel('La pregunta').locator('option')).toHaveText(['¿Qué día sales?'])
+    await expect(least.getByLabel('Se compara con')).toBeFocused()
+    await expect(least.getByLabel('Se compara con').locator('option')).toHaveText([
+      'El día en que se responde',
+      '¿Qué día sales?',
+    ])
+    await expect(least.getByLabel('Se compara con')).toHaveValue('leaves')
     await expect(least).toContainText('Si allí se pone el 10/03/2027, aquí vale desde el 10/03/2027.')
     await expect(fields.getByLabel('Desde')).toHaveCount(0)
     await expect(fields.getByLabel('Hasta')).toBeVisible()
@@ -101,7 +144,7 @@ test.describe('in a computer', () => {
     await page.goto(`/manage/${slug}/publish`)
     await page.getByRole('link', { name: 'Depende de una pregunta que está después' }).click()
     const most = properties(page).getByRole('group', { name: 'No después que otra fecha' })
-    await expect(most.getByLabel('La pregunta')).toBeFocused()
+    await expect(most.getByLabel('Se compara con')).toBeFocused()
     await expect(most).toContainText('está después')
     await expectAccessible(page)
   })

@@ -1,9 +1,11 @@
-import { answeredIn, type Answers, asOffered, checkAnswers, type Form } from '@kaduforms/core'
+import { answeredIn, type Answers, asOffered, type Form } from '@kaduforms/core'
 import { isAllowed } from './allowlist.ts'
+import { usualTimeZone } from './config.ts'
 import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
 import { state } from './forms.ts'
 import { verifiedEmail } from './people.ts'
+import { checkToday } from './today.ts'
 
 /** Whether what somebody has sent can be changed: the form does not let it, it can be done now, or not any more. */
 export type Changes = 'never' | 'open' | 'over'
@@ -71,16 +73,17 @@ export async function changeSubmission(
   personId: string,
   number: string,
   change: Change,
-  sendsEmail = false,
+  { sendsEmail = false, timeZone = usualTimeZone }: { sendsEmail?: boolean; timeZone?: string } = {},
 ): Promise<{ copyTo?: string } | { refused: Refusal | 'invalid_answers' | 'files_gone' }> {
   const { rows } = await database.query<{
     id: string
     formId: string
     form: Form
     sendsCopy: boolean
+    submittedAt: Date
     changes: Changes
   }>(
-    `select submissions.id, forms.id as "formId", definition as form, sends_copy as "sendsCopy", ${changes} as changes
+    `select submissions.id, submitted_at as "submittedAt", forms.id as "formId", definition as form, sends_copy as "sendsCopy", ${changes} as changes
     from submissions join forms on forms.id = form_id
       join form_versions on form_versions.form_id = forms.id and form_versions.number = $3
     where submissions.number = $2 and person_id = $1`,
@@ -91,7 +94,8 @@ export async function changeSubmission(
   if (found.changes !== 'open') return { refused: refusals[found.changes] }
   const attached = await withFiles(database, found.form, change.answers, found)
   if (!attached.areAll) return { refused: 'files_gone' }
-  const { answers, problems } = checkAnswers(found.form, attached.answers)
+  // With the day when it was sent: what was right then can stay as it is.
+  const { answers, problems } = checkToday(found.form, attached.answers, timeZone, [found.submittedAt])
   if (problems.length > 0) return { refused: 'invalid_answers' }
 
   const copyTo = sendsEmail && found.sendsCopy ? await verifiedEmail(database, personId) : undefined

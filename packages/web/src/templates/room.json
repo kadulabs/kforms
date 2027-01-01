@@ -62,7 +62,8 @@
               "id": "day",
               "type": "date",
               "label": "Día",
-              "required": true
+              "required": true,
+              "min": { "today": true }
             },
             {
               "id": "from",

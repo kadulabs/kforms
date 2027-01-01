@@ -1,19 +1,14 @@
 import { randomInt } from 'node:crypto'
 import type { RefusedForm } from '@kaduforms/api'
-import {
-  answeredIn,
-  type Answers,
-  checkAnswers,
-  emailIn,
-  type Result as Told,
-  resultOf,
-} from '@kaduforms/core'
+import { answeredIn, type Answers, emailIn, type Result as Told, resultOf } from '@kaduforms/core'
 import { isAllowed, mayAnswer } from './allowlist.ts'
+import { usualTimeZone } from './config.ts'
 import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
 import { findForm, type FormVersion, messageOf, state } from './forms.ts'
 import { markAnswered } from './invitees.ts'
 import { verifiedEmail } from './people.ts'
+import { checkToday } from './today.ts'
 
 export interface Sent {
   /** The version that was open. It can be other than the one that is published now. */
@@ -62,6 +57,8 @@ interface Sender {
   personId?: string | undefined
   /** Whether there is a server of email, to send a copy. */
   sendsEmail?: boolean
+  /** To know which day it is. */
+  timeZone?: string
 }
 
 type Refusal =
@@ -148,7 +145,7 @@ export async function submit(
   database: Database,
   slug: string,
   sent: Sent,
-  { personId, sendsEmail = false }: Sender = {},
+  { personId, sendsEmail = false, timeZone = usualTimeZone }: Sender = {},
 ): Promise<Result> {
   const found = await findForm(database, slug, sent.version)
   if (!found) return { refused: 'not_found' }
@@ -160,7 +157,7 @@ export async function submit(
     key: sent.key,
   })
   if (!attached.areAll) return { refused: 'files_gone' }
-  const { answers, problems } = checkAnswers(found.form, attached.answers)
+  const { answers, problems } = checkToday(found.form, attached.answers, timeZone)
   if (problems.length > 0) return { refused: 'invalid_answers' }
 
   const keptPerson = needsAccount && !isAnonymous ? personId : undefined
@@ -230,7 +227,7 @@ export async function submit(
     return { refused: 'not_allowed' }
   if (found.timeLimit !== null) return { refused: 'not_started' }
   // Then it was the number that somebody had, or its owner has just changed something.
-  return submit(database, slug, sent, { personId, sendsEmail })
+  return submit(database, slug, sent, { personId, sendsEmail, timeZone })
 }
 
 /** Without vowels, so that it is never a word, and without the signs that are confused when they are read aloud or written. */

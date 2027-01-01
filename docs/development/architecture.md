@@ -336,6 +336,10 @@ cierta, falsa o no se sabe: con «o» basta una cierta, y con «y», una falsa.
 **Un límite que depende de otra respuesta (RF-LOG-07).** También lo pone `seenWith`: en el formulario que devuelve, cada `min` y cada `max` son ya un valor, el de esa persona. Lo que
 comprueba una respuesta sólo conoce límites fijos, y nada de lo demás ha tenido que cambiar.
 
+Los que dependen del día los pone antes `onDay`, también en `core`, con la fecha que es en `TIME_ZONE`. Sólo se usa al responder y al comprobar lo que llega: en cualquier otro sitio ese límite
+no está, así que lo que se envió bien sigue bien cuando se lee un mes después. En el servidor, `checkToday` da por bueno también el día de hace una hora, para quien empezó antes de medianoche; con tiempo
+máximo, el día en que empezó; y al cambiar algo enviado, sólo el día en que se envió.
+
 **Preguntas y opciones en orden aleatorio (RF-CUM-14 y RF-CAM-04).** Las ordena el navegador, con una función de `core` que da siempre el mismo orden con la misma semilla. La semilla se
 guarda en el navegador hasta que se envía, y no llega al servidor. Con tiempo máximo es el identificador de lo que se ha empezado, para que en otro navegador el orden
 sea el mismo.

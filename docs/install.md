@@ -245,7 +245,7 @@ Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué
 | `ADMINISTRATORS` | Correos de [quien revisa las denuncias](#quién-revisa-las-denuncias), separados por comas | No se puede avisar de un formulario |
 | `CONTACT_EMAIL` | Correo al que escribe quien tiene dudas | Con `ADMINISTRATORS`, hay que decirlo |
 | `PRIVACY_URL`, `ACCESSIBILITY_URL` y `LEGAL_NOTICE_URL` | [Páginas de la universidad](#las-páginas-de-la-universidad) que se enlazan al pie | No se enlazan |
-| `TIME_ZONE` | Zona horaria de las fechas que van en los correos, como `Atlantic/Canary` | `Europe/Madrid` |
+| `TIME_ZONE` | Zona horaria de la universidad: la de las fechas de los correos y la del día en que se responde, como `Atlantic/Canary` | `Europe/Madrid` |
 | `FORM_CREATORS_GROUP` | [Grupo que puede crear formularios](accounts.md#quién-puede-crear-formularios) | Cualquiera que entre |
 
 El fichero tiene también cinco contraseñas que se generan al instalar. No las compartas. La única que vas a necesitar es

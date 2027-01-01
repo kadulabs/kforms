@@ -60,7 +60,7 @@ const sendsEmail = Boolean(email)
 const onError = (error: unknown) => app.log.error(error)
 app.addHook(
   'onClose',
-  repeat(() => finishOverdue({ database, sendsEmail }, onError), onError),
+  repeat(() => finishOverdue({ database, sendsEmail, timeZone: config.timeZone }, onError), onError),
 )
 app.addHook(
   'onClose',
