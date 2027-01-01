@@ -1,10 +1,19 @@
 import { type Answers, answerLines } from './answers.ts'
 import { type Sent, teamWith } from './branching.ts'
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
-import { formatLongDay } from './format.ts'
-import { type Datum, type Letter, piecesOf } from './letter.ts'
-import { type Line, linesOf, type Paragraph, paragraphsIn, type Run } from './questions/format.ts'
+import { formatAmount, formatDay, formatLongDay, formatWithWeekday, formatYesNo } from './format.ts'
+import { inWords } from './in-words.ts'
+import { type Datum, type Letter, piecesOf, waysOfAnswer } from './letter.ts'
+import {
+  type DatumWay,
+  type Line,
+  linesOf,
+  type Paragraph,
+  paragraphsIn,
+  type Run,
+} from './questions/format.ts'
 import { type Answer, type Question } from './questions/index.ts'
+import { type Choice, choiceLine } from './questions/options.ts'
 import { cellText, type Row } from './questions/table.ts'
 import { stateName, type NamedState } from './request.ts'
 import { everyFilled } from './team.ts'
@@ -44,7 +53,8 @@ export type LetterPart =
   | { kind: 'answers'; parts: AnsweredPart[] }
 
 /** Something that takes the place of a datum. What takes more than a line, only if it is alone in its own. */
-type Said = { text: string; part?: Exclude<LetterPart, Paragraph> }
+type Said = { text: string; part?: LetterPart }
+type Say = (datum: Datum, as: DatumWay | undefined) => Said
 
 /** All that is read of a letter in a language, whatever the one of the forms is. */
 export function letterIn(
@@ -87,14 +97,17 @@ type Written = Line | NonNullable<Said['part']>
  * A line whose data are all blank is not there: «Notes: » would say nothing. In a list, the numbers of the next ones are then one
  * less.
  */
-function writtenLines({ text = '', format }: Letter, say: (datum: Datum) => Said): Written[] {
+function writtenLines({ text = '', format }: Letter, say: Say): Written[] {
   let [removed, last] = [0, 'text']
   return linesOf(text, format?.text).flatMap(({ kind, number, runs }): Written[] => {
     if (kind !== last) removed = 0
     last = kind
-    const said = runs.map((run) => ({
+    const said = runs.map(({ as, ...run }) => ({
       run,
-      pieces: run.math === undefined ? piecesOf(run.text).map((piece) => sayPiece(piece, say)) : [run.text],
+      pieces:
+        run.math === undefined
+          ? piecesOf(run.text).map((piece) => (typeof piece === 'string' ? piece : say(piece, as)))
+          : [run.text],
     }))
     const all = said.flatMap(({ pieces }) => pieces)
     const data = all.filter((piece) => typeof piece !== 'string')
@@ -118,10 +131,8 @@ function writtenLines({ text = '', format }: Letter, say: (datum: Datum) => Said
 }
 
 const isBlank = (piece: string | Said) => typeof piece === 'string' && piece.trim() === ''
-const sayPiece = (piece: string | Datum, say: (datum: Datum) => Said): string | Said =>
-  typeof piece === 'string' ? piece : say(piece)
 
-function sayingWith(data: ToWrite): (datum: Datum) => Said {
+function sayingWith(data: ToWrite): Say {
   const { form, sent, filled, number, sentOn, state, since, name, email, isForPerson } = data
   const { language } = form
   const team = teamWith(form, sent, filled)
@@ -131,26 +142,26 @@ function sayingWith(data: ToWrite): (datum: Datum) => Said {
   const answersOfTeam = Object.fromEntries(
     everyFilled([form], filled).map(({ question, answer }) => [question.id, answer]),
   )
-  const ofSubmission: Record<string, () => Said> = {
+  const ofSubmission: Record<string, Say> = {
     number: () => ({ text: number }),
-    sent: () => ({ text: formatLongDay(sentOn, language) }),
-    person: () => ({ text: name ?? '' }),
+    sent: (_, as) => ({ text: sayDay(sentOn, language, as) }),
+    person: (_, as) => ({ text: sayText(name ?? '', language, as) }),
     email: () => ({ text: email ?? emailIn(sent.form, sent.answers as Answers) ?? '' }),
-    state: () => ({ text: state ? stateName(state, language) : '' }),
-    since: () => ({ text: since ? formatLongDay(since, language) : '' }),
+    state: (_, as) => ({ text: sayText(state ? stateName(state, language) : '', language, as) }),
+    since: (_, as) => ({ text: since ? sayDay(since, language, as) : '' }),
     answers: () => ({ text: '', part: { kind: 'answers', parts: answeredIn(sent, language) } }),
   }
-  return (datum) => {
-    if ('submission' in datum) return ofSubmission[datum.submission]?.() ?? { text: '' }
+  return (datum, as) => {
+    if ('submission' in datum) return ofSubmission[datum.submission]?.(datum, as) ?? { text: '' }
     const question = ofSent.get(datum.question)
-    if (question) return sayAnswer(question, valueIn(sent.answers, question), language)
+    if (question) return sayAnswer(question, valueIn(sent.answers, question), language, as)
     const own = ofTeam.get(datum.question)
     if (!own || (isForPerson && isStillOpen(own, form, state?.id))) return { text: '' }
     const answer = valueIn(answersOfTeam, own)
     // The unit sees what it still has to fill in, and not a sentence with a hole.
     return answer === undefined && isToResolve(own, form) && !isForPerson
       ? { text: `[${own.label}]` }
-      : sayAnswer(own, answer, language)
+      : sayAnswer(own, answer, language, as)
   }
 }
 
@@ -164,13 +175,32 @@ const isStillOpen = (question: Question, form: Form, state: string | undefined) 
 const valueIn = (answers: Record<string, unknown>, { id }: Question) =>
   Object.hasOwn(answers, id) ? (answers[id] as Answer | undefined) : undefined
 
-function sayAnswer(question: Question, answer: Answer | undefined, language: string): Said {
+export const sayDay = (day: string, language: string, as?: DatumWay): string =>
+  as === 'short'
+    ? formatDay(day, language)
+    : as === 'weekday'
+      ? formatWithWeekday(day, language)
+      : formatLongDay(day, language)
+export const sayText = (text: string, language: string, as?: DatumWay): string =>
+  as === 'capitals' ? text.toLocaleUpperCase(language) : text
+
+/** In one of the ways in which it can be written, or in the one of always. */
+export function sayAnswer(
+  question: Question,
+  answer: Answer | undefined,
+  language: string,
+  asked?: DatumWay,
+): Said {
   if (answer === undefined) return { text: '' }
-  if (question.type === 'date') return { text: formatLongDay(answer as string, language) }
+  // The question can have been of another type when it was chosen.
+  const as = asked && waysOfAnswer(question).includes(asked) ? asked : undefined
+  if (question.type === 'date') return { text: sayDay(answer as string, language, as) }
+  if (as === 'boxes') return sayInBoxes(boxesOf(question, answer, language))
   const lines = answerLines(question, answer, language)
-  if (question.type === 'choices') return { text: wordsOf(language).and(lines) }
+  if (question.type === 'choices') return { text: sayText(wordsOf(language).and(lines), language, as) }
   const text = lines.join('; ')
-  if (question.type !== 'table') return { text }
+  if (question.type === 'number') return { text: sayNumber(answer as number, question.unit, language, as) }
+  if (question.type !== 'table') return { text: sayText(text, language, as) }
   const { label, columns } = question
   return {
     text,
@@ -189,6 +219,35 @@ function sayAnswer(question: Question, answer: Answer | undefined, language: str
       ),
     },
   }
+}
+
+function sayNumber(value: number, unit: string | undefined, language: string, as?: DatumWay): string {
+  const usual = formatAmount(value, unit, language)
+  if (as === 'plain') return usual.slice(0, usual.length - (unit?.length ?? 0)).trim()
+  return (as === 'words' ? inWords(value, unit, language) : undefined) ?? usual
+}
+
+interface Box {
+  label: string
+  isChosen: boolean
+}
+/** As in a form on paper: all that there was to choose, with a cross in what was chosen. */
+const sayInBoxes = (boxes: Box[]): Said => {
+  const lines = boxes.map(({ label, isChosen }) => `${isChosen ? '☒' : '☐'}\u00A0${label}`)
+  return {
+    text: lines.join('\u2003'),
+    part: { kind: 'text', first: 1, lines: lines.map((text) => [{ text }]) },
+  }
+}
+function boxesOf(question: Question, answer: Answer, language: string): Box[] {
+  if (question.type === 'yes-no')
+    return [true, false].map((each) => ({ label: formatYesNo(each, language), isChosen: each === answer }))
+  if (!('options' in question)) return []
+  const chosen = [answer].flat() as Choice[]
+  return question.options.map(({ id, label }) => {
+    const its = chosen.find(({ option }) => option === id)
+    return { label: its ? choiceLine(its, question.options) : label, isChosen: its !== undefined }
+  })
 }
 
 /** By its blocks. What was not answered is not there. */

@@ -1,5 +1,7 @@
 import { type Static, Type } from 'typebox'
-import { formatOf, linesOf } from './questions/format.ts'
+import { canBeInWords } from './in-words.ts'
+import { type DatumWay, formatOf, LetterMark, linesOf } from './questions/format.ts'
+import type { Question } from './questions/index.ts'
 import { Id } from './questions/id.ts'
 import { Label, LongText } from './questions/type.ts'
 
@@ -14,7 +16,7 @@ export const Letter = Type.Object(
     title: Label,
     /** With the data between braces. */
     text: Type.Optional(LongText),
-    format: formatOf(['text']),
+    format: formatOf(['text'], LetterMark),
     /** Who has sent it does not read it, nor knows that it is there. */
     onlyTeam: Type.Optional(Type.Boolean()),
     /** In a request, only once it is in one of these states. Without any, always. */
@@ -58,6 +60,38 @@ export function dataIn({ text = '', format }: Pick<Letter, 'text' | 'format'>): 
     .flatMap((run) => (run.math === undefined ? piecesOf(run.text) : []))
   const data = pieces.filter((piece) => typeof piece !== 'string')
   return [...new Map(data.map((each) => [writeDatum(each), each])).values()]
+}
+
+/** In how many ways it can be written, besides the one of always. */
+export const waysOfSubmission = (name: SubmissionDatum): DatumWay[] =>
+  name === 'sent' || name === 'since'
+    ? ['short', 'weekday']
+    : name === 'person' || name === 'state'
+      ? ['capitals']
+      : []
+
+/** More boxes than these are not read one by one. */
+const mostBoxes = 12
+
+export function waysOfAnswer(question: Question): DatumWay[] {
+  switch (question.type) {
+    case 'date':
+      return ['short', 'weekday']
+    case 'number':
+      return [
+        ...(question.unit ? ['plain' as const] : []),
+        ...(canBeInWords(question.unit) ? ['words' as const] : []),
+      ]
+    case 'yes-no':
+      return ['boxes']
+    case 'choice':
+    case 'choices':
+      return [...(question.options.length <= mostBoxes ? ['boxes' as const] : []), 'capitals']
+    case 'text':
+      return question.multiline ? [] : ['capitals']
+    default:
+      return []
+  }
 }
 
 export const isSubmissionDatum = (name: string): name is SubmissionDatum =>

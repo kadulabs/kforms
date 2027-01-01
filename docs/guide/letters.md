@@ -14,7 +14,7 @@ Cada dato es una pieza: se borra de una vez, y se le puede poner negrita, como a
 
 | Dato | Qué sale |
 |---|---|
-| Una pregunta | Lo que se respondió. Una fecha, en letra: «15 de marzo de 2027» |
+| Una pregunta | Lo que se respondió. De una fecha, una cantidad o unas opciones puedes [elegir cómo se escribe](#elegir-cómo-se-escribe-un-dato) |
 | Una tabla | Si está sola en su línea, una tabla. Si no, sus filas, una detrás de otra |
 | Una pregunta de la unidad | Lo que habéis rellenado |
 | **Número** y **Fecha en que se envió** | Los de la respuesta |
@@ -23,6 +23,24 @@ Cada dato es una pieza: se borra de una vez, y se le puede poner negrita, como a
 | **Todas las respuestas** | Cada pregunta con lo que respondió. Ponlo solo en su línea |
 
 **Lo que está en blanco no deja huecos raros:** si en una línea no se ha respondido a ninguno de sus datos, esa línea no sale. Así que pon en su propia línea lo que no sea obligatorio, como «Teléfono: …».
+
+### Elegir cómo se escribe un dato
+
+Pulsa el dato, dentro del texto. Salen las maneras de escribirlo, cada una con un ejemplo, y la que elijas se lee en el propio dato: «Importe concedido, en letra».
+
+![El certificado con el importe pulsado: a la derecha, las tres maneras de escribirlo, en cifras, sin la unidad y en letra, cada una con un ejemplo](../images/letter-ways.png)
+
+| Dato | Cómo se puede escribir |
+|---|---|
+| Una fecha | «15 de marzo de 2027», «15/03/2027» o «lunes, 15 de marzo de 2027» |
+| Una cantidad | «1200,50 €», «1200,50» o «mil doscientos euros con cincuenta céntimos» |
+| Una pregunta con opciones, o de sí o no | Lo que se eligió, o todas las opciones con sus casillas, como en un impreso: «☒ Tren ☐ Autobús» |
+| Un nombre, un texto corto o una opción | Como lo escribieron, o en mayúsculas |
+
+El mismo dato se puede poner dos veces, cada una a su manera: «900 € (novecientos euros)». Con el teclado, deja el cursor justo detrás del dato, pulsa `Alt+F10` y ve a **Cómo se escribe el dato**.
+
+- **En letra** se pueden escribir los euros, los tantos por ciento y los números sin unidad, en castellano, catalán, gallego e inglés. En los demás idiomas esa manera no se ofrece, y el importe sale en cifras.
+- **Las casillas** salen cada una en su línea si el dato está solo en la suya. Con más de doce opciones no se ofrecen.
 
 ## Ver cómo queda
 

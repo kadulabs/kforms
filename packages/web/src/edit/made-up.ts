@@ -1,5 +1,6 @@
 import {
   acceptOf,
+  type Answer,
   type Answers,
   checkAnswer,
   type Form,
@@ -106,6 +107,12 @@ const usual: { [Name in QuestionTypeName]: (question: Ask<Name>, place: Place) =
 /** A column has the same properties as a question of its type. */
 const answerTo = (question: Question | TableColumn, place: Place): unknown =>
   (usual[question.type] as (one: typeof question, place: Place) => unknown)(question, place)
+
+/** Only to one of them, as if it was the first one. */
+export const exampleFor = (question: Question, day: string): Answer => {
+  const given = answerTo(question, { day, turn: 0 })
+  return checkAnswer(question, given).answer ?? (given as Answer)
+}
 
 /** To all of them that somebody who answers this sees, from the first one to the last one. */
 function answersTo(all: Question[], seenIn: (values: Answers) => Page[], day: string): Answers {

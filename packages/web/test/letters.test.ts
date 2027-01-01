@@ -90,6 +90,67 @@ describe('the data that can be put in it', () => {
   })
 })
 
+describe('how each one is written', () => {
+  const asked = {
+    ...form,
+    pages: [
+      {
+        ...form.pages[0]!,
+        blocks: [
+          {
+            id: 'more',
+            questions: [
+              { ...newQuestion('text'), id: 'city', label: 'Ciudad' },
+              { ...newQuestion('text'), id: 'plan', label: 'Plan', multiline: true },
+              { ...newQuestion('number'), id: 'help', label: 'Ayuda', unit: '€' },
+              { ...newQuestion('number'), id: 'nights', label: 'Noches', unit: 'noches' },
+              { ...newQuestion('yes-no'), id: 'car', label: '¿En coche?' },
+            ],
+          },
+        ],
+      },
+    ],
+  } as Form
+  const space = '\u00a0'
+
+  test('is chosen among what can be done with it, and what would come out is seen', () => {
+    const { waysOf } = dataOf(asked)
+    expect(waysOf('{help}')).toEqual([
+      { title: 'En cifras', sample: `12${space}€` },
+      { as: 'plain', title: 'Sin la unidad', sample: '12' },
+      { as: 'words', title: 'En letra', sample: 'doce euros' },
+    ])
+    expect(waysOf('{nights}').map(({ as }) => as)).toEqual([undefined, 'plain'])
+    expect(waysOf('{car}').map(({ sample }) => sample)).toEqual(['Sí', `☒${space}Sí\u2003☐${space}No`])
+    expect(waysOf('{$sent}').map(({ as }) => as)).toEqual([undefined, 'short', 'weekday'])
+    expect(waysOf('{$person}').map(({ as }) => as)).toEqual([undefined, 'capitals'])
+    // A long text is always as it was written, and of what is not there any more there is nothing to choose.
+    expect(['{plan}', '{$number}', '{$answers}', '{none}'].flatMap(waysOf)).toEqual([])
+  })
+
+  test('what is not known how to say in a language is not offered in it', () => {
+    expect(
+      dataOf(asked, 'eu')
+        .waysOf('{help}')
+        .map(({ as }) => as),
+    ).toEqual([undefined, 'plain'])
+  })
+
+  test('is read beside its name, if it is one of its ways', () => {
+    const data = dataOf(asked)
+    expect(data.nameOf('{help}', 'words')).toBe('Ayuda, en letra')
+    expect(data.nameOf('{city}', 'words')).toBe('Ciudad')
+    const marks = [{ from: 3, to: 9, as: 'words' as const }]
+    expect(withNames({ text: 'Son {help}.', marks: [{ from: 4, to: 10, as: 'words' }] }, data)).toEqual({
+      text: 'Son «Ayuda, en letra».',
+      marks: [{ from: 4, to: 21, as: 'words' }],
+    })
+    expect(withNames({ text: 'De {help} a {help}.', marks }, data).text).toBe(
+      'De «Ayuda, en letra» a «Ayuda».',
+    )
+  })
+})
+
 describe('where it is written', () => {
   test('each text has its place and its field', () => {
     const part = placeOfLetter('permit')

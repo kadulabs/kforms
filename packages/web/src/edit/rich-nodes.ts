@@ -64,9 +64,9 @@ export function $write({ text, marks }: Written, data?: DataNames) {
 }
 
 function $nodesOf(run: Run, data: DataNames | undefined): LexicalNode[] {
-  const { text, bold, italic, underline, ink, size, link, math, ownLine } = run
+  const { text, bold, italic, underline, ink, size, link, math, ownLine, as } = run
   if (math !== undefined) return [new FormulaNode({ math, text, ...(ownLine && { ownLine }) })]
-  const nodes = (data && $piecesOf(text, data)) ?? [$createTextNode(text)]
+  const nodes = (data && $piecesOf(text, data, as)) ?? [$createTextNode(text)]
   for (const node of nodes) {
     if (bold) node.toggleFormat('bold')
     if (italic) node.toggleFormat('italic')
@@ -91,9 +91,16 @@ export function $read(): Written {
       else if ($isElementNode(node)) readInside(node, link)
       else if ($isTextNode(node)) {
         const from = text.length
+        const as = $isDatumNode(node) ? node.as : undefined
         text += $isDatumNode(node) ? node.datum : node.getTextContent()
         const { ink, size, ...formats } = $lookOf(node)
-        const mark = { ...formats, ...(ink && { ink }), ...(size && { size }), ...(link && { link }) }
+        const mark = {
+          ...formats,
+          ...(ink && { ink }),
+          ...(size && { size }),
+          ...(link && { link }),
+          ...(as && { as }),
+        }
         marks.push({ from, to: text.length, ...mark })
       }
     }

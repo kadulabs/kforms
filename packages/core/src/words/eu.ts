@@ -25,6 +25,7 @@ export const eu: Words = {
   day: (year, month, day) => `${year}/${month}/${day}`,
   longDay: (year, month, day) =>
     `${year}${[1, 5, 10, 15].includes(year % 20) ? 'eko' : 'ko'} ${longMonths[month - 1]} ${day}${day % 20 === 11 ? '' : 'a'}`,
+  withWeekday: (weekday, longDay) => `${longDay}, ${weekday}`,
   yes: 'Bai',
   no: 'Ez',
   agreed: 'Onartuta',

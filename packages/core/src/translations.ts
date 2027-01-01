@@ -2,7 +2,7 @@ import { type Static, Type } from 'typebox'
 import { type Block, type Form, type Page, withoutTeam } from './form.ts'
 import { languagePattern, ownLanguageName } from './languages.ts'
 import { readEmail } from './questions/email.ts'
-import { type Mark, Mark as MarkSchema } from './questions/format.ts'
+import { LetterMark, type Mark } from './questions/format.ts'
 import { withoutKeys } from './quiz.ts'
 import type { Question } from './questions/index.ts'
 import type { TableColumn } from './questions/table.ts'
@@ -15,8 +15,8 @@ const strict = { additionalProperties: false }
 export const Translation = Type.Object(
   {
     text: Type.String({ minLength: 1, maxLength: 10_000 }),
-    /** How it is seen, as in `format`. The one of the original is for its own words. */
-    format: Type.Optional(Type.Array(MarkSchema)),
+    /** How it is seen, as in `format`. The one of the original is for its own words. What only a letter has, only in a letter. */
+    format: Type.Optional(Type.Array(LetterMark)),
     /** What the original said when it was translated. If it says something else now, somebody has to look at it again. */
     from: Type.Optional(Type.String({ maxLength: 10_000 })),
   },

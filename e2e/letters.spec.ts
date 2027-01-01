@@ -183,6 +183,63 @@ test.describe('in the editor', () => {
     await expect(sheet).toContainText('Buen viaje.')
   })
 
+  test('how each datum is written is chosen on it, and it is read so', async ({ page }) => {
+    const form = trips()
+    form.team!.blocks[0]!.questions.push({
+      id: 'granted',
+      type: 'number',
+      label: 'Importe concedido',
+      unit: '€',
+    })
+    form.letters![0]!.text = 'El {day}, en {city}: {granted}.'
+    await openAs(page, 'ines', '/manage')
+    const slug = await createForm(page, form)
+    await page.goto(`/manage/${slug}/edit`)
+    await page.getByRole('button', { name: 'Resguardo', exact: true }).click()
+    const how = page.getByRole('button', { name: 'Cómo se escribe el dato' })
+    const ways = page.getByRole('dialog', { name: 'Cómo se escribe el dato' })
+    const datum = (name: string) => words(page).locator('.datum', { hasText: name })
+    await expect(how).toBeDisabled()
+
+    // With the mouse, to choose is to finish.
+    await datum('Importe concedido').click()
+    await expect(ways.getByRole('radio', { name: 'En cifras' })).toBeFocused()
+    await expect(ways.getByRole('radio', { name: 'En letra doce euros' })).toBeVisible()
+    await expectAccessible(page)
+    await ways.getByText('En letra').click()
+    await expect(ways).toHaveCount(0)
+    await expect(words(page)).toBeFocused()
+    await expect(words(page)).toHaveText('El Primer día, en Ciudad: Importe concedido, en letra.')
+    // It still is what the next thing is written after.
+    await page.keyboard.type(' en total')
+    await expect(how).toBeDisabled()
+
+    // With the keyboard: just after it, to the bar, and each one is seen while it is gone through.
+    await page.keyboard.press('Control+Home')
+    for (let step = 0; step < 4; step++) await page.keyboard.press('ArrowRight')
+    await expect(how).toBeEnabled()
+    await page.keyboard.press('Alt+F10')
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('ArrowDown')
+    await expect(datum('Primer día, en cifras')).toBeVisible()
+    await page.keyboard.press('ArrowDown')
+    await page.keyboard.press('Enter')
+    await expect(words(page)).toBeFocused()
+    const all = 'El Primer día, con el día de la semana, en Ciudad: Importe concedido, en letra en total.'
+    await expect(words(page)).toHaveText(all)
+    await expectAccessible(page)
+
+    await expect(page.getByText('Guardado', { exact: true })).toBeVisible()
+    await page.reload()
+    await page.getByRole('button', { name: 'Resguardo', exact: true }).click()
+    await expect(words(page)).toHaveText(all)
+    await page.getByRole('button', { name: 'Cómo queda' }).click()
+    await expect(page.getByRole('article')).toContainText(
+      /El (lunes|martes|miércoles|jueves|viernes|sábado|domingo), \d+ de .*: doce euros en total\./,
+    )
+  })
+
   test('a long list of what the form has moves on its own, and the page does not', async ({ page }) => {
     const form = trips()
     form.pages[0]!.blocks.push(
@@ -220,6 +277,17 @@ test.describe('in the editor', () => {
     const row = page.locator('.text', { hasText: 'Puede ir a «Ciudad», según el expediente' })
     await row.getByRole('button', { name: /^Copiar el original/ }).click()
     await expect(row.locator('.datum')).toHaveText(['Ciudad', 'Número de expediente'])
+    // Each language has its own way.
+    await row.locator('.datum').first().click()
+    await page.getByRole('dialog', { name: 'Cómo se escribe el dato' }).getByText('En mayúsculas').click()
+    await expect(row.locator('.datum').first()).toHaveText('Ciudad, en mayúsculas')
+    await expect(page.getByText('Guardado', { exact: true })).toBeVisible()
+    await page.reload()
+    await page
+      .getByRole('button', { name: /^Inglés/ })
+      .first()
+      .click()
+    await expect(row.locator('.datum').first()).toHaveText('Ciudad, en mayúsculas')
     await expectAccessible(page)
 
     await page.getByRole('button', { name: 'Autorización', exact: true }).click()

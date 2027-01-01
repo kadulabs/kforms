@@ -25,6 +25,7 @@ export const es: Words = {
   fromTo: (from, to) => `de ${from} a ${to}`,
   day: (year, month, day) => `${day}/${month}/${year}`,
   longDay: (year, month, day) => `${day} de ${longMonths[month - 1]} de ${year}`,
+  withWeekday: (weekday, longDay) => `${weekday}, ${longDay}`,
   yes: 'Sí',
   no: 'No',
   agreed: 'Aceptado',

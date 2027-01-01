@@ -37,7 +37,18 @@ export const Mark = Type.Object(
   },
   strict,
 )
-export type Mark = Static<typeof Mark>
+/** How a datum is written, in the text of a letter. Without it, as it is always read. What does not go with it does not count. */
+export const datumWays = ['short', 'weekday', 'plain', 'words', 'boxes', 'capitals'] as const
+export type DatumWay = (typeof datumWays)[number]
+export const LetterMark = Type.Object(
+  {
+    ...Mark.properties,
+    as: Type.Optional(Type.Unsafe<DatumWay>(Type.String({ pattern: `^(${datumWays.join('|')})$` }))),
+  },
+  strict,
+)
+/** Only a letter has `as`. */
+export type Mark = Static<typeof LetterMark>
 /** An option is pressed to choose it, so nothing else can be pressed inside it. */
 export const OptionMark = Type.Object({ ...place, ...styles }, strict)
 
@@ -60,7 +71,7 @@ export type Look = Omit<Mark, keyof typeof place>
 /** The marks of each one of the texts of something. */
 export const formatOf = <const Name extends string>(
   names: Name[],
-  each: typeof Mark | typeof OptionMark = Mark,
+  each: typeof Mark | typeof OptionMark | typeof LetterMark = Mark,
 ) =>
   Type.Optional(
     Type.Unsafe<{ [name in Name]?: Mark[] }>(
@@ -97,7 +108,8 @@ const isAlike = (one: Look, other: Look) =>
   one.underline === other.underline &&
   one.ink === other.ink &&
   one.size === other.size &&
-  one.link === other.link
+  one.link === other.link &&
+  one.as === other.as
 
 /** A part of a text that looks the same from the beginning to the end. */
 export interface Run extends Look {

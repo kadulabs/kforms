@@ -1563,6 +1563,10 @@ async function ofLetters(page: Page, slug: string) {
   await page.getByRole('button', { name: 'Poner un dato de la respuesta' }).click()
   await take(page, 'letter-editor', 690)
   await page.keyboard.press('Escape')
+  await page.locator('.datum', { hasText: 'en letra' }).click()
+  await page.getByRole('dialog', { name: 'Cómo se escribe el dato' }).waitFor()
+  await take(page, 'letter-ways', 440)
+  await page.keyboard.press('Escape')
   await database.query(
     `with accepted as (
       update submissions set state = 'accepted', own_state = 'in-part', answers = answers || '{"identity": "12345678Z"}',

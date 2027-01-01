@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { Clash, PropertyTop, useWriter } from './company.tsx'
-import { DatumBox } from './datum-box.tsx'
+import { DatumBox, WayBox } from './datum-box.tsx'
 import type { FormData } from './datum-names.ts'
 import { FormulaBox } from './formula-box.tsx'
 import { RichBar } from './rich-bar.tsx'
@@ -72,6 +72,7 @@ export function RichField(props: FieldProps) {
     onPasteLines,
     data,
     onFormula: () => setBox('formula'),
+    onDatum: () => setBox('way'),
   })
   const tools = useLook(editor)
   const area = useRef<HTMLDivElement>(null)
@@ -88,7 +89,9 @@ export function RichField(props: FieldProps) {
     flushSync(() => setIsAsked(true))
     bar.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
   }
-  const Opened = box && box !== 'datum' && boxes[box]
+  const Opened = box && box !== 'datum' && box !== 'way' && boxes[box]
+  const { datum: chosen } = tools.chosen
+  const ways = (chosen && data?.waysOf(chosen.written)) ?? []
   return (
     <div
       ref={area}
@@ -133,6 +136,7 @@ export function RichField(props: FieldProps) {
           tools={tools}
           box={box}
           hasData={data !== undefined}
+          hasWays={ways.length > 0}
           onBox={setBox}
           onTouch={() => {
             // Where it is always in sight, it can be pressed from anywhere else.
@@ -157,6 +161,15 @@ export function RichField(props: FieldProps) {
       />
       {box === 'datum' && data && (
         <DatumBox groups={data.groups} onChoose={(datum) => tools.putDatum(datum, data)} onDone={goToText} />
+      )}
+      {box === 'way' && data && chosen && ways.length > 0 && (
+        <WayBox
+          name={data.nameOf(chosen.written) ?? data.gone}
+          ways={ways}
+          chosen={chosen.as}
+          onChoose={(as) => tools.setWay(as, data)}
+          onDone={goToText}
+        />
       )}
       {Opened && <Opened kind={kind} tools={tools} onDone={goToText} />}
     </div>

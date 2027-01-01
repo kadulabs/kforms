@@ -69,7 +69,10 @@ export function TextRow({ language, one, kind, isFirst }: Props) {
   const from = state === 'old' ? translation?.from : lastFrom
 
   /** What can be put in it, if it is what a letter says. */
-  const data = useMemo(() => (one.kind === 'letterText' ? dataOf(form) : undefined), [one.kind, form])
+  const data = useMemo(
+    () => (one.kind === 'letterText' ? dataOf(form, language) : undefined),
+    [one.kind, form, language],
+  )
   const hasFormat = Boolean(data ?? (one.format && (one.marks?.length || said?.marks?.length)))
   // What had some goes on being the same field, also without any left.
   const [hadFormat, setHadFormat] = useState(hasFormat)

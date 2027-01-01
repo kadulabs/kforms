@@ -30,6 +30,7 @@ export const en: Words = {
   // With its name, nobody takes the month for the day.
   day: (year, month, day) => `${Number(day)} ${months[Number(month) - 1]} ${year}`,
   longDay: (year, month, day) => `${day} ${longMonths[month - 1]} ${year}`,
+  withWeekday: (weekday, longDay) => `${weekday}, ${longDay}`,
   yes: 'Yes',
   no: 'No',
   agreed: 'Accepted',

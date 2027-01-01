@@ -17,6 +17,8 @@ interface Tool {
   isNamed?: boolean
   className?: string
   isOn?: boolean
+  /** Now there is nothing that it can change. */
+  isOff?: boolean
   onPress: () => void
   'aria-pressed'?: boolean
   'aria-haspopup'?: 'dialog' | 'menu'
@@ -33,6 +35,8 @@ interface Props {
   box: BoxName | undefined
   /** What each submission says can be put in it. */
   hasData: boolean
+  /** The datum that is chosen can be written in another way. */
+  hasWays: boolean
   onBox: (box: BoxName | undefined) => void
   /** With the mouse, that does not take the focus away from the text. */
   onTouch: () => void
@@ -41,9 +45,10 @@ interface Props {
 }
 
 /** The buttons for the look of what is being written. With the keyboard they are only one stop, and the arrows go from one to another. */
-export function RichBar({ ref, name, kind, tools, box, hasData, onBox, onTouch, onLeave }: Props) {
+export function RichBar({ ref, name, kind, tools, box, hasData, hasWays, onBox, onTouch, onLeave }: Props) {
   const { chosen, toggle } = tools
   const { title: datum, name: datumName } = messages.edit.letters.data
+  const { title: way } = messages.edit.letters.ways
   const [stop, setStop] = useState<string>(hasData ? datum : text.bold)
   const format = (icon: 'bold' | 'italic' | 'underline', shortcut: string): Tool => ({
     icon,
@@ -62,7 +67,14 @@ export function RichBar({ ref, name, kind, tools, box, hasData, onBox, onTouch, 
   /** A formula has no other look: to write it is all that can be done. */
   const isFormula = chosen.formula !== undefined
   const groups: Tool[][] = [
-    ...(hasData ? [[{ ...opens('plus', 'datum', datum), isNamed: true }]] : []),
+    ...(hasData
+      ? [
+          [
+            { ...opens('plus', 'datum', datum), isNamed: true },
+            { ...opens('pencil', 'way', way), isOff: !hasWays },
+          ],
+        ]
+      : []),
     [format('bold', 'B'), format('italic', 'I'), format('underline', 'U')],
     [
       {
@@ -105,26 +117,28 @@ export function RichBar({ ref, name, kind, tools, box, hasData, onBox, onTouch, 
     >
       {groups.map((group) => (
         <span className="format__group" key={group[0]!.icon}>
-          {group.map(({ icon, label, shortcut, isNamed, isOn, className = '', onPress, ...state }) => {
-            const isOff = isFormula && icon !== 'formula'
-            return (
-              <button
-                key={icon}
-                type="button"
-                className={`format__button ${isOn ? 'format__button--on' : ''} ${isNamed ? 'format__button--named' : ''} ${className}`}
-                title={shortcut ? `${label} (${isMac ? '⌘' : 'Ctrl+'}${shortcut})` : label}
-                aria-label={label}
-                {...state}
-                aria-disabled={isOff || undefined}
-                tabIndex={stop === label ? 0 : -1}
-                onFocus={() => setStop(label)}
-                onClick={isOff ? undefined : onPress}
-              >
-                <Icon name={icon} />
-                {isNamed && datumName}
-              </button>
-            )
-          })}
+          {group.map(
+            ({ icon, label, shortcut, isNamed, isOn, isOff: isIdle, className = '', onPress, ...state }) => {
+              const isOff = isIdle || (isFormula && icon !== 'formula')
+              return (
+                <button
+                  key={icon}
+                  type="button"
+                  className={`format__button ${isOn ? 'format__button--on' : ''} ${isNamed ? 'format__button--named' : ''} ${className}`}
+                  title={shortcut ? `${label} (${isMac ? '⌘' : 'Ctrl+'}${shortcut})` : label}
+                  aria-label={label}
+                  {...state}
+                  aria-disabled={isOff || undefined}
+                  tabIndex={stop === label ? 0 : -1}
+                  onFocus={() => setStop(label)}
+                  onClick={isOff ? undefined : onPress}
+                >
+                  <Icon name={icon} />
+                  {isNamed && datumName}
+                </button>
+              )
+            },
+          )}
         </span>
       ))}
     </div>
