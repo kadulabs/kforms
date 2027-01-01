@@ -18,6 +18,12 @@ export const en: Words = {
   no: 'No',
   agreed: 'Accepted',
   levelOf: (level, last) => `${level} out of ${last}`,
+  states: {
+    received: { name: 'Received', meaning: 'It has arrived, and it is waiting to be reviewed.' },
+    reviewing: { name: 'Under review', meaning: 'It is being reviewed now.' },
+    accepted: { name: 'Accepted', meaning: 'It has been decided: it is accepted.' },
+    denied: { name: 'Denied', meaning: 'It has been decided: it is not accepted.' },
+  },
   limits: {
     'too-short': (limit, isOne) => `Write at least ${limit} ${isOne ? 'character' : 'characters'}.`,
     'too-long': (limit, isOne) => `The most you can write is ${limit} ${isOne ? 'character' : 'characters'}.`,

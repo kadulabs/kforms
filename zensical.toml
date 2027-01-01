@@ -21,6 +21,7 @@ nav = [
     { "Que se calcule solo" = "guide/calculations.md" },
     { "Hacer un cuestionario" = "guide/quizzes.md" },
     { "Corregir un cuestionario" = "guide/correcting.md" },
+    { "Revisar solicitudes" = "guide/requests.md" },
     { "Probar y publicar" = "guide/publishing.md" },
     { "Compartir" = "guide/sharing.md" },
     { "Trabajar con otras personas" = "guide/people.md" },

@@ -21,6 +21,7 @@ export function writeJson({ slug, table: { versions }, submissions }: Download):
           version,
           answers,
           ...correctionOf(submission),
+          ...requestOf(submission),
         }
       }),
     },
@@ -28,6 +29,13 @@ export function writeJson({ slug, table: { versions }, submissions }: Download):
     2,
   )
 }
+
+/** In which state it is, and since when it was in each one, and not who has put it there. */
+const requestOf = ({ state, stateChanges }: Received) =>
+  state && {
+    state: state.id,
+    stateChanges: stateChanges.map(({ by: _by, ...change }) => change),
+  }
 
 /** Of a questionnaire, what its answers are worth and what has been said of them, and not who has said it. */
 function correctionOf({ score, marks, comment, release }: Received) {

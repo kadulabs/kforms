@@ -22,6 +22,7 @@ import { invitationRoutes, inviteeRoutes } from './invitations.ts'
 import { installationRoutes } from './installation.ts'
 import { manageRoutes } from './manage.ts'
 import { markRoutes } from './marks.ts'
+import { requestRoutes } from './requests.ts'
 import { memberRoutes } from './members.ts'
 import { ownRoutes } from './own.ts'
 import { publicResultRoutes } from './public-results.ts'
@@ -220,6 +221,7 @@ export function buildApp({
   app.register(removalRoutes, { database, keepsSubmissions })
   app.register(reportRoutes, { database, administrators, sendsEmail, limit: limits.reports })
   app.register(markRoutes, { database, sendsEmail })
+  app.register(requestRoutes, { database })
   app.register(resultRoutes, { database })
   app.register(publicResultRoutes, { database, timeZone })
   app.register(templateRoutes, { database })

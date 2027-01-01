@@ -4,6 +4,8 @@ import { findPart, type Form, merge, type Page } from '@kaduforms/core'
 export const theLook = '/look'
 /** The same, while the points of a questionnaire are given. */
 export const theQuiz = '/quiz'
+/** The same, while it is said whether it is a request. */
+export const theRequest = '/request'
 /** The same, while its languages are seen, or one of them. */
 export const theLanguages = '/languages'
 export const placeOfLanguage = (language: string) => `${theLanguages}/${language}`
@@ -112,6 +114,7 @@ const at = ({ pageId }: Pick<Editing, 'pageId'>, { form, selected }: Moment) => 
 const isPlace = ({ translations = {} }: Form, selected: string | undefined) =>
   selected === theLook ||
   selected === theQuiz ||
+  selected === theRequest ||
   selected === theLanguages ||
   Object.keys(translations).some((language) => selected === placeOfLanguage(language))
 

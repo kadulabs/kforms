@@ -59,6 +59,7 @@ function Sent({ form: whole, address, isTrial }: Props) {
     offersAnother,
     isNamed,
     canChange,
+    isRequest,
     copyTo,
     isTimeOver,
     isScoreLater,
@@ -108,7 +109,13 @@ function Sent({ form: whole, address, isTrial }: Props) {
             <>
               {text.own.start}{' '}
               {isTrial ? words.own.title : <Link to={`/sent/${number}`}>{words.own.title}</Link>},{' '}
-              {canChange ? text.own.change : isScoreLater ? words.marks.readThere : text.own.read}
+              {isRequest
+                ? text.own[canChange ? 'requestChange' : 'request']
+                : canChange
+                  ? text.own.change
+                  : isScoreLater
+                    ? words.marks.readThere
+                    : text.own.read}
             </>
           ) : sent?.score && !scoreTo ? (
             words.marks.keep

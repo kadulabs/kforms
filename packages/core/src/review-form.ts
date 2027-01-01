@@ -13,6 +13,7 @@ export function reviewForm(form: Form): Mistake[] {
   const isBlank = questionsOf(pages).length === 0
   if (isBlank) mistakes.push({ path: 'pages', code: 'no-questions' })
   else if (form.quiz && scoredIn(form).length === 0) mistakes.push({ path: 'quiz', code: 'no-points' })
+  if (form.quiz && form.request) mistakes.push({ path: 'request', code: 'quiz-and-request' })
 
   for (const [p, page] of pages.entries()) {
     // With only one page, the title of the form is enough.

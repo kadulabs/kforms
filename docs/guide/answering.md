@@ -140,12 +140,29 @@ Tu nota no está en «Mis envíos». Si escribiste tu correo en el cuestionario,
 
 En el correo no va la nota. Si al abrir el enlace pone que no se puede ver ahora, puede que la hayan ocultado: pregunta a quien te pidió que respondieras.
 
+### Si es una solicitud
+
+Al lado de cada una pone en qué está. Pulsa **Ver** para leer qué quiere decir, desde cuándo está así y, si te han dicho algo, qué.
+
+| Si pone | Qué quiere decir |
+|---|---|
+| **Recibida** | Ha llegado, y nadie la ha empezado a revisar |
+| **En revisión** | Ya la están mirando |
+| **Aceptada** | Está resuelta: la han aceptado |
+| **Denegada** | Está resuelta: no la han aceptado. Al abrirla lees por qué |
+
+![Una solicitud denegada en Mis envíos: en qué está, por qué, los estados por los que ha pasado y a quién preguntar](../images/own-request.png)
+
+Por ahora no llega ningún correo cuando cambia: entra de vez en cuando. Si no estás de acuerdo o no entiendes algo, escribe al contacto que pone debajo. **Si respondiste sin cuenta,** no lo puedes ver aquí: pregunta con el número que te dio la página.
+
 ## Cambiar lo que enviaste
 
 Si quien creó el formulario lo permite, en **Mis envíos** pone **Se puede cambiar** y hasta cuándo.
 
 1. Pulsa **Cambiar**. Se abre el formulario con lo que habías respondido.
 2. Corrige lo que haga falta y pulsa **Enviar**. El número es el mismo.
+
+Si es [una solicitud](#si-es-una-solicitud), puedes hasta que alguien la empiece a revisar.
 
 Hasta que pulsas **Enviar** vale lo que ya habías enviado. Si cierras la página a medias, en ese navegador sigues donde estabas; con **Dejarla como estaba**
 se olvida lo que has escrito.

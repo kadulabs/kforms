@@ -4,6 +4,7 @@ import type { OwnSubmission, OwnSubmissionList } from '@kaduforms/api'
 import { Link, useLoaderData } from 'react-router'
 import { Languages } from '../fill/languages.tsx'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
+import { StateName } from '../pages/request-state.tsx'
 import { shortDate, shortDeadline } from '../when.ts'
 import { useReadingIn, useWords } from '../words/reading-in.tsx'
 
@@ -40,7 +41,9 @@ export function OwnSubmissions() {
 function Submissions({ submissions }: OwnSubmissionList) {
   const { own: text } = useWords()
   // If nothing can ever be changed, to say it in every line helps nobody.
-  const hasChanges = submissions.some(({ changes, scoreState }) => changes !== 'never' || scoreState)
+  const hasChanges = submissions.some(
+    ({ changes, scoreState, state }) => changes !== 'never' || scoreState || state,
+  )
   return (
     <table
       className={`forms forms--sent${hasChanges ? ' forms--changes' : ''}`}
@@ -73,7 +76,7 @@ interface RowProps {
 }
 
 function Row({
-  submission: { title, language, number, submittedAt, changes, closesAt, scoreState },
+  submission: { title, language, number, submittedAt, changes, closesAt, scoreState, state },
   hasChanges,
 }: RowProps) {
   const { words, ofPage } = useReadingIn()
@@ -92,7 +95,9 @@ function Row({
       </td>
       {hasChanges && (
         <td role="cell" className="forms__change">
-          {changes === 'open' && closesAt ? (
+          {state ? (
+            <StateName state={state.id} />
+          ) : changes === 'open' && closesAt ? (
             text.changes.until(shortDeadline(new Date(closesAt), words))
           ) : changes === 'open' || !scoreState ? (
             text.changes[changes]

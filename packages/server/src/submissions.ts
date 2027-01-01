@@ -132,6 +132,7 @@ export function receiptOf(
     offersAnother: offersAnother && !(needsAccount && isOnce),
     isNamed: Boolean(personId),
     canChange: Boolean(personId && allowsChanges && timeLimit === null && !result),
+    ...(personId && form.request && { isRequest: true }),
     ...(copyTo && { copyTo }),
     ...(isTimeOver && { isTimeOver }),
     ...(result && { result }),

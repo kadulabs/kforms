@@ -1,4 +1,4 @@
-import { Verdict } from '@kaduforms/core'
+import { phases, usualStates, Verdict } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { WrittenForm } from './written-form.ts'
 
@@ -10,6 +10,11 @@ export const byPersonName = 'personName'
 export const byPersonEmail = 'personEmail'
 export const byLanguage = 'answerLanguage'
 export const byScore = 'quizScore'
+export const byState = 'requestState'
+
+/** In which state a request is, and whether it is already decided. */
+export const StateId = Type.Enum([...usualStates])
+const phase = Type.Enum([...phases])
 
 /** What is seen of the submissions of a form: all of these together, and by default all of them, the last ones first. */
 export const SubmissionQuery = Type.Object({
@@ -18,7 +23,7 @@ export const SubmissionQuery = Type.Object({
     Type.String({
       maxLength: 129,
       description:
-        '`submittedAt`, `changedAt`, `submissionNumber`, `personName`, `personEmail`, `answerLanguage`, `quizScore` or the identifier of a column',
+        '`submittedAt`, `changedAt`, `submissionNumber`, `personName`, `personEmail`, `answerLanguage`, `quizScore`, `requestState` or the identifier of a column',
     }),
   ),
   order: Type.Optional(Type.Union([Type.Literal('asc'), Type.Literal('desc')])),
@@ -27,6 +32,9 @@ export const SubmissionQuery = Type.Object({
       description:
         'Of a questionnaire, the ones with something that a person has to correct, or the others: all of them, or by whether their score is published. With `changed`, the ones that have another score because what is right was changed later',
     }),
+  ),
+  state: Type.Optional(
+    Type.Enum([...usualStates], { description: 'Of a request, only the ones in that one' }),
   ),
 })
 export type SubmissionQuery = Static<typeof SubmissionQuery>
@@ -106,6 +114,7 @@ export const SubmissionRow = Type.Object({
   canChangeRelease: Type.Optional(
     Type.Boolean({ description: 'Its score can be published, or hidden if it already is' }),
   ),
+  state: Type.Optional(StateId),
 })
 export type SubmissionRow = Static<typeof SubmissionRow>
 
@@ -132,6 +141,11 @@ export const SubmissionTable = Type.Object({
           'Of the ones that have what is searched. Only if a person corrects some question, or publishes the scores, or if some score has changed',
       },
     ),
+  ),
+  states: Type.Optional(
+    Type.Array(Type.Object({ id: StateId, phase, total: Type.Integer() }), {
+      description: 'Only of a request: how many of the ones that have what is searched are in each one',
+    }),
   ),
   toRelease: Type.Optional(
     Type.Array(Type.String(), {
@@ -197,6 +211,28 @@ export type MarkChange = Static<typeof MarkChange>
 export const SubmissionComment = Type.Object({ comment })
 export type SubmissionComment = Static<typeof SubmissionComment>
 
+/** Somebody has put it in another state. */
+export const StateChange = Type.Object({
+  state: StateId,
+  at: Type.String({ format: 'date-time' }),
+  by: Type.Optional(Type.Object({ name: Type.String(), isYou: Type.Boolean() })),
+  message: Type.Optional(Type.String()),
+  isTold: Type.Boolean({ description: 'Who has sent it reads the message' }),
+})
+export type StateChange = Static<typeof StateChange>
+
+/** To put it in another one. If it is not as it was being seen, nothing is done. */
+export const StateMove = Type.Object({
+  state: StateId,
+  from: StateId,
+  changedAt: Type.Optional(
+    Type.String({ format: 'date-time', description: 'When who sent it changed it, as it is being seen' }),
+  ),
+  message: Type.Optional(comment),
+  isTold: Type.Optional(Type.Boolean({ description: 'Who has sent it reads the message. A reason, always' })),
+})
+export type StateMove = Static<typeof StateMove>
+
 /** One, with what is needed to read it as it was answered. */
 export const ManagedSubmission = Type.Object({
   number: Type.String(),
@@ -218,8 +254,22 @@ export const ManagedSubmission = Type.Object({
   nextPending: Type.Optional(
     Type.String({
       description:
-        'The next one with something that a person has to correct. After the last one, the first one',
+        'The next one with something that a person has to correct or, of a request, that is still to be decided. After the last one, the first one',
     }),
+  ),
+  request: Type.Optional(
+    Type.Object(
+      {
+        state: StateId,
+        phase,
+        next: Type.Array(Type.Object({ id: StateId, phase, needsReason: Type.Optional(Type.Boolean()) }), {
+          description: 'To which ones it can go now',
+        }),
+        changes: Type.Array(StateChange, { description: 'From the first one' }),
+        isRead: Type.Boolean({ description: 'Who has sent it can see in what state it is' }),
+      },
+      { description: 'Only if the form is one' },
+    ),
   ),
   place: Type.Optional(
     Type.Object(

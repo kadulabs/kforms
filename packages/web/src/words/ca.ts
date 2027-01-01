@@ -368,6 +368,9 @@ export const ca: Words = {
       start: 'La tens a',
       read: 'per llegir-la quan vulguis.',
       change: 'i allà la pots canviar mentre el formulari rebi respostes.',
+      /** It is reviewed: it can be changed until then, or never. */
+      request: 'i allà veus en quin punt està.',
+      requestChange: 'i allà veus en quin punt està. La pots canviar fins que la comencin a revisar.',
     },
     timeOver: {
       title: 'S’ha acabat el temps',
@@ -452,6 +455,8 @@ export const ca: Words = {
       over: 'Ja no es pot canviar',
       until: (until) => `Es pot canviar ${until}`,
     },
+    /** Somebody reviews it. */
+    request: { title: 'En quin punt està', why: 'Per què' },
     score: {
       ready: 'Ja tens la nota',
       partly: 'Falta corregir-ne una part',

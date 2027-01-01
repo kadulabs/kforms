@@ -28,16 +28,8 @@ import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
 import { listHandovers } from '../handovers.ts'
 import { changeSettings } from '../publishing.ts'
 import { marksFor } from '../marks.ts'
-import {
-  filesOf,
-  inPile,
-  isPending,
-  pilesOf,
-  readTable,
-  type Received,
-  search,
-  worthOf,
-} from '../received.ts'
+import { filesOf, inPile, isToDo, pilesOf, readTable, type Received, search, worthOf } from '../received.ts'
+import type { StateChange } from '../requests.ts'
 import { listTrash } from '../trash.ts'
 import { formOf, personOf } from './access.ts'
 import { toHandover } from './handovers.ts'
@@ -174,9 +166,8 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
     },
     async (request) => {
       const table = await readTable(database, formOf(request))
-      const { pile } = request.query
       const matching = searchAs(table, request.query)
-      const found = inPile(matching, pile)
+      const found = inPile(matching, request.query)
       const piles = pilesOf(table, matching)
       const page = Math.min(request.query.page ?? 1, pageOf(Math.max(found.length - 1, 0)))
       const files = found.flatMap((each) => filesOf(table, each))
@@ -187,6 +178,13 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         hasLanguages: table.hasLanguages,
         hasScores: table.submissions.some(({ score }) => score),
         ...(piles && { piles }),
+        ...(table.states.length > 0 && {
+          states: table.states.map(({ id, phase }) => ({
+            id,
+            phase,
+            total: inPile(matching, { state: id }).length,
+          })),
+        }),
         ...(table.isReleasing && {
           toRelease: numbersOf(matching, 'unreleased'),
           toHide: numbersOf(matching, 'released'),
@@ -206,6 +204,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
               score,
               before,
               verdicts,
+              state,
               ...each
             }) => ({
               number,
@@ -223,6 +222,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
                 },
                 verdicts,
               }),
+              ...(state && { state: state.id }),
               ...releaseIn(each),
             }),
           ),
@@ -256,9 +256,9 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       const found = searchAs(table, request.query)
       const index = found.findIndex(isIt)
       const [previous, next] = [found[index - 1]?.number, found[index + 1]?.number]
-      const nextPending = [...found.slice(index + 1), ...found.slice(0, Math.max(index, 0))].find(isPending)
+      const nextPending = [...found.slice(index + 1), ...found.slice(0, Math.max(index, 0))].find(isToDo)
       // The place is the one that it has in all of them: when it is corrected, it is no longer in the same pile.
-      const inTable = inPile(found, request.query.pile).findIndex(isIt)
+      const inTable = inPile(found, request.query).findIndex(isIt)
       return {
         number: submission.number,
         submittedAt: submission.submittedAt.toISOString(),
@@ -274,6 +274,15 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         ...releaseIn(submission),
         ...(submission.release && { reader: readerOf(submission) }),
         ...(nextPending && { nextPending: nextPending.number }),
+        ...(submission.state && {
+          request: {
+            state: submission.state.id,
+            phase: submission.state.phase,
+            next: submission.state.next.map((id) => table.states.find((state) => state.id === id)!),
+            changes: submission.stateChanges.map((change) => changeFor(change, personOf(request).id)),
+            isRead: Boolean(submission.person),
+          },
+        }),
         ...(index >= 0 && {
           place: {
             position: index + 1,
@@ -299,7 +308,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
     const localTime = timeIn(query.timeZone)
     if (!localTime) return undefined
     const table = await readTable(database, formOf(request))
-    return { table, submissions: inPile(searchAs(table, query), query.pile), localTime, timeZone }
+    return { table, submissions: inPile(searchAs(table, query), query), localTime, timeZone }
   }
 
   for (const [extension, { type, write }] of Object.entries(formats))
@@ -395,6 +404,12 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
   )
   done()
 }
+
+/** For one of the people who review them. */
+const changeFor = ({ by, ...change }: StateChange, personId: string) => ({
+  ...change,
+  ...(by && { by: { name: by.name, isYou: by.id === personId } }),
+})
 
 /** The page of what is in a position, that begins in 0. */
 const pageOf = (index: number) => Math.floor(index / pageSize) + 1

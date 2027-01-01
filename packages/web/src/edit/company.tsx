@@ -7,7 +7,7 @@ import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { useCompanyOfEditor, useField } from './company-context.ts'
 import { useEditor } from './context.ts'
-import { languageOf, theLanguages, theLook, theQuiz } from './history.ts'
+import { languageOf, theLanguages, theLook, theQuiz, theRequest } from './history.ts'
 import { initialsOf, nameOf } from './names.ts'
 import type { Undecided } from './saver.ts'
 import { fieldOf } from './text-places.ts'
@@ -96,6 +96,7 @@ function whereIs(form: Form, place: string | undefined): string {
   if (place === undefined) return text.where.form
   if (place === theLook) return text.where.look
   if (place === theQuiz) return text.where.quiz
+  if (place === theRequest) return text.where.request
   if (place === theLanguages) return text.where.languages
   const found = findPart(form, place)
   // It has just been added, and it is still not here.

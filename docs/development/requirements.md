@@ -2,9 +2,9 @@
 
 La única fuente de lo que tiene que hacer Kadu Forms. Los cambios citan los códigos.
 
-Esta página recoge los requisitos de las **dos primeras etapas** y los que se están haciendo de la tercera. La primera es crear un formulario, compartirlo, responderlo y ver las respuestas. La
-segunda, todo lo que se espera de una herramienta de formularios: quién responde y cuándo, más tipos de pregunta, resultados y cuestionarios. La tercera, lo que hace falta para una solicitud: datos que se
-comprueban solos, reglas entre respuestas y cálculos. Los demás se añadirán cuando se empiece cada uno. Los códigos no cambian ni se vuelven a usar, y hay saltos entre ellos porque el resto todavía no está aquí.
+Esta página recoge los requisitos de las **tres primeras etapas** y los que se están haciendo de la cuarta. La primera es crear un formulario, compartirlo, responderlo y ver las respuestas. La
+segunda, todo lo que se espera de una herramienta de formularios: quién responde y cuándo, más tipos de pregunta, resultados y cuestionarios. La tercera, lo que hace falta para escribir una solicitud: datos que se
+comprueban solos, reglas entre respuestas y cálculos. La cuarta, revisarla: quien la recibe la acepta o no, y quien la envió sabe en qué está. Los demás se añadirán cuando se empiece cada uno. Los códigos no cambian ni se vuelven a usar, y hay saltos entre ellos porque el resto todavía no está aquí.
 
 ## El recorrido
 
@@ -97,6 +97,19 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CUE-12 | Presentar un cuestionario: los resultados empiezan ocultos, y la respuesta correcta sólo se ve cuando la pide quien presenta | Base |
 | RF-CUE-13 | Publicar, con los resultados de un cuestionario, el reparto de las notas, los aciertos de cada pregunta y cuál es la correcta, sin que se pueda saber la nota de nadie | Base |
 | RF-CUE-14 | Al cambiar una respuesta correcta, elegir si lo que ya se ha respondido se corrige otra vez, sabiendo cuántas notas suben y cuántas bajan. Los puntos que ha puesto una persona no cambian, y a quien le cambia la nota se le puede decir por correo | Base |
+
+## Solicitudes
+
+| Requisito | Qué | Prioridad |
+|---|---|---|
+| RF-FLU-01 | Convertir un formulario en una solicitud. Cada envío está en un estado, con unos que sirven sin configurar nada: recibida, en revisión, y aceptada o denegada | Base |
+| RF-FLU-03 | Para denegar una solicitud hay que explicar el motivo | Base |
+| RF-FLU-08 | Cada cambio de estado queda apuntado, con quién lo hizo, cuándo y su comentario. El comentario lo puede leer, o no, quien envió la solicitud | Base |
+| RF-GES-03 | Ver sólo las que están en un estado, y ordenarlas por él | Base |
+| RF-GES-12 | Revisar una solicitud en una sola pantalla: lo que se respondió, lo que se ha hecho y qué hacer con ella | Base |
+| RF-GES-13 | Pasar a la siguiente por revisar sin volver a la tabla | Base |
+| RF-GES-14 | Avisar si otra persona la ha cambiado mientras se revisaba, sin perder ni pisar nada | Base |
+| RF-AUD-03 | Quien la envió ve en qué está, desde cuándo y lo que se le ha dicho, sin lo interno ni el nombre de quien la revisa | Base |
 
 ## Ficheros
 

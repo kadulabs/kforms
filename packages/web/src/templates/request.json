@@ -9,6 +9,7 @@
   "contact": "[tu correo]",
   "purpose": "Resolver la solicitud y comunicarte la respuesta.",
   "retention": "Hasta [cinco años después de resolverla].",
+  "request": true,
   "pages": [
     {
       "id": "request",

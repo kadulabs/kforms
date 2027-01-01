@@ -10,6 +10,7 @@ import {
   questionsOf,
   scoredIn,
   seenWith,
+  wordsOf,
 } from '@kaduforms/core'
 import { isPending, type Received, type Table, worthOf } from '../received.ts'
 
@@ -39,6 +40,7 @@ export function sheetOf(table: Table, timeZone: string): SheetColumn[] {
       valueOf: ({ language }) => language && languageName(language),
     }),
     ...scoreColumns(table),
+    ...stateColumns(table),
     ...questionColumns(table, proposalsIn(table, timeZone)),
   ]
 }
@@ -68,6 +70,25 @@ function stateOf(submission: Received): string | undefined {
   if (isPending(submission)) return 'Por corregir'
   if (!submission.release) return 'Corregida'
   return submission.release === 'released' ? 'Publicada' : 'Sin publicar'
+}
+
+/** The last time that somebody has put it in another state. */
+const lastOf = ({ stateChanges }: Received) => stateChanges.at(-1)
+
+/** Of a request, in which state it is, since when, and the last thing that has been said of it. */
+function stateColumns({ states, submissions }: Table): SheetColumn[] {
+  if (states.length === 0) return []
+  return [
+    { heading: 'Estado', valueOf: ({ state }) => state && wordsOf().states[state.id].name },
+    {
+      heading: 'Desde',
+      valueOf: (submission) => new Date(lastOf(submission)?.at ?? submission.submittedAt),
+    },
+    ...when(
+      submissions.some((each) => lastOf(each)?.message),
+      { heading: 'Comentario', valueOf: (submission) => lastOf(submission)?.message },
+    ),
+  ]
 }
 
 /** What was calculated, where who answers could put another thing. */

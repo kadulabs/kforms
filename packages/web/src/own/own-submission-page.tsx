@@ -8,6 +8,7 @@ import { AnswerPages } from '../pages/answer-list.tsx'
 import { Remark, ScoreText } from '../pages/marked-answer.tsx'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { deadline, longDate } from '../when.ts'
+import { OwnState } from './own-state.tsx'
 
 /** One of them, as it was answered. */
 export function OwnSubmissionPage() {
@@ -54,7 +55,13 @@ function OwnSubmission(found: AnsweredForm) {
           </AnsweredHead>
         </>
       }
-      note={scoreState === 'waiting' && <p className="notice notice--changed">{words.marks.waiting}</p>}
+      note={
+        scoreState === 'waiting' ? (
+          <p className="notice notice--changed">{words.marks.waiting}</p>
+        ) : (
+          <OwnState {...found} />
+        )
+      }
     />
   )
 }

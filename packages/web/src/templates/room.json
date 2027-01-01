@@ -9,6 +9,7 @@
   "contact": "[tu correo]",
   "purpose": "Gestionar la reserva y avisarte si cambia algo.",
   "retention": "Hasta [que acabe el curso].",
+  "request": true,
   "pages": [
     {
       "id": "booking",

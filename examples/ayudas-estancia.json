@@ -15,6 +15,7 @@
   "contact": "movilidad@example.org",
   "purpose": "Resolver la convocatoria y pagar las ayudas.",
   "retention": "Cinco años desde que se resuelva la convocatoria.",
+  "request": true,
   "pages": [
     {
       "id": "stay",

@@ -73,6 +73,7 @@ import type {
   MarkChange,
   ReleasedScores,
   ScoreRelease,
+  StateMove,
   Submission,
   SubmissionChange,
   SubmissionComment,
@@ -421,6 +422,15 @@ export const acceptAnswer = (slug: string, question: string, accepted: AcceptedA
 /** To publish the scores of some submissions, or to hide them. */
 export const releaseScores = (slug: string, release: ScoreRelease) =>
   change<ReleasedScores>('PUT', `${addressOf(slug)}/scores`, release)
+/** To put it in another state. It returns whether it has been done: not if it is no longer as it was being seen. */
+export async function moveSubmission(slug: string, number: string, move: StateMove): Promise<boolean> {
+  const path = `${addressOf(slug)}/submissions/${encodeURIComponent(number)}/state`
+  const done = await tryToChange<Pick<StateMove, 'state'>>('PUT', path, move)
+  if (typeof done === 'object') return true
+  // To a state to which it can no longer go.
+  if (done === 409 || done === 422) return false
+  throw new Error(`The server has answered ${done}`)
+}
 /** And of all of it together. */
 export const commentSubmission = (slug: string, number: string, comment: string) =>
   change<SubmissionComment>('PATCH', `${addressOf(slug)}/submissions/${encodeURIComponent(number)}`, {

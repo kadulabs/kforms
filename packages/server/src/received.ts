@@ -6,6 +6,7 @@ import {
   byPersonEmail,
   byPersonName,
   byScore,
+  byState,
   type Release,
   type SubmissionQuery,
 } from '@kaduforms/api'
@@ -21,15 +22,19 @@ import {
   languageName,
   type Question,
   questionsOf,
+  type RequestState,
   scoredIn,
   type Score,
   scoreOf,
   type SentFile,
+  statesOf,
+  usualStates,
   type Verdict,
 } from '@kaduforms/core'
 import type { Connection } from './database.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
 import { releaseOf, type Telling } from './release.ts'
+import { type StateChange, stateChangesOf } from './requests.ts'
 
 export interface Received {
   number: string
@@ -62,6 +67,10 @@ export interface Received {
   release: Release | undefined
   /** It can be published, or hidden if it already is. */
   canChangeRelease: boolean
+  /** In which one it is, if the form is a request now. */
+  state?: RequestState
+  /** Since it arrived, from the first one. */
+  stateChanges: StateChange[]
   /** The one of its account, if it has been checked, or the one that it wrote if it answered without it. */
   email: string | undefined
 }
@@ -84,12 +93,14 @@ export interface Table {
   isReleasing: boolean
   /** Nobody knows anything of its score until it is published. */
   isToldLater: boolean
+  /** In which ones its submissions can be. None if it is not a request now. */
+  states: RequestState[]
   /** From the last one to the first one. */
   submissions: Received[]
 }
 
 export interface Order {
-  /** One of the seven that are always there, such as `byDate`, or the identifier of a column. */
+  /** One of the eight that are always there, such as `byDate`, or the identifier of a column. */
   by: string
   isDescending: boolean
 }
@@ -98,17 +109,30 @@ export async function readTable(connection: Connection, formId: string): Promise
   const { rows } = await connection.query<
     Omit<
       Received,
-      'texts' | 'person' | 'language' | 'marks' | 'score' | 'before' | 'verdicts' | 'release' | 'email'
+      | 'texts'
+      | 'person'
+      | 'language'
+      | 'marks'
+      | 'score'
+      | 'before'
+      | 'verdicts'
+      | 'release'
+      | 'email'
+      | 'state'
+      | 'stateChanges'
     > & {
       isReleased: boolean
       accountEmail: string | null
       person: Received['person'] | null
       language: string | null
       marks: Received['marks'] | null
+      stateId: string | null
+      stateChanges: StateChange[] | null
     }
   >(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
       submissions.comment, ${marksOf} as marks, is_released as "isReleased",
+      submissions.state as "stateId", ${stateChangesOf} as "stateChanges",
       case when is_email_verified then email end as "accountEmail",
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
     from submissions left join users on users.id = person_id
@@ -121,8 +145,12 @@ export async function readTable(connection: Connection, formId: string): Promise
   const telling = await readTelling(connection, formId)
   const columns = columnsOfAll([...forms.values()])
   const questions = new Map([...forms].map(([version, { pages }]) => [version, questionsOf(pages)]))
-  const submissions = rows.map(({ person, language, marks: said, isReleased, accountEmail, ...row }) => {
+  const [latest] = forms.values()
+  const states = latest ? statesOf(latest) : []
+  const submissions = rows.map((found) => {
+    const { person, language, marks: said, isReleased, accountEmail, stateId, stateChanges, ...row } = found
     const marks = said ?? {}
+    const state = states.find(({ id }) => id === stateId) ?? states[0]
     const form = forms.get(row.version)!
     const score = scoreOf(form, row.answers, pointsIn(marks))
     const original = originals.get(row.version)
@@ -145,6 +173,8 @@ export async function readTable(connection: Connection, formId: string): Promise
       texts,
       ...(score.questions.length > 0 && { score }),
       ...(before !== undefined && before !== score.points && { before }),
+      ...(state && { state }),
+      stateChanges: stateChanges ?? [],
       verdicts: verdictsIn(score, questions.get(row.version)!),
       marks,
       release,
@@ -168,6 +198,7 @@ export async function readTable(connection: Connection, formId: string): Promise
     isByPerson,
     isToldLater: telling.isToldLater,
     isReleasing: (isByPerson || telling.isToldLater) && submissions.some(({ release }) => release),
+    states,
     submissions,
   }
 }
@@ -236,10 +267,18 @@ export const filesOf = (
 
 /** Whether somebody still has to correct something of it. */
 export const isPending = ({ score }: Received): boolean => Boolean(score?.pending)
+/** Or to decide it, if it is a request. */
+export const isToDo = (submission: Received): boolean =>
+  submission.state ? submission.state.phase === 'open' : isPending(submission)
 
-/** The ones that are in one of the piles. Without a pile, all of them. */
-export const inPile = (submissions: Received[], pile: SubmissionQuery['pile']): Received[] =>
+/** The ones that are in one of the piles, or in one of the states. Without any, all of them. */
+export const inPile = (
+  submissions: Received[],
+  { pile, state }: Pick<SubmissionQuery, 'pile' | 'state'>,
+): Received[] =>
   submissions.filter((each) => {
+    // An old address can ask for something that it no longer has.
+    if (state && each.state && each.state.id !== state) return false
     if (!pile) return true
     if (pile === 'changed') return each.before !== undefined
     if (pile === 'pending') return isPending(each)
@@ -248,7 +287,7 @@ export const inPile = (submissions: Received[], pile: SubmissionQuery['pile']): 
 
 /** How many there are in each pile, if they are in some. */
 export function pilesOf({ isByPerson, isReleasing }: Table, submissions: Received[]) {
-  const countOf = (pile: SubmissionQuery['pile']) => inPile(submissions, pile).length
+  const countOf = (pile: NonNullable<SubmissionQuery['pile']>) => inPile(submissions, { pile }).length
   const changed = countOf('changed')
   if (!isByPerson && !isReleasing && changed === 0) return undefined
   return {
@@ -287,6 +326,8 @@ const usualKeys: Record<string, (each: Received) => string | number | undefined>
   [byLanguage]: ({ language }) => language && languageName(language),
   // Not all of them have been asked the same: what counts is how much they have of what they could have.
   [byScore]: ({ score }) => score && score.points / worthOf(score),
+  // As they come one after another.
+  [byState]: ({ state }) => state && usualStates.indexOf(state.id),
 }
 
 /** With what is still to be corrected. */
@@ -299,7 +340,9 @@ function inOrder(found: Received[], columns: Column[], { by, isDescending }: Ord
   if (index === -1 && !usual) return by === byDate && !isDescending ? found.toReversed() : found
   // The number of a submission is a code, and not an amount: `2678-3N8Q` goes before `5J8R-GK3R`.
   const isText =
-    index === -1 ? ![byNumber, byScore].includes(by) : ['text', 'file'].includes(columns[index]!.kind)
+    index === -1
+      ? ![byNumber, byScore, byState].includes(by)
+      : ['text', 'file'].includes(columns[index]!.kind)
   const keyOf = (each: Received) =>
     (index === -1
       ? usual!(each)

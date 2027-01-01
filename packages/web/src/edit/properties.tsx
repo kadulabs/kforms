@@ -21,7 +21,7 @@ import { AlsoHere } from './company.tsx'
 import { useEditor } from './context.ts'
 import { ConditionProperty } from './condition.tsx'
 import { CheckProperty, FinishedProperty, SelectProperty, TextProperty } from './fields.tsx'
-import { languageOf, theLanguages, theLook, theQuiz } from './history.ts'
+import { languageOf, theLanguages, theLook, theQuiz, theRequest } from './history.ts'
 import { ids } from './ids.ts'
 import { SaidProperty } from './key-properties.tsx'
 import { hasLimits } from './limits.ts'
@@ -32,6 +32,7 @@ import { MediaProperties } from './media-properties.tsx'
 import { kindOfQuestion, nameOf, nameOfPage } from './names.ts'
 import { OwnProperties } from './question-properties.tsx'
 import { QuizProperties } from './quiz-properties.tsx'
+import { RequestProperties } from './request-properties.tsx'
 import { RichProperty, withMarks } from './rich-property.tsx'
 import { EndProperty, OutcomesProperty } from './routes.tsx'
 
@@ -69,6 +70,8 @@ export function Properties({ onChangeAddress }: { onChangeAddress: ChangeAddress
           <LookProperties />
         ) : selected === theQuiz ? (
           <QuizProperties />
+        ) : selected === theRequest ? (
+          <RequestProperties />
         ) : selected === theLanguages ? (
           <LanguagesProperties />
         ) : language ? (
@@ -93,11 +96,12 @@ interface Heading {
   title: string
 }
 const headingOfPlace = (place: string | undefined): Heading => {
-  const { formData, look, quiz, languages } = messages.edit
+  const { formData, look, quiz, request, languages } = messages.edit
   const language = languageOf(place)
   if (language) return { icon: 'languages', title: titleOfLanguage(language) }
   if (place === theLanguages) return { icon: 'languages', title: languages.title }
   if (place === theQuiz) return { icon: 'quiz', title: quiz.title }
+  if (place === theRequest) return { icon: 'request', title: request.title }
   return place === theLook ? { icon: 'look', title: look.title } : { icon: 'form', title: formData }
 }
 const headingOfPart = (found: Found): Heading => {
