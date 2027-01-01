@@ -56,6 +56,11 @@ export const en: ResultWords = {
   before: (when) => `Before ${when}`,
   since: (when) => `From ${when}`,
   noDays: 'With these dates, nothing can be shown without giving somebody’s.',
+  time: 'Time',
+  eachTime: 'Under each column, the time when it starts.',
+  untilTime: (time) => `${time} or earlier`,
+  sinceTime: (time) => `${time} or later`,
+  noTimes: 'With these times, nothing can be shown without giving somebody’s.',
   eachWeek: 'Each column is a week, starting on Monday.',
   eachMonth: (year) => (year ? `Each column is a month of ${year}.` : 'Each column is a month.'),
   quiz: {

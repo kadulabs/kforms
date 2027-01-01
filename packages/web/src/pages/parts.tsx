@@ -70,6 +70,12 @@ export const OutsideLink = ({ href, onPaper, children }: OutsideLinkProps) => (
   </a>
 )
 
+const clock = (
+  <>
+    <circle cx="10" cy="10" r="6.5" />
+    <path d="M10 6.5V10l2.5 1.5" />
+  </>
+)
 const star =
   'M10 3.35 11.91 7.97 16.9 8.36 13.09 11.6 14.26 16.47 10 13.85 5.74 16.47 6.91 11.6 3.1 8.36 8.09 7.97z'
 const drawings = {
@@ -252,12 +258,8 @@ const drawings = {
       <path d="M8 8.25a2 2 0 1 1 2.9 1.8c-.6.3-.9.7-.9 1.35M10 13.75v.1" />
     </>
   ),
-  clock: (
-    <>
-      <circle cx="10" cy="10" r="6.5" />
-      <path d="M10 6.5V10l2.5 1.5" />
-    </>
-  ),
+  clock,
+  time: clock,
   left: 'M15.5 10h-11M9 5.5 4.5 10 9 14.5',
   right: 'M4.5 10h11M11 5.5l4.5 4.5-4.5 4.5',
   close: 'm5.5 5.5 9 9M14.5 5.5l-9 9',

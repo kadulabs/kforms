@@ -61,6 +61,8 @@ export const passport = /\bpas+aporte?\b|\bpassport\b/
 export const asksToWrite =
   /\b(?:cual es|cual seria|escrib|indi[cq]|dinos|dejan|deja|pon|quin es|what is|write)/
 export const date = /\bfecha\b|\bque dia\b(?! de la semana)|\bnaciste\b|\bdata de\b|\bdate of\b|\bquin dia\b/
+/** Not how many hours. */
+export const time = /^[^a-z]*(?:la )?hora(?: |$|:)|\b(?:a )?que hora\b|\bwhat time\b|\ba quina hora\b/
 export const amount =
   /^[^a-z]*(?:cuant[oa]s|edad\b|que edad|numero de (?:personas|asistentes|horas|dias|veces|hij|alumn|plazas)|how many|quants|quantes|cantos|cantas)/
 export const long =

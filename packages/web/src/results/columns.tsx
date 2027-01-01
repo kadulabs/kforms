@@ -1,10 +1,10 @@
-import { type Amount, isUntold, scaleOf } from '@kaduforms/core'
+import { type Amount, formatAmount, isMoney, isUntold, scaleOf, withUnit } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { shortDay } from '../when.ts'
 import { barLength, known, most } from './amounts.ts'
 import { Cell, ChartTable, Heading, Row, RowName } from './chart-table.tsx'
 import type { ChartProps } from './chart.tsx'
-import { dayLabels, numberLabels } from './labels.tsx'
+import { dayLabels, numberLabels, timeLabels } from './labels.tsx'
 import { useReader } from './reader.tsx'
 import { UntoldNote, UntoldSign } from './untold.tsx'
 
@@ -217,18 +217,26 @@ export function Recommendation({ summary, answered, labelledBy }: ChartProps<'re
   )
 }
 
-export function Numbers({ summary, answered, labelledBy }: ChartProps<'numbers'>) {
+/** Such as «€», «kg» or «min». */
+const longestBehind = 3
+
+export function Numbers({ summary, question, answered, labelledBy }: ChartProps<'numbers'>) {
+  const { unit, decimals = 0 } = question?.type === 'number' ? question : {}
   const reader = useReader()
-  const { text, amount, averageOf } = reader
+  const { text, averageOf } = reader
   const { average, median, min, max, groups: ranges } = summary
-  /** As it was answered. */
-  const written = (value: number) => amount(value, 6)
   if (answered === 1 && min !== undefined)
     return (
       <Figures>
-        <Figure name={text.value}>{written(min)}</Figure>
+        <Figure name={text.value}>{formatAmount(min, unit, text.language)}</Figure>
       </Figures>
     )
+  // A long one is only said once, under the average: there is no room for it behind each number.
+  const isBehind = (unit?.length ?? 0) <= longestBehind || average === undefined
+  const behind = isBehind ? unit : undefined
+  /** As it was answered. What is worked out of some money has no parts of a cent. */
+  const written = (value: number) =>
+    formatAmount(isMoney(unit) ? Number(value.toFixed(Math.max(2, decimals))) : value, behind, text.language)
   const { labels, note } = numberLabels(ranges, reader)
   const ends = [min, max, ...ranges.map(({ from }) => from)].filter((end) => end !== undefined)
   return (
@@ -236,8 +244,8 @@ export function Numbers({ summary, answered, labelledBy }: ChartProps<'numbers'>
       <div className={ranges.length > 0 ? 'tally__body' : undefined}>
         <Figures>
           {average !== undefined && (
-            <Figure isMain name={text.onAverage}>
-              {averageOf(average, ...ends)}
+            <Figure isMain name={isBehind ? text.onAverage : `${unit} ${text.onAverage}`}>
+              {isMoney(unit) ? written(average) : withUnit(averageOf(average, ...ends), behind)}
             </Figure>
           )}
           <Figure name={text.median}>{written(median)}</Figure>
@@ -297,6 +305,48 @@ export function Days({ summary, answered, labelledBy }: ChartProps<'days'>) {
             <Figure name={text.to}>
               <Day date={max} />
             </Figure>
+          </Figures>
+          <div>{chart}</div>
+        </div>
+      )}
+      <UntoldNote of={ranges.map(({ count }) => count)} />
+    </>
+  )
+}
+
+export function Times({ summary, answered, labelledBy }: ChartProps<'times'>) {
+  const reader = useReader()
+  const { text } = reader
+  const { min, max, groups: ranges } = summary
+  if (answered === 1 && min !== undefined)
+    return (
+      <Figures>
+        <Figure name={text.time}>{min}</Figure>
+      </Figures>
+    )
+  // Nothing that could be drawn without saying the time of somebody.
+  if (ranges.length === 0) return <p className="tally__note">{text.noTimes}</p>
+  const { labels, note } = timeLabels(ranges, reader)
+  const chart = (
+    <>
+      <Columns
+        kind="joined"
+        labelledBy={labelledBy}
+        heading={text.time}
+        columns={columnsOf(ranges, labels)}
+      />
+      {note && <p className="columns__ends">{note}</p>}
+    </>
+  )
+  return (
+    <>
+      {min === undefined || max === undefined ? (
+        chart
+      ) : (
+        <div className="tally__body">
+          <Figures>
+            <Figure name={text.from}>{min}</Figure>
+            <Figure name={text.to}>{max}</Figure>
           </Figures>
           <div>{chart}</div>
         </div>

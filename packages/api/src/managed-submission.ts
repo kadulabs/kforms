@@ -37,7 +37,13 @@ export const SubmissionColumn = Type.Object({
   }),
   label: Type.String(),
   kind: Type.Union(
-    [Type.Literal('number'), Type.Literal('day'), Type.Literal('text'), Type.Literal('file')],
+    [
+      Type.Literal('number'),
+      Type.Literal('day'),
+      Type.Literal('time'),
+      Type.Literal('text'),
+      Type.Literal('file'),
+    ],
     {
       description: 'The names of several files are separated by ` / `',
     },

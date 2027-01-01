@@ -18,6 +18,8 @@ export const eu: Words = {
     'too-big': (limit) => `Gehienekoa ${limit} da.`,
     'too-early': (limit) => `Lehen data posiblea hau da: ${limit}.`,
     'too-late': (limit) => `Azken data posiblea hau da: ${limit}.`,
+    'before-time': (limit) => `Gutxieneko ordua: ${limit}.`,
+    'after-time': (limit) => `Gehienezko ordua: ${limit}.`,
     'too-few': (limit) => `Aukeratu gutxienez ${limit}.`,
     'too-many': (limit) => `Aukeratu gehienez ${limit}.`,
     'too-many-files': (limit) => `Erantsi gehienez ${limit} fitxategi.`,
@@ -28,6 +30,7 @@ export const eu: Words = {
     missing: 'Galdera hau erantzuteke dago.',
     'not-a-number': 'Idatzi zenbaki bat.',
     'not-a-date': 'Data hori ez da existitzen.',
+    'not-a-time': 'Idatzi ordu bat, adibidez 09:30.',
     'not-an-email': 'Idatzi helbide elektroniko osoa, adibidez izena@example.org.',
     'not-a-phone':
       'Idatzi telefono-zenbaki osoa, adibidez 600 123 456. Beste herrialde batekoa bada, hasi + zeinuarekin eta haren aurrizkiarekin.',

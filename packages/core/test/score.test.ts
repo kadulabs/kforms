@@ -11,6 +11,7 @@ import {
   questionsOf,
   readForm,
   resultOf,
+  rightText,
   scoreOf,
   translated,
   tryAnswer,
@@ -129,6 +130,11 @@ describe('a number or a date', () => {
     expect(mark(number, 4.09)).toEqual(['wrong', 0])
     expect(mark(number, 4.31)).toEqual(['wrong', 0])
     expect(mark({ type: 'number', answerKey: { right: 0 } }, 0)).toEqual(['right', 3])
+  })
+  test('what is right is read with its unit', () => {
+    const height = { id: 'q', type: 'number', label: 'La altura', unit: 'm', decimals: 1 } as const
+    expect(rightText({ ...height, answerKey: { right: 4.2 } })).toBe('4,2\u00a0m')
+    expect(rightText({ ...height, answerKey: { right: 4.2, margin: 0.1 } })).toBe('de 4,1 a 4,3\u00a0m')
   })
   test('the same day', () => {
     const date = { type: 'date', answerKey: { right: '1812-03-19' } }

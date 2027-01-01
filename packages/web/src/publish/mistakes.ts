@@ -128,8 +128,8 @@ function ofQuestion({ code }: Mistake, question: Question, page: Page, rest: str
   const field = item ? (isRow ? ids.row : ids.option)(item.id) : fields[rest]
   const words = isRow || rest === 'rows' ? text.ofRows : text.ofOptions
   const what =
-    code === 'greater-than' && question.type === 'date'
-      ? text.ofQuestion.dates
+    code === 'greater-than' && (question.type === 'date' || question.type === 'time')
+      ? text.ofQuestion[question.type === 'date' ? 'dates' : 'times']
       : code === 'no-options'
         ? words.none
         : code === 'no-text' && item

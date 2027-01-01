@@ -48,9 +48,15 @@ function mistakesInQuestions(value: unknown): Mistake[] {
         const path = `pages[${p}].blocks[${b}].questions[${q}]`
         const { type } = Object(question) as { type?: unknown }
         if (type === undefined) return [{ path: `${path}.type`, code: 'missing-property' } as const]
-        return typeof type === 'string' && Object.hasOwn(questionTypes, type)
-          ? mistakesIn(questionTypes[type as keyof typeof questionTypes].schema, question, path)
-          : [{ path: `${path}.type`, code: 'unknown-type' } as const]
+        if (typeof type !== 'string' || !Object.hasOwn(questionTypes, type))
+          return [{ path: `${path}.type`, code: 'unknown-type' } as const]
+        const found = mistakesIn(questionTypes[type as keyof typeof questionTypes].schema, question, path)
+        // The limits of a date have the same names.
+        return type === 'time'
+          ? found.map((each) =>
+              ['min', 'max'].includes(each.detail ?? '') ? { ...each, detail: 'time' } : each,
+            )
+          : found
       }),
     ),
   )

@@ -74,6 +74,12 @@ export const SafeSummary = Type.Union([
     ]),
     groups: groupsOf(Type.String()),
   }),
+  Type.Object({
+    kind: Type.Literal('times'),
+    min: Type.Optional(Type.String()),
+    max: Type.Optional(Type.String()),
+    groups: groupsOf(Type.String()),
+  }),
 ])
 export type SafeSummary = Static<typeof SafeSummary>
 
@@ -128,6 +134,8 @@ export function safeSummaryOf(summary: Summary, answered: number): SafeSummary |
     }
     case 'days':
       return { kind: 'days', unit: summary.unit, groups: safeGroups(summary.groups) }
+    case 'times':
+      return { kind: 'times', groups: safeGroups(summary.groups) }
     case 'files':
     case 'texts':
       return undefined
@@ -291,7 +299,8 @@ export function formOfResults(form: Form, questions: string[], showsRight = fals
 
 /** A closed list: a new property of a question is not published if nobody decides it. */
 function toldOf(question: Question): Question {
-  const told = pick(question, ['id', 'type', 'label', 'rows', 'levels', 'symbol', 'lowLabel', 'highLabel'])
+  const names = ['id', 'type', 'label', 'rows', 'levels', 'symbol', 'lowLabel', 'highLabel', 'unit']
+  const told = pick(question, names)
   return {
     ...told,
     ...onlyLabel(question),

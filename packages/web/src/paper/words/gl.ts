@@ -32,6 +32,11 @@ export const gl: PaperWords = {
     since: (first) => `O ${first} ou despois.`,
     until: (last) => `O ${last} ou antes.`,
   },
+  times: {
+    between: (first, last) => `De ${first} a ${last}.`,
+    since: (first) => `${first} ou máis tarde.`,
+    until: (last) => `${last} ou máis cedo.`,
+  },
   date: [
     ['day', 'día'],
     ['month', 'mes'],

@@ -366,6 +366,21 @@ describe('to download them', () => {
     expect(sheet).toMatch(/<c r="C3" s="3"><v>46387\.375/)
   })
 
+  test('an amount says its unit in the heading, and a time is a time', async () => {
+    const cost = { id: 'cost', type: 'number', label: 'El viaje', decimals: 2, unit: '€' }
+    const hour = { id: 'hour', type: 'time', label: 'La hora' }
+    await publishForm(database, 'trip', formWith([name, cost, hour]))
+    minute = 0
+    await answer({ name: 'Ana', cost: 1200.5, hour: '18:00' }, 2)
+    expect((await table()).submissions[0].texts.slice(0, 3)).toEqual(['Ana', '1200,50\u00a0€', '18:00'])
+    const { body } = await get('/submissions.csv?timeZone=UTC')
+    expect(body).toContain('Nombre,El viaje (€),La hora')
+    expect(body).toContain('Ana,1200.5,18:00')
+    const { rawPayload } = await get('/submissions.xlsx')
+    const sheet = strFromU8(unzipSync(rawPayload)['xl/worksheets/sheet1.xml']!)
+    expect(sheet).toContain('<c r="D2" s="0"><v>1200.5</v></c><c r="E2" s="4"><v>0.75</v></c>')
+  })
+
   test('spreadsheet: the numbers are numbers, the dates are dates, and a formula is a text', async () => {
     minute = 0
     await answer({ name: nasty, people: 1200.5, day: '2027-03-15', place: { option: 'south' } })

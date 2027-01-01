@@ -34,7 +34,7 @@ test('a form is sent after its review, and the number is still there after loadi
   await expect(heading).toHaveText('Hemos recibido tu respuesta')
   await expect(heading).toBeFocused()
   await expect(number(page)).toHaveText(aNumber)
-  await expect(page.locator('time')).toHaveText(/^\d+ de \w+ de 20\d\d a las \d+:\d\d$/)
+  await expect(page.locator('time')).toHaveText(/^\d+ de \w+ de 20\d\d a las? \d+:\d\d$/)
   await expectAccessible(page)
 
   const before = await number(page).textContent()

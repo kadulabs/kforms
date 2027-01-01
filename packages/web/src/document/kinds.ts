@@ -89,6 +89,7 @@ function withoutOptions(
   if (ofSomebody && (!asks || words.asksToWrite.test(last)) && last.length < 60 && !words.andMore.test(last))
     return guess(ofSomebody)
   if (hasRoomForDate || words.date.test(last)) return guess('date')
+  if (words.time.test(last)) return guess('time')
   if (words.amount.test(last)) return guess('number')
   if (rooms > 1) return guess('long-text')
   if (asks && rooms === 0 && !words.interrogative.test(last) && !/\bo\b/.test(last))

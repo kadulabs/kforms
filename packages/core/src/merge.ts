@@ -251,6 +251,7 @@ const textNames = new Set([
   'message',
   'lowLabel',
   'highLabel',
+  'unit',
   'alt',
   'transcript',
   'explanation',

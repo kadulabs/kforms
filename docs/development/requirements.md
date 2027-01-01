@@ -63,7 +63,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 
 | Requisito | Qué | Prioridad |
 |---|---|---|
-| RF-CAM-01 | Texto corto y largo, número, fecha, correo, teléfono y dirección web | Imprescindible |
+| RF-CAM-01 | Texto corto y largo, número, importe, porcentaje, fecha, hora, correo, teléfono y dirección web | Imprescindible |
 | RF-CAM-03 | Una opción, a la vista o en un desplegable; varias opciones; y sí o no. Cada opción puede llevar una descripción, y puede haber «Otro» | Imprescindible |
 | RF-CAM-04 | En las preguntas con opciones: orden aleatorio, imagen en cada opción, número de respuestas que se pueden marcar, y opciones del tipo «Todas» o «Ninguna de las anteriores» | Imprescindible |
 | RF-CAM-05 | Valoración con estrellas, números u otros símbolos: de 2 a 10 niveles, con un texto en cada extremo | Imprescindible |

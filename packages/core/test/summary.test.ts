@@ -325,3 +325,41 @@ test('what people write with their own words, and who', () => {
     [{ text: 'Peras', from: submissions[1] }],
   ])
 })
+
+describe('times', () => {
+  const time: Question = { id: 'time', type: 'time', label: 'La hora' }
+  const groups = (...answers: string[]) => {
+    const found = summary(time, ...answers)
+    return found?.kind === 'times' ? found.groups.map(({ from, to, count }) => [from, to, count]) : []
+  }
+
+  test('one by one, as they are rounded', () => {
+    expect(summary(time, '10:30', '09:30', '10:30')).toEqual({
+      kind: 'times',
+      min: '09:30',
+      max: '10:30',
+      groups: [
+        { from: '09:30', to: '09:30', count: 1 },
+        { from: '10:00', to: '10:00', count: 0 },
+        { from: '10:30', to: '10:30', count: 2 },
+      ],
+    })
+    expect(groups('23:00')).toEqual([['23:00', '23:00', 1]])
+    expect(groups('09:12', '09:14')).toEqual([
+      ['09:12', '09:12', 1],
+      ['09:13', '09:13', 0],
+      ['09:14', '09:14', 1],
+    ])
+  })
+  test('in groups, if they are many', () => {
+    // From 09:00 to 13:00 there are nine half hours, and seventeen quarters.
+    expect(groups('09:15', '13:00').slice(0, 2)).toEqual([
+      ['09:00', '09:15', 1],
+      ['09:30', '09:45', 0],
+    ])
+    expect(groups('09:01', '17:59').at(-1)).toEqual(['17:00', '17:59', 1])
+    const allDay = groups('00:00', '23:59')
+    expect(allDay).toHaveLength(12)
+    expect(allDay.at(-1)).toEqual(['22:00', '23:59', 1])
+  })
+})

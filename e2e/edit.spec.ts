@@ -54,6 +54,7 @@ test.describe('in a computer', () => {
       text: 'Texto',
       number: 'Número',
       date: 'Fecha',
+      time: 'Hora',
       email: 'Correo',
       phone: 'Teléfono',
       web: 'Página web',

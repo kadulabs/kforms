@@ -55,6 +55,7 @@ function widthOf(question: Question, size: OptionSize | undefined): Width {
       return 'half'
     case 'number':
     case 'date':
+    case 'time':
     case 'phone':
     case 'identity':
     case 'postcode':
@@ -82,7 +83,7 @@ const isRadio = (question: Question) => question.type === 'choice' && !question.
 const hasImages = (question: Question) =>
   (question.type === 'choice' || question.type === 'choices') && question.options.some(({ image }) => image)
 
-const fields = ['text', 'number', 'date', 'email', 'phone', 'web', 'identity', 'postcode', 'iban']
+const fields = ['text', 'number', 'date', 'time', 'email', 'phone', 'web', 'identity', 'postcode', 'iban']
 /** It has several things to press, and not only a field. */
 export const isGroup = (question: Question) =>
   !fields.includes(question.type) && !(question.type === 'choice' && question.dropdown)

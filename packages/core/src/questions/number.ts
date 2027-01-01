@@ -1,9 +1,11 @@
 import { Type } from 'typebox'
-import { formatNumber } from '../format.ts'
+import { formatAmount, formatNumber } from '../format.ts'
 import { wordsOf } from '../words/index.ts'
 import { keyed } from './answer-key.ts'
 import { summarizeNumbers } from './summary.ts'
 import { defineType, greaterThan, questionSchema } from './type.ts'
+
+export const longestUnit = 20
 
 export const number = defineType({
   schema: questionSchema('number', {
@@ -11,6 +13,8 @@ export const number = defineType({
     max: Type.Optional(Type.Number()),
     /** How many are accepted. If it is not said, none. */
     decimals: Type.Optional(Type.Integer({ minimum: 0, maximum: 6 })),
+    /** What it is of, such as €, % or «horas». It is read after the number, and it is not part of the answer. */
+    unit: Type.Optional(Type.String({ maxLength: longestUnit })),
     ...keyed({
       right: Type.Optional(Type.Number()),
       /** What it can be away from the right one, up and down. */
@@ -30,14 +34,15 @@ export const number = defineType({
     // JSON has no minus zero.
     return { answer: value === 0 ? 0 : value }
   },
-  lines: (answer, _question, language) => [formatNumber(answer, language)],
+  lines: (answer, { unit }, language) => [formatAmount(answer, unit, language)],
   summarize: summarizeNumbers,
   scoring: {
     right(question, language) {
       const range = rightRange(question)
       if (!range) return []
-      const [from, to] = range.map((each) => formatNumber(each, language)) as [string, string]
-      return [from === to ? from : wordsOf(language).fromTo(from, to)]
+      const [from, to] = range
+      const last = formatAmount(to, question.unit, language)
+      return [from === to ? last : wordsOf(language).fromTo(formatNumber(from, language), last)]
     },
     isAnyRight: true,
     isPossible(question) {

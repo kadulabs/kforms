@@ -78,9 +78,11 @@ function fieldOf(question: Question): ReactNode {
   if (scale) return <HowMuch scale={scale} />
   switch (question.type) {
     case 'number':
-      return <span className="write write--number" />
+      return <Amount unit={question.unit} />
     case 'date':
       return <Day />
+    case 'time':
+      return <Time />
     case 'yes-no':
       return <YesNo />
     case 'choice':
@@ -105,6 +107,22 @@ function fieldOf(question: Question): ReactNode {
       return Array.from({ length: linesOf(question) }, (_, line) => <span key={line} className="write" />)
   }
 }
+
+function Amount({ unit }: { unit: string | undefined }) {
+  const langOf = useLang()
+  return (
+    <div className="write__amount">
+      <span className="write write--number" />
+      {unit && <span lang={langOf(unit)}>{unit}</span>}
+    </div>
+  )
+}
+
+const Time = () => (
+  <div className="write__time">
+    <span className="write" />:<span className="write" />
+  </div>
+)
 
 function Day() {
   const { date } = usePaperWords()

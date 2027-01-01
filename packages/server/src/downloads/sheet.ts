@@ -1,8 +1,8 @@
 import { type Column, columnsOf, languageName, questionsOf, scoredIn } from '@kaduforms/core'
 import { isPending, type Received, type Table, worthOf } from '../received.ts'
 
-/** What goes in a cell: a text, a number, a day such as `2027-03-15`, or a moment. Nothing, if it is blank. */
-export type Value = string | number | { day: string } | Date | undefined
+/** What goes in a cell: a text, a number, a day such as `2027-03-15`, a time such as `09:30`, or a moment. Nothing, if it is blank. */
+export type Value = string | number | { day: string } | { time: string } | Date | undefined
 
 export interface SheetColumn {
   heading: string
@@ -96,12 +96,14 @@ function questionColumns(table: Table): SheetColumn[] {
   })
 }
 
-const answerColumn = ({ id, label, kind }: Column, index: number): SheetColumn => ({
-  heading: label,
+const answerColumn = ({ id, label, kind, unit }: Column, index: number): SheetColumn => ({
+  // Only the number is in the cell, to add it to others.
+  heading: kind === 'number' && unit ? `${label} (${unit})` : label,
   valueOf({ answers, texts }) {
     const text = texts[index]!
     if (text === '') return undefined
     if (kind === 'number') return answers[id] as number
-    return kind === 'day' ? { day: answers[id] as string } : text
+    if (kind === 'day') return { day: answers[id] as string }
+    return kind === 'time' ? { time: answers[id] as string } : text
   },
 })

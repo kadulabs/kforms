@@ -116,6 +116,11 @@ describe('a document with errors says where they are', () => {
     ])
   })
 
+  test('a limit that is not a time', () => {
+    const question = { id: 'q', type: 'time', label: 'Hora', max: '25:00' }
+    expect(mistakesOf(withQuestion(question))).toEqual([`${place}.max: tiene que ser una hora, como 09:30.`])
+  })
+
   test('a limit that is not a date', () => {
     const question = { id: 'q', type: 'date', label: 'Día', min: '15/03/2027' }
     expect(mistakesOf(withQuestion(question))).toEqual([

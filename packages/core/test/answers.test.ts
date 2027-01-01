@@ -36,6 +36,8 @@ const text: Question = { ...base, type: 'text' }
 const long: Question = { ...base, type: 'text', multiline: true }
 const number: Question = { ...base, type: 'number' }
 const date: Question = { ...base, type: 'date' }
+const time: Question = { ...base, type: 'time' }
+const cost: Question = { ...base, type: 'number', decimals: 2, unit: '€' }
 const email: Question = { ...base, type: 'email' }
 const options = [
   { id: 'a', label: 'A' },
@@ -81,6 +83,9 @@ describe('what is kept', () => {
     ['minus zero, that JSON does not have', number, -0, 0],
     ['decimals, if it has them', limited(number, { decimals: 2 }), 0.29, 0.29],
     ['a date', date, '2028-02-29', '2028-02-29'],
+    ['a time', time, '23:59', '23:59'],
+    ['a time, as some people write it', time, '9.05', '09:05'],
+    ['the first one of all that are possible', limited(time, { min: '09:00' }), '9:00', '09:00'],
     ['an email', email, ' ana.lopez+forms@mail.example.org ', 'ana.lopez+forms@mail.example.org'],
     ['an option', choice, { option: 'a' }, { option: 'a' }],
     ['another one, with its text', choice, { option: 'c', text: ' rojo ' }, { option: 'c', text: 'rojo' }],
@@ -126,6 +131,12 @@ describe('what is refused', () => {
     ['a date that does not exist', date, '2027-02-30', 'Esa fecha no existe.'],
     ['a date of a year with two digits', date, '0027-03-15', 'Esa fecha no existe.'],
     ['a date with hours', date, '2027-03-15T10:00', 'Esa fecha no existe.'],
+    ['a time that does not exist', time, '24:00', 'Escribe una hora, como 09:30.'],
+    ['a time without minutes', time, '9', 'Escribe una hora, como 09:30.'],
+    ['an early time', limited(time, { min: '09:00' }), '8:59', 'La hora mínima es 09:00.'],
+    ['a late time', limited(time, { max: '18:30' }), '18:31', 'La hora máxima es 18:30.'],
+    ['a small amount', limited(cost, { min: 1.5 }), 1, 'El mínimo es 1,50\u00a0€.'],
+    ['an amount with many decimals', cost, 1.005, 'Escribe como mucho 2 decimales.'],
     [
       'an early date',
       limited(date, { min: '2027-03-15' }),
@@ -195,6 +206,7 @@ describe('what is refused', () => {
       long,
       number,
       date,
+      time,
       email,
       ...(['phone', 'web', 'identity', 'postcode', 'iban'] as const).map((type) => ({ ...base, type })),
       choice,
@@ -230,7 +242,9 @@ describe('as a person reads it', () => {
     [text, 'Muestra de cortos', ['Muestra de cortos']],
     [long, 'uno\n\ndos', ['uno\n\ndos']],
     [limited(number, { decimals: 2 }), 12345.5, ['12.345,5']],
+    [cost, 1200.5, ['1200,50\u00a0€']],
     [date, '2027-03-15', ['15/03/2027']],
+    [time, '9:30', ['09:30']],
     [email, 'ana@example.org', ['ana@example.org']],
     [choice, { option: 'a' }, ['A']],
     [choices, [{ option: 'a' }, { option: 'c', text: 'rojo' }], ['A', 'Otro: rojo']],
@@ -252,6 +266,7 @@ describe('in a table', () => {
   test('almost every question is a column', () => {
     expect(columnsOf(date)).toEqual([{ id: 'q', label: 'Pregunta', kind: 'day' }])
     expect(cellsOf(choices, [{ option: 'a' }, { option: 'b' }])).toEqual(['A, B'])
+    expect(columnsOf(cost)).toEqual([{ id: 'q', label: 'Pregunta', kind: 'number', unit: '€' }])
   })
 
   test('each row of a scale is another one', () => {

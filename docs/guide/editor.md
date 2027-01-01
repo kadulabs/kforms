@@ -53,8 +53,9 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Tipo | Para qué | Qué se puede ajustar |
 |---|---|---|
 | Texto | Un nombre, una explicación | Una línea o varias, y cuántos caracteres |
-| Número | Una cantidad | Mínimo, máximo y decimales |
+| Número | Una cantidad, un importe, un porcentaje | Mínimo, máximo, decimales y [de qué es](#una-cantidad-de-algo) |
 | Fecha | Un día | Desde cuándo y hasta cuándo |
+| Hora | Una hora del día, de 00:00 a 23:59 | Desde qué hora y hasta cuál |
 | Una opción | Elegir una de una lista | Las opciones, y si se ven todas o al desplegar |
 | Varias opciones | Marcar las que hagan falta | Las opciones, y cuántas se pueden marcar |
 | Sí o no | Una respuesta de dos | |
@@ -78,6 +79,16 @@ Al responder, si alguien se pasa de un límite, se le explica cuál es. Si prefi
 Una valoración o una recomendación te llega como un número, así que en la hoja de cálculo se puede hacer la media. Quien responde las ve así:
 
 ![Una encuesta con una valoración de cinco estrellas, de muy mala a muy buena, y una recomendación del 0 al 10, de nada probable a muy probable](../images/rating.png)
+
+### Una cantidad de algo
+
+Si un número es de euros, de horas o un porcentaje, escríbelo en **Unidad**: `€`, `%`, `kg`, `horas a la semana`. Quien responde lo lee al lado del hueco, y no tiene que ponerlo.
+
+- **La respuesta sigue siendo un número.** En la hoja de cálculo la unidad va en el título de la columna, y las cantidades se pueden sumar.
+- **Di cuántos decimales admite.** Al crearla, ninguno: para un importe con céntimos, pon 2.
+- **Un porcentaje** es un número de 0 a 100. Ponlo en **Mínimo** y **Máximo**.
+
+![Cuánto cuesta el viaje, con el símbolo del euro detrás del hueco, y al lado la cuenta en la que se ingresa la ayuda](../images/amounts.png)
 
 ### Escala por filas
 

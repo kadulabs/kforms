@@ -123,6 +123,14 @@
                 { "id": "train", "label": "En tren" },
                 { "id": "other", "label": "De otra forma", "asksWhich": true }
               ]
+            },
+            {
+              "id": "arrives",
+              "type": "time",
+              "label": "¿A qué hora llegarás?",
+              "help": "La visita empieza a las 10:00.",
+              "min": "09:00",
+              "max": "11:00"
             }
           ]
         }

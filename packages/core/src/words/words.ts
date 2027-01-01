@@ -1,7 +1,7 @@
 import type { ProblemCode } from '../questions/type.ts'
 import type { FileKind } from '../questions/file.ts'
 
-/** What each limit is for is said with it. `limit` is how it is written: a number, or a day. */
+/** What each limit is for is said with it. `limit` is how it is written: a number, a day or a time. */
 type LimitCode =
   | 'too-short'
   | 'too-long'
@@ -10,6 +10,8 @@ type LimitCode =
   | 'too-big'
   | 'too-early'
   | 'too-late'
+  | 'before-time'
+  | 'after-time'
   | 'too-few'
   | 'too-many'
   | 'too-many-files'

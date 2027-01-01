@@ -6,7 +6,7 @@ import { Icon } from '../pages/parts.tsx'
 const text = messages.edit
 /** In the order in which they are offered: what is written, chosen and rated, what says who somebody is, and what is attached. */
 const groups: QuestionTypeName[][] = [
-  ['text', 'number', 'date'],
+  ['text', 'number', 'date', 'time'],
   ['choice', 'choices', 'yes-no'],
   ['rating', 'nps', 'matrix', 'ranking'],
   ['email', 'phone', 'web', 'identity', 'postcode', 'iban'],

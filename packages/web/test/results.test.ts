@@ -2,7 +2,7 @@ import { type Answer, type Question, type Summary, summaryOf } from '@kaduforms/
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test } from 'vitest'
-import { dayLabels, numberLabels } from '../src/results/labels.tsx'
+import { dayLabels, numberLabels, timeLabels } from '../src/results/labels.tsx'
 import { readerOf } from '../src/results/reader.tsx'
 import { es } from '../src/results/words/es.ts'
 import { dayRange } from '../src/when.ts'
@@ -83,6 +83,20 @@ describe('what goes under each column', () => {
     expect(months.note).toBe('Cada columna es un mes.')
     expect(days('2020-01-01', '2024-01-01').labels[0]).toBe('2020')
     expect(days('1950-01-01', '2004-01-01').labels[0]).toBe('1950–1954')
+  })
+
+  test('times', () => {
+    const times = (...values: string[]) => timeLabels(summary('times', 'time', values).groups, reader)
+    expect(times('09:30', '10:30')).toEqual({ labels: ['09:30', '10:00', '10:30'] })
+    expect(times('09:00', '16:30')).toEqual({
+      labels: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'],
+      note: 'Debajo de cada columna, la hora en la que empieza.',
+    })
+    const ends = [
+      { to: '10:00', count: 6 },
+      { from: '11:00', count: 4 },
+    ]
+    expect(timeLabels(ends, reader)).toEqual({ labels: ['10:00 o antes', '11:00 o después'] })
   })
 
   test('the ones of both ends do not say where they begin or end', () => {

@@ -62,7 +62,8 @@ test('the first form, as the guide says', async ({ page, browser, isMobile }) =>
   await other.context().close()
 
   await page.getByRole('link', { name: 'Respuestas', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Descargar' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '1 respuesta' })).toBeVisible()
+  await expect(page.getByText('Descargar', { exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Resumen' })).toBeVisible()
   await page.getByRole('row').filter({ hasText: 'Ada Prieto' }).click()
   await expect(page.getByText('ada@example.org')).toBeVisible()

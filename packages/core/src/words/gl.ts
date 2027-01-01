@@ -18,6 +18,8 @@ export const gl: Words = {
     'too-big': (limit) => `O máximo é ${limit}.`,
     'too-early': (limit) => `A primeira data posible é o ${limit}.`,
     'too-late': (limit) => `A última data posible é o ${limit}.`,
+    'before-time': (limit) => `A hora mínima é ${limit}.`,
+    'after-time': (limit) => `A hora máxima é ${limit}.`,
     'too-few': (limit) => `Escolle polo menos ${limit}.`,
     'too-many': (limit) => `Escolle como moito ${limit}.`,
     'too-many-files': (limit, isOne) => `Achega como moito ${limit} ${isOne ? 'ficheiro' : 'ficheiros'}.`,
@@ -28,6 +30,7 @@ export const gl: Words = {
     missing: 'Falta responder esta pregunta.',
     'not-a-number': 'Escribe un número.',
     'not-a-date': 'Esa data non existe.',
+    'not-a-time': 'Escribe unha hora, como 09:30.',
     'not-an-email': 'Escribe un correo completo, como nome@example.org.',
     'not-a-phone':
       'Escribe un teléfono completo, como 600 123 456. Se é doutro país, empeza por + e o seu prefixo.',

@@ -11,6 +11,7 @@ import { iban, identity, postcode } from './official.ts'
 import { ranking } from './ranking.ts'
 import { nps, rating } from './rating.ts'
 import { text } from './text.ts'
+import { time } from './time.ts'
 import type { QuestionType } from './type.ts'
 import { yesNo } from './yes-no.ts'
 
@@ -19,6 +20,7 @@ export const questionTypes = {
   text,
   number,
   date,
+  time,
   email,
   phone,
   web,

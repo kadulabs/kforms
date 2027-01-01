@@ -254,6 +254,8 @@ Adjunta tu currículum
     ['Código postal:', 'postcode Código postal'],
     ['Cuenta bancaria (IBAN):', 'iban Cuenta bancaria (IBAN)'],
     ['Página web:', 'web Página web'],
+    ['Hora de llegada:', 'time Hora de llegada'],
+    ['Horas de clase:', 'text Horas de clase'],
     // With something more, or of who is not a person, it is a text.
     ['DNI y nombre del tutor:', 'text DNI y nombre del tutor'],
     ['NIF de la empresa:', 'text NIF de la empresa'],

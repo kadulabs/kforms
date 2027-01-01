@@ -57,6 +57,13 @@ describe('from what is written to an answer', () => {
     expect(weight('1.250.000')).toBe(1_250_000)
   })
 
+  test('its unit can be written also', () => {
+    const paid = structuredClone(form)
+    for (const question of questionsOf(paid.pages)) if (question.type === 'number') question.unit = 'Horas'
+    const paidWith = (written: string) => toValues(paid, { people: written }).people
+    expect(['1.500 horas', '3horas', '3', '3 h', 'horas'].map(paidWith)).toEqual([1500, 3, 3, '3 h', ''])
+  })
+
   test('the rest is as it is, and what is not of the form is left out', () => {
     expect(toValues(form, { ...first, 'old-question': 'x' })).toEqual(first)
     expect(checkAnswers(form, toValues(form, { ...first, ...second, ...third })).problems).toEqual([])

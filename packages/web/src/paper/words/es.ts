@@ -41,6 +41,12 @@ export const es = {
     since: (first: string) => `El ${first} o después.`,
     until: (last: string) => `El ${last} o antes.`,
   },
+  /** `09:30`. */
+  times: {
+    between: (first: string, last: string) => `De ${first} a ${last}.`,
+    since: (first: string) => `${first} o más tarde.`,
+    until: (last: string) => `${last} o más temprano.`,
+  },
   /** Under each line, in the order in which they are written. */
   date: [
     ['day', 'día'],

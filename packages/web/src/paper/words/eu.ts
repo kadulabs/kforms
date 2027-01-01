@@ -34,6 +34,11 @@ export const eu: PaperWords = {
     since: (first) => `Data hau edo geroagokoa: ${first}.`,
     until: (last) => `Data hau edo lehenagokoa: ${last}.`,
   },
+  times: {
+    between: (first, last) => `Ordu hauen artean: ${first} eta ${last}.`,
+    since: (first) => `Ordu hau edo beranduagokoa: ${first}.`,
+    until: (last) => `Ordu hau edo lehenagokoa: ${last}.`,
+  },
   date: [
     ['year', 'urtea'],
     ['month', 'hilabetea'],

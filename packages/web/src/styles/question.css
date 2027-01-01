@@ -138,6 +138,17 @@
 
 /* ---------------------------------------------------------------- Fields */
 
+/* A number and what it is of. */
+.amount {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+}
+.amount > .input {
+  flex: 1 1 4rem;
+  min-inline-size: 0;
+}
+
 .input {
   display: block;
   inline-size: 100%;

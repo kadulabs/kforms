@@ -35,8 +35,8 @@ test('a form is printed blank, and it says what a screen would do by itself', as
     'Responde sólo si en la 6 has marcado «En el autobús del grupo» o «Por mi cuenta».',
     'Si en la 6 has marcado «Por mi cuenta», pasa a la 12.',
     'Si en la 6 has marcado «No voy a asistir», has terminado: no hace falta que sigas.',
-    'Pasa a la 13.',
-    'Responde esta parte sólo si en la 8 has marcado «Sí». Si no, pasa a la 15.',
+    'Pasa a la 14.',
+    'Responde esta parte sólo si en la 8 has marcado «Sí». Si no, pasa a la 16.',
   ])
     await expect(sheet(paper).getByText(sentence, { exact: true })).toBeVisible()
   await expect(sheet(paper).getByRole('heading', { name: '12 ¿Cómo llegas?' })).toBeVisible()

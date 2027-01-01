@@ -16,6 +16,7 @@ export const kinds = [
   'long-text',
   'number',
   'date',
+  'time',
   'email',
   'phone',
   'web',

@@ -18,6 +18,7 @@ Arriba pone cuántas han llegado, entre qué fechas y **cuánto suelen tardar**:
 | Ordenar | El puesto medio de cada opción. Arriba, las que han quedado antes |
 | Número | La media, la mediana, el más bajo, el más alto y cómo se reparten |
 | Fecha | La primera, la última y cuántas hay cada día, semana, mes o año |
+| Hora | La primera, la última y cuántas hay en cada tramo |
 | Texto y correo | Las cinco últimas. Con **Ver las 65** se leen todas |
 | Ficheros | Cuántos hay y lo que ocupan, con un botón para descargarlos |
 
