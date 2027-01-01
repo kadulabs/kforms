@@ -6,14 +6,35 @@ export const en: PaperWords = {
   required: 'It has to be answered',
   accept: 'I accept',
   sheet: ['Sheet ', ' of ', ''],
-  onlyIf: (number, marked) => `Answer only if you marked ${marked} in question ${number}.`,
-  partIf: (number, marked) => `Answer this part only if you marked ${marked} in question ${number}.`,
+  needs: {
+    marked: (number, answers) => `you marked ${answers} in question ${number}`,
+    written: (number, what) => `you wrote ${what} in question ${number}`,
+    answered: (number) => `you answered question ${number}`,
+    blank: (number) => `you left question ${number} blank`,
+    number: {
+      atLeast: (min) => `${min} or more`,
+      atMost: (max) => `${max} or less`,
+      between: (min, max) => `from ${min} to ${max}`,
+    },
+    date: {
+      atLeast: (first) => `${first} or a later day`,
+      atMost: (last) => `${last} or an earlier day`,
+      between: (first, last) => `a day from ${first} to ${last}`,
+    },
+    time: {
+      atLeast: (first) => `${first} or later`,
+      atMost: (last) => `${last} or earlier`,
+      between: (first, last) => `from ${first} to ${last}`,
+    },
+  },
+  onlyIf: (needs) => `Answer only if ${needs}.`,
+  partIf: (needs) => `Answer this part only if ${needs}.`,
   goOn: {
     question: (number) => `go to question ${number}`,
     page: (title) => `go to “${title}”`,
     end: 'you have finished: there is no need to go on',
   },
-  ifMarked: (number, marked, goOn) => `If you marked ${marked} in question ${number}, ${goOn}.`,
+  goOnIf: (needs, goOn) => `If ${needs}, ${goOn}.`,
   ifNot: (goOn) => `If not, ${goOn}.`,
   choices: {
     exactly: (total) => `Mark ${total}.`,

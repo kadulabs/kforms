@@ -6,14 +6,35 @@ export const ca: PaperWords = {
   required: 'Cal contestar-la',
   accept: 'Ho accepto',
   sheet: ['Full ', ' de ', ''],
-  onlyIf: (number, marked) => `Respon només si a la ${number} has marcat ${marked}.`,
-  partIf: (number, marked) => `Respon aquesta part només si a la ${number} has marcat ${marked}.`,
+  needs: {
+    marked: (number, answers) => `a la ${number} has marcat ${answers}`,
+    written: (number, what) => `a la ${number} has posat ${what}`,
+    answered: (number) => `has contestat la ${number}`,
+    blank: (number) => `has deixat en blanc la ${number}`,
+    number: {
+      atLeast: (min) => `${min} o més`,
+      atMost: (max) => `${max} o menys`,
+      between: (min, max) => `de ${min} a ${max}`,
+    },
+    date: {
+      atLeast: (first) => `el dia ${first} o un de posterior`,
+      atMost: (last) => `el dia ${last} o un d’anterior`,
+      between: (first, last) => `un dia d’aquest període: ${first} – ${last}`,
+    },
+    time: {
+      atLeast: (first) => `${first} o més tard`,
+      atMost: (last) => `${last} o més d’hora`,
+      between: (first, last) => `de ${first} a ${last}`,
+    },
+  },
+  onlyIf: (needs) => `Respon només si ${needs}.`,
+  partIf: (needs) => `Respon aquesta part només si ${needs}.`,
   goOn: {
     question: (number) => `passa a la ${number}`,
     page: (title) => `passa a «${title}»`,
     end: 'has acabat: no cal que continuïs',
   },
-  ifMarked: (number, marked, goOn) => `Si a la ${number} has marcat ${marked}, ${goOn}.`,
+  goOnIf: (needs, goOn) => `Si ${needs}, ${goOn}.`,
   ifNot: (goOn) => `Si no, ${goOn}.`,
   choices: {
     exactly: (total) => `Marca’n ${total}.`,

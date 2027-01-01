@@ -2,6 +2,7 @@ import { jumpsOf, outcomesOf } from './branching.ts'
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import type { FormLook } from './look.ts'
 import { copyTranslations, idsIn, isOfPart, placesInside, removeTranslations } from './translate.ts'
+import { withChecks } from './questions/branches.ts'
 import type { Question } from './questions/index.ts'
 import { newId } from './questions/id.ts'
 
@@ -94,12 +95,11 @@ function only(from: Record<string, string>, isThere: (name: string, value: strin
 /** An answer that goes away takes its jump with it, and nothing appears with it any more. */
 function withoutAnswers(form: Form, id: string, gone: Set<string>): Form {
   const without = <Each extends Part>(part: Each): Each =>
-    part.showIf?.question === id
-      ? {
-          ...part,
-          showIf: { ...part.showIf, answers: part.showIf.answers.filter((each) => !gone.has(each)) },
-        }
-      : part
+    withChecks(part, (check) =>
+      check.question === id && check.answers
+        ? { ...check, answers: check.answers.filter((each) => !gone.has(each)) }
+        : check,
+    )
   const ofQuestion = (question: Question): Question => {
     if (question.id !== id) return without(question)
     const goTo = [...jumpsOf(question)].filter(([answer]) => !gone.has(answer))
@@ -175,11 +175,8 @@ function copyOf(part: Part, copies: Map<string, string>): Part {
     id: idOf('b', block),
     questions: block.questions.map(ofQuestion),
   })
-  const withCondition = <Each extends Part>(each: Each): Each => {
-    const { showIf } = each
-    const question = showIf && copies.get(showIf.question)
-    return question ? { ...each, showIf: { ...showIf, question } } : each
-  }
+  const withCondition = <Each extends Part>(each: Each): Each =>
+    withChecks(each, (check) => ({ ...check, question: copies.get(check.question) ?? check.question }))
   if ('blocks' in part) return { ...part, id: idOf('p', part), blocks: part.blocks.map(ofBlock) }
   // In a page only one question decides where to go, and it is already there.
   if ('questions' in part) return withoutJumps(ofBlock(part))

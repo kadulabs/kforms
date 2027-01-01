@@ -283,8 +283,7 @@ En los datos del formulario se debe (MUST) poder elegir si las preguntas van num
 
 ### Requirement: Decir cuándo aparece algo
 
-De cada pregunta, bloque y página se debe (MUST) poder elegir de qué pregunta anterior depende y con cuáles de sus respuestas aparece. En la página del editor se debe (MUST) ver todo, con su
-condición encima.
+De cada pregunta, bloque y página se debe (MUST) poder elegir de qué preguntas anteriores depende y cuándo aparece, sin escribir una fórmula. En la página del editor se debe (MUST) ver todo, con su condición entera encima.
 
 #### Scenario: Sólo si alguien se queda a comer
 
@@ -294,7 +293,7 @@ condición encima.
 
 #### Scenario: No hay de qué depender
 
-- **WHEN** antes no hay ninguna pregunta con unas respuestas contadas
+- **WHEN** antes no hay ninguna pregunta
 - **THEN** la casilla no se puede marcar, y se dice por qué
 
 #### Scenario: Borra la opción de la que dependía
@@ -302,6 +301,12 @@ condición encima.
 - **GIVEN** una pregunta que aparece con dos opciones
 - **WHEN** alguien borra una de ellas
 - **THEN** la pregunta aparece sólo con la otra
+
+#### Scenario: Dos condiciones
+
+- **GIVEN** una pregunta que aparece si el viaje cuesta 300 € o más
+- **WHEN** alguien añade otra condición, que se vaya en avión
+- **THEN** encima de la pregunta se leen las dos, unidas por «y»
 
 ### Requirement: Decir a dónde se va
 
@@ -759,3 +764,13 @@ Al empezar con un documento, un cuadro solo con su frase se debe (MUST) entender
 - **GIVEN** un impreso que acaba con «☐ He leído y acepto las normas»
 - **WHEN** alguien lo elige para empezar
 - **THEN** es una casilla obligatoria para aceptar un texto, y no una lista con una sola opción
+
+### Requirement: Qué depende de una pregunta
+
+En las propiedades de una pregunta se debe (MUST) leer qué aparece según lo que se responda en ella, y poder ir a ello.
+
+#### Scenario: Desde una cantidad
+
+- **GIVEN** una pregunta que depende de «¿Cuánto cuesta?»
+- **WHEN** alguien elige «¿Cuánto cuesta?»
+- **THEN** lee cuál depende de ella, y al pulsarla va a sus propiedades

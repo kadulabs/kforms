@@ -6,7 +6,7 @@ import { Buffer } from 'node:buffer'
 import { readFileSync } from 'node:fs'
 import { chromium, type Locator, type Page } from '@playwright/test'
 import type { Draft, TrashedForm } from '../packages/api/src/index.ts'
-import { change, type Form, newForm, newQuestion } from '../packages/core/src/index.ts'
+import { change, type Form, newForm, newQuestion, type Question } from '../packages/core/src/index.ts'
 import { createForm, origin } from '../e2e/new-form.ts'
 import { openAs } from '../e2e/sign-in.ts'
 import { openDatabase } from '../packages/server/src/database.ts'
@@ -258,6 +258,7 @@ async function ofWhoManages(page: Page) {
   await page.getByText('¿Qué material necesitas?').waitFor()
   await take(page, 'publish', 584)
 
+  await ofConditions(page)
   await ofVideos(page)
   await ofFormat(page)
   await ofFormula(page)
@@ -347,6 +348,42 @@ async function ofVideos(page: Page) {
   await page.getByRole('button', { name: 'Bloque: Cómo será' }).click()
   await page.locator('.media__one').evaluate((video) => video.scrollIntoView({ block: 'center' }))
   await take(page, 'video', 690)
+}
+
+/** A question that appears with an amount and with an option. */
+async function ofConditions(page: Page) {
+  const form = newForm('Ayudas para viajar')
+  Object.assign(form.pages[0]!, { title: 'El viaje' })
+  form.pages[0]!.blocks[0]!.questions = [
+    { ...newQuestion('number'), id: 'trip', label: '¿Cuánto cuesta?', unit: '€', decimals: 2 },
+    {
+      ...newQuestion('choice'),
+      id: 'how',
+      label: '¿Cómo vas?',
+      options: [
+        { id: 'train', label: 'En tren' },
+        { id: 'plane', label: 'En avión' },
+      ],
+    },
+    {
+      ...newQuestion('text'),
+      id: 'why',
+      label: '¿Por qué no hay otro más barato?',
+      showIf: {
+        all: [
+          { question: 'trip', min: 300 },
+          { question: 'how', answers: ['plane'] },
+        ],
+      },
+    },
+  ] as Question[]
+  await page.goto('/manage')
+  await page.goto(`/manage/${await createForm(page, form)}/edit`)
+  await page.getByRole('button', { name: /^¿Por qué no hay/ }).click()
+  await page.mouse.move(0, 0)
+  await page.setViewportSize({ width: 1180, height: 780 })
+  await page.locator('#properties').evaluate((panel) => panel.scrollTo(0, panel.scrollHeight))
+  await take(page, 'conditions', 780)
 }
 
 /** The bar is only seen in what is being written. */

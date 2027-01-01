@@ -4,6 +4,7 @@ import {
   canJump,
   change,
   checkAnswers,
+  type Condition,
   duplicate,
   findPart,
   type Form,
@@ -139,6 +140,138 @@ describe('something that only appears with an answer', () => {
   })
 })
 
+/** Its second page only appears with that. */
+const costly = (showIf: Condition) =>
+  formOf(
+    page('one', [
+      block('b1', [
+        yesNo('eats'),
+        { ...newQuestion('number'), id: 'cost', label: 'cost', decimals: 2, max: 1000 } as Question,
+        { ...newQuestion('date'), id: 'day', label: 'day' } as Question,
+        { ...newQuestion('time'), id: 'hour', label: 'hour' } as Question,
+        text('why'),
+      ]),
+    ]),
+    page('two', [block('b2', [text('x')])], { showIf }),
+  )
+const routeWith = (showIf: Condition, values: Record<string, unknown>) =>
+  routeOf(costly(showIf), values, 'one').map((each) => each ?? '?')
+const wrong = (showIf: object) => mistakesOf(costly(showIf as Condition))
+const badlyWritten = (showIf: unknown) => read(costly(showIf as Condition))
+
+const appears = (showIf: Condition, values: Record<string, unknown>) => {
+  expect(mistakesOf(costly(showIf))).toEqual([])
+  expect(readForm(costly(showIf))).toEqual({ form: costly(showIf) })
+  return seen(costly(showIf), values).length === 2
+}
+
+describe('a condition that is not only an answer', () => {
+  test.each<[Condition, Record<string, unknown>, Record<string, unknown>]>([
+    [{ question: 'cost', min: 300 }, { cost: 300 }, { cost: 299.99 }],
+    [{ question: 'cost', max: 300 }, { cost: -5 }, { cost: 300.01 }],
+    [{ question: 'cost', min: 0, max: 0 }, { cost: 0 }, { cost: 1 }],
+    [{ question: 'day', min: '2027-09-01' }, { day: '2027-10-01' }, { day: '2027-08-31' }],
+    [{ question: 'hour', max: '14:00' }, { hour: '9:30' }, { hour: '14:01' }],
+    [{ question: 'why', answered: true }, { why: 'Porque sí' }, { why: '  ' }],
+    [{ question: 'why', answered: false }, {}, { why: 'Porque sí' }],
+  ])('%j', (showIf, appearing, others) => {
+    expect(appears(showIf, appearing)).toBe(true)
+    expect(appears(showIf, others)).toBe(false)
+  })
+
+  test('an amount that is not answered, or that is not right, is not any', () => {
+    expect(appears({ question: 'cost', max: 300 }, {})).toBe(false)
+    expect(appears({ question: 'cost', min: 300 }, { cost: 5000 })).toBe(false)
+    expect(appears({ question: 'cost', answered: false }, { cost: 5000 })).toBe(true)
+  })
+
+  test('several: all of them, or any of them', () => {
+    const checks = [
+      { question: 'eats', answers: ['yes'] },
+      { question: 'cost', min: 300 },
+    ]
+    for (const [values, all, any] of [
+      [{}, false, false],
+      [{ eats: true }, false, true],
+      [{ eats: true, cost: 20 }, false, true],
+      [{ eats: false, cost: 400 }, false, true],
+      [{ eats: true, cost: 400 }, true, true],
+    ] as const) {
+      expect(appears({ all: checks }, values)).toBe(all)
+      expect(appears({ any: checks }, values)).toBe(any)
+    }
+  })
+
+  test('of what is not known yet, only what does not change it', () => {
+    const checks = [
+      { question: 'eats', answers: ['yes'] },
+      { question: 'cost', min: 300 },
+    ]
+    expect(routeWith({ all: checks }, { eats: true })).toEqual(['one', '?'])
+    expect(routeWith({ all: checks }, { eats: false })).toEqual(['one'])
+    expect(routeWith({ any: checks }, { eats: true })).toEqual(['one', 'two'])
+    expect(routeWith({ any: checks }, { eats: false })).toEqual(['one', '?'])
+  })
+
+  test('of a question that is not seen, there is no answer', () => {
+    const hidden = formOf(
+      page('one', [
+        block('b', [
+          yesNo('a'),
+          text('b2', when('a', 'yes')),
+          text('c', { showIf: { question: 'b2', answered: false } }),
+        ]),
+      ]),
+    )
+    expect(seen(hidden, { a: true, b2: 'x' })).toEqual(['one a b2'])
+    expect(seen(hidden, { a: false, b2: 'x' })).toEqual(['one a c'])
+  })
+
+  test('what cannot be', () => {
+    expect(wrong({ question: 'cost' })).toEqual(['pages[1].showIf no-answers'])
+    expect(wrong({ question: 'cost', min: '300' })).toEqual(['pages[1].showIf unknown-answer'])
+    expect(wrong({ question: 'day', min: '2027-02-30' })).toEqual(['pages[1].showIf unknown-answer'])
+    expect(wrong({ question: 'why', min: 3 })).toEqual(['pages[1].showIf unknown-answer'])
+    expect(wrong({ question: 'why', answers: ['a'] })).toEqual(['pages[1].showIf unknown-answer'])
+    expect(wrong({ question: 'cost', min: 5, max: 4 })).toEqual(['pages[1].showIf never-true'])
+    // Its question does not accept it.
+    expect(wrong({ question: 'cost', min: 1001 })).toEqual(['pages[1].showIf never-true'])
+    expect(
+      wrong({
+        any: [
+          { question: 'why', answered: true },
+          { question: 'gone', answered: true },
+        ],
+      }),
+    ).toEqual(['pages[1].showIf.any[1] no-source'])
+  })
+
+  test('a draft only takes into account what is right', () => {
+    const half = { question: 'cost' }
+    const right = { question: 'why', answered: true }
+    expect(seen(costly(half), {})).toHaveLength(2)
+    expect(seen(costly({ any: [half, right] }), {})).toHaveLength(1)
+    expect(seen(costly({ all: [half, right] }), { why: 'x' })).toHaveLength(2)
+  })
+
+  test('written by hand, each mistake is said once and in its place', () => {
+    expect(badlyWritten('eats')).toEqual(['pages[1].showIf wrong-value'])
+    expect(badlyWritten({ answers: ['yes'] })).toEqual(['pages[1].showIf.question missing-property'])
+    expect(badlyWritten({ question: 'cost', mnimum: 3 })).toEqual(['pages[1].showIf.mnimum unknown-property'])
+    // One or the other: not two things of the same question.
+    expect(badlyWritten({ question: 'eats', answers: ['yes'], answered: true })).toEqual([
+      'pages[1].showIf.answered unknown-property',
+    ])
+    expect(badlyWritten({ all: [{ question: 'eats', answers: 'yes' }] })).toEqual([
+      'pages[1].showIf.all[0].answers wrong-value',
+    ])
+    expect(badlyWritten({ all: [], any: [] })).toEqual(['pages[1].showIf.any unknown-property'])
+    expect(
+      badlyWritten({ any: Array.from({ length: 11 }, () => ({ question: 'why', answered: true })) }),
+    ).toEqual(['pages[1].showIf.any wrong-value'])
+  })
+})
+
 describe('to go to another page', () => {
   const form = formOf(
     page('who', [
@@ -235,9 +368,8 @@ const read = (written: unknown) => {
 describe('what cannot be', () => {
   test.each([
     ['a question that is not there', when('gone', 'yes'), 'no-source'],
-    ['one without answers to choose', when('d', 'yes'), 'no-source'],
     ['one that goes after', when('c', 'x'), 'source-not-before'],
-    ['itself', when('b', 'x'), 'no-source'],
+    ['itself', when('b', 'x'), 'source-not-before'],
     ['no answers', when('a'), 'no-answers'],
     ['an answer that is not there', when('a', 'yes', 'maybe'), 'unknown-answer'],
   ])('a question that depends on %s', (_, showIf, code) => {
@@ -294,8 +426,8 @@ describe('what cannot be', () => {
     expect(read(inFirst({ goTo: { yes: 'two' } }))).toEqual([
       'pages[0].blocks[0].questions[1].goTo unknown-property',
     ])
-    expect(read(inFirst({ showIf: { question: 'a' } }))).toEqual([
-      'pages[0].blocks[0].questions[1].showIf.answers missing-property',
+    expect(read(inFirst({ showIf: { question: 'a', answer: 'yes' } }))).toEqual([
+      'pages[0].blocks[0].questions[1].showIf.answer unknown-property',
     ])
   })
 })
@@ -403,12 +535,22 @@ describe('when the form is changed', () => {
     expect(b!.showIf).toEqual({ question: a!.id, answers: ['x'] })
   })
 
+  test('with several things at once, only the ones of that question change', () => {
+    const { options } = partOf(form, 'a') as Choice
+    const second = { question: 'other', answers: ['x'] }
+    const both = change(form, 'b', { showIf: { any: [{ question: 'a', answers: ['x', 'y'] }, second] } })
+    const next = change(both, 'a', { options: options.slice(1) })
+    expect(partOf(next, 'b').showIf).toEqual({ any: [{ question: 'a', answers: ['y'] }, second] })
+    const [a, b] = questionsOf([duplicate(both, 'one').pages[1]!])
+    expect(b!.showIf).toEqual({ any: [{ question: a!.id, answers: ['x', 'y'] }, second] })
+  })
+
   test('the copy of a question does not decide, and depends on the same one', () => {
     const copyAfter = (id: string) => questionsOf(duplicate(form, id).pages)
     expect(copyAfter('a')[1]).not.toHaveProperty('goTo')
     expect(copyAfter('b')[2]!.showIf).toEqual({ question: 'a', answers: ['x'] })
     const blocks = duplicate(form, 'b1').pages[0]!.blocks
     expect(blocks[1]!.questions[0]).not.toHaveProperty('goTo')
-    expect(blocks[1]!.questions[1]!.showIf!.question).toBe(blocks[1]!.questions[0]!.id)
+    expect(blocks[1]!.questions[1]!.showIf).toMatchObject({ question: blocks[1]!.questions[0]!.id })
   })
 })

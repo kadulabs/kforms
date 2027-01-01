@@ -1,11 +1,22 @@
 export * from './answers.ts'
-export { canJump, deciderOf, isBranched, jumpsOf, outcomesOf, routeOf, seenWith } from './branching.ts'
+export {
+  canJump,
+  deciderOf,
+  isBranched,
+  isOrdered,
+  jumpsOf,
+  mistakeIn,
+  outcomesOf,
+  routeOf,
+  seenWith,
+} from './branching.ts'
 export { canWrite, colourOf, over, readColour, themeColours, toWrite, usualColour } from './colour.ts'
 export * from './compare-forms.ts'
 export * from './edit.ts'
 export {
   formatAccepted,
   formatAmount,
+  formatDay,
   formatNumber,
   formatSize,
   formatYesNo,
@@ -47,7 +58,15 @@ export * from './new-parts.ts'
 export { isSame } from './nodes.ts'
 export { simplified } from './simplified.ts'
 export { type Answer, type Question, type QuestionTypeName, questionTypes } from './questions/index.ts'
-export { type Condition, theEnd } from './questions/branches.ts'
+export {
+  type Check,
+  checksOf,
+  type Condition,
+  conditionWith,
+  isAnyEnough,
+  mostChecks,
+  theEnd,
+} from './questions/branches.ts'
 export { type Choice, newOption, type Option, placeAtTheEnd } from './questions/options.ts'
 export { type FoundEmail, readEmail, readEmails, withoutEmails } from './questions/email.ts'
 export {
@@ -162,7 +181,15 @@ export {
   translationOf,
   untranslatedIn,
 } from './translations.ts'
-export { type Direction, directionsOf, type Marked, markedFor, type Stop, stopAfter } from './paper.ts'
+export {
+  type Direction,
+  directionsOf,
+  type AllNeeded,
+  type Needed,
+  neededFor,
+  type Stop,
+  stopAfter,
+} from './paper.ts'
 export { primaryOf, type WordLanguage, wordLanguageOf, wordLanguages, wordsOf } from './words/index.ts'
 export {
   commonest,

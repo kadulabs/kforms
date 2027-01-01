@@ -4,7 +4,7 @@ import {
   type Direction,
   directionsOf,
   type Form,
-  markedFor,
+  neededFor,
   offeredScore,
   type Page,
   questionsOf,
@@ -106,15 +106,14 @@ function SheetPage({ pages, page }: { pages: Page[]; page: Page }) {
   const text = usePaperWords()
   const langOf = useLang()
   const title = page.title.trim()
-  const marked = markedFor(pages, page.showIf)
+  const needs = neededFor(pages, page.showIf)
   const directions = directionsOf(pages, page)
   return (
     <section className="sheet__page">
       {title && <h2 lang={langOf(title)}>{title}</h2>}
-      {marked && (
+      {needs && (
         <p className="only-if">
-          <Sentence marked={marked} write={(answers) => text.partIf(marked.number, answers)} />{' '}
-          <IfNot to={stopAfter(pages, page)} />
+          <Sentence {...needs} write={text.partIf} /> <IfNot to={stopAfter(pages, page)} />
         </p>
       )}
       {page.description && (
@@ -142,10 +141,7 @@ function GoTo({ directions }: { directions: Direction[] }) {
       {directions.map(({ marked, to }) => (
         <p key={to.kind === 'question' ? to.number : to.kind === 'page' ? to.page.id : to.kind}>
           {marked ? (
-            <Sentence
-              marked={marked}
-              write={(answers) => text.ifMarked(marked.number, answers, goOnTo(to, text, words))}
-            />
+            <Sentence needed={[marked]} write={(needs) => text.goOnIf(needs, goOnTo(to, text, words))} />
           ) : directions.length > 1 ? (
             <IfNot to={to} />
           ) : (
@@ -162,13 +158,13 @@ function SheetBlock({ pages, block, level }: { pages: Page[]; block: Block; leve
   const langOf = useLang()
   const title = block.title?.trim()
   const Heading = level === 2 ? 'h2' : 'h3'
-  const marked = markedFor(pages, block.showIf)
+  const needs = neededFor(pages, block.showIf)
   return (
     <section className="sheet__block">
       {title && <Heading lang={langOf(title)}>{title}</Heading>}
-      {marked && (
+      {needs && (
         <p className="only-if">
-          <Sentence marked={marked} write={(answers) => text.partIf(marked.number, answers)} />
+          <Sentence {...needs} write={text.partIf} />
         </p>
       )}
       {block.description && (

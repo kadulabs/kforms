@@ -2,8 +2,9 @@ import { describe, expect, test } from 'vitest'
 import {
   directionsOf,
   type Form,
-  type Marked,
-  markedFor,
+  type Condition,
+  type Needed,
+  neededFor,
   newForm,
   type Page,
   type Question,
@@ -34,8 +35,9 @@ function formOf(...pages: Page[]): Form {
   return form
 }
 
-const said = (marked: Marked | undefined) =>
-  marked && `${marked.number}: ${marked.answers.map(({ label }) => label).join(', ')}`
+const said = (marked: Needed | undefined) =>
+  marked && `${marked.number}: ${marked.answers?.map(({ label }) => label).join(', ')}`
+const needed = (pages: Page[], showIf: Condition | undefined) => neededFor(pages, showIf)?.needed.map(said)
 const place = (to: Stop) => (to.kind === 'question' ? to.number : to.kind === 'page' ? to.page.title : 'end')
 const directions = ({ pages }: Form) =>
   pages.map((each) =>
@@ -61,14 +63,33 @@ describe('what is only for some people', () => {
       page('two', [text('more', { showIf })]),
     )
     // In the order in which they are in the question.
-    expect(said(markedFor(pages, showIf))).toBe('2: A, C')
+    expect(needed(pages, showIf)).toEqual(['2: A, C'])
   })
 
   test('without a condition, or with one that says nothing, it is for everybody', () => {
     const { pages } = formOf(page('one', [choice('role', 'a b')]))
-    expect(markedFor(pages, undefined)).toBeUndefined()
-    expect(markedFor(pages, { question: 'other', answers: ['a'] })).toBeUndefined()
-    expect(markedFor(pages, { question: 'role', answers: ['z'] })).toBeUndefined()
+    expect(neededFor(pages, undefined)).toBeUndefined()
+    expect(neededFor(pages, { question: 'other', answers: ['a'] })).toBeUndefined()
+    expect(neededFor(pages, { question: 'role', answers: ['z'] })).toBeUndefined()
+  })
+
+  test('several things, each one with its question', () => {
+    const { pages } = formOf(
+      page('one', [choice('role', 'a b'), { ...text('cost'), type: 'number' } as Question, text('why')]),
+    )
+    const checks = [
+      { question: 'role', answers: ['a'] },
+      { question: 'cost', min: 20 },
+      { question: 'why', answered: false },
+    ]
+    expect(neededFor(pages, { any: checks })).toMatchObject({
+      isAnyEnough: true,
+      needed: [
+        { number: 1, answers: [{ id: 'a', label: 'A' }] },
+        { number: 2, min: 20 },
+        { number: 3, answered: false },
+      ],
+    })
   })
 })
 

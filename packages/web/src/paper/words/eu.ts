@@ -8,14 +8,35 @@ export const eu: PaperWords = {
   required: 'Erantzun egin behar da',
   accept: 'Onartzen dut',
   sheet: ['', ' / ', ' orria'],
-  onlyIf: (number, marked) => `Erantzun bakarrik ${number}. galderan ${marked} markatu baduzu.`,
-  partIf: (number, marked) => `Erantzun atal honi bakarrik ${number}. galderan ${marked} markatu baduzu.`,
+  needs: {
+    marked: (number, answers) => `${number}. galderan ${answers} markatu baduzu`,
+    written: (number, what) => `${number}. galderan ${what} jarri baduzu`,
+    answered: (number) => `${number}. galdera erantzun baduzu`,
+    blank: (number) => `${number}. galdera hutsik utzi baduzu`,
+    number: {
+      atLeast: (min) => `${min} edo gehiago`,
+      atMost: (max) => `${max} edo gutxiago`,
+      between: (min, max) => `${min} – ${max} tarteko zenbaki bat`,
+    },
+    date: {
+      atLeast: (first) => `${first} edo geroagoko egun bat`,
+      atMost: (last) => `${last} edo lehenagoko egun bat`,
+      between: (first, last) => `${first} – ${last} tarteko egun bat`,
+    },
+    time: {
+      atLeast: (first) => `${first} edo beranduago`,
+      atMost: (last) => `${last} edo lehenago`,
+      between: (first, last) => `${first} – ${last} tarteko ordu bat`,
+    },
+  },
+  onlyIf: (needs) => `Erantzun bakarrik ${needs}.`,
+  partIf: (needs) => `Erantzun atal honi bakarrik ${needs}.`,
   goOn: {
     question: (number) => `joan ${number}. galderara`,
     page: (title) => `joan «${title}» atalera`,
     end: 'amaitu duzu: ez duzu jarraitu beharrik',
   },
-  ifMarked: (number, marked, goOn) => `${number}. galderan ${marked} markatu baduzu, ${goOn}.`,
+  goOnIf: (needs, goOn) => `${needs}, ${goOn}.`,
   ifNot: (goOn) => `Bestela, ${goOn}.`,
   choices: {
     exactly: (total) => `Markatu ${total}.`,

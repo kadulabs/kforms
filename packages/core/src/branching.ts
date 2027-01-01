@@ -1,14 +1,47 @@
 import { checkAnswer } from './answers.ts'
 import type { Form, Page } from './form.ts'
 import { questionsOf } from './form.ts'
-import { type Condition, theEnd } from './questions/branches.ts'
-import { type Question, typeOf } from './questions/index.ts'
+import { type Check, checksOf, type Condition, isAnyEnough, theEnd } from './questions/branches.ts'
+import { type Answer, type Question, typeOf } from './questions/index.ts'
+import type { Mistake } from './questions/type.ts'
 
 // Not everybody sees the same form: something can appear only with an answer to a question of before, and a page can go on to
 // one that is not the next one.
 
 /** The answers of a question that can decide what is seen later. None, if it cannot. */
 export const outcomesOf = (question: Question) => typeOf(question).outcomes?.all(question) ?? []
+
+/** Whether its answers go one after another, as the amounts and the days do. */
+export const isOrdered = (question: Question): boolean =>
+  ['number', 'day', 'time'].includes(typeOf(question).kind ?? '')
+
+/** Why it cannot be known whether a check is true, or why it never is. */
+export function mistakeIn(check: Check, question: Question): Pick<Mistake, 'code' | 'detail'> | undefined {
+  const { answers, min, max, answered } = check
+  if (answered !== undefined) return undefined
+  if (answers) {
+    const outcomes = outcomesOf(question)
+    const unknown = answers.find((answer) => !outcomes.some(({ id }) => id === answer))
+    if (unknown !== undefined) return { code: 'unknown-answer', detail: unknown }
+  }
+  const limits = [min, max].filter((limit) => limit !== undefined)
+  if (!answers?.length && limits.length === 0) return { code: 'no-answers' }
+  const wrong = limits.find((limit) => !isLimitOf(question, limit))
+  if (wrong !== undefined) return { code: 'unknown-answer', detail: `${wrong}` }
+  const { min: least, max: most } = question as { min?: unknown; max?: unknown }
+  const isNever = isOver(min, max) || isOver(min, most) || isOver(least, max)
+  return isNever ? { code: 'never-true' } : undefined
+}
+
+const isOver = (from: unknown, to: unknown): boolean =>
+  typeof from === typeof to && from !== undefined && (from as number | string) > (to as number | string)
+
+/** Whether it is what would be answered, without its own limits. */
+function isLimitOf(question: Question, limit: number | string): boolean {
+  if (!isOrdered(question)) return false
+  const { min: _min, max: _max, ...loose } = question as Question & { min?: unknown; max?: unknown }
+  return checkAnswer({ ...loose, decimals: 6 } as Question, limit).answer === limit
+}
 
 /** Whether each of its answers can go to another page. If there can be several at once, it would not be known to which one. */
 export const canJump = (question: Question): boolean => 'goTo' in typeOf(question).schema.properties
@@ -52,12 +85,15 @@ const both = (one: Seen, other: Seen): Seen =>
 
 /** From the first question to the last one, because each thing only depends on what goes before. */
 function walk(form: Form, values: Record<string, unknown>, current?: string) {
-  /** The ones of the questions that there have been. The ones that are not seen have none. */
-  const outcomes = new Map<string, string[] | undefined>()
+  /** The questions that there have been, with what is known of them. The ones that are not seen have no answer. */
+  const passed = new Map<string, { question: Question; given: Given | undefined }>()
   const holds = ({ showIf }: { showIf?: Condition | undefined }): Seen => {
-    if (!showIf || !outcomes.has(showIf.question) || showIf.answers.length === 0) return true
-    const found = outcomes.get(showIf.question)
-    return found && showIf.answers.some((answer) => found.includes(answer))
+    const checks = checksOf(showIf).flatMap((check): Seen[] => {
+      const source = passed.get(check.question)
+      if (!source || mistakeIn(check, source.question)) return []
+      return [source.given && isTrue(check, source.question, source.given)]
+    })
+    return checks.length > 0 && isAnyEnough(showIf) ? anyOf(checks) : checks.reduce(both, true)
   }
   const pages: Page[] = []
   const route: (string | undefined)[] = []
@@ -75,12 +111,12 @@ function walk(form: Form, values: Record<string, unknown>, current?: string) {
     let isTargetKnown = true
     const lookAt = (question: Question, isBlockSeen: Seen) => {
       const isSeen = both(isBlockSeen, holds(question))
-      const unanswered = isAhead ? undefined : []
-      const chosen = isSeen === false ? [] : isSeen ? (chosenIn(question, values) ?? unanswered) : undefined
-      if (outcomesOf(question).length > 0) outcomes.set(question.id, chosen)
+      const unanswered = isAhead ? undefined : {}
+      const given = isSeen === false ? {} : isSeen ? (givenTo(question, values) ?? unanswered) : undefined
+      passed.set(question.id, { question, given })
       if (isDecider(question) && isSeen !== false) {
-        isTargetKnown = chosen !== undefined
-        target = jumpsOf(question).get(chosen?.[0] ?? '') ?? target
+        isTargetKnown = given !== undefined
+        target = jumpsOf(question).get(given ? (chosenIn(question, given)[0] ?? '') : '') ?? target
       }
       return isSeen
     }
@@ -114,13 +150,26 @@ function walk(form: Form, values: Record<string, unknown>, current?: string) {
 /** One that is seen is enough. */
 const anyOf = (all: Seen[]): Seen => all.includes(true) || (all.includes(undefined) ? undefined : false)
 
-/** What is answered to a question. Nothing, if it is blank or it is not right. */
-function chosenIn(question: Question, values: Record<string, unknown>): string[] | undefined {
-  const { answer } = checkAnswer(
-    question,
-    Object.hasOwn(values, question.id) ? values[question.id] : undefined,
-  )
-  return answer === undefined ? undefined : typeOf(question).outcomes?.of(answer)
+/** What somebody has answered to a question. Without an answer, it is known that there is none. */
+interface Given {
+  answer?: unknown
+}
+
+/** Nothing, if it is blank or it is not right. */
+function givenTo(question: Question, values: Record<string, unknown>): Given | undefined {
+  const value = Object.hasOwn(values, question.id) ? values[question.id] : undefined
+  const { answer } = checkAnswer(question, value)
+  return answer === undefined ? undefined : { answer }
+}
+
+const chosenIn = (question: Question, { answer }: Given): string[] =>
+  answer === undefined ? [] : (typeOf(question).outcomes?.of(answer as Answer) ?? [])
+
+function isTrue({ answers, min, max, answered }: Check, question: Question, given: Given): boolean {
+  if (answered !== undefined) return answered === (given.answer !== undefined)
+  if (given.answer === undefined) return false
+  if (answers) return chosenIn(question, given).some((answer) => answers.includes(answer))
+  return !isOver(min, given.answer) && !isOver(given.answer, max)
 }
 
 /** Below 0, if there is no such page. After the last one, for the end. */

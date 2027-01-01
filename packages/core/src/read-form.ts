@@ -2,6 +2,7 @@ import type { TSchema } from 'typebox'
 import { Value } from 'typebox/value'
 import { type Form, Outline, schemaVersion } from './form.ts'
 import { type ImageContents, imagesOf, isImageData } from './images.ts'
+import { schemaOfCheck, schemaOfCondition } from './questions/branches.ts'
 import { questionTypes } from './questions/index.ts'
 import type { Mistake } from './questions/type.ts'
 
@@ -11,7 +12,11 @@ export function readForm(value: unknown): { form: Form } | { mistakes: Mistake[]
   if (typeof version === 'number' && version > schemaVersion)
     return { mistakes: [{ path: 'schemaVersion', code: 'newer-version', detail: `${version}` }] }
 
-  const mistakes = [...mistakesIn(Outline, value, ''), ...mistakesInQuestions(value)]
+  const mistakes = [
+    ...mistakesIn(Outline, value, ''),
+    ...mistakesInQuestions(value),
+    ...mistakesInConditions(value),
+  ]
   if (mistakes.length === 0) mistakes.push(...repeatedIds(value as Form))
   return mistakes.length > 0 ? { mistakes } : { form: value as Form }
 }
@@ -60,6 +65,33 @@ function mistakesInQuestions(value: unknown): Mistake[] {
       }),
     ),
   )
+}
+
+/** Each condition, and each one of its checks, with what it seems to be. */
+function mistakesInConditions(value: unknown): Mistake[] {
+  const look = (part: unknown, path: string): Mistake[] => {
+    const { showIf } = Object(part) as { showIf?: unknown }
+    // If it is not even an object, it has already been said.
+    if (typeof showIf !== 'object' || showIf === null || Array.isArray(showIf)) return []
+    const name = ['all', 'any'].find((each) => each in showIf)
+    return [
+      ...mistakesIn(schemaOfCondition(showIf), showIf, `${path}.showIf`),
+      ...(name ? list(showIf, name) : []).flatMap((check, index) =>
+        typeof check === 'object' && check !== null
+          ? mistakesIn(schemaOfCheck(check), check, `${path}.showIf.${name}[${index}]`)
+          : [],
+      ),
+    ]
+  }
+  return list(value, 'pages').flatMap((page, p) => [
+    ...look(page, `pages[${p}]`),
+    ...list(page, 'blocks').flatMap((block, b) => [
+      ...look(block, `pages[${p}].blocks[${b}]`),
+      ...list(block, 'questions').flatMap((question, q) =>
+        look(question, `pages[${p}].blocks[${b}].questions[${q}]`),
+      ),
+    ]),
+  ])
 }
 
 /** The errors of the library, with our codes: people read them in their language, and with the place. */

@@ -1,7 +1,12 @@
 import {
+  type Check,
+  checksOf,
   type Condition,
   deciderOf,
   type Form,
+  formatAmount,
+  formatDay,
+  isAnyEnough,
   jumpsOf,
   outcomesOf,
   type Page,
@@ -22,9 +27,12 @@ const text = messages.edit.branches
 
 export interface BranchProblem {
   what: string
-  /** Of its condition, and not of where it goes. */
-  isOfCondition: boolean
+  /** Of its condition, and not of where it goes: of which one of its checks. */
+  check?: number
 }
+
+/** From `showIf.all[1]` to 1. With a single one, it is the first. */
+export const placeOfCheck = (rest: string): number => Number(/\[(\d+)\]/.exec(rest)?.[1] ?? 0)
 
 /** What is wrong with the conditions and the jumps, by the identifier of its part. What is only half done is not here. */
 export function branchProblems(form: Form): ReadonlyMap<string, BranchProblem> {
@@ -35,7 +43,7 @@ export function branchProblems(form: Form): ReadonlyMap<string, BranchProblem> {
     if (code !== 'no-answers' && !problems.has(id))
       problems.set(id, {
         what: messages.publish.mistakes.ofBranches[code as keyof typeof messages.publish.mistakes.ofBranches],
-        isOfCondition: rest === 'showIf',
+        ...(rest.startsWith('showIf') && { check: placeOfCheck(rest) }),
       })
   }
   return problems
@@ -43,24 +51,76 @@ export function branchProblems(form: Form): ReadonlyMap<string, BranchProblem> {
 
 const nameOfQuestion = (part: Question) => nameOf({ kind: 'question', part })
 
-/** The question that decides whether something appears, and the answers with which it does. Nothing, if it is half done. */
-export function conditionOf(form: Form, { question: id, answers }: Condition) {
-  const question = questionsOf(form.pages).find((each) => each.id === id)
-  if (!question || answers.length === 0) return undefined
+/** Such as «¿Cuántas personas?», «es» and «20 o más». */
+export interface SaidCheck {
+  question: string
+  verb: string
+  what?: string
+}
+
+export interface SaidCondition {
+  checks: SaidCheck[]
+  /** What is between each thing and the next one. */
+  joint: string
+}
+
+/** With what something appears. Nothing, if it is half done. */
+export function conditionOf(form: Form, condition: Condition): SaidCondition | undefined {
+  const questions = questionsOf(form.pages)
+  const checks = checksOf(condition).map((check): SaidCheck | undefined => {
+    const question = questions.find((each) => each.id === check.question)
+    const said = question && sayCheck(check, question)
+    return said && { question: nameOfQuestion(question), ...said }
+  })
+  if (checks.length === 0 || checks.includes(undefined)) return undefined
+  return { checks: checks as SaidCheck[], joint: isAnyEnough(condition) ? text.or : text.and }
+}
+
+/** The same one, for where there is only text. */
+export function conditionText({ checks, joint }: SaidCondition): string {
+  const said = checks.map(({ question, verb, what }) => [question, verb, what].filter(Boolean).join(' '))
+  return `${text.onlyIf} ${said.join(joint)}`
+}
+
+function sayCheck(check: Check, question: Question): Omit<SaidCheck, 'question'> | undefined {
+  const { answers, answered } = check
+  const isConsent = question.type === 'consent'
+  if (answered !== undefined || isConsent) {
+    const states = isConsent ? text.states.consent : text.states.usual
+    return { verb: answered === false ? states.blank : states.answered }
+  }
+  if (answers) return answers.length > 0 ? sayAnswers(question, answers) : undefined
+  const what = sayLimits(check, question)
+  return what === undefined ? undefined : { verb: text.is, what }
+}
+
+function sayLimits({ min, max }: Check, question: Question): string | undefined {
+  const words = text.limits[question.type === 'date' || question.type === 'time' ? question.type : 'number']
+  const say = (limit: number | string) =>
+    question.type === 'date'
+      ? formatDay(limit)
+      : typeof limit === 'number'
+        ? formatAmount(limit, question.type === 'number' ? question.unit : undefined)
+        : limit
+  if (min === undefined) return max === undefined ? undefined : words.atMost(say(max))
+  if (max === undefined) return words.atLeast(say(min))
+  return min === max ? say(min) : text.limits.between(say(min), say(max))
+}
+
+function sayAnswers(question: Question, answers: string[]) {
   const outcomes = outcomesOf(question)
   const places = answers.map((answer) => outcomes.findIndex((each) => each.id === answer))
   const [first = 0, last = 0] = [Math.min(...places), Math.max(...places)]
   const isRow = scaleOf(question) !== undefined && answers.length > 2 && last - first === answers.length - 1
   const labelAt = (place: number) => outcomes[place]?.label.trim() || messages.edit.untitled.option
   return {
-    question: nameOfQuestion(question),
     // Several can be chosen: with one of these it is enough.
     verb: question.type === 'choices' ? text.has : text.is,
-    answers: isRow ? text.fromTo(labelAt(first), labelAt(last)) : text.either(places.map(labelAt)),
+    what: isRow ? text.fromTo(labelAt(first), labelAt(last)) : text.either(places.map(labelAt)),
   }
 }
 
-/** The questions of before that have a few answers to choose from, by their pages. */
+/** The questions of before, by their pages. */
 export function sourcesFor({ pages }: Form, part: string): { page: Page; questions: Question[] }[] {
   const sources: { page: Page; questions: Question[] }[] = []
   for (const page of pages) {
@@ -71,7 +131,7 @@ export function sourcesFor({ pages }: Form, part: string): { page: Page; questio
       if (block.id === part) return sources
       for (const question of block.questions) {
         if (question.id === part) return sources
-        if (outcomesOf(question).length > 0) questions.push(question)
+        questions.push(question)
       }
     }
   }
@@ -79,8 +139,24 @@ export function sourcesFor({ pages }: Form, part: string): { page: Page; questio
 }
 
 /** What appears with an answer. */
-export function shownBy({ pages }: Form, question: string, answer: string): { id: string; name: string }[] {
-  const depends = ({ showIf }: Part) => showIf?.question === question && showIf.answers.includes(answer)
+export const shownBy = (form: Form, question: string, answer: string) =>
+  shownWith(form, question, ({ answers, answered }) => answered === true || !!answers?.includes(answer))
+
+/** What appears with an amount or a day, or without any answer: it cannot be said next to each answer. */
+export const shownByOthers = (form: Form, question: Question) =>
+  shownWith(
+    form,
+    question.id,
+    ({ answers, answered }) => !answers && (answered !== true || outcomesOf(question).length === 0),
+  )
+
+export interface Shown {
+  id: string
+  name: string
+}
+function shownWith({ pages }: Form, question: string, isSo: (check: Check) => boolean): Shown[] {
+  const depends = ({ showIf }: Part) =>
+    checksOf(showIf).some((check) => check.question === question && isSo(check))
   return pages.flatMap((page) => [
     ...(depends(page) ? [{ id: page.id, name: nameOfPage(page) }] : []),
     ...page.blocks.flatMap((block) => [

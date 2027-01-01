@@ -405,7 +405,7 @@ Un texto que no está traducido se ve en el idioma del original. Uno de un sitio
 
 ## Lo que ve cada persona
 
-Una página, un bloque o una pregunta con `showIf` sólo aparecen si se ha respondido una cosa antes. Esta pregunta aparece si en la pregunta `needs` se ha elegido la opción
+Una página, un bloque o una pregunta con `showIf` sólo aparecen con lo que se ha respondido antes. Esta pregunta aparece si en la pregunta `needs` se ha elegido la opción
 `camera` o la opción `light`:
 
 ```json
@@ -417,12 +417,34 @@ Una página, un bloque o una pregunta con `showIf` sólo aparecen si se ha respo
 }
 ```
 
-`question` es una pregunta que va antes, de uno de estos tipos, y `answers`, las respuestas con las que aparece:
+`question` es una pregunta que va antes. De ella se dice una de estas cosas, y sólo una:
+
+| Propiedad | Se cumple si | Con qué tipos |
+|---|---|---|
+| `answers` | Se ha respondido una de ellas | Los de la tabla de abajo |
+| `min`, `max` o las dos | La respuesta está entre esos límites, que también valen | `number`, `date` y `time`, escritos como en su respuesta: `300`, `"2027-09-01"`, `"09:30"` |
+| `answered` | Con `true`, hay una respuesta. Con `false`, no la hay | Todos |
+
+Si tienen que cumplirse varias, van en `all`, y si basta con una, en `any`. Caben diez:
+
+```json
+"showIf": {
+  "all": [
+    { "question": "trip", "min": 300 },
+    { "question": "how", "answers": ["plane"] }
+  ]
+}
+```
+
+No se puede poner un `any` dentro de un `all`. Para juntarlos, uno va en el bloque y otro en la pregunta.
+
+Así se escriben las respuestas en `answers`:
 
 | Tipo de `question` | Cómo se escribe cada respuesta |
 |---|---|
 | `choice`, `choices` | El identificador de la opción. En `choices` basta con que esté entre las marcadas |
 | `yes-no` | `"yes"` o `"no"` |
+| `consent` | `"yes"` |
 | `rating`, `nps` | El número, entre comillas: `"0"`, `"1"`… |
 
 Con `goTo` se va a otra página, siempre posterior. También puede ser `"#end"`, que termina el formulario: se pasa a revisar y enviar.

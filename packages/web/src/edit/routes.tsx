@@ -11,7 +11,7 @@ import {
 import { Fragment, useState } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
-import { type Routes, routesOf, shownBy, targetName } from './branches.ts'
+import { type Routes, routesOf, type Shown, shownBy, shownByOthers, targetName } from './branches.ts'
 import { useEditor } from './context.ts'
 import { SelectProperty } from './fields.tsx'
 import { ids } from './ids.ts'
@@ -84,7 +84,7 @@ export function EndProperty({ page }: { page: Page }) {
         id={ids.end}
         label={text.whenEnds}
         help={text.endHelp}
-        problem={problem && !problem.isOfCondition && page.goTo !== undefined ? problem.what : undefined}
+        problem={problem && problem.check === undefined && page.goTo !== undefined ? problem.what : undefined}
         value={page.goTo ?? ''}
         onChange={(goTo) => write(page.id, { goTo: goTo || undefined })}
       >
@@ -106,19 +106,48 @@ export function EndProperty({ page }: { page: Page }) {
   )
 }
 
+/** To go to each one. */
+function ShownList({ shown, text: start }: { shown: Shown[]; text: string }) {
+  const { show } = useEditor()
+  return (
+    <p className="then__shows">
+      <Icon name="when" />
+      <span>
+        {start}{' '}
+        {shown.map((part, index) => (
+          <Fragment key={part.id}>
+            {index > 0 && (index === shown.length - 1 ? text.and : ', ')}
+            <button type="button" className="link-button" onClick={() => show(part.id)}>
+              {part.name}
+            </button>
+          </Fragment>
+        ))}
+      </span>
+    </p>
+  )
+}
+
 /** In the properties of a question: what each answer changes. Nothing, if its answers are not a few. */
 export function OutcomesProperty({ question, page }: { question: Question; page: Page }) {
   const { state, problems, write, show } = useEditor()
   const { form } = state
+  const others = shownByOthers(form, question)
   const outcomes = outcomesOf(question).map(({ id, label }) => ({
     id,
     label: label.trim() || messages.edit.untitled.option,
     shown: shownBy(form, question.id, id),
   }))
   const jumps = jumpsOf(question)
-  const changes = jumps.size > 0 || outcomes.some(({ shown }) => shown.length > 0)
+  const changes = jumps.size > 0 || others.length > 0 || outcomes.some(({ shown }) => shown.length > 0)
   const [isOpen, setIsOpen] = useState(changes)
-  if (outcomes.length === 0) return null
+  if (outcomes.length === 0)
+    return (
+      others.length > 0 && (
+        <div className="props__own">
+          <ShownList shown={others} text={text.depends(others.length)} />
+        </div>
+      )
+    )
 
   const decider = deciderOf(page)
   const other = jumps.size === 0 && decider ? decider : undefined
@@ -162,26 +191,12 @@ export function OutcomesProperty({ question, page }: { question: Question; page:
                     <Targets form={form} page={page} chosen={jumps.get(id)} />
                   </select>
                 )}
-                {shown.length > 0 && (
-                  <p className="then__shows">
-                    <Icon name="when" />
-                    <span>
-                      {text.appears(shown.length)}{' '}
-                      {shown.map((part, index) => (
-                        <Fragment key={part.id}>
-                          {index > 0 && (index === shown.length - 1 ? text.and : ', ')}
-                          <button type="button" className="link-button" onClick={() => show(part.id)}>
-                            {part.name}
-                          </button>
-                        </Fragment>
-                      ))}
-                    </span>
-                  </p>
-                )}
+                {shown.length > 0 && <ShownList shown={shown} text={text.appears(shown.length)} />}
               </li>
             ))}
           </ul>
-          {problem && !problem.isOfCondition && (
+          {others.length > 0 && <ShownList shown={others} text={text.dependsToo(others.length)} />}
+          {problem && problem.check === undefined && (
             <p className="question__error">
               <Icon name="alert" />
               <span>

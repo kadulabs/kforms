@@ -79,6 +79,7 @@ export type MistakeCode =
   | 'source-moves'
   | 'no-answers'
   | 'unknown-answer'
+  | 'never-true'
   | 'no-target'
   | 'target-not-after'
   | 'two-deciders'

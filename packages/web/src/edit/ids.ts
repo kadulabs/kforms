@@ -6,7 +6,9 @@ export const ids = {
   properties: 'properties',
   /** The one that is written first. */
   firstProperty: 'property-first',
-  condition: 'condition',
+  /** What is asked of a question of before, by its place in the condition. */
+  condition: (index = 0) => (index === 0 ? 'condition' : `condition-${index}`),
+  addCondition: 'condition-add',
   imageText: 'image-alt',
   logoText: 'logo-says',
   videoAddress: 'video-url',

@@ -1,4 +1,4 @@
-import { type Form, type Mark, type Option, type Question, runsOf } from '@kaduforms/core'
+import { checksOf, type Form, type Mark, type Option, type Question, runsOf } from '@kaduforms/core'
 
 /** The part of the line that a question takes, in a wide window. In a narrower one, the styles give it more. */
 export type Width = 'quarter' | 'half' | 'wide' | 'full'
@@ -148,7 +148,8 @@ export function withOwnLine({ pages }: Form): ReadonlySet<string> {
     for (const { id, showIf } of questions) {
       if (!showIf) continue
       ids.add(id)
-      if (questions.some((each) => each.id === showIf.question)) ids.add(showIf.question)
+      for (const check of checksOf(showIf))
+        if (questions.some((each) => each.id === check.question)) ids.add(check.question)
     }
   return ids
 }

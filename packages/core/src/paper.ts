@@ -1,17 +1,26 @@
-import { deciderOf, isAlwaysIn, jumpsOf, outcomesOf, placeOf } from './branching.ts'
+import { deciderOf, isAlwaysIn, jumpsOf, mistakeIn, outcomesOf, placeOf } from './branching.ts'
 import { type Page, questionsOf } from './form.ts'
-import type { Condition } from './questions/branches.ts'
+import { checksOf, type Condition, isAnyEnough } from './questions/branches.ts'
 import type { Question } from './questions/index.ts'
 import type { Outcome } from './questions/type.ts'
 
 // On paper all the form is seen at once, and nobody but who answers can skip what is not for them: what a screen does by itself
 // has to be said. The questions are known by their number, that is the same one that is seen on a screen.
 
-/** One of these answers, in a question that has already been answered. */
-export interface Marked {
+/** What has been answered to a question of before: one of these answers, between these limits, or whether there is one. */
+export interface Needed {
   question: Question
   number: number
-  answers: Outcome[]
+  answers?: Outcome[]
+  min?: number | string
+  max?: number | string
+  answered?: boolean
+}
+
+/** Several ones, and whether one of them is enough. */
+export interface AllNeeded {
+  needed: Needed[]
+  isAnyEnough: boolean
 }
 
 /** Where to go on. By its first question; and by the page, if it has none. */
@@ -20,17 +29,27 @@ export type Stop = { kind: 'question'; number: number } | { kind: 'page'; page: 
 /** What is said when a page ends. */
 export interface Direction {
   /** Only who has answered this. Nothing, if it is for all the others. */
-  marked?: Marked
+  marked?: Needed
   to: Stop
 }
 
 /** What has to be answered before for something to be for somebody. Nothing, if it is for everybody. */
-export function markedFor(pages: Page[], showIf: Condition | undefined): Marked | undefined {
+export function neededFor(pages: Page[], showIf: Condition | undefined): AllNeeded | undefined {
   const questions = questionsOf(pages)
-  const question = questions.find(({ id }) => id === showIf?.question)
-  if (!question) return undefined
-  const answers = outcomesOf(question).filter(({ id }) => showIf?.answers.includes(id))
-  return answers.length > 0 ? { question, number: questions.indexOf(question) + 1, answers } : undefined
+  const needed = checksOf(showIf).flatMap((check): Needed[] => {
+    const { question: id, answers, ...rest } = check
+    const question = questions.find((each) => each.id === id)
+    if (!question || mistakeIn(check, question)) return []
+    return [
+      {
+        question,
+        number: questions.indexOf(question) + 1,
+        ...rest,
+        ...(answers && { answers: outcomesOf(question).filter((each) => answers.includes(each.id)) }),
+      },
+    ]
+  })
+  return needed.length > 0 ? { needed, isAnyEnough: isAnyEnough(showIf) } : undefined
 }
 
 /** Where who has finished a page goes on, if it is not in the next one. What nobody would do is not said. */
@@ -45,8 +64,9 @@ export function directionsOf(pages: Page[], page: Page): Direction[] {
   const directions = [...new Set(outcomes.map(placeFor))]
     .filter((place) => place !== others)
     .map((place): Direction => {
-      const answers = outcomes.filter((outcome) => placeFor(outcome) === place).map(({ id }) => id)
-      return { marked: markedFor(pages, { question: decider!.id, answers })!, to: stopAt(pages, place) }
+      const answers = outcomes.filter((outcome) => placeFor(outcome) === place)
+      const number = questionsOf(pages).indexOf(decider!) + 1
+      return { marked: { question: decider!, number, answers }, to: stopAt(pages, place) }
     })
   const isDecided =
     decider?.required === true &&

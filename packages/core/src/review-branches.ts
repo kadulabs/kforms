@@ -1,6 +1,6 @@
-import { deciderOf, isAlwaysIn, isDecider, jumpsOf, outcomesOf, placeOf } from './branching.ts'
+import { deciderOf, isAlwaysIn, isDecider, jumpsOf, mistakeIn, outcomesOf, placeOf } from './branching.ts'
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
-import type { Condition } from './questions/branches.ts'
+import { type Check, checksOf, type Condition } from './questions/branches.ts'
 import type { Question } from './questions/index.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
 
@@ -10,19 +10,20 @@ export function reviewBranches({ pages }: Form): Mistake[] {
   const questions = questionsOf(pages)
   const places = new Map(questions.map((question, index) => [question.id, { question, index }]))
   /** `before` is how many questions there are before it. */
-  const reviewCondition = (condition: Condition | undefined, path: string, before: number, block?: Block) => {
-    if (!condition) return
+  const reviewCheck = (check: Check, path: string, before: number, block?: Block) => {
     const say = (code: MistakeCode, detail?: string) =>
-      mistakes.push({ path: `${path}.showIf`, code, ...(detail !== undefined && { detail }) })
-    const source = places.get(condition.question)
-    const outcomes = source ? outcomesOf(source.question) : []
-    if (!source || outcomes.length === 0) return say('no-source', condition.question)
-    if (source.index >= before) return say('source-not-before', condition.question)
+      mistakes.push({ path, code, ...(detail !== undefined && { detail }) })
+    const source = places.get(check.question)
+    if (!source) return say('no-source', check.question)
+    if (source.index >= before) return say('source-not-before', check.question)
     if (block && canComeBefore(block, questions[before]!, source.question))
-      return say('source-moves', condition.question)
-    if (condition.answers.length === 0) return say('no-answers')
-    const unknown = condition.answers.find((answer) => !outcomes.some(({ id }) => id === answer))
-    return unknown === undefined ? undefined : say('unknown-answer', unknown)
+      return say('source-moves', check.question)
+    const mistake = mistakeIn(check, source.question)
+    return mistake && say(mistake.code, mistake.detail)
+  }
+  const reviewCondition = (showIf: Condition | undefined, path: string, before: number, block?: Block) => {
+    for (const [index, check] of checksOf(showIf).entries())
+      reviewCheck(check, `${path}.${pathOfCheck(showIf!, index)}`, before, block)
   }
   const reviewTarget = (target: string | undefined, path: string, index: number) => {
     if (target === undefined) return
@@ -54,6 +55,11 @@ export function reviewBranches({ pages }: Form): Mistake[] {
   }
   // Without the right places it cannot be known.
   return mistakes.length > 0 ? mistakes : unreachable(pages)
+}
+
+const pathOfCheck = (condition: Condition, index: number): string => {
+  const name = ['all', 'any'].find((each) => each in condition)
+  return name ? `showIf.${name}[${index}]` : 'showIf'
 }
 
 /** The pages where nobody arrives, whatever they answer. */
