@@ -1,6 +1,7 @@
 import {
   formatNumber,
   neededFor,
+  offeredFor,
   type Option,
   type Page,
   pointsOf,
@@ -10,7 +11,7 @@ import {
   type Scale,
   scaleOf,
 } from '@kaduforms/core'
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 import { imageAddress } from '../fill/picture.tsx'
 import { LongText, RichText } from '../fill/rich-text.tsx'
 import { shapeOf } from '../fill/width.ts'
@@ -41,7 +42,7 @@ export function Ask({ pages, question, level }: Props) {
   const requiredNeeds = neededFor(pages, requiredIfOf(question))
   const Title = `h${level}` as 'h2'
   const instructions = instructionsOf(question, number, numberOf, text, words).join(' ')
-  const field = fieldOf(question)
+  const field = fieldOf(pages, question)
   return (
     <div className={`ask${isShort(question) ? ' ask--half' : ''}`}>
       {needs && (
@@ -82,7 +83,7 @@ export function Ask({ pages, question, level }: Props) {
 }
 
 /** Where it is answered. Nothing for a file, that goes apart. */
-function fieldOf(question: Question): ReactNode {
+function fieldOf(pages: Page[], question: Question): ReactNode {
   const scale = scaleOf(question)
   if (scale) return <HowMuch scale={scale} />
   switch (question.type) {
@@ -98,7 +99,7 @@ function fieldOf(question: Question): ReactNode {
       return <Accept />
     case 'choice':
     case 'choices':
-      return <Marks question={question} />
+      return <Offered pages={pages} question={question} />
     case 'matrix':
       return <Agree question={question} />
     case 'ranking':
@@ -176,8 +177,27 @@ const sizes = { short: '', medium: ' marks--medium', long: ' marks--long', image
 /** With more, they go down in columns, as in a list that unfolds. */
 const many = 12
 
+type WithOptions = Extract<Question, { type: 'choice' | 'choices' }>
+
+/** The ones that only somebody can mark, below who. */
+function Offered({ pages, question }: { pages: Page[]; question: WithOptions }) {
+  const text = usePaperWords()
+  const offered = offeredFor(pages, question)
+  if (offered.every(({ needed }) => !needed)) return <Marks question={question} />
+  return offered.map(({ needed, options }) => (
+    <Fragment key={options[0]!.id}>
+      {needed && (
+        <p className="marks__if">
+          <Sentence needed={[needed]} write={text.optionsIf} />
+        </p>
+      )}
+      <Marks question={{ ...question, options }} />
+    </Fragment>
+  ))
+}
+
 /** In the order in which they were written: on paper they cannot be in another one for each person. */
-function Marks({ question }: { question: Extract<Question, { type: 'choice' | 'choices' }> }) {
+function Marks({ question }: { question: WithOptions }) {
   const { options, type } = question
   const { options: size = 'short' } = shapeOf(question)
   const isLong = size === 'short' && (options.length > many || (type === 'choice' && question.dropdown))

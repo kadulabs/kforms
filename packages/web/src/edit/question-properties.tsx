@@ -39,6 +39,7 @@ import {
   YesNoKey,
 } from './key-properties.tsx'
 import { LimitsProperty } from './limit-properties.tsx'
+import { OfferedOptions } from './offered-options.tsx'
 import { ListProperty, OptionsProperty } from './options.tsx'
 
 const text = messages.edit.properties.question
@@ -150,6 +151,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
         onChange={onChange}
       />
       {isScored && <KeyChanged question={question} />}
+      <OfferedOptions question={question} onChange={onChange} />
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
       <EitherProperty
         id="dropdown"
@@ -170,6 +172,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
           <KeyChanged question={question} />
         </>
       )}
+      <OfferedOptions question={question} onChange={onChange} />
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
       <Pair help={text.choicesHelp}>
         <NumberProperty

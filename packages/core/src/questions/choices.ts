@@ -1,6 +1,7 @@
 import { Type } from 'typebox'
 import { amongOutcomes, keyed, rightAmong, whole } from './answer-key.ts'
 import {
+  byAnother,
   type Choice,
   choiceLine,
   newOption,
@@ -16,6 +17,7 @@ import { defineType, greaterThan, type Problem, questionSchema } from './type.ts
 export const choices = defineType({
   schema: questionSchema('choices', {
     options: Type.Array(Option),
+    ...byAnother,
     minChoices: Type.Optional(Type.Integer({ minimum: 1 })),
     maxChoices: Type.Optional(Type.Integer({ minimum: 1 })),
     /** Each person sees them in another order. */
@@ -68,6 +70,8 @@ export const choices = defineType({
     share(answer, { options, answerKey }) {
       const right = answerKey?.right ?? []
       const all = options.filter(({ id }) => right.includes(id)).length
+      // None of the right ones, if they are only offered with another answer to the question on which they depend.
+      if (all === 0) return 0
       const hits = answer.filter(({ option }) => right.includes(option)).length
       const extra = answer.length - hits
       if (answerKey?.whole) return Number(hits === all && extra === 0)

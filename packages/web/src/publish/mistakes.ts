@@ -122,6 +122,7 @@ function ofBranch(rest: string, question: Question | undefined): { field?: strin
   const name = conditionIn(rest)
   if (name) return { field: ids.condition(placeOfCheck(rest), name) }
   if (rest === '') return {}
+  if (rest.startsWith('options')) return { field: ids.optionsBy }
   if (rest === 'min' || rest === 'max' || rest === 'notice') return { field: rest }
   if (!question) return { field: ids.end }
   const answer = /^goTo\.(.+)$/.exec(rest)?.[1] ?? outcomesOf(question)[0]?.id

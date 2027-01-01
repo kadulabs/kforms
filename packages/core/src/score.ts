@@ -62,8 +62,14 @@ export function scoreOf(
   answers: Answers,
   given: GivenPoints = {},
 ): Score & { questions: QuestionScore[] } {
+  // Who corrects it is the same for everybody, also when nobody could choose the right one with what was answered before.
+  const alone = new Set(
+    questionsOf(form.pages)
+      .filter((each) => correctorOf(each) === 'itself')
+      .map(({ id }) => id),
+  )
   const questions = scoredIn(seenWith(form, answers)).map((question) => {
-    const mark = markOf(question, answers[question.id])
+    const mark = markOf(question, answers[question.id], alone.has(question.id))
     const instead = given[question.id]
     return instead === undefined ? mark : withPoints(mark, instead)
   })
@@ -80,12 +86,12 @@ export function scoreOf(
   }
 }
 
-function markOf(question: Question, answer: Answer | undefined): QuestionScore {
+function markOf(question: Question, answer: Answer | undefined, isAlone: boolean): QuestionScore {
   const { id } = question
   const of = pointsOf(question)
   if (answer === undefined) return { id, verdict: 'blank', points: 0, of }
   const { scoring } = typeOf(question)
-  if (!scoring || correctorOf(question) !== 'itself') return { id, verdict: 'pending', of }
+  if (!scoring || !isAlone) return { id, verdict: 'pending', of }
   const share = scoring.share(answer, question)
   const parts = scoring.parts?.(answer, question)
   return {

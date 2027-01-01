@@ -17,12 +17,38 @@ export const Option = Type.Object(
     asksWhich: Type.Optional(Type.Boolean()),
     /** «None of the above» or «all of the above»: it cannot be chosen with another one. */
     above: Type.Optional(Type.Union([Type.Literal('none'), Type.Literal('all')])),
+    /** With `optionsBy`, the answers of the other question with which it can be chosen. Without this, always. */
+    onlyWith: Type.Optional(Type.Array(Id)),
   },
   { additionalProperties: false },
 )
 export type Option = Static<typeof Option>
 
 export const newOption = (label = ''): Option => ({ id: newId('o'), label })
+
+/** For the questions whose options depend on the answer to another one: the one that decides which ones can be chosen. */
+export const byAnother = { optionsBy: Type.Optional(Id) }
+
+/** The question with only the options that can be chosen with some answers to the other one. */
+export function offeredWith<Each extends { options: Option[]; minChoices?: number }>(
+  question: Each,
+  answers: string[],
+): Each {
+  const options = question.options.filter(
+    ({ onlyWith }) => !onlyWith || onlyWith.some((answer) => answers.includes(answer)),
+  )
+  if (options.length === question.options.length) return question
+  const most = options.filter(({ above }) => !above).length
+  return {
+    ...question,
+    options,
+    // More than there are cannot be asked for.
+    ...(question.minChoices !== undefined && { minChoices: Math.min(question.minChoices, most) }),
+  }
+}
+
+/** Without «none of the above» and «all of the above», that by themselves say nothing. */
+export const hasOptions = ({ options }: { options: Option[] }): boolean => options.some(({ above }) => !above)
 
 /** After the others, in what order. They stay there when the others are shuffled. */
 export const placeAtTheEnd = ({ asksWhich, above }: Option): number =>

@@ -124,6 +124,7 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'target-not-after': (detail) => `la página «${detail}» no va después.`,
   'two-deciders': (detail) => `en su página ya decide «${detail}» a dónde se va.`,
   unreachable: () => 'nadie puede llegar a esta página.',
+  'never-offered': () => 'esa opción no se puede elegir con ninguna respuesta.',
   'stops-everybody': () => 'no deja enviar el formulario a nadie: falta con qué respuestas aparece.',
   'no-image-text': () => 'falta decir qué se ve, o que es sólo un adorno.',
   'no-video': () => 'falta la dirección, o no empieza por «https://».',

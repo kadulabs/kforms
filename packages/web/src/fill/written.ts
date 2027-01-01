@@ -16,6 +16,7 @@ export function toValues(form: Form, written: Written): Record<string, unknown> 
 function toValue(question: Question, value: unknown): unknown {
   if (question.type === 'matrix') return chosenIn(question, value)
   if (question.type === 'ranking') return orderIn(question, value)
+  if (question.type === 'choice' || question.type === 'choices') return offeredIn(question, value)
   if (question.type === 'number') return toNumber(withoutUnit(value, question.unit), question.decimals)
   return kindOf(question) === 'number' ? toNumber(value) : value
 }
@@ -37,6 +38,20 @@ export function chosenIn({ rows, options }: Matrix, value: unknown): Record<stri
   return Object.fromEntries(
     rows.filter(({ id }) => isOption(chosen.get(id))).map(({ id }) => [id, chosen.get(id)!]),
   )
+}
+
+/**
+ * What is chosen, without the options that there are not: the form can have changed since it was written, and some are only
+ * offered with an answer to another question.
+ */
+export function offeredIn(question: Question, value: unknown): unknown {
+  if (question.type !== 'choice' && question.type !== 'choices') return value
+  const isThere = (chosen: unknown) => {
+    const { option } = Object(chosen) as { option?: unknown }
+    return question.options.some(({ id }) => id === option)
+  }
+  if (Array.isArray(value)) return value.filter(isThere)
+  return value === undefined || isThere(value) ? value : null
 }
 
 /** All of them in order. Nothing if they are not in order yet, or if they are no longer the same ones. */

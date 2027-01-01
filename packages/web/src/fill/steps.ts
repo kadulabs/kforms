@@ -15,8 +15,9 @@ export interface Way {
 
 /** What somebody goes through. It changes while they answer, always after the page where they are. */
 export function wayOf(whole: Form, written: Written): Way {
-  const values = toValues(whole, written)
-  const form = withNumbers(seenWith(whole, values))
+  const form = withNumbers(seenWith(whole, toValues(whole, written)))
+  // An option that was chosen, and is not offered any more, is as if it was blank.
+  const values = toValues(form, written)
   const hasReview = whole.pages.length > 1
   const last = form.pages.length + (hasReview ? 1 : 0)
   const page = form.pages.findIndex((each) => checkPage(each, values).problems.length > 0)

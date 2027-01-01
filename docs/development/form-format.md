@@ -122,8 +122,8 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
 | `identity` | Un documento de identidad de España: DNI o NIE | `passport` | `"12345678Z"` |
 | `postcode` | Un código postal de España | | `"47001"` |
 | `iban` | El número de una cuenta del banco, de cualquier país que use el IBAN | | `"ES9121000418450200051332"` |
-| `choice` | Una opción, a la vista o en un desplegable | `options`, `dropdown`, `shuffleOptions`, `goTo` | `{ "option": "camera" }` |
-| `choices` | Varias opciones | `options`, `minChoices`, `maxChoices`, `shuffleOptions` | `[{ "option": "camera" }]` |
+| `choice` | Una opción, a la vista o en un desplegable | `options`, `optionsBy`, `dropdown`, `shuffleOptions`, `goTo` | `{ "option": "camera" }` |
+| `choices` | Varias opciones | `options`, `optionsBy`, `minChoices`, `maxChoices`, `shuffleOptions` | `[{ "option": "camera" }]` |
 | `yes-no` | Sí o no | `goTo` | `true` |
 | `consent` | Una casilla para aceptar un texto | | `true` |
 | `rating` | Un nivel, del 1 al que se diga | `levels`, `symbol`, `lowLabel`, `highLabel`, `goTo` | `4` |
@@ -146,7 +146,7 @@ En `rating`, `levels` va de 2 a 10, y son 5 si no se dice. `symbol` puede ser `s
 
 **Las opciones** tienen `id`, `label` y, si hace falta, `description`. En `choice` y `choices` pueden tener dos propiedades más. Con `asksWhich`, quien la elige tiene que escribir cuál, y la respuesta
 lleva ese texto: `{ "option": "other", "text": "Un trípode" }`. Con `above` a `none` es «Ninguna de las anteriores», y a `all`, «Todas las anteriores»: en `choices` no se
-puede marcar con otra. También pueden tener una `image`, que no se ve si la pregunta lleva `dropdown`.
+puede marcar con otra. También pueden tener una `image`, que no se ve si la pregunta lleva `dropdown`, y `onlyWith`, si [dependen de otra respuesta](#lo-que-ve-cada-persona).
 
 Con `shuffleOptions`, cada persona ve las opciones en un orden distinto. Las que llevan `asksWhich` o `above` no se mueven de su sitio.
 
@@ -484,6 +484,24 @@ Con `requiredIf`, una pregunta aparece siempre y sólo hace falta responderla cu
 ```json
 "requiredIf": { "question": "email", "answered": false }
 ```
+
+En `choice` y `choices`, `optionsBy` es una pregunta de antes con respuestas para elegir, y cada opción dice en `onlyWith` con cuáles se ofrece. Se escriben como en `answers`:
+
+```json
+{
+  "id": "building",
+  "type": "choice",
+  "label": "¿En qué edificio?",
+  "optionsBy": "campus",
+  "options": [
+    { "id": "online", "label": "Por videoconferencia" },
+    { "id": "library", "label": "Biblioteca", "onlyWith": ["north", "south"] },
+    { "id": "lab", "label": "Laboratorios", "onlyWith": ["north"] }
+  ]
+}
+```
+
+La que no lleva `onlyWith` se puede elegir siempre, también con la otra pregunta en blanco. Si con lo respondido no queda ninguna, sin contar las que llevan `above`, la pregunta no aparece. Si quedan menos que `minChoices`, basta con las que hay.
 
 Un bloque con `notice` se ve distinto de los demás, y suele llevar `showIf`. Puede tener preguntas o sólo un texto:
 

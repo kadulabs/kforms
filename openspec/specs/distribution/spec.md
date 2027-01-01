@@ -218,3 +218,13 @@ La hoja debe (MUST) decir de cada aviso lo que es, y para quién. Si no tiene pr
 - **GIVEN** un aviso sin preguntas que aparece si el viaje cuesta 1.000 € o más, que es la pregunta 2
 - **WHEN** alguien imprime el formulario
 - **THEN** lee «Lee esto sólo si en la 2 has puesto 1.000 € o más.»
+
+### Requirement: En papel, qué se puede marcar
+
+Si las opciones de una pregunta dependen de otra, la hoja debe (MUST) juntar las que se ofrecen con las mismas respuestas y decir con cuáles, con el número de la otra pregunta.
+
+#### Scenario: Los edificios en la hoja
+
+- **GIVEN** una pregunta de edificio que depende del campus, que es la pregunta 1
+- **WHEN** alguien imprime el formulario
+- **THEN** sobre los edificios del norte lee «Si en la 1 has marcado «Campus norte»:»

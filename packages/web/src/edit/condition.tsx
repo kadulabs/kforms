@@ -18,7 +18,7 @@ import { Fragment } from 'react'
 import { messages } from '../messages.ts'
 import { IconButton } from '../pages/icon-button.tsx'
 import { Icon } from '../pages/parts.tsx'
-import { conditionOf, sourcesFor } from './branches.ts'
+import { conditionOf, sourceOfOptions, sourcesFor } from './branches.ts'
 import { useEditor } from './context.ts'
 import {
   CheckProperty,
@@ -49,12 +49,22 @@ export function When({ part }: { part: Part }) {
       </p>
     )
   const requiredIf = 'type' in part ? requiredIfOf(part) : undefined
+  const source = 'type' in part ? sourceOfOptions(state.form, part) : undefined
   const said = [
     { condition: part.showIf, start: text.onlyIf, halfDone: text.halfDone },
     { condition: requiredIf, start: text.required.onlyIf, halfDone: text.required.halfDone },
   ].flatMap(({ condition, ...words }) =>
     condition ? [<Said key={words.start} form={state.form} condition={condition} {...words} />] : [],
   )
+  if (source)
+    said.push(
+      <p key={text.offered.by} className="when">
+        <Icon name="when" />
+        <span>
+          {text.offered.by} <b>{source}</b>
+        </span>
+      </p>,
+    )
   return said.length > 1 ? <div className="whens">{said}</div> : said
 }
 
