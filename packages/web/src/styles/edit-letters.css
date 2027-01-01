@@ -1,0 +1,118 @@
+/* What a form writes with each submission, in the editor: the list of them, and the sheet where one is written with its data. */
+
+/* ---------------------------------------------------------------- The list */
+
+/* The name of a document is a sentence: who reads it goes under it. */
+.language--two {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 0.4375rem;
+}
+/* The one to add another, or why there cannot be more. */
+.letters-foot {
+  padding: 0.25rem var(--pad);
+}
+ul + .letters-foot {
+  border-block-start: 1px solid var(--line-soft);
+}
+
+/* ---------------------------------------------------------------- One of them */
+
+/* Who reads it is always under its title, however long that is: nothing moves while it is written. */
+.editor__form:has(.letter-edited) > .page__head {
+  display: block;
+}
+
+.letter-edited {
+  gap: 0.75rem;
+  padding: 0.75rem var(--pad) 0.875rem;
+}
+/* To write one is to use the bar: it is always there, also while the end of a long one is being written. */
+.letter-edited .rich-area > .format {
+  position: sticky;
+  inset: 0 auto auto;
+  z-index: 3;
+  justify-self: end;
+  margin-block: -1.625rem 0.125rem;
+  padding-inline-start: 0.5rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  visibility: visible;
+}
+.letter-edited .rich-area {
+  display: grid;
+}
+/* What the bar opens takes the place of the properties: here the field is as long as the document, and under it would be far away. */
+@supports (position-anchor: --properties) {
+  .editor:has(.letter-edited) > .editor__props {
+    anchor-name: --properties;
+  }
+  /* So that the place of what is fixed is in the window, and not in here. */
+  .letter-edited {
+    container-type: normal;
+  }
+  .letter-edited .format-box {
+    position: fixed;
+    position-anchor: --properties;
+    inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+    align-content: start;
+    gap: 0.5rem;
+    inline-size: auto;
+    padding: 0 var(--pad) 0.75rem;
+    overflow-y: auto;
+    border: 0;
+    border-inline-start: 1px solid var(--line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .letter-edited .format-box::before {
+    margin-inline: calc(-1 * var(--pad));
+    padding: 0.5rem var(--pad);
+    border-block-end: 1px solid var(--line-soft);
+    font-weight: var(--weight-semibold);
+    content: attr(aria-label) / '';
+  }
+}
+
+/* ---------------------------------------------------------------- A datum, in the text */
+
+/* One piece, that is removed at once. Its colour is not the only thing that says it: it has a border too. */
+.datum {
+  margin-inline: 0.0625rem;
+  padding: 0.0625rem 0.25rem;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-line) 45%, transparent);
+  box-decoration-break: clone;
+}
+/* Of a question that there is not any more. */
+.datum--gone {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--danger);
+  color: var(--danger);
+}
+@media (forced-colors: active) {
+  .datum {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+}
+
+/* The button to put one has its name written: it is what this field has and the others do not. */
+.format__button--named {
+  grid-auto-flow: column;
+  gap: 0.125rem;
+  inline-size: auto;
+  padding-inline: 0.25rem 0.6875rem;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+}
+.format__button--named .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.datum-box .pieces {
+  max-block-size: none;
+}

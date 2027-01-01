@@ -1,5 +1,20 @@
 import { listed, type Words } from './words.ts'
 
+const longMonths = [
+  'xaneiro',
+  'febreiro',
+  'marzo',
+  'abril',
+  'maio',
+  'xuño',
+  'xullo',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'decembro',
+]
+
 export const gl: Words = {
   // Many browsers do not know Galician, that writes the numbers as in Spanish.
   locale: 'es-ES',
@@ -7,6 +22,7 @@ export const gl: Words = {
   or: (names) => listed(names, 'ou'),
   fromTo: (from, to) => `de ${from} a ${to}`,
   day: (year, month, day) => `${day}/${month}/${year}`,
+  longDay: (year, month, day) => `${day} de ${longMonths[month - 1]} de ${year}`,
   yes: 'Si',
   no: 'Non',
   agreed: 'Aceptado',

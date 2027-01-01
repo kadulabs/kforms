@@ -1,0 +1,59 @@
+# Documentos con lo que responden
+
+Un resguardo, una autorización, un certificado: el texto es siempre el mismo, y sólo cambian el nombre, las fechas o el importe. Escríbelo una vez en el formulario, y cada respuesta tendrá el suyo, con sus datos puestos, para imprimirlo o guardarlo en PDF.
+
+## Escribir uno
+
+1. En el editor, pulsa **Documentos**, a la izquierda, y **Añadir documento**.
+2. Ponle un **Título**. Es lo que se lee arriba, y lo que se pulsa para abrirlo.
+3. En **Qué dice**, escribe el texto. Donde tenga que ir algo que cambia, pulsa **Dato** y elígelo: lo que se responda a una pregunta, lo que rellene tu unidad, el número, la fecha…
+
+![El editor con un certificado: el texto lleva dentro, en recuadros, el nombre, el documento de identidad, el importe y las fechas. A la derecha, los datos que se pueden poner](../images/letter-editor.png)
+
+Cada dato es una pieza: se borra de una vez, y se le puede poner negrita, como al resto. Lo demás es [texto con formato](editor.md#dar-formato-al-texto), con sus listas y sus enlaces.
+
+Para ver cómo queda, [publica](publishing.md) el formulario y abre una respuesta.
+
+| Dato | Qué sale |
+|---|---|
+| Una pregunta | Lo que se respondió. Una fecha, en letra: «15 de marzo de 2027» |
+| Una tabla | Si está sola en su línea, una tabla. Si no, sus filas, una detrás de otra |
+| Una pregunta de la unidad | Lo que habéis rellenado |
+| **Número** y **Fecha en que se envió** | Los de la respuesta |
+| **Nombre** y **Correo de quien responde** | Los de su cuenta. Si respondió sin ella, o las respuestas son anónimas, nada |
+| **Estado de la solicitud** y **Fecha del estado** | En qué está una [solicitud](requests.md) y desde qué día |
+| **Todas las respuestas** | Cada pregunta con lo que respondió. Ponlo solo en su línea |
+
+**Lo que está en blanco no deja huecos raros:** si en una línea no se ha respondido a ninguno de sus datos, esa línea no sale. Así que pon en su propia línea lo que no sea obligatorio, como «Teléfono: …».
+
+## Quién lo lee
+
+Quien ve las respuestas los lee todos. Quien respondió, los que tengan marcado **Lo lee también quien responde**, que es como están al añadirlos.
+
+- **Si es una solicitud,** di cuándo en **Cuándo lo lee**. Un certificado que marques en «Aceptada» no lo encuentra nadie mientras no se acepte la suya. Vosotros sí lo podéis abrir antes, y pone **borrador**.
+- **Si sólo es para vosotros,** como un resumen para una comisión, quita la marca. Quien respondió no sabe que existe.
+- **Cuidado con lo de la unidad:** si pones en él una [pregunta vuestra](editor.md#preguntas-para-la-unidad) que quien respondió no lee en ningún otro sitio, ahí la leerá. A la derecha te lo avisa.
+
+## Dónde se abre
+
+- **Tú,** al abrir [cada respuesta](submissions.md#leer-una-entera), en **Documentos**.
+- **Quien respondió,** al terminar de enviar y en [Mis envíos](answering.md#volver-a-leer-lo-que-enviaste). Si no entró con su cuenta, con el enlace que le sale al enviar.
+
+![Un certificado abierto: el nombre de la universidad, el título y el texto con los datos de una persona, y arriba, el botón para imprimirlo o guardarlo en PDF](../images/letter.png)
+
+Arriba lleva el nombre o [el logotipo](../install.md#el-color-y-el-logotipo) de la universidad, y abajo, el número y la fecha de la respuesta.
+
+> [!IMPORTANT]
+> No lleva firma ni sello, y nadie puede comprobar en otro sitio que es auténtico. Si hace falta, imprímelo y fírmalo, o usa el programa con el que se firma en tu universidad.
+
+## Si cambias lo que dice
+
+Los documentos no se guardan: se escriben cada vez que alguien los abre, con el texto de la última versión publicada. Si corriges una falta y publicas, sale corregida también en las respuestas que ya habían llegado. Y si [corriges un dato](requests.md#corregir-tú-un-dato) de una solicitud, el documento dice el nuevo.
+
+Por eso, si alguien tiene que conservar lo que decía un día concreto, guárdalo en PDF ese día.
+
+Si eliminas una pregunta que sale en un documento, al publicar te lo dice, y el hueco se ve en rojo.
+
+## En varios idiomas
+
+Cada documento se traduce en **Idiomas**, [como los demás textos](editor.md#traducirlo-a-otros-idiomas), y en la traducción también se ponen los datos con **Dato**. Quien respondió lo lee en el idioma en que tenga la página, si está traducido. Las fechas y los números salen escritos como en ese idioma.

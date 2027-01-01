@@ -1,4 +1,4 @@
-import { type Mark, paragraphsOf, type Run, runsOf } from '@kaduforms/core'
+import { type Mark, type Paragraph, paragraphsOf, type Run, runsOf } from '@kaduforms/core'
 import { Fragment, type ReactNode } from 'react'
 import { Icon } from '../pages/parts.tsx'
 import { useLang } from '../words/reading-in.tsx'
@@ -28,23 +28,23 @@ export function LongText({ text, marks, className, id, lang }: LongProps) {
   const langOf = useLang()
   return (
     <div className={`long-text ${className}`} id={id} lang={lang ?? langOf(text)}>
-      {withKeys(paragraphsOf(text, marks), ({ kind, first, lines }) => {
-        const Line = kind === 'text' ? 'span' : 'li'
-        const content = withKeys(lines, (runs) => (
-          <Line>
-            <Runs runs={runs} />
-          </Line>
-        ))
-        return kind === 'text' ? (
-          <p>{content}</p>
-        ) : kind === 'dots' ? (
-          <ul>{content}</ul>
-        ) : (
-          <ol start={first}>{content}</ol>
-        )
-      })}
+      {withKeys(paragraphsOf(text, marks), (paragraph) => (
+        <TextLines {...paragraph} />
+      ))}
     </div>
   )
+}
+
+/** Some lines that go together: of text, or of a list. */
+export function TextLines({ kind, first, lines }: Paragraph) {
+  const Line = kind === 'text' ? 'span' : 'li'
+  const content = withKeys(lines, (runs) => (
+    <Line>
+      <Runs runs={runs} />
+    </Line>
+  ))
+  if (kind === 'text') return <p>{content}</p>
+  return kind === 'dots' ? <ul>{content}</ul> : <ol start={first}>{content}</ol>
 }
 
 /** All of it is painted again at once, so its place is enough to say which one it is. */

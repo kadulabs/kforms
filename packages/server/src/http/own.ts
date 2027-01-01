@@ -78,6 +78,7 @@ const answered = ({
   canWithdraw,
   again,
   told,
+  letters,
   answers,
   language,
 }: OwnWithAnswers): Reply => ({
@@ -94,6 +95,7 @@ const answered = ({
   ...(canWithdraw && { canWithdraw }),
   ...(again && { again }),
   ...(told && { told }),
+  ...(letters && { letters }),
   answers,
   ...(language && { language }),
 })
@@ -101,7 +103,7 @@ const answered = ({
 /** All that is kept, with the form of each one: it says what each answer is of. */
 const asData = (found: OwnWithAnswers[]) => ({
   submissions: found.map((each) => {
-    const { again: _again, canWithdraw: _canWithdraw, ...rest } = answered(each)
+    const { again: _again, canWithdraw: _canWithdraw, letters: _letters, ...rest } = answered(each)
     return { ...rest, ...(each.state && { state: each.state }) }
   }),
 })

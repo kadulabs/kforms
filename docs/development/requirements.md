@@ -127,6 +127,15 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-AUD-02 | Al corregir una solicitud se guarda lo que ponía antes, también los ficheros | Base |
 | RF-AUD-03 | Quien la envió ve en qué está, desde cuándo y lo que se le ha dicho, sin lo interno ni el nombre de quien la revisa | Base |
 
+## Documentos
+
+| Requisito | Qué | Prioridad |
+|---|---|---|
+| RF-DOC-02 | Un formulario puede escribir uno o varios documentos con lo que responde cada persona, como un resguardo o un certificado, para leerlos, imprimirlos o guardarlos en PDF | Base |
+| RF-DOC-03 | Cada documento se escribe en el editor, en una hoja, con listas y formato y con los datos puestos en su sitio | Base |
+| RF-DOC-08 | Los documentos llevan la identidad de la universidad | Base |
+| RF-DOC-10 | Elegir quién lee cada documento: sólo la unidad, o también quien respondió, y en qué estados de su solicitud | Base |
+
 ## Ficheros
 
 | Requisito | Qué | Prioridad |

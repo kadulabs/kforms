@@ -482,6 +482,19 @@ export const en: Words = {
     over: 'It can no longer be changed.',
     justChanged: 'We have received the changes. These are your answers now.',
     told: 'Added by the people who received it',
+    letters: {
+      title: 'Documents',
+      back: 'Back to what you sent',
+      advice: 'To keep it as a file, choose “Save as PDF” where the printer is chosen.',
+      print: 'Print or save as PDF',
+      foot: (number, day) => `Number ${number}, sent on ${day}`,
+      keep: 'Keep this link to read it again',
+      onlyYours: 'This link is only yours: anyone who has it can read your answers.',
+      gone: {
+        title: 'This document cannot be read now',
+        detail: 'It may not be ready yet, or it may no longer be needed. See how what you sent is going.',
+      },
+    },
     download: {
       action: 'Download',
       note: 'Everything you have sent with your account.',

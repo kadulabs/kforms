@@ -10,8 +10,9 @@ import { Canvas } from './canvas.tsx'
 import { Here } from './company.tsx'
 import { CompanyContext } from './company-context.ts'
 import { EditorContext } from './context.ts'
-import { languageOf, theLanguages, theLook } from './history.ts'
+import { languageOf, letterOf, theLanguages, theLetters, theLook } from './history.ts'
 import { LanguagesStage } from './languages-stage.tsx'
+import { LettersStage, LetterStage } from './letters-stage.tsx'
 import { LookStage } from './look-stage.tsx'
 import { IconButton } from '../pages/icon-button.tsx'
 import { Outline } from './outline.tsx'
@@ -164,6 +165,8 @@ function Stage({ selected }: { selected: string | undefined }) {
   const language = languageOf(selected)
   if (language) return <TextsStage key={language} language={language} />
   if (selected === theLanguages) return <LanguagesStage />
+  if (selected === theLetters) return <LettersStage />
+  if (letterOf(selected)) return <LetterStage key={selected} />
   return selected === theLook ? <LookStage /> : <Canvas />
 }
 

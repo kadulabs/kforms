@@ -2,11 +2,13 @@ import {
   addAfter,
   addInside,
   addLanguage,
+  addLetter,
   addTeam,
   canScore,
   change,
   changeForm,
   changeKey,
+  changeLetter,
   changeLook,
   confirmTranslation,
   duplicate,
@@ -16,6 +18,7 @@ import {
   type FormText,
   type KeyChanges,
   languageName,
+  type Letter,
   type LookChanges,
   move,
   moveInside,
@@ -31,6 +34,7 @@ import {
   questionsOf,
   remove,
   removeLanguage,
+  removeLetter,
   type Said,
   scoredIn,
   totalOf,
@@ -42,9 +46,9 @@ import { useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { messages } from '../messages.ts'
 import type { NewQuestion } from './add-menu.tsx'
 import { branchProblems } from './branches.ts'
-import { edit, placeOfLanguage, startEditing, theLanguages } from './history.ts'
+import { edit, placeOfLanguage, placeOfLetter, startEditing, theLanguages, theLetters } from './history.ts'
 import { ids } from './ids.ts'
-import { nameOf } from './names.ts'
+import { nameOf, nameOfLetter } from './names.ts'
 import type { FieldPlace } from './text-places.ts'
 
 const text = messages.edit
@@ -132,6 +136,27 @@ export function useEditing(start: Form, to: Destination = {}) {
     /** The same, with a form in which the states of a request have been changed. */
     writeStates: (next: Form, field?: string) =>
       dispatch({ type: 'change', form: next, field: field && `state ${field}` }),
+    addLetter() {
+      const next = addLetter(form)
+      focusNext.current = ids.letterTitle
+      dispatch({ type: 'change', form: next, select: placeOfLetter(next.letters!.at(-1)!.id) })
+    },
+    writeLetter: (
+      id: string,
+      changes: { [Name in keyof Letter]?: Letter[Name] | undefined },
+      field?: string,
+    ) =>
+      dispatch({
+        type: 'change',
+        form: changeLetter(form, id, changes),
+        field: field && `letter ${id} ${field}`,
+      }),
+    removeLetter(id: string) {
+      const letter = form.letters!.find((each) => each.id === id)!
+      focusNext.current = ids.form
+      dispatch({ type: 'change', form: removeLetter(form, id), select: theLetters })
+      say(text.letters.removed(nameOfLetter(letter)))
+    },
     /** Without anything, the one of the university again. */
     writeLook: (changes: LookChanges | undefined, field?: string) =>
       dispatch({

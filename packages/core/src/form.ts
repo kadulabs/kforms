@@ -5,6 +5,7 @@ import { FormLook } from './look.ts'
 import { type Question, questionTypes } from './questions/index.ts'
 import { formatOf } from './questions/format.ts'
 import { Id } from './questions/id.ts'
+import { Letter, mostLetters } from './letter.ts'
 import { Documents } from './questions/document.ts'
 import { Image } from './questions/image.ts'
 import { Video } from './questions/video.ts'
@@ -106,6 +107,8 @@ const formWith = <Question extends TSchema>(Question: Question) =>
           strict,
         ),
       ),
+      /** What is written with what each submission says. Who answers does not receive it with the form, but already written. */
+      letters: Type.Optional(Type.Array(Letter, { maxItems: mostLetters })),
       /** Its texts in other languages, by the code of each one. */
       translations: Type.Optional(Translations),
     },
@@ -139,8 +142,8 @@ export const inEveryPage = <Each extends Pick<Form, 'pages' | 'team'>>(
   change: (page: Page) => Page,
 ): Each => ({ ...form, pages: form.pages.map(change), ...(form.team && { team: change(form.team) }) })
 
-/** Without what the unit fills in, for who answers. */
+/** Without what the unit fills in, nor what is written with it, for who answers. */
 export function withoutTeam<Each extends Partial<Form>>(form: Each): Each {
-  const { team: _, ...rest } = form
+  const { team: _team, letters: _letters, ...rest } = form
   return rest as Each
 }

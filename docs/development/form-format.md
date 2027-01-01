@@ -78,6 +78,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `translations` | Formulario | Sus textos en otros idiomas. Está explicado en [Los idiomas](#los-idiomas). Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
 | `team` | Formulario | Lo que rellena la unidad en cada envío, cuando ya ha llegado. Está explicado en [Lo que rellena la unidad](#lo-que-rellena-la-unidad). Se puede omitir |
+| `letters` | Formulario | Los documentos que se escriben con cada envío. Está explicado en [Los documentos con los datos puestos](#los-documentos-con-los-datos-puestos). Se puede omitir |
 | `image` | Bloque, pregunta y opción | Una imagen. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
 | `video` | Bloque y pregunta | Un vídeo. Está explicado en [Los vídeos](#los-vídeos). Se puede omitir |
 | `documents` | Bloque y pregunta | Lo que se da a descargar. Está explicado en [Los documentos para descargar](#los-documentos-para-descargar). Se puede omitir |
@@ -507,6 +508,7 @@ El sitio de un texto es el identificador de lo que lo tiene y el nombre de la pr
 |---|---|
 | `title`, `summary`, `description`, `audience`, `responsible`, `contact`, `purpose`, `retention` | Los del formulario. Un `contact` que es un correo no se traduce |
 | `requestStates.report.label`, `requestStates.report.meaning` | Los de un [estado propio](#los-estados-propios) de una solicitud |
+| `letters.permit.title`, `letters.permit.text` | Los del [documento](#los-documentos-con-los-datos-puestos) `permit` |
 | `look.banner.alt`, `look.logo.alt` | Lo que se ve en la imagen de cabecera y en el logotipo |
 | `visit.title`, `visit.description` | Los de la página o el bloque `visit` |
 | `who.label`, `who.help`, `who.message` | Los de la pregunta `who` |
@@ -812,6 +814,50 @@ En lugar de `reviewing`, `accepted` y `denied` puede haber otros, que se escribe
 - **Con `told`,** quien respondió lee la pregunta y su respuesta ya escrita, y nada más. Sólo hace falta traducir ésas.
 - **Con `forStates`,** en una solicitud, hace falta haberla respondido para pasar a esos estados, si se ve con lo que se respondió. Si además tiene `told`, quien respondió sólo la lee mientras la solicitud está en uno de ellos. Pueden ser `reviewing`, `accepted`, `denied` o el `id` de un estado propio. En una que se calcula no hace falta nada, y sólo dice cuándo se lee. Si el formulario no es una solicitud, no cuenta.
 
+## Los documentos con los datos puestos
+
+En `letters` están los textos que se escriben con lo que responde cada persona, como una autorización. Puede haber 10 como mucho:
+
+```json
+{
+  "letters": [
+    {
+      "id": "permit",
+      "title": "Autorización",
+      "text": "{name} puede ir a {city} desde el {day}.\n\nTeléfono: {phone}\n\n{$answers}",
+      "format": { "text": [{ "from": 0, "to": 6, "bold": true }] },
+      "forStates": ["accepted"]
+    }
+  ]
+}
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `id` | Su identificador, que no puede estar en ningún otro sitio del formulario. Va en la dirección del documento |
+| `title` | Lo que se lee arriba, y lo que se pulsa para abrirlo |
+| `text` | Lo que dice, con los datos entre llaves |
+| `format` | Cómo se ve `text`, como en [El formato de los textos](#el-formato-de-los-textos). Lo que va entre llaves cuenta como está escrito aquí. Se puede omitir |
+| `onlyTeam` | Con `true`, sólo lo lee quien ve las respuestas. Se puede omitir |
+| `forStates` | En una solicitud, los estados en los que lo lee quien la envió, como en [Lo que rellena la unidad](#lo-que-rellena-la-unidad). Sin ella, desde que la envía. Se puede omitir |
+
+Un dato es el identificador de una pregunta, de `pages` o de `team`, o una de estas palabras con `$` delante:
+
+| Dato | Qué sale |
+|---|---|
+| `{$number}` | El número del envío |
+| `{$sent}` | El día en que se envió |
+| `{$person}`, `{$email}` | El nombre y el correo de la cuenta de quien lo envió. Sin cuenta, nada |
+| `{$state}`, `{$since}` | En qué está una solicitud, y desde qué día |
+| `{$answers}` | Todo lo que se respondió |
+
+- **Una línea que tiene datos, y todos en blanco, no sale.** En una lista numerada, las siguientes cuentan una menos.
+- **Una tabla y `{$answers}`** ocupan su sitio enteros si están solos en su línea.
+- **Se escribe cada vez que se abre,** con el `text` de la última versión publicada y lo que se respondió, con las preguntas como estaban entonces. No se guarda.
+- **Una pregunta de la unidad con `forStates`** sale en blanco, para quien envió la solicitud, mientras no esté en uno de esos estados.
+- **Lo que está entre las llaves de una fórmula** no es un dato.
+- **Un documento con `onlyTeam`** no llega nunca a quien responde, ni siquiera su título.
+
 ## Un enlace con respuestas
 
 La dirección de un formulario puede llevar respuestas, y quien la abre se las encuentra puestas. Van detrás de `#`, con los identificadores de las preguntas:
@@ -843,7 +889,7 @@ https://forms.example.org/material-audiovisual#role=teacher&items=camera&items=o
 1. **Que sea un formulario.** Una propiedad mal escrita, un tipo que no existe o un identificador repetido son errores, y se dice dónde está
    cada uno: `pages[0].blocks[0].questions[1].requiered: esa propiedad no existe.` Hace falta al menos una página.
 2. **Que se pueda responder.** Se comprueba aparte, porque un borrador puede estar a medias: que haya preguntas, que tengan texto y opciones, y
-   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar, y que no sea también una solicitud. En una solicitud, que sus estados propios tengan nombre y no se repita. Si tiene `team`, que tenga alguna pregunta, de un tipo que pueda rellenar la unidad, y que los estados de su `forStates` existan. También que cada condición y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
+   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar, y que no sea también una solicitud. En una solicitud, que sus estados propios tengan nombre y no se repita. Si tiene `team`, que tenga alguna pregunta, de un tipo que pueda rellenar la unidad, y que los estados de su `forStates` existan. Si escribe documentos, que tengan título y texto, y que no nombren una pregunta ni un estado que no hay. También que cada condición y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
    páginas pueda llegar alguien. Sin eso no se puede publicar.
 3. **Cada respuesta**, con el mismo código en el navegador y en el servidor. Se guarda sin espacios alrededor. Lo que está en blanco no se
    guarda.

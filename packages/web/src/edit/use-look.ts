@@ -1,9 +1,10 @@
-import type { Ink, Look } from '@kaduforms/core'
+import type { Datum, Ink, Look } from '@kaduforms/core'
 import { $isLinkNode, $toggleLink, type LinkNode } from '@lexical/link'
 import { $insertList, $isListNode, $removeList } from '@lexical/list'
 import { $getSelectionStyleValueForProperty, $patchStyleText } from '@lexical/selection'
 import {
   $findMatchingParent,
+  $getRoot,
   $getSelection,
   $insertNodes,
   $isRangeSelection,
@@ -14,6 +15,7 @@ import {
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical'
 import { useMemo, useSyncExternalStore } from 'react'
+import { $createDatumNode, type DataNames } from './datum-node.ts'
 import { $chosenFormula, type FormulaLook, FormulaNode } from './formula-node.ts'
 import { inkOf, sizeOf, styleOfInk, styleOfSize } from './rich-nodes.ts'
 
@@ -56,7 +58,8 @@ export function useLook(editor: LexicalEditor) {
       const isInText = document.activeElement === editor.getRootElement()
       editor.update(
         () => {
-          const selection = $getSelection()
+          // At the end, if nobody has been in it yet.
+          const selection = $getSelection() ?? $getRoot().selectEnd()
           if ($isRangeSelection(selection)) how(selection)
         },
         {
@@ -102,6 +105,18 @@ export function useLook(editor: LexicalEditor) {
           $toggleLink(link)
         }),
       removeLink: () => change(() => $toggleLink(null)),
+      /** With the look of what is written there. */
+      putDatum: (datum: Datum, names: DataNames) =>
+        editor.update(
+          () => {
+            const node = $createDatumNode(datum, names)
+            const selection = $getSelection()
+            if ($isRangeSelection(selection)) node.setFormat(selection.format).setStyle(selection.style)
+            $insertNodes([node])
+            node.selectEnd()
+          },
+          { discrete: true, tag: HISTORY_PUSH_TAG },
+        ),
       setFormula: changeFormula,
       removeFormula: () => changeFormula(undefined),
     }

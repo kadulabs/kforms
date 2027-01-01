@@ -508,6 +508,20 @@ export const eu: Words = {
     over: 'Jada ezin da aldatu.',
     justChanged: 'Aldaketak jaso ditugu. Hau da orain zure erantzuna.',
     told: 'Jaso dutenek gehitutakoa',
+    letters: {
+      title: 'Dokumentuak',
+      back: 'Itzuli bidalitakora',
+      advice: 'Fitxategi batean gordetzeko, aukeratu «Gorde PDF gisa» inprimagailua aukeratzen den lekuan.',
+      print: 'Inprimatu edo gorde PDFan',
+      foot: (number, day) => `${number} zenbakia, bidaltze-data: ${day}`,
+      keep: 'Gorde esteka hau berriro irakurtzeko',
+      onlyYours: 'Esteka hau zurea bakarrik da: daukan edonork irakur ditzake zure erantzunak.',
+      gone: {
+        title: 'Orain ezin da dokumentu hau irakurri',
+        detail:
+          'Baliteke oraindik prest ez egotea, edo jada beharrezkoa ez izatea. Begiratu nola dagoen bidalitakoa.',
+      },
+    },
     download: {
       action: 'Deskargatu',
       note: 'Zure kontuarekin bidali duzun guztia.',

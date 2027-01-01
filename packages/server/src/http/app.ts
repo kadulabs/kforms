@@ -26,6 +26,7 @@ import { markRoutes } from './marks.ts'
 import { requestRoutes } from './requests.ts'
 import { memberRoutes } from './members.ts'
 import { noteRoutes } from './notes.ts'
+import { letterRoutes } from './letters.ts'
 import { teamRoutes } from './team.ts'
 import { ownRoutes } from './own.ts'
 import { publicResultRoutes } from './public-results.ts'
@@ -229,6 +230,7 @@ export function buildApp({
   app.register(requestRoutes, { database, sendsEmail, timeZone })
   app.register(noteRoutes, { database })
   app.register(teamRoutes, { database, timeZone })
+  app.register(letterRoutes, { database, timeZone })
   app.register(resultRoutes, { database })
   app.register(publicResultRoutes, { database, timeZone })
   app.register(templateRoutes, { database })

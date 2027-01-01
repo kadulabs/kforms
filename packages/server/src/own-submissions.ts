@@ -15,6 +15,7 @@ import { type Amendment, amendmentsOf } from './amendments.ts'
 import { type Changes, changes } from './changes.ts'
 import type { Database } from './database.ts'
 import { state as stateOfForm } from './forms.ts'
+import { hasLetters, lettersToRead } from './letters.ts'
 import { marksOf } from './marks.ts'
 import { type Corrected, knownOf } from './release.ts'
 import {
@@ -26,7 +27,6 @@ import {
   statesSaid,
   type StatesSaid,
 } from './requests.ts'
-import { latestWithTeam } from './team.ts'
 import { canWithdraw } from './withdrawals.ts'
 
 export interface Own {
@@ -64,6 +64,8 @@ export interface OwnWithAnswers extends Own {
   canWithdraw?: boolean
   /** If its person can send another one, that begins with the same answers. */
   again?: AnsweredForm['again'] | null
+  /** What the form writes with it, if it can already be read. */
+  letters?: NonNullable<AnsweredForm['letters']>
   /** What the unit has filled in for its person, as it is read. */
   told?: NonNullable<AnsweredForm['told']>
   answers: Answers
@@ -98,6 +100,9 @@ const translatedTitle = `definition #>> array['translations', submissions.langua
 /** What is needed to know its score. */
 const corrected = `answers, told, is_told_later as "isToldLater", is_released as "isReleased", submissions.comment, coalesce(${marksOf}, '{}') as marks`
 type Scored = Omit<OwnWithAnswers, 'comment'> & Corrected
+/** The last version of its form, if the unit fills in something there, or something is written with it. In a query that has the form. */
+const latestToTell = `(select latest.definition from form_versions as latest
+  where latest.form_id = forms.id and latest.number = published_version and latest.definition ?| array['team', 'letters'])`
 type Row = Scored &
   InState & {
     done: StateChange[] | null
@@ -105,7 +110,7 @@ type Row = Scored &
     latest: Form | null
     teamAnswers: Answers | null
   }
-const one = `select ${own}, submissions.form_id as "formId", version, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${again} as again, ${latestWithTeam} as latest, team_answers as "teamAnswers", ${stateChangesOf} as done, ${amendmentsOf} as amended, ${corrected} ${inForm}`
+const one = `select ${own}, submissions.form_id as "formId", version, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${again} as again, ${latestToTell} as latest, team_answers as "teamAnswers", ${stateChangesOf} as done, ${amendmentsOf} as amended, ${corrected} ${inForm}`
 
 /** What somebody has sent with its name, from the last one to the first one. */
 export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {
@@ -159,7 +164,13 @@ function withState({ latest, teamAnswers, amended, ...row }: Row): OwnWithAnswer
   const found = withStates(row)
   const told = latest && teamAnswers ? toldIn(latest, row, teamAnswers, found.state?.id) : []
   const amendments = found.state && amended?.toReversed().map((amendment) => amendedIn(amendment, row))
-  return { ...found, ...(told.length > 0 && { told }), ...(amendments && { amendments }) }
+  const letters = latest ? lettersToRead(latest, found.state?.id, row.language) : []
+  return {
+    ...found,
+    ...(told.length > 0 && { told }),
+    ...(letters.length > 0 && { letters }),
+    ...(amendments && { amendments }),
+  }
 }
 
 /** Only as it is read: the question is not for its person, and can say what others are. */
@@ -252,7 +263,7 @@ function withScore({
 /** The one of a link, if its score is published or if it is a request. Not if nobody can open the form now. */
 export async function findByCode(database: Database, code: string): Promise<OwnWithAnswers | undefined> {
   const { rows } = await database.query<Row>(
-    `${one} where reply_code = $1 and (${isRequest} or is_released and told <> 'nothing') and trashed_at is null and stopped_at is null`,
+    `${one} where reply_code = $1 and (${isRequest} or ${hasLetters()} or is_released and told <> 'nothing') and trashed_at is null and stopped_at is null`,
     [code],
   )
   return rows[0] && withState(rows[0])

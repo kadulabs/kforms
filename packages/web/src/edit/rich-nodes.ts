@@ -13,6 +13,7 @@ import {
   type LexicalNode,
   type TextNode,
 } from 'lexical'
+import { $isDatumNode, $piecesOf, type DataNames } from './datum-node.ts'
 import { $isFormulaNode, FormulaNode } from './formula-node.ts'
 
 // Between a text with its marks, which is what a form has, and what the library to write it has.
@@ -42,12 +43,12 @@ export function $lookOf(node: TextNode) {
   }
 }
 
-/** Put in the field what a form has. */
-export function $write({ text, marks }: Written) {
+/** Put in the field what a form has. With `data`, what goes between braces is a piece with its name. */
+export function $write({ text, marks }: Written, data?: DataNames) {
   const root = $getRoot().clear()
   let list: ListNode | undefined
   for (const { kind, number, runs } of linesOf(text, marks)) {
-    const nodes = runs.map($nodeOf)
+    const nodes = runs.flatMap((run) => $nodesOf(run, data))
     if (kind === 'text') {
       list = undefined
       root.append($createParagraphNode().append(...nodes))
@@ -62,14 +63,17 @@ export function $write({ text, marks }: Written) {
   }
 }
 
-function $nodeOf({ text, bold, italic, underline, ink, size, link, math, ownLine }: Run): LexicalNode {
-  if (math !== undefined) return new FormulaNode({ math, text, ...(ownLine && { ownLine }) })
-  const node = $createTextNode(text)
-  if (bold) node.toggleFormat('bold')
-  if (italic) node.toggleFormat('italic')
-  if (underline) node.toggleFormat('underline')
-  node.setStyle(styleOf({ ink, size }))
-  return link === undefined ? node : $createLinkNode(link).append(node)
+function $nodesOf(run: Run, data: DataNames | undefined): LexicalNode[] {
+  const { text, bold, italic, underline, ink, size, link, math, ownLine } = run
+  if (math !== undefined) return [new FormulaNode({ math, text, ...(ownLine && { ownLine }) })]
+  const nodes = (data && $piecesOf(text, data)) ?? [$createTextNode(text)]
+  for (const node of nodes) {
+    if (bold) node.toggleFormat('bold')
+    if (italic) node.toggleFormat('italic')
+    if (underline) node.toggleFormat('underline')
+    node.setStyle(styleOf({ ink, size }))
+  }
+  return link === undefined ? nodes : [$createLinkNode(link).append(...nodes)]
 }
 
 /** What a form has to have of what is in the field. */
@@ -87,7 +91,7 @@ export function $read(): Written {
       else if ($isElementNode(node)) readInside(node, link)
       else if ($isTextNode(node)) {
         const from = text.length
-        text += node.getTextContent()
+        text += $isDatumNode(node) ? node.datum : node.getTextContent()
         const { ink, size, ...formats } = $lookOf(node)
         const mark = { ...formats, ...(ink && { ink }), ...(size && { size }), ...(link && { link }) }
         marks.push({ from, to: text.length, ...mark })

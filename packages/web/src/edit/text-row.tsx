@@ -9,13 +9,14 @@ import {
   type Translation,
   translationOf,
 } from '@kaduforms/core'
-import { type FocusEvent, useLayoutEffect, useRef, useState } from 'react'
+import { type FocusEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { LongText, RichText } from '../fill/rich-text.tsx'
 import { messages } from '../messages.ts'
 import { IconButton } from '../pages/icon-button.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { Clash, useWriter } from './company.tsx'
 import { useEditor } from './context.ts'
+import { dataOf, type FormData, withNames } from './datum-names.ts'
 import { ids } from './ids.ts'
 import { RichField } from './rich-property.tsx'
 import { whenReleased } from './when-released.ts'
@@ -67,7 +68,9 @@ export function TextRow({ language, one, kind, isFirst }: Props) {
   })
   const from = state === 'old' ? translation?.from : lastFrom
 
-  const hasFormat = Boolean(one.format && (one.marks?.length || said?.marks?.length))
+  /** What can be put in it, if it is what a letter says. */
+  const data = useMemo(() => (one.kind === 'letterText' ? dataOf(form) : undefined), [one.kind, form])
+  const hasFormat = Boolean(data ?? (one.format && (one.marks?.length || said?.marks?.length)))
   // What had some goes on being the same field, also without any left.
   const [hadFormat, setHadFormat] = useState(hasFormat)
   if (hasFormat && !hadFormat) setHadFormat(true)
@@ -133,7 +136,15 @@ export function TextRow({ language, one, kind, isFirst }: Props) {
       <span className="text__kind" aria-hidden="true">
         {kind.seen}
       </span>
-      <Original one={one} language={form.language} from={from} id={id} name={kind.name} isRich={hadFormat} />
+      <Original
+        one={one}
+        language={form.language}
+        from={from}
+        id={id}
+        name={kind.name}
+        isRich={hadFormat}
+        data={data}
+      />
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- It only knows when somebody comes to what is inside, or leaves it. */}
       <div className={`text__field text__field--${way}${writer.className}`} onFocus={come} onBlur={leave}>
         {hadFormat ? (
@@ -147,6 +158,7 @@ export function TextRow({ language, one, kind, isFirst }: Props) {
               name={kind.name}
               kind={one.format === 'lines' ? 'long' : one.format === 'option' ? 'option' : 'line'}
               hasRoom
+              data={data}
               value={said?.text}
               marks={said?.marks}
               aria-labelledby={`${id}-original`}
@@ -226,10 +238,13 @@ interface OriginalProps {
   id: string
   name: string
   isRich: boolean
+  data: FormData | undefined
 }
 
 /** What it says in the language in which it was written. If it has changed, with what is new and what is not there any more. */
-function Original({ one, language, from, id, name, isRich }: OriginalProps) {
+function Original({ one, language, from, id, name, isRich, data }: OriginalProps) {
+  const read = (said: Said) => (data ? withNames(said, data) : said)
+  const { text: said, marks } = read(one)
   const way = { lang: language, dir: directionOf(language) }
   const isLong = one.format === 'lines'
   const content = (
@@ -237,17 +252,17 @@ function Original({ one, language, from, id, name, isRich }: OriginalProps) {
       <span className="visually-hidden">{name}: </span>
       {from !== undefined ? (
         <span {...way}>
-          <Difference before={from} now={one.text} />
+          <Difference before={read({ text: from }).text} now={said} />
         </span>
       ) : !isRich ? (
-        <span {...way}>{one.text}</span>
+        <span {...way}>{said}</span>
       ) : isLong ? (
         <div {...way}>
-          <LongText className="" text={one.text} marks={one.marks} />
+          <LongText className="" text={said} marks={marks} />
         </div>
       ) : (
         <span {...way}>
-          <RichText text={one.text} marks={one.marks} />
+          <RichText text={said} marks={marks} />
         </span>
       )}
     </>

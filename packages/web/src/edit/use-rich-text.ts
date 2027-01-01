@@ -31,6 +31,7 @@ import {
   TextNode,
 } from 'lexical'
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import { $isDatumNode, $piecesOf, type DataNames, DatumNode } from './datum-node.ts'
 import { $chosenFormula, $isFormulaNode, FormulaNode } from './formula-node.ts'
 import { $lookOf, $read, $write, styleOf, type Written } from './rich-nodes.ts'
 
@@ -47,6 +48,8 @@ interface Options {
   onEnter?: (() => void) | undefined
   /** Several lines, in a field where they do not fit. It says whether it knows what to do with them. */
   onPasteLines?: ((text: string) => boolean) | undefined
+  /** If there can be data of each submission in it. */
+  data?: DataNames | undefined
   /** The formula that is chosen has to be changed. */
   onFormula: () => void
 }
@@ -60,13 +63,14 @@ export function useRichText({
   onChange,
   onEnter,
   onPasteLines,
+  data,
   onFormula,
 }: Options) {
   const field = useRef<HTMLDivElement>(null)
   const [editor] = useState(() =>
     createEditor({
       namespace: 'kaduforms',
-      nodes: [LinkNode, ListNode, ListItemNode, FormulaNode],
+      nodes: [LinkNode, ListNode, ListItemNode, FormulaNode, DatumNode],
       onError(error) {
         throw error
       },
@@ -76,6 +80,8 @@ export function useRichText({
   const last = useRef<Written>(undefined)
   const change = useEffectEvent(onChange)
   const enter = useEffectEvent(() => onEnter?.())
+  const $pieces = useEffectEvent((written: string) => data && $piecesOf(written, data))
+  const $put = useEffectEvent((next: Written) => $write(next, data))
   const openFormula = useEffectEvent(onFormula)
   const pasteLines = useEffectEvent((pasted: string) => onPasteLines?.(pasted) ?? false)
 
@@ -89,6 +95,7 @@ export function useRichText({
         ...formulasArePressed(editor, openFormula),
         ...(kind === 'long' ? [] : keepInOneLine(editor, enter, pasteLines)),
         ...onlyWhatIsKept(editor, kind),
+        ...dataArePieces(editor, $pieces),
         keepShort(editor, most),
         // It would take the focus away from here, and who uses the keyboard would have to come back.
         editor.registerCommand(KEY_ESCAPE_COMMAND, () => true, COMMAND_PRIORITY_HIGH),
@@ -111,7 +118,7 @@ export function useRichText({
     editor.update(
       () => {
         $setSelection(null)
-        $write(next)
+        $put(next)
       },
       { discrete: true },
     )
@@ -232,6 +239,28 @@ const onlyWhatIsKept = (editor: LexicalEditor, kind: RichKind) => [
     const kept = (['bold', 'italic', 'underline'] as const).filter((each) => formats[each])
     const format = kept.reduce((all, each) => all | TEXT_TYPE_TO_FORMAT[each]!, 0)
     if (node.getFormat() !== format) node.setFormat(format)
+  }),
+]
+
+/** What is written between braces, or pasted, is at once what it will be when it is read again. */
+const dataArePieces = (editor: LexicalEditor, $pieces: (written: string) => TextNode[] | undefined) => [
+  // It comes from another field, where it is called in another way, or this one cannot have any.
+  editor.registerNodeTransform(DatumNode, (node) => {
+    const name = node.getTextContent()
+    const [known = $createTextNode(name)] = $pieces(node.datum) ?? []
+    if ($isDatumNode(known) && known.getTextContent() === name) return
+    node.replace(known.setFormat(node.getFormat()).setStyle(node.getStyle()))
+  }),
+  editor.registerNodeTransform(TextNode, (node) => {
+    const nodes = node.isSimpleText() ? $pieces(node.getTextContent()) : undefined
+    if (!nodes) return
+    for (const each of nodes) {
+      each.setFormat(node.getFormat()).setStyle(node.getStyle())
+      node.insertBefore(each)
+    }
+    const isHere = node.isSelected()
+    node.remove()
+    if (isHere) nodes.at(-1)!.selectEnd()
   }),
 ]
 

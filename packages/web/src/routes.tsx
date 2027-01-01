@@ -1,4 +1,4 @@
-import type { Allowlist, Reply, RemovalList } from '@kaduforms/api'
+import type { Allowlist, Reply, RemovalList, WrittenLetter } from '@kaduforms/api'
 import { isToPractise } from './manage/practice.ts'
 import {
   type LoaderFunctionArgs,
@@ -24,6 +24,9 @@ import {
   getInstallation,
   getInvitation,
   getInvitations,
+  getLetter,
+  getLetterOfReply,
+  getOwnLetter,
   getMailingProposal,
   getManagedForm,
   getManagedForms,
@@ -299,6 +302,14 @@ const openOwn = async ({ params, request }: LoaderFunctionArgs) =>
   inItsOwnLanguage(await getOwnSubmission(params.number!, request))
 const openReply = async ({ params, request }: LoaderFunctionArgs) =>
   inItsOwnLanguage(await getReply(params.code!, request.signal))
+
+/** Also what goes at the foot of its sheets is in its language. */
+async function toPrint(letter: Promise<WrittenLetter>): Promise<WrittenLetter> {
+  const found = await letter
+  const language = wordLanguageIn(found, found.language)
+  await Promise.all([loadWords(language), loadPaperWords(language)])
+  return found
+}
 
 /** If it cannot be changed, its own page says it. */
 async function openToChange({ params, request }: LoaderFunctionArgs) {
@@ -698,6 +709,24 @@ export const routes: RouteObject[] = [
             loader: openToCorrect,
             Component: ChangePage,
             lazy: { ErrorBoundary: ownPage('ReplyProblem') },
+          },
+          // Sheets, without anything around.
+          {
+            path: 'sent/:number/letters/:id',
+            loader: ({ params, request }) => toPrint(getOwnLetter(params.number!, params.id!, request)),
+            lazy: { Component: ownPage('OwnLetterPage'), ErrorBoundary: ownPage('LetterProblem') },
+          },
+          {
+            path: 'reply/:code/letters/:id',
+            loader: ({ params, request }) =>
+              toPrint(getLetterOfReply(params.code!, params.id!, request.signal)),
+            lazy: { Component: ownPage('OwnLetterPage'), ErrorBoundary: ownPage('LetterProblem') },
+          },
+          {
+            path: 'manage/:slug/submissions/:number/letters/:id',
+            loader: ({ params, request }) =>
+              toPrint(getLetter(params.slug!, params.number!, params.id!, request)),
+            lazy: { Component: page('LetterPage'), ErrorBoundary: ownPage('SignInProblem') },
           },
           // It goes inside its preview, without what is around the other ones.
           {

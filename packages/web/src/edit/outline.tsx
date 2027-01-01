@@ -4,12 +4,21 @@ import { Icon, type IconName } from '../pages/parts.tsx'
 import { conditionOf, conditionText, routesOf } from './branches.ts'
 import { ClashIn, PeopleIn } from './company.tsx'
 import { useEditor } from './context.ts'
-import { pageOf, placeOfLanguage, theLanguages, theLook, theQuiz, theRequest } from './history.ts'
+import {
+  pageOf,
+  placeOfLanguage,
+  placeOfLetter,
+  theLanguages,
+  theLetters,
+  theLook,
+  theQuiz,
+  theRequest,
+} from './history.ts'
 import { ids } from './ids.ts'
 import { ItemBar } from './item-bar.tsx'
 import { missingIn } from './key.ts'
 import { titleOfLanguage, translatedTo } from './language-names.ts'
-import { nameOf, nameOfPage, untitled } from './names.ts'
+import { nameOf, nameOfLetter, nameOfPage, untitled } from './names.ts'
 
 const text = messages.edit
 
@@ -19,6 +28,7 @@ const ofForm = [
   { part: theLook, icon: 'look', name: text.look.title },
   { part: theQuiz, icon: 'quiz', name: text.quiz.title },
   { part: theRequest, icon: 'request', name: text.request.title },
+  { part: theLetters, icon: 'sheet', name: text.letters.title },
   { part: theLanguages, icon: 'languages', name: text.languages.title },
 ] as const
 
@@ -52,6 +62,7 @@ export function Outline() {
                     <span className="outline__count">{text.request.isOne}</span>
                   )}
                 </button>
+                {part === theLetters && <Letters />}
                 {part === theLanguages && <Languages />}
               </li>
             ))}
@@ -139,6 +150,34 @@ function BlocksOf({ page }: { page: Page }) {
           {block.id === selected && <ItemBar found={findPart(form, block.id)!} isInOutline />}
         </li>
       ))}
+    </ul>
+  )
+}
+
+/** What is written with each submission. */
+function Letters() {
+  const { state, select } = useEditor()
+  const { letters = [] } = state.form
+  if (letters.length === 0) return null
+  return (
+    <ul>
+      {letters.map((letter) => {
+        const place = placeOfLetter(letter.id)
+        return (
+          <li key={letter.id}>
+            <button
+              type="button"
+              className="outline__item outline__item--block"
+              aria-current={state.selected === place ? 'true' : undefined}
+              onClick={() => select(place)}
+            >
+              <span className={`outline__name ${untitled(letter.title)}`}>{nameOfLetter(letter)}</span>
+              <ClashIn part={place} />
+              <PeopleIn part={place} />
+            </button>
+          </li>
+        )
+      })}
     </ul>
   )
 }

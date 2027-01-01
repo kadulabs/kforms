@@ -30,6 +30,7 @@ import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
 import { listHandovers } from '../handovers.ts'
 import { hiddenColumnsOf, hideColumns } from '../hidden-columns.ts'
 import { changeSettings } from '../publishing.ts'
+import { lettersOf } from '../letters.ts'
 import { marksFor } from '../marks.ts'
 import {
   filesOf,
@@ -346,6 +347,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
           }
         }),
         ...teamFor(table, submission, personOf(request).id),
+        letters: lettersOf([...table.versions.values()][0]!, submission.state?.id, submission.language),
         ...(index >= 0 && {
           place: {
             position: index + 1,

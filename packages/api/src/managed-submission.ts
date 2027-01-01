@@ -1,5 +1,6 @@
 import { phases, usualStates, Verdict } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
+import { LetterTitle, WrittenLetter } from './letter.ts'
 import { WrittenForm } from './written-form.ts'
 
 /** What they can be put in order by, besides the questions. No question has a capital letter in its identifier. */
@@ -394,6 +395,13 @@ export const TeamAnswers = Type.Object({
 })
 export type TeamAnswers = Static<typeof TeamAnswers>
 
+const ManagedLetter = Type.Object({
+  ...LetterTitle.properties,
+  isDraft: WrittenLetter.properties.isDraft,
+  isOnlyForTeam: WrittenLetter.properties.isOnlyForTeam,
+})
+export type ManagedLetter = Static<typeof ManagedLetter>
+
 /** One, with what is needed to read it as it was answered. */
 export const ManagedSubmission = Type.Object({
   number: Type.String(),
@@ -437,6 +445,7 @@ export const ManagedSubmission = Type.Object({
   ),
   notes: Type.Array(Note, { description: 'From the first one' }),
   team: Type.Optional(Team),
+  letters: Type.Array(ManagedLetter, { description: 'What the form writes with it' }),
   place: Type.Optional(
     Type.Object(
       {

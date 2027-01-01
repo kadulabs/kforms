@@ -203,7 +203,7 @@ const joinPath = (start: string, pointer: string) =>
   `${start}${pointer.replace(/\/(\d+)(?=\/|$)/g, '[$1]').replaceAll('/', '.')}`.replace(/^\./, '')
 
 function repeatedIds(form: Form): Mistake[] {
-  const { pages, requestStates = [] } = form
+  const { pages, requestStates = [], letters = [] } = form
   const mistakes: Mistake[] = []
   const look = (id: string, path: string, places: Map<string, string>) => {
     const other = places.get(id)
@@ -218,6 +218,8 @@ function repeatedIds(form: Form): Mistake[] {
       mistakes.push({ path: `${path}.id`, code: 'usual-state', detail: id })
     else look(id, path, states)
   }
+  const ofLetters = new Map<string, string>()
+  for (const [l, { id }] of letters.entries()) look(id, `letters[${l}]`, ofLetters)
   const places = new Map<string, string>()
   for (const [p, page] of everyPage(form).entries()) {
     const inPage = p < pages.length ? `pages[${p}]` : 'team'

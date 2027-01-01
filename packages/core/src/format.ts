@@ -39,6 +39,12 @@ export function formatDay(written: number | string, language?: string): string {
   return wordsOf(language).day(year, month, day)
 }
 
+/** From `2027-03-15` to `15 de marzo de 2027`. */
+export function formatLongDay(written: string, language?: string): string {
+  const [year = 0, month = 1, day = 1] = written.split('-').map(Number)
+  return wordsOf(language).longDay(year, month, day)
+}
+
 /** Such as `318 kB` or `1,2 MB`. */
 export function formatSize(bytes: number, language?: string): string {
   if (bytes < 1000) return `${formatNumber(bytes, language)} bytes`

@@ -3,6 +3,7 @@ import { type Answers, languageName } from '@kaduforms/core'
 import { useEffect } from 'react'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { filesReceived } from '../api.ts'
+import { LetterList } from '../letter/letter-list.tsx'
 import { messages } from '../messages.ts'
 import { AnswerPages } from '../pages/answer-list.tsx'
 import { Icon, useInstallation, useInstitution } from '../pages/parts.tsx'
@@ -28,8 +29,19 @@ export function SubmissionPage() {
   const { keepsSubmissions } = useInstallation()
   const isHeld = useIsHeld()
   const submission = useLoaderData<ManagedSubmission>()
-  const { number, submittedAt, startedAt, changedAt, isTimeOver, person, language, form, answers, place } =
-    submission
+  const {
+    number,
+    submittedAt,
+    startedAt,
+    changedAt,
+    isTimeOver,
+    person,
+    language,
+    form,
+    answers,
+    letters,
+    place,
+  } = submission
   const view = readView(useSearchParams()[0])
   useEffect(() => rememberSeen(number), [number])
   const addressOf = (other: string) =>
@@ -77,6 +89,20 @@ export function SubmissionPage() {
       )}
       {language && <p className="submission-who">{text.answeredIn(languageName(language))}</p>}
       {isTimeOver && <p className="submission-who">{text.isTimeOver}</p>}
+      {letters.length > 0 && (
+        <section className="block block--fit letters" aria-labelledby="letters">
+          <h3 className="block__title" id="letters">
+            {text.letters.title}
+          </h3>
+          <LetterList
+            letters={letters}
+            address={`/manage/${slug}/submissions/${number}`}
+            about={({ isDraft, isOnlyForTeam }) =>
+              isOnlyForTeam ? text.letters.onlyForTeam.short : isDraft ? text.letters.draft.short : undefined
+            }
+          />
+        </section>
+      )}
       <Notes key={`notes-${number}`} number={number} notes={submission.notes} />
       {submission.marks && !submission.request ? (
         <Correcting key={number} submission={submission} addressOf={addressOf}>

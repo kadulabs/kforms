@@ -119,11 +119,13 @@ Si respondiste con tu cuenta, lo tienes en **Mis envíos**. Se llega desde la p�
 Pulsa **Ver**, o cualquier parte de la fila, para leer tus respuestas, imprimirlas o descargar los ficheros que adjuntaste. Siguen ahí aunque el formulario se haya cerrado o tenga ahora otras preguntas:
 lees las que respondiste tú.
 
+**Si hay documentos,** como un resguardo o un certificado, salen en esa página, en **Documentos**. Pulsa uno para abrirlo, y **Imprimir o guardar en PDF** para quedártelo. En una solicitud, algunos aparecen cuando se resuelve.
+
 Sólo ves los tuyos, y nadie más los ve desde ahí. A quien creó el formulario le llegan tus respuestas en su propia página.
 
 | Si no encuentras un envío | Por qué |
 |---|---|
-| Lo enviaste sin entrar con tu cuenta | No se sabe que es tuyo. Usa el número que te dio la página |
+| Lo enviaste sin entrar con tu cuenta | No se sabe que es tuyo. Usa el número que te dio la página, o el enlace, si te dio uno |
 | Las respuestas eran anónimas | No se guarda cuál es la tuya. Tampoco lo puede saber quien creó el formulario |
 | Lo enviaste con otra cuenta | Pulsa **Salir** y entra con esa |
 | Quien creó el formulario lo ha eliminado | Ya no está en ningún sitio. Si tienes dudas, pregúntaselo |

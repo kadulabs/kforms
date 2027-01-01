@@ -1,5 +1,21 @@
 import { listed, type Words } from './words.ts'
 
+// How the year and the day end is how their number is said: «bost» and «bat» are not like «zazpi», and «hamaika» already has its «a».
+const longMonths = [
+  'urtarrilaren',
+  'otsailaren',
+  'martxoaren',
+  'apirilaren',
+  'maiatzaren',
+  'ekainaren',
+  'uztailaren',
+  'abuztuaren',
+  'irailaren',
+  'urriaren',
+  'azaroaren',
+  'abenduaren',
+]
+
 export const eu: Words = {
   // Many browsers do not know Basque, that writes the numbers as in Spanish.
   locale: 'es-ES',
@@ -7,6 +23,8 @@ export const eu: Words = {
   or: (names) => listed(names, 'edo'),
   fromTo: (from, to) => `${from} eta ${to} artean`,
   day: (year, month, day) => `${year}/${month}/${day}`,
+  longDay: (year, month, day) =>
+    `${year}${[1, 5, 10, 15].includes(year % 20) ? 'eko' : 'ko'} ${longMonths[month - 1]} ${day}${day % 20 === 11 ? '' : 'a'}`,
   yes: 'Bai',
   no: 'Ez',
   agreed: 'Onartuta',

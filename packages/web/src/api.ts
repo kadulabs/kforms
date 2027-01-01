@@ -1,4 +1,5 @@
 import type {
+  WrittenLetter,
   Amended,
   AmendedAnswers,
   AcceptedAnswer,
@@ -192,6 +193,11 @@ export const getOwnSubmissions = (request: Request) =>
 export const replyAt = (code: string) => `/api/replies/${encodeURIComponent(code)}`
 /** With the link of an email, and without any account. */
 export const getReply = (code: string, signal: AbortSignal) => get<Reply>(replyAt(code), signal)
+/** What the form has written with it: with its account, or with its link. */
+export const getOwnLetter = (number: string, id: string, request: Request) =>
+  getSignedIn<WrittenLetter>(`${submissionAt(number)}/letters/${encodeURIComponent(id)}`, request)
+export const getLetterOfReply = (code: string, id: string, signal: AbortSignal) =>
+  get<WrittenLetter>(`${replyAt(code)}/letters/${encodeURIComponent(id)}`, signal)
 /** All of them in a file, with its titles in that language. */
 export const ownDownload = (extension: 'xlsx' | 'json' | 'zip', lang: string): string =>
   `/api/submissions.${extension}?${new URLSearchParams({ lang, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone })}`
@@ -224,6 +230,11 @@ export const hideColumns = (slug: string, hidden: string[]) =>
 export const getSubmission = (slug: string, number: string, request: Request) =>
   getSignedIn<ManagedSubmission>(
     `${addressOf(slug)}/submissions/${encodeURIComponent(number)}${viewOf(request)}`,
+    request,
+  )
+export const getLetter = (slug: string, number: string, id: string, request: Request) =>
+  getSignedIn<WrittenLetter>(
+    `${addressOf(slug)}/submissions/${encodeURIComponent(number)}/letters/${encodeURIComponent(id)}`,
     request,
   )
 /** Of the question that is asked for or, without it, of the first one with something to correct. */

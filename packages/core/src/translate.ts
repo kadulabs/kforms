@@ -22,14 +22,16 @@ export const stateOf = ({ text }: Pick<FormText, 'text'>, translation: Translati
 /** Of an answer that the unit gives, what who has sent the form reads. */
 const readInAnAnswer = new Set<TextKind>(['question', 'option', 'row', 'column', 'unit'])
 
-/** What is read by who answers. Of what the unit fills in, only the answers that are for them: the rest is not for anybody else. */
+/** What is read by who answers, also in its letters. Of what the unit fills in, only the answers that are for them: the rest is not for anybody else. */
 export function textsToTranslate(form: Form): FormText[] {
-  const { team } = form
+  const { team, letters = [] } = form
   const ofTeam = new Set(team ? idsIn(team) : [])
   const told = new Set(
     team ? questionsOf([team]).flatMap(({ id, told: isTold }) => (isTold ? [id] : [])) : [],
   )
+  const hidden = letters.filter(({ onlyTeam }) => onlyTeam).map(({ id }) => `letters.${id}.`)
   return textsOf(form).filter(({ key, kind }) => {
+    if (hidden.some((place) => key.startsWith(place))) return false
     const owner = ownerOf(key)
     return !ofTeam.has(owner) || (told.has(owner) && readInAnAnswer.has(kind))
   })
@@ -121,35 +123,42 @@ const inEachLanguage = (form: Form, change: (texts: InLanguage['texts']) => InLa
       }
     : form
 
-/** The part of the form where a text is. Nothing if it is of the form itself, as the ones of its look and of its states are. */
+/** The part of the form where a text is. Nothing if it is of the form itself, as the ones of its look, of its states and of its letters are. */
 export const ownerOf = (key: string) =>
-  /^(look\.(banner|logo)|requestStates)\./.test(key) ? '' : key.slice(0, Math.max(key.indexOf('.'), 0))
+  /^(look\.(banner|logo)|requestStates|letters)\./.test(key)
+    ? ''
+    : key.slice(0, Math.max(key.indexOf('.'), 0))
 
 /** A text with the name of the block or the question where it is, unless it is that name or it is not in any of them. */
 export interface PlacedText extends FormText {
   heading?: FormText | undefined
 }
 
-/** The texts of a form by where they are: the ones of the form itself, without a page, and then the ones of each page. */
-export function textsByPage(form: Form): { page?: Page; texts: PlacedText[] }[] {
+/** The texts of a form by where they are: the ones of the form itself, without a page, the ones of each page, and then what is written with each submission. */
+export function textsByPage(form: Form): { page?: Page; isOfLetters?: true; texts: PlacedText[] }[] {
   const texts = textsToTranslate(form)
   const pages = new Map(everyPage(form).flatMap((page) => idsIn(page).map((id) => [id, page] as const)))
   const names = new Map(
     texts
-      .filter(({ kind }) => kind === 'block' || kind === 'question')
-      .map((text) => [ownerOf(text.key), text]),
+      .filter(({ kind }) => kind === 'block' || kind === 'question' || kind === 'letter')
+      .map((text) => [placeIn(text.key), text]),
   )
   const placed = texts.map((text) => {
-    const heading = names.get(ownerOf(text.key))
+    const heading = names.get(placeIn(text.key))
     return { page: pages.get(ownerOf(text.key)), text: heading === text ? text : { ...text, heading } }
   })
-  return [undefined, ...everyPage(form)]
+  const ofLetters = placed.flatMap(({ text }) => (isOfLetter(text.key) ? [text] : []))
+  const inPages = [undefined, ...everyPage(form)]
     .map((page) => ({
       ...(page && { page }),
-      texts: placed.filter((each) => each.page === page).map(({ text }) => text),
+      texts: placed.flatMap((each) => (each.page === page && !isOfLetter(each.text.key) ? [each.text] : [])),
     }))
     .filter(({ page, texts: inPage }) => page === undefined || page !== form.team || inPage.length > 0)
+  return ofLetters.length > 0 ? [...inPages, { isOfLetters: true, texts: ofLetters }] : inPages
 }
+const isOfLetter = (key: string) => key.startsWith('letters.')
+/** Each letter is a place, although it is not a part of the form. */
+const placeIn = (key: string) => (isOfLetter(key) ? key.slice(0, key.lastIndexOf('.')) : ownerOf(key))
 
 /** `copies` says the identifier of the copy of each part. */
 export const copyTranslations = (form: Form, copies: ReadonlyMap<string, string>): Form =>

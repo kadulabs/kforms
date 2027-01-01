@@ -84,6 +84,8 @@ export type MistakeCode =
   | 'no-questions'
   | 'empty-page'
   | 'empty-team'
+  | 'empty-letter'
+  | 'unknown-datum'
   | 'not-for-team'
   | 'no-state'
   | 'no-options'

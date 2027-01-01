@@ -8,6 +8,7 @@ import { AnswerPages } from '../pages/answer-list.tsx'
 import { Remark, ScoreText } from '../pages/marked-answer.tsx'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { deadline, longDate } from '../when.ts'
+import { LetterList } from '../letter/letter-list.tsx'
 import { JustChanged } from './just-changed.tsx'
 import { OwnState } from './own-state.tsx'
 import { SendAgain } from './send-again.tsx'
@@ -30,6 +31,7 @@ function OwnSubmission(found: AnsweredForm) {
     <AnsweredWithScore
       {...found}
       filesAt={filesOfSubmission(number)}
+      address={`/sent/${number}`}
       head={
         <>
           <Link className="back" to="/sent">
@@ -110,6 +112,8 @@ interface AnsweredProps extends Reply {
   note: ReactNode
   /** Where its files are. Without it, only their names are seen. */
   filesAt?: string
+  /** Of its page: what has been written with it is under it. */
+  address: string
 }
 
 /** What somebody answered and, if it is a questionnaire, what can be known of its score. */
@@ -122,6 +126,8 @@ export function AnsweredWithScore({
   comment,
   comments,
   told,
+  letters,
+  address,
   head,
   note,
   filesAt,
@@ -143,6 +149,14 @@ export function AnsweredWithScore({
             <ScoreText score={score} />
             {comment && <Remark text={comment} />}
           </div>
+        </section>
+      )}
+      {letters && (
+        <section className="block block--fit letters" aria-labelledby="letters">
+          <h2 className="block__title" id="letters">
+            {own.letters.title}
+          </h2>
+          <LetterList letters={letters} address={address} />
         </section>
       )}
       {told && (

@@ -10,7 +10,7 @@ import type { RichKind } from './use-rich-text.ts'
 
 const text = messages.edit.properties.rich
 
-export type BoxName = 'look' | 'list' | 'link' | 'formula'
+export type BoxName = 'look' | 'list' | 'link' | 'formula' | 'datum'
 
 export interface ToolBoxProps {
   kind: RichKind
@@ -29,7 +29,7 @@ interface BoxProps {
 }
 
 /** It begins in what there is to write, or in what is chosen now. */
-function Box({ role, label, className = '', onDone, onKeyDown, children }: BoxProps) {
+export function Box({ role, label, className = '', onDone, onKeyDown, children }: BoxProps) {
   const box = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     box.current?.scrollIntoView({ block: 'nearest' })

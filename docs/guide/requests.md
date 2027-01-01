@@ -212,6 +212,8 @@ Ese enlace es sólo suyo: quien lo tenga puede leer lo que pidió y lo que se le
 
 Si puede [cambiar lo que envió](settings.md#cambiar-lo-enviado), es sólo hasta que alguien la empiece a revisar o corrija algo. Así nadie acepta algo que no ha leído. Después, sólo si le [pides que la corrija](#pedir-que-se-corrija-algo).
 
+Si el formulario [da un documento](letters.md) al aceptarla, como una autorización, lo encuentra en la misma página, en **Documentos**. Hasta entonces no sabe que lo habrá.
+
 ## Llevártelas
 
 En la hoja de cálculo van el estado de cada una, desde cuándo y el último comentario. Se explica en [Las respuestas](submissions.md#en-qué-está-una-solicitud).

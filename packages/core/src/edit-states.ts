@@ -1,7 +1,6 @@
 import { changeForm } from './edit.ts'
 import type { Form } from './form.ts'
 import { newId } from './questions/id.ts'
-import type { Question } from './questions/index.ts'
 import { type OwnKind, type OwnState, statesOf } from './request.ts'
 import { teamQuestionsOf } from './team.ts'
 import { removeTranslations } from './translate.ts'
@@ -56,8 +55,9 @@ export function removeState(form: Form, id: string): Form {
   )
 }
 
-/** Nothing is needed any more to put it there. */
-function withoutState(form: Form, id: string): Form {
+/** Nothing is needed any more to put it there, nor is written for who is in it. */
+function withoutState(from: Form, id: string): Form {
+  const form = withoutStateInLetters(from, id)
   const { team } = form
   if (!teamQuestionsOf(form).some(({ forStates }) => forStates?.includes(id))) return form
   return {
@@ -67,11 +67,18 @@ function withoutState(form: Form, id: string): Form {
       blocks: team!.blocks.map((block) => ({
         ...block,
         questions: block.questions.map((question) => {
-          const { forStates, ...rest } = question
-          const left = forStates?.filter((state) => state !== id) ?? []
-          return { ...rest, ...(left.length > 0 && { forStates: left }) } as Question
+          return without(question, id)
         }),
       })),
     },
   }
 }
+
+const without = <Each extends { forStates?: string[] | undefined }>(part: Each, id: string): Each => {
+  const { forStates, ...rest } = part
+  const left = forStates?.filter((state) => state !== id) ?? []
+  return { ...rest, ...(left.length > 0 && { forStates: left }) } as Each
+}
+
+const withoutStateInLetters = (form: Form, id: string): Form =>
+  form.letters ? { ...form, letters: form.letters.map((letter) => without(letter, id)) } : form

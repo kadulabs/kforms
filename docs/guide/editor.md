@@ -39,7 +39,7 @@ Si lo que quieres es un formulario como el de otra persona de tu universidad, p�
 
 | Dónde | Qué hay |
 |---|---|
-| A la izquierda | Los datos del formulario, su aspecto, si es [un cuestionario](quizzes.md), sus idiomas y sus partes: las páginas y, dentro de cada una, sus bloques |
+| A la izquierda | Los datos del formulario, su aspecto, si es [un cuestionario](quizzes.md), sus [documentos](letters.md), sus idiomas y sus partes: las páginas y, dentro de cada una, sus bloques |
 | En el centro | La página que has elegido, como la verá quien responda |
 | A la derecha | Las propiedades de lo que está elegido |
 
@@ -355,6 +355,10 @@ Para que te lo devuelvan relleno, la pregunta tiene que ser de tipo [Fichero](#f
 > Quien tenga la dirección de un documento puede descargarlo, también antes de publicar el formulario. No pongas ninguno con datos de nadie, ni con tu nombre en las propiedades del fichero si no quieres que se vea.
 
 Si el botón no está, tu instalación no admite ficheros: [hace falta el antivirus](../install.md#los-ficheros-que-se-adjuntan).
+
+## Que escriba un documento
+
+Un certificado o una autorización con los datos de cada persona se escribe una vez, en **Documentos**, a la izquierda. Está explicado en [Documentos con lo que responden](letters.md).
 
 ## Mover, duplicar y eliminar
 

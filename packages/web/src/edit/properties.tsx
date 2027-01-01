@@ -21,21 +21,23 @@ import { Icon, type IconName } from '../pages/parts.tsx'
 import { AlsoHere } from './company.tsx'
 import { useEditor } from './context.ts'
 import { ConditionProperty } from './condition.tsx'
-import { CheckProperty, FinishedProperty, OptionText, SelectProperty, TextProperty } from './fields.tsx'
-import { languageOf, theLanguages, theLook, theQuiz, theRequest } from './history.ts'
+import { CheckProperty, FinishedProperty, SelectProperty, TextProperty } from './fields.tsx'
+import { languageOf, letterOf, theLanguages, theLetters, theLook, theQuiz, theRequest } from './history.ts'
 import { ids } from './ids.ts'
 import { SaidProperty } from './key-properties.tsx'
 import { hasLimits } from './limits.ts'
 import { titleOfLanguage } from './language-names.ts'
 import { LanguageProperties, LanguagesProperties } from './language-properties.tsx'
+import { LetterProperties, LettersProperties } from './letter-properties.tsx'
 import { LookProperties } from './look-properties.tsx'
 import { MediaProperties } from './media-properties.tsx'
-import { kindOfQuestion, nameOf, nameOfPage, nameOfState, placeName, statesFor } from './names.ts'
+import { kindOfQuestion, nameOf, nameOfPage, placeName, statesFor } from './names.ts'
 import { OwnProperties } from './question-properties.tsx'
 import { QuizProperties } from './quiz-properties.tsx'
 import { RequestProperties } from './request-properties.tsx'
 import { RichProperty, withMarks } from './rich-property.tsx'
 import { EndProperty, OutcomesProperty } from './routes.tsx'
+import { StatesPicker } from './states-picker.tsx'
 
 const text = messages.edit.properties
 const types = messages.edit.types
@@ -75,6 +77,10 @@ export function Properties({ onChangeAddress }: { onChangeAddress: ChangeAddress
           <RequestProperties />
         ) : selected === theLanguages ? (
           <LanguagesProperties />
+        ) : selected === theLetters ? (
+          <LettersProperties />
+        ) : letterOf(selected) ? (
+          <LetterProperties />
         ) : language ? (
           <LanguageProperties language={language} />
         ) : (
@@ -97,10 +103,12 @@ interface Heading {
   title: string
 }
 const headingOfPlace = (place: string | undefined): Heading => {
-  const { formData, look, quiz, request, languages } = messages.edit
+  const { formData, look, quiz, request, letters, languages } = messages.edit
   const language = languageOf(place)
   if (language) return { icon: 'languages', title: titleOfLanguage(language) }
   if (place === theLanguages) return { icon: 'languages', title: languages.title }
+  if (place === theLetters || letterOf(place))
+    return { icon: 'sheet', title: letterOf(place) ? letters.one : letters.title }
   if (place === theQuiz) return { icon: 'quiz', title: quiz.title }
   if (place === theRequest) return { icon: 'request', title: request.title }
   return place === theLook ? { icon: 'look', title: look.title } : { icon: 'form', title: formData }
@@ -355,41 +363,17 @@ function BlockProperties({ block, page }: { block: Block; page: Page }) {
 /** Of what the unit fills in of a request: the states for which it is. */
 function StatesProperty({ question }: { question: Question }) {
   const { state, write } = useEditor()
-  const states = statesToPut(state.form)
-  const { id, told, forStates: chosen = [] } = question
+  const { id, told, forStates = [] } = question
   const isFixed = isCalculated(question)
   // What is calculated, and nobody else reads, is the same in all of them.
-  if (states.length === 0 || (isFixed && !told && chosen.length === 0)) return null
-  const known = states.map((each) => ({ id: each.id, name: nameOfState(state.form, each) }))
-  const gone = chosen.filter((each) => !states.some((other) => other.id === each))
-  const all = [...known, ...gone.map((each) => ({ id: each, name: text.team.stateGone }))]
-  const choose = (one: string, isChosen: boolean) => {
-    const next = all
-      .map((each) => each.id)
-      .filter((each) => (each === one ? isChosen : chosen.includes(each)))
-    write(id, { forStates: next.length > 0 ? next : undefined })
-  }
+  if (statesToPut(state.form).length === 0 || (isFixed && !told && forStates.length === 0)) return null
   return (
-    <fieldset className="prop" aria-describedby={`${ids.forStates}-help`}>
-      <legend className="question__label">{isFixed ? text.team.toldIn : text.team.neededFor}</legend>
-      <div className="options">
-        {all.map((each, index) => (
-          <label key={each.id} className="option">
-            <input
-              id={index === 0 ? ids.forStates : undefined}
-              className="option__mark"
-              type="checkbox"
-              checked={chosen.includes(each.id)}
-              onChange={({ target }) => choose(each.id, target.checked)}
-            />
-            <OptionText name={each.name} />
-          </label>
-        ))}
-      </div>
-      <p className="prop__help" id={`${ids.forStates}-help`}>
-        {isFixed ? text.team.toldInHelp : text.team.neededForHelp}
-      </p>
-    </fieldset>
+    <StatesPicker
+      legend={isFixed ? text.team.toldIn : text.team.neededFor}
+      help={isFixed ? text.team.toldInHelp : text.team.neededForHelp}
+      chosen={forStates}
+      onChange={(chosen) => write(id, { forStates: chosen })}
+    />
   )
 }
 
