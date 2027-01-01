@@ -519,6 +519,7 @@ export const gl: Words = {
     received: 'Recibido',
     forYou: 'Cubrírono para ti.',
     ifWrong: ['Se algo non está ben, escribe a', '.'],
+    receivedOnlyYours: 'Esta ligazón é só túa: quen a teña pode ler o que pon.',
     changes: {
       never: 'Non se pode cambiar',
       open: 'Pódese cambiar',

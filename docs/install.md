@@ -171,7 +171,7 @@ Si no se puede enviar, dice por qué y qué opción hay que mirar.
   está comprobado.
 - **Que no haya un límite por minuto demasiado bajo.** Se envían de uno en uno. Si el servidor deja de aceptarlos, se espera y se vuelve a probar, y no se pierde ninguno.
 
-Cada persona puede invitar a 2000 en un día, entre todos sus formularios. Se cambia con `INVITATIONS_PER_DAY`. Los recordatorios no cuentan, ni los avisos de una nota.
+Cada persona puede escribir a 2000 en un día, entre todos sus formularios: para invitarlas a responder, o para avisarles de lo que ha [añadido para ellas](guide/delivering.md). Se cambia con `INVITATIONS_PER_DAY`. Los recordatorios no cuentan, ni los avisos de una nota.
 
 Sin servidor de correo todo lo demás funciona. Quien gestiona un formulario ve que ahí no se envían avisos ni se puede invitar, quien responde un cuestionario sin cuenta no puede leer la nota que se publica después, y quien olvida su contraseña tiene
 que pedir otra a quien administra las cuentas.
@@ -242,7 +242,7 @@ Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué
 | `EMAIL_SERVER` | [Servidor de correo](#el-correo) y su puerto, como `smtp.example.org:587` | No se envía ninguno |
 | `EMAIL_FROM` | Dirección desde la que se envían los correos | Si hay servidor, hay que decirla |
 | `EMAIL_USER` y `EMAIL_PASSWORD` | Usuario y contraseña del servidor de correo | Entra sin ellos |
-| `INVITATIONS_PER_DAY` | A cuántas personas puede [invitar](guide/inviting.md) cada una, por correo y en un día. De 1 a 999999 | 2000 |
+| `INVITATIONS_PER_DAY` | A cuántas personas puede escribir cada una en un día, para [invitarlas a responder](guide/inviting.md) o para avisarles de lo que ha [añadido para ellas](guide/delivering.md). De 1 a 999999 | 2000 |
 | `ADMINISTRATORS` | Correos de [quien revisa las denuncias](#quién-revisa-las-denuncias), separados por comas | No se puede avisar de un formulario |
 | `CONTACT_EMAIL` | Correo al que escribe quien tiene dudas | Con `ADMINISTRATORS`, hay que decirlo |
 | `PRIVACY_URL`, `ACCESSIBILITY_URL` y `LEGAL_NOTICE_URL` | [Páginas de la universidad](#las-páginas-de-la-universidad) que se enlazan al pie | No se enlazan |

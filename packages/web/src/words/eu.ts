@@ -542,6 +542,7 @@ export const eu: Words = {
     received: 'Jasota',
     forYou: 'Zuretzat bete dute.',
     ifWrong: ['Zerbait ondo ez badago, idatzi hona:', '.'],
+    receivedOnlyYours: 'Esteka hau zurea bakarrik da: daukan edonork irakur dezake hor jartzen duena.',
     changes: {
       never: 'Ezin da aldatu',
       open: 'Alda daiteke',

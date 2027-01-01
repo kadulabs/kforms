@@ -7,6 +7,7 @@ import {
   byPersonName,
   byScore,
   byState,
+  type DeliveryNotice,
   type Release,
   type SubmissionQuery,
 } from '@kaduforms/api'
@@ -44,6 +45,11 @@ import { isSeenWith, type Parts, toParameter } from './parts.ts'
 import { stateAmong, type StateChange, stateChangesOf } from './requests.ts'
 import { type TeamChange, teamChangesOf } from './team.ts'
 
+/** Whether who had to be told by email that there is something for it has been. Nothing if nobody asked for it. */
+const noticeOf = `case when notice_asked_at is not null then jsonb_strip_nulls(jsonb_build_object(
+  'state', case when notice_failure is not null then 'failed' when notice_sent_at is not null then 'sent' else 'waiting' end,
+  'sentAt', notice_sent_at, 'failure', notice_failure)) end`
+
 export interface Received {
   number: string
   submittedAt: Date
@@ -57,6 +63,8 @@ export interface Received {
   person?: { name: string; email: string }
   /** Whose it is, if who manages the form has written it. */
   deliveredTo?: string
+  /** If its person was going to be told by email that it is there. */
+  notice?: DeliveryNotice
   /** The one in which it was answered. Nothing if the form only had one. */
   language?: string
   version: number
@@ -147,6 +155,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       | 'texts'
       | 'person'
       | 'deliveredTo'
+      | 'notice'
       | 'language'
       | 'marks'
       | 'score'
@@ -165,6 +174,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       accountEmail: string | null
       person: Received['person'] | null
       deliveredTo: string | null
+      notice: DeliveryNotice | null
       language: string | null
       marks: Received['marks'] | null
       stateKind: string | null
@@ -181,7 +191,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil", reply_code is not null as "hasCode", ${stateChangesOf} as "stateChanges", ${amendmentsOf} as amendments, ${notesOf} as notes,
       team_answers as "teamAnswers", team_revision as "teamRevision", ${teamChangesOf} as "teamChanges",
       case when is_email_verified then email end as "accountEmail",
-      case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person, delivered_to as "deliveredTo"
+      case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person, delivered_to as "deliveredTo", ${noticeOf} as notice
     from submissions left join users on users.id = person_id
     where form_id = $1 and ${isSeenWith('$2')} order by submitted_at desc, submissions.id desc`,
     [formId, toParameter(parts)],
@@ -200,6 +210,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
     const {
       person,
       deliveredTo,
+      notice,
       language,
       marks: said,
       isReleased,
@@ -232,6 +243,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       ...row,
       ...(person && { person }),
       ...(deliveredTo && { deliveredTo }),
+      ...(notice && { notice }),
       ...(language && { language }),
       texts,
       ...(score.questions.length > 0 && { score }),

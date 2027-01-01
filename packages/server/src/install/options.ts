@@ -215,7 +215,7 @@ const options: Record<string, Option> = {
   },
   INVITATIONS_PER_DAY: {
     explanation:
-      'A cuántas personas puede invitar cada una, por correo y en un día, a responder sus formularios. No cuentan los recordatorios.',
+      'A cuántas personas puede escribir cada una en un día, para invitarlas a responder o para avisarles de lo que ha añadido para ellas. No cuentan los recordatorios.',
     initial: () => String(usualInvitations),
     problem: (value) => (isInvitations(value) ? undefined : 'un número entre 1 y 999999'),
   },

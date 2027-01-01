@@ -39,8 +39,7 @@ export function replyEmailOf(
   const address = code ? `${publicUrl}/reply/${code}` : `${publicUrl}/sent/${number}`
   const sent = dayOf(submittedAt)
   const which = words.which(sent, number)
-  const isOfRequest = about === 'state' || about === 'correction'
-  const { note, replyTo } = isOfRequest ? toAskTheUnit(form, words) : toAsk(words, by, byEmail)
+  const { note, replyTo } = whomToAsk[about](form, words, { by, byEmail })
   const notes = [code ? words.onlyYours : words.needsAccount, ...(note ? [note] : [])]
   return {
     subject,
@@ -73,15 +72,26 @@ interface Asking {
   replyTo?: NonNullable<Message['replyTo']>
 }
 
-const toAsk = (words: ReplyWords, by: string | null, byEmail: string | null): Asking =>
+type ToAsk = (form: Form, words: ReplyWords, sender: Pick<Reply, 'by' | 'byEmail'>) => Asking
+
+const toAsk: ToAsk = (_form, words, { by, byEmail }) =>
   by && byEmail ? { note: words.questions(by), replyTo: { name: by, address: byEmail } } : {}
 
 /** To who answers for the form, and not to the person who has reviewed this one. */
-function toAskTheUnit({ contact, responsible }: Form, words: ReplyWords): Asking {
+const toAskTheUnit: ToAsk = ({ contact, responsible }, words) => {
   const said = contact?.trim()
   if (!said) return {}
   const address = readEmail(said)
   if (!address) return { note: words.ask(said) }
   const name = responsible?.trim() || address
   return { note: words.questions(name), replyTo: { name, address } }
+}
+
+const whomToAsk: Record<About, ToAsk> = {
+  score: toAsk,
+  'other-score': toAsk,
+  state: toAskTheUnit,
+  correction: toAskTheUnit,
+  // Who has written it knows what it says.
+  delivery: (form, ...rest) => (form.contact?.trim() ? toAskTheUnit : toAsk)(form, ...rest),
 }

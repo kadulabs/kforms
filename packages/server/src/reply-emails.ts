@@ -1,4 +1,5 @@
 import type { Database } from './database.ts'
+import type { Failure } from './invitees.ts'
 import { refusalOf } from './mailings.ts'
 import type { Sender } from './outbox.ts'
 import { type Reply, replyEmailOf } from './reply-email.ts'
@@ -21,7 +22,7 @@ async function take(database: Database): Promise<Taken | undefined> {
         join submissions on submissions.id = submission_id
         join forms on forms.id = form_id
       where send_at <= now() and trashed_at is null and stopped_at is null
-        and case when about in ('state', 'correction') then ${isRequest} else told <> 'nothing' end
+        and case when about = 'delivery' then true when about in ('state', 'correction') then ${isRequest} else told <> 'nothing' end
       order by send_at limit 1 for update of reply_emails skip locked
     ), taken as (
       update reply_emails
@@ -43,7 +44,7 @@ async function take(database: Database): Promise<Taken | undefined> {
   return rows[0]
 }
 
-/** Tell who has sent something that its score is published, or that its request is in another state, one after another. It stops after the one that is being sent. */
+/** Tell who has sent something that its score is published, or that its request is in another state, and to others that there is something for them, one after another. It stops after the one that is being sent. */
 export async function sendReplies(sender: Sender, isStopped = () => false): Promise<void> {
   const { database, email } = sender
   while (!isStopped()) {
@@ -60,14 +61,22 @@ export async function sendReplies(sender: Sender, isStopped = () => false): Prom
         await waitAWhile(database)
         throw error
       }
-      if (refusal.isForEver || attempts >= mostAttempts) await finish(database, id)
+      if (refusal.isForEver || attempts >= mostAttempts) await finish(database, id, refusal.failure)
     }
   }
 }
 
 /** If something else has been said meanwhile, there is another one to send. */
-const finish = (database: Database, id: string) =>
-  database.query('delete from reply_emails where submission_id = $1 and attempts > 0', [id])
+const finish = (database: Database, id: string, failure?: Failure) =>
+  database.query(
+    `with done as (
+      delete from reply_emails where submission_id = $1 and attempts > 0 returning about
+    )
+    update submissions
+    set notice_sent_at = case when $2::text is null then now() end, notice_failure = $2
+    from done where submissions.id = $1 and about = 'delivery'`,
+    [id, failure],
+  )
 
 /** If the server of email does not work, one is tried from time to time, and not all of them. */
 const waitAWhile = (database: Database) =>

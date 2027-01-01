@@ -19,9 +19,12 @@ export function FillInPage() {
       texts={text}
       columns={columns.map(({ isTold, ...column }) => ({ ...column, ...(isTold && { note: text.told }) }))}
       read={(file) => readSheet(file, columns)}
-      send={async (sheet, seen) => {
+      send={async (sheet, keeping) => {
         const { columns: written, rows } = sheet
-        return whatIsSaid(await fillInSheet(slug, { columns: written, rows, ...(seen && { seen }) }), sheet)
+        return whatIsSaid(
+          await fillInSheet(slug, { columns: written, rows, ...(keeping && { seen: keeping.seen }) }),
+          sheet,
+        )
       }}
     />
   )

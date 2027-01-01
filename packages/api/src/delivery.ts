@@ -1,4 +1,5 @@
 import { type Static, Type } from 'typebox'
+import { EmailFailure } from './invitations.ts'
 import { FilledSheet, mostSheetRows, SheetToFillIn } from './team-sheet.ts'
 
 // A form that nobody answers: who manages it writes one submission for each person, in a spreadsheet, and each person reads its
@@ -40,6 +41,9 @@ export const SheetToDeliver = Type.Object(
       ),
       { minItems: 1, maxItems: mostSheetRows },
     ),
+    isTold: Type.Optional(
+      Type.Boolean({ description: 'Once they are kept, each new one is told to its person by email' }),
+    ),
   },
   { additionalProperties: false },
 )
@@ -65,6 +69,12 @@ export const DeliveredSheet = Type.Object({
   withoutAccount: Type.Integer({
     description: 'How many of the new ones are for somebody who has never signed in here',
   }),
+  left: Type.Optional(
+    Type.Integer({
+      description:
+        'How many more emails can be asked for today, with the invitations. Nothing if there is no server of email',
+    }),
+  ),
   same,
   wrong,
   problems: Type.Array(
@@ -78,3 +88,13 @@ export const DeliveredSheet = Type.Object({
   ),
 })
 export type DeliveredSheet = Static<typeof DeliveredSheet>
+
+/** If its person was going to be told that it is there. */
+export const DeliveryNotice = Type.Object({
+  state: Type.Enum(['waiting', 'sent', 'failed']),
+  sentAt: Type.Optional(
+    Type.String({ format: 'date-time', description: 'When the server of email accepted it' }),
+  ),
+  failure: Type.Optional(EmailFailure),
+})
+export type DeliveryNotice = Static<typeof DeliveryNotice>

@@ -4,7 +4,7 @@ import { deliverSheet } from '../api.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { type ReadDeliveries, readDeliveries } from './read-sheet.ts'
-import { type Found, SheetPage } from './sheet-page.tsx'
+import { type Found, type Keeping, SheetPage } from './sheet-page.tsx'
 
 const text = messages.deliveries.sheet
 
@@ -27,8 +27,8 @@ export function DeliverPage() {
             ]
       }
       read={(file) => readDeliveries(file, columns)}
-      send={async ({ columns: written, rows }, seen) =>
-        whatIsSaid(await deliverSheet(slug, { columns: written, rows, ...(seen && { seen }) }))
+      send={async ({ columns: written, rows }, keeping) =>
+        whatIsSaid(await deliverSheet(slug, { columns: written, rows, ...keeping }), keeping)
       }
     >
       {notInSheet.length > 0 && <p className="sheet-steps__detail">{text.notInSheet(notInSheet)}</p>}
@@ -36,8 +36,8 @@ export function DeliverPage() {
   )
 }
 
-function whatIsSaid(delivered: DeliveredSheet): Found {
-  const { added, changed, deliveries, withoutAccount, same } = delivered
+function whatIsSaid(delivered: DeliveredSheet, { isTold }: Partial<Keeping> = {}): Found {
+  const { added, changed, deliveries, withoutAccount, same, left } = delivered
   const total = added + changed
   return {
     ...delivered,
@@ -46,6 +46,7 @@ function whatIsSaid(delivered: DeliveredSheet): Found {
       ...(total === 0 ? [messages.sheet.nothing] : []),
       ...(withoutAccount > 0 ? [text.withoutAccount(withoutAccount)] : []),
       ...(total > 0 && same > 0 ? [messages.sheet.same(same)] : []),
+      ...(added > 0 && left === undefined ? [text.noServer] : []),
     ],
     changes: deliveries.map(({ email, number, changed: each }) => ({
       name: email,
@@ -54,6 +55,14 @@ function whatIsSaid(delivered: DeliveredSheet): Found {
     })),
     total,
     save: text.save(added, changed),
-    saved: text.saved(added, changed),
+    saved: text.saved(added, changed, isTold),
+    ...(added > 0 &&
+      left !== undefined && {
+        telling: {
+          help: text.tellHelp(changed > 0),
+          whyNot: added > left ? text.tooMany(left) : undefined,
+          save: text.saveAndTell(added, changed),
+        },
+      }),
   }
 }

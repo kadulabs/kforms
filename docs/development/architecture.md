@@ -493,6 +493,8 @@ Para [rellenar lo de la unidad desde una hoja](../guide/submissions.md#en-muchas
 
 Lo que se [reparte a cada persona](../guide/delivering.md) usa esa misma página y la misma huella. Cada fila acaba siendo un envío normal, con `submissions.delivered_to`, el correo de quien lo recibe, y `delivered_by`, quien lo escribió. Si esa persona ya ha entrado alguna vez con ese correo, y está comprobado, el envío es suyo (`person_id`) desde el principio; si no, pasa a serlo cuando entra. Por eso «Mis envíos», los documentos y las descargas no tienen nada especial. El formulario está en el estado `delivered`, que no es `open`, y eso basta para que nadie pueda enviar nada ([D114](decisions.md)). Con 20 000 filas y doce columnas, comprobarlas tarda unos 3 s, y cada 200 se deja paso a las demás peticiones.
 
+El aviso a cada persona va en `reply_emails`, la misma cola que los de una nota o una solicitud, y se apunta en la misma transacción que la fila. Quien no ha entrado nunca recibe un `reply_code`, el código que abre ese envío sin cuenta. Cuándo se pidió, quién, cuándo salió o por qué no está en el propio envío (`notice_*`), porque la cola se vacía ([D115](decisions.md)).
+
 El `.zip` con los ficheros es distinto, porque puede ocupar gigabytes: se envía según se lee de la base de datos, trozo a trozo. No se comprime, así que se sabe cuánto va a ocupar antes de
 empezar, y el navegador enseña cuánto falta. Si uno se borra a medias, la descarga se corta en vez de dar un fichero roto.
 

@@ -121,7 +121,7 @@ lees las que respondiste tú.
 
 **Si hay documentos,** como un resguardo o un certificado, salen en esa página, en **Documentos**. Pulsa uno para abrirlo, y **Imprimir o guardar en PDF** para quedártelo. En una solicitud, algunos aparecen cuando se resuelve.
 
-**Si pone «Recibido»,** no lo enviaste tú: lo ha rellenado para ti alguien de la universidad, como el certificado de un curso. Si algo no está bien, debajo del título pone a quién escribir.
+**Si pone «Recibido»,** no lo enviaste tú: lo ha rellenado para ti alguien de la universidad, como el certificado de un curso. Si algo no está bien, debajo del título pone a quién escribir. Si te llegó con un enlace por correo, **ese enlace es sólo tuyo:** quien lo tenga puede leer lo que pone, así que no lo reenvíes.
 
 Sólo ves los tuyos, y nadie más los ve desde ahí. A quien creó el formulario le llegan tus respuestas en su propia página.
 

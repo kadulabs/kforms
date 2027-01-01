@@ -1,12 +1,12 @@
 import { type WordLanguage, wordLanguageOf } from '@kaduforms/core'
 import { type InvitationWords, invitationWordsOf } from './invitation-words.ts'
 
-/** What there is to tell: that there is a score, that it is now another one, that a request is in another state, or that something of it has to be corrected. */
-export type About = 'score' | 'other-score' | 'state' | 'correction'
+/** What there is to tell: that there is a score, that it is now another one, that a request is in another state, that something of it has to be corrected, or that somebody has written something for its person. */
+export type About = 'score' | 'other-score' | 'state' | 'correction' | 'delivery'
 
 /**
- * What the email that says that there is something to read says. Neither the score nor what has been decided is in it: anybody
- * can be looking at a mailbox.
+ * What the email that says that there is something to read says. Neither the score, nor what has been decided, nor what
+ * there is for its person is in it: anybody can be looking at a mailbox.
  */
 interface Words {
   subject: (title: string) => string
@@ -36,6 +36,8 @@ interface OfLanguage extends Shared {
   request: Words
   /** The rest is as in any other request. */
   correction: Pick<Words, 'subject' | 'says' | 'see'>
+  /** Its person has sent nothing. */
+  delivery: Omit<Words, 'questions'>
 }
 
 const words: Record<WordLanguage, OfLanguage> = {
@@ -68,6 +70,13 @@ const words: Record<WordLanguage, OfLanguage> = {
       says: 'Para seguir con tu solicitud, tienes que corregir algo.',
       see: 'Ver qué hay que corregir',
     },
+    delivery: {
+      subject: (title) => `Hay algo para ti: ${title}`,
+      says: 'Hay algo para ti, y ya lo puedes leer.',
+      which: (written, number) => `Es del ${written}, con el número ${number}.`,
+      see: 'Leerlo',
+      onlyYours: 'Este enlace es sólo tuyo: quien lo tenga puede leer lo que pone.',
+    },
   },
   ca: {
     needsAccount: 'Et demanarà que entris amb el teu compte.',
@@ -99,6 +108,13 @@ const words: Record<WordLanguage, OfLanguage> = {
       says: 'Per continuar amb la teva sol·licitud, has de corregir alguna cosa.',
       see: 'Veure què cal corregir',
     },
+    delivery: {
+      subject: (title) => `Hi ha alguna cosa per a tu: ${title}`,
+      says: 'Hi ha alguna cosa per a tu, i ja la pots llegir.',
+      which: (written, number) => `És del ${written}, amb el número ${number}.`,
+      see: 'Llegir-la',
+      onlyYours: 'Aquest enllaç és només teu: qui el tingui pot llegir el que hi diu.',
+    },
   },
   en: {
     needsAccount: 'You will have to sign in with your account.',
@@ -129,6 +145,13 @@ const words: Record<WordLanguage, OfLanguage> = {
       subject: (title) => `Your request needs changes: ${title}`,
       says: 'To go on with your request, you have to correct something.',
       see: 'See what to correct',
+    },
+    delivery: {
+      subject: (title) => `There is something for you: ${title}`,
+      says: 'There is something for you, and you can read it now.',
+      which: (written, number) => `It is from ${written}, with the number ${number}.`,
+      see: 'Read it',
+      onlyYours: 'This link is only yours: anyone who has it can read what it says.',
     },
   },
   eu: {
@@ -162,6 +185,13 @@ const words: Record<WordLanguage, OfLanguage> = {
       says: 'Zure eskaerarekin aurrera egiteko, zerbait zuzendu behar duzu.',
       see: 'Ikusi zer zuzendu behar den',
     },
+    delivery: {
+      subject: (title) => `Badago zerbait zuretzat: ${title}`,
+      says: 'Badago zerbait zuretzat, eta orain irakur dezakezu.',
+      which: (written, number) => `Data: ${written}. Zenbakia: ${number}.`,
+      see: 'Irakurri',
+      onlyYours: 'Esteka hau zurea bakarrik da: daukan edonork irakur dezake hor jartzen duena.',
+    },
   },
   gl: {
     needsAccount: 'Pedirache que entres coa túa conta.',
@@ -192,6 +222,13 @@ const words: Record<WordLanguage, OfLanguage> = {
       says: 'Para seguir coa túa solicitude, tes que corrixir algo.',
       see: 'Ver que hai que corrixir',
     },
+    delivery: {
+      subject: (title) => `Hai algo para ti: ${title}`,
+      says: 'Hai algo para ti, e xa o podes ler.',
+      which: (written, number) => `É do ${written}, co número ${number}.`,
+      see: 'Lelo',
+      onlyYours: 'Esta ligazón é só túa: quen a teña pode ler o que pon.',
+    },
   },
 }
 
@@ -199,12 +236,13 @@ const words: Record<WordLanguage, OfLanguage> = {
 export function replyWordsOf(about: About, language: string, original: string): ReplyWords {
   const found = wordLanguageOf(language, original)
   const { locale, otherwise } = invitationWordsOf(found)
-  const { quiz, request, correction, ...shared } = words[found]
-  const own =
-    about === 'state'
-      ? request
-      : about === 'correction'
-        ? { ...request, ...correction }
-        : { ...quiz, ...quiz[about] }
-  return { ...shared, ...own, locale, otherwise }
+  const { quiz, request, correction, delivery, ...shared } = words[found]
+  const own: Record<About, () => Words> = {
+    score: () => ({ ...quiz, ...quiz.score }),
+    'other-score': () => ({ ...quiz, ...quiz['other-score'] }),
+    state: () => request,
+    correction: () => ({ ...request, ...correction }),
+    delivery: () => ({ ...request, ...delivery }),
+  }
+  return { ...shared, ...own[about](), locale, otherwise }
 }

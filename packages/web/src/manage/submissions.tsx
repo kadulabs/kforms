@@ -34,6 +34,7 @@ import { NoticeLine, useNotice } from './notice-line.tsx'
 import { Pager } from './pager.tsx'
 import { mayRelease, type Release, ReleaseDialog } from './release-scores.tsx'
 import { SearchBox } from './search-box.tsx'
+import { Unreached } from './unreached.tsx'
 import { readView, sortedBy, usualOrder, type View, writeView } from './view.ts'
 import { Views } from './views.tsx'
 import { WhatIsSeen } from './what-is-seen.tsx'
@@ -154,6 +155,7 @@ export function Submissions() {
           </div>
           <NoticeLine notice={notice} />
           <WhatIsSeen />
+          {table.unreached && <Unreached {...table.unreached} />}
           {states ? <States states={states} view={view} /> : piles && <Piles {...piles} view={view} />}
           {found === 0 && !isInAll && (!view.search || totalIn(table) > 0) ? (
             <div className="block">

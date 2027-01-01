@@ -1601,7 +1601,7 @@ async function ofDeliveries(page: Page, receiver: Page) {
   })
   const add = page.getByRole('button', { name: 'Añadir 4' })
   await add.waitFor()
-  await take(page, 'deliver', 674)
+  await take(page, 'deliver', 704)
   await add.click()
   await page.getByText('Guardadas 4 respuestas.').waitFor()
   await database.query(

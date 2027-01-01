@@ -53,7 +53,13 @@ function Said(found: Reply) {
       <p className="as-who">
         <Icon name="email" />
         <span>
-          {found.stateChanges ? own.request.onlyYours : found.score ? marks.onlyYours : own.letters.onlyYours}
+          {found.isReceived
+            ? own.receivedOnlyYours
+            : found.stateChanges
+              ? own.request.onlyYours
+              : found.score
+                ? marks.onlyYours
+                : own.letters.onlyYours}
         </span>
       </p>
       <OwnState {...found} address={replyAt(code!)} />

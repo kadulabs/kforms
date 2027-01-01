@@ -835,6 +835,8 @@ export const messages = {
       all: 'Toda la fila',
     },
     nothing: 'Lo que pone la hoja es lo que ya había.',
+    /** To its people. */
+    tell: 'Avisar por correo',
     same: (total: number) =>
       total === 1 ? 'Otra se queda como está.' : `Otras ${written(total)} se quedan como están.`,
     others: (total: number) => `Y ${written(total)} más.`,
@@ -892,6 +894,19 @@ export const messages = {
     },
     to: 'Para',
     neverCame: 'todavía no ha entrado nunca con ese correo',
+    /** Whether its person has been told by email. */
+    notice: {
+      waiting: 'El aviso por correo está saliendo.',
+      sent: (when: string) => `Se le avisó por correo: ${when}.`,
+      failed: (why: string) => `No se le ha podido avisar por correo. ${why}.`,
+    },
+    unreached: {
+      title: (total: number) =>
+        total === 1
+          ? 'No se ha podido avisar por correo a una persona:'
+          : `No se ha podido avisar por correo a ${written(total)} personas:`,
+      others: (total: number) => `Y ${total === 1 ? 'otra más' : `otras ${written(total)} más`}.`,
+    },
     sheet: {
       title: 'Añadir desde una hoja de cálculo',
       steps: {
@@ -923,18 +938,31 @@ export const messages = {
             ]),
       withoutAccount: (people: number) =>
         people === 1
-          ? 'Una persona no ha entrado nunca aquí: lo encontrará cuando entre con ese correo. Repasa que esté bien escrito.'
-          : `${written(people)} personas no han entrado nunca aquí: lo encontrarán cuando entren con ese correo. Repasa que estén bien escritos.`,
+          ? 'Una persona no ha entrado nunca aquí: repasa que su correo esté bien escrito.'
+          : `${written(people)} personas no han entrado nunca aquí: repasa que sus correos estén bien escritos.`,
+      noServer:
+        'Kadu Forms no puede avisar a nadie, porque falta un servidor de correo. Envíales tú la dirección del formulario: al entrar con ese correo, cada persona encuentra lo suyo.',
+      tellHelp: (isOnlySome: boolean) =>
+        `${isOnlySome ? 'Sólo de las nuevas. ' : ''}Cada persona recibe un enlace que abre lo suyo, aunque no tenga cuenta. El correo no dice qué hay.`,
+      tooMany: (left: number) =>
+        left === 0
+          ? 'Hoy ya no puedes avisar a nadie más. Deja la hoja para mañana, o añádelas sin avisar.'
+          : `Hoy sólo puedes avisar a ${left === 1 ? 'una persona más' : `${written(left)} personas más`}. Deja las demás para mañana, o añádelas sin avisar.`,
       change: (number: string) => `cambia ${number}`,
       save: (added: number, changed: number) => {
         const total = written(added + changed)
         if (changed === 0) return added === 1 ? 'Añadir 1' : `Añadir ${total}`
         return added === 0 ? `Cambiar ${total}` : `Guardar ${total}`
       },
-      saved: (added: number, changed: number) =>
-        added + changed === 1
-          ? 'Guardada 1 respuesta. Su persona ya la puede leer.'
-          : `Guardadas ${written(added + changed)} respuestas. Cada persona ya puede leer la suya.`,
+      saveAndTell: (added: number, changed: number) =>
+        `${changed === 0 ? 'Añadir' : 'Guardar'} ${written(added + changed)} y avisar`,
+      saved: (added: number, changed: number, isTold = false) => {
+        const total = added + changed
+        const kept = total === 1 ? 'Guardada 1 respuesta.' : `Guardadas ${written(total)} respuestas.`
+        if (isTold)
+          return `${kept} ${added === 1 ? 'El aviso ya está saliendo.' : 'Los avisos ya están saliendo.'}`
+        return `${kept} ${total === 1 ? 'Su persona ya la puede leer.' : 'Cada persona ya puede leer la suya.'}`
+      },
       nothingToFill: {
         title: 'Aquí no hay nada que escribir así',
         detail: 'El formulario no tiene ninguna pregunta que se pueda poner en una hoja de cálculo.',
