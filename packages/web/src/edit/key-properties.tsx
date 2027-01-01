@@ -13,11 +13,10 @@ import {
   scoredIn,
   totalOf,
 } from '@kaduforms/core'
-import { type KeyboardEvent, type ReactNode, useLayoutEffect, useRef, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 import { useLoaderData } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
-import { IconButton } from '../pages/icon-button.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { changedKey } from './changed-key.ts'
 import { Clash, PropertyTop, useWriter } from './company.tsx'
@@ -41,6 +40,7 @@ import { nameOf } from './names.ts'
 import type { Right } from './options.tsx'
 import { useWorth } from './quiz-properties.tsx'
 import { RichProperty, withMarks } from './rich-property.tsx'
+import { TextList } from './text-list.tsx'
 import { fieldOf } from './text-places.ts'
 
 // In the properties of a question of a questionnaire: what it is worth, which answer is right and what is said of it.
@@ -172,9 +172,14 @@ export function TextKey({ question }: { question: Of<'text'> }) {
       />
       {right ? (
         <>
-          <WaysToWrite
-            forms={right.length > 0 ? right : ['']}
-            missing={staysIn(question)}
+          <TextList
+            title={text.rightAnswers}
+            help={text.forms.help}
+            names={text.forms}
+            fieldOf={ids.way}
+            texts={right}
+            missing={staysIn(question) ?? (canBeRight(question) ? undefined : text.notPossible.text)}
+            longest={500}
             onChange={(forms, field) => writeKey(id, { right: forms }, field)}
           />
           <CheckProperty
@@ -188,75 +193,6 @@ export function TextKey({ question }: { question: Of<'text'> }) {
         <GuideProperty question={question} />
       )}
     </>
-  )
-}
-
-interface WaysProps {
-  forms: string[]
-  missing: string | undefined
-  onChange: (forms: string[], field?: string) => void
-}
-
-/** Each way in which the answer is right. There is always one, even if it is still blank. */
-function WaysToWrite({ forms, missing, onChange }: WaysProps) {
-  const focusNext = useRef<number>(undefined)
-  useLayoutEffect(() => {
-    if (focusNext.current === undefined) return
-    document.getElementById(ids.way(focusNext.current))?.focus()
-    focusNext.current = undefined
-  })
-  const add = (index: number) => {
-    focusNext.current = index
-    onChange(forms.toSpliced(index, 0, ''))
-  }
-  const remove = (index: number) => {
-    focusNext.current = Math.min(index, forms.length - 2)
-    onChange(forms.toSpliced(index, 1))
-  }
-  const onKeyDown = (event: KeyboardEvent, index: number) => {
-    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
-    event.preventDefault()
-    if (forms[index + 1] === '') document.getElementById(ids.way(index + 1))?.focus()
-    else if (forms[index]?.trim()) add(index + 1)
-  }
-  return (
-    <fieldset className="choices" aria-describedby="ways-help">
-      <legend className="question__label">{text.rightAnswers}</legend>
-      <ol>
-        {forms.map((form, index) => (
-          // oxlint-disable-next-line react/no-array-index-key -- They are only texts, and they can be the same one.
-          <li key={index} className="choice choice--form">
-            <input
-              className="input"
-              id={ids.way(index)}
-              type="text"
-              autoComplete="off"
-              maxLength={500}
-              aria-label={text.forms.one(index + 1)}
-              value={form}
-              onChange={({ target }) => onChange(forms.with(index, target.value), `way ${index}`)}
-              onKeyDown={(event) => onKeyDown(event, index)}
-            />
-            {forms.length > 1 && (
-              <IconButton
-                icon="remove"
-                label={text.forms.remove}
-                longLabel={text.forms.removeThat(form.trim() || text.forms.one(index + 1))}
-                onPress={() => remove(index)}
-              />
-            )}
-          </li>
-        ))}
-      </ol>
-      {missing && <Missing>{missing}</Missing>}
-      <button type="button" className="choices__add" onClick={() => add(forms.length)}>
-        <Icon name="plus" />
-        {text.forms.add}
-      </button>
-      <p className="prop__help" id="ways-help">
-        {text.forms.help}
-      </p>
-    </fieldset>
   )
 }
 

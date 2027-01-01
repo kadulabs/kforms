@@ -1,4 +1,4 @@
-import { cleanText } from './text.ts'
+import { cleanText } from './clean.ts'
 import { defineType, questionSchema } from './type.ts'
 
 /** Without the signs with which people separate its parts. */

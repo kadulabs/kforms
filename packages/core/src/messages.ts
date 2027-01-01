@@ -7,6 +7,7 @@ import { backdrops, covers, focuses, themes } from './look.ts'
 import { fileKinds, kindsOf, largestFileOf, mostFilesOf } from './questions/file.ts'
 import { inks } from './questions/format.ts'
 import { type Question, questionTypes } from './questions/index.ts'
+import { type Pattern, patternTexts, ruleOf } from './questions/pattern.ts'
 import type { CellProblem, TableColumn } from './questions/table.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
 import { wordsOf } from './words/index.ts'
@@ -31,6 +32,8 @@ export function problemText(
     if (code === 'too-many-decimals' && Number(limit) === 0) return noDecimals
     return limitText(limitOf(code, limit, question, language), Number(limit) === 1)
   }
+  if (question && 'pattern' in question && question.pattern?.rule === ruleOf(code))
+    return question.message || patternText(question.pattern, language)
   // As it is, it looks as if it were already done.
   if (code === 'missing' && question?.type === 'ranking') return unsorted
   if (code === 'missing' && question?.type === 'file') return noFile
@@ -53,6 +56,12 @@ export const cellProblemText = (
     ? wordsOf(language).blankCell
     : // Its type is enough to know what the limit is of.
       problemText({ code, ...(limit !== undefined && { limit }) }, column as Question, language)
+
+/** What a text has to be like, to say it before or after writing it. */
+export function patternText(pattern: Pattern, language?: string): string {
+  const { patterns, quoted, or } = wordsOf(language)
+  return patterns[pattern.rule](or(patternTexts(pattern).map(quoted)))
+}
 
 function limitOf(
   code: AnswerProblem['code'],

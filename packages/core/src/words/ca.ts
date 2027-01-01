@@ -31,6 +31,14 @@ export const ca: Words = {
     'too-heavy': (limit) => `El màxim són ${limit} MB.`,
   },
   noDecimals: 'Escriu un nombre sense decimals.',
+  patterns: {
+    digits: () => 'Escriu només xifres.',
+    starts: (texts) => `Ha de començar per ${texts}.`,
+    ends: (texts) => `Ha d’acabar en ${texts}.`,
+    has: (texts) => `Ha de contenir ${texts}.`,
+    lacks: (texts) => `No pot contenir ${texts}.`,
+  },
+  quoted: (text) => `«${text}»`,
   problems: {
     missing: 'Falta respondre aquesta pregunta.',
     'not-a-number': 'Escriu un nombre.',

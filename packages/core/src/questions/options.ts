@@ -2,7 +2,7 @@ import { type Static, Type } from 'typebox'
 import { formatOf, OptionMark } from './format.ts'
 import { Id, newId } from './id.ts'
 import { OptionImage } from './image.ts'
-import { cleanText, lengthOf } from './text.ts'
+import { cleanText, lengthOf } from './clean.ts'
 import { Label, type Mistake, type Outcome, type Reading } from './type.ts'
 
 export const Option = Type.Object(

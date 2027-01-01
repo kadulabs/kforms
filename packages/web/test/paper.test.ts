@@ -53,6 +53,14 @@ describe('what a screen would not let anybody do', () => {
     expect(said('date', { max: '2027-04-30' })).toBe('El 30 de abril de 2027 o antes.')
   })
 
+  test('what a text has to be like', () => {
+    expect(said('text')).toBe('')
+    expect(said('text', { pattern: { rule: 'digits' } })).toBe('Escribe sólo cifras.')
+    expect(said('email', { pattern: { rule: 'ends', texts: ['@example.org', '@example.com'] } })).toBe(
+      'Tiene que acabar en «@example.org» o «@example.com».',
+    )
+  })
+
   test('what is answered to another question', () => {
     expect(said('date', { min: than() })).toBe('Como pronto, el día de la 3.')
     expect(said('date', { min: than(1), max: '2027-04-30' })).toBe(

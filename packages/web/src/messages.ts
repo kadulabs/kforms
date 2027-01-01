@@ -1699,6 +1699,7 @@ export const messages = {
         times: 'La primera hora es posterior a la última',
         'too-many-options': 'Tiene más de siete opciones, y no caben',
         'no-files': 'Pide un fichero, y aquí no se pueden adjuntar',
+        pattern: 'Falta escribir qué textos se admiten, o cuáles no',
         'right-not-possible': 'Nadie puede dar su respuesta correcta: está fuera de sus límites',
       },
       ofQuiz: {
@@ -2611,6 +2612,7 @@ export const messages = {
       range: (from: string, to: string) => `Vale cualquier número de ${from} a ${to}.`,
       onlyThat: 'Sólo vale ese número. Con un margen, también los de alrededor.',
       notPossible: {
+        text: 'Nadie puede responderla: mira qué se admite, el mínimo y el máximo.',
         number: 'Nadie puede responderla: mira el mínimo, el máximo y los decimales.',
         date: 'Nadie puede responderla: está fuera de los días que se aceptan.',
       },
@@ -3311,13 +3313,43 @@ export const messages = {
         fixed: 'Siempre en su sitio',
         fixedHelp: 'Las demás de su bloque cambian de orden',
         message: 'Mensaje propio',
-        messageHelp: 'Lo que se lee al pasarse de un límite. Vacío, se explica cuál es.',
+        messageHelp: 'Lo que se lee si la respuesta no se admite. Vacío, se explica por qué.',
         answer: 'Respuesta',
         oneLine: 'Una línea',
         severalLines: 'Varias líneas',
         min: 'Mínimo',
         max: 'Máximo',
         lengthHelp: 'De caracteres. Vacíos, sin límite.',
+        pattern: {
+          title: 'Qué se admite',
+          of: {
+            text: {
+              any: 'Cualquier texto',
+              help: 'Basta con que cumpla uno. Da igual en mayúsculas o en minúsculas.',
+            },
+            email: {
+              any: 'Cualquier correo',
+              help: 'Lo que va detrás de la @, como example.org. Basta con que cumpla uno.',
+            },
+          },
+          rules: {
+            digits: 'Sólo cifras',
+            starts: 'Lo que empiece por…',
+            ends: 'Lo que acabe en…',
+            has: 'Lo que lleve…',
+            lacks: 'Lo que no lleve…',
+          },
+          digitsHelp:
+            'Los espacios, los puntos y los guiones se quitan solos. Di cuántas son en Mínimo y Máximo.',
+          titles: { starts: 'Empieza por', ends: 'Acaba en', has: 'Lleva', lacks: 'No lleva' },
+          lacksHelp: 'No se admite si lleva alguno. Da igual en mayúsculas o en minúsculas.',
+          texts: {
+            one: (number: number) => `Texto ${number}`,
+            add: 'Añadir otro',
+            remove: 'Quitar',
+            removeThat: (each: string) => `Quitar «${each}»`,
+          },
+        },
         numberHelp: 'Vacíos, vale cualquier número.',
         decimals: 'Decimales',
         decimalsHelp: 'Cuántos se admiten. Vacío, ninguno.',

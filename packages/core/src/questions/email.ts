@@ -1,4 +1,5 @@
-import { cleanText } from './text.ts'
+import { cleanText } from './clean.ts'
+import { endOfAddress, patternProblem, reviewPattern } from './pattern.ts'
 import { defineType, questionSchema } from './type.ts'
 
 /**
@@ -93,13 +94,16 @@ export function withoutEmails(text: string, goes: (found: FoundEmail) => boolean
 }
 
 export const email = defineType({
-  schema: questionSchema('email', {}),
+  schema: questionSchema('email', { pattern: endOfAddress }),
   isOfSomebody: true,
-  read(value) {
+  review: (question) => reviewPattern(question.pattern),
+  read(value, { pattern: asked }) {
     if (typeof value !== 'string') return { problem: { code: 'wrong-kind' } }
     if (cleanText(value) === '') return undefined
     const answer = readEmail(value)
-    return answer ? { answer } : { problem: { code: 'not-an-email' } }
+    if (!answer) return { problem: { code: 'not-an-email' } }
+    const code = patternProblem(answer, asked, true)
+    return code ? { problem: { code } } : { answer }
   },
   lines: (answer) => [answer],
   written: (answer) => answer,
