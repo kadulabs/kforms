@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { readSheet } from '../src/sheet/read-sheet.ts'
+import { readDeliveries, readSheet } from '../src/sheet/read-sheet.ts'
 import { aWorkbook, filesIn, written } from './a-workbook.ts'
 
 // What the spreadsheets that people have write, that is not how the one that is downloaded is written.
@@ -107,5 +107,35 @@ describe('what cannot be used', () => {
   test('too heavy', async () => {
     const file = new File([new Uint8Array(10_000_001)], 'respuestas.xlsx')
     expect(await readSheet(file, offered)).toEqual({ problem: 'too-heavy' })
+  })
+})
+
+const titled = (...texts: string[]) =>
+  `<row r="1">${texts.map((text, place) => written(`${'ABCDE'[place]}1`, text)).join('')}</row>`
+
+describe('what somebody has written for each person', () => {
+  test('without the number, or with it', async () => {
+    const rows = `${titled('Expediente', 'correo', 'Número')}<row r="2">${written('A2', '14')}${written('B2', ' ana@example.org ')}</row><row r="4">${written('B4', 'eva@example.org')}${written('C4', 'K9TR-4WLC')}</row>`
+    expect(await readDeliveries(sheet(rows), offered)).toEqual({
+      read: {
+        columns: ['file'],
+        rows: [
+          { email: 'ana@example.org', cells: ['14'] },
+          { email: 'eva@example.org', number: 'K9TR-4WLC', cells: [null] },
+        ],
+        lines: [2, 4],
+      },
+    })
+  })
+
+  test('a row without whose it is also goes, so that it is said', async () => {
+    const rows = `${titled('Correo', 'Expediente')}<row r="2">${written('B2', '14')}</row>`
+    expect(await readDeliveries(sheet(rows), offered)).toMatchObject({
+      read: { rows: [{ email: '', cells: ['14'] }] },
+    })
+  })
+
+  test('without the column of the addresses', async () => {
+    expect(await readDeliveries(sheet(titles), offered)).toEqual({ problem: 'no-email' })
   })
 })

@@ -19,6 +19,7 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 - [Corregirlo](guide/correcting.md): los puntos de lo que no se corrige solo, los comentarios, y publicar las notas.
 - [Revisar solicitudes](guide/requests.md): aceptarlas o no, decir por qué, y que quien la envió sepa en qué está.
 - [Documentos con lo que responden](guide/letters.md): un certificado o una autorización, con los datos de cada persona ya puestos.
+- [Repartir algo a cada persona](guide/delivering.md): certificados, calificaciones o cartas, desde una hoja de cálculo.
 - [Probar y publicar](guide/publishing.md): la vista previa y las versiones.
 - [Compartirlo](guide/sharing.md): una dirección corta, un código QR, un enlace con respuestas ya puestas o dentro de otra web.
 - [Trabajar con otras personas](guide/people.md): quién lo edita contigo, quién sólo ve las respuestas y a quién se avisa.

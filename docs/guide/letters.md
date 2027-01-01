@@ -80,6 +80,10 @@ Cada una lleva delante su condición, que no se imprime. Si no se cumple, la fra
 - **Lo que escribas en medio** es de la frase. Lo que escribas justo delante o detrás sale siempre. Para alargarla, selecciona la frase y lo nuevo, y pulsa otra vez **Sólo si…**.
 - **Para quitar la condición,** pulsa en la frase, **Sólo si…** y **Que salga siempre**. Si sólo seleccionas unas palabras, se quita de esas.
 
+## Para personas que no responden nada
+
+Si los datos ya los tienes tú, como en los certificados de un curso, no hace falta que nadie rellene el formulario: [añádelos desde una hoja de cálculo](delivering.md), y cada persona encontrará su documento.
+
 ## Ver cómo queda
 
 Pulsa **Cómo queda**, encima del documento, y lo ves con los datos en su sitio, antes de publicar nada. Con **Escribir** vuelves al texto.

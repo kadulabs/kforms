@@ -1,4 +1,11 @@
-import type { Draft, ManagedForm, OtherEditor, PublishedVersion, Regraded } from '@kaduforms/api'
+import {
+  canEdit,
+  type Draft,
+  type ManagedForm,
+  type OtherEditor,
+  type PublishedVersion,
+  type Regraded,
+} from '@kaduforms/api'
 import {
   correctorOf,
   emailQuestionOf,
@@ -18,6 +25,7 @@ import { placeOfLanguage } from '../edit/history.ts'
 import { nameOf } from '../edit/names.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { FormState } from '../manage/form-state.tsx'
+import { knowsWho } from '../manage/knows-who.ts'
 import { isToPractise } from '../manage/practice.ts'
 import { readsWithoutName } from '../manage/score-reach.ts'
 import { messages } from '../messages.ts'
@@ -65,7 +73,7 @@ export function PublishPage() {
 function Publication({ draft, people, regraded }: ToPublish) {
   const { form, published, authors } = draft
   const managed = useManagedForm()
-  const { slug, state, stopped, submissions, needsAccount, isLimited, notified } = managed
+  const { slug, state, stopped, submissions, role, notified } = managed
   const { revalidate } = useRevalidator()
   const [problem, setProblem] = useState<string>()
   const [isPublishing, setIsPublishing] = useState(false)
@@ -124,18 +132,23 @@ function Publication({ draft, people, regraded }: ToPublish) {
                 ? text.done[stopped.isForGood ? 'stopped' : 'suspended']
                 : state === 'scheduled'
                   ? `${termOf(managed)} ${text.done.scheduled}`
-                  : text.done[state === 'open' ? 'open' : 'closed']}
+                  : text.done[state === 'open' || state === 'delivered' ? state : 'closed']}
           </p>
           {isJustNow && justNow.regraded && <RegradedNote {...justNow.regraded} />}
           {changes.length > 0 && <p className="page__text">{text.done.more(changes.length)}</p>}
           <ShareAddress />
           <div className="receipt__actions">
+            {state === 'delivered' && canEdit(role) && (
+              <Link className="button button--primary" to={`/manage/${slug}/deliver`}>
+                {messages.deliveries.add}
+              </Link>
+            )}
             {changes.length > 0 && (
               <button type="button" className="button" onClick={() => setJustNow(undefined)}>
                 {text.done.seeMore}
               </button>
             )}
-            {state === 'open' && (
+            {(state === 'open' || state === 'delivered') && (
               <a className="button" href={`/${slug}`} target="_blank" rel="noreferrer">
                 {messages.managedForm.open}
                 <span className="visually-hidden"> {messages.managedForm.newTab}</span>
@@ -167,7 +180,7 @@ function Publication({ draft, people, regraded }: ToPublish) {
       <p className="page__text">
         {published
           ? text.replaces(published.version, atTime(new Date(published.publishedAt)))
-          : text.firstTime(`${location.host}/${slug}`, whoOf({ needsAccount, isLimited }))}
+          : text.firstTime(`${location.host}/${slug}`, whoOf(managed))}
       </p>
       <Problem problem={problem} />
       <StillEditing slug={slug} form={form} people={people} />
@@ -275,13 +288,14 @@ function Secrets({ slug, form }: { slug: string; form: Form }) {
 
 /** Who answers has the right to know it. It can be published without it: only its person knows what is asked for. */
 function OfData({ form }: { form: Form }) {
-  const { slug, needsAccount, isAnonymous } = useManagedForm()
+  const { slug, needsAccount, isAnonymous, isDelivered } = useManagedForm()
   const lacks = notSaidOf(form)
   const asked = [
     ...(needsAccount && !isAnonymous ? [text.ofData.account] : []),
     ...personalIn(form).map((label) => `«${label}»`),
   ]
-  if (!lacks || asked.length === 0) return null
+  // It is said to who is going to answer, and nobody does.
+  if (!lacks || asked.length === 0 || isDelivered) return null
   const field = `form-${lacks === 'retention' ? 'retention' : 'purpose'}`
   return (
     <section className="block block--short" aria-labelledby="of-data">
@@ -395,15 +409,19 @@ const Changes = ({ changes, submissions, isRegrading }: ChangesProps) => (
 )
 
 /** Who can answer, as it is chosen in its settings. */
-const whoOf = ({ needsAccount, isLimited }: Pick<ManagedForm, 'needsAccount' | 'isLimited'>) =>
-  !needsAccount ? 'anyone' : isLimited ? 'list' : 'account'
+const whoOf = ({
+  isDelivered,
+  needsAccount,
+  isLimited,
+}: Pick<ManagedForm, 'isDelivered' | 'needsAccount' | 'isLimited'>) =>
+  isDelivered ? 'nobody' : !needsAccount ? 'anyone' : isLimited ? 'list' : 'account'
 
 /** What is decided in another page, and matters to who is going to publish it. */
 function Answering({ form }: { form: Form }) {
   const managed = useManagedForm()
-  const { slug, state, needsAccount, isLimited, allowed, isAnonymous, isOnce, isListed, notified } = managed
-  const term = state !== 'closed' && termOf(managed)
-  const who = whoOf({ needsAccount, isLimited })
+  const { slug, state, allowed, isAnonymous, isOnce, isListed, isDelivered, notified } = managed
+  const term = state !== 'closed' && !isDelivered && termOf(managed)
+  const who = whoOf(managed)
   const isByPerson = scoredIn(form).some((question) => correctorOf(question) !== 'itself')
   const isPublishing = form.quiz && managed.told !== 'nothing' && (managed.isToldLater || isByPerson)
   const reads = isPublishing ? readsWithoutName(managed, emailQuestionOf(form)?.label) : undefined
@@ -416,15 +434,17 @@ function Answering({ form }: { form: Form }) {
       <div className="publish__part">
         {state !== 'draft' && <FormState state={state} />}
         <ul className="publish__settings">
-          <li>{who === 'anyone' ? answering.anyone : answering[who](isAnonymous, isOnce)}</li>
+          <li>
+            {who === 'anyone' || who === 'nobody' ? answering[who] : answering[who](isAnonymous, isOnce)}
+          </li>
           {who === 'list' && allowed === 0 && <li>{answering.emptyList}</li>}
           {term && <li>{term}</li>}
           {form.quiz && <li>{answering.quiz(totalOf(scoredIn(form)))}</li>}
           {form.quiz && <li>{answering.told(managed.told, managed.isToldLater)}</li>}
           {reads && !reads.canRead && <li>{reads.says}</li>}
-          {form.quiz && isToPractise(managed) && <li>{answering.practice}</li>}
-          {form.request && <li>{answering.request(needsAccount && !isAnonymous)}</li>}
-          <li>{isListed ? answering.listed : answering.notListed}</li>
+          {form.quiz && !isDelivered && isToPractise(managed) && <li>{answering.practice}</li>}
+          {form.request && !isDelivered && <li>{answering.request(knowsWho(managed))}</li>}
+          {!isDelivered && <li>{isListed ? answering.listed : answering.notListed}</li>}
         </ul>
         <Link className="button" to={`/manage/${slug}/settings`}>
           {answering.change}

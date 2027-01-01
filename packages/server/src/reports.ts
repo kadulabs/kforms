@@ -126,6 +126,7 @@ export interface FormToReview extends ReportedForm {
   createdAt: Date
   needsAccount: boolean
   isLimited: boolean
+  isDelivered: boolean
   submissions: number
   lastSubmissionAt: Date | null
   others: number
@@ -145,7 +146,7 @@ export async function findToReview(database: Database, slug: string): Promise<Fo
       union all select form_id, name from form_groups where role = 'owner'
     )
     select forms.id, ${reported}, form_owners.email as "ownerEmail", uuid_extract_timestamp(forms.id) as "createdAt",
-      needs_account as "needsAccount", is_limited as "isLimited", submissions, "lastSubmissionAt", definition as form,
+      is_delivered as "isDelivered", needs_account as "needsAccount", is_limited as "isLimited", submissions, "lastSubmissionAt", definition as form,
       hides_submissions as "hidesSubmissions",
       (select count(*)::integer from owned join forms other on other.id = form_id
         where form_id <> forms.id and other.trashed_at is null

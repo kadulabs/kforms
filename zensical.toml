@@ -23,6 +23,7 @@ nav = [
     { "Corregir un cuestionario" = "guide/correcting.md" },
     { "Revisar solicitudes" = "guide/requests.md" },
     { "Documentos con lo que responden" = "guide/letters.md" },
+    { "Repartir algo a cada persona" = "guide/delivering.md" },
     { "Probar y publicar" = "guide/publishing.md" },
     { "Compartir" = "guide/sharing.md" },
     { "Trabajar con otras personas" = "guide/people.md" },

@@ -18,6 +18,7 @@ import { getArrived, getArrivedOne } from '../api.ts'
 import { useToday } from '../fill/use-today.ts'
 import { LetterSheet } from '../letter/letter-sheet.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
+import { knowsWho } from '../manage/knows-who.ts'
 import { messages } from '../messages.ts'
 import { useInstallation } from '../pages/parts.tsx'
 import { wordLanguageIn } from '../words/choice.ts'
@@ -36,7 +37,8 @@ const mostOffered = 5
 /** One of them as it will be read, with what is written now. With data of nobody, or with the ones of something that has arrived. */
 export function LetterPreview({ letter }: { letter: Letter }) {
   const { form } = useEditor().state
-  const { slug, needsAccount, isAnonymous } = useManagedForm()
+  const managed = useManagedForm()
+  const { slug, isDelivered } = managed
   const { timeZone } = useInstallation()
   const today = useToday(timeZone)
   const arrived = useArrived(slug)
@@ -45,7 +47,7 @@ export function LetterPreview({ letter }: { letter: Letter }) {
   const [stateId, setState] = useState<string>()
   const [language, setLanguage] = useState<string>()
 
-  const isNamed = needsAccount && !isAnonymous
+  const isNamed = knowsWho(managed)
   const states = statesToRead(form, letter)
   const state =
     states.find(({ id }) => id === stateId) ?? states.find(({ phase }) => phase === 'accepted') ?? states[0]
@@ -111,6 +113,7 @@ export function LetterPreview({ letter }: { letter: Letter }) {
             number: data.number,
             submittedAt: one?.submittedAt ?? `${today}T12:00:00Z`,
             language: inWhich,
+            ...(isDelivered && { isReceived: true }),
             ...written,
             title: written.title.trim() || nameOfLetter(letter),
           }}

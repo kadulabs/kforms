@@ -36,6 +36,9 @@ export const WrittenLetter = Type.Object({
   ...LetterTitle.properties,
   number: Type.String({ description: 'The one of the submission' }),
   submittedAt: Type.String({ format: 'date-time' }),
+  isReceived: Type.Optional(
+    Type.Boolean({ description: 'Its person has not sent it: who manages the form has written it' }),
+  ),
   formTitle: Type.String(),
   language: Type.String({ description: 'The one in which it is written' }),
   isDraft: Type.Optional(

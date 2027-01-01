@@ -84,6 +84,11 @@ const isTimeOver = Type.Optional(Type.Boolean())
 /** Who has sent it. Nothing if the form did not ask for the account, or if it was anonymous. */
 const person = Type.Optional(Type.Object({ name: Type.String(), email: Type.String() }))
 
+/** Nothing if it is its person who has sent it. */
+const deliveredTo = Type.Optional(
+  Type.String({ description: 'Whose it is, if who manages the form has written it. It may have no account' }),
+)
+
 /** The one in which it was answered. Nothing if the form only had one. */
 const language = Type.Optional(Type.String())
 
@@ -105,6 +110,7 @@ export const SubmissionRow = Type.Object({
   submittedAt: Type.String({ format: 'date-time' }),
   changedAt,
   person,
+  deliveredTo,
   language,
   texts: Type.Array(Type.String(), { description: 'What is read in each column. Blank without an answer' }),
   score: Type.Optional(
@@ -147,7 +153,7 @@ export const SubmissionTable = Type.Object({
       'The columns that who asks for it has chosen not to see. Also the date, the account and the language: `submittedAt`, `changedAt`, `personName`, `personEmail` and `answerLanguage`',
   }),
   hasChanges: Type.Boolean({ description: 'Some of them have been changed' }),
-  hasPeople: Type.Boolean({ description: 'It is known who has sent some of them' }),
+  hasPeople: Type.Boolean({ description: 'It is known who has sent some of them, or whose they are' }),
   hasLanguages: Type.Boolean({ description: 'Some of them could be answered in several languages' }),
   hasScores: Type.Boolean({ description: 'Some of them are of a questionnaire' }),
   hasTeamSheet: Type.Optional(
@@ -410,6 +416,7 @@ export const ManagedSubmission = Type.Object({
   changedAt,
   isTimeOver,
   person,
+  deliveredTo,
   language,
   form: WrittenForm,
   answers: Type.Record(Type.String(), Type.Unknown()),

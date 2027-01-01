@@ -200,6 +200,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-POR-08 | Volver a abrir un envío propio para leer e imprimir lo respondido, con las preguntas como estaban | Imprescindible |
 | RF-POR-09 | Empezar otro envío con las respuestas de uno que ya se ha hecho | Base |
 | RF-POR-11 | Descargar todo lo que una persona ha enviado con su cuenta: una hoja de cálculo, los datos en JSON y los ficheros que adjuntó | Base |
+| RF-POR-13 | Un formulario que no responde nadie: la unidad escribe los datos de cada persona en una hoja de cálculo, y cada una lee sólo los suyos | Base |
 | RF-CUM-21 | Cambiar lo enviado mientras el formulario reciba respuestas, si quien lo creó lo permite | Imprescindible |
 | RF-CUM-26 | Frenar las respuestas automáticas y los abusos en los formularios abiertos, sin pedir datos personales | Imprescindible |
 | RF-AVI-01 | Copia por correo al enviar, si el formulario lo pide: número, fecha y hora, y lo respondido | Imprescindible |

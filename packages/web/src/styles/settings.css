@@ -72,6 +72,11 @@
   color: var(--text-soft);
 }
 
+/* Nobody answers it: where it is filled in. */
+.settings__unit .button {
+  justify-self: start;
+}
+
 /* Who can answer, if it is not for everybody. It is as the list of who can see the submissions, with less height. */
 .allowed {
   border-block-start: 1px solid var(--line-soft);

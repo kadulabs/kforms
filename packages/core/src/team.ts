@@ -98,7 +98,8 @@ export function everyFilled(versions: Form[], answers: Answers): Filled[] {
   return [...found.values()]
 }
 
-const filledIn = (questions: Question[], answers: Answers): Filled[] =>
+/** The ones of these questions that have an answer that can still be read. */
+export const filledIn = (questions: Question[], answers: Answers): Filled[] =>
   questions.flatMap((question) => {
     const answer = Object.hasOwn(answers, question.id) ? answers[question.id] : undefined
     return answer !== undefined && isAnswerOf(question, answer) ? [{ question, answer }] : []

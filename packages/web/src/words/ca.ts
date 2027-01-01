@@ -479,9 +479,11 @@ export const ca: Words = {
     letters: {
       title: 'Documents',
       back: 'Torna al teu enviament',
+      backToReceived: 'Torna',
       advice: 'Per desar-lo en un fitxer, tria «Desa com a PDF» on es tria la impressora.',
       print: 'Imprimeix o desa en PDF',
       foot: (number, day) => `Número ${number}, enviat el ${day}`,
+      footReceived: (number, day) => `Número ${number}, lliurat el ${day}`,
       keep: 'Guarda aquest enllaç per tornar-lo a llegir',
       onlyYours: 'Aquest enllaç és només teu: qui el tingui pot llegir el que has respost.',
       gone: {
@@ -498,10 +500,15 @@ export const ca: Words = {
       form: 'Formulari',
       number: 'Número',
       when: 'Enviat',
+      date: 'Data',
       state: 'Estat',
       actions: 'Què pots fer',
     },
     sent: 'Enviat: ',
+    receivedOn: 'Rebut: ',
+    received: 'Rebut',
+    forYou: 'Ho han emplenat per a tu.',
+    ifWrong: ['Si hi ha res que no està bé, escriu a', '.'],
     changes: {
       never: 'No es pot canviar',
       open: 'Es pot canviar',
@@ -668,6 +675,23 @@ export const ca: Words = {
       named: 'Amb la teva resposta es desarà el teu nom.',
       anonymous: 'La teva resposta serà anònima: el teu nom no es desa amb ella.',
       action: 'Entra',
+    },
+    delivered: {
+      signIn: {
+        title: 'Entra amb el teu compte per llegir el que és teu',
+        detail: 'Cada persona hi llegeix només el que és per a ella.',
+      },
+      received: {
+        title: 'Hi ha alguna cosa per a tu',
+        several: (total) => `N’hi ha ${total}, de l’última a la primera.`,
+        one: (number, day) => `Número ${number}, del ${day}`,
+        read: 'Llegeix-ho',
+      },
+      nothing: {
+        title: 'Encara no hi ha res per a tu',
+        detail: (account, hasContact) =>
+          `Has entrat com a ${account}.${hasContact ? ' Si creus que hi hauria d’haver alguna cosa, escriu al contacte del formulari.' : ''}`,
+      },
     },
     notAllowed: {
       title: 'No ets entre els qui poden respondre',

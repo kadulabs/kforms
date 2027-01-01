@@ -1,3 +1,4 @@
+import { canEdit } from '@kaduforms/api'
 import { Link } from 'react-router'
 import { messages } from '../messages.ts'
 import { EmptyMessage } from '../pages/parts.tsx'
@@ -8,7 +9,19 @@ const text = messages.submissions
 
 /** Nobody has answered: what to do so that somebody does. */
 export function NothingYet() {
-  const { slug, state, sees } = useManagedForm()
+  const { slug, state, sees, role, isDelivered } = useManagedForm()
+  if (isDelivered && state !== 'draft')
+    return (
+      <div className="block">
+        <EmptyMessage icon="sheet" {...messages.deliveries.none}>
+          {state === 'delivered' && canEdit(role) && (
+            <Link className="button button--primary" to={`/manage/${slug}/deliver`}>
+              {messages.deliveries.add}
+            </Link>
+          )}
+        </EmptyMessage>
+      </div>
+    )
   return (
     <div className="block">
       {state === 'draft' ? (

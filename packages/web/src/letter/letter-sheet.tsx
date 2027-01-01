@@ -26,9 +26,10 @@ export function LetterSheet({ letter, timeZone, isInside = false }: Props) {
   )
 }
 
-function useFootOf({ number, submittedAt, language }: WrittenLetter, timeZone: string): string {
+function useFootOf({ number, submittedAt, language, isReceived }: WrittenLetter, timeZone: string): string {
   const { letters: text } = useWords().own
-  return text.foot(number, formatLongDay(dayIn(timeZone, new Date(submittedAt)), language))
+  const say = isReceived ? text.footReceived : text.foot
+  return say(number, formatLongDay(dayIn(timeZone, new Date(submittedAt)), language))
 }
 
 function Alone({ letter, timeZone }: Props) {

@@ -17,6 +17,7 @@ import { editingRoutes } from './editing.ts'
 import { fileRoutes } from './files.ts'
 import { formRoutes, type SubmissionLimits } from './forms.ts'
 import { handoverRoutes } from './handovers.ts'
+import { deliveryRoutes } from './deliveries.ts'
 import { documentRoutes } from './documents.ts'
 import { imageRoutes } from './images.ts'
 import { invitationRoutes, inviteeRoutes } from './invitations.ts'
@@ -230,6 +231,7 @@ export function buildApp({
   app.register(requestRoutes, { database, sendsEmail, timeZone })
   app.register(noteRoutes, { database })
   app.register(teamRoutes, { database, timeZone })
+  app.register(deliveryRoutes, { database, timeZone })
   app.register(letterRoutes, { database, timeZone })
   app.register(resultRoutes, { database })
   app.register(publicResultRoutes, { database, timeZone })

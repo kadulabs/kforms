@@ -67,6 +67,7 @@ const datesOf = ({ submittedAt, closesAt }: Pick<Own, 'submittedAt' | 'closesAt'
 const answered = ({
   number,
   submittedAt,
+  isReceived,
   changedAt,
   form,
   score,
@@ -84,6 +85,7 @@ const answered = ({
 }: OwnWithAnswers): Reply => ({
   number,
   submittedAt: submittedAt.toISOString(),
+  ...(isReceived && { isReceived }),
   ...(changedAt && { changedAt: changedAt.toISOString() }),
   form,
   ...(score && { score }),
@@ -127,15 +129,18 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
       const [found, filesSize] = await Promise.all([listOwn(database, id), sizeOfSent(database, id)])
       return {
         ...(filesSize > 0 && { filesSize }),
-        submissions: found.map(({ number, title, language, changes, scoreState, state, ...dates }) => ({
-          number,
-          title,
-          language,
-          changes,
-          ...(scoreState && { scoreState }),
-          ...(state && { state }),
-          ...datesOf(dates),
-        })),
+        submissions: found.map(
+          ({ number, isReceived, title, language, changes, scoreState, state, ...dates }) => ({
+            number,
+            ...(isReceived && { isReceived }),
+            title,
+            language,
+            changes,
+            ...(scoreState && { scoreState }),
+            ...(state && { state }),
+            ...datesOf(dates),
+          }),
+        ),
       }
     },
   )

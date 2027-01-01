@@ -489,9 +489,11 @@ export const gl: Words = {
     letters: {
       title: 'Documentos',
       back: 'Volver ao teu envío',
+      backToReceived: 'Volver',
       advice: 'Para gardalo nun ficheiro, escolle «Gardar como PDF» onde se escolle a impresora.',
       print: 'Imprimir ou gardar en PDF',
       foot: (number, day) => `Número ${number}, enviado o ${day}`,
+      footReceived: (number, day) => `Número ${number}, entregado o ${day}`,
       keep: 'Garda esta ligazón para volver lelo',
       onlyYours: 'Esta ligazón é só túa: quen a teña pode ler o que respondiches.',
       gone: {
@@ -508,10 +510,15 @@ export const gl: Words = {
       form: 'Formulario',
       number: 'Número',
       when: 'Enviado',
+      date: 'Data',
       state: 'Estado',
       actions: 'Que podes facer',
     },
     sent: 'Enviado: ',
+    receivedOn: 'Recibido: ',
+    received: 'Recibido',
+    forYou: 'Cubrírono para ti.',
+    ifWrong: ['Se algo non está ben, escribe a', '.'],
     changes: {
       never: 'Non se pode cambiar',
       open: 'Pódese cambiar',
@@ -677,6 +684,23 @@ export const gl: Words = {
       named: 'Coa túa resposta gardarase o teu nome.',
       anonymous: 'A túa resposta será anónima: o teu nome non se garda con ela.',
       action: 'Entrar',
+    },
+    delivered: {
+      signIn: {
+        title: 'Entra coa túa conta para ler o teu',
+        detail: 'Cada persoa le aquí só o que é para ela.',
+      },
+      received: {
+        title: 'Hai algo para ti',
+        several: (total) => `Hai ${total}, da última á primeira.`,
+        one: (number, day) => `Número ${number}, do ${day}`,
+        read: 'Lelo',
+      },
+      nothing: {
+        title: 'Aínda non hai nada para ti',
+        detail: (account, hasContact) =>
+          `Entraches como ${account}.${hasContact ? ' Se cres que debería haber algo, escribe ao contacto do formulario.' : ''}`,
+      },
     },
     notAllowed: {
       title: 'Non estás entre quen pode responder',

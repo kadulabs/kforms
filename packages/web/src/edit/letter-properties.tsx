@@ -1,5 +1,6 @@
 import { dataIn, emailQuestionOf, type Letter, statesToPut, teamQuestionsOf } from '@kaduforms/core'
 import { useManagedForm } from '../manage/form-layout.tsx'
+import { knowsWho } from '../manage/knows-who.ts'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { useEditor } from './context.ts'
@@ -65,8 +66,8 @@ export function LetterProperties() {
 /** What is never known of who answers, and then is never written. */
 function Unknown({ letter }: { letter: Letter }) {
   const { form } = useEditor().state
-  const { needsAccount, isAnonymous } = useManagedForm()
-  if (needsAccount && !isAnonymous) return null
+  const managed = useManagedForm()
+  if (knowsWho(managed)) return null
   const data = dataIn(letter).flatMap((datum) => ('submission' in datum ? [datum.submission] : []))
   const unknown = (['person', 'email'] as const).filter(
     (name) => data.includes(name) && !(name === 'email' && emailQuestionOf(form)),
@@ -76,7 +77,7 @@ function Unknown({ letter }: { letter: Letter }) {
   return (
     <p className="props__line">
       <Icon name="alert" />
-      <span>{text.unknown(names, isAnonymous)}</span>
+      <span>{text.unknown(names, managed.isAnonymous)}</span>
     </p>
   )
 }

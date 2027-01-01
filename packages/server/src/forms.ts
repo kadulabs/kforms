@@ -5,8 +5,10 @@ import type { Database } from './database.ts'
 import { isToReview } from './inbox.ts'
 import { isSeen, type Parts } from './parts.ts'
 
-/** What its owner decides, apart from what it says. The rest have no effect without the first one. */
+/** What its owner decides, apart from what it says. If it asks for the account, the rest have an effect. */
 export interface AnswerSettings {
+  /** Nobody answers it: who manages it writes one for each person. */
+  isDelivered: boolean
   needsAccount: boolean
   isLimited: boolean
   isAnonymous: boolean
@@ -16,13 +18,14 @@ export interface AnswerSettings {
   /** Who has sent a request can withdraw it, while nobody has decided it. */
   allowsWithdrawal: boolean
 }
-const answerSettings = `needs_account as "needsAccount", is_limited as "isLimited", is_anonymous as "isAnonymous",
+const answerSettings = `is_delivered as "isDelivered", needs_account as "needsAccount", is_limited as "isLimited", is_anonymous as "isAnonymous",
   is_once as "isOnce", allows_changes as "allowsChanges",
   allows_withdrawal as "allowsWithdrawal"`
 
 /** Nobody has to open it nor close it at its time: it is calculated each time that somebody asks. */
 export const state = `case when published_version is null then 'draft'
   when is_stopped_for_good then 'closed' when stopped_at is not null then 'suspended'
+  when is_delivered then 'delivered'
   when closed_at is not null or closes_at <= now() then 'closed'
   when opens_at > now() then 'scheduled' else 'open' end`
 

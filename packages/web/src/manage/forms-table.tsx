@@ -179,7 +179,7 @@ function Actions({ form, onShelve }: { form: ManagedForm; onShelve: () => void }
           <Link className="forms__main" to={slug} aria-label={text.submissionsOf(title)}>
             {text.seeSubmissions}
           </Link>
-          {state === 'open' && (
+          {(state === 'open' || state === 'delivered') && (
             <Link to={`/${slug}`} aria-label={text.openWhat(title)}>
               {text.open}
             </Link>

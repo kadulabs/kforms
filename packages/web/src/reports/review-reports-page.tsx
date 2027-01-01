@@ -108,11 +108,11 @@ const Asked = ({ slug, form }: { slug: string; form: Form }) => (
 )
 
 function Facts({ form }: { form: FormToReview }) {
-  const { slug, title, owner, isOfGroup, ownerEmail, createdAt, needsAccount, isLimited, others } = form
-  const { submissions, lastSubmissionAt } = form
+  const { slug, title, owner, isOfGroup, ownerEmail, createdAt, others } = form
+  const { isDelivered, needsAccount, isLimited, submissions, lastSubmissionAt } = form
   const { facts } = text
   const { facts: known } = messages.handover
-  const who = !needsAccount ? 'anyone' : isLimited ? 'list' : 'account'
+  const who = isDelivered ? 'nobody' : !needsAccount ? 'anyone' : isLimited ? 'list' : 'account'
   const all: [string, ReactNode][] = [
     [
       text.columns.owner,

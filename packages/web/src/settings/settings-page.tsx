@@ -1,10 +1,11 @@
 import type { ManagedForm } from '@kaduforms/api'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { CheckProperty, OptionText } from '../edit/fields.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { type Notice, NoticeLine } from '../manage/notice-line.tsx'
 import { messages } from '../messages.ts'
-import { useInstitution } from '../pages/parts.tsx'
+import { Icon, useInstitution } from '../pages/parts.tsx'
 import { Allowlist } from './allowlist.tsx'
 import { Finish } from './finish.tsx'
 import { Group, useSettings } from './group.tsx'
@@ -18,7 +19,7 @@ const text = messages.settings
 /** What is decided of a form apart from what it says. It is so as soon as it is chosen. */
 export function SettingsPage() {
   const institution = useInstitution()
-  const { title, isQuiz, isRequest } = useManagedForm()
+  const { title, isQuiz, isRequest, isDelivered } = useManagedForm()
   const [notice, setNotice] = useState<Notice>()
   return (
     <main className="page page--list">
@@ -33,12 +34,14 @@ export function SettingsPage() {
           <Who />
           {isQuiz && <Quiz />}
           {isRequest && <Request />}
-          <InHomePage />
+          {!isDelivered && <InHomePage />}
         </div>
-        <div className="settings__side">
-          <When />
-          <Finish />
-        </div>
+        {!isDelivered && (
+          <div className="settings__side">
+            <When />
+            <Finish />
+          </div>
+        )}
         <Removal onDone={setNotice} />
       </div>
     </main>
@@ -47,15 +50,16 @@ export function SettingsPage() {
 
 function Who() {
   const form = useManagedForm()
-  const { needsAccount, isLimited, isAnonymous, isOnce, allowsChanges, submissions } = form
+  const { isDelivered, needsAccount, isLimited, isAnonymous, isOnce, allowsChanges, submissions } = form
   const { status, set } = useSettings()
   const { who } = text
   const kinds = [
-    { ...who.anyone, settings: { needsAccount: false } },
-    { ...who.account, settings: { needsAccount: true, isLimited: false } },
-    { ...who.list, settings: { needsAccount: true, isLimited: true } },
+    { ...who.anyone, settings: { isDelivered: false, needsAccount: false } },
+    { ...who.account, settings: { isDelivered: false, needsAccount: true, isLimited: false } },
+    { ...who.list, settings: { isDelivered: false, needsAccount: true, isLimited: true } },
+    { ...who.nobody, settings: { isDelivered: true } },
   ]
-  const chosen = !needsAccount ? 0 : isLimited ? 2 : 1
+  const chosen = isDelivered ? 3 : !needsAccount ? 0 : isLimited ? 2 : 1
   return (
     <Group id="who" title={who.title} status={status} after={chosen === 2 && <Allowlist />}>
       <div className="options" role="radiogroup" aria-labelledby="who">
@@ -72,7 +76,8 @@ function Who() {
           </label>
         ))}
       </div>
-      {needsAccount && (
+      {isDelivered && <ByUnit />}
+      {needsAccount && !isDelivered && (
         <div className="props__own">
           <div className="options">
             <CheckProperty
@@ -104,6 +109,24 @@ function Who() {
         </div>
       )}
     </Group>
+  )
+}
+
+/** Nobody answers it: where it is filled in. */
+function ByUnit() {
+  const { slug, state } = useManagedForm()
+  const { byUnit } = text.who
+  if (state !== 'draft' && state !== 'delivered') return null
+  return (
+    <div className="props__own settings__unit">
+      <p>{byUnit[state]}</p>
+      {state === 'delivered' && (
+        <Link className="button" to={`/manage/${slug}/deliver`}>
+          <Icon name="sheet" />
+          {messages.deliveries.add}
+        </Link>
+      )}
+    </div>
   )
 }
 

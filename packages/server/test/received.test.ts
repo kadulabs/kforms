@@ -279,6 +279,7 @@ describe('who can see them', () => {
       state: 'open',
       isListed: true,
       needsAccount: false,
+      isDelivered: false,
       isAnonymous: false,
       isOnce: false,
       isQuiz: false,

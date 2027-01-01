@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { Link, useLoaderData } from 'react-router'
 import { filesOfSubmission, submissionAt } from '../api.ts'
 import { InLanguage, useLang, useReadingIn, useTranslated, useWords } from '../words/reading-in.tsx'
+import { WriteTo } from '../fill/refused-page.tsx'
 import { AnswerPages } from '../pages/answer-list.tsx'
 import { Remark, ScoreText } from '../pages/marked-answer.tsx'
 import { Icon, useInstitution } from '../pages/parts.tsx'
@@ -80,10 +81,18 @@ interface HeadProps extends Reply {
 }
 
 /** Which one it is, and when it was sent. */
-export function AnsweredHead({ form: whole, number, submittedAt, changedAt, action, children }: HeadProps) {
+export function AnsweredHead({
+  form: whole,
+  number,
+  submittedAt,
+  isReceived,
+  changedAt,
+  action,
+  children,
+}: HeadProps) {
   const words = useWords()
   const langOf = useLang()
-  const { title } = useTranslated(whole)
+  const { title, contact = '' } = useTranslated(whole)
   return (
     <div className="submission-head submission-head--own">
       <h1 lang={langOf(title)}>{title}</h1>
@@ -99,6 +108,12 @@ export function AnsweredHead({ form: whole, number, submittedAt, changedAt, acti
         <time dateTime={submittedAt}>{longDate(new Date(submittedAt), words)}</time>
         {changedAt && (
           <time dateTime={changedAt}>{words.own.changedAt(longDate(new Date(changedAt), words))}</time>
+        )}
+        {isReceived && (
+          <span>
+            {words.own.forYou}{' '}
+            {contact.trim() && <WriteTo email={contact.trim()} words={words.own.ifWrong} />}
+          </span>
         )}
       </p>
       {children}

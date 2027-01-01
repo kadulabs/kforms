@@ -218,6 +218,7 @@ describe('who runs the installation', () => {
       isOfGroup: false,
       createdAt: expect.stringMatching(/^20/),
       needsAccount: false,
+      isDelivered: false,
       isLimited: false,
       submissions: 0,
       others: 1,

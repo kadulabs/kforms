@@ -17,6 +17,8 @@ import type {
   CopiedCollection,
   Corrections,
   Decision,
+  DeliveredSheet,
+  DeliverySheet,
   Draft,
   EditingNow,
   EmailCheck,
@@ -86,6 +88,7 @@ import type {
   SubmissionTable,
   HiddenColumns,
   FilledSheet,
+  SheetToDeliver,
   SheetToFillIn,
   TeamSheet,
   TeamAnswers,
@@ -229,6 +232,11 @@ export const getTeamSheet = (slug: string, request: Request) =>
 /** With what it returns in `seen`, it is kept. It fails with a 409 if the form no longer asks for one of the columns. */
 export const fillInSheet = (slug: string, sheet: SheetToFillIn) =>
   change<FilledSheet>('PUT', `${addressOf(slug)}/team`, sheet)
+export const getDeliverySheet = (slug: string, request: Request) =>
+  getSignedIn<DeliverySheet>(`${addressOf(slug)}/deliveries`, request)
+/** The same, of what is written for each person. It also fails if the form is no longer one that nobody answers. */
+export const deliverSheet = (slug: string, sheet: SheetToDeliver) =>
+  change<DeliveredSheet>('PUT', `${addressOf(slug)}/deliveries`, sheet)
 /** Only for who does it. */
 export const hideColumns = (slug: string, hidden: string[]) =>
   change<HiddenColumns>('PUT', `${addressOf(slug)}/columns`, { hidden })

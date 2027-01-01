@@ -113,6 +113,7 @@ type NotChanged = 'not_published' | 'wrong_dates' | 'told_anonymous'
 /** The ones that are only kept. The rest have something to do with each other. */
 const columns = {
   isListed: 'is_listed',
+  isDelivered: 'is_delivered',
   needsAccount: 'needs_account',
   isLimited: 'is_limited',
   isAnonymous: 'is_anonymous',

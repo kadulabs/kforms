@@ -4,6 +4,7 @@ import {
   type Column,
   columnsOf,
   dayIn,
+  type Form,
   languageName,
   onDay,
   proposalOf,
@@ -13,7 +14,16 @@ import {
   simplified,
   stateName,
 } from '@kaduforms/core'
-import { isPending, type Received, type Table, type TableColumn, valueIn, worthOf } from '../received.ts'
+import {
+  addressOf,
+  columnsIn,
+  isPending,
+  type Received,
+  type Table,
+  type TableColumn,
+  valueIn,
+  worthOf,
+} from '../received.ts'
 
 /** What goes in a cell: a text, a number, a day such as `2027-03-15`, a time such as `09:30`, or a moment. Nothing, if it is blank. */
 export type Value = string | number | { day: string } | { time: string } | Date | undefined
@@ -25,16 +35,18 @@ export interface SheetColumn {
 
 /** The ones of the table, with one row for each submission. In a questionnaire, also what each answer is worth. */
 export function sheetOf(table: Table, timeZone: string): SheetColumn[] {
-  const { hasStarts, hasChanges, hasPeople, hasLanguages } = table
+  const { hasStarts, hasChanges, hasPeople, hasLanguages, isDelivered } = table
   return [
     { heading: 'Número', valueOf: ({ number }) => number },
-    { heading: 'Fecha', valueOf: ({ submittedAt }) => submittedAt },
+    // To add others, the sheet has to say whose they are also when there is still none.
+    ...when(isDelivered, { heading: 'Correo', valueOf: addressOf }),
+    { heading: isDelivered ? 'Entregada' : 'Fecha', valueOf: ({ submittedAt }) => submittedAt },
     ...when(hasStarts, { heading: 'Empezada', valueOf: ({ startedAt }) => startedAt ?? undefined }),
     ...when(hasChanges, { heading: 'Cambiada', valueOf: ({ changedAt }) => changedAt ?? undefined }),
     ...when(
-      hasPeople,
+      hasPeople && !isDelivered,
       { heading: 'Enviado por', valueOf: ({ person }) => person?.name },
-      { heading: 'Correo de la cuenta', valueOf: ({ person }) => person?.email },
+      { heading: 'Correo de la cuenta', valueOf: addressOf },
     ),
     ...when(hasLanguages, {
       heading: 'Idioma',
@@ -95,6 +107,43 @@ function stateColumns({ states, submissions }: Table): SheetColumn[] {
   ]
 }
 
+/**
+ * The title of each column of the questions, in a form that nobody answers. None is like another one, nor like the ones that are
+ * not of a question: what is written in the sheet is found again by it. The versions go from the last one to the first one.
+ */
+export function deliveryHeadingsIn(versions: Form[]): Map<string, string> {
+  const usual = [
+    'Número',
+    'Correo',
+    'Entregada',
+    'Empezada',
+    'Cambiada',
+    'Idioma',
+    ...(versions.some(({ quiz }) => quiz) ? ['Nota', 'Nota máxima', 'Estado', 'Comentario'] : []),
+    ...(versions.some(({ request }) => request) ? ['Estado', 'Desde', 'Comentario'] : []),
+  ]
+  const columns = columnsIn(versions).filter(({ isOfTeam }) => !isOfTeam)
+  return apart(columns, usual, (heading, copy) => `${heading} (${copy + 1})`)
+}
+
+/** What each one is called in the sheet, when its title is already of another one. */
+function apart(
+  columns: TableColumn[],
+  before: string[],
+  another: (heading: string, copy: number) => string,
+): Map<string, string> {
+  const taken = new Set(before.map(simplified))
+  return new Map(
+    columns.map((column) => {
+      const usual = headingOfColumn(column)
+      let heading = usual
+      for (let copy = 1; taken.has(simplified(heading)); copy += 1) heading = another(usual, copy)
+      taken.add(simplified(heading))
+      return [column.id, heading]
+    }),
+  )
+}
+
 /** The ones that do not depend on the form. */
 const usualHeadings = [
   'Número',
@@ -112,23 +161,12 @@ const usualHeadings = [
 ]
 
 /** The title of each column of the unit. None is like another one: what is written in the sheet is found again by it. */
-export function teamHeadingsIn(columns: TableColumn[]): Map<string, string> {
-  const taken = new Set(
-    [...usualHeadings, ...columns.filter(({ isOfTeam }) => !isOfTeam).map(headingOfColumn)].map(simplified),
+export const teamHeadingsIn = (columns: TableColumn[]): Map<string, string> =>
+  apart(
+    columns.filter(({ isOfTeam }) => isOfTeam),
+    [...usualHeadings, ...columns.filter(({ isOfTeam }) => !isOfTeam).map(headingOfColumn)],
+    (heading, copy) => `${heading} (unidad${copy > 1 ? ` ${copy}` : ''})`,
   )
-  return new Map(
-    columns
-      .filter(({ isOfTeam }) => isOfTeam)
-      .map((column) => {
-        const usual = headingOfColumn(column)
-        let heading = usual
-        for (let copy = 1; taken.has(simplified(heading)); copy += 1)
-          heading = `${usual} (unidad${copy > 1 ? ` ${copy}` : ''})`
-        taken.add(simplified(heading))
-        return [column.id, heading]
-      }),
-  )
-}
 
 /** What was calculated, where who answers could put another thing. */
 type Proposals = (question: string) => ((submission: Received) => Answer | undefined) | undefined
@@ -159,11 +197,14 @@ function proposalsIn({ versions }: Table, timeZone: string): Proposals {
 
 /** After the ones of each question, what was calculated, its points and what has been said of it. */
 function questionColumns(table: Table, proposals: Proposals): SheetColumn[] {
-  const { versions, columns, submissions } = table
-  const teamHeadings = teamHeadingsIn(columns)
+  const { versions, columns, submissions, isDelivered } = table
+  const headings = new Map([
+    ...teamHeadingsIn(columns),
+    ...(isDelivered ? deliveryHeadingsIn([...versions.values()]) : []),
+  ])
   const answerColumns = (column: TableColumn, index: number): SheetColumn[] => {
     const proposal = column.isOfTeam ? undefined : proposals(column.id)
-    const answer = answerColumn(column, index, teamHeadings.get(column.id))
+    const answer = answerColumn(column, index, headings.get(column.id))
     if (!proposal) return [answer]
     return [
       answer,

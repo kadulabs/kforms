@@ -66,6 +66,7 @@ interface WaysProps {
 
 function Ways({ published, invitations }: WaysProps) {
   const { form } = published
+  if (useManagedForm().isDelivered) return <WhereItIsRead published={published} />
   return (
     <>
       <WhoCanAnswer />
@@ -85,6 +86,22 @@ function Ways({ published, invitations }: WaysProps) {
     </>
   )
 }
+
+/** Nobody answers it: there is only where each person reads its own. */
+const WhereItIsRead = ({ published }: Pick<WaysProps, 'published'>) => (
+  <>
+    <div className="sharing__intro">
+      <h2 className="toolbar__title">{text.title}</h2>
+      <p className="page__text">{text.delivered}</p>
+    </div>
+    <div className="settings sharing">
+      <Address />
+      <div className="settings__side">
+        <TemplateLink published={published} />
+      </div>
+    </div>
+  </>
+)
 
 /** For who is not going to answer with a computer. */
 function Paper() {

@@ -17,7 +17,7 @@ import { runningAttempt } from '../attempts.ts'
 import { findForm, type FormVersion, listForms, messageOf } from '../forms.ts'
 import { termOf } from './term.ts'
 import { type Limit, networkOf } from '../limits.ts'
-import { lastOwn } from '../own-submissions.ts'
+import { lastOwn, listReceived } from '../own-submissions.ts'
 import { submit, whyNot } from '../submissions.ts'
 
 export interface SubmissionLimits {
@@ -46,6 +46,7 @@ export const refusals = {
   not_started: 409,
   closed: 410,
   closed_by_institution: 410,
+  delivered: 410,
   suspended: 410,
   not_open_yet: 410,
   invalid_answers: 422,
@@ -81,6 +82,10 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
       const reason = await whyNot(database, found, signedIn?.id)
       const own =
         reason === 'already_answered' ? await lastOwn(database, signedIn!.id, found.formId) : undefined
+      const received =
+        reason === 'delivered' && signedIn
+          ? await listReceived(database, signedIn.id, found.formId)
+          : undefined
       if (reason)
         return reply.send({
           slug,
@@ -95,7 +100,13 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
           }),
           ...(needsAccount && signedIn && { personId: signedIn.id }),
           ...(reason === 'already_answered' && isAnonymous && minutes !== null && { isMaybeRunning: true }),
-          ...(reason === 'not_allowed' && { account: signedIn!.email }),
+          ...(received && {
+            received: received.map(({ number, submittedAt }) => ({
+              number,
+              submittedAt: submittedAt.toISOString(),
+            })),
+          }),
+          ...((reason === 'not_allowed' || received) && { account: signedIn!.email }),
           ...(reason === 'not_open_yet' && termOf(found)),
           ...(reason === 'closed' && messageOf(form, found.closedMessage, found.closedMessageIn)),
           ...outlineOf(form, reason),

@@ -15,6 +15,7 @@ como cualquier otro.
 | **Cualquiera que tenga la dirección** | También quien no es de la universidad | Lo que escriba. Si necesitas saber quién es, pregúntaselo |
 | **Quien entre con su cuenta** | Quien tenga una cuenta para entrar en Kadu Forms | Además, el nombre y el correo de su cuenta, sin preguntárselos |
 | **Sólo las personas y grupos que digas** | Quien esté en tu lista, y también entra con su cuenta | Lo mismo |
+| **Nadie: lo rellena la unidad** | Nadie. Escribes tú los datos de cada persona, y cada una [lee sólo lo suyo](delivering.md) | El correo de la persona para la que es |
 
 Si pides la cuenta, quien abre la dirección sin haber entrado ve de qué es el formulario y un botón para entrar. No ve las preguntas. Al
 entrar vuelve al mismo sitio, y lee con qué nombre responde antes de empezar.

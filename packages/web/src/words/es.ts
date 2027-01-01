@@ -541,9 +541,13 @@ export const es = {
     letters: {
       title: 'Documentos',
       back: 'Volver a tu envío',
+      /** To one that it has not sent. */
+      backToReceived: 'Volver',
       advice: 'Para guardarlo en un fichero, elige «Guardar como PDF» donde se elige la impresora.',
       print: 'Imprimir o guardar en PDF',
       foot: (number: string, day: string) => `Número ${number}, enviado el ${day}`,
+      /** The same, of one that it has not sent. */
+      footReceived: (number: string, day: string) => `Número ${number}, entregado el ${day}`,
       /** After it has been sent without an account: it is the only way to read them again. */
       keep: 'Guarda este enlace para volver a leerlo',
       onlyYours: 'Este enlace es sólo tuyo: quien lo tenga puede leer lo que has respondido.',
@@ -562,10 +566,18 @@ export const es = {
       form: 'Formulario',
       number: 'Número',
       when: 'Enviado',
+      /** With some that were not sent. */
+      date: 'Fecha',
       state: 'Estado',
       actions: 'Qué puedes hacer',
     },
     sent: 'Enviado: ',
+    receivedOn: 'Recibido: ',
+    /** In place of in which state it is. */
+    received: 'Recibido',
+    forYou: 'Lo han rellenado para ti.',
+    /** Before and after an address of email. */
+    ifWrong: ['Si algo no está bien, escribe a', '.'] as [string, string],
     changes: {
       never: 'No se puede cambiar',
       open: 'Se puede cambiar',
@@ -749,6 +761,24 @@ export const es = {
       named: 'Con tu respuesta se guardará tu nombre.',
       anonymous: 'Tu respuesta será anónima: tu nombre no se guarda con ella.',
       action: 'Entrar',
+    },
+    /** Nobody answers it: who manages it writes one for each person. */
+    delivered: {
+      signIn: {
+        title: 'Entra con tu cuenta para leer lo tuyo',
+        detail: 'Cada persona lee aquí sólo lo que es para ella.',
+      },
+      received: {
+        title: 'Hay algo para ti',
+        several: (total: number) => `Hay ${total}, de la última a la primera.`,
+        one: (number: string, day: string) => `Número ${number}, del ${day}`,
+        read: 'Leerlo',
+      },
+      nothing: {
+        title: 'Todavía no hay nada para ti',
+        detail: (account: string, hasContact: boolean) =>
+          `Has entrado como ${account}.${hasContact ? ' Si crees que debería haber algo, escribe al contacto del formulario.' : ''}`,
+      },
     },
     notAllowed: {
       title: 'No estás entre quienes pueden responder',

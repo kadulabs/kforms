@@ -83,6 +83,9 @@ export function endsOf(first: Date, last: Date, { when }: Reader = es): [start: 
 export const longDate = (date: Date, { when }: Reader = es) =>
   when.moment(when.day(date, true), timeOf(date, when))
 
+/** Without its hour: `31 de diciembre de 2026`. */
+export const longDay = (date: Date, { when }: Reader = es) => when.day(date, true)
+
 /** To say it inside a sentence. Today, the hour is enough: `a las 10:48`, `el 31 de diciembre a las 10:48`. */
 export const atTime = (date: Date, { when }: Reader = es, now = new Date()) =>
   date.toDateString() === now.toDateString()
