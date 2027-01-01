@@ -1,14 +1,14 @@
-import type { Block, Form } from './form.ts'
-import { questionsOf } from './form.ts'
+import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import { pointsOf, scoredIn } from './quiz.ts'
 import { typeOf } from './questions/index.ts'
 import type { FormLook } from './look.ts'
 import { type Mistake, needsAlt, reviewMedia } from './questions/type.ts'
+import { canBeOfTeam } from './team.ts'
 import { reviewBranches } from './review-branches.ts'
 
 /** Everything that does not let anybody answer the form. A form that is published has nothing here. */
 export function reviewForm(form: Form): Mistake[] {
-  const { title, look, pages } = form
+  const { title, look, pages, team } = form
   const mistakes: Mistake[] = [...needsText('title', title), ...reviewLook(look)]
   const isBlank = questionsOf(pages).length === 0
   if (isBlank) mistakes.push({ path: 'pages', code: 'no-questions' })
@@ -23,22 +23,36 @@ export function reviewForm(form: Form): Mistake[] {
     // If there are no questions anywhere, it has already been said.
     if (!isBlank && page.blocks.every(isEmpty))
       mistakes.push({ path: `pages[${p}].blocks`, code: 'empty-page' })
-    for (const [b, block] of page.blocks.entries()) {
-      const inBlock = `pages[${p}].blocks[${b}]`
-      mistakes.push(...inside(inBlock, reviewMedia(block)))
-      if (block.notice && !block.description?.trim())
-        mistakes.push(...needsText(`${inBlock}.title`, block.title ?? ''))
-      for (const [q, question] of block.questions.entries()) {
-        const path = `${inBlock}.questions[${q}]`
-        mistakes.push(...needsText(`${path}.label`, question.label))
-        mistakes.push(...inside(path, reviewMedia(question)))
-        mistakes.push(...inside(path, typeOf(question).review?.(question) ?? []))
-        if (form.quiz && pointsOf(question) > 0 && typeOf(question).scoring?.isPossible?.(question) === false)
-          mistakes.push({ path: `${path}.answerKey.right`, code: 'right-not-possible' })
-      }
-    }
+    mistakes.push(...reviewPage(page, `pages[${p}]`, form.quiz ?? false))
+  }
+  if (team) {
+    if (questionsOf([team]).length === 0) mistakes.push({ path: 'team', code: 'empty-team' })
+    mistakes.push(...reviewPage(team, 'team', false))
+    for (const [b, { questions }] of team.blocks.entries())
+      for (const [q, question] of questions.entries())
+        if (!canBeOfTeam(question.type))
+          mistakes.push({ path: `team.blocks[${b}].questions[${q}].type`, code: 'not-for-team' })
   }
   return [...mistakes, ...reviewBranches(form)]
+}
+
+function reviewPage(page: Page, inPage: string, isQuiz: boolean): Mistake[] {
+  const mistakes: Mistake[] = []
+  for (const [b, block] of page.blocks.entries()) {
+    const inBlock = `${inPage}.blocks[${b}]`
+    mistakes.push(...inside(inBlock, reviewMedia(block)))
+    if (block.notice && !block.description?.trim())
+      mistakes.push(...needsText(`${inBlock}.title`, block.title ?? ''))
+    for (const [q, question] of block.questions.entries()) {
+      const path = `${inBlock}.questions[${q}]`
+      mistakes.push(...needsText(`${path}.label`, question.label))
+      mistakes.push(...inside(path, reviewMedia(question)))
+      mistakes.push(...inside(path, typeOf(question).review?.(question) ?? []))
+      if (isQuiz && pointsOf(question) > 0 && typeOf(question).scoring?.isPossible?.(question) === false)
+        mistakes.push({ path: `${path}.answerKey.right`, code: 'right-not-possible' })
+    }
+  }
+  return mistakes
 }
 
 /** With only the title there is no image over it, and then what is missing of it does not matter. */

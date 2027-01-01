@@ -1,4 +1,4 @@
-import type { Form } from './form.ts'
+import type { Form, Page } from './form.ts'
 import type { Background, Banner, FormLogo } from './look.ts'
 import type { Image, OptionImage } from './questions/image.ts'
 
@@ -9,25 +9,27 @@ export interface PlacedImage {
 }
 
 /** All the images of a form, in order. One that is used twice is twice. */
-export const imagesOf = ({ look, pages }: Form): PlacedImage[] => [
+export const imagesOf = ({ look, pages, team }: Form): PlacedImage[] => [
   ...(['banner', 'logo', 'background'] as const).flatMap((name) => {
     const image = look?.[name]
     return image ? [{ path: `look.${name}`, image }] : []
   }),
-  ...pages.flatMap(({ blocks }, p) =>
-    blocks.flatMap((block, b) => [
-      ...placed(`pages[${p}].blocks[${b}]`, block),
-      ...block.questions.flatMap((question, q) => {
-        const path = `pages[${p}].blocks[${b}].questions[${q}]`
-        const options = 'options' in question ? question.options : []
-        return [
-          ...placed(path, question),
-          ...options.flatMap((option, o) => placed(`${path}.options[${o}]`, option)),
-        ]
-      }),
-    ]),
-  ),
+  ...pages.flatMap((page, p) => imagesIn(page, `pages[${p}]`)),
+  ...(team ? imagesIn(team, 'team') : []),
 ]
+
+const imagesIn = ({ blocks }: Page, inPage: string): PlacedImage[] =>
+  blocks.flatMap((block, b) => [
+    ...placed(`${inPage}.blocks[${b}]`, block),
+    ...block.questions.flatMap((question, q) => {
+      const path = `${inPage}.blocks[${b}].questions[${q}]`
+      const options = 'options' in question ? question.options : []
+      return [
+        ...placed(path, question),
+        ...options.flatMap((option, o) => placed(`${path}.options[${o}]`, option)),
+      ]
+    }),
+  ])
 
 const placed = (path: string, { image }: { id: string; image?: PlacedImage['image'] }): PlacedImage[] =>
   image ? [{ path: `${path}.image`, image }] : []

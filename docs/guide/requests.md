@@ -71,6 +71,10 @@ Si te ocupas de varias solicitudes, pulsa **Por revisar**, arriba. Ahí está ju
 
 Salen las de los formularios que están en **Mis formularios**, también los que otra persona ha compartido contigo. En esa lista, debajo de cuántas respuestas tiene cada uno, pone cuántas faltan por revisar.
 
+## Apuntar lo que hace falta para resolverla
+
+Si en cada una tenéis que poner algo, como el número de expediente, si está toda la documentación o cuánto se concede, añade [preguntas para la unidad](editor.md#preguntas-para-la-unidad). Se rellenan debajo de lo que pide, y quien la envió sólo lee las que tú digas.
+
 ## Resolver una
 
 1. Ábrela y lee lo que pide.

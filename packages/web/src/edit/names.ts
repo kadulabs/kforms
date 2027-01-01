@@ -1,4 +1,4 @@
-import { calculationOf, type Found, type Page, type Question } from '@kaduforms/core'
+import { calculationOf, type Form, type Found, type Page, type Question } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 
 const text = messages.edit.untitled
@@ -9,6 +9,15 @@ export function nameOf({ kind, part }: Pick<Found, 'kind' | 'part'>): string {
   return written?.trim() || text[kind]
 }
 export const nameOfPage = (part: Page) => nameOf({ kind: 'page', part })
+const nameOfTeam = (part: Page) => nameOf({ kind: 'team', part })
+
+/** With its number, as it is on the left. What the unit fills in has none: it is not one more of the pages. */
+export function placeName({ pages, team }: Form, page: Page): string {
+  const index = pages.findIndex(({ id }) => id === page.id)
+  return page.id === team?.id
+    ? nameOfTeam(page)
+    : messages.edit.properties.pageNumber(index + 1, nameOfPage(page))
+}
 
 /** What it is for who writes the form. What is calculated is not any more what it was to be answered. */
 export const kindOfQuestion = (question: Question) =>

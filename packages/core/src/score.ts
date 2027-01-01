@@ -1,7 +1,7 @@
 import { type Static, Type } from 'typebox'
 import { type Answers, checkAnswer } from './answers.ts'
 import { isAlwaysIn, isDecider, seenWith } from './branching.ts'
-import { type Form, questionsOf } from './form.ts'
+import { type Form, questionsOf, withoutTeam } from './form.ts'
 import { type Answer, type Question, typeOf } from './questions/index.ts'
 import { correctorOf, pointsOf, rounded, scoredIn, totalOf, withoutKey, withQuestions } from './quiz.ts'
 import { inItsLanguages } from './translations.ts'
@@ -126,7 +126,7 @@ export function resultOf(form: Form, answers: Answers, told: Told, given?: Given
   if (questions.length === 0) return undefined
   if (told === 'score') return { score }
   const marked = new Map(questions.map((each) => [each.id, each]))
-  const known = withQuestions(form, (question) => {
+  const known = withQuestions(withoutTeam(form), (question) => {
     const { verdict } = marked.get(question.id) ?? {}
     // Until somebody has read it, nobody knows whether it is right.
     return verdict && verdict !== 'pending'

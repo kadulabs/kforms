@@ -1,5 +1,14 @@
 import type { AnsweredForm, OwnScore, OwnState } from '@kaduforms/api'
-import { type Answers, asOffered, type Form, type RequestState, type Score } from '@kaduforms/core'
+import {
+  answerLines,
+  type Answers,
+  asOffered,
+  type Form,
+  type RequestState,
+  type Score,
+  toldOf,
+  translated,
+} from '@kaduforms/core'
 import { type Changes, changes } from './changes.ts'
 import type { Database } from './database.ts'
 import { marksOf } from './marks.ts'
@@ -13,6 +22,7 @@ import {
   statesSaid,
   type StatesSaid,
 } from './requests.ts'
+import { latestWithTeam } from './team.ts'
 import { canWithdraw } from './withdrawals.ts'
 
 export interface Own {
@@ -46,6 +56,8 @@ export interface OwnWithAnswers extends Own {
   correction?: NonNullable<AnsweredForm['correction']>
   /** Its person can say that it no longer wants it. */
   canWithdraw?: boolean
+  /** What the unit has filled in for its person, as it is read. */
+  told?: NonNullable<AnsweredForm['told']>
   answers: Answers
   /** The one in which it was answered, if it had several. */
   language: string | null
@@ -69,8 +81,8 @@ const translatedTitle = `definition #>> array['translations', submissions.langua
 /** What is needed to know its score. */
 const corrected = `answers, told, is_told_later as "isToldLater", is_released as "isReleased", submissions.comment, coalesce(${marksOf}, '{}') as marks`
 type Scored = Omit<OwnWithAnswers, 'comment'> & Corrected
-type Row = Scored & InState & { done: StateChange[] | null }
-const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${stateChangesOf} as done, ${corrected} ${inForm}`
+type Row = Scored & InState & { done: StateChange[] | null; latest: Form | null; teamAnswers: Answers | null }
+const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${latestWithTeam} as latest, team_answers as "teamAnswers", ${stateChangesOf} as done, ${corrected} ${inForm}`
 
 /** What somebody has sent with its name, from the last one to the first one. */
 export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {
@@ -108,7 +120,33 @@ const withTerm = (state: RequestState | undefined, until: Date | null): OwnState
   state && { ...state, ...(until && { until: until.toISOString() }) }
 
 /** Also the ones in which it was before, without who has put it there, nor what is not for its person. */
-function withState({ said, stateKind, ownState: now, correctUntil, done, ...row }: Row): OwnWithAnswers {
+function withState({ latest, teamAnswers, ...row }: Row): OwnWithAnswers {
+  const found = withStates(row)
+  const told = latest && teamAnswers ? toldIn(latest, row, teamAnswers) : []
+  return { ...found, ...(told.length > 0 && { told }) }
+}
+
+/** Only as it is read: the question is not for its person, and can say what others are. */
+const toldIn = (
+  latest: Form,
+  { form, answers, language }: Pick<Row, 'form' | 'answers' | 'language'>,
+  filled: Answers,
+) => {
+  const reading = language ?? latest.language
+  return toldOf(translated(latest, reading), { form, answers }, filled).map(({ question, answer }) => ({
+    label: question.label,
+    lines: answerLines(question, answer, reading),
+  }))
+}
+
+function withStates({
+  said,
+  stateKind,
+  ownState: now,
+  correctUntil,
+  done,
+  ...row
+}: Omit<Row, 'latest' | 'teamAnswers'>): OwnWithAnswers {
   const found = withScore(row)
   const states = statesIn(said, row.language)
   const state = withTerm(stateAmong(states, stateKind, now), correctUntil)

@@ -2,7 +2,7 @@ import { isStop } from './answers.ts'
 import { faultIn } from './calculation/calculate.ts'
 import { questionsIn } from './calculation/parse.ts'
 import { deciderOf, isAlwaysIn, isDecider, jumpsOf, mistakeIn, outcomesOf, placeOf } from './branching.ts'
-import { type Block, type Form, type Page, questionsOf } from './form.ts'
+import { type Block, everyPage, type Form, type Page, questionsOf } from './form.ts'
 import {
   type Check,
   checksOf,
@@ -16,9 +16,11 @@ import { isFromToday, limitsFrom } from './questions/limits.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
 
 /** The conditions, the jumps, the limits and what is calculated, that depend on another answer, when they cannot be. */
-export function reviewBranches({ pages }: Form): Mistake[] {
+export function reviewBranches(form: Form): Mistake[] {
+  const { pages } = form
   const mistakes: Mistake[] = []
-  const questions = questionsOf(pages)
+  // What the unit fills in can depend on what has been sent, and not the other way round.
+  const questions = questionsOf(everyPage(form))
   const places = new Map(questions.map((question, index) => [question.id, { question, index }]))
   /** The question that something depends on, if it can. `before` is how many questions there are before it. */
   const sourceOf = (id: string, path: string, before: number, block?: Block): Question | undefined => {
@@ -125,16 +127,17 @@ export function reviewBranches({ pages }: Form): Mistake[] {
   }
 
   let before = 0
-  for (const [p, page] of pages.entries()) {
-    reviewCondition(page.showIf, `pages[${p}]`, before)
-    reviewTarget(page.goTo, `pages[${p}].goTo`, p)
+  for (const [p, page] of everyPage(form).entries()) {
+    const inPage = p < pages.length ? `pages[${p}]` : 'team'
+    reviewCondition(page.showIf, inPage, before)
+    reviewTarget(page.goTo, `${inPage}.goTo`, p)
     const decider = deciderOf(page)
     for (const [b, block] of page.blocks.entries()) {
-      reviewCondition(block.showIf, `pages[${p}].blocks[${b}]`, before)
-      if (isStop(block) && !block.showIf && !canBeSkipped(pages, p))
-        mistakes.push({ path: `pages[${p}].blocks[${b}].notice`, code: 'stops-everybody' })
+      reviewCondition(block.showIf, `${inPage}.blocks[${b}]`, before)
+      if (isStop(block) && !block.showIf && !canBeSkipped(everyPage(form), p))
+        mistakes.push({ path: `${inPage}.blocks[${b}].notice`, code: 'stops-everybody' })
       for (const [q, question] of block.questions.entries()) {
-        const path = `pages[${p}].blocks[${b}].questions[${q}]`
+        const path = `${inPage}.blocks[${b}].questions[${q}]`
         reviewCondition(question.showIf, path, before, block)
         reviewCondition(requiredIfOf(question), path, before, block, 'requiredIf')
         reviewLimitsOf(question, path, before, block)

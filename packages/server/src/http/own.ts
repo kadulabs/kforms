@@ -69,6 +69,7 @@ const answered = ({
   stateChanges,
   correction,
   canWithdraw,
+  told,
   answers,
   language,
 }: OwnWithAnswers): Reply => ({
@@ -82,6 +83,7 @@ const answered = ({
   ...(stateChanges && { stateChanges }),
   ...(correction && { correction }),
   ...(canWithdraw && { canWithdraw }),
+  ...(told && { told }),
   answers,
   ...(language && { language }),
 })

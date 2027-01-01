@@ -2,6 +2,7 @@ import {
   canCalculate,
   type ColumnType,
   columnTypeNames,
+  everyPage,
   longestUnit,
   mostTableColumns,
   newColumn,
@@ -202,7 +203,7 @@ function RowCalculationProperty({ table, column, name, formula, onChange }: RowC
           { title: calculationWords.inRow.columns, questions: before.filter(isUsable) },
           { title: calculationWords.inRow.questions, questions: usableBefore(form, table.id) },
         ]}
-        all={[...columns, ...questionsOf(form.pages)]}
+        all={[...columns, ...questionsOf(everyPage(form))]}
         words={{ add: calculationWords.inRow.add, noQuestions: calculationWords.inRow.none }}
         onChange={onChange}
       />

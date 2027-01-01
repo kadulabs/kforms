@@ -104,6 +104,12 @@ export const AnsweredForm = Type.Object({
   canWithdraw: Type.Optional(
     Type.Boolean({ description: 'Who has sent it can say that it no longer wants it' }),
   ),
+  told: Type.Optional(
+    Type.Array(Type.Object({ label: Type.String(), lines: Type.Array(Type.String()) }), {
+      description:
+        'What the unit has filled in for who has sent it, in the language in which it was answered',
+    }),
+  ),
   answers,
   language,
 })

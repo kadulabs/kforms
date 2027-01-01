@@ -12,7 +12,7 @@ import {
   seenWith,
   stateName,
 } from '@kaduforms/core'
-import { isPending, type Received, type Table, worthOf } from '../received.ts'
+import { isPending, type Received, type Table, type TableColumn, valueIn, worthOf } from '../received.ts'
 
 /** What goes in a cell: a text, a number, a day such as `2027-03-15`, a time such as `09:30`, or a moment. Nothing, if it is blank. */
 export type Value = string | number | { day: string } | { time: string } | Date | undefined
@@ -124,8 +124,8 @@ function proposalsIn({ versions }: Table, timeZone: string): Proposals {
 /** After the ones of each question, what was calculated, its points and what has been said of it. */
 function questionColumns(table: Table, proposals: Proposals): SheetColumn[] {
   const { versions, columns, submissions } = table
-  const answerColumns = (column: Column, index: number): SheetColumn[] => {
-    const proposal = proposals(column.id)
+  const answerColumns = (column: TableColumn, index: number): SheetColumn[] => {
+    const proposal = column.isOfTeam ? undefined : proposals(column.id)
     const answer = answerColumn(column, index)
     if (!proposal) return [answer]
     return [
@@ -175,14 +175,19 @@ function questionColumns(table: Table, proposals: Proposals): SheetColumn[] {
 export const headingOf = (label: string, unit: string | undefined): string =>
   unit ? `${label} (${unit})` : label
 
-const answerColumn = ({ id, label, kind, unit }: Column, index: number): SheetColumn => ({
-  heading: headingOf(label, kind === 'number' ? unit : undefined),
-  valueOf({ answers, texts }) {
-    const text = texts[index]!
-    if (text === '') return undefined
-    return kind === 'number' || kind === 'day' || kind === 'time' ? toValue(kind, answers[id]) : text
-  },
-})
+const answerColumn = (column: TableColumn, index: number): SheetColumn => {
+  const { label, kind, unit } = column
+  return {
+    heading: headingOf(label, kind === 'number' ? unit : undefined),
+    valueOf(submission) {
+      const text = submission.texts[index]!
+      if (text === '') return undefined
+      return kind === 'number' || kind === 'day' || kind === 'time'
+        ? toValue(kind, valueIn(submission, column))
+        : text
+    },
+  }
+}
 
 function toValue(kind: Column['kind'], answer: unknown): Value {
   if (answer === undefined) return undefined

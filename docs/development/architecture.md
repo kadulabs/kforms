@@ -129,6 +129,9 @@ en [su formato](form-format.md).
 - **Las que faltan por revisar en todos los formularios** (RF-GES-01) se buscan en `inbox.ts`, con la misma vista `form_access` que dice quién puede entrar en cada uno. `isToReview` es el único sitio donde se dice, en SQL, qué es estar por revisar. Como la cabecera las cuenta al entrar, tienen su
   propio índice, que sólo guarda las que pueden estarlo: si cambian los estados, hay que cambiarlo también ([D98](decisions.md))
 - **Las notas internas** son filas de `submission_notes` (RF-GES-15). Sólo salen en la respuesta de quien gestiona (`ManagedSubmission`) y en el `.json`: lo que recibe quien envió algo se construye aparte, en `own-submissions.ts`, y no las lee ([D96](decisions.md))
+- **Lo que rellena la unidad** está en `team`, en la definición y fuera de `pages` (RF-VIS-01): todo lo que mira las páginas lo deja fuera sin tener que acordarse, y quien lo necesita usa `everyPage`. `asOffered` lo quita antes de que nada salga hacia quien responde, con sus traducciones. Lo que se
+  rellena va en `submissions.team_answers`, aparte de lo respondido, y cada cambio, en `team_changes`. `teamWith` dice qué se ve, con lo que se envió tal como llegó y con la versión que se respondió. `team_revision` evita que dos personas se pisen. Quien respondió recibe sólo las líneas ya
+  escritas de las preguntas con `told`, y nunca la pregunta ([D101](decisions.md))
 - **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
   ellas se hacen deshacer, rehacer y el guardado automático.
 

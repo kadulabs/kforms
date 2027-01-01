@@ -25,19 +25,23 @@ export function ItemBar({ found, isInOutline = false }: Props) {
       <button type="button" className="jump" onClick={() => document.getElementById(ids.properties)?.focus()}>
         {text.properties}
       </button>
-      <IconButton
-        icon="up"
-        label={text.up}
-        isDisabled={index === 0}
-        onPress={() => editor.move(part.id, -1)}
-      />
-      <IconButton
-        icon="down"
-        label={text.down}
-        isDisabled={index === total - 1}
-        onPress={() => editor.move(part.id, 1)}
-      />
-      <IconButton icon="copy" label={text.duplicate} onPress={() => editor.duplicate(part.id)} />
+      {kind !== 'team' && (
+        <>
+          <IconButton
+            icon="up"
+            label={text.up}
+            isDisabled={index === 0}
+            onPress={() => editor.move(part.id, -1)}
+          />
+          <IconButton
+            icon="down"
+            label={text.down}
+            isDisabled={index === total - 1}
+            onPress={() => editor.move(part.id, 1)}
+          />
+          <IconButton icon="copy" label={text.duplicate} onPress={() => editor.duplicate(part.id)} />
+        </>
+      )}
       {/* There is always a page. */}
       <IconButton
         icon="remove"

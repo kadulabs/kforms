@@ -1,5 +1,5 @@
 import { findPart, remove } from './edit.ts'
-import type { Block, Form, Page } from './form.ts'
+import { type Block, type Form, inEveryPage, type Page } from './form.ts'
 import { childrenOf, isSame, type Node, nodesOf } from './nodes.ts'
 import type { Mark } from './questions/format.ts'
 import type { Question } from './questions/index.ts'
@@ -150,7 +150,10 @@ export function merge(base: Form, mine: Form, theirs: Form, winner: Side = 'mine
     return (isFirst ? joinLists(b, m, t) : joinLists(b, t, m)).filter(isThere)
   }
 
-  const inNodes = (): { pages: Page[]; isGone: (id: string) => boolean; onlyIn: Map<string, Side> } => {
+  const inNodes = (): Pick<Form, 'pages' | 'team'> & {
+    isGone: (id: string) => boolean
+    onlyIn: Map<string, Side>
+  } => {
     const [b, m, t] = [base, mine, theirs].map(nodesOf) as Three<Map<string, Node>>
     const next = new Map<string, Node>()
     const onlyIn = new Map<string, Side>()
@@ -181,18 +184,27 @@ export function merge(base: Form, mine: Form, theirs: Form, winner: Side = 'mine
         next.get(id)!,
       )
     }
-    const pages = inside(undefined).map((page) => ({
-      ...page.own,
-      blocks: inside(page.id).map((block) => ({
+    const blocksIn = (page: Node) =>
+      inside(page.id).map((block) => ({
         ...block.own,
         questions: inside(block.id).map(({ own }) => own as Question),
-      })),
-    })) as Page[]
+      }))
+    const outer = inside(undefined)
+    const pages = outer
+      .filter(({ kind }) => kind === 'page')
+      .map((page) => ({ ...page.own, blocks: blocksIn(page) })) as Page[]
+    // There is only one. If each of them has added it, with what the two of them have put in it.
+    const [team, ...others] = outer.filter(({ kind }) => kind === 'team')
     const isKnown = (id: string) => b.has(id) || m.has(id) || t.has(id)
-    return { pages, isGone: (id) => isKnown(id) && !next.has(id), onlyIn }
+    return {
+      pages,
+      ...(team && { team: { ...team.own, blocks: [team, ...others].flatMap(blocksIn) } as Page }),
+      isGone: (id) => isKnown(id) && !next.has(id),
+      onlyIn,
+    }
   }
 
-  const { pages, isGone, onlyIn } = inNodes()
+  const { isGone, onlyIn, ...inForm } = inNodes()
 
   const inTranslations = (): Translations | undefined => {
     const [b, m, t] = [base, mine, theirs].map(({ translations = {} }) => translations) as Three<Translations>
@@ -228,12 +240,12 @@ export function merge(base: Form, mine: Form, theirs: Form, winner: Side = 'mine
     return { ...(offered && { offered }), texts }
   }
 
-  const { pages: _b, translations: _bt, ...ofBase } = base
-  const { pages: _m, translations: _mt, ...ofMine } = mine
-  const { pages: _t, translations: _tt, ...ofTheirs } = theirs
-  const card = inObject('', ofBase, ofMine, ofTheirs) as Omit<Form, 'pages' | 'translations'>
+  const { pages: _b, team: _bn, translations: _bt, ...ofBase } = base
+  const { pages: _m, team: _mn, translations: _mt, ...ofMine } = mine
+  const { pages: _t, team: _tn, translations: _tt, ...ofTheirs } = theirs
+  const card = inObject('', ofBase, ofMine, ofTheirs) as Omit<Form, 'pages' | 'team' | 'translations'>
   const translations = inTranslations()
-  return { form: { ...card, pages, ...(translations && { translations }) }, clashes, changes }
+  return { form: { ...card, ...inForm, ...(translations && { translations }) }, clashes, changes }
 }
 
 type Three<Each> = [Each, Each, Each]
@@ -384,13 +396,10 @@ export function writeText(form: Form, place: string, said: Written): Form {
   if (!owner) return inPlace(form, path) as Form
   const ofPart = <Each extends Page | Block | Question>(part: Each): Each =>
     part.id === owner ? (inPlace(part, path) as Each) : part
-  return {
-    ...form,
-    pages: form.pages.map((page) => ({
-      ...ofPart(page),
-      blocks: page.blocks.map((block) => ({ ...ofPart(block), questions: block.questions.map(ofPart) })),
-    })),
-  }
+  return inEveryPage(form, (page) => ({
+    ...ofPart(page),
+    blocks: page.blocks.map((block) => ({ ...ofPart(block), questions: block.questions.map(ofPart) })),
+  }))
 }
 
 /** With what the other one has written in each text that the two of them have changed: what everybody has until one is chosen. */
@@ -415,6 +424,7 @@ export function touchedIn(before: Form, after: Form): string[] {
   const isMovedIn = (parent: string | undefined) => isMoved(childrenOf(were, parent), childrenOf(are, parent))
   const {
     pages: _b,
+    team: _before,
     quiz: quizBefore,
     request: requestBefore,
     requestStates: statesBefore,
@@ -422,7 +432,7 @@ export function touchedIn(before: Form, after: Form): string[] {
     translations: languagesBefore,
     ...cardBefore
   } = before
-  const { pages: _a, quiz, request, requestStates, look, translations, ...card } = after
+  const { pages: _a, team: _after, quiz, request, requestStates, look, translations, ...card } = after
   const ofForm: [string, boolean][] = [
     ['/card', !isSame(cardBefore, card)],
     ['/quiz', !isSame(quizBefore, quiz)],

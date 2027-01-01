@@ -1,5 +1,5 @@
 import { type Static, Type } from 'typebox'
-import type { Block, Form, Page } from './form.ts'
+import { type Block, type Form, type Page, withoutTeam } from './form.ts'
 import { languagePattern, ownLanguageName } from './languages.ts'
 import { readEmail } from './questions/email.ts'
 import { type Mark, Mark as MarkSchema } from './questions/format.ts'
@@ -130,7 +130,7 @@ const ofVideo: Texts = { title: { kind: 'video' }, transcript: { kind: 'transcri
 
 /** All of them pass through here, in the order in which they are read. It returns the same thing with what `change` says. */
 function withTexts<Each extends Translatable>(form: Each, change: Change): Each {
-  const { look, pages, request, requestStates } = form
+  const { look, pages, team, request, requestStates } = form
   const next = inPart(contactOf(form) ? form : { ...form, contact: undefined }, '', ofForm, change)
   return {
     ...next,
@@ -149,6 +149,7 @@ function withTexts<Each extends Translatable>(form: Each, change: Change): Each 
         ),
       }),
     ...(pages && { pages: pages.map((page) => inPage(page, form.quiz ?? false, change)) }),
+    ...(team && { team: inPage(team, false, change) }),
   }
 }
 
@@ -348,9 +349,11 @@ export const answeredIn = (form: Translatable, language: string | null | undefin
   return languages.length > 1 && language && languages.includes(language) ? language : undefined
 }
 
-/** What who answers receives, without what says which answers are right. */
-export const asOffered = <Each extends Translatable>(form: Each): Each =>
-  inItsLanguages(form.pages ? { ...form, ...withoutKeys(form as unknown as Form) } : form)
+/** What who answers receives, without what says which answers are right nor what the unit fills in. */
+export function asOffered<Each extends Translatable>(form: Each): Each {
+  const offered = withoutTeam(form)
+  return inItsLanguages(offered.pages ? { ...offered, ...withoutKeys(offered as unknown as Form) } : offered)
+}
 
 /** Only the languages that are offered, and of each one only what is of its texts. */
 export function inItsLanguages<Each extends Translatable>(form: Each): Each {

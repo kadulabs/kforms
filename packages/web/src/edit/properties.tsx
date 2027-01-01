@@ -29,7 +29,7 @@ import { titleOfLanguage } from './language-names.ts'
 import { LanguageProperties, LanguagesProperties } from './language-properties.tsx'
 import { LookProperties } from './look-properties.tsx'
 import { MediaProperties } from './media-properties.tsx'
-import { kindOfQuestion, nameOf, nameOfPage } from './names.ts'
+import { kindOfQuestion, nameOf, nameOfPage, placeName } from './names.ts'
 import { OwnProperties } from './question-properties.tsx'
 import { QuizProperties } from './quiz-properties.tsx'
 import { RequestProperties } from './request-properties.tsx'
@@ -109,6 +109,7 @@ const headingOfPart = (found: Found): Heading => {
     const kind = kindOfQuestion(found.part)
     return { icon: kind, title: types[kind].title }
   }
+  if (found.kind === 'team') return { icon: 'group', title: messages.edit.team.name }
   return { icon: found.kind === 'page' ? 'form' : 'block', title: messages.edit[found.kind] }
 }
 const goBackTo = (found: Found | undefined) => (found ? ids.pick(found.part.id) : ids.form)
@@ -117,6 +118,8 @@ function PartProperties({ found }: { found: Found }) {
   switch (found.kind) {
     case 'page':
       return <PageProperties page={found.part} total={found.total} />
+    case 'team':
+      return <TeamProperties team={found.part} />
     case 'block':
       return <BlockProperties block={found.part} page={found.page} />
     case 'question':
@@ -239,6 +242,28 @@ function PageProperties({ page, total }: { page: Page; total: number }) {
   )
 }
 
+/** What the unit fills in. */
+function TeamProperties({ team }: { team: Page }) {
+  const { write } = useEditor()
+  return (
+    <>
+      <p className="prop__help">{text.team.help}</p>
+      <TextProperty
+        id={ids.firstProperty}
+        label={text.title}
+        help={text.team.titleHelp}
+        value={team.title}
+        onChange={(title) => write(team.id, { title }, 'title')}
+      />
+      <Description
+        part={team}
+        help={text.team.descriptionHelp}
+        onChange={(changes, field) => write(team.id, changes, field)}
+      />
+    </>
+  )
+}
+
 interface DescriptionProps {
   part: Form | Page | Block
   help: string
@@ -267,7 +292,8 @@ const Description = ({ part, help, rows = 2, onChange }: DescriptionProps) => (
 function BlockProperties({ block, page }: { block: Block; page: Page }) {
   const { state, problems, write, moveInside } = useEditor()
   const problem = problems.get(block.id)
-  const { pages } = state.form
+  const { pages, team } = state.form
+  const isOfTeam = page === team
   return (
     <>
       <TextProperty
@@ -297,14 +323,17 @@ function BlockProperties({ block, page }: { block: Block; page: Page }) {
         onChange={(notice) => write(block.id, { notice: (notice || undefined) as Notice | undefined })}
       >
         <option value="">{text.block.usual}</option>
-        {notices.map((notice) => (
-          <option key={notice} value={notice}>
-            {text.block.notices[notice]}
-          </option>
-        ))}
+        {/* What the unit fills in is never sent: there is nothing to stop. */}
+        {notices
+          .filter((notice) => notice !== 'stop' || !isOfTeam)
+          .map((notice) => (
+            <option key={notice} value={notice}>
+              {text.block.notices[notice]}
+            </option>
+          ))}
       </SelectProperty>
       <ConditionProperty part={block} />
-      {pages.length > 1 && (
+      {!isOfTeam && pages.length > 1 && (
         <SelectProperty
           id="where"
           label={text.where}
@@ -330,7 +359,10 @@ interface QuestionPropertiesProps {
 
 function QuestionProperties({ question, block, page: ownPage }: QuestionPropertiesProps) {
   const { state, write, moveInside } = useEditor()
-  const { pages } = state.form
+  const { team, quiz } = state.form
+  const isOfTeam = ownPage === team
+  /** It can only be with the ones that are answered by the same person. */
+  const pages = isOfTeam ? [ownPage] : state.form.pages
   const { id, format } = question
   const consent = question.type === 'consent' ? text.question.consent : undefined
   const isOnlyCalculated = isCalculated(question)
@@ -357,14 +389,23 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
           write(id, { help: help || undefined, format: withMarks(format, 'help', marks) }, 'help')
         }
       />
-      <CheckProperty
-        label={text.question.required}
-        help={consent?.requiredHelp}
-        whyNot={isOnlyCalculated ? messages.edit.calculation.noneRequires : undefined}
-        isWhyKnown
-        isChecked={question.required ?? false}
-        onChange={(isRequired) => write(id, { required: isRequired || undefined })}
-      />
+      {isOfTeam ? (
+        <CheckProperty
+          label={text.team.told}
+          help={text.team.toldHelp}
+          isChecked={question.told ?? false}
+          onChange={(isTold) => write(id, { told: isTold || undefined })}
+        />
+      ) : (
+        <CheckProperty
+          label={text.question.required}
+          help={consent?.requiredHelp}
+          whyNot={isOnlyCalculated ? messages.edit.calculation.noneRequires : undefined}
+          isWhyKnown
+          isChecked={question.required ?? false}
+          onChange={(isRequired) => write(id, { required: isRequired || undefined })}
+        />
+      )}
       {block.shuffle && (
         <CheckProperty
           label={text.question.fixed}
@@ -374,8 +415,12 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
         />
       )}
       <MediaProperties part={question} />
-      <OwnProperties question={question} onChange={(changes, field) => write(id, changes, field)} />
-      {state.form.quiz && canScore(question) && <SaidProperty question={question} />}
+      <OwnProperties
+        question={question}
+        isOfTeam={isOfTeam}
+        onChange={(changes, field) => write(id, changes, field)}
+      />
+      {quiz && !isOfTeam && canScore(question) && <SaidProperty question={question} />}
       {hasLimits(question) && (
         <TextProperty
           id="message"
@@ -385,9 +430,9 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
           onChange={(message) => write(id, { message: message || undefined }, 'message')}
         />
       )}
-      <OutcomesProperty question={question} page={ownPage} />
+      {!isOfTeam && <OutcomesProperty question={question} page={ownPage} />}
       <ConditionProperty part={question} />
-      {!isOnlyCalculated && <ConditionProperty part={question} name="requiredIf" />}
+      {!isOnlyCalculated && !isOfTeam && <ConditionProperty part={question} name="requiredIf" />}
       {pages.flatMap(({ blocks }) => blocks).length > 1 && (
         <SelectProperty
           id="where"
@@ -395,8 +440,8 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
           value={block.id}
           onChange={(into) => moveInside(id, into)}
         >
-          {pages.map((page, index) => (
-            <Blocks key={page.id} page={page} label={text.pageNumber(index + 1, nameOfPage(page))} />
+          {pages.map((page) => (
+            <Blocks key={page.id} page={page} label={placeName(state.form, page)} />
           ))}
         </SelectProperty>
       )}

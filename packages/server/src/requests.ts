@@ -49,7 +49,7 @@ export const isRequest = `coalesce((select (latest.definition -> 'request')::boo
   where latest.form_id = forms.id and latest.number = published_version), false)`
 
 /** What its versions say of the states of a form: the one that is published, and the others that say something. In a query that has the form. */
-export const statesSaid = `(select jsonb_agg(said.definition - 'pages' - 'look' order by number desc) from form_versions as said
+export const statesSaid = `(select jsonb_agg(said.definition - 'pages' - 'team' - 'look' order by number desc) from form_versions as said
   where said.form_id = forms.id and (said.number = published_version or said.definition ? 'requestStates'))`
 export type StatesSaid = Translatable[]
 /** All the ones in which a submission of the form can be, as they are called in a language. None if it is not a request now. */

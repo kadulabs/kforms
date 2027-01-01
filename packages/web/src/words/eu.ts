@@ -492,6 +492,7 @@ export const eu: Words = {
     changeUntil: (when) => `Aldatzeko azken unea: ${when}.`,
     over: 'Jada ezin da aldatu.',
     justChanged: 'Aldaketak jaso ditugu. Hau da orain zure erantzuna.',
+    told: 'Jaso dutenek gehitutakoa',
     columns: {
       form: 'Formularioa',
       number: 'Zenbakia',

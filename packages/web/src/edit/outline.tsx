@@ -24,7 +24,7 @@ const ofForm = [
 
 /** On the left: the data of the form, its pages, and inside them their blocks. */
 export function Outline() {
-  const { state, select, addPage } = useEditor()
+  const { state, select, addPage, addTeam } = useEditor()
   const { form, selected } = state
   const seen = pageOf(state).id
   const barOf = (id: string) => id === selected && <ItemBar found={findPart(form, id)!} isInOutline />
@@ -73,31 +73,7 @@ export function Outline() {
               <PeopleIn part={page} />
             </button>
             {barOf(page.id)}
-            <ul>
-              {page.blocks.map((block) => (
-                <li key={block.id}>
-                  <button
-                    type="button"
-                    className="outline__item outline__item--block"
-                    id={ids.outline(block.id)}
-                    aria-current={block.id === selected ? 'true' : undefined}
-                    onClick={() => select(block.id)}
-                  >
-                    <span className={`outline__name ${untitled(block.title)}`}>
-                      {nameOf({ kind: 'block', part: block })}
-                    </span>
-                    <Marks part={block} />
-                    <ClashIn part={block} />
-                    <PeopleIn part={block} />
-                    <span className="outline__count">
-                      {block.questions.length}
-                      <span className="visually-hidden"> {text.questions(block.questions.length)}</span>
-                    </span>
-                  </button>
-                  {barOf(block.id)}
-                </li>
-              ))}
-            </ul>
+            <BlocksOf page={page} />
           </li>
         ))}
       </ul>
@@ -105,7 +81,65 @@ export function Outline() {
         <Icon name="plus" />
         {text.addPage}
       </button>
+      {form.team ? (
+        <ul className="outline outline--team">
+          <li className="outline__page">
+            <button
+              type="button"
+              className="outline__item"
+              id={ids.outline(form.team.id)}
+              aria-current={form.team.id === selected ? 'true' : form.team.id === seen ? 'page' : undefined}
+              onClick={() => select(form.team!.id)}
+            >
+              <Icon name="group" />
+              <span className="outline__name">{nameOf({ kind: 'team', part: form.team })}</span>
+              <Marks part={form.team} />
+              <ClashIn part={form.team} />
+              <PeopleIn part={form.team} />
+            </button>
+            {barOf(form.team.id)}
+            <BlocksOf page={form.team} />
+          </li>
+        </ul>
+      ) : (
+        <button type="button" className="outline__add outline__add--team" onClick={addTeam}>
+          <Icon name="plus" />
+          {text.team.add}
+        </button>
+      )}
     </nav>
+  )
+}
+
+function BlocksOf({ page }: { page: Page }) {
+  const { state, select } = useEditor()
+  const { form, selected } = state
+  return (
+    <ul>
+      {page.blocks.map((block) => (
+        <li key={block.id}>
+          <button
+            type="button"
+            className="outline__item outline__item--block"
+            id={ids.outline(block.id)}
+            aria-current={block.id === selected ? 'true' : undefined}
+            onClick={() => select(block.id)}
+          >
+            <span className={`outline__name ${untitled(block.title)}`}>
+              {nameOf({ kind: 'block', part: block })}
+            </span>
+            <Marks part={block} />
+            <ClashIn part={block} />
+            <PeopleIn part={block} />
+            <span className="outline__count">
+              {block.questions.length}
+              <span className="visually-hidden"> {text.questions(block.questions.length)}</span>
+            </span>
+          </button>
+          {block.id === selected && <ItemBar found={findPart(form, block.id)!} isInOutline />}
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -156,7 +190,9 @@ function Marks({ part }: { part: Page | Block }) {
   if (problem) return <Mark icon="alert" kind="wrong" name={problem.what} />
   const condition = part.showIf && conditionOf(form, part.showIf)
   const routes = 'blocks' in part && routesOf(form, part)
-  const missing = form.quiz && inside.map(missingIn).find(Boolean)
+  // What the unit fills in has no points.
+  const isOfTeam = form.team?.blocks.some((block) => block === part)
+  const missing = form.quiz && !isOfTeam && inside.map(missingIn).find(Boolean)
   const { endDiffers, endGoes } = text.branches
   return (
     <>

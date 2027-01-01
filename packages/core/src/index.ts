@@ -9,6 +9,8 @@ export {
   outcomesOf,
   routeOf,
   seenWith,
+  type Sent,
+  teamWith,
 } from './branching.ts'
 export { canWrite, colourOf, over, readColour, themeColours, toWrite, usualColour } from './colour.ts'
 export * from './compare-forms.ts'
@@ -58,6 +60,7 @@ export {
 export * from './new-parts.ts'
 export { isSame } from './nodes.ts'
 export { simplified } from './simplified.ts'
+export * from './team.ts'
 export { type Answer, type Question, type QuestionTypeName, questionTypes } from './questions/index.ts'
 export {
   type Check,
@@ -247,6 +250,7 @@ export {
   type Said,
   stateOf,
   textsByPage,
+  textsToTranslate,
   translate,
   type TranslationState,
 } from './translate.ts'

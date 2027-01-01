@@ -1,23 +1,24 @@
 import type { Part } from './edit.ts'
-import type { Form } from './form.ts'
+import { everyPage, type Form } from './form.ts'
 
 /** A page, a block or a question without what it has inside: where it is, and what it says of itself. */
 export interface Node {
   id: string
-  kind: 'page' | 'block' | 'question'
+  /** `team` is the page that the unit fills in. */
+  kind: 'page' | 'team' | 'block' | 'question'
   /** The page of a block, or the block of a question. */
   parent?: string | undefined
   own: object
 }
 
 /** All of them by their identifier, in the order in which they are seen. */
-export function nodesOf({ pages }: Form): Map<string, Node> {
+export function nodesOf(form: Form): Map<string, Node> {
   const nodes: Node[] = []
   const add = (kind: Node['kind'], { id }: Part, own: object, parent?: string) =>
     nodes.push({ id, kind, own, parent })
-  for (const page of pages) {
+  for (const page of everyPage(form)) {
     const { blocks, ...ownPage } = page
-    add('page', page, ownPage)
+    add(page === form.team ? 'team' : 'page', page, ownPage)
     for (const block of blocks) {
       const { questions, ...ownBlock } = block
       add('block', block, ownBlock, page.id)

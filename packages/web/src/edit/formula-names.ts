@@ -1,6 +1,7 @@
 import {
   calculationOf,
   columnKinds,
+  everyPage,
   type Fault,
   faultIn,
   type Form,
@@ -75,7 +76,7 @@ export type Table = Extract<Question, { type: 'table' }>
 export const nameOfColumn = ({ label }: TableColumn): string => label.trim() || messages.edit.untitled.column
 
 /** With a table, for the formulas of its columns: there, the ones of its row are as if they were questions. */
-export function formulaNames({ pages }: Form, table?: Table): FormulaNames {
+export function formulaNames(form: Form, table?: Table): FormulaNames {
   const names = new Map<string, string>()
   const taken = new Map<string, string>()
   const add = (piece: string, name: string) => {
@@ -94,7 +95,7 @@ export function formulaNames({ pages }: Form, table?: Table): FormulaNames {
   }
   const columns = table?.columns ?? []
   for (const column of columns) addAll(column as Question, nameOfColumn(column))
-  const questions = questionsOf(pages).filter(({ id }) => id !== table?.id)
+  const questions = questionsOf(everyPage(form)).filter(({ id }) => id !== table?.id)
   for (const question of questions) addAll(question, nameOf({ kind: 'question', part: question }))
   const byHand = new Map<string, string | undefined>()
   for (const [name, piece] of taken) byHand.set(loosely(name), byHand.has(loosely(name)) ? undefined : piece)
@@ -191,7 +192,7 @@ export const functionGroups: Record<keyof typeof text.groups, FunctionName[]> = 
 function faultOf(form: Form, question: Question, table?: Table): Fault | undefined {
   const calculation = calculationOf(question)
   if (!calculation) return undefined
-  const questions = [...((table?.columns ?? []) as Question[]), ...questionsOf(form.pages)]
+  const questions = [...((table?.columns ?? []) as Question[]), ...questionsOf(everyPage(form))]
   return faultIn(calculation.formula, question, (id) => {
     const found = questions.find((each) => each.id === id)
     return found && { question: found }
@@ -239,7 +240,7 @@ export function faultText(form: Form, question: Question, table?: Table): string
 /** The names of the questions that are used to calculate another one. */
 export const usedIn = (form: Form, question: Question): string[] => {
   const used = questionsIn(calculationOf(question)?.formula ?? '')
-  return questionsOf(form.pages)
+  return questionsOf(everyPage(form))
     .filter(({ id }) => used.includes(id))
     .map((part) => nameOf({ kind: 'question', part }))
 }

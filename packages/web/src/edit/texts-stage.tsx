@@ -14,7 +14,7 @@ import { messages } from '../messages.ts'
 import { useEditor } from './context.ts'
 import { ids } from './ids.ts'
 import { titleOfLanguage } from './language-names.ts'
-import { nameOfPage } from './names.ts'
+import { placeName } from './names.ts'
 import { type RowKind, TextRow } from './text-row.tsx'
 
 const text = messages.edit.languages
@@ -40,7 +40,7 @@ export function TextsStage({ language }: { language: string }) {
     which === 'all' || stateOf(one, translationOf(form, language, one.key)) === which
 
   const all: Group[] = textsByPage(form).map(({ page, texts }) => ({
-    name: page ? `${form.pages.indexOf(page) + 1}. ${nameOfPage(page)}` : messages.edit.formData,
+    name: page ? placeName(form, page) : messages.edit.formData,
     texts,
     seen: texts.filter((one) => kept.has(one.key) || isIn(one, filter)),
   }))

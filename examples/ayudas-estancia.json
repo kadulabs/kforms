@@ -265,5 +265,51 @@
         }
       ]
     }
-  ]
+  ],
+  "team": {
+    "id": "team",
+    "title": "Para la comisión",
+    "description": "Las comprobaciones las hace el Servicio de Movilidad, y la propuesta, la comisión.",
+    "blocks": [
+      {
+        "id": "checks",
+        "title": "Comprobaciones",
+        "questions": [
+          { "id": "file-number", "type": "text", "label": "Número de expediente", "maxLength": 20 },
+          { "id": "complete", "type": "yes-no", "label": "¿Está toda la documentación?" },
+          {
+            "id": "papers",
+            "type": "text",
+            "label": "¿Qué falta?",
+            "showIf": { "question": "complete", "answers": ["no"] }
+          }
+        ]
+      },
+      {
+        "id": "proposal",
+        "title": "Propuesta",
+        "questions": [
+          {
+            "id": "weekly",
+            "type": "number",
+            "label": "Ayuda por semana",
+            "min": 0,
+            "decimals": 2,
+            "unit": "€"
+          },
+          {
+            "id": "granted",
+            "type": "number",
+            "label": "Importe concedido",
+            "told": true,
+            "min": 0,
+            "decimals": 2,
+            "unit": "€",
+            "calculation": { "formula": "{weekly} * {weeks}", "canChange": true }
+          },
+          { "id": "grounds", "type": "text", "label": "Motivo de la propuesta", "multiline": true }
+        ]
+      }
+    ]
+  }
 }

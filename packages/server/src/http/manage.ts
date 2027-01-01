@@ -44,6 +44,7 @@ import { listTrash } from '../trash.ts'
 import { namesOf, readQuestions } from '../parts.ts'
 import { formOf, partsOf, personOf } from './access.ts'
 import { toHandover } from './handovers.ts'
+import { teamFor } from './team.ts'
 import { termOf } from './term.ts'
 
 const params = Type.Object({ slug: Type.String() })
@@ -317,6 +318,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
             ...((isYou || request.membership?.role === 'owner') && { canRemove: true }),
           }
         }),
+        ...teamFor(table, submission, personOf(request).id),
         ...(index >= 0 && {
           place: {
             position: index + 1,

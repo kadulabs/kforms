@@ -20,6 +20,27 @@ export type Notice = (typeof notices)[number]
 
 const strict = { additionalProperties: false }
 
+const blocksWith = <Question extends TSchema>(Question: Question) =>
+  Type.Array(
+    Type.Object(
+      {
+        id: Id,
+        title: Type.Optional(Label),
+        description: Type.Optional(LongText),
+        format: formatOf(['description']),
+        image: Type.Optional(Image),
+        video: Type.Optional(Video),
+        showIf,
+        /** It says something that matters to who sees it. With `stop`, they cannot go on, nor send the form. */
+        notice: Type.Optional(Type.Enum([...notices])),
+        /** Each person sees its questions in another order. */
+        shuffle: Type.Optional(Type.Boolean()),
+        questions: Type.Array(Question),
+      },
+      strict,
+    ),
+  )
+
 const formWith = <Question extends TSchema>(Question: Question) =>
   Type.Object(
     {
@@ -61,29 +82,27 @@ const formWith = <Question extends TSchema>(Question: Question) =>
             format: formatOf(['description']),
             showIf,
             goTo: Type.Optional(Target),
-            blocks: Type.Array(
-              Type.Object(
-                {
-                  id: Id,
-                  title: Type.Optional(Label),
-                  description: Type.Optional(LongText),
-                  format: formatOf(['description']),
-                  image: Type.Optional(Image),
-                  video: Type.Optional(Video),
-                  showIf,
-                  /** It says something that matters to who sees it. With `stop`, they cannot go on, nor send the form. */
-                  notice: Type.Optional(Type.Enum([...notices])),
-                  /** Each person sees its questions in another order. */
-                  shuffle: Type.Optional(Type.Boolean()),
-                  questions: Type.Array(Question),
-                },
-                strict,
-              ),
-            ),
+            blocks: blocksWith(Question),
           },
           strict,
         ),
         { minItems: 1 },
+      ),
+      /**
+       * What the unit fills in of each submission when it has already arrived. It is not with the pages, so that nothing of it is
+       * ever with what who answers receives.
+       */
+      team: Type.Optional(
+        Type.Object(
+          {
+            id: Id,
+            title: Label,
+            description: Type.Optional(LongText),
+            format: formatOf(['description']),
+            blocks: blocksWith(Question),
+          },
+          strict,
+        ),
       ),
       /** Its texts in other languages, by the code of each one. */
       translations: Type.Optional(Translations),
@@ -102,8 +121,24 @@ export const Form = Type.Unsafe<Form>(
 type OutlinePage = Static<typeof Outline>['pages'][number]
 export type Block = Omit<OutlinePage['blocks'][number], 'questions'> & { questions: Question[] }
 export type Page = Omit<OutlinePage, 'blocks'> & { blocks: Block[] }
-export type Form = Omit<Static<typeof Outline>, 'pages'> & { pages: Page[] }
+export type Form = Omit<Static<typeof Outline>, 'pages' | 'team'> & { pages: Page[]; team?: Page }
 
 /** All the questions, in the order in which they are seen. */
 export const questionsOf = (pages: Page[]): Question[] =>
   pages.flatMap(({ blocks }) => blocks.flatMap(({ questions }) => questions))
+
+/** The pages, and then what the unit fills in, if there is something. */
+export const everyPage = ({ pages, team }: Pick<Form, 'pages' | 'team'>): Page[] =>
+  team ? [...pages, team] : pages
+
+/** The same form, with another thing in each one of them. */
+export const inEveryPage = <Each extends Pick<Form, 'pages' | 'team'>>(
+  form: Each,
+  change: (page: Page) => Page,
+): Each => ({ ...form, pages: form.pages.map(change), ...(form.team && { team: change(form.team) }) })
+
+/** Without what the unit fills in, for who answers. */
+export function withoutTeam<Each extends Partial<Form>>(form: Each): Each {
+  const { team: _, ...rest } = form
+  return rest as Each
+}

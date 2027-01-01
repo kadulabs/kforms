@@ -96,15 +96,38 @@ export const seenWith = (form: Form, values: Record<string, unknown>): Form => (
 export const routeOf = (form: Form, values: Record<string, unknown>, current?: string) =>
   walk(form, values, current).route
 
+/** What somebody has sent, with the version of the form that they answered. */
+export interface Sent {
+  form: Form
+  answers: Record<string, unknown>
+}
+
+/**
+ * What the unit fills in of a submission, as `seenWith` gives what is answered. What was sent is as it arrived: it is not checked
+ * again, nor calculated.
+ */
+export function teamWith(form: Form, sent: Sent, values: Record<string, unknown>): Page | undefined {
+  if (!form.team) return undefined
+  const passed: Passed = new Map()
+  // The ones that were not there when it was sent are not answered.
+  for (const question of questionsOf(form.pages)) passed.set(question.id, { question, given: {} })
+  for (const question of questionsOf(sent.form.pages)) {
+    const answer = valueIn(sent.answers, question)
+    passed.set(question.id, { question, given: answer === undefined ? {} : { answer } })
+  }
+  return walk({ ...form, pages: [form.team] }, values, undefined, passed).pages[0]
+}
+
 /** Nothing, if it depends on what is not answered yet. */
 type Seen = boolean | undefined
 const both = (one: Seen, other: Seen): Seen =>
   one === false || other === false ? false : one === undefined || other === undefined ? undefined : true
 
+/** The questions that there have been, with what is known of them. The ones that are not seen have no answer. */
+type Passed = Map<string, { question: Question; given: Given | undefined }>
+
 /** From the first question to the last one, because each thing only depends on what goes before. */
-function walk(form: Form, values: Record<string, unknown>, current?: string) {
-  /** The questions that there have been, with what is known of them. The ones that are not seen have no answer. */
-  const passed = new Map<string, { question: Question; given: Given | undefined }>()
+function walk(form: Form, values: Record<string, unknown>, current?: string, passed: Passed = new Map()) {
   /** `usually`, when there is nothing to check. */
   const holds = (condition: Condition | undefined, usually: boolean): Seen => {
     const checks = checksOf(condition).flatMap((check): Seen[] => {

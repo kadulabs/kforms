@@ -8,7 +8,7 @@ import {
   questionsOf,
   scoreOf,
 } from '@kaduforms/core'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { commentSubmission, filesReceived, markAnswer } from '../api.ts'
 import { messages } from '../messages.ts'
@@ -27,10 +27,12 @@ interface Props {
   submission: ManagedSubmission
   /** Where another submission is. */
   addressOf: (number: string) => string
+  /** After what is said of all of it. */
+  children: ReactNode
 }
 
 /** What somebody has answered to a questionnaire, to correct it: the points of each answer, and what is said of it. */
-export function Correcting({ submission, addressOf }: Props) {
+export function Correcting({ submission, addressOf, children }: Props) {
   const managed = useManagedForm()
   const { slug } = managed
   const { number, form, nextPending, release, canChangeRelease, reader } = submission
@@ -126,6 +128,7 @@ export function Correcting({ submission, addressOf }: Props) {
           </p>
         </div>
       </section>
+      {children}
       <div className="picked picked--score" role="group" aria-label={text.score}>
         <p role="status">
           <strong>

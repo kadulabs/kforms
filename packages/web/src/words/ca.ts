@@ -460,6 +460,7 @@ export const ca: Words = {
     changeUntil: (when) => `La pots canviar fins al ${when}.`,
     over: 'Ja no es pot canviar.',
     justChanged: 'Hem rebut els canvis. Aquesta és ara la teva resposta.',
+    told: 'El que hi afegeix qui la va rebre',
     columns: {
       form: 'Formulari',
       number: 'Número',

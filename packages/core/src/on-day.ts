@@ -1,4 +1,4 @@
-import type { Form } from './form.ts'
+import { type Form, inEveryPage } from './form.ts'
 import { calculationOf } from './questions/calculation.ts'
 import { isFromToday, placeOfLimit, withLimits } from './questions/limits.ts'
 
@@ -19,9 +19,8 @@ export function dayIn(timeZone: string, moment: Date): string {
  * The form for who answers it on a day. Without this, a limit that depends on the day is as if it was not there, and what is
  * calculated with it is what was kept: what was sent is still right when it is read a month later.
  */
-export const onDay = (form: Form, day: string): Form => ({
-  ...form,
-  pages: form.pages.map((page) => ({
+export const onDay = (form: Form, day: string): Form =>
+  inEveryPage(form, (page) => ({
     ...page,
     blocks: page.blocks.map((block) => ({
       ...block,
@@ -29,8 +28,7 @@ export const onDay = (form: Form, day: string): Form => ({
         withLimits(withToday(question, day), (from) => (isFromToday(from) ? placeOfLimit(from, day) : from)),
       ),
     })),
-  })),
-})
+  }))
 
 function withToday<Each extends object>(question: Each, today: string): Each {
   if ('columns' in question && Array.isArray(question.columns))

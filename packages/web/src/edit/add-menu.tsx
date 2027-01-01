@@ -1,4 +1,4 @@
-import type { QuestionTypeName } from '@kaduforms/core'
+import { canBeOfTeam, type QuestionTypeName } from '@kaduforms/core'
 import { Menu } from '../manage/menu.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
@@ -20,13 +20,17 @@ const groups: NewQuestion[][] = [
 interface TypesProps {
   /** There is not any other, so there is nothing to calculate with. */
   isFirst?: boolean
+  /** The unit is going to answer it. */
+  isOfTeam?: boolean
   onChoose: (type: NewQuestion) => void
 }
 
-export function QuestionTypes({ isFirst = false, onChoose }: TypesProps) {
+export function QuestionTypes({ isFirst = false, isOfTeam = false, onChoose }: TypesProps) {
+  const isOffered = (type: NewQuestion) =>
+    type === 'calculation' ? !isFirst : !isOfTeam || canBeOfTeam(type)
   return groups.map((all) => (
     <ul key={all[0]}>
-      {(isFirst ? all.filter((type) => type !== 'calculation') : all).map((type) => (
+      {all.filter(isOffered).map((type) => (
         <li key={type}>
           <button type="button" className="menu__item type" onClick={() => onChoose(type)}>
             <Icon name={type} />
@@ -42,10 +46,11 @@ interface Props {
   className: 'insert' | 'add-last'
   /** For who does not see it: «after such question». */
   where: string
+  isOfTeam?: boolean
   onChoose: (type: NewQuestion) => void
 }
 
-export function AddMenu({ className, where, onChoose }: Props) {
+export function AddMenu({ className, where, isOfTeam = false, onChoose }: Props) {
   const summary = (
     <>
       <Icon name="plus" />
@@ -58,6 +63,7 @@ export function AddMenu({ className, where, onChoose }: Props) {
     <Menu className={className} summary={summary}>
       {(close) => (
         <QuestionTypes
+          isOfTeam={isOfTeam}
           onChoose={(type) => {
             close()
             onChoose(type)

@@ -77,6 +77,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `look` | Formulario | Sus colores, sus imágenes y cómo es su portada. Está explicado en [El aspecto](#el-aspecto). Se puede omitir |
 | `translations` | Formulario | Sus textos en otros idiomas. Está explicado en [Los idiomas](#los-idiomas). Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
+| `team` | Formulario | Lo que rellena la unidad en cada envío, cuando ya ha llegado. Está explicado en [Lo que rellena la unidad](#lo-que-rellena-la-unidad). Se puede omitir |
 | `image` | Bloque, pregunta y opción | Una imagen. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
 | `video` | Bloque y pregunta | Un vídeo. Está explicado en [Los vídeos](#los-vídeos). Se puede omitir |
 | `format` | Todos, y las opciones | Cómo se ven sus textos. Está explicado en [El formato de los textos](#el-formato-de-los-textos). Se puede omitir |
@@ -109,6 +110,7 @@ Todas tienen estas propiedades:
 | `fixed` | Con `true`, se queda en su sitio aunque su bloque tenga `shuffle` |
 | `points` | En un cuestionario, los puntos que vale. Sólo la tienen `text`, `number`, `date`, `file`, `choice`, `choices`, `yes-no`, `matrix` y `ranking`. Se puede omitir |
 | `answerKey` | En un cuestionario, cuál es la respuesta correcta y qué se dice de ella. Está explicado en [Los cuestionarios](#los-cuestionarios). Se puede omitir |
+| `told` | Con `true`, en una pregunta de `team`, quien respondió lee su respuesta. Está explicado en [Lo que rellena la unidad](#lo-que-rellena-la-unidad). Se puede omitir |
 
 Y cada tipo añade las suyas, que se pueden omitir, salvo `options`, `rows` y `columns`:
 
@@ -746,6 +748,36 @@ En lugar de `reviewing`, `accepted` y `denied` puede haber otros, que se escribe
 - **El orden** es el que se ve al elegir. Puede haber 30 como mucho.
 - **Si se quita uno,** los envíos que están en él lo conservan, con el nombre que tenía en la última versión que lo tuvo.
 
+## Lo que rellena la unidad
+
+`team` es una página aparte, con sus bloques y sus preguntas. No la ve quien responde: la rellenan, en cada envío, las personas que ven las respuestas.
+
+```json
+{
+  "team": {
+    "id": "team",
+    "title": "Para la comisión",
+    "blocks": [
+      {
+        "id": "proposal",
+        "questions": [
+          { "id": "file-number", "type": "text", "label": "Número de expediente" },
+          { "id": "granted", "type": "number", "label": "Importe concedido", "unit": "€", "told": true }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- **Es como una página,** pero no tiene `showIf` ni `goTo`, y el título se puede dejar en blanco. Sus identificadores no pueden estar en ningún otro sitio del formulario.
+- **Puede usar lo que se respondió:** en sus condiciones, sus límites, sus opciones y sus cálculos. Al revés no: nada de `pages` puede depender de `team`.
+- **No puede tener** preguntas de tipo `file` ni `consent`.
+- **`required`, `requiredIf` y `points` no cuentan:** se puede guardar a medias. Los límites sí.
+- **Se rellena lo que dice la última versión publicada,** también en los envíos que llegaron con otra. Una pregunta que no estaba cuando se respondió cuenta como sin responder.
+- **Lo que se quita de `team` se conserva** en los envíos donde ya se había rellenado, y se lee aparte.
+- **Con `told`,** quien respondió lee la pregunta y su respuesta ya escrita, y nada más. Sólo hace falta traducir ésas.
+
 ## Un enlace con respuestas
 
 La dirección de un formulario puede llevar respuestas, y quien la abre se las encuentra puestas. Van detrás de `#`, con los identificadores de las preguntas:
@@ -777,7 +809,7 @@ https://forms.example.org/material-audiovisual#role=teacher&items=camera&items=o
 1. **Que sea un formulario.** Una propiedad mal escrita, un tipo que no existe o un identificador repetido son errores, y se dice dónde está
    cada uno: `pages[0].blocks[0].questions[1].requiered: esa propiedad no existe.` Hace falta al menos una página.
 2. **Que se pueda responder.** Se comprueba aparte, porque un borrador puede estar a medias: que haya preguntas, que tengan texto y opciones, y
-   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar, y que no sea también una solicitud. En una solicitud, que sus estados propios tengan nombre y no se repita. También que cada condición y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
+   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar, y que no sea también una solicitud. En una solicitud, que sus estados propios tengan nombre y no se repita. Si tiene `team`, que tenga alguna pregunta, y de un tipo que pueda rellenar la unidad. También que cada condición y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
    páginas pueda llegar alguien. Sin eso no se puede publicar.
 3. **Cada respuesta**, con el mismo código en el navegador y en el servidor. Se guarda sin espacios alrededor. Lo que está en blanco no se
    guarda.

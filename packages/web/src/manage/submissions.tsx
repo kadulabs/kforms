@@ -413,8 +413,15 @@ function Table({ table, view, isCovered, picking }: TableProps & { picking?: Pic
                 <span className="table__plain">{text.state}</span>
               </th>
             )}
-            {columns.map(({ id, label, kind }) => (
-              <SortHeader key={id} view={view} column={id} label={label} isNumber={kind === 'number'} />
+            {columns.map(({ id, label, kind, isOfTeam }) => (
+              <SortHeader
+                key={id}
+                view={view}
+                column={id}
+                label={label}
+                isNumber={kind === 'number'}
+                isOfTeam={isOfTeam}
+              />
             ))}
           </tr>
         </thead>
@@ -464,10 +471,12 @@ interface SortHeaderProps {
   column: string
   label: string
   isNumber?: boolean
+  /** The unit fills it in, and not who answers. */
+  isOfTeam?: boolean | undefined
   before?: ReactNode
 }
 
-function SortHeader({ view, column, label, isNumber = false, before }: SortHeaderProps) {
+function SortHeader({ view, column, label, isNumber = false, isOfTeam, before }: SortHeaderProps) {
   const navigate = useNavigate()
   const { sort = byDate, order = usualOrder(sort) } = view
   const button = (
@@ -476,6 +485,12 @@ function SortHeader({ view, column, label, isNumber = false, before }: SortHeade
       className="sort"
       onClick={() => navigate({ search: writeView(sortedBy(view, column)) }, { replace: true })}
     >
+      {isOfTeam && (
+        <span className="sort__whose" title={text.ofTeam}>
+          <Icon name="group" />
+          <span className="visually-hidden">{text.ofTeam}: </span>
+        </span>
+      )}
       <span className="sort__text">{label}</span>
       <Icon name="down" />
     </button>
