@@ -73,6 +73,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `shuffle` | Bloque | Con `true`, cada persona ve sus preguntas en un orden distinto. Se puede omitir |
 | `quiz` | Formulario | Con `true` es un cuestionario: sus preguntas pueden tener puntos y respuestas correctas. Está explicado en [Los cuestionarios](#los-cuestionarios). Se puede omitir |
 | `request` | Formulario | Con `true` es una solicitud: alguien revisa cada envío, y lo acepta o no. Está explicado en [Las solicitudes](#las-solicitudes). Se puede omitir |
+| `requestStates` | Formulario | Los estados de una solicitud que no se llaman como siempre, o que son más de uno. Está explicado en [Los estados propios](#los-estados-propios). Se puede omitir |
 | `look` | Formulario | Sus colores, sus imágenes y cómo es su portada. Está explicado en [El aspecto](#el-aspecto). Se puede omitir |
 | `translations` | Formulario | Sus textos en otros idiomas. Está explicado en [Los idiomas](#los-idiomas). Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
@@ -471,6 +472,7 @@ El sitio de un texto es el identificador de lo que lo tiene y el nombre de la pr
 | Sitio | Qué texto es |
 |---|---|
 | `title`, `summary`, `description`, `audience`, `responsible`, `contact`, `purpose`, `retention` | Los del formulario. Un `contact` que es un correo no se traduce |
+| `requestStates.report.label`, `requestStates.report.meaning` | Los de un [estado propio](#los-estados-propios) de una solicitud |
 | `look.banner.alt`, `look.logo.alt` | Lo que se ve en la imagen de cabecera y en el logotipo |
 | `visit.title`, `visit.description` | Los de la página o el bloque `visit` |
 | `who.label`, `who.help`, `who.message` | Los de la pregunta `who` |
@@ -707,7 +709,7 @@ Con `request` a `true`, el formulario es una solicitud, y cada envío está siem
 | Estado | Qué quiere decir | A cuáles puede pasar |
 |---|---|---|
 | `received` | Ha llegado, y nadie ha empezado a revisarla | `reviewing`, `correcting`, `accepted`, `denied` |
-| `reviewing` | Alguien la está revisando | `correcting`, `accepted`, `denied` |
+| `reviewing` | Alguien la está revisando | `correcting`, `accepted`, `denied`, y a otro que sea como éste |
 | `correcting` | Quien la envió tiene que corregir algo, hasta un día. Al corregirla pasa a `reviewing` | `correcting`, para cambiar lo que se pide; `reviewing`, `accepted`, `denied` |
 | `accepted` | Está resuelta, y se ha aceptado | `reviewing` |
 | `denied` | Está resuelta, y no se ha aceptado. Hace falta decir por qué | `reviewing` |
@@ -716,6 +718,33 @@ Con `request` a `true`, el formulario es una solicitud, y cada envío está siem
 El estado no está en la definición ni en las respuestas: va en cada envío, y en las descargas. Sus nombres salen en el idioma de quien los lee.
 
 Un formulario no puede tener a la vez `quiz` y `request`. Si se quita `request`, los estados que había se guardan, pero no se ven.
+
+### Los estados propios
+
+En lugar de `reviewing`, `accepted` y `denied` puede haber otros, que se escriben en `requestStates`:
+
+```json
+{
+  "request": true,
+  "requestStates": [
+    { "id": "report", "kind": "reviewing", "label": "Pendiente de informe" },
+    { "id": "accepted", "kind": "accepted", "label": "Concedida", "meaning": "Se paga antes de un mes." },
+    { "id": "in-part", "kind": "accepted", "label": "Concedida en parte" }
+  ]
+}
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `id` | Como los de las preguntas: no cambia, y no se repite |
+| `kind` | Como cuál es: `reviewing`, `accepted` o `denied`. Dice a cuáles puede pasar y si hace falta un motivo |
+| `label` | Cómo se llama, con 60 letras como mucho |
+| `meaning` | Qué quiere decir, para quien la envió. Se puede omitir |
+
+- **Ocupan el lugar del de siempre.** En el ejemplo no queda `reviewing`: una recibida pasa a `report`. Como no hay ninguno que sea como `denied`, ése sigue igual.
+- **Si `id` es igual que `kind`,** es el de siempre con otro nombre, y lo que ya estaba en él se llama también así. No puede ser igual que el de otro estado de siempre.
+- **El orden** es el que se ve al elegir. Puede haber 30 como mucho.
+- **Si se quita uno,** los envíos que están en él lo conservan, con el nombre que tenía en la última versión que lo tuvo.
 
 ## Un enlace con respuestas
 
@@ -748,7 +777,7 @@ https://forms.example.org/material-audiovisual#role=teacher&items=camera&items=o
 1. **Que sea un formulario.** Una propiedad mal escrita, un tipo que no existe o un identificador repetido son errores, y se dice dónde está
    cada uno: `pages[0].blocks[0].questions[1].requiered: esa propiedad no existe.` Hace falta al menos una página.
 2. **Que se pueda responder.** Se comprueba aparte, porque un borrador puede estar a medias: que haya preguntas, que tengan texto y opciones, y
-   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar, y que no sea también una solicitud. También que cada condición y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
+   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar, y que no sea también una solicitud. En una solicitud, que sus estados propios tengan nombre y no se repita. También que cada condición y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
    páginas pueda llegar alguien. Sin eso no se puede publicar.
 3. **Cada respuesta**, con el mismo código en el navegador y en el servidor. Se guarda sin espacios alrededor. Lo que está en blanco no se
    guarda.

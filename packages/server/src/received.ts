@@ -27,8 +27,8 @@ import {
   type Score,
   scoreOf,
   type SentFile,
+  everyStateOf,
   statesOf,
-  usualStates,
   type Verdict,
 } from '@kaduforms/core'
 import type { Connection } from './database.ts'
@@ -36,7 +36,7 @@ import { type Mark, marksOf, pointsIn } from './marks.ts'
 import { releaseOf, type Telling } from './release.ts'
 import { type Note, notesOf } from './notes.ts'
 import { isSeenWith, type Parts, toParameter } from './parts.ts'
-import { type StateChange, stateChangesOf } from './requests.ts'
+import { stateAmong, type StateChange, stateChangesOf } from './requests.ts'
 
 export interface Received {
   number: string
@@ -72,7 +72,7 @@ export interface Received {
   /** In which one it is, if the form is a request now. */
   state?: RequestState
   /** Since it arrived, from the first one. */
-  stateChanges: StateChange[]
+  stateChanges: StateSince[]
   /** Until when who has sent it can correct it, if it has been asked. */
   correctUntil: Date | null
   /** What who sees them has written down of it, from the first one. */
@@ -82,6 +82,9 @@ export interface Received {
   /** The one of its account, if it has been checked, or the one that it wrote if it answered without it. */
   email: string | undefined
 }
+
+/** With all that there is to know of the state. */
+export type StateSince = Omit<StateChange, 'state' | 'own'> & { state: RequestState }
 
 /** All that a form has received. */
 export interface Table {
@@ -101,7 +104,7 @@ export interface Table {
   isReleasing: boolean
   /** Nobody knows anything of its score until it is published. */
   isToldLater: boolean
-  /** In which ones its submissions can be. None if it is not a request now. */
+  /** The ones that the form has now, and the others in which there still is some of them. None if it is not a request now. */
   states: RequestState[]
   /** From the last one to the first one. */
   submissions: Received[]
@@ -136,14 +139,15 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       person: Received['person'] | null
       language: string | null
       marks: Received['marks'] | null
-      stateId: string | null
+      stateKind: string | null
+      ownState: string | null
       stateChanges: StateChange[] | null
       notes: Note[] | null
     }
   >(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
       submissions.comment, ${marksOf} as marks, is_released as "isReleased",
-      submissions.state as "stateId", correct_until as "correctUntil", reply_code is not null as "hasCode", ${stateChangesOf} as "stateChanges", ${notesOf} as notes,
+      submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil", reply_code is not null as "hasCode", ${stateChangesOf} as "stateChanges", ${notesOf} as notes,
       case when is_email_verified then email end as "accountEmail",
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
     from submissions left join users on users.id = person_id
@@ -156,8 +160,9 @@ export async function readTable(connection: Connection, formId: string, parts?: 
   const telling = await readTelling(connection, formId)
   const columns = columnsOfAll([...forms.values()])
   const questions = new Map([...forms].map(([version, { pages }]) => [version, questionsOf(pages)]))
+  const states = everyStateOf([...forms.values()])
   const [latest] = forms.values()
-  const states = latest ? statesOf(latest) : []
+  const inUse = new Set(latest && statesOf(latest).map(({ id }) => id))
   const submissions = rows.map((found) => {
     const {
       person,
@@ -165,13 +170,14 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       marks: said,
       isReleased,
       accountEmail,
-      stateId,
+      stateKind,
+      ownState,
       stateChanges,
       notes,
       ...row
     } = found
     const marks = said ?? {}
-    const state = states.find(({ id }) => id === stateId) ?? states[0]
+    const state = stateAmong(states, stateKind, ownState)
     const form = forms.get(row.version)!
     const score = scoreOf(form, row.answers, pointsIn(marks))
     const original = originals.get(row.version)
@@ -195,7 +201,11 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       ...(score.questions.length > 0 && { score }),
       ...(before !== undefined && before !== score.points && { before }),
       ...(state && { state }),
-      stateChanges: stateChanges ?? [],
+      // What was done is kept, but it is not seen if the form is no longer a request.
+      stateChanges: (state ? (stateChanges ?? []) : []).map(({ state: kind, own, ...change }) => ({
+        ...change,
+        state: stateAmong(states, kind, own)!,
+      })),
       notes: notes ?? [],
       verdicts: verdictsIn(score, questions.get(row.version)!),
       marks,
@@ -207,6 +217,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       email: person ? (accountEmail ?? undefined) : emailIn(form, row.answers),
     }
   })
+  for (const { state } of submissions) if (state) inUse.add(state.id)
   const isByPerson = [...forms.values()].some((form) =>
     scoredIn(form).some((question) => correctorOf(question) !== 'itself'),
   )
@@ -220,7 +231,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
     isByPerson,
     isToldLater: telling.isToldLater,
     isReleasing: (isByPerson || telling.isToldLater) && submissions.some(({ release }) => release),
-    states,
+    states: states.filter(({ id }) => inUse.has(id)),
     submissions,
   }
 }
@@ -328,10 +339,12 @@ export function pilesOf({ isByPerson, isReleasing }: Table, submissions: Receive
 }
 
 /** The submissions that have all the words, in any place. */
-export function search({ columns, submissions }: Table, text: string, order: Order): Received[] {
+export function search({ columns, states, submissions }: Table, text: string, order: Order): Received[] {
   const words = plain(text).split(/\s+/).filter(Boolean)
   const found = words.length === 0 ? submissions : submissions.filter((each) => hasAll(each, words))
-  return inOrder(found, columns, order)
+  // As they come one after another.
+  const placeOf = ({ state }: Received) => state && states.findIndex(({ id }) => id === state.id)
+  return inOrder(found, columns, order, order.by === byState ? placeOf : usualKeys[order.by])
 }
 
 function hasAll({ number, person, texts }: Received, words: string[]): boolean {
@@ -353,16 +366,18 @@ const usualKeys: Record<string, (each: Received) => string | number | undefined>
   [byLanguage]: ({ language }) => language && languageName(language),
   // Not all of them have been asked the same: what counts is how much they have of what they could have.
   [byScore]: ({ score }) => score && score.points / worthOf(score),
-  // As they come one after another.
-  [byState]: ({ state }) => state && usualStates.indexOf(state.id),
 }
 
 /** With what is still to be corrected. */
 export const worthOf = ({ of, pending }: Score) => of + (pending?.points ?? 0)
 
-function inOrder(found: Received[], columns: Column[], { by, isDescending }: Order): Received[] {
+function inOrder(
+  found: Received[],
+  columns: Column[],
+  { by, isDescending }: Order,
+  usual: ((each: Received) => string | number | undefined) | undefined,
+): Received[] {
   const index = columns.findIndex(({ id }) => id === by)
-  const usual = usualKeys[by]
   // An old address can ask for something that does not exist: then, the usual order.
   if (index === -1 && !usual) return by === byDate && !isDescending ? found.toReversed() : found
   // The number of a submission is a code, and not an amount: `2678-3N8Q` goes before `5J8R-GK3R`.

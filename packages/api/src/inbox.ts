@@ -1,5 +1,5 @@
 import { Type, type Static } from 'typebox'
-import { StateId } from './managed-submission.ts'
+import { RequestState } from './managed-submission.ts'
 
 /** Which ones are seen: of all its forms, or only of one. */
 export const InboxQuery = Type.Object({
@@ -14,7 +14,7 @@ export const RequestToReview = Type.Object({
   slug: Type.String({ description: 'The address of its form' }),
   title: Type.String({ description: 'Of its form' }),
   submittedAt: Type.String({ format: 'date-time' }),
-  state: StateId,
+  state: RequestState,
   person: Type.Optional(Type.String({ description: 'The name of who has sent it, if it is known' })),
   by: Type.Optional(
     Type.Union([Type.Object({ isYou: Type.Literal(true) }), Type.Object({ name: Type.String() })], {

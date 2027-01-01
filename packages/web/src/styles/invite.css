@@ -177,10 +177,12 @@
   margin-block-end: var(--gap);
   border: 1px solid var(--line);
   border-radius: var(--radius-large);
-  background: var(--line);
+  background: var(--surface);
 }
 .counts > * {
   position: relative;
+  /* The line between them. Where there are no more in the last row there is nothing. */
+  box-shadow: 1px 1px var(--line);
   display: grid;
   align-content: start;
   padding: 0.375rem var(--pad) 0.4375rem;
@@ -209,7 +211,9 @@
 }
 .counts a[aria-current] {
   background: var(--accent-soft);
-  box-shadow: inset 0 -2px var(--accent-line);
+  box-shadow:
+    1px 1px var(--line),
+    inset 0 -2px var(--accent-line);
   color: var(--text);
 }
 .counts a:focus-visible {

@@ -5,7 +5,9 @@ import {
   isUndecided,
   newForm,
   newQuestion,
+  nextStates,
   readForm,
+  type RequestState,
   reviewForm,
   statesOf,
   touchedIn,
@@ -27,14 +29,17 @@ describe('the states of a request', () => {
 
   test('from the one in which everything arrives, who reviews it reaches the others', () => {
     const states = statesOf(request)
+    const nextOf = (state: RequestState) => nextStates(request, state).map(({ id }) => id)
     const ids = states.map(({ id }) => id)
-    const reached = new Set(states.flatMap(({ next }) => next))
+    const reached = new Set(states.flatMap(nextOf))
     // Nobody can say that it has not arrived, nor that its person does not want it any more.
     expect(ids.filter((id) => !reached.has(id))).toEqual(['received', 'withdrawn'])
     expect(ids[0]).toBe('received')
-    expect(states.every(({ next }) => next.length > 0)).toBe(true)
+    expect(states.every((state) => nextOf(state).length > 0)).toBe(true)
     // Only to ask for another thing, or to give more time.
-    expect(states.filter(({ id, next }) => next.includes(id)).map(({ phase }) => phase)).toEqual(['waiting'])
+    expect(states.filter((state) => nextOf(state).includes(state.id)).map(({ phase }) => phase)).toEqual([
+      'waiting',
+    ])
   })
 
   test('only what nobody has decided can be withdrawn', () => {

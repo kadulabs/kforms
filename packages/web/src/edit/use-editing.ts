@@ -128,6 +128,9 @@ export function useEditing(start: Form, to: Destination = {}) {
     /** In a field, that is `field`: what is written there without a pause is undone at once. */
     writeForm: (changes: FormChanges, field?: string) =>
       dispatch({ type: 'change', form: changeForm(form, changes), field }),
+    /** The same, with a form in which the states of a request have been changed. */
+    writeStates: (next: Form, field?: string) =>
+      dispatch({ type: 'change', form: next, field: field && `state ${field}` }),
     /** Without anything, the one of the university again. */
     writeLook: (changes: LookChanges | undefined, field?: string) =>
       dispatch({

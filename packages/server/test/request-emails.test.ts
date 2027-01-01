@@ -137,7 +137,7 @@ describe('with an account', () => {
     expect(message.text).toContain(`Ver en qué está:\n${publicUrl}/sent/${receipt.number}`)
     for (const secret of [reason, 'Denegada', 'denegado', 'Un examen', 'Inés'])
       expect(`${message.text} ${message.html}`).not.toContain(secret)
-    expect((await read(receipt.number)).changes).toMatchObject([{ state: 'denied', isEmailed: true }])
+    expect((await read(receipt.number)).changes).toMatchObject([{ state: { id: 'denied' }, isEmailed: true }])
     await deliver()
     expect(sent).toHaveLength(1)
   })
@@ -149,7 +149,7 @@ describe('with an account', () => {
     await move(number, { state: 'accepted' })
     await deliver()
     expect(sent).toEqual([])
-    expect((await read(number)).changes).toMatchObject([{ state: 'accepted', isEmailed: false }])
+    expect((await read(number)).changes).toMatchObject([{ state: { id: 'accepted' }, isEmailed: false }])
   })
 
   test('without asking for it, nobody receives anything', async () => {

@@ -87,32 +87,32 @@ const republish = (next: Form) =>
     [JSON.stringify(next)],
   )
 
+const received = { id: 'received', kind: 'received', phase: 'open' }
+const reviewing = { id: 'reviewing', kind: 'reviewing', phase: 'open' }
+const correcting = { id: 'correcting', kind: 'correcting', phase: 'waiting' }
+const accepted = { id: 'accepted', kind: 'accepted', phase: 'accepted' }
+const denied = { id: 'denied', kind: 'denied', phase: 'denied', needsReason: true }
+
 describe('what arrives to a request', () => {
   test('is received until somebody does something with it', async () => {
     const receipt = await sendAll()
     expect(receipt).toMatchObject({ isRequest: true, canChange: true })
     const { request } = await read(receipt.number)
     expect(request).toEqual({
-      state: 'received',
-      phase: 'open',
-      next: [
-        { id: 'reviewing', phase: 'open' },
-        { id: 'correcting', phase: 'waiting' },
-        { id: 'denied', phase: 'denied', needsReason: true },
-        { id: 'accepted', phase: 'accepted' },
-      ],
+      state: received,
+      next: [reviewing, correcting, denied, accepted],
       changes: [],
       reader: 'account',
     })
     expect((await table()).states).toEqual([
-      { id: 'received', phase: 'open', total: 1 },
-      { id: 'reviewing', phase: 'open', total: 0 },
-      { id: 'correcting', phase: 'waiting', total: 0 },
-      { id: 'accepted', phase: 'accepted', total: 0 },
-      { id: 'denied', phase: 'denied', total: 0 },
-      { id: 'withdrawn', phase: 'withdrawn', total: 0 },
+      { ...received, total: 1 },
+      { ...reviewing, total: 0 },
+      { ...correcting, total: 0 },
+      { ...accepted, total: 0 },
+      { ...denied, total: 0 },
+      { id: 'withdrawn', kind: 'withdrawn', phase: 'withdrawn', total: 0 },
     ])
-    expect((await table()).submissions[0]).toMatchObject({ state: 'received' })
+    expect((await table()).submissions[0]).toMatchObject({ state: received })
   })
 
   test('goes from one state to another, and it is kept who has done it', async () => {
@@ -123,17 +123,17 @@ describe('what arrives to a request', () => {
     })
     await move(number, { from: 'reviewing', state: 'denied', message: ' No hay sitio. ' })
     const { request } = await read(number)
-    expect(request).toMatchObject({ state: 'denied', phase: 'denied', next: [{ id: 'reviewing' }] })
+    expect(request).toMatchObject({ state: denied, next: [reviewing] })
     expect(request!.changes).toEqual([
       {
-        state: 'reviewing',
+        state: reviewing,
         at: expect.any(String),
         by: { name: 'Marcos Vidal', isYou: false },
         isTold: false,
         isEmailed: false,
       },
       {
-        state: 'denied',
+        state: denied,
         at: expect.any(String),
         by: { name: 'Inés Robledo', isYou: true },
         message: 'No hay sitio.',
@@ -146,12 +146,12 @@ describe('what arrives to a request', () => {
   test.each([
     ['without saying why it is denied', { state: 'denied', message: '  ' }, 422, 'no_reason'],
     ['to the one in which it already is', { state: 'received' }, 422, 'invalid_state'],
-    ['to one that does not exist', { state: 'lost' }, 400, 'invalid_request'],
+    ['to one that does not exist', { state: 'lost' }, 422, 'invalid_state'],
     ['from one that it no longer has', { from: 'accepted', state: 'reviewing' }, 409, 'changed'],
   ])('does not go %s', async (_name, moved, status, error) => {
     const number = await send()
     expect(await move(number, moved as Partial<StateMove>)).toEqual({ status, body: { error } })
-    expect((await read(number)).request).toMatchObject({ state: 'received', changes: [] })
+    expect((await read(number)).request).toMatchObject({ state: received, changes: [] })
   })
 
   test('only who can see it can do something with it', async () => {
@@ -191,22 +191,22 @@ describe('what arrives to a request', () => {
     await database.query(
       `update form_versions set definition = definition || '{"request": true}' where number = 2`,
     )
-    expect((await read(number)).request).toMatchObject({ state: 'accepted' })
+    expect((await read(number)).request).toMatchObject({ state: accepted })
   })
 })
 
 describe('the table', () => {
   test('has the ones of a state, and they can be put in order by it', async () => {
-    const [denied, accepted, received] = [await send(), await send(), await send()]
-    await move(accepted, { state: 'accepted' })
-    await move(denied, { state: 'denied', message: 'No hay sitio.' })
+    const [no, yes, pending] = [await send(), await send(), await send()]
+    await move(yes, { state: 'accepted' })
+    await move(no, { state: 'denied', message: 'No hay sitio.' })
     const numbersIn = async (query: string) => (await table(query)).submissions.map(({ number }) => number)
-    expect(await numbersIn('?state=accepted')).toEqual([accepted])
+    expect(await numbersIn('?state=accepted')).toEqual([yes])
     expect(await numbersIn('?state=reviewing')).toEqual([])
     expect((await table('?state=accepted')).states!.map(({ total }) => total)).toEqual([1, 0, 0, 1, 1, 0])
-    expect(await numbersIn('?sort=requestState&order=asc')).toEqual([received, accepted, denied])
-    expect(await numbersIn('?sort=requestState&order=desc')).toEqual([denied, accepted, received])
-    expect((await ask(`${manage}/submissions?state=lost`, ines)).status).toBe(400)
+    expect(await numbersIn('?sort=requestState&order=asc')).toEqual([pending, yes, no])
+    expect(await numbersIn('?sort=requestState&order=desc')).toEqual([no, yes, pending])
+    expect(await numbersIn('?state=lost')).toEqual([])
   })
 
   test('from one to the next one that is still to be decided', async () => {
@@ -228,8 +228,10 @@ describe('the table', () => {
     expect(line).toMatch(/Aceptada[;,].*[;,]"?La llave, en conserjería\."?[;,]Un examen$/)
     const json = (await ask(`${manage}/submissions.json`, ines)).body as { submissions: unknown[] }
     expect(json.submissions[0]).toMatchObject({
-      state: 'accepted',
-      stateChanges: [{ state: 'accepted', message: 'La llave, en conserjería.', isTold: false }],
+      state: { id: 'accepted', kind: 'accepted' },
+      stateChanges: [
+        { state: { id: 'accepted', kind: 'accepted' }, message: 'La llave, en conserjería.', isTold: false },
+      ],
     })
     expect(JSON.stringify(json)).not.toContain('Inés')
   })
@@ -238,16 +240,16 @@ describe('the table', () => {
 describe('who has sent it', () => {
   test('knows in what state it is, and in which ones it was before', async () => {
     const number = await send()
-    expect((await listed())[0]).toMatchObject({ state: { id: 'received', phase: 'open' } })
+    expect((await listed())[0]).toMatchObject({ state: received })
     await move(number, { state: 'reviewing', message: 'Falta preguntar a Secretaría.' }, marcos)
     await move(number, { from: 'reviewing', state: 'accepted', message: 'Está lista.', isTold: true })
-    expect((await listed())[0]).toMatchObject({ state: { id: 'accepted', phase: 'accepted' } })
+    expect((await listed())[0]).toMatchObject({ state: accepted })
     const found = await own(number)
-    expect(found.state).toEqual({ id: 'accepted', phase: 'accepted' })
+    expect(found.state).toEqual(accepted)
     expect(found.stateChanges).toEqual([
-      { id: 'accepted', phase: 'accepted', at: expect.any(String), message: 'Está lista.' },
-      { id: 'reviewing', phase: 'open', at: expect.any(String) },
-      { id: 'received', phase: 'open', at: found.submittedAt },
+      { ...accepted, at: expect.any(String), message: 'Está lista.' },
+      { ...reviewing, at: expect.any(String) },
+      { ...received, at: found.submittedAt },
     ])
   })
 

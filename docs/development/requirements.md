@@ -103,6 +103,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | Requisito | Qué | Prioridad |
 |---|---|---|
 | RF-FLU-01 | Convertir un formulario en una solicitud. Cada envío está en un estado, con unos que sirven sin configurar nada: recibida, en revisión, por corregir, y aceptada o denegada | Base |
+| RF-FLU-02 | Poner otro nombre a los estados de una solicitud, o tener varios de un tipo, como «concedida» y «concedida en parte», y decir qué significa cada uno | Base |
 | RF-FLU-03 | Para denegar una solicitud hay que explicar el motivo | Base |
 | RF-FLU-04 | Al aceptar o denegar una solicitud, avisar por correo a quien la envió, sin decir en el correo qué se ha decidido. Quien la envió sin que se sepa quién es lo ve con un enlace que sale al enviarla | Base |
 | RF-FLU-07 | Al corregir una solicitud, vuelve a estar en revisión y entre las que faltan por revisar | Base |

@@ -40,6 +40,9 @@ export const ids = {
   row: (row: string) => `edited-row-${row}`,
   column: (column: string) => `edited-column-${column}`,
   option: (option: string) => `edited-option-${option}`,
+  /** A state of a request, and what puts one in the place of the usual one. */
+  state: (state: string) => `edited-state-${state}`,
+  ownState: (kind: string) => `own-state-${kind}`,
   /** The description of an option, and what is seen in its image. */
   moreOf: (option: string) => `${option}-more`,
   imageOf: (option: string) => `${option}-alt`,

@@ -79,9 +79,11 @@ export function merge(base: Form, mine: Form, theirs: Form, winner: Side = 'mine
       if (textNames.has(name)) {
         const says = written(inside, saysIn(b, name), saysIn(m, name), saysIn(t, name))
         write(next, name, says)
-      } else if (lists.has(name) && values.every(Array.isArray))
-        next[name] = inList(`${inside}.`, ...(values as unknown as Three<Item[]>))
-      else if (byAnswer.has(name) && values.every(isObject))
+      } else if (lists.has(name) && values.every((list) => list === undefined || Array.isArray(list))) {
+        const list = inList(`${inside}.`, ...(values.map((each) => each ?? []) as Three<Item[]>))
+        // Without any it is not there, if one of them does not have it.
+        if (list.length > 0 || (m[name] && t[name])) next[name] = list
+      } else if (byAnswer.has(name) && values.every(isObject))
         next[name] = inJumps(...(values as unknown as Three<Loose>))
       // To say which one is right and to explain it are two things, also the first time.
       else if (name === 'answerKey')
@@ -257,8 +259,9 @@ const textNames = new Set([
   'transcript',
   'explanation',
   'guide',
+  'meaning',
 ])
-const lists = new Set(['options', 'rows', 'columns'])
+const lists = new Set(['options', 'rows', 'columns', 'requestStates'])
 /** What there is for each answer of a question, or for each one of its rows. */
 const byAnswer = new Set(['goTo', 'right'])
 const objects = new Set(['look', 'banner', 'logo', 'image', 'video'])
@@ -414,15 +417,16 @@ export function touchedIn(before: Form, after: Form): string[] {
     pages: _b,
     quiz: quizBefore,
     request: requestBefore,
+    requestStates: statesBefore,
     look: lookBefore,
     translations: languagesBefore,
     ...cardBefore
   } = before
-  const { pages: _a, quiz, request, look, translations, ...card } = after
+  const { pages: _a, quiz, request, requestStates, look, translations, ...card } = after
   const ofForm: [string, boolean][] = [
     ['/card', !isSame(cardBefore, card)],
     ['/quiz', !isSame(quizBefore, quiz)],
-    ['/request', !isSame(requestBefore, request)],
+    ['/request', !isSame([requestBefore, statesBefore], [request, requestStates])],
     ['/look', !isSame(lookBefore, look)],
     ['/languages', !isSame(languagesBefore, translations)],
     [

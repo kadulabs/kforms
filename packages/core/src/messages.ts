@@ -10,6 +10,7 @@ import { type Question, questionTypes } from './questions/index.ts'
 import { type Pattern, patternTexts, ruleOf } from './questions/pattern.ts'
 import type { CellProblem, TableColumn } from './questions/table.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
+import { mostOwnStates, ownKinds } from './request.ts'
 import { wordsOf } from './words/index.ts'
 
 // What people read of this package. For who answers, each language has its own file in `words`. The rest is only for who makes
@@ -109,6 +110,8 @@ const values: Record<string, string> = {
   time: 'una hora, como 09:30',
   goTo: 'el identificador de una página, o «#end»',
   kinds: `uno de estos: ${fileKinds.join(', ')}`,
+  kind: `uno de estos: ${ownKinds.join(', ')}`,
+  requestStates: `una lista de ${mostOwnStates} como mucho`,
   ink: `uno de estos: ${inks.join(', ')}`,
   size: 'small o large',
   theme: `uno de estos: ${themes.join(', ')}, own`,
@@ -148,6 +151,7 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'unknown-type': () =>
     `ese tipo de pregunta no existe. Los que hay son: ${Object.keys(questionTypes).join(', ')}.`,
   'unknown-column': (detail) => `una columna no puede ser de ese tipo. Los que hay son: ${detail}.`,
+  'usual-state': (detail) => `«${detail}» es uno de los estados que hay siempre, y no es de ese tipo.`,
   'repeated-id': (detail, other) => `«${detail}» ya está en ${other}.`,
   'no-pages': () => 'hace falta al menos una página.',
   'no-text': () => 'falta el texto.',

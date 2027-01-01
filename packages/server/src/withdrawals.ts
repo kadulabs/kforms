@@ -25,7 +25,7 @@ export async function withdraw(
       select submissions.id, ${canWithdraw} as is_possible from submissions join forms on forms.id = form_id
       where ${isIt} for update of submissions
     ), withdrawn as (
-      update submissions set state = 'withdrawn', correct_until = null from found
+      update submissions set state = 'withdrawn', own_state = null, correct_until = null from found
       where submissions.id = found.id and is_possible returning submissions.id, form_id, person_id, answers
     ), written as (
       insert into state_changes (submission_id, state, message, is_told) select id, 'withdrawn', $4, true from withdrawn

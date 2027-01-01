@@ -1,5 +1,5 @@
 import { type Form, findPart, partOfPlace } from '@kaduforms/core'
-import { placeOfLanguage, theLook } from './history.ts'
+import { placeOfLanguage, theLook, theRequest } from './history.ts'
 import { ids } from './ids.ts'
 import { hasLimits } from './limits.ts'
 
@@ -34,6 +34,11 @@ export function fieldOf(place: string): FieldPlace {
   }
   if (place.startsWith('look.'))
     return { part: theLook, field: place === 'look.logo.alt' ? ids.logoText : ids.imageText }
+  const [, state, ofState] = /^requestStates\.([^.]+)\.(.+)$/.exec(place) ?? []
+  if (state) {
+    const field = ids.state(state)
+    return { part: theRequest, field: ofState === 'meaning' ? ids.moreOf(field) : field }
+  }
   const part = partOfPlace(place)
   if (!part) return { part, field: ofForm[place] ?? `form-${place}` }
   const name = place.slice(part.length + 1)

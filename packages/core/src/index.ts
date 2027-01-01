@@ -13,6 +13,7 @@ export {
 export { canWrite, colourOf, over, readColour, themeColours, toWrite, usualColour } from './colour.ts'
 export * from './compare-forms.ts'
 export * from './edit.ts'
+export * from './edit-states.ts'
 export {
   formatAccepted,
   formatAmount,
@@ -192,10 +193,20 @@ export {
   withoutPoints,
 } from './quiz.ts'
 export {
+  everyStateOf,
+  isOwnKind,
   isUndecided,
+  longestStateName,
+  mostOwnStates,
+  type NamedState,
+  nextStates,
+  type OwnKind,
+  ownKinds,
+  type OwnState,
   type Phase,
   phases,
   type RequestState,
+  stateName,
   statesOf,
   type UsualState,
   usualStates,

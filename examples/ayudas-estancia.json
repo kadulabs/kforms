@@ -16,6 +16,32 @@
   "purpose": "Resolver la convocatoria y pagar las ayudas.",
   "retention": "Cinco años desde que se resuelva la convocatoria.",
   "request": true,
+  "requestStates": [
+    {
+      "id": "report",
+      "kind": "reviewing",
+      "label": "Pendiente de informe",
+      "meaning": "Lo escribe la coordinación de tu programa."
+    },
+    {
+      "id": "committee",
+      "kind": "reviewing",
+      "label": "En la comisión",
+      "meaning": "La comisión se reúne el primer martes de cada mes."
+    },
+    {
+      "id": "accepted",
+      "kind": "accepted",
+      "label": "Concedida",
+      "meaning": "Se paga antes de la estancia."
+    },
+    {
+      "id": "in-part",
+      "kind": "accepted",
+      "label": "Concedida en parte",
+      "meaning": "Se paga menos de lo que pedías. Abajo pone cuánto."
+    }
+  ],
   "pages": [
     {
       "id": "stay",

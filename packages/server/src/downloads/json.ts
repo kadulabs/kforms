@@ -1,3 +1,4 @@
+import type { RequestState } from '@kaduforms/core'
 import type { Received } from '../received.ts'
 import type { Download } from './index.ts'
 
@@ -33,11 +34,17 @@ export function writeJson({ slug, table: { versions }, submissions }: Download):
   )
 }
 
+/** Without what it means: it is in the form. */
+const nameOf = ({ id, kind, label }: RequestState) => ({ id, kind, ...(label !== undefined && { label }) })
+
 /** In which state it is, and since when it was in each one, and not who has put it there. */
 const requestOf = ({ state, stateChanges }: Received) =>
   state && {
-    state: state.id,
-    stateChanges: stateChanges.map(({ by: _by, ...change }) => change),
+    state: nameOf(state),
+    stateChanges: stateChanges.map(({ by: _by, state: each, ...change }) => ({
+      ...change,
+      state: nameOf(each),
+    })),
   }
 
 /** Of a questionnaire, what its answers are worth and what has been said of them, and not who has said it. */

@@ -12,7 +12,7 @@ import {
   type SubmissionRow,
   type SubmissionTable,
 } from '@kaduforms/api'
-import { formatNumber, languageName, type Verdict, wordsOf } from '@kaduforms/core'
+import { formatNumber, languageName, stateName, type Verdict } from '@kaduforms/core'
 import { type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
@@ -134,7 +134,7 @@ export function Submissions() {
           {states ? <States states={states} view={view} /> : piles && <Piles {...piles} view={view} />}
           {found === 0 && !isInAll && (!view.search || totalIn(table) > 0) ? (
             <div className="block">
-              <EmptyMessage {...nothingIn(view)}>
+              <EmptyMessage {...nothingIn(table, view)}>
                 <Link
                   className="button"
                   to={{ search: writeView({ ...view, pile: undefined, state: undefined }) }}
@@ -215,11 +215,17 @@ const emptyIcons = {
 const totalIn = ({ piles, states = [] }: SubmissionTable) =>
   piles?.all ?? states.reduce((sum, { total }) => sum + total, 0)
 
+/** How it is called the one that is being seen. An old address can have one that the form does not have any more. */
+function stateIn({ states = [] }: SubmissionTable, state: View['state']): string | undefined {
+  const found = states.find(({ id }) => id === state)
+  return found && stateName(found)
+}
+
 /** What is said of a pile without anything, or of a state. */
-const nothingIn = ({ pile, state }: View) =>
+const nothingIn = (table: SubmissionTable, { pile, state }: View) =>
   pile
     ? { icon: emptyIcons[pile], ...text.piles.none[pile] }
-    : { icon: 'request' as const, ...text.states.none(state ? wordsOf().states[state].name : '') }
+    : { icon: 'request' as const, ...text.states.none(stateIn(table, state)) }
 
 /** Of a request, how many are in each state. */
 function States({ states, view }: { states: NonNullable<SubmissionTable['states']>; view: View }) {
@@ -234,8 +240,8 @@ function States({ states, view }: { states: NonNullable<SubmissionTable['states'
       {states
         // Almost nobody does it: it is there when somebody has.
         .filter(({ id, total }) => id !== 'withdrawn' || total > 0 || view.state === id)
-        .map(({ id, total }) => (
-          <Count key={id} total={total} name={text.states.names[id](total)} {...only(id)} />
+        .map(({ id, kind, label, total }) => (
+          <Count key={id} total={total} name={label ?? text.states.names[kind](total)} {...only(id)} />
         ))}
     </nav>
   )

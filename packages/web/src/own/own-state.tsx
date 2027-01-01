@@ -22,6 +22,8 @@ export function OwnState({
   const contact = form.contact?.trim()
   const questions = questionsOf(form.pages)
   if (!now) return null
+  // What the usual one means is not what one with another name means.
+  const meaning = now.meaning ?? (now.label ? undefined : wordsOf(language).states[now.kind].meaning)
   return (
     <section
       className={`block block--fit standing${correction && !correction.isOver ? ' standing--to-correct' : ''}`}
@@ -31,18 +33,19 @@ export function OwnState({
         {own.request.title}
       </h2>
       <Stays
-        stays={stateChanges.map(({ id, asked, isYours, ...stay }) => ({
-          ...stay,
-          state: id,
+        stays={stateChanges.map(({ kind, label, at, message, asked, isYours }) => ({
+          at,
+          message,
+          state: { kind, ...(label !== undefined && { label }) },
           // That it is withdrawn already says who has done it.
           ...(isYours && {
-            ...(id !== 'withdrawn' && { by: own.request.yours }),
+            ...(kind !== 'withdrawn' && { by: own.request.yours }),
             saidBy: own.request.yourMessage,
           }),
           more: asked && <AskedList asked={asked} questions={questions} />,
         }))}
       >
-        {correction ? <ToDo {...correction} /> : <p>{wordsOf(language).states[now.id].meaning}</p>}
+        {correction ? <ToDo {...correction} /> : meaning && <p>{meaning}</p>}
       </Stays>
       {(contact || canWithdraw) && (
         <div className="standing__foot">

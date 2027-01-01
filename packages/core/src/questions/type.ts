@@ -77,6 +77,7 @@ export type MistakeCode =
   | 'unknown-type'
   | 'unknown-column'
   | 'repeated-id'
+  | 'usual-state'
   | 'no-pages'
   | 'no-text'
   | 'no-questions'

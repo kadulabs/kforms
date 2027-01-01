@@ -1,5 +1,5 @@
 import type { FormState, Regraded } from '@kaduforms/api'
-import type { Phase, Told, UsualState } from '@kaduforms/core'
+import type { RequestState, Told, UsualState } from '@kaduforms/core'
 import { es as ofResults } from './results/words/es.ts'
 import { es } from './words/es.ts'
 
@@ -494,8 +494,8 @@ export const messages = {
         denied: (total: number) => (total === 1 ? 'Denegada' : 'Denegadas'),
         withdrawn: (total: number) => (total === 1 ? 'Retirada' : 'Retiradas'),
       },
-      none: (state: string) => ({
-        title: `Ninguna está «${state}»`,
+      none: (state = '') => ({
+        title: state ? `Ninguna está «${state}»` : 'Ninguna está en ese estado',
         detail: 'Cuando haya alguna, saldrá aquí.',
       }),
     },
@@ -756,26 +756,27 @@ export const messages = {
     /** Who has sent it, when it is what it has done. */
     sender: 'Quien la envió',
     senderMessage: 'Lo que explica',
-    move: (to: UsualState, from: Phase) =>
-      to === 'accepted'
-        ? 'Aceptar'
-        : to === 'denied'
-          ? 'Denegar'
-          : to === 'correcting'
-            ? from === 'waiting'
-              ? 'Cambiar lo que se pide'
-              : 'Pedir que la corrija'
-            : from === 'waiting'
-              ? 'Dejar de pedirlo'
-              : from === 'open'
-                ? 'Poner en revisión'
-                : 'Volver a revisarla',
-    ask: (to: UsualState, from: Phase, number: string, name: string | undefined) => {
+    /** `into` is how it is called the only one in which it can be put, if its form gives it a name. */
+    move: (to: UsualState, from: RequestState, into: string | undefined) => {
+      const isWaiting = from.phase === 'waiting'
+      if (to === 'accepted') return 'Aceptar'
+      if (to === 'denied') return 'Denegar'
+      if (to === 'correcting') return isWaiting ? 'Cambiar lo que se pide' : 'Pedir que la corrija'
+      if (isWaiting) return 'Dejar de pedirlo'
+      if (from.phase !== 'open') return 'Volver a revisarla'
+      if (into) return `Pasar a «${into}»`
+      return from.kind === 'received' ? 'Poner en revisión' : 'Cambiar de estado'
+    },
+    ask: (to: UsualState, from: RequestState, number: string, name: string | undefined) => {
       const which = `la solicitud ${name ? `de ${name}` : number}`
       if (to === 'accepted') return `Aceptar ${which}`
       if (to === 'denied') return `Denegar ${which}`
-      return from === 'waiting' ? `Dejar de pedir que corrija ${which}` : `Volver a revisar ${which}`
+      if (from.phase === 'waiting') return `Dejar de pedir que corrija ${which}`
+      return from.phase === 'open' ? `Cambiar de estado ${which}` : `Volver a revisar ${which}`
     },
+    /** To choose the one in which it is put, or to say it if there is only one. */
+    into: 'En qué queda',
+    willBe: (state: string) => `Queda en «${state}».`,
     /** Of a submission that waits for it. */
     isLate: 'No la ha corregido a tiempo',
     /** In the table. */
@@ -1927,6 +1928,10 @@ export const messages = {
         what: 'No puede ser a la vez un cuestionario y una solicitud',
         where: 'Quita «Es una solicitud» o «Es un cuestionario».',
       },
+      ofStates: {
+        blank: 'Uno de sus estados no tiene nombre',
+        repeated: (state: string) => `El estado «${state}» está repetido`,
+      },
       ofOptions: {
         none: 'No tiene opciones',
         blank: 'Una de sus opciones no tiene texto',
@@ -1991,6 +1996,7 @@ export const messages = {
       who: (names: string[]) => list.format(names),
       outside: {
         card: 'Los datos del formulario',
+        states: 'Los estados en los que puede estar',
         look: 'Su aspecto',
         parts: 'Los títulos, los textos, el orden o cuándo aparecen sus páginas y bloques',
         order: 'El orden de las preguntas',
@@ -2658,6 +2664,8 @@ export const messages = {
         contact: 'Contacto',
         purpose: 'Para qué son los datos',
         retention: 'Cuánto se guardan',
+        state: 'Estado',
+        meaning: 'Qué significa',
         banner: 'Imagen de cabecera',
         logo: 'Logotipo',
         page: 'Página',
@@ -2775,6 +2783,22 @@ export const messages = {
         'Sirve para una ayuda, un permiso o una reserva. Al marcarlo, cada respuesta está en un estado, y quien la envió lo ve.',
       states: 'En qué puede estar',
       statesHelp: 'Es lo que lee quien la envió. Si se deniega, hay que decir por qué.',
+      /** When there are some that are not the usual ones. */
+      ownHelp: 'Si quitas un estado, las solicitudes que ya están en él lo conservan.',
+      rename: 'Cambiar',
+      add: 'Añadir otro',
+      /** Of which one, for who does not see where it is. */
+      like: (state: string) => ` como «${state}»`,
+      ofKind: {
+        reviewing: 'Mientras se revisa',
+        accepted: 'Si se acepta',
+        denied: 'Si se deniega',
+      },
+      state: (ofKind: string, number: number) => `${ofKind}, estado ${number}`,
+      meaning: (state: string) => `Qué significa «${state}»`,
+      meaningHint: 'Qué significa, para quien la envió',
+      remove: 'Quitar',
+      removeThat: (state: string) => `Quitar «${state}»`,
       who: 'Quién interviene',
       reviewers: 'Las revisan las personas que pueden ver las respuestas.',
       seeMembers: 'Ver quiénes son',

@@ -15,6 +15,8 @@ export function reviewForm(form: Form): Mistake[] {
   else if (form.quiz && scoredIn(form).length === 0) mistakes.push({ path: 'quiz', code: 'no-points' })
   if (form.quiz && form.request) mistakes.push({ path: 'request', code: 'quiz-and-request' })
 
+  if (form.request) mistakes.push(...reviewStates(form))
+
   for (const [p, page] of pages.entries()) {
     // With only one page, the title of the form is enough.
     if (pages.length > 1) mistakes.push(...needsText(`pages[${p}].title`, page.title))
@@ -42,6 +44,16 @@ export function reviewForm(form: Form): Mistake[] {
 /** With only the title there is no image over it, and then what is missing of it does not matter. */
 const reviewLook = ({ cover, banner }: FormLook = {}): Mistake[] =>
   banner && cover !== 'title' && needsAlt(banner) ? [{ path: 'look.banner.alt', code: 'no-image-text' }] : []
+
+/** Who has sent it could not tell two that are called the same. */
+function reviewStates({ requestStates = [] }: Form): Mistake[] {
+  const labels = requestStates.map(({ label }) => label.trim().toLowerCase())
+  return labels.flatMap((label, index): Mistake[] => {
+    const path = `requestStates[${index}].label`
+    if (label === '') return [{ path, code: 'no-text' }]
+    return labels.indexOf(label) < index ? [{ path, code: 'repeated-label' }] : []
+  })
+}
 
 const isEmpty = ({ questions, description, image, video, notice }: Block) =>
   questions.length === 0 && !description && !image && !video && !notice

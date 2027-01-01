@@ -8,6 +8,7 @@ import { Id } from './questions/id.ts'
 import { Image } from './questions/image.ts'
 import { Video } from './questions/video.ts'
 import { Label, LongText } from './questions/type.ts'
+import { mostOwnStates, OwnState } from './request.ts'
 import { Translations } from './translations.ts'
 
 /** The version of the format. When it changes, what is written with the previous ones is converted when it is read. */
@@ -48,6 +49,8 @@ const formWith = <Question extends TSchema>(Question: Question) =>
       quiz: Type.Optional(Type.Boolean()),
       /** Somebody reviews what arrives, to accept it or not, and who has sent it sees in what state it is. */
       request: Type.Optional(Type.Boolean()),
+      /** The names that it gives to some of those states. Without them, they are the usual ones. */
+      requestStates: Type.Optional(Type.Array(OwnState, { maxItems: mostOwnStates })),
       look: Type.Optional(FormLook),
       pages: Type.Array(
         Type.Object(

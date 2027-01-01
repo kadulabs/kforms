@@ -7,6 +7,7 @@ import { questionTypes } from './questions/index.ts'
 import { limitsFrom, schemaOfLimit, withLimits } from './questions/limits.ts'
 import { columnSchemas, columnTypeNames, isColumnType } from './questions/table.ts'
 import type { Mistake } from './questions/type.ts'
+import { usualStates } from './request.ts'
 
 /** Turn into a form what comes from a file, or say everything that is wrong. A draft that is half done is a form. */
 export function readForm(value: unknown): { form: Form } | { mistakes: Mistake[] } {
@@ -172,12 +173,20 @@ function mistakesIn(schema: TSchema, value: unknown, start: string): Mistake[] {
 const joinPath = (start: string, pointer: string) =>
   `${start}${pointer.replace(/\/(\d+)(?=\/|$)/g, '[$1]').replaceAll('/', '.')}`.replace(/^\./, '')
 
-function repeatedIds({ pages }: Form): Mistake[] {
+function repeatedIds({ pages, requestStates = [] }: Form): Mistake[] {
   const mistakes: Mistake[] = []
   const look = (id: string, path: string, places: Map<string, string>) => {
     const other = places.get(id)
     if (other === undefined) places.set(id, path)
     else mistakes.push({ path: `${path}.id`, code: 'repeated-id', detail: id, other })
+  }
+  const states = new Map<string, string>()
+  for (const [s, { id, kind }] of requestStates.entries()) {
+    const path = `requestStates[${s}]`
+    // With the name of a usual one, it is that one with another name.
+    if (id !== kind && usualStates.some((usual) => usual === id))
+      mistakes.push({ path: `${path}.id`, code: 'usual-state', detail: id })
+    else look(id, path, states)
   }
   const places = new Map<string, string>()
   for (const [p, page] of pages.entries()) {

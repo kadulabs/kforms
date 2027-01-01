@@ -112,6 +112,15 @@ export const toCorrect = (form: Form): ToCorrect[] =>
       }
     if (code === 'no-points') return { ...text.ofQuiz, part: theQuiz, field: ids.firstProperty }
     if (code === 'quiz-and-request') return { ...text.ofRequest, part: theRequest, field: ids.firstProperty }
+    const [, place] = /^requestStates\[(\d+)\]/.exec(rest) ?? []
+    const state = form.requestStates?.[Number(place)]
+    if (state)
+      return {
+        what: code === 'repeated-label' ? text.ofStates.repeated(state.label.trim()) : text.ofStates.blank,
+        where: messages.edit.request.title,
+        part: theRequest,
+        field: ids.state(state.id),
+      }
     if (rest === 'title') return { what: text.ofForm.title, where: messages.edit.formData, field: field! }
     return { what: text.ofForm.empty, where: text.wholeForm, part: form.pages[0]!.id }
   })
