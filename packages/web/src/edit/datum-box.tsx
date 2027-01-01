@@ -1,10 +1,12 @@
-import { type Datum, simplified } from '@kaduforms/core'
-import { useId, useState } from 'react'
+import { type Datum, type DatumWay, simplified } from '@kaduforms/core'
+import { useId, useRef, useState } from 'react'
 import { messages } from '../messages.ts'
-import type { DatumChoice, DatumGroup } from './datum-names.ts'
+import type { DatumChoice, DatumGroup, WayChoice } from './datum-names.ts'
+import { PickProperty } from './fields.tsx'
 import { Box } from './rich-box.tsx'
 
 const text = messages.edit.letters.data
+const { title: waysTitle } = messages.edit.letters.ways
 
 interface Props {
   groups: DatumGroup[]
@@ -72,3 +74,48 @@ export function DatumBox({ groups, onChoose, onDone }: Props) {
     </Box>
   )
 }
+
+interface WayProps {
+  /** Of the datum. */
+  name: string
+  ways: WayChoice[]
+  chosen: DatumWay | undefined
+  onChoose: (as: DatumWay | undefined) => void
+  onDone: () => void
+}
+
+/** How a datum is written, each way with what would come out. With the mouse, to choose is to finish. */
+export function WayBox({ name, ways, chosen, onChoose, onDone }: WayProps) {
+  const id = useId()
+  const isPressed = useRef(false)
+  return (
+    <Box
+      role="dialog"
+      label={waysTitle}
+      className="datum-box"
+      onDone={onDone}
+      onKeyDown={(event) => {
+        isPressed.current = false
+        if (event.key !== 'Enter') return
+        event.preventDefault()
+        onDone()
+      }}
+    >
+      <div role="presentation" onPointerDown={() => (isPressed.current = true)}>
+        <PickProperty
+          id={id}
+          label={name}
+          names={Object.fromEntries(ways.map(({ as = usual, title }) => [as, title])) as Record<Way, string>}
+          descriptions={Object.fromEntries(ways.map(({ as = usual, sample }) => [as, sample]))}
+          value={chosen ?? usual}
+          onChange={(as) => {
+            onChoose(as === usual ? undefined : as)
+            if (isPressed.current) onDone()
+          }}
+        />
+      </div>
+    </Box>
+  )
+}
+const usual = 'usual'
+type Way = DatumWay | typeof usual

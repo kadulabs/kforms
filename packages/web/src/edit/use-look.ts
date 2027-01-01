@@ -1,4 +1,4 @@
-import type { Datum, Ink, Look } from '@kaduforms/core'
+import { type Datum, type DatumWay, type Ink, type Look, piecesOf } from '@kaduforms/core'
 import { $isLinkNode, $toggleLink, type LinkNode } from '@lexical/link'
 import { $insertList, $isListNode, $removeList } from '@lexical/list'
 import { $getSelectionStyleValueForProperty, $patchStyleText } from '@lexical/selection'
@@ -15,7 +15,7 @@ import {
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical'
 import { useMemo, useSyncExternalStore } from 'react'
-import { $createDatumNode, type DataNames } from './datum-node.ts'
+import { $chosenDatum, $createDatumNode, type DataNames } from './datum-node.ts'
 import { $chosenFormula, type FormulaLook, FormulaNode } from './formula-node.ts'
 import { inkOf, sizeOf, styleOfInk, styleOfSize } from './rich-nodes.ts'
 
@@ -33,6 +33,8 @@ export interface Chosen {
   list?: ListKind | undefined
   /** It is one piece, that has no other look. */
   formula?: FormulaLook | undefined
+  /** As the form writes it, such as `{centre}`. */
+  datum?: { written: string; as?: DatumWay | undefined } | undefined
 }
 
 const nothing: Chosen = { text: '', formats: [] }
@@ -117,6 +119,19 @@ export function useLook(editor: LexicalEditor) {
           },
           { discrete: true, tag: HISTORY_PUSH_TAG },
         ),
+      /** Of the one that is chosen, how it is written. */
+      setWay: (as: DatumWay | undefined, names: DataNames) =>
+        editor.update(
+          () => {
+            const before = $chosenDatum()
+            const [datum] = before ? piecesOf(before.datum) : []
+            if (!before || typeof datum !== 'object') return
+            const node = $createDatumNode(datum, names, as)
+            before.replace(node.setFormat(before.getFormat()).setStyle(before.getStyle()))
+            node.selectEnd()
+          },
+          { discrete: true, tag: [HISTORY_PUSH_TAG, SKIP_DOM_SELECTION_TAG] },
+        ),
       setFormula: changeFormula,
       removeFormula: () => changeFormula(undefined),
     }
@@ -133,6 +148,7 @@ function $chosen(): Chosen {
   }
   const list = $findMatchingParent(selection.anchor.getNode(), $isListNode)
   const link = $linkIn(selection)
+  const datum = $chosenDatum()
   return {
     text: link?.getTextContent() ?? selection.getTextContent(),
     formats: formats.filter((each) => selection.hasFormat(each)),
@@ -140,6 +156,7 @@ function $chosen(): Chosen {
     size: sizeOf($getSelectionStyleValueForProperty(selection, 'font-size')),
     link: link?.getURL(),
     list: list ? (list.getListType() === 'number' ? 'numbers' : 'dots') : undefined,
+    datum: datum && { written: datum.datum, as: datum.as },
   }
 }
 

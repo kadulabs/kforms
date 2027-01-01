@@ -4,7 +4,7 @@ import { type ImageContents, imagesOf } from './images.ts'
 import { Background, Banner, FormLogo, FormLook } from './look.ts'
 import { FormDocument } from './questions/document.ts'
 import { questionTypes } from './questions/index.ts'
-import { Mark } from './questions/format.ts'
+import { LetterMark } from './questions/format.ts'
 import { Image } from './questions/image.ts'
 import { Option } from './questions/options.ts'
 import { columnSchemas } from './questions/table.ts'
@@ -34,7 +34,7 @@ const schemas = [
   Image,
   Video,
   FormDocument,
-  Mark,
+  LetterMark,
   Translation,
   OwnState,
   Letter,

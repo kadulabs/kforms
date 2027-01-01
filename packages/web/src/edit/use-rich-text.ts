@@ -1,4 +1,4 @@
-import { linkOf, type Mark, tidyMarks } from '@kaduforms/core'
+import { type DatumWay, linkOf, type Mark, tidyMarks } from '@kaduforms/core'
 import { createEmptyHistoryState, registerHistory } from '@lexical/history'
 import { LinkNode } from '@lexical/link'
 import { $isListItemNode, ListItemNode, ListNode, registerList } from '@lexical/list'
@@ -31,7 +31,7 @@ import {
   TextNode,
 } from 'lexical'
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
-import { $isDatumNode, $piecesOf, type DataNames, DatumNode } from './datum-node.ts'
+import { $chosenDatum, $isDatumNode, $piecesOf, type DataNames, DatumNode } from './datum-node.ts'
 import { $chosenFormula, $isFormulaNode, FormulaNode } from './formula-node.ts'
 import { $lookOf, $read, $write, styleOf, type Written } from './rich-nodes.ts'
 
@@ -52,6 +52,8 @@ interface Options {
   data?: DataNames | undefined
   /** The formula that is chosen has to be changed. */
   onFormula: () => void
+  /** A datum has been pressed: how it is written can be changed. */
+  onDatum: () => void
 }
 
 /** A field that shows what is written in it as it will be seen. */
@@ -65,6 +67,7 @@ export function useRichText({
   onPasteLines,
   data,
   onFormula,
+  onDatum,
 }: Options) {
   const field = useRef<HTMLDivElement>(null)
   const [editor] = useState(() =>
@@ -80,9 +83,10 @@ export function useRichText({
   const last = useRef<Written>(undefined)
   const change = useEffectEvent(onChange)
   const enter = useEffectEvent(() => onEnter?.())
-  const $pieces = useEffectEvent((written: string) => data && $piecesOf(written, data))
+  const $pieces = useEffectEvent((written: string, as?: DatumWay) => data && $piecesOf(written, data, as))
   const $put = useEffectEvent((next: Written) => $write(next, data))
   const openFormula = useEffectEvent(onFormula)
+  const openDatum = useEffectEvent(onDatum)
   const pasteLines = useEffectEvent((pasted: string) => onPasteLines?.(pasted) ?? false)
 
   // The page is the last thing that it has: with it, each change would measure the whole page, and there can be hundreds of fields.
@@ -95,7 +99,7 @@ export function useRichText({
         ...formulasArePressed(editor, openFormula),
         ...(kind === 'long' ? [] : keepInOneLine(editor, enter, pasteLines)),
         ...onlyWhatIsKept(editor, kind),
-        ...dataArePieces(editor, $pieces),
+        ...dataArePieces(editor, $pieces, openDatum),
         keepShort(editor, most),
         // It would take the focus away from here, and who uses the keyboard would have to come back.
         editor.registerCommand(KEY_ESCAPE_COMMAND, () => true, COMMAND_PRIORITY_HIGH),
@@ -204,14 +208,17 @@ const formulasArePressed = (editor: LexicalEditor, onPress: () => void) => [
     },
     COMMAND_PRIORITY_CRITICAL,
   ),
-  editor.registerUpdateListener(({ editorState }) => {
-    const chosen = editorState.read($chosenFormula)?.getKey()
-    const root = editor.getRootElement()
-    for (const each of root?.querySelectorAll('.formula--chosen') ?? [])
-      each.classList.remove('formula--chosen')
-    if (chosen) editor.getElementByKey(chosen)?.classList.add('formula--chosen')
-  }),
+  showChosen(editor, 'formula--chosen', $chosenFormula),
 ]
+
+/** So that it is known of which one is what the buttons do. */
+const showChosen = (editor: LexicalEditor, name: string, $find: () => LexicalNode | undefined) =>
+  editor.registerUpdateListener(({ editorState }) => {
+    const chosen = editorState.read($find)?.getKey()
+    const root = editor.getRootElement()
+    for (const each of root?.querySelectorAll(`.${name}`) ?? []) each.classList.remove(name)
+    if (chosen) editor.getElementByKey(chosen)?.classList.add(name)
+  })
 
 /** What comes from another program can have many other things, that would be seen here and not in the form. */
 const onlyWhatIsKept = (editor: LexicalEditor, kind: RichKind) => [
@@ -243,11 +250,27 @@ const onlyWhatIsKept = (editor: LexicalEditor, kind: RichKind) => [
 ]
 
 /** What is written between braces, or pasted, is at once what it will be when it is read again. */
-const dataArePieces = (editor: LexicalEditor, $pieces: (written: string) => TextNode[] | undefined) => [
+const dataArePieces = (
+  editor: LexicalEditor,
+  $pieces: (written: string, as?: DatumWay) => TextNode[] | undefined,
+  onPress: () => void,
+) => [
+  editor.registerCommand(
+    CLICK_COMMAND,
+    ({ target }) => {
+      const node = target instanceof Node ? $getNearestNodeFromDOMNode(target) : null
+      if (!$isDatumNode(node)) return false
+      node.selectEnd()
+      $onUpdate(onPress)
+      return true
+    },
+    COMMAND_PRIORITY_HIGH,
+  ),
+  showChosen(editor, 'datum--chosen', $chosenDatum),
   // It comes from another field, where it is called in another way, or this one cannot have any.
   editor.registerNodeTransform(DatumNode, (node) => {
     const name = node.getTextContent()
-    const [known = $createTextNode(name)] = $pieces(node.datum) ?? []
+    const [known = $createTextNode(name)] = $pieces(node.datum, node.as) ?? []
     if ($isDatumNode(known) && known.getTextContent() === name) return
     node.replace(known.setFormat(node.getFormat()).setStyle(node.getStyle()))
   }),

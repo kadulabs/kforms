@@ -148,6 +148,8 @@ export {
 } from './questions/file.ts'
 export {
   dashOf,
+  type DatumWay,
+  datumWays,
   type Ink,
   inks,
   type Line,

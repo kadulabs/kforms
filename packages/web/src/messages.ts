@@ -2836,7 +2836,7 @@ export const messages = {
       titleLabel: 'Título',
       textLabel: 'Qué dice',
       textHelp:
-        'Con «Dato» pones lo que se responda a una pregunta. Si alguien no responde, la línea que sólo tenga ese dato no sale.',
+        'Con «Dato» pones lo que se responda a una pregunta, y al pulsarlo eliges cómo se escribe. Si alguien no responde, la línea que sólo tenga ese dato no sale.',
       /** Under the name of each one. */
       readBy: {
         team: 'Sólo para quien ve las respuestas',
@@ -2849,6 +2849,23 @@ export const messages = {
         'Cada documento se abre en la página de cada respuesta. Se puede imprimir o guardar en PDF.',
         'No se guarda: se escribe cada vez, con lo que diga aquí la versión publicada. Si corriges una falta, sale corregida en todos.',
       ],
+      /** How each datum is written. */
+      ways: {
+        title: 'Cómo se escribe el dato',
+        usual: {
+          day: 'Con el mes en letra',
+          number: 'En cifras',
+          options: 'Lo que se elige',
+          text: 'Como lo escriben',
+        },
+        short: { title: 'En cifras', short: 'en cifras' },
+        weekday: { title: 'Con el día de la semana', short: 'con el día de la semana' },
+        plain: { title: 'Sin la unidad', short: 'sin la unidad' },
+        words: { title: 'En letra', short: 'en letra' },
+        boxes: { title: 'Todas las opciones, con casillas', short: 'con casillas' },
+        capitals: { title: 'En mayúsculas', short: 'en mayúsculas' },
+        inside: (name: string, way: string) => `${name}, ${way}`,
+      },
       /** To see one with data, where it is written. */
       preview: {
         seeAs: 'Ver el documento',

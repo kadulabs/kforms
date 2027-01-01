@@ -851,6 +851,27 @@ Un dato es el identificador de una pregunta, de `pages` o de `team`, o una de es
 | `{$state}`, `{$since}` | En qué está una solicitud, y desde qué día |
 | `{$answers}` | Todo lo que se respondió |
 
+**Cómo se escribe un dato** se dice en `format`, con una marca que lo cubre, llaves incluidas, y que tiene `as`. Puede tener además negrita y lo demás:
+
+```json
+{
+  "text": "Recibirá {granted} ({granted}).",
+  "format": { "text": [{ "from": 20, "to": 29, "as": "words" }] }
+}
+```
+
+| `as` | De qué datos | Qué sale |
+|---|---|---|
+| | Todos | Una fecha, con el mes en letra. Un número, en cifras y con su unidad. De las opciones, las elegidas |
+| `short` | `date`, `{$sent}` y `{$since}` | «15/03/2027» |
+| `weekday` | Los mismos | «lunes, 15 de marzo de 2027» |
+| `plain` | `number` con `unit` | El número, sin la unidad |
+| `words` | `number` sin `unit`, con `€` o con `%` | «mil doscientos euros con cincuenta céntimos». Sólo en castellano, catalán, gallego e inglés: en otro idioma, en cifras |
+| `boxes` | `yes-no`, y `choice` y `choices` con 12 opciones como mucho | Todas las opciones, con una casilla marcada en las elegidas |
+| `capitals` | `text` de una línea, `choice`, `choices`, `{$person}` y `{$state}` | Lo mismo, en mayúsculas |
+
+Si a un dato no le corresponde su `as`, sale como los demás.
+
 - **Una línea que tiene datos, y todos en blanco, no sale.** En una lista numerada, las siguientes cuentan una menos.
 - **Una tabla y `{$answers}`** ocupan su sitio enteros si están solos en su línea.
 - **Se escribe cada vez que se abre,** con el `text` de la última versión publicada y lo que se respondió, con las preguntas como estaban entonces. No se guarda.

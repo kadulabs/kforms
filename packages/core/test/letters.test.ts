@@ -7,6 +7,7 @@ import {
   changeLetter,
   compareForms,
   dataIn,
+  type DatumWay,
   type Form,
   type Letter,
   letterIn,
@@ -139,6 +140,12 @@ const said = (parts: LetterPart[]) =>
         })
       : [part],
   )
+/** A line with a datum that is written in a way. */
+function ofWay(datum: string, as: DatumWay, others: Partial<ToWrite> = {}) {
+  const marks = [{ from: 3, to: 3 + datum.length, as, bold: true as const }]
+  const letter = { id: 'x', title: '', text: `En ${datum}.`, format: { text: marks } }
+  return said(writeLetter(letter, { ...data, ...others }))[0]
+}
 const withLetter = (letter: Partial<Letter>): Form => ({ ...form, letters: [{ ...permit, ...letter }] })
 const keys = (each: Form) => textsToTranslate(each).map(({ key }) => key)
 
@@ -199,6 +206,37 @@ describe('a letter', () => {
       'Gastos: Concepto: Hotel · Importe: 1210,50\u00a0€; Concepto: Comidas',
     ])
     expect(write('  {costs} ')).toMatchObject([{ kind: 'table' }])
+  })
+
+  test('has each datum written as it was chosen', () => {
+    expect(ofWay('{from}', 'short')).toBe('En 15/03/2027.')
+    expect(ofWay('{$sent}', 'weekday')).toBe('En sábado, 2 de enero de 2027.')
+    expect(ofWay('{granted}', 'plain')).toBe('En 900.')
+    expect(ofWay('{granted}', 'words')).toBe('En novecientos euros.')
+    expect(ofWay('{city}', 'capitals')).toBe('En LISBOA.')
+    expect(ofWay('{$person}', 'capitals')).toBe('En MARCOS GIL.')
+    expect(ofWay('{means}', 'boxes')).toBe('En ☒\u00a0tren\u2003☐\u00a0autobús\u2003☒\u00a0avión.')
+    // What is not a way of its type is as if it was not there.
+    expect(ofWay('{city}', 'words')).toBe('En Lisboa.')
+    expect(ofWay('{nights}', 'words')).toBe('En 3\u00a0noches.')
+    const inBasque = { ...form, language: 'eu' }
+    expect(ofWay('{granted}', 'words', { form: inBasque })).toBe('En 900\u00a0€.')
+  })
+
+  test('does not say in what it gives how each thing was written', () => {
+    const format = { text: [{ from: 0, to: 9, as: 'words' as const, bold: true as const }] }
+    const parts = writeLetter({ id: 'x', title: '', text: '{granted}', format }, data)
+    expect(parts).toEqual([{ kind: 'text', first: 1, lines: [[{ text: 'novecientos euros', bold: true }]] }])
+  })
+
+  test('has each box in its line if they are alone there', () => {
+    const text = '{means}'
+    const format = { text: [{ from: 0, to: text.length, as: 'boxes' as const }] }
+    expect(said(writeLetter({ id: 'x', title: '', text, format }, data))).toEqual([
+      '☒\u00a0tren',
+      '☐\u00a0autobús',
+      '☒\u00a0avión',
+    ])
   })
 
   test('can have all that has been answered', () => {
@@ -323,6 +361,20 @@ describe('to publish it', () => {
       { path: 'letters[0].text', code: 'unknown-datum', detail: '{gone}' },
       { path: 'letters[0].text', code: 'unknown-datum', detail: '{$day}' },
       { path: 'letters[0].forStates', code: 'no-state', detail: 'gone' },
+    ])
+  })
+
+  test('how each datum is written is kept in the definition, also in each language', () => {
+    const words = { from: 0, to: 9, as: 'words' as const }
+    const whole: Form = {
+      ...withLetter({ text: '{granted}', format: { text: [words] } }),
+      translations: {
+        en: { offered: true, texts: { 'letters.permit.text': { text: '{granted}', format: [words] } } },
+      },
+    }
+    expect(readForm(JSON.parse(writeForm(whole)))).toEqual({ form: whole })
+    expect(said(letterIn(whole.letters![0]!, 'en', { ...data, form: whole }).parts)).toEqual([
+      'nine hundred euros',
     ])
   })
 

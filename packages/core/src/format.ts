@@ -45,6 +45,15 @@ export function formatLongDay(written: string, language?: string): string {
   return wordsOf(language).longDay(year, month, day)
 }
 
+const weekdays = new Map<string, Intl.DateTimeFormat>()
+/** From `2027-03-15` to `lunes, 15 de marzo de 2027`. */
+export function formatWithWeekday(written: string, language?: string): string {
+  const { locale, withWeekday } = wordsOf(language)
+  const format = weekdays.get(locale) ?? new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
+  weekdays.set(locale, format)
+  return withWeekday(format.format(new Date(`${written}T00:00:00Z`)), formatLongDay(written, language))
+}
+
 /** Such as `318 kB` or `1,2 MB`. */
 export function formatSize(bytes: number, language?: string): string {
   if (bytes < 1000) return `${formatNumber(bytes, language)} bytes`
