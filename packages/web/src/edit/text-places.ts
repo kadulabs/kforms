@@ -50,6 +50,8 @@ export function fieldOf(place: string): FieldPlace {
     const field = ids.column(column)
     return { part, field: option ? ids.option(option) : inColumn === 'unit' ? ids.unitOf(field) : field }
   }
+  const [, document] = /^documents\.([^.]+)\.title$/.exec(name) ?? []
+  if (document) return { part, field: ids.documentTitle(document) }
   const [, list, item, what] = /^(options|rows)\.([^.]+)\.(.+)$/.exec(name) ?? []
   if (!item) return { part, field: ofPart[name] ?? name }
   if (list === 'rows') return { part, field: ids.row(item) }

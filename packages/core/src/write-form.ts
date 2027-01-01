@@ -1,6 +1,8 @@
 import { type Form, Outline } from './form.ts'
+import { type DocumentContents, documentsOf } from './documents.ts'
 import { type ImageContents, imagesOf } from './images.ts'
 import { Background, Banner, FormLogo, FormLook } from './look.ts'
+import { FormDocument } from './questions/document.ts'
 import { questionTypes } from './questions/index.ts'
 import { Mark } from './questions/format.ts'
 import { Image } from './questions/image.ts'
@@ -30,6 +32,7 @@ const schemas = [
   Option,
   Image,
   Video,
+  FormDocument,
   Mark,
   Translation,
   OwnState,
@@ -71,19 +74,32 @@ const ofTranslations = (translations: Translations): Translations =>
   )
 
 /** What goes to a file. Two that say the same thing are the same text, and `readFormFile` reads it. */
-export function writeForm(form: Form, images: ImageContents = {}): string {
-  const used = new Set(imagesOf(form).map(({ image }) => image.sha256))
-  const contents = [...used].toSorted().flatMap((sha256) => {
-    const content = images[sha256]
-    return content ? [[sha256, content]] : []
-  })
+export function writeForm(form: Form, images: ImageContents = {}, documents: DocumentContents = {}): string {
   const { translations: _, ...original } = form
   const translations = translationsInOrder(form)
-  // The images take a lot of room, so they go after what a person can read.
+  // They take a lot of room, so they go after what a person can read.
+  const inside = {
+    images: contentsOf(
+      imagesOf(form).map(({ image }) => image),
+      images,
+    ),
+    documents: contentsOf(
+      documentsOf(form).map(({ document }) => document),
+      documents,
+    ),
+  }
   const file = {
     ...inOrder(original),
     ...(translations && { translations: ofTranslations(translations) }),
-    ...(contents.length > 0 && { images: Object.fromEntries(contents) as ImageContents }),
+    ...Object.fromEntries(Object.entries(inside).filter(([, contents]) => contents)),
   }
   return `${JSON.stringify(file, null, 2)}\n`
+}
+
+/** Only the ones that are used, and once. Nothing if there are none. */
+function contentsOf(used: { sha256: string }[], contents: Record<string, string>) {
+  const needed = [...new Set(used.map(({ sha256 }) => sha256))].filter((sha256) => contents[sha256])
+  return needed.length > 0
+    ? Object.fromEntries(needed.toSorted().map((sha256) => [sha256, contents[sha256]!]))
+    : undefined
 }

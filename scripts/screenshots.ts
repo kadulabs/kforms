@@ -298,6 +298,7 @@ async function ofWhoManages(page: Page) {
   await ofNotices(page)
   await ofVideos(page)
   await ofFormat(page)
+  await ofDocuments(page)
   await ofFormula(page)
   await ofQuiz(page)
   await ofLook(page)
@@ -742,6 +743,15 @@ async function ofFormat(page: Page) {
   await take(page, 'format', 690)
 }
 
+/** A question that gives a model to fill in. */
+async function ofDocuments(page: Page) {
+  await page.goto('/manage/ayudas-estancia/edit')
+  await page.locator('#outline-documents').click()
+  await page.locator('#pick-letter').click()
+  await page.getByLabel('Qué es').waitFor()
+  await take(page, 'documents', 620)
+}
+
 /** With its box open, that is beside what is being written. */
 async function ofFormula(page: Page) {
   await page.goto('/manage/prueba-nivel/edit')
@@ -1160,6 +1170,7 @@ async function ofFiles(page: Page) {
       .getByRole('group', { name: question })
       .locator('input[type="file"]')
       .setInputFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.alloc(size, 'a') })
+  await takePart(page.getByRole('group', { name: 'Carta de aceptación' }), 'to-download')
   await attach('Carta de aceptación', 'carta-aceptación.pdf', 240_000)
   await attach('Expediente académico', 'expediente.docx', 35_000)
   await attach('Certificados de idiomas', 'inglés-B2.pdf', 1_300_000)

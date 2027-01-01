@@ -17,6 +17,7 @@ import { editingRoutes } from './editing.ts'
 import { fileRoutes } from './files.ts'
 import { formRoutes, type SubmissionLimits } from './forms.ts'
 import { handoverRoutes } from './handovers.ts'
+import { documentRoutes } from './documents.ts'
 import { imageRoutes } from './images.ts'
 import { invitationRoutes, inviteeRoutes } from './invitations.ts'
 import { installationRoutes } from './installation.ts'
@@ -235,6 +236,7 @@ export function buildApp({
   app.register(editingRoutes, { database, attachments, sendsEmail })
   app.register(fileRoutes, { database, attachments, limit: limits.files })
   app.register(imageRoutes, { database, limit: limits.files })
+  app.register(documentRoutes, { database, attachments, limit: limits.files })
 
   return app
 }

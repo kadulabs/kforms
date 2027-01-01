@@ -3,7 +3,8 @@ import { type Form, newForm } from '@kaduforms/core'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
 import { addExamples } from '../src/examples.ts'
-import { largestImage, readImage, removeUnused } from '../src/images.ts'
+import { removeUnused } from '../src/kept.ts'
+import { largestImage, readImage } from '../src/images.ts'
 import { createLimit } from '../src/limits.ts'
 import { keepPerson } from '../src/people.ts'
 import { publishForm } from '../src/publishing.ts'
@@ -156,6 +157,7 @@ describe('to send one', () => {
 const file = (sha256: string) => ({
   form: formWith(sha256),
   images: { [sha256]: `data:image/png;base64,${images.png}` },
+  documents: {},
 })
 
 describe('the ones that a form has', () => {

@@ -63,6 +63,7 @@ export type TextKind =
   | 'image'
   | 'video'
   | 'transcript'
+  | 'document'
   | 'option'
   | 'detail'
   | 'row'
@@ -126,6 +127,7 @@ const ofPlainOption: Texts = { label: { kind: 'option' } }
 const ofRow: Texts = { label: { kind: 'row' } }
 const ofColumn: Texts = { label: { kind: 'column' }, unit: { kind: 'unit' } }
 const ofKey: Texts = { explanation: { kind: 'explanation', format: 'lines' } }
+const ofDocument: Texts = { title: { kind: 'document' } }
 const ofVideo: Texts = { title: { kind: 'video' }, transcript: { kind: 'transcript' } }
 
 /** All of them pass through here, in the order in which they are read. It returns the same thing with what `change` says. */
@@ -230,12 +232,16 @@ function inKey(question: Question, change: Change): Question {
   return { ...question, answerKey: { ...answerKey, ...(messages && { messages }) } } as Question
 }
 
-function inMedia<Each extends Pick<Block, 'image' | 'video'>>(part: Each, id: string, change: Change): Each {
-  const { image, video } = part
+type Media = Pick<Block, 'image' | 'video' | 'documents'>
+function inMedia<Each extends Media>(part: Each, id: string, change: Change): Each {
+  const { image, video, documents } = part
   return {
     ...part,
     ...(image && { image: inImage(image, `${id}.image`, 'image', change) }),
     ...(video && { video: inPart(video, `${id}.video.`, ofVideo, change) }),
+    ...(documents && {
+      documents: documents.map((each) => inPart(each, `${id}.documents.${each.id}.`, ofDocument, change)),
+    }),
   }
 }
 

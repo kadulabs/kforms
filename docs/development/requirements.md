@@ -132,6 +132,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | Requisito | Qué | Prioridad |
 |---|---|---|
 | RF-ADJ-01 | Adjuntar uno o varios ficheros, con tipos y tamaño limitados y explicados | Imprescindible |
+| RF-ADJ-03 | Dar a descargar documentos junto a una pregunta o en un bloque, como un modelo que hay que rellenar | Base |
 | RF-ADJ-04 | Análisis de virus de todo lo que se sube | Imprescindible |
 | RF-ADJ-05 | Un fichero sólo lo abre quien puede ver el envío | Imprescindible |
 

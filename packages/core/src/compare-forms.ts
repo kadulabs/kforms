@@ -37,6 +37,7 @@ export interface QuestionComparison {
     | 'format'
     | 'image'
     | 'video'
+    | 'documents'
     | 'required'
     | 'options'
     | 'columns'
@@ -100,6 +101,7 @@ function compareQuestions(before: Question, after: Question): QuestionComparison
         !isSame(before.format ?? null, after.format ?? null),
       image: !isSame(before.image ?? null, after.image ?? null),
       video: !isSame(before.video ?? null, after.video ?? null),
+      documents: !isSame(before.documents ?? [], after.documents ?? []),
       required: !isSame(requiredOf(before), requiredOf(after)),
       options: !isSame(
         options.kept.map(([option]) => alone(option)),
@@ -147,6 +149,7 @@ const restOf = (question: Question) => ({
   format: undefined,
   image: undefined,
   video: undefined,
+  documents: undefined,
   required: undefined,
   requiredIf: undefined,
   options: undefined,

@@ -20,6 +20,7 @@ import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { altOf } from './alt.ts'
 import { Files } from './files.tsx'
+import { Handouts } from './handouts.tsx'
 import { Levels } from './levels.tsx'
 import { Matrix } from './matrix.tsx'
 import { OptionPicture, Picture } from './picture.tsx'
@@ -167,6 +168,7 @@ function AnyQuestion(props: Props) {
       <div className="question__field">
         {question.image && <Picture image={question.image} id={`${id}-image`} />}
         {question.video && <VideoFigure video={question.video} />}
+        {question.documents && <Handouts documents={question.documents} />}
         {scale ? (
           <Levels scale={scale} id={id} value={value} onChange={onChange} />
         ) : question.type === 'matrix' ? (
@@ -235,7 +237,7 @@ function Wrong({ problem, question }: { problem: AnswerProblem; question: Questi
 function Consent(props: Props) {
   const { question, value, problem, onChange, onLeave, isAloud, isNew, hasOwnLine, isSample, note, asked } =
     props
-  const { label, help, format, image, video, required = false } = question
+  const { label, help, format, image, video, documents, required = false } = question
   const id = fieldId(question)
   const describedBy = [
     asked && `${id}-asked`,
@@ -264,6 +266,7 @@ function Consent(props: Props) {
       <div className="question__field">
         {image && <Picture image={image} id={`${id}-image`} />}
         {video && <VideoFigure video={video} />}
+        {documents && <Handouts documents={documents} />}
         <label className="option">
           <input
             className="option__mark"

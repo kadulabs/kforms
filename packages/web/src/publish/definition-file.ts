@@ -1,4 +1,6 @@
 import {
+  type DocumentContents,
+  documentsOf,
   type Form,
   type ImageContents,
   imagesOf,
@@ -6,18 +8,33 @@ import {
   readFormFile,
   writeForm,
 } from '@kaduforms/core'
-import { getImage, sendImage } from '../api.ts'
+import { getContent, type Refusal, sendDocument, sendImage, type SendOptions } from '../api.ts'
+import { documentAddress } from '../fill/handouts.tsx'
+import { imageAddress } from '../fill/picture.tsx'
 import { messages } from '../messages.ts'
 import { saveAs } from '../save-as.ts'
 
 const text = messages.newForm.file
 
-/** It has its images inside: it is worth anywhere. */
+/** It has its images and its documents inside: it is worth anywhere. */
 export async function saveFile(slug: string, form: Form): Promise<void> {
-  const needed = new Set(imagesOf(form).map(({ image }) => image.sha256))
-  const images: ImageContents = {}
-  for (const sha256 of needed) images[sha256] = await asData(await getImage(sha256))
-  saveAs(new Blob([writeForm(form, images)], { type: 'application/json' }), `${slug}.json`)
+  const images = await contentsOf(
+    imagesOf(form).map(({ image }) => ({ sha256: image.sha256, address: imageAddress(image) })),
+  )
+  const documents = await contentsOf(
+    documentsOf(form).map(({ document }) => ({
+      sha256: document.sha256,
+      address: documentAddress(document),
+    })),
+  )
+  saveAs(new Blob([writeForm(form, images, documents)], { type: 'application/json' }), `${slug}.json`)
+}
+
+/** One that is in several places is only asked for once. */
+async function contentsOf(needed: { sha256: string; address: string }[]): Promise<Record<string, string>> {
+  const contents: Record<string, string> = {}
+  for (const { sha256, address } of needed) contents[sha256] ??= await asData(await getContent(address))
+  return contents
 }
 
 const asData = (content: Blob) =>
@@ -33,6 +50,7 @@ const mostMistakes = 3
 export interface FormFile {
   form: Form
   images: ImageContents
+  documents: DocumentContents
 }
 
 /** The form that a file has, or what is wrong with it. */
@@ -55,20 +73,31 @@ export function readFile(content: string): FormFile | { problem: string } {
 }
 
 /** Before the form, that needs them. It returns what is wrong, if one of them could not be. */
-export async function sendImages(images: ImageContents): Promise<string | undefined> {
-  for (const [sha256, address] of Object.entries(images)) {
+export async function sendContents({ form, images, documents }: FormFile): Promise<string | undefined> {
+  const names = new Map(documentsOf(form).map(({ document }) => [document.sha256, document.name]))
+  const isEveryImageHere = await sendAll(images, (_sha256, content) => sendImage(content, aside()))
+  if (!isEveryImageHere) return text.image
+  const isEveryDocumentHere = await sendAll(documents, (sha256, content) =>
+    sendDocument(content, names.get(sha256) ?? sha256, aside()),
+  )
+  return isEveryDocumentHere ? undefined : text.document
+}
+
+/** Nobody sees how it goes. */
+const aside = (): SendOptions => ({ onProgress: () => undefined, signal: new AbortController().signal })
+
+async function sendAll(
+  contents: Record<string, string>,
+  sendOne: (sha256: string, content: Blob) => Promise<{ sha256: string } | Refusal>,
+): Promise<boolean> {
+  for (const [sha256, address] of Object.entries(contents)) {
     const content = bytesOf(address)
-    const kept =
-      content &&
-      (await sendImage(new Blob([content]), {
-        onProgress: () => undefined,
-        signal: new AbortController().signal,
-      }))
-    if (!kept || ('status' in kept && [413, 422].includes(kept.status))) return text.image
+    const kept = content && (await sendOne(sha256, new Blob([content])))
+    if (!kept || ('status' in kept && [409, 413, 422].includes(kept.status))) return false
     if ('status' in kept) throw new Error('It could not be sent.')
-    if (kept.sha256 !== sha256) return text.image
+    if (kept.sha256 !== sha256) return false
   }
-  return undefined
+  return true
 }
 
 function bytesOf(address: string): Uint8Array<ArrayBuffer> | undefined {

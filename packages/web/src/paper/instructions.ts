@@ -168,6 +168,7 @@ export function linesOf(question: Question): number {
 export const isShort = (question: Question): boolean =>
   !question.image &&
   !question.video &&
+  !question.documents &&
   !question.showIf &&
   // A formula on its own line can be as wide as all of it.
   !question.format?.label?.some(({ ownLine }) => ownLine) &&

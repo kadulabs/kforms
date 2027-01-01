@@ -2,6 +2,7 @@ import { type Static, type TProperties, type TSchema, Type } from 'typebox'
 import { requiredIf, showIf } from './branches.ts'
 import { formatOf } from './format.ts'
 import { Id } from './id.ts'
+import { Documents, type FormDocument, mostDocuments } from './document.ts'
 import { Image } from './image.ts'
 import type { Summary } from './summary.ts'
 import type { CellProblem } from './table.ts'
@@ -112,6 +113,9 @@ export type MistakeCode =
   | 'no-image-file'
   | 'no-video'
   | 'no-video-title'
+  | 'no-document-title'
+  | 'too-many-documents'
+  | 'no-document-file'
   | 'no-points'
   | 'quiz-and-request'
   | 'right-not-possible'
@@ -205,6 +209,7 @@ export const questionSchema = <const Name extends string, Properties extends TPr
       format: formatOf(['label', 'help']),
       image: Type.Optional(Image),
       video: Type.Optional(Video),
+      documents: Type.Optional(Documents),
       required: Type.Optional(Type.Boolean()),
       /** If it is not always required, with which answers it is. */
       requiredIf,
@@ -226,11 +231,24 @@ export const questionSchema = <const Name extends string, Properties extends TPr
 export const needsAlt = ({ alt, decorative }: Pick<Image, 'alt' | 'decorative'>): boolean =>
   !decorative && !alt?.trim()
 
-/** The image of a question or a block, and its video, that has to say what it is about. */
-export const reviewMedia = ({ image, video }: { id: string; image?: Image; video?: Video }): Mistake[] => [
+interface Media {
+  id: string
+  image?: Image
+  video?: Video
+  documents?: FormDocument[]
+}
+
+/** The image of a question or a block, and its video and its documents, that have to say what they are. */
+export const reviewMedia = ({ image, video, documents = [] }: Media): Mistake[] => [
   ...(image && needsAlt(image) ? [{ path: 'image.alt', code: 'no-image-text' } as const] : []),
   ...(video && !videoSourceOf(video.url) ? [{ path: 'video.url', code: 'no-video' } as const] : []),
   ...(video && !video.title.trim() ? [{ path: 'video.title', code: 'no-video-title' } as const] : []),
+  ...(documents.length > mostDocuments
+    ? [{ path: 'documents', code: 'too-many-documents', detail: `${mostDocuments}` } as const]
+    : []),
+  ...documents.flatMap(({ title }, index) =>
+    title.trim() ? [] : [{ path: `documents[${index}].title`, code: 'no-document-title' } as const],
+  ),
 ]
 
 /** For two limits that go together. */

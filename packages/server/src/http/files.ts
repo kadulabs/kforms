@@ -12,6 +12,7 @@ import { findForm } from '../forms.ts'
 import { type Limit, networkOf } from '../limits.ts'
 import { whyNot } from '../submissions.ts'
 import { formOf, personOf } from './access.ts'
+import { asAttachment } from './attachment.ts'
 import { refusals } from './forms.ts'
 import { changeRefusals, waysToChange } from './own.ts'
 
@@ -161,11 +162,8 @@ export const fileRoutes: FastifyPluginCallbackTypebox<Options> = (
 
   const give = (reply: FastifyReply, file: SentFile | undefined) => {
     if (!file) return reply.code(404).send({ error: 'not_found' } satisfies ApiError)
-    // It is never opened here: what it has inside would run as if it were a part of this application.
-    return reply
-      .type('application/octet-stream')
+    return asAttachment(reply, file.name)
       .header('content-length', file.size)
-      .header('content-disposition', `attachment; filename*=UTF-8''${encodeName(file.name)}`)
       .send(Readable.from(contentOf(database, file.id)))
   }
 
@@ -191,10 +189,3 @@ export const fileRoutes: FastifyPluginCallbackTypebox<Options> = (
   )
   done()
 }
-
-/** As https://www.rfc-editor.org/rfc/rfc8187 says. */
-const encodeName = (name: string) =>
-  encodeURIComponent(name.toWellFormed()).replaceAll(
-    /['()*]/g,
-    (sign) => `%${sign.charCodeAt(0).toString(16).toUpperCase()}`,
-  )

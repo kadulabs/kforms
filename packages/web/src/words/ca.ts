@@ -61,6 +61,7 @@ export const ca: Words = {
     done: 'complet',
     questions: 'Preguntes',
     total: (total) => (total === 1 ? 'Una pregunta' : `${total} preguntes`),
+    documents: 'Documents per descarregar',
     video: {
       play: (title) => `Mira el vídeo «${title}»`,
       open: (title) => `Mira el vídeo «${title}» en una altra pestanya`,
@@ -251,6 +252,7 @@ export const ca: Words = {
       toOrder: 'Per posar en ordre',
       image: 'Imatge',
       video: 'Vídeo',
+      documents: 'Per descarregar',
       columns: 'A cada fila',
       inAList: (total) => `Per buscar en una llista de ${total} opcions`,
       levels: (first, last) => `Del ${first} al ${last}`,

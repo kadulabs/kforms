@@ -21,7 +21,7 @@ import { useLang, useWords } from '../words/reading-in.tsx'
 import { instructionsOf, isShort, linesOf, rowsToWrite } from './instructions.ts'
 import { PaperPicture } from './paper-picture.tsx'
 import { Sentence, usePaperWords } from './sentence.tsx'
-import { PaperVideo } from './sheet.tsx'
+import { PaperDocuments, PaperVideo } from './sheet.tsx'
 
 interface Props {
   /** All the ones of the form: to know its number, and the one of the question that it depends on. */
@@ -35,7 +35,7 @@ interface Props {
 export function Ask({ pages, question, level }: Props) {
   const words = useWords()
   const text = usePaperWords()
-  const { label, format, help, required, image, video } = question
+  const { label, format, help, required, image, video, documents } = question
   const points = pointsOf(question)
   const questions = questionsOf(pages)
   const number = questions.indexOf(question) + 1
@@ -79,6 +79,7 @@ export function Ask({ pages, question, level }: Props) {
       )}
       {image && <PaperPicture image={image} />}
       {video && <PaperVideo video={video} />}
+      {documents && <PaperDocuments documents={documents} />}
       {field && <div className="ask__field">{field}</div>}
     </div>
   )

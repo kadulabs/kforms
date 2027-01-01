@@ -17,11 +17,11 @@ import {
 import { isSlug, readForm } from '@kaduforms/core'
 import { Type } from 'typebox'
 import { changePlacements } from '../collections.ts'
+import { missingIn } from '../kept.ts'
 import type { Database } from '../database.ts'
 import { changeAddress, createForm, draftAuthors, readDraft, saveDraft, shortAddress } from '../editing.ts'
 import { leaveEditor, otherEditors, stayInEditor } from '../editing-now.ts'
 import type { Attachments } from '../files.ts'
-import { hasImages } from '../images.ts'
 import { publishDraft, readPublished } from '../publishing.ts'
 import { previewRegrading } from '../regrading.ts'
 import { formOf, personOf } from './access.ts'
@@ -52,7 +52,8 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
     async (request, reply) => {
       const read = readForm(request.body.form)
       if (!('form' in read)) return reply.code(422).send({ error: 'invalid_form' })
-      if (!(await hasImages(database, read.form))) return reply.code(422).send({ error: 'missing_image' })
+      const missing = await missingIn(database, read.form)
+      if (missing) return reply.code(422).send({ error: missing })
       const { id } = personOf(request)
       const slug = await createForm(database, read.form, id)
       const { collection } = request.body
@@ -89,7 +90,8 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
     async (request, reply) => {
       const read = readForm(request.body.form)
       if (!('form' in read)) return reply.code(422).send({ error: 'invalid_form' })
-      if (!(await hasImages(database, read.form))) return reply.code(422).send({ error: 'missing_image' })
+      const missing = await missingIn(database, read.form)
+      if (missing) return reply.code(422).send({ error: missing })
       const { id } = personOf(request)
       const saved = await saveDraft(database, formOf(request), read.form, request.body.revision, id)
       if (!saved) return reply.code(409).send({ error: 'changed_elsewhere' })
@@ -148,8 +150,8 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
         return reply.code(403).send({ error: 'submissions_hidden' })
       const read = seen && readForm(seen.form)
       if (read && !('form' in read)) return reply.code(422).send({ error: 'invalid_form' })
-      if (read && !(await hasImages(database, read.form)))
-        return reply.code(422).send({ error: 'missing_image' })
+      const missing = read && (await missingIn(database, read.form))
+      if (missing) return reply.code(422).send({ error: missing })
       const result = await publishDraft(
         database,
         formOf(request),

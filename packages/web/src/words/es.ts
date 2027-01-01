@@ -76,6 +76,8 @@ export const es = {
     done: 'completo',
     questions: 'Preguntas',
     total: (total: number) => (total === 1 ? 'Una pregunta' : `${total} preguntas`),
+    /** The name of their list. */
+    documents: 'Documentos para descargar',
     video: {
       play: (title: string) => `Ver el vídeo «${title}»`,
       open: (title: string) => `Ver el vídeo «${title}» en otra pestaña`,
@@ -290,6 +292,7 @@ export const es = {
       toOrder: 'Para poner en orden',
       image: 'Imagen',
       video: 'Vídeo',
+      documents: 'Para descargar',
       /** Of a table. */
       columns: 'En cada fila',
       /** Of a list that is too long to hear it. */

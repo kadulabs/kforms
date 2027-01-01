@@ -97,6 +97,13 @@ describe('what is said of a block', () => {
     // What is seen in an image, if it can be seen and it says something.
     const image = { sha256: 'a'.repeat(64), width: 800, height: 600, alt: 'Un plano' }
     const video = { url: 'https://video.example.org/a', title: 'Un paseo', transcript: 'Hola.' }
+    const documents = ['El modelo', 'Las bases'].map((title, index) => ({
+      id: `d${index}`,
+      title,
+      name: 'a.pdf',
+      size: 1,
+      sha256: 'b'.repeat(64),
+    }))
     const withImage = [{ ...options[0]!, image: { ...image, alt: 'Una mesa' } }, options[1]!]
     expect(
       spoken(
@@ -108,6 +115,7 @@ describe('what is said of a block', () => {
             { id: 'a', type: 'choice', label: 'A', image, options: withImage },
             { id: 'b', type: 'choice', label: 'B', video, options: withImage, dropdown: true },
             { id: 'c', type: 'text', label: 'C', image: { ...image, decorative: true } },
+            { id: 'd', type: 'text', label: 'D', documents },
           ],
         },
         es,
@@ -117,6 +125,7 @@ describe('what is said of a block', () => {
       'A. Imagen: Un plano. Opciones: No. Una mesa. Sí.',
       'B. Vídeo: Un paseo. Opciones: No. Sí.',
       'C.',
+      'D. Para descargar: El modelo. Las bases.',
     ])
     // Nobody would listen to all of a long list.
     const long = Array.from({ length: 85 }, (_, index) => ({ id: `o${index}`, label: `${index}` }))

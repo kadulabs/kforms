@@ -1,5 +1,6 @@
 import type { TSchema } from 'typebox'
 import { Value } from 'typebox/value'
+import { type DocumentContents, documentsOf, isDocumentData } from './documents.ts'
 import { everyPage, type Form, Outline, schemaVersion } from './form.ts'
 import { type ImageContents, imagesOf, isImageData } from './images.ts'
 import { conditionNames, type ConditionName, schemaOfCheck, schemaOfCondition } from './questions/branches.ts'
@@ -24,23 +25,43 @@ export function readForm(value: unknown): { form: Form } | { mistakes: Mistake[]
   return mistakes.length > 0 ? { mistakes } : { form: value as Form }
 }
 
-/** The same with a file, that also has the content of the images. The ones that nobody uses are not read. */
-export function readFormFile(
-  value: unknown,
-): { form: Form; images: ImageContents } | { mistakes: Mistake[] } {
+/** A form with what it needs that is not in its definition. */
+export interface WholeForm {
+  form: Form
+  images: ImageContents
+  documents: DocumentContents
+}
+
+/** The same with a file, that also has the content of the images and of the documents. The ones that nobody uses are not read. */
+export function readFormFile(value: unknown): WholeForm | { mistakes: Mistake[] } {
   const isObject = typeof value === 'object' && value !== null && !Array.isArray(value)
-  const { images: written, ...definition } = (isObject ? value : {}) as { images?: unknown }
+  const {
+    images: written,
+    documents: attached,
+    ...definition
+  } = (isObject ? value : {}) as {
+    images?: unknown
+    documents?: unknown
+  }
   const read = readForm(isObject ? definition : value)
   if ('mistakes' in read) return read
-  const contents = new Map(Object.entries(Object(written) as Record<string, unknown>))
+  const [ofImages, ofDocuments] = [written, attached].map(
+    (contents) => new Map(Object.entries(Object(contents) as Record<string, unknown>)),
+  ) as [Map<string, unknown>, Map<string, unknown>]
   const images: ImageContents = {}
   const mistakes = imagesOf(read.form).flatMap(({ path, image: { sha256 } }): Mistake[] => {
-    const content = contents.get(sha256)
+    const content = ofImages.get(sha256)
     if (!isImageData(content)) return [{ path, code: 'no-image-file' }]
     images[sha256] = content
     return []
   })
-  return mistakes.length > 0 ? { mistakes } : { form: read.form, images }
+  const documents: DocumentContents = {}
+  for (const { path, document } of documentsOf(read.form)) {
+    const content = ofDocuments.get(document.sha256)
+    if (isDocumentData(content)) documents[document.sha256] = content
+    else mistakes.push({ path, code: 'no-document-file' })
+  }
+  return mistakes.length > 0 ? { mistakes } : { form: read.form, images, documents }
 }
 
 const list = (owner: unknown, name: string): unknown[] => {
@@ -203,6 +224,9 @@ function repeatedIds(form: Form): Mistake[] {
     look(page.id, inPage, places)
     for (const [b, block] of page.blocks.entries()) {
       look(block.id, `${inPage}.blocks[${b}]`, places)
+      const inBlock = new Map<string, string>()
+      for (const [d, { id }] of (block.documents ?? []).entries())
+        look(id, `${inPage}.blocks[${b}].documents[${d}]`, inBlock)
       for (const [q, question] of block.questions.entries()) {
         const path = `${inPage}.blocks[${b}].questions[${q}]`
         look(question.id, path, places)
@@ -210,6 +234,7 @@ function repeatedIds(form: Form): Mistake[] {
           options: 'options' in question ? question.options : [],
           rows: 'rows' in question ? question.rows : [],
           columns: question.type === 'table' ? question.columns : [],
+          documents: question.documents ?? [],
           ...(question.type === 'table' &&
             Object.fromEntries(
               question.columns.map((column, c) => [

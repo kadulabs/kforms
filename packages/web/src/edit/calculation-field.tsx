@@ -245,7 +245,18 @@ function sampleOf(question: Question, start: string): Question {
   const sample = { id: `${start}-${id}`, label: nameOf({ kind: 'question', part: question }) }
   if (type === 'file') return { ...sample, type: 'number', min: 0, unit: text.kinds.files } as Question
   const rest: Record<string, unknown> = { ...question }
-  for (const name of ['help', 'format', 'image', 'video', 'required', 'calculation', 'min', 'max', 'message'])
+  for (const name of [
+    'help',
+    'format',
+    'image',
+    'video',
+    'documents',
+    'required',
+    'calculation',
+    'min',
+    'max',
+    'message',
+  ])
     delete rest[name]
   if (question.type === 'table') {
     delete rest.minRows

@@ -337,6 +337,25 @@ El vídeo tiene que estar ya en otra web: Kadu Forms no los guarda. Elige el blo
 Quien abre el formulario no se conecta con la otra web hasta que pulsa el vídeo, y antes lee cuál es. Desde ese momento, esa web puede saber desde qué ordenador se ve, y que se
 hace desde la web de los formularios, pero no desde cuál de ellos.
 
+## Dar documentos para descargar
+
+Si pides un papel que tiene que tener una forma, como una carta o un presupuesto, da también el modelo. Y si hay que leer algo antes de responder, ponlo ahí mismo. Elige la pregunta o el bloque y pulsa
+**Añadir documento**:
+
+![El editor con una pregunta de fichero elegida: a la derecha, el modelo que se da a descargar y qué es, y en el centro, cómo se verá](../images/documents.png)
+
+- **Qué es** es lo que se pulsa para descargarlo. Sale escrito a partir del nombre del fichero: cámbialo si no se entiende.
+- **Caben cinco en cada sitio,** de hasta 10 MB cada uno. Sirve cualquier fichero que no sea un programa.
+- **Si sale otro modelo,** pulsa **Cambiar** y elígelo. Lo que has escrito en **Qué es** se queda, y quien abra el formulario verá el nuevo cuando lo publiques.
+- **Si el formulario está en varios idiomas,** se traduce lo que has escrito en **Qué es**, pero el documento es el mismo para todo el mundo. Si tienes uno para cada idioma, añade los dos y dilo ahí.
+
+Para que te lo devuelvan relleno, la pregunta tiene que ser de tipo [Fichero](#fichero). Un PDF con campos o un `.docx` se rellenan en el ordenador; uno escaneado, sólo a mano.
+
+> [!IMPORTANT]
+> Quien tenga la dirección de un documento puede descargarlo, también antes de publicar el formulario. No pongas ninguno con datos de nadie, ni con tu nombre en las propiedades del fichero si no quieres que se vea.
+
+Si el botón no está, tu instalación no admite ficheros: [hace falta el antivirus](../install.md#los-ficheros-que-se-adjuntan).
+
 ## Mover, duplicar y eliminar
 
 Lo que está elegido lleva una barra con cuatro botones: **Subir**, **Bajar**, **Duplicar** y **Eliminar**. Para llevar una pregunta a otro

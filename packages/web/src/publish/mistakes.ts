@@ -58,6 +58,14 @@ const ofMedia = {
   'no-video': ids.videoAddress,
   'no-video-title': ids.videoTitle,
 }
+/** The field is another one in each document. */
+const ofDocuments = ['no-document-title', 'too-many-documents'] as const
+
+/** Of the one that does not say what it is, or of the last one, that is too many. */
+function documentField({ documents = [] }: Pick<Block, 'documents'>, rest: string): string {
+  const index = /^documents\[(\d+)\]/.exec(rest)?.[1]
+  return ids.documentTitle((index === undefined ? documents.at(-1) : documents[Number(index)])!.id)
+}
 
 export const toCorrect = (form: Form): ToCorrect[] =>
   reviewForm(form).map((mistake) => {
@@ -86,6 +94,14 @@ export const toCorrect = (form: Form): ToCorrect[] =>
         where: whereInPage(form, page, block, question),
         part: (question ?? block ?? page).id,
         field: ofMedia[code as keyof typeof ofMedia],
+      }
+    const ofDocument = ofDocuments.find((each) => each === code)
+    if (ofDocument && page)
+      return {
+        what: text.ofMedia[ofDocument],
+        where: whereInPage(form, page, block, question),
+        part: (question ?? block!).id,
+        field: documentField((question ?? block)!, rest),
       }
     if (code === 'empty-team')
       return { what: text.ofTeam.empty, where: messages.edit.untitled.team, part: page!.id }

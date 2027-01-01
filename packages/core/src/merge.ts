@@ -273,13 +273,13 @@ const textNames = new Set([
   'guide',
   'meaning',
 ])
-const lists = new Set(['options', 'rows', 'columns', 'requestStates'])
+const lists = new Set(['options', 'rows', 'columns', 'requestStates', 'documents'])
 /** What there is for each answer of a question, or for each one of its rows. */
 const byAnswer = new Set(['goTo', 'right'])
 const objects = new Set(['look', 'banner', 'logo', 'image', 'video'])
-/** With one of each person they would say nothing: the size of an image is the one of its file. */
+/** With one of each person they would say nothing: the size of an image, or the name of a document, is the one of its file. */
 const together = [
-  ['sha256', 'width', 'height'],
+  ['sha256', 'width', 'height', 'name', 'size'],
   ['theme', 'color', 'backdrop'],
 ]
 

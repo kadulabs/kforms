@@ -1,5 +1,5 @@
 import { type Block, change, findPart, type Image, type OptionImage, type Question } from '@kaduforms/core'
-import { type ReactNode, type RefObject, useId, useRef, useState } from 'react'
+import { Fragment, type ReactNode, type RefObject, useId, useRef, useState } from 'react'
 import { imageAddress } from '../fill/picture.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
@@ -9,17 +9,18 @@ import { CheckProperty, EitherProperty, TextProperty } from './fields.tsx'
 import { ids } from './ids.ts'
 import { accepted, longestSide, useSendImage } from './images.ts'
 import { useFocus } from './use-focus.ts'
+import type { Sender } from './use-sending.ts'
 
 const text = messages.edit.properties.image
 
 interface ImageProps {
   part: Question | Block
-  /** The button to add a video, if there is none. */
-  children: ReactNode
+  /** What else can be added, if there is none of it yet. */
+  others: { name: string; button: ReactNode }[]
 }
 
 /** The image of a question, or of a block. */
-export function ImageProperty({ part, children }: ImageProps) {
+export function ImageProperty({ part, others }: ImageProps) {
   const { write, update } = useEditor()
   const { id, image } = part
   const label = useId()
@@ -39,13 +40,15 @@ export function ImageProperty({ part, children }: ImageProps) {
     const next = Object.entries({ ...image!, ...changes }).filter(([, value]) => value !== undefined)
     write(id, { image: Object.fromEntries(next) as Image }, field)
   }
+  const buttonsOfOthers = others.map(({ name, button }) => <Fragment key={name}>{button}</Fragment>)
   return (
     <div className="props__own" role="group" aria-labelledby={label}>
       <p className="question__label" id={label}>
-        {image || sender.sending || !children ? text.title : text.titleOfBoth}
+        {image || sender.sending ? text.title : text.titleOf([text.title, ...others.map(({ name }) => name)])}
       </p>
       <Chooser
         chooser={chooser}
+        accept={accepted}
         onChoose={(file) => {
           focusOn(buttons.cancel)
           sender.send(file)
@@ -69,7 +72,7 @@ export function ImageProperty({ part, children }: ImageProps) {
             <Icon name="picture" />
             {text.add}
           </button>
-          {children}
+          {buttonsOfOthers}
         </div>
       </Sent>
       {image && !sender.sending && (
@@ -97,7 +100,7 @@ export function ImageProperty({ part, children }: ImageProps) {
             value={image.wide ?? false}
             onChange={(isWide) => set({ wide: isWide || undefined })}
           />
-          {children && <div className="media__add">{children}</div>}
+          {others.length > 0 && <div className="media__add">{buttonsOfOthers}</div>}
         </>
       )}
     </div>
@@ -150,6 +153,7 @@ export function OptionImageProperty({ question, option, name, image, onChange }:
       </button>
       <Chooser
         chooser={chooser}
+        accept={accepted}
         onChoose={(file) => {
           focusOn(buttons.cancel)
           sender.send(file)
@@ -199,16 +203,18 @@ export const buttonsOf = (id: string) => ({
 
 interface ChooserProps {
   chooser: RefObject<HTMLInputElement | null>
+  /** Without it, any file. */
+  accept?: string[]
   onChoose: (file: File) => void
 }
 
 /** The window of the browser to choose one. */
-export const Chooser = ({ chooser, onChoose }: ChooserProps) => (
+export const Chooser = ({ chooser, accept, onChoose }: ChooserProps) => (
   <input
     ref={chooser}
     type="file"
     hidden
-    accept={accepted.join(',')}
+    accept={accept?.join(',')}
     onChange={({ target }) => {
       const file = target.files?.[0]
       if (file) onChoose(file)
@@ -248,32 +254,15 @@ export function Sent({
   return (
     <>
       {sending ? (
-        <div className="media__one">
-          <span className="media__thumb">
-            <Icon name="picture" />
-          </span>
-          <span className="media__name">
-            {sending.name}
-            <small>{text.sending(Math.round(sending.part * 100))}</small>
-          </span>
-          <button
-            type="button"
-            className="link-button"
-            id={buttons.cancel}
-            onClick={() => {
-              focusOn(image ? buttons.change : buttons.add)
-              cancel()
-            }}
-          >
-            {text.cancel}
-          </button>
-          <progress
-            className="file__bar"
-            value={sending.part}
-            max={1}
-            aria-label={text.sendingWhat(sending.name)}
-          />
-        </div>
+        <SendingLine
+          icon="picture"
+          sending={sending}
+          id={buttons.cancel}
+          onCancel={() => {
+            focusOn(image ? buttons.change : buttons.add)
+            cancel()
+          }}
+        />
       ) : image ? (
         <div className="media__one">
           <img className={`media__thumb ${thumb}`} src={imageAddress(image)} alt="" />
@@ -307,16 +296,51 @@ export function Sent({
       ) : (
         children
       )}
-      <div role="alert">
-        {problem && (
-          <p className="question__error">
-            <Icon name="alert" />
-            <span>
-              <span className="visually-hidden">{messages.fill.error}</span> {problem}
-            </span>
-          </p>
-        )}
-      </div>
+      <WhatIsWrong problem={problem} />
     </>
   )
 }
+
+interface SendingProps {
+  icon: 'picture' | 'sheet'
+  sending: NonNullable<Sender['sending']>
+  /** Of its button. */
+  id: string
+  onCancel: () => void
+}
+
+/** The one that is on its way. */
+export const SendingLine = ({ icon, sending, id, onCancel }: SendingProps) => (
+  <div className="media__one">
+    <span className="media__thumb">
+      <Icon name={icon} />
+    </span>
+    <span className="media__name">
+      {sending.name}
+      <small>{text.sending(Math.round(sending.part * 100))}</small>
+    </span>
+    <button type="button" className="link-button" id={id} onClick={onCancel}>
+      {text.cancel}
+    </button>
+    <progress
+      className="file__bar"
+      value={sending.part}
+      max={1}
+      aria-label={text.sendingWhat(sending.name)}
+    />
+  </div>
+)
+
+/** Why the last one has not arrived. */
+export const WhatIsWrong = ({ problem }: { problem: string | undefined }) => (
+  <div role="alert">
+    {problem && (
+      <p className="question__error">
+        <Icon name="alert" />
+        <span>
+          <span className="visually-hidden">{messages.fill.error}</span> {problem}
+        </span>
+      </p>
+    )}
+  </div>
+)

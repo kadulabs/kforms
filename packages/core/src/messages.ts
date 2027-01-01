@@ -120,7 +120,8 @@ const values: Record<string, string> = {
   cover: `uno de estos: ${covers.join(', ')}`,
   focus: `uno de estos: ${focuses.join(', ')}`,
   link: 'una dirección completa, que empieza por https://, http:// o mailto:',
-  sha256: 'la huella SHA-256 de una imagen: 64 cifras y letras de la «a» a la «f»',
+  name: 'el nombre de un fichero, con 150 caracteres como máximo',
+  sha256: 'la huella SHA-256 de su contenido: 64 cifras y letras de la «a» a la «f»',
 }
 
 /** Why it cannot be calculated. */
@@ -186,10 +187,13 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'no-image-text': () => 'falta decir qué se ve, o que es sólo un adorno.',
   'no-video': () => 'falta la dirección, o no empieza por «https://».',
   'no-video-title': () => 'falta decir de qué trata.',
+  'no-document-title': () => 'falta decir qué documento es.',
+  'too-many-documents': (detail) => `el máximo es de ${detail}.`,
   'no-points': () => 'es un cuestionario, y ninguna pregunta tiene puntos.',
   'quiz-and-request': () => 'no puede ser a la vez un cuestionario y una solicitud.',
   'right-not-possible': () => 'nadie puede responder eso, por los límites de la pregunta.',
   'no-image-file': () => 'el fichero no trae esa imagen, o no es un JPG, un PNG o un WebP.',
+  'no-document-file': () => 'el fichero no trae ese documento.',
 }
 
 /** What is said to the person who writes the form. */

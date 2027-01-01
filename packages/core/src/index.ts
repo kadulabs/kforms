@@ -29,6 +29,13 @@ export {
 } from './format.ts'
 export { longestUnit } from './questions/number.ts'
 export * from './form.ts'
+export {
+  type DocumentContents,
+  documentProblem,
+  documentsOf,
+  isDocumentData,
+  newDocument,
+} from './documents.ts'
 export { type ImageContents, imagesOf, isImageData } from './images.ts'
 export {
   type Backdrop,
@@ -126,6 +133,7 @@ export {
   type FileKind,
   fileProblem,
   isFileId,
+  endingOf,
   kindOfFile,
   kindsOf,
   largestFileOf,
@@ -150,6 +158,7 @@ export {
   tidyMarks,
   withoutDashes,
 } from './questions/format.ts'
+export { type FormDocument, largestDocument, mostDocuments } from './questions/document.ts'
 export type { Image, OptionImage } from './questions/image.ts'
 export { type Video, type VideoSource, videoSites, videoSourceOf } from './questions/video.ts'
 export { mostColumns, newRow } from './questions/matrix.ts'
@@ -181,7 +190,7 @@ export { longestText } from './questions/text.ts'
 export type { Mistake, MistakeCode, Outcome, Problem, ProblemCode } from './questions/type.ts'
 export { type Blank, blanksOf } from './blanks.ts'
 export { withNumber, withNumbers } from './numbers.ts'
-export { readForm, readFormFile } from './read-form.ts'
+export { readForm, readFormFile, type WholeForm } from './read-form.ts'
 export {
   canBeGiven,
   canBeRight,

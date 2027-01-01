@@ -31,6 +31,7 @@ import type {
   Invitation,
   InvitationTable,
   Joined,
+  KeptDocument,
   KeptImage,
   Mailing,
   MailingProposal,
@@ -568,7 +569,7 @@ export const filesReceived = (slug: string, number: string) =>
 /** A file can take a long time, but not without anything moving. */
 const longestSilence = 90_000
 
-interface SendOptions {
+export interface SendOptions {
   /** From 0 to 1. */
   onProgress: (part: number) => void
   signal: AbortSignal
@@ -610,8 +611,11 @@ export const sendFile = (address: string, query: Record<string, string>, file: F
 /** The one of a form. Then the form only says which one it is. */
 export const sendImage = (image: Blob, options: SendOptions) =>
   sendContent<KeptImage>('/api/manage/images', image, options)
-export const getImage = async (sha256: string): Promise<Blob> => {
-  const response = await fetch(`/api/images/${sha256}`, { signal: AbortSignal.timeout(longestWait) })
+/** One that a form gives to download. */
+export const sendDocument = (document: Blob, name: string, options: SendOptions) =>
+  sendContent<KeptDocument>(`/api/manage/documents?${new URLSearchParams({ name })}`, document, options)
+export const getContent = async (address: string): Promise<Blob> => {
+  const response = await fetch(address, { signal: AbortSignal.timeout(longestWait) })
   if (!response.ok) throw data(null, { status: response.status })
   return response.blob()
 }

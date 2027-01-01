@@ -23,6 +23,7 @@ import { blockClass, NoticeMark } from './notice.tsx'
 import { Picture } from './picture.tsx'
 import { Attempt, type Practice } from './practice.tsx'
 import { LongText } from './rich-text.tsx'
+import { Handouts } from './handouts.tsx'
 import { VideoFigure } from './video.tsx'
 import { fieldId, QuestionField } from './question.tsx'
 import { SendButton, SendProblemText, type Sending, Waiting } from './send-button.tsx'
@@ -220,6 +221,7 @@ export function PageStep(props: Props) {
           )}
           {block.image && <Picture image={block.image} />}
           {block.video && <VideoFigure video={block.video} />}
+          {block.documents && <Handouts documents={block.documents} />}
           <div className="questions">
             {block.questions.map((question) => (
               <QuestionField

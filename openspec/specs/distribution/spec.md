@@ -248,3 +248,13 @@ En la hoja en blanco, una tabla debe (MUST) tener filas para escribir a mano, y 
 - **GIVEN** una tabla con un máximo de veinte filas
 - **WHEN** alguien imprime el formulario en blanco
 - **THEN** hay seis filas, y lee que puede rellenar veinte y que siga en otra hoja si le faltan
+
+### Requirement: Los documentos, en el papel
+
+El formulario en blanco debe (MUST) decir qué documentos da cada pregunta y cada bloque, y que están en la página del formulario.
+
+#### Scenario: Una hoja con un modelo
+
+- **GIVEN** una pregunta que da un modelo para descargar
+- **WHEN** alguien imprime el formulario en blanco
+- **THEN** debajo de la pregunta pone cuál es, y dónde está

@@ -241,6 +241,16 @@
   border: 0.5pt solid;
   break-inside: avoid;
 }
+/* The same for what is downloaded. */
+.sheet__documents {
+  margin-block: 2mm;
+  break-inside: avoid;
+}
+.sheet__documents ul {
+  margin-block: 0.5mm 0;
+  padding-inline-start: 5mm;
+  list-style: disc;
+}
 /* Where to go when a page is finished. */
 .go-to {
   display: grid;

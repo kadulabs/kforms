@@ -128,6 +128,8 @@ export const es = {
   },
   /** Of a table with sentences. */
   sentence: 'Frase',
+  /** Before the ones that a question, or a block, gives to download. */
+  documents: 'En la página del formulario se pueden descargar:',
   video: 'Vídeo:',
   seenAt: (address: string) => `Puedes verlo en ${address}`,
   said: 'Esto es lo que se dice:',

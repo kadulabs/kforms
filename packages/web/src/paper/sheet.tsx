@@ -4,6 +4,7 @@ import {
   type Direction,
   directionsOf,
   type Form,
+  type FormDocument,
   neededFor,
   offeredScore,
   type Page,
@@ -175,6 +176,7 @@ function SheetBlock({ pages, block, level }: { pages: Page[]; block: Block; leve
       )}
       {block.image && <PaperPicture image={block.image} />}
       {block.video && <PaperVideo video={block.video} />}
+      {block.documents && <PaperDocuments documents={block.documents} />}
       {questions.length > 0 && (
         <div className="asks">
           {questions.map((question) => (
@@ -183,6 +185,24 @@ function SheetBlock({ pages, block, level }: { pages: Page[]; block: Block; leve
         </div>
       )}
     </section>
+  )
+}
+
+/** They are not on paper: which ones there are, and where. */
+export function PaperDocuments({ documents }: { documents: FormDocument[] }) {
+  const text = usePaperWords()
+  const langOf = useLang()
+  return (
+    <div className="sheet__documents">
+      <p>{text.documents}</p>
+      <ul>
+        {documents.map(({ id, title, name }) => (
+          <li key={id} lang={langOf(title)}>
+            {title.trim() || name}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 

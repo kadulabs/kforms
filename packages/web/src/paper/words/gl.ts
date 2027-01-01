@@ -109,6 +109,7 @@ export const gl: PaperWords = {
     more: 'Se che faltan filas, segue noutra folla.',
   },
   sentence: 'Frase',
+  documents: 'Na páxina do formulario pódense descargar:',
   video: 'Vídeo:',
   seenAt: (address) => `Podes velo en ${address}`,
   said: 'Isto é o que se di:',
