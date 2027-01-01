@@ -29,6 +29,19 @@ si se sabe, en su nombre y en su correo.
 Pulsa el título de una columna. Si lo pulsas otra vez, el orden se invierte. Las que no tienen respuesta en esa pregunta quedan siempre al
 final. En el móvil, elige el orden en la lista que hay debajo del buscador.
 
+## Elegir las columnas
+
+Si el formulario tiene muchas preguntas, pulsa **Columnas** y deja marcadas las que quieras ver. En **Buscar una columna** encuentras una por su nombre, y **Marcar todas** y **Quitar todas** lo hacen con las que salen en la lista.
+
+![La ventana donde se marcan las columnas que se ven en la tabla](../images/columns.png)
+
+- **Sólo cambia lo que ves tú,** en ese formulario, y se queda así para la próxima vez y en cualquier ordenador. El botón dice cuántas ves.
+- **Las demás siguen ahí:** al buscar se mira en todas, al abrir una respuesta se lee entera y al descargar van todas.
+- **Si después se añade una pregunta,** su columna sale sola.
+- El número se ve siempre y, si los hay, el estado y la nota también.
+
+En el móvil no hay columnas: de cada respuesta se ven las dos primeras que tengas marcadas y tengan algo.
+
 ## Leer una entera
 
 Pulsa su número, o cualquier parte de la fila. Con **Anterior** y **Siguiente** pasas a las que tiene al lado, en el mismo orden y sin salir

@@ -149,6 +149,16 @@ button.toolbar__link {
 .confirm__body > .picklist__find + .picklist {
   margin-block-start: 0;
 }
+/* Right over the list, so that it is clear which ones. */
+.picklist__all {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-block-start: 0.375rem;
+}
+.confirm__body > .picklist__all + .picklist {
+  margin-block-start: 0;
+}
 .picklist__new {
   display: grid;
   gap: 0.25rem;

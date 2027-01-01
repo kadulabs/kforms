@@ -101,7 +101,7 @@ test('by the title of a column, and in a narrow window with a list', async ({ pa
 test('without submissions, or without what is searched, the page says it', async ({ page, request }) => {
   await sendSurveys(request, ['one'])
   // The other tests send something to all the forms.
-  const none = { columns: [], submissions: [], total: 0, found: 0, page: 1, pageSize: 50 }
+  const none = { columns: [], hidden: [], submissions: [], total: 0, found: 0, page: 1, pageSize: 50 }
   await page.route('**/api/manage/forms/carrera-popular/submissions', (route) =>
     route.fulfill({ json: none }),
   )

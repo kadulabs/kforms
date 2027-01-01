@@ -15,12 +15,14 @@ import {
 import { formatNumber, languageName, stateName, type Verdict } from '@kaduforms/core'
 import { type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router'
+import { hideColumns } from '../api.ts'
 import { messages } from '../messages.ts'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
 import { dayAndMonth, isPast, tableDate } from '../when.ts'
 import { verdictIcons } from '../pages/marked-answer.tsx'
 import { StateName } from '../pages/request-state.tsx'
 import { useWords } from '../words/reading-in.tsx'
+import { ColumnsButton, extraColumns } from './columns.tsx'
 import { Count } from './count.tsx'
 import { coverScores, useCovered } from './covered.ts'
 import { DownloadMenu } from './download-menu.tsx'
@@ -70,6 +72,13 @@ export function Submissions() {
   const isCovered = useCovered() && Boolean(table.hasScores)
   const isInOrderOfScores = view.sort === byScore
   const navigate = useNavigate()
+  const hide = async (hidden: string[]) => {
+    await hideColumns(slug, hidden)
+    // Without seeing it, nobody would know in which order they are.
+    const next = view.sort && hidden.includes(view.sort) ? withoutOrder(view) : view
+    // To the same address, it reads the table again.
+    await navigate({ search: writeView(next) }, { replace: true })
+  }
   useEffect(() => {
     // It would say who has the best one.
     if (isCovered && isInOrderOfScores)
@@ -98,6 +107,7 @@ export function Submissions() {
               addressOf={(search) => writeView({ ...view, search, page: 1 })}
             />
             <DownloadMenu slug={slug} view={view} found={found} filesSize={table.filesSize} />
+            {found > 0 && <ColumnsButton table={table} onHide={hide} />}
             {table.hasScores && <CoverButton isCovered={isCovered} />}
             {!isPicking && toRelease.length > 0 ? (
               <button
@@ -330,17 +340,8 @@ interface Picking {
   setPicked: (numbers: string[]) => void
 }
 
-/** The ones that are only there if they have something. */
-const extraColumns = ({ hasChanges, hasPeople, hasLanguages }: SubmissionTable) => [
-  ...(hasChanges ? [{ id: byChange, label: text.changedAt }] : []),
-  ...(hasPeople
-    ? [
-        { id: byPersonName, label: text.personName },
-        { id: byPersonEmail, label: text.personEmail },
-      ]
-    : []),
-  ...(hasLanguages ? [{ id: byLanguage, label: text.language }] : []),
-]
+/** Who is looking at it has not hidden it. */
+const isShown = ({ hidden }: SubmissionTable, column: string) => !hidden.includes(column)
 
 /** Somebody corrects some of them, or publishes their scores. If not, all of them are the same. */
 const hasStates = ({ hasScores, piles }: SubmissionTable) =>
@@ -395,10 +396,11 @@ function Table({ table, view, isCovered, picking }: TableProps & { picking?: Pic
                 )
               }
             />
-            <SortHeader view={view} column={byDate} label={text.date} />
-            {extraColumns(table).map(({ id, label }) => (
-              <SortHeader key={id} view={view} column={id} label={label} />
-            ))}
+            {[{ id: byDate, label: text.date }, ...extraColumns(table)]
+              .filter(({ id }) => isShown(table, id))
+              .map(({ id, label }) => (
+                <SortHeader key={id} view={view} column={id} label={label} />
+              ))}
             {states && <SortHeader view={view} column={byState} label={text.state} />}
             {hasScores &&
               (isCovered ? (
@@ -413,16 +415,18 @@ function Table({ table, view, isCovered, picking }: TableProps & { picking?: Pic
                 <span className="table__plain">{text.state}</span>
               </th>
             )}
-            {columns.map(({ id, label, kind, isOfTeam }) => (
-              <SortHeader
-                key={id}
-                view={view}
-                column={id}
-                label={label}
-                isNumber={kind === 'number'}
-                isOfTeam={isOfTeam}
-              />
-            ))}
+            {columns
+              .filter(({ id }) => isShown(table, id))
+              .map(({ id, label, kind, isOfTeam }) => (
+                <SortHeader
+                  key={id}
+                  view={view}
+                  column={id}
+                  label={label}
+                  isNumber={kind === 'number'}
+                  isOfTeam={isOfTeam}
+                />
+              ))}
           </tr>
         </thead>
         <tbody role="rowgroup">
@@ -602,10 +606,13 @@ function Row({ submission, table, most, view, isCovered, isPicked = false, onPic
           </span>
         )}
       </th>
-      <td role="cell" className="table__date">
-        <time dateTime={submittedAt}>{tableDate(new Date(submittedAt))}</time>
-      </td>
+      {isShown(table, byDate) && (
+        <td role="cell" className="table__date">
+          <time dateTime={submittedAt}>{tableDate(new Date(submittedAt))}</time>
+        </td>
+      )}
       {hasChanges &&
+        isShown(table, byChange) &&
         (changedAt ? (
           <td role="cell" className="table__changed">
             <time dateTime={changedAt}>{tableDate(new Date(changedAt))}</time>
@@ -613,13 +620,11 @@ function Row({ submission, table, most, view, isCovered, isPicked = false, onPic
         ) : (
           <Answer text="" none={text.neverChanged} />
         ))}
-      {hasPeople && (
-        <>
-          <Answer text={person?.name ?? ''} none={text.nobody} />
-          <Answer text={person?.email ?? ''} none={text.nobody} />
-        </>
+      {hasPeople && isShown(table, byPersonName) && <Answer text={person?.name ?? ''} none={text.nobody} />}
+      {hasPeople && isShown(table, byPersonEmail) && <Answer text={person?.email ?? ''} none={text.nobody} />}
+      {hasLanguages && isShown(table, byLanguage) && (
+        <Answer text={language ? languageName(language) : ''} none={text.nobody} />
       )}
-      {hasLanguages && <Answer text={language ? languageName(language) : ''} none={text.nobody} />}
       {state && (
         <td role="cell" className="table__state">
           <div>
@@ -637,9 +642,17 @@ function Row({ submission, table, most, view, isCovered, isPicked = false, onPic
       {hasScores && (
         <ScoreCells submission={submission} most={most} hasState={hasStates(table)} isCovered={isCovered} />
       )}
-      {columns.map(({ id, kind }, index) => (
-        <Answer key={id} text={texts[index]!} kind={kind} verdict={isCovered ? undefined : verdicts?.[id]} />
-      ))}
+      {columns.map(
+        ({ id, kind }, index) =>
+          isShown(table, id) && (
+            <Answer
+              key={id}
+              text={texts[index]!}
+              kind={kind}
+              verdict={isCovered ? undefined : verdicts?.[id]}
+            />
+          ),
+      )}
     </tr>
   )
 }

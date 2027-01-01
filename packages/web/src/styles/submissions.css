@@ -161,7 +161,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* In a narrow window, a list: the number, the date and the first answers. The rest is seen when it is opened. */
+/* In a narrow window, a list: the number, the date and the first answers of the columns that are seen. The rest is seen when it is opened. */
 @media (max-width: 59.99em) {
   .table,
   .table tbody {
@@ -197,7 +197,7 @@
     border: 0;
     background: none;
   }
-  .table tbody tr > :nth-child(-n + 2) {
+  .table tbody tr > :is(:first-child, .table__date) {
     grid-row: 1;
     grid-column: 1 / -1;
   }

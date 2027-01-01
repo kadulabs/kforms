@@ -503,6 +503,17 @@ export const messages = {
         detail: 'Cuando haya alguna, saldrá aquí.',
       }),
     },
+    columns: {
+      action: 'Columnas',
+      /** Only if some of them are not seen. */
+      shown: (shown: number, all: number) => `${shown} de ${all}`,
+      title: 'Columnas de la tabla',
+      detail: 'Sólo cambia lo que ves tú. Al buscar se mira en todas, y al descargar van todas.',
+      search: 'Buscar una columna',
+      noneFound: 'Ninguna columna se llama así.',
+      all: { mark: 'Marcar todas', unmark: 'Quitar todas' },
+      save: 'Guardar',
+    },
     sort: 'Ordenar',
     newest: 'Las más recientes primero',
     oldest: 'Las más antiguas primero',

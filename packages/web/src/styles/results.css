@@ -95,7 +95,10 @@
 .toolbar--views > .toolbar__title {
   flex: none;
 }
+/* It gives way before something has to go to another line. */
 .toolbar--views > .search {
+  flex: 1 1 11rem;
+  max-inline-size: 20rem;
   margin-inline-start: auto;
 }
 .views {
@@ -154,6 +157,7 @@
   }
   .toolbar--views > .search {
     flex: 1 1 10rem;
+    max-inline-size: none;
   }
   .toolbar--views > .menu {
     order: 1;

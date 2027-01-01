@@ -19,14 +19,17 @@ interface Props {
   marked: string[]
   onChange: (marked: string[]) => void
   find: { label: string; none: string }
+  /** What the buttons that do it with all of the ones that are seen say. Without them, one by one. */
+  all?: { mark: string; unmark: string }
   problem: string | undefined
 }
 
 /** To mark one or several. What is not seen because something is looked for is still marked. */
-export function PickList({ label, items, marked, onChange, find, problem }: Props) {
+export function PickList({ label, items, marked, onChange, find, all, problem }: Props) {
   const id = useId()
   const [search, setSearch] = useState('')
   const found = items.filter(({ name }) => simplified(name).includes(simplified(search)))
+  const others = marked.filter((other) => !found.some((item) => item.id === other))
   return (
     <>
       {items.length > fewItems && (
@@ -44,6 +47,20 @@ export function PickList({ label, items, marked, onChange, find, problem }: Prop
             // It would do what the dialog does.
             onKeyDown={(event) => event.key === 'Enter' && event.preventDefault()}
           />
+        </div>
+      )}
+      {all && (
+        <div className="picklist__all">
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => onChange([...others, ...found.map((item) => item.id)])}
+          >
+            {all.mark}
+          </button>
+          <button type="button" className="link-button" onClick={() => onChange(others)}>
+            {all.unmark}
+          </button>
         </div>
       )}
       <fieldset className="picklist" aria-describedby={problem && id}>

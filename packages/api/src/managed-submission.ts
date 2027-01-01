@@ -141,6 +141,10 @@ export const SubmissionTable = Type.Object({
   columns: Type.Array(SubmissionColumn, {
     description: 'The questions of all the versions. First, the ones of the last one',
   }),
+  hidden: Type.Array(Type.String(), {
+    description:
+      'The columns that who asks for it has chosen not to see. Also the date, the account and the language: `submittedAt`, `changedAt`, `personName`, `personEmail` and `answerLanguage`',
+  }),
   hasChanges: Type.Boolean({ description: 'Some of them have been changed' }),
   hasPeople: Type.Boolean({ description: 'It is known who has sent some of them' }),
   hasLanguages: Type.Boolean({ description: 'Some of them could be answered in several languages' }),
@@ -198,6 +202,15 @@ export const SubmissionTable = Type.Object({
   ),
 })
 export type SubmissionTable = Static<typeof SubmissionTable>
+
+/** The columns that who asks for it does not want to see. */
+export const HiddenColumns = Type.Object(
+  {
+    hidden: Type.Array(Type.String({ minLength: 1, maxLength: 200 }), { maxItems: 2000, uniqueItems: true }),
+  },
+  { additionalProperties: false },
+)
+export type HiddenColumns = Static<typeof HiddenColumns>
 
 /** What a person says of an answer. */
 export const Mark = Type.Object({
