@@ -99,6 +99,14 @@ export const en: PaperWords = {
     most === 1
       ? `Attach it to these sheets and write “Question ${number}” on it.`
       : `Attach them to these sheets, no more than ${most}, and write “Question ${number}” on each one.`,
+  rows: {
+    atLeast: (least) => `Fill in at least ${least} rows.`,
+    atMost: (most) => (most === 1 ? 'Fill in only one row.' : `Fill in ${most} rows at most.`),
+    between: (least, most) =>
+      least === most ? `Fill in ${most} rows.` : `Fill in between ${least} and ${most} rows.`,
+    oneOf: (column, options) => `Under “${column}”, write ${options}.`,
+    more: 'If you need more rows, go on in another sheet.',
+  },
   sentence: 'Statement',
   video: 'Video:',
   seenAt: (address) => `You can watch it at ${address}`,

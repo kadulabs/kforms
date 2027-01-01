@@ -26,7 +26,7 @@ type Changes = { [Name in keyof Item]?: Item[Name] | undefined }
 
 interface ListProps<Each extends Item> {
   /** What they are, in words. */
-  names: typeof text.options | typeof text.rows
+  names: typeof text.options | typeof text.rows | typeof text.columns
   items: Each[]
   newItem: (label?: string) => Each
   fieldOf: (id: string) => string

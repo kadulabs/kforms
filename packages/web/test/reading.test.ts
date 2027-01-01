@@ -75,6 +75,15 @@ describe('what is said of a block', () => {
             { id: 'room', type: 'matrix', label: 'El aula', rows, options },
             { id: 'order', type: 'ranking', label: '¿Qué va antes?', options },
             { id: 'letter', type: 'file', label: 'Carta', kinds: ['pdf'] },
+            {
+              id: 'who',
+              type: 'table',
+              label: 'Quién viene',
+              columns: [
+                { id: 'name', type: 'text', label: 'Nombre' },
+                { id: 'mail', type: 'email', label: 'Correo' },
+              ],
+            },
           ],
         },
         es,
@@ -83,6 +92,7 @@ describe('what is said of a block', () => {
       'El aula. Filas: Se oye bien. Opciones para cada fila: No. Sí.',
       '¿Qué va antes? Para poner en orden: No. Sí.',
       'Carta. Un PDF, de 10 MB como máximo.',
+      'Quién viene. En cada fila: Nombre. Correo.',
     ])
     // What is seen in an image, if it can be seen and it says something.
     const image = { sha256: 'a'.repeat(64), width: 800, height: 600, alt: 'Un plano' }

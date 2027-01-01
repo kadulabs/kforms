@@ -5,9 +5,11 @@ import {
   pointsOf,
   type Question,
   type QuestionTypeName,
+  longestRowName,
   longestText,
   longestUnit,
   mostColumns,
+  mostRows,
   newOption,
   newRow,
   type Scale,
@@ -17,6 +19,7 @@ import type { ReactNode } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { CalculationProperty } from './calculation-property.tsx'
+import { ColumnsProperty } from './columns-property.tsx'
 import { useEditor } from './context.ts'
 import {
   CheckProperty,
@@ -278,6 +281,40 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
     )
   },
   time: ({ question }) => <LimitsProperty question={question} />,
+  table: ({ question, onChange }) => (
+    <>
+      <ColumnsProperty
+        columns={question.columns}
+        onChange={(columns, field) => onChange({ columns }, field)}
+      />
+      <TextProperty
+        id="row-name"
+        label={text.table.rowName}
+        help={text.table.rowNameHelp}
+        maxLength={longestRowName}
+        value={question.rowName}
+        onChange={(rowName) => onChange({ rowName: rowName || undefined }, 'rowName')}
+      />
+      <Pair help={text.table.rowsHelp(mostRows)}>
+        <NumberProperty
+          id="min-rows"
+          label={text.table.least}
+          value={question.minRows}
+          min={1}
+          max={mostRows}
+          onChange={(value) => onChange({ minRows: value }, 'minRows')}
+        />
+        <NumberProperty
+          id="max-rows"
+          label={text.table.most}
+          value={question.maxRows}
+          min={1}
+          max={mostRows}
+          onChange={(value) => onChange({ maxRows: value }, 'maxRows')}
+        />
+      </Pair>
+    </>
+  ),
   identity: ({ question, onChange }) => (
     <CheckProperty
       label={text.passport}

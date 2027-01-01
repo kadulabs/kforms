@@ -73,7 +73,7 @@ Quien lo abre lee cuáles de sus respuestas venían ya puestas, **y las puede ca
 > Lo que pongas se lee en el propio enlace. No escribas en él datos personales, sobre todo si lo vas a publicar.
 
 - El enlace no se guarda en ningún sitio: si vas a volver a usarlo, apúntatelo.
-- Se pueden poner todas las preguntas menos las de adjuntar un fichero.
+- Se pueden poner todas las preguntas menos las de adjuntar un fichero, las tablas, las que se calculan y las de aceptar un texto, que sólo puede aceptar cada persona.
 - Si después cambias el formulario, lo que el enlace diga de una pregunta o una opción que ya no está no se tiene en cuenta.
 - Si alguien abre un enlace, no termina y abre otro, vale lo que diga el último. Lo demás que haya escrito se conserva.
 - **Para hacer cientos,** uno por cada fila de una hoja de cálculo, los puede escribir un programa: [así son](../development/form-format.md#un-enlace-con-respuestas).

@@ -162,6 +162,15 @@ export const placesInside = (question: Question): string[] => [
       ])
     : []),
   ...('rows' in question ? question.rows.map(({ id }) => `${question.id}.rows.${id}`) : []),
+  ...(question.type === 'table'
+    ? question.columns.flatMap((column) => {
+        const place = `${question.id}.columns.${column.id}`
+        return [
+          place,
+          ...('options' in column ? column.options.map(({ id }) => `${place}.options.${id}`) : []),
+        ]
+      })
+    : []),
 ]
 export const isOfPart = (ids: string[]) => {
   const gone = new Set(ids)

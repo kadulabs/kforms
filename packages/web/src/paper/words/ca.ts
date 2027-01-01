@@ -99,6 +99,14 @@ export const ca: PaperWords = {
     most === 1
       ? `Adjunta’l a aquests fulls i escriu-hi «Pregunta ${number}».`
       : `Adjunta’ls a aquests fulls, ${most} com a màxim, i escriu a cadascun «Pregunta ${number}».`,
+  rows: {
+    atLeast: (least) => `Emplena ${least} files com a mínim.`,
+    atMost: (most) => (most === 1 ? 'Emplena només una fila.' : `Emplena ${most} files com a màxim.`),
+    between: (least, most) =>
+      least === most ? `Emplena ${most} files.` : `Emplena entre ${least} i ${most} files.`,
+    oneOf: (column, options) => `A «${column}», escriu ${options}.`,
+    more: 'Si et falten files, continua en un altre full.',
+  },
   sentence: 'Frase',
   video: 'Vídeo:',
   seenAt: (address) => `El pots veure a ${address}`,

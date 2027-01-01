@@ -19,6 +19,7 @@ import { Terms } from '../fill/terms.tsx'
 import { chosenIn, type Matrix } from '../fill/written.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { FileList, OnlyFormulas, optionThatSays } from './answer-parts.tsx'
+import { GivenRows } from './given-rows.tsx'
 import { type GivingOf, MarkedAnswer, Remark } from './marked-answer.tsx'
 import { useInstallation } from './parts.tsx'
 
@@ -79,7 +80,10 @@ export function AnswerList({ page, answers, score, comments, givingOf, filesAt, 
         const answer = answers[question.id]
         const mark = score?.questions?.find(({ id }) => id === question.id)
         return (
-          <div key={question.id} className={mark && givingOf ? 'answer answer--giving' : 'answer'}>
+          <div
+            key={question.id}
+            className={`answer${mark && givingOf ? ' answer--giving' : ''}${question.type === 'table' ? ' answer--whole' : ''}`}
+          >
             <dt>
               <OnlyFormulas text={question.label} marks={question.format?.label} />
             </dt>
@@ -96,6 +100,10 @@ export function AnswerList({ page, answers, score, comments, givingOf, filesAt, 
             ) : question.type === 'matrix' ? (
               <dd>
                 <RowList question={question} answer={answer} />
+              </dd>
+            ) : question.type === 'table' ? (
+              <dd>
+                <GivenRows question={question} answer={answer} />
               </dd>
             ) : question.type === 'file' ? (
               <dd>

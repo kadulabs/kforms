@@ -53,7 +53,10 @@ export type AnswerKind = 'number' | 'day' | 'time' | 'text' | 'file'
 export const kindOf = (question: Question): AnswerKind => typeOf(question).kind ?? 'text'
 
 /** What is answered says who somebody is: it is not for a wall, nor for anybody to read. What is written in a text can also say it. */
-export const isOfSomebody = (question: Question): boolean => typeOf(question).isOfSomebody ?? false
+export function isOfSomebody(question: Question): boolean {
+  const { isOfSomebody: isIt } = typeOf(question)
+  return (typeof isIt === 'function' ? isIt(question) : isIt) ?? false
+}
 
 /** What people answer together can be shown to others, or on a wall. */
 export const isToBeShown = (question: Question): boolean =>

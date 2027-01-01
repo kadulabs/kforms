@@ -114,6 +114,16 @@ export const es = {
     most === 1
       ? `Adjúntalo a estas hojas y escribe en él «Pregunta ${number}».`
       : `Adjúntalos a estas hojas, ${most} como mucho, y escribe en cada uno «Pregunta ${number}».`,
+  /** Of a table that is filled in. */
+  rows: {
+    atLeast: (least: number) => `Rellena ${least} filas como mínimo.`,
+    atMost: (most: number) => (most === 1 ? 'Rellena sólo una fila.' : `Rellena ${most} filas como mucho.`),
+    between: (least: number, most: number) =>
+      least === most ? `Rellena ${most} filas.` : `Rellena entre ${least} y ${most} filas.`,
+    /** What can be written in a column. */
+    oneOf: (column: string, options: string) => `En «${column}», escribe ${options}.`,
+    more: 'Si te faltan filas, sigue en otra hoja.',
+  },
   /** Of a table with sentences. */
   sentence: 'Frase',
   video: 'Vídeo:',

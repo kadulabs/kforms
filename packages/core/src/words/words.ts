@@ -15,6 +15,8 @@ type LimitCode =
   | 'too-few'
   | 'too-many'
   | 'too-many-files'
+  | 'too-few-rows'
+  | 'too-many-rows'
   | 'too-heavy'
 
 /** All that this package says to who answers, in a language. */
@@ -38,6 +40,12 @@ export interface Words {
   problems: Partial<Record<ProblemCode, string>>
   /** Of any other thing. The browser never sends it: it is another program. */
   problem: string
+  /** Of a table: in some of its rows. */
+  wrongCells: (count: number) => string
+  /** Of a field of a table that has to be answered. */
+  blankCell: string
+  /** One of a table, as it goes inside a sentence. */
+  row: string
   /** To put in order. */
   unsorted: string
   noFile: string

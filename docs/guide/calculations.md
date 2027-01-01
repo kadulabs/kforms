@@ -117,7 +117,7 @@ Si el resultado te hace falta siempre, marca **Obligatoria** en las preguntas co
 - **No admitir un resultado.** Con **Mínimo** y **Máximo**, quien se pasa no puede enviar, y se le dice por qué. Si sólo quieres avisarle, añade [un aviso](branching.md#avisar-o-no-dejar-seguir).
 - **Que algo dependa del resultado,** como cualquier otra respuesta: «¿Por qué cuesta tanto?», [sólo si](branching.md#que-algo-aparezca-según-una-respuesta) el importe es de 300 € o más.
 - **Calcular con otro cálculo,** si va antes.
-- **Usar las respuestas de otra página.** Vale cualquier pregunta que vaya antes, salvo las de ordenar y las escalas por filas.
+- **Usar las respuestas de otra página.** Vale cualquier pregunta que vaya antes, salvo las de ordenar, las escalas por filas y las [tablas](editor.md#tablas).
 
 > [!NOTE]
 > Lo que escribes entre comillas no se traduce. Si el formulario está en varios idiomas, deja el texto en la pregunta y calcula sólo el número o la fecha.

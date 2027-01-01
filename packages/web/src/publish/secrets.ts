@@ -34,7 +34,9 @@ export const secretsAskedIn = (form: Form): AsksForSecret[] =>
       block.questions.flatMap((question) => {
         const part = question.id
         if (isSecret(question.label)) return [{ label: question.label, where: whereInPage(form, page), part }]
-        const row = 'rows' in question && question.rows.find(({ label }) => isSecret(label))
+        const inside =
+          question.type === 'matrix' ? question.rows : question.type === 'table' ? question.columns : []
+        const row = inside.find(({ label }) => isSecret(label))
         return row ? [{ label: row.label, where: whereInPage(form, page, block, question), part }] : []
       }),
     ),

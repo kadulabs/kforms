@@ -1,3 +1,4 @@
+import { capital } from './capital.ts'
 import type { Words } from './words.ts'
 
 // Many browsers do not know how dates and lists are written in Galician.
@@ -105,6 +106,16 @@ export const gl: Words = {
       none: 'Non hai ningunha con iso',
       chosen: (total) => (total === 1 ? 'Unha elixida' : `${total} elixidas`),
       drop: 'Quitar',
+    },
+    rows: {
+      number: 'Número',
+      add: (row) => `Engadir ${row}`,
+      name: (row, number) => `${capital(row)} ${number}`,
+      remove: (row, number) => `Quitar ${row} ${number}`,
+      removed: (row, number) => `Quitado: ${row} ${number}.`,
+      undo: 'Desfacer',
+      count: (total, most) => `${total} de ${most}`,
+      full: (most) => `Non caben máis de ${most}.`,
     },
     which: 'Escribe cal',
     clear: 'Desmarcar',
@@ -241,6 +252,7 @@ export const gl: Words = {
       toOrder: 'Para poñer en orde',
       image: 'Imaxe',
       video: 'Vídeo',
+      columns: 'En cada fila',
       inAList: (total) => `Para buscar nunha lista de ${total} opcións`,
       levels: (first, last) => `Do ${first} ao ${last}`,
     },

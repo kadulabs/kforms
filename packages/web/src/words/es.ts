@@ -1,4 +1,5 @@
 import type { WordLanguage } from '@kaduforms/core'
+import { capital } from './capital.ts'
 
 /** «A, B y C». */
 const list = new Intl.ListFormat('es')
@@ -113,6 +114,17 @@ export const es = {
       none: 'No hay ninguna con eso',
       chosen: (total: number) => (total === 1 ? 'Una elegida' : `${total} elegidas`),
       drop: 'Quitar',
+    },
+    /** A table with as many rows as somebody needs. `row` is what each one is, such as «gasto». */
+    rows: {
+      number: 'Número',
+      add: (row: string) => `Añadir ${row}`,
+      name: (row: string, number: number) => `${capital(row)} ${number}`,
+      remove: (row: string, number: number) => `Quitar ${row} ${number}`,
+      removed: (row: string, number: number) => `Quitado: ${row} ${number}.`,
+      undo: 'Deshacer',
+      count: (total: number, most: number) => `${total} de ${most}`,
+      full: (most: number) => `No caben más de ${most}.`,
     },
     which: 'Escribe cuál',
     clear: 'Desmarcar',
@@ -261,6 +273,8 @@ export const es = {
       toOrder: 'Para poner en orden',
       image: 'Imagen',
       video: 'Vídeo',
+      /** Of a table. */
+      columns: 'En cada fila',
       /** Of a list that is too long to hear it. */
       inAList: (total: number) => `Para buscar en una lista de ${total} opciones`,
       levels: (first: number, last: number) => `Del ${first} al ${last}`,

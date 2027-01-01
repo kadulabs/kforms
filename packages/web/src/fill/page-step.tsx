@@ -78,12 +78,10 @@ export function PageStep(props: Props) {
     calculationOf(question) !== undefined && !`${written[question.id] ?? ''}`.trim()
   const problemOf = (question: Question) => {
     const problem = problems.get(question.id)
+    if (!problem) return undefined
     // Nobody writes what is calculated: it is wrong with what they have already answered.
-    const isSaid =
-      attempts > 0 ||
-      isCalculated(question) ||
-      (problem && isWrong(problem) && (left.has(question.id) || isProposal(question)))
-    return isSaid ? problem : undefined
+    if (attempts > 0 || isCalculated(question)) return problem
+    return left.has(question.id) || isProposal(question) ? wrongIn(problem) : undefined
   }
 
   useEffect(() => {
@@ -130,7 +128,7 @@ export function PageStep(props: Props) {
   const toAnnounce = questions.find(({ id, type }) => {
     const problem = problems.get(id)
     // The files say it by themselves.
-    return id === lastLeft && type !== 'file' && problem && isWrong(problem)
+    return id === lastLeft && type !== 'file' && problem && wrongIn(problem)
   })
   const announced = toAnnounce && problemOf(toAnnounce)
   const toCorrect = attempts > 0 ? questions.filter(({ id }) => problems.has(id)) : []
@@ -255,8 +253,13 @@ export function PageStep(props: Props) {
   )
 }
 
-/** And not only missing: that can still be answered. */
-const isWrong = ({ code }: AnswerProblem) => code !== 'missing' && code !== 'missing-rows'
+/** What is wrong of it, without what is only missing: that can still be answered. */
+function wrongIn(problem: AnswerProblem): AnswerProblem | undefined {
+  if (problem.code === 'missing' || problem.code === 'missing-rows') return undefined
+  if (!problem.cells) return problem
+  const cells = problem.cells.filter(({ code }) => code !== 'missing')
+  return cells.length > 0 ? { ...problem, cells } : undefined
+}
 
 /** Its title, and at its side the button to listen to it, if there is one. */
 function BlockHead({ block: { id, title }, children }: { block: Block; children: ReactNode }) {

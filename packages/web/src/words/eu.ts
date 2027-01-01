@@ -1,3 +1,4 @@
+import { capital } from './capital.ts'
 import type { Words } from './words.ts'
 
 // Many browsers do not know how dates and lists are written in Basque.
@@ -109,6 +110,16 @@ export const eu: Words = {
       none: 'Ez dago horrelakorik',
       chosen: (total) => (total === 1 ? 'Bat aukeratuta' : `${total} aukeratuta`),
       drop: 'Kendu',
+    },
+    rows: {
+      number: 'Zenbakia',
+      add: (row) => `Gehitu: ${row}`,
+      name: (row, number) => `${capital(row)} ${number}`,
+      remove: (row, number) => `Kendu: ${row} ${number}`,
+      removed: (row, number) => `Kenduta: ${row} ${number}.`,
+      undo: 'Desegin',
+      count: (total, most) => `${total} / ${most}`,
+      full: (most) => `Ez dira ${most} baino gehiago sartzen.`,
     },
     which: 'Idatzi zein',
     clear: 'Kendu marka',
@@ -249,6 +260,7 @@ export const eu: Words = {
       toOrder: 'Ordenan jartzeko',
       image: 'Irudia',
       video: 'Bideoa',
+      columns: 'Errenkada bakoitzean',
       inAList: (total) => `${total} aukerako zerrenda batean bilatzeko`,
       levels: (first, last) => `${first} eta ${last} artean`,
     },

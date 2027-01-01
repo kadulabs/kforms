@@ -13,9 +13,12 @@ import type { Choice } from './questions/options.ts'
 
 export type Given = [name: string, value: string][]
 
-/** Whether it can come in a link. The files cannot, nor what is calculated, and nobody can accept something for another person. */
+/**
+ * Whether it can come in a link. The files and the tables cannot, nor what is calculated, and nobody can accept something for
+ * another person.
+ */
 export const canPrefill = (question: Question): boolean =>
-  question.type !== 'file' && question.type !== 'consent' && !calculationOf(question)
+  !['file', 'table', 'consent'].includes(question.type) && !calculationOf(question)
 
 /** What goes in the link. */
 export const writePrefill = (form: Form, answers: Answers): Given =>

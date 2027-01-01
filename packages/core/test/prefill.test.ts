@@ -49,6 +49,7 @@ const form = formWith(
   { id: 'order', type: 'ranking', label: 'Orden', options: options.slice(0, 2) },
   { id: 'letter', type: 'file', label: 'Carta' },
   { id: 'rules', type: 'consent', label: 'Acepto las bases', required: true },
+  { id: 'costs', type: 'table', label: 'Gastos', columns: [{ id: 'what', type: 'text', label: 'Qué' }] },
 )
 const read = (link: string) => readPrefill(form, [...new URLSearchParams(link)])
 const write = (answers: Answers) => new URLSearchParams(writePrefill(form, answers)).toString()
@@ -73,7 +74,12 @@ test('what is written in a link is what is read from it', () => {
     opinions: { food: 'red', place: 'blue' },
     order: ['blue', 'red'],
   }
-  const link = write({ ...answers, letter: [{ id: 'x', name: 'carta.pdf', size: 3 }], rules: true })
+  const link = write({
+    ...answers,
+    letter: [{ id: 'x', name: 'carta.pdf', size: 3 }],
+    rules: true,
+    costs: [{ what: 'Tren' }],
+  })
   expect(link).toMatchInlineSnapshot(
     `"name=N%C3%BA%C3%B1ez+%26+hijos%2C+100+%25+%231+%3D+%2B34%0Aemoji+%F0%9F%8E%88&total=-1.5&day=2027-03-15&hour=09%3A30&email=ana%40example.org&phone=%2B34600123456&web=https%3A%2F%2Fexample.org%2F%3Fa%3D1%26b%3D2%23c&identity=12345678Z&postcode=01001&iban=ES9121000418450200051332&colour=other&colour.other=Verde+%26+gris&colours=red&colours=other&colours.other=Lila&first-time=no&liked=4&again=0&opinions.food=red&opinions.place=blue&order=blue&order=red"`,
   )

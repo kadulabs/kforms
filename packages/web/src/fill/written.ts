@@ -27,6 +27,7 @@ export function toValue(question: Question, value: unknown): unknown {
   if (question.type === 'matrix') return chosenIn(question, value)
   if (question.type === 'ranking') return orderIn(question, value)
   if (question.type === 'choice' || question.type === 'choices') return offeredIn(question, value)
+  if (question.type === 'table') return tableIn(question, value)
   if (question.type === 'number') return toNumber(withoutUnit(value, question.unit), question.decimals)
   return kindOf(question) === 'number' ? toNumber(value) : value
 }
@@ -63,6 +64,44 @@ export function offeredIn(question: Question, value: unknown): unknown {
   if (Array.isArray(value)) return value.filter(isThere)
   return value === undefined || isThere(value) ? value : null
 }
+
+export type Table = Extract<Question, { type: 'table' }>
+/** It is in each row, for React: when one is removed, the others are still the same ones. It cannot be the name of a column. */
+export const rowKey = '#'
+export type WrittenRow = { [rowKey]: number } & Record<string, unknown>
+
+/** How many are always there, also with nothing in them. */
+export const leastRows = ({ minRows = 1 }: Table) => minRows
+
+/** The ones that are seen: also the ones that nobody has touched yet. */
+export function rowsIn(question: Table, value: unknown): WrittenRow[] {
+  const given = (Array.isArray(value) ? value : []) as Partial<WrittenRow>[]
+  const rows = given.map(
+    ({ [rowKey]: key, ...cells }, index) =>
+      ({ ...fromValues(cells), [rowKey]: key ?? index + 1 }) as WrittenRow,
+  )
+  const last = Math.max(0, ...rows.map((row) => row[rowKey]))
+  const blank = Array.from({ length: Math.max(0, leastRows(question) - rows.length) }, (_, index) => ({
+    [rowKey]: last + index + 1,
+  }))
+  return [...rows, ...blank]
+}
+
+const isBlankCell = (cell: unknown) => cell === undefined || cell === null || `${cell}`.trim() === ''
+export const isBlankRow = ({ columns }: Table, row: WrittenRow): boolean =>
+  columns.every(({ id }) => isBlankCell(row[id]))
+
+/** All the rows, also the ones that are blank: what is wrong says in which one it is. */
+const tableIn = ({ columns }: Table, value: unknown): unknown =>
+  Array.isArray(value)
+    ? (value as WrittenRow[]).map((row) =>
+        Object.fromEntries(
+          columns
+            .filter(({ id }) => !isBlankCell(row[id]))
+            .map((column) => [column.id, toValue(column as Question, row[column.id])]),
+        ),
+      )
+    : value
 
 /** All of them in order. Nothing if they are not in order yet, or if they are no longer the same ones. */
 export function orderIn({ options }: Ranking, value: unknown): string[] | undefined {

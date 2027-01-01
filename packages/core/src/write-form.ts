@@ -5,6 +5,7 @@ import { questionTypes } from './questions/index.ts'
 import { Mark } from './questions/format.ts'
 import { Image } from './questions/image.ts'
 import { Option } from './questions/options.ts'
+import { columnSchemas } from './questions/table.ts'
 import { Video } from './questions/video.ts'
 import { Translation, type Translations, translationsInOrder } from './translations.ts'
 
@@ -22,6 +23,7 @@ const schemas = [
   ...Object.values(questionTypes).flatMap(({ schema: { properties } }) =>
     'answerKey' in properties ? [properties.answerKey] : [],
   ),
+  ...Object.values(columnSchemas),
   Option,
   Image,
   Video,

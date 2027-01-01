@@ -1,4 +1,4 @@
-import { newForm, newQuestion, type Form } from '@kaduforms/core'
+import { newColumn, newForm, newQuestion, type Form } from '@kaduforms/core'
 import { expect, test } from 'vitest'
 import { notSaidOf, personalIn } from '../src/publish/personal.ts'
 
@@ -18,6 +18,18 @@ test('an address, what is in an official paper and a file are always of somebody
     text('Qué te ha parecido'),
   )
   expect(personalIn(form)).toEqual(['Dónde te avisamos', 'Documento', 'Dónde te pagamos', 'El impreso'])
+})
+
+const table = (type: 'text' | 'phone', label: string) => ({
+  ...newQuestion('table'),
+  label: 'Quién viene',
+  columns: [newColumn('number', 'Cuántos'), newColumn(type, label)],
+})
+
+test('a table is of somebody if one of its columns is', () => {
+  expect(personalIn(asking(table('text', 'Grupo')))).toEqual([])
+  expect(personalIn(asking(table('text', 'Nombre y apellidos')))).toEqual(['Quién viene'])
+  expect(personalIn(asking(table('phone', 'Dónde llamar')))).toEqual(['Quién viene'])
 })
 
 test.each([

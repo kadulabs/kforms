@@ -99,6 +99,14 @@ export const gl: PaperWords = {
     most === 1
       ? `Achégao a estas follas e escribe nel «Pregunta ${number}».`
       : `Achégaos a estas follas, ${most} como moito, e escribe en cada un «Pregunta ${number}».`,
+  rows: {
+    atLeast: (least) => `Enche ${least} filas como mínimo.`,
+    atMost: (most) => (most === 1 ? 'Enche só unha fila.' : `Enche ${most} filas como moito.`),
+    between: (least, most) =>
+      least === most ? `Enche ${most} filas.` : `Enche entre ${least} e ${most} filas.`,
+    oneOf: (column, options) => `En «${column}», escribe ${options}.`,
+    more: 'Se che faltan filas, segue noutra folla.',
+  },
   sentence: 'Frase',
   video: 'Vídeo:',
   seenAt: (address) => `Podes velo en ${address}`,

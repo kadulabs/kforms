@@ -101,6 +101,14 @@ export const eu: PaperWords = {
     most === 1
       ? `Erantsi orri hauei, eta idatzi bertan «${number}. galdera».`
       : `Erantsi orri hauei, gehienez ${most}, eta idatzi bakoitzean «${number}. galdera».`,
+  rows: {
+    atLeast: (least) => `Bete gutxienez ${least} errenkada.`,
+    atMost: (most) => (most === 1 ? 'Bete errenkada bakarra.' : `Bete gehienez ${most} errenkada.`),
+    between: (least, most) =>
+      least === most ? `Bete ${most} errenkada.` : `Bete ${least} eta ${most} errenkada artean.`,
+    oneOf: (column, options) => `«${column}» zutabean, idatzi ${options}.`,
+    more: 'Errenkadak falta bazaizkizu, jarraitu beste orri batean.',
+  },
   sentence: 'Esaldia',
   video: 'Bideoa:',
   seenAt: (address) => `Hemen ikus dezakezu: ${address}`,

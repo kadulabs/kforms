@@ -46,6 +46,7 @@ export function kindInFormula(question: Question): Kind | undefined {
       return 'files'
     case 'matrix':
     case 'ranking':
+    case 'table':
       return undefined
     default: {
       const { kind } = typeOf(question)

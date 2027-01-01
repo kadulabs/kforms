@@ -231,4 +231,10 @@ const withNames = (question: Question): Question => ({
   ...('rows' in question && {
     rows: question.rows.map((row) => ({ ...row, label: row.label.trim() || text.untitled.row })),
   }),
+  ...('columns' in question && {
+    columns: question.columns.map((column) => ({
+      ...column,
+      label: column.label.trim() || text.untitled.column,
+    })),
+  }),
 })

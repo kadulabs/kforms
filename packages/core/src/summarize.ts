@@ -58,6 +58,6 @@ export function summaryOf({ question, before, given }: Gathered<unknown>): Summa
 /** What people have written with their own words, and who. */
 export const writtenIn = <From>({ question, given }: Gathered<From>): { text: string; from: From }[] =>
   given.flatMap(({ answer, from }) => {
-    const text = typeOf(question).written?.(answer)
+    const text = typeOf(question).written?.(answer, question)
     return text === undefined ? [] : [{ text, from }]
   })

@@ -1,3 +1,4 @@
+import { capital } from './capital.ts'
 import type { Words } from './words.ts'
 
 const list = new Intl.ListFormat('ca-ES')
@@ -90,6 +91,16 @@ export const ca: Words = {
       none: 'No n’hi ha cap amb això',
       chosen: (total) => (total === 1 ? 'Una de triada' : `${total} de triades`),
       drop: 'Treu',
+    },
+    rows: {
+      number: 'Número',
+      add: (row) => `Afegeix ${row}`,
+      name: (row, number) => `${capital(row)} ${number}`,
+      remove: (row, number) => `Treu ${row} ${number}`,
+      removed: (row, number) => `S’ha tret: ${row} ${number}.`,
+      undo: 'Desfés',
+      count: (total, most) => `${total} de ${most}`,
+      full: (most) => `No n’hi caben més de ${most}.`,
     },
     which: 'Escriu quina',
     clear: 'Desmarca',
@@ -226,6 +237,7 @@ export const ca: Words = {
       toOrder: 'Per posar en ordre',
       image: 'Imatge',
       video: 'Vídeo',
+      columns: 'A cada fila',
       inAList: (total) => `Per buscar en una llista de ${total} opcions`,
       levels: (first, last) => `Del ${first} al ${last}`,
     },

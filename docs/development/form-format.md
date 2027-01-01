@@ -108,7 +108,7 @@ Todas tienen estas propiedades:
 | `points` | En un cuestionario, los puntos que vale. Sólo la tienen `text`, `number`, `date`, `file`, `choice`, `choices`, `yes-no`, `matrix` y `ranking`. Se puede omitir |
 | `answerKey` | En un cuestionario, cuál es la respuesta correcta y qué se dice de ella. Está explicado en [Los cuestionarios](#los-cuestionarios). Se puede omitir |
 
-Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
+Y cada tipo añade las suyas, que se pueden omitir, salvo `options`, `rows` y `columns`:
 
 | `type` | Qué se responde | Propiedades | La respuesta que se guarda |
 |---|---|---|---|
@@ -130,6 +130,7 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
 | `nps` | Un número del 0 al 10: si se recomendaría | `lowLabel`, `highLabel`, `goTo` | `9` |
 | `matrix` | Una opción en cada fila, con las mismas opciones en todas | `rows`, `options` | `{ "sound": "good" }` |
 | `ranking` | Todas las opciones, en orden | `options`, `shuffleOptions` | `["evening", "morning"]` |
+| `table` | Las filas que hagan falta, con las mismas columnas en todas. Está explicado en [Las tablas](#las-tablas) | `columns`, `minRows`, `maxRows`, `rowName` | `[{ "what": "Tren", "cost": 45.5 }]` |
 | `file` | Uno o varios ficheros | `kinds`, `maxFiles`, `maxSize` | `[{ "id": "0b9c…", "name": "carta.pdf", "size": 318000 }]` |
 
 Un texto sin `maxLength` admite 10 000 caracteres.
@@ -169,6 +170,53 @@ En `file`, `kinds` dice de qué tipo pueden ser los ficheros. Sin ella vale cual
 
 `maxFiles` es cuántos ficheros se admiten: 1 si no se dice, y hasta 10. `maxSize` es lo que puede ocupar cada uno, en megabytes: 10 si no se dice, y hasta 100. Cada instalación
 puede tener un máximo más bajo. La respuesta lleva el identificador de cada fichero, que ya está en el servidor, su nombre y su tamaño en bytes.
+
+## Las tablas
+
+En `table`, quien responde añade las filas que necesita: una por cada gasto, por cada autor o por cada asignatura.
+
+```json
+{
+  "id": "costs",
+  "type": "table",
+  "label": "Los gastos del viaje",
+  "rowName": "gasto",
+  "maxRows": 20,
+  "columns": [
+    { "id": "what", "type": "text", "label": "Concepto", "required": true },
+    { "id": "day", "type": "date", "label": "Fecha" },
+    { "id": "cost", "type": "number", "label": "Importe", "decimals": 2, "unit": "€", "required": true }
+  ]
+}
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `columns` | Las columnas, 10 como máximo |
+| `rowName` | Lo que es cada fila, en singular y con 40 caracteres como máximo. Se lee en «Añadir gasto» y en «Gasto 1». Sin ella, es una fila |
+| `minRows` | Cuántas filas hacen falta si se responde. Sin `required`, la tabla se puede dejar en blanco |
+| `maxRows` | Cuántas se admiten. Sin ella, 100, que es lo máximo |
+
+Cada columna tiene `id`, que no se repite en la tabla, `type`, `label` y, si hace falta, `required`. Es como una pregunta de ese tipo, con menos propiedades:
+
+| `type` | Qué más puede tener |
+|---|---|
+| `text` | |
+| `number` | `min`, `max`, `decimals`, `unit` |
+| `date` | `min`, `max` |
+| `time` | `min`, `max` |
+| `choice` | `options`, que es obligatoria. Cada opción tiene sólo `id` y `label` |
+| `email` | |
+| `phone` | |
+| `web` | |
+| `identity` | `passport` |
+| `postcode` | |
+| `iban` | |
+
+`min` y `max` son un valor fijo: no dependen de otra respuesta. Un texto tiene 500 caracteres como máximo.
+
+La respuesta es una lista de filas, y cada fila lleva lo que se ha escrito en cada columna, guardado como en la pregunta de su tipo. Lo que se ha dejado en blanco no está, y una fila que está toda en blanco, tampoco. Una columna con
+`required` sólo hace falta en las filas que se usan.
 
 ## El formato de los textos
 
@@ -398,6 +446,9 @@ El sitio de un texto es el identificador de lo que lo tiene y el nombre de la pr
 | `who.lowLabel`, `who.highLabel` | Los extremos de una valoración o una recomendación |
 | `who.options.nobody.label`, `who.options.nobody.description` | Los de una opción |
 | `who.rows.food.label` | El de una fila |
+| `costs.rowName` | Lo que es cada fila de una tabla |
+| `costs.columns.cost.label`, `costs.columns.cost.unit` | El nombre de una columna y su unidad |
+| `costs.columns.kind.options.train.label` | Una opción de una columna |
 | `who.answerKey.explanation`, `who.answerKey.messages.nobody` | En un cuestionario, la explicación y lo que se dice a quien elige una opción |
 | `who.image.alt`, `who.video.title`, `who.video.transcript` | Los de la imagen y el vídeo de una pregunta o de un bloque |
 
@@ -635,7 +686,7 @@ https://forms.example.org/material-audiovisual#role=teacher&items=camera&items=o
 | `choices` | Lo mismo, una vez por cada opción: `items=camera&items=light` |
 | `ranking` | Todas las opciones, en orden: `time=evening&time=morning` |
 | `matrix` | Cada fila, con su opción: `opinions.sound=good&opinions.light=bad` |
-| `file` | No se puede |
+| `file`, `table`, `consent` | No se puede |
 
 - **Está escrito como el envío de un formulario web** (`application/x-www-form-urlencoded`). Lo hacen `URLSearchParams` en JavaScript y `urllib.parse.urlencode` en Python. En una hoja de cálculo, la función
   `URLCODIF` (en inglés, `ENCODEURL`) prepara cada respuesta.

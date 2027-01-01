@@ -26,7 +26,7 @@ export interface QuestionComparison {
   addedOptions: Option[]
   removedOptions: Option[]
   /**
-   * `options` is what the ones that stay say, or their order; `offered`, with which answers to another question; `calculation`, how it is
+   * `options` is what the ones that stay say, or their order; `columns`, everything of the ones of a table; `offered`, with which answers to another question; `calculation`, how it is
    * calculated; `branches`, when it appears and where it goes; `rest`, everything
    * that the others are not.
    */
@@ -38,6 +38,7 @@ export interface QuestionComparison {
     | 'video'
     | 'required'
     | 'options'
+    | 'columns'
     | 'offered'
     | 'calculation'
     | 'points'
@@ -98,6 +99,7 @@ function compareQuestions(before: Question, after: Question): QuestionComparison
         [sourceOf(before), ...options.kept.map(([option]) => option.onlyWith ?? null)],
         [sourceOf(after), ...options.kept.map(([, option]) => option.onlyWith ?? null)],
       ),
+      columns: !isSame(columnsOf(before), columnsOf(after)),
       points: pointsOf(before) !== pointsOf(after),
       key: !isSame(keyOf(before), keyOf(after)),
       calculation: formulaOf(before) !== formulaOf(after),
@@ -117,6 +119,7 @@ function offeredOf(form: Form, other: Form) {
 }
 
 const optionsOf = (question: Question): Option[] => ('options' in question ? question.options : [])
+const columnsOf = (question: Question) => (question.type === 'table' ? question.columns : null)
 const formulaOf = (question: Question) => JSON.stringify(calculationOf(question))
 const alone = (option: Option) => ({ ...option, onlyWith: undefined })
 /** The question on which its options depend. */
@@ -136,6 +139,7 @@ const restOf = (question: Question) => ({
   requiredIf: undefined,
   options: undefined,
   optionsBy: undefined,
+  columns: undefined,
   calculation: undefined,
   points: undefined,
   answerKey: undefined,

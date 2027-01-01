@@ -3,7 +3,7 @@ import { checkAnswers, type Form, newQuestion, type Question, questionsOf, seenW
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { clearDraft, readDraft, saveDraft, secondsSinceBegun } from '../src/fill/draft.ts'
 import { stepOf, wayOf } from '../src/fill/steps.ts'
-import { proposedIn, toValues, toWritten } from '../src/fill/written.ts'
+import { proposedIn, rowKey, rowsIn, type Table, toValues, toWritten } from '../src/fill/written.ts'
 
 const form = JSON.parse(
   readFileSync(new URL('../../../examples/material-audiovisual.json', import.meta.url), 'utf8'),
@@ -173,6 +173,51 @@ test('what the form no longer has is left out of a scale, and of an order', () =
   expect(checkAnswers(survey, toValues(survey, { room: { old: 'a' } }))).toEqual({
     answers: {},
     problems: [],
+  })
+})
+
+describe('the rows of a table', () => {
+  const costs = {
+    ...newQuestion('table'),
+    id: 'costs',
+    columns: [
+      { id: 'what', type: 'text', label: 'Concepto' },
+      { id: 'amount', type: 'number', label: 'Importe', decimals: 2, unit: '€' },
+      { id: 'kind', type: 'choice', label: 'Tipo', options: [{ id: 'train', label: 'Tren' }] },
+    ],
+  } as Table
+  const withTable = structuredClone(form)
+  withTable.pages[0]!.blocks[0]!.questions.push(costs)
+
+  test('there is always one to write in, and as many as are asked for', () => {
+    expect(rowsIn(costs, undefined)).toEqual([{ [rowKey]: 1 }])
+    const two = [
+      { what: 'Tren', [rowKey]: 4 },
+      { what: 'Hotel', [rowKey]: 2 },
+    ]
+    expect(rowsIn({ ...costs, minRows: 3 }, two)).toEqual([...two, { [rowKey]: 5 }])
+  })
+
+  test('are an answer without what is blank, and each one is still in its place', () => {
+    expect(
+      toValues(withTable, {
+        costs: [
+          { what: 'Tren', amount: '45,5 €', kind: { option: 'train' }, [rowKey]: 1 },
+          { what: ' ', amount: '', [rowKey]: 2 },
+          { amount: 'cien', [rowKey]: 3 },
+        ],
+      }).costs,
+    ).toEqual([{ what: 'Tren', amount: 45.5, kind: { option: 'train' } }, {}, { amount: 'cien' }])
+  })
+
+  test('come back as they were written', () => {
+    const answers = { costs: [{ what: 'Tren', amount: 45.5, kind: { option: 'train' } }, { amount: 3 }] }
+    const written = toWritten(withTable, answers)
+    expect(rowsIn(costs, written.costs)).toEqual([
+      { what: 'Tren', amount: '45,5', kind: { option: 'train' }, [rowKey]: 1 },
+      { amount: '3', [rowKey]: 2 },
+    ])
+    expect(toValues(withTable, written).costs).toEqual(answers.costs)
   })
 })
 

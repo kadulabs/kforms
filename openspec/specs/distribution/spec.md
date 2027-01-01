@@ -56,7 +56,7 @@ Quien creó un formulario debe (MUST) poder descargar un código QR que lleve a 
 
 ### Requirement: Un enlace con respuestas
 
-Quien creó un formulario debe (MUST) poder hacer un enlace que lleve respondidas las preguntas que elija, menos las de adjuntar un fichero. Las respuestas no deben (MUST NOT) llegar al servidor al abrirlo. Antes de copiarlo se debe (MUST) avisar de
+Quien creó un formulario debe (MUST) poder hacer un enlace que lleve respondidas las preguntas que elija, menos las de adjuntar un fichero, las tablas, las que se calculan y las de aceptar un texto. Las respuestas no deben (MUST NOT) llegar al servidor al abrirlo. Antes de copiarlo se debe (MUST) avisar de
 que lo que lleva se puede leer.
 
 #### Scenario: Uno para cada sitio
@@ -238,3 +238,13 @@ Junto a una pregunta que se calcula, la hoja debe (MUST) decir que se puede deja
 - **GIVEN** un formulario con un importe que se calcula
 - **WHEN** alguien lo imprime
 - **THEN** junto al importe lee «Se calcula con lo demás: la puedes dejar en blanco»
+
+### Requirement: Una tabla en papel
+
+En la hoja en blanco, una tabla debe (MUST) tener filas para escribir a mano, y decir cuántas se pueden rellenar, qué opciones hay en cada columna y qué hacer si faltan filas.
+
+#### Scenario: Hasta veinte gastos
+
+- **GIVEN** una tabla con un máximo de veinte filas
+- **WHEN** alguien imprime el formulario en blanco
+- **THEN** hay seis filas, y lee que puede rellenar veinte y que siga en otra hoja si le faltan

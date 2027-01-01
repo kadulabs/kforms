@@ -1,3 +1,4 @@
+import { capital } from './capital.ts'
 import type { Words } from './words.ts'
 
 const list = new Intl.ListFormat('en-GB')
@@ -90,6 +91,16 @@ export const en: Words = {
       none: 'There is none with that',
       chosen: (total) => (total === 1 ? 'One chosen' : `${total} chosen`),
       drop: 'Remove',
+    },
+    rows: {
+      number: 'Number',
+      add: (row) => `Add ${row}`,
+      name: (row, number) => `${capital(row)} ${number}`,
+      remove: (row, number) => `Remove ${row} ${number}`,
+      removed: (row, number) => `Removed: ${row} ${number}.`,
+      undo: 'Undo',
+      count: (total, most) => `${total} of ${most}`,
+      full: (most) => `There is no room for more than ${most}.`,
     },
     which: 'Write which one',
     clear: 'Clear',
@@ -231,6 +242,7 @@ export const en: Words = {
       toOrder: 'To put in order',
       image: 'Image',
       video: 'Video',
+      columns: 'In each row',
       inAList: (total) => `To look for in a list of ${total} options`,
       levels: (first, last) => `From ${first} to ${last}`,
     },

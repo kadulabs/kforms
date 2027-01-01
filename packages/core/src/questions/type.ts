@@ -4,6 +4,7 @@ import { formatOf } from './format.ts'
 import { Id } from './id.ts'
 import { Image } from './image.ts'
 import type { Summary } from './summary.ts'
+import type { CellProblem } from './table.ts'
 import { Video, videoSourceOf } from './video.ts'
 
 /** Something that is wrong with an answer. It never has what the person wrote: it can end in a log. */
@@ -11,6 +12,8 @@ export interface Problem {
   code: ProblemCode
   /** The limit that was passed: a number, a date or a time. */
   limit?: number | string
+  /** What is wrong in each field of a table. */
+  cells?: CellProblem[]
 }
 export type ProblemCode =
   | 'missing'
@@ -41,6 +44,9 @@ export type ProblemCode =
   | 'too-many'
   | 'not-together'
   | 'missing-rows'
+  | 'wrong-rows'
+  | 'too-few-rows'
+  | 'too-many-rows'
   | 'too-many-files'
   | 'program'
   | 'other-kind-of-file'
@@ -64,6 +70,7 @@ export type MistakeCode =
   | 'above-maximum'
   | 'longer-than'
   | 'unknown-type'
+  | 'unknown-column'
   | 'repeated-id'
   | 'no-pages'
   | 'no-text'
@@ -74,6 +81,8 @@ export type MistakeCode =
   | 'greater-than'
   | 'more-than-options'
   | 'too-many-options'
+  | 'no-columns'
+  | 'too-many-columns'
   | 'no-source'
   | 'source-not-before'
   | 'source-moves'
@@ -112,8 +121,8 @@ export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown
   /** If the answer itself is a number, a day or a time, to put several in order and for a spreadsheet. If not, or if it is a file, it is its text. */
   kind?: 'number' | 'day' | 'time' | 'file'
   /** Its answer says who somebody is, or how to find them: it is not for a wall, nor for anybody to read. */
-  isOfSomebody?: true
-  /** It is there to be able to send the form, and not to know something: what people say together means nothing to others. */
+  isOfSomebody?: true | ((question: Static<Schema>) => boolean | undefined)
+  /** What people say together means nothing to others: it is there to be able to send the form, or it is only of who sends it. */
   isOnlyToSend?: true
   /** What a new question of this type has. Without it, only what all of them have. */
   start?(): Partial<Static<Schema>>
@@ -141,7 +150,7 @@ export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown
   /** The answers with different ones cannot be counted together: 4 is not the same out of 5 as out of 10. */
   measure?(question: Static<Schema>): string
   /** What a person has written with its own words. */
-  written?(answer: Answer): string | undefined
+  written?(answer: Answer, question: Static<Schema>): string | undefined
   /** Only for the ones that can be worth points in a questionnaire. The others are opinions, or say who somebody is. */
   scoring?: Scoring<Static<Schema>, Answer>
 }

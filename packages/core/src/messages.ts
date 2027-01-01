@@ -7,6 +7,7 @@ import { backdrops, covers, focuses, themes } from './look.ts'
 import { fileKinds, kindsOf, largestFileOf, mostFilesOf } from './questions/file.ts'
 import { inks } from './questions/format.ts'
 import { type Question, questionTypes } from './questions/index.ts'
+import type { CellProblem, TableColumn } from './questions/table.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
 import { wordsOf } from './words/index.ts'
 
@@ -17,7 +18,11 @@ import { wordsOf } from './words/index.ts'
 export const unnamed = 'formulario'
 
 /** What is said to the person who answers, in its language. */
-export function problemText({ code, limit }: AnswerProblem, question?: Question, language?: string): string {
+export function problemText(
+  { code, limit, cells = [] }: AnswerProblem,
+  question?: Question,
+  language?: string,
+): string {
   const words = wordsOf(language)
   const { limits, noDecimals, problems, problem, unsorted, noFile, onlyKinds, files, and } = words
   const limitText = code in limits ? limits[code as keyof typeof limits] : undefined
@@ -30,12 +35,24 @@ export function problemText({ code, limit }: AnswerProblem, question?: Question,
   if (code === 'missing' && question?.type === 'ranking') return unsorted
   if (code === 'missing' && question?.type === 'file') return noFile
   if (code === 'missing' && question?.type === 'consent') return words.notAccepted
+  if (code === 'wrong-rows') return words.wrongCells(cells.length)
   if (code === 'other-kind-of-file' && question?.type === 'file') {
     const kinds = kindsOf(question)?.map((kind) => files[kind].several)
     if (kinds) return onlyKinds(and(kinds))
   }
   return (code !== 'unknown-question' && code !== 'stopped' && problems[code]) || problem
 }
+
+/** What is wrong in one of the fields of a table. */
+export const cellProblemText = (
+  { code, limit }: CellProblem,
+  column: TableColumn,
+  language?: string,
+): string =>
+  code === 'missing'
+    ? wordsOf(language).blankCell
+    : // Its type is enough to know what the limit is of.
+      problemText({ code, ...(limit !== undefined && { limit }) }, column as Question, language)
 
 function limitOf(
   code: AnswerProblem['code'],
@@ -121,6 +138,7 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'longer-than': (detail) => `el máximo es de ${detail} caracteres.`,
   'unknown-type': () =>
     `ese tipo de pregunta no existe. Los que hay son: ${Object.keys(questionTypes).join(', ')}.`,
+  'unknown-column': (detail) => `una columna no puede ser de ese tipo. Los que hay son: ${detail}.`,
   'repeated-id': (detail, other) => `«${detail}» ya está en ${other}.`,
   'no-pages': () => 'hace falta al menos una página.',
   'no-text': () => 'falta el texto.',
@@ -131,6 +149,8 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'greater-than': (detail) => `es mayor que ${detail}.`,
   'more-than-options': () => 'es mayor que el número de opciones.',
   'too-many-options': (detail) => `el máximo es de ${detail}.`,
+  'no-columns': () => 'hace falta al menos una.',
+  'too-many-columns': (detail) => `el máximo es de ${detail}.`,
   'no-source': (detail) => `no hay ninguna pregunta «${detail}».`,
   'source-not-before': (detail) => `«${detail}» no va antes.`,
   'source-moves': (detail) => `«${detail}» puede salir después, porque su bloque cambia de orden.`,

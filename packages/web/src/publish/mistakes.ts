@@ -36,6 +36,7 @@ const fields: Record<string, string> = {
   minLength: 'min-length',
   minChoices: 'min-choices',
   'answerKey.right': ids.right,
+  minRows: 'min-rows',
 }
 
 /** What cannot be answered, because in this installation nothing can be attached. */
@@ -133,7 +134,34 @@ function ofBranch(rest: string, question: Question | undefined): { field?: strin
   return answer === undefined ? {} : { field: ids.jump(answer) }
 }
 
-function ofQuestion({ code }: Mistake, question: Question, page: Page, rest: string): ToCorrect {
+/** What is wrong in a column of a table, or in the options of one. */
+function ofColumn(question: Table, { code }: Mistake, rest: string): Pick<ToCorrect, 'what' | 'field'> {
+  const [, index, inside = ''] = /^columns\[(\d+)\]\.?(.*)$/.exec(rest) ?? []
+  const column = question.columns[Number(index)]
+  const words = text.ofColumns
+  if (!column) return { what: code === 'no-columns' ? words.none : words.tooMany }
+  const name = column.label.trim()
+  const place = ids.column(column.id)
+  if (inside.startsWith('options')) {
+    const option = 'options' in column && column.options[Number(/\[(\d+)\]/.exec(inside)?.[1])]
+    return {
+      what: words.options(name, code === 'repeated-label'),
+      field: option ? ids.option(option.id) : place,
+    }
+  }
+  if (code === 'greater-than') return { what: words.limits(name), field: `${place}-min` }
+  return { what: code === 'repeated-label' ? words.repeated(name) : words.blank, field: place }
+}
+type Table = Extract<Question, { type: 'table' }>
+
+function ofQuestion(mistake: Mistake, question: Question, page: Page, rest: string): ToCorrect {
+  const { code } = mistake
+  if (question.type === 'table' && rest.startsWith('columns'))
+    return {
+      ...ofColumn(question, mistake, rest),
+      where: whereInQuestion(page, question),
+      part: question.id,
+    }
   const [, list, index] = /^(options|rows)\[(\d+)\]/.exec(rest) ?? []
   const isRow = list === 'rows'
   const items = isRow

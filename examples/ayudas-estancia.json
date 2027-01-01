@@ -101,6 +101,56 @@
               "required": true
             }
           ]
+        },
+        {
+          "id": "others-aid",
+          "title": "Otras ayudas",
+          "questions": [
+            {
+              "id": "aids",
+              "type": "table",
+              "label": "¿Has pedido otras ayudas para esta estancia?",
+              "help": "Apunta también las que estén sin resolver. Si no has pedido ninguna, déjalo en blanco.",
+              "columns": [
+                {
+                  "id": "who",
+                  "type": "text",
+                  "label": "Quién la da",
+                  "required": true
+                },
+                {
+                  "id": "amount",
+                  "type": "number",
+                  "label": "Importe",
+                  "min": 0,
+                  "decimals": 2,
+                  "unit": "€"
+                },
+                {
+                  "id": "state",
+                  "type": "choice",
+                  "label": "Cómo está",
+                  "required": true,
+                  "options": [
+                    {
+                      "id": "asked",
+                      "label": "Pedida"
+                    },
+                    {
+                      "id": "granted",
+                      "label": "Concedida"
+                    },
+                    {
+                      "id": "denied",
+                      "label": "Denegada"
+                    }
+                  ]
+                }
+              ],
+              "maxRows": 10,
+              "rowName": "ayuda"
+            }
+          ]
         }
       ]
     },

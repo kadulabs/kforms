@@ -9,6 +9,7 @@ import {
   newOption,
   newQuestion,
   type PartChanges,
+  type Question,
   questionsOf,
   remove,
   writeForm,
@@ -99,6 +100,62 @@ describe('what nobody should write in a form', () => {
     form.pages[0]!.blocks[0]!.questions.push(table)
     expect(secretsAskedIn(form)).toEqual([
       { label: 'Contraseña', where: expect.stringContaining('«Tus datos»'), part: table.id },
+    ])
+  })
+})
+
+const column = (id: string, type: string, label: string, more: object = {}) => ({
+  id,
+  type,
+  label,
+  ...more,
+})
+const withColumns = (...columns: object[]) => {
+  const form = structuredClone(example)
+  const table = { ...newQuestion('table'), id: 'costs', label: 'Gastos', columns } as Question
+  form.pages[0]!.blocks[0]!.questions.push(table)
+  return form
+}
+
+describe('the columns of a table', () => {
+  const kind = (...options: string[]) =>
+    column('kind', 'choice', 'Tipo', { options: options.map((label, index) => ({ id: `k${index}`, label })) })
+
+  test.each([
+    [[], 'No tiene columnas', undefined],
+    [[column('one', 'text', '')], 'Una de sus columnas no tiene nombre', 'edited-column-one'],
+    [
+      [column('one', 'text', 'Nombre'), column('two', 'email', 'Nombre')],
+      'La columna «Nombre» está repetida',
+      'edited-column-two',
+    ],
+    [
+      [column('one', 'number', 'Importe', { min: 3, max: 1 })],
+      'En la columna «Importe», el mínimo va después del máximo',
+      'edited-column-one-min',
+    ],
+    [[kind('Tren', '')], 'En la columna «Tipo» falta escribir las opciones', 'edited-option-k1'],
+    [[kind('Tren', 'Tren')], 'En la columna «Tipo» hay una opción repetida', 'edited-option-k1'],
+    [[kind()], 'En la columna «Tipo» falta escribir las opciones', 'edited-column-kind'],
+  ])('%j', (columns, what, field) => {
+    expect(toCorrect(withColumns(...columns))).toEqual([
+      { what, where: 'Tus datos, «Gastos»', part: 'costs', ...(field && { field }) },
+    ])
+  })
+
+  test('there is no room for more than ten', () => {
+    const many = Array.from({ length: 11 }, (_, index) => column(`c${index}`, 'text', `Columna ${index}`))
+    expect(toCorrect(withColumns(...many))).toMatchObject([
+      { what: 'Tiene más de diez columnas, y no caben' },
+    ])
+  })
+
+  test('one that asks for a password, and one that is different', () => {
+    const before = withColumns(column('user', 'text', 'Usuario'))
+    const after = withColumns(column('user', 'text', 'Usuario'), column('key', 'text', 'Contraseña'))
+    expect(secretsAskedIn(after)).toMatchObject([{ label: 'Contraseña', part: 'costs' }])
+    expect(changesOf(before, after, 0)).toMatchObject([
+      { kind: 'Cambia', name: '«Gastos»', detail: 'cambian sus columnas.' },
     ])
   })
 })

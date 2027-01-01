@@ -20,6 +20,7 @@ Arriba pone cuántas han llegado, entre qué fechas y **cuánto suelen tardar**:
 | Fecha | La primera, la última y cuántas hay cada día, semana, mes o año |
 | Hora | La primera, la última y cuántas hay en cada tramo |
 | Aceptar un texto | Cuántas personas lo han aceptado |
+| Tabla | Lo que ha escrito cada persona, con una línea por fila |
 | Texto y correo | Las cinco últimas. Con **Ver las 65** se leen todas |
 | Ficheros | Cuántos hay y lo que ocupan, con un botón para descargarlos |
 

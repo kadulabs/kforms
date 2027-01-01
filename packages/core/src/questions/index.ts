@@ -11,6 +11,7 @@ import { number } from './number.ts'
 import { iban, identity, postcode } from './official.ts'
 import { ranking } from './ranking.ts'
 import { nps, rating } from './rating.ts'
+import { table } from './table.ts'
 import { text } from './text.ts'
 import { time } from './time.ts'
 import type { QuestionType } from './type.ts'
@@ -37,6 +38,7 @@ export const questionTypes = {
   nps,
   matrix,
   ranking,
+  table,
 }
 
 type Types = typeof questionTypes

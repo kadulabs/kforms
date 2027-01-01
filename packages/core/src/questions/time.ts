@@ -5,7 +5,7 @@ import { summarizeTimes } from './summary.ts'
 import { defineType, questionSchema } from './type.ts'
 
 /** Hours and minutes, from 00:00 to 23:59, without time zone: it is the one of the clock of where it is. */
-const Time = Type.String({ pattern: '^([01]\\d|2[0-3]):[0-5]\\d$' })
+export const Time = Type.String({ pattern: '^([01]\\d|2[0-3]):[0-5]\\d$' })
 
 export const time = defineType({
   schema: questionSchema('time', {

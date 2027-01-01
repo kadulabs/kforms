@@ -8,6 +8,7 @@ import {
   type Question,
   questionsOf,
   requiredIfOf,
+  rowNameOf,
   type Scale,
   scaleOf,
 } from '@kaduforms/core'
@@ -16,7 +17,7 @@ import { imageAddress } from '../fill/picture.tsx'
 import { LongText, RichText } from '../fill/rich-text.tsx'
 import { isClosed, shapeOf } from '../fill/width.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'
-import { instructionsOf, isShort, linesOf } from './instructions.ts'
+import { instructionsOf, isShort, linesOf, rowsToWrite } from './instructions.ts'
 import { PaperPicture } from './paper-picture.tsx'
 import { Sentence, usePaperWords } from './sentence.tsx'
 import { PaperVideo } from './sheet.tsx'
@@ -102,6 +103,8 @@ function fieldOf(pages: Page[], question: Question): ReactNode {
       return <Offered pages={pages} question={question} />
     case 'matrix':
       return <Agree question={question} />
+    case 'table':
+      return <ToFill question={question} />
     case 'ranking':
       return (
         <ul className="in-order">
@@ -299,6 +302,46 @@ function Agree({ question: { rows, options } }: { question: Extract<Question, { 
               <td key={id}>
                 <span className="mark" />
               </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+/** With its rows in blank. */
+function ToFill({ question }: { question: Extract<Question, { type: 'table' }> }) {
+  const { fill, language } = useWords()
+  const langOf = useLang()
+  const { columns } = question
+  const rowName = rowNameOf(question, language)
+  return (
+    <table className="to-fill">
+      <thead>
+        <tr>
+          <th scope="col">
+            <span className="visually-hidden">{fill.rows.number}</span>
+          </th>
+          {columns.map(({ id, label, required, ...column }) => (
+            <th key={id} scope="col" className={`to-fill__${column.type}`}>
+              <span lang={langOf(label)}>{label}</span>
+              {'unit' in column && column.unit && <span lang={langOf(column.unit)}> ({column.unit})</span>}
+              {required && '\u00a0*'}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {Array.from({ length: rowsToWrite(question) }, (_, index) => (
+          <tr key={index}>
+            <th scope="row">
+              <span className="visually-hidden">{fill.rows.name(rowName, index + 1)}</span>
+              <span aria-hidden="true">{index + 1}</span>
+            </th>
+            {columns.map(({ id }) => (
+              // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- It is blank: it is written by hand.
+              <td key={id} />
             ))}
           </tr>
         ))}
