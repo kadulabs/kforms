@@ -1,7 +1,8 @@
 import { randomInt } from 'node:crypto'
 import type { RefusedForm } from '@kaduforms/api'
-import { answeredIn, type Answers, emailIn, type Result as Told, resultOf } from '@kaduforms/core'
+import { answeredIn, type Answers, emailIn, type Form, type Result as Told, resultOf } from '@kaduforms/core'
 import { isAllowed, mayAnswer } from './allowlist.ts'
+import { newCode } from './codes.ts'
 import { usualTimeZone } from './config.ts'
 import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
@@ -31,6 +32,8 @@ export interface Kept {
   submittedAt: Date
   /** It was not its person who sent it. */
   isTimeOver?: boolean
+  /** With it, who has sent it without its name reads what it is told. */
+  code?: string | null
 }
 
 export interface Receipt extends Kept {
@@ -46,6 +49,10 @@ export interface Receipt extends Kept {
   copyTo?: string
   /** What it can know of its score. */
   result?: Told
+  /** What it asks for is going to be accepted, or not. */
+  isRequest?: boolean
+  /** Of the link where it can see in which state it is, if its name is not kept. */
+  code?: string
   /** Nothing yet, but it will be told. */
   isScoreLater?: boolean
   /** Where the link to read it can arrive, if it has no account. */
@@ -114,7 +121,7 @@ export function receiptOf(
     isToldLater,
   }: FormVersion,
   answers: Answers,
-  { number, submittedAt, isTimeOver }: Kept,
+  { number, submittedAt, isTimeOver, code }: Kept,
   {
     personId,
     copyTo,
@@ -132,7 +139,7 @@ export function receiptOf(
     offersAnother: offersAnother && !(needsAccount && isOnce),
     isNamed: Boolean(personId),
     canChange: Boolean(personId && allowsChanges && timeLimit === null && !result),
-    ...(personId && form.request && { isRequest: true }),
+    ...(form.request && { isRequest: true, ...(!personId && code && { code }) }),
     ...(copyTo && { copyTo }),
     ...(isTimeOver && { isTimeOver }),
     ...(result && { result }),
@@ -181,9 +188,9 @@ export async function submit(
       where is_once and not exists (select from submissions where key = $1 or number = $5)
       on conflict do nothing returning form_id
     ), created as (
-      insert into submissions (key, form_id, version, answers, number, person_id, language, started_at)
-      select $1, id, $3, $4, $5, $9, $12, now() - make_interval(secs => $13) from form where not is_once or exists (select from respondent)
-      on conflict do nothing returning id, form_id, number, submitted_at
+      insert into submissions (key, form_id, version, answers, number, person_id, language, started_at, reply_code)
+      select $1, id, $3, $4, $5, $9, $12, now() - make_interval(secs => $13), $16 from form where not is_once or exists (select from respondent)
+      on conflict do nothing returning id, form_id, number, submitted_at, reply_code
     ), counted as (
       update notices set pending = pending + 1 from created where notices.form_id = created.form_id
     ), copied as (
@@ -193,7 +200,7 @@ export async function submit(
     ), invited as (
       ${markAnswered('created', '$14', '$15')}
     )
-    select number, submitted_at as "submittedAt" from created`,
+    select number, submitted_at as "submittedAt", reply_code as code from created`,
     [
       ...values,
       newNumber(),
@@ -207,13 +214,14 @@ export async function submit(
       sent.seconds,
       sent.invitation,
       needsAccount ? personId : undefined,
+      replyCodeOf(found.form, keptPerson),
     ],
   )
   if (created.rows[0]) return { receipt: receipt(created.rows[0]), isNew: true }
 
   // If it had already arrived, it has its number, also when the form has been closed since then.
   const earlier = await database.query<Kept & { isSame: boolean }>(
-    `select number, submitted_at as "submittedAt",
+    `select number, submitted_at as "submittedAt", reply_code as code,
       form_id = $2 and version = $3 and answers = $4::jsonb as "isSame"
     from submissions where key = $1`,
     values,
@@ -230,6 +238,10 @@ export async function submit(
   // Then it was the number that somebody had, or its owner has just changed something.
   return submit(database, slug, sent, { personId, sendsEmail, timeZone })
 }
+
+/** Who asks for something without its name has no other way to know what is said of it. */
+export const replyCodeOf = ({ request }: Pick<Form, 'request'>, personId: string | null | undefined) =>
+  request && !personId ? newCode() : undefined
 
 /** Without vowels, so that it is never a word, and without the signs that are confused when they are read aloud or written. */
 const alphabet = '23456789BCDFGHJKMNPQRSTVWXYZ'

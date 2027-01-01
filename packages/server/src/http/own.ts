@@ -5,7 +5,7 @@ import {
   ChangeableForm,
   ChangeReceipt,
   OwnSubmissionList,
-  PublishedScore,
+  Reply,
   SubmissionChange,
 } from '@kaduforms/api'
 import { Type } from 'typebox'
@@ -44,9 +44,10 @@ const answered = ({
   score,
   comment,
   comments,
+  stateChanges,
   answers,
   language,
-}: OwnWithAnswers): PublishedScore => ({
+}: OwnWithAnswers): Reply => ({
   number,
   submittedAt: submittedAt.toISOString(),
   ...(changedAt && { changedAt: changedAt.toISOString() }),
@@ -54,6 +55,7 @@ const answered = ({
   ...(score && { score }),
   ...(comment && { comment }),
   ...(comments && { comments }),
+  ...(stateChanges && { stateChanges }),
   answers,
   ...(language && { language }),
 })
@@ -92,25 +94,25 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
     async (request, reply) => {
       const found = await findOwn(database, personOf(request).id, request.params.number)
       if (!found) return reply.code(404).send({ error: 'not_found' })
-      const { changes, scoreState, state, stateChanges } = found
+      const { changes, scoreState, state } = found
       return reply.send({
         ...answered(found),
         ...datesOf(found),
         changes,
         ...(scoreState && { scoreState }),
-        ...(state && { state, stateChanges }),
+        ...(state && { state }),
       })
     },
   )
 
-  // It arrives by email, and it does not ask for any account: who has it can read it.
+  // It arrives by email, or it is seen once it is sent, and it does not ask for any account: who has it can read it.
   app.get(
-    '/api/scores/:code',
+    '/api/replies/:code',
     {
       config: { access: 'public' },
       schema: {
         params: Type.Object({ code: Type.String() }),
-        response: { 200: PublishedScore, 404: ApiError },
+        response: { 200: Reply, 404: ApiError },
       },
     },
     async (request, reply) => {

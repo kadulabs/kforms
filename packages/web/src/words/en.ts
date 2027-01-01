@@ -379,6 +379,12 @@ export const en: Words = {
       request: 'where you can see its progress.',
       requestChange: 'where you can see its progress. You can change it until somebody starts to review it.',
     },
+    link: {
+      label: 'Keep this link to see how it is going',
+      help: 'It is only yours: anyone who has it can read your answers. Once you leave this page, it will not be shown here again.',
+      copy: 'Copy',
+      copied: 'Copied',
+    },
     timeOver: {
       title: 'Your time is up',
       detail: 'We have sent the answers you had given. You do not have to do anything else.',
@@ -462,7 +468,12 @@ export const en: Words = {
       until: (until) => `It can be changed ${until}`,
     },
     /** Somebody reviews it. */
-    request: { title: 'Status', why: 'Why' },
+    request: {
+      title: 'Status',
+      why: 'Why',
+      onlyYours:
+        'This link is only yours: anyone who has it can read what you asked for and what you have been told.',
+    },
     score: {
       ready: 'Your score is ready',
       partly: 'Part of it still has to be marked',
@@ -481,10 +492,10 @@ export const en: Words = {
       detail: 'It may be mistyped, or you may have sent it with another account.',
       goBack: 'View my submissions',
     },
-    scoreGone: {
-      title: 'This score cannot be seen now',
+    replyGone: {
+      title: 'This cannot be seen now',
       detail:
-        'It may have been hidden, or part of the link may be missing. Open it from the email and, if you still cannot see it, ask whoever asked you to answer.',
+        'It may have been hidden, or part of the link may be missing. Open it again as you received it and, if you still cannot see it, ask whoever asked you to answer.',
     },
   },
   app: {

@@ -383,6 +383,12 @@ export const gl: Words = {
       request: 'e aí ves en que está.',
       requestChange: 'e aí ves en que está. Podes cambiala ata que a empecen a revisar.',
     },
+    link: {
+      label: 'Garda esta ligazón para saber en que está',
+      help: 'É só túa: quen a teña pode ler o que respondiches. Cando saias desta páxina, aquí non volve saír.',
+      copy: 'Copiar',
+      copied: 'Copiada',
+    },
     timeOver: {
       title: 'Acabouse o tempo',
       detail: 'Enviamos o que responderas. Non tes que facer nada máis.',
@@ -466,7 +472,11 @@ export const gl: Words = {
       until: (until) => `Pódese cambiar ${until}`,
     },
     /** Somebody reviews it. */
-    request: { title: 'En que está', why: 'Por que' },
+    request: {
+      title: 'En que está',
+      why: 'Por que',
+      onlyYours: 'Esta ligazón é só túa: quen a teña pode ler o que pediches e o que che dixeron.',
+    },
     score: {
       ready: 'Xa está a túa nota',
       partly: 'Falta corrixir unha parte',
@@ -485,10 +495,10 @@ export const gl: Words = {
       detail: 'Pode que estea mal escrito, ou que o enviases con outra conta.',
       goBack: 'Ver os meus envíos',
     },
-    scoreGone: {
-      title: 'Esta nota non se pode ver agora',
+    replyGone: {
+      title: 'Agora non se pode ver',
       detail:
-        'Pode que a ocultasen, ou que falte unha parte da ligazón. Ábrea desde o correo ou, se segue sen verse, pregúntalle a quen cha pediu.',
+        'Pode que o ocultasen, ou que falte unha parte da ligazón. Ábrea outra vez como che chegou ou, se segue sen verse, pregúntalle a quen cho pediu.',
     },
   },
   app: {

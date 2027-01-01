@@ -8,9 +8,9 @@ import { formOf, personOf } from './access.ts'
 const refusals = { not_found: 404, changed: 409, invalid_state: 422, no_reason: 422 } as const
 
 /** To review what has arrived to a request, that who can see the submissions can do. */
-export const requestRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (
+export const requestRoutes: FastifyPluginCallbackTypebox<{ database: Database; sendsEmail: boolean }> = (
   app,
-  { database },
+  { database, sendsEmail },
   done,
 ) => {
   app.put(
@@ -37,7 +37,8 @@ export const requestRoutes: FastifyPluginCallbackTypebox<{ database: Database }>
         number: request.params.number,
         personId: personOf(request).id,
       }
-      const problem = await moveSubmission(database, place, request.body)
+      const { isEmailed = false, ...move } = request.body
+      const problem = await moveSubmission(database, place, { ...move, isEmailed: isEmailed && sendsEmail })
       if (problem) return reply.code(refusals[problem]).send({ error: problem })
       return reply.send({ state: request.body.state })
     },

@@ -56,7 +56,12 @@ export const Receipt = Type.Object({
   }),
   canChange: Type.Boolean({ description: 'Whether that person can also change it, while the form is open' }),
   isRequest: Type.Optional(
-    Type.Boolean({ description: 'That person can see in what state it is, until it is decided' }),
+    Type.Boolean({ description: 'Somebody is going to review it, and it can be seen in what state it is' }),
+  ),
+  code: Type.Optional(
+    Type.String({
+      description: 'Of the link to see it, if it is a request and the name of who sends it is not kept',
+    }),
   ),
   copyTo: Type.Optional(
     Type.String({ description: 'The address where a copy is going to arrive, if there is one' }),

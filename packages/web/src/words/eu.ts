@@ -406,6 +406,12 @@ export const eu: Words = {
       request: 'eta hor ikus dezakezu nola dagoen.',
       requestChange: 'eta hor ikus dezakezu nola dagoen. Alda dezakezu berrikusten hasi arte.',
     },
+    link: {
+      label: 'Gorde esteka hau nola dagoen jakiteko',
+      help: 'Zurea bakarrik da: daukan edonork irakur ditzake zure erantzunak. Orri honetatik irtetean, ez da hemen berriro agertuko.',
+      copy: 'Kopiatu',
+      copied: 'Kopiatuta',
+    },
     timeOver: {
       title: 'Denbora amaitu da',
       detail: 'Erantzun zenuena bidali dugu. Ez duzu beste ezer egin behar.',
@@ -488,7 +494,12 @@ export const eu: Words = {
       until: (until) => `Aldatzeko azken unea: ${until}`,
     },
     /** Somebody reviews it. */
-    request: { title: 'Nola dagoen', why: 'Zergatik' },
+    request: {
+      title: 'Nola dagoen',
+      why: 'Zergatik',
+      onlyYours:
+        'Esteka hau zurea bakarrik da: daukan edonork irakur ditzake eskatu zenuena eta esan dizutena.',
+    },
     score: {
       ready: 'Zure nota prest dago',
       partly: 'Zati bat zuzentzeko dago',
@@ -507,10 +518,10 @@ export const eu: Words = {
       detail: 'Baliteke gaizki idatzita egotea, edo beste kontu batekin bidali izana.',
       goBack: 'Ikusi nire bidalketak',
     },
-    scoreGone: {
-      title: 'Nota hau ezin da orain ikusi',
+    replyGone: {
+      title: 'Orain ezin da ikusi',
       detail:
-        'Baliteke ezkutatu izana, edo estekaren zati bat falta izatea. Ireki mezu elektronikotik eta, oraindik ikusten ez bada, galdetu eskatu zizunari.',
+        'Baliteke ezkutatu izana, edo estekaren zati bat falta izatea. Ireki berriro iritsi zitzaizun bezala eta, oraindik ikusten ez bada, galdetu eskatu zizunari.',
     },
   },
   app: {

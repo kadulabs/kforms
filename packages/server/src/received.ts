@@ -71,6 +71,8 @@ export interface Received {
   state?: RequestState
   /** Since it arrived, from the first one. */
   stateChanges: StateChange[]
+  /** There is a link to read it without an account. */
+  hasCode: boolean
   /** The one of its account, if it has been checked, or the one that it wrote if it answered without it. */
   email: string | undefined
 }
@@ -132,7 +134,7 @@ export async function readTable(connection: Connection, formId: string): Promise
   >(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
       submissions.comment, ${marksOf} as marks, is_released as "isReleased",
-      submissions.state as "stateId", ${stateChangesOf} as "stateChanges",
+      submissions.state as "stateId", reply_code is not null as "hasCode", ${stateChangesOf} as "stateChanges",
       case when is_email_verified then email end as "accountEmail",
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
     from submissions left join users on users.id = person_id

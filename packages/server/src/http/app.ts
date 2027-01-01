@@ -85,16 +85,16 @@ const pathOf = (url: string) =>
   url
     .replace(/\?.*/s, '')
     .replace(
-      /^(\/api\/(attempts|files|invitations|join|scores|templates)|\/(join|score|template))\/[^/]+/,
+      /^(\/api\/(attempts|files|invitations|join|replies|templates)|\/(join|reply|template))\/[^/]+/,
       '$1/-',
     )
 
 /** The page of a form to go inside one of another web. It never has anybody's account: see `embedded-pages.tsx` in `web`. */
 const isEmbedded = (path: string) => path.startsWith('/embed/')
 
-/** The page of some results, or of the score of somebody. Its address is for who receives it: nobody finds it with a search. */
+/** The page of some results, or of what somebody has been told. Its address is for who receives it: nobody finds it with a search. */
 const isForWhoHasIt = (path: string) =>
-  /^(\/embed)?\/[^/]+\/results\/?(\?|$)/.test(path) || path.startsWith('/score/')
+  /^(\/embed)?\/[^/]+\/results\/?(\?|$)/.test(path) || path.startsWith('/reply/')
 
 const headersOf = (path: string) => ({
   ...(isForWhoHasIt(path) && { 'x-robots-tag': 'noindex' }),
@@ -221,7 +221,7 @@ export function buildApp({
   app.register(removalRoutes, { database, keepsSubmissions })
   app.register(reportRoutes, { database, administrators, sendsEmail, limit: limits.reports })
   app.register(markRoutes, { database, sendsEmail })
-  app.register(requestRoutes, { database })
+  app.register(requestRoutes, { database, sendsEmail })
   app.register(resultRoutes, { database })
   app.register(publicResultRoutes, { database, timeZone })
   app.register(templateRoutes, { database })

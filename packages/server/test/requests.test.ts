@@ -101,7 +101,7 @@ describe('what arrives to a request', () => {
         { id: 'accepted', phase: 'accepted' },
       ],
       changes: [],
-      isRead: true,
+      reader: 'account',
     })
     expect((await table()).states).toEqual([
       { id: 'received', phase: 'open', total: 1 },
@@ -127,6 +127,7 @@ describe('what arrives to a request', () => {
         at: expect.any(String),
         by: { name: 'Marcos Vidal', isYou: false },
         isTold: false,
+        isEmailed: false,
       },
       {
         state: 'denied',
@@ -134,6 +135,7 @@ describe('what arrives to a request', () => {
         by: { name: 'Inés Robledo', isYou: true },
         message: 'No hay sitio.',
         isTold: true,
+        isEmailed: false,
       },
     ])
   })
@@ -263,11 +265,11 @@ describe('who has sent it', () => {
     expect((await own(number)).answers).toEqual({ why: 'Un examen' })
   })
 
-  test('cannot see it if it is anonymous', async () => {
+  test('if it is anonymous, only sees it with its link', async () => {
     await database.query('update forms set is_anonymous = true, allows_changes = false')
     const receipt = await sendAll(true)
-    expect(receipt).not.toHaveProperty('isRequest')
-    expect((await read(receipt.number)).request).toMatchObject({ isRead: false })
+    expect(receipt).toMatchObject({ isRequest: true, isNamed: false, code: expect.any(String) })
+    expect((await read(receipt.number)).request).toMatchObject({ reader: 'link' })
     expect(await listed()).toEqual([])
   })
 })

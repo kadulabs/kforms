@@ -30,7 +30,7 @@ async function correctOneOf(page: Page, slug: string, email?: string) {
 }
 
 const dialog = (page: Page) => page.getByRole('alertdialog')
-const linkIn = (html: string) => new URL(/href="([^"]*\/score\/[^"]*)"/.exec(html)![1]!).pathname
+const linkIn = (html: string) => new URL(/href="([^"]*\/reply\/[^"]*)"/.exec(html)![1]!).pathname
 
 test('who answers without its account reads its score with the link of an email', async ({
   page,
@@ -67,7 +67,7 @@ test('who answers without its account reads its score with the link of an email'
   await dialog(page).getByRole('button', { name: 'Ocultar 2 notas' }).click()
   await expect(page.getByText('2 notas ocultadas.')).toBeVisible()
   await anyone.reload()
-  await expect(anyone.getByRole('heading', { name: 'Esta nota no se puede ver ahora' })).toBeVisible()
+  await expect(anyone.getByRole('heading', { name: 'Ahora no se puede ver' })).toBeVisible()
   await expectAccessible(anyone)
   await anyone.context().close()
 })

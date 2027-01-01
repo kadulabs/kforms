@@ -45,7 +45,7 @@ import type {
   Next,
   OpenedHandover,
   OwnSubmissionList,
-  PublishedScore,
+  Reply,
   PublishedVersion,
   Regraded,
   NewVersion,
@@ -179,8 +179,8 @@ export const changePlacements = (changes: PlacementChange) =>
 export const getOwnSubmissions = (request: Request) =>
   getSignedIn<OwnSubmissionList>('/api/submissions', request)
 /** With the link of an email, and without any account. */
-export const getPublishedScore = (code: string, signal: AbortSignal) =>
-  get<PublishedScore>(`/api/scores/${encodeURIComponent(code)}`, signal)
+export const getReply = (code: string, signal: AbortSignal) =>
+  get<Reply>(`/api/replies/${encodeURIComponent(code)}`, signal)
 export const getOwnSubmission = (number: string, request: Request) =>
   getSignedIn<AnsweredForm>(`/api/submissions/${encodeURIComponent(number)}`, request)
 

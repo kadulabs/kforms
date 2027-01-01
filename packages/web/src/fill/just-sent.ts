@@ -6,6 +6,8 @@ export interface JustSent {
   form: Form
   answers: Answers
   score?: Score | undefined
+  /** Of the link where it can see what is said of it, if it is a request and its name is not kept. */
+  code?: string | undefined
 }
 
 // Only in the memory of the page, and until it is left: in a computer of several people, the next one cannot read it.

@@ -13,7 +13,7 @@ import { idsIn, withFiles } from './files.ts'
 import { findForm, state } from './forms.ts'
 import { markAnswered } from './invitees.ts'
 import { verifiedEmail } from './people.ts'
-import { type Kept, newNumber, type Receipt, receiptOf } from './submissions.ts'
+import { type Kept, newNumber, type Receipt, receiptOf, replyCodeOf } from './submissions.ts'
 import { checkToday } from './today.ts'
 
 // To answer a form with a time limit. What is written is kept here while the time runs, and when it is over it is sent, with
@@ -164,7 +164,7 @@ async function sentAttempt(
     Kept & { slug: string; version: number; answers: Answers; personId: string | null; isTimeOver: boolean }
   >(
     `select slug, version, answers, submissions.number, submitted_at as "submittedAt", person_id as "personId",
-      is_time_over as "isTimeOver"
+      is_time_over as "isTimeOver", reply_code as code
     from submissions join forms on forms.id = form_id where key = $1`,
     [id],
   )
@@ -258,8 +258,8 @@ export async function finishAttempt(
           from attempts join forms on forms.id = form_id left join users on users.id = person_id
           where attempts.id = $1
         ), created as (
-          insert into submissions (key, form_id, version, answers, number, person_id, is_time_over, submitted_at, language, started_at)
-          select id, form_id, version, $2, $3, person_id, $5, least(now(), ends_at), $7, started_at from attempt
+          insert into submissions (key, form_id, version, answers, number, person_id, is_time_over, submitted_at, language, started_at, reply_code)
+          select id, form_id, version, $2, $3, person_id, $5, least(now(), ends_at), $7, started_at, case when person_id is null then $8 end from attempt
           on conflict (number) do nothing returning id, form_id, person_id
         ), respondent as (
           insert into respondents (form_id, user_id)
@@ -282,6 +282,7 @@ export async function finishAttempt(
           isTimeOver,
           idsIn(found.form, checked.answers),
           answeredIn(found.form, language ?? found.savedLanguage),
+          replyCodeOf(found.form, undefined),
         ],
       )
       isKept = rowCount === 1
