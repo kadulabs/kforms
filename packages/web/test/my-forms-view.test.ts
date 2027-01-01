@@ -35,6 +35,12 @@ test('the kinds are only there if there are several, and only the ones that have
   ])
 })
 
+test('to see some of the submissions is there as to see all of them', () => {
+  const some = form('Cambio de grupo', 'partial')
+  expect(kindsOf([mine, some])).toContainEqual({ role: 'viewer', total: 1 })
+  expect(findForms([mine, some], { role: 'viewer' })).toEqual([some])
+})
+
 test('a form is found by its title, its address or whose it is', () => {
   expect(titles({})).toHaveLength(4)
   expect(titles({ role: 'editor' })).toEqual(['Encuesta', 'Reserva de aulas'])

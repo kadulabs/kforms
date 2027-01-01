@@ -1,17 +1,18 @@
-import type { GivenRole, Member, MemberList } from '@kaduforms/api'
+import { canEdit, type Member, type MemberList, type MemberRole, type Part } from '@kaduforms/api'
 import { useState } from 'react'
 import { useLoaderData } from 'react-router'
 import { addMember, cancelHandover, changeMember, removeMember } from '../api.ts'
 import { OptionText } from '../edit/fields.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
-import { AddMember, RoleField } from './add-member.tsx'
+import { AddMember, RoleField, rolesWith } from './add-member.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { LinkToEnter } from './link-to-enter.tsx'
 import { isGroup, nameOf, waysOf } from './member-names.ts'
 import { NoticeLine, useNotice } from './notice-line.tsx'
 import { IsForEveryone, OpenToEveryone } from './open-to-everyone.tsx'
 import { Owner } from './owner.tsx'
+import { PartDialog, PartNote } from './part-dialog.tsx'
 
 const text = messages.members
 
@@ -20,8 +21,10 @@ export function Members() {
   const institution = useInstitution()
   const { slug, title, role, notified } = useManagedForm()
   const [list, setList] = useState(useLoaderData<MemberList>())
-  const { members, groups, everyone, link, handover } = list
+  const { members, groups, everyone, link, questions, handover } = list
   const [notice, setNotice] = useNotice()
+  /** Of whom it is being chosen which submissions it sees. */
+  const [sharingOut, setSharingOut] = useState<Member>()
   const isOwner = role === 'owner'
   // Who can only see the submissions does not know it.
   const sendsEmail = notified !== undefined || members.some(({ isNotified }) => isNotified !== undefined)
@@ -35,7 +38,11 @@ export function Members() {
   }
   const add = async (member: Member) => {
     const who = isGroup(member) ? { group: member.name! } : { email: member.email! }
-    const next = await addMember(slug, { ...who, role: member.role as GivenRole })
+    const next = await addMember(slug, {
+      ...who,
+      role: member.role as MemberRole,
+      ...(member.part && { part: member.part }),
+    })
     setList(next)
     return next.members.find((other) =>
       isGroup(member)
@@ -48,11 +55,12 @@ export function Members() {
       setList(await changeMember(slug, member.id, { isNotified }))
       setNotice(undefined)
     })
-  const change = (member: Member, chosen: GivenRole) =>
-    orFail(async () => {
-      setList(await changeMember(slug, member.id, { role: chosen }))
-      setNotice({ text: text.changed(nameOf(member), text.roles.can[chosen]) })
-    })
+  const give = async (member: Member, chosen: MemberRole, part?: Part) => {
+    setList(await changeMember(slug, member.id, { role: chosen, ...(part && { part }) }))
+    setNotice({ text: text.changed(nameOf(member), text.roles.can[chosen]) })
+  }
+  const change = (member: Member, chosen: MemberRole) =>
+    chosen === 'partial' ? setSharingOut(member) : void orFail(() => give(member, chosen))
   const remove = (member: Member) =>
     orFail(async () => {
       const left = await removeMember(slug, member.id)
@@ -83,7 +91,7 @@ export function Members() {
       setList(others)
       setNotice({ text: text.handover.cancelled })
     })
-  const { editor, viewer } = text.explained
+  const { editor, viewer, partial } = text.explained
   return (
     <main className="page page--list">
       <title>{`${text.title} · ${title} · ${institution}`}</title>
@@ -107,11 +115,21 @@ export function Members() {
                       <RoleField
                         label={text.roles.of(nameOf(member))}
                         role={member.role}
-                        onChange={(chosen) => void change(member, chosen)}
+                        roles={rolesWith(questions, member.role)}
+                        onChange={(chosen) => change(member, chosen)}
                       />
                     </div>
                   ) : (
                     <p className="member__can member__note">{roleOf(member)}</p>
+                  )}
+                  {member.part && (
+                    <PartNote
+                      questions={questions}
+                      part={member.part}
+                      seesAll={everyone !== undefined}
+                      whom={text.parts.whose(nameOf(member))}
+                      onChange={isOwner ? () => setSharingOut(member) : undefined}
+                    />
                   )}
                   {sendsEmail && (
                     <Notify
@@ -137,6 +155,7 @@ export function Members() {
               <AddMember
                 members={members}
                 groups={groups}
+                questions={questions}
                 sendsEmail={sendsEmail}
                 onAdd={add}
                 onDone={setNotice}
@@ -148,8 +167,14 @@ export function Members() {
             {editor[1]}
             <strong>{viewer[0]}</strong>
             {viewer[1]}
+            {(questions.length > 0 || members.some(({ part }) => part)) && (
+              <>
+                <strong>{partial[0]}</strong>
+                {partial[1]}
+              </>
+            )}
           </p>
-          {(sendsEmail || role !== 'viewer') && (
+          {(sendsEmail || canEdit(role)) && (
             <p className="list-note">{sendsEmail ? text.notices : text.noEmail}</p>
           )}
         </div>
@@ -165,6 +190,19 @@ export function Members() {
           <Owner members={members} everyone={everyone} handover={handover} onCancel={stopAsking} />
         </div>
       </div>
+      {sharingOut && (
+        <PartDialog
+          title={(isGroup(sharingOut) ? text.parts.askGroup : text.parts.ask)(nameOf(sharingOut))}
+          action={text.parts.save}
+          questions={questions}
+          part={sharingOut.part}
+          onSave={async (part) => {
+            await give(sharingOut, 'partial', part)
+            setSharingOut(undefined)
+          }}
+          onClose={() => setSharingOut(undefined)}
+        />
+      )}
     </main>
   )
 }

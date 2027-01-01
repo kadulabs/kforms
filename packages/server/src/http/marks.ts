@@ -16,7 +16,7 @@ import type { Database } from '../database.ts'
 import { commentSubmission, markAnswer } from '../marks.ts'
 import { readTable } from '../received.ts'
 import { hide, release } from '../release.ts'
-import { formOf, personOf } from './access.ts'
+import { formOf, partsOf, personOf } from './access.ts'
 
 const refused = { 400: ApiError, 401: ApiError, 403: ApiError, 404: ApiError }
 
@@ -29,7 +29,7 @@ export const markRoutes: FastifyPluginCallbackTypebox<{ database: Database; send
   app.get(
     '/api/manage/forms/:slug/corrections',
     {
-      config: { access: 'viewer', readsSubmissions: true },
+      config: { access: 'partial', readsSubmissions: true },
       schema: {
         params: Type.Object({ slug: Type.String() }),
         querystring: Type.Object({
@@ -42,8 +42,8 @@ export const markRoutes: FastifyPluginCallbackTypebox<{ database: Database; send
     },
     async (request, reply) => {
       const { question } = request.query
-      const personId = personOf(request).id
-      const found = await readCorrections(database, { formId: formOf(request), personId, question })
+      const who = { personId: personOf(request).id, parts: partsOf(request) }
+      const found = await readCorrections(database, { formId: formOf(request), question, ...who })
       return found ?? reply.code(404).send({ error: 'not_found' })
     },
   )
@@ -68,7 +68,7 @@ export const markRoutes: FastifyPluginCallbackTypebox<{ database: Database; send
   app.patch(
     '/api/manage/forms/:slug/submissions/:number/marks/:question',
     {
-      config: { access: 'viewer', readsSubmissions: true },
+      config: { access: 'partial', readsSubmissions: true },
       schema: {
         params: Type.Object({ slug: Type.String(), number: Type.String(), question: Type.String() }),
         body: MarkChange,
@@ -87,7 +87,7 @@ export const markRoutes: FastifyPluginCallbackTypebox<{ database: Database; send
   app.patch(
     '/api/manage/forms/:slug/submissions/:number',
     {
-      config: { access: 'viewer', readsSubmissions: true },
+      config: { access: 'partial', readsSubmissions: true },
       schema: {
         params: Type.Object({ slug: Type.String(), number: Type.String() }),
         body: SubmissionComment,

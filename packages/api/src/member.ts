@@ -1,13 +1,28 @@
 import { Type, type Static } from 'typebox'
 import { AskedHandover } from './handover.ts'
 
-/** What somebody can do with a form, from less to more: see its submissions, change it, or everything. */
-export const Role = Type.Enum(['viewer', 'editor', 'owner'])
+/** What somebody can do with a form, from less to more: see some of its submissions, see all of them, change it, or everything. */
+export const Role = Type.Enum(['partial', 'viewer', 'editor', 'owner'])
 export type Role = Static<typeof Role>
+export const canEdit = (role: Role): boolean => role === 'editor' || role === 'owner'
 
 /** The ones that can be given. */
 export const GivenRole = Type.Enum(['viewer', 'editor'])
 export type GivenRole = Static<typeof GivenRole>
+
+/** And to somebody in particular. */
+export const MemberRole = Type.Enum(['partial', 'viewer', 'editor'])
+export type MemberRole = Static<typeof MemberRole>
+
+/** Of who only sees some of the submissions, which ones: the ones with any of these answers to a question. */
+export const Part = Type.Object(
+  {
+    question: Type.String(),
+    options: Type.Array(Type.String(), { minItems: 1, maxItems: 1000 }),
+  },
+  { additionalProperties: false },
+)
+export type Part = Static<typeof Part>
 
 /** Somebody that can enter in a form, or a group of the identity service. */
 export const Member = Type.Object({
@@ -16,6 +31,7 @@ export const Member = Type.Object({
   email: Type.Optional(Type.String({ description: 'Nothing if it is a group' })),
   people: Type.Optional(Type.Integer({ description: 'Of a group, how many of its people have entered' })),
   role: Role,
+  part: Type.Optional(Part),
   isByLink: Type.Optional(Type.Boolean({ description: 'It is in the list because it opened the link' })),
   isYou: Type.Boolean({ description: 'It is who asks, or a group in which it is' }),
   isNotified: Type.Optional(
@@ -42,20 +58,32 @@ export const MemberList = Type.Object({
     }),
   ),
   link: Type.Optional(MemberLink),
+  questions: Type.Array(
+    Type.Object({
+      id: Type.String(),
+      label: Type.String(),
+      options: Type.Array(Type.Object({ id: Type.String(), label: Type.String() })),
+    }),
+    { description: 'The ones with which it can be said which submissions somebody sees' },
+  ),
   handover: Type.Optional(AskedHandover),
 })
 export type MemberList = Static<typeof MemberList>
 
-export const MemberSettings = Type.Partial(Type.Object({ role: GivenRole, isNotified: Type.Boolean() }), {
-  minProperties: 1,
-  additionalProperties: false,
-})
+const whichPart = Type.Optional(
+  Type.Interface([Part], {}, { description: 'Only with `partial`, and then it has to be there' }),
+)
+export const MemberSettings = Type.Object(
+  { role: Type.Optional(MemberRole), part: whichPart, isNotified: Type.Optional(Type.Boolean()) },
+  { minProperties: 1, additionalProperties: false },
+)
 export type MemberSettings = Static<typeof MemberSettings>
 
 export const NewMember = Type.Object({
   email: Type.Optional(Type.String({ maxLength: 254 })),
   group: Type.Optional(Type.String({ maxLength: 200, description: 'If there is no address' })),
-  role: GivenRole,
+  role: MemberRole,
+  part: whichPart,
 })
 export type NewMember = Static<typeof NewMember>
 

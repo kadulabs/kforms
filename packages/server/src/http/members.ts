@@ -30,6 +30,7 @@ import {
   shareWithGroup,
   stopSharing,
 } from '../sharing.ts'
+import { isPartOf, readQuestions } from '../parts.ts'
 import { formOf, personOf } from './access.ts'
 
 const params = Type.Object({ slug: Type.String() })
@@ -53,23 +54,34 @@ export const memberRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
   { database, sendsEmail },
   done,
 ) => {
+  /** What is wrong with what is going to be given, if something is. */
+  const isWrong = async (
+    request: FastifyRequest,
+    { role, part }: Pick<MemberSettings, 'role' | 'part'>,
+  ): Promise<boolean> =>
+    role === 'partial'
+      ? !part || !isPartOf(await readQuestions(database, formOf(request)), part)
+      : part !== undefined
   const membersOf = async (request: FastifyRequest): Promise<MemberList> => {
     const formId = formOf(request)
-    const [members, groups, { everyone, link }, handover] = await Promise.all([
+    const [members, questions, groups, { everyone, link }, handover] = await Promise.all([
       listMembers(database, formId, personOf(request).id),
+      readQuestions(database, formId),
       isOwner(request) ? groupsToAdd(database, formId) : [],
       howOpen(database, formId),
       isOwner(request) ? findAsked(database, formId) : undefined,
     ])
     return {
-      members: members.map(({ name, email, people, isByLink, isNotified, ...member }): Member => ({
+      members: members.map(({ name, email, people, part, isByLink, isNotified, ...member }): Member => ({
         ...member,
+        ...(part && { part }),
         ...(name !== null && { name }),
         ...(email !== null && { email }),
         ...(people !== null && { people }),
         ...(isByLink && { isByLink }),
         ...(sendsEmail && isNotified !== null && (isOwner(request) || member.isYou) && { isNotified }),
       })),
+      questions,
       groups: groups.toSorted(alphabet.compare),
       ...(everyone && { everyone }),
       ...(isOwner(request) && link && { link }),
@@ -79,7 +91,7 @@ export const memberRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
 
   app.get(
     '/api/manage/forms/:slug/members',
-    { config: { access: 'viewer' }, schema: { params, response: { 200: MemberList, ...refused } } },
+    { config: { access: 'partial' }, schema: { params, response: { 200: MemberList, ...refused } } },
     membersOf,
   )
 
@@ -94,16 +106,17 @@ export const memberRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
       },
     },
     async (request, reply) => {
-      const { email: written, group: asked, role } = request.body
+      const { email: written, group: asked, role, part } = request.body
       const group = asked?.trim()
       const email = written === undefined ? undefined : readEmail(written)
       if (written === undefined ? !group : !email)
         return reply.code(422).send({ error: written === undefined ? 'not_a_group' : 'not_an_email' })
+      if (await isWrong(request, request.body)) return reply.code(422).send({ error: 'invalid_part' })
       if (email) {
-        const access = { role, by: personOf(request).id, isTold: sendsEmail }
+        const access = { role, part, by: personOf(request).id, isTold: sendsEmail }
         if (!(await share(database, formOf(request), email, access)))
           return reply.code(409).send({ error: 'too_many' })
-      } else await shareWithGroup(database, formOf(request), group!, role)
+      } else await shareWithGroup(database, formOf(request), group!, { role, part })
       return reply.send(await membersOf(request))
     },
   )
@@ -111,20 +124,21 @@ export const memberRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
   app.patch(
     '/api/manage/forms/:slug/members/:id',
     {
-      config: { access: 'viewer' },
+      config: { access: 'partial' },
       schema: {
         params: memberParams,
         body: MemberSettings,
-        response: { 200: MemberList, 409: ApiError, ...refused },
+        response: { 200: MemberList, 409: ApiError, 422: ApiError, ...refused },
       },
     },
     async (request, reply) => {
       const { id } = request.params
-      const { role, isNotified } = request.body
+      const { role, part, isNotified } = request.body
       // Who is not its owner only decides whether it receives an email itself.
       if (!isOwner(request) && (role !== undefined || id !== personOf(request).id))
         return reply.code(403).send({ error: 'not_yours' })
-      if (role) await changeRole(database, formOf(request), id, role)
+      if (await isWrong(request, request.body)) return reply.code(422).send({ error: 'invalid_part' })
+      if (role) await changeRole(database, formOf(request), id, { role, part })
       if (
         isNotified !== undefined &&
         (!sendsEmail || !(await chooseNotice(database, formOf(request), id, isNotified)))
@@ -146,7 +160,7 @@ export const memberRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
   // Anybody can leave, also who is not in the list because it is open to everybody.
   app.delete(
     '/api/manage/forms/:slug/members/me',
-    { config: { access: 'viewer' }, schema: { params, response: { 200: Remaining, ...refused } } },
+    { config: { access: 'partial' }, schema: { params, response: { 200: Remaining, ...refused } } },
     (request) => stopSharing(database, formOf(request), personOf(request).id),
   )
 

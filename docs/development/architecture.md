@@ -145,7 +145,7 @@ Kadu Forms usan ese mismo registro.
 | `draft_authors` | Quién ha cambiado cada parte del borrador desde la última vez que se publicó |
 | `editing_now` | Quién tiene abierto el editor, qué tiene elegido y hasta cuándo se cree. No se escribe en el registro de la base de datos (*unlogged*): si se cae, se pierde, y en unos segundos vuelve a estar |
 | `form_versions` | Formulario, número, definición, quién la publicó y cuándo. Sólo se cambia qué respuestas son correctas, y entonces guarda también cómo se publicó |
-| `form_members` | De quién es cada formulario, si es de una persona, quién más lo puede editar y quién ver sus respuestas, y si entró con el enlace |
+| `form_members` | De quién es cada formulario, si es de una persona, quién más lo puede editar, quién ver sus respuestas y quién sólo algunas, cuáles son, y si entró con el enlace |
 | `form_invitations` | Lo mismo, para los correos con los que nadie ha entrado todavía |
 | `form_groups` | Lo mismo, para todas las personas de un grupo. Un formulario también puede ser de uno |
 | `handovers` | A quién se le ha pedido que se quede con un formulario, hasta cuándo, qué podrá hacer después quien lo tenía, y si ha dicho que no o no ha contestado |
@@ -197,6 +197,11 @@ respuestas están en su propia base de datos.
 **Quién entra en un formulario (RF-ADM-06 y RF-DIS-31).** Quien lo creó, y las personas y los grupos que añade, para editarlo o para ver sus respuestas. La vista `form_access` reúne lo que puede hacer cada
 persona por todos los caminos, y vale el que más le deja: es lo único que miran las consultas ([D49](decisions.md)). A una persona se la añade por su correo, y sólo vale un correo que Keycloak dé por
 comprobado: si no, bastaría con escribir el de otra persona en la propia cuenta.
+
+**Quién ve sólo algunas respuestas (RF-GES-16).** Lo que le toca es una pregunta y unas opciones, en la columna `part` de `form_members`, `form_invitations` y `form_groups`. No se apunta de quién es cada respuesta: se mira al
+leerlas, así que vale también para las que ya estaban y para las que cambian. Está todo en `parts.ts`, y en SQL lo decide la función `is_in_parts`. Una ruta que puede usar quien ve sólo algunas dice `access: 'partial'`
+y pasa `partsOf(request)` a lo que lee. Si en la dirección va el número de una respuesta, `access.ts` comprueba antes que le toca, y si no, contesta que no existe. Una prueba tiene la lista de las rutas que no llevan
+ese número: al añadir una, falla hasta que alguien comprueba que sólo enseña lo que toca ([D99](decisions.md)).
 
 También se entra con un enlace, `/join/<código>`: al abrirlo, y después de entrar con la cuenta, esa persona queda en la lista como si alguien la hubiera añadido. Anularlo es borrar el código, y no toca la lista. El código no se escribe
 en los registros. Y si está abierto a toda la universidad (`forms.everyone_role`), puede cualquiera que entre, pero no está en la lista: `form_visits` apunta quién lo ha abierto, sólo para que le salga en «Mis formularios» ([D50](decisions.md)).

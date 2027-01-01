@@ -33,6 +33,7 @@ import { mayRelease, type Release, ReleaseDialog } from './release-scores.tsx'
 import { SearchBox } from './search-box.tsx'
 import { readView, sortedBy, usualOrder, type View, writeView } from './view.ts'
 import { Views } from './views.tsx'
+import { WhatIsSeen } from './what-is-seen.tsx'
 
 const text = messages.submissions
 const headingId = 'submissions'
@@ -129,6 +130,7 @@ export function Submissions() {
             {found > 0 && <SortSelect table={table} view={view} isCovered={isCovered} />}
           </div>
           <NoticeLine notice={notice} />
+          <WhatIsSeen />
           {states ? <States states={states} view={view} /> : piles && <Piles {...piles} view={view} />}
           {found === 0 && !isInAll && (!view.search || totalIn(table) > 0) ? (
             <div className="block">

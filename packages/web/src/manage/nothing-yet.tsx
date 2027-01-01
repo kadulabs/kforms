@@ -8,7 +8,7 @@ const text = messages.submissions
 
 /** Nobody has answered: what to do so that somebody does. */
 export function NothingYet() {
-  const { slug, state } = useManagedForm()
+  const { slug, state, sees } = useManagedForm()
   return (
     <div className="block">
       {state === 'draft' ? (
@@ -18,7 +18,11 @@ export function NothingYet() {
           </Link>
         </EmptyMessage>
       ) : (
-        <EmptyMessage icon="inbox" title={text.none.title} detail={text.none.detail}>
+        <EmptyMessage
+          icon="inbox"
+          title={sees ? text.none.ofPart : text.none.title}
+          detail={sees ? messages.members.parts.youSee(sees) : text.none.detail}
+        >
           <ShareAddress />
         </EmptyMessage>
       )}

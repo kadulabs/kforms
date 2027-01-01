@@ -1,6 +1,7 @@
 import { isUndecided, statesOf } from '@kaduforms/core'
 import { isIt, keysOf, type Which } from './changes.ts'
 import type { Database } from './database.ts'
+import { noticesOf } from './parts.ts'
 import { isRequest } from './requests.ts'
 
 const [first, ...others] = statesOf({ request: true }).filter(({ phase }) => isUndecided(phase))
@@ -25,11 +26,11 @@ export async function withdraw(
       where ${isIt} for update of submissions
     ), withdrawn as (
       update submissions set state = 'withdrawn', correct_until = null from found
-      where submissions.id = found.id and is_possible returning submissions.id, form_id, person_id
+      where submissions.id = found.id and is_possible returning submissions.id, form_id, person_id, answers
     ), written as (
       insert into state_changes (submission_id, state, message, is_told) select id, 'withdrawn', $4, true from withdrawn
     ), counted as (
-      update notices set withdrawn = notices.withdrawn + 1 from withdrawn where notices.form_id = withdrawn.form_id
+      update notices set withdrawn = notices.withdrawn + 1 ${noticesOf('withdrawn')}
     ), untold as (
       delete from reply_emails using withdrawn where submission_id = withdrawn.id
     ), freed as (

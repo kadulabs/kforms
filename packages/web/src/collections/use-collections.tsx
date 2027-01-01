@@ -1,4 +1,10 @@
-import type { Collection, ManagedForm, ManagedFormList, PlacementChange } from '@kaduforms/api'
+import {
+  canEdit,
+  type Collection,
+  type ManagedForm,
+  type ManagedFormList,
+  type PlacementChange,
+} from '@kaduforms/api'
 import { useEffect, useState } from 'react'
 import { useNavigate, useRevalidator } from 'react-router'
 import {
@@ -32,7 +38,7 @@ interface Options extends Pick<ManagedFormList, 'forms' | 'collections'> {
   onPlaced: () => void
 }
 
-const isEditable = ({ role }: ManagedForm) => role !== 'viewer'
+const isEditable = ({ role }: ManagedForm) => canEdit(role)
 
 /** What can be done with the collections. What has to be asked is in `dialog`; the others are done, and can be undone. */
 export function useCollections({ forms, collections, opened, say, onPlaced }: Options) {

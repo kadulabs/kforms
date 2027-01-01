@@ -1,4 +1,4 @@
-import type { PublicResultsState } from '@kaduforms/api'
+import { canEdit, type PublicResultsState } from '@kaduforms/api'
 import { type ReactNode, useState } from 'react'
 import { Link, useRevalidator } from 'react-router'
 import { publishResults, retireResults, statusOf } from '../api.ts'
@@ -65,7 +65,7 @@ export function PublishedResults({ state, say }: Props) {
             )}
           </p>
           {stopped && <p>{stopped.isForGood ? notSeenForGood : notSeen}</p>}
-          {role !== 'viewer' && <Actions state={state} say={say} />}
+          {canEdit(role) && <Actions state={state} say={say} />}
         </div>
         <div className="published__where">
           <AddressField label={text.address} value={addressOf(path)}>

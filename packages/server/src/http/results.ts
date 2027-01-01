@@ -3,7 +3,7 @@ import { ApiError, Results, WrittenAnswers } from '@kaduforms/api'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { readResults, readWritten } from '../results.ts'
-import { formOf } from './access.ts'
+import { formOf, partsOf } from './access.ts'
 
 const refused = { 401: ApiError, 403: ApiError }
 
@@ -16,16 +16,16 @@ export const resultRoutes: FastifyPluginCallbackTypebox<{ database: Database }> 
   app.get(
     '/api/manage/forms/:slug/results',
     {
-      config: { access: 'viewer', readsSubmissions: true },
+      config: { access: 'partial', readsSubmissions: true },
       schema: { params: Type.Object({ slug: Type.String() }), response: { 200: Results, ...refused } },
     },
-    (request) => readResults(database, formOf(request)),
+    (request) => readResults(database, formOf(request), partsOf(request)),
   )
 
   app.get(
     '/api/manage/forms/:slug/results/:question',
     {
-      config: { access: 'viewer', readsSubmissions: true },
+      config: { access: 'partial', readsSubmissions: true },
       schema: {
         params: Type.Object({ slug: Type.String(), question: Type.String() }),
         querystring: Type.Object({ page: Type.Optional(Type.Integer({ minimum: 1 })) }),
@@ -37,6 +37,7 @@ export const resultRoutes: FastifyPluginCallbackTypebox<{ database: Database }> 
         formId: formOf(request),
         question: request.params.question,
         page: request.query.page ?? 1,
+        parts: partsOf(request),
       })
       return written ?? reply.code(404).send({ error: 'not_found' })
     },

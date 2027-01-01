@@ -165,7 +165,7 @@ Si no ves el botón, tu universidad ha decidido que las respuestas no se elimine
 ## Compartirlas
 
 Al principio, las respuestas sólo las ve quien creó el formulario. En la pestaña **Personas** puede [añadir a otras personas o a un grupo](people.md#añadir-a-alguien), para que las vean o para que
-también lo editen.
+también lo editen. También puede hacer que cada persona [vea sólo algunas](people.md#que-cada-persona-vea-sólo-las-suyas), como las de su facultad.
 
 ## Recibir un aviso cuando lleguen
 

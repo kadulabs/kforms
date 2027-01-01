@@ -2,6 +2,7 @@ import type { Role } from '@kaduforms/api'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { Database } from '../database.ts'
 import { findMembership, type Membership } from '../forms.ts'
+import { type Parts, seesSubmission } from '../parts.ts'
 import { findSession, type Person } from '../sessions.ts'
 
 declare module 'fastify' {
@@ -10,6 +11,8 @@ declare module 'fastify' {
      * Who can use the route. The ones of the API have to say it. A respondent is anybody, and it is known who if it has signed
      * in. The ones after it have to sign in: a creator can create forms, a viewer can see the submissions of the form of the
      * address, that is called `slug`, an editor also changes it, and its owner also removes it and decides who else can enter.
+     * Somebody that is partial only sees some of the submissions. If the address has the `number` of one, it has to be one of
+     * them, and it is checked before. If not, the route has to look only for those: `partsOf` says which ones they are.
      * An administrator runs the installation, and that lets it do nothing in the forms of the others.
      */
     access?: 'public' | 'respondent' | 'signed-in' | 'creator' | 'administrator' | Role
@@ -39,7 +42,7 @@ export function cookiesOf(publicUrl: string) {
 }
 
 /** From less to more. */
-const roles: Role[] = ['viewer', 'editor', 'owner']
+const roles: Role[] = ['partial', 'viewer', 'editor', 'owner']
 
 /** Who asks. A route that uses it without needing it is a mistake of the program. */
 export function personOf({ signedIn, routeOptions }: FastifyRequest): Person {
@@ -58,6 +61,12 @@ export const administratorIn =
   (administrators: string[]) =>
   ({ email, isEmailVerified }: Person): boolean =>
     isEmailVerified && administrators.includes(email.toLowerCase())
+
+/** Which submissions of that form who asks sees, if it does not see all of them. */
+export function partsOf({ membership, routeOptions }: FastifyRequest): Parts {
+  if (!membership) throw new Error(`The route ${routeOptions.url} does not ask for who can see a form.`)
+  return membership.parts
+}
 
 interface Options {
   database: Database
@@ -89,7 +98,7 @@ export function checkAccess(
       return request.signedIn.mayCreateForms ? undefined : refuse(reply, 403, 'may_not_create')
     if (access === 'administrator')
       return isAdministrator(request.signedIn) ? undefined : refuse(reply, 403, 'not_administrator')
-    const { slug } = request.params as { slug: string }
+    const { slug, number } = request.params as { slug: string; number?: string }
     request.membership = await findMembership(database, slug, request.signedIn.id)
     // The same if it does not exist: who cannot see it does not know which ones there are.
     if (!request.membership || roles.indexOf(request.membership.role) < roles.indexOf(access))
@@ -98,5 +107,9 @@ export function checkAccess(
     if (readsSubmissions && request.membership.hidesSubmissions)
       return refuse(reply, 403, 'submissions_hidden')
     if (needsRelease && request.membership.isHeld) return refuse(reply, 409, 'under_review')
+    const { formId, parts } = request.membership
+    // As if it did not exist, too.
+    if (parts && number !== undefined && !(await seesSubmission(database, formId, number, parts)))
+      return refuse(reply, 404, 'not_found')
   })
 }

@@ -79,7 +79,7 @@ export function LinkToEnter({ link, members, onChange }: Props) {
                 {text.role}
               </span>
               <div className="share__line">
-                <RoleField label={text.role} role={role} onChange={setRole} />
+                <RoleField label={text.role} role={role} roles={['viewer', 'editor']} onChange={setRole} />
                 <button
                   type="button"
                   className="button"

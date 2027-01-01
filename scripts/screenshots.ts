@@ -1434,6 +1434,31 @@ async function ofRequests(page: Page, sender: Page, anyone: Page) {
     ;(field as HTMLInputElement).value = 'https://formularios.example.org/reply/8KQ4-TM2P-XW3D'
   })
   await take(anyone, 'request-link', 420)
+  await ofParts(page, slug)
+}
+
+/** Which submissions a group sees. */
+async function ofParts(page: Page, slug: string) {
+  await database.query(
+    `insert into users (subject, name, email, groups)
+    select 'caretaker-' || nth, 'Conserje ' || nth, 'caretaker-' || nth || '@example.org', array['Conserjería del aulario']
+    from generate_series(1, 4) as nth`,
+  )
+  await page.goto(`/manage/${slug}/members`)
+  await page.getByLabel('Añadir a una persona o a un grupo').fill('Conserjería del aulario')
+  await page.getByRole('combobox', { name: 'Qué podrá hacer' }).selectOption('partial')
+  const dialog = page.getByRole('dialog')
+  for (const space of ['Aula 1', 'Salón de actos'])
+    await dialog.getByRole('checkbox', { name: space }).click()
+  await dialog.getByRole('button', { name: 'Elegir' }).click()
+  await page.getByRole('button', { name: 'Añadir' }).click()
+  await page
+    .getByRole('button', { name: /^Cambiar lo que ve/ })
+    .first()
+    .click()
+  await dialog.waitFor()
+  await take(page, 'share-out', 560)
+  await dialog.getByRole('button', { name: 'Cancelar' }).click()
 }
 
 /** What waits in several requests, with what has arrived to another one. */

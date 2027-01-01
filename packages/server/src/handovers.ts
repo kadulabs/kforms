@@ -114,12 +114,12 @@ async function handOver(
   await ('group' in to
     ? connection.query(
         `insert into form_groups (form_id, name, role) values ($1, $2, 'owner')
-        on conflict (form_id, name) do update set role = 'owner'`,
+        on conflict (form_id, name) do update set role = 'owner', part = null`,
         [formId, to.group],
       )
     : connection.query(
         `insert into form_members (form_id, user_id, role) values ($1, $2, 'owner')
-        on conflict (form_id, user_id) do update set role = 'owner', is_by_link = false`,
+        on conflict (form_id, user_id) do update set role = 'owner', part = null, is_by_link = false`,
         [formId, to.personId],
       ))
   await connection.query('delete from handovers where form_id = $1', [formId])

@@ -19,6 +19,8 @@ formulario. Decide quién entra la persona de la que es: quien lo creó, o [a qu
 | Decidir quién entra | No | No | Sí |
 | Eliminar respuestas, o el formulario | No | No | Sí |
 
+Quien [ve sólo algunas](#que-cada-persona-vea-sólo-las-suyas) puede hacer con ellas lo mismo que quien ve todas.
+
 Un borrador que no se ha publicado nunca sólo lo ve quien lo puede editar.
 
 ## Añadir a alguien
@@ -33,6 +35,28 @@ ningún aviso, es que tu universidad no envía correos: díselo tú.
 - **Si pone «Aún no ha entrado»,** nadie ha entrado todavía con ese correo. Podrá verlo en cuanto lo haga. Si te dice que ya ha entrado, comprueba que la dirección es la misma.
 - **Para cambiar lo que puede hacer,** elígelo en su fila. Vale desde ese momento.
 - **Para que deje de entrar,** pulsa **Quitar**. Si te has equivocado, pulsa **Deshacer**. Lo que ya se haya descargado, lo sigue teniendo.
+
+## Que cada persona vea sólo las suyas
+
+Si las respuestas se reparten entre varias personas, que cada una vea sólo las que le tocan: la secretaría de cada facultad, las de su facultad; quien lleva un laboratorio, las de ese laboratorio. Hace falta que el
+formulario lo pregunte, con una pregunta en la que se elija entre opciones.
+
+1. Al añadir a la persona o al grupo, elige **Ver sólo algunas**.
+2. Elige la pregunta y marca las opciones que le tocan. Pueden ser varias.
+3. Pulsa **Elegir**, y después **Añadir**.
+
+![La página Personas con el cuadro para elegir qué respuestas ve un grupo: la pregunta y, debajo, las opciones marcadas](../images/share-out.png)
+
+Verá las respuestas que tengan alguna de esas opciones, también las que lleguen después. Las demás no le salen en ningún sitio: ni en la tabla, ni en el resumen, ni al descargarlas, ni en los avisos por correo. Encima de la tabla
+lee cuáles son las suyas.
+
+- **Para cambiar cuáles ve,** pulsa **Cambiar** en su fila.
+- **Si una respuesta se corrige y pasa a tener otra opción,** deja de verla quien la veía y la ve a quien le toque.
+- **Si añades una opción al formulario,** acuérdate de marcársela a alguien. Tú, como ves todas, también ves las que no le tocan a nadie.
+- **Si alguien puede entrar de varias maneras,** ve las de todas. Si en una de ellas ve todas las respuestas, ve todas. Por eso, si abres el formulario a toda la universidad, el reparto no sirve de nada: lo pone en su fila.
+- **«Otro» es una opción más:** márcasela también a quien se ocupe de ésas.
+
+Si no sale **Ver sólo algunas**, es que el formulario no tiene ninguna pregunta en la que se elija entre opciones.
 
 ## Añadir un grupo
 

@@ -1,6 +1,6 @@
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
    In a narrow window the table is seen as a list, and then some browsers forget that it is a table. */
-import type { ManagedForm } from '@kaduforms/api'
+import { canEdit, type ManagedForm } from '@kaduforms/api'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { inboxAddress } from '../inbox/inbox-page.tsx'
@@ -79,7 +79,7 @@ export function FormsTable({ name, forms, onShelve, picked, onPick }: Props) {
   )
 }
 
-const canIcons = { owner: 'group', editor: 'pencil', viewer: 'show' } as const
+const canIcons = { owner: 'group', editor: 'pencil', viewer: 'show', partial: 'show' } as const
 
 interface RowProps {
   form: ManagedForm
@@ -186,7 +186,7 @@ function Actions({ form, onShelve }: { form: ManagedForm; onShelve: () => void }
           )}
         </>
       )}
-      {role !== 'viewer' && (
+      {canEdit(role) && (
         <Link
           className={isDraft ? 'forms__main' : undefined}
           to={`${slug}/edit`}

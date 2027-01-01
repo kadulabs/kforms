@@ -2,17 +2,21 @@ import type { Collection, ManagedForm, Role } from '@kaduforms/api'
 import { simplified } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 
+/** In the list, to see some of its submissions is as to see all of them. */
+type Kind = Exclude<Role, 'partial'>
+const kindOf = ({ role }: ManagedForm): Kind => (role === 'partial' ? 'viewer' : role)
+
 /** What is being seen of the forms. It is in the address, so that going back works. */
 export interface FormsView {
   /** Only the ones with which somebody can do that. */
-  role?: Role
+  role?: Kind
   /** Only the ones of a collection. */
   collection?: string
   /** It looks in all of them. What was being seen comes back when it is taken away. */
   search?: string
 }
 
-const roles: Role[] = ['owner', 'editor', 'viewer']
+const roles: Kind[] = ['owner', 'editor', 'viewer']
 const uuid = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/
 
 /** Anybody can write an address: what is not understood is as if it was not there. */
@@ -36,9 +40,9 @@ export function writeFormsView({ role, collection, search }: FormsView): string 
 }
 
 /** How many there are in all, and of each kind if there are some of several. */
-export function kindsOf(forms: ManagedForm[]): { role: Role | undefined; total: number }[] {
+export function kindsOf(forms: ManagedForm[]): { role: Kind | undefined; total: number }[] {
   const kinds = roles
-    .map((role) => ({ role, total: forms.filter((form) => form.role === role).length }))
+    .map((role) => ({ role, total: forms.filter((form) => kindOf(form) === role).length }))
     .filter(({ total }) => total > 0)
   return [{ role: undefined, total: forms.length }, ...(kinds.length > 1 ? kinds : [])]
 }
@@ -51,7 +55,7 @@ export function findForms(
 ): ManagedForm[] {
   if (search) return forms.filter((form) => hasWritten(form, search))
   if (opened) return forms.filter(({ slug }) => opened.forms.includes(slug))
-  return role ? forms.filter((form) => form.role === role) : forms
+  return role ? forms.filter((form) => kindOf(form) === role) : forms
 }
 
 /** If its title, its address or the name of whose it is has what is looked for. */

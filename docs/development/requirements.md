@@ -113,6 +113,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-GES-12 | Revisar una solicitud en una sola pantalla: lo que se respondió, lo que se ha hecho y qué hacer con ella | Base |
 | RF-GES-13 | Pasar a la siguiente por revisar sin volver a la tabla | Base |
 | RF-GES-14 | Avisar si otra persona la ha cambiado mientras se revisaba, sin perder ni pisar nada | Base |
+| RF-GES-16 | Repartir las respuestas: una persona o un grupo ve sólo las que tienen alguna de unas opciones en una pregunta, y todo lo demás es como si no existiera | Base |
 | RF-GES-19 | Pedir a quien envió una solicitud que la corrija, diciendo junto a cada respuesta qué hay que corregir, todo de una vez y con un plazo | Base |
 | RF-GES-20 | Cuando la ha corregido, ver lo que ponía antes y lo que pone ahora en cada respuesta que ha cambiado | Base |
 | RF-GES-21 | Si no la corrige, darle más días, dejar de pedírselo o resolverla sin esperar | Base |

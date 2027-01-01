@@ -82,7 +82,7 @@ async function takePicture(
     `select date_trunc('milliseconds', now()) + interval '1 millisecond' as "takenAt"`,
   )
   const { takenAt } = rows[0]!
-  const answers = await readAnswers(database, formId, takenAt)
+  const answers = await readAnswers(database, formId, { until: takenAt })
   const { submissions, versions, gathered } = answers
   if (submissions.length < enoughToPublish) return undefined
   const dayOf = ({ submittedAt }: { submittedAt: Date }) =>
@@ -141,7 +141,7 @@ export async function readyToPublish(database: Database, formId: string, timeZon
 async function corrected(database: Database, formId: string, last: PublicResults): Promise<Picture> {
   if (!last.isUntouched) return last
   const { takenAt, version, told } = last
-  return { ...last, quiz: quizOf(await readAnswers(database, formId, takenAt), version, told) }
+  return { ...last, quiz: quizOf(await readAnswers(database, formId, { until: takenAt }), version, told) }
 }
 
 /** Only what has been chosen, if it can be told. */

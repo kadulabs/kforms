@@ -16,6 +16,7 @@ import { createHash } from 'node:crypto'
 import { readAccepted } from './accepting.ts'
 import type { Database } from './database.ts'
 import { marksFor } from './marks.ts'
+import type { Parts } from './parts.ts'
 import { type Received, readTable } from './received.ts'
 
 /** What somebody has answered to a question. Without an answer, it was seen and left blank. */
@@ -38,9 +39,14 @@ interface Gathered {
 /** What everybody has answered to each question. Without `question`, the first one with something to correct. */
 export async function readCorrections(
   database: Database,
-  { formId, personId, question }: { formId: string; personId: string; question?: string | undefined },
+  {
+    formId,
+    personId,
+    question,
+    parts,
+  }: { formId: string; personId: string; question?: string | undefined; parts?: Parts },
 ): Promise<Corrections | undefined> {
-  const { versions, submissions } = await readTable(database, formId)
+  const { versions, submissions } = await readTable(database, formId, parts)
   const gathered = new Map<string, Gathered>()
   const inVersion = new Map([...versions].map(([version, form]) => [version, gatherIn(gathered, form)]))
   for (const from of submissions) {

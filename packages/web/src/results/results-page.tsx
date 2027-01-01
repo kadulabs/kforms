@@ -1,10 +1,11 @@
-import type { PublicResultsState, QuestionResults, Results } from '@kaduforms/api'
+import { canEdit, type PublicResultsState, type QuestionResults, type Results } from '@kaduforms/api'
 import { enoughToPublish, type Page, type Question, questionsOf, scoredIn } from '@kaduforms/core'
 import { Link, useLoaderData } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { NothingYet } from '../manage/nothing-yet.tsx'
 import { NoticeLine, useNotice } from '../manage/notice-line.tsx'
 import { Views } from '../manage/views.tsx'
+import { WhatIsSeen } from '../manage/what-is-seen.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { dayRange, duration } from '../when.ts'
@@ -25,7 +26,7 @@ export interface OpenedResults {
 export function ResultsPage() {
   const institution = useInstitution()
   const { title, slug, role } = useManagedForm()
-  const mayPublish = role !== 'viewer'
+  const mayPublish = canEdit(role)
   const {
     results: { total, form, questions, quiz },
     state,
@@ -51,10 +52,13 @@ export function ResultsPage() {
             <h2 className="toolbar__title">{text.count(total)}</h2>
             <Views current="summary" />
             <Facts />
-            <Link className="button" to={`/manage/${slug}/present`}>
-              <Icon name="present" />
-              {messages.present.present}
-            </Link>
+            {/* To show them to others as if they were all would deceive. */}
+            {role !== 'partial' && (
+              <Link className="button" to={`/manage/${slug}/present`}>
+                <Icon name="present" />
+                {messages.present.present}
+              </Link>
+            )}
             {mayPublish && !isPublished && <PublishResults isEnough={isEnough} />}
             <button type="button" className="button" onClick={() => print()}>
               <Icon name="print" />
@@ -67,6 +71,7 @@ export function ResultsPage() {
             </p>
           )}
           <NoticeLine notice={notice} say={setNotice} />
+          <WhatIsSeen />
           {isPublished && <PublishedResults state={state} say={setNotice} />}
           {quiz && quiz.pending > 0 && <Pending pending={quiz.pending} />}
           {quiz && <Scores quiz={quiz} />}

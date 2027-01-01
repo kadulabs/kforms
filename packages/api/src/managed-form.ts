@@ -85,6 +85,12 @@ export const ManagedForm = Type.Object({
     }),
   ),
   role: Role,
+  sees: Type.Optional(
+    Type.Array(Type.Object({ question: Type.String(), options: Type.Array(Type.String()) }), {
+      description:
+        'For who only sees some of the submissions, which ones: the ones with any of these answers. All that is counted here is only of them',
+    }),
+  ),
   languages: Type.Optional(
     Type.Array(Type.String(), {
       description:
