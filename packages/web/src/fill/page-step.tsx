@@ -1,3 +1,4 @@
+import type { Asked } from '@kaduforms/api'
 import {
   type AnswerProblem,
   type Block,
@@ -25,7 +26,7 @@ import { LongText } from './rich-text.tsx'
 import { VideoFigure } from './video.tsx'
 import { fieldId, QuestionField } from './question.tsx'
 import { SendButton, SendProblemText, type Sending, Waiting } from './send-button.tsx'
-import type { Way } from './steps.ts'
+import type { Going, Way } from './steps.ts'
 import { withOwnLine } from './width.ts'
 import { offeredIn, toValues, type Written } from './written.ts'
 
@@ -41,18 +42,33 @@ interface Props {
   onWrite: (written: Written) => void
   /** If each answer can be checked before sending them. */
   practice?: Practice | undefined
+  /** What has to be corrected: why, by question. */
+  asked?: Asked | undefined
+  /** If this is the last step, what goes before its button. */
+  beforeSending?: ReactNode
   sending: Sending
   onSend: () => void
 }
 
 export function PageStep(props: Props) {
-  const { whole, way, page, step, written, seen, onWrite, practice, sending, onSend } = props
+  const { whole, way, page, step, written, seen, onWrite, practice, asked, beforeSending, sending, onSend } =
+    props
   const { fill: text, language } = useWords()
   const langOf = useLang()
   const { form, hasReview, last } = way
   const navigate = useNavigate()
   // Who comes from the review to change something goes back to it.
-  const wantsReview = (useLocation().state as { toReview?: boolean } | null)?.toReview === true
+  const going = useLocation().state as Going | null
+  const wantsReview = going?.toReview === true
+  useEffect(() => {
+    const goal = going?.question
+    if (!goal) return
+    focusField(goal)
+    document
+      .getElementById(fieldId({ id: goal }))
+      ?.closest('.question')
+      ?.scrollIntoView({ block: 'center' })
+  }, [going])
   // If there are now other pages after this one, they have to be seen before.
   const pagesNow = form.pages.map(({ id }) => id).join(' ')
   const [pagesBefore] = useState(pagesNow)
@@ -154,7 +170,7 @@ export function PageStep(props: Props) {
                   href={`#${fieldId(question)}`}
                   onClick={(event) => {
                     event.preventDefault()
-                    focusField(question)
+                    focusField(question.id)
                   }}
                 >
                   <span lang={langOf(question.label)}>{question.label}</span>
@@ -216,6 +232,7 @@ export function PageStep(props: Props) {
                 hasOwnLine={ownLine.has(question.id)}
                 onChange={(value) => write(question, value)}
                 onLeave={() => leave(question)}
+                asked={asked?.[question.id]}
                 note={
                   practice?.has(question) && (
                     <Attempt
@@ -231,6 +248,7 @@ export function PageStep(props: Props) {
           </div>
         </section>
       ))}
+      {!hasReview && beforeSending}
       <SendProblemText {...sending} />
       {!hasReview && <Waiting {...sending} />}
       <div className="form-actions">
@@ -278,8 +296,8 @@ function BlockHead({ block: { id, title }, children }: { block: Block; children:
   )
 }
 
-function focusField(question: Question) {
-  const field = document.getElementById(fieldId(question))
+function focusField(id: string) {
+  const field = document.getElementById(fieldId({ id }))
   // It can be the one of «other», that is under the options, or a row that has no answer.
   const wrong = field
     ?.closest('.question')

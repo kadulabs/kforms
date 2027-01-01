@@ -14,6 +14,7 @@ export const eu: Words = {
   states: {
     received: { name: 'Jasota', meaning: 'Iritsi da, eta berrikusteko zain dago.' },
     reviewing: { name: 'Berrikusten', meaning: 'Dagoeneko berrikusten ari dira.' },
+    correcting: { name: 'Zuzentzeko', meaning: 'Aurrera egiteko, zerbait zuzendu behar da.' },
     accepted: { name: 'Onartuta', meaning: 'Ebatzita dago: onartu egin dute.' },
     denied: { name: 'Ukatuta', meaning: 'Ebatzita dago: ez dute onartu.' },
   },

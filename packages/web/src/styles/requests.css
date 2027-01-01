@@ -8,6 +8,9 @@
 .state--reviewing .icon {
   color: var(--accent-text);
 }
+.state--correcting .icon {
+  color: var(--ink-purple);
+}
 .state--accepted .icon {
   color: var(--ok);
 }
@@ -16,6 +19,13 @@
 }
 .table--states .table__state .state {
   font-weight: var(--weight-medium);
+}
+.table--states .table__state > div {
+  display: flex;
+  gap: 0.5rem;
+}
+.table__until {
+  color: var(--text-soft);
 }
 /* In a narrow window, under the number and the date: what has to be reviewed is found without opening each one. */
 @media (max-width: 59.99em) {
@@ -61,6 +71,237 @@
 .standing__contact {
   padding: 0.375rem var(--pad);
   border-block-start: 1px solid var(--line-soft);
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
+/* ---------------------------------------------------------------- What has to be corrected */
+
+.wanted {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.125rem 0 0.1875rem;
+  padding: 0.3125rem 0.625rem 0.375rem;
+  border-inline-start: 0.25rem solid var(--field-line);
+  background: var(--muted);
+  line-height: 1.35;
+}
+.wanted dt {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.wanted dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+/* It is the first thing that has to be seen of it. */
+.standing--to-correct {
+  border-color: var(--accent-line);
+}
+.standing__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding-block-end: 0.1875rem;
+}
+.standing__do p {
+  flex: 1 1 16rem;
+}
+.standing__do strong {
+  font-weight: var(--weight-semibold);
+}
+
+/* In the form, before what was answered. */
+.to-correct__body {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.5rem var(--pad) 0.5625rem;
+  line-height: 1.4;
+}
+.to-correct__list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.to-correct__list li {
+  display: flex;
+  gap: 0.375rem;
+}
+.to-correct__list .icon {
+  flex: none;
+  margin-block-start: 0.125rem;
+  color: var(--ink-orange);
+}
+.to-correct__done .icon,
+.to-correct__state {
+  color: var(--ok);
+}
+.to-correct__list a {
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 0.2em;
+}
+.to-correct__why {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.to-correct__note {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.to-correct__note strong {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+.to-correct {
+  margin-block-end: var(--between);
+}
+.question > .remark--asked {
+  margin-block: 0.125rem 0.25rem;
+}
+/* Why it has to be corrected is read on a line. What is written goes on as wide as it was. */
+.question--asked {
+  grid-column: 1 / -1;
+  max-inline-size: none;
+}
+@container (min-width: 32rem) {
+  .question--asked:is(.question--quarter, .question--half) {
+    grid-column: 1 / -1;
+    max-inline-size: none;
+  }
+  .question--asked:is(.question--quarter, .question--half) > .question__field {
+    max-inline-size: calc(50% - 0.75rem);
+  }
+}
+@container (min-width: 54rem) {
+  .question--asked:is(.question--half, .question--wide) {
+    grid-column: 1 / -1;
+    max-inline-size: none;
+  }
+  .question--asked.question--half > .question__field {
+    max-inline-size: calc(50% - 0.875rem);
+  }
+  .question--asked.question--quarter > .question__field {
+    max-inline-size: calc(25% - 1.3125rem);
+  }
+  .question--asked.question--wide > .question__field {
+    max-inline-size: calc(75% - 0.4375rem);
+  }
+}
+.explain {
+  padding: 0.5rem var(--pad) 0.625rem;
+}
+.explain .input {
+  inline-size: 100%;
+  margin-block-start: 0.25rem;
+}
+
+/* For who reviews it, under each answer: to ask for it, and what there was before. */
+.answer > .answer__more {
+  grid-column: 1 / -1;
+}
+/* At the side of the answer, where there is room: the ones that are right do not take more than they took. */
+@container (min-width: 42rem) {
+  .block:has(.mend, .mend__mark) .answer:not(.answer--whole) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 10rem;
+  }
+  .answer:not(.answer--whole) > .answer__more:has(> .mend__mark) {
+    display: flex;
+    grid-row: 1;
+    grid-column: 3;
+    align-items: center;
+    justify-content: flex-end;
+    margin-block: -0.0625rem;
+  }
+  .mend__mark {
+    min-block-size: 1.5rem;
+  }
+}
+.mend__mark {
+  display: inline-flex;
+  gap: 0.3125rem;
+  align-items: center;
+}
+.mend__mark .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+.mend {
+  display: grid;
+  gap: 0.25rem;
+  margin-block: 0.1875rem 0.25rem;
+  padding: 0.375rem 0.625rem 0.4375rem;
+  border-inline-start: 0.25rem solid var(--accent-line);
+  background: var(--accent-soft);
+}
+.mend__label {
+  font-size: var(--size-small);
+  font-weight: var(--weight-medium);
+}
+.mend__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+}
+.mend__usual {
+  min-block-size: 1.5rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--size-small);
+  cursor: pointer;
+}
+.mend__usual:hover {
+  border-color: var(--accent-line);
+}
+.mend__unmark {
+  margin-inline-start: auto;
+}
+.was {
+  display: flex;
+  gap: 0.625rem;
+  color: var(--text-soft);
+}
+.was__label {
+  flex: none;
+  min-inline-size: 3rem;
+  font-size: var(--size-small);
+  line-height: 1.6;
+}
+.answer__more > .was {
+  padding-inline-start: 0.625rem;
+  border-inline-start: 0.25rem solid var(--field-line);
+}
+.corrected summary {
+  cursor: pointer;
+}
+.corrected dl {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0.25rem 0 0.25rem;
+  padding-inline-start: 1rem;
+}
+.corrected dt {
+  font-weight: var(--weight-medium);
+}
+.corrected dd {
+  margin: 0;
+}
+.picked__state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  align-items: center;
+}
+.picked__until {
   color: var(--text-soft);
   font-size: var(--size-small);
 }

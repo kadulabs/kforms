@@ -33,6 +33,8 @@ export interface OwnWithAnswers extends Own {
   /** If it is a request. */
   state?: OwnState
   stateChanges?: NonNullable<AnsweredForm['stateChanges']>
+  /** If it waits for it to be corrected. */
+  correction?: NonNullable<AnsweredForm['correction']>
   answers: Answers
   /** The one in which it was answered, if it had several. */
   language: string | null
@@ -40,10 +42,12 @@ export interface OwnWithAnswers extends Own {
 
 const own = `submissions.number, submitted_at as "submittedAt", ${changes} as changes, closes_at as "closesAt"`
 /** In which state it is, if it is a request now. */
-const ownState = `${isRequest} as request, submissions.state as "stateId"`
+const ownState = `${isRequest} as request, submissions.state as "stateId", correct_until as "correctUntil"`
 interface InState {
   request: boolean
   stateId: string | null
+  /** Until when it can be corrected, if it has been asked. */
+  correctUntil: Date | null
 }
 const inForm = `from submissions join forms on forms.id = form_id
   join form_versions on form_versions.form_id = forms.id and form_versions.number = version`
@@ -66,9 +70,9 @@ export async function listOwn(database: Database, personId: string): Promise<Own
       ${inForm} where person_id = $1 order by submitted_at desc, submissions.id desc`,
     [personId],
   )
-  return rows.map(({ quiz, request, stateId, ...found }) => {
+  return rows.map(({ quiz, request, stateId, correctUntil, ...found }) => {
     const known = quiz && knownOf(quiz)
-    const state = stateIn({ request }, stateId)
+    const state = stateIn({ request }, stateId, correctUntil)
     return { ...found, ...(known && { scoreState: known.scoreState }), ...(state && { state }) }
   })
 }
@@ -87,25 +91,43 @@ export async function findOwn(
 }
 
 /** What is known of a state. Without one, it is as it arrived. Nothing if it is not a request. */
-function stateIn(form: { request: boolean }, asked: string | null): OwnState | undefined {
+function stateIn(
+  form: { request: boolean },
+  asked: string | null,
+  until?: Date | null,
+): OwnState | undefined {
   const states = statesOf(form)
   const found = states.find(({ id }) => id === asked) ?? states[0]
-  return found && { id: found.id, phase: found.phase }
+  return found && { id: found.id, phase: found.phase, ...(until && { until: until.toISOString() }) }
 }
 
 /** Also the ones in which it was before, without who has put it there, nor what is not for its person. */
-function withState({ request, stateId, said, ...row }: Row): OwnWithAnswers {
+function withState({ request, stateId, correctUntil, said, ...row }: Row): OwnWithAnswers {
   const found = withScore(row)
-  const state = stateIn({ request }, stateId)
+  const state = stateIn({ request }, stateId, correctUntil)
   if (!state) return found
-  const later = (said ?? []).map(({ state: id, at, message, isTold }) => ({
+  const later = (said ?? []).map(({ state: id, at, message, isTold, asked, corrected: changed }) => ({
     ...stateIn({ request }, id)!,
     at,
     ...(message && isTold && { message }),
+    ...(asked && { asked }),
+    ...(changed && { isYours: true }),
   }))
   const arrived = { ...stateIn({ request }, null)!, at: row.submittedAt.toISOString() }
-  return { ...found, state, stateChanges: [arrived, ...later].toReversed() }
+  return {
+    ...found,
+    state,
+    stateChanges: [arrived, ...later].toReversed(),
+    ...(correctUntil && { correction: correctionIn(said?.at(-1), correctUntil) }),
+  }
 }
+
+const correctionIn = (last: StateChange | undefined, until: Date) => ({
+  asked: last?.asked ?? {},
+  ...(last?.message && { message: last.message }),
+  until: until.toISOString(),
+  isOver: until <= new Date(),
+})
 
 function withScore({
   form,

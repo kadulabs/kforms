@@ -24,10 +24,12 @@ import {
   checkAnswer,
   filesOfAttempt,
   filesOfForm,
+  filesOfReply,
   filesOfSubmission,
   forgetFile,
   type Refusal,
   sendChange,
+  sendCorrection,
   sendFile,
   sendSubmission,
 } from '../api.ts'
@@ -64,6 +66,8 @@ interface Finished {
   version: number
   key: string
   answers: Record<string, unknown>
+  /** For who reviews it, when it is to correct it. */
+  message?: string
 }
 
 /** Where to go after sending it, with what is said there. */
@@ -80,7 +84,7 @@ export interface Filling {
   /** What the order of the questions comes from, for this person. */
   seed: string
   /** What was sent, if this is to change it. */
-  change?: Pick<ChangeableForm, 'number' | 'submittedAt' | 'isNewVersion'>
+  change?: Change
   /** What the link with which it was opened brought. */
   given?: Written
   /** It was opened with the link that its person received by email. */
@@ -97,6 +101,16 @@ export interface Filling {
   forgetFile: (id: string) => void
   /** What is wrong, if something is. It fails if there is no answer. */
   send: (finished: Finished) => Promise<Arrived | Refusal>
+}
+
+export interface Change extends Pick<
+  ChangeableForm,
+  'number' | 'submittedAt' | 'isNewVersion' | 'correction'
+> {
+  /** The address where it is read. */
+  page: string
+  /** As it was. */
+  sent: Written
 }
 
 export type Check = (question: string, answer: unknown) => Promise<CheckedAnswer | undefined>
@@ -245,32 +259,37 @@ const pretendToAttach: Attach = async (_question, { name, size }, { onProgress, 
   return { id: crypto.randomUUID(), name, size, until: new Date(Date.now() + 86_400_000).toISOString() }
 }
 
+/** With the link of a request, if it was sent without an account. */
+export type OpenedChange = ChangeableForm & { code?: string }
+
 /** It begins with what was sent, until something is written. */
-export function toChange(found: ChangeableForm, timeZone: string): Filling {
-  const { number, submittedAt, version, isNewVersion, form, answers } = found
+export function toChange(found: OpenedChange, timeZone: string): Filling {
+  const { number, submittedAt, version, isNewVersion, correction, form, answers, code } = found
   const kept = keptIn(number, { form, version })
-  const ownAddress = `/sent/${number}`
+  const page = code ? `/reply/${code}` : `/sent/${number}`
+  const then = onDay(form, dayIn(timeZone, new Date(submittedAt)))
+  const written = toWritten(then, answers as Answers)
+  const sent = isNewVersion ? withoutAccepted(form, written) : written
   return {
     ...kept,
-    address: `${ownAddress}/change`,
-    ...filesTo(filesOfSubmission(number), { version: `${version}` }),
+    address: `${page}/change`,
+    ...filesTo(code ? filesOfReply(code) : filesOfSubmission(number), { version: `${version}` }),
     isTrial: false,
     seed: number,
-    change: { number, submittedAt, isNewVersion },
+    change: { number, submittedAt, isNewVersion, page, sent, ...(correction && { correction }) },
     read: () => {
       const draft = kept.read()
-      if (!draft.isUntouched) return draft
-      const then = onDay(form, dayIn(timeZone, new Date(submittedAt)))
-      const sent = toWritten(then, answers as Answers)
-      return { ...draft, written: isNewVersion ? withoutAccepted(form, sent) : sent }
+      return draft.isUntouched ? { ...draft, written: sent } : draft
     },
-    send: async ({ answers: next }) => {
-      const receipt = await sendChange(number, {
+    send: async ({ answers: next, message }) => {
+      const changed = {
         version,
         answers: next,
         language: languageToSend(form, { before: found.language }),
-      })
-      return 'status' in receipt ? receipt : { to: ownAddress, state: { change: receipt } }
+        ...(message && { message }),
+      }
+      const receipt = await (code ? sendCorrection(code, changed) : sendChange(number, changed))
+      return 'status' in receipt ? receipt : { to: page, state: { change: receipt } }
     },
   }
 }

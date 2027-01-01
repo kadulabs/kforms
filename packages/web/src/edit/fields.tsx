@@ -196,6 +196,7 @@ const toNumber = (written: string) =>
 
 interface PickedProps extends Common {
   value: string | undefined
+  problem?: string | undefined
   onChange: (value: string | undefined) => void
 }
 

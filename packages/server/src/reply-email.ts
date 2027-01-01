@@ -13,6 +13,8 @@ export interface Reply {
   number: string
   submittedAt: Date
   hasComments: boolean
+  /** Until when it can be corrected, if it is asked. */
+  until: Date | null
   /** The link that opens it without an account. Nothing if it was sent with one. */
   code: string | null
   /** Who has published the score. Nothing of a request: who reviews it is not said. */
@@ -23,23 +25,28 @@ export interface Reply {
 
 /** It does not say the score, nor what has been decided, nor anything that has been answered. */
 export function replyEmailOf(
-  { about, form: original, language, number, submittedAt, hasComments, code, by, byEmail }: Reply,
+  { about, form: original, language, number, submittedAt, hasComments, until, code, by, byEmail }: Reply,
   { institution, publicUrl, timeZone, color }: Sent,
 ): Omit<Message, 'to'> {
   const form = translated(original, language ?? original.language)
   const words = replyWordsOf(about, form.language, original.language)
   const subject = words.subject(form.title)
-  const comments = hasComments && about === 'score' ? [words.hasComments] : []
+  const dayOf = (date: Date) => date.toLocaleDateString(words.locale, { dateStyle: 'long', timeZone })
+  const more = [
+    ...(hasComments && about === 'score' ? [words.hasComments] : []),
+    ...(until && about === 'correction' ? [words.until(dayOf(until))] : []),
+  ]
   const address = code ? `${publicUrl}/reply/${code}` : `${publicUrl}/sent/${number}`
-  const sent = submittedAt.toLocaleDateString(words.locale, { dateStyle: 'long', timeZone })
+  const sent = dayOf(submittedAt)
   const which = words.which(sent, number)
-  const { note, replyTo } = about === 'state' ? toAskTheUnit(form, words) : toAsk(words, by, byEmail)
+  const isOfRequest = about === 'state' || about === 'correction'
+  const { note, replyTo } = isOfRequest ? toAskTheUnit(form, words) : toAsk(words, by, byEmail)
   const notes = [code ? words.onlyYours : words.needsAccount, ...(note ? [note] : [])]
   return {
     subject,
     text: [
       `${institution}\n${form.title}`,
-      [words.says, ...comments].join(' '),
+      [words.says, ...more].join(' '),
       which,
       `${words.see}:\n${address}`,
       `--\n${notes.join('\n')}`,
@@ -51,7 +58,7 @@ export function replyEmailOf(
       title: form.title,
       image: imageOf(form, publicUrl),
       colour: colourOf(form.look, color),
-      lead: [[`<strong>${escaped(words.says)}</strong>`, ...comments.map(escaped)].join(' '), escaped(which)]
+      lead: [[`<strong>${escaped(words.says)}</strong>`, ...more.map(escaped)].join(' '), escaped(which)]
         .map((line) => `<p style="margin:0;padding-top:8px">${line}</p>`)
         .join('\n'),
       button: { says: words.see, address, otherwise: words.otherwise },

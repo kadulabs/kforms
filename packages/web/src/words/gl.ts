@@ -298,6 +298,15 @@ export const gl: Words = {
     isNewVersion: 'O formulario cambiou desde entón: repásao enteiro.',
     leave: 'Deixala como estaba',
     confirmLeave: 'Deixar a túa resposta como estaba? Pérdese o que escribiches agora.',
+    correction: {
+      title: 'Que hai que corrixir',
+      why: 'Hai que corrixila',
+      isChanged: 'xa a cambiaches',
+      note: 'Tamén podes cambiar o demais. Quen a revisa verá o que poñías antes e o que poñas agora.',
+      reviewNote: 'Ata que premas «Enviar» non se cambia nada.',
+      explain: 'Se queres explicar algo',
+      explainHelp: 'Por exemplo, por que non podes corrixir algo. Lerao quen a revisa.',
+    },
   },
   send: {
     send: 'Enviar',
@@ -353,6 +362,10 @@ export const gl: Words = {
         title: 'Agora gárdase o teu nome, e antes non',
         detail:
           'Quen xestiona o formulario cambiouno mentres respondías. Non se enviou nada, e o que escribiches segue aquí. Recarga a páxina e decide se queres envialo.',
+      },
+      'nothing-changed': {
+        title: 'Non cambiaches nada',
+        detail: 'Corrixe o que se che pide. Se non podes, explica por que e volve premer «Enviar».',
       },
       'files-gone': {
         title: 'Hai que volver achegar os ficheiros',
@@ -476,6 +489,15 @@ export const gl: Words = {
       title: 'En que está',
       why: 'Por que',
       onlyYours: 'Esta ligazón é só túa: quen a teña pode ler o que pediches e o que che dixeron.',
+      toCorrect: 'Que hai que corrixir',
+      until: (when) => `Tes ata o ${when}.`,
+      isLate: (when) =>
+        `O prazo rematou o ${when} e xa non se pode corrixir aquí. Se aínda queres facelo, pregunta a quen a revisa.`,
+      correct: 'Corrixir',
+      correctWhat: (title, number) => `Corrixir ${title}, ${number}`,
+      yours: 'Corrixíchela ti',
+      yourMessage: 'O que explicaches',
+      justCorrected: 'Recibimos o que corrixiches. Agora volven revisala.',
     },
     score: {
       ready: 'Xa está a túa nota',

@@ -32,7 +32,9 @@ describe('the states of a request', () => {
     expect(reached).toEqual(expect.arrayContaining(others))
     // Nobody can say that it has not arrived.
     expect(reached).not.toContain(first)
-    expect(states.every(({ id, next }) => next.length > 0 && !next.includes(id))).toBe(true)
+    expect(states.every(({ next }) => next.length > 0)).toBe(true)
+    // Only to ask for another thing, or to give more time.
+    expect(states.filter(({ id, next }) => next.includes(id)).map(({ phase }) => phase)).toEqual(['waiting'])
   })
 
   test('what is denied is explained', () => {

@@ -24,6 +24,7 @@ import { Levels } from './levels.tsx'
 import { Matrix } from './matrix.tsx'
 import { OptionPicture, Picture } from './picture.tsx'
 import { Finder } from './finder.tsx'
+import { AskedNote } from './correction.tsx'
 import { LongText, RichText } from './rich-text.tsx'
 import { VideoFigure } from './video.tsx'
 import { Ranking } from './ranking.tsx'
@@ -32,7 +33,7 @@ import { Terms } from './terms.tsx'
 import { asTyped, asWritten, proposedIn, toValue } from './written.ts'
 import { isClearable, isGroup, isSearched, type OptionSize, shapeOf } from './width.ts'
 
-export const fieldId = (question: Question) => `question-${question.id}`
+export const fieldId = (question: Pick<Question, 'id'>) => `question-${question.id}`
 
 interface Props {
   question: Question
@@ -53,6 +54,8 @@ interface Props {
   isSample?: boolean
   /** Under its field. */
   note?: ReactNode
+  /** Who reviews what was sent asks to correct it, and says why. */
+  asked?: string | undefined
 }
 
 /** A question with its field, its help and its error. */
@@ -72,6 +75,7 @@ function AnyQuestion(props: Props) {
     hasOwnLine,
     isSample = false,
     note,
+    asked,
   } = props
   const id = fieldId(question)
   const { width, options, isHelpBeside } = shapeOf(question)
@@ -84,6 +88,7 @@ function AnyQuestion(props: Props) {
   const isInAFile = question.type === 'file' && problem?.code === 'wrong-kind'
   const describedBy =
     [
+      asked && `${id}-asked`,
       question.help && `${id}-help`,
       question.image && altOf(question.image) && `${id}-image`,
       question.type === 'number' && question.unit && !isFixed && `${id}-unit`,
@@ -102,6 +107,7 @@ function AnyQuestion(props: Props) {
     problem && 'question--error',
     isAloud && 'question--aloud',
     isNew && 'question--new',
+    asked && 'question--asked',
     hasOwnLine && 'question--line',
     points > 0 && 'question--worth',
     // Then it is not the option what is wrong.
@@ -149,6 +155,7 @@ function AnyQuestion(props: Props) {
           {label}
         </label>
       )}
+      {asked && <AskedNote id={`${id}-asked`} why={asked} />}
       {question.help && (
         <LongText
           className="question__help"
@@ -226,15 +233,22 @@ function Wrong({ problem, question }: { problem: AnswerProblem; question: Questi
 
 /** What is accepted goes first, as it is read, and then the box. It is never checked by itself. */
 function Consent(props: Props) {
-  const { question, value, problem, onChange, onLeave, isAloud, isNew, hasOwnLine, isSample, note } = props
+  const { question, value, problem, onChange, onLeave, isAloud, isNew, hasOwnLine, isSample, note, asked } =
+    props
   const { label, help, format, image, video, required = false } = question
   const id = fieldId(question)
-  const describedBy = [help && `${id}-help`, image && altOf(image) && `${id}-image`, problem && `${id}-error`]
+  const describedBy = [
+    asked && `${id}-asked`,
+    help && `${id}-help`,
+    image && altOf(image) && `${id}-image`,
+    problem && `${id}-error`,
+  ]
   const classes = [
     'question question--full question--consent',
     problem && 'question--error',
     isAloud && 'question--aloud',
     isNew && 'question--new',
+    asked && 'question--asked',
     hasOwnLine && 'question--line',
   ]
   return (
@@ -245,6 +259,7 @@ function Consent(props: Props) {
         if (!currentTarget.contains(relatedTarget)) onLeave()
       }}
     >
+      {asked && <AskedNote id={`${id}-asked`} why={asked} />}
       {help && <Terms text={help} marks={format?.help} id={`${id}-help`} />}
       <div className="question__field">
         {image && <Picture image={image} id={`${id}-image`} />}

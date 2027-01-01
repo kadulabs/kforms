@@ -5,7 +5,7 @@ import { Link, useLoaderData } from 'react-router'
 import { Languages } from '../fill/languages.tsx'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
 import { StateName } from '../pages/request-state.tsx'
-import { shortDate, shortDeadline } from '../when.ts'
+import { isPast, shortDate, shortDeadline } from '../when.ts'
 import { useReadingIn, useWords } from '../words/reading-in.tsx'
 
 /** What somebody has sent with its account. */
@@ -81,6 +81,7 @@ function Row({
 }: RowProps) {
   const { words, ofPage } = useReadingIn()
   const text = words.own
+  const isToCorrect = state?.until !== undefined && !isPast(state.until)
   return (
     <tr role="row">
       <th role="rowheader" lang={language === ofPage ? undefined : language}>
@@ -96,7 +97,10 @@ function Row({
       {hasChanges && (
         <td role="cell" className="forms__change">
           {state ? (
-            <StateName state={state.id} />
+            <>
+              <StateName state={state.id} />
+              {isToCorrect && ` ${shortDeadline(new Date(state.until!), words)}`}
+            </>
           ) : changes === 'open' && closesAt ? (
             text.changes.until(shortDeadline(new Date(closesAt), words))
           ) : changes === 'open' || !scoreState ? (
@@ -115,6 +119,15 @@ function Row({
         <Link className="forms__main" to={number} aria-label={text.seeWhat(title, number)}>
           {text.see}
         </Link>
+        {isToCorrect && (
+          <Link
+            className="forms__to-do"
+            to={`${number}/change`}
+            aria-label={text.request.correctWhat(title, number)}
+          >
+            {text.request.correct}
+          </Link>
+        )}
         {changes === 'open' && (
           <Link to={`${number}/change`} aria-label={text.changeWhat(title, number)}>
             {text.change}

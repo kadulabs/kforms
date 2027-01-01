@@ -1298,7 +1298,7 @@ async function ofCorrecting(page: Page) {
   await take(page, 'regrade', 560)
 }
 
-/** The requests of a room: all of them, one that is being reviewed, and one of them as who sent it sees it. */
+/** The requests of a room: all of them, one that is being reviewed, one as who sent it sees it, and one that is corrected. */
 async function ofRequests(page: Page, sender: Page, anyone: Page) {
   const written = JSON.stringify(room)
     .replace('[Salón de actos]', 'Salón de actos')
@@ -1329,14 +1329,14 @@ async function ofRequests(page: Page, sender: Page, anyone: Page) {
     'received',
     'reviewing',
     'reviewing',
-    'accepted',
+    'correcting',
     'denied',
     'accepted',
     'accepted',
   ]
   for (const [index, state] of states.entries()) {
     const { name, email } = answersOf(index)
-    const isOfMarcos = state === 'denied'
+    const isOfMarcos = state === 'denied' || index === 3
     const answers = {
       room: { option: pick(['meeting', 'hall', 'classroom'], index) },
       day: `2027-03-${pick([10, 11, 12, 15, 16, 17, 18, 22], index)}`,
@@ -1351,10 +1351,11 @@ async function ofRequests(page: Page, sender: Page, anyone: Page) {
         insert into users (subject, name, email) values ($1, $1, $2)
         on conflict (subject) do update set name = excluded.name returning id
       )
-      insert into submissions (key, form_id, version, answers, number, person_id, submitted_at, state)
+      insert into submissions (key, form_id, version, answers, number, person_id, submitted_at, state, correct_until)
       select $3, forms.id, published_version, $4, $5,
         coalesce((select id from users where $6 and email = 'marcos@example.org'), who.id),
-        date_trunc('day', now()) - $7 * interval '23 hours 37 minutes' + interval '8 hours', nullif($8, 'received')
+        date_trunc('day', now()) - $7 * interval '23 hours 37 minutes' + interval '8 hours', nullif($8, 'received'),
+        case when $8 = 'correcting' then (date_trunc('day', now() at time zone 'Europe/Madrid') + interval '6 days 23 hours 59 minutes') at time zone 'Europe/Madrid' end
       from forms, who where slug = $9 returning id`,
       [
         name,
@@ -1395,6 +1396,7 @@ async function ofRequests(page: Page, sender: Page, anyone: Page) {
   await sender.getByRole('row').filter({ hasText: 'Denegada' }).getByRole('link').first().click()
   await sender.getByText('En qué está').waitFor()
   await take(sender, 'own-request', 520)
+  await ofCorrections(page, sender, `/manage/${slug}/submissions/3VFN-8LQZ`)
   await database.query('update forms set needs_account = false where slug = $1', [slug])
   await anyone.goto(`/${slug}`)
   await anyone.getByLabel('Espacio').selectOption('Sala de reuniones')
@@ -1409,6 +1411,33 @@ async function ofRequests(page: Page, sender: Page, anyone: Page) {
     ;(field as HTMLInputElement).value = 'https://formularios.example.org/reply/8KQ4-TM2P-XW3D'
   })
   await take(anyone, 'request-link', 420)
+}
+
+/** What is asked for, as who has sent it reads it, and what it has changed. */
+async function ofCorrections(page: Page, sender: Page, address: string) {
+  await page.goto(address)
+  await page.getByRole('button', { name: 'Pedir que la corrija' }).click()
+  const ask = async (question: string, why: string) => {
+    await page.getByRole('button', { name: `Pedir que la corrija «${question}»` }).click()
+    await page.getByLabel(`Qué hay que corregir «${question}»`).fill(why)
+  }
+  await ask('Espacio', 'En la sala de reuniones caben 12 personas. Elige el aula 1 o el salón de actos.')
+  await ask('Hasta qué hora', 'A las 11:30 hay otra reserva. ¿Os da tiempo a acabar antes?')
+  await take(page, 'ask-correction', 760)
+  await page.getByRole('button', { name: 'Seguir' }).click()
+  await page.getByRole('button', { name: 'Pedírselo' }).click()
+  await page.getByText('Qué se ha hecho').waitFor()
+  await sender.goto('/sent/3VFN-8LQZ')
+  await sender.getByRole('link', { name: 'Corregir' }).click()
+  await sender.getByLabel('Espacio').selectOption('Aula 1')
+  await sender.getByLabel('Si quieres explicar algo').fill('Necesitamos las dos horas: nos vale otro día.')
+  await sender.getByRole('heading', { name: 'Qué hay que corregir' }).scrollIntoViewIfNeeded()
+  await take(sender, 'correct-request', 700)
+  await sender.getByRole('button', { name: 'Enviar' }).click()
+  await sender.getByText('Hemos recibido lo que has corregido').waitFor()
+  await page.reload()
+  await page.getByText('Ha cambiado: Espacio').click()
+  await take(page, 'corrected-request', 700)
 }
 
 async function ofWhoAnswers(page: Page, name: string, height: number) {

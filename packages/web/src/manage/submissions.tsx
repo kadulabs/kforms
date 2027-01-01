@@ -17,7 +17,7 @@ import { type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
-import { tableDate } from '../when.ts'
+import { dayAndMonth, isPast, tableDate } from '../when.ts'
 import { verdictIcons } from '../pages/marked-answer.tsx'
 import { StateName } from '../pages/request-state.tsx'
 import { useWords } from '../words/reading-in.tsx'
@@ -544,7 +544,8 @@ interface RowProps extends TableProps {
 }
 
 function Row({ submission, table, most, view, isCovered, isPicked = false, onPick }: RowProps) {
-  const { number, submittedAt, changedAt, person, language, texts, verdicts, state } = submission
+  const { number, submittedAt, changedAt, person, language, texts, verdicts, state, correctUntil } =
+    submission
   const { columns, hasChanges, hasPeople, hasLanguages, hasScores } = table
   const navigate = useNavigate()
   const { slug } = useManagedForm()
@@ -589,7 +590,16 @@ function Row({ submission, table, most, view, isCovered, isPicked = false, onPic
       {hasLanguages && <Answer text={language ? languageName(language) : ''} none={text.nobody} />}
       {state && (
         <td role="cell" className="table__state">
-          <StateName state={state} />
+          <div>
+            <StateName state={state} />
+            {correctUntil && (
+              <span className="table__until">
+                {isPast(correctUntil)
+                  ? messages.reviewing.late
+                  : messages.reviewing.until(dayAndMonth(new Date(correctUntil)))}
+              </span>
+            )}
+          </div>
         </td>
       )}
       {hasScores && (

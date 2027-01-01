@@ -5,12 +5,26 @@ import type { Database } from '../database.ts'
 import { moveSubmission } from '../requests.ts'
 import { formOf, personOf } from './access.ts'
 
-const refusals = { not_found: 404, changed: 409, invalid_state: 422, no_reason: 422 } as const
+const refusals = {
+  not_found: 404,
+  changed: 409,
+  invalid_state: 422,
+  no_reason: 422,
+  invalid_until: 422,
+  unknown_question: 422,
+  unreachable: 422,
+} as const
+
+interface Options {
+  database: Database
+  sendsEmail: boolean
+  timeZone: string
+}
 
 /** To review what has arrived to a request, that who can see the submissions can do. */
-export const requestRoutes: FastifyPluginCallbackTypebox<{ database: Database; sendsEmail: boolean }> = (
+export const requestRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, sendsEmail },
+  { database, sendsEmail, timeZone },
   done,
 ) => {
   app.put(
@@ -38,7 +52,12 @@ export const requestRoutes: FastifyPluginCallbackTypebox<{ database: Database; s
         personId: personOf(request).id,
       }
       const { isEmailed = false, ...move } = request.body
-      const problem = await moveSubmission(database, place, { ...move, isEmailed: isEmailed && sendsEmail })
+      const problem = await moveSubmission(
+        database,
+        place,
+        { ...move, isEmailed: isEmailed && sendsEmail },
+        timeZone,
+      )
       if (problem) return reply.code(refusals[problem]).send({ error: problem })
       return reply.send({ state: request.body.state })
     },

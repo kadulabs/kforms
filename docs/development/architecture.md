@@ -119,6 +119,9 @@ en [su formato](form-format.md).
   la envió no le llegan ni los nombres ni los mensajes que son sólo para la unidad ([D93](decisions.md))
 - **Lo que se dice de una solicitud** sale de la misma tabla y se lee en la misma página que una nota: `about` dice de qué es cada correo (RF-FLU-04). Si no se guarda de quién es, el código de su enlace se crea al enviarla y va en el recibo. El navegador no lo guarda en el
   historial, como las respuestas ([D94](decisions.md))
+- **Pedir que se corrija** es un cambio de estado más, a `correcting`, con lo que se pide (`asked`, por pregunta) y hasta cuándo (RF-GES-19). Mientras dura, quien la envió la abre con las mismas rutas `…/change` que para cambiar lo enviado, por su número o por el
+  código de su enlace, y con la versión que respondió. Al enviarla, `correct` guarda en `state_changes.corrected` cada respuesta de antes y de después, y vuelve a `reviewing`. Es el único sitio donde se guarda lo que ponía antes, y sus ficheros no se borran mientras
+  exista el envío ([D95](decisions.md))
 - **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
   ellas se hacen deshacer, rehacer y el guardado automático.
 

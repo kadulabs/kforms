@@ -1,5 +1,15 @@
-import { type Answers, emailIn, type Form, statesOf, type UsualState } from '@kaduforms/core'
+import type { Asked } from '@kaduforms/api'
+import {
+  type Answer,
+  type Answers,
+  emailIn,
+  type Form,
+  questionsOf,
+  statesOf,
+  type UsualState,
+} from '@kaduforms/core'
 import { newCode } from './codes.ts'
+import { usualTimeZone } from './config.ts'
 import type { Database } from './database.ts'
 
 /** Somebody has put a submission in another state. */
@@ -12,12 +22,19 @@ export interface StateChange {
   isTold: boolean
   /** An email has told it that there was something new. */
   isEmailed: boolean
+  /** What it has to correct: why, by question. */
+  asked?: Asked
+  until?: string
+  /** It is who has sent it who has done it: what it has changed, by question. */
+  corrected?: Corrected
 }
+/** Without something before, it was not answered. Without it after, it has been left blank. */
+export type Corrected = Record<string, { before?: Answer; after?: Answer }>
 
 /** All of them, from the first one. In a query that has the submission. */
 export const stateChangesOf = `(select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('state', state_changes.state, 'at', changed_at,
     'by', case when reviewers.id is not null then jsonb_build_object('id', reviewers.id, 'name', reviewers.name) end,
-    'message', message, 'isTold', is_told, 'isEmailed', is_emailed)) order by changed_at, state_changes.id)
+    'message', message, 'isTold', is_told, 'isEmailed', is_emailed, 'asked', asked, 'until', until, 'corrected', corrected)) order by changed_at, state_changes.id)
   from state_changes left join users as reviewers on reviewers.id = changed_by where submission_id = submissions.id)`
 
 /** Whether the form is a request now, whatever it was when it was answered. In a query that has the form. */
@@ -34,6 +51,9 @@ export interface StateMove {
   isTold?: boolean | undefined
   /** An email tells who has sent it that there is something new, if it is known where. */
   isEmailed?: boolean | undefined
+  /** Only to ask who has sent it to correct it: why, by question, and the last day, in the time zone of the installation. */
+  asked?: Asked | undefined
+  until?: string | undefined
 }
 
 interface Found {
@@ -42,27 +62,43 @@ interface Found {
   formThen: Form
   answers: Answers
   isNamed: boolean
+  hasCode: boolean
   accountEmail: string | null
+  /** When that day ends, if it can be that one: neither past nor after some months. */
+  end: Date | null
 }
 /** The one of its account, if it has been checked, or the one that it wrote if its name is not known. */
 const emailOf = ({ isNamed, accountEmail, formThen, answers }: Found) =>
   isNamed ? (accountEmail ?? undefined) : emailIn(formThen, answers)
 
+type MoveProblem =
+  | 'not_found'
+  | 'invalid_state'
+  | 'no_reason'
+  | 'invalid_until'
+  | 'unknown_question'
+  | 'unreachable'
+  | 'changed'
+
 /** What is wrong, if it cannot be done. If it is not as it was being seen, nothing is done. */
 export async function moveSubmission(
   database: Database,
   { formId, number, personId }: Record<'formId' | 'number' | 'personId', string>,
-  { state, from, changedAt, message: said, isTold = false, isEmailed = false }: StateMove,
-): Promise<'not_found' | 'invalid_state' | 'no_reason' | 'changed' | undefined> {
+  { state, from, changedAt, message: said, isTold = false, isEmailed = false, asked = {}, until }: StateMove,
+  timeZone = usualTimeZone,
+): Promise<MoveProblem | undefined> {
   const { rows } = await database.query<Found>(
     `select latest.definition as form, answered.definition as "formThen", answers, person_id is not null as "isNamed",
-      case when is_email_verified then email end as "accountEmail"
+      reply_code is not null as "hasCode", case when is_email_verified then email end as "accountEmail", (
+        select moment from (select ($3::date + 1)::timestamp at time zone $4 - interval '1 minute' as moment) as day
+        where moment between now() and now() + interval '1 year'
+      ) as end
     from submissions join forms on forms.id = form_id
       join form_versions as latest on latest.form_id = forms.id and latest.number = published_version
       join form_versions as answered on answered.form_id = forms.id and answered.number = version
       left join users on users.id = person_id
     where forms.id = $1 and submissions.number = $2`,
-    [formId, number],
+    [formId, number, until, timeZone],
   )
   const [found] = rows
   if (!found) return 'not_found'
@@ -72,18 +108,28 @@ export async function moveSubmission(
   const message = said?.trim() || null
   if (next.needsReason && !message) return 'no_reason'
   const to = isEmailed ? emailOf(found) : undefined
+  const isToCorrect = next.phase === 'waiting'
+  const reasons = Object.entries(asked).map(([id, why]) => [id, why.trim()] as const)
+  if (isToCorrect) {
+    const known = new Set(questionsOf(found.formThen.pages).map(({ id }) => id))
+    if (reasons.some(([id]) => !known.has(id))) return 'unknown_question'
+    if (reasons.some(([, why]) => !why) || (reasons.length === 0 && !message)) return 'no_reason'
+    if (!found.end) return 'invalid_until'
+    // Nobody would know that it has to be corrected, nor could do it.
+    if (!found.isNamed && !found.hasCode && !to) return 'unreachable'
+  }
   const { rowCount } = await database.query(
     `with moved as (
-      update submissions set state = $3, reply_code = coalesce(reply_code, $9::text) where form_id = $1 and number = $2 and state is not distinct from $4
+      update submissions set state = $3, correct_until = $11::timestamptz, reply_code = coalesce(reply_code, $9::text) where form_id = $1 and number = $2 and state is not distinct from $4
         and date_trunc('milliseconds', changed_at) is not distinct from $5::timestamptz
       returning id
     ), told as (
-      insert into reply_emails (submission_id, email, about) select id, $10::text, 'state' from moved where $10::text is not null
+      insert into reply_emails (submission_id, email, about) select id, $10::text, $12 from moved where $10::text is not null
       on conflict (submission_id) do update
       set email = excluded.email, sent_by = null, about = excluded.about, send_at = now(), attempts = 0
     )
-    insert into state_changes (submission_id, state, changed_by, message, is_told, is_emailed)
-    select id, $3, $6, $7, $8, $10::text is not null from moved`,
+    insert into state_changes (submission_id, state, changed_by, message, is_told, is_emailed, asked, until)
+    select id, $3, $6, $7, $8, $10::text is not null, $13::jsonb, $11 from moved`,
     [
       formId,
       number,
@@ -92,9 +138,12 @@ export async function moveSubmission(
       changedAt ?? null,
       personId,
       message,
-      next.needsReason ?? isTold,
+      next.needsReason || isToCorrect || isTold,
       to && !found.isNamed ? newCode() : undefined,
       to,
+      isToCorrect ? found.end : null,
+      isToCorrect ? 'correction' : 'state',
+      isToCorrect ? JSON.stringify(Object.fromEntries(reasons)) : null,
     ],
   )
   return rowCount === 1 ? undefined : 'changed'

@@ -5,7 +5,7 @@ Una solicitud es un formulario en el que alguien mira lo que llega y dice que s�
 Todo lo demás es igual que en cualquier formulario: se escribe en el mismo editor, se publica y se comparte de la misma manera.
 
 > [!NOTE]
-> Sirve para organizar el trabajo de una unidad. Aceptar o denegar aquí no es una resolución con validez legal: si tu trámite la necesita, sigue el procedimiento de tu universidad.
+> Sirve para organizar el trabajo de una unidad. Aceptar o denegar aquí no es una resolución con validez legal, y pedir que se corrija algo no es una notificación ni abre un plazo legal: si tu trámite lo necesita, sigue el procedimiento de tu universidad.
 
 ## Convertir un formulario en solicitud
 
@@ -26,6 +26,7 @@ Las plantillas «Solicitud general», «Reserva de un espacio», «Préstamo de 
 |---|---|
 | **Recibida** | Ha llegado, y nadie la ha empezado a revisar |
 | **En revisión** | Alguien la está mirando. Quien la envió ya no la puede cambiar |
+| **Por corregir** | Le habéis pedido que corrija algo, y tiene unos días para hacerlo |
 | **Aceptada** | Está resuelta |
 | **Denegada** | Está resuelta. Siempre se dice por qué |
 
@@ -47,7 +48,7 @@ En **Respuestas**, la columna **Estado** dice en qué está cada una.
 3. Pulsa **Aceptar** o **Denegar**, y confírmalo.
 4. Pulsa **Siguiente por revisar** para pasar a otra sin volver a la tabla.
 
-![Una solicitud en revisión: arriba, lo que se ha hecho con ella; debajo, lo que pide; al pie, los botones Denegar y Aceptar](../images/review-request.png)
+![Una solicitud en revisión: arriba, lo que se ha hecho con ella; debajo, lo que pide; al pie, los botones Pedir que la corrija, Denegar y Aceptar](../images/review-request.png)
 
 **Al denegar tienes que escribir por qué,** y quien la envió lo lee. Explícalo para que lo entienda sin llamarte: qué falta o qué no se cumple, y qué puede hacer.
 
@@ -67,6 +68,49 @@ En **Qué se ha hecho** pone quién la ha cambiado, cuándo, qué escribió y si
 
 Si otra persona la resuelve mientras tú la estás mirando, vale lo que ha hecho ella. Al pulsar el botón te lo dice, y no pierdes lo que habías escrito. Pasa lo mismo si quien la envió la cambia antes de que empieces.
 
+## Pedir que se corrija algo
+
+Si falta un documento o hay un dato mal, no hace falta denegarla y que empiece otra vez.
+
+1. Abre la solicitud y pulsa **Pedir que la corrija**.
+2. En cada respuesta que esté mal, pulsa **Pedir que la corrija** y escribe qué hay que corregir. Vale también para las que están sin responder.
+3. Pulsa **Seguir**, elige **Hasta qué día** y pulsa **Pedírselo**.
+
+![Una solicitud con dos respuestas marcadas: debajo de cada una, qué hay que corregir; al pie, cuántas hay y el botón Seguir](../images/ask-correction.png)
+
+- **Pídelo todo de una vez.** Así sólo tiene que volver una.
+- **Si no es de ninguna respuesta,** no marques nada: pulsa **Seguir** y escríbelo ahí.
+- **El plazo** empieza en diez días laborables. No cuenta los festivos de tu universidad, así que míralo. El último día entra entero.
+- **Si dejas marcado Avisar por correo,** el correo dice que tiene que corregir algo y hasta cuándo, pero no qué.
+- **Lo que no está en el formulario no se puede pedir aquí:** sólo puede corregir las preguntas que respondió.
+- **Si no sale el botón,** es porque no hay manera de que lo lea: la envió sin cuenta, antes de que el formulario fuera una solicitud.
+
+### Cómo la corrige
+
+Se le abre lo que envió, con lo que le pides junto a cada pregunta. Puede hacerlo aunque el formulario ya esté cerrado, con su cuenta o con [su enlace](#qué-ve-quien-la-envió).
+
+![Lo que ve quien la envió: arriba, qué hay que corregir y hasta cuándo; en cada pregunta, por qué; al final, un hueco para explicar algo](../images/correct-request.png)
+
+También puede cambiar lo demás, por si una cosa lleva a otra. Y si no puede corregir algo, lo explica y la envía igual.
+
+### Cuando la ha corregido
+
+Vuelve a **En revisión** y es otra vez de las que faltan por revisar. Si has elegido que [se te avise de las respuestas](people.md#recibir-un-aviso-cuando-lleguen-respuestas), te llega un correo.
+
+En **Qué se ha hecho** pone qué respuestas ha cambiado y lo que explica. Púlsalo para leer lo que ponía antes y lo que pone ahora. También lo tienes debajo de cada respuesta, y los ficheros de antes se pueden seguir abriendo.
+
+![Una solicitud corregida: lo que explica quien la envió, y la respuesta que ha cambiado, con lo que ponía antes y lo que pone ahora](../images/corrected-request.png)
+
+### Si no la corrige, o ya no hace falta
+
+Mientras está **Por corregir** puedes hacer cualquiera de estas cosas, sin esperar a que acabe el plazo:
+
+- **Cambiar lo que se pide:** lo que tiene que corregir, o darle más días.
+- **Dejar de pedirlo.** Vuelve a «En revisión» como estaba.
+- **Aceptarla o denegarla.**
+
+Cuando acaba el plazo ya no la puede corregir. No se deniega sola: en la tabla pone **fuera de plazo**, y vuelve a estar entre las que faltan por revisar para que decidas tú.
+
 ## Qué ve quien la envió
 
 Si la envió con su cuenta, en **Mis envíos** pone en qué está cada una. Al abrirla lee qué quiere decir, lo que le has dicho, desde cuándo está así y [el contacto](editor.md#los-datos-del-formulario) del formulario, para preguntar.
@@ -74,14 +118,14 @@ Si la envió con su cuenta, en **Mis envíos** pone en qué está cada una. Al a
 ![Una solicitud denegada en Mis envíos: en qué está, por qué, los estados por los que ha pasado y a quién preguntar](../images/own-request.png)
 
 - **No ve quién la ha revisado,** ni los comentarios que son sólo para vosotros.
-- **Cuando la pones en revisión no le llega ningún correo:** sólo al aceptarla, al denegarla o al volver a revisarla, si lo dejas marcado.
+- **Cuando la pones en revisión no le llega ningún correo:** sólo al pedirle que la corrija, al aceptarla, al denegarla o al volver a revisarla, si lo dejas marcado.
 - **Si respondió sin cuenta, o era anónima,** lee lo mismo con su enlace. Le sale al enviarla, y va también en el correo:
 
 ![Lo que sale al enviar una solicitud sin cuenta: su número y el enlace para saber en qué está, con el botón Copiar](../images/request-link.png)
 
-Ese enlace es sólo suyo: quien lo tenga puede leer lo que pidió y lo que se le ha dicho. Si lo pierde, y no escribió su correo, tendrás que decírselo tú.
+Ese enlace es sólo suyo: quien lo tenga puede leer lo que pidió y lo que se le ha dicho, y corregirla si se lo has pedido. Si lo pierde, y no escribió su correo, tendrás que decírselo tú.
 
-Si puede [cambiar lo que envió](settings.md#cambiar-lo-enviado), es sólo hasta que alguien la empiece a revisar. Así nadie acepta algo que no ha leído.
+Si puede [cambiar lo que envió](settings.md#cambiar-lo-enviado), es sólo hasta que alguien la empiece a revisar. Así nadie acepta algo que no ha leído. Después, sólo si le [pides que la corrija](#pedir-que-se-corrija-algo).
 
 ## Llevártelas
 

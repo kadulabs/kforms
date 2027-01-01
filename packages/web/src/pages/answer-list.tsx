@@ -14,6 +14,7 @@ import {
   seenWith,
   type SentFile,
 } from '@kaduforms/core'
+import type { ReactNode } from 'react'
 import { endsText } from '../fill/ends.ts'
 import { Terms } from '../fill/terms.tsx'
 import { chosenIn, type Matrix } from '../fill/written.ts'
@@ -56,6 +57,8 @@ interface AnswerPagesProps {
   comments?: Record<string, string> | undefined
   /** For who corrects it. */
   givingOf?: GivingOf | undefined
+  /** What else there is to say of an answer, for who reviews a request. */
+  notesOf?: ((question: Question) => ReactNode) | undefined
   /** Where its files are, if they can be downloaded. */
   filesAt?: string | undefined
   /** The ones that are still on their way. */
@@ -66,19 +69,29 @@ interface AnswerPagesProps {
 
 interface AnswerListProps extends Pick<
   AnswerPagesProps,
-  'answers' | 'score' | 'comments' | 'givingOf' | 'filesAt' | 'pending'
+  'answers' | 'score' | 'comments' | 'givingOf' | 'notesOf' | 'filesAt' | 'pending'
 > {
   page: Page
 }
 
 /** The questions of a page, each one with what was answered. */
-export function AnswerList({ page, answers, score, comments, givingOf, filesAt, pending }: AnswerListProps) {
+export function AnswerList({
+  page,
+  answers,
+  score,
+  comments,
+  givingOf,
+  notesOf,
+  filesAt,
+  pending,
+}: AnswerListProps) {
   const { unanswered, language } = useWords()
   return (
     <dl>
       {questionsOf([page]).map((question) => {
         const answer = answers[question.id]
         const mark = score?.questions?.find(({ id }) => id === question.id)
+        const notes = notesOf?.(question)
         return (
           <div
             key={question.id}
@@ -97,17 +110,9 @@ export function AnswerList({ page, answers, score, comments, givingOf, filesAt, 
               />
             ) : answer === undefined ? (
               <dd className="answer__none">{unanswered}</dd>
-            ) : question.type === 'matrix' ? (
+            ) : isOfParts(question) ? (
               <dd>
-                <RowList question={question} answer={answer} />
-              </dd>
-            ) : question.type === 'table' ? (
-              <dd>
-                <GivenRows question={question} answer={answer} />
-              </dd>
-            ) : question.type === 'file' ? (
-              <dd>
-                <FileList files={answer as SentFile[]} at={filesAt} pending={pending} />
+                <AnswerValue question={question} answer={answer} filesAt={filesAt} pending={pending} />
               </dd>
             ) : (
               <>
@@ -125,6 +130,7 @@ export function AnswerList({ page, answers, score, comments, givingOf, filesAt, 
                 )}
               </>
             )}
+            {notes && <dd className="answer__more">{notes}</dd>}
             {comments?.[question.id] && (
               <dd>
                 <Remark text={comments[question.id]!} />
@@ -135,6 +141,32 @@ export function AnswerList({ page, answers, score, comments, givingOf, filesAt, 
       })}
     </dl>
   )
+}
+
+/** It is not seen as some lines of text. */
+const isOfParts = ({ type }: Question) => type === 'matrix' || type === 'table' || type === 'file'
+
+interface ValueProps {
+  question: Question
+  /** Nothing if it has not been answered. */
+  answer: Answer | undefined
+  filesAt: string | undefined
+  pending?: ReadonlySet<string> | undefined
+}
+
+/** Only what was answered. */
+export function AnswerValue({ question, answer, filesAt, pending }: ValueProps) {
+  const { unanswered, language } = useWords()
+  if (answer === undefined) return <p className="answer__none">{unanswered}</p>
+  if (question.type === 'matrix') return <RowList question={question} answer={answer} />
+  if (question.type === 'table') return <GivenRows question={question} answer={answer} />
+  if (question.type === 'file')
+    return <FileList files={answer as SentFile[]} at={filesAt} pending={pending} />
+  return answerLines(question, answer, language).map((line) => (
+    <p key={line}>
+      <OnlyFormulas text={line} marks={optionThatSays(question, line)?.format?.label} />
+    </p>
+  ))
 }
 
 /** Its rows, each one with its option. */

@@ -706,8 +706,9 @@ Con `request` a `true`, el formulario es una solicitud, y cada envío está siem
 
 | Estado | Qué quiere decir | A cuáles puede pasar |
 |---|---|---|
-| `received` | Ha llegado, y nadie ha empezado a revisarla | `reviewing`, `accepted`, `denied` |
-| `reviewing` | Alguien la está revisando | `accepted`, `denied` |
+| `received` | Ha llegado, y nadie ha empezado a revisarla | `reviewing`, `correcting`, `accepted`, `denied` |
+| `reviewing` | Alguien la está revisando | `correcting`, `accepted`, `denied` |
+| `correcting` | Quien la envió tiene que corregir algo, hasta un día. Al corregirla pasa a `reviewing` | `correcting`, para cambiar lo que se pide; `reviewing`, `accepted`, `denied` |
 | `accepted` | Está resuelta, y se ha aceptado | `reviewing` |
 | `denied` | Está resuelta, y no se ha aceptado. Hace falta decir por qué | `reviewing` |
 

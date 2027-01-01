@@ -1,5 +1,4 @@
 import type {
-  ChangeableForm,
   PublishedForm,
   RefusedForm,
   Respondent,
@@ -19,7 +18,15 @@ import {
   shuffled,
 } from '@kaduforms/core'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { Link, Navigate, useLoaderData, useNavigate, useRevalidator, useSearchParams } from 'react-router'
+import {
+  Link,
+  Navigate,
+  useLoaderData,
+  useLocation,
+  useNavigate,
+  useRevalidator,
+  useSearchParams,
+} from 'react-router'
 import { InLanguage, useLang, useTranslated, useWords } from '../words/reading-in.tsx'
 import { es } from '../words/es.ts'
 import { languageToSend } from '../words/choice.ts'
@@ -30,10 +37,20 @@ import { atTime } from '../when.ts'
 import { AsWho } from './as-who.tsx'
 import { goOn } from './attempt.ts'
 import { ChangeNote, LeaveAsItWas } from './change-note.tsx'
+import { Explain, ToCorrect } from './correction.tsx'
 import type { Draft } from './draft.ts'
 import { FileSender, useSender } from './files.tsx'
 import { useWhatIsWritten } from './being-written.ts'
-import { arrived, asTrial, type Filling, forReal, inAttempt, toChange, type Trial } from './filling.ts'
+import {
+  arrived,
+  asTrial,
+  type Filling,
+  forReal,
+  inAttempt,
+  type OpenedChange,
+  toChange,
+  type Trial,
+} from './filling.ts'
 import { FormCover, FormFrame } from './form-frame.tsx'
 import { useIsInside } from './inside.tsx'
 import { attempts, invitationCodes } from './kept.ts'
@@ -44,7 +61,7 @@ import { RefusedPage } from './refused-page.tsx'
 import { ReviewStep } from './review-step.tsx'
 import type { Sending, SendProblem } from './send-button.tsx'
 import { StartPage, type StartProblem } from './start-page.tsx'
-import { stepOf, type Way, wayOf } from './steps.ts'
+import { type Going, stepOf, type Way, wayOf } from './steps.ts'
 import { SavedThere, TimeLeft, useClock } from './time-left.tsx'
 import { TimeOver } from './time-over.tsx'
 import { isPending, keptIn, withFile, withoutFiles, withUploads } from './uploads.ts'
@@ -191,7 +208,7 @@ function SentMeanwhile({
 
 /** The same, to change what was sent. */
 export function ChangePage() {
-  const found = useLoaderData<ChangeableForm>()
+  const found = useLoaderData<OpenedChange>()
   const { number, form, version, closesAt, score, language } = found
   const { timeZone } = useInstallation()
   return (
@@ -285,9 +302,11 @@ function Fill({
   const [params] = useSearchParams()
   const [sending, setSending] = useState<Sending>({ isSending: false })
   const [isTimeOver, setIsTimeOver] = useState(false)
+  const [message, setMessage] = useState('')
 
   const { written, savedAt, isUntouched } = draft
   const { change, clock, given = {} } = filling
+  const correction = change?.correction
   const time = useClock(clock)
   // A file arrives when it arrives, and by then something else can have been written.
   const last = useRef(draft)
@@ -328,7 +347,7 @@ function Fill({
     const key = draft.key ?? crypto.randomUUID()
     keep(filling.save(written, key))
     try {
-      const result = await filling.send({ version, key, answers })
+      const result = await filling.send({ version, key, answers, message: message.trim() })
       if ('to' in result) {
         filling.clear()
         await navigate(result.to, { replace: true, state: result.state })
@@ -382,6 +401,7 @@ function Fill({
     )
 
   const state = { ...sending, waitsFor }
+  const explain = correction && <Explain value={message} onChange={setMessage} />
   return (
     <FormFrame
       form={form}
@@ -422,7 +442,18 @@ function Fill({
               <span>{words.practice.note}</span>
             </p>
           )}
-          {change && (step === 1 || isReview) && <ChangeNote {...change} />}
+          {change && correction
+            ? (step === 1 || isReview) && (
+                <ToCorrect
+                  correction={correction}
+                  whole={whole}
+                  way={way}
+                  isReview={isReview}
+                  written={seen}
+                  sent={change.sent}
+                />
+              )
+            : change && (step === 1 || isReview) && <ChangeNote {...change} />}
           <div className="page__head">
             <h2
               ref={heading}
@@ -434,7 +465,11 @@ function Fill({
             </h2>
             <p className="page__note">
               {isReview ? (
-                review[change ? 'changeNote' : 'note']
+                correction ? (
+                  words.change.correction.reviewNote
+                ) : (
+                  review[change ? 'changeNote' : 'note']
+                )
               ) : (
                 <>
                   {text.requiredNoteStart} <span className="question__required">*</span> {text.requiredNote}
@@ -454,6 +489,8 @@ function Fill({
               seen={seen}
               onWrite={write}
               practice={practice}
+              asked={correction?.asked}
+              beforeSending={explain}
               sending={state}
               onSend={() => waitsFor === 0 && void send()}
             />
@@ -462,12 +499,13 @@ function Fill({
               form={form}
               isShort={form.pages.at(-1)?.id !== whole.pages.at(-1)?.id}
               written={seen}
+              beforeSending={explain}
               sending={state}
               onSend={() => waitsFor === 0 && void send()}
             />
           )}
           {change ? (
-            <LeaveAsItWas number={change.number} isUntouched={isUntouched} onLeave={forgetFiles} />
+            <LeaveAsItWas page={change.page} isUntouched={isUntouched} onLeave={forgetFiles} />
           ) : (
             !isUntouched && (
               <button type="button" className="link-button erase" onClick={erase}>
@@ -582,10 +620,12 @@ function Saved({ at }: { at: Date | undefined }) {
 function useFocusOnChange(step: number, takesFocus: boolean) {
   const heading = useRef<HTMLHeadingElement>(null)
   const last = useRef(takesFocus ? undefined : step)
+  // Who comes to one of its questions is already there.
+  const isToQuestion = Boolean((useLocation().state as Going | null)?.question)
   useEffect(() => {
-    if (last.current !== step) heading.current?.focus({ preventScroll: true })
+    if (last.current !== step && !isToQuestion) heading.current?.focus({ preventScroll: true })
     last.current = step
-  }, [step])
+  }, [step, isToQuestion])
   return heading
 }
 
@@ -605,5 +645,6 @@ function problemOf(
   if (error === 'conditions_changed') return 'conditions-changed'
   if (error === 'not_started') return 'now-timed'
   if (error === 'files_gone') return 'files-gone'
+  if (error === 'nothing_changed') return 'nothing-changed'
   return status < 500 ? 'refused' : 'failed'
 }

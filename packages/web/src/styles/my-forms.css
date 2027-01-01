@@ -72,6 +72,11 @@
   color: var(--accent-text);
   font-weight: var(--weight-semibold);
 }
+/* Somebody is waiting for it. */
+.forms__actions .forms__to-do {
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+}
 .forms__main::after {
   position: absolute;
   inset: 0;

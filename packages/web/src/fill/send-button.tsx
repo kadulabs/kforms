@@ -16,6 +16,7 @@ export type SendProblem =
   | 'conditions-changed'
   | 'now-timed'
   | 'files-gone'
+  | 'nothing-changed'
 
 export interface Sending {
   isSending: boolean

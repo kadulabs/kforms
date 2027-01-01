@@ -136,3 +136,13 @@ export function toField(date: string | undefined): string {
 }
 const twoDigits = (part: number) => `${part}`.padStart(2, '0')
 export const fromField = (written: string) => (written === '' ? null : new Date(written).toISOString())
+
+/** The day after so many of work, without knowing which ones are holidays. */
+export function afterWorkingDays(from: string, days: number): string {
+  const last = new Date(`${from}T12:00:00Z`)
+  for (let left = days; left > 0;) {
+    last.setUTCDate(last.getUTCDate() + 1)
+    if (last.getUTCDay() % 6 !== 0) left--
+  }
+  return last.toISOString().slice(0, 10)
+}

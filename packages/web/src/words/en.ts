@@ -292,6 +292,15 @@ export const en: Words = {
     isNewVersion: 'The form has changed since then: go through all of it.',
     leave: 'Leave it as it was',
     confirmLeave: 'Leave your answers as they were? What you have written now is lost.',
+    correction: {
+      title: 'What you have to correct',
+      why: 'This has to be corrected',
+      isChanged: 'you have changed it',
+      note: 'You can change the rest too. Whoever reviews it will see what you had before and what you write now.',
+      reviewNote: 'Nothing changes until you press “Send”.',
+      explain: 'If you want to explain something',
+      explainHelp: 'For example, why you cannot correct something. Whoever reviews it will read it.',
+    },
   },
   send: {
     send: 'Send',
@@ -349,6 +358,10 @@ export const en: Words = {
         title: 'Your name is kept now, and before it was not',
         detail:
           'The people who run the form changed this while you were answering. Nothing has been sent, and what you have written is still here. Reload the page and decide whether you want to send it.',
+      },
+      'nothing-changed': {
+        title: 'You have not changed anything',
+        detail: 'Correct what you are asked to. If you cannot, explain why and press “Send” again.',
       },
       'files-gone': {
         title: 'You have to attach the files again',
@@ -473,6 +486,15 @@ export const en: Words = {
       why: 'Why',
       onlyYours:
         'This link is only yours: anyone who has it can read what you asked for and what you have been told.',
+      toCorrect: 'What you have to correct',
+      until: (when) => `You have until ${when}.`,
+      isLate: (when) =>
+        `The deadline was ${when}, and it can no longer be corrected here. If you still want to do it, ask whoever is reviewing it.`,
+      correct: 'Correct it',
+      correctWhat: (title, number) => `Correct ${title}, ${number}`,
+      yours: 'You corrected it',
+      yourMessage: 'What you explained',
+      justCorrected: 'We have received your corrections. It is being reviewed again.',
     },
     score: {
       ready: 'Your score is ready',

@@ -319,6 +319,15 @@ export const eu: Words = {
     isNewVersion: 'Formularioa aldatu egin da ordutik: berrikusi osorik.',
     leave: 'Utzi zegoen bezala',
     confirmLeave: 'Zure erantzuna zegoen bezala utzi nahi duzu? Orain idatzi duzuna galdu egingo da.',
+    correction: {
+      title: 'Zer zuzendu behar den',
+      why: 'Hau zuzendu behar da',
+      isChanged: 'aldatu duzu',
+      note: 'Gainerakoa ere alda dezakezu. Berrikusten duenak lehen jarri zenuena eta orain jartzen duzuna ikusiko ditu.',
+      reviewNote: '«Bidali» sakatu arte ez da ezer aldatzen.',
+      explain: 'Zerbait azaldu nahi baduzu',
+      explainHelp: 'Adibidez, zergatik ezin duzun zerbait zuzendu. Berrikusten duenak irakurriko du.',
+    },
   },
   send: {
     send: 'Bidali',
@@ -376,6 +385,10 @@ export const eu: Words = {
         title: 'Orain zure izena gordetzen da, eta lehen ez',
         detail:
           'Formularioa kudeatzen duenak aldatu du erantzuten ari zinen bitartean. Ez da ezer bidali, eta idatzi duzuna hemen dago oraindik. Kargatu berriro orria eta erabaki bidali nahi duzun.',
+      },
+      'nothing-changed': {
+        title: 'Ez duzu ezer aldatu',
+        detail: 'Zuzendu eskatzen zaizuna. Ezin baduzu, azaldu zergatik eta sakatu berriro «Bidali».',
       },
       'files-gone': {
         title: 'Fitxategiak berriro erantsi behar dira',
@@ -499,6 +512,15 @@ export const eu: Words = {
       why: 'Zergatik',
       onlyYours:
         'Esteka hau zurea bakarrik da: daukan edonork irakur ditzake eskatu zenuena eta esan dizutena.',
+      toCorrect: 'Zer zuzendu behar den',
+      until: (when) => `Azken unea: ${when}.`,
+      isLate: (when) =>
+        `Epea amaitu da (${when}), eta hemen jada ezin da zuzendu. Oraindik egin nahi baduzu, galdetu berrikusten ari denari.`,
+      correct: 'Zuzendu',
+      correctWhat: (title, number) => `Zuzendu: ${title}, ${number}`,
+      yours: 'Zuk zuzendu zenuen',
+      yourMessage: 'Zuk azaldutakoa',
+      justCorrected: 'Zuzendu duzuna jaso dugu. Orain berriro berrikusten ari dira.',
     },
     score: {
       ready: 'Zure nota prest dago',

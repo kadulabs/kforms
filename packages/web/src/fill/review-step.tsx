@@ -1,4 +1,5 @@
 import { checkAnswers, type Form } from '@kaduforms/core'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { AnswerList } from '../pages/answer-list.tsx'
@@ -6,6 +7,7 @@ import { Icon } from '../pages/parts.tsx'
 import { usePending } from './files.tsx'
 import { titleOf } from './form-page.tsx'
 import { SendButton, SendProblemText, type Sending, Waiting } from './send-button.tsx'
+import type { Going } from './steps.ts'
 import { toValues, type Written } from './written.ts'
 
 interface Props {
@@ -15,12 +17,14 @@ interface Props {
   isShort: boolean
   /** Also with the files that are on their way. */
   written: Written
+  /** What goes before the button. */
+  beforeSending?: ReactNode
   sending: Sending
   onSend: () => void
 }
 
 /** All the answers, as they will be kept. */
-export function ReviewStep({ form, isShort, written, sending, onSend }: Props) {
+export function ReviewStep({ form, isShort, written, beforeSending, sending, onSend }: Props) {
   const words = useWords()
   const { review: text } = words
   const langOf = useLang()
@@ -50,7 +54,7 @@ export function ReviewStep({ form, isShort, written, sending, onSend }: Props) {
             <Link
               className="block__change"
               to={`?step=${index + 1}`}
-              state={{ toReview: true }}
+              state={{ toReview: true } satisfies Going}
               aria-label={text.changeWhat(titleOf(page, words))}
             >
               {text.change}
@@ -59,6 +63,7 @@ export function ReviewStep({ form, isShort, written, sending, onSend }: Props) {
           <AnswerList page={page} answers={answers} pending={pending} />
         </section>
       ))}
+      {beforeSending}
       <SendProblemText {...sending} />
       <Waiting {...sending} />
       <div className="form-actions">

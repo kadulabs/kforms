@@ -16,6 +16,7 @@ export const es: Words = {
   states: {
     received: { name: 'Recibida', meaning: 'Ha llegado, y está pendiente de revisar.' },
     reviewing: { name: 'En revisión', meaning: 'Ya la están revisando.' },
+    correcting: { name: 'Por corregir', meaning: 'Para seguir, hay que corregir algo.' },
     accepted: { name: 'Aceptada', meaning: 'Ya está resuelta: la han aceptado.' },
     denied: { name: 'Denegada', meaning: 'Ya está resuelta: no la han aceptado.' },
   },

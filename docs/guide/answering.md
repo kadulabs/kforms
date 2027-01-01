@@ -148,6 +148,7 @@ Al lado de cada una pone en qué está. Pulsa **Ver** para leer qué quiere deci
 |---|---|
 | **Recibida** | Ha llegado, y nadie la ha empezado a revisar |
 | **En revisión** | Ya la están mirando |
+| **Por corregir** | Tienes que [corregir algo](#si-te-piden-que-la-corrijas) para que sigan |
 | **Aceptada** | Está resuelta: la han aceptado |
 | **Denegada** | Está resuelta: no la han aceptado. Al abrirla lees por qué |
 
@@ -155,9 +156,24 @@ Al lado de cada una pone en qué está. Pulsa **Ver** para leer qué quiere deci
 
 Cuando se resuelva, puede que te llegue un correo. Sólo dice que hay novedades: pulsa el botón para leerlas. Si no estás de acuerdo o no entiendes algo, escribe al contacto que pone debajo.
 
+#### Si te piden que la corrijas
+
+Pone **Por corregir** y hasta cuándo puedes. Mientras no lo hagas, está parada.
+
+1. Pulsa **Corregir**. Se abre lo que enviaste, y arriba pone qué hay que corregir.
+2. Pulsa cada cosa para ir a su pregunta, y cámbiala. Lo que ya has cambiado queda marcado.
+3. Si no puedes corregir algo, explícalo en **Si quieres explicar algo**.
+4. Pulsa **Enviar**. El número es el mismo, y la vuelven a revisar.
+
+![Una solicitud que hay que corregir: arriba, qué y hasta cuándo; en cada pregunta, por qué](../images/correct-request.png)
+
+- **El último día entra entero.** Después ya no se puede: escribe al contacto del formulario.
+- **Puedes cambiar también lo demás.** Quien la revisa ve lo que ponía antes y lo que pones ahora.
+- **Sólo la puedes enviar una vez,** así que corrígelo todo antes. Si cierras la página a medias, en ese navegador sigues donde estabas.
+
 #### Si la enviaste sin cuenta
 
-No está en «Mis envíos». Al enviarla sale un enlace para saber en qué está: **cópialo y guárdalo antes de salir de la página**, porque ahí no vuelve a salir. Si escribiste tu correo, el mismo enlace te puede llegar cuando se resuelva. Es sólo tuyo: quien lo tenga puede leer lo que pediste, así que no lo reenvíes.
+No está en «Mis envíos». Al enviarla sale un enlace para saber en qué está: **cópialo y guárdalo antes de salir de la página**, porque ahí no vuelve a salir. Si escribiste tu correo, el mismo enlace te puede llegar cuando se resuelva o cuando haya que corregir algo. Con él también la corriges. Es sólo tuyo: quien lo tenga puede leer lo que pediste, así que no lo reenvíes.
 
 Si lo has perdido, pregunta con el número que te dio la página.
 
@@ -168,7 +184,7 @@ Si quien creó el formulario lo permite, en **Mis envíos** pone **Se puede camb
 1. Pulsa **Cambiar**. Se abre el formulario con lo que habías respondido.
 2. Corrige lo que haga falta y pulsa **Enviar**. El número es el mismo.
 
-Si es [una solicitud](#si-es-una-solicitud), puedes hasta que alguien la empiece a revisar.
+Si es [una solicitud](#si-es-una-solicitud), puedes hasta que alguien la empiece a revisar. Después, sólo si [te piden que la corrijas](#si-te-piden-que-la-corrijas).
 
 Hasta que pulsas **Enviar** vale lo que ya habías enviado. Si cierras la página a medias, en ese navegador sigues donde estabas; con **Dejarla como estaba**
 se olvida lo que has escrito.
