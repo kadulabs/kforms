@@ -9,31 +9,29 @@ import {
   isNeededFor,
   isSame,
   onDay,
-  proposalOf,
   type Question,
   questionsOf,
   teamWith,
 } from '@kaduforms/core'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { useBlocker, useRevalidator } from 'react-router'
+import { useRevalidator } from 'react-router'
 import { fillIn } from '../api.ts'
 import { nameOf, statesFor } from '../edit/names.ts'
 import { TeamNotes } from '../edit/team-notes.tsx'
 import { useAfterPress } from '../fill/after-press.ts'
-import { blockClass, NoticeMark } from '../fill/notice.tsx'
-import { Picture } from '../fill/picture.tsx'
 import { QuestionField } from '../fill/question.tsx'
 import { LongText } from '../fill/rich-text.tsx'
 import { useToday } from '../fill/use-today.ts'
-import { VideoFigure } from '../fill/video.tsx'
-import { fromValues, offeredIn, toValue, toValues, type Written } from '../fill/written.ts'
+import { offeredIn, toValue, toValues, type Written, writtenFrom } from '../fill/written.ts'
 import { messages } from '../messages.ts'
 import { AnswerList } from '../pages/answer-list.tsx'
 import { Icon, useInstallation } from '../pages/parts.tsx'
 import { longDate } from '../when.ts'
+import { BlocksToFill } from './blocks-to-fill.tsx'
 import { Confirm } from './confirm.tsx'
 import { useManagedForm } from './form-layout.tsx'
+import { useLeaving } from './leaving.ts'
 
 const text = messages.unit
 
@@ -56,13 +54,7 @@ function read(submission: ManagedSubmission, team: Team, today: string, mine: Mi
   const sent = { form: submission.form as Form, answers: submission.answers }
   const saved = team.answers as Answers
   const savedPage = teamWith(form, sent, saved)
-  /** What nobody has written: it comes out by itself again. */
-  const isByItself = new Set(
-    (savedPage ? questionsOf([savedPage]) : [])
-      .filter((question) => isCalculated(question) || isSame(proposalOf(question), saved[question.id]))
-      .map(({ id }) => id),
-  )
-  const kept = fromValues(Object.fromEntries(Object.entries(saved).filter(([id]) => !isByItself.has(id))))
+  const kept = writtenFrom(savedPage ? questionsOf([savedPage]) : [], saved)
   const written: Written = {
     ...kept,
     ...Object.fromEntries(Object.entries(mine).map(([id, { value }]) => [id, value])),
@@ -226,34 +218,9 @@ export function UnitPart({ filling }: { filling: Filling }) {
       {now && page && (
         <>
           <div className="for-unit__fields">
-            {page.blocks.map((block) => (
-              <section
-                key={block.id}
-                className={blockClass(block)}
-                {...(block.title && { 'aria-labelledby': `block-${block.id}` })}
-              >
-                <NoticeMark block={block} />
-                {block.title && (
-                  <h4 className="block__title" id={`block-${block.id}`}>
-                    {block.title}
-                  </h4>
-                )}
-                {block.description && (
-                  <LongText
-                    className="block__description"
-                    text={block.description}
-                    marks={block.format?.description}
-                  />
-                )}
-                {block.image && <Picture image={block.image} />}
-                {block.video && <VideoFigure video={block.video} />}
-                <div className="questions">
-                  {block.questions.map((question) => (
-                    <UnitField key={question.id} question={question} filling={filling} />
-                  ))}
-                </div>
-              </section>
-            ))}
+            <BlocksToFill page={page}>
+              {(question) => <UnitField key={question.id} question={question} filling={filling} />}
+            </BlocksToFill>
           </div>
           <div className="only-printed block">
             <AnswerList page={page} answers={now.saved} />
@@ -387,15 +354,7 @@ const Changes = ({ changes }: Pick<Team, 'changes'>) => (
 /** Somebody goes to another page with something that is not kept. */
 function Leaving({ filling, name }: { filling: Filling; name: string }) {
   const { isDirty, save } = filling
-  useEffect(() => {
-    if (!isDirty) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
-    addEventListener('beforeunload', warn)
-    return () => removeEventListener('beforeunload', warn)
-  }, [isDirty])
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) => isDirty && currentLocation.pathname !== nextLocation.pathname,
-  )
+  const blocker = useLeaving(isDirty)
   if (blocker.state !== 'blocked') return null
   return (
     <Confirm

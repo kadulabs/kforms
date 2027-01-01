@@ -547,6 +547,10 @@ export const es = {
       correctWhat: (title: string, number: string) => `Corregir ${title}, ${number}`,
       yours: 'La corregiste tú',
       yourMessage: 'Lo que explicaste',
+      /** Who reviews it has changed something of what was sent. */
+      amended: 'Corregida por quien la revisa',
+      before: 'Antes',
+      after: 'Ahora',
       justCorrected: 'Hemos recibido lo que has corregido. Ahora la vuelven a revisar.',
       withdraw: {
         action: 'Retirar la solicitud',

@@ -40,14 +40,15 @@ export function writeJson({ slug, table: { versions }, submissions }: Download):
 /** Without what it means: it is in the form. */
 const nameOf = ({ id, kind, label }: RequestState) => ({ id, kind, ...(label !== undefined && { label }) })
 
-/** In which state it is, and since when it was in each one, and not who has put it there. */
-const requestOf = ({ state, stateChanges }: Received) =>
+/** In which state it is, since when it was in each one, and what has been corrected, and not who has done it. */
+const requestOf = ({ state, stateChanges, amendments }: Received) =>
   state && {
     state: nameOf(state),
     stateChanges: stateChanges.map(({ by: _by, state: each, ...change }) => ({
       ...change,
       state: nameOf(each),
     })),
+    ...(amendments.length > 0 && { amendments: amendments.map(({ by: _by, ...amendment }) => amendment) }),
   }
 
 /** Of a questionnaire, what its answers are worth and what has been said of them, and not who has said it. */

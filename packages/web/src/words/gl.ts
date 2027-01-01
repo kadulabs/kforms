@@ -498,6 +498,9 @@ export const gl: Words = {
       correctWhat: (title, number) => `Corrixir ${title}, ${number}`,
       yours: 'Corrixíchela ti',
       yourMessage: 'O que explicaches',
+      amended: 'Corrixida por quen a revisa',
+      before: 'Antes',
+      after: 'Agora',
       justCorrected: 'Recibimos o que corrixiches. Agora volven revisala.',
       withdraw: {
         action: 'Retirar a solicitude',

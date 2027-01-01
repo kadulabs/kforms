@@ -4,6 +4,7 @@ import {
   type Form,
   isCalculated,
   isMoney,
+  isSame,
   kindOf,
   proposalOf,
   type Question,
@@ -123,6 +124,19 @@ export function toWritten(form: Form, answers: Answers): Written {
     .map((question) => [question.id, checkAnswer(question, answers[question.id]).answer] as const)
     .filter(([id, answer]) => answer !== undefined && answer !== proposals.get(id))
   return fromValues(Object.fromEntries(written))
+}
+
+/**
+ * The same, with all that was kept, also what would no longer be right. The questions are the ones of `seenWith`: what nobody has
+ * written comes out by itself again.
+ */
+export function writtenFrom(questions: Question[], answers: Answers): Written {
+  const byThemselves = new Set(
+    questions
+      .filter((question) => isCalculated(question) || isSame(proposalOf(question), answers[question.id]))
+      .map(({ id }) => id),
+  )
+  return fromValues(Object.fromEntries(Object.entries(answers).filter(([id]) => !byThemselves.has(id))))
 }
 
 /** The same, without looking at what they are: what was half done still is. */

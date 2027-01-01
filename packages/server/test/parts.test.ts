@@ -143,6 +143,7 @@ describe('who sees some of the submissions', () => {
         ask(`${other}/notes/${randomUUID()}`, marcos, 'DELETE'),
         ask(`${other}/marks/why`, marcos, 'PATCH', { points: 1 }),
         ask(`${other}/state`, marcos, 'PUT', accepted),
+        ask(`${other}/answers`, marcos, 'PUT', { answers: { why: 'Hola' }, reason: 'Una errata' }),
         ask(file),
       ]
       // oxlint-disable-next-line no-await-in-loop -- One after another.

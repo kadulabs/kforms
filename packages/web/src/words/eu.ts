@@ -521,6 +521,9 @@ export const eu: Words = {
       correctWhat: (title, number) => `Zuzendu: ${title}, ${number}`,
       yours: 'Zuk zuzendu zenuen',
       yourMessage: 'Zuk azaldutakoa',
+      amended: 'Berrikusten duenak zuzendua',
+      before: 'Lehen',
+      after: 'Orain',
       justCorrected: 'Zuzendu duzuna jaso dugu. Orain berriro berrikusten ari dira.',
       withdraw: {
         action: 'Erretiratu eskaera',

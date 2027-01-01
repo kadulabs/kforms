@@ -4,11 +4,13 @@ import {
   type Answers,
   asOffered,
   type Form,
+  questionsOf,
   type RequestState,
   type Score,
   toldOf,
   translated,
 } from '@kaduforms/core'
+import { type Amendment, amendmentsOf } from './amendments.ts'
 import { type Changes, changes } from './changes.ts'
 import type { Database } from './database.ts'
 import { marksOf } from './marks.ts'
@@ -52,6 +54,8 @@ export interface OwnWithAnswers extends Own {
   /** If it is a request. */
   state?: OwnState
   stateChanges?: NonNullable<AnsweredForm['stateChanges']>
+  /** What who reviews it has corrected, as it is read. */
+  amendments?: NonNullable<AnsweredForm['amendments']>
   /** If it waits for it to be corrected. */
   correction?: NonNullable<AnsweredForm['correction']>
   /** Its person can say that it no longer wants it. */
@@ -81,8 +85,14 @@ const translatedTitle = `definition #>> array['translations', submissions.langua
 /** What is needed to know its score. */
 const corrected = `answers, told, is_told_later as "isToldLater", is_released as "isReleased", submissions.comment, coalesce(${marksOf}, '{}') as marks`
 type Scored = Omit<OwnWithAnswers, 'comment'> & Corrected
-type Row = Scored & InState & { done: StateChange[] | null; latest: Form | null; teamAnswers: Answers | null }
-const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${latestWithTeam} as latest, team_answers as "teamAnswers", ${stateChangesOf} as done, ${corrected} ${inForm}`
+type Row = Scored &
+  InState & {
+    done: StateChange[] | null
+    amended: Amendment[] | null
+    latest: Form | null
+    teamAnswers: Answers | null
+  }
+const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${latestWithTeam} as latest, team_answers as "teamAnswers", ${stateChangesOf} as done, ${amendmentsOf} as amended, ${corrected} ${inForm}`
 
 /** What somebody has sent with its name, from the last one to the first one. */
 export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {
@@ -120,10 +130,11 @@ const withTerm = (state: RequestState | undefined, until: Date | null): OwnState
   state && { ...state, ...(until && { until: until.toISOString() }) }
 
 /** Also the ones in which it was before, without who has put it there, nor what is not for its person. */
-function withState({ latest, teamAnswers, ...row }: Row): OwnWithAnswers {
+function withState({ latest, teamAnswers, amended, ...row }: Row): OwnWithAnswers {
   const found = withStates(row)
   const told = latest && teamAnswers ? toldIn(latest, row, teamAnswers, found.state?.id) : []
-  return { ...found, ...(told.length > 0 && { told }) }
+  const amendments = found.state && amended?.toReversed().map((amendment) => amendedIn(amendment, row))
+  return { ...found, ...(told.length > 0 && { told }), ...(amendments && { amendments }) }
 }
 
 /** Only as it is read: the question is not for its person, and can say what others are. */
@@ -142,6 +153,25 @@ const toldIn = (
   )
 }
 
+/** In the order of the form, and not who has done it. */
+function amendedIn({ at, reason, changed }: Amendment, { form, language }: Pick<Row, 'form' | 'language'>) {
+  const reading = language ?? form.language
+  const questions = questionsOf(translated(form, reading).pages)
+  return {
+    at,
+    reason,
+    changed: questions.flatMap((question) => {
+      const { before, after } = changed[question.id] ?? {}
+      if (before === undefined && after === undefined) return []
+      return {
+        label: question.label,
+        ...(before !== undefined && { before: answerLines(question, before, reading) }),
+        ...(after !== undefined && { after: answerLines(question, after, reading) }),
+      }
+    }),
+  }
+}
+
 function withStates({
   said,
   stateKind,
@@ -149,7 +179,7 @@ function withStates({
   correctUntil,
   done,
   ...row
-}: Omit<Row, 'latest' | 'teamAnswers'>): OwnWithAnswers {
+}: Omit<Row, 'latest' | 'teamAnswers' | 'amended'>): OwnWithAnswers {
   const found = withScore(row)
   const states = statesIn(said, row.language)
   const state = withTerm(stateAmong(states, stateKind, now), correctUntil)

@@ -1,7 +1,7 @@
 import type { Asked } from '@kaduforms/api'
 import {
-  type Answer,
   type Answers,
+  type Changed,
   emailIn,
   everyStateOf,
   type Form,
@@ -35,10 +35,8 @@ export interface StateChange {
   asked?: Asked
   until?: string
   /** It is who has sent it who has done it: what it has changed, by question. */
-  corrected?: Corrected
+  corrected?: Changed
 }
-/** Without something before, it was not answered. Without it after, it has been left blank. */
-export type Corrected = Record<string, { before?: Answer; after?: Answer }>
 
 /** All of them, from the first one. In a query that has the submission. */
 export const stateChangesOf = `(select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('state', state_changes.state, 'own', state_changes.own_state, 'at', changed_at,
@@ -102,7 +100,12 @@ interface Found {
   end: Date | null
 }
 /** The one of its account, if it has been checked, or the one that it wrote if its name is not known. */
-const emailOf = ({ isNamed, accountEmail, formThen, answers }: Found) =>
+export const emailOf = ({
+  isNamed,
+  accountEmail,
+  formThen,
+  answers,
+}: Pick<Found, 'isNamed' | 'accountEmail' | 'formThen' | 'answers'>) =>
   isNamed ? (accountEmail ?? undefined) : emailIn(formThen, answers)
 
 type MoveProblem =

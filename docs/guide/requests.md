@@ -159,6 +159,28 @@ Mientras está **Por corregir** puedes hacer cualquiera de estas cosas, sin espe
 
 Cuando acaba el plazo ya no la puede corregir. No se deniega sola: en la tabla pone **fuera de plazo**, y vuelve a estar entre las que faltan por revisar para que decidas tú.
 
+## Corregir tú un dato
+
+Si es una errata, o quien la envió ya te ha dicho por teléfono lo que tenía que poner, no hace falta que la corrija ella.
+
+1. Abre la solicitud y pulsa **Corregir algún dato**, encima de las respuestas.
+2. Cambia lo que esté mal y pulsa **Seguir**.
+3. Comprueba lo que ponía antes y lo que va a poner ahora, escribe por qué y pulsa **Corregir**.
+
+![La ventana para corregir el número de personas de una reserva: lo que ponía antes y lo que pone ahora, por qué y si avisar por correo](../images/amend-request.png)
+
+- **Quien la envió lo lee todo:** qué has cambiado, qué ponía antes y por qué. Tu nombre no sale. Si dejas marcado **Avisar por correo**, le llega uno que dice que hay novedades, y no cuáles.
+- **Si lo que estaba mal es su correo,** el aviso va al que acabas de poner.
+- **Lo que se calcula** con lo que cambias se calcula otra vez, también en [lo que rellena la unidad](#apuntar-lo-que-hace-falta-para-resolverla).
+- **Los ficheros y los textos que aceptó no los puedes cambiar.** Son cosa suya: [pídele que lo corrija](#pedir-que-se-corrija-algo).
+- **No cambia en qué está.** También se puede hacer cuando ya está aceptada o denegada, pero no mientras está por corregir ni si la ha retirado.
+- **Después ya no la puede cambiar por su cuenta,** aunque el formulario lo permita. Si hace falta, pídele que la corrija.
+
+Lo de antes no se pierde: está en **Qué se ha hecho**, con quién lo corrigió, y debajo de cada respuesta. Para dejarlo como estaba, pulsa ahí **Volver a poner lo de antes**. Sirve también para lo que haya corregido quien la envió.
+
+> [!WARNING]
+> No lo uses para cambiar lo que esa persona quiso decir o pedir. Si tienes dudas, pregúntale.
+
 ## Si quien la envió la retira
 
 Quien envió una solicitud la puede retirar mientras no esté aceptada ni denegada, también si le has pedido que la corrija. Puede decir por qué, pero no está obligado a ello.
@@ -180,6 +202,7 @@ Si la envió con su cuenta, en **Mis envíos** pone en qué está cada una. Al a
 ![Una solicitud denegada en Mis envíos: en qué está, por qué, los estados por los que ha pasado y a quién preguntar](../images/own-request.png)
 
 - **No ve quién la ha revisado,** ni los comentarios que son sólo para vosotros.
+- **Si le [corriges un dato](#corregir-tú-un-dato),** ve qué ponía antes, qué pone ahora y por qué.
 - **Cuando la pones en revisión no le llega ningún correo:** sólo al pedirle que la corrija, al aceptarla, al denegarla o al volver a revisarla, si lo dejas marcado. También si le has puesto otro nombre a «En revisión».
 - **Si respondió sin cuenta, o era anónima,** lee lo mismo con su enlace. Le sale al enviarla, y va también en el correo:
 
@@ -187,7 +210,7 @@ Si la envió con su cuenta, en **Mis envíos** pone en qué está cada una. Al a
 
 Ese enlace es sólo suyo: quien lo tenga puede leer lo que pidió y lo que se le ha dicho, y corregirla si se lo has pedido. Si lo pierde, y no escribió su correo, tendrás que decírselo tú.
 
-Si puede [cambiar lo que envió](settings.md#cambiar-lo-enviado), es sólo hasta que alguien la empiece a revisar. Así nadie acepta algo que no ha leído. Después, sólo si le [pides que la corrija](#pedir-que-se-corrija-algo).
+Si puede [cambiar lo que envió](settings.md#cambiar-lo-enviado), es sólo hasta que alguien la empiece a revisar o corrija algo. Así nadie acepta algo que no ha leído. Después, sólo si le [pides que la corrija](#pedir-que-se-corrija-algo).
 
 ## Llevártelas
 

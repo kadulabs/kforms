@@ -1,6 +1,8 @@
-import type { Asked, ManagedSubmission, Reader, StateChange, StateMove } from '@kaduforms/api'
+import type { Amendment, Asked, ManagedSubmission, Reader, StateChange, StateMove } from '@kaduforms/api'
 import {
   type Answers,
+  canBeAmended,
+  type Changed,
   isCalculated,
   type NamedState,
   type Question,
@@ -14,6 +16,7 @@ import { flushSync } from 'react-dom'
 import { Link, useRevalidator } from 'react-router'
 import { filesReceived, moveSubmission } from '../api.ts'
 import { CheckProperty, PickProperty, TextProperty } from '../edit/fields.tsx'
+import { focusField } from '../fill/page-step.tsx'
 import { inboxAddress } from '../inbox/inbox-page.tsx'
 import { messages } from '../messages.ts'
 import { AnswerPages } from '../pages/answer-list.tsx'
@@ -21,6 +24,7 @@ import { AskedList } from '../pages/asked-list.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { type Stay, StateName, Stays } from '../pages/request-state.tsx'
 import { isPast, shortDeadline } from '../when.ts'
+import { Amend, AmendStart, beforeIt, fromNothing, type Start, toPutBack } from './amending.tsx'
 import { AskBar, AskDialog, AskFor, type Asking, Before, WhatHasChanged } from './asking.tsx'
 import { Confirm } from './confirm.tsx'
 import { useManagedForm } from './form-layout.tsx'
@@ -37,13 +41,15 @@ interface Props {
   request: NonNullable<ManagedSubmission['request']>
   /** Where another submission is. */
   addressOf: (number: string) => string
+  /** And where all of them are. */
+  table: string
 }
 
 /** What somebody has sent to a request, to accept it or not, and what has been done with it. */
-export function Reviewing({ submission, request, addressOf }: Props) {
+export function Reviewing({ submission, request, addressOf, table }: Props) {
   const { slug } = useManagedForm()
   const { number, submittedAt, changedAt, form, answers, nextPending } = submission
-  const { state, next, changes, reader, email } = request
+  const { state, next, changes, amendments, reader, email } = request
   const { revalidate } = useRevalidator()
   const requests = useRequests()
   const isToDo = state.phase === 'open'
@@ -76,8 +82,31 @@ export function Reviewing({ submission, request, addressOf }: Props) {
   const isLate = until !== undefined && isPast(until)
   /** Without this one, that is also in them while somebody has to review it. */
   const inOtherForms = requests - (isToDo || isLate ? 1 : 0)
-  /** What there was before it was corrected the last time. */
-  const corrected = changes.findLast((change) => change.corrected)?.corrected
+  const before = beforeIt(changes, amendments)
+  /** Something of it is being corrected by who reviews it, if it still can be. */
+  const [amending, setAmending] = useState<Start>()
+  const [isAmended, setIsAmended] = useState(false)
+  const canAmend = canBeAmended(state)
+  const isAmending = amending !== undefined && canAmend
+  const amend = async (start: Start) => {
+    // What the unit was writing is not seen meanwhile.
+    if (filling.isDirty && !(await filling.save())) return
+    setIsAmended(false)
+    setNotice(undefined)
+    flushSync(() => setAmending(start))
+    const [first] = Object.keys(start.written)
+    // The button that was pressed is no longer there.
+    if (first === undefined)
+      document.querySelector<HTMLElement>('.amend :is(input, select, textarea, button)')?.focus()
+    else focusField(first)
+  }
+  const stopAmending = (isDone: boolean) => {
+    flushSync(() => {
+      setAmending(undefined)
+      setIsAmended(isDone)
+    })
+    document.getElementById(isDone ? 'amended' : 'amend')?.focus()
+  }
 
   /** It says what is wrong, if it has not been done because it is not as it was being seen. */
   const move = async (to: string, said?: Said | Asking) => {
@@ -128,32 +157,69 @@ export function Reviewing({ submission, request, addressOf }: Props) {
           }}
         />
       )
-    return corrected?.[id] && <Before question={question} before={corrected[id].before} filesAt={filesAt} />
+    return before[id] && <Before question={question} before={before[id].before} filesAt={filesAt} />
   }
   const person = submission.person?.name
   return (
     <>
-      {changes.length > 0 && (
+      {(changes.length > 0 || amendments.length > 0) && (
         <section className="block standing" aria-labelledby="standing">
           <h3 className="block__title" id="standing">
             {text.done}
           </h3>
           <Stays
-            stays={staysOf(changes, submittedAt, reader).map((stay) => ({
-              ...stay,
-              more: moreOf(stay, questions, filesAt),
-            }))}
+            stays={[...staysOf(changes, submittedAt, reader), ...amendmentsOf(amendments)].map((stay) => {
+              const back =
+                canAmend && stay.corrected
+                  ? toPutBack(questions, answers as Answers, stay.corrected as Changed)
+                  : undefined
+              return {
+                ...stay,
+                more: (
+                  <>
+                    {moreOf(stay, questions, filesAt)}
+                    {back && (
+                      <p className={asked || isAmending ? 'stay__do stay__do--away' : 'stay__do'}>
+                        <button type="button" className="link-button" onClick={() => void amend(back)}>
+                          {text.amending.putBack}
+                        </button>
+                      </p>
+                    )}
+                  </>
+                ),
+              }
+            })}
           />
         </section>
       )}
-      <AnswerPages
-        form={form}
-        answers={answers as Answers}
-        submittedAt={submittedAt}
-        filesAt={filesAt}
-        notesOf={notesOf}
-      />
-      <UnitPart filling={filling} />
+      {isAmending ? (
+        <Amend
+          submission={submission}
+          request={request}
+          start={amending}
+          filesAt={filesAt}
+          table={table}
+          onDone={() => stopAmending(true)}
+          onCancel={() => stopAmending(false)}
+        />
+      ) : (
+        <>
+          {(canAmend || isAmended) && (
+            <AmendStart
+              isDone={isAmended}
+              onStart={canAmend && !asked ? () => void amend(fromNothing) : undefined}
+            />
+          )}
+          <AnswerPages
+            form={form}
+            answers={answers as Answers}
+            submittedAt={submittedAt}
+            filesAt={filesAt}
+            notesOf={notesOf}
+          />
+          <UnitPart filling={filling} />
+        </>
+      )}
       {asked && (
         <AskBar
           asked={asked}
@@ -165,7 +231,7 @@ export function Reviewing({ submission, request, addressOf }: Props) {
           }}
         />
       )}
-      {!asked && (
+      {!asked && !isAmending && (
         <div className="picked picked--state" role="group" aria-label={text.state}>
           <p role="status" className="picked__state" ref={line} tabIndex={-1}>
             <StateName state={state} />
@@ -252,27 +318,35 @@ export function Reviewing({ submission, request, addressOf }: Props) {
 
 type Done = Stay & Pick<StateChange, 'asked' | 'corrected'>
 
-/** From the last one. The first one is how it arrived. */
-const staysOf = (changes: StateChange[], submittedAt: string, reader: Reader): Done[] =>
-  [
-    { state: { kind: 'received' as const }, at: submittedAt },
-    ...changes.map(({ state, at, by, message, isTold, isEmailed, until, asked, corrected }) => ({
-      state,
-      at,
-      message,
-      by: [
-        corrected || state.kind === 'withdrawn' ? text.sender : by && (by.isYou ? text.you : by.name),
-        until && shortDeadline(new Date(until)),
-        isEmailed && text.isEmailed,
-      ]
-        .filter(Boolean)
-        .join(' · '),
-      note: reader !== 'nobody' && !isTold ? text.onlyHere : undefined,
-      saidBy: corrected || state.kind === 'withdrawn' ? text.senderMessage : undefined,
-      ...(asked && { asked }),
-      ...(corrected && { corrected }),
-    })),
-  ].toReversed()
+const amendmentsOf = (amendments: Amendment[]): Done[] =>
+  amendments.map(({ at, by, reason, isEmailed, changed }) => ({
+    action: text.amending.amended,
+    at,
+    message: reason,
+    by: [by && (by.isYou ? text.you : by.name), isEmailed && text.isEmailed].filter(Boolean).join(' · '),
+    corrected: changed,
+  }))
+
+/** The first one is how it arrived. */
+const staysOf = (changes: StateChange[], submittedAt: string, reader: Reader): Done[] => [
+  { state: { kind: 'received' as const }, at: submittedAt },
+  ...changes.map(({ state, at, by, message, isTold, isEmailed, until, asked, corrected }) => ({
+    state,
+    at,
+    message,
+    by: [
+      corrected || state.kind === 'withdrawn' ? text.sender : by && (by.isYou ? text.you : by.name),
+      until && shortDeadline(new Date(until)),
+      isEmailed && text.isEmailed,
+    ]
+      .filter(Boolean)
+      .join(' · '),
+    note: reader !== 'nobody' && !isTold ? text.onlyHere : undefined,
+    saidBy: corrected || state.kind === 'withdrawn' ? text.senderMessage : undefined,
+    ...(asked && { asked }),
+    ...(corrected && { corrected }),
+  })),
+]
 
 /** What was asked, or what has been corrected. */
 const moreOf = ({ asked, corrected }: Done, questions: Question[], filesAt: string) =>

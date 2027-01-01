@@ -118,6 +118,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-GES-19 | Pedir a quien envió una solicitud que la corrija, diciendo junto a cada respuesta qué hay que corregir, todo de una vez y con un plazo | Base |
 | RF-GES-20 | Cuando la ha corregido, ver lo que ponía antes y lo que pone ahora en cada respuesta que ha cambiado | Base |
 | RF-GES-21 | Si no la corrige, darle más días, dejar de pedírselo o resolverla sin esperar | Base |
+| RF-GES-22 | Corregir un dato de una solicitud en el lugar de quien la envió, diciendo por qué. Lo lee quien la envió, queda quién lo hizo, y se puede volver a poner lo que había | Base |
 | RF-VIS-01 | Un formulario puede tener preguntas que no rellena quien responde, sino la unidad, en cada envío que llega. De cada una se elige si quien respondió lee su respuesta | Base |
 | RF-VIS-02 | Las preguntas de la unidad no llegan nunca a quien responde, por ningún sitio. Si lee una respuesta, sólo lee eso | Base |
 | RF-VIS-03 | Una pregunta de la unidad puede ser sólo de algunos estados de una solicitud: el importe, si se concede. Quien la envió no la lee en los demás | Base |

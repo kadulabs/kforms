@@ -305,7 +305,8 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
             next: nextStates([...table.versions.values()][0]!, submission.state)
               // If nobody knows who has sent it, nobody can correct it.
               .filter(({ phase }) => phase !== 'waiting' || followerOf(submission) !== 'nobody'),
-            changes: submission.stateChanges.map((change) => changeFor(change, personOf(request).id)),
+            changes: submission.stateChanges.map((change) => doneFor(change, personOf(request).id)),
+            amendments: submission.amendments.map((amendment) => doneFor(amendment, personOf(request).id)),
             reader: followerOf(submission),
             ...(sendsEmail && submission.email && { email: submission.email }),
           },
@@ -442,8 +443,8 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
 }
 
 /** For one of the people who review them. */
-const changeFor = ({ by, ...change }: StateSince, personId: string) => ({
-  ...change,
+const doneFor = <Done extends Pick<StateSince, 'by'>>({ by, ...done }: Done, personId: string) => ({
+  ...done,
   ...(by && { by: { name: by.name, isYou: by.id === personId } }),
 })
 

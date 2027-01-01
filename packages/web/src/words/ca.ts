@@ -489,6 +489,9 @@ export const ca: Words = {
       correctWhat: (title, number) => `Corregeix ${title}, ${number}`,
       yours: 'La vas corregir tu',
       yourMessage: 'El que vas explicar',
+      amended: 'Corregida per qui la revisa',
+      before: 'Abans',
+      after: 'Ara',
       justCorrected: 'Hem rebut el que has corregit. Ara la tornen a revisar.',
       withdraw: {
         action: 'Retira la sol·licitud',

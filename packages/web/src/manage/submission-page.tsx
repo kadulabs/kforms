@@ -83,7 +83,13 @@ export function SubmissionPage() {
           <Unit submission={submission} />
         </Correcting>
       ) : submission.request ? (
-        <Reviewing key={number} submission={submission} request={submission.request} addressOf={addressOf} />
+        <Reviewing
+          key={number}
+          submission={submission}
+          request={submission.request}
+          addressOf={addressOf}
+          table={table}
+        />
       ) : (
         <>
           <AnswerPages

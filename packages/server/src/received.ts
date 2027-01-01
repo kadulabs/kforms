@@ -34,6 +34,7 @@ import {
   teamQuestionsOf,
   type Verdict,
 } from '@kaduforms/core'
+import { type Amendment, amendmentsOf } from './amendments.ts'
 import type { Connection } from './database.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
 import { releaseOf, type Telling } from './release.ts'
@@ -77,6 +78,8 @@ export interface Received {
   state?: RequestState
   /** Since it arrived, from the first one. */
   stateChanges: StateSince[]
+  /** What who reviews it has corrected, from the first time. */
+  amendments: Amendment[]
   /** Until when who has sent it can correct it, if it has been asked. */
   correctUntil: Date | null
   /** What who sees them has written down of it, from the first one. */
@@ -147,6 +150,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       | 'email'
       | 'state'
       | 'stateChanges'
+      | 'amendments'
       | 'notes'
       | 'team'
       | 'teamChanges'
@@ -159,6 +163,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       stateKind: string | null
       ownState: string | null
       stateChanges: StateChange[] | null
+      amendments: Amendment[] | null
       notes: Note[] | null
       teamAnswers: Answers | null
       teamChanges: TeamChange[] | null
@@ -166,7 +171,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
   >(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
       submissions.comment, ${marksOf} as marks, is_released as "isReleased",
-      submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil", reply_code is not null as "hasCode", ${stateChangesOf} as "stateChanges", ${notesOf} as notes,
+      submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil", reply_code is not null as "hasCode", ${stateChangesOf} as "stateChanges", ${amendmentsOf} as amendments, ${notesOf} as notes,
       team_answers as "teamAnswers", team_revision as "teamRevision", ${teamChangesOf} as "teamChanges",
       case when is_email_verified then email end as "accountEmail",
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
@@ -197,6 +202,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       stateKind,
       ownState,
       stateChanges,
+      amendments,
       notes,
       teamAnswers,
       teamChanges,
@@ -235,6 +241,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
         ...change,
         state: stateAmong(states, kind, own)!,
       })),
+      amendments: (state && amendments) ?? [],
       notes: notes ?? [],
       team,
       teamChanges: teamChanges ?? [],
