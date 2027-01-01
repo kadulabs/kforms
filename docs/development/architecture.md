@@ -308,6 +308,8 @@ demás: una página donde alguien ha entrado, en un marco ajeno, permitiría que
 **Un enlace con respuestas (RF-COM-06)** las lleva detrás de `#`, y su formato está en `prefill.ts`, en `core`. El navegador las guarda mientras dure la pestaña, porque para entrar con la cuenta hay que salir de
 la página y volver. Las lee con las comprobaciones de siempre, y lo que no vale para el formulario de ahora se descarta ([D41](decisions.md)).
 
+**Repetir un envío (RF-POR-09)** usa el mismo camino. La página que enseña el envío ya tiene las respuestas: las deja en la pestaña y va a la del formulario, que empieza con ellas. `again` dice si se puede enviar otro y con qué nombre guarda el navegador lo que está a medias, para preguntar antes de perderlo ([D107](decisions.md)).
+
 **Invitar por correo (RF-COM-04 y 05).** El enlace de cada persona es la dirección del formulario con su código detrás, como `?i=8KQ4-TM2P-XW3D`. El navegador lo guarda mientras dure la pestaña y lo quita
 de la dirección, para que quien la copie no reparta el suyo. Al enviar, el código va con la respuesta, y en la misma transacción se apunta que esa persona ha respondido. Si el formulario pide la cuenta, también se la
 reconoce por su correo. Lo que se apunta no lleva a la respuesta, ni la respuesta a quien la envió ([D44](decisions.md)).

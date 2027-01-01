@@ -195,6 +195,10 @@ export const gl: Words = {
       total === 1
         ? 'Unha resposta desta páxina xa viña posta na ligazón. Compróbaa, e cámbiaa se fai falta.'
         : `${total} respostas desta páxina xa viñan postas na ligazón. Compróbaas, e cámbiaas se fai falta.`,
+    copied: (total) =>
+      total === 1
+        ? 'Unha resposta desta páxina é a da outra vez. Compróbaa, e cámbiaa se fai falta.'
+        : `${total} respostas desta páxina son as da outra vez. Compróbaas, e cámbiaas se fai falta.`,
     saved: 'Gardado',
     savedDetail: (time) => `neste navegador ${time}`,
     notSaved: 'Sen gardar.',
@@ -468,6 +472,15 @@ export const gl: Words = {
   own: {
     title: 'Os meus envíos',
     change: 'Cambiar',
+    again: {
+      action: 'Facer outra parecida',
+      ask: 'Cambiar a que tiñas a medias?',
+      detail:
+        'Neste navegador hai unha resposta deste formulario que non enviaches. Se segues, pérdese e comezas cunha copia desta.',
+      replace: 'Comezar coa copia',
+      cancel: 'Deixar a que tiña',
+      failed: 'Non se puido abrir o formulario. Téntao outra vez.',
+    },
     changedAt: (when) => `Cambiada o ${when}`,
     changeUntil: (when) => `Pódela cambiar ata o ${when}.`,
     over: 'Xa non se pode cambiar.',

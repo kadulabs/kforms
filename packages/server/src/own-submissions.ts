@@ -10,9 +10,11 @@ import {
   toldOf,
   translated,
 } from '@kaduforms/core'
+import { isAllowed } from './allowlist.ts'
 import { type Amendment, amendmentsOf } from './amendments.ts'
 import { type Changes, changes } from './changes.ts'
 import type { Database } from './database.ts'
+import { state as stateOfForm } from './forms.ts'
 import { marksOf } from './marks.ts'
 import { type Corrected, knownOf } from './release.ts'
 import {
@@ -60,6 +62,8 @@ export interface OwnWithAnswers extends Own {
   correction?: NonNullable<AnsweredForm['correction']>
   /** Its person can say that it no longer wants it. */
   canWithdraw?: boolean
+  /** If its person can send another one, that begins with the same answers. */
+  again?: AnsweredForm['again'] | null
   /** What the unit has filled in for its person, as it is read. */
   told?: NonNullable<AnsweredForm['told']>
   answers: Answers
@@ -77,6 +81,15 @@ interface InState {
   /** Until when it can be corrected, if it has been asked. */
   correctUntil: Date | null
 }
+/**
+ * With a time limit, or if something is right or wrong, each one begins blank. What is anonymous is of nobody, and it is not
+ * known whether its person can send another one.
+ */
+const again = `case when ${stateOfForm} = 'open' and trashed_at is null and time_limit is null
+  and not coalesce((definition -> 'quiz')::boolean, false) and person_id is not null
+  and not (needs_account and is_once and exists (select from respondents where respondents.form_id = forms.id and user_id = person_id))
+  and not (needs_account and is_limited and not ${isAllowed('forms.id', 'person_id')})
+  then jsonb_strip_nulls(jsonb_build_object('slug', slug, 'personId', case when needs_account then person_id end)) end`
 const inForm = `from submissions join forms on forms.id = form_id
   join form_versions on form_versions.form_id = forms.id and form_versions.number = version`
 
@@ -92,7 +105,7 @@ type Row = Scored &
     latest: Form | null
     teamAnswers: Answers | null
   }
-const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${latestWithTeam} as latest, team_answers as "teamAnswers", ${stateChangesOf} as done, ${amendmentsOf} as amended, ${corrected} ${inForm}`
+const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${again} as again, ${latestWithTeam} as latest, team_answers as "teamAnswers", ${stateChangesOf} as done, ${amendmentsOf} as amended, ${corrected} ${inForm}`
 
 /** What somebody has sent with its name, from the last one to the first one. */
 export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {

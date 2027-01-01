@@ -299,6 +299,7 @@ function Fill({
   const [draft, setDraft] = useState(filling.read)
   // It changes when all is erased, to start with new fields.
   const [round, setRound] = useState(0)
+  const [isErased, setIsErased] = useState(false)
   const [params] = useSearchParams()
   const [sending, setSending] = useState<Sending>({ isSending: false })
   const [isTimeOver, setIsTimeOver] = useState(false)
@@ -306,6 +307,7 @@ function Fill({
 
   const { written, savedAt, isUntouched } = draft
   const { change, clock, given = {} } = filling
+  const isCopy = filling.isCopy === true && !isErased
   const correction = change?.correction
   const time = useClock(clock)
   // A file arrives when it arrives, and by then something else can have been written.
@@ -376,6 +378,7 @@ function Fill({
     forgetFiles()
     keep(filling.read())
     practice?.forget()
+    setIsErased(true)
     setRound(round + 1)
   }
 
@@ -477,7 +480,9 @@ function Fill({
               )}
             </p>
           </div>
-          {page && <PrefilledNote page={page} given={given} />}
+          {page && !(filling.isCopy && isErased) && (
+            <PrefilledNote page={page} given={given} isCopy={isCopy} />
+          )}
           {page ? (
             <PageStep
               key={`${round}-${page.id}`}
@@ -507,7 +512,7 @@ function Fill({
           {change ? (
             <LeaveAsItWas page={change.page} isUntouched={isUntouched} onLeave={forgetFiles} />
           ) : (
-            !isUntouched && (
+            (isCopy || !isUntouched) && (
               <button type="button" className="link-button erase" onClick={erase}>
                 {text.erase}
               </button>
@@ -519,15 +524,15 @@ function Fill({
   )
 }
 
-/** Who answers has to look at it: somebody else has written it. */
-function PrefilledNote({ page, given }: { page: Page; given: Written }) {
+/** Who answers has to look at it: somebody else has written it, or it is from another day. */
+function PrefilledNote({ page, given, isCopy }: { page: Page; given: Written; isCopy: boolean }) {
   const { fill: text } = useWords()
   const total = questionsOf([page]).filter(({ id }) => Object.hasOwn(given, id)).length
   if (total === 0) return null
   return (
     <p className="as-who">
-      <Icon name="link" />
-      <span>{text.prefilled(total)}</span>
+      <Icon name={isCopy ? 'copy' : 'link'} />
+      <span>{(isCopy ? text.copied : text.prefilled)(total)}</span>
     </p>
   )
 }

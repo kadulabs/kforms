@@ -185,6 +185,10 @@ export const en: Words = {
       total === 1
         ? 'One answer on this page was already filled in by the link. Check it, and change it if you need to.'
         : `${total} answers on this page were already filled in by the link. Check them, and change them if you need to.`,
+    copied: (total) =>
+      total === 1
+        ? 'One answer on this page is from last time. Check it, and change it if you need to.'
+        : `${total} answers on this page are from last time. Check them, and change them if you need to.`,
     saved: 'Saved',
     savedDetail: (time) => `in this browser ${time}`,
     notSaved: 'Not saved.',
@@ -464,6 +468,15 @@ export const en: Words = {
   own: {
     title: 'My submissions',
     change: 'Change',
+    again: {
+      action: 'Send another like this',
+      ask: 'Replace the one you had started?',
+      detail:
+        'In this browser there is an answer to this form that you have not sent. If you go on, it is lost and you start with a copy of this one.',
+      replace: 'Start with the copy',
+      cancel: 'Keep the one I had',
+      failed: 'The form could not be opened. Try again.',
+    },
     changedAt: (when) => `Changed on ${when}`,
     changeUntil: (when) => `You can change it until ${when}.`,
     over: 'It can no longer be changed.',

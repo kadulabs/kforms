@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { expectAccessible } from './accessible.ts'
 import { emailTo } from './mailbox.ts'
+import { origin } from './new-form.ts'
 import { askForAccount, choose, openAsMarcos, openSettings, send } from './settings.ts'
 import { openAs, writeAccount } from './sign-in.ts'
 
@@ -101,4 +102,57 @@ test('who only answers has only that page, and reads what there will be in it', 
   await expect(page.getByText('Todavía no has enviado nada')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Mis formularios' })).toHaveCount(0)
   await expectAccessible(page)
+})
+
+test('who has to send another one begins with a copy of what it sent', async ({ page, browser }) => {
+  const { slug } = await openSettings(page)
+  await askForAccount(page)
+  const other = await openAsMarcos(browser, slug)
+  await other.getByLabel('Aula').fill('La del fondo')
+  await send(other)
+  const number = (await other.locator('.receipt__number').textContent())!
+  await other.goto(`/sent/${number}`)
+  const again = other.getByRole('button', { name: 'Hacer otra parecida' })
+  await again.press('Enter')
+
+  await expect(other).toHaveURL(new RegExp(`/${slug}$`))
+  await expect(other.getByLabel('Aula')).toHaveValue('La del fondo')
+  await expect(other.getByText('Una respuesta de esta página es la de la otra vez.')).toBeVisible()
+  await expectAccessible(other)
+  await other.getByLabel('Aula').fill('La del fondo, otra vez')
+  await expect(other.getByText('Guardado')).toBeVisible()
+
+  // What is half done is not lost without asking.
+  await other.goto(`/sent/${number}`)
+  await again.click()
+  const asking = other.getByRole('alertdialog')
+  await expect(asking).toContainText('hay una respuesta de este formulario que no has enviado')
+  await expectAccessible(other)
+  await asking.getByRole('button', { name: 'Dejar la que tenía' }).click()
+  await expect(asking).toBeHidden()
+  await expect(again).toBeFocused()
+  await again.click()
+  await asking.getByRole('button', { name: 'Empezar con la copia' }).click()
+  await expect(other.getByLabel('Aula')).toHaveValue('La del fondo')
+
+  await send(other)
+  const last = other.locator('.receipt__number')
+  await expect(last).toBeVisible()
+  expect(await last.textContent()).not.toBe(number)
+  // Once it has been sent, the form begins blank.
+  await other.goto(`/${slug}`)
+  await expect(other.getByLabel('Aula')).toHaveValue('')
+
+  await other.goto(`/sent/${number}`)
+  await again.click()
+  await expect(other.getByLabel('Aula')).toHaveValue('La del fondo')
+  other.once('dialog', (dialog) => dialog.accept())
+  await other.getByRole('button', { name: 'Borrar lo que he escrito' }).click()
+  await expect(other.getByLabel('Aula')).toHaveValue('')
+  await expect(other.getByText('la de la otra vez')).toBeHidden()
+
+  await page.request.patch(`/api/manage/forms/${slug}`, { data: { state: 'closed' }, headers: origin(page) })
+  await other.goto(`/sent/${number}`)
+  await expect(other.getByText('La del fondo')).toBeVisible()
+  await expect(again).toHaveCount(0)
 })

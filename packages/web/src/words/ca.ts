@@ -183,6 +183,10 @@ export const ca: Words = {
       total === 1
         ? 'Una resposta d’aquesta pàgina ja venia posada a l’enllaç. Comprova-la, i canvia-la si cal.'
         : `${total} respostes d’aquesta pàgina ja venien posades a l’enllaç. Comprova-les, i canvia-les si cal.`,
+    copied: (total) =>
+      total === 1
+        ? 'Una resposta d’aquesta pàgina és la de l’altra vegada. Comprova-la, i canvia-la si cal.'
+        : `${total} respostes d’aquesta pàgina són les de l’altra vegada. Comprova-les, i canvia-les si cal.`,
     saved: 'Desat',
     savedDetail: (time) => `en aquest navegador ${time}`,
     notSaved: 'Sense desar.',
@@ -458,6 +462,15 @@ export const ca: Words = {
   own: {
     title: 'Els meus enviaments',
     change: 'Canvia',
+    again: {
+      action: 'Fer-ne una altra de semblant',
+      ask: 'Vols canviar la que tenies a mitges?',
+      detail:
+        'En aquest navegador hi ha una resposta d’aquest formulari que no has enviat. Si continues, es perd i comences amb una còpia d’aquesta.',
+      replace: 'Començar amb la còpia',
+      cancel: 'Deixar la que tenia',
+      failed: 'No s’ha pogut obrir el formulari. Torna-ho a provar.',
+    },
     changedAt: (when) => `Canviada el ${when}`,
     changeUntil: (when) => `La pots canviar fins al ${when}.`,
     over: 'Ja no es pot canviar.',
