@@ -881,3 +881,13 @@ Junto a la fórmula se debe (MUST) poder elegir si quien responde cambia el resu
 - **GIVEN** un importe que se calcula con las noches
 - **WHEN** alguien marca «Se puede cambiar»
 - **THEN** sobre la pregunta lee «Se calcula con ¿Cuántas noches?, y se puede cambiar»
+
+### Requirement: Cerrar una lista larga
+
+En una pregunta con opciones, de las que se eligen una o varias, se debe (MUST) poder decidir si se ven todas o al desplegar. Con más de doce a la vista, el editor debe (MUST) decir que al desplegar se pueden buscar.
+
+#### Scenario: Pegar ochenta asignaturas
+
+- **GIVEN** una pregunta de varias opciones
+- **WHEN** alguien pega una lista de ochenta
+- **THEN** lee que son muchas, y que al desplegar se pueden buscar

@@ -3373,8 +3373,9 @@ export const messages = {
         rankingHelp: 'Salen en este orden hasta que cada persona las ordena.',
         rankingShuffledHelp: 'Cada persona las encuentra en un orden distinto, y las ordena.',
         optionsHelp: 'Pega una lista para añadir varias a la vez.',
-        closedOptionsHelp:
-          'Pega una lista para añadir varias a la vez. En una desplegable sólo se ve el nombre, sin formato.',
+        closedOptionsHelp: 'Pega una lista para añadir varias a la vez. Al desplegar no se ven las imágenes.',
+        manyOptionsHelp:
+          'Pega una lista para añadir varias a la vez. Son muchas: si se ven al desplegar, se pueden buscar.',
         optionDescription: (number: number) => `Descripción de la opción ${number}`,
         descriptionOf: (option: string) => `Descripción de ${option}`,
         optionDescriptionHint: 'Descripción, si hace falta',

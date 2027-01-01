@@ -18,6 +18,8 @@ export const choices = defineType({
   schema: questionSchema('choices', {
     options: Type.Array(Option),
     ...byAnother,
+    /** Closed until somebody looks for something in it, for long lists. If not, all the options are seen. */
+    dropdown: Type.Optional(Type.Boolean()),
     minChoices: Type.Optional(Type.Integer({ minimum: 1 })),
     maxChoices: Type.Optional(Type.Integer({ minimum: 1 })),
     /** Each person sees them in another order. */

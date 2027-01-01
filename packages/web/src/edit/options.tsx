@@ -1,6 +1,7 @@
 import { newOption, type Option, placeAtTheEnd } from '@kaduforms/core'
 import { type ClipboardEvent, type KeyboardEvent, type ReactNode, useLayoutEffect, useRef } from 'react'
 import { messages } from '../messages.ts'
+import { fewOptions } from '../fill/width.ts'
 import { Icon } from '../pages/parts.tsx'
 import { Clash } from './company.tsx'
 import { CheckProperty, Missing } from './fields.tsx'
@@ -273,7 +274,13 @@ export function OptionsProperty(props: OptionsProps) {
       items={options}
       newItem={newOption}
       fieldOf={ids.option}
-      help={areClosed ? text.closedOptionsHelp : text.optionsHelp}
+      help={
+        areClosed
+          ? text.closedOptionsHelp
+          : options.length > fewOptions
+            ? text.manyOptionsHelp
+            : text.optionsHelp
+      }
       hasDescriptions
       areRich
       placeFor={placeFor}

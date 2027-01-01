@@ -108,6 +108,17 @@ describe('what is said of a block', () => {
       'B. Vídeo: Un paseo. Opciones: No. Sí.',
       'C.',
     ])
+    // Nobody would listen to all of a long list.
+    const long = Array.from({ length: 85 }, (_, index) => ({ id: `o${index}`, label: `${index}` }))
+    expect(
+      spoken(
+        {
+          id: 'block',
+          questions: [{ id: 'a', type: 'choices', label: 'A', options: long, dropdown: true }],
+        },
+        es,
+      ).map(({ text }) => text),
+    ).toEqual(['A. Para buscar en una lista de 85 opciones.'])
     // The words of another language would not be understood with that voice.
     expect(
       spoken(

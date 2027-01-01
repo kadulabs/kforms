@@ -15,6 +15,7 @@ import {
 import { useSyncExternalStore } from 'react'
 import { altOf } from '../fill/alt.ts'
 import { endsText } from '../fill/ends.ts'
+import { fewOptions, isClosed, isSearched } from '../fill/width.ts'
 import type { Words } from '../words/words.ts'
 
 // To hear what a page says, with the voices of the device.
@@ -61,12 +62,14 @@ export const spokenBlock = (
 
 function spokenQuestion(question: Question, words: Words | undefined): string {
   const text = words?.reading.spoken
+  // Nobody would listen to all of them: they look for theirs in the field.
+  const isLong = isSearched(question) && 'options' in question && question.options.length > fewOptions
   const options =
     question.type === 'yes-no'
       ? words
         ? [words.fill.yes, words.fill.no]
         : []
-      : 'options' in question
+      : 'options' in question && !isLong
         ? question.options.map(({ label, description, image }: Option) =>
             sentences(label, description, isClosed(question) ? undefined : image?.alt),
           )
@@ -92,6 +95,7 @@ function spokenQuestion(question: Question, words: Words | undefined): string {
     question.type === 'file' && words ? acceptedText(question, undefined, words.language) : undefined,
     ...(rows.length > 0 ? [text && `${text.rows}:`, ...rows] : []),
     ...(options.length > 0 ? [before && `${before}:`, ...options] : []),
+    isLong ? text?.inAList(question.options.length) : undefined,
     ...(scale && words ? [words.reading.spoken.levels(scale.first, scale.last), endsText(scale, words)] : []),
   )
 }
@@ -117,9 +121,6 @@ const withoutLines = (written: string | undefined) => written && withoutDashes(w
 
 const spokenVideo = (video: Video | undefined, words: Words | undefined) =>
   video && (words ? `${words.reading.spoken.video}: ${video.title}` : video.title)
-
-/** Its images are not seen. */
-const isClosed = (question: Question) => question.type === 'choice' && question.dropdown === true
 
 /** With something at the end of each one, that is where the voice rests. */
 const sentences = (...parts: (string | undefined)[]): string =>

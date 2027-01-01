@@ -71,6 +71,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CAM-07 | Escala por filas (Likert): varios enunciados que se responden con las mismas opciones | Imprescindible |
 | RF-CAM-08 | Recomendación de 0 a 10 (NPS), con un texto en cada extremo | Imprescindible |
 | RF-CAM-09 | Identificadores comprobados de verdad, y no sólo su formato: DNI y NIE, cuenta bancaria y código postal | Base |
+| RF-CAM-12 | Elegir muchas opciones de una lista larga, con un buscador y lo elegido a la vista | Base |
 | RF-CAM-17 | Fichero adjunto: uno o varios, de los tipos que se digan | Imprescindible |
 | RF-CAM-18 | Aceptar un texto que se puede leer entero, como las bases de una convocatoria o una autorización. Siempre se sabe qué texto aceptó cada persona | Base |
 | RF-CAM-19 | Un resultado calculado, que no se rellena, y textos que sólo se leen | Base |

@@ -156,19 +156,22 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       {isScored && <KeyChanged question={question} />}
       <OfferedOptions question={question} onChange={onChange} />
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
-      <EitherProperty
-        id="dropdown"
-        label={text.show}
-        names={[text.atSight, text.dropdown]}
-        value={dropdown ?? false}
-        onChange={(isClosed) => onChange({ dropdown: isClosed || undefined })}
-      />
+      <ShowOptions isClosed={dropdown} onChange={onChange} />
     </>
   ),
-  choices: ({ question: { minChoices, maxChoices, shuffleOptions, ...question }, isScored, onChange }) => (
+  choices: ({
+    question: { minChoices, maxChoices, shuffleOptions, dropdown, ...question },
+    isScored,
+    onChange,
+  }) => (
     <>
       {isScored && <Worth question={question} />}
-      <ChoiceOptions question={question} isScored={isScored} onChange={onChange} />
+      <ChoiceOptions
+        question={question}
+        areClosed={dropdown ?? false}
+        isScored={isScored}
+        onChange={onChange}
+      />
       {isScored && (
         <>
           <ShareProperty question={question} />
@@ -177,6 +180,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       )}
       <OfferedOptions question={question} onChange={onChange} />
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
+      <ShowOptions isClosed={dropdown} onChange={onChange} />
       <Pair help={text.choicesHelp}>
         <NumberProperty
           id="min-choices"
@@ -361,6 +365,22 @@ interface ShuffleProps {
   isChecked: boolean | undefined
   onChange: (changes: { shuffleOptions: true | undefined }) => void
 }
+
+interface ShowProps {
+  isClosed: boolean | undefined
+  onChange: (changes: { dropdown: true | undefined }) => void
+}
+
+/** All at once, or in a list where they are looked for. */
+const ShowOptions = ({ isClosed = false, onChange }: ShowProps) => (
+  <EitherProperty
+    id="dropdown"
+    label={text.show}
+    names={[text.atSight, text.dropdown]}
+    value={isClosed}
+    onChange={(areClosed) => onChange({ dropdown: areClosed || undefined })}
+  />
+)
 
 const ShuffleOptions = ({ isChecked = false, onChange }: ShuffleProps) => (
   <CheckProperty

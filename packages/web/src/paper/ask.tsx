@@ -14,7 +14,7 @@ import {
 import { Fragment, type ReactNode } from 'react'
 import { imageAddress } from '../fill/picture.tsx'
 import { LongText, RichText } from '../fill/rich-text.tsx'
-import { shapeOf } from '../fill/width.ts'
+import { isClosed, shapeOf } from '../fill/width.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { instructionsOf, isShort, linesOf } from './instructions.ts'
 import { PaperPicture } from './paper-picture.tsx'
@@ -200,7 +200,7 @@ function Offered({ pages, question }: { pages: Page[]; question: WithOptions }) 
 function Marks({ question }: { question: WithOptions }) {
   const { options, type } = question
   const { options: size = 'short' } = shapeOf(question)
-  const isLong = size === 'short' && (options.length > many || (type === 'choice' && question.dropdown))
+  const isLong = size === 'short' && (options.length > many || isClosed(question))
   const mark = <span className={`mark${type === 'choices' ? ' mark--box' : ''}`} />
   return (
     <ul className={`marks${isLong ? ' marks--many' : sizes[size]}`}>

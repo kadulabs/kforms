@@ -105,6 +105,15 @@ export const es = {
     requiredNote: 'son obligatorias.',
     requiredNoteStart: 'Las preguntas con',
     chooseOne: 'Elige una opción',
+    /** A long list, where somebody looks for theirs. */
+    pick: {
+      one: 'Busca o elige una opción',
+      several: 'Busca y añade las que quieras',
+      found: (total: number) => (total === 1 ? 'Una opción' : `${total} opciones`),
+      none: 'No hay ninguna con eso',
+      chosen: (total: number) => (total === 1 ? 'Una elegida' : `${total} elegidas`),
+      drop: 'Quitar',
+    },
     which: 'Escribe cuál',
     clear: 'Desmarcar',
     /** What has to be accepted, when it is long. */
@@ -252,6 +261,8 @@ export const es = {
       toOrder: 'Para poner en orden',
       image: 'Imagen',
       video: 'Vídeo',
+      /** Of a list that is too long to hear it. */
+      inAList: (total: number) => `Para buscar en una lista de ${total} opciones`,
       levels: (first: number, last: number) => `Del ${first} al ${last}`,
     },
   },
