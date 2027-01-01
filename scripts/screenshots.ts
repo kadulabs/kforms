@@ -207,7 +207,7 @@ async function ofWhoManages(page: Page) {
 
   await page.goto('/manage/new')
   await page.getByText('Encuesta de satisfacción').waitFor()
-  await take(page, 'new-form', 818)
+  await take(page, 'new-form', 852)
   await ofFirstForm(page)
   await page.goto('/manage/new')
   await page.setInputFiles('#document', { name: 'encuesta-comedor.docx', mimeType: '', buffer: canteen })
