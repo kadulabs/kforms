@@ -23,6 +23,8 @@ export function reviewForm(form: Form): Mistake[] {
     for (const [b, block] of page.blocks.entries()) {
       const inBlock = `pages[${p}].blocks[${b}]`
       mistakes.push(...inside(inBlock, reviewMedia(block)))
+      if (block.notice && !block.description?.trim())
+        mistakes.push(...needsText(`${inBlock}.title`, block.title ?? ''))
       for (const [q, question] of block.questions.entries()) {
         const path = `${inBlock}.questions[${q}]`
         mistakes.push(...needsText(`${path}.label`, question.label))
@@ -40,8 +42,8 @@ export function reviewForm(form: Form): Mistake[] {
 const reviewLook = ({ cover, banner }: FormLook = {}): Mistake[] =>
   banner && cover !== 'title' && needsAlt(banner) ? [{ path: 'look.banner.alt', code: 'no-image-text' }] : []
 
-const isEmpty = ({ questions, description, image, video }: Block) =>
-  questions.length === 0 && !description && !image && !video
+const isEmpty = ({ questions, description, image, video, notice }: Block) =>
+  questions.length === 0 && !description && !image && !video && !notice
 
 const inside = (place: string, mistakes: Mistake[]): Mistake[] =>
   mistakes.map((mistake) => ({ ...mistake, path: `${place}.${mistake.path}` }))

@@ -85,6 +85,7 @@ export type MistakeCode =
   | 'target-not-after'
   | 'two-deciders'
   | 'unreachable'
+  | 'stops-everybody'
   | 'no-image-text'
   | 'no-image-file'
   | 'no-video'

@@ -71,6 +71,8 @@ export const es = {
     /** Not everybody sees all of them. */
     atMost: (total: number) => `Hasta ${total} preguntas`,
     /** What appears with an answer. */
+    /** Over what is said in a block that is not as the others. */
+    notices: { warning: 'Aviso', stop: 'Así no se puede enviar' },
     arrivals: {
       block: (title: string | undefined, questions: number) =>
         `Aparece un bloque más${title ? `: ${title}` : ''}, con ${questions === 1 ? 'una pregunta' : `${questions} preguntas`}.`,

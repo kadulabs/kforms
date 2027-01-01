@@ -79,6 +79,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `video` | Bloque y pregunta | Un vídeo. Está explicado en [Los vídeos](#los-vídeos). Se puede omitir |
 | `format` | Todos, y las opciones | Cómo se ven sus textos. Está explicado en [El formato de los textos](#el-formato-de-los-textos). Se puede omitir |
 | `showIf` | Página, bloque y pregunta | Lo que hay que responder antes para que aparezca. Se puede omitir |
+| `notice` | Bloque | Con `"warning"` es un aviso. Con `"stop"`, quien lo ve no puede seguir. Está explicado en [Lo que ve cada persona](#lo-que-ve-cada-persona). Se puede omitir |
 | `goTo` | Página | La página a la que se va al acabar esta, en lugar de la siguiente. Se puede omitir |
 | `id` | Páginas, bloques, preguntas y opciones | Su identificador |
 
@@ -483,6 +484,21 @@ Con `requiredIf`, una pregunta aparece siempre y sólo hace falta responderla cu
 ```json
 "requiredIf": { "question": "email", "answered": false }
 ```
+
+Un bloque con `notice` se ve distinto de los demás, y suele llevar `showIf`. Puede tener preguntas o sólo un texto:
+
+```json
+{
+  "id": "too-late",
+  "title": "El plazo es de 15 días",
+  "description": "Elige otra fecha, o escribe a la secretaría.",
+  "notice": "stop",
+  "showIf": { "question": "day", "max": "2027-03-15" },
+  "questions": []
+}
+```
+
+Con `"warning"`, sólo avisa. Con `"stop"`, lo que ha respondido quien lo ve no se admite, tampoco al enviarlo por la API. No se puede publicar un formulario en el que lo vería todo el mundo.
 
 Lo que no aparece no se comprueba, aunque tenga `required`, y no se guarda. Un bloque o una página que se queda sin ninguna de sus preguntas tampoco aparece.
 

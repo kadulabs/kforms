@@ -1,5 +1,5 @@
 import { seenWith } from './branching.ts'
-import { type Form, type Page, questionsOf } from './form.ts'
+import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import { type Answer, type Question, typeOf } from './questions/index.ts'
 import type { Problem, ProblemCode } from './questions/type.ts'
 
@@ -9,7 +9,9 @@ export type Answers = Record<string, Answer>
 export interface AnswerProblem extends Omit<Problem, 'code'> {
   /** Nothing if the question is not in the form: its name comes from outside, and it is not repeated. */
   question?: string
-  code: ProblemCode | 'unknown-question'
+  /** The one that does not let somebody go on, in place of a question. */
+  block?: string
+  code: ProblemCode | 'unknown-question' | 'stopped'
 }
 
 export interface Checked {
@@ -60,8 +62,7 @@ export const cellsOf = (question: Question, answer: Answer): string[] =>
   typeOf(question).cells?.(answer, question) ?? [answerLines(question, answer).join(', ')]
 
 /** What the browser checks before going to the next page. */
-export const checkPage = (page: Page, values: Record<string, unknown>): Checked =>
-  check(questionsOf([page]), values)
+export const checkPage = (page: Page, values: Record<string, unknown>): Checked => check([page], values)
 
 /**
  * The whole form. The browser and the server use this one, and only what it returns is kept. What somebody with these answers
@@ -69,7 +70,7 @@ export const checkPage = (page: Page, values: Record<string, unknown>): Checked 
  */
 export function checkAnswers(form: Form, values: Record<string, unknown>): Checked {
   const known = new Set(questionsOf(form.pages).map(({ id }) => id))
-  const { answers, problems } = check(questionsOf(seenWith(form, values).pages), values)
+  const { answers, problems } = check(seenWith(form, values).pages, values)
   return {
     answers,
     problems: Object.keys(values).every((id) => known.has(id))
@@ -78,10 +79,13 @@ export function checkAnswers(form: Form, values: Record<string, unknown>): Check
   }
 }
 
-function check(questions: Question[], values: Record<string, unknown>): Checked {
+/** What is seen, with what it is answered. */
+function check(pages: Page[], values: Record<string, unknown>): Checked {
   const answers: [string, Answer][] = []
-  const problems: AnswerProblem[] = []
-  for (const question of questions) {
+  const problems: AnswerProblem[] = pages
+    .flatMap(({ blocks }) => blocks.filter(isStop))
+    .map(({ id }) => ({ block: id, code: 'stopped' }))
+  for (const question of questionsOf(pages)) {
     // An object has more names than the ones that somebody wrote, such as `constructor`.
     const result = checkAnswer(question, Object.hasOwn(values, question.id) ? values[question.id] : undefined)
     if (result.problem) problems.push({ question: question.id, ...result.problem })
@@ -89,3 +93,6 @@ function check(questions: Question[], values: Record<string, unknown>): Checked 
   }
   return { answers: Object.fromEntries(answers), problems }
 }
+
+/** Who sees it cannot send the form with these answers. */
+export const isStop = ({ notice }: Block): boolean => notice === 'stop'

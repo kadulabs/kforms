@@ -1756,7 +1756,9 @@ export const messages = {
         'target-not-after': 'Va a una página que está antes',
         'two-deciders': 'En su página ya hay otra pregunta que decide a dónde se va',
         unreachable: 'Nadie puede llegar a esta página',
+        'stops-everybody': 'No deja enviar a nadie: di con qué respuestas aparece',
       },
+      ofNotice: 'Es un aviso y no dice nada: ponle un título',
       ofQuestion: {
         'no-text': 'Le falta el texto',
         'greater-than': 'El mínimo es mayor que el máximo',
@@ -3146,6 +3148,11 @@ export const messages = {
         descriptionHelp: 'Sale debajo del título, antes de las preguntas.',
         shuffle: 'Preguntas en orden aleatorio',
         shuffleHelp: 'Cada persona las ve en un orden distinto',
+        notice: 'Qué es',
+        usual: 'Una parte de la página',
+        notices: { warning: 'Un aviso', stop: 'Un aviso que no deja enviar' },
+        stopHelp:
+          'Quien lo ve no puede seguir, ni enviar el formulario, hasta que cambie lo que ha respondido.',
       },
       question: {
         label: 'Pregunta',

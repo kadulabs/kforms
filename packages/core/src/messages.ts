@@ -32,7 +32,7 @@ export function problemText({ code, limit }: AnswerProblem, question?: Question,
     const kinds = kindsOf(question)?.map((kind) => files[kind].several)
     if (kinds) return onlyKinds(and(kinds))
   }
-  return (code !== 'unknown-question' && problems[code]) || problem
+  return (code !== 'unknown-question' && code !== 'stopped' && problems[code]) || problem
 }
 
 function limitOf(
@@ -124,6 +124,7 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'target-not-after': (detail) => `la página «${detail}» no va después.`,
   'two-deciders': (detail) => `en su página ya decide «${detail}» a dónde se va.`,
   unreachable: () => 'nadie puede llegar a esta página.',
+  'stops-everybody': () => 'no deja enviar el formulario a nadie: falta con qué respuestas aparece.',
   'no-image-text': () => 'falta decir qué se ve, o que es sólo un adorno.',
   'no-video': () => 'falta la dirección, o no empieza por «https://».',
   'no-video-title': () => 'falta decir de qué trata.',

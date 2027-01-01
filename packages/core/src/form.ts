@@ -13,6 +13,10 @@ import { Translations } from './translations.ts'
 /** The version of the format. When it changes, what is written with the previous ones is converted when it is read. */
 export const schemaVersion = 1
 
+/** What a block can be, besides a part of a page. */
+export const notices = ['warning', 'stop'] as const
+export type Notice = (typeof notices)[number]
+
 const strict = { additionalProperties: false }
 
 const formWith = <Question extends TSchema>(Question: Question) =>
@@ -62,6 +66,8 @@ const formWith = <Question extends TSchema>(Question: Question) =>
                   image: Type.Optional(Image),
                   video: Type.Optional(Video),
                   showIf,
+                  /** It says something that matters to who sees it. With `stop`, they cannot go on, nor send the form. */
+                  notice: Type.Optional(Type.Enum([...notices])),
                   /** Each person sees its questions in another order. */
                   shuffle: Type.Optional(Type.Boolean()),
                   questions: Type.Array(Question),

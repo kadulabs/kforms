@@ -10,6 +10,7 @@ import {
   withNumber,
   withoutPoints,
 } from '@kaduforms/core'
+import { blockClass, NoticeMark } from '../fill/notice.tsx'
 import { Picture } from '../fill/picture.tsx'
 import { LongText } from '../fill/rich-text.tsx'
 import { VideoFigure } from '../fill/video.tsx'
@@ -89,10 +90,12 @@ function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
   const last = questions.length - 1
   return (
     <section
-      className={`block${block.showIf || problems.has(id) ? ' block--when' : ''}`}
-      aria-labelledby={`title-${id}`}
+      className={`${blockClass(block)}${block.showIf || problems.has(id) ? ' block--when' : ''}`}
+      // Without a title, all of them would be the same place.
+      aria-labelledby={untitled(title) ? undefined : `title-${id}`}
     >
       <div className="pickable">
+        <NoticeMark block={block} />
         <h3 className={`block__title ${untitled(title)}`} id={`title-${id}`}>
           {name}
         </h3>

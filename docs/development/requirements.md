@@ -112,6 +112,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-LOG-05 | Desde una pregunta, elegir qué aparece con cada respuesta: otras preguntas, bloques o páginas | Imprescindible |
 | RF-LOG-06 | Ir a una página posterior, o terminar el formulario, según una respuesta o al acabar una página | Imprescindible |
 | RF-LOG-07 | Comparar respuestas entre sí: que una fecha, una hora o un número no sea menor o mayor que lo respondido en otra pregunta, o que una fecha no sea anterior o posterior al día en que se responde, con un margen de días o de minutos y un mensaje propio | Base |
+| RF-LOG-08 | Avisar según lo que se ha respondido, y no dejar seguir cuando así no se puede enviar | Base |
 | RF-LOG-09 | Lo que no aparece no se comprueba ni se envía | Imprescindible |
 
 ## Responder

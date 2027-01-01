@@ -56,6 +56,7 @@ export const ca: Words = {
       transcript: 'Llegeix el que s’hi diu',
     },
     atMost: (total) => `Fins a ${total} preguntes`,
+    notices: { warning: 'Avís', stop: 'Així no es pot enviar' },
     arrivals: {
       block: (title, questions) =>
         `Apareix un bloc més${title ? `: ${title}` : ''}, amb ${questions === 1 ? 'una pregunta' : `${questions} preguntes`}.`,

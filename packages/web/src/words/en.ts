@@ -56,6 +56,7 @@ export const en: Words = {
       transcript: 'Read what is said',
     },
     atMost: (total) => `Up to ${total} questions`,
+    notices: { warning: 'Please note', stop: 'It cannot be sent like this' },
     arrivals: {
       block: (title, questions) =>
         `Another section appears${title ? `: ${title}` : ''}, with ${questions === 1 ? 'one question' : `${questions} questions`}.`,
