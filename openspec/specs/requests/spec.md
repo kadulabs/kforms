@@ -276,6 +276,12 @@ Una solicitud no debe (MUST NOT) pasar a un estado si falta por rellenar alguna 
 - **WHEN** se publica una pregunta nueva que hace falta para aceptarlas
 - **THEN** sigue aceptada, y la pregunta está sin responder
 
+#### Scenario: Aceptar mientras se guarda
+
+- **GIVEN** alguien que acaba de escribir el importe y ha pulsado «Guardar»
+- **WHEN** pulsa «Aceptar» antes de que se haya guardado
+- **THEN** se abre la ventana de aceptar en cuanto se guarda, con ese importe
+
 ### Requirement: Corregir un dato de una solicitud
 
 Quien revisa una solicitud debe (MUST) poder cambiar lo que se respondió, salvo los ficheros y los textos aceptados. Debe (MUST) decir por qué, y ver antes qué ponía y qué va a poner. Lo nuevo debe (MUST) cumplir lo que pide el formulario; lo que ya estaba mal se puede quedar como estaba. No se debe (MUST NOT) poder mientras está por corregir ni si se ha retirado.
