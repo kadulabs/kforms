@@ -5,6 +5,7 @@ import {
   type Block,
   calculationOf,
   type Image,
+  isCalculated,
   type Option,
   type Question,
   scaleOf,
@@ -82,7 +83,7 @@ function spokenQuestion(question: Question, words: Words | undefined): string {
   const scale = scaleOf(question)
   return sentences(
     question.label,
-    question.required && !calculationOf(question) ? text?.required : undefined,
+    question.required && !isCalculated(question) ? text?.required : undefined,
     withoutLines(question.help),
     spokenImage(question.image, words),
     spokenVideo(question.video, words),
@@ -99,6 +100,7 @@ function spokenQuestion(question: Question, words: Words | undefined): string {
 const calculatedIn = (question: Question, words: Words | undefined): string[] => {
   const calculation = calculationOf(question)
   if (!calculation) return []
+  if (calculation.canChange) return words ? [words.fill.proposed] : []
   const { answer } = calculation.result ?? {}
   return answer === undefined
     ? words

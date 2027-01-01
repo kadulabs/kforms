@@ -508,7 +508,19 @@ async function ofCalculation(page: Page) {
     .getByText('Se calcula', { exact: true })
     .first()
     .evaluate((label) => label.closest('label')!.scrollIntoView({ block: 'start' }))
-  await take(page, 'calculation', 690)
+  await take(page, 'calculation', 720)
+
+  const saved = page.waitForResponse((response) => response.url().endsWith('/draft') && response.ok())
+  await properties.getByText('Se puede cambiar', { exact: true }).click()
+  await saved
+  await page.goto(`${address}/preview/form`)
+  await page.getByLabel('Primer día').fill('2027-03-10')
+  await page.getByLabel('Último día').fill('2027-03-13')
+  await page.getByLabel('¿Cuántas noches?').fill('3')
+  await page.getByRole('radio', { name: 'Doble' }).check()
+  await page.getByLabel('Importe del alojamiento').fill('200')
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await takePart(page.locator('form section').first(), 'proposed')
 }
 
 /** What is said to who answers something, and what does not let them go on. */

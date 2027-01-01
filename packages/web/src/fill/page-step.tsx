@@ -4,6 +4,7 @@ import {
   calculationOf,
   checkPage,
   type Form,
+  isCalculated,
   type Page,
   problemText,
   type Question,
@@ -72,13 +73,16 @@ export function PageStep(props: Props) {
     found.flatMap((problem) => (problem.question === undefined ? [] : [[problem.question, problem]])),
   )
   const stop = found.find(({ code }) => code === 'stopped')?.block
+  /** Nobody has written anything in its place. */
+  const isProposal = (question: Question) =>
+    calculationOf(question) !== undefined && !`${written[question.id] ?? ''}`.trim()
   const problemOf = (question: Question) => {
     const problem = problems.get(question.id)
     // Nobody writes what is calculated: it is wrong with what they have already answered.
     const isSaid =
       attempts > 0 ||
-      calculationOf(question) !== undefined ||
-      (problem && left.has(question.id) && isWrong(problem))
+      isCalculated(question) ||
+      (problem && isWrong(problem) && (left.has(question.id) || isProposal(question)))
     return isSaid ? problem : undefined
   }
 

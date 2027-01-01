@@ -1,4 +1,16 @@
-import { type Column, columnsOf, languageName, questionsOf, scoredIn } from '@kaduforms/core'
+import {
+  type Answer,
+  calculationOf,
+  type Column,
+  columnsOf,
+  dayIn,
+  languageName,
+  onDay,
+  proposalOf,
+  questionsOf,
+  scoredIn,
+  seenWith,
+} from '@kaduforms/core'
 import { isPending, type Received, type Table, worthOf } from '../received.ts'
 
 /** What goes in a cell: a text, a number, a day such as `2027-03-15`, a time such as `09:30`, or a moment. Nothing, if it is blank. */
@@ -10,7 +22,7 @@ export interface SheetColumn {
 }
 
 /** The ones of the table, with one row for each submission. In a questionnaire, also what each answer is worth. */
-export function sheetOf(table: Table): SheetColumn[] {
+export function sheetOf(table: Table, timeZone: string): SheetColumn[] {
   const { hasStarts, hasChanges, hasPeople, hasLanguages } = table
   return [
     { heading: 'Número', valueOf: ({ number }) => number },
@@ -27,7 +39,7 @@ export function sheetOf(table: Table): SheetColumn[] {
       valueOf: ({ language }) => language && languageName(language),
     }),
     ...scoreColumns(table),
-    ...questionColumns(table),
+    ...questionColumns(table, proposalsIn(table, timeZone)),
   ]
 }
 
@@ -58,10 +70,49 @@ function stateOf(submission: Received): string | undefined {
   return submission.release === 'released' ? 'Publicada' : 'Sin publicar'
 }
 
-/** After the ones of each question, its points and what has been said of it. */
-function questionColumns(table: Table): SheetColumn[] {
+/** What was calculated, where who answers could put another thing. */
+type Proposals = (question: string) => ((submission: Received) => Answer | undefined) | undefined
+
+function proposalsIn({ versions }: Table, timeZone: string): Proposals {
+  const proposed = new Set(
+    [...versions.values()]
+      .flatMap(({ pages }) => questionsOf(pages))
+      .filter((question) => calculationOf(question)?.canChange)
+      .map(({ id }) => id),
+  )
+  const known = new WeakMap<Received, Map<string, Answer | undefined>>()
+  const proposalsOf = (submission: Received) => {
+    const { version, submittedAt, answers } = submission
+    const form = onDay(versions.get(version)!, dayIn(timeZone, submittedAt))
+    const all = questionsOf(seenWith(form, answers).pages)
+    return new Map(all.map((question) => [question.id, proposalOf(question)]))
+  }
+  return (question) =>
+    proposed.has(question)
+      ? (submission) => {
+          const found = known.get(submission) ?? proposalsOf(submission)
+          known.set(submission, found)
+          return found.get(question)
+        }
+      : undefined
+}
+
+/** After the ones of each question, what was calculated, its points and what has been said of it. */
+function questionColumns(table: Table, proposals: Proposals): SheetColumn[] {
   const { versions, columns, submissions } = table
-  if (!hasScores(table)) return columns.map(answerColumn)
+  const answerColumns = (column: Column, index: number): SheetColumn[] => {
+    const proposal = proposals(column.id)
+    const answer = answerColumn(column, index)
+    if (!proposal) return [answer]
+    return [
+      answer,
+      {
+        heading: `Calculado: ${answer.heading}`,
+        valueOf: (submission) => toValue(column.kind, proposal(submission)),
+      },
+    ]
+  }
+  if (!hasScores(table)) return columns.flatMap(answerColumns)
   const forms = [...versions.values()]
   const owners = new Map(
     forms
@@ -78,12 +129,12 @@ function questionColumns(table: Table): SheetColumn[] {
   return columns.flatMap((column, index) => {
     const question = owners.get(column.id)!
     const label = scored.get(question)
-    const answer = answerColumn(column, index)
-    if (label === undefined || owners.get(columns[index + 1]?.id ?? '') === question) return [answer]
+    const answer = answerColumns(column, index)
+    if (label === undefined || owners.get(columns[index + 1]?.id ?? '') === question) return answer
     // A row of a scale that is no longer there is at the end, on its own.
     scored.delete(question)
     return [
-      answer,
+      ...answer,
       {
         heading: `Puntos: ${label}`,
         valueOf: ({ score }) => score?.questions?.find(({ id }) => id === question)?.points,
@@ -102,8 +153,12 @@ const answerColumn = ({ id, label, kind, unit }: Column, index: number): SheetCo
   valueOf({ answers, texts }) {
     const text = texts[index]!
     if (text === '') return undefined
-    if (kind === 'number') return answers[id] as number
-    if (kind === 'day') return { day: answers[id] as string }
-    return kind === 'time' ? { time: answers[id] as string } : text
+    return kind === 'number' || kind === 'day' || kind === 'time' ? toValue(kind, answers[id]) : text
   },
 })
+
+function toValue(kind: Column['kind'], answer: unknown): Value {
+  if (answer === undefined) return undefined
+  if (kind === 'day') return { day: answer as string }
+  return kind === 'time' ? { time: answer as string } : (answer as number | string)
+}

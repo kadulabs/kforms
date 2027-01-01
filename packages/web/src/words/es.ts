@@ -83,6 +83,10 @@ export const es = {
     },
     /** In place of what is calculated, while it is not known. */
     calculated: 'Se calcula con lo que respondas',
+    /** Under the field of what is calculated and can be changed: that it is so, or what it was if somebody has changed it. */
+    proposed: 'Se calcula solo, y puedes cambiarlo',
+    proposal: (answer: string) => `Calculado: ${answer}`,
+    takeProposal: 'Usarlo',
     required: 'obligatoria',
     /** What a question is worth. */
     points: (points: string, isOne: boolean) => `${points}\u00a0${isOne ? 'punto' : 'puntos'}`,

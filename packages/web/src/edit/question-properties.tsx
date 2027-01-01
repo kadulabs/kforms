@@ -1,7 +1,7 @@
 import {
-  calculationOf,
   canCalculate,
   canScore,
+  isCalculated,
   pointsOf,
   type Question,
   type QuestionTypeName,
@@ -378,7 +378,7 @@ export function OwnProperties(props: Omit<Props<Question>, 'isScored'>) {
   const Own = own[question.type] as ((props: Props<Question>) => ReactNode) | undefined
   const isScored = isQuiz && canScore(question)
   // Of a text that is calculated there is nothing else to say.
-  const content = (question.type !== 'text' || !calculationOf(question)) && Own?.({ ...props, isScored })
+  const content = (question.type !== 'text' || !isCalculated(question)) && Own?.({ ...props, isScored })
   return (
     (content || canCalculate(question)) && (
       <div className="props__own">

@@ -1,11 +1,11 @@
 import {
   type Block,
-  calculationOf,
   canScore,
   findPart,
   type Form,
   type FormChanges,
   type Found,
+  isCalculated,
   isSlug,
   type Notice,
   notices,
@@ -329,7 +329,7 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
   const { pages } = state.form
   const { id, format } = question
   const consent = question.type === 'consent' ? text.question.consent : undefined
-  const isCalculated = calculationOf(question) !== undefined
+  const isOnlyCalculated = isCalculated(question)
   return (
     <>
       <RichProperty
@@ -356,7 +356,7 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
       <CheckProperty
         label={text.question.required}
         help={consent?.requiredHelp}
-        whyNot={isCalculated ? messages.edit.calculation.noneRequires : undefined}
+        whyNot={isOnlyCalculated ? messages.edit.calculation.noneRequires : undefined}
         isWhyKnown
         isChecked={question.required ?? false}
         onChange={(isRequired) => write(id, { required: isRequired || undefined })}
@@ -383,7 +383,7 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
       )}
       <OutcomesProperty question={question} page={ownPage} />
       <ConditionProperty part={question} />
-      {!isCalculated && <ConditionProperty part={question} name="requiredIf" />}
+      {!isOnlyCalculated && <ConditionProperty part={question} name="requiredIf" />}
       {pages.flatMap(({ blocks }) => blocks).length > 1 && (
         <SelectProperty
           id="where"

@@ -2,6 +2,7 @@ import {
   calculationOf,
   fixedOf,
   formatAmount,
+  isCalculated,
   isFromToday,
   limitsFrom,
   mostFilesOf,
@@ -20,9 +21,20 @@ export function instructionsOf(
   /** The number of another question. */
   numberOf: (id: string) => number,
   text: PaperWords,
+  words: Words,
+): string[] {
+  if (isCalculated(question)) return [text.calculated]
+  const own = ownInstructions(question, number, numberOf, text, words)
+  return calculationOf(question) ? [...own, text.calculatedOr] : own
+}
+
+function ownInstructions(
+  question: Question,
+  number: number,
+  numberOf: (id: string) => number,
+  text: PaperWords,
   { language, quoted, when }: Words,
 ): string[] {
-  if (calculationOf(question)) return [text.calculated]
   switch (question.type) {
     case 'choices': {
       const alone = question.options.filter(({ above }) => above)

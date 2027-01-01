@@ -129,15 +129,15 @@ function Sent({ form: whole, address, isTrial }: Props) {
       {sent && (
         <div className={sent.score?.questions ? undefined : 'only-printed'}>
           {sent.score?.questions && <h2 className="results-title">{words.marks.answers}</h2>}
-          <SentAnswers {...sent} />
+          <SentAnswers {...sent} submittedAt={submittedAt} />
         </div>
       )}
     </FormFrame>
   )
 }
 
-const SentAnswers = ({ form, answers, score }: JustSent) => (
-  <AnswerPages form={useTranslated(form)} answers={answers} score={score} />
+const SentAnswers = ({ form, answers, score, submittedAt }: JustSent & { submittedAt: string }) => (
+  <AnswerPages form={useTranslated(form)} answers={answers} score={score} submittedAt={submittedAt} />
 )
 
 function Next({ address, isTrial, offersAnother }: Omit<Props, 'form'> & { offersAnother: boolean }) {

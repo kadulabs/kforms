@@ -103,6 +103,7 @@ interface AnsweredProps extends PublishedScore {
 /** What somebody answered and, if it is a questionnaire, what can be known of its score. */
 export function AnsweredWithScore({
   number,
+  submittedAt,
   form: whole,
   answers,
   score,
@@ -134,6 +135,7 @@ export function AnsweredWithScore({
       <AnswerPages
         form={form}
         answers={answers as Answers}
+        submittedAt={submittedAt}
         score={score}
         comments={comments}
         filesAt={filesAt}

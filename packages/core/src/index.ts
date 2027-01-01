@@ -81,7 +81,7 @@ export {
   tokensOf,
   writeAnswer,
 } from './calculation/parse.ts'
-export { type Calculation, calculationOf } from './questions/calculation.ts'
+export { type Calculation, calculationOf, isCalculated } from './questions/calculation.ts'
 export {
   fixedOf,
   isFrom,

@@ -40,6 +40,8 @@ export const es = {
   /** Over the options that only somebody can mark. */
   optionsIf: (needs: string) => `Si ${needs}:`,
   calculated: 'Se calcula con lo demás: la puedes dejar en blanco.',
+  /** The same, when another thing can be written. */
+  calculatedOr: 'Si la dejas en blanco, se calcula con lo demás.',
   requiredIf: (needs: string) => `Es obligatoria si ${needs}.`,
   /** They go inside the ones that come next, or alone. */
   goOn: {

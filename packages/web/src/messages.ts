@@ -2701,10 +2701,14 @@ export const messages = {
     calculation: {
       by: 'Se calcula con',
       alone: 'Se calcula',
+      /** After any of the two. */
+      orChanged: ', y se puede cambiar',
       halfDone: 'Falta decir cómo se calcula',
       noneRequires: 'Nadie la responde: se calcula',
       isCalculated: 'Se calcula',
-      help: 'Nadie la rellena: sale con lo que se responda antes',
+      help: 'Sale con lo que se responda antes',
+      canChange: 'Se puede cambiar',
+      canChangeHelp: 'Sale ya puesto. Si alguien pone otra cosa, ves las dos',
       how: 'Cómo se calcula',
       howHelp: 'Como en una hoja de cálculo: [Noches]\u00a0*\u00a040',
       add: 'Añadir una pregunta',

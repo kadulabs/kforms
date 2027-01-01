@@ -871,3 +871,13 @@ Junto a la fórmula se debe (MUST) poder responder las preguntas que usa y ver q
 - **GIVEN** una fórmula con las noches y el tipo de habitación
 - **WHEN** alguien abre «Pruébalo», pone 3 noches y elige la doble
 - **THEN** lee el importe que saldría
+
+### Requirement: Dejar que se cambie lo calculado
+
+Junto a la fórmula se debe (MUST) poder elegir si quien responde cambia el resultado. Si se elige, la pregunta se debe (MUST) poder hacer obligatoria, y sobre ella se debe (MUST) leer que se puede cambiar.
+
+#### Scenario: Elegirlo
+
+- **GIVEN** un importe que se calcula con las noches
+- **WHEN** alguien marca «Se puede cambiar»
+- **THEN** sobre la pregunta lee «Se calcula con ¿Cuántas noches?, y se puede cambiar»

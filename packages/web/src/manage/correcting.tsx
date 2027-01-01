@@ -101,6 +101,7 @@ export function Correcting({ submission, addressOf }: Props) {
       <AnswerPages
         form={form}
         answers={answers}
+        submittedAt={submission.submittedAt}
         score={score}
         givingOf={givingOf}
         filesAt={filesReceived(slug, number)}

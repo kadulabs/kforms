@@ -21,8 +21,8 @@ const files = {
   'xl/styles.xml': `${xml}<styleSheet xmlns="${spreadsheet}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" numFmtId="14" applyNumberFormat="1"/><xf xfId="0" numFmtId="22" applyNumberFormat="1"/><xf xfId="0" numFmtId="20" applyNumberFormat="1"/></cellXfs></styleSheet>`,
 }
 
-export function writeSpreadsheet({ table, submissions, localTime }: Download): Uint8Array {
-  const columns = sheetOf(table)
+export function writeSpreadsheet({ table, submissions, localTime, timeZone }: Download): Uint8Array {
+  const columns = sheetOf(table, timeZone)
   const letters = columns.map((_, index) => lettersOf(index))
   const row = (index: number, cells: (Cell | undefined)[]) =>
     `<row r="${index}">${cells.map((cell, column) => cell?.(`${letters[column]}${index}`) ?? '').join('')}</row>`

@@ -146,7 +146,7 @@ const withSource = (
 const withFormula = (question: Question, write: (formula: string) => string): Question => {
   const calculation = calculationOf(question)
   return calculation
-    ? ({ ...question, calculation: { formula: write(calculation.formula) } } as Question)
+    ? ({ ...question, calculation: { ...calculation, formula: write(calculation.formula) } } as Question)
     : question
 }
 

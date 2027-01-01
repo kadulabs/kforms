@@ -470,6 +470,7 @@ Lo que hace cada una, con su nombre en castellano, está en [la guía](../guide/
 - **Lo que está en blanco** no cuenta al sumar, ni en `sum`, `average`, `min` y `max`. En lo demás no sale nada, y la pregunta queda sin responder. Tampoco sale nada al dividir por cero.
 - **`required` y `requiredIf` no cuentan,** ni tampoco `points`. `min` y `max` sí: con un resultado que se pasa, no se puede enviar.
 - **Lo que llegue como respuesta no vale.** Se calcula otra vez al recibirlo.
+- **Con `"canChange": true`** dentro de `calculation`, el resultado es sólo una propuesta. La respuesta que llega vale y se comprueba como cualquier otra, y si no llega ninguna, vale lo calculado. Entonces `required` y `requiredIf` sí cuentan.
 - **Una fórmula no es un programa.** No puede repetir nada ni leer otra cosa que esas respuestas, así que siempre termina.
 
 ## Lo que ve cada persona

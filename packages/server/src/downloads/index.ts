@@ -10,6 +10,8 @@ export interface Download {
   submissions: Received[]
   /** `2026-12-31 10:48:05`, where the person that downloads it is. */
   localTime: (date: Date) => string
+  /** The one of the university, that says on which day each one was sent. */
+  timeZone: string
 }
 
 interface Format {

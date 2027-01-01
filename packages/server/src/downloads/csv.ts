@@ -2,8 +2,8 @@ import type { Download } from './index.ts'
 import { sheetOf, type Value } from './sheet.ts'
 
 /** Separated by commas, with the numbers and the dates as programs write them: https://www.rfc-editor.org/rfc/rfc4180 */
-export function writeCsv({ table, submissions, localTime }: Download): string {
-  const columns = sheetOf(table)
+export function writeCsv({ table, submissions, localTime, timeZone }: Download): string {
+  const columns = sheetOf(table, timeZone)
   const cell = (value: Value): string => {
     if (value === undefined) return ''
     if (typeof value === 'string') return textCell(value)

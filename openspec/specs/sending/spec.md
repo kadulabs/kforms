@@ -201,7 +201,7 @@ El navegador debe (MUST) decir cuánto hace que se abrió el formulario, y no a 
 
 ### Requirement: El servidor repite el cálculo
 
-Al recibir una respuesta, también cuando se cambia una ya enviada, el servidor debe (MUST) calcular de nuevo cada resultado y guardar el suyo. El que llega no se debe (MUST NOT) tener en cuenta. Si depende del día, debe (MUST) ser el día en que se envió por primera vez.
+Al recibir una respuesta, también cuando se cambia una ya enviada, el servidor debe (MUST) calcular de nuevo cada resultado y guardar el suyo. El que llega no se debe (MUST NOT) tener en cuenta, salvo que sea sólo una propuesta. Si depende del día, debe (MUST) ser el día en que se envió por primera vez.
 
 #### Scenario: Alguien envía otro importe
 

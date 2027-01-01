@@ -32,6 +32,7 @@ export const en: PaperWords = {
   readIf: (needs) => `Read this only if ${needs}.`,
   optionsIf: (needs) => `If ${needs}:`,
   calculated: 'It is worked out from the rest: you can leave it blank.',
+  calculatedOr: 'If you leave it blank, it is worked out from the rest.',
   requiredIf: (needs) => `It is required if ${needs}.`,
   goOn: {
     question: (number) => `go to question ${number}`,

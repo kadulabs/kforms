@@ -133,11 +133,16 @@ describe('what is said of a block', () => {
           questions: [
             { ...total, calculation },
             { ...total, calculation: { ...calculation, result: { answer: 12.5 } } },
+            { ...total, calculation: { ...calculation, canChange: true } },
           ],
         },
         es,
       ).map(({ text }) => text),
-    ).toEqual(['Total. Se calcula con lo que respondas.', 'Total. 12,50\u00a0€.'])
+    ).toEqual([
+      'Total. Se calcula con lo que respondas.',
+      'Total. 12,50\u00a0€.',
+      'Total. Obligatoria. Se calcula solo, y puedes cambiarlo.',
+    ])
     expect(spoken({ id: 'block', questions: [] }, es, ['Encuesta', undefined, ' '])).toEqual([
       { block: 'block', text: 'Encuesta.' },
     ])

@@ -206,7 +206,7 @@ export function buildApp({
   app.register(attemptRoutes, { database, limits, sendsEmail, timeZone })
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup, isAdministrator })
   app.register(ownRoutes, { database, limits, sendsEmail, timeZone })
-  app.register(manageRoutes, { database, sendsEmail })
+  app.register(manageRoutes, { database, sendsEmail, timeZone })
   app.register(collectionRoutes, { database })
   app.register(memberRoutes, { database, sendsEmail })
   app.register(handoverRoutes, { database, sendsEmail, timeZone })

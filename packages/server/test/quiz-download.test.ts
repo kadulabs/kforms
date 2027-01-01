@@ -57,7 +57,7 @@ const get = async (extension: string) =>
 /** Each submission by the names of the columns, the last one first. */
 async function read() {
   const table = await readTable(database, formId)
-  const columns = sheetOf(table)
+  const columns = sheetOf(table, 'Europe/Madrid')
   return {
     headings: columns.map(({ heading }) => heading),
     rows: table.submissions.map((submission) =>

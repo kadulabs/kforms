@@ -3,16 +3,19 @@ import {
   answerLines,
   type AnswerProblem,
   calculationOf,
+  checkAnswer,
   formatNumber,
+  isCalculated,
   lengthOf,
   pointsOf,
   type Option,
   type OptionImage,
   problemText,
+  proposalOf,
   type Question,
   scaleOf,
 } from '@kaduforms/core'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { altOf } from './alt.ts'
@@ -24,7 +27,7 @@ import { LongText, RichText } from './rich-text.tsx'
 import { VideoFigure } from './video.tsx'
 import { Ranking } from './ranking.tsx'
 import { Terms } from './terms.tsx'
-import { asTyped, asWritten } from './written.ts'
+import { asTyped, asWritten, proposedIn, toValue } from './written.ts'
 import { isClearable, isGroup, type OptionSize, shapeOf } from './width.ts'
 
 export const fieldId = (question: Question) => `question-${question.id}`
@@ -73,14 +76,16 @@ function AnyQuestion(props: Props) {
   const scale = scaleOf(question)
   const points = pointsOf(question)
   const hasOptions = isGroup(question)
-  const isCalculated = calculationOf(question) !== undefined
+  const isFixed = isCalculated(question)
+  const isProposed = calculationOf(question) !== undefined && !isFixed
   // What is wrong is said in its line.
   const isInAFile = question.type === 'file' && problem?.code === 'wrong-kind'
   const describedBy =
     [
       question.help && `${id}-help`,
       question.image && altOf(question.image) && `${id}-image`,
-      question.type === 'number' && question.unit && !isCalculated && `${id}-unit`,
+      question.type === 'number' && question.unit && !isFixed && `${id}-unit`,
+      isProposed && `${id}-proposal`,
       problem && !isInAFile && `${id}-error`,
     ]
       .filter(Boolean)
@@ -103,7 +108,7 @@ function AnyQuestion(props: Props) {
   const label = (
     <>
       <RichText text={question.label} marks={question.format?.label} />
-      {question.required && !isCalculated && (
+      {question.required && !isFixed && (
         <>
           <Asterisk />
           {/* A group cannot say it in another way. A field says it by itself. */}
@@ -170,20 +175,19 @@ function AnyQuestion(props: Props) {
           />
         ) : hasOptions ? (
           <Options {...props} id={id} size={options} />
+        ) : isProposed ? (
+          <Proposed {...props} id={id} describedBy={describedBy} />
         ) : (
           <Field {...props} id={id} describedBy={describedBy} />
         )}
         {problem && !isInAFile && <Wrong problem={problem} question={question} />}
         {note}
       </div>
-      {question.type === 'text' &&
-        question.multiline &&
-        question.maxLength !== undefined &&
-        !isCalculated && (
-          <p className="question__count">
-            {text.left(question.maxLength - lengthOf(asText(value)), question.maxLength)}
-          </p>
-        )}
+      {question.type === 'text' && question.multiline && question.maxLength !== undefined && !isFixed && (
+        <p className="question__count">
+          {text.left(question.maxLength - lengthOf(asText(value)), question.maxLength)}
+        </p>
+      )}
       {isClearable(question) && value !== null && value !== undefined && (
         <button type="button" className="link-button question__clear" onClick={() => onChange(null)}>
           {text.clear}
@@ -286,6 +290,59 @@ function Calculated({ question, id, describedBy }: FieldProps) {
   )
 }
 
+/** What comes out is in the field as if somebody had written it, until they write another thing. Blank, it comes back. */
+function Proposed(props: FieldProps) {
+  const { fill: text, language } = useWords()
+  const { question, value, id, onChange } = props
+  const [isErased, setIsErased] = useState(false)
+  const proposal = proposalOf(question)
+  const own = asText(value)
+  const isOwn = own.trim() !== ''
+  const calculated = proposal === undefined ? '' : answerLines(question, proposal, language).join(' ')
+  const isChanged =
+    isOwn && proposal !== undefined && checkAnswer(question, toValue(question, own)).answer !== proposal
+  return (
+    <div
+      className="proposed"
+      onBlur={() => {
+        setIsErased(false)
+        // The same thing is not another one: it goes on changing with the other answers.
+        if (isOwn && proposal !== undefined && !isChanged) onChange('')
+      }}
+    >
+      <Field
+        {...props}
+        value={isOwn || isErased ? own : proposedIn(question)}
+        onChange={(next) => {
+          setIsErased(asText(next).trim() === '')
+          onChange(next)
+        }}
+      />
+      <p className="proposed__note" id={`${id}-proposal`}>
+        {isChanged ? (
+          <>
+            <span>{text.proposal(calculated)}</span>
+            <button
+              type="button"
+              className="link-button"
+              aria-label={`${text.takeProposal}: ${calculated}`}
+              onClick={() => {
+                // The button is going to go.
+                document.getElementById(id)?.focus()
+                onChange('')
+              }}
+            >
+              {text.takeProposal}
+            </button>
+          </>
+        ) : (
+          text.proposed
+        )}
+      </p>
+    </div>
+  )
+}
+
 interface FieldProps extends Props {
   id: string
   describedBy: string | undefined
@@ -301,7 +358,7 @@ function Field(props: FieldProps) {
     'aria-invalid': problem && !isWhichWrong(props) ? true : undefined,
     required: question.required,
   }
-  if (calculationOf(question)) return <Calculated {...props} />
+  if (isCalculated(question)) return <Calculated {...props} />
   const written = asText(value)
   const input = {
     ...common,

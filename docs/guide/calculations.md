@@ -17,13 +17,25 @@ Si una respuesta sale de las demás, nadie tiene que escribirla: lo que cuesta u
 
 ## Qué ve quien responde
 
-El resultado, en el sitio de la pregunta, y cambia mientras responde. No lo puede cambiar. Hasta que se puede calcular, pone «Se calcula con lo que respondas».
+El resultado, en el sitio de la pregunta, y cambia mientras responde. No lo puede cambiar, salvo que [se lo permitas](#si-lo-calculado-es-sólo-una-propuesta). Hasta que se puede calcular, pone «Se calcula con lo que respondas».
 
 ![Las preguntas de un viaje: del 10 al 13 de marzo, tres noches y habitación doble. Debajo, sin hueco para escribir, el importe, 181,50 €, y cuándo hay que entregar las facturas](../images/calculated.png)
 
 - **Te llega como una respuesta más,** en la tabla, en la hoja de cálculo y en el resumen.
 - **Nadie puede enviar otro resultado.** Al recibirlo se calcula otra vez, y vale lo que sale ahí.
 - **Si cambia lo que envió,** se vuelve a calcular. Si cambias tú la fórmula, lo que ya te han respondido se queda como estaba.
+
+## Si lo calculado es sólo una propuesta
+
+A veces lo que sale es lo normal, pero no lo que vale siempre: el hotel ha costado más, o la vuelta es un día después. Marca **Se puede cambiar**, debajo de la fórmula.
+
+El resultado le sale ya escrito. Mientras no lo toque, sigue cambiando con lo demás. Si escribe otra cosa, se queda la suya, y debajo lee lo que salía, con **Usarlo** para volver a ello.
+
+![Las mismas preguntas, pero en el importe alguien ha escrito 200 €. Debajo pone «Calculado: 181,50 €», con el botón Usarlo](../images/proposed.png)
+
+- **Tú ves las dos cosas.** Al abrir una respuesta, debajo de lo que puso sale lo calculado, si es distinto. En la hoja de cálculo hay siempre una columna más, **Calculado**, detrás de la de esa pregunta.
+- **Lo que escriba se comprueba** como en cualquier pregunta: su mínimo, su máximo y sus decimales.
+- **Si lo deja en blanco,** vale lo calculado. Si todavía no se puede calcular, puedes pedirle que lo escriba con **Obligatoria**.
 
 ## Ejemplos
 
