@@ -48,6 +48,24 @@ describe('what is still between brackets, and where', () => {
       { blanks: ['[cuántos]'], where: expect.stringContaining(question!.label), part: question!.id },
     ])
   })
+
+  test('also in what is not of the pages that are answered', () => {
+    const asked = { ...newQuestion('text'), id: 'file', label: 'Expediente de [qué unidad]' }
+    const form: Form = {
+      ...newForm('Permisos'),
+      request: true,
+      requestStates: [{ id: 'paid', kind: 'accepted', label: '[Cómo se llama]' }],
+      letters: [{ id: 'permit', title: 'Permiso', text: '[Cargo], en [dónde]' }],
+      team: { id: 'team', title: '', blocks: [{ id: 'office', questions: [asked] }] },
+    }
+    expect(toFill(form)).toEqual(
+      expect.arrayContaining([
+        { blanks: ['[Cargo]', '[dónde]'], where: 'Documento «Permiso»', part: '/letters/permit' },
+        { blanks: ['[Cómo se llama]'], where: 'Solicitud', part: '/request' },
+        { blanks: ['[qué unidad]'], where: expect.stringContaining('Expediente'), part: 'file' },
+      ]),
+    )
+  })
 })
 
 /** What is found in a form with only that question. */

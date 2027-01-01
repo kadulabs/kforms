@@ -2616,6 +2616,10 @@ export const messages = {
         instead:
           'Buscamos frases que acaban en «?», las que van numeradas y las que dejan un hueco para escribir. Si las tuyas son de otra forma, empieza en blanco.',
       },
+      'too-long': {
+        what: 'Tiene más de 10.000 letras, y no cabe.',
+        instead: 'Guarda una copia sólo con lo que tenga que leer cada persona, y elige esa.',
+      },
       broken: {
         what: 'No se puede abrir. Puede que esté dañado.',
         instead: 'Ábrelo con su programa, guárdalo otra vez y prueba con ese.',
@@ -2876,6 +2880,28 @@ export const messages = {
         boxes: { title: 'Todas las opciones, con casillas', short: 'con casillas' },
         capitals: { title: 'En mayúsculas', short: 'en mayúsculas' },
         inside: (name: string, way: string) => `${name}, ${way}`,
+      },
+      /** Where there is still something to put. */
+      gap: {
+        title: (name: string) => (name.startsWith('[') ? `Qué va en ${name}` : 'Qué va en el hueco'),
+        left: (gaps: number) => (gaps === 1 ? '1 hueco' : `${gaps} huecos`),
+        next: (gaps: number) =>
+          gaps === 1 ? '1 hueco: poner lo que va en él' : `${gaps} huecos: poner lo que va en el siguiente`,
+      },
+      fromDocument: {
+        title: 'Desde un documento',
+        limits:
+          'Un Word (.docx) o un PDF, de 10 MB como máximo. Se lee en tu navegador: no se envía a ningún sitio. Viene el texto, con su negrita y sus listas, y en los huecos se ponen los datos que están claros. Las imágenes, la cabecera y el pie no vienen.',
+        /** What has been done, and what is left to do. */
+        done(data: number, gaps: number) {
+          const put = data === 1 ? '1 dato puesto' : data > 0 ? `${data} datos puestos` : undefined
+          const left =
+            gaps === 1 ? '1 hueco por rellenar' : gaps > 0 ? `${gaps} huecos por rellenar` : undefined
+          const both = [put, left].filter((each) => each !== undefined)
+          return both.length > 0
+            ? `${both.join(' y ')}. Repásalo.`
+            : 'No tenía huecos. Pon los datos con «Dato».'
+        },
       },
       /** What is only written for some submissions. */
       passage: {

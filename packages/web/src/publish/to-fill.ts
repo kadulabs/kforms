@@ -1,5 +1,7 @@
-import { blanksOf, type Form } from '@kaduforms/core'
-import { theLook } from '../edit/history.ts'
+import { blanksOf, everyPage, type Form } from '@kaduforms/core'
+import { letterOf, theRequest } from '../edit/history.ts'
+import { nameOfLetter } from '../edit/names.ts'
+import { fieldOf } from '../edit/text-places.ts'
 import { messages } from '../messages.ts'
 import { whereInPage } from './mistakes.ts'
 
@@ -16,22 +18,25 @@ export interface ToFill {
 export function toFill(form: Form): ToFill[] {
   const places = new Map<string | undefined, ToFill>()
   for (const { key, text } of blanksOf(form)) {
-    const [first, ...rest] = key.split('.')
-    const place = rest.length > 0 ? placeOf(form, first!) : { where: messages.edit.formData }
-    const known = places.get(place.part)
+    const { part } = fieldOf(key)
+    const known = places.get(part)
     if (known) known.blanks.push(text)
-    else places.set(place.part, { ...place, blanks: [text] })
+    else places.set(part, { where: whereIs(form, part), ...(part !== undefined && { part }), blanks: [text] })
   }
   return [...places.values()]
 }
 
-function placeOf(form: Form, part: string): Omit<ToFill, 'blanks'> {
-  for (const page of form.pages) {
-    if (page.id === part) return { where: whereInPage(form, page), part }
+function whereIs(form: Form, part: string | undefined): string {
+  const { formData, look, request } = messages.edit
+  if (part === undefined) return formData
+  const letter = form.letters?.find(({ id }) => id === letterOf(part))
+  if (letter) return messages.publish.mistakes.ofLetters.letter(nameOfLetter(letter))
+  for (const page of everyPage(form)) {
+    if (page.id === part) return whereInPage(form, page)
     for (const block of page.blocks) {
       const question = block.questions.find(({ id }) => id === part)
-      if (question || block.id === part) return { where: whereInPage(form, page, block, question), part }
+      if (question || block.id === part) return whereInPage(form, page, block, question)
     }
   }
-  return { where: messages.edit.look.title, part: theLook }
+  return part === theRequest ? request.title : look.title
 }

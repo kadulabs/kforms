@@ -195,7 +195,7 @@ export {
 } from './questions/pattern.ts'
 export { longestText } from './questions/text.ts'
 export type { Mistake, MistakeCode, Outcome, Problem, ProblemCode } from './questions/type.ts'
-export { type Blank, blanksOf } from './blanks.ts'
+export { type Blank, blankPattern, blanksOf } from './blanks.ts'
 export { withNumber, withNumbers } from './numbers.ts'
 export { readForm, readFormFile, type WholeForm } from './read-form.ts'
 export {

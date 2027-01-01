@@ -32,7 +32,7 @@ import {
   TextNode,
 } from 'lexical'
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
-import { $chosenDatum, $isDatumNode, $piecesOf, DatumNode } from './datum-node.ts'
+import { $chosenDatum, $createGap, $isDatumNode, $piecesOf, DatumNode } from './datum-node.ts'
 import { $chosenFormula, $isFormulaNode, FormulaNode } from './formula-node.ts'
 import {
   $chosenPassage,
@@ -292,6 +292,19 @@ const dataArePieces = (
     node.replace(known.setFormat(node.getFormat()).setStyle(node.getStyle()))
   }),
   editor.registerNodeTransform(TextNode, (node) => {
+    // A longer line to write on.
+    const [more] = /^_+/.exec(node.getTextContent()) ?? []
+    const before = node.getPreviousSibling()
+    if (more && node.isSimpleText() && $isDatumNode(before) && before.datum.endsWith('_')) {
+      const longer = $createGap(before.datum + more)
+      before.replace(longer.setFormat(before.getFormat()).setStyle(before.getStyle()))
+      node.setTextContent(node.getTextContent().slice(more.length))
+      if (node.getTextContent() === '') {
+        node.remove()
+        longer.selectEnd()
+      }
+      return
+    }
     const nodes = node.isSimpleText() ? $pieces(node.getTextContent()) : undefined
     if (!nodes) return
     for (const each of nodes) {

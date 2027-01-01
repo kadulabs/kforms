@@ -10,7 +10,7 @@ import type { RichKind } from './use-rich-text.ts'
 
 const text = messages.edit.properties.rich
 
-export type BoxName = 'look' | 'list' | 'link' | 'formula' | 'datum' | 'way' | 'passage'
+export type BoxName = 'look' | 'list' | 'link' | 'formula' | 'datum' | 'gap' | 'way' | 'passage'
 
 export interface ToolBoxProps {
   kind: RichKind

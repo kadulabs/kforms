@@ -7,6 +7,8 @@ cuando le dices que está bien.
 2. En **Desde un documento**, pulsa **Elegir un documento**. También puedes soltarlo en cualquier parte de la página.
 3. Revisa lo que ha entendido y pulsa **Crear**. Se abre el [editor](editor.md) con un borrador tuyo.
 
+**Si es un certificado o una autorización** que quieres dar con los datos de cada persona, no se empieza aquí: [se trae desde el editor](letters.md#traer-uno-que-ya-tienes).
+
 **El documento no sale de tu ordenador**: se lee en el navegador, y lo único que llega al servidor es el formulario, cuando lo creas.
 
 ## Revisar lo que ha entendido

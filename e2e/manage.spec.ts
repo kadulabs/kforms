@@ -26,7 +26,8 @@ test('to sign in, with a mistake in the middle, and to sign out', async ({ page 
 })
 
 test('the forms of who has created them', async ({ page }) => {
-  await openAs(page, 'ines', '/manage')
+  // Only some of them: by then the other tests can have left hundreds, and it takes too long to check them all.
+  await openAs(page, 'ines', '/manage?search=comedor')
   const forms = page.getByRole('table', { name: 'Mis formularios' }).getByRole('row')
   const survey = forms.filter({ hasText: 'Encuesta sobre el comedor' })
   await expect(survey).toContainText('Tuyo')

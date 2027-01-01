@@ -7,15 +7,18 @@ import { Box } from './rich-box.tsx'
 
 const text = messages.edit.letters.data
 const { title: waysTitle } = messages.edit.letters.ways
+const { gap: gapText } = messages.edit.letters
 
 interface Props {
+  /** In which one it goes, as it is written. */
+  gap?: string | undefined
   groups: DatumGroup[]
   onChoose: (datum: Datum) => void
   onDone: () => void
 }
 
 /** All that can be put in a letter, with a field to find it. With Enter, the first one that there is. */
-export function DatumBox({ groups, onChoose, onDone }: Props) {
+export function DatumBox({ gap, groups, onChoose, onDone }: Props) {
   const id = useId()
   const [search, setSearch] = useState('')
   const words = simplified(search).split(/\s+/).filter(Boolean)
@@ -29,7 +32,12 @@ export function DatumBox({ groups, onChoose, onDone }: Props) {
   }
   const [first] = seen
   return (
-    <Box role="dialog" label={text.title} className="datum-box" onDone={onDone}>
+    <Box
+      role="dialog"
+      label={gap === undefined ? text.title : gapText.title(gap)}
+      className="datum-box"
+      onDone={onDone}
+    >
       <label className="visually-hidden" htmlFor={id}>
         {text.search}
       </label>

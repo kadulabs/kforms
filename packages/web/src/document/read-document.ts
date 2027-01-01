@@ -1,4 +1,6 @@
 import { questionsIn, type Understood } from './guess.ts'
+import type { Form } from '@kaduforms/core'
+import type { FoundLetter } from './letter.ts'
 import type { Piece } from './line.ts'
 
 /** In megabytes, of a million each. */
@@ -18,6 +20,8 @@ export type DocumentProblem =
   /** Photos of pages, without letters. */
   | 'scanned'
   | 'no-questions'
+  /** It has more letters than a letter can have. */
+  | 'too-long'
   | 'broken'
 
 export interface Progress {
@@ -34,19 +38,54 @@ export type Reading =
 type Options = { signal: AbortSignal; onProgress: (progress: Progress) => void }
 
 /** What a document asks. It is read here: it is not sent anywhere. */
-export async function readDocument(file: File, options: Options): Promise<Reading> {
+export const readDocument = (file: File, options: Options): Promise<Reading> =>
+  read<Reading>(file, options, async ({ pieces, definition }) => {
+    if (definition !== undefined) return { definition }
+    const { understand } = await import('./understand.ts')
+    const understood = understand(pieces, file.name)
+    return questionsIn(understood.parts).length > 0 ? { understood } : { problem: 'no-questions' }
+  })
+
+/** What a document says, as one that a form writes with each submission. */
+export const readLetter = (
+  file: File,
+  form: Form,
+  options: Options,
+): Promise<FoundLetter | { problem: DocumentProblem }> =>
+  read<FoundLetter | { problem: DocumentProblem }>(
+    file,
+    { ...options, isToKeep: true },
+    async ({ pieces, definition }) => {
+      if (definition !== undefined) return { problem: 'other-kind' }
+      // Of Word, with the pages as images.
+      if (!pieces.some((piece) => 'rows' in piece || /\p{L}/u.test(piece.text))) return { problem: 'scanned' }
+      const { letterFrom } = await import('./letter.ts')
+      const found = letterFrom(pieces, file.name, form)
+      return (found.letter.text ?? '').length > longestLetter ? { problem: 'too-long' } : found
+    },
+  )
+/** The same as in the editor. */
+const longestLetter = 10_000
+
+interface Content {
+  pieces: Piece[]
+  definition?: string
+}
+
+async function read<Result>(
+  file: File,
+  options: Options & Keeping,
+  then: (content: Content) => Promise<Result>,
+): Promise<Result | { problem: DocumentProblem }> {
   if (file.size > largestDocument * 1_000_000) return { problem: 'too-heavy' }
   const content = new Uint8Array(await file.arrayBuffer())
   const kind = kindOf(content)
-  if (kind === 'definition') return { definition: new TextDecoder().decode(content) }
+  if (kind === 'definition') return then({ pieces: [], definition: new TextDecoder().decode(content) })
   if (kind !== 'word' && kind !== 'pdf') return { problem: kind }
   try {
-    const read = await (kind === 'word' ? readWordFile(content) : readPdfFile(content, options))
+    const found = await (kind === 'word' ? readWordFile(content, options) : readPdfFile(content, options))
     options.signal.throwIfAborted()
-    if ('problem' in read) return read
-    const { understand } = await import('./understand.ts')
-    const understood = understand(read.pieces, file.name)
-    return questionsIn(understood.parts).length > 0 ? { understood } : { problem: 'no-questions' }
+    return 'problem' in found ? found : await then(found)
   } catch (error) {
     options.signal.throwIfAborted()
     const isLocked = error instanceof Error && error.name === 'PasswordException'
@@ -77,7 +116,9 @@ function includesWide(content: Uint8Array, text: string): boolean {
 
 type Pieces = { pieces: Piece[] } | { problem: DocumentProblem }
 
-async function readWordFile(content: Uint8Array): Promise<Pieces> {
+type Keeping = { isToKeep?: boolean }
+
+async function readWordFile(content: Uint8Array, { isToKeep = false }: Keeping): Promise<Pieces> {
   const [{ unzipSync }, { mainPartOf, readWord }] = await Promise.all([import('fflate'), import('./word.ts')])
   let total = 0
   const files = unzipSync(content, {
@@ -91,10 +132,13 @@ async function readWordFile(content: Uint8Array): Promise<Pieces> {
   const main = mainPartOf(files)
   // Also the spreadsheets, and the documents of LibreOffice, are several files together.
   if (!main || !/<w:document\b/.test(latin(files[main]!.subarray(0, 4000)))) return { problem: 'other-kind' }
-  return { pieces: readWord(files, main) }
+  return { pieces: readWord(files, main, { isToKeep }) }
 }
 
-async function readPdfFile(content: Uint8Array, { signal, onProgress }: Options): Promise<Pieces> {
+async function readPdfFile(
+  content: Uint8Array,
+  { signal, onProgress, isToKeep = false }: Options & Keeping,
+): Promise<Pieces> {
   const [{ readPdf }, { readLayout }, { pdfWorker }] = await Promise.all([
     import('./pdf.ts'),
     import('./layout.ts'),
@@ -109,5 +153,7 @@ async function readPdfFile(content: Uint8Array, { signal, onProgress }: Options)
     (total, { texts }) => total + texts.reduce((sum, { text }) => sum + text.trim().length, 0),
     0,
   )
-  return letters < fewLetters * pages.length ? { problem: 'scanned' } : { pieces: readLayout(pages) }
+  return letters < fewLetters * pages.length
+    ? { problem: 'scanned' }
+    : { pieces: readLayout(pages, { isToKeep }) }
 }

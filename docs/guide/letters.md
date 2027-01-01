@@ -24,6 +24,24 @@ Cada dato es una pieza: se borra de una vez, y se le puede poner negrita, como a
 
 **Lo que está en blanco no deja huecos raros:** si en una línea no se ha respondido a ninguno de sus datos, esa línea no sale. Así que pon en su propia línea lo que no sea obligatorio, como «Teléfono: …».
 
+### Traer uno que ya tienes
+
+Si el certificado o la autorización ya está en un Word o en un PDF, no hace falta copiarlo. En **Documentos**, en **Desde un documento**, elígelo o suéltalo. Se lee en tu navegador: no se envía a ningún sitio.
+
+Viene el texto, con su negrita y sus listas, y donde había un hueco se pone el dato que va en él, si está claro: «con DNI ________» es lo que se responda a la pregunta del DNI. Lo que no está claro se queda como hueco, para que lo decidas tú.
+
+![Una autorización que viene de un Word: dentro del texto, los datos que se han puesto y cuatro huecos, uno de ellos pulsado. A la derecha, lo que puede ir en él](../images/letter-from-document.png)
+
+1. **Repasa los datos que se han puesto.** Salen en recuadros, con su nombre.
+2. **Rellena los huecos.** Pulsa uno, o el botón que dice cuántos quedan, encima del texto, que te lleva de uno a otro, y elige el dato. También puedes borrarlo y escribir otra cosa.
+3. **Mira cuándo se lee,** a la derecha. Si la fecha con la que se firma es la del estado de la solicitud, viene marcado que se lea cuando se acepte.
+
+Un hueco que dejes sin rellenar sale como está. Es lo que quieres si se firma o se completa a mano. Lo que sigue entre corchetes te lo recuerda la página de publicar. Para dejar otro hueco, escribe cuatro rayas bajas seguidas, `____`, o lo que va en él entre corchetes, `[cargo de quien firma]`.
+
+- **Qué es un hueco:** unas rayas bajas, unas equis (`XXXX`), una fecha por rellenar (`__ de ____ de 20__`), lo que va entre corchetes, llaves o ángulos, una celda vacía y los campos para rellenar de Word, también los de combinar correspondencia.
+- **Lo que no viene:** las imágenes, los colores, la cabecera y el pie. Las tablas vienen como líneas. El nombre o el logotipo de la universidad ya sale en todos los documentos.
+- **Con el Word sale mejor que con el PDF,** donde un hueco dibujado o una celda vacía no se ven. Si no se puede abrir, [aquí tienes qué hacer](from-document.md#si-no-lo-entiende-bien).
+
 ### Elegir cómo se escribe un dato
 
 Pulsa el dato, dentro del texto. Salen las maneras de escribirlo, cada una con un ejemplo, y la que elijas se lee en el propio dato: «Importe concedido, en letra».

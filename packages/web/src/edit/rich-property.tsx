@@ -80,7 +80,7 @@ export function RichField(props: FieldProps) {
     onPasteLines,
     data,
     onFormula: () => setBox('formula'),
-    onDatum: () => setBox('way'),
+    onDatum: () => setBox(tools.isAtGap() ? 'gap' : 'way'),
   })
   const tools = useLook(editor)
   const area = useRef<HTMLDivElement>(null)
@@ -157,6 +157,7 @@ export function RichField(props: FieldProps) {
           box={box}
           hasData={data !== undefined}
           hasWays={ways.length > 0}
+          gaps={tools.chosen.gaps ?? 0}
           canBePassage={
             hasPassages ? passage !== undefined || (canBePassage && data.groups.length > 1) : undefined
           }
@@ -182,8 +183,14 @@ export function RichField(props: FieldProps) {
         style={{ '--rows': rows } as CSSProperties}
         onFocus={() => setBox(undefined)}
       />
-      {box === 'datum' && data && (
-        <DatumBox groups={data.groups} onChoose={(datum) => tools.putDatum(datum, data)} onDone={goToText} />
+      {(box === 'datum' || box === 'gap') && data && (
+        <DatumBox
+          key={tools.chosen.gap}
+          gap={box === 'gap' ? chosen?.written : undefined}
+          groups={data.groups}
+          onChoose={(datum) => tools.putDatum(datum, data)}
+          onDone={goToText}
+        />
       )}
       {box === 'way' && data && chosen && ways.length > 0 && (
         <WayBox

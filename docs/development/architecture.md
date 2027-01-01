@@ -275,6 +275,9 @@ de quien gestiona, y al usar una se crea un formulario como cualquier otro: desp
 
 Una regla nueva va con su prueba en `understand.test.ts`, donde cada documento se escribe como texto.
 
+**Traer un documento como uno de los que escribe el formulario (RF-DOC-06)** usa los dos primeros pasos, y cambia los otros dos. `readLetter` lo lee con el aspecto de cada trozo, que va dentro de la línea con unos signos que no se escriben nunca (`runsIn`, en `line.ts`), y con el nombre de los campos que se rellenan en Word.
+`letter.ts` lo escribe como un texto con formato, y `gaps.ts` encuentra los huecos y dice qué dato va en cada uno, o ninguno si no está claro ([D112](decisions.md)). Lo revisa quien lo trae, ya en el editor, donde `room.ts` dice qué es un hueco. Sus pruebas están en `letter-document.test.ts`.
+
 ## Probar y publicar
 
 1. La vista previa es la página de rellenar, dentro de un marco y con el borrador. Enviar no llega al servidor: el número lo inventa el navegador.
