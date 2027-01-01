@@ -159,6 +159,7 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'empty-page': () => 'la página está vacía.',
   'empty-team': () => 'lo que rellena la unidad no tiene ninguna pregunta.',
   'not-for-team': () => 'la unidad no puede rellenar una pregunta de este tipo.',
+  'no-state': (detail) => `«${detail}» no es ninguno de los estados en los que se puede poner.`,
   'no-options': () => 'hace falta al menos una.',
   'repeated-label': () => 'dice lo mismo que otra.',
   'greater-than': (detail) => `es mayor que ${detail}.`,

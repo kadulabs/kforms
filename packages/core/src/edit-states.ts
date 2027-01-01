@@ -1,7 +1,9 @@
 import { changeForm } from './edit.ts'
 import type { Form } from './form.ts'
 import { newId } from './questions/id.ts'
-import type { OwnKind, OwnState } from './request.ts'
+import type { Question } from './questions/index.ts'
+import { type OwnKind, type OwnState, statesOf } from './request.ts'
+import { teamQuestionsOf } from './team.ts'
 import { removeTranslations } from './translate.ts'
 import { wordsOf } from './words/index.ts'
 
@@ -45,11 +47,31 @@ export const changeState = (
   )
 
 /** The last one of its kind leaves its place to the usual one. What is in it is still called as it was. */
-export const removeState = (form: Form, id: string): Form =>
-  removeTranslations(
-    withStates(
-      form,
-      (form.requestStates ?? []).filter((state) => state.id !== id),
-    ),
-    (key) => key.startsWith(`requestStates.${id}.`),
+export function removeState(form: Form, id: string): Form {
+  const states = (form.requestStates ?? []).filter((state) => state.id !== id)
+  const next = withStates(form, states)
+  const isStill = statesOf({ ...next, request: true }).some((state) => state.id === id)
+  return removeTranslations(isStill ? next : withoutState(next, id), (key) =>
+    key.startsWith(`requestStates.${id}.`),
   )
+}
+
+/** Nothing is needed any more to put it there. */
+function withoutState(form: Form, id: string): Form {
+  const { team } = form
+  if (!teamQuestionsOf(form).some(({ forStates }) => forStates?.includes(id))) return form
+  return {
+    ...form,
+    team: {
+      ...team!,
+      blocks: team!.blocks.map((block) => ({
+        ...block,
+        questions: block.questions.map((question) => {
+          const { forStates, ...rest } = question
+          const left = forStates?.filter((state) => state !== id) ?? []
+          return { ...rest, ...(left.length > 0 && { forStates: left }) } as Question
+        }),
+      })),
+    },
+  }
+}

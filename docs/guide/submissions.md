@@ -68,7 +68,7 @@ Se preparan en el editor, con [Añadir preguntas para la unidad](editor.md#pregu
 
 - **Lo puede rellenar cualquiera que vea esa respuesta.**
 - **Nada se guarda hasta que pulsas el botón.** Si te vas antes, te pregunta. En una solicitud, al pulsar **Aceptar**, **Denegar** o cualquier otro botón de su estado, se guarda antes lo que hayas puesto.
-- **Quien respondió no lo ve,** salvo las respuestas en las que pone **La lee quien la envió**. Ésas le salen en cuanto guardas, en **Mis envíos** o con su enlace, sin ningún aviso.
+- **Quien respondió no lo ve,** salvo las respuestas en las que pone **La lee quien la envió**. Ésas le salen en cuanto guardas, en **Mis envíos** o con su enlace, sin ningún aviso. Si pone para qué estados hace falta, le salen sólo cuando la solicitud está en uno de ellos.
 - **Lo que se calcula** usa también lo que respondió esa persona. Si luego lo corrige, se vuelve a calcular.
 - **Si otra persona guarda algo mientras tanto,** no lo pierdes: lo suyo sale ya puesto. Si habéis tocado la misma pregunta, lees lo que ha puesto y eliges.
 - **Debajo del botón,** en **cambios guardados**, está quién ha puesto cada cosa, cuándo, y qué ponía antes.

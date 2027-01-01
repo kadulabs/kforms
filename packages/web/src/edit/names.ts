@@ -1,4 +1,14 @@
-import { calculationOf, type Form, type Found, type Page, type Question } from '@kaduforms/core'
+import {
+  calculationOf,
+  type Form,
+  type Found,
+  isOwnKind,
+  type Page,
+  type Question,
+  type RequestState,
+  stateName,
+  statesToPut,
+} from '@kaduforms/core'
 import { messages } from '../messages.ts'
 
 const text = messages.edit.untitled
@@ -18,6 +28,20 @@ export function placeName({ pages, team }: Form, page: Page): string {
     ? nameOfTeam(page)
     : messages.edit.properties.pageNumber(index + 1, nameOfPage(page))
 }
+
+/** A state of a request, also while it has no name: then, it is what it is as. */
+export function nameOfState(form: Form, state: RequestState): string {
+  const { ofKind, state: placed } = messages.edit.request
+  const { id, kind, label } = state
+  if (!isOwnKind(kind) || label === undefined || label.trim()) return stateName(state)
+  const alike = statesToPut(form).filter((each) => each.kind === kind)
+  return placed(ofKind[kind], alike.findIndex((each) => each.id === id) + 1)
+}
+/** The ones for which is a question that the unit fills in. None if the form is not a request. */
+export const statesFor = (form: Form, { forStates = [] }: Question): string[] =>
+  statesToPut(form)
+    .filter(({ id }) => forStates.includes(id))
+    .map((state) => nameOfState(form, state))
 
 /** What it is for who writes the form. What is calculated is not any more what it was to be answered. */
 export const kindOfQuestion = (question: Question) =>

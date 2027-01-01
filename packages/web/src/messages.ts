@@ -7,6 +7,8 @@ import { es } from './words/es.ts'
 const lower = (text: string) => text.charAt(0).toLowerCase() + text.slice(1)
 /** «A, B o C». */
 const alternatives = new Intl.ListFormat('es', { type: 'disjunction' })
+/** ««A», «B» o «C»». */
+const anyOf = (names: string[]) => alternatives.format(names.map((name) => `«${name}»`))
 /** «A, B y C». */
 const list = new Intl.ListFormat('es')
 /** «A, B, C y 12 más». */
@@ -714,11 +716,18 @@ export const messages = {
     count: (notes: number) => (notes === 1 ? '1 nota interna' : `${notes} notas internas`),
   },
   /** What the unit fills in of a submission. */
+  /** Of each question that the unit fills in, in the editor and where it is filled in. */
+  ofTeam: {
+    who: { answered: 'quien respondió', sent: 'quien la envió' },
+    neededFor: (states: string[]) => `Hace falta para ${anyOf(states)}`,
+    /** Without the states, they have just been said. */
+    reads: (who: string, states: string[] | undefined) =>
+      `La lee ${who}${states === undefined ? ', pero sólo entonces' : states.length > 0 ? ` cuando queda en ${anyOf(states)}` : ''}`,
+  },
   unit: {
     note: (hasTold: boolean) =>
       `Quien la envió no ve este apartado${hasTold ? ': sólo las respuestas que lo indican' : ''}.`,
     nothing: 'Con lo que respondió, aquí no hay nada que rellenar.',
-    isTold: 'La lee quien la envió',
     save: 'Guardar',
     discard: 'Descartar',
     unsaved: (changes: number) => (changes === 1 ? '1 cambio sin guardar' : `${changes} cambios sin guardar`),
@@ -727,7 +736,7 @@ export const messages = {
       discarded: 'Descartado.',
       wrong: 'No se ha guardado: corrige lo que está en rojo.',
       changed:
-        'No se ha guardado, porque algo ha cambiado mientras tanto. Ya está puesto: míralo y guarda otra vez.',
+        'No se ha guardado, porque algo ha cambiado mientras tanto. Ya está puesto: míralo e inténtalo otra vez.',
       failed: 'No se ha podido guardar. Inténtalo otra vez.',
     },
     clash: (theirs: string | undefined) =>
@@ -813,6 +822,7 @@ export const messages = {
     /** To choose the one in which it is put, or to say it if there is only one. */
     into: 'En qué queda',
     willBe: (state: string) => `Queda en «${state}».`,
+    needed: (state: string) => `Lo que hace falta para «${state}»`,
     /** Of a submission that waits for it. */
     isLate: 'No la ha corregido a tiempo',
     /** In the table. */
@@ -1921,7 +1931,10 @@ export const messages = {
       block: (title: string) => `bloque «${title}»`,
       ofForm: { title: 'No tiene título', empty: 'No tiene ninguna pregunta' },
       ofPage: { title: 'Le falta el título', empty: 'No tiene ninguna pregunta' },
-      ofTeam: { empty: 'No tiene ninguna pregunta: añade una o elimina el apartado' },
+      ofTeam: {
+        empty: 'No tiene ninguna pregunta: añade una o elimina el apartado',
+        noState: 'Hace falta para un estado que ya no está',
+      },
       ofBanner: 'No dice qué se ve en la imagen de cabecera',
       ofMedia: {
         'no-image-text': 'No dice qué se ve en su imagen',
@@ -2965,7 +2978,6 @@ export const messages = {
       add: 'Añadir preguntas para la unidad',
       note: 'Quien responde no ve nada de esto. Lo rellenáis vosotros en cada respuesta, cuando ya ha llegado.',
       first: { title: 'Añade la primera pregunta', detail: '¿Qué queréis apuntar de cada respuesta?' },
-      isTold: 'La lee quien respondió',
     },
     addBlock: 'Añadir bloque',
     addQuestion: 'Añadir pregunta',
@@ -3353,7 +3365,14 @@ export const messages = {
         titleHelp: 'Si no escribes nada, se llama «Para la unidad».',
         descriptionHelp: 'Lo lee quien tiene que rellenarlo.',
         told: 'Quien respondió la puede leer',
-        toldHelp: 'Ve lo que pongáis en cuanto lo guardéis, en la página de lo que envió.',
+        toldHelp: (states: string[]) =>
+          `Ve lo que pongáis ${states.length > 0 ? `cuando quede en ${anyOf(states)}` : 'en cuanto lo guardéis'}, en la página de lo que envió.`,
+        neededFor: 'Hace falta para',
+        neededForHelp: 'No se puede pasar a los estados que marques sin haberla rellenado.',
+        /** Of what is calculated, that nobody fills in. */
+        toldIn: 'Cuándo la lee',
+        toldInHelp: 'Si no marcas ninguno, en cuanto se calcule.',
+        stateGone: 'Un estado que ya no está',
       },
       /** For the look of what is written. */
       rich: {

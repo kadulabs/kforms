@@ -210,6 +210,7 @@ export {
   phases,
   type RequestState,
   stateName,
+  statesToPut,
   statesOf,
   type UsualState,
   usualStates,

@@ -104,7 +104,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 |---|---|---|
 | RF-FLU-01 | Convertir un formulario en una solicitud. Cada envío está en un estado, con unos que sirven sin configurar nada: recibida, en revisión, por corregir, y aceptada o denegada | Base |
 | RF-FLU-02 | Poner otro nombre a los estados de una solicitud, o tener varios de un tipo, como «concedida» y «concedida en parte», y decir qué significa cada uno | Base |
-| RF-FLU-03 | Para denegar una solicitud hay que explicar el motivo | Base |
+| RF-FLU-03 | Para denegar una solicitud hay que explicar el motivo. Para pasar a un estado se puede exigir, además, haber rellenado preguntas de la unidad | Base |
 | RF-FLU-04 | Al aceptar o denegar una solicitud, avisar por correo a quien la envió, sin decir en el correo qué se ha decidido. Quien la envió sin que se sepa quién es lo ve con un enlace que sale al enviarla | Base |
 | RF-FLU-07 | Al corregir una solicitud, vuelve a estar en revisión y entre las que faltan por revisar | Base |
 | RF-FLU-08 | Cada cambio de estado queda apuntado, con quién lo hizo, cuándo y su comentario. El comentario lo puede leer, o no, quien envió la solicitud | Base |
@@ -120,6 +120,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-GES-21 | Si no la corrige, darle más días, dejar de pedírselo o resolverla sin esperar | Base |
 | RF-VIS-01 | Un formulario puede tener preguntas que no rellena quien responde, sino la unidad, en cada envío que llega. De cada una se elige si quien respondió lee su respuesta | Base |
 | RF-VIS-02 | Las preguntas de la unidad no llegan nunca a quien responde, por ningún sitio. Si lee una respuesta, sólo lee eso | Base |
+| RF-VIS-03 | Una pregunta de la unidad puede ser sólo de algunos estados de una solicitud: el importe, si se concede. Quien la envió no la lee en los demás | Base |
 | RF-VIS-04 | Lo que tiene que rellenar la unidad no impide enviar a quien responde | Base |
 | RF-AVI-06 | En la cabecera de todas las páginas se ve cuántas faltan, sin depender del correo | Base |
 | RF-AUD-02 | Al corregir una solicitud se guarda lo que ponía antes, también los ficheros | Base |

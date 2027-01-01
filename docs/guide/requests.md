@@ -75,6 +75,8 @@ Salen las de los formularios que están en **Mis formularios**, también los que
 
 Si en cada una tenéis que poner algo, como el número de expediente, si está toda la documentación o cuánto se concede, añade [preguntas para la unidad](editor.md#preguntas-para-la-unidad). Se rellenan debajo de lo que pide, y quien la envió sólo lee las que tú digas.
 
+De cada una puedes decir para qué estados hace falta. Así no se concede una ayuda sin poner cuánto, ni quien la pidió lee una cantidad que todavía es una propuesta.
+
 ## Resolver una
 
 1. Ábrela y lee lo que pide.
@@ -90,7 +92,9 @@ Si en cada una tenéis que poner algo, como el número de expediente, si está t
 
 **Si hay [más de un estado](#con-otros-nombres-o-con-más-de-uno) para aceptarla,** eliges en cuál queda. Igual al denegarla.
 
-![Al aceptar una solicitud: se elige entre «Concedida» y «Concedida en parte», se puede escribir un comentario y avisar por correo](../images/accept-as.png)
+![Al aceptar una ayuda: se elige entre «Concedida» y «Concedida en parte», pide el importe que se concede, y se puede escribir un comentario y avisar por correo](../images/accept-as.png)
+
+**Si [hace falta rellenar algo](#apuntar-lo-que-hace-falta-para-resolverla),** como aquí el importe, sale en esa misma ventana, y sin ello no se puede seguir. Si ya lo habíais puesto, compruébalo: es lo que va a leer quien la envió.
 
 **Si hay varios mientras se revisa,** como «Pendiente de informe» y «En la comisión», pásala de uno a otro con **Cambiar de estado**. Si sólo hay otro, el botón dice cuál es. Puedes explicar por qué y avisar por correo.
 

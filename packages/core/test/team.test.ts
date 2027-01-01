@@ -3,6 +3,7 @@ import {
   addAfter,
   addInside,
   addLanguage,
+  addState,
   addTeam,
   type Answers,
   asOffered,
@@ -16,6 +17,7 @@ import {
   type Form,
   imagesOf,
   merge,
+  missingFor,
   move,
   newForm,
   newQuestion,
@@ -26,6 +28,7 @@ import {
   readText,
   recalculateTeam,
   remove,
+  removeState,
   resultOf,
   reviewForm,
   seenWith,
@@ -303,6 +306,67 @@ describe('to read it', () => {
 
   test('an answer over its limits is still read', () => {
     expect(everyFilled([form], { granted: 5000 })).toEqual([{ question: granted, answer: 5000 }])
+  })
+})
+
+const statesOfWhy = (each: Form) => teamQuestionsOf(each).find(({ id }) => id === 'why')?.forStates
+
+describe('in a request, what is for some states', () => {
+  const decided = change(form, 'granted', { forStates: ['accepted'] })
+  const asking = change(decided, 'why', { forStates: ['denied', 'reviewing'] })
+
+  test('is needed to get to them, if it is seen', () => {
+    expect(reviewForm(asking)).toEqual([])
+    const missing = (answers: Answers, state: string) =>
+      missingFor(asking, trip, answers, state).map(({ id }) => id)
+    expect(missing({}, 'accepted')).toEqual(['granted'])
+    expect(missing({ granted: 0 }, 'accepted')).toEqual([])
+    // It is no longer an answer to it.
+    expect(missing({ granted: 'nada' }, 'accepted')).toEqual(['granted'])
+    expect(missing({}, 'denied')).toEqual([])
+    expect(missing({ checked: false }, 'denied')).toEqual(['why'])
+    expect(missing({ checked: false }, 'reviewing')).toEqual(['why'])
+    expect(missing({ checked: false, why: 'El acta' }, 'denied')).toEqual([])
+  })
+
+  test('what is calculated is not needed: nobody fills it in', () => {
+    const calculated = change(form, 'left', { forStates: ['accepted'] })
+    expect(missingFor(calculated, trip, {}, 'accepted')).toEqual([])
+  })
+
+  test('is only read in them', () => {
+    const answers: Answers = { granted: 200 }
+    const read = (each: Form, state?: string) => toldOf(each, trip, answers, state).length
+    expect(['received', 'reviewing', 'accepted', 'denied'].map((state) => read(decided, state))).toEqual([
+      0, 0, 1, 0,
+    ])
+    expect(read(decided)).toBe(0)
+    expect(read(change(form, 'granted', { forStates: [] }), 'received')).toBe(1)
+    // Without states, there is nothing to wait for.
+    expect(read({ ...decided, request: false })).toBe(1)
+  })
+
+  test('can only be for the ones in which somebody puts it', () => {
+    for (const state of ['received', 'correcting', 'withdrawn', 'other']) {
+      const wrong = change(form, 'granted', { forStates: ['accepted', state] })
+      expect(reviewForm(wrong)).toEqual([
+        { path: 'team.blocks[0].questions[2].forStates', code: 'no-state', detail: state },
+      ])
+      expect(reviewForm({ ...wrong, request: false })).toEqual([])
+    }
+  })
+
+  test('without a state, it is not for it', () => {
+    const own = addState(asking, 'denied', 'late')
+    const late = change(own, 'why', { forStates: ['denied', 'late'] })
+    expect(statesOfWhy(removeState(late, 'late'))).toEqual(['denied'])
+    expect(statesOfWhy(removeState(late, 'denied'))).toEqual(['late'])
+    // In the place of the last one there is the usual one, that is called the same inside.
+    const usual = removeState(removeState(late, 'late'), 'denied')
+    expect(statesOfWhy(usual)).toEqual(['denied'])
+    const last = removeState(removeState(late, 'denied'), 'late')
+    expect(teamQuestionsOf(last).find(({ id }) => id === 'why')).not.toHaveProperty('forStates')
+    expect(reviewForm(last)).toEqual([])
   })
 })
 

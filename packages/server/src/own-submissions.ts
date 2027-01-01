@@ -122,7 +122,7 @@ const withTerm = (state: RequestState | undefined, until: Date | null): OwnState
 /** Also the ones in which it was before, without who has put it there, nor what is not for its person. */
 function withState({ latest, teamAnswers, ...row }: Row): OwnWithAnswers {
   const found = withStates(row)
-  const told = latest && teamAnswers ? toldIn(latest, row, teamAnswers) : []
+  const told = latest && teamAnswers ? toldIn(latest, row, teamAnswers, found.state?.id) : []
   return { ...found, ...(told.length > 0 && { told }) }
 }
 
@@ -131,12 +131,15 @@ const toldIn = (
   latest: Form,
   { form, answers, language }: Pick<Row, 'form' | 'answers' | 'language'>,
   filled: Answers,
+  state: string | undefined,
 ) => {
   const reading = language ?? latest.language
-  return toldOf(translated(latest, reading), { form, answers }, filled).map(({ question, answer }) => ({
-    label: question.label,
-    lines: answerLines(question, answer, reading),
-  }))
+  return toldOf(translated(latest, reading), { form, answers }, filled, state).map(
+    ({ question, answer }) => ({
+      label: question.label,
+      lines: answerLines(question, answer, reading),
+    }),
+  )
 }
 
 function withStates({

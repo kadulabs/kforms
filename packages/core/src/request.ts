@@ -99,6 +99,10 @@ export function statesOf({ request, requestStates = [] }: Asked): RequestState[]
   })
 }
 
+/** The ones in which who reviews it puts it, without asking for anything: the others happen by themselves. */
+export const statesToPut = (form: Asked): RequestState[] =>
+  statesOf(form).filter(({ kind }) => isOwnKind(kind))
+
 /**
  * All the ones in which a submission can be: also the ones that the form had before, and the usual ones that it does not use any
  * more. The versions go from the last one to the first one, that only count if the last one is a request.

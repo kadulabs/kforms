@@ -84,6 +84,7 @@ export type MistakeCode =
   | 'empty-page'
   | 'empty-team'
   | 'not-for-team'
+  | 'no-state'
   | 'no-options'
   | 'repeated-label'
   | 'greater-than'
@@ -214,6 +215,8 @@ export const questionSchema = <const Name extends string, Properties extends TPr
       fixed: Type.Optional(Type.Boolean()),
       /** Only of what the unit fills in: who has sent it reads its answer. */
       told: Type.Optional(Type.Boolean()),
+      /** The same, in a request: it is needed to put it in one of these, and its answer is not read before. */
+      forStates: Type.Optional(Type.Array(Id)),
       ...properties,
     },
     { additionalProperties: false },

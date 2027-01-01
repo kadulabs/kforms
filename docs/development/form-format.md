@@ -111,6 +111,7 @@ Todas tienen estas propiedades:
 | `points` | En un cuestionario, los puntos que vale. Sólo la tienen `text`, `number`, `date`, `file`, `choice`, `choices`, `yes-no`, `matrix` y `ranking`. Se puede omitir |
 | `answerKey` | En un cuestionario, cuál es la respuesta correcta y qué se dice de ella. Está explicado en [Los cuestionarios](#los-cuestionarios). Se puede omitir |
 | `told` | Con `true`, en una pregunta de `team`, quien respondió lee su respuesta. Está explicado en [Lo que rellena la unidad](#lo-que-rellena-la-unidad). Se puede omitir |
+| `forStates` | En una pregunta de `team` de una solicitud, los estados para los que es. Está explicado en [Lo que rellena la unidad](#lo-que-rellena-la-unidad). Se puede omitir |
 
 Y cada tipo añade las suyas, que se pueden omitir, salvo `options`, `rows` y `columns`:
 
@@ -762,7 +763,7 @@ En lugar de `reviewing`, `accepted` y `denied` puede haber otros, que se escribe
         "id": "proposal",
         "questions": [
           { "id": "file-number", "type": "text", "label": "Número de expediente" },
-          { "id": "granted", "type": "number", "label": "Importe concedido", "unit": "€", "told": true }
+          { "id": "granted", "type": "number", "label": "Importe concedido", "unit": "€", "told": true, "forStates": ["accepted"] }
         ]
       }
     ]
@@ -777,6 +778,7 @@ En lugar de `reviewing`, `accepted` y `denied` puede haber otros, que se escribe
 - **Se rellena lo que dice la última versión publicada,** también en los envíos que llegaron con otra. Una pregunta que no estaba cuando se respondió cuenta como sin responder.
 - **Lo que se quita de `team` se conserva** en los envíos donde ya se había rellenado, y se lee aparte.
 - **Con `told`,** quien respondió lee la pregunta y su respuesta ya escrita, y nada más. Sólo hace falta traducir ésas.
+- **Con `forStates`,** en una solicitud, hace falta haberla respondido para pasar a esos estados, si se ve con lo que se respondió. Si además tiene `told`, quien respondió sólo la lee mientras la solicitud está en uno de ellos. Pueden ser `reviewing`, `accepted`, `denied` o el `id` de un estado propio. En una que se calcula no hace falta nada, y sólo dice cuándo se lee. Si el formulario no es una solicitud, no cuenta.
 
 ## Un enlace con respuestas
 
@@ -809,7 +811,7 @@ https://forms.example.org/material-audiovisual#role=teacher&items=camera&items=o
 1. **Que sea un formulario.** Una propiedad mal escrita, un tipo que no existe o un identificador repetido son errores, y se dice dónde está
    cada uno: `pages[0].blocks[0].questions[1].requiered: esa propiedad no existe.` Hace falta al menos una página.
 2. **Que se pueda responder.** Se comprueba aparte, porque un borrador puede estar a medias: que haya preguntas, que tengan texto y opciones, y
-   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar, y que no sea también una solicitud. En una solicitud, que sus estados propios tengan nombre y no se repita. Si tiene `team`, que tenga alguna pregunta, y de un tipo que pueda rellenar la unidad. También que cada condición y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
+   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar, y que no sea también una solicitud. En una solicitud, que sus estados propios tengan nombre y no se repita. Si tiene `team`, que tenga alguna pregunta, de un tipo que pueda rellenar la unidad, y que los estados de su `forStates` existan. También que cada condición y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
    páginas pueda llegar alguien. Sin eso no se puede publicar.
 3. **Cada respuesta**, con el mismo código en el navegador y en el servidor. Se guarda sin espacios alrededor. Lo que está en blanco no se
    guarda.
