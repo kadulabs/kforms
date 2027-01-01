@@ -17,6 +17,8 @@ import {
   columnsOf,
   correctorOf,
   emailIn,
+  everyFilled,
+  type Filled,
   type Form,
   isCorrectedAlone,
   languageName,
@@ -29,6 +31,7 @@ import {
   type SentFile,
   everyStateOf,
   statesOf,
+  teamQuestionsOf,
   type Verdict,
 } from '@kaduforms/core'
 import type { Connection } from './database.ts'
@@ -37,6 +40,7 @@ import { releaseOf, type Telling } from './release.ts'
 import { type Note, notesOf } from './notes.ts'
 import { isSeenWith, type Parts, toParameter } from './parts.ts'
 import { stateAmong, type StateChange, stateChangesOf } from './requests.ts'
+import { type TeamChange, teamChangesOf } from './team.ts'
 
 export interface Received {
   number: string
@@ -77,6 +81,12 @@ export interface Received {
   correctUntil: Date | null
   /** What who sees them has written down of it, from the first one. */
   notes: Note[]
+  /** What the unit has filled in, also of what is no longer asked. */
+  team: Filled[]
+  /** How many times it has been kept. */
+  teamRevision: number
+  /** From the first one. */
+  teamChanges: TeamChange[]
   /** There is a link to read it without an account. */
   hasCode: boolean
   /** The one of its account, if it has been checked, or the one that it wrote if it answered without it. */
@@ -86,12 +96,17 @@ export interface Received {
 /** With all that there is to know of the state. */
 export type StateSince = Omit<StateChange, 'state' | 'own'> & { state: RequestState }
 
+/** One of the questions, or of the ones that the unit fills in. */
+export interface TableColumn extends Column {
+  isOfTeam?: true
+}
+
 /** All that a form has received. */
 export interface Table {
   /** The definition of each version, from the last one to the first one. */
   versions: Map<number, Form>
   /** Of all the versions of the form. */
-  columns: Column[]
+  columns: TableColumn[]
   /** It is known when some of them began. */
   hasStarts: boolean
   hasChanges: boolean
@@ -133,6 +148,8 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       | 'state'
       | 'stateChanges'
       | 'notes'
+      | 'team'
+      | 'teamChanges'
     > & {
       isReleased: boolean
       accountEmail: string | null
@@ -143,11 +160,14 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       ownState: string | null
       stateChanges: StateChange[] | null
       notes: Note[] | null
+      teamAnswers: Answers | null
+      teamChanges: TeamChange[] | null
     }
   >(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
       submissions.comment, ${marksOf} as marks, is_released as "isReleased",
       submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil", reply_code is not null as "hasCode", ${stateChangesOf} as "stateChanges", ${notesOf} as notes,
+      team_answers as "teamAnswers", team_revision as "teamRevision", ${teamChangesOf} as "teamChanges",
       case when is_email_verified then email end as "accountEmail",
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
     from submissions left join users on users.id = person_id
@@ -158,10 +178,14 @@ export async function readTable(connection: Connection, formId: string, parts?: 
   const forms = await readVersions(connection, formId)
   const originals = await readOriginals(connection, formId)
   const telling = await readTelling(connection, formId)
-  const columns = columnsOfAll([...forms.values()])
+  const all = [...forms.values()]
+  const columns: TableColumn[] = [
+    ...columnsOfAll(all.map(({ pages }) => questionsOf(pages))),
+    ...columnsOfAll(all.map(teamQuestionsOf)).map((column) => ({ ...column, isOfTeam: true as const })),
+  ]
   const questions = new Map([...forms].map(([version, { pages }]) => [version, questionsOf(pages)]))
-  const states = everyStateOf([...forms.values()])
-  const [latest] = forms.values()
+  const states = everyStateOf(all)
+  const [latest] = all
   const inUse = new Set(latest && statesOf(latest).map(({ id }) => id))
   const submissions = rows.map((found) => {
     const {
@@ -174,6 +198,8 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       ownState,
       stateChanges,
       notes,
+      teamAnswers,
+      teamChanges,
       ...row
     } = found
     const marks = said ?? {}
@@ -185,9 +211,12 @@ export async function readTable(connection: Connection, formId: string, parts?: 
     // Without anything that people have said, it is what has just been calculated.
     const isAlone = said ? isCorrectedAlone(form, row.answers) : !score.pending
     const release = score.questions.length > 0 ? releaseOf(telling, { isAlone, isReleased }) : undefined
+    const team = teamAnswers ? everyFilled(all, teamAnswers) : []
     const cells = new Map(
-      questions.get(row.version)!.flatMap((question) => {
-        const answer = row.answers[question.id]
+      [
+        ...questions.get(row.version)!.map((question) => ({ question, answer: row.answers[question.id] })),
+        ...team,
+      ].flatMap(({ question, answer }) => {
         const texts = answer === undefined ? [] : cellsOf(question, answer)
         return columnsOf(question).map(({ id }, index) => [id, texts[index] ?? ''] as const)
       }),
@@ -207,6 +236,8 @@ export async function readTable(connection: Connection, formId: string, parts?: 
         state: stateAmong(states, kind, own)!,
       })),
       notes: notes ?? [],
+      team,
+      teamChanges: teamChanges ?? [],
       verdicts: verdictsIn(score, questions.get(row.version)!),
       marks,
       release,
@@ -218,9 +249,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
     }
   })
   for (const { state } of submissions) if (state) inUse.add(state.id)
-  const isByPerson = [...forms.values()].some((form) =>
-    scoredIn(form).some((question) => correctorOf(question) !== 'itself'),
-  )
+  const isByPerson = all.some((form) => scoredIn(form).some((question) => correctorOf(question) !== 'itself'))
   return {
     versions: forms,
     columns,
@@ -275,9 +304,9 @@ async function readOriginals(connection: Connection, formId: string): Promise<Ma
 }
 
 /** First the questions of the last version, as they are there. Then the ones that are no longer in it. */
-function columnsOfAll(forms: Form[]): Column[] {
+function columnsOfAll(versions: Question[][]): Column[] {
   const columns = new Map<string, Column>()
-  for (const found of forms.flatMap(({ pages }) => questionsOf(pages)).flatMap(columnsOf)) {
+  for (const found of versions.flat().flatMap(columnsOf)) {
     const column = columns.get(found.id)
     if (!column) columns.set(found.id, { ...found })
     // It has been of two types: what both have is a text.
@@ -297,6 +326,11 @@ export const filesOf = (
       const { label } = columns.find((column) => column.id === id)!
       return (answers[id] as SentFile[]).map((file) => ({ question: id, label, file }))
     })
+
+/** What there is in a column whose answers are not texts: a number, a day or a time. */
+export const valueIn = ({ answers, team }: Received, { id, isOfTeam }: TableColumn) =>
+  (isOfTeam ? team.find(({ question }) => question.id === id)?.answer : answers[id]) as
+    string | number | undefined
 
 /** Whether somebody still has to correct something of it. */
 export const isPending = ({ score }: Received): boolean => Boolean(score?.pending)
@@ -373,7 +407,7 @@ export const worthOf = ({ of, pending }: Score) => of + (pending?.points ?? 0)
 
 function inOrder(
   found: Received[],
-  columns: Column[],
+  columns: TableColumn[],
   { by, isDescending }: Order,
   usual: ((each: Received) => string | number | undefined) | undefined,
 ): Received[] {
@@ -386,11 +420,7 @@ function inOrder(
       ? ![byNumber, byScore, byState].includes(by)
       : ['text', 'file'].includes(columns[index]!.kind)
   const keyOf = (each: Received) =>
-    (index === -1
-      ? usual!(each)
-      : isText
-        ? each.texts[index]
-        : (each.answers[by] as string | number | undefined)) ?? ''
+    (index === -1 ? usual!(each) : isText ? each.texts[index] : valueIn(each, columns[index]!)) ?? ''
   return found
     .map((each) => ({ each, key: keyOf(each) }))
     .toSorted((a, b) => {

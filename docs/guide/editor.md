@@ -241,6 +241,22 @@ En la hoja de cálculo, cada tabla tiene [su propia hoja](submissions.md#las-fil
 
 **Para que salga el total,** añade debajo un [cálculo](calculations.md#sumar-las-filas-de-una-tabla): `SUMA([Gastos: Importe])`. **Y para que una columna salga sola,** como kilómetros por precio, marca en ella [**Se calcula**](calculations.md#calcular-en-cada-fila).
 
+## Preguntas para la unidad
+
+Hay cosas que no responde quien rellena el formulario, sino quien lo recibe: el número de expediente, si falta algún documento, cuánto se concede. Para apuntarlas en cada respuesta, pulsa **Añadir preguntas para la unidad**, a la izquierda, debajo de las páginas.
+
+![El editor con el apartado de la unidad abierto: avisa de que quien responde no ve nada de eso, y una de las preguntas dice que la lee quien respondió](../images/unit-questions.png)
+
+Se escriben como las demás, en bloques, y en cualquier formulario. Sólo cambia esto:
+
+- **Quien responde no las ve,** ni sabe que están. Tampoco salen en la vista previa, en papel ni en el resumen.
+- **Ninguna es obligatoria:** se rellenan poco a poco, [al abrir cada respuesta](submissions.md#lo-que-rellena-tu-unidad).
+- **Marca Quien respondió la puede leer** en las que sean para esa persona, como el importe concedido. Lee la pregunta y lo que pongáis, en cuanto lo guardéis.
+- **Pueden depender de lo que se respondió:** aparecer sólo con unas respuestas, o calcularse con ellas. Por ejemplo, la ayuda por semana multiplicada por las semanas que pidió.
+- **No se pueden pedir ficheros ni que se acepte un texto.**
+
+Si compartes el formulario [como plantilla](sharing.md#como-plantilla), o lo duplicas, el apartado va también. Para quitarlo, elígelo a la izquierda y pulsa **Eliminar**: lo que ya hayáis rellenado no se pierde.
+
 ## Dar formato al texto
 
 Las descripciones, las preguntas, su ayuda y las opciones pueden llevar negrita, colores o enlaces. Al escribir en una de ellas salen los botones encima:

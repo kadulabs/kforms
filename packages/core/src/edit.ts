@@ -1,5 +1,5 @@
 import { jumpsOf, outcomesOf } from './branching.ts'
-import { type Block, type Form, type Page, questionsOf } from './form.ts'
+import { type Block, everyPage, type Form, inEveryPage, type Page, questionsOf, withoutTeam } from './form.ts'
 import type { FormLook } from './look.ts'
 import { copyTranslations, idsIn, isOfPart, placesInside, removeTranslations } from './translate.ts'
 import { withQuestionsOf } from './calculation/parse.ts'
@@ -19,18 +19,21 @@ export type Part = Page | Block | Question
 /** Where something is, and between how many. */
 export type Found = { index: number; total: number; page: Page } & (
   | { kind: 'page'; part: Page }
+  /** What the unit fills in: there is only one. */
+  | { kind: 'team'; part: Page }
   | { kind: 'block'; part: Block; block: Block }
   | { kind: 'question'; part: Question; block: Block }
 )
 
-export function findPart({ pages }: Form, id: string): Found | undefined {
+export function findPart(form: Form, id: string): Found | undefined {
   const inList = <Each extends Part>(list: Each[]) => {
     const index = list.findIndex((each) => each.id === id)
     return index < 0 ? undefined : { part: list[index]!, index, total: list.length }
   }
-  const found = inList(pages)
+  const found = inList(form.pages)
   if (found) return { kind: 'page', page: found.part, ...found }
-  for (const page of pages) {
+  if (form.team?.id === id) return { kind: 'team', page: form.team, part: form.team, index: 0, total: 1 }
+  for (const page of everyPage(form)) {
     const block = inList(page.blocks)
     if (block) return { kind: 'block', page, block: block.part, ...block }
     for (const each of page.blocks) {
@@ -46,7 +49,7 @@ type Changes<Each> = Each extends unknown
   ? { [Name in Exclude<keyof Each, 'id'>]?: Each[Name] | undefined }
   : never
 export type PartChanges = Changes<Part>
-export type FormChanges = Omit<Changes<Form>, 'schemaVersion' | 'pages'>
+export type FormChanges = Omit<Changes<Form>, 'schemaVersion' | 'pages' | 'team'>
 
 export const changeForm = (form: Form, changes: FormChanges): Form => withChanges(form, changes)
 
@@ -59,8 +62,8 @@ export function changeLook(form: Form, changes: LookChanges): Form {
 
 export function change(form: Form, id: string, changes: PartChanges): Form {
   const next = inItsList(form, id, (list, index) => list.with(index, withChanges(list[index]!, changes)))
-  const question = questionsOf(next.pages).find((each) => each.id === id)
-  const before = questionsOf(form.pages).find((each) => each.id === id)
+  const question = questionsOf(everyPage(next)).find((each) => each.id === id)
+  const before = questionsOf(everyPage(form)).find((each) => each.id === id)
   if (!question || !before) return next
   const answers = new Set(outcomesOf(question).map((outcome) => outcome.id))
   const gone = outcomesOf(before).filter((outcome) => !answers.has(outcome.id))
@@ -122,16 +125,13 @@ function withoutAnswers(form: Form, id: string, gone: Set<string>): Form {
     const goTo = [...jumpsOf(question)].filter(([answer]) => !gone.has(answer))
     return withChanges(question, { goTo: goTo.length > 0 ? Object.fromEntries(goTo) : undefined })
   }
-  return {
-    ...form,
-    pages: form.pages.map((page) => ({
-      ...without(page),
-      blocks: page.blocks.map((block) => ({
-        ...without(block),
-        questions: block.questions.map(ofQuestion),
-      })),
+  return inEveryPage(form, (page) => ({
+    ...without(page),
+    blocks: page.blocks.map((block) => ({
+      ...without(block),
+      questions: block.questions.map(ofQuestion),
     })),
-  }
+  }))
 }
 
 /** The same question, with another source of its options, if they depend on one. */
@@ -251,10 +251,12 @@ export const move = (form: Form, id: string, by: -1 | 1): Form =>
 /** To the end of another page, or of another block. */
 export function moveInside(form: Form, id: string, into: string): Form {
   const found = findPart(form, id)
-  return !found || found.kind === 'page' ? form : addInside(without(form, id), into, found.part)
+  return !found || found.kind === 'page' || found.kind === 'team'
+    ? form
+    : addInside(without(form, id), into, found.part)
 }
 
-/** There is always a page. */
+/** There is always a page. What the unit fills in can be not there. */
 export function remove(form: Form, id: string): Form {
   const found = findPart(form, id)
   return !found || (found.kind === 'page' && found.total === 1)
@@ -276,5 +278,10 @@ function inItsList(form: Form, id: string, next: (list: Part[], index: number) =
       changed(page.blocks) ??
       page.blocks.map((block) => ({ ...block, questions: changed(block.questions) ?? block.questions })),
   })
-  return { ...form, pages: changed(form.pages) ?? form.pages.map(inPage) }
+  const pages = changed(form.pages)
+  if (pages) return { ...form, pages }
+  const own = form.team && changed([form.team])
+  if (!own) return inEveryPage(form, inPage)
+  const [team] = own
+  return { ...withoutTeam(form), ...(team && { team }) }
 }

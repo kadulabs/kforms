@@ -82,6 +82,8 @@ export type MistakeCode =
   | 'no-text'
   | 'no-questions'
   | 'empty-page'
+  | 'empty-team'
+  | 'not-for-team'
   | 'no-options'
   | 'repeated-label'
   | 'greater-than'
@@ -210,6 +212,8 @@ export const questionSchema = <const Name extends string, Properties extends TPr
       showIf,
       /** In a block that is shuffled, it stays in its place. */
       fixed: Type.Optional(Type.Boolean()),
+      /** Only of what the unit fills in: who has sent it reads its answer. */
+      told: Type.Optional(Type.Boolean()),
       ...properties,
     },
     { additionalProperties: false },

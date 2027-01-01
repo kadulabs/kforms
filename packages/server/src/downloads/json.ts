@@ -23,6 +23,9 @@ export function writeJson({ slug, table: { versions }, submissions }: Download):
           answers,
           ...correctionOf(submission),
           ...requestOf(submission),
+          ...(submission.team.length > 0 && {
+            team: Object.fromEntries(submission.team.map(({ question, answer }) => [question.id, answer])),
+          }),
           ...(submission.notes.length > 0 && {
             notes: submission.notes.map(({ at, text }) => ({ at, text })),
           }),

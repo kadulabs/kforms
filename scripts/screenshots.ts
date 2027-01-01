@@ -1468,6 +1468,14 @@ async function ofOwnStates(page: Page) {
     [rows[0]!.id],
   )
   await openAs(page, 'ines', `/manage/${slug}/submissions/6TNB-X4RC`)
+  const unit = page.getByRole('region', { name: 'Para la comisión' })
+  await unit.getByLabel('Número de expediente').fill('2027/014')
+  await unit.getByRole('radio', { name: 'Sí' }).check()
+  await unit.getByLabel('Ayuda por semana').fill('150')
+  await unit.getByLabel('Importe concedido').fill('600')
+  await unit.getByLabel('Motivo de la propuesta').fill('Cuatro semanas, como propone el informe.')
+  await unit.evaluate((section) => scrollTo(0, section.getBoundingClientRect().top + scrollY - 110))
+  await take(page, 'unit-answers', 720)
   await page.getByRole('button', { name: 'Aceptar' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByText('Concedida en parte').click()
@@ -1477,6 +1485,12 @@ async function ofOwnStates(page: Page) {
   await page.goto(`/manage/${slug}/edit`)
   await page.getByRole('button', { name: /^Solicitud/ }).click()
   await take(page, 'own-states', 790)
+  await page.getByRole('button', { name: /^Para la comisión/ }).click()
+  await page
+    .getByRole('button', { name: /^Número: Importe concedido|Importe concedido/ })
+    .first()
+    .click()
+  await take(page, 'unit-questions', 790)
 }
 
 /** Which submissions a group sees. */

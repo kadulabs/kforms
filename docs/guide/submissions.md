@@ -49,8 +49,31 @@ Para apuntar algo de una respuesta, como que has llamado a esa persona, ábrela 
 - **Una nota no se cambia.** Si te has equivocado, pulsa **Quitar** y escribe otra. Cada persona quita las suyas, y quien creó el formulario, cualquiera.
 - **Salen al imprimir la respuesta.** De las descargas, van sólo en el `.json`.
 
+Si apuntas lo mismo en todas, como un número de expediente, es mejor [una pregunta para la unidad](#lo-que-rellena-tu-unidad).
+
 > [!IMPORTANT]
 > Cualquiera puede pedir a la universidad los datos que guarda sobre su persona, y una nota es uno de ellos. Apunta lo que haga falta para el trabajo, y nada que no quisieras que leyera.
+
+## Lo que rellena tu unidad
+
+Además de notas, puedes tener preguntas que respondéis vosotros en cada una, como el número de expediente, si está todo o cuánto se concede. Salen también en la tabla, así que se pueden buscar, ordenar y descargar.
+
+Se preparan en el editor, con [Añadir preguntas para la unidad](editor.md#preguntas-para-la-unidad). Después:
+
+1. Abre una respuesta y baja hasta ese apartado, debajo de lo que respondió esa persona.
+2. Rellena lo que sepas. No hace falta que sea todo de una vez.
+3. Pulsa **Guardar**.
+
+![Una solicitud de ayuda: debajo de lo que pide, las comprobaciones y la propuesta que rellena la unidad, con el importe ya calculado y el botón Guardar](../images/unit-answers.png)
+
+- **Lo puede rellenar cualquiera que vea esa respuesta.**
+- **Nada se guarda hasta que pulsas el botón.** Si te vas antes, te pregunta. En una solicitud, al pulsar **Aceptar**, **Denegar** o cualquier otro botón de su estado, se guarda antes lo que hayas puesto.
+- **Quien respondió no lo ve,** salvo las respuestas en las que pone **La lee quien la envió**. Ésas le salen en cuanto guardas, en **Mis envíos** o con su enlace, sin ningún aviso.
+- **Lo que se calcula** usa también lo que respondió esa persona. Si luego lo corrige, se vuelve a calcular.
+- **Si otra persona guarda algo mientras tanto,** no lo pierdes: lo suyo sale ya puesto. Si habéis tocado la misma pregunta, lees lo que ha puesto y eliges.
+- **Debajo del botón,** en **cambios guardados**, está quién ha puesto cada cosa, cuándo, y qué ponía antes.
+
+Si cambias esas preguntas y publicas, valen las nuevas para todas las respuestas, también las que ya habían llegado. Lo que estaba puesto en una pregunta que has quitado se sigue leyendo en **Lo que ya no se pide**.
 
 ## Los ficheros que han adjuntado
 

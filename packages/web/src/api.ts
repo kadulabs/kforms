@@ -1,15 +1,14 @@
 import type {
-  Inbox,
   AcceptedAnswer,
   AcceptedIn,
-  AnswerToCheck,
-  CheckedAnswer,
   Allowlist,
+  AnswerToCheck,
   AnsweredForm,
   ArrivedFile,
   AttemptAnswers,
-  ChangeableForm,
   ChangeReceipt,
+  ChangeableForm,
+  CheckedAnswer,
   ChosenResults,
   CollectionId,
   CopiedCollection,
@@ -25,6 +24,7 @@ import type {
   GivenRole,
   HandedOver,
   HandoverChoices,
+  Inbox,
   Installation,
   Invitation,
   InvitationTable,
@@ -35,7 +35,7 @@ import type {
   ManagedForm,
   ManagedFormList,
   ManagedSubmission,
-  NewNote,
+  MarkChange,
   MemberList,
   MemberSettings,
   NewAllowed,
@@ -43,23 +43,25 @@ import type {
   NewHandover,
   NewInvitations,
   NewMember,
+  NewNote,
   NewReport,
+  NewVersion,
   Next,
   OpenedHandover,
   OwnSubmissionList,
-  Reply,
-  PublishedVersion,
-  Regraded,
-  NewVersion,
   PlacementChange,
   Presence,
   PublicResults,
   PublicResultsState,
   PublishedForm,
+  PublishedVersion,
   Receipt,
   RefusedForm,
+  Regraded,
+  ReleasedScores,
   Remaining,
   RemovalList,
+  Reply,
   ReportedFormList,
   Results,
   ResultsToPublish,
@@ -67,19 +69,18 @@ import type {
   RunningAttempt,
   SavedAttempt,
   SavedDraft,
+  ScoreRelease,
   SentAttempt,
   SentTrial,
   Session,
   SharedTemplate,
   ShortAddress,
-  MarkChange,
-  ReleasedScores,
-  ScoreRelease,
   StateMove,
   Submission,
   SubmissionChange,
   SubmissionComment,
   SubmissionTable,
+  TeamAnswers,
   TemplateLink,
   TimedForm,
   Trash,
@@ -438,6 +439,14 @@ export async function moveSubmission(slug: string, number: string, move: StateMo
   const done = await tryToChange<Pick<StateMove, 'state'>>('PUT', path, move)
   if (typeof done === 'object') return true
   // To a state to which it can no longer go.
+  if (done === 409 || done === 422) return false
+  throw new Error(`The server has answered ${done}`)
+}
+/** What the unit fills in of a submission. Nothing is done if it is not as it was being seen, or if something else is asked now. */
+export async function fillIn(slug: string, number: string, filled: TeamAnswers): Promise<boolean> {
+  const path = `${addressOf(slug)}/submissions/${encodeURIComponent(number)}/team`
+  const done = await tryToChange<{ isDone: true }>('PUT', path, filled)
+  if (typeof done === 'object') return true
   if (done === 409 || done === 422) return false
   throw new Error(`The server has answered ${done}`)
 }

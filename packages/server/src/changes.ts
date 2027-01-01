@@ -9,6 +9,7 @@ import { state } from './forms.ts'
 import { noticesOf } from './parts.ts'
 import { verifiedEmail } from './people.ts'
 import { type Corrected, isRequest, statesSaid, type StatesSaid } from './requests.ts'
+import { calculateAgain } from './team.ts'
 import { checkToday } from './today.ts'
 
 /** Whether what somebody has sent can be changed: the form does not let it, it can be done now, or not any more. */
@@ -143,7 +144,11 @@ export async function changeSubmission(
     sendsEmail && found.sendsCopy && 'personId' in which
       ? await verifiedEmail(database, which.personId)
       : undefined
-  if (found.isToCorrect) return correct(database, found, { ...change, answers }, copyTo)
+  if (found.isToCorrect) {
+    const done = await correct(database, found, { ...change, answers }, copyTo)
+    if (!('refused' in done)) await calculateAgain(database, found.id)
+    return done
+  }
   // Its owner can have closed it just now.
   const kept = await database.query<{ isChanged: boolean }>(
     `with target as (
@@ -178,6 +183,7 @@ export async function changeSubmission(
     ],
   )
   if (!kept.rows[0]) return { refused: 'closed' }
+  if (kept.rows[0].isChanged) await calculateAgain(database, found.id)
   return kept.rows[0].isChanged && copyTo ? { copyTo } : {}
 }
 

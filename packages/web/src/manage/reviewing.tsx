@@ -26,6 +26,7 @@ import { Confirm } from './confirm.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { useRequests } from './layout.tsx'
 import { longest } from './giving.tsx'
+import { UnitPart, useUnit } from './unit.tsx'
 
 const text = messages.reviewing
 /** The name of the only one in which it can be put, if its form gives it a name. */
@@ -60,6 +61,7 @@ export function Reviewing({ submission, request, addressOf }: Props) {
   /** What has to be corrected, while it is being said. */
   const [asked, setAsked] = useState<Asked>()
   const [isAskedChecked, setIsAskedChecked] = useState(false)
+  const filling = useUnit(submission)
   const filesAt = filesReceived(slug, number)
   const questions = questionsOf(form.pages)
   const last = changes.at(-1)
@@ -91,6 +93,8 @@ export function Reviewing({ submission, request, addressOf }: Props) {
     return true
   }
   const press = async (to: UsualState) => {
+    // What was being written down may be why it is accepted, and who has sent it may read it.
+    if (filling.isDirty && !(await filling.save())) return
     if (to === 'correcting') {
       setIsAskedChecked(false)
       return setAsked(isToCorrect ? (last?.asked ?? {}) : {})
@@ -143,6 +147,7 @@ export function Reviewing({ submission, request, addressOf }: Props) {
         filesAt={filesAt}
         notesOf={notesOf}
       />
+      <UnitPart filling={filling} />
       {asked && (
         <AskBar
           asked={asked}

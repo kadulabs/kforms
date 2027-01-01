@@ -435,6 +435,8 @@ export const messages = {
       return isSearch ? `${found.toLocaleString('es-ES')} de ${all}` : all
     },
     search: 'Buscar en las respuestas',
+    /** Before the name of a question that the unit answers. */
+    ofTeam: 'Para la unidad',
     number: 'Número',
     date: 'Fecha',
     changedAt: 'Cambiada',
@@ -710,6 +712,40 @@ export const messages = {
     ask: '¿Quitar esta nota?',
     /** In the table. */
     count: (notes: number) => (notes === 1 ? '1 nota interna' : `${notes} notas internas`),
+  },
+  /** What the unit fills in of a submission. */
+  unit: {
+    note: (hasTold: boolean) =>
+      `Quien la envió no ve este apartado${hasTold ? ': sólo las respuestas que lo indican' : ''}.`,
+    nothing: 'Con lo que respondió, aquí no hay nada que rellenar.',
+    isTold: 'La lee quien la envió',
+    save: 'Guardar',
+    discard: 'Descartar',
+    unsaved: (changes: number) => (changes === 1 ? '1 cambio sin guardar' : `${changes} cambios sin guardar`),
+    notices: {
+      saved: 'Guardado.',
+      discarded: 'Descartado.',
+      wrong: 'No se ha guardado: corrige lo que está en rojo.',
+      changed:
+        'No se ha guardado, porque algo ha cambiado mientras tanto. Ya está puesto: míralo y guarda otra vez.',
+      failed: 'No se ha podido guardar. Inténtalo otra vez.',
+    },
+    clash: (theirs: string | undefined) =>
+      `Mientras tanto, otra persona ${theirs === undefined ? 'la ha dejado en blanco' : `ha puesto «${theirs}»`}. Si guardas, queda lo tuyo.`,
+    takeTheirs: 'Dejar lo suyo',
+    others: 'Lo que ya no se pide',
+    changes: (changes: number) => (changes === 1 ? '1 cambio guardado' : `${changes} cambios guardados`),
+    you: 'Tú',
+    somebody: 'Alguien que ya no está',
+    /** Between what there was and what there is. */
+    nowIs: 'ahora',
+    blank: 'En blanco',
+    leaving: {
+      title: 'Hay cambios sin guardar',
+      detail: (name: string) => `Están en «${name}».`,
+      save: 'Guardar y seguir',
+      discard: 'Seguir sin guardar',
+    },
   },
   /** The requests that wait for somebody, of all its forms. */
   inbox: {
@@ -1885,6 +1921,7 @@ export const messages = {
       block: (title: string) => `bloque «${title}»`,
       ofForm: { title: 'No tiene título', empty: 'No tiene ninguna pregunta' },
       ofPage: { title: 'Le falta el título', empty: 'No tiene ninguna pregunta' },
+      ofTeam: { empty: 'No tiene ninguna pregunta: añade una o elimina el apartado' },
       ofBanner: 'No dice qué se ve en la imagen de cabecera',
       ofMedia: {
         'no-image-text': 'No dice qué se ve en su imagen',
@@ -1918,6 +1955,7 @@ export const messages = {
         'too-many-options': 'Tiene más de siete opciones, y no caben',
         'no-files': 'Pide un fichero, y aquí no se pueden adjuntar',
         pattern: 'Falta escribir qué textos se admiten, o cuáles no',
+        'not-for-team': 'La unidad no puede rellenar una pregunta de este tipo',
         'right-not-possible': 'Nadie puede dar su respuesta correcta: está fuera de sus límites',
       },
       ofQuiz: {
@@ -2001,6 +2039,7 @@ export const messages = {
         parts: 'Los títulos, los textos, el orden o cuándo aparecen sus páginas y bloques',
         order: 'El orden de las preguntas',
         languages: 'Los idiomas en los que se puede leer, o lo que dice en ellos',
+        team: 'Lo que rellena la unidad',
       },
       quiz: (isQuiz: boolean) => (isQuiz ? 'Pasa a ser un cuestionario' : 'Deja de ser un cuestionario'),
       request: (isRequest: boolean) => (isRequest ? 'Pasa a ser una solicitud' : 'Deja de ser una solicitud'),
@@ -2531,6 +2570,7 @@ export const messages = {
         question: (name: string) => `en «${name}»`,
         block: (name: string) => `en el bloque «${name}»`,
         page: (name: string) => `en la página «${name}»`,
+        team: (name: string) => `en «${name}»`,
         form: 'en los datos del formulario',
         look: 'en el aspecto',
         quiz: 'en el cuestionario',
@@ -2540,8 +2580,8 @@ export const messages = {
         new: 'en algo que acaba de añadir',
       },
       isHere: (names: string[]) => `${names.length === 1 ? 'Está' : 'Están'} aquí ${list.format(names)}`,
-      alsoHere: (names: string[], kind: 'question' | 'block' | 'page' | 'place') =>
-        `${list.format(names)} también ${names.length === 1 ? 'está' : 'están'} ${{ question: 'en esta pregunta', block: 'en este bloque', page: 'en esta página', place: 'aquí' }[kind]}. Podéis ${kind === 'question' || kind === 'page' ? 'cambiarla' : 'cambiarlo'} a la vez.`,
+      alsoHere: (names: string[], kind: 'question' | 'block' | 'page' | 'team' | 'place') =>
+        `${list.format(names)} también ${names.length === 1 ? 'está' : 'están'} ${{ question: 'en esta pregunta', block: 'en este bloque', page: 'en esta página', team: 'aquí', place: 'aquí' }[kind]}. Podéis ${kind === 'question' || kind === 'page' ? 'cambiarla' : 'cambiarlo'} a la vez.`,
       isWriting: (name: string) => `${name} está escribiendo`,
       recovered: 'Recuperada.',
       undecided: (total: number) => (total === 1 ? '1 texto por decidir' : `${total} textos por decidir`),
@@ -2564,7 +2604,7 @@ export const messages = {
       },
       removed: {
         who: (name: string | undefined) => (name ? `${name} ha eliminado` : 'En otra ventana has eliminado'),
-        what: { question: '', block: 'el bloque ', page: 'la página ' },
+        what: { question: '', block: 'el bloque ', page: 'la página ', team: 'el apartado ' },
         detail: ', que tenías abierta.',
         detailOfBlock: ', que tenías abierto.',
         recover: 'Recuperarla',
@@ -2919,6 +2959,14 @@ export const messages = {
     questions: (total: number) => (total === 1 ? 'pregunta' : 'preguntas'),
     shuffled: 'En orden aleatorio',
     addPage: 'Añadir página',
+    /** What the unit fills in of each submission. */
+    team: {
+      name: 'Apartado',
+      add: 'Añadir preguntas para la unidad',
+      note: 'Quien responde no ve nada de esto. Lo rellenáis vosotros en cada respuesta, cuando ya ha llegado.',
+      first: { title: 'Añade la primera pregunta', detail: '¿Qué queréis apuntar de cada respuesta?' },
+      isTold: 'La lee quien respondió',
+    },
     addBlock: 'Añadir bloque',
     addQuestion: 'Añadir pregunta',
     addQuestionAfter: (question: string) => `después de «${question}»`,
@@ -2930,6 +2978,7 @@ export const messages = {
     untitled: {
       form: 'Formulario sin título',
       page: 'Página sin título',
+      team: 'Para la unidad',
       block: 'Bloque sin título',
       question: 'Pregunta sin texto',
       option: 'Opción sin texto',
@@ -3299,6 +3348,13 @@ export const messages = {
       description: 'Descripción',
       where: 'Está en',
       pageNumber: (number: number, title: string) => `${number}. ${title}`,
+      team: {
+        help: 'Lo que apunta quien mira las respuestas: un número de expediente, un importe, un informe…',
+        titleHelp: 'Si no escribes nada, se llama «Para la unidad».',
+        descriptionHelp: 'Lo lee quien tiene que rellenarlo.',
+        told: 'Quien respondió la puede leer',
+        toldHelp: 'Ve lo que pongáis en cuanto lo guardéis, en la página de lo que envió.',
+      },
       /** For the look of what is written. */
       rich: {
         of: (name: string) => `Formato de «${name}»`,

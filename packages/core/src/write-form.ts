@@ -11,6 +11,7 @@ import { OwnState } from './request.ts'
 import { Translation, type Translations, translationsInOrder } from './translations.ts'
 
 const { items: Page } = Outline.properties.pages
+const { team: Team } = Outline.properties
 const { items: Block } = Page.properties.blocks
 const schemas = [
   Outline,
@@ -19,6 +20,7 @@ const schemas = [
   FormLogo,
   Background,
   Page,
+  Team,
   Block,
   ...Object.values(questionTypes).map(({ schema }) => schema),
   ...Object.values(questionTypes).flatMap(({ schema: { properties } }) =>

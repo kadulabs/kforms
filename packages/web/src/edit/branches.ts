@@ -4,6 +4,7 @@ import {
   type Condition,
   type ConditionName,
   deciderOf,
+  everyPage,
   type Form,
   formatAmount,
   formatDay,
@@ -110,7 +111,7 @@ export interface SaidCondition {
 
 /** With what something appears. Nothing, if it is half done. */
 export function conditionOf(form: Form, condition: Condition): SaidCondition | undefined {
-  const questions = questionsOf(form.pages)
+  const questions = questionsOf(everyPage(form))
   const checks = checksOf(condition).map((check): SaidCheck | undefined => {
     const question = questions.find((each) => each.id === check.question)
     const said = question && sayCheck(check, question)
@@ -165,9 +166,9 @@ function sayAnswers(question: Question, answers: string[]) {
 }
 
 /** The questions of before, by their pages. */
-export function sourcesFor({ pages }: Form, part: string): { page: Page; questions: Question[] }[] {
+export function sourcesFor(form: Form, part: string): { page: Page; questions: Question[] }[] {
   const sources: { page: Page; questions: Question[] }[] = []
-  for (const page of pages) {
+  for (const page of everyPage(form)) {
     if (page.id === part) return sources
     const questions: Question[] = []
     sources.push({ page, questions })
@@ -205,26 +206,27 @@ export interface Shown {
   name: string
 }
 /** The ones whose limit is the answer to a question. */
-export const limitedBy = ({ pages }: Form, question: string): Shown[] =>
-  questionsOf(pages)
+export const limitedBy = (form: Form, question: string): Shown[] =>
+  questionsOf(everyPage(form))
     .filter((each) => limitsFrom(each).some(({ from }) => !isFromToday(from) && from.question === question))
     .map((each) => ({ id: each.id, name: nameOfQuestion(each) }))
 
 /** The ones whose options depend on the answer to a question. */
-export const offeredBy = ({ pages }: Form, question: string): Shown[] =>
-  questionsOf(pages)
+export const offeredBy = (form: Form, question: string): Shown[] =>
+  questionsOf(everyPage(form))
     .filter((each) => 'optionsBy' in each && each.optionsBy === question)
     .map((each) => ({ id: each.id, name: nameOfQuestion(each) }))
 
 /** The ones that are calculated with the answer to a question. */
-export const calculatedBy = ({ pages }: Form, question: string): Shown[] =>
-  questionsOf(pages)
+export const calculatedBy = (form: Form, question: string): Shown[] =>
+  questionsOf(everyPage(form))
     .filter((each) => usedToCalculate(each).includes(question))
     .map((each) => ({ id: each.id, name: nameOfQuestion(each) }))
 
 /** The name of the question on which the options of another one depend, if it is there. */
-export const sourceOfOptions = ({ pages }: Form, question: Question): string | undefined => {
-  const source = 'optionsBy' in question && questionsOf(pages).find(({ id }) => id === question.optionsBy)
+export const sourceOfOptions = (form: Form, question: Question): string | undefined => {
+  const source =
+    'optionsBy' in question && questionsOf(everyPage(form)).find(({ id }) => id === question.optionsBy)
   return source ? nameOfQuestion(source) : undefined
 }
 
@@ -233,7 +235,8 @@ export interface Changed {
   required: Shown[]
 }
 
-function changedWith({ pages }: Form, question: string, isSo: (check: Check) => boolean): Changed {
+function changedWith(form: Form, question: string, isSo: (check: Check) => boolean): Changed {
+  const pages = everyPage(form)
   const depends = (condition: Condition | undefined) =>
     checksOf(condition).some((check) => check.question === question && isSo(check))
   const isShown = ({ showIf }: Part) => depends(showIf)

@@ -15,6 +15,7 @@ import { Notes } from './notes.tsx'
 import { RemoveSubmission } from './remove-submission.tsx'
 import { Reviewing } from './reviewing.tsx'
 import { useIsHeld } from './stopped.tsx'
+import { Unit } from './unit.tsx'
 import { readView, writeView } from './view.ts'
 
 const text = messages.submission
@@ -78,16 +79,21 @@ export function SubmissionPage() {
       {isTimeOver && <p className="submission-who">{text.isTimeOver}</p>}
       <Notes key={`notes-${number}`} number={number} notes={submission.notes} />
       {submission.marks && !submission.request ? (
-        <Correcting key={number} submission={submission} addressOf={addressOf} />
+        <Correcting key={number} submission={submission} addressOf={addressOf}>
+          <Unit submission={submission} />
+        </Correcting>
       ) : submission.request ? (
         <Reviewing key={number} submission={submission} request={submission.request} addressOf={addressOf} />
       ) : (
-        <AnswerPages
-          form={form}
-          answers={answers as Answers}
-          submittedAt={submittedAt}
-          filesAt={filesReceived(slug, number)}
-        />
+        <>
+          <AnswerPages
+            form={form}
+            answers={answers as Answers}
+            submittedAt={submittedAt}
+            filesAt={filesReceived(slug, number)}
+          />
+          <Unit key={number} submission={submission} />
+        </>
       )}
     </main>
   )

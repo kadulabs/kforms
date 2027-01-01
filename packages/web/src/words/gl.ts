@@ -470,6 +470,7 @@ export const gl: Words = {
     changeUntil: (when) => `Pódela cambiar ata o ${when}.`,
     over: 'Xa non se pode cambiar.',
     justChanged: 'Recibimos os cambios. Esta é agora a túa resposta.',
+    told: 'O que engade quen a recibiu',
     columns: {
       form: 'Formulario',
       number: 'Número',

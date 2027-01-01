@@ -1,4 +1,11 @@
-import { calculationOf, canCalculate, type PartChanges, type Question, questionsOf } from '@kaduforms/core'
+import {
+  calculationOf,
+  canCalculate,
+  everyPage,
+  type PartChanges,
+  type Question,
+  questionsOf,
+} from '@kaduforms/core'
 import { useMemo } from 'react'
 import { messages } from '../messages.ts'
 import { usableBefore } from './branches.ts'
@@ -56,7 +63,7 @@ export function CalculationProperty({ question }: { question: Question }) {
             help={text.howHelp}
             problem={found?.isFormula && !found.column ? found.what : undefined}
             sources={[{ questions: usableBefore(form, question.id) }]}
-            all={questionsOf(form.pages)}
+            all={questionsOf(everyPage(form))}
             onChange={(formula, field) => writeCalculation({ ...calculation, formula }, {}, field)}
           >
             <CheckProperty

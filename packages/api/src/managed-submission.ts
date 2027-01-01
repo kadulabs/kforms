@@ -67,6 +67,7 @@ export const SubmissionColumn = Type.Object({
       description: 'The names of several files are separated by ` / `',
     },
   ),
+  isOfTeam: Type.Optional(Type.Boolean({ description: 'The unit fills it in, and not who answers' })),
 })
 export type SubmissionColumn = Static<typeof SubmissionColumn>
 
@@ -302,6 +303,41 @@ export const NewNote = Type.Object({
 })
 export type NewNote = Static<typeof NewNote>
 
+/** Something that the unit has filled in, as it is read. */
+const Line = Type.Object({ label: Type.String(), lines: Type.Array(Type.String()) })
+
+/** What the unit fills in of a submission, when it has already arrived. */
+export const Team = Type.Object({
+  /** The last version, that says what is filled in. Nothing if it is the one that was answered. */
+  form: Type.Optional(WrittenForm),
+  isAsked: Type.Boolean({ description: 'Whether there is something to fill in now' }),
+  answers: Type.Record(Type.String(), Type.Unknown(), { description: 'By the identifier of each question' }),
+  revision: Type.Integer({ description: 'To keep it, it has to be the one that was being seen' }),
+  others: Type.Array(Line, { description: 'What was filled in, and is no longer asked' }),
+  changes: Type.Array(
+    Type.Object({
+      at: Type.String({ format: 'date-time' }),
+      by: Type.Optional(Type.Object({ name: Type.String(), isYou: Type.Boolean() })),
+      changed: Type.Array(
+        Type.Object({
+          label: Type.String(),
+          before: Type.Optional(Type.Array(Type.String())),
+          after: Type.Optional(Type.Array(Type.String())),
+        }),
+      ),
+    }),
+    { description: 'From the first one' },
+  ),
+})
+export type Team = Static<typeof Team>
+
+/** To keep it: all of it, also what stays the same. */
+export const TeamAnswers = Type.Object({
+  answers: Type.Record(Type.String({ maxLength: 64 }), Type.Unknown()),
+  revision: Type.Integer({ minimum: 0, maximum: 2_147_483_647 }),
+})
+export type TeamAnswers = Static<typeof TeamAnswers>
+
 /** One, with what is needed to read it as it was answered. */
 export const ManagedSubmission = Type.Object({
   number: Type.String(),
@@ -343,6 +379,7 @@ export const ManagedSubmission = Type.Object({
     ),
   ),
   notes: Type.Array(Note, { description: 'From the first one' }),
+  team: Type.Optional(Team),
   place: Type.Optional(
     Type.Object(
       {

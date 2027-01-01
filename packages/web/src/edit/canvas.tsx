@@ -27,7 +27,7 @@ import { pageOf } from './history.ts'
 import { ids } from './ids.ts'
 import { ItemBar } from './item-bar.tsx'
 import { missingIn } from './key.ts'
-import { kindOfQuestion, nameOf, nameOfPage, untitled } from './names.ts'
+import { kindOfQuestion, nameOf, untitled } from './names.ts'
 import { PageEnd } from './routes.tsx'
 
 const text = messages.edit
@@ -36,36 +36,46 @@ const text = messages.edit
 export function Canvas() {
   const { state, addBlock } = useEditor()
   const page = pageOf(state)
-  const isBlank = questionsOf(state.form.pages).length === 0
+  const isOfTeam = page === state.form.team
+  const isBlank = questionsOf(isOfTeam ? [page] : state.form.pages).length === 0
+  const name = nameOf({ kind: isOfTeam ? 'team' : 'page', part: page })
   return (
     <section
       className="editor__form"
       id={ids.form}
-      aria-label={`${text.page}: ${nameOfPage(page)}`}
+      aria-label={isOfTeam ? name : `${text.page}: ${name}`}
       tabIndex={-1}
     >
       <div className="pickable pickable--page">
         <div className="page__head">
-          <h2 className={untitled(page.title)}>{nameOfPage(page)}</h2>
-          <p className="page__note">
-            {messages.fill.requiredNoteStart} <span className="question__required">*</span>{' '}
-            {messages.fill.requiredNote}
-          </p>
+          <h2 className={isOfTeam ? '' : untitled(page.title)}>{name}</h2>
+          {!isOfTeam && (
+            <p className="page__note">
+              {messages.fill.requiredNoteStart} <span className="question__required">*</span>{' '}
+              {messages.fill.requiredNote}
+            </p>
+          )}
         </div>
+        {isOfTeam && (
+          <p className="only-team">
+            <Icon name="hide" />
+            {text.team.note}
+          </p>
+        )}
         <When part={page} />
         {page.description && (
           <LongText className="page__description" text={page.description} marks={page.format?.description} />
         )}
-        <Pick id={page.id} name={`${text.page}: ${nameOfPage(page)}`} />
+        <Pick id={page.id} name={isOfTeam ? name : `${text.page}: ${name}`} />
       </div>
       {page.blocks.map((block) => (
-        <BlockPart key={block.id} block={block} isBlank={isBlank} />
+        <BlockPart key={block.id} block={block} isBlank={isBlank} isOfTeam={isOfTeam} />
       ))}
       <button type="button" className="add-block" onClick={() => addBlock(page)}>
         <Icon name="plus" />
         {text.addBlock}
       </button>
-      <PageEnd page={page} />
+      {!isOfTeam && <PageEnd page={page} />}
     </section>
   )
 }
@@ -85,7 +95,14 @@ function Pick({ id, name }: { id: string; name: string }) {
   )
 }
 
-function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
+interface BlockProps {
+  block: Block
+  isBlank: boolean
+  /** The unit fills it in. */
+  isOfTeam: boolean
+}
+
+function BlockPart({ block, isBlank, isOfTeam }: BlockProps) {
   const { problems, addQuestion } = useEditor()
   const { id, title, description, format, image, video, shuffle, questions } = block
   const name = nameOf({ kind: 'block', part: block })
@@ -118,20 +135,25 @@ function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
       {questions.length > 0 && (
         <div className="questions">
           {questions.map((question, index) => (
-            <QuestionPart key={question.id} question={question} isLast={index === last} />
+            <QuestionPart key={question.id} question={question} isLast={index === last} isOfTeam={isOfTeam} />
           ))}
         </div>
       )}
       {isBlank ? (
         <div className="first">
-          <p className="message__title">{text.first.title}</p>
-          <p className="message__text">{text.first.detail}</p>
-          <QuestionTypes isFirst onChoose={(type) => addQuestion(type, { inside: id })} />
+          <p className="message__title">{(isOfTeam ? text.team : text).first.title}</p>
+          <p className="message__text">{(isOfTeam ? text.team : text).first.detail}</p>
+          <QuestionTypes
+            isFirst={!isOfTeam}
+            isOfTeam={isOfTeam}
+            onChoose={(type) => addQuestion(type, { inside: id })}
+          />
         </div>
       ) : (
         <AddMenu
           className="add-last"
           where={text.addQuestionTo(name)}
+          isOfTeam={isOfTeam}
           onChoose={(type) => addQuestion(type, { inside: id })}
         />
       )}
@@ -139,13 +161,20 @@ function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
   )
 }
 
-function QuestionPart({ question, isLast }: { question: Question; isLast: boolean }) {
+interface QuestionProps {
+  question: Question
+  isLast: boolean
+  isOfTeam: boolean
+}
+
+function QuestionPart({ question, isLast, isOfTeam }: QuestionProps) {
   const { state, problems, addQuestion } = useEditor()
   const { id } = question
   const { form } = state
   const isSelected = state.selected === id
   const people = usePeopleAt(id)
-  const named = withNames(form.quiz ? question : withoutPoints(question))
+  const isQuiz = (form.quiz ?? false) && !isOfTeam
+  const named = withNames(isQuiz ? question : withoutPoints(question))
   const name = nameOf({ kind: 'question', part: question })
   const classes = [
     'slot',
@@ -163,11 +192,27 @@ function QuestionPart({ question, isLast }: { question: Question; isLast: boolea
     <div className={classes.filter(Boolean).join(' ')}>
       <When part={question} />
       <QuestionField
-        question={form.numbered ? withNumber(named, questionsOf(form.pages).indexOf(question) + 1) : named}
+        question={
+          form.numbered && !isOfTeam
+            ? withNumber(named, questionsOf(form.pages).indexOf(question) + 1)
+            : named
+        }
         value={undefined}
         problem={undefined}
         isSample
-        note={form.quiz && pointsOf(question) > 0 && <Key question={named} />}
+        note={
+          isQuiz && pointsOf(question) > 0 ? (
+            <Key question={named} />
+          ) : (
+            isOfTeam &&
+            question.told && (
+              <p className="only-team">
+                <Icon name="show" />
+                {text.team.isTold}
+              </p>
+            )
+          )
+        }
         onChange={() => undefined}
         onLeave={() => undefined}
       />
@@ -185,6 +230,7 @@ function QuestionPart({ question, isLast }: { question: Question; isLast: boolea
         <AddMenu
           className="insert"
           where={text.addQuestionAfter(name)}
+          isOfTeam={isOfTeam}
           onChoose={(next) => addQuestion(next, { after: id })}
         />
       )}

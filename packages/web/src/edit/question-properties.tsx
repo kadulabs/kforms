@@ -434,11 +434,14 @@ const ShuffleOptions = ({ isChecked = false, onChange }: ShuffleProps) => (
 )
 
 /** TypeScript cannot know that the one that is found is the one of this question. */
-export function OwnProperties(props: Omit<Props<Question>, 'isScored'>) {
+export function OwnProperties({
+  isOfTeam,
+  ...props
+}: Omit<Props<Question>, 'isScored'> & { isOfTeam: boolean }) {
   const { question } = props
   const { quiz: isQuiz = false } = useEditor().state.form
   const Own = own[question.type] as ((props: Props<Question>) => ReactNode) | undefined
-  const isScored = isQuiz && canScore(question)
+  const isScored = isQuiz && !isOfTeam && canScore(question)
   // Of a text that is calculated there is nothing else to say.
   const content = (question.type !== 'text' || !isCalculated(question)) && Own?.({ ...props, isScored })
   return (

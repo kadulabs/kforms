@@ -1,4 +1,4 @@
-import { cellText, questionsOf, type Row, type TableColumn } from '@kaduforms/core'
+import { cellText, everyPage, questionsOf, type Row, type TableColumn } from '@kaduforms/core'
 import type { Received, Table } from '../received.ts'
 import { headingOf, type Value } from './sheet.ts'
 
@@ -16,9 +16,9 @@ export function rowsSheetsOf({ versions }: Table): RowsSheet[] {
   const tables = new Map<string, { label: string; columns: Map<string, TableColumn> }>()
   // As it is in each version: who chose an option read its name there.
   const columnsIn = new Map<number, Map<string, TableColumn[]>>()
-  for (const [version, { pages }] of versions) {
+  for (const [version, form] of versions) {
     const own = new Map<string, TableColumn[]>()
-    for (const question of questionsOf(pages)) {
+    for (const question of questionsOf(everyPage(form))) {
       if (question.type !== 'table') continue
       own.set(question.id, question.columns)
       const known = tables.get(question.id) ?? { label: question.label, columns: new Map() }
@@ -33,9 +33,12 @@ export function rowsSheetsOf({ versions }: Table): RowsSheet[] {
     label,
     headings: ['Número', 'Fila', ...[...columns.values()].map(headingOfColumn)],
     rowsOf: (submissions) =>
-      submissions.flatMap(({ number, version, answers }) => {
-        const own = columnsIn.get(version)?.get(id)
-        const rows = answers[id] as Row[] | undefined
+      submissions.flatMap(({ number, version, answers, team }) => {
+        // What the unit fills in is not of the version that was answered.
+        const filled = team.find(({ question }) => question.id === id)
+        const own =
+          filled?.question.type === 'table' ? filled.question.columns : columnsIn.get(version)?.get(id)
+        const rows = (filled?.answer ?? answers[id]) as Row[] | undefined
         if (!own || !rows) return []
         return rows.map((row, index) => [
           number,

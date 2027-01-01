@@ -1,4 +1,4 @@
-import { languageName, progressOf, textsOf, wordLanguageOf } from '@kaduforms/core'
+import { languageName, progressOf, textsToTranslate, wordLanguageOf } from '@kaduforms/core'
 import { useState } from 'react'
 import { Menu } from '../manage/menu.tsx'
 import { messages } from '../messages.ts'
@@ -19,7 +19,7 @@ export function LanguagesStage() {
     <section className="editor__form" id={ids.form} aria-label={text.ofForm} tabIndex={-1}>
       <div className="page__head">
         <h2>{text.title}</h2>
-        <p className="page__note">{text.texts(textsOf(form).length)}</p>
+        <p className="page__note">{text.texts(textsToTranslate(form).length)}</p>
       </div>
       <div className="block block--short">
         <ul>

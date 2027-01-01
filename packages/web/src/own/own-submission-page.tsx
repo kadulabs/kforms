@@ -117,12 +117,13 @@ export function AnsweredWithScore({
   score,
   comment,
   comments,
+  told,
   head,
   note,
   filesAt,
 }: AnsweredProps) {
   const institution = useInstitution()
-  const { marks: text } = useWords()
+  const { marks: text, own } = useWords()
   const form = useTranslated(whole)
   return (
     <main className="page page--form" lang={useReadingIn().ofPage}>
@@ -138,6 +139,23 @@ export function AnsweredWithScore({
             <ScoreText score={score} />
             {comment && <Remark text={comment} />}
           </div>
+        </section>
+      )}
+      {told && (
+        <section className="block" aria-labelledby="told">
+          <h2 className="block__title" id="told">
+            {own.told}
+          </h2>
+          <dl>
+            {told.map(({ label, lines }) => (
+              <div key={[label, ...lines].join(' ')} className="answer">
+                <dt>{label}</dt>
+                {lines.map((line) => (
+                  <dd key={line}>{line}</dd>
+                ))}
+              </div>
+            ))}
+          </dl>
         </section>
       )}
       <AnswerPages

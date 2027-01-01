@@ -1,6 +1,6 @@
 import type { TSchema } from 'typebox'
 import { Value } from 'typebox/value'
-import { type Form, Outline, schemaVersion } from './form.ts'
+import { everyPage, type Form, Outline, schemaVersion } from './form.ts'
 import { type ImageContents, imagesOf, isImageData } from './images.ts'
 import { conditionNames, type ConditionName, schemaOfCheck, schemaOfCondition } from './questions/branches.ts'
 import { questionTypes } from './questions/index.ts'
@@ -48,12 +48,18 @@ const list = (owner: unknown, name: string): unknown[] => {
   return Array.isArray(items) ? items : []
 }
 
+/** The pages, and what the unit fills in, with where each one is. */
+const pagesIn = (value: unknown): { page: unknown; inPage: string }[] => [
+  ...list(value, 'pages').map((page, p) => ({ page, inPage: `pages[${p}]` })),
+  { page: Object(value).team as unknown, inPage: 'team' },
+]
+
 /** Each one is checked with its type. A part that is not even a list has already been said. */
 function mistakesInQuestions(value: unknown): Mistake[] {
-  return list(value, 'pages').flatMap((page, p) =>
+  return pagesIn(value).flatMap(({ page, inPage }) =>
     list(page, 'blocks').flatMap((block, b) =>
       list(block, 'questions').flatMap((question, q) => {
-        const path = `pages[${p}].blocks[${b}].questions[${q}]`
+        const path = `${inPage}.blocks[${b}].questions[${q}]`
         const { type } = Object(question) as { type?: unknown }
         if (type === undefined) return [{ path: `${path}.type`, code: 'missing-property' } as const]
         if (typeof type !== 'string' || !Object.hasOwn(questionTypes, type))
@@ -96,32 +102,34 @@ function mistakesInColumn(column: unknown, path: string): Mistake[] {
   return type === 'time' ? found.map(inHours) : found
 }
 
-/** Each condition, and each one of its checks, with what it seems to be. */
-function mistakesInConditions(value: unknown): Mistake[] {
-  const look = (part: unknown, path: string, property: ConditionName = 'showIf'): Mistake[] => {
-    const condition = (Object(part) as Partial<Record<ConditionName, unknown>>)[property]
-    // If it is not even an object, it has already been said.
-    if (typeof condition !== 'object' || condition === null || Array.isArray(condition)) return []
-    const name = ['all', 'any'].find((each) => each in condition)
-    return [
-      ...mistakesIn(schemaOfCondition(condition), condition, `${path}.${property}`),
-      ...(name ? list(condition, name) : []).flatMap((check, index) =>
-        typeof check === 'object' && check !== null
-          ? mistakesIn(schemaOfCheck(check), check, `${path}.${property}.${name}[${index}]`)
-          : [],
-      ),
-    ]
-  }
-  return list(value, 'pages').flatMap((page, p) => [
-    ...look(page, `pages[${p}]`),
+/** A condition, and each one of its checks, with what it seems to be. */
+function mistakesInCondition(part: unknown, path: string, property: ConditionName = 'showIf'): Mistake[] {
+  const condition = (Object(part) as Partial<Record<ConditionName, unknown>>)[property]
+  // If it is not even an object, it has already been said.
+  if (typeof condition !== 'object' || condition === null || Array.isArray(condition)) return []
+  const name = ['all', 'any'].find((each) => each in condition)
+  return [
+    ...mistakesIn(schemaOfCondition(condition), condition, `${path}.${property}`),
+    ...(name ? list(condition, name) : []).flatMap((check, index) =>
+      typeof check === 'object' && check !== null
+        ? mistakesIn(schemaOfCheck(check), check, `${path}.${property}.${name}[${index}]`)
+        : [],
+    ),
+  ]
+}
+
+const mistakesInConditions = (value: unknown): Mistake[] =>
+  pagesIn(value).flatMap(({ page, inPage }) => [
+    ...mistakesInCondition(page, inPage),
     ...list(page, 'blocks').flatMap((block, b) => [
-      ...look(block, `pages[${p}].blocks[${b}]`),
+      ...mistakesInCondition(block, `${inPage}.blocks[${b}]`),
       ...list(block, 'questions').flatMap((question, q) =>
-        conditionNames.flatMap((name) => look(question, `pages[${p}].blocks[${b}].questions[${q}]`, name)),
+        conditionNames.flatMap((name) =>
+          mistakesInCondition(question, `${inPage}.blocks[${b}].questions[${q}]`, name),
+        ),
       ),
     ]),
   ])
-}
 
 /** The errors of the library, with our codes: people read them in their language, and with the place. */
 function mistakesIn(schema: TSchema, value: unknown, start: string): Mistake[] {
@@ -173,7 +181,8 @@ function mistakesIn(schema: TSchema, value: unknown, start: string): Mistake[] {
 const joinPath = (start: string, pointer: string) =>
   `${start}${pointer.replace(/\/(\d+)(?=\/|$)/g, '[$1]').replaceAll('/', '.')}`.replace(/^\./, '')
 
-function repeatedIds({ pages, requestStates = [] }: Form): Mistake[] {
+function repeatedIds(form: Form): Mistake[] {
+  const { pages, requestStates = [] } = form
   const mistakes: Mistake[] = []
   const look = (id: string, path: string, places: Map<string, string>) => {
     const other = places.get(id)
@@ -189,12 +198,13 @@ function repeatedIds({ pages, requestStates = [] }: Form): Mistake[] {
     else look(id, path, states)
   }
   const places = new Map<string, string>()
-  for (const [p, page] of pages.entries()) {
-    look(page.id, `pages[${p}]`, places)
+  for (const [p, page] of everyPage(form).entries()) {
+    const inPage = p < pages.length ? `pages[${p}]` : 'team'
+    look(page.id, inPage, places)
     for (const [b, block] of page.blocks.entries()) {
-      look(block.id, `pages[${p}].blocks[${b}]`, places)
+      look(block.id, `${inPage}.blocks[${b}]`, places)
       for (const [q, question] of block.questions.entries()) {
-        const path = `pages[${p}].blocks[${b}].questions[${q}]`
+        const path = `${inPage}.blocks[${b}].questions[${q}]`
         look(question.id, path, places)
         const lists = {
           options: 'options' in question ? question.options : [],

@@ -517,6 +517,8 @@ export const es = {
     changeUntil: (when: string) => `Puedes cambiarla hasta el ${when}.`,
     over: 'Ya no se puede cambiar.',
     justChanged: 'Hemos recibido los cambios. Esta es ahora tu respuesta.',
+    /** What the unit has filled in for who has sent it. */
+    told: 'Lo que añade quien la recibió',
     columns: {
       form: 'Formulario',
       number: 'Número',

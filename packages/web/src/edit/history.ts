@@ -1,4 +1,4 @@
-import { findPart, type Form, merge, type Page } from '@kaduforms/core'
+import { everyPage, findPart, type Form, merge, type Page } from '@kaduforms/core'
 
 /** What is selected while the look of the form is chosen. It cannot be the identifier of a part. */
 export const theLook = '/look'
@@ -120,4 +120,4 @@ const isPlace = ({ translations = {} }: Form, selected: string | undefined) =>
 
 /** The page that is seen. */
 export const pageOf = ({ form, pageId }: Editing): Page =>
-  form.pages.find(({ id }) => id === pageId) ?? form.pages[0]!
+  everyPage(form).find(({ id }) => id === pageId) ?? form.pages[0]!

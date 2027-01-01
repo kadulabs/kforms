@@ -466,6 +466,7 @@ export const en: Words = {
     changeUntil: (when) => `You can change it until ${when}.`,
     over: 'It can no longer be changed.',
     justChanged: 'We have received the changes. These are your answers now.',
+    told: 'Added by the people who received it',
     columns: {
       form: 'Form',
       number: 'Number',

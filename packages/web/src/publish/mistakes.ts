@@ -87,6 +87,8 @@ export const toCorrect = (form: Form): ToCorrect[] =>
         part: (question ?? block ?? page).id,
         field: ofMedia[code as keyof typeof ofMedia],
       }
+    if (code === 'empty-team')
+      return { what: text.ofTeam.empty, where: messages.edit.untitled.team, part: page!.id }
     if (question) return ofQuestion(mistake, question, page!, rest)
     const field = fields[rest]
     if (block)
@@ -125,8 +127,12 @@ export const toCorrect = (form: Form): ToCorrect[] =>
     return { what: text.ofForm.empty, where: text.wholeForm, part: form.pages[0]!.id }
   })
 
-const whereIs = ({ pages }: Form, page: Page) =>
-  page.title.trim() ? text.page(page.title.trim()) : text.pageNumber(pages.indexOf(page) + 1)
+const whereIs = ({ pages, team }: Form, page: Page) =>
+  page === team
+    ? nameOf({ kind: 'team', part: team })
+    : page.title.trim()
+      ? text.page(page.title.trim())
+      : text.pageNumber(pages.indexOf(page) + 1)
 
 export function whereInPage(form: Form, page: Page, block?: Block, question?: Question) {
   if (question) return whereInQuestion(page, question)

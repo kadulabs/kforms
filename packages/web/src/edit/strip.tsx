@@ -16,7 +16,7 @@ export type News =
   /** What was selected here. `before` still had it. */
   | {
       kind: 'removed'
-      what: 'page' | 'block' | 'question'
+      what: 'page' | 'team' | 'block' | 'question'
       name: string
       by?: string
       id: string
@@ -71,11 +71,11 @@ export function Strip({ status, news, isLost, form, onRetry, onRecover, onClose 
               <strong>
                 {removed.who(news.by)} {removed.what[news.what]}«{news.name}»
               </strong>
-              {news.what === 'block' ? removed.detailOfBlock : removed.detail}
+              {isMasculine(news.what) ? removed.detailOfBlock : removed.detail}
             </p>
             <div className="strip__actions">
               <button type="button" className="button" onClick={() => onRecover(news.before, news.id)}>
-                {news.what === 'block' ? removed.recoverBlock : removed.recover}
+                {isMasculine(news.what) ? removed.recoverBlock : removed.recover}
               </button>
               <button type="button" className="link-button" onClick={onClose}>
                 {text.together.close}
@@ -89,6 +89,9 @@ export function Strip({ status, news, isLost, form, onRetry, onRecover, onClose 
     </>
   )
 }
+
+/** In Spanish, «el bloque» and «el apartado», and not «la página». */
+const isMasculine = (what: string) => what === 'block' || what === 'team'
 
 function Back({ arrival, isResumed, onClose }: Extract<News, { kind: 'back' }> & { onClose: () => void }) {
   const [isOpen, setIsOpen] = useState(false)

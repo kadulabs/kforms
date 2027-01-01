@@ -1,10 +1,11 @@
-import type { Block, Form, Page } from './form.ts'
+import { type Block, everyPage, type Form, type Page, questionsOf } from './form.ts'
 import type { Mark } from './questions/format.ts'
 import type { Question } from './questions/index.ts'
 import {
   type FormText,
   type InLanguage,
   textsOf,
+  type TextKind,
   type Translation,
   translationOf,
   type Translations,
@@ -18,6 +19,22 @@ export type TranslationState = 'missing' | 'old' | 'done'
 export const stateOf = ({ text }: Pick<FormText, 'text'>, translation: Translation | undefined) =>
   (!translation ? 'missing' : (translation.from ?? text) === text ? 'done' : 'old') satisfies TranslationState
 
+/** Of an answer that the unit gives, what who has sent the form reads. */
+const readInAnAnswer = new Set<TextKind>(['question', 'option', 'row', 'column', 'unit'])
+
+/** What is read by who answers. Of what the unit fills in, only the answers that are for them: the rest is not for anybody else. */
+export function textsToTranslate(form: Form): FormText[] {
+  const { team } = form
+  const ofTeam = new Set(team ? idsIn(team) : [])
+  const told = new Set(
+    team ? questionsOf([team]).flatMap(({ id, told: isTold }) => (isTold ? [id] : [])) : [],
+  )
+  return textsOf(form).filter(({ key, kind }) => {
+    const owner = ownerOf(key)
+    return !ofTeam.has(owner) || (told.has(owner) && readInAnAnswer.has(kind))
+  })
+}
+
 /** How much of a form there is in one of its languages. */
 export interface Progress {
   total: number
@@ -25,7 +42,7 @@ export interface Progress {
   old: number
 }
 export function progressOf(form: Form, language: string): Progress {
-  const states = textsOf(form).map((text) => stateOf(text, translationOf(form, language, text.key)))
+  const states = textsToTranslate(form).map((text) => stateOf(text, translationOf(form, language, text.key)))
   const count = (state: TranslationState) => states.filter((each) => each === state).length
   return { total: states.length, missing: count('missing'), old: count('old') }
 }
@@ -83,7 +100,7 @@ export function confirmTranslation(form: Form, language: string, text: FormText)
 export function repeatedOf(form: Form, language: string, one: FormText, before?: Said): FormText[] {
   const isSame = (said: Said, other: Said | undefined) =>
     said.text === other?.text && JSON.stringify(said.marks ?? []) === JSON.stringify(other.marks ?? [])
-  return textsOf(form).filter((text) => {
+  return textsToTranslate(form).filter((text) => {
     if (text.key === one.key || !isSame(text, one)) return false
     const there = translationOf(form, language, text.key)
     return !there || isSame({ text: there.text, marks: there.format }, before)
@@ -115,8 +132,8 @@ export interface PlacedText extends FormText {
 
 /** The texts of a form by where they are: the ones of the form itself, without a page, and then the ones of each page. */
 export function textsByPage(form: Form): { page?: Page; texts: PlacedText[] }[] {
-  const texts = textsOf(form)
-  const pages = new Map(form.pages.flatMap((page) => idsIn(page).map((id) => [id, page] as const)))
+  const texts = textsToTranslate(form)
+  const pages = new Map(everyPage(form).flatMap((page) => idsIn(page).map((id) => [id, page] as const)))
   const names = new Map(
     texts
       .filter(({ kind }) => kind === 'block' || kind === 'question')
@@ -126,10 +143,12 @@ export function textsByPage(form: Form): { page?: Page; texts: PlacedText[] }[] 
     const heading = names.get(ownerOf(text.key))
     return { page: pages.get(ownerOf(text.key)), text: heading === text ? text : { ...text, heading } }
   })
-  return [undefined, ...form.pages].map((page) => ({
-    ...(page && { page }),
-    texts: placed.filter((each) => each.page === page).map(({ text }) => text),
-  }))
+  return [undefined, ...everyPage(form)]
+    .map((page) => ({
+      ...(page && { page }),
+      texts: placed.filter((each) => each.page === page).map(({ text }) => text),
+    }))
+    .filter(({ page, texts: inPage }) => page === undefined || page !== form.team || inPage.length > 0)
 }
 
 /** `copies` says the identifier of the copy of each part. */

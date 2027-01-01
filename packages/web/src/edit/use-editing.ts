@@ -2,6 +2,7 @@ import {
   addAfter,
   addInside,
   addLanguage,
+  addTeam,
   canScore,
   change,
   changeForm,
@@ -208,6 +209,11 @@ export function useEditing(start: Form, to: Destination = {}) {
       const page = newPage()
       add(addAfter(form, form.pages.at(-1)!.id, page), page)
     },
+    /** What the unit fills in. */
+    addTeam() {
+      const next = addTeam(form)
+      add(next, next.team!)
+    },
     move(id: string, by: -1 | 1) {
       const next = move(form, id, by)
       const found = findPart(next, id)!
@@ -243,5 +249,7 @@ export type Editor = ReturnType<typeof useEditing>
 function listOf(form: Form, id: string): Part[] {
   const found = findPart(form, id)!
   if (found.kind === 'page') return form.pages
+  // After it, the last page is seen.
+  if (found.kind === 'team') return [found.part, form.pages.at(-1)!]
   return found.kind === 'block' ? found.page.blocks : found.block.questions
 }
