@@ -13,8 +13,10 @@ export interface Own {
   closesAt: Date | null
 }
 interface OwnWithTitle extends Own {
-  /** The one that the form had. */
+  /** The one that the form had, in the language in which it was answered if it had been translated. */
   title: string
+  /** The one of the title. */
+  language: string
   scoreState?: OwnScore
 }
 export interface OwnWithAnswers extends Own {
@@ -35,6 +37,8 @@ const own = `submissions.number, submitted_at as "submittedAt", ${changes} as ch
 const inForm = `from submissions join forms on forms.id = form_id
   join form_versions on form_versions.form_id = forms.id and form_versions.number = version`
 
+const translatedTitle = `definition #>> array['translations', submissions.language, 'texts', 'title', 'text']`
+
 /** What is needed to know its score. */
 const corrected = `answers, told, is_told_later as "isToldLater", is_released as "isReleased", submissions.comment, coalesce(${marksOf}, '{}') as marks`
 type Row = Omit<OwnWithAnswers, 'comment'> & Corrected
@@ -43,7 +47,8 @@ const one = `select ${own}, changed_at as "changedAt", definition as form, submi
 /** What somebody has sent with its name, from the last one to the first one. */
 export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {
   const { rows } = await database.query<OwnWithTitle & { quiz: Corrected | null }>(
-    `select ${own}, definition ->> 'title' as title,
+    `select ${own}, coalesce(${translatedTitle}, definition ->> 'title') as title,
+      case when ${translatedTitle} is null then definition ->> 'language' else submissions.language end as language,
       case when told <> 'nothing' and (definition -> 'quiz')::boolean then
         (select to_jsonb(quiz) from (select definition as form, ${corrected}) as quiz) end as quiz
       ${inForm} where person_id = $1 order by submitted_at desc, submissions.id desc`,

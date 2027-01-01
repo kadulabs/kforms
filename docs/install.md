@@ -246,6 +246,7 @@ Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué
 | `CONTACT_EMAIL` | Correo al que escribe quien tiene dudas | Con `ADMINISTRATORS`, hay que decirlo |
 | `PRIVACY_URL`, `ACCESSIBILITY_URL` y `LEGAL_NOTICE_URL` | [Páginas de la universidad](#las-páginas-de-la-universidad) que se enlazan al pie | No se enlazan |
 | `TIME_ZONE` | Zona horaria de la universidad: la de las fechas de los correos y la del día en que se responde, como `Atlantic/Canary` | `Europe/Madrid` |
+| `LANGUAGES` | [Idiomas](#los-idiomas) de la página de inicio y de «Mis envíos», separados por comas | `es,ca,en,eu,gl` |
 | `FORM_CREATORS_GROUP` | [Grupo que puede crear formularios](accounts.md#quién-puede-crear-formularios) | Cualquiera que entre |
 
 El fichero tiene también cinco contraseñas que se generan al instalar. No las compartas. La única que vas a necesitar es
@@ -253,6 +254,22 @@ El fichero tiene también cinco contraseñas que se generan al instalar. No las 
 
 Para lo que no está en esta lista, crea un fichero `compose.override.yaml` junto al guion, con las normas de
 [Docker Compose](https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/). El guion no lo toca nunca.
+
+### Los idiomas
+
+Quien responde lee la página de inicio y **Mis envíos** en el idioma de su navegador, o en el que elige arriba. Están en castellano (`es`), catalán (`ca`), inglés (`en`), euskera (`eu`) y gallego (`gl`).
+
+Con `LANGUAGES` se eligen cuáles y en qué orden:
+
+```bash
+./kaduforms start LANGUAGES=gl,es,en
+```
+
+- **El primero es el de quien no lee ninguno de ellos,** por ejemplo quien tiene el navegador en alemán.
+- **Con uno solo** no hay nada que elegir, y todo el mundo lo ve en ese.
+- **Cada formulario va aparte:** sus idiomas los decide [quien lo crea](guide/editor.md#traducirlo-a-otros-idiomas).
+
+Las páginas para crear y gestionar formularios están en castellano.
 
 ## Copias de seguridad
 

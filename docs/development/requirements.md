@@ -186,6 +186,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-ADM-05 | Decidir quién puede crear formularios, con un grupo del inicio de sesión | Imprescindible |
 | RF-ADM-06 | Decidir quién ve las respuestas de cada formulario. Al principio, quien lo crea | Imprescindible |
 | RF-ADM-01 | Identidad de la universidad: nombre, logotipo, colores, dirección, remitente de los correos y enlaces a sus páginas de protección de datos, accesibilidad y aviso legal | Imprescindible |
+| RF-ADM-11 | La página de inicio y «Mis envíos» en varios idiomas. Cada instalación elige cuáles | Base |
 | RF-ADM-03 | Conexión con el inicio de sesión de la universidad y con su servidor de correo | Imprescindible |
 | RF-ADM-10 | Avisar, sin cuenta, de un formulario que parece un engaño. Quien administra los formularios mira qué dicen, qué pregunta y de quién es, sin ver ninguna respuesta. Lo puede suspender mientras lo revisa, volver a abrirlo o dejarlo cerrado, y decir a quien lo creó por qué | Base |
 

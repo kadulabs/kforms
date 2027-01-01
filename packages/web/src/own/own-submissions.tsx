@@ -2,16 +2,17 @@
    In a narrow window the table is seen as a list, and then some browsers forget that it is a table. */
 import type { OwnSubmission, OwnSubmissionList } from '@kaduforms/api'
 import { Link, useLoaderData } from 'react-router'
-import { messages } from '../messages.ts'
+import { Languages } from '../fill/languages.tsx'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
 import { shortDate, shortDeadline } from '../when.ts'
-
-const text = messages.own
+import { useReadingIn, useWords } from '../words/reading-in.tsx'
 
 /** What somebody has sent with its account. */
 export function OwnSubmissions() {
   const institution = useInstitution()
   const { submissions } = useLoaderData<OwnSubmissionList>()
+  const { words, ofPage } = useReadingIn()
+  const text = words.own
   return (
     <main className="page page--list">
       <title>{`${text.title} · ${institution}`}</title>
@@ -19,9 +20,10 @@ export function OwnSubmissions() {
         <h1 className="toolbar__title">
           {text.title}
           {submissions.length > 0 && (
-            <span className="toolbar__count"> {submissions.length.toLocaleString('es-ES')}</span>
+            <span className="toolbar__count"> {submissions.length.toLocaleString(ofPage)}</span>
           )}
         </h1>
+        <Languages />
       </div>
       <div className="block">
         {submissions.length > 0 ? (
@@ -36,6 +38,7 @@ export function OwnSubmissions() {
 }
 
 function Submissions({ submissions }: OwnSubmissionList) {
+  const { own: text } = useWords()
   // If nothing can ever be changed, to say it in every line helps nobody.
   const hasChanges = submissions.some(({ changes, scoreState }) => changes !== 'never' || scoreState)
   return (
@@ -69,44 +72,50 @@ interface RowProps {
   hasChanges: boolean
 }
 
-const Row = ({
-  submission: { title, number, submittedAt, changes, closesAt, scoreState },
+function Row({
+  submission: { title, language, number, submittedAt, changes, closesAt, scoreState },
   hasChanges,
-}: RowProps) => (
-  <tr role="row">
-    <th role="rowheader">{title}</th>
-    <td role="cell" className="forms__number">
-      {number}
-    </td>
-    <td role="cell" className="forms__last">
-      <span className="forms__unit">{text.sent}</span>
-      <time dateTime={submittedAt}>{shortDate(new Date(submittedAt))}</time>
-    </td>
-    {hasChanges && (
-      <td role="cell" className="forms__change">
-        {changes === 'open' && closesAt ? (
-          text.changes.until(shortDeadline(new Date(closesAt)))
-        ) : changes === 'open' || !scoreState ? (
-          text.changes[changes]
-        ) : scoreState === 'ready' ? (
-          <span className="state state--open">
-            <Icon name="hit" />
-            {text.score.ready}
-          </span>
-        ) : (
-          text.score[scoreState]
+}: RowProps) {
+  const { words, ofPage } = useReadingIn()
+  const text = words.own
+  return (
+    <tr role="row">
+      <th role="rowheader" lang={language === ofPage ? undefined : language}>
+        {title}
+      </th>
+      <td role="cell" className="forms__number">
+        {number}
+      </td>
+      <td role="cell" className="forms__last">
+        <span className="forms__unit">{text.sent}</span>
+        <time dateTime={submittedAt}>{shortDate(new Date(submittedAt), words)}</time>
+      </td>
+      {hasChanges && (
+        <td role="cell" className="forms__change">
+          {changes === 'open' && closesAt ? (
+            text.changes.until(shortDeadline(new Date(closesAt), words))
+          ) : changes === 'open' || !scoreState ? (
+            text.changes[changes]
+          ) : scoreState === 'ready' ? (
+            <span className="state state--open">
+              <Icon name="hit" />
+              {text.score.ready}
+            </span>
+          ) : (
+            text.score[scoreState]
+          )}
+        </td>
+      )}
+      <td role="cell" className="forms__actions">
+        <Link className="forms__main" to={number} aria-label={text.seeWhat(title, number)}>
+          {text.see}
+        </Link>
+        {changes === 'open' && (
+          <Link to={`${number}/change`} aria-label={text.changeWhat(title, number)}>
+            {text.change}
+          </Link>
         )}
       </td>
-    )}
-    <td role="cell" className="forms__actions">
-      <Link className="forms__main" to={number} aria-label={text.seeWhat(title, number)}>
-        {text.see}
-      </Link>
-      {changes === 'open' && (
-        <Link to={`${number}/change`} aria-label={text.changeWhat(title, number)}>
-          {text.change}
-        </Link>
-      )}
-    </td>
-  </tr>
-)
+    </tr>
+  )
+}

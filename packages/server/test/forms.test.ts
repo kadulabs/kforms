@@ -64,7 +64,7 @@ describe('the forms', () => {
       'Seguridad en el laboratorio',
       'Visita al observatorio',
     ])
-    expect(Object.keys(forms[0])).toEqual(['slug', 'title', 'summary'])
+    expect(Object.keys(forms[0])).toEqual(['slug', 'language', 'title', 'summary'])
   })
 
   test.each([...examples])('%s arrives as it is written, with nothing lost', async (slug, { form }) => {

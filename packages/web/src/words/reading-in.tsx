@@ -57,7 +57,7 @@ export function InLanguage({ form, only, isTrial = false, before, children }: Pr
     if (!isPage) return undefined
     const root = document.documentElement
     root.lang = ofPage
-    root.dir = direction
+    if (direction === 'rtl') root.dir = direction
     return () => {
       root.lang = 'es'
       root.removeAttribute('dir')

@@ -82,6 +82,8 @@ escribirte.
 Al principio, un formulario sólo lo encuentra quien tiene la dirección. Si es para todo el mundo, marca **Que salga en la página de inicio**. Ahí se
 leen su título y su resumen, mientras recibe respuestas. Si sólo pueden responder algunas personas y grupos, sólo lo ven ellas, después de entrar.
 
+Si lo has [traducido](editor.md#traducirlo-a-otros-idiomas), cada persona los lee en su idioma.
+
 ## Cuándo se puede responder
 
 Al publicarlo, un formulario recibe respuestas hasta que lo cierras. Lo puedes hacer con el botón, o decir en qué fecha y a qué hora.

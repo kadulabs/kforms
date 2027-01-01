@@ -16,6 +16,7 @@ const months = [
   'novembro',
   'decembro',
 ]
+const shortMonths = ['xan', 'feb', 'mar', 'abr', 'maio', 'xuño', 'xul', 'ago', 'set', 'out', 'nov', 'dec']
 const weekdays = ['domingo', 'luns', 'martes', 'mércores', 'xoves', 'venres', 'sábado']
 const listOf = (names: string[]) => [names.slice(0, -1).join(', '), names.at(-1)].filter(Boolean).join(' e ')
 
@@ -43,6 +44,15 @@ export const gl: Words = {
   decimalSign: ',',
   quoted: (text) => `«${text}»`,
   when: {
+    today: 'hoxe',
+    yesterday: 'onte',
+    short: (date, hasYear) =>
+      `${date.getDate()} ${shortMonths[date.getMonth()]}${hasYear ? ` ${date.getFullYear()}` : ''}`,
+    until: {
+      today: (time) => `ata hoxe, ${time}`,
+      tomorrow: (time) => `ata mañá, ${time}`,
+      day: (day, time) => `ata o ${day}, ${time}`,
+    },
     day: (date, hasYear) =>
       `${date.getDate()} de ${months[date.getMonth()]}${hasYear ? ` de ${date.getFullYear()}` : ''}`,
     at: (time, isOne) => `${isOne ? 'á' : 'ás'} ${time}`,
@@ -437,6 +447,78 @@ export const gl: Words = {
     changeUntil: (when) => `Pódela cambiar ata o ${when}.`,
     over: 'Xa non se pode cambiar.',
     justChanged: 'Recibimos os cambios. Esta é agora a túa resposta.',
+    columns: {
+      form: 'Formulario',
+      number: 'Número',
+      when: 'Enviado',
+      state: 'Estado',
+      actions: 'Que podes facer',
+    },
+    sent: 'Enviado: ',
+    changes: {
+      never: 'Non se pode cambiar',
+      open: 'Pódese cambiar',
+      over: 'Xa non se pode cambiar',
+      until: (until) => `Pódese cambiar ${until}`,
+    },
+    score: {
+      ready: 'Xa está a túa nota',
+      partly: 'Falta corrixir unha parte',
+      waiting: 'A túa nota aínda non se publicou',
+    },
+    see: 'Ver',
+    changeWhat: (title, number) => `Cambiar ${title}, ${number}`,
+    seeWhat: (title, number) => `Ver ${title}, ${number}`,
+    note: 'As respostas anónimas non saen aquí: non se garda cal é a túa.',
+    empty: {
+      title: 'Aínda non enviaches nada',
+      detail: 'Aquí estará o que envíes despois de entrar coa túa conta, agás o anónimo.',
+    },
+    notFound: {
+      title: 'Non hai ningún envío teu con ese número',
+      detail: 'Pode que estea mal escrito, ou que o enviases con outra conta.',
+      goBack: 'Ver os meus envíos',
+    },
+    scoreGone: {
+      title: 'Esta nota non se pode ver agora',
+      detail:
+        'Pode que a ocultasen, ou que falte unha parte da ligazón. Ábrea desde o correo ou, se segue sen verse, pregúntalle a quen cha pediu.',
+    },
+  },
+  app: {
+    home: {
+      name: 'Formularios',
+      intro:
+        'Aquí atoparás os formularios e trámites da universidade, para cubrilos desde o móbil ou o ordenador.',
+      manage: 'Creas ou xestionas formularios?',
+      goToManage: 'Entra en Os meus formularios',
+      own: 'Respondiches coa túa conta?',
+      goToOwn: 'Telo en Os meus envíos',
+      empty: {
+        title: 'Aquí aínda non hai formularios',
+        detail: 'Se che deron o enderezo dun, ábreo tal como cho deron.',
+      },
+    },
+    notFound: {
+      title: 'Esta páxina non existe',
+      detail: 'Pode que o enderezo estea mal escrito ou que o formulario xa non estea publicado.',
+      goHome: 'Ir ao inicio',
+    },
+    loadError: {
+      title: 'Non se puido cargar a páxina',
+      detail: 'Comproba a túa conexión e téntao de novo.',
+      retry: 'Tentar de novo',
+    },
+    navigation: 'Principal',
+    myForms: 'Os meus formularios',
+    reports: 'Denuncias',
+    waiting: 'por revisar',
+    signOut: 'Saír',
+    signInFailed: {
+      title: 'Non se puido entrar',
+      detail: 'Pode que tardases demasiado, ou que o servizo de contas non responda neste momento.',
+      retry: 'Tentar de novo',
+    },
   },
   report: {
     warning: 'Non escribas contrasinais nun formulario.',

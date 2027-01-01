@@ -61,7 +61,7 @@ export function SharedTemplatePage() {
         <title>{`${gone.title} · ${institution}`}</title>
         <MessagePage title={gone.title} detail={gone.detail}>
           <Link className="button button--primary" to={mayCreateForms ? '/manage' : '/'}>
-            {mayCreateForms ? messages.managedForm.goToMyForms : messages.notFound.goHome}
+            {mayCreateForms ? messages.managedForm.goToMyForms : messages.goHome}
           </Link>
         </MessagePage>
       </>

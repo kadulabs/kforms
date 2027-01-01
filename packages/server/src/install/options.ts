@@ -4,12 +4,14 @@ import { parseEnv } from 'node:util'
 import { largestSize } from '@kaduforms/core'
 import {
   areAddresses,
+  areLanguages,
   isAddress,
   isInvitations,
   isLargestFile,
   isPage,
   isTimeZone,
   usualInvitations,
+  usualLanguages,
   usualLargestFile,
   usualTimeZone,
 } from '../config.ts'
@@ -105,6 +107,15 @@ const options: Record<string, Option> = {
     initial: () => usualTimeZone,
     problem: (value) =>
       isTimeZone(value) ? undefined : 'una zona horaria, como Europe/Madrid o Atlantic/Canary',
+  },
+  LANGUAGES: {
+    explanation:
+      'Idiomas de la página de inicio y de «Mis envíos», separados por comas. El primero, para quien no lea ninguno.',
+    initial: () => usualLanguages,
+    problem: (value) =>
+      areLanguages(value)
+        ? undefined
+        : `uno o varios de ${usualLanguages}, separados por comas y sin espacios`,
   },
   FORM_CREATORS_GROUP: {
     explanation: 'Grupo cuyos miembros pueden crear formularios. Si está vacío, cualquiera que entre.',

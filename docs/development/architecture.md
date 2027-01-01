@@ -400,7 +400,8 @@ se ve al momento, sin esperar a que se guarde.
 1. El servidor sólo envía los idiomas que se ofrecen. `translated`, en `core`, cambia los textos y devuelve un formulario como cualquier otro, así que el resto de la página no sabe de idiomas.
 2. El idioma lo elige el navegador: el que se eligió la última vez, que se guarda allí, o el primero de los suyos que tenga el formulario. Con `?lang=en` lo dice el enlace.
 3. El componente `InLanguage` pone el idioma y el sentido de la escritura en `<html>`. Lo que no está traducido lleva su propio `lang`, para que un lector de pantalla cambie de voz.
-4. Con la respuesta va el idioma en que se leía. Se guarda en su fila, y en él se escriben la copia por correo y la página de «Mis envíos».
+4. Con la respuesta va el idioma en que se leía. Se guarda en su fila, y en él se escriben la copia por correo y la página donde se vuelve a leer.
+5. La página de inicio, «Mis envíos» y los avisos de error no son de un formulario. `InPages` los lee como si fueran uno, con los idiomas de `LANGUAGES` ([D90](decisions.md)).
 
 En el editor, cada traducción guarda lo que decía entonces el original. Si ahora dice otra cosa, el texto sale como antiguo, con las diferencias (`diffOf`, en `core`). Al duplicar una pregunta van con
 ella sus traducciones, y al eliminarla se quitan.

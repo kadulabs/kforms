@@ -5,7 +5,7 @@ import { es as ofPaper } from '../src/paper/words/es.ts'
 import { loadPaperWords, paperWordsIn } from '../src/paper/words/load.ts'
 import { es as ofResults } from '../src/results/words/es.ts'
 import { loadResultWords, resultWordsIn } from '../src/results/words/load.ts'
-import { atTime, deadline, endsOf, longDate } from '../src/when.ts'
+import { atTime, deadline, endsOf, longDate, shortDate, shortDeadline } from '../src/when.ts'
 import { es } from '../src/words/es.ts'
 import { loadWords, wordsIn } from '../src/words/load.ts'
 
@@ -110,6 +110,13 @@ describe.each(others)('the words in %s', (language) => {
         endsOf(january(4), january(4), reader),
         endsOf(new Date(2026, 10, 3), january(29), reader),
       ],
+      short: [
+        new Date(2027, 0, 1, 8, 5),
+        new Date(2026, 11, 31, 8, 5),
+        january(4),
+        new Date(2025, 11, 28),
+      ].map((date) => shortDate(date, reader, now)),
+      until: [dates[2]!, january(2), dates[0]!, dates[1]!].map((date) => shortDeadline(date, reader, now)),
       lasts: [reader.when.lasts(0, 1), reader.when.lasts(1, 0), reader.when.lasts(2, 30)],
     }).toMatchSnapshot()
   })

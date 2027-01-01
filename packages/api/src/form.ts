@@ -12,8 +12,7 @@ export const MessageIn = Type.Record(
 /** What is read in a list. */
 export const FormSummary = Type.Object({
   slug: Type.String({ description: 'Its address, after the name of the server' }),
-  title: Type.String(),
-  summary: Type.Optional(Type.String()),
+  ...Type.Pick(Outline, ['language', 'title', 'summary', 'translations']).properties,
 })
 export type FormSummary = Static<typeof FormSummary>
 

@@ -5,20 +5,19 @@ import type { Words } from './words/words.ts'
 
 const day = 24 * 60 * 60 * 1000
 
+type Reader = Pick<Words, 'when'>
+
 /** Short, for a list: `hoy, 10:48`, `ayer, 17:30`, `28 dic, 20:14`, `28 dic 2025`. */
-export function shortDate(date: Date, now = new Date()): string {
-  const time = date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' })
+export function shortDate(date: Date, { when }: Reader = es, now = new Date()): string {
+  const time = clockOf(date)
   const isSameDay = (other: Date) => date.toDateString() === other.toDateString()
-  if (isSameDay(now)) return `hoy, ${time}`
-  if (isSameDay(new Date(now.getTime() - day))) return `ayer, ${time}`
+  if (isSameDay(now)) return `${when.today}, ${time}`
+  if (isSameDay(new Date(now.getTime() - day))) return `${when.yesterday}, ${time}`
   const isThisYear = date.getFullYear() === now.getFullYear()
-  const written = date.toLocaleDateString('es-ES', {
-    day: 'numeric',
-    month: 'short',
-    ...(!isThisYear && { year: 'numeric' }),
-  })
+  const written = when.short(date, !isThisYear)
   return isThisYear ? `${written}, ${time}` : written
 }
+const clockOf = (date: Date) => date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' })
 
 /** Always the same length, for a column: `31 dic 2026, 10:48`. */
 export const tableDate = (date: Date) =>
@@ -66,8 +65,6 @@ export function dayRange(first: Date, last: Date): string {
   return start === end ? `El ${end}` : `Del ${start} al ${end}`
 }
 
-type Reader = Pick<Words, 'when'>
-
 /** Without what both have, that is said only once: `1` and `30 de diciembre de 2026`. */
 export function endsOf(first: Date, last: Date, { when }: Reader = es): [start: string, end: string] {
   const end = when.day(last, true)
@@ -96,29 +93,23 @@ export const dayAndTime = (date: Date, now = new Date()) =>
 /** To say it after «desde»: `las 10:48`, `el 31 de diciembre a las 10:48`. */
 export const sinceTime = (date: Date, now = new Date()) => atTime(date, es, now).replace(/^a /, '')
 
-/** Short, when it is still to come, to say it after «hasta»: `hoy, 14:00`, `mañana, 14:00`, `el 29 ene, 14:00`. */
-export function shortDeadline(date: Date, now = new Date()): string {
-  const time = date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' })
+/** Short, when it is still to come: `hasta hoy, 14:00`, `hasta mañana, 14:00`, `hasta el 29 ene, 14:00`. */
+export function shortDeadline(date: Date, { when }: Reader = es, now = new Date()): string {
+  const time = clockOf(date)
   const isIn = (days: number) =>
     date.toDateString() === new Date(now.getFullYear(), now.getMonth(), now.getDate() + days).toDateString()
-  if (isIn(0)) return `hoy, ${time}`
-  if (isIn(1)) return `mañana, ${time}`
+  if (isIn(0)) return when.until.today(time)
+  if (isIn(1)) return when.until.tomorrow(time)
   // The same day of another year is far away.
   const isFar = date.getTime() - now.getTime() > 300 * day
-  const written = date.toLocaleDateString('es-ES', {
-    day: 'numeric',
-    month: 'short',
-    ...(isFar && { year: 'numeric' }),
-  })
-  return `el ${written}, ${time}`
+  return when.until.day(when.short(date, isFar), time)
 }
 
 /** For who has to be on time, always with its day: `viernes 29 de enero a las 14:00`. */
 export const deadline = (date: Date, { when }: Reader = es, now = new Date()) =>
   when.deadline(date, dayOf(date, when, now), timeOf(date, when))
 
-const timeOf = (date: Date, when: Words['when']) =>
-  when.at(date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' }), date.getHours() === 1)
+const timeOf = (date: Date, when: Words['when']) => when.at(clockOf(date), date.getHours() === 1)
 
 const dayOf = (date: Date, when: Words['when'], now: Date) =>
   when.day(date, date.getFullYear() !== now.getFullYear())

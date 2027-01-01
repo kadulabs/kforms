@@ -158,7 +158,7 @@ describe('to be in the home page', () => {
       status: 200,
       body: { isListed: true, state: 'open' },
     })
-    expect(await listed()).toEqual([{ slug, title: form.title }])
+    expect(await listed()).toEqual([{ slug, language: 'es', title: form.title }])
     await set({ state: 'closed' })
     expect(await listed()).toEqual([])
     await set({ state: 'open', isListed: false })

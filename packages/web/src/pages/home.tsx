@@ -1,12 +1,26 @@
-import type { FormList } from '@kaduforms/api'
+import type { FormList, FormSummary } from '@kaduforms/api'
+import { translated } from '@kaduforms/core'
 import { Link, useLoaderData } from 'react-router'
-import { messages } from '../messages.ts'
+import { Languages } from '../fill/languages.tsx'
+import { languageOf } from '../words/choice.ts'
+import { InPages } from '../words/pages.tsx'
+import { useReadingIn } from '../words/reading-in.tsx'
 import { Footer, Icon, Identity, useInstitution } from './parts.tsx'
 
-export function Home() {
+export const Home = () => (
+  <InPages>
+    <Forms />
+  </InPages>
+)
+
+function Forms() {
   const institution = useInstitution()
-  const { forms } = useLoaderData<FormList>()
-  const { name, intro, own, goToOwn, manage, goToManage, empty } = messages.home
+  const { words, ofPage } = useReadingIn()
+  const { name, intro, own, goToOwn, manage, goToManage, empty } = words.app.home
+  // Each one in the language in which it is going to be opened, that can be another one.
+  const forms = useLoaderData<FormList>()
+    .forms.map((form) => translated<FormSummary>(form, languageOf(form)))
+    .toSorted((one, other) => one.title.localeCompare(other.title, ofPage))
   return (
     <div className="layout">
       <title>{`${name} · ${institution}`}</title>
@@ -14,6 +28,7 @@ export function Home() {
         <h1 className="identity identity--home">
           <Identity />
         </h1>
+        <Languages />
         <p className="intro">{intro}</p>
         <p className="intro">
           {own} <Link to="/sent">{goToOwn}</Link>.
@@ -30,8 +45,12 @@ export function Home() {
             </h2>
             {forms.length > 0 ? (
               <ul className="form-list">
-                {forms.map(({ slug, title, summary }) => (
-                  <li key={slug} className="form-list__item">
+                {forms.map(({ slug, language, title, summary }) => (
+                  <li
+                    key={slug}
+                    className="form-list__item"
+                    lang={language === ofPage ? undefined : language}
+                  >
                     <Link className="form-list__link" to={`/${slug}`}>
                       {title}
                     </Link>

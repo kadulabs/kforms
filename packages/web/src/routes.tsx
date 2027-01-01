@@ -83,6 +83,7 @@ import { loadResultWords } from './results/words/load.ts'
 import type { Template } from './templates/index.ts'
 import type { OpenedTemplate } from './templates/template-page.tsx'
 import { prepareLanguage, takeLanguage, wordLanguageIn } from './words/choice.ts'
+import { preparePages } from './words/pages.tsx'
 import { loadWords } from './words/load.ts'
 import { Loading, LoadError, NotFound, Problem } from './pages/problem.tsx'
 
@@ -429,6 +430,25 @@ async function openWritten({ params, request }: LoaderFunctionArgs) {
   }
 }
 
+async function openInstallation({ request }: LoaderFunctionArgs) {
+  const installation = await getInstallation(request.signal)
+  await preparePages(installation.languages)
+  return installation
+}
+
+/** The link can say in which language. */
+async function openHome({ request }: LoaderFunctionArgs) {
+  takeLanguage(request)
+  const [forms] = await Promise.all([getForms(request.signal), preparePages()])
+  return forms
+}
+
+async function openOwnList({ request }: LoaderFunctionArgs) {
+  takeLanguage(request)
+  const [submissions] = await Promise.all([getOwnSubmissions(request), preparePages()])
+  return submissions
+}
+
 /** To go from a step to another does not ask for the form again. */
 const isAnotherPage = ({ currentUrl, nextUrl }: ShouldRevalidateFunctionArgs) =>
   currentUrl.pathname !== nextUrl.pathname || currentUrl.search === nextUrl.search
@@ -436,7 +456,7 @@ const isAnotherPage = ({ currentUrl, nextUrl }: ShouldRevalidateFunctionArgs) =>
 export const routes: RouteObject[] = [
   {
     id: 'installation',
-    loader: ({ request }) => getInstallation(request.signal),
+    loader: openInstallation,
     // It does not change while the page is open.
     shouldRevalidate: () => false,
     element: (
@@ -451,7 +471,7 @@ export const routes: RouteObject[] = [
       {
         ErrorBoundary: Problem,
         children: [
-          { index: true, loader: ({ request }) => getForms(request.signal), Component: Home },
+          { index: true, loader: openHome, Component: Home },
           {
             id: 'session',
             loader: ({ request }) => getSession(request),
@@ -614,7 +634,7 @@ export const routes: RouteObject[] = [
                 children: [
                   {
                     index: true,
-                    loader: ({ request }) => getOwnSubmissions(request),
+                    loader: openOwnList,
                     lazy: { Component: ownPage('OwnSubmissions') },
                   },
                   {

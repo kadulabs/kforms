@@ -28,6 +28,19 @@ export const ca: Words = {
   decimalSign: ',',
   quoted: (text) => `«${text}»`,
   when: {
+    today: 'avui',
+    yesterday: 'ahir',
+    short: (date, hasYear) =>
+      date.toLocaleDateString(locale, {
+        day: 'numeric',
+        month: 'short',
+        ...(hasYear && { year: 'numeric' }),
+      }),
+    until: {
+      today: (time) => `fins avui, ${time}`,
+      tomorrow: (time) => `fins demà, ${time}`,
+      day: (day, time) => `fins al ${day}, ${time}`,
+    },
     day: (date, hasYear) =>
       date.toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(hasYear && { year: 'numeric' }) }),
     at: (time, isOne) => `${isOne ? 'a la' : 'a les'} ${time}`,
@@ -424,6 +437,78 @@ export const ca: Words = {
     changeUntil: (when) => `La pots canviar fins al ${when}.`,
     over: 'Ja no es pot canviar.',
     justChanged: 'Hem rebut els canvis. Aquesta és ara la teva resposta.',
+    columns: {
+      form: 'Formulari',
+      number: 'Número',
+      when: 'Enviat',
+      state: 'Estat',
+      actions: 'Què pots fer',
+    },
+    sent: 'Enviat: ',
+    changes: {
+      never: 'No es pot canviar',
+      open: 'Es pot canviar',
+      over: 'Ja no es pot canviar',
+      until: (until) => `Es pot canviar ${until}`,
+    },
+    score: {
+      ready: 'Ja tens la nota',
+      partly: 'Falta corregir-ne una part',
+      waiting: 'La teva nota encara no s’ha publicat',
+    },
+    see: 'Mostra',
+    changeWhat: (title, number) => `Canvia ${title}, ${number}`,
+    seeWhat: (title, number) => `Mostra ${title}, ${number}`,
+    note: 'Les respostes anònimes no surten aquí: no es desa quina és la teva.',
+    empty: {
+      title: 'Encara no has enviat res',
+      detail: 'Aquí hi haurà el que enviïs després d’entrar amb el teu compte, tret del que sigui anònim.',
+    },
+    notFound: {
+      title: 'No hi ha cap enviament teu amb aquest número',
+      detail: 'Pot ser que estigui mal escrit, o que l’enviessis amb un altre compte.',
+      goBack: 'Mostra els meus enviaments',
+    },
+    scoreGone: {
+      title: 'Aquesta nota no es pot veure ara',
+      detail:
+        'Pot ser que l’hagin amagada, o que falti una part de l’enllaç. Obre’l des del correu o, si continua sense veure’s, pregunta-ho a qui t’ho va demanar.',
+    },
+  },
+  app: {
+    home: {
+      name: 'Formularis',
+      intro:
+        'Aquí trobaràs els formularis i els tràmits de la universitat, per omplir-los des del mòbil o de l’ordinador.',
+      manage: 'Crees o gestiones formularis?',
+      goToManage: 'Entra a Els meus formularis',
+      own: 'Has respost amb el teu compte?',
+      goToOwn: 'Ho tens a Els meus enviaments',
+      empty: {
+        title: 'Aquí encara no hi ha formularis',
+        detail: 'Si t’han donat l’adreça d’un, obre-la tal com te l’han donada.',
+      },
+    },
+    notFound: {
+      title: 'Aquesta pàgina no existeix',
+      detail: 'Pot ser que l’adreça estigui mal escrita o que el formulari ja no estigui publicat.',
+      goHome: 'Ves a l’inici',
+    },
+    loadError: {
+      title: 'No s’ha pogut carregar la pàgina',
+      detail: 'Comprova la connexió i torna-ho a provar.',
+      retry: 'Torna-ho a provar',
+    },
+    navigation: 'Principal',
+    myForms: 'Els meus formularis',
+    reports: 'Denúncies',
+    waiting: 'per revisar',
+    signOut: 'Surt',
+    signInFailed: {
+      title: 'No s’ha pogut entrar',
+      detail: 'Pot ser que hagis trigat massa, o que el servei de comptes no respongui en aquest moment.',
+      retry: 'Torna-ho a provar',
+    },
   },
   report: {
     warning: 'No escriguis contrasenyes en un formulari.',

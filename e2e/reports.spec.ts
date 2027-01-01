@@ -72,8 +72,9 @@ test('in the language of who reads it, and not in a trial', async ({ page, brows
   await page.goto(`/manage/${slug}/preview/form`)
   await expect(page.getByLabel('Teléfono')).toBeVisible()
   await expect(page.getByRole('link', { name: '¿Parece un engaño?' })).toBeHidden()
+  // Without a form, it is in the language of the browser.
   await visitor.goto('/no-existe/report')
-  await expect(visitor.getByRole('heading', { name: 'Esta página no existe' })).toBeVisible()
+  await expect(visitor.getByRole('heading', { name: 'This page does not exist' })).toBeVisible()
 })
 
 test('inside another web, it is told in another tab', async ({ page }) => {

@@ -157,7 +157,7 @@ export function ReportsProblem() {
     return (
       <MessagePage title={messages.managedForm.notShared.title} detail={text.notYours(email)}>
         <Link className="button button--primary" to="/">
-          {messages.notFound.goHome}
+          {messages.goHome}
         </Link>
       </MessagePage>
     )

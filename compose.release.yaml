@@ -32,6 +32,7 @@ services:
       IDENTITY_URL: http://keycloak:8080/auth/realms/kaduforms
       IDENTITY_SECRET: ${IDENTITY_SECRET:?}
       TIME_ZONE: ${TIME_ZONE-}
+      LANGUAGES: ${LANGUAGES-}
       FORM_CREATORS_GROUP: ${FORM_CREATORS_GROUP-}
       EMAIL_SERVER: ${EMAIL_SERVER-}
       EMAIL_FROM: ${EMAIL_FROM-}

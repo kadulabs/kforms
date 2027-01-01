@@ -25,7 +25,8 @@ const Own = Type.Object({
 /** What somebody has sent with its account, in the list of all of them. */
 export const OwnSubmission = Type.Object({
   ...Own.properties,
-  title: Type.String({ description: 'The one that the form had' }),
+  title: Type.String({ description: 'The one that the form had, in the language in which it was answered' }),
+  language: Type.String({ description: 'The one of the title' }),
 })
 export type OwnSubmission = Static<typeof OwnSubmission>
 
