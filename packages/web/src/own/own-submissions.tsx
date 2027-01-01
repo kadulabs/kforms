@@ -44,8 +44,9 @@ function Submissions({ submissions }: Pick<OwnSubmissionList, 'submissions'>) {
   const { own: text } = useWords()
   // If nothing can ever be changed, to say it in every line helps nobody.
   const hasChanges = submissions.some(
-    ({ changes, scoreState, state }) => changes !== 'never' || scoreState || state,
+    ({ changes, scoreState, state, isReceived }) => changes !== 'never' || scoreState || state || isReceived,
   )
+  const hasReceived = submissions.some(({ isReceived }) => isReceived)
   return (
     <table
       className={`forms forms--sent${hasChanges ? ' forms--changes' : ''}`}
@@ -56,7 +57,7 @@ function Submissions({ submissions }: Pick<OwnSubmissionList, 'submissions'>) {
         <tr role="row">
           <th role="columnheader">{text.columns.form}</th>
           <th role="columnheader">{text.columns.number}</th>
-          <th role="columnheader">{text.columns.when}</th>
+          <th role="columnheader">{hasReceived ? text.columns.date : text.columns.when}</th>
           {hasChanges && <th role="columnheader">{text.columns.state}</th>}
           <th role="columnheader">
             <span className="visually-hidden">{text.columns.actions}</span>
@@ -78,7 +79,7 @@ interface RowProps {
 }
 
 function Row({
-  submission: { title, language, number, submittedAt, changes, closesAt, scoreState, state },
+  submission: { title, language, number, submittedAt, isReceived, changes, closesAt, scoreState, state },
   hasChanges,
 }: RowProps) {
   const { words, ofPage } = useReadingIn()
@@ -93,7 +94,7 @@ function Row({
         {number}
       </td>
       <td role="cell" className="forms__last">
-        <span className="forms__unit">{text.sent}</span>
+        <span className="forms__unit">{isReceived ? text.receivedOn : text.sent}</span>
         <time dateTime={submittedAt}>{shortDate(new Date(submittedAt), words)}</time>
       </td>
       {hasChanges && (
@@ -103,6 +104,8 @@ function Row({
               <StateName state={state} />
               {isToCorrect && ` ${shortDeadline(new Date(state.until!), words)}`}
             </>
+          ) : isReceived && !scoreState ? (
+            <span className="forms__received">{text.received}</span>
           ) : changes === 'open' && closesAt ? (
             text.changes.until(shortDeadline(new Date(closesAt), words))
           ) : changes === 'open' || !scoreState ? (

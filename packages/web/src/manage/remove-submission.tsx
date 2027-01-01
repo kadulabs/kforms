@@ -21,7 +21,7 @@ export function RemoveSubmission({ number, hasPerson, next }: Props) {
   const { slug, state, needsAccount, isOnce, isAnonymous } = useManagedForm()
   const navigate = useNavigate()
   const [isAsking, setIsAsking] = useState(false)
-  const isOnlyOne = needsAccount && isOnce && state !== 'closed'
+  const isOnlyOne = needsAccount && isOnce && state !== 'closed' && state !== 'delivered'
   const remove = async () => {
     try {
       await removeSubmission(slug, number)

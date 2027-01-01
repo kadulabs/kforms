@@ -16,6 +16,7 @@ import {
 import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'
+import { knowsWho } from '../manage/knows-who.ts'
 import { messages } from '../messages.ts'
 import { IconButton } from '../pages/icon-button.tsx'
 import { StateIcon, StateName } from '../pages/request-state.tsx'
@@ -201,9 +202,10 @@ function Own({ state: { id, kind, label, meaning = '' }, number, onChange, onRem
 
 /** Who reviews them, and how who sends one knows in which state it is. */
 function WhoSees() {
-  const { slug, needsAccount, isAnonymous, notified } = useManagedForm()
+  const managed = useManagedForm()
+  const { slug, isAnonymous, notified } = managed
   const { form } = useEditor().state
-  const isKnown = needsAccount && !isAnonymous
+  const isKnown = knowsWho(managed)
   const sendsEmail = notified !== undefined
   return (
     <div className="prop">

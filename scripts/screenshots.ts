@@ -1556,6 +1556,64 @@ async function ofFillingIn(page: Page, slug: string) {
   await take(page, 'fill-in', 668)
 }
 
+/** A form that nobody answers: what the unit has written for each person, and what one of them reads. */
+async function ofDeliveries(page: Page, receiver: Page) {
+  const form = newForm('Curso de primeros auxilios')
+  form.pages[0]!.blocks[0]!.questions = [
+    { id: 'name', type: 'text', label: 'Nombre y apellidos', required: true },
+    { id: 'hours', type: 'number', label: 'Horas', unit: 'h', required: true },
+    { id: 'ends', type: 'date', label: 'Último día' },
+  ]
+  Object.assign(form, {
+    responsible: 'Servicio de Prevención',
+    contact: 'prevencion@example.org',
+    letters: [
+      {
+        id: 'certificate',
+        title: 'Certificado de asistencia',
+        text: '{name} ha asistido al curso de primeros auxilios, de {hours}, que terminó el {ends}.',
+      },
+    ],
+  })
+  await openAs(page, 'ines', '/manage')
+  const slug = await createForm(page, form)
+  await page.request.post(`/api/manage/forms/${slug}/versions`, {
+    headers: origin(page),
+    data: { revision: 1 },
+  })
+  await database.query('update forms set is_delivered = true where slug = $1', [slug])
+  const sheet = aWorkbook({
+    sheets: [
+      rowsOf([
+        ['Número', 'Correo', 'Nombre y apellidos', 'Horas (h)', 'Último día'],
+        ['', 'marcos@example.org', 'Marcos Vidal', 20, '19/03/2027'],
+        ['', 'lucia.marin@example.org', 'Lucía Marín Soto', 20, '19/03/2027'],
+        ['', 'a.benali@example.org', 'Amina Benali', 15, '18/03/2027'],
+        ['', 'jon.etxeberria@example.org', 'Jon Etxeberria', 20, '19/03/2027'],
+      ]),
+    ],
+  })
+  await page.goto(`/manage/${slug}/deliver`)
+  await page.getByLabel('Elegir la hoja').setInputFiles({
+    name: 'curso-primeros-auxilios.xlsx',
+    mimeType: '',
+    buffer: Buffer.from(await sheet.arrayBuffer()),
+  })
+  const add = page.getByRole('button', { name: 'Añadir 4' })
+  await add.waitFor()
+  await take(page, 'deliver', 674)
+  await add.click()
+  await page.getByText('Guardadas 4 respuestas.').waitFor()
+  await database.query(
+    `update submissions set number = 'C7KR-Q2XM', submitted_at = '2027-03-22T09:15:00Z'
+    from forms where forms.id = form_id and slug = $1 and delivered_to = 'marcos@example.org'`,
+    [slug],
+  )
+  await openAs(receiver, 'marcos', '/sent/C7KR-Q2XM')
+  await receiver.getByText('Lo han rellenado para ti.').waitFor()
+  await take(receiver, 'received', 440)
+}
+
 /** What the form writes with a submission: where it is written, with what can be put in it, and how it is read. */
 async function ofLetters(page: Page, slug: string) {
   await page.goto(`/manage/${slug}/edit`)
@@ -1871,6 +1929,7 @@ try {
   await ofCorrecting(await open(1180))
   await ofRequests(await open(1180), await open(1180), await open(1180))
   await ofOwnStates(await open(1180))
+  await ofDeliveries(await open(1180), await open(1180))
   await ofAnotherUniversity(await open(1180))
 } finally {
   await browser.close()

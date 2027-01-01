@@ -23,7 +23,7 @@ export function When() {
           <FormState state={state} />
           <p>{whatHappens(form)}</p>
         </div>
-        {state !== 'draft' && state !== 'suspended' && !stopped && (
+        {(state === 'open' || state === 'scheduled' || state === 'closed') && !stopped && (
           <button
             type="button"
             className="button"

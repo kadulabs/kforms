@@ -36,6 +36,7 @@ export function SubmissionPage() {
     changedAt,
     isTimeOver,
     person,
+    deliveredTo,
     language,
     form,
     answers,
@@ -81,10 +82,11 @@ export function SubmissionPage() {
           </nav>
         )}
       </div>
-      {person && (
+      {(person ?? deliveredTo) && (
         <p className="submission-who">
-          {text.by} <strong>{person.name}</strong>
-          {person.email && ` · ${person.email}`}
+          {deliveredTo ? messages.deliveries.to : text.by} <strong>{person?.name ?? deliveredTo}</strong>
+          {person?.email && ` · ${deliveredTo ?? person.email}`}
+          {!person && ` · ${messages.deliveries.neverCame}`}
         </p>
       )}
       {language && <p className="submission-who">{text.answeredIn(languageName(language))}</p>}

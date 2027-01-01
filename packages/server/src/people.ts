@@ -1,4 +1,5 @@
 import type { Database } from './database.ts'
+import { claimDeliveries } from './deliveries.ts'
 import { acceptInvitations } from './sharing.ts'
 
 export interface NewPerson {
@@ -26,7 +27,10 @@ export async function keepPerson(
     [subject, name, email, isEmailVerified, groups],
   )
   const { id } = rows[0]!
-  if (isEmailVerified) await acceptInvitations(database, id, email)
+  if (isEmailVerified) {
+    await acceptInvitations(database, id, email)
+    await claimDeliveries(database, id, email)
+  }
   return id
 }
 

@@ -46,6 +46,7 @@ import {
   getSubmission,
   getSubmissions,
   getTeamSheet,
+  getDeliverySheet,
   getTrash,
   getWritten,
   previewRegrading,
@@ -566,6 +567,11 @@ export const routes: RouteObject[] = [
                                 path: 'fill-in',
                                 loader: ({ params, request }) => getTeamSheet(params.slug!, request),
                                 lazy: { Component: page('FillInPage') },
+                              },
+                              {
+                                path: 'deliver',
+                                loader: ({ params, request }) => getDeliverySheet(params.slug!, request),
+                                lazy: { Component: page('DeliverPage') },
                               },
                               {
                                 path: 'correct/:question?',

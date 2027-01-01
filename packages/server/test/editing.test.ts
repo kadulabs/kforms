@@ -72,6 +72,7 @@ describe('to create a form', () => {
         state: 'draft',
         isListed: false,
         needsAccount: false,
+        isDelivered: false,
         isAnonymous: false,
         isOnce: false,
         isQuiz: false,

@@ -6,6 +6,7 @@ const icons = {
   draft: 'draft',
   scheduled: 'clock',
   open: 'form-open',
+  delivered: 'sheet',
   suspended: 'suspended',
   closed: 'form-closed',
 } as const

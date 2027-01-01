@@ -68,7 +68,7 @@ export async function readInbox(
   const page = Math.min(query.page ?? 1, Math.max(1, Math.ceil(total / pageSize)))
   const { rows } = await database.query<Row>(
     `select submissions.number, slug, title, submitted_at as "submittedAt", submissions.state as kind, own_state as own,
-      correct_until is not null as "isLate", last.corrected is not null as "isCorrected", people.name as person,
+      correct_until is not null as "isLate", last.corrected is not null as "isCorrected", coalesce(people.name, delivered_to) as person,
       case when reviewers.id = $1 then jsonb_build_object('isYou', true)
         when reviewers.id is not null then jsonb_build_object('name', reviewers.name) end as by
     from (${requestsOf}) as mine join submissions on form_id = mine.id

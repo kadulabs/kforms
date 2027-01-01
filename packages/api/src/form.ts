@@ -90,12 +90,16 @@ export const RefusedForm = Type.Object({
       'suspended',
       'closed_by_institution',
       'closed',
+      'delivered',
       'not_open_yet',
       'not_signed_in',
       'not_allowed',
       'already_answered',
     ],
-    { description: 'In the first two, who runs the installation has stopped it: only its title is said' },
+    {
+      description:
+        'In the first two, who runs the installation has stopped it: only its title is said. A delivered one is not answered by anybody: each person reads there what it has been given',
+    },
   ),
   isAnonymous: Type.Optional(
     Type.Boolean({ description: 'For who has not signed in yet: whether its name will be kept' }),
@@ -113,6 +117,11 @@ export const RefusedForm = Type.Object({
       { description: 'For who has already answered, what it sent. Not if it was anonymous' },
     ),
   ),
+  received: Type.Optional(
+    Type.Array(Type.Object({ number: Type.String(), submittedAt: Type.String({ format: 'date-time' }) }), {
+      description: 'What who has signed in has been given, from the last one to the first one',
+    }),
+  ),
   personId: Type.Optional(
     Type.String({ description: 'Who asks for it, if it has signed in and the form asks for the account' }),
   ),
@@ -123,7 +132,10 @@ export const RefusedForm = Type.Object({
     }),
   ),
   account: Type.Optional(
-    Type.String({ description: 'For who is not in its list: the address that it has signed in with' }),
+    Type.String({
+      description:
+        'The address that it has signed in with, for who is not in its list or has been given nothing with another one',
+    }),
   ),
   ...About.properties,
 })

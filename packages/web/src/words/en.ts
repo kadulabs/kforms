@@ -485,9 +485,11 @@ export const en: Words = {
     letters: {
       title: 'Documents',
       back: 'Back to what you sent',
+      backToReceived: 'Back',
       advice: 'To keep it as a file, choose “Save as PDF” where the printer is chosen.',
       print: 'Print or save as PDF',
       foot: (number, day) => `Number ${number}, sent on ${day}`,
+      footReceived: (number, day) => `Number ${number}, given on ${day}`,
       keep: 'Keep this link to read it again',
       onlyYours: 'This link is only yours: anyone who has it can read your answers.',
       gone: {
@@ -504,10 +506,15 @@ export const en: Words = {
       form: 'Form',
       number: 'Number',
       when: 'Sent',
+      date: 'Date',
       state: 'Status',
       actions: 'What you can do',
     },
     sent: 'Sent: ',
+    receivedOn: 'Received: ',
+    received: 'Received',
+    forYou: 'It has been filled in for you.',
+    ifWrong: ['If something is not right, write to', '.'],
     changes: {
       never: 'It cannot be changed',
       open: 'It can be changed',
@@ -673,6 +680,23 @@ export const en: Words = {
       named: 'Your name will be kept with your answers.',
       anonymous: 'Your answers will be anonymous: your name is not kept with them.',
       action: 'Sign in',
+    },
+    delivered: {
+      signIn: {
+        title: 'Sign in to read what is yours',
+        detail: 'Each person reads here only what is for them.',
+      },
+      received: {
+        title: 'There is something for you',
+        several: (total) => `There are ${total}, from the last one to the first one.`,
+        one: (number, day) => `Number ${number}, of ${day}`,
+        read: 'Read it',
+      },
+      nothing: {
+        title: 'There is nothing for you yet',
+        detail: (account, hasContact) =>
+          `You have signed in as ${account}.${hasContact ? ' If you think there should be something, write to the contact of the form.' : ''}`,
+      },
     },
     notAllowed: {
       title: 'You are not among the people who can answer',

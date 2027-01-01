@@ -22,9 +22,11 @@ export function OwnLetterPage() {
   )
 }
 
-const OwnLetter = ({ letter }: { letter: WrittenLetter }) => (
-  <LetterView letter={letter} back={useBack()} text={useWords().own.letters} />
-)
+function OwnLetter({ letter }: { letter: WrittenLetter }) {
+  const { letters } = useWords().own
+  const text = letter.isReceived ? { ...letters, back: letters.backToReceived } : letters
+  return <LetterView letter={letter} back={useBack()} text={text} />
+}
 
 /** It is not there yet, or not any more. */
 export function LetterProblem() {

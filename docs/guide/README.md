@@ -42,6 +42,7 @@ En **Estado** pone cómo está cada uno:
 |---|---|
 | Borrador | No se ha publicado nunca. Sólo lo ve quien lo puede editar |
 | Programado | Está publicado, y se abrirá en la fecha que se ha puesto en [Ajustes](settings.md). Hasta entonces no se puede responder |
+| Lo rellena la unidad | No lo responde nadie: tú [escribes lo de cada persona](delivering.md), y cada una lee lo suyo |
 | Recibe respuestas | Puede responder quien tenga su dirección. En [Ajustes](settings.md) se puede pedir también que entre con su cuenta |
 | Cerrado | Ya no se puede responder. Las respuestas siguen ahí |
 | Suspendido | La universidad lo está revisando, y mientras tanto nadie puede responder. Mira [qué puedes hacer](#si-te-suspenden-un-formulario) |
@@ -88,6 +89,7 @@ Si falta uno que esperabas, pídele a quien lo creó que te [añada](people.md#a
 | Lo que llega | [Las respuestas](submissions.md), [su resumen](summary.md) y [publicar los resultados](publishing-results.md) |
 | Una solicitud | [Revisarla](requests.md), pedir que la corrijan y ver [las que faltan](requests.md#en-todos-tus-formularios) en todos tus formularios |
 | Un certificado o un resguardo | [Escribirlo una vez](letters.md), y que salga con los datos de cada respuesta |
+| Algo para muchas personas | [Repartirlo desde una hoja de cálculo](delivering.md), y que cada una lea sólo lo suyo |
 | Un cuestionario | [Hacerlo](quizzes.md) y [corregirlo](correcting.md) |
 | Otras personas | [Trabajar con ellas](people.md) en el mismo formulario |
 | Muchos formularios | [Juntarlos en colecciones](collections.md) |

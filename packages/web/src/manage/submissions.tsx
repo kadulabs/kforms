@@ -9,6 +9,7 @@ import {
   byPersonName,
   byScore,
   byState,
+  canEdit,
   type SubmissionRow,
   type SubmissionTable,
 } from '@kaduforms/api'
@@ -115,6 +116,12 @@ export function Submissions() {
             />
             {found > 0 && <ColumnsButton table={table} onHide={hide} />}
             {table.hasScores && <CoverButton isCovered={isCovered} />}
+            {managed.state === 'delivered' && canEdit(managed.role) && (
+              <Link className="button toolbar__last" to={`/manage/${slug}/deliver`}>
+                <Icon name="sheet" />
+                {messages.deliveries.add}
+              </Link>
+            )}
             {!isPicking && toRelease.length > 0 ? (
               <button
                 type="button"
@@ -361,6 +368,7 @@ function mostIn({ submissions }: SubmissionTable): number | undefined {
 
 function Table({ table, view, isCovered, picking }: TableProps & { picking?: Picking }) {
   const { columns, submissions, hasScores, states } = table
+  const { isDelivered } = useManagedForm()
   const pickable = submissions.filter(({ canChangeRelease }) => canChangeRelease).map(({ number }) => number)
   const pick = (numbers: string[], isPicked: boolean) => {
     const others = picking!.picked.filter((number) => !numbers.includes(number))
@@ -402,7 +410,7 @@ function Table({ table, view, isCovered, picking }: TableProps & { picking?: Pic
                 )
               }
             />
-            {[{ id: byDate, label: text.date }, ...extraColumns(table)]
+            {[{ id: byDate, label: text.date }, ...extraColumns(table, isDelivered)]
               .filter(({ id }) => isShown(table, id))
               .map(({ id, label }) => (
                 <SortHeader key={id} view={view} column={id} label={label} />
@@ -526,6 +534,7 @@ function SortHeader({ view, column, label, isNumber = false, isOfTeam, before }:
 
 /** In a narrow window there are no titles to press. */
 function SortSelect({ table, view, isCovered }: TableProps) {
+  const { isDelivered } = useManagedForm()
   const navigate = useNavigate()
   const { sort = byDate, order = usualOrder(sort) } = view
   const options = [
@@ -539,7 +548,7 @@ function SortSelect({ table, view, isCovered }: TableProps) {
       : []),
     ...[
       ...(table.states ? [{ id: byState, label: text.state }] : []),
-      ...extraColumns(table),
+      ...extraColumns(table, isDelivered),
       ...table.columns,
     ].flatMap(({ id, label }) => [
       { value: `${id} asc`, label: text.by(label) },
@@ -580,8 +589,8 @@ interface RowProps extends TableProps {
 }
 
 function Row({ submission, table, most, view, isCovered, isPicked = false, onPick }: RowProps) {
-  const { number, submittedAt, changedAt, person, language, texts, verdicts, state, correctUntil, notes } =
-    submission
+  const { number, submittedAt, changedAt, person, deliveredTo, language, texts } = submission
+  const { verdicts, state, correctUntil, notes } = submission
   const { columns, hasChanges, hasPeople, hasLanguages, hasScores } = table
   const navigate = useNavigate()
   const { slug } = useManagedForm()
@@ -626,8 +635,12 @@ function Row({ submission, table, most, view, isCovered, isPicked = false, onPic
         ) : (
           <Answer text="" none={text.neverChanged} />
         ))}
-      {hasPeople && isShown(table, byPersonName) && <Answer text={person?.name ?? ''} none={text.nobody} />}
-      {hasPeople && isShown(table, byPersonEmail) && <Answer text={person?.email ?? ''} none={text.nobody} />}
+      {hasPeople && isShown(table, byPersonName) && (
+        <Answer text={person?.name ?? ''} none={deliveredTo ? messages.deliveries.neverCame : text.nobody} />
+      )}
+      {hasPeople && isShown(table, byPersonEmail) && (
+        <Answer text={deliveredTo ?? person?.email ?? ''} none={text.nobody} />
+      )}
       {hasLanguages && isShown(table, byLanguage) && (
         <Answer text={language ? languageName(language) : ''} none={text.nobody} />
       )}

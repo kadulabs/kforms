@@ -228,6 +228,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
               submittedAt,
               changedAt,
               person,
+              deliveredTo,
               language,
               texts,
               score,
@@ -242,6 +243,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
               submittedAt: submittedAt.toISOString(),
               ...(changedAt && { changedAt: changedAt.toISOString() }),
               ...(person && { person }),
+              ...(deliveredTo && { deliveredTo }),
               ...(language && { language }),
               texts,
               ...(score && {
@@ -318,6 +320,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         ...(submission.changedAt && { changedAt: submission.changedAt.toISOString() }),
         ...(submission.isTimeOver && { isTimeOver: true }),
         ...(submission.person && { person: submission.person }),
+        ...(submission.deliveredTo && { deliveredTo: submission.deliveredTo }),
         ...(submission.language && { language: submission.language }),
         form: table.versions.get(submission.version)!,
         answers: submission.answers,

@@ -29,7 +29,7 @@ export function FormLayout() {
             <PublishLink />
           </div>
         )}
-        {state === 'open' && !['preview', 'publish'].includes(page) && (
+        {(state === 'open' || state === 'delivered') && !['preview', 'publish'].includes(page) && (
           <a className="form-bar__open" href={`/${slug}`} target="_blank" rel="noreferrer">
             <span>
               {text.open} <span className="visually-hidden">{text.newTab}</span>
@@ -71,7 +71,7 @@ interface FormBarProps {
 
 /** Which form it is, and the way to each of its pages. Who can only see its submissions does not change it. */
 export function FormBar({ title, children }: FormBarProps) {
-  const { slug, state, role } = useManagedForm()
+  const { slug, state, role, isDelivered } = useManagedForm()
   const mayEdit = canEdit(role)
   const page = pageAt(useLocation().pathname)
   const navigation = useRef<HTMLElement>(null)
@@ -86,7 +86,8 @@ export function FormBar({ title, children }: FormBarProps) {
     ...(mayEdit
       ? [
           { name: 'edit', to: `/manage/${slug}/edit` },
-          { name: 'preview', to: `/manage/${slug}/preview` },
+          // Nobody is going to see it as who answers does.
+          ...(isDelivered ? [] : [{ name: 'preview', to: `/manage/${slug}/preview` }]),
           { name: 'share', to: `/manage/${slug}/share` },
         ]
       : []),

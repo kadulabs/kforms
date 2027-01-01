@@ -254,6 +254,7 @@ export const messages = {
       draft: 'Borrador',
       scheduled: 'Programado',
       open: 'Recibe respuestas',
+      delivered: 'Lo rellena la unidad',
       suspended: 'Suspendido',
       closed: 'Cerrado',
     },
@@ -417,6 +418,7 @@ export const messages = {
         anyone: 'Cualquiera que tenga la dirección',
         account: 'Quien entre con su cuenta',
         list: 'Las personas y los grupos de una lista',
+        nobody: 'Nadie: lo rellena la unidad',
       },
       group: (name: string) => `El grupo «${name}»`,
       others: 'Otros suyos',
@@ -767,24 +769,9 @@ export const messages = {
       discard: 'Seguir sin guardar',
     },
   },
-  /** To fill in what is of the unit in many submissions at once, with a spreadsheet. */
-  teamSheet: {
-    title: 'Rellenar desde una hoja de cálculo',
+  /** To write in many submissions at once, with a spreadsheet. */
+  sheet: {
     back: 'Volver a las respuestas',
-    steps: {
-      download: {
-        title: 'Descarga las respuestas',
-        detail: 'Van con lo que ya esté relleno. Si tienes la hoja de antes, también sirve.',
-        action: 'Descargar la hoja',
-      },
-      write: {
-        title: 'Rellena estas columnas y guárdala',
-        detail:
-          'No cambies sus títulos, ni la columna Número. Las demás no se leen: puedes quitarlas. Una casilla en blanco no borra lo que haya.',
-        told: 'lo lee quien respondió',
-      },
-      upload: { title: 'Súbela', detail: 'Antes de guardar nada, verás qué va a cambiar.' },
-    },
     limits: 'Un .xlsx de 10 MB como máximo.',
     choose: 'Elegir la hoja',
     chooseAnother: 'Elegir otra',
@@ -818,6 +805,11 @@ export const messages = {
         instead:
           'Hace falta para saber de qué respuesta es cada fila. Descarga la hoja otra vez, y no cambies ese título.',
       },
+      'no-email': {
+        what: 'No tiene la columna Correo.',
+        instead:
+          'Hace falta para saber de quién es cada fila. Ponle ese título a la columna con los correos, o descarga la hoja otra vez.',
+      },
       'no-columns': {
         what: 'No tiene ninguna de las columnas que se pueden rellenar.',
         instead: 'Los títulos tienen que ser como los de arriba.',
@@ -829,8 +821,8 @@ export const messages = {
       },
       'too-long': { what: 'Tiene más de 20.000 filas.', instead: 'Repártelas en varias hojas.' },
       changed: {
-        what: 'El formulario ha cambiado, y ya no pide alguna de esas columnas.',
-        instead: 'Mira cuáles son ahora y elige la hoja otra vez.',
+        what: 'El formulario ha cambiado mientras tanto, y así no se puede guardar.',
+        instead: 'Mira qué se puede rellenar ahora y elige la hoja otra vez.',
       },
       failed: { what: 'No se ha podido comprobar.', instead: 'Mira si tienes conexión y elígela otra vez.' },
     },
@@ -842,37 +834,111 @@ export const messages = {
       line: (line: number) => `Fila ${written(line)}`,
       all: 'Toda la fila',
     },
-    changes: {
-      title: (total: number) =>
-        total === 0
-          ? 'No hay nada nuevo'
-          : total === 1
-            ? 'Va a cambiar 1 respuesta'
-            : `Van a cambiar ${written(total)} respuestas`,
-      nothing: 'Lo que pone la hoja es lo que ya había.',
-      same: (total: number) =>
-        total === 1 ? 'Otra se queda como está.' : `Otras ${written(total)} se quedan como están.`,
-      unknown: (numbers: string[], others: number) =>
-        numbers.length === 1
-          ? `Aquí no hay ninguna respuesta con el número ${numbers[0]}. Esa fila no se usa.`
-          : `Aquí no hay ninguna respuesta con estos números, y sus filas no se usan: ${numbers.join(', ')}${others > 0 ? ` y ${written(others)} más` : ''}.`,
-      withoutNumber: (total: number) =>
-        total === 1
-          ? 'Una fila no tiene número, y no se usa.'
-          : `${written(total)} filas no tienen número, y no se usan.`,
-      others: (total: number) => `Y ${written(total)} más.`,
-      changed:
-        'Algo ha cambiado mientras lo mirabas, y no se ha guardado nada. Esto es lo que cambiaría ahora.',
-      failed: 'No se ha podido guardar. Comprueba tu conexión y vuelve a intentarlo.',
-      before: 'antes',
-      blank: 'En blanco',
-      save: (total: number) => (total === 1 ? 'Guardar 1 respuesta' : `Guardar ${written(total)} respuestas`),
+    nothing: 'Lo que pone la hoja es lo que ya había.',
+    same: (total: number) =>
+      total === 1 ? 'Otra se queda como está.' : `Otras ${written(total)} se quedan como están.`,
+    others: (total: number) => `Y ${written(total)} más.`,
+    changed:
+      'Algo ha cambiado mientras lo mirabas, y no se ha guardado nada. Esto es lo que cambiaría ahora.',
+    failed: 'No se ha podido guardar. Comprueba tu conexión y vuelve a intentarlo.',
+    before: 'antes',
+    blank: 'En blanco',
+  },
+  /** What is of the unit, in the ones that there are. */
+  teamSheet: {
+    title: 'Rellenar desde una hoja de cálculo',
+    steps: {
+      download: {
+        title: 'Descarga las respuestas',
+        detail: 'Van con lo que ya esté relleno. Si tienes la hoja de antes, también sirve.',
+      },
+      write: {
+        title: 'Rellena estas columnas y guárdala',
+        detail:
+          'No cambies sus títulos, ni la columna Número. Las demás no se leen: puedes quitarlas. Una casilla en blanco no borra lo que haya.',
+      },
+      upload: { title: 'Súbela', detail: 'Antes de guardar nada, verás qué va a cambiar.' },
     },
+    action: 'Descargar la hoja',
+    told: 'lo lee quien respondió',
+    willChange: (total: number) =>
+      total === 0
+        ? 'No hay nada nuevo'
+        : total === 1
+          ? 'Va a cambiar 1 respuesta'
+          : `Van a cambiar ${written(total)} respuestas`,
+    unknown: (numbers: string[], others: number) =>
+      numbers.length === 1
+        ? `Aquí no hay ninguna respuesta con el número ${numbers[0]}. Esa fila no se usa.`
+        : `Aquí no hay ninguna respuesta con estos números, y sus filas no se usan: ${numbers.join(', ')}${others > 0 ? ` y ${written(others)} más` : ''}.`,
+    withoutNumber: (total: number) =>
+      total === 1
+        ? 'Una fila no tiene número, y no se usa.'
+        : `${written(total)} filas no tienen número, y no se usan.`,
+    save: (total: number) => (total === 1 ? 'Guardar 1 respuesta' : `Guardar ${written(total)} respuestas`),
     saved: (total: number) =>
       total === 1 ? 'Guardado en 1 respuesta.' : `Guardado en ${written(total)} respuestas.`,
     nothingToFill: {
       title: 'Aquí no hay nada que rellenar así',
       detail: 'El formulario no tiene preguntas para la unidad, o se calculan solas.',
+    },
+  },
+  /** A form that nobody answers: one for each person, that only reads its own. */
+  deliveries: {
+    add: 'Añadir desde una hoja de cálculo',
+    none: {
+      title: 'Todavía no hay nada para nadie',
+      detail: 'Escribe una fila por persona en una hoja de cálculo. Cada una leerá sólo lo suyo.',
+    },
+    to: 'Para',
+    neverCame: 'todavía no ha entrado nunca con ese correo',
+    sheet: {
+      title: 'Añadir desde una hoja de cálculo',
+      steps: {
+        download: {
+          title: 'Descarga la hoja',
+          detail: 'Tiene una columna por pregunta, y lo que ya hayas añadido.',
+        },
+        write: {
+          title: 'Escribe una fila por persona y guárdala',
+          detail:
+            'Sin cambiar estos títulos. El número déjalo en blanco: se lo pone Kadu Forms. Si cambias algo en una fila que ya tiene número, se cambia esa.',
+        },
+        upload: { title: 'Súbela', detail: 'Antes de guardar nada, verás qué va a leer cada persona.' },
+      },
+      action: 'Descargar la hoja',
+      email: 'Correo',
+      whose: 'de quién es',
+      required: 'no puede ir en blanco',
+      notInSheet: (labels: string[]) =>
+        labels.length === 1
+          ? `«${labels[0]}» no se puede escribir en una hoja de cálculo, y se queda en blanco.`
+          : `Estas no se pueden escribir en una hoja de cálculo, y se quedan en blanco: ${list.format(labels.map((label) => `«${label}»`))}.`,
+      willArrive: (added: number, changed: number) =>
+        added + changed === 0
+          ? 'No hay nada nuevo'
+          : list.format([
+              ...(added > 0 ? [`${written(added)} ${added === 1 ? 'nueva' : 'nuevas'}`] : []),
+              ...(changed > 0 ? [`${written(changed)} ${changed === 1 ? 'cambia' : 'cambian'}`] : []),
+            ]),
+      withoutAccount: (people: number) =>
+        people === 1
+          ? 'Una persona no ha entrado nunca aquí: lo encontrará cuando entre con ese correo. Repasa que esté bien escrito.'
+          : `${written(people)} personas no han entrado nunca aquí: lo encontrarán cuando entren con ese correo. Repasa que estén bien escritos.`,
+      change: (number: string) => `cambia ${number}`,
+      save: (added: number, changed: number) => {
+        const total = written(added + changed)
+        if (changed === 0) return added === 1 ? 'Añadir 1' : `Añadir ${total}`
+        return added === 0 ? `Cambiar ${total}` : `Guardar ${total}`
+      },
+      saved: (added: number, changed: number) =>
+        added + changed === 1
+          ? 'Guardada 1 respuesta. Su persona ya la puede leer.'
+          : `Guardadas ${written(added + changed)} respuestas. Cada persona ya puede leer la suya.`,
+      nothingToFill: {
+        title: 'Aquí no hay nada que escribir así',
+        detail: 'El formulario no tiene ninguna pregunta que se pueda poner en una hoja de cálculo.',
+      },
     },
   },
   /** The requests that wait for somebody, of all its forms. */
@@ -1635,6 +1701,7 @@ export const messages = {
     more: 'Código QR y más formas de compartirlo',
     anyone: 'Puede responder cualquiera que tenga la dirección, sin entrar con ninguna cuenta.',
     account: (institution: string) => `Puede responder cualquiera que entre con su cuenta de ${institution}.`,
+    delivered: 'Nadie lo responde. Cada persona lee lo suyo en esta dirección, al entrar con su cuenta.',
     change: 'Cambiarlo en Ajustes',
     draft: {
       title: 'Publícalo antes de compartirlo',
@@ -2053,8 +2120,8 @@ export const messages = {
     publish: 'Publicar',
     publishing: 'Publicando…',
     publishVersion: (version: number) => `Publicar la versión ${version}`,
-    firstTime: (address: string, who: 'anyone' | 'account' | 'list') =>
-      `${{ anyone: 'Quien tenga la dirección podrá responder:', account: 'Quien entre con su cuenta podrá responder, en la dirección', list: 'Quien esté en la lista podrá responder, en la dirección' }[who]} ${address}. Después lo podrás seguir cambiando: hasta que no vuelvas a publicar, nadie lo verá.`,
+    firstTime: (address: string, who: 'anyone' | 'account' | 'list' | 'nobody') =>
+      `${{ nobody: 'Nadie lo responde: lo rellenas tú, y cada persona leerá lo suyo en la dirección', anyone: 'Quien tenga la dirección podrá responder:', account: 'Quien entre con su cuenta podrá responder, en la dirección', list: 'Quien esté en la lista podrá responder, en la dirección' }[who]} ${address}. Después lo podrás seguir cambiando: hasta que no vuelvas a publicar, nadie lo verá.`,
     replaces: (version: number, when: string) =>
       `Sustituye a la versión ${version}, publicada ${when}. La dirección es la misma.`,
     toCorrect: (total: number) =>
@@ -2073,6 +2140,7 @@ export const messages = {
       title: (version: number) => `Publicada la versión ${version}`,
       open: 'Ya se puede responder. Comparte la dirección con quien tenga que hacerlo.',
       scheduled: 'Todavía no se puede responder, pero ya puedes compartir la dirección.',
+      delivered: 'Ya puedes añadir los datos de cada persona.',
       closed: 'El formulario está cerrado. Para que se pueda responder, ábrelo en Ajustes.',
       suspended: 'Se verá cuando la universidad vuelva a abrir el formulario.',
       stopped: 'No se puede responder, porque la universidad ha cerrado el formulario.',
@@ -2346,6 +2414,7 @@ export const messages = {
       list: (isAnonymous: boolean, isOnce: boolean) =>
         `Responden sólo las personas y grupos de la lista${isOnce ? ', una vez' : ''}. ${isAnonymous ? 'Las respuestas son anónimas.' : 'Se guarda quién es.'}`,
       emptyList: 'La lista está vacía: ahora no puede responder nadie.',
+      nobody: 'Nadie lo responde: lo rellena la unidad, y cada persona lee lo suyo.',
       quiz: (points: number) => `Es un cuestionario de ${ofPoints(points)}.`,
       told: (told: Told, isLater: boolean) =>
         told === 'nothing'
@@ -2385,6 +2454,15 @@ export const messages = {
       anyone: { name: 'Cualquiera que tenga la dirección', detail: 'Sin entrar con ninguna cuenta' },
       account: { name: 'Quien entre con su cuenta', detail: 'Se guarda quién responde, y se le dice' },
       list: { name: 'Sólo las personas y grupos que digas', detail: 'También entran con su cuenta' },
+      nobody: {
+        name: 'Nadie: lo rellena la unidad',
+        detail: 'Para certificados, calificaciones o cartas. Cada persona lee sólo lo suyo',
+      },
+      /** What to do once nobody answers it. */
+      byUnit: {
+        draft: 'Cuando lo publiques, podrás escribir los datos de cada persona en una hoja de cálculo.',
+        delivered: 'Los datos de cada persona los escribes en una hoja de cálculo.',
+      },
       once: 'Una respuesta por persona',
       onceAnonymous: 'Si son anónimas, cuenta desde que lo marcas',
       anonymous: 'Respuestas anónimas',

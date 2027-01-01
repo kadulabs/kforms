@@ -11,25 +11,30 @@ import { PickList } from '../collections/pick-list.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { Confirm } from './confirm.tsx'
+import { useManagedForm } from './form-layout.tsx'
 
 const text = messages.submissions
 
 /** The ones that are only there if they have something. */
-export const extraColumns = ({ hasChanges, hasPeople, hasLanguages }: SubmissionTable) => [
+export const extraColumns = (
+  { hasChanges, hasPeople, hasLanguages }: SubmissionTable,
+  /** Nobody sends them: it is said whose they are. */
+  isDelivered: boolean,
+) => [
   ...(hasChanges ? [{ id: byChange, label: text.changedAt }] : []),
   ...(hasPeople
     ? [
-        { id: byPersonName, label: text.personName },
-        { id: byPersonEmail, label: text.personEmail },
+        { id: byPersonName, label: isDelivered ? messages.deliveries.to : text.personName },
+        { id: byPersonEmail, label: isDelivered ? messages.deliveries.sheet.email : text.personEmail },
       ]
     : []),
   ...(hasLanguages ? [{ id: byLanguage, label: text.language }] : []),
 ]
 
 /** The ones that can be hidden. The number, the state and the score are always there. */
-const offeredIn = (table: SubmissionTable) => [
+const offeredIn = (table: SubmissionTable, isDelivered: boolean) => [
   { id: byDate, name: text.date },
-  ...extraColumns(table).map(({ id, label }) => ({ id, name: label })),
+  ...extraColumns(table, isDelivered).map(({ id, label }) => ({ id, name: label })),
   ...table.columns.map(({ id, label, isOfTeam }) => ({
     id,
     name: label,
@@ -46,7 +51,7 @@ interface Props {
 /** To choose which columns of the table are seen. */
 export function ColumnsButton({ table, onHide }: Props) {
   const [isOpen, setIsOpen] = useState(false)
-  const offered = offeredIn(table)
+  const offered = offeredIn(table, useManagedForm().isDelivered)
   const shown = offered.filter(({ id }) => !table.hidden.includes(id))
   return (
     <>

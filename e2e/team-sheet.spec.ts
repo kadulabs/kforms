@@ -1,11 +1,10 @@
 import { expect, type Page, test } from '@playwright/test'
-import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { randomUUID } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
 import { type Form, newForm } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
 import { aTitle, createForm, origin } from './new-form.ts'
 import { openAs } from './sign-in.ts'
+import { download, upload, writeIn } from './spreadsheet.ts'
 
 // The unit downloads the spreadsheet, writes in its columns as they would at home, and brings it back.
 
@@ -65,44 +64,6 @@ async function receive(page: Page, form = grants()) {
   return { slug, numbers }
 }
 
-const sheet = 'xl/worksheets/sheet1.xml'
-const cellOf = (place: string, value: string | number) =>
-  typeof value === 'number'
-    ? `<c r="${place}"><v>${value}</v></c>`
-    : `<c r="${place}" t="inlineStr"><is><t>${value}</t></is></c>`
-
-/** The same file, with something written in the row of some submissions. */
-function writeIn(file: Uint8Array, written: Record<string, Record<string, string | number>>): Buffer {
-  const parts = unzipSync(file)
-  const letters = new Map<string, string>()
-  const xml = strFromU8(parts[sheet]!).replaceAll(/<row .*?<\/row>/gs, (row) => {
-    const line = /r="(\d+)"/.exec(row)![1]!
-    const cells = new Map(
-      [...row.matchAll(/<c r="([A-Z]+)\d+".*?<\/c>/gs)].map(([cell, letter]) => [letter!, cell]),
-    )
-    const textIn = (letter: string) => /<t[^>]*>(.*?)<\/t>/s.exec(cells.get(letter) ?? '')?.[1] ?? ''
-    if (line === '1') for (const letter of cells.keys()) letters.set(textIn(letter), letter)
-    for (const [heading, value] of Object.entries(written[textIn('A')] ?? {})) {
-      const letter = letters.get(heading)!
-      cells.set(letter, cellOf(`${letter}${line}`, value))
-    }
-    const inOrder = [...cells].toSorted(([one], [other]) => one.localeCompare(other))
-    return `<row r="${line}">${inOrder.map(([, cell]) => cell).join('')}</row>`
-  })
-  return Buffer.from(zipSync({ ...parts, [sheet]: strToU8(xml) }))
-}
-
-const download = async (page: Page) => {
-  const coming = page.waitForEvent('download')
-  await page.getByRole('link', { name: 'Descargar la hoja' }).click()
-  return readFile(await (await coming).path())
-}
-const upload = (page: Page, buffer: Buffer) =>
-  page.getByLabel(/^Elegir/).setInputFiles({
-    name: 'ayudas.xlsx',
-    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    buffer,
-  })
 const result = (page: Page) => page.getByRole('region', { name: /^(Van? a cambiar|No hay nada|Hay)/ })
 const openPage = async (page: Page) => {
   await page.locator('summary').filter({ hasText: 'Descargar' }).click()

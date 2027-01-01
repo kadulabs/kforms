@@ -157,6 +157,10 @@
   .forms__unit {
     display: inline;
   }
+  /* It is already said beside its date. */
+  .forms__received {
+    display: none;
+  }
   .forms .forms__actions {
     gap: 1.5rem;
   }

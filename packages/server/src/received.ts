@@ -55,6 +55,8 @@ export interface Received {
   isTimeOver: boolean
   /** Who has sent it. Nothing if it is not known. */
   person?: { name: string; email: string }
+  /** Whose it is, if who manages the form has written it. */
+  deliveredTo?: string
   /** The one in which it was answered. Nothing if the form only had one. */
   language?: string
   version: number
@@ -114,7 +116,7 @@ export interface Table {
   /** It is known when some of them began. */
   hasStarts: boolean
   hasChanges: boolean
-  /** It is known who has sent some of them. */
+  /** It is known who has sent some of them, or whose they are. */
   hasPeople: boolean
   hasLanguages: boolean
   /** Some questions are corrected by a person. */
@@ -125,6 +127,8 @@ export interface Table {
   isToldLater: boolean
   /** The ones that the form has now, and the others in which there still is some of them. None if it is not a request now. */
   states: RequestState[]
+  /** Nobody answers it now: who manages it writes them. */
+  isDelivered: boolean
   /** From the last one to the first one. */
   submissions: Received[]
 }
@@ -142,6 +146,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       Received,
       | 'texts'
       | 'person'
+      | 'deliveredTo'
       | 'language'
       | 'marks'
       | 'score'
@@ -159,6 +164,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       isReleased: boolean
       accountEmail: string | null
       person: Received['person'] | null
+      deliveredTo: string | null
       language: string | null
       marks: Received['marks'] | null
       stateKind: string | null
@@ -175,7 +181,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil", reply_code is not null as "hasCode", ${stateChangesOf} as "stateChanges", ${amendmentsOf} as amendments, ${notesOf} as notes,
       team_answers as "teamAnswers", team_revision as "teamRevision", ${teamChangesOf} as "teamChanges",
       case when is_email_verified then email end as "accountEmail",
-      case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
+      case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person, delivered_to as "deliveredTo"
     from submissions left join users on users.id = person_id
     where form_id = $1 and ${isSeenWith('$2')} order by submitted_at desc, submissions.id desc`,
     [formId, toParameter(parts)],
@@ -183,7 +189,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
   // Later, so that no submission has a version that is not here.
   const forms = await readVersions(connection, formId)
   const originals = await readOriginals(connection, formId)
-  const telling = await readTelling(connection, formId)
+  const { isDelivered, ...telling } = await readTelling(connection, formId)
   const all = [...forms.values()]
   const columns = columnsIn(all)
   const questions = new Map([...forms].map(([version, { pages }]) => [version, questionsOf(pages)]))
@@ -193,6 +199,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
   const submissions = rows.map((found) => {
     const {
       person,
+      deliveredTo,
       language,
       marks: said,
       isReleased,
@@ -224,6 +231,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
     return {
       ...row,
       ...(person && { person }),
+      ...(deliveredTo && { deliveredTo }),
       ...(language && { language }),
       texts,
       ...(score.questions.length > 0 && { score }),
@@ -245,7 +253,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
         release === 'released'
           ? isReleased && (telling.isToldLater || !isAlone)
           : Boolean(release && !score.pending),
-      email: person ? (accountEmail ?? undefined) : emailIn(form, row.answers),
+      email: person ? (accountEmail ?? undefined) : (deliveredTo ?? emailIn(form, row.answers)),
     }
   })
   for (const { state } of submissions) if (state) inUse.add(state.id)
@@ -255,12 +263,13 @@ export async function readTable(connection: Connection, formId: string, parts?: 
     columns,
     hasStarts: submissions.some(({ startedAt }) => startedAt),
     hasChanges: submissions.some(({ changedAt }) => changedAt),
-    hasPeople: submissions.some(({ person }) => person),
+    hasPeople: submissions.some(({ person, deliveredTo }) => person ?? deliveredTo),
     hasLanguages: submissions.some(({ language }) => language),
     isByPerson,
     isToldLater: telling.isToldLater,
     isReleasing: (isByPerson || telling.isToldLater) && submissions.some(({ release }) => release),
     states: states.filter(({ id }) => inUse.has(id)),
+    isDelivered,
     submissions,
   }
 }
@@ -277,9 +286,9 @@ export const textsOf = (
     }),
   )
 
-async function readTelling(connection: Connection, formId: string): Promise<Telling> {
-  const { rows } = await connection.query<Telling>(
-    'select told, is_told_later as "isToldLater" from forms where id = $1',
+async function readTelling(connection: Connection, formId: string) {
+  const { rows } = await connection.query<Telling & { isDelivered: boolean }>(
+    'select told, is_told_later as "isToldLater", is_delivered as "isDelivered" from forms where id = $1',
     [formId],
   )
   return rows[0]!
@@ -399,8 +408,13 @@ export function search({ columns, states, submissions }: Table, text: string, or
   return inOrder(found, columns, order, order.by === byState ? placeOf : usualKeys[order.by])
 }
 
-function hasAll({ number, person, texts }: Received, words: string[]): boolean {
-  const all = plain([number, number.replace('-', ''), person?.name, person?.email, ...texts].join('\n'))
+/** Where it was given, whatever address its account has. */
+export const addressOf = ({ person, deliveredTo }: Pick<Received, 'person' | 'deliveredTo'>) =>
+  deliveredTo ?? person?.email
+
+function hasAll({ number, person, deliveredTo, texts }: Received, words: string[]): boolean {
+  const who = [person?.name, person?.email, deliveredTo]
+  const all = plain([number, number.replace('-', ''), ...who, ...texts].join('\n'))
   return words.every((word) => all.includes(word))
 }
 
@@ -414,7 +428,7 @@ const usualKeys: Record<string, (each: Received) => string | number | undefined>
   [byNumber]: ({ number }) => number,
   [byChange]: ({ changedAt }) => changedAt?.toISOString(),
   [byPersonName]: ({ person }) => person?.name,
-  [byPersonEmail]: ({ person }) => person?.email,
+  [byPersonEmail]: addressOf,
   [byLanguage]: ({ language }) => language && languageName(language),
   // Not all of them have been asked the same: what counts is how much they have of what they could have.
   [byScore]: ({ score }) => score && score.points / worthOf(score),

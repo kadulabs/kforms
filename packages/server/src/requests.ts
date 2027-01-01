@@ -96,17 +96,19 @@ interface Found {
   isNamed: boolean
   hasCode: boolean
   accountEmail: string | null
+  deliveredTo: string | null
   /** When that day ends, if it can be that one: neither past nor after some months. */
   end: Date | null
 }
-/** The one of its account, if it has been checked, or the one that it wrote if its name is not known. */
+/** The one of its account, if it has been checked. Without it, where it was given, or the one that it wrote. */
 export const emailOf = ({
   isNamed,
   accountEmail,
+  deliveredTo,
   formThen,
   answers,
-}: Pick<Found, 'isNamed' | 'accountEmail' | 'formThen' | 'answers'>) =>
-  isNamed ? (accountEmail ?? undefined) : emailIn(formThen, answers)
+}: Pick<Found, 'isNamed' | 'accountEmail' | 'deliveredTo' | 'formThen' | 'answers'>) =>
+  isNamed ? (accountEmail ?? undefined) : (deliveredTo ?? emailIn(formThen, answers))
 
 type MoveProblem =
   | 'not_found'
@@ -128,7 +130,7 @@ export async function moveSubmission(
   const { rows } = await database.query<Found>(
     `select ${statesSaid} as said, answered.definition as "formThen", answers, ${latestWithTeam} as latest,
       team_answers as filled, team_revision as "filledTimes", person_id is not null as "isNamed",
-      reply_code is not null as "hasCode", case when is_email_verified then email end as "accountEmail", (
+      reply_code is not null as "hasCode", case when is_email_verified then email end as "accountEmail", delivered_to as "deliveredTo", (
         select moment from (select ($3::date + 1)::timestamp at time zone $4 - interval '1 minute' as moment) as day
         where moment between now() and now() + interval '1 year'
       ) as end

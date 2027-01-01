@@ -169,7 +169,7 @@ Kadu Forms usan ese mismo registro.
 | `mailings` | Lo que se escribe a quienes se invita a un formulario: quién, el asunto, el mensaje, y si es un recordatorio |
 | `invitees` | A quién se ha invitado, el código de su enlace, si ha respondido, sin la fecha ni cuál es su respuesta, si no quiere más correos, y cuándo hay que enviarle el siguiente |
 | `form_allowlist` | La lista de cada formulario limitado: correos y nombres de grupos |
-| `submissions` | Versión del formulario, número público, respuestas, inicio, envío y último cambio, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo |
+| `submissions` | Versión del formulario, número público, respuestas, inicio, envío y último cambio, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo. Si la ha escrito la unidad, para quién es y quién la escribió |
 | `attempts` | Lo que se está respondiendo en un formulario con tiempo máximo: desde cuándo, los minutos que había al empezar y lo escrito. Al enviarse, su fila se borra |
 | `files` | Los ficheros que se adjuntan: de qué formulario y de qué respuesta, su nombre, su tamaño y cuándo llegaron. Antes de enviar no tienen respuesta |
 | `file_pieces` | Lo que llevan dentro, en trozos de 1 MB |
@@ -490,6 +490,8 @@ oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs/kform
 Una descarga hace lo mismo y lo devuelve todo. La hoja de cálculo es la más lenta: 0,4 s y 2 s. Qué columnas lleva lo dice `sheet.ts`, y cada formato es un módulo de `server/src/downloads` que las escribe a su manera.
 
 Para [rellenar lo de la unidad desde una hoja](../guide/submissions.md#en-muchas-a-la-vez) el camino es el contrario. El navegador lee el `.xlsx` (`web/src/sheet`) y envía cada número con sus casillas; `readSheetRow`, en `core`, las convierte en respuestas, y se comprueban como si alguien las hubiera escrito en la página. El servidor contesta qué cambiaría, con una huella. Para guardar se repite la petición con ella: si ya no es la misma, no se guarda nada. Con 10 000 filas, leer la hoja tarda 0,8 s; ver qué cambia, 0,4 s, y guardarlo, 0,7 s.
+
+Lo que se [reparte a cada persona](../guide/delivering.md) usa esa misma página y la misma huella. Cada fila acaba siendo un envío normal, con `submissions.delivered_to`, el correo de quien lo recibe, y `delivered_by`, quien lo escribió. Si esa persona ya ha entrado alguna vez con ese correo, y está comprobado, el envío es suyo (`person_id`) desde el principio; si no, pasa a serlo cuando entra. Por eso «Mis envíos», los documentos y las descargas no tienen nada especial. El formulario está en el estado `delivered`, que no es `open`, y eso basta para que nadie pueda enviar nada ([D114](decisions.md)). Con 20 000 filas y doce columnas, comprobarlas tarda unos 3 s, y cada 200 se deja paso a las demás peticiones.
 
 El `.zip` con los ficheros es distinto, porque puede ocupar gigabytes: se envía según se lee de la base de datos, trozo a trozo. No se comprime, así que se sabe cuánto va a ocupar antes de
 empezar, y el navegador enseña cuánto falta. Si uno se borra a medias, la descarga se corta en vez de dar un fichero roto.

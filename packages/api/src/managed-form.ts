@@ -34,6 +34,10 @@ export const ManagedForm = Type.Object({
   closedMessageIn: MessageIn,
   timeLimit: Type.Optional(Type.Integer({ description: 'The minutes that there are to answer it' })),
   isListed: Type.Boolean({ description: 'Whether it is in the home page, while it is open' }),
+  isDelivered: Type.Boolean({
+    description:
+      'Nobody answers it: who can change it writes one submission for each person, who only reads its own. The rest of what is decided of who answers has no effect',
+  }),
   needsAccount: Type.Boolean({ description: 'Only who has signed in can answer it' }),
   isLimited: Type.Boolean({ description: 'Only who is in its list. Only if it asks for the account' }),
   isAnonymous: Type.Boolean({
@@ -138,6 +142,7 @@ export const FormSettings = Type.Partial(
       finalMessageIn: MessageIn,
       ...Type.Pick(ManagedForm, [
         'isListed',
+        'isDelivered',
         'needsAccount',
         'isLimited',
         'isAnonymous',

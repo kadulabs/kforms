@@ -72,6 +72,7 @@ export const FormToReview = Type.Object({
   ...ReportedForm.properties,
   ownerEmail: Type.Optional(Type.String({ description: 'If it has been checked that it is its own' })),
   createdAt: Type.String({ format: 'date-time' }),
+  isDelivered: Type.Boolean({ description: 'Nobody answers it: who manages it writes one for each person' }),
   needsAccount: Type.Boolean(),
   isLimited: Type.Boolean({ description: 'Only who is in a list can answer' }),
   submissions: Type.Integer(),

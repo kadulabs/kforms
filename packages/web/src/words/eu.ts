@@ -511,9 +511,11 @@ export const eu: Words = {
     letters: {
       title: 'Dokumentuak',
       back: 'Itzuli bidalitakora',
+      backToReceived: 'Itzuli',
       advice: 'Fitxategi batean gordetzeko, aukeratu «Gorde PDF gisa» inprimagailua aukeratzen den lekuan.',
       print: 'Inprimatu edo gorde PDFan',
       foot: (number, day) => `${number} zenbakia, bidaltze-data: ${day}`,
+      footReceived: (number, day) => `${number} zenbakia, emate-data: ${day}`,
       keep: 'Gorde esteka hau berriro irakurtzeko',
       onlyYours: 'Esteka hau zurea bakarrik da: daukan edonork irakur ditzake zure erantzunak.',
       gone: {
@@ -531,10 +533,15 @@ export const eu: Words = {
       form: 'Formularioa',
       number: 'Zenbakia',
       when: 'Bidalita',
+      date: 'Data',
       state: 'Egoera',
       actions: 'Zer egin dezakezun',
     },
     sent: 'Bidalita: ',
+    receivedOn: 'Jasota: ',
+    received: 'Jasota',
+    forYou: 'Zuretzat bete dute.',
+    ifWrong: ['Zerbait ondo ez badago, idatzi hona:', '.'],
     changes: {
       never: 'Ezin da aldatu',
       open: 'Alda daiteke',
@@ -703,6 +710,23 @@ export const eu: Words = {
       named: 'Zure erantzunarekin zure izena gordeko da.',
       anonymous: 'Zure erantzuna anonimoa izango da: zure izena ez da harekin gordetzen.',
       action: 'Sartu',
+    },
+    delivered: {
+      signIn: {
+        title: 'Sartu zure kontuarekin zurea irakurtzeko',
+        detail: 'Hemen, pertsona bakoitzak berea bakarrik irakurtzen du.',
+      },
+      received: {
+        title: 'Badago zerbait zuretzat',
+        several: (total) => `${total} daude, azkenetik lehenengora.`,
+        one: (number, day) => `${number} zenbakia (${day})`,
+        read: 'Irakurri',
+      },
+      nothing: {
+        title: 'Oraindik ez dago ezer zuretzat',
+        detail: (account, hasContact) =>
+          `Kontu honekin sartu zara: ${account}.${hasContact ? ' Zerbait egon beharko lukeela uste baduzu, idatzi formularioaren kontaktuari.' : ''}`,
+      },
     },
     notAllowed: {
       title: 'Ez zaude erantzun dezaketenen artean',

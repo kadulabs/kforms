@@ -5,7 +5,7 @@ import { signInAddress } from '../api.ts'
 import { useInstallation } from '../pages/parts.tsx'
 import { useTranslated, useWords } from '../words/reading-in.tsx'
 import type { Words } from '../words/words.ts'
-import { atTime } from '../when.ts'
+import { atTime, longDay } from '../when.ts'
 import { ChangeAccount } from './change-account.tsx'
 import { Deadline } from './form-card.tsx'
 import { FormFrame } from './form-frame.tsx'
@@ -47,6 +47,7 @@ function whatToSay(
 } {
   const { slug, reason, own, isAnonymous, isMaybeRunning, account, contact, message } = form
   const { refused: text } = words
+  if (reason === 'delivered') return delivered(form, words)
   if (reason === 'suspended') {
     const { title, detail, later, laterOrWrite } = text.suspended
     return {
@@ -97,7 +98,56 @@ function whatToSay(
   return { title, detail: hasContact ? askContact : detail, message }
 }
 
-const WriteTo = ({ email, words: [before, after] }: { email: string; words: [string, string] }) => (
+/** Nobody answers it: each person only reads its own. */
+function delivered({ slug, received, account, contact }: RefusedForm, words: Words) {
+  const { delivered: text, signIn, notAllowed } = words.refused
+  if (!received)
+    return {
+      ...text.signIn,
+      action: (
+        <a className="button button--primary" href={signInAddress(`/${slug}`)}>
+          {signIn.action}
+        </a>
+      ),
+    }
+  if (received.length === 0)
+    return {
+      title: text.nothing.title,
+      detail: text.nothing.detail(account!, Boolean(contact?.trim())),
+      action: (
+        <ChangeAccount className="button" address={`/${slug}`}>
+          {notAllowed.action}
+        </ChangeAccount>
+      ),
+    }
+  const [first, ...others] = received
+  if (others.length === 0)
+    return {
+      title: text.received.title,
+      action: (
+        <Link className="button button--primary" to={`/sent/${first!.number}`}>
+          {text.received.read}
+        </Link>
+      ),
+    }
+  return {
+    title: text.received.title,
+    detail: text.received.several(received.length),
+    action: (
+      <ul className="received">
+        {received.map(({ number, submittedAt }) => (
+          <li key={number}>
+            <Link to={`/sent/${number}`}>
+              {text.received.one(number, longDay(new Date(submittedAt), words))}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    ),
+  }
+}
+
+export const WriteTo = ({ email, words: [before, after] }: { email: string; words: [string, string] }) => (
   <>
     {before} <a href={`mailto:${email}`}>{email}</a>
     {after}

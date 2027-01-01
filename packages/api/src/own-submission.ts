@@ -25,6 +25,9 @@ export type OwnState = Static<typeof OwnState>
 const Own = Type.Object({
   number: Type.String(),
   submittedAt: Type.String({ format: 'date-time' }),
+  isReceived: Type.Optional(
+    Type.Literal(true, { description: 'Its person has not sent it: who manages the form has written it' }),
+  ),
   changes: Type.Enum(['never', 'open', 'over'], {
     description: 'Whether it can be changed: the form does not let it, it can be done now, or not any more',
   }),

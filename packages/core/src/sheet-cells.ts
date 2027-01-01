@@ -1,16 +1,16 @@
 import { type Answers, cellsOf, checkAnswer, type Column, columnsOf } from './answers.ts'
-import { type Sent, teamWith } from './branching.ts'
-import { type Form, questionsOf } from './form.ts'
+import { seenWith, type Sent, teamWith } from './branching.ts'
+import { type Form, type Page, questionsOf } from './form.ts'
 import { isSame } from './nodes.ts'
 import { isCalculated } from './questions/calculation.ts'
 import type { Answer, Question } from './questions/index.ts'
 import type { Choice, Option } from './questions/options.ts'
 import { simplified } from './simplified.ts'
-import { everyFilled, teamQuestionsOf } from './team.ts'
+import { canBeOfTeam, everyFilled, filledIn, teamQuestionsOf } from './team.ts'
 import { typedNumber, withoutUnit } from './typed-number.ts'
 
 // The unit fills in many submissions at once in a spreadsheet, that is the one that is downloaded, with one column for each
-// question. What a person reads in a cell becomes an answer again.
+// question. What a person reads in a cell becomes an answer again. It can also write whole submissions, one for each person.
 
 /** What a cell has. The days and the times are texts, such as `2027-03-15` and `09:30`. */
 export type SheetCell = string | number | boolean
@@ -33,6 +33,15 @@ export const teamColumnsOf = (form: Form): TeamColumn[] =>
       columnsOf(question).map((column) => ({ ...column, question, isTold: question.told ?? false })),
     )
 
+/** What the unit can write for somebody with a spreadsheet. Nobody can accept anything for another person. */
+export const canBeDelivered = (question: Question): boolean =>
+  canBeInSheet(question) && canBeOfTeam(question.type)
+
+export const deliveryColumnsOf = ({ pages }: Form): (Column & { question: Question })[] =>
+  questionsOf(pages)
+    .filter(canBeDelivered)
+    .flatMap((question) => columnsOf(question).map((column) => ({ ...column, question })))
+
 /** What a row of the sheet says of a submission. */
 export interface SheetRow {
   /** All of them, to check them as if somebody had written them in its page: also what was there and the sheet does not change. */
@@ -49,17 +58,39 @@ export function readSheetRow(
   cells: Record<string, SheetCell>,
 ): SheetRow | undefined {
   const now = new Map(everyFilled([form], before).map(({ question, answer }) => [question.id, answer]))
-  const given = teamQuestionsOf(form)
-    .filter(canBeInSheet)
-    .flatMap((question) => {
-      const value = valueIn(question, cells, now.get(question.id))
-      return value === undefined ? [] : [[question.id, value] as const]
-    })
+  const given = givenIn(teamQuestionsOf(form).filter(canBeInSheet), now, cells)
   if (given.length === 0) return undefined
   const values = { ...Object.fromEntries(now), ...Object.fromEntries(given) }
   const page = teamWith(form, sent, values)
-  const seen = new Set(page ? questionsOf([page]).map(({ id }) => id) : [])
-  return { values, notAsked: given.map(([id]) => id).filter((id) => !seen.has(id)) }
+  return { values, notAsked: notIn(page ? [page] : [], given) }
+}
+
+/** The same, of what is written for somebody: what the form asks. What was there and is no longer asked is left out. */
+export function readDeliveryRow(form: Form, before: Answers, cells: Record<string, SheetCell>): SheetRow {
+  const questions = questionsOf(form.pages)
+  const now = new Map(filledIn(questions, before).map(({ question, answer }) => [question.id, answer]))
+  const given = givenIn(questions.filter(canBeDelivered), now, cells)
+  // What is no longer right also goes, so that somebody writes another thing.
+  const kept = questions.flatMap(({ id }) => (Object.hasOwn(before, id) ? [[id, before[id]] as const] : []))
+  const values = { ...Object.fromEntries(kept), ...Object.fromEntries(given) }
+  return { values, notAsked: notIn(seenWith(form, values).pages, given) }
+}
+
+type Written = (readonly [id: string, value: unknown])[]
+
+const givenIn = (
+  questions: Question[],
+  now: Map<string, Answer>,
+  cells: Record<string, SheetCell>,
+): Written =>
+  questions.flatMap((question) => {
+    const value = valueIn(question, cells, now.get(question.id))
+    return value === undefined ? [] : [[question.id, value] as const]
+  })
+
+function notIn(pages: Page[], given: Written): string[] {
+  const seen = new Set(questionsOf(pages).map(({ id }) => id))
+  return given.map(([id]) => id).filter((id) => !seen.has(id))
 }
 
 /** What is written for a question. Nothing, if it is blank or it is what there was. */

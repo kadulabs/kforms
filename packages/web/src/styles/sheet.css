@@ -166,10 +166,13 @@
   color: var(--danger);
 }
 @media (min-width: 40em) {
-  .sheet-changes > li {
-    grid-template-columns: 7rem minmax(0, 1fr);
+  /* As wide as the longest one of them, that can be an address. */
+  .sheet-changes {
+    display: grid;
+    grid-template-columns: fit-content(18rem) minmax(0, 1fr);
   }
-  .sheet-changes--wrong > li {
-    grid-template-columns: 11rem minmax(0, 1fr);
+  .sheet-changes > li {
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
   }
 }

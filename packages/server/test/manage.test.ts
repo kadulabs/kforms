@@ -62,6 +62,7 @@ describe('the forms of a person', () => {
         state: 'open',
         isListed: true,
         needsAccount: false,
+        isDelivered: false,
         isAnonymous: false,
         isOnce: false,
         isQuiz: false,

@@ -32,6 +32,8 @@ import { canWithdraw } from './withdrawals.ts'
 export interface Own {
   number: string
   submittedAt: Date
+  /** Its person has not sent it: who manages the form has written it. */
+  isReceived: true | null
   changes: Changes
   /** Until when, if it can be changed and it is known. */
   closesAt: Date | null
@@ -73,7 +75,7 @@ export interface OwnWithAnswers extends Own {
   language: string | null
 }
 
-const own = `submissions.number, submitted_at as "submittedAt", ${changes} as changes, closes_at as "closesAt"`
+const own = `submissions.number, submitted_at as "submittedAt", nullif(delivered_to is not null, false) as "isReceived", ${changes} as changes, closes_at as "closesAt"`
 /** In which state it is, if it is a request now. */
 const ownState = `${statesSaid} as said, submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil"`
 interface InState {
@@ -267,6 +269,20 @@ export async function findByCode(database: Database, code: string): Promise<OwnW
     [code],
   )
   return rows[0] && withState(rows[0])
+}
+
+/** What somebody has been given with a form, from the last one to the first one. */
+export async function listReceived(
+  database: Database,
+  personId: string,
+  formId: string,
+): Promise<Pick<Own, 'number' | 'submittedAt'>[]> {
+  const { rows } = await database.query<Pick<Own, 'number' | 'submittedAt'>>(
+    `select number, submitted_at as "submittedAt" from submissions
+    where person_id = $1 and form_id = $2 and delivered_to is not null order by submitted_at desc, id desc`,
+    [personId, formId],
+  )
+  return rows
 }
 
 /** The last one that somebody has sent to a form. Nothing if it was anonymous. */
