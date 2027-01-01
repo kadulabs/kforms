@@ -25,6 +25,11 @@ async function openDocuments(page: Page) {
   await page.getByLabel('¿Cuántas semanas?').fill('6')
   await page.getByLabel('¿Qué vas a hacer allí?').fill('Terminar un artículo.')
   await next(page)
+  await page.getByLabel('Nombre y apellidos').fill('Carmen Vidal Ros')
+  await page.getByLabel('DNI, NIE o pasaporte').fill('12345678Z')
+  await page.getByLabel('Teléfono').fill('600123456')
+  await page.getByLabel('IBAN').fill('ES9121000418450200051332')
+  await next(page)
   await expect(heading(page)).toHaveText('Los documentos')
 }
 
@@ -171,7 +176,7 @@ test('they can be dropped, also out of their place without losing the page', asy
   await expect(languages.getByText('Subido,')).toHaveCount(2)
   await drop(heading(page), ['c.pdf'])
   await expect(files(languages)).toHaveCount(2)
-  await expect(page).toHaveURL(/step=2$/)
+  await expect(page).toHaveURL(/step=3$/)
 })
 
 test('who changes what was sent keeps some files and adds others', async ({ page, browser }) => {

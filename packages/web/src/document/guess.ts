@@ -8,6 +8,7 @@ import {
   newRow,
   type Question,
 } from '@kaduforms/core'
+import { bare, passport } from './words.ts'
 
 /** What can be chosen for something of the document. A text is short or long, and the last one is not asked. */
 export const kinds = [
@@ -16,6 +17,11 @@ export const kinds = [
   'number',
   'date',
   'email',
+  'phone',
+  'web',
+  'identity',
+  'postcode',
+  'iban',
   'choice',
   'choices',
   'yes-no',
@@ -134,8 +140,10 @@ function toQuestion(guess: Guess): Question {
 }
 
 /** What each kind has besides its text. What the document does not say stays as in any new question. */
-function ownOf({ kind, options = [], rows = [], scale, most }: Guess): object {
+function ownOf(guess: Guess): object {
+  const { kind, options = [], rows = [], scale, most } = guess
   if (kind === 'long-text') return { multiline: true }
+  if (kind === 'identity' && passport.test(bare(guess.label))) return { passport: true }
   if (kind === 'number' && scale) return { min: scale.min, max: scale.max }
   if (kind === 'rating' && scale && scale.min === 1 && scale.max >= 2 && scale.max <= 10)
     return { levels: scale.max, symbol: 'number', ...ends(scale) }

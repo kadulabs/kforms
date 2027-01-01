@@ -313,7 +313,7 @@ Un cuestionario no debe (MUST NOT) poder publicarse si ninguna pregunta tiene pu
 
 ### Requirement: Un formulario que pide datos y no dice para qué
 
-Antes de publicar se debe (MUST) avisar si el formulario pide datos de quien responde y no dice para qué son o cuánto tiempo se guardan. Pide datos si tiene una pregunta de correo o de fichero, si el nombre de alguna es el de un dato de una persona o si apunta la cuenta de quien responde. Debe (MUST) llevar al sitio en el que se escribe. No debe (MUST NOT) impedir publicar.
+Antes de publicar se debe (MUST) avisar si el formulario pide datos de quien responde y no dice para qué son o cuánto se guardan. Pide datos si una pregunta es de fichero o de un dato que se comprueba solo, como un correo o un teléfono, si se llama como un dato de una persona o si apunta la cuenta. Debe (MUST) llevar al sitio en el que se escribe. No debe (MUST NOT) impedir publicar.
 
 #### Scenario: Una inscripción
 

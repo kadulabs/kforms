@@ -94,6 +94,7 @@ export function withoutEmails(text: string, goes: (found: FoundEmail) => boolean
 
 export const email = defineType({
   schema: questionSchema('email', {}),
+  isOfSomebody: true,
   read(value) {
     if (typeof value !== 'string') return { problem: { code: 'wrong-kind' } }
     if (cleanText(value) === '') return undefined

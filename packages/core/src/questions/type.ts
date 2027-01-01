@@ -25,6 +25,13 @@ export type ProblemCode =
   | 'too-early'
   | 'too-late'
   | 'not-an-email'
+  | 'not-a-phone'
+  | 'not-a-web'
+  | 'not-an-identity'
+  | 'not-a-passport'
+  | 'wrong-letter'
+  | 'not-a-postcode'
+  | 'not-an-iban'
   | 'not-an-option'
   | 'missing-text'
   | 'too-few'
@@ -95,6 +102,8 @@ export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown
   schema: Schema
   /** If the answer itself is a number or a day, to put several in order and for a spreadsheet. If not, or if it is a file, it is its text. */
   kind?: 'number' | 'day' | 'file'
+  /** Its answer says who somebody is, or how to find them: it is not for a wall, nor for anybody to read. */
+  isOfSomebody?: true
   /** What a new question of this type has. Without it, only what all of them have. */
   start?(): Partial<Static<Schema>>
   /** What does not let anybody answer it well. The paths start in the question. */

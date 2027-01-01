@@ -35,7 +35,7 @@
               "label": "Nombre de tu madre, padre o tutor",
               "required": true
             },
-            { "id": "phone", "type": "text", "label": "Su teléfono", "required": true, "maxLength": 20 }
+            { "id": "phone", "type": "phone", "label": "Su teléfono", "required": true }
           ]
         },
         {

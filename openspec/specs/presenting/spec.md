@@ -46,7 +46,7 @@ Cada pregunta debe (MUST) verse en una pantalla, con cuántas personas la han re
 
 ### Requirement: No señalar a nadie en la sala
 
-Los resultados de una pregunta con menos de cinco respuestas y lo que las personas han escrito deben (MUST) empezar ocultos, hasta que quien presenta los enseñe. Los correos, los ficheros y lo escrito en «Otro» no se deben (MUST NOT) proyectar.
+Los resultados de una pregunta con menos de cinco respuestas y lo que las personas han escrito deben (MUST) empezar ocultos, hasta que quien presenta los enseñe. Los ficheros, lo escrito en «Otro» y lo que dice quién es alguien, como un correo, un teléfono o un documento de identidad, no se deben (MUST NOT) proyectar.
 
 #### Scenario: Sólo han respondido tres personas
 

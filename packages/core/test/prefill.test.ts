@@ -24,6 +24,11 @@ const form = formWith(
   { id: 'total', type: 'number', label: 'Cuántas personas', decimals: 1 },
   { id: 'day', type: 'date', label: 'Día' },
   { id: 'email', type: 'email', label: 'Correo' },
+  { id: 'phone', type: 'phone', label: 'Teléfono' },
+  { id: 'web', type: 'web', label: 'Página web' },
+  { id: 'identity', type: 'identity', label: 'DNI' },
+  { id: 'postcode', type: 'postcode', label: 'Código postal' },
+  { id: 'iban', type: 'iban', label: 'IBAN' },
   { id: 'colour', type: 'choice', label: 'Color', options },
   { id: 'colours', type: 'choices', label: 'Colores', options, minChoices: 2 },
   { id: 'first-time', type: 'yes-no', label: 'Primera vez' },
@@ -52,6 +57,11 @@ test('what is written in a link is what is read from it', () => {
     total: -1.5,
     day: '2027-03-15',
     email: 'ana@example.org',
+    phone: '+34600123456',
+    web: 'https://example.org/?a=1&b=2#c',
+    identity: '12345678Z',
+    postcode: '01001',
+    iban: 'ES9121000418450200051332',
     colour: { option: 'other', text: 'Verde & gris' },
     colours: [{ option: 'red' }, { option: 'other', text: 'Lila' }],
     'first-time': false,
@@ -62,7 +72,7 @@ test('what is written in a link is what is read from it', () => {
   }
   const link = write({ ...answers, letter: [{ id: 'x', name: 'carta.pdf', size: 3 }] })
   expect(link).toMatchInlineSnapshot(
-    `"name=N%C3%BA%C3%B1ez+%26+hijos%2C+100+%25+%231+%3D+%2B34%0Aemoji+%F0%9F%8E%88&total=-1.5&day=2027-03-15&email=ana%40example.org&colour=other&colour.other=Verde+%26+gris&colours=red&colours=other&colours.other=Lila&first-time=no&liked=4&again=0&opinions.food=red&opinions.place=blue&order=blue&order=red"`,
+    `"name=N%C3%BA%C3%B1ez+%26+hijos%2C+100+%25+%231+%3D+%2B34%0Aemoji+%F0%9F%8E%88&total=-1.5&day=2027-03-15&email=ana%40example.org&phone=%2B34600123456&web=https%3A%2F%2Fexample.org%2F%3Fa%3D1%26b%3D2%23c&identity=12345678Z&postcode=01001&iban=ES9121000418450200051332&colour=other&colour.other=Verde+%26+gris&colours=red&colours=other&colours.other=Lila&first-time=no&liked=4&again=0&opinions.food=red&opinions.place=blue&order=blue&order=red"`,
   )
   // In a text of one line, there is only one.
   expect(read(link)).toEqual({ ...answers, name: 'Núñez & hijos, 100 % #1 = +34 emoji 🎈' })

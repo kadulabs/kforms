@@ -29,6 +29,15 @@ export const eu: Words = {
     'not-a-number': 'Idatzi zenbaki bat.',
     'not-a-date': 'Data hori ez da existitzen.',
     'not-an-email': 'Idatzi helbide elektroniko osoa, adibidez izena@example.org.',
+    'not-a-phone':
+      'Idatzi telefono-zenbaki osoa, adibidez 600 123 456. Beste herrialde batekoa bada, hasi + zeinuarekin eta haren aurrizkiarekin.',
+    'not-a-web': 'Idatzi orri baten helbide osoa, adibidez www.example.org.',
+    'not-an-identity': 'Idatzi NAN bat bere letrarekin, adibidez 12345678Z, edo AIZ bat, adibidez X1234567L.',
+    'not-a-passport':
+      'Idatzi NAN bat bere letrarekin, adibidez 12345678Z, AIZ bat, adibidez X1234567L, edo pasaporte baten zenbakia.',
+    'wrong-letter': 'Letra hori ez da zenbaki horrena. Berrikusi biak.',
+    'not-a-postcode': 'Idatzi bost zifrak, adibidez 47001.',
+    'not-an-iban': 'IBAN hori ez da zuzena. Begiratu zifraren bat falta, sobera edo aldatuta dagoen.',
     'not-an-option': 'Aukeratu aukeretako bat.',
     'missing-text': 'Idatzi zein.',
     'not-together': 'Batera joan ezin diren bi aukera markatu dituzu.',

@@ -196,6 +196,7 @@ describe('what is refused', () => {
       number,
       date,
       email,
+      ...(['phone', 'web', 'identity', 'postcode', 'iban'] as const).map((type) => ({ ...base, type })),
       choice,
       choices,
       yesNo,

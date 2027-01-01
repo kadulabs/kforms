@@ -286,6 +286,14 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       </>
     )
   },
+  identity: ({ question, onChange }) => (
+    <CheckProperty
+      label={text.passport}
+      help={text.passportHelp}
+      isChecked={question.passport ?? false}
+      onChange={(isAccepted) => onChange({ passport: isAccepted || undefined })}
+    />
+  ),
   file: ({ question, isScored, onChange }) => (
     <>
       {isScored && (

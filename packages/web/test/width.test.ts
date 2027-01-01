@@ -23,6 +23,8 @@ test.each<[string, Omit<Question, 'id'>, string, string?]>([
   ['a text', { type: 'text', label }, 'half'],
   ['a very short text', { type: 'text', label, maxLength: 20 }, 'quarter'],
   ['an email', { type: 'email', label }, 'half'],
+  ['a document', { type: 'identity', label }, 'quarter'],
+  ['a bank account', { type: 'iban', label }, 'half'],
   ['a number', { type: 'number', label }, 'quarter'],
   [
     'a formula, that is shorter than how it is read',

@@ -1,5 +1,12 @@
 import type { ChosenResults, ResultsToPublish } from '@kaduforms/api'
-import { enoughForScores, type Question, questionsOf, type QuizPart, type SafeSummary } from '@kaduforms/core'
+import {
+  enoughForScores,
+  isOfSomebody,
+  type Question,
+  questionsOf,
+  type QuizPart,
+  type SafeSummary,
+} from '@kaduforms/core'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useLoaderData, useNavigate } from 'react-router'
 import { publishResults, statusOf } from '../api.ts'
@@ -268,8 +275,11 @@ function whatIsNotSeen(question: Question, summary: SafeSummary): string {
   ].join(' ')
 }
 
-const whyNot = ({ type }: Question): string =>
-  type === 'text' || type === 'email' || type === 'file' ? choose.cannot[type] : choose.cannot.few
+function whyNot(question: Question): string {
+  const { type } = question
+  if (type === 'text' || type === 'email' || type === 'file') return choose.cannot[type]
+  return isOfSomebody(question) ? choose.cannot.somebody : choose.cannot.few
+}
 
 /** How they will be seen, with what is being chosen. */
 function Preview({ chosen }: { chosen: ChosenResults }) {

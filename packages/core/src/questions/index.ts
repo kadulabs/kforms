@@ -1,11 +1,13 @@
 import type { Static } from 'typebox'
 import { choice } from './choice.ts'
 import { choices } from './choices.ts'
+import { phone, web } from './contact.ts'
 import { date } from './date.ts'
 import { email } from './email.ts'
 import { file } from './file.ts'
 import { matrix } from './matrix.ts'
 import { number } from './number.ts'
+import { iban, identity, postcode } from './official.ts'
 import { ranking } from './ranking.ts'
 import { nps, rating } from './rating.ts'
 import { text } from './text.ts'
@@ -18,6 +20,11 @@ export const questionTypes = {
   number,
   date,
   email,
+  phone,
+  web,
+  identity,
+  postcode,
+  iban,
   file,
   choice,
   choices,

@@ -2,9 +2,9 @@
 
 La única fuente de lo que tiene que hacer Kadu Forms. Los cambios citan los códigos.
 
-Esta página recoge los requisitos de las **dos primeras etapas**. La primera es crear un formulario, compartirlo, responderlo y ver las respuestas. La segunda, todo lo que se
-espera de una herramienta de formularios: quién responde y cuándo, más tipos de pregunta, resultados y cuestionarios. Los demás se añadirán cuando se empiece cada uno. Los
-códigos no cambian ni se vuelven a usar, y hay saltos entre ellos porque el resto todavía no está aquí.
+Esta página recoge los requisitos de las **dos primeras etapas** y los que se están haciendo de la tercera. La primera es crear un formulario, compartirlo, responderlo y ver las respuestas. La
+segunda, todo lo que se espera de una herramienta de formularios: quién responde y cuándo, más tipos de pregunta, resultados y cuestionarios. La tercera, lo que hace falta para una solicitud: datos que se
+comprueban solos, reglas entre respuestas y cálculos. Los demás se añadirán cuando se empiece cada uno. Los códigos no cambian ni se vuelven a usar, y hay saltos entre ellos porque el resto todavía no está aquí.
 
 ## El recorrido
 
@@ -63,13 +63,14 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 
 | Requisito | Qué | Prioridad |
 |---|---|---|
-| RF-CAM-01 | Texto corto y largo, número, fecha y correo | Imprescindible |
+| RF-CAM-01 | Texto corto y largo, número, fecha, correo, teléfono y dirección web | Imprescindible |
 | RF-CAM-03 | Una opción, a la vista o en un desplegable; varias opciones; y sí o no. Cada opción puede llevar una descripción, y puede haber «Otro» | Imprescindible |
 | RF-CAM-04 | En las preguntas con opciones: orden aleatorio, imagen en cada opción, número de respuestas que se pueden marcar, y opciones del tipo «Todas» o «Ninguna de las anteriores» | Imprescindible |
 | RF-CAM-05 | Valoración con estrellas, números u otros símbolos: de 2 a 10 niveles, con un texto en cada extremo | Imprescindible |
 | RF-CAM-06 | Ordenar una lista de opciones por preferencia, arrastrando o con botones | Imprescindible |
 | RF-CAM-07 | Escala por filas (Likert): varios enunciados que se responden con las mismas opciones | Imprescindible |
 | RF-CAM-08 | Recomendación de 0 a 10 (NPS), con un texto en cada extremo | Imprescindible |
+| RF-CAM-09 | Identificadores comprobados de verdad, y no sólo su formato: DNI y NIE, cuenta bancaria y código postal | Base |
 | RF-CAM-17 | Fichero adjunto: uno o varios, de los tipos que se digan | Imprescindible |
 | RF-CAM-20 | Restricciones de cada pregunta: si es obligatoria, su longitud, su mínimo y su máximo, con un mensaje propio | Imprescindible |
 | RF-CAM-21 | Texto de ayuda bajo cada pregunta, que explica sus límites antes de que haya un error | Imprescindible |

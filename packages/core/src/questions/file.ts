@@ -39,6 +39,7 @@ export interface SentFile {
 }
 
 export const file = defineType({
+  isOfSomebody: true,
   schema: questionSchema('file', {
     /** Without it, or without any, it can be anything that is not a program. */
     kinds: Type.Optional(

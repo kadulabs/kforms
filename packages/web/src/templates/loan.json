@@ -33,9 +33,8 @@
             },
             {
               "id": "phone",
-              "type": "text",
-              "label": "Teléfono",
-              "maxLength": 20
+              "type": "phone",
+              "label": "Teléfono"
             }
           ]
         },

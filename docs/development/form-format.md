@@ -103,7 +103,7 @@ Todas tienen estas propiedades:
 | `message` | Lo que se dice cuando la respuesta se pasa de un límite, en lugar del texto habitual |
 | `showIf` | Lo que hay que responder antes para que aparezca. Está explicado en [Lo que ve cada persona](#lo-que-ve-cada-persona). Se puede omitir |
 | `fixed` | Con `true`, se queda en su sitio aunque su bloque tenga `shuffle` |
-| `points` | En un cuestionario, los puntos que vale. No la tienen `email`, `rating` ni `nps`. Se puede omitir |
+| `points` | En un cuestionario, los puntos que vale. Sólo la tienen `text`, `number`, `date`, `file`, `choice`, `choices`, `yes-no`, `matrix` y `ranking`. Se puede omitir |
 | `answerKey` | En un cuestionario, cuál es la respuesta correcta y qué se dice de ella. Está explicado en [Los cuestionarios](#los-cuestionarios). Se puede omitir |
 
 Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
@@ -114,6 +114,11 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
 | `number` | Un número, sin decimales si no se dice cuántos | `min`, `max`, `decimals` | `25` |
 | `date` | Un día | `min`, `max` | `"2027-03-15"` |
 | `email` | Una dirección de correo | | `"ines@example.org"` |
+| `phone` | Un teléfono: de España, o de otro país con su prefijo | | `"600123456"`, `"+351912345678"` |
+| `web` | La dirección de una página | | `"https://www.example.org"` |
+| `identity` | Un documento de identidad de España: DNI o NIE | `passport` | `"12345678Z"` |
+| `postcode` | Un código postal de España | | `"47001"` |
+| `iban` | El número de una cuenta del banco, de cualquier país que use el IBAN | | `"ES9121000418450200051332"` |
 | `choice` | Una opción, a la vista o en un desplegable | `options`, `dropdown`, `shuffleOptions`, `goTo` | `{ "option": "camera" }` |
 | `choices` | Varias opciones | `options`, `minChoices`, `maxChoices`, `shuffleOptions` | `[{ "option": "camera" }]` |
 | `yes-no` | Sí o no | `goTo` | `true` |
@@ -124,6 +129,9 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
 | `file` | Uno o varios ficheros | `kinds`, `maxFiles`, `maxSize` | `[{ "id": "0b9c…", "name": "carta.pdf", "size": 318000 }]` |
 
 Un texto sin `maxLength` admite 10 000 caracteres.
+
+**`phone`, `web`, `identity`, `postcode` e `iban`** se pueden escribir con espacios, puntos o guiones, y en minúsculas. Se guardan siempre igual: sin esos signos, en mayúsculas, y la página con su `https://`. Se comprueba la letra del
+documento y los dos dígitos de control del IBAN. Con `passport`, `identity` admite también el número de un pasaporte, del que sólo se mira que lo pueda ser.
 
 En `rating`, `levels` va de 2 a 10, y son 5 si no se dice. `symbol` puede ser `star`, `heart` o `number`. `lowLabel` y `highLabel` dicen qué significan el primero y el
 último.

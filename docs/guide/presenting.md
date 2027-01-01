@@ -36,7 +36,7 @@ En la pared lo lee todo el mundo, así que hay cosas que empiezan ocultas:
 - **Los resultados de una pregunta con menos de cinco respuestas,** porque se podría adivinar quién ha respondido qué. Con **R** los enseñas igualmente.
 - **Lo que cada persona ha escrito.** Nadie lo ha mirado antes, así que échale un vistazo en el [resumen](summary.md) y pulsa **R** si se puede enseñar. Salen de cuatro en cuatro, y los que llegan después no
   mueven lo que se está leyendo.
-- **Los correos y los ficheros no se proyectan nunca,** y lo que se escribe en «Otro», tampoco.
+- **Los correos, los ficheros y lo que dice quién es alguien,** como un teléfono o un DNI, **no se proyectan nunca,** y lo que se escribe en «Otro», tampoco.
 
 Si prefieres que nadie se deje llevar por lo que ha respondido el resto, oculta los resultados con **R** antes de pasar de pregunta: siguen ocultos en todas hasta que los enseñes.
 

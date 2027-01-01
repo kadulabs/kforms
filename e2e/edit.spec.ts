@@ -34,6 +34,8 @@ test.describe('in a computer', () => {
   test.skip(({ isMobile }) => isMobile)
 
   test('to create a form with a question of each kind, and to find it later', async ({ page }) => {
+    // With each kind, everything is looked at again.
+    test.slow()
     const title = aTitle()
     await openAs(page, 'ines', '/manage')
     await page.getByRole('link', { name: 'Crear formulario' }).click()
@@ -53,6 +55,11 @@ test.describe('in a computer', () => {
       number: 'Número',
       date: 'Fecha',
       email: 'Correo',
+      phone: 'Teléfono',
+      web: 'Página web',
+      identity: 'DNI o NIE',
+      postcode: 'Código postal',
+      iban: 'Cuenta bancaria',
       choice: 'Una opción',
       choices: 'Varias opciones',
       'yes-no': 'Sí o no',

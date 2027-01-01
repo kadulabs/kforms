@@ -55,7 +55,6 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Texto | Un nombre, una explicación | Una línea o varias, y cuántos caracteres |
 | Número | Una cantidad | Mínimo, máximo y decimales |
 | Fecha | Un día | Desde cuándo y hasta cuándo |
-| Correo | Una dirección de correo | |
 | Una opción | Elegir una de una lista | Las opciones, y si se ven todas o al desplegar |
 | Varias opciones | Marcar las que hagan falta | Las opciones, y cuántas se pueden marcar |
 | Sí o no | Una respuesta de dos | |
@@ -63,6 +62,12 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Recomendación | Saber si alguien lo recomendaría, del 0 al 10 | Qué significa cada extremo |
 | Escala por filas | Preguntar lo mismo de varias cosas | Las filas, y hasta 7 opciones iguales para todas |
 | Ordenar | Saber qué se prefiere antes y qué después | Las opciones, y si cada persona las encuentra en un orden distinto |
+| Correo | Una dirección de correo | |
+| Teléfono | Un número de aquí, o de otro país con su prefijo | |
+| Página web | La dirección de una página | |
+| DNI o NIE | Un documento de identidad | Si también vale un pasaporte |
+| Código postal | Uno de España | |
+| Cuenta bancaria | Un IBAN, para un pago | |
 | Fichero | Pedir un documento o una foto | Cuántos, de qué tipo y cuánto puede ocupar cada uno |
 
 En todas puedes escribir una **Ayuda**, que se lee junto a la pregunta, y marcar **Obligatoria**. Si una sólo es para algunas personas, haz que [aparezca según lo que han
@@ -103,6 +108,18 @@ Al crearla admite un solo fichero, PDF o imagen, de 10 MB como máximo. Quien re
   dirección en una pregunta de texto.
 
 Si al publicar pone que **aquí no se pueden adjuntar ficheros**, a tu universidad le falta el antivirus que los mira. Lo arregla [quien administra Kadu Forms](../install.md#los-ficheros-que-se-adjuntan).
+
+### Los datos de una persona
+
+El correo, el teléfono, la página web, el DNI o NIE, el código postal y la cuenta bancaria se comprueban solos. Úsalos en lugar de un texto: quien se equivoca lo sabe en el momento, y no
+tienes que escribirle después.
+
+- **Cada cual lo escribe a su manera,** con espacios, puntos, guiones o en minúsculas. A ti te llegan todos igual: `12345678Z`, `600123456`, `ES9121000418450200051332`.
+- **Del DNI, del NIE y del IBAN se comprueba que el número sea posible:** si alguien cambia una cifra, no cuadra. Eso no quiere decir que sea suyo. Si hace falta saberlo, [pide que entre con su
+  cuenta](settings.md) o el documento.
+- **El pasaporte no se puede comprobar,** porque cada país los numera a su manera. Marca **También un pasaporte** si te puede responder alguien que no tenga DNI ni NIE.
+- **Para el NIF de una empresa o de una asociación,** usa una pregunta de texto.
+- **No se proyectan ni se publican nunca,** porque dicen quién es alguien. Pide sólo los que vayas a usar, y di [para qué son](#si-pide-datos-de-una-persona).
 
 ### Las opciones
 
