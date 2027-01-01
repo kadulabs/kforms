@@ -62,9 +62,11 @@ export {
   type Check,
   checksOf,
   type Condition,
+  type ConditionName,
   conditionWith,
   isAnyEnough,
   mostChecks,
+  requiredIfOf,
   theEnd,
 } from './questions/branches.ts'
 export { dayIn, onDay } from './on-day.ts'

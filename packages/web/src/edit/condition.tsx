@@ -1,13 +1,17 @@
 import {
   type Check,
   checksOf,
+  type Condition,
+  type ConditionName,
   conditionWith,
+  type Form,
   isAnyEnough,
   isOrdered,
   mostChecks,
   outcomesOf,
   type Part,
   type Question,
+  requiredIfOf,
   scaleOf,
 } from '@kaduforms/core'
 import { Fragment } from 'react'
@@ -33,7 +37,7 @@ import { useFocus } from './use-focus.ts'
 const text = messages.edit.branches
 const { question: ofQuestion } = messages.edit.properties
 
-/** On the page: with what it appears, or what is wrong. Nothing, if it is always there. */
+/** On the page: with what it appears and with what it is required, or what is wrong. Nothing, if it is always the same. */
 export function When({ part }: { part: Part }) {
   const { state, problems } = useEditor()
   const problem = problems.get(part.id)
@@ -44,15 +48,33 @@ export function When({ part }: { part: Part }) {
         <span>{problem.what}</span>
       </p>
     )
-  if (!part.showIf) return null
-  const condition = conditionOf(state.form, part.showIf)
+  const requiredIf = 'type' in part ? requiredIfOf(part) : undefined
+  const said = [
+    { condition: part.showIf, start: text.onlyIf, halfDone: text.halfDone },
+    { condition: requiredIf, start: text.required.onlyIf, halfDone: text.required.halfDone },
+  ].flatMap(({ condition, ...words }) =>
+    condition ? [<Said key={words.start} form={state.form} condition={condition} {...words} />] : [],
+  )
+  return said.length > 1 ? <div className="whens">{said}</div> : said
+}
+
+interface SaidProps {
+  form: Form
+  condition: Condition
+  /** What goes before the condition. */
+  start: string
+  halfDone: string
+}
+
+function Said({ form, condition: whole, start, halfDone }: SaidProps) {
+  const condition = conditionOf(form, whole)
   return (
     <p className="when">
       <Icon name="when" />
       <span>
         {condition ? (
           <>
-            {text.onlyIf}{' '}
+            {start}{' '}
             {condition.checks.map(({ question, verb, what }, index) => (
               // oxlint-disable-next-line react/no-array-index-key -- None of them keeps anything.
               <Fragment key={index}>
@@ -68,7 +90,7 @@ export function When({ part }: { part: Part }) {
             ))}
           </>
         ) : (
-          text.halfDone
+          halfDone
         )}
       </span>
     </p>
@@ -95,34 +117,45 @@ function checkOf(question: Question, way: Way = waysOf(question)[0]!): Check {
 
 type Sources = ReturnType<typeof sourcesFor>
 
-/** In the properties: whether it only appears with some answers, and which ones. */
-export function ConditionProperty({ part }: { part: Part }) {
+/** What is different in each condition: what it is called, and why it cannot be asked for. */
+const wordsFor = {
+  showIf: { label: text.condition, help: text.conditionHelp },
+  requiredIf: { label: text.required.condition, help: text.required.help },
+}
+
+/** In the properties: whether it only appears with some answers, or is only required with them, and which ones. */
+export function ConditionProperty({ part, name = 'showIf' }: { part: Part; name?: ConditionName }) {
   const { state, problems, write } = useEditor()
   const focusOn = useFocus()
   const { form } = state
-  const { id, showIf } = part
+  const { id } = part
+  const condition: Condition | undefined =
+    name === 'showIf' ? part.showIf : 'type' in part ? requiredIfOf(part) : undefined
+  const isAlways = name === 'requiredIf' && 'type' in part && part.required === true
   const sources = sourcesFor(form, id).filter(({ questions }) => questions.length > 0)
   const questions = sources.flatMap((each) => each.questions)
   const problem = problems.get(id)
-  const checks = checksOf(showIf)
-  const isOneEnough = isAnyEnough(showIf)
+  const checks = checksOf(condition)
+  const isOneEnough = isAnyEnough(condition)
   const ask = (next: Check[], isAny = isOneEnough, field?: string) =>
-    write(id, { showIf: conditionWith(next, isAny) }, field)
+    write(id, { [name]: conditionWith(next, isAny) }, field)
   // Usually it depends on the one that has just been written, if it has answers to choose from.
   const usual = questions.findLast((question) => outcomesOf(question).length > 0) ?? questions.at(-1)
+  // It is enough to be told once.
+  if (name === 'requiredIf' && !usual && !condition) return null
   return (
     <div className="props__own">
       <CheckProperty
-        label={text.condition}
-        whyNot={!usual && !showIf ? text.noSources : undefined}
-        isChecked={showIf !== undefined}
-        onChange={(isChecked) => (isChecked ? ask([checkOf(usual!)]) : write(id, { showIf: undefined }))}
+        label={wordsFor[name].label}
+        whyNot={isAlways ? text.required.always : !usual && !condition ? text.noSources : undefined}
+        isChecked={condition !== undefined}
+        onChange={(isChecked) => (isChecked ? ask([checkOf(usual!)]) : write(id, { [name]: undefined }))}
       />
-      {showIf && (
-        <div className="prop__more">
+      {condition && (
+        <div className="prop__more" role="group" aria-label={wordsFor[name].label}>
           {checks.length > 1 && (
             <EitherProperty
-              id="condition-joint"
+              id={`${ids.condition(0, name)}-joint`}
               label={text.joint}
               names={[text.all, text.any]}
               value={isOneEnough}
@@ -135,33 +168,34 @@ export function ConditionProperty({ part }: { part: Part }) {
               key={`${index} ${check.question}`}
               check={check}
               index={index}
+              id={ids.condition(index, name)}
               isOnly={checks.length === 1}
               sources={sources}
-              problem={problem?.check === index ? problem.what : undefined}
+              problem={problem?.of === name && problem.check === index ? problem.what : undefined}
               onChange={(next, field) =>
-                ask(checks.with(index, next), isOneEnough, field && `condition-${index} ${field}`)
+                ask(checks.with(index, next), isOneEnough, field && `${ids.condition(index, name)} ${field}`)
               }
               onRemove={() => {
                 ask(checks.toSpliced(index, 1))
-                focusOn(ids.condition(Math.max(index - 1, 0)))
+                focusOn(ids.condition(Math.max(index - 1, 0), name))
               }}
             />
           ))}
           {usual && checks.length < mostChecks && (
             <button
               type="button"
-              id={ids.addCondition}
+              id={ids.addCondition(name)}
               className="choices__add"
               onClick={() => {
                 ask([...checks, checkOf(usual)])
-                focusOn(ids.condition(checks.length))
+                focusOn(ids.condition(checks.length, name))
               }}
             >
               <Icon name="plus" />
               {text.addCheck}
             </button>
           )}
-          <p className="prop__help">{text.conditionHelp}</p>
+          <p className="prop__help">{wordsFor[name].help}</p>
         </div>
       )}
     </div>
@@ -171,6 +205,7 @@ export function ConditionProperty({ part }: { part: Part }) {
 interface CheckFieldsProps {
   check: Check
   index: number
+  id: string
   isOnly: boolean
   sources: Sources
   problem: string | undefined
@@ -180,11 +215,10 @@ interface CheckFieldsProps {
 }
 
 /** What is asked of one question. */
-function CheckFields({ check, index, isOnly, sources, problem, onChange, onRemove }: CheckFieldsProps) {
+function CheckFields({ check, index, id, isOnly, sources, problem, onChange, onRemove }: CheckFieldsProps) {
   const questions = sources.flatMap((each) => each.questions)
   const source = questions.find((question) => question.id === check.question)
   const way = source && wayOf(check, source)
-  const id = ids.condition(index)
   const name = text.checkNumber(index + 1)
   return (
     <div className="check" {...(!isOnly && { role: 'group', 'aria-label': name })}>

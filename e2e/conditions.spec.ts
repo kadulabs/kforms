@@ -54,6 +54,38 @@ test('it appears with an amount, if the other thing is also so', async ({ page }
   ).toBeVisible()
 })
 
+function contact(requiredIf?: Question['requiredIf']) {
+  const form = newForm(aTitle())
+  const [page] = form.pages
+  page!.title = 'Cómo te avisamos'
+  page!.blocks[0]!.questions = [
+    ask('email', 'email', 'Tu correo'),
+    ask('phone', 'phone', 'Tu teléfono', requiredIf && { requiredIf }),
+  ]
+  return form
+}
+
+test('a mail or a phone: the second one only has to be there without the first one', async ({ page }) => {
+  await openAs(page, 'ines', '/manage')
+  const slug = await publish(page, contact({ question: 'email', answered: false }), [])
+  await page.goto(`/${slug}`)
+  const phone = page.getByLabel('Tu teléfono')
+  await expect(phone).toHaveJSProperty('required', true)
+  await page.getByRole('button', { name: 'Enviar' }).click()
+  const missing = page.getByText('Falta responder esta pregunta').first()
+  await expect(missing).toBeVisible()
+  await expectAccessible(page)
+  await page.getByLabel('Tu correo').fill('ines@example.org')
+  await expect(phone).toHaveJSProperty('required', false)
+  await page.getByLabel('Tu correo').blur()
+  await expect(missing).toHaveCount(0)
+  await page.getByRole('button', { name: 'Enviar' }).click()
+  await expect(page).toHaveURL(/\/sent$/)
+
+  await page.goto(`/manage/${slug}/share/paper`)
+  await expect(page.getByText('Es obligatoria si has dejado en blanco la 1.')).toBeVisible()
+})
+
 const properties = (page: Page) => page.getByRole('main').locator('#properties')
 const pick = (page: Page, name: string) =>
   page
@@ -103,6 +135,48 @@ test.describe('in a computer', () => {
     await expectAccessible(page)
     await fields.getByRole('button', { name: '¿Por qué no hay otro más barato?' }).click()
     await expect(page.getByRole('button', { name: '¿Por qué no hay otro más barato?. Texto' })).toBeFocused()
+  })
+
+  test('to say when it has to be answered', async ({ page }) => {
+    await openAs(page, 'ines', '/manage')
+    const slug = await createForm(page, contact())
+    await page.goto(`/manage/${slug}/edit`)
+    const fields = properties(page)
+    // Before it there is nothing to depend on.
+    await pick(page, 'Tu correo. Correo')
+    await expect(fields.getByRole('checkbox', { name: 'Aparece sólo si…' })).toBeVisible()
+    await expect(fields.getByRole('checkbox', { name: 'Obligatoria sólo si…' })).toHaveCount(0)
+
+    await pick(page, 'Tu teléfono. Teléfono')
+    const sometimes = fields.getByRole('checkbox', { name: 'Obligatoria sólo si…' })
+    await sometimes.check()
+    const condition = fields.getByRole('group', { name: 'Obligatoria sólo si…' })
+    await condition.getByLabel('Cuándo').selectOption('Está sin responder')
+    const when = page.locator('.when')
+    await expect(when).toHaveText('Obligatoria si Tu correo está sin responder')
+    // The two of them at once.
+    await fields.getByRole('checkbox', { name: 'Aparece sólo si…' }).check()
+    await expect(when).toHaveText([
+      'Sólo si Tu correo está respondida',
+      'Obligatoria si Tu correo está sin responder',
+    ])
+    await expectAccessible(page)
+    await fields.getByRole('checkbox', { name: 'Aparece sólo si…' }).uncheck()
+
+    // Always is more than sometimes, and the condition is not lost.
+    const always = fields.getByRole('checkbox', { name: 'Obligatoria', exact: true })
+    await always.check()
+    await expect(sometimes).not.toBeChecked()
+    await expect(fields.getByText('Ya es obligatoria siempre')).toBeVisible()
+    await expect(when).toHaveCount(0)
+    await always.uncheck()
+    await expect(sometimes).toBeChecked()
+    await expect(when).toHaveText('Obligatoria si Tu correo está sin responder')
+
+    await pick(page, 'Tu correo. Correo')
+    await expect(fields.getByText('Es obligatoria')).toBeVisible()
+    await fields.getByRole('button', { name: 'Tu teléfono' }).click()
+    await expect(page.getByRole('button', { name: 'Tu teléfono. Teléfono' })).toBeFocused()
   })
 
   test('a limit that nobody can reach is said in its place', async ({ page }) => {

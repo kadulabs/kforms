@@ -5,6 +5,7 @@ import {
   pointsOf,
   type Question,
   questionsOf,
+  requiredIfOf,
   rightText,
   withNumber,
   withoutPoints,
@@ -145,7 +146,8 @@ function QuestionPart({ question, isLast }: { question: Question; isLast: boolea
     'slot',
     isSelected && 'slot--chosen',
     untitled(question.label) && 'slot--untitled',
-    (question.showIf || problems.has(id)) && 'slot--when',
+    (question.showIf || requiredIfOf(question) || problems.has(id)) && 'slot--when',
+    (question.showIf || problems.has(id)) && 'slot--sometimes',
   ]
   return (
     <div className={classes.filter(Boolean).join(' ')}>

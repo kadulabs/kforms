@@ -1,10 +1,11 @@
 # Que aparezca sólo lo que toca
 
-Si una pregunta no es para todo el mundo, no hace falta escribir «sólo si has marcado que sí». Hay dos formas de que cada persona vea sólo lo suyo:
+Si una pregunta no es para todo el mundo, no hace falta escribir «sólo si has marcado que sí». Hay tres formas de pedir a cada persona sólo lo suyo:
 
 | Qué quieres | Cómo se hace |
 |---|---|
 | Que una pregunta, un bloque o una página aparezca según lo que se ha respondido antes | [Aparece sólo si…](#que-algo-aparezca-según-una-respuesta) |
+| Que la pueda responder todo el mundo, pero sólo haga falta a veces | [Obligatoria sólo si…](#que-sólo-sea-obligatoria-a-veces) |
 | Que quien responde una cosa se salte páginas, o termine ahí | [Según la respuesta](#saltar-a-otra-página-o-terminar) |
 
 Lo que no aparece no se pregunta, aunque sea obligatorio, y no te llega. En la tabla de respuestas y en las descargas su hueco está vacío.
@@ -46,6 +47,21 @@ Pulsa **Añadir otra condición** y elige si se tienen que cumplir **Todas** o *
 
 Si necesitas mezclarlas, reparte las condiciones entre la pregunta y su bloque: la pregunta sólo se ve si se cumplen las de los dos.
 
+## Que sólo sea obligatoria a veces
+
+A veces la pregunta es para todo el mundo, pero sólo hace falta con algunas respuestas:
+
+- **Un correo o un teléfono.** El correo se puede dejar en blanco, y el teléfono es obligatorio si **Está sin responder** el correo.
+- **Un motivo.** «Observaciones» se puede dejar en blanco, salvo que se pida una fecha fuera de plazo.
+
+1. Elige la pregunta y deja **Obligatoria** sin marcar.
+2. Abajo, marca **Obligatoria sólo si…**.
+3. Elige [de qué depende](#de-qué-puede-depender), igual que con **Aparece sólo si…**. También se pueden juntar varias condiciones.
+
+Quien responde ve el asterisco en cuanto le hace falta, y no antes. Si además tiene **Aparece sólo si…**, sólo es obligatoria para quien la ve.
+
+> Si quien no la necesita no tiene nada que escribir ahí, mejor que no aparezca: se responde antes.
+
 ## Saltar a otra página, o terminar
 
 1. Elige la pregunta que lo decide y abre **Según la respuesta**, a la derecha.
@@ -77,7 +93,7 @@ Al mover, borrar o cambiar preguntas, una condición, un salto o un límite se p
 | Depende de una pregunta que está después | Mueve una de las dos, o quita la condición o el límite |
 | Depende de una pregunta que ya no existe | Elige otra, o quita la condición o el límite |
 | Depende de una pregunta que cambia de sitio | Las dos están en un bloque con [preguntas en orden aleatorio](editor.md#preguntas-en-orden-aleatorio). Marca **Siempre en su sitio** en la primera, o ponla en otro bloque |
-| No dice con qué respuestas aparece | Marca al menos una, o escribe uno de los límites |
+| No dice con qué respuestas aparece, o es obligatoria | Marca al menos una, o escribe uno de los límites |
 | Se compara con una pregunta de otro tipo | [Un límite](editor.md#un-límite-que-depende-de-otra-respuesta) sólo puede depender de una pregunta del mismo tipo. Elige otra, o quita el límite |
 | Nadie puede cumplir esa condición, por sus límites | El mínimo es mayor que el máximo, o pide una cantidad que la pregunta no admite. Cambia uno de los dos |
 | Va a una página que está antes | Elige una de las que van después |

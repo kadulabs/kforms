@@ -144,7 +144,9 @@ describe('what has been answered before', () => {
       const { needed, isAnyEnough } = neededFor(form.pages, condition)!
       return text.onlyIf(needsText(needed, isAnyEnough, (_, id) => words.quoted(id), text, words))
     })
-    expect(sentences).toMatchSnapshot()
+    const { needed } = neededFor(form.pages, cases[0])!
+    const needs = needsText(needed, false, (_, id) => words.quoted(id), text, words)
+    expect([...sentences, text.requiredIf(needs)]).toMatchSnapshot()
   })
 })
 

@@ -32,6 +32,7 @@ test.each(Object.entries(questionTypes))('the documentation has all the properti
     'image',
     'video',
     'required',
+    'requiredIf',
     'message',
     'fixed',
     'showIf',

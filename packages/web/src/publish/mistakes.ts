@@ -8,7 +8,7 @@ import {
   questionsOf,
   reviewForm,
 } from '@kaduforms/core'
-import { placeOfCheck } from '../edit/branches.ts'
+import { conditionIn, placeOfCheck } from '../edit/branches.ts'
 import { theLook, theQuiz } from '../edit/history.ts'
 import { ids } from '../edit/ids.ts'
 import { nameOf, nameOfPage } from '../edit/names.ts'
@@ -112,7 +112,8 @@ const whereInQuestion = (page: Page, question: Question) => {
 
 /** The field that says with what it appears, where it goes, or what its limit is. */
 function ofBranch(rest: string, question: Question | undefined): { field?: string } {
-  if (rest.startsWith('showIf')) return { field: ids.condition(placeOfCheck(rest)) }
+  const name = conditionIn(rest)
+  if (name) return { field: ids.condition(placeOfCheck(rest), name) }
   if (rest === '') return {}
   if (rest === 'min' || rest === 'max') return { field: rest }
   if (!question) return { field: ids.end }

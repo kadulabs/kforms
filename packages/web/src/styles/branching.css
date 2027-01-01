@@ -78,18 +78,18 @@
 .questions:has(> .slot--when) > .slot {
   grid-row: span 5;
 }
-.slot > .when {
+.slot > :is(.when, .whens) {
   grid-row: 1;
   grid-column: 1;
   margin-block-end: 0.125rem;
 }
-.slot--chosen > .when {
+.slot--chosen > :is(.when, .whens) {
   padding-inline-end: 6.5rem;
 }
-.slot--chosen > .when + .question .question__label {
+.slot--chosen > :is(.when, .whens) + .question .question__label {
   padding-inline-end: 0;
 }
-.slot--when > .pick:not([aria-current], :hover) {
+.slot--sometimes > .pick:not([aria-current], :hover) {
   border: 1px dashed var(--field-line);
 }
 

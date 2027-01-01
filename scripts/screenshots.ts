@@ -382,9 +382,9 @@ async function ofConditions(page: Page) {
   await page.goto(`/manage/${await createForm(page, form)}/edit`)
   await page.getByRole('button', { name: /^¿Por qué no hay/ }).click()
   await page.mouse.move(0, 0)
-  await page.setViewportSize({ width: 1180, height: 780 })
+  await page.setViewportSize({ width: 1180, height: 840 })
   await page.locator('#properties').evaluate((panel) => panel.scrollTo(0, panel.scrollHeight))
-  await take(page, 'conditions', 780)
+  await take(page, 'conditions', 840)
 }
 
 /** The day to go back, that cannot be before the one to go. */

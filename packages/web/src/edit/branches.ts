@@ -2,6 +2,7 @@ import {
   type Check,
   checksOf,
   type Condition,
+  type ConditionName,
   deciderOf,
   type Form,
   formatAmount,
@@ -15,6 +16,7 @@ import {
   type Part,
   type Question,
   questionsOf,
+  requiredIfOf,
   reviewBranches,
   scaleOf,
   theEnd,
@@ -29,12 +31,16 @@ const text = messages.edit.branches
 
 export interface BranchProblem {
   what: string
-  /** Of its condition, and not of where it goes: of which one of its checks. */
+  /** Of a condition, and not of where it goes: which one, and of which one of its checks. */
+  of?: ConditionName
   check?: number
   /** Of a limit that depends on another answer. */
   limit?: 'min' | 'max'
 }
 
+/** From `showIf.all[1]` to `showIf`. Nothing, if it is not of a condition. */
+export const conditionIn = (rest: string): ConditionName | undefined =>
+  (['showIf', 'requiredIf'] as const).find((name) => rest.startsWith(name))
 /** From `showIf.all[1]` to 1. With a single one, it is the first. */
 export const placeOfCheck = (rest: string): number => Number(/\[(\d+)\]/.exec(rest)?.[1] ?? 0)
 
@@ -44,10 +50,11 @@ export function branchProblems(form: Form): ReadonlyMap<string, BranchProblem> {
   for (const { path, code } of reviewBranches(form)) {
     const { page, block, question, rest } = partAt(form, path)
     const { id } = (question ?? block ?? page)!
+    const of = conditionIn(rest)
     if (code !== 'no-answers' && !problems.has(id))
       problems.set(id, {
         what: messages.publish.mistakes.ofBranches[code as keyof typeof messages.publish.mistakes.ofBranches],
-        ...(rest.startsWith('showIf') && { check: placeOfCheck(rest) }),
+        ...(of && { of, check: placeOfCheck(rest) }),
         ...((rest === 'min' || rest === 'max') && { limit: rest }),
       })
   }
@@ -143,13 +150,13 @@ export function sourcesFor({ pages }: Form, part: string): { page: Page; questio
   return sources
 }
 
-/** What appears with an answer. */
-export const shownBy = (form: Form, question: string, answer: string) =>
-  shownWith(form, question, ({ answers, answered }) => answered === true || !!answers?.includes(answer))
+/** What appears with an answer, or has to be answered with it. */
+export const changedBy = (form: Form, question: string, answer: string) =>
+  changedWith(form, question, ({ answers, answered }) => answered === true || !!answers?.includes(answer))
 
-/** What appears with an amount or a day, or without any answer: it cannot be said next to each answer. */
-export const shownByOthers = (form: Form, question: Question) =>
-  shownWith(
+/** The same with an amount or a day, or without any answer: it cannot be said next to each answer. */
+export const changedByOthers = (form: Form, question: Question) =>
+  changedWith(
     form,
     question.id,
     ({ answers, answered }) => !answers && (answered !== true || outcomesOf(question).length === 0),
@@ -165,16 +172,27 @@ export const limitedBy = ({ pages }: Form, question: string): Shown[] =>
     .filter((each) => limitsFrom(each).some(({ from }) => !isFromToday(from) && from.question === question))
     .map((each) => ({ id: each.id, name: nameOfQuestion(each) }))
 
-function shownWith({ pages }: Form, question: string, isSo: (check: Check) => boolean): Shown[] {
-  const depends = ({ showIf }: Part) =>
-    checksOf(showIf).some((check) => check.question === question && isSo(check))
-  return pages.flatMap((page) => [
-    ...(depends(page) ? [{ id: page.id, name: nameOfPage(page) }] : []),
-    ...page.blocks.flatMap((block) => [
-      ...(depends(block) ? [{ id: block.id, name: nameOf({ kind: 'block', part: block }) }] : []),
-      ...block.questions.filter(depends).map((each) => ({ id: each.id, name: nameOfQuestion(each) })),
+export interface Changed {
+  shown: Shown[]
+  required: Shown[]
+}
+
+function changedWith({ pages }: Form, question: string, isSo: (check: Check) => boolean): Changed {
+  const depends = (condition: Condition | undefined) =>
+    checksOf(condition).some((check) => check.question === question && isSo(check))
+  const isShown = ({ showIf }: Part) => depends(showIf)
+  return {
+    shown: pages.flatMap((page) => [
+      ...(isShown(page) ? [{ id: page.id, name: nameOfPage(page) }] : []),
+      ...page.blocks.flatMap((block) => [
+        ...(isShown(block) ? [{ id: block.id, name: nameOf({ kind: 'block', part: block }) }] : []),
+        ...block.questions.filter(isShown).map((each) => ({ id: each.id, name: nameOfQuestion(each) })),
+      ]),
     ]),
-  ])
+    required: questionsOf(pages)
+      .filter((each) => depends(requiredIfOf(each)))
+      .map((each) => ({ id: each.id, name: nameOfQuestion(each) })),
+  }
 }
 
 /** A page with its number, as it is on the left. */

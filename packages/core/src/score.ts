@@ -144,8 +144,8 @@ export function tryAnswer(form: Form, id: string, value: unknown): Tried | undef
   const { answer, problem } = checkAnswer(question, value)
   if (answer === undefined || problem) return undefined
   const { schemaVersion, language, title, translations } = form
-  // Whether it is seen depends on others, that are not here.
-  const { showIf: _showIf, ...alone } = question
+  // Whether it is seen or required depends on others, that are not here.
+  const { showIf: _showIf, requiredIf: _requiredIf, ...alone } = question
   const blocks = [{ id: 'block', questions: [alone] }]
   const found = resultOf(
     {

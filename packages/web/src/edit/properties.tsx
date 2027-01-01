@@ -358,6 +358,7 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
       )}
       <OutcomesProperty question={question} page={ownPage} />
       <ConditionProperty part={question} />
+      <ConditionProperty part={question} name="requiredIf" />
       {pages.flatMap(({ blocks }) => blocks).length > 1 && (
         <SelectProperty
           id="where"

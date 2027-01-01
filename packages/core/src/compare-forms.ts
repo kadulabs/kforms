@@ -1,4 +1,5 @@
 import { type Form, questionsOf } from './form.ts'
+import { requiredIfOf } from './questions/branches.ts'
 import type { Question } from './questions/index.ts'
 import type { Option } from './questions/options.ts'
 import { pointsOf, withoutQuiz } from './quiz.ts'
@@ -82,7 +83,7 @@ function compareQuestions(before: Question, after: Question): QuestionComparison
         !isSame(before.format ?? null, after.format ?? null),
       image: !isSame(before.image ?? null, after.image ?? null),
       video: !isSame(before.video ?? null, after.video ?? null),
-      required: (before.required ?? false) !== (after.required ?? false),
+      required: !isSame(requiredOf(before), requiredOf(after)),
       options: !isSame(
         options.kept.map(([option]) => option),
         optionsOf(after).filter((option) => !options.added.includes(option)),
@@ -105,6 +106,8 @@ function offeredOf(form: Form, other: Form) {
 }
 
 const optionsOf = (question: Question): Option[] => ('options' in question ? question.options : [])
+/** Always, never, or with some answers. */
+const requiredOf = (question: Question) => requiredIfOf(question) ?? question.required ?? false
 const branchesOf = (question: Question) => [question.showIf ?? null, 'goTo' in question && question.goTo]
 const keyOf = (question: Question) => ('answerKey' in question && question.answerKey) || null
 const restOf = (question: Question) => ({
@@ -115,6 +118,7 @@ const restOf = (question: Question) => ({
   image: undefined,
   video: undefined,
   required: undefined,
+  requiredIf: undefined,
   options: undefined,
   points: undefined,
   answerKey: undefined,

@@ -1,7 +1,14 @@
 import { checkAnswer } from './answers.ts'
 import type { Form, Page } from './form.ts'
 import { questionsOf } from './form.ts'
-import { type Check, checksOf, type Condition, isAnyEnough, theEnd } from './questions/branches.ts'
+import {
+  type Check,
+  checksOf,
+  type Condition,
+  isAnyEnough,
+  requiredIfOf,
+  theEnd,
+} from './questions/branches.ts'
 import { type Answer, type Question, typeOf } from './questions/index.ts'
 import { isFromToday, placeOfLimit, withLimits } from './questions/limits.ts'
 import type { Mistake } from './questions/type.ts'
@@ -65,8 +72,8 @@ export const jumpsOf = (question: Question) =>
   new Map(Object.entries(('goTo' in question && question.goTo) || {}))
 
 /**
- * The form with only what somebody who has answered this sees, and with the limits that their answers put to others. What is
- * not right in a draft is as if it was not there.
+ * The form with only what somebody who has answered this sees, with the limits that their answers put to others, and with what
+ * they have to answer. What is not right in a draft is as if it was not there.
  */
 export const seenWith = (form: Form, values: Record<string, unknown>): Form => ({
   ...form,
@@ -89,13 +96,15 @@ const both = (one: Seen, other: Seen): Seen =>
 function walk(form: Form, values: Record<string, unknown>, current?: string) {
   /** The questions that there have been, with what is known of them. The ones that are not seen have no answer. */
   const passed = new Map<string, { question: Question; given: Given | undefined }>()
-  const holds = ({ showIf }: { showIf?: Condition | undefined }): Seen => {
-    const checks = checksOf(showIf).flatMap((check): Seen[] => {
+  /** `usually`, when there is nothing to check. */
+  const holds = (condition: Condition | undefined, usually: boolean): Seen => {
+    const checks = checksOf(condition).flatMap((check): Seen[] => {
       const source = passed.get(check.question)
       if (!source || mistakeIn(check, source.question)) return []
       return [source.given && isTrue(check, source.question, source.given)]
     })
-    return checks.length > 0 && isAnyEnough(showIf) ? anyOf(checks) : checks.reduce(both, true)
+    if (checks.length === 0) return usually
+    return isAnyEnough(condition) ? anyOf(checks) : checks.reduce(both, true)
   }
   const pages: Page[] = []
   const route: (string | undefined)[] = []
@@ -108,17 +117,18 @@ function walk(form: Form, values: Record<string, unknown>, current?: string) {
   let next: number | undefined = 0
   for (const [index, page] of form.pages.entries()) {
     isAhead ||= page.id === current
-    const isPageSeen = both(next === undefined ? undefined : index >= next, holds(page))
+    const isPageSeen = both(next === undefined ? undefined : index >= next, holds(page.showIf, true))
     let target: string | undefined = page.goTo
     let isTargetKnown = true
     const lookAt = (written: Question, isBlockSeen: Seen): [Question, Seen] => {
-      const question = withLimits(written, (limit) => {
+      const isRequired = holds(requiredIfOf(written), false)
+      const question = withLimits(isRequired ? { ...written, required: true } : written, (limit) => {
         // It has to be known which day it is: see `onDay`.
         if (isFromToday(limit)) return undefined
         const source = passed.get(limit.question)
         return source?.question.type === written.type ? placeOfLimit(limit, source.given?.answer) : undefined
       })
-      const isSeen = both(isBlockSeen, holds(question))
+      const isSeen = both(isBlockSeen, holds(question.showIf, true))
       const unanswered = isAhead ? undefined : {}
       const given = isSeen === false ? {} : isSeen ? (givenTo(question, values) ?? unanswered) : undefined
       passed.set(question.id, { question, given })
@@ -129,7 +139,7 @@ function walk(form: Form, values: Record<string, unknown>, current?: string) {
       return [question, isSeen]
     }
     const looked = page.blocks.map((block) => {
-      const isBlockSeen = both(isPageSeen, holds(block))
+      const isBlockSeen = both(isPageSeen, holds(block.showIf, true))
       const questions = block.questions.map((question) => lookAt(question, isBlockSeen))
       const seen = questions.filter(([, isSeen]) => isSeen).map(([question]) => question)
       // Without what it had there is nothing to do in it.

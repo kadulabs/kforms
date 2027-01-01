@@ -100,6 +100,7 @@ Todas tienen estas propiedades:
 | `image` | Una imagen, que se ve antes de responder. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
 | `video` | Un vídeo, que está en otra web. Está explicado en [Los vídeos](#los-vídeos). Se puede omitir |
 | `required` | Con `true`, hay que responderla |
+| `requiredIf` | Lo que hay que responder antes para que haga falta responderla. Se escribe como `showIf`. Con `required`, no cuenta. Se puede omitir |
 | `message` | Lo que se dice cuando la respuesta se pasa de un límite, en lugar del texto habitual |
 | `showIf` | Lo que hay que responder antes para que aparezca. Está explicado en [Lo que ve cada persona](#lo-que-ve-cada-persona). Se puede omitir |
 | `fixed` | Con `true`, se queda en su sitio aunque su bloque tenga `shuffle` |
@@ -477,6 +478,12 @@ Con `goTo` se va a otra página, siempre posterior. También puede ser `"#end"`,
 - **En una pregunta** de tipo `choice`, `yes-no`, `rating` o `nps`, dice a dónde va cada respuesta: `"goTo": { "alone": "food", "no": "#end" }`. Las que no están siguen a donde
   diga la página. Se salta al acabar la página, y no en el momento de responder. En cada página, sólo una pregunta puede tener `goTo`.
 
+Con `requiredIf`, una pregunta aparece siempre y sólo hace falta responderla cuando se cumple. Así se pide un teléfono a quien no ha escrito su correo:
+
+```json
+"requiredIf": { "question": "email", "answered": false }
+```
+
 Lo que no aparece no se comprueba, aunque tenga `required`, y no se guarda. Un bloque o una página que se queda sin ninguna de sus preguntas tampoco aparece.
 
 ## Los cuestionarios
@@ -563,7 +570,7 @@ https://forms.example.org/material-audiovisual#role=teacher&items=camera&items=o
 1. **Que sea un formulario.** Una propiedad mal escrita, un tipo que no existe o un identificador repetido son errores, y se dice dónde está
    cada uno: `pages[0].blocks[0].questions[1].requiered: esa propiedad no existe.` Hace falta al menos una página.
 2. **Que se pueda responder.** Se comprueba aparte, porque un borrador puede estar a medias: que haya preguntas, que tengan texto y opciones, y
-   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar. También que cada `showIf` y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
+   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar. También que cada condición y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
    páginas pueda llegar alguien. Sin eso no se puede publicar.
 3. **Cada respuesta**, con el mismo código en el navegador y en el servidor. Se guarda sin espacios alrededor. Lo que está en blanco no se
    guarda.

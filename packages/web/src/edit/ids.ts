@@ -1,3 +1,5 @@
+import type { ConditionName } from '@kaduforms/core'
+
 /** The identifiers in the page of what can have the focus. */
 export const ids = {
   outline: (part: string) => `outline-${part}`,
@@ -6,9 +8,10 @@ export const ids = {
   properties: 'properties',
   /** The one that is written first. */
   firstProperty: 'property-first',
-  /** What is asked of a question of before, by its place in the condition. */
-  condition: (index = 0) => (index === 0 ? 'condition' : `condition-${index}`),
-  addCondition: 'condition-add',
+  /** What is asked of a question of before, by its place in the condition, and what the condition is for. */
+  condition: (index = 0, name: ConditionName = 'showIf') =>
+    `${name === 'showIf' ? 'condition' : 'required-if'}${index === 0 ? '' : `-${index}`}`,
+  addCondition: (name: ConditionName) => `${ids.condition(0, name)}-add`,
   imageText: 'image-alt',
   logoText: 'logo-says',
   videoAddress: 'video-url',

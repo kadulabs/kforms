@@ -16,6 +16,7 @@ exports[`what has been answered before > is said in ca 1`] = `
   "Respon només si has contestat la 1.",
   "Respon només si a la 1 has marcat «A» i has deixat en blanc la 2.",
   "Respon només si a la 1 has marcat «A» o a la 2 has posat 300 € o més.",
+  "És obligatòria si a la 1 has marcat «A» o «B».",
 ]
 `;
 
@@ -35,6 +36,7 @@ exports[`what has been answered before > is said in en 1`] = `
   "Answer only if you answered question 1.",
   "Answer only if you marked “A” in question 1 and you left question 2 blank.",
   "Answer only if you marked “A” in question 1 or you wrote 300 € or more in question 2.",
+  "It is required if you marked “A” or “B” in question 1.",
 ]
 `;
 
@@ -54,6 +56,7 @@ exports[`what has been answered before > is said in es 1`] = `
   "Responde sólo si has contestado la 1.",
   "Responde sólo si en la 1 has marcado «A» y has dejado en blanco la 2.",
   "Responde sólo si en la 1 has marcado «A» o en la 2 has puesto 300 € o más.",
+  "Es obligatoria si en la 1 has marcado «A» o «B».",
 ]
 `;
 
@@ -73,6 +76,7 @@ exports[`what has been answered before > is said in eu 1`] = `
   "Erantzun bakarrik 1. galdera erantzun baduzu.",
   "Erantzun bakarrik 1. galderan «A» markatu baduzu eta 2. galdera hutsik utzi baduzu.",
   "Erantzun bakarrik 1. galderan «A» markatu baduzu edo 2. galderan 300 € edo gehiago jarri baduzu.",
+  "Nahitaezkoa da 1. galderan «A» edo «B» markatu baduzu.",
 ]
 `;
 
@@ -92,5 +96,6 @@ exports[`what has been answered before > is said in gl 1`] = `
   "Responde só se contestaches a 1.",
   "Responde só se na 1 marcaches «A» e deixaches en branco a 2.",
   "Responde só se na 1 marcaches «A» ou na 2 puxeches 300 € ou máis.",
+  "É obrigatoria se na 1 marcaches «A» ou «B».",
 ]
 `;

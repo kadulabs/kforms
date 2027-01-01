@@ -198,3 +198,13 @@ señalado que falta escribirlo.
 - **THEN** llega al editor con las mismas páginas y preguntas, sin ninguna respuesta
 - **AND** en el contacto pone «[tu correo]»
 - **AND** lo que cambie en su copia no cambia el original
+
+### Requirement: En papel, cuándo es obligatoria
+
+La hoja debe (MUST) decir con qué respuestas es obligatoria cada pregunta que no lo es siempre, con el número de la otra.
+
+#### Scenario: Un teléfono en la hoja
+
+- **GIVEN** un teléfono que es obligatorio si el correo, que es la pregunta 2, está en blanco
+- **WHEN** alguien imprime el formulario
+- **THEN** junto al teléfono lee «Es obligatoria si has dejado en blanco la 2.»

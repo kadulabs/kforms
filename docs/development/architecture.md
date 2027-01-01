@@ -333,6 +333,8 @@ comprueba, se revisa, se guarda y va en la copia por correo, así que lo demás 
 Cada tipo de pregunta declara con `outcomes` las respuestas de las que se puede depender, y con `kind`, si las suyas van una detrás de otra y se les puede poner un límite. Mientras no se sabe una respuesta, una condición es
 cierta, falsa o no se sabe: con «o» basta una cierta, y con «y», una falsa.
 
+**Obligatoria según otra respuesta (RF-LOG-02).** Es la misma condición, y también la resuelve `seenWith`: en el formulario que devuelve, esa pregunta tiene `required` o no lo tiene.
+
 **Un límite que depende de otra respuesta (RF-LOG-07).** También lo pone `seenWith`: en el formulario que devuelve, cada `min` y cada `max` son ya un valor, el de esa persona. Lo que
 comprueba una respuesta sólo conoce límites fijos, y nada de lo demás ha tenido que cambiar.
 

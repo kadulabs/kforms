@@ -1,6 +1,12 @@
 import { deciderOf, isAlwaysIn, isDecider, jumpsOf, mistakeIn, outcomesOf, placeOf } from './branching.ts'
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
-import { type Check, checksOf, type Condition } from './questions/branches.ts'
+import {
+  type Check,
+  checksOf,
+  type Condition,
+  type ConditionName,
+  requiredIfOf,
+} from './questions/branches.ts'
 import type { Question } from './questions/index.ts'
 import { isFromToday, limitsFrom } from './questions/limits.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
@@ -36,9 +42,15 @@ export function reviewBranches({ pages }: Form): Mistake[] {
         mistakes.push({ path: `${path}.${name}`, code: 'source-of-other-type', detail: from.question })
     }
   }
-  const reviewCondition = (showIf: Condition | undefined, path: string, before: number, block?: Block) => {
-    for (const [index, check] of checksOf(showIf).entries())
-      reviewCheck(check, `${path}.${pathOfCheck(showIf!, index)}`, before, block)
+  const reviewCondition = (
+    condition: Condition | undefined,
+    path: string,
+    before: number,
+    block?: Block,
+    name: ConditionName = 'showIf',
+  ) => {
+    for (const [index, check] of checksOf(condition).entries())
+      reviewCheck(check, `${path}.${name}${placeOfCheck(condition!, index)}`, before, block)
   }
   const reviewTarget = (target: string | undefined, path: string, index: number) => {
     if (target === undefined) return
@@ -57,6 +69,7 @@ export function reviewBranches({ pages }: Form): Mistake[] {
       for (const [q, question] of block.questions.entries()) {
         const path = `pages[${p}].blocks[${b}].questions[${q}]`
         reviewCondition(question.showIf, path, before, block)
+        reviewCondition(requiredIfOf(question), path, before, block, 'requiredIf')
         reviewLimitsOf(question, path, before, block)
         // It would not be known which one of the two to obey.
         if (isDecider(question) && question !== decider)
@@ -73,9 +86,9 @@ export function reviewBranches({ pages }: Form): Mistake[] {
   return mistakes.length > 0 ? mistakes : unreachable(pages)
 }
 
-const pathOfCheck = (condition: Condition, index: number): string => {
+const placeOfCheck = (condition: Condition, index: number): string => {
   const name = ['all', 'any'].find((each) => each in condition)
-  return name ? `showIf.${name}[${index}]` : 'showIf'
+  return name ? `.${name}[${index}]` : ''
 }
 
 /** The pages where nobody arrives, whatever they answer. */

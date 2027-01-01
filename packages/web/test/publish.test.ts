@@ -315,6 +315,13 @@ describe('what changes for who answers', () => {
     ])
   })
 
+  test('that it is only required with some answers', () => {
+    const requiredIf = { question: 'activity', answered: true }
+    const changed = change(example, 'people', { required: undefined, requiredIf })
+    const [{ detail }] = changesOf(example, changed, 0) as [{ detail: string }]
+    expect(detail).toBe('es obligatoria sólo con algunas respuestas a otra pregunta.')
+  })
+
   test('an image', () => {
     const image = { sha256: 'a'.repeat(64), width: 800, height: 600, alt: 'Un plano' }
     const [{ detail }] = changesOf(example, change(example, 'people', { image }), 0) as [{ detail: string }]
