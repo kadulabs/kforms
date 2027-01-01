@@ -51,6 +51,7 @@ En **Ajustes**, pulsa **Dejar de recibir respuestas**. Quien abra la dirección 
 | Si quieres | Mira |
 |---|---|
 | Que aparezca una pregunta sólo si se responde algo en otra | [Que aparezca sólo lo que toca](branching.md) |
+| Que un importe o unos días se calculen solos | [Que se calcule solo](calculations.md) |
 | Partir de una encuesta que ya tienes en Word o en PDF | [Crearlo con un documento](from-document.md) |
 | Que sólo respondan unas personas, una vez cada una o hasta una fecha | [Los ajustes](settings.md) |
 | Un cartel con un código QR, o invitar por correo | [Compartirlo](sharing.md) |

@@ -1,5 +1,6 @@
 import {
   type Block,
+  calculationOf,
   canScore,
   findPart,
   type Form,
@@ -28,7 +29,7 @@ import { titleOfLanguage } from './language-names.ts'
 import { LanguageProperties, LanguagesProperties } from './language-properties.tsx'
 import { LookProperties } from './look-properties.tsx'
 import { MediaProperties } from './media-properties.tsx'
-import { nameOf, nameOfPage } from './names.ts'
+import { kindOfQuestion, nameOf, nameOfPage } from './names.ts'
 import { OwnProperties } from './question-properties.tsx'
 import { QuizProperties } from './quiz-properties.tsx'
 import { RichProperty, withMarks } from './rich-property.tsx'
@@ -100,7 +101,10 @@ const headingOfPlace = (place: string | undefined): Heading => {
   return place === theLook ? { icon: 'look', title: look.title } : { icon: 'form', title: formData }
 }
 const headingOfPart = (found: Found): Heading => {
-  if (found.kind === 'question') return { icon: found.part.type, title: types[found.part.type].title }
+  if (found.kind === 'question') {
+    const kind = kindOfQuestion(found.part)
+    return { icon: kind, title: types[kind].title }
+  }
   return { icon: found.kind === 'page' ? 'form' : 'block', title: messages.edit[found.kind] }
 }
 const goBackTo = (found: Found | undefined) => (found ? ids.pick(found.part.id) : ids.form)
@@ -325,6 +329,7 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
   const { pages } = state.form
   const { id, format } = question
   const consent = question.type === 'consent' ? text.question.consent : undefined
+  const isCalculated = calculationOf(question) !== undefined
   return (
     <>
       <RichProperty
@@ -351,6 +356,8 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
       <CheckProperty
         label={text.question.required}
         help={consent?.requiredHelp}
+        whyNot={isCalculated ? messages.edit.calculation.noneRequires : undefined}
+        isWhyKnown
         isChecked={question.required ?? false}
         onChange={(isRequired) => write(id, { required: isRequired || undefined })}
       />
@@ -376,7 +383,7 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
       )}
       <OutcomesProperty question={question} page={ownPage} />
       <ConditionProperty part={question} />
-      <ConditionProperty part={question} name="requiredIf" />
+      {!isCalculated && <ConditionProperty part={question} name="requiredIf" />}
       {pages.flatMap(({ blocks }) => blocks).length > 1 && (
         <SelectProperty
           id="where"

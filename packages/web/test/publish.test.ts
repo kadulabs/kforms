@@ -8,6 +8,7 @@ import {
   newForm,
   newOption,
   newQuestion,
+  type PartChanges,
   questionsOf,
   remove,
   writeForm,
@@ -154,6 +155,8 @@ describe('what is worth a look before publishing a questionnaire', () => {
   })
 })
 
+const formula = (text: string) =>
+  toCorrect(change(example, 'people', { calculation: { formula: text } } as PartChanges))
 describe('what there is to correct, and where', () => {
   test('a questionnaire without points, or with a right answer that nobody can give', () => {
     const without = questionsOf(quiz.pages).reduce(
@@ -196,6 +199,15 @@ describe('what there is to correct, and where', () => {
     form.pages[1]!.blocks[0]!.questions.push({ ...newQuestion('file'), id: 'photo', label: 'Foto' })
     expect(withFiles(form)).toEqual([
       { what: 'Pide un fichero, y aquí no se pueden adjuntar', where: 'El préstamo, «Foto»', part: 'photo' },
+    ])
+  })
+
+  test('how a question is calculated, in the field where it is written', () => {
+    expect(formula('')).toMatchObject([
+      { what: 'Falta decir cómo se calcula', part: 'people', field: 'formula' },
+    ])
+    expect(formula('2 *')).toMatchObject([
+      { what: expect.stringMatching(/^Está sin terminar/), part: 'people', field: 'formula' },
     ])
   })
 
@@ -320,6 +332,16 @@ describe('what changes for who answers', () => {
     const changed = change(example, 'people', { required: undefined, requiredIf })
     const [{ detail }] = changesOf(example, changed, 0) as [{ detail: string }]
     expect(detail).toBe('es obligatoria sólo con algunas respuestas a otra pregunta.')
+  })
+
+  test('how it is calculated', () => {
+    const calculation = { formula: '2 * 3' }
+    const [{ detail }] = changesOf(
+      example,
+      change(example, 'people', { calculation, required: undefined } as PartChanges),
+      0,
+    ) as [{ detail: string }]
+    expect(detail).toBe('ya no es obligatoria; cambia cómo se calcula.')
   })
 
   test('an image', () => {

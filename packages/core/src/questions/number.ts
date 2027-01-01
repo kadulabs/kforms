@@ -2,6 +2,7 @@ import { Type } from 'typebox'
 import { formatAmount, formatNumber } from '../format.ts'
 import { wordsOf } from '../words/index.ts'
 import { keyed } from './answer-key.ts'
+import { calculated } from './calculation.ts'
 import { fixedOf, limit, reviewLimits } from './limits.ts'
 import { summarizeNumbers } from './summary.ts'
 import { defineType, questionSchema } from './type.ts'
@@ -10,6 +11,7 @@ export const longestUnit = 20
 
 export const number = defineType({
   schema: questionSchema('number', {
+    ...calculated,
     min: limit(Type.Number()),
     max: limit(Type.Number()),
     /** How many are accepted. If it is not said, none. */

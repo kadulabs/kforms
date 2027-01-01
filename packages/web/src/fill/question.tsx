@@ -1,5 +1,8 @@
 import {
+  type Answer,
+  answerLines,
   type AnswerProblem,
+  calculationOf,
   formatNumber,
   lengthOf,
   pointsOf,
@@ -70,13 +73,14 @@ function AnyQuestion(props: Props) {
   const scale = scaleOf(question)
   const points = pointsOf(question)
   const hasOptions = isGroup(question)
+  const isCalculated = calculationOf(question) !== undefined
   // What is wrong is said in its line.
   const isInAFile = question.type === 'file' && problem?.code === 'wrong-kind'
   const describedBy =
     [
       question.help && `${id}-help`,
       question.image && altOf(question.image) && `${id}-image`,
-      question.type === 'number' && question.unit && `${id}-unit`,
+      question.type === 'number' && question.unit && !isCalculated && `${id}-unit`,
       problem && !isInAFile && `${id}-error`,
     ]
       .filter(Boolean)
@@ -99,7 +103,7 @@ function AnyQuestion(props: Props) {
   const label = (
     <>
       <RichText text={question.label} marks={question.format?.label} />
-      {question.required && (
+      {question.required && !isCalculated && (
         <>
           <Asterisk />
           {/* A group cannot say it in another way. A field says it by itself. */}
@@ -172,11 +176,14 @@ function AnyQuestion(props: Props) {
         {problem && !isInAFile && <Wrong problem={problem} question={question} />}
         {note}
       </div>
-      {question.type === 'text' && question.multiline && question.maxLength !== undefined && (
-        <p className="question__count">
-          {text.left(question.maxLength - lengthOf(asText(value)), question.maxLength)}
-        </p>
-      )}
+      {question.type === 'text' &&
+        question.multiline &&
+        question.maxLength !== undefined &&
+        !isCalculated && (
+          <p className="question__count">
+            {text.left(question.maxLength - lengthOf(asText(value)), question.maxLength)}
+          </p>
+        )}
       {isClearable(question) && value !== null && value !== undefined && (
         <button type="button" className="link-button question__clear" onClick={() => onChange(null)}>
           {text.clear}
@@ -261,6 +268,24 @@ const isWhichWrong = ({ question, problem }: Props) =>
 
 const asText = (value: unknown) => (typeof value === 'string' ? value : '')
 
+/** What comes out with what has been answered. Who uses a screen reader hears it each time that it changes. */
+function Calculated({ question, id, describedBy }: FieldProps) {
+  const { fill: text, language } = useWords()
+  const answer = calculationOf(question)?.result?.answer
+  const isBlank = answer === undefined
+  return (
+    <output
+      id={id}
+      className={`question__result${isBlank ? ' question__result--blank' : ''}`}
+      // To go to it when what comes out cannot be sent.
+      tabIndex={-1}
+      aria-describedby={describedBy}
+    >
+      {isBlank ? text.calculated : answerLines(question, answer as Answer, language).join('\n')}
+    </output>
+  )
+}
+
 interface FieldProps extends Props {
   id: string
   describedBy: string | undefined
@@ -276,6 +301,7 @@ function Field(props: FieldProps) {
     'aria-invalid': problem && !isWhichWrong(props) ? true : undefined,
     required: question.required,
   }
+  if (calculationOf(question)) return <Calculated {...props} />
   const written = asText(value)
   const input = {
     ...common,

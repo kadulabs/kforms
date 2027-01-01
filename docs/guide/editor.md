@@ -71,6 +71,7 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Cuenta bancaria | Un IBAN, para un pago | |
 | Fichero | Pedir un documento o una foto | Cuántos, de qué tipo y cuánto puede ocupar cada uno |
 | Aceptar un texto | [Unas bases, unas normas o una autorización](#aceptar-un-texto) | El texto, y lo que se lee junto a la casilla |
+| Cálculo | [Un importe, unos días o una edad](calculations.md), que salen de lo que se ha respondido antes | La fórmula |
 
 En todas puedes escribir una **Ayuda**, que se lee junto a la pregunta, y marcar **Obligatoria**. Si una sólo es para algunas personas, haz que [aparezca según lo que han
 respondido antes](branching.md), o que [sólo sea obligatoria para ellas](branching.md#que-sólo-sea-obligatoria-a-veces).

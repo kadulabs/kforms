@@ -28,7 +28,6 @@ import {
   type PartChanges,
   putBack,
   questionsOf,
-  type QuestionTypeName,
   remove,
   removeLanguage,
   type Said,
@@ -40,6 +39,7 @@ import {
 } from '@kaduforms/core'
 import { useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { messages } from '../messages.ts'
+import type { NewQuestion } from './add-menu.tsx'
 import { branchProblems } from './branches.ts'
 import { edit, placeOfLanguage, startEditing, theLanguages } from './history.ts'
 import { ids } from './ids.ts'
@@ -187,8 +187,11 @@ export function useEditing(start: Form, to: Destination = {}) {
     say,
     /** For something that takes a while to arrive: it is written in what there is then. */
     update: (next: (form: Form) => Form) => dispatch({ type: 'update', next }),
-    addQuestion(type: QuestionTypeName, place: { after: string } | { inside: string }) {
-      const question = newQuestion(type)
+    addQuestion(type: NewQuestion, place: { after: string } | { inside: string }) {
+      const question =
+        type === 'calculation'
+          ? { ...newQuestion('number'), calculation: { formula: '' }, decimals: 2 }
+          : newQuestion(type)
       add(
         'after' in place ? addAfter(form, place.after, question) : addInside(form, place.inside, question),
         question,

@@ -1,5 +1,6 @@
 import { seenWith } from './branching.ts'
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
+import { calculationOf } from './questions/calculation.ts'
 import { type Answer, type Question, typeOf } from './questions/index.ts'
 import type { Problem, ProblemCode } from './questions/type.ts'
 
@@ -20,10 +21,15 @@ export interface Checked {
   problems: AnswerProblem[]
 }
 
-/** The answer as it is kept, or what is wrong. Nothing, if it is blank and that is allowed. */
+/**
+ * The answer as it is kept, or what is wrong. Nothing, if it is blank and that is allowed. Of one that is calculated, what
+ * comes out counts, and not what is given; only if it is not known, as when it is read a month later, it is what was kept.
+ */
 export function checkAnswer(question: Question, value: unknown): { answer?: Answer; problem?: Problem } {
-  const reading = value === undefined || value === null ? undefined : typeOf(question).read(value, question)
-  return reading ?? (question.required ? { problem: { code: 'missing' } } : {})
+  const calculation = calculationOf(question)
+  const given = calculation?.result ? calculation.result.answer : value
+  const reading = given === undefined || given === null ? undefined : typeOf(question).read(given, question)
+  return reading ?? (question.required && !calculation ? { problem: { code: 'missing' } } : {})
 }
 
 /** An answer that is already checked, as a person reads it. Without the language, in Spanish. */

@@ -1,0 +1,131 @@
+import { type Form, functionNames, newForm, type Question, writeForm } from '@kaduforms/core'
+import { describe, expect, test } from 'vitest'
+import { branchProblems, calculatedBy } from '../src/edit/branches.ts'
+import { faultText, formulaNames, functionGroups, usedIn } from '../src/edit/formula-names.ts'
+
+const rooms = [
+  { id: 'single', label: 'Individual' },
+  { id: 'double', label: 'Doble' },
+]
+const questions: Question[] = [
+  { id: 'nights', type: 'number', label: '¿Cuántas noches?' },
+  { id: 'room', type: 'choice', label: '¿Qué habitación?', options: rooms },
+  { id: 'from', type: 'date', label: 'Primer día' },
+  { id: 'price', type: 'number', label: 'Precio [por noche]' },
+  { id: 'price-too', type: 'number', label: 'Precio [por noche]' },
+]
+const total = (formula: string): Question => ({
+  id: 'total',
+  type: 'number',
+  label: 'Importe',
+  decimals: 2,
+  calculation: { formula },
+})
+const withQuestions = (...all: Question[]): Form => ({
+  ...newForm('Viaje'),
+  pages: [{ id: 'p1', title: 'El viaje', blocks: [{ id: 'b1', questions: all }] }],
+})
+const form = withQuestions(...questions)
+const names = formulaNames(form)
+const wrong = (formula: string, after: Question[] = []) => {
+  const whole = withQuestions(...questions, total(formula), ...after)
+  return branchProblems(whole).get('total')
+}
+
+describe('a formula, as who writes it reads it', () => {
+  test.each([
+    ['{nights} * 60.5', '[¿Cuántas noches?] * 60,5'],
+    ['if({room:double}, 1, 0)', 'SI([¿Qué habitación?: Doble]; 1; 0)'],
+    ['daysBetween({from}, today()) + 1', 'DÍAS.ENTRE([Primer día]; HOY()) + 1'],
+    ['"Del " & {from} & ", ""fuera"""', '"Del " & [Primer día] & ", ""fuera"""'],
+    // A name cannot have another pair of brackets inside, and two cannot be the same one.
+    ['{price} + {price-too}', '[Precio (por noche)] + [Precio (por noche) (2)]'],
+    ['{nights} <>\n  3', '[¿Cuántas noches?] <>\n  3'],
+  ])('%s', (kept, shown) => {
+    expect(names.shown(kept)).toBe(shown)
+    expect(names.kept(shown)).toBe(kept)
+  })
+
+  test.each([
+    // Without the signs, the capital letters or the accents that it takes longer to write.
+    ['[cuantas noches] * 60,5', '{nights} * 60.5'],
+    ['si([que habitacion : doble]; 1; 0)', 'if({room:double}, 1, 0)'],
+    ['dias.entre([PRIMER DÍA]; hoy())', 'daysBetween({from}, today())'],
+    // As it comes from another program.
+    ['1.250,5 × 2 ÷ 4 − 1', '1250.5 * 2 / 4 - 1'],
+    ['1.5 + 2', '1.5 + 2'],
+    ['«hola» & “adiós”', '"hola" & "adiós"'],
+    ['[noches] ≥ 3', '[noches] >= 3'],
+  ])('what is written by hand: %s', (written, kept) => {
+    expect(names.kept(written)).toBe(kept)
+  })
+
+  test('what is half written stays as it is', () => {
+    for (const written of ['[¿Cuántas', 'SI(', '"sin cerrar', '2 *', '[noches] *', '@', ''])
+      expect(names.shown(names.kept(written))).toBe(written)
+  })
+
+  test('a name that is too long is cut, and is still of one question', () => {
+    const label = 'Número total de horas que dedicarías a la semana a este proyecto si te lo conceden'
+    const { shown, kept } = formulaNames(
+      withQuestions({ id: 'hours', type: 'number', label }, { id: 'other', type: 'number', label }),
+    )
+    expect(shown('{other}')).toMatch(/^\[Número total .*… \(2\)\]$/)
+    expect(kept(shown('{other}'))).toBe('{other}')
+  })
+
+  test('an answer of a question that is gone', () => {
+    expect(names.shown('{gone} + 1')).toBe('[pregunta que ya no existe] + 1')
+  })
+})
+
+describe('what is wrong with a formula', () => {
+  test.each([
+    ['{nights} *', 'Está sin terminar. Mira si falta algo al final, o cerrar un paréntesis'],
+    ['{nights} 3', 'No se entiende a partir de «3»'],
+    ['[Nights] * 2', 'No hay ninguna pregunta que se llame «Nights»'],
+    ['TOTAL({nights})', 'No hay ninguna función que se llame «TOTAL»'],
+    ['daysBetween({from})', 'Le falta algo, o le sobra. Se escribe así: DÍAS.ENTRE(desde; hasta)'],
+    ['{from} * 2', 'Con «*» hace falta un número, y hay una fecha'],
+    ['year({nights})', 'Con AÑO hace falta una fecha, y hay un número'],
+    [
+      'if({room}, 1, 2)',
+      'Para saber si se ha elegido una opción, añádela con su pregunta: [Habitación: Doble]',
+    ],
+    ['{room:triple}', '«¿Qué habitación?» ya no tiene una de las opciones que usa'],
+    [
+      'today()',
+      'Sale una fecha, y esta pregunta es para un número. Marca «Se calcula» en una que sea para una fecha',
+    ],
+  ])('%s', (formula, what) => {
+    expect(wrong(formula)).toEqual({ what, isFormula: true })
+  })
+
+  test('nothing, while it is blank: it has still to be written', () => {
+    expect(wrong('')).toBeUndefined()
+    expect(
+      faultText(withQuestions(...questions, total('{nights} * 2')), total('{nights} * 2')),
+    ).toBeUndefined()
+  })
+
+  test('a question that goes after it, or that is not there any more', () => {
+    const after: Question[] = [{ id: 'people', type: 'number', label: '¿Cuántas personas?' }]
+    expect(wrong('{people} * 2', after)).toMatchObject({ isFormula: true })
+    expect(wrong('{gone} * 2')).toMatchObject({ isFormula: true })
+  })
+})
+
+test('the questions that are used, and what is calculated with each one', () => {
+  const whole = withQuestions(...questions, total('{nights} * if({room:double}, 60, 40)'))
+  expect(usedIn(whole, total('{nights} * if({room:double}, 60, 40)'))).toEqual([
+    '¿Cuántas noches?',
+    '¿Qué habitación?',
+  ])
+  expect(calculatedBy(whole, 'nights')).toEqual([{ id: 'total', name: 'Importe' }])
+  expect(calculatedBy(whole, 'from')).toEqual([])
+  expect(writeForm(whole)).toContain('calculation')
+})
+
+test('all the functions are offered, and once', () => {
+  expect(Object.values(functionGroups).flat().toSorted()).toEqual([...functionNames].toSorted())
+})

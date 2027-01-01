@@ -14,6 +14,7 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 - [Crear y editar un formulario](guide/editor.md): páginas, preguntas y opciones.
 - [Crearlo con un documento](guide/from-document.md) de Word o un PDF que ya tengas.
 - [Que aparezca sólo lo que toca](guide/branching.md), según lo que responde cada persona.
+- [Que se calcule solo](guide/calculations.md): un importe, unos días o una edad, a partir de otras respuestas.
 - [Hacer un cuestionario](guide/quizzes.md), con puntos y respuestas correctas.
 - [Corregirlo](guide/correcting.md): los puntos de lo que no se corrige solo, los comentarios, y publicar las notas.
 - [Probar y publicar](guide/publishing.md): la vista previa y las versiones.

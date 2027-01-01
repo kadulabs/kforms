@@ -31,6 +31,7 @@ export const ca: PaperWords = {
   partIf: (needs) => `Respon aquesta part només si ${needs}.`,
   readIf: (needs) => `Llegeix això només si ${needs}.`,
   optionsIf: (needs) => `Si ${needs}:`,
+  calculated: 'Es calcula amb la resta: la pots deixar en blanc.',
   requiredIf: (needs) => `És obligatòria si ${needs}.`,
   goOn: {
     question: (number) => `passa a la ${number}`,

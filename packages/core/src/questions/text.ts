@@ -1,5 +1,6 @@
 import { Type } from 'typebox'
 import { guide, keyed } from './answer-key.ts'
+import { calculated } from './calculation.ts'
 import { defineType, Label, greaterThan, questionSchema } from './type.ts'
 
 /** The most that is accepted when the question does not say another thing. */
@@ -7,6 +8,7 @@ export const longestText = 10_000
 
 export const text = defineType({
   schema: questionSchema('text', {
+    ...calculated,
     /** Several lines. To change it does not affect what is already answered. */
     multiline: Type.Optional(Type.Boolean()),
     minLength: Type.Optional(Type.Integer({ minimum: 1, maximum: longestText })),

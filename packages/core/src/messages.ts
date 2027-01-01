@@ -1,4 +1,6 @@
 import type { AnswerProblem } from './answers.ts'
+import { functionNames } from './calculation/functions.ts'
+import type { FaultCode } from './calculation/parse.ts'
 import { schemaVersion } from './form.ts'
 import { formatAmount, formatDay, formatNumber } from './format.ts'
 import { backdrops, covers, focuses, themes } from './look.ts'
@@ -92,6 +94,22 @@ const values: Record<string, string> = {
   sha256: 'la huella SHA-256 de una imagen: 64 cifras y letras de la «a» a la «f»',
 }
 
+/** Why it cannot be calculated. */
+const faults: Record<FaultCode, (text: string) => string> = {
+  empty: () => 'falta la fórmula.',
+  unfinished: () => 'la fórmula está sin terminar.',
+  unexpected: (text) => `no se entiende desde «${text}».`,
+  'too-deep': () => 'hay demasiados paréntesis, unos dentro de otros.',
+  'unknown-function': (text) =>
+    `no hay ninguna función «${text}». Las que hay son: ${functionNames.join(', ')}.`,
+  'unknown-name': (text) => `no hay ninguna pregunta «${text}».`,
+  'wrong-count': (text) => `a «${text}» le falta algo, o le sobra.`,
+  'wrong-kind': (text) => `«${text}» no se puede hacer con eso.`,
+  'not-usable': (text) => `la respuesta a «${text}» no se puede usar para calcular.`,
+  'unknown-option': (text) => `esa no es una respuesta de «${text}».`,
+  'other-result': () => 'el resultado no es del tipo de la pregunta.',
+}
+
 const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> = {
   'newer-version': (detail) =>
     `Está escrito con la versión ${detail} del formato, y esta instalación llega hasta la ${schemaVersion}. Hace falta una versión más nueva de Kadu Forms.`,
@@ -125,6 +143,8 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'two-deciders': (detail) => `en su página ya decide «${detail}» a dónde se va.`,
   unreachable: () => 'nadie puede llegar a esta página.',
   'never-offered': () => 'esa opción no se puede elegir con ninguna respuesta.',
+  'no-formula': () => 'falta la fórmula.',
+  'wrong-formula': (detail, other = '') => faults[detail as FaultCode](other),
   'stops-everybody': () => 'no deja enviar el formulario a nadie: falta con qué respuestas aparece.',
   'no-image-text': () => 'falta decir qué se ve, o que es sólo un adorno.',
   'no-video': () => 'falta la dirección, o no empieza por «https://».',

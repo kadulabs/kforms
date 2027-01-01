@@ -1,4 +1,5 @@
 import {
+  calculationOf,
   type Check,
   checksOf,
   type Condition,
@@ -30,6 +31,7 @@ import {
   SelectProperty,
   TimeProperty,
 } from './fields.tsx'
+import { usedIn } from './formula-names.ts'
 import { ids } from './ids.ts'
 import { SourceOptions } from './source-options.tsx'
 import { useFocus } from './use-focus.ts'
@@ -49,6 +51,7 @@ export function When({ part }: { part: Part }) {
       </p>
     )
   const requiredIf = 'type' in part ? requiredIfOf(part) : undefined
+  const calculation = 'type' in part && calculationOf(part)
   const source = 'type' in part ? sourceOfOptions(state.form, part) : undefined
   const said = [
     { condition: part.showIf, start: text.onlyIf, halfDone: text.halfDone },
@@ -65,7 +68,34 @@ export function When({ part }: { part: Part }) {
         </span>
       </p>,
     )
+  if (calculation)
+    said.push(
+      <Calculated
+        key={messages.edit.calculation.by}
+        used={usedIn(state.form, part as Question)}
+        isHalfDone={calculation.formula.trim() === ''}
+      />,
+    )
   return said.length > 1 ? <div className="whens">{said}</div> : said
+}
+
+function Calculated({ used, isHalfDone }: { used: string[]; isHalfDone: boolean }) {
+  const { by, alone, halfDone } = messages.edit.calculation
+  return (
+    <p className="when">
+      <Icon name="calculation" />
+      <span>
+        {isHalfDone ? halfDone : used.length === 0 ? alone : by}
+        {used.map((name, index) => (
+          // oxlint-disable-next-line react/no-array-index-key -- Two of them can be called the same.
+          <Fragment key={index}>
+            {index === 0 ? ' ' : index === used.length - 1 ? text.and : ', '}
+            <b>{name}</b>
+          </Fragment>
+        ))}
+      </span>
+    </p>
+  )
 }
 
 interface SaidProps {

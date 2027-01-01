@@ -70,6 +70,18 @@ export {
   theEnd,
 } from './questions/branches.ts'
 export { dayIn, onDay } from './on-day.ts'
+export { calculate, canCalculate, faultIn, type Known, kindInFormula } from './calculation/calculate.ts'
+export { type FunctionName, functionNames, type Kind, type Wanted } from './calculation/functions.ts'
+export {
+  type Fault,
+  type FaultCode,
+  longestFormula,
+  questionsIn,
+  readAnswer,
+  tokensOf,
+  writeAnswer,
+} from './calculation/parse.ts'
+export { type Calculation, calculationOf } from './questions/calculation.ts'
 export {
   fixedOf,
   isFrom,

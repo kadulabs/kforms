@@ -9,6 +9,7 @@ import {
   reviewForm,
 } from '@kaduforms/core'
 import { conditionIn, placeOfCheck } from '../edit/branches.ts'
+import { faultText } from '../edit/formula-names.ts'
 import { theLook, theQuiz } from '../edit/history.ts'
 import { ids } from '../edit/ids.ts'
 import { nameOf, nameOfPage } from '../edit/names.ts'
@@ -62,7 +63,9 @@ export const toCorrect = (form: Form): ToCorrect[] =>
     const { code } = mistake
     if (page && code in text.ofBranches)
       return {
-        what: text.ofBranches[code as keyof typeof text.ofBranches],
+        what:
+          (code === 'wrong-formula' && question && faultText(form, question)) ||
+          text.ofBranches[code as keyof typeof text.ofBranches],
         where: whereInPage(form, page, block, question),
         part: (question ?? block ?? page).id,
         ...ofBranch(rest, question),
@@ -122,6 +125,7 @@ function ofBranch(rest: string, question: Question | undefined): { field?: strin
   const name = conditionIn(rest)
   if (name) return { field: ids.condition(placeOfCheck(rest), name) }
   if (rest === '') return {}
+  if (rest.startsWith('calculation')) return { field: ids.formula }
   if (rest.startsWith('options')) return { field: ids.optionsBy }
   if (rest === 'min' || rest === 'max' || rest === 'notice') return { field: rest }
   if (!question) return { field: ids.end }

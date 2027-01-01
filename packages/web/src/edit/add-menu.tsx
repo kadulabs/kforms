@@ -4,19 +4,29 @@ import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 
 const text = messages.edit
-/** In the order in which they are offered: what is written, chosen and rated, what says who somebody is, and what is attached or accepted. */
-const groups: QuestionTypeName[][] = [
+/**
+ * In the order in which they are offered: what is written, chosen and rated, what says who somebody is, and what is attached,
+ * accepted or calculated.
+ */
+export type NewQuestion = QuestionTypeName | 'calculation'
+const groups: NewQuestion[][] = [
   ['text', 'number', 'date', 'time'],
   ['choice', 'choices', 'yes-no'],
   ['rating', 'nps', 'matrix', 'ranking'],
   ['email', 'phone', 'web', 'identity', 'postcode', 'iban'],
-  ['file', 'consent'],
+  ['file', 'consent', 'calculation'],
 ]
 
-export function QuestionTypes({ onChoose }: { onChoose: (type: QuestionTypeName) => void }) {
-  return groups.map((types) => (
-    <ul key={types[0]}>
-      {types.map((type) => (
+interface TypesProps {
+  /** There is not any other, so there is nothing to calculate with. */
+  isFirst?: boolean
+  onChoose: (type: NewQuestion) => void
+}
+
+export function QuestionTypes({ isFirst = false, onChoose }: TypesProps) {
+  return groups.map((all) => (
+    <ul key={all[0]}>
+      {(isFirst ? all.filter((type) => type !== 'calculation') : all).map((type) => (
         <li key={type}>
           <button type="button" className="menu__item type" onClick={() => onChoose(type)}>
             <Icon name={type} />
@@ -32,7 +42,7 @@ interface Props {
   className: 'insert' | 'add-last'
   /** For who does not see it: «after such question». */
   where: string
-  onChoose: (type: QuestionTypeName) => void
+  onChoose: (type: NewQuestion) => void
 }
 
 export function AddMenu({ className, where, onChoose }: Props) {

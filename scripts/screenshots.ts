@@ -261,6 +261,7 @@ async function ofWhoManages(page: Page) {
   await ofConditions(page)
   await ofLimits(page)
   await ofOffered(page)
+  await ofCalculation(page)
   await ofNotices(page)
   await ofVideos(page)
   await ofFormat(page)
@@ -451,6 +452,63 @@ async function ofOffered(page: Page) {
     .getByText('No siempre las mismas')
     .evaluate((label) => label.closest('label')!.scrollIntoView({ block: 'start' }))
   await take(page, 'offered', 672)
+}
+
+/** What a room costs, while it is written and as somebody sees it. */
+async function ofCalculation(page: Page) {
+  const form = newForm('Ayudas para viajar')
+  const [first] = form.pages
+  first!.title = 'El viaje'
+  first!.blocks[0]!.questions = [
+    { ...newQuestion('date'), id: 'from', label: 'Primer día' },
+    { ...newQuestion('date'), id: 'to', label: 'Último día' },
+    { ...newQuestion('number'), id: 'nights', label: '¿Cuántas noches?' },
+    {
+      ...newQuestion('choice'),
+      id: 'room',
+      label: '¿Qué habitación?',
+      options: [
+        { id: 'single', label: 'Individual' },
+        { id: 'double', label: 'Doble' },
+      ],
+    },
+    {
+      ...newQuestion('number'),
+      id: 'total',
+      label: 'Importe del alojamiento',
+      unit: '€',
+      decimals: 2,
+      calculation: { formula: 'if({room:double}, 60.5, 40) * {nights}' },
+    },
+    {
+      ...newQuestion('date'),
+      id: 'until',
+      label: 'Entrega las facturas antes del',
+      calculation: { formula: '{to} + 30' },
+    },
+  ] as Question[]
+  await page.goto('/manage')
+  const address = `/manage/${await createForm(page, form)}`
+  await page.goto(`${address}/preview/form`)
+  await page.getByLabel('Primer día').fill('2027-03-10')
+  await page.getByLabel('Último día').fill('2027-03-13')
+  await page.getByLabel('¿Cuántas noches?').fill('3')
+  await page.getByRole('radio', { name: 'Doble' }).check()
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await takePart(page.locator('form section').first(), 'calculated')
+
+  await page.goto(`${address}/edit`)
+  await page.getByRole('button', { name: /^Importe del alojamiento/ }).click()
+  await page.getByText('Pruébalo').click()
+  const properties = page.locator('#properties')
+  await properties.getByLabel('¿Cuántas noches?').fill('3')
+  await properties.getByRole('radio', { name: 'Doble' }).check()
+  await page.mouse.move(0, 0)
+  await properties
+    .getByText('Se calcula', { exact: true })
+    .first()
+    .evaluate((label) => label.closest('label')!.scrollIntoView({ block: 'start' }))
+  await take(page, 'calculation', 690)
 }
 
 /** What is said to who answers something, and what does not let them go on. */

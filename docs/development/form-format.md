@@ -112,10 +112,10 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
 
 | `type` | Qué se responde | Propiedades | La respuesta que se guarda |
 |---|---|---|---|
-| `text` | Un texto. Con `multiline`, de varias líneas | `multiline`, `minLength`, `maxLength` | `"Muestra de cortos"` |
-| `number` | Un número, sin decimales si no se dice cuántos | `min`, `max`, `decimals`, `unit` | `25` |
-| `date` | Un día | `min`, `max` | `"2027-03-15"` |
-| `time` | Una hora del día, de `00:00` a `23:59` | `min`, `max` | `"09:30"` |
+| `text` | Un texto. Con `multiline`, de varias líneas | `multiline`, `minLength`, `maxLength`, `calculation` | `"Muestra de cortos"` |
+| `number` | Un número, sin decimales si no se dice cuántos | `min`, `max`, `decimals`, `unit`, `calculation` | `25` |
+| `date` | Un día | `min`, `max`, `calculation` | `"2027-03-15"` |
+| `time` | Una hora del día, de `00:00` a `23:59` | `min`, `max`, `calculation` | `"09:30"` |
 | `email` | Una dirección de correo | | `"ines@example.org"` |
 | `phone` | Un teléfono: de España, o de otro país con su prefijo | | `"600123456"`, `"+351912345678"` |
 | `web` | La dirección de una página | | `"https://www.example.org"` |
@@ -428,6 +428,49 @@ En `number`, `date` y `time`, `min` y `max` son un valor fijo, escrito como en s
 Si la otra pregunta no se ve, está sin responder o no está bien, no hay límite. Una hora no pasa a otro día: 30 minutos después de las 23:45 son las 23:59.
 
 `"min": { "today": true, "plus": 15 }` es desde 15 días después del día en que se responde, en la zona horaria de la instalación. Se comprueba al enviar. Al leer lo enviado, ese límite no está.
+
+## Lo que se calcula
+
+`text`, `number`, `date` y `time` pueden llevar `calculation`. Entonces nadie responde esa pregunta: sale de otras que van antes.
+
+```json
+{
+  "id": "total",
+  "type": "number",
+  "label": "Importe del alojamiento",
+  "unit": "€",
+  "decimals": 2,
+  "calculation": { "formula": "if({room:double}, 60.5, 40) * {nights}" }
+}
+```
+
+Las fórmulas se escriben como en una hoja de cálculo, con los identificadores de las preguntas y los nombres de las funciones en inglés. El editor las enseña con sus nombres y en castellano. Caben 2000 signos.
+
+| Se escribe | Qué es |
+|---|---|
+| `{nights}` | La respuesta a una pregunta que va antes. Valen todos los tipos, salvo `matrix` y `ranking` |
+| `{room:double}` | Si se ha elegido esa opción, en `choice` y `choices` |
+| `60.5`, `"Del "` | Un número, y un texto. Para poner comillas dentro de un texto, dos seguidas: `""` |
+| `+`, `-`, `*`, `/`, `%` | Las cuentas. También una fecha y un número de días, o una fecha menos otra |
+| `=`, `<>`, `<`, `<=`, `>`, `>=` | Comparar dos cosas iguales: dos números, dos fechas, dos horas o dos textos |
+| `&` | Unir textos. Una respuesta se une como se lee: una opción, con su texto |
+
+Estas son las funciones. Lo que se les da va separado con comas:
+
+| De qué | Funciones |
+|---|---|
+| Números | `sum`, `average`, `min`, `max`, `round`, `roundUp`, `roundDown`, `count` |
+| Fechas y horas | `today`, `daysBetween`, `yearsBetween`, `addDays`, `addMonths`, `year`, `month`, `weekday`, `minutesBetween`, `hoursBetween`, `addMinutes` |
+| Según lo que se responda | `if`, `and`, `or`, `not`, `isBlank`, `ifBlank` |
+| Textos | `upper`, `lower` |
+
+Lo que hace cada una, con su nombre en castellano, está en [la guía](../guide/calculations.md#cómo-se-escribe).
+
+- **El resultado tiene que ser del tipo de la pregunta.** En `text` vale cualquiera, escrito como se lee. Un número se redondea a los `decimals` de la pregunta.
+- **Lo que está en blanco** no cuenta al sumar, ni en `sum`, `average`, `min` y `max`. En lo demás no sale nada, y la pregunta queda sin responder. Tampoco sale nada al dividir por cero.
+- **`required` y `requiredIf` no cuentan,** ni tampoco `points`. `min` y `max` sí: con un resultado que se pasa, no se puede enviar.
+- **Lo que llegue como respuesta no vale.** Se calcula otra vez al recibirlo.
+- **Una fórmula no es un programa.** No puede repetir nada ni leer otra cosa que esas respuestas, así que siempre termina.
 
 ## Lo que ve cada persona
 

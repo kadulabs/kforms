@@ -70,6 +70,13 @@ describe('what a screen would not let anybody do', () => {
     )
   })
 
+  test('what is calculated can be left blank, whatever it is', () => {
+    const calculation = { formula: '{other} * 2' }
+    expect(said('number', { calculation, max: 100, unit: '€' })).toBe(
+      'Se calcula con lo demás: la puedes dejar en blanco.',
+    )
+  })
+
   test('what is put in order, and what is attached', () => {
     expect(said('ranking', options('A'))).toBe('')
     expect(said('ranking', options('A', 'B'))).toBe('Escribe un 1 en la primera y un 2 en la segunda.')

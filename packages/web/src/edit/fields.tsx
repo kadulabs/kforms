@@ -229,11 +229,21 @@ interface CheckProps {
   help?: string | undefined
   /** With what has been chosen in others, it cannot be. What it was is kept, and it is again when it can. */
   whyNot?: string | undefined
+  /** Why not is already seen beside: it is only said to who does not see it, and nothing moves. */
+  isWhyKnown?: boolean
   isChecked: boolean
   onChange: (isChecked: boolean) => void
 }
 
-export const CheckProperty = ({ id, label, help, whyNot, isChecked, onChange }: CheckProps) => (
+export const CheckProperty = ({
+  id,
+  label,
+  help,
+  whyNot,
+  isWhyKnown = false,
+  isChecked,
+  onChange,
+}: CheckProps) => (
   <label className="option">
     <input
       id={id}
@@ -245,7 +255,8 @@ export const CheckProperty = ({ id, label, help, whyNot, isChecked, onChange }: 
         if (!whyNot) onChange(target.checked)
       }}
     />
-    <OptionText name={label} description={whyNot ?? help} />
+    <OptionText name={label} description={(!isWhyKnown && whyNot) || help} />
+    {isWhyKnown && whyNot && <span className="visually-hidden">{whyNot}</span>}
   </label>
 )
 

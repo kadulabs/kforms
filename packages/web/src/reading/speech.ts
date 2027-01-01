@@ -1,6 +1,9 @@
 import {
   acceptedText,
+  type Answer,
+  answerLines,
   type Block,
+  calculationOf,
   type Image,
   type Option,
   type Question,
@@ -79,16 +82,29 @@ function spokenQuestion(question: Question, words: Words | undefined): string {
   const scale = scaleOf(question)
   return sentences(
     question.label,
-    question.required ? text?.required : undefined,
+    question.required && !calculationOf(question) ? text?.required : undefined,
     withoutLines(question.help),
     spokenImage(question.image, words),
     spokenVideo(question.video, words),
+    ...calculatedIn(question, words),
     // Its real limit is in the page.
     question.type === 'file' && words ? acceptedText(question, undefined, words.language) : undefined,
     ...(rows.length > 0 ? [text && `${text.rows}:`, ...rows] : []),
     ...(options.length > 0 ? [before && `${before}:`, ...options] : []),
     ...(scale && words ? [words.reading.spoken.levels(scale.first, scale.last), endsText(scale, words)] : []),
   )
+}
+
+/** What comes out with what has been answered. */
+const calculatedIn = (question: Question, words: Words | undefined): string[] => {
+  const calculation = calculationOf(question)
+  if (!calculation) return []
+  const { answer } = calculation.result ?? {}
+  return answer === undefined
+    ? words
+      ? [words.fill.calculated]
+      : []
+    : answerLines(question, answer as Answer, words?.language)
 }
 
 const spokenImage = (image: Image | undefined, words: Words | undefined) => {

@@ -1,4 +1,5 @@
 import { Type } from 'typebox'
+import { calculated } from './calculation.ts'
 import { fixedOf, limit, reviewLimits } from './limits.ts'
 import { summarizeTimes } from './summary.ts'
 import { defineType, questionSchema } from './type.ts'
@@ -8,6 +9,7 @@ const Time = Type.String({ pattern: '^([01]\\d|2[0-3]):[0-5]\\d$' })
 
 export const time = defineType({
   schema: questionSchema('time', {
+    ...calculated,
     min: limit(Time),
     max: limit(Time),
   }),

@@ -73,6 +73,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CAM-09 | Identificadores comprobados de verdad, y no sólo su formato: DNI y NIE, cuenta bancaria y código postal | Base |
 | RF-CAM-17 | Fichero adjunto: uno o varios, de los tipos que se digan | Imprescindible |
 | RF-CAM-18 | Aceptar un texto que se puede leer entero, como las bases de una convocatoria o una autorización. Siempre se sabe qué texto aceptó cada persona | Base |
+| RF-CAM-19 | Un resultado calculado, que no se rellena, y textos que sólo se leen | Base |
 | RF-CAM-20 | Restricciones de cada pregunta: si es obligatoria, siempre o según otra respuesta, su longitud, su mínimo y su máximo, fijos, según otra respuesta o según el día, con un mensaje propio | Imprescindible |
 | RF-CAM-21 | Texto de ayuda bajo cada pregunta, que explica sus límites antes de que haya un error | Imprescindible |
 | RF-CAM-22 | Fórmulas matemáticas en preguntas y opciones, con un teclado de símbolos | Imprescindible |
@@ -115,6 +116,16 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-LOG-08 | Avisar según lo que se ha respondido, y no dejar seguir cuando así no se puede enviar | Base |
 | RF-LOG-09 | Lo que no aparece no se comprueba ni se envía | Imprescindible |
 | RF-LOG-10 | Ofrecer unas opciones u otras según lo respondido en otra pregunta, como sólo los edificios del campus elegido | Base |
+
+## Cálculos
+
+| Requisito | Qué | Prioridad |
+|---|---|---|
+| RF-CAL-01 | Preguntas que se calculan con otras respuestas, y cambian al momento | Base |
+| RF-CAL-02 | Funciones para números, fechas, horas y textos, y según lo que se responda | Base |
+| RF-CAL-03 | Probar una fórmula en el editor con respuestas de ejemplo | Base |
+| RF-CAL-05 | El servidor repite el cálculo al recibir una respuesta: el resultado no se puede falsear | Base |
+| RF-CAL-06 | Una fórmula sólo puede calcular: no puede leer nada más, ni hacer que la aplicación espere | Base |
 
 ## Responder
 

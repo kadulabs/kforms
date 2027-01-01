@@ -81,7 +81,7 @@ Si falta uno que esperabas, pídele a quien lo creó que te [añada](people.md#a
 
 | Con | Mira |
 |---|---|
-| El formulario | [Crearlo y editarlo](editor.md), [hacerlo con un documento](from-document.md) o [que aparezca sólo lo que toca](branching.md) a cada persona |
+| El formulario | [Crearlo y editarlo](editor.md), [hacerlo con un documento](from-document.md), [que aparezca sólo lo que toca](branching.md) a cada persona o [que se calcule solo](calculations.md) un importe |
 | Quién responde | [Probarlo y publicarlo](publishing.md), [compartirlo](sharing.md), [invitar por correo](inviting.md), [presentarlo en una clase](presenting.md), [imprimirlo en blanco](printing.md) y [sus ajustes](settings.md) |
 | Lo que llega | [Las respuestas](submissions.md), [su resumen](summary.md) y [publicar los resultados](publishing-results.md) |
 | Un cuestionario | [Hacerlo](quizzes.md) y [corregirlo](correcting.md) |
