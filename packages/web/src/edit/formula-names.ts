@@ -1,11 +1,14 @@
 import {
   calculationOf,
+  columnKinds,
   type Fault,
   faultIn,
   type Form,
   type FunctionName,
   functionNames,
+  type Kind,
   kindInFormula,
+  kindOfColumn,
   outcomesOf,
   type Question,
   questionsIn,
@@ -41,12 +44,29 @@ const loosely = (name: string) =>
     .replace(/\s*:\s*/g, ':')
     .trim()
 
+/** What a question has inside that can be in a formula by itself: an option, or a column of a table. */
+export interface Inside {
+  id: string
+  name: string
+  kind?: Kind
+}
+export function insideOf(question: Question): Inside[] {
+  const { option, column } = messages.edit.untitled
+  if (question.type === 'table')
+    return question.columns.map((each) => ({
+      id: each.id,
+      name: each.label.trim() || column,
+      kind: kindOfColumn(each),
+    }))
+  return outcomesOf(question).map(({ id, label }) => ({ id, name: label.trim() || option }))
+}
+
 export interface FormulaNames {
   /** As it is read. */
   shown(formula: string): string
   /** As it is kept. */
   kept(written: string): string
-  /** The name of an answer, or of one of its options, with its brackets. */
+  /** The name of an answer, or of one of its options or its columns, with its brackets. */
   nameOf(question: string, option?: string): string
 }
 
@@ -65,11 +85,8 @@ export function formulaNames({ pages }: Form): FormulaNames {
       writeAnswer({ question: question.id }),
       shorten(nameOf({ kind: 'question', part: question })),
     )
-    for (const { id, label } of outcomesOf(question))
-      add(
-        writeAnswer({ question: question.id, option: id }),
-        `${name}: ${shorten(label) || messages.edit.untitled.option}`,
-      )
+    for (const inside of insideOf(question))
+      add(writeAnswer({ question: question.id, option: inside.id }), `${name}: ${shorten(inside.name)}`)
   }
   const byHand = new Map<string, string | undefined>()
   for (const [name, piece] of taken) byHand.set(loosely(name), byHand.has(loosely(name)) ? undefined : piece)
@@ -175,6 +192,9 @@ export function faultText(form: Form, question: Question): string | undefined {
   const names = formulaNames(form)
   const kindOf = (kind: string | undefined) => kinds[kind as keyof typeof kinds]
   const how = isFunction(piece) ? text.functions[piece] : undefined
+  // One in each row is not one by itself.
+  const isColumn = got !== undefined && (got in columnKinds || got === 'rows')
+  if (isColumn && !['sum', 'average', 'min', 'max'].includes(piece)) return faults.several(kindOf(got))
   switch (code) {
     case 'unexpected':
       return faults.unexpected(names.shown(piece))

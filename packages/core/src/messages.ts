@@ -123,7 +123,7 @@ const faults: Record<FaultCode, (text: string) => string> = {
   'wrong-count': (text) => `a «${text}» le falta algo, o le sobra.`,
   'wrong-kind': (text) => `«${text}» no se puede hacer con eso.`,
   'not-usable': (text) => `la respuesta a «${text}» no se puede usar para calcular.`,
-  'unknown-option': (text) => `esa no es una respuesta de «${text}».`,
+  'unknown-option': (text) => `«${text}» no tiene esa opción, o esa columna.`,
   'other-result': () => 'el resultado no es del tipo de la pregunta.',
 }
 

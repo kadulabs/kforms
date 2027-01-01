@@ -1,4 +1,11 @@
-import { type Form, functionNames, newForm, type Question, writeForm } from '@kaduforms/core'
+import {
+  type Form,
+  functionNames,
+  newForm,
+  type Question,
+  type TableColumn,
+  writeForm,
+} from '@kaduforms/core'
 import { describe, expect, test } from 'vitest'
 import { branchProblems, calculatedBy } from '../src/edit/branches.ts'
 import { faultText, formulaNames, functionGroups, usedIn } from '../src/edit/formula-names.ts'
@@ -79,6 +86,43 @@ describe('a formula, as who writes it reads it', () => {
   })
 })
 
+describe('the columns of a table', () => {
+  const columns: TableColumn[] = [
+    { id: 'what', type: 'text', label: 'Concepto' },
+    { id: 'amount', type: 'number', label: 'Importe' },
+    { id: 'blank', type: 'date', label: '' },
+  ]
+  const costs = { id: 'costs', type: 'table', label: 'Gastos', columns } as Question
+  const faultOf = (formula: string) => {
+    const question = total(formula)
+    return faultText(withQuestions(costs, question), question)
+  }
+
+  test('are named after it, as the options', () => {
+    const { shown, kept } = formulaNames(withQuestions(costs))
+    expect(shown('sum({costs:amount}) / count({costs})')).toBe('SUMA([Gastos: Importe]) / CONTAR([Gastos])')
+    expect(shown('max({costs:blank})')).toBe('MAX([Gastos: Columna sin nombre])')
+    expect(kept('suma([gastos:importe])')).toBe('sum({costs:amount})')
+  })
+
+  test.each([
+    ['sum({costs:amount})', undefined],
+    [
+      '{costs:amount} * 2',
+      'Ahí hay un número en cada fila. Júntalo con una función: SUMA, PROMEDIO, MIN, MAX o CONTAR',
+    ],
+    [
+      '{costs:amount}',
+      'Ahí hay un número en cada fila. Júntalo con una función: SUMA, PROMEDIO, MIN, MAX o CONTAR',
+    ],
+    ['sum({costs:what})', 'Con SUMA hace falta un número, y hay un texto en cada fila'],
+    ['sum({costs})', 'Con SUMA hace falta un número, y hay las filas de una tabla'],
+    ['sum({costs:gone})', '«Gastos» ya no tiene una de las opciones o de las columnas que usa'],
+  ])('%s', (formula, what) => {
+    expect(faultOf(formula)).toBe(what)
+  })
+})
+
 describe('what is wrong with a formula', () => {
   test.each([
     ['{nights} *', 'Está sin terminar. Mira si falta algo al final, o cerrar un paréntesis'],
@@ -92,7 +136,7 @@ describe('what is wrong with a formula', () => {
       'if({room}, 1, 2)',
       'Para saber si se ha elegido una opción, añádela con su pregunta: [Habitación: Doble]',
     ],
-    ['{room:triple}', '«¿Qué habitación?» ya no tiene una de las opciones que usa'],
+    ['{room:triple}', '«¿Qué habitación?» ya no tiene una de las opciones o de las columnas que usa'],
     [
       'today()',
       'Sale una fecha, y esta pregunta es para un número. Marca «Se calcula» en una que sea para una fecha',

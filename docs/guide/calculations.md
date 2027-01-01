@@ -43,6 +43,7 @@ El resultado le sale ya escrito. Mientras no lo toque, sigue cambiando con lo de
 |---|---|
 | Sumar varios gastos | `[Viaje] + [Alojamiento] + [Comidas]` |
 | Un precio que depende de una opción | `SI([Habitación: Doble]; 60,5; 40) * [Noches]` |
+| El total de una tabla de gastos | `SUMA([Gastos: Importe])` |
 | No pasar de una cantidad | `MIN([Gastos]; 600)` |
 | Un tanto por ciento | `[Importe] * 21%` |
 | Cuántos días dura, con el primero y el último | `DÍAS.ENTRE([Primer día]; [Último día]) + 1` |
@@ -73,7 +74,7 @@ A una fecha se le pueden sumar y restar días: `[Último día] + 30`. Una fecha 
 | `MIN(uno; otro; …)` y `MAX(uno; otro; …)` | El menor y el mayor. También la primera y la última de varias fechas u horas |
 | `REDONDEAR(un número; decimales)` | El más cercano. Sin decir los decimales, a la unidad |
 | `REDONDEAR.MÁS(un número)` y `REDONDEAR.MENOS(un número)` | La unidad de arriba, y la de abajo |
-| `CONTAR(una pregunta)` | Cuántas opciones se han marcado, o cuántos ficheros se han adjuntado |
+| `CONTAR(una pregunta)` | Cuántas opciones se han marcado, cuántos ficheros se han adjuntado o cuántas filas tiene una tabla |
 
 ### Fechas y horas
 
@@ -103,6 +104,23 @@ Una condición es una comparación, una opción o una pregunta de sí o no: `SI(
 
 `MAYÚSCULAS(un texto)` y `MINÚSCULAS(un texto)` lo escriben así.
 
+## Sumar las filas de una tabla
+
+Si preguntas los gastos con [una tabla](editor.md#tablas), el total sale solo. Una columna se escribe como una opción, detrás de su pregunta: `[Gastos: Importe]`. En **Añadir una pregunta** están todas.
+
+| Qué quieres | Fórmula |
+|---|---|
+| Cuánto suman | `SUMA([Gastos: Importe])` |
+| Cuántas filas hay | `CONTAR([Gastos])` |
+| En cuántas se ha puesto el importe | `CONTAR([Gastos: Importe])` |
+| El gasto más alto | `MAX([Gastos: Importe])` |
+| La primera fecha | `MIN([Gastos: Fecha])` |
+| Una lista de nombres, en un texto | `"Firman: " & [Autores: Nombre]` |
+
+Una columna tiene una cosa en cada fila, así que no se puede usar sola: `[Gastos: Importe] * 21%` no dice de qué gasto. Júntala antes, `SUMA([Gastos: Importe]) * 21%`.
+
+El total cambia mientras se rellena la tabla. Con **Máximo** en el cálculo, nadie puede pasarse de lo que se paga.
+
 ## Lo que está en blanco
 
 - **En una suma, no cuenta.** Si alguien deja en blanco los taxis, se suma lo demás. Tampoco cuenta en `PROMEDIO`, `MIN` y `MAX`.
@@ -117,7 +135,7 @@ Si el resultado te hace falta siempre, marca **Obligatoria** en las preguntas co
 - **No admitir un resultado.** Con **Mínimo** y **Máximo**, quien se pasa no puede enviar, y se le dice por qué. Si sólo quieres avisarle, añade [un aviso](branching.md#avisar-o-no-dejar-seguir).
 - **Que algo dependa del resultado,** como cualquier otra respuesta: «¿Por qué cuesta tanto?», [sólo si](branching.md#que-algo-aparezca-según-una-respuesta) el importe es de 300 € o más.
 - **Calcular con otro cálculo,** si va antes.
-- **Usar las respuestas de otra página.** Vale cualquier pregunta que vaya antes, salvo las de ordenar, las escalas por filas y las [tablas](editor.md#tablas).
+- **Usar las respuestas de otra página.** Vale cualquier pregunta que vaya antes, salvo las de ordenar y las escalas por filas.
 
 > [!NOTE]
 > Lo que escribes entre comillas no se traduce. Si el formulario está en varios idiomas, deja el texto en la pregunta y calcula sólo el número o la fecha.
@@ -132,6 +150,7 @@ Lo que falla se dice debajo de la fórmula en cuanto dejas de escribir, y el for
 | No hay ninguna pregunta que se llame… | El nombre no es igual. Añádela desde la lista |
 | No se entiende a partir de… | Ahí falta un signo o sobra algo. Entre dos nombres tiene que haber un `+`, un `*`… |
 | Le falta algo, o le sobra | La función necesita otra cosa. Ahí mismo pone cómo se escribe |
+| Ahí hay un número en cada fila | Es una columna de una tabla. Ponla dentro de `SUMA` o de otra función que junte sus filas |
 | Hace falta un número, y hay una fecha | Lo que le das no es de ese tipo. Para contar los días de una fecha a otra, usa `DÍAS.ENTRE` |
 | Sale una fecha, y esta pregunta es para un número | Añade una pregunta de fecha y marca en ella **Se calcula** |
 | Depende de una pregunta que está después | Mueve el cálculo detrás de ella |

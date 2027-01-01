@@ -100,6 +100,38 @@ test('to fill it in, with what is wrong said in its place', async ({ page }) => 
   await expectAccessible(page)
 })
 
+test('the total comes out by itself, and can have a limit', async ({ page }) => {
+  await openAs(page, 'ines', '/manage')
+  const form = expenses()
+  const total = {
+    id: 'total',
+    type: 'number',
+    label: 'En total',
+    decimals: 2,
+    unit: '€',
+    max: 100,
+    calculation: { formula: 'sum({costs:amount})' },
+  } as Question
+  form.pages = [{ ...form.pages[0]!, blocks: [{ id: 'costs-block', questions: [costs, total] }] }]
+  const slug = await publish(page, form, [])
+  await page.goto(`/${slug}`)
+  const sum = page.getByLabel('En total')
+  await field(page, 1, 'Concepto').fill('Tren')
+  await field(page, 1, 'Importe').fill('45,10')
+  await expect(sum).toHaveText('45,10\u00a0€')
+  // Also while a row is half done.
+  await add(page).click()
+  await field(page, 2, 'Importe').fill('60,20')
+  await expect(sum).toHaveText('105,30\u00a0€')
+  await field(page, 2, 'Concepto').fill('Hotel')
+  await expect(page.getByText('El máximo es 100\u00a0€.').first()).toBeVisible()
+  await expectAccessible(page)
+  await row(page, 2).getByRole('button', { name: 'Quitar gasto 2' }).click()
+  await expect(sum).toHaveText('45,10\u00a0€')
+  await page.getByRole('button', { name: 'Enviar' }).click()
+  await expect(page).toHaveURL(/\/sent$/)
+})
+
 test('a row that is removed can be put back', async ({ page }) => {
   await openAs(page, 'ines', '/manage')
   const slug = await publish(page, expenses(), [])
@@ -170,6 +202,32 @@ test('to make one in the editor', async ({ page, isMobile }) => {
   await page.getByRole('link', { name: 'Publicar' }).click()
   await page.getByRole('link', { name: /Una de sus columnas no tiene nombre/ }).click()
   await expect(properties.getByRole('textbox', { name: 'Columna 2' })).toBeFocused()
+})
+
+test('to add up a column in the editor, and to try it', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'It is edited in a computer')
+  await openAs(page, 'ines', '/manage')
+  const form = expenses()
+  const slug = await createForm(page, { ...form, pages: [form.pages[0]!] })
+  await page.goto(`/manage/${slug}/edit`)
+  await page.getByText('Añadir pregunta al final').click()
+  await page.getByRole('button', { name: /^Cálculo / }).click()
+  const properties = page.getByRole('main').locator('#properties')
+  await properties.getByText('Añadir una función').click()
+  await properties.getByRole('button', { name: /^SUMA\s*SUMA\(/ }).click()
+  await properties.getByText('Añadir una pregunta').click()
+  await properties.getByRole('button', { name: 'Añadir ¿En qué se ha gastado?: Importe' }).click()
+  const formula = properties.getByLabel('Cómo se calcula')
+  await expect(formula).toHaveValue('SUMA([¿En qué se ha gastado?: Importe])')
+  await properties.getByText('Pruébalo').click()
+  await properties.getByRole('textbox', { name: 'Importe' }).fill('12,5')
+  await properties.getByRole('button', { name: 'Añadir gasto' }).click()
+  await properties.getByRole('group', { name: 'Gasto 2' }).getByRole('textbox', { name: 'Importe' }).fill('7')
+  await expect(properties.getByText('Sale: 19,5')).toBeVisible()
+  await expectAccessible(page)
+  await formula.fill('[¿En qué se ha gastado?: Importe] * 2')
+  await formula.blur()
+  await expect(properties.getByText('Ahí hay un número en cada fila.')).toBeVisible()
 })
 
 test('on paper there is room for some rows', async ({ page }) => {

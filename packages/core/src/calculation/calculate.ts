@@ -1,6 +1,16 @@
 import { formatDay, formatNumber, formatYesNo } from '../format.ts'
 import { type Answer, type Question, typeOf } from '../questions/index.ts'
-import { type Kind, roundTo, tidy, type Value, type Wanted, waysOf } from './functions.ts'
+import { cellText, type Row, type TableColumn } from '../questions/table.ts'
+import {
+  columnKinds,
+  type Kind,
+  roundTo,
+  tidy,
+  type Value,
+  type Wanted,
+  type Way,
+  waysOf,
+} from './functions.ts'
 import { type Fault, isFault, type Node, parse } from './parse.ts'
 
 /** A question that goes before, and what is answered to it. */
@@ -27,7 +37,10 @@ export interface Result {
 /** A piece that is already understood. */
 interface Piece {
   kind: Kind
+  /** Of several things, how many they are. */
   run(): Value
+  /** What there is in a column, without what is blank. */
+  all?(): Value[]
   /** The same, as it is read. */
   read(): string | undefined
 }
@@ -44,9 +57,10 @@ export function kindInFormula(question: Question): Kind | undefined {
       return 'options'
     case 'file':
       return 'files'
+    case 'table':
+      return 'rows'
     case 'matrix':
     case 'ranking':
-    case 'table':
       return undefined
     default: {
       const { kind } = typeOf(question)
@@ -118,10 +132,12 @@ function pieceOf(node: Node, around: Around, today: () => string | undefined): P
     return wanted ? [{ way, wanted }] : []
   })
   if (possible.length === 0) return { code: 'wrong-count', text: node.name }
-  const found = possible.find(({ wanted }) => args.every(({ kind }, index) => fits(kind, wanted[index]!)))
+  const found = possible.find(({ way, wanted }) =>
+    args.every(({ kind }, index) => fits(kind, wanted[index]!, way)),
+  )
   if (!found) {
-    const { wanted } = possible[0]!
-    const wrong = args.findIndex(({ kind }, index) => !fits(kind, wanted[index]!))
+    const { way, wanted } = possible[0]!
+    const wrong = args.findIndex(({ kind }, index) => !fits(kind, wanted[index]!, way))
     return { code: 'wrong-kind', text: node.name, wanted: wanted[wrong]!, got: args[wrong]!.kind }
   }
   const { way, wanted } = found
@@ -129,19 +145,28 @@ function pieceOf(node: Node, around: Around, today: () => string | undefined): P
     way.gives,
     () =>
       way.run(
-        args.map((arg, index) => (wanted[index] === 'readable' ? arg.read() : arg.run())),
+        args.flatMap((arg, index) => {
+          if (way.joins && arg.all) return arg.all()
+          return wanted[index] === 'readable' ? arg.read() : arg.run()
+        }),
         today,
       ),
     language,
   )
 }
 
-const fits = (kind: Kind, wanted: Wanted) => wanted === 'any' || wanted === 'readable' || wanted === kind
+const fits = (kind: Kind, wanted: Wanted, { joins }: Way) =>
+  wanted === 'any' ||
+  wanted === 'readable' ||
+  wanted === kind ||
+  (joins === true && kind in columnKinds && columnKinds[kind as keyof typeof columnKinds] === wanted)
 
 function ofAnswer({ question: id, option }: Extract<Node, { is: 'answer' }>, around: Around): Piece | Fault {
   const known = around.find(id)
   if (!known) return { code: 'unknown-name', text: id }
   const { question, answer } = known
+  if (question.type === 'table' && option !== undefined)
+    return ofColumn(question, option, answer as Row[] | undefined, around.language)
   const type = typeOf(question)
   const { outcomes } = type
   const chosen = answer === undefined ? [] : (outcomes?.of(answer as Answer) ?? [])
@@ -158,7 +183,7 @@ function ofAnswer({ question: id, option }: Extract<Node, { is: 'answer' }>, aro
     kind,
     run() {
       if (kind === 'options') return chosen.length
-      if (kind === 'files') return Array.isArray(answer) ? answer.length : 0
+      if (kind === 'files' || kind === 'rows') return Array.isArray(answer) ? answer.length : 0
       if (kind === 'option') return chosen[0]
       // Nobody can say that something is not accepted: to leave it blank is to say it.
       return question.type === 'consent' ? answer === true : (answer as Value)
@@ -166,6 +191,34 @@ function ofAnswer({ question: id, option }: Extract<Node, { is: 'answer' }>, aro
     read: () =>
       answer === undefined ? undefined : type.lines(answer as Answer, question, around.language).join(', '),
   }
+}
+
+/** What there is in a column of a table, from its first row to its last one. */
+function ofColumn(
+  { id, columns }: Extract<Question, { type: 'table' }>,
+  name: string,
+  rows: Row[] = [],
+  language: string | undefined,
+): Piece | Fault {
+  const column = columns.find((each) => each.id === name)
+  if (!column) return { code: 'unknown-option', text: id }
+  const all = () => rows.flatMap((row) => (Object.hasOwn(row, name) ? [row[name]!] : []))
+  return {
+    kind: kindOfColumn(column),
+    all: () => all() as Value[],
+    run: () => all().length,
+    read: () =>
+      all()
+        .map((cell) => cellText(cell, column, language))
+        .join(', ') || undefined,
+  }
+}
+
+/** What a column of a table is in a formula. */
+export function kindOfColumn({ type }: TableColumn): Kind {
+  if (type === 'number') return 'numbers'
+  if (type === 'date') return 'days'
+  return type === 'time' ? 'times' : 'texts'
 }
 
 const asPiece = (kind: Kind, run: () => Value, language: string | undefined): Piece => ({
