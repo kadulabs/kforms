@@ -212,6 +212,7 @@ describe('what is refused', () => {
       choice,
       choices,
       yesNo,
+      { ...base, type: 'consent' } as const,
       rating,
       nps,
       matrix,
@@ -230,6 +231,18 @@ describe('what is refused', () => {
         Symbol('x'),
       ])
         expect(checkAnswer(question, value), question.type).toHaveProperty('problem')
+  })
+
+  test('a text that is not accepted, in the language of who answers', () => {
+    const rules: Question = { ...base, type: 'consent', required: true }
+    expect(checkAnswer(rules, true)).toEqual({ answer: true })
+    const { problem } = checkAnswer(rules, false)
+    expect(problem).toEqual({ code: 'missing' })
+    expect(problemText(problem!, rules)).toBe('Para enviar el formulario, marca esta casilla.')
+    expect(problemText(problem!, rules, 'en')).toBe('To send the form, tick this box.')
+    expect(checkAnswer({ ...rules, required: false }, false)).toEqual({})
+    expect(checkAnswer(rules, 'yes')).toEqual({ problem: { code: 'wrong-kind' } })
+    expect(answerLines(rules, true)).toEqual(['Aceptado'])
   })
 
   test('the text of an option that does not ask for it', () => {

@@ -279,7 +279,7 @@ function whatIsNotSeen(question: Question, summary: SafeSummary): string {
 
 function whyNot(question: Question): string {
   const { type } = question
-  if (type === 'text' || type === 'email' || type === 'file') return choose.cannot[type]
+  if (type === 'text' || type === 'email' || type === 'file' || type === 'consent') return choose.cannot[type]
   return isOfSomebody(question) ? choose.cannot.somebody : choose.cannot.few
 }
 

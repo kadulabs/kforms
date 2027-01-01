@@ -36,7 +36,9 @@ export function Sentence({ marked, write }: { marked: Marked; write: (marked: st
 }
 
 function Answer({ question, id, words }: { question: Question; id: string; words: Words }) {
+  const { accept } = usePaperWords()
   if (question.type === 'yes-no') return id === 'yes' ? words.fill.yes : words.fill.no
+  if (question.type === 'consent') return accept
   const option: Option | undefined =
     'options' in question ? question.options.find((each) => each.id === id) : undefined
   return option && <OnlyFormulas text={option.label} marks={option.format?.label} />

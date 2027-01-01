@@ -31,13 +31,13 @@ import {
 } from '../api.ts'
 import type { Attempt } from './attempt.ts'
 import { type Clock, startClock } from './clock.ts'
-import { clearDraft, type Draft, readDraft, saveDraft, secondsSinceBegun } from './draft.ts'
+import { type Draft, keptIn, secondsSinceBegun } from './draft.ts'
 import { languageToSend } from '../words/choice.ts'
 import { keepJustSent } from './just-sent.ts'
 import { attempts, invitationCodes, seeds } from './kept.ts'
 import { givenIn, prefilled } from './prefilled.ts'
 import type { Attach } from './uploads.ts'
-import { toWritten, type Written } from './written.ts'
+import { toWritten, withoutAccepted, type Written } from './written.ts'
 
 /** A form that is only tried. */
 export interface Trial {
@@ -99,13 +99,6 @@ export interface Filling {
 
 export type Check = (question: string, answer: unknown) => Promise<CheckedAnswer | undefined>
 
-/** In the browser, until it is sent. */
-const keptIn = (place: string) => ({
-  read: () => readDraft(place),
-  save: (written: Written, key?: string) => saveDraft(place, written, key),
-  clear: () => clearDraft(place),
-})
-
 /** Where they go until the answers are sent. */
 const filesTo = (address: string, query: Record<string, string> = {}) => ({
   attach: ((question, file, watch) => sendFile(address, { ...query, question }, file, watch)) as Attach,
@@ -138,7 +131,7 @@ export function forReal(
     isTrial: false,
     isInvited: invitation !== undefined,
     seed: isShuffled(form) ? seedIn(place) : '',
-    ...prefilled(slug, place, form),
+    ...prefilled(slug, place, { form, version }),
     ...filesTo(filesOfForm(slug), { version: `${version}` }),
     check: async (question, answer) => {
       const found = await checkAnswer(slug, { version, question, answer })
@@ -248,7 +241,7 @@ const pretendToAttach: Attach = async (_question, { name, size }, { onProgress, 
 /** It begins with what was sent, until something is written. */
 export function toChange(found: ChangeableForm): Filling {
   const { number, submittedAt, version, isNewVersion, form, answers } = found
-  const kept = keptIn(number)
+  const kept = keptIn(number, { form, version })
   const ownAddress = `/sent/${number}`
   return {
     ...kept,
@@ -259,7 +252,9 @@ export function toChange(found: ChangeableForm): Filling {
     change: { number, submittedAt, isNewVersion },
     read: () => {
       const draft = kept.read()
-      return draft.isUntouched ? { ...draft, written: toWritten(form, answers as Answers) } : draft
+      if (!draft.isUntouched) return draft
+      const sent = toWritten(form, answers as Answers)
+      return { ...draft, written: isNewVersion ? withoutAccepted(form, sent) : sent }
     },
     send: async ({ answers: next }) => {
       const receipt = await sendChange(number, {

@@ -30,7 +30,7 @@ const open = (address: string, asked = address.replace(/#.*/, '')) => {
   const { pathname, hash } = new URL(address, 'https://forms.example.org')
   globalThis.location = { pathname, hash } as Location
   takeLink(asked, slug)
-  return prefilled(slug, slug, form)
+  return prefilled(slug, slug, { form, version: 1 })
 }
 
 test('what the link brings is already written, and nobody has touched it', () => {
@@ -76,5 +76,14 @@ test('after erasing or sending, it begins again with the link', () => {
 test('the draft goes to another place with its link', () => {
   open(`/${slug}#room=3.1`).save({ room: '3.2' })
   moveDraft(slug, `${slug}.ines`)
-  expect(prefilled(slug, `${slug}.ines`, form).read().written).toEqual({ room: '3.2' })
+  expect(prefilled(slug, `${slug}.ines`, { form, version: 1 }).read().written).toEqual({ room: '3.2' })
+})
+
+test('what was accepted in a version of the form is accepted again in the next one', () => {
+  const rules = { id: 'rules', type: 'consent', label: 'Acepto las bases' } as const
+  const withRules = { ...form, pages: [{ ...form.pages[0]!, blocks: [{ id: 'b1', questions: [rules] }] }] }
+  const at = (version: number) => prefilled(slug, slug, { form: withRules, version })
+  at(1).save({ room: '3.1', rules: true })
+  expect(at(1).read().written).toEqual({ room: '3.1', rules: true })
+  expect(at(2).read().written).toEqual({ room: '3.1' })
 })

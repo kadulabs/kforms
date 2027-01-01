@@ -16,7 +16,8 @@ export const unnamed = 'formulario'
 
 /** What is said to the person who answers, in its language. */
 export function problemText({ code, limit }: AnswerProblem, question?: Question, language?: string): string {
-  const { limits, noDecimals, problems, problem, unsorted, noFile, onlyKinds, files, and } = wordsOf(language)
+  const words = wordsOf(language)
+  const { limits, noDecimals, problems, problem, unsorted, noFile, onlyKinds, files, and } = words
   const limitText = code in limits ? limits[code as keyof typeof limits] : undefined
   if (limitText && limit !== undefined) {
     if (question?.message) return question.message
@@ -26,6 +27,7 @@ export function problemText({ code, limit }: AnswerProblem, question?: Question,
   // As it is, it looks as if it were already done.
   if (code === 'missing' && question?.type === 'ranking') return unsorted
   if (code === 'missing' && question?.type === 'file') return noFile
+  if (code === 'missing' && question?.type === 'consent') return words.notAccepted
   if (code === 'other-kind-of-file' && question?.type === 'file') {
     const kinds = kindsOf(question)?.map((kind) => files[kind].several)
     if (kinds) return onlyKinds(and(kinds))

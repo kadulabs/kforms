@@ -271,6 +271,7 @@ describe('what can be told of the answers to a question', () => {
       'postcode',
       'iban',
       'file',
+      'consent',
     ])
   })
 })

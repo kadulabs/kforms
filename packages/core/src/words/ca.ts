@@ -11,6 +11,7 @@ export const ca: Words = {
   day: (year, month, day) => `${day}/${month}/${year}`,
   yes: 'Sí',
   no: 'No',
+  agreed: 'Acceptat',
   levelOf: (level, last) => `${level} de ${last}`,
   limits: {
     'too-short': (limit, isOne) => `Escriu almenys ${limit} ${isOne ? 'caràcter' : 'caràcters'}.`,
@@ -53,6 +54,7 @@ export const ca: Words = {
   problem: 'Aquesta resposta no serveix per a aquesta pregunta.',
   unsorted: 'Ordena la llista, o digues que et va bé com està.',
   noFile: 'Adjunta un fitxer.',
+  notAccepted: 'Per enviar el formulari, marca aquesta casella.',
   onlyKinds: (kinds) => `Aquí només s’admeten ${kinds}.`,
   files: {
     pdf: { one: 'un PDF', name: 'PDF', several: 'PDF' },

@@ -30,6 +30,8 @@ export interface Words {
   day: (year: string, month: string, day: string) => string
   yes: string
   no: string
+  /** Somebody has accepted a text. */
+  agreed: string
   levelOf: (level: string, last: string) => string
   limits: Record<LimitCode, (limit: string, isOne: boolean) => string>
   noDecimals: string
@@ -39,6 +41,8 @@ export interface Words {
   /** To put in order. */
   unsorted: string
   noFile: string
+  /** It has to be accepted, and it is not. */
+  notAccepted: string
   onlyKinds: (kinds: string) => string
   /** The kinds of file: `one` with its article, `name` without it, and `several`. */
   files: Record<FileKind, { one: string; name: string; several: string; isFeminine?: true }>

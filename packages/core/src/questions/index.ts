@@ -1,6 +1,7 @@
 import type { Static } from 'typebox'
 import { choice } from './choice.ts'
 import { choices } from './choices.ts'
+import { consent } from './consent.ts'
 import { phone, web } from './contact.ts'
 import { date } from './date.ts'
 import { email } from './email.ts'
@@ -31,6 +32,7 @@ export const questionTypes = {
   choice,
   choices,
   'yes-no': yesNo,
+  consent,
   rating,
   nps,
   matrix,

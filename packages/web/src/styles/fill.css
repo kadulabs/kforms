@@ -554,6 +554,11 @@
   font-size: var(--size-small);
 }
 
+/* It is known already: here it is to find it again. */
+.answer__terms {
+  color: var(--text-soft);
+}
+
 @container (min-width: 42rem) {
   .answer {
     display: grid;

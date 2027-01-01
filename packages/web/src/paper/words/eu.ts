@@ -6,6 +6,7 @@ export const eu: PaperWords = {
   one: 'Markatu bakarra',
   several: 'Bat baino gehiago marka ditzakezu',
   required: 'Erantzun egin behar da',
+  accept: 'Onartzen dut',
   sheet: ['', ' / ', ' orria'],
   onlyIf: (number, marked) => `Erantzun bakarrik ${number}. galderan ${marked} markatu baduzu.`,
   partIf: (number, marked) => `Erantzun atal honi bakarrik ${number}. galderan ${marked} markatu baduzu.`,

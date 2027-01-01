@@ -95,6 +95,8 @@ export const gl: Words = {
     chooseOne: 'Escolle unha opción',
     which: 'Escribe cal',
     clear: 'Desmarcar',
+    readWhole: 'Ler o texto enteiro',
+    fold: 'Pregar o texto',
     alone: 'Ao marcala quítanse as demais',
     levelOf: (level, last) => `${level} de ${last}`,
     end: (level, meaning) => `${level} é «${meaning}»`,

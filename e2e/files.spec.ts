@@ -15,6 +15,8 @@ const question = (page: Page, name: string) => page.getByRole('group', { name })
 const field = (part: Locator) => part.locator('input[type="file"]')
 const files = (part: Locator) => part.locator('.file')
 const next = (page: Page) => page.getByRole('button', { name: 'Siguiente' }).click()
+const acceptRules = (page: Page) =>
+  page.getByRole('checkbox', { name: 'He leído las bases y las acepto' }).check()
 
 /** The example, in the page where the documents are attached. */
 async function openDocuments(page: Page) {
@@ -40,6 +42,7 @@ test('files are attached, reviewed and sent, and who manages the form downloads 
   await next(page)
   await expect(letter).toContainText('Adjunta un fichero.')
   await expectAccessible(page)
+  await acceptRules(page)
   await page.getByRole('link', { name: 'Carta de aceptación' }).click()
   await expect(field(letter)).toBeFocused()
 
@@ -116,11 +119,11 @@ test('what is wrong with a file is said in its line, and it does not let anybody
   await expect(files(question(page, 'Carta de aceptación'))).toContainText('Aquí sólo valen PDF.')
   await expectAccessible(page)
   await next(page)
-  await expect(page.getByText('Hay 3 respuestas que corregir')).toBeVisible()
+  await expect(page.getByText('Hay 4 respuestas que corregir')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Otros documentos' })).toBeVisible()
   for (const name of ['programa.exe', 'vacío.txt', 'malo.txt'])
     await others.getByRole('button', { name: `Quitar «${name}»` }).click()
-  await expect(page.getByText('Hay 2 respuestas que corregir')).toBeVisible()
+  await expect(page.getByText('Hay 3 respuestas que corregir')).toBeVisible()
 
   // Until there are three, and one more does not fit.
   await field(others).setInputFiles(['a', 'b', 'c', 'd'].map((name) => fileOf(`${name}.txt`)))
@@ -150,6 +153,7 @@ test('without a connection it is tried again, and who is waiting can go on', asy
   await field(question(page, 'Expediente académico')).setInputFiles(fileOf('expediente.pdf'))
   await expect(question(page, 'Expediente académico').getByRole('progressbar')).toBeVisible()
   await expectAccessible(page)
+  await acceptRules(page)
   await next(page)
   await expect(page.getByText('Falta terminar con un fichero. En cuanto acabe, podrás enviar.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Enviar' })).toBeDisabled()

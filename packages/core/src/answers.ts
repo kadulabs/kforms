@@ -35,6 +35,10 @@ export const kindOf = (question: Question): AnswerKind => typeOf(question).kind 
 /** What is answered says who somebody is: it is not for a wall, nor for anybody to read. What is written in a text can also say it. */
 export const isOfSomebody = (question: Question): boolean => typeOf(question).isOfSomebody ?? false
 
+/** What people answer together can be shown to others, or on a wall. */
+export const isToBeShown = (question: Question): boolean =>
+  !isOfSomebody(question) && !typeOf(question).isOnlyToSend
+
 /** What a question takes in a table. Almost all of them, only one column, with the identifier of the question. */
 export interface Column {
   id: string

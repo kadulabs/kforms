@@ -35,7 +35,7 @@ export function Tally(props: TallyProps) {
       label={label}
       question={question}
       level={4}
-      count={answered > 0 ? words.count(answered) : undefined}
+      count={answered > 0 && question?.type !== 'consent' ? words.count(answered) : undefined}
       summary={said ? undefined : summary}
       labelledBy={labelledBy}
     >
@@ -50,6 +50,7 @@ function All({ summary, ...props }: TallyProps & { summary: Summary }): ReactNod
   if (results.said && isScored) return <SaidByAll {...props} said={results.said} />
   if (summary.kind === 'files') return <Files summary={summary} results={results} />
   if (summary.kind === 'texts') return <Texts {...props} />
+  if (question?.type === 'consent') return <p>{text.accepted(results.answered)}</p>
   return (
     <>
       {isScored && <RightNote question={question} />}

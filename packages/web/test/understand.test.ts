@@ -247,6 +247,30 @@ Adjunta tu currículum
     ])
   })
 
+  test('a box that is alone is something to accept', () => {
+    expect(
+      guesses(`
+1. Nombre: ______
+Protección de datos
+Guardaremos tus datos hasta que acabe el curso.
+☐ He leído y acepto las condiciones
+2. Correo: ______
+☐ Quiero recibir las próximas convocatorias
+3. Fotos
+☐ Autorizo a que se publiquen
+`),
+    ).toMatchInlineSnapshot(`
+      [
+        "text Nombre",
+        "note Protección de datos",
+        "consent He leído y acepto las condiciones* {Guardaremos tus datos hasta que acabe el curso.}",
+        "email Correo",
+        "consent Quiero recibir las próximas convocatorias",
+        "consent Autorizo a que se publiquen {Fotos}",
+      ]
+    `)
+  })
+
   test.each([
     ['DNI/NIE:', 'identity DNI/NIE'],
     ['DNI y letra:', 'identity DNI y letra'],

@@ -1,5 +1,5 @@
 import { type Form, readPrefill } from '@kaduforms/core'
-import { clearDraft, type Draft, readDraft, saveDraft } from './draft.ts'
+import { type Draft, keptIn } from './draft.ts'
 import { links, taken } from './kept.ts'
 import { fromValues, type Written } from './written.ts'
 
@@ -36,28 +36,29 @@ export const givenIn = (form: Form, slug: string): Written =>
   fromValues(readPrefill(form, [...new URLSearchParams(links.find(slug))]))
 
 /** What there is in this browser to go on with, and what the link brings. */
-export function prefilled(slug: string, place: string, form: Form) {
+export function prefilled(slug: string, place: string, published: { form: Form; version: number }) {
+  const kept = keptIn(place, published)
   const link = links.find(slug)
-  const given = givenIn(form, slug)
+  const given = givenIn(published.form, slug)
   const take = () => link && taken.keep(place, link)
   return {
     given,
     read(): Draft {
-      const draft = readDraft(place)
+      const draft = kept.read()
       if (!link) return draft
       if (draft.isUntouched) return { ...draft, written: given }
       if (taken.find(place) === link) return draft
       // It was begun with another one, such as the one of another classroom. The last one that was opened is the right one.
       take()
-      return saveDraft(place, { ...draft.written, ...given })
+      return kept.save({ ...draft.written, ...given })
     },
     save(written: Written, key?: string): Draft {
       take()
-      return saveDraft(place, written, key)
+      return kept.save(written, key)
     },
     clear(): void {
       taken.forget(place)
-      clearDraft(place)
+      kept.clear()
     },
   }
 }

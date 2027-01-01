@@ -306,11 +306,12 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
   const { state, write, moveInside } = useEditor()
   const { pages } = state.form
   const { id, format } = question
+  const consent = question.type === 'consent' ? text.question.consent : undefined
   return (
     <>
       <RichProperty
         id={ids.firstProperty}
-        label={text.question.label}
+        label={consent?.label ?? text.question.label}
         value={question.label}
         marks={format?.label}
         onChange={({ text: label, marks }) =>
@@ -320,7 +321,9 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
       <RichProperty
         id="help"
         kind="long"
-        label={text.question.help}
+        label={consent?.help ?? text.question.help}
+        help={consent?.helpHelp}
+        {...(consent && { rows: 5 })}
         value={question.help}
         marks={format?.help}
         onChange={({ text: help, marks }) =>
@@ -329,6 +332,7 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
       />
       <CheckProperty
         label={text.question.required}
+        help={consent?.requiredHelp}
         isChecked={question.required ?? false}
         onChange={(isRequired) => write(id, { required: isRequired || undefined })}
       />

@@ -142,6 +142,8 @@ const drawings = {
       <circle className="icon__fill" cx="13" cy="10" r="2" />
     </>
   ),
+  /** A text, with its box at the end. */
+  consent: 'M4 4.5h12M4 8h12M9.5 13.5h6.5M4 13.25 5.25 14.5 7.5 11.75',
   rating: star,
   star,
   heart:

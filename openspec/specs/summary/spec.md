@@ -173,3 +173,13 @@ El resumen de una pregunta de hora debe (MUST) decir la primera, la última y cu
 - **GIVEN** respuestas desde las 00:00 hasta las 23:59
 - **WHEN** alguien mira el resumen
 - **THEN** no hay más de doce columnas, y pone que cada una empieza a la hora que se lee debajo
+
+### Requirement: Cuántas personas han aceptado un texto
+
+De una pregunta para aceptar un texto, el resumen debe (MUST) decir cuántas personas lo han aceptado, sin llamar «no» a las que no la han marcado.
+
+#### Scenario: Una autorización optativa
+
+- **GIVEN** diez respuestas, y cuatro con la autorización marcada
+- **WHEN** alguien mira el resumen
+- **THEN** pone que la han aceptado cuatro personas

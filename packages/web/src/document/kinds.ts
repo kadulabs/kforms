@@ -7,12 +7,17 @@ import * as words from './words.ts'
 
 /** What a question seems to be. More than one, if it has sentences that cannot go in a table. */
 export function decide(found: Found): Guess[] {
-  // One that is alone is accepted or not.
-  if (found.isAlone && found.options.length === 1) {
-    const [only = ''] = found.options
+  // A box that is alone is checked or not.
+  const [only, ...others] = found.options
+  if (only !== undefined && others.length === 0) {
     const { label } = readOption(only)
-    const before: Guess[] = found.label ? [{ kind: 'note', label: found.label }] : []
-    return [...before, { kind: 'choices', label, options: [toOption('Sí')] }]
+    const phrase = words.bare(label)
+    const isRequired = words.accepts.test(phrase)
+    const box = { kind: 'consent', label, ...(isRequired && { isRequired }) } as const
+    // What is before has its own room to be answered: it is another question.
+    if (found.rooms > 0) return [...decide({ ...found, options: [] }), box]
+    const help = [found.label, ...found.hints].filter(Boolean).join('\n')
+    if (found.isAlone || isRequired || words.permits.test(phrase)) return [{ ...box, ...(help && { help }) }]
   }
   const said = [found.label, ...found.hints].map(words.bare)
   const jumps = found.options.some((option) => words.jump.test(option))

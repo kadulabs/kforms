@@ -604,6 +604,10 @@ export const messages = {
     usual: (time: string) => `Suelen tardar ${time}`,
     count: ofResults.count,
     nobody: 'Nadie la ha respondido.',
+    accepted: (total: number) =>
+      total === 1
+        ? 'Lo ha aceptado 1 persona.'
+        : `Lo han aceptado ${total.toLocaleString('es-ES')} personas.`,
     goneTitle: 'Ya no están en el formulario',
     goneDetail: 'Se quitaron, o ahora se responden de otra forma, pero hay quien las respondió antes.',
     files: (total: number) => (total === 1 ? 'Fichero' : 'Ficheros'),
@@ -687,6 +691,7 @@ export const messages = {
         email: 'No se puede: un correo dice de quién es.',
         file: 'No se puede: un fichero puede llevar datos personales.',
         somebody: 'No se puede: puede decir de quién es.',
+        consent: 'No se publica: no dice qué piensa nadie.',
         few: 'No se puede: tiene menos de 5 respuestas.',
       },
       say: 'Qué quieres contar',
@@ -2209,6 +2214,7 @@ export const messages = {
         choice: 'Una opción',
         choices: 'Varias opciones',
         'yes-no': 'Sí o no',
+        consent: 'Aceptar un texto',
         rating: 'Valoración',
         nps: 'Recomendación',
         matrix: 'Escala por filas',
@@ -2751,6 +2757,11 @@ export const messages = {
         title: 'Pregunta de varias opciones',
       },
       'yes-no': { name: 'Sí o no', hint: 'Una de las dos', title: 'Pregunta de sí o no' },
+      consent: {
+        name: 'Aceptar un texto',
+        hint: 'Unas bases, una autorización',
+        title: 'Pregunta de aceptar un texto',
+      },
       rating: {
         name: 'Valoración',
         hint: 'Con estrellas, corazones o números',
@@ -3055,6 +3066,12 @@ export const messages = {
         label: 'Pregunta',
         help: 'Ayuda',
         required: 'Obligatoria',
+        consent: {
+          label: 'Junto a la casilla',
+          help: 'Texto que se acepta',
+          helpHelp: 'Se lee antes de la casilla. Si es largo, sale plegado y se puede abrir entero.',
+          requiredHelp: 'Si no la marca, no puede enviar el formulario',
+        },
         fixed: 'Siempre en su sitio',
         fixedHelp: 'Las demás de su bloque cambian de orden',
         message: 'Mensaje propio',

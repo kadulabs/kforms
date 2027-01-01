@@ -99,6 +99,8 @@ export const eu: Words = {
     chooseOne: 'Aukeratu bat',
     which: 'Idatzi zein',
     clear: 'Kendu marka',
+    readWhole: 'Irakurri testu osoa',
+    fold: 'Tolestu testua',
     alone: 'Hau markatzean, besteak kentzen dira',
     levelOf: (level, last) => `${level} / ${last}`,
     end: (level, meaning) => `${level}: «${meaning}»`,

@@ -85,8 +85,8 @@ export type SafeSummary = Static<typeof SafeSummary>
 
 /** Whether its results can be told. What somebody has written, or a file, can say who it is. */
 export const canBePublished = (question: Question): boolean => {
-  const { summarize, kind } = typeOf(question)
-  return summarize !== undefined && kind !== 'file'
+  const { summarize, kind, isOnlyToSend } = typeOf(question)
+  return summarize !== undefined && kind !== 'file' && !isOnlyToSend
 }
 
 /** Nothing, if nothing can be said. `answered` is how many people have answered the question. */

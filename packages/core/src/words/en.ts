@@ -16,6 +16,7 @@ export const en: Words = {
   day: (year, month, day) => `${Number(day)} ${months[Number(month) - 1]} ${year}`,
   yes: 'Yes',
   no: 'No',
+  agreed: 'Accepted',
   levelOf: (level, last) => `${level} out of ${last}`,
   limits: {
     'too-short': (limit, isOne) => `Write at least ${limit} ${isOne ? 'character' : 'characters'}.`,
@@ -59,6 +60,7 @@ export const en: Words = {
   problem: 'This answer does not fit this question.',
   unsorted: 'Put the list in order, or say that it is fine as it is.',
   noFile: 'Attach a file.',
+  notAccepted: 'To send the form, tick this box.',
   onlyKinds: (kinds) => `Only these are accepted here: ${kinds}.`,
   files: {
     pdf: { one: 'a PDF', name: 'PDF', several: 'PDFs' },

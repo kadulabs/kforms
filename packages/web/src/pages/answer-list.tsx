@@ -12,6 +12,7 @@ import {
   type SentFile,
 } from '@kaduforms/core'
 import { endsText } from '../fill/ends.ts'
+import { Terms } from '../fill/terms.tsx'
 import { chosenIn, type Matrix } from '../fill/written.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { FileList, OnlyFormulas, optionThatSays } from './answer-parts.tsx'
@@ -100,6 +101,11 @@ export function AnswerList({ page, answers, score, comments, givingOf, filesAt, 
                   </dd>
                 ))}
                 <Ends question={question} />
+                {question.type === 'consent' && question.help && (
+                  <dd className="answer__terms">
+                    <Terms text={question.help} marks={question.format?.help} />
+                  </dd>
+                )}
               </>
             )}
             {comments?.[question.id] && (

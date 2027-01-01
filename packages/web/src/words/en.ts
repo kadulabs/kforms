@@ -80,6 +80,8 @@ export const en: Words = {
     chooseOne: 'Choose an option',
     which: 'Write which one',
     clear: 'Clear',
+    readWhole: 'Read the whole text',
+    fold: 'Fold the text',
     alone: 'Choosing it clears the others',
     levelOf: (level, last) => `${level} out of ${last}`,
     end: (level, meaning) => `${level} is “${meaning}”`,

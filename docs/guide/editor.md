@@ -70,6 +70,7 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Código postal | Uno de España | |
 | Cuenta bancaria | Un IBAN, para un pago | |
 | Fichero | Pedir un documento o una foto | Cuántos, de qué tipo y cuánto puede ocupar cada uno |
+| Aceptar un texto | [Unas bases, unas normas o una autorización](#aceptar-un-texto) | El texto, y lo que se lee junto a la casilla |
 
 En todas puedes escribir una **Ayuda**, que se lee junto a la pregunta, y marcar **Obligatoria**. Si una sólo es para algunas personas, haz que [aparezca según lo que han
 respondido antes](branching.md).
@@ -119,6 +120,20 @@ Al crearla admite un solo fichero, PDF o imagen, de 10 MB como máximo. Quien re
   dirección en una pregunta de texto.
 
 Si al publicar pone que **aquí no se pueden adjuntar ficheros**, a tu universidad le falta el antivirus que los mira. Lo arregla [quien administra Kadu Forms](../install.md#los-ficheros-que-se-adjuntan).
+
+### Aceptar un texto
+
+Para unas bases, unas normas o una autorización. En **Texto que se acepta** va el texto entero, y en **Junto a la casilla**, lo que se dice al marcarla, como «He leído las bases y las acepto».
+
+![Las bases de una convocatoria, plegadas, con un botón para leer el texto entero y debajo la casilla para aceptarlas](../images/consent.png)
+
+- **Al crearla ya es obligatoria:** sin marcarla no se puede enviar. Si se puede decir que no, como en «Podéis publicar fotos en las que salgo», quita **Obligatoria**.
+- **Una casilla para cada cosa.** Con «Acepto las bases y que publiquéis mis fotos», quien no quiere lo segundo no puede aceptar lo primero.
+- **Pon aquí el texto, mejor que un enlace.** Si es largo sale plegado, y se abre con **Leer el texto entero**. Si está en otra página y alguien la cambia, no sabrás qué aceptó cada persona.
+- **La marca quien responde.** Empieza siempre vacía, también en [un enlace con respuestas ya puestas](sharing.md#un-enlace-con-respuestas-ya-puestas).
+- **Si publicas otra versión,** a quien lo tenía a medias se le vuelve a pedir cuando lo abre otra vez. Cada respuesta se lee siempre con el texto que aceptó quien la envió.
+
+Para usar los datos que te dan en una solicitud no suele hacer falta pedir permiso, sino decir [para qué son](#si-pide-datos-de-una-persona). Si tienes dudas, pregunta a quien se ocupa de la protección de datos en tu universidad.
 
 ### Los datos de una persona
 

@@ -123,6 +123,7 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options` y `rows`:
 | `choice` | Una opción, a la vista o en un desplegable | `options`, `dropdown`, `shuffleOptions`, `goTo` | `{ "option": "camera" }` |
 | `choices` | Varias opciones | `options`, `minChoices`, `maxChoices`, `shuffleOptions` | `[{ "option": "camera" }]` |
 | `yes-no` | Sí o no | `goTo` | `true` |
+| `consent` | Una casilla para aceptar un texto | | `true` |
 | `rating` | Un nivel, del 1 al que se diga | `levels`, `symbol`, `lowLabel`, `highLabel`, `goTo` | `4` |
 | `nps` | Un número del 0 al 10: si se recomendaría | `lowLabel`, `highLabel`, `goTo` | `9` |
 | `matrix` | Una opción en cada fila, con las mismas opciones en todas | `rows`, `options` | `{ "sound": "good" }` |
@@ -135,6 +136,8 @@ En `number`, `unit` es lo que se lee detrás del número, como `€`, `%` u `hor
 
 **`phone`, `web`, `identity`, `postcode` e `iban`** se pueden escribir con espacios, puntos o guiones, y en minúsculas. Se guardan siempre igual: sin esos signos, en mayúsculas, y la página con su `https://`. Se comprueba la letra del
 documento y los dos dígitos de control del IBAN. Con `passport`, `identity` admite también el número de un pasaporte, del que sólo se mira que lo pueda ser.
+
+En `consent`, el texto que se acepta va en `help`, y `label` es lo que se lee junto a la casilla. Sin marcarla no hay respuesta: nunca se guarda `false`. Con qué texto se aceptó lo dice la versión del formulario que se respondió.
 
 En `rating`, `levels` va de 2 a 10, y son 5 si no se dice. `symbol` puede ser `star`, `heart` o `number`. `lowLabel` y `highLabel` dicen qué significan el primero y el
 último.

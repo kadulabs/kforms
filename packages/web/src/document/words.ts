@@ -61,6 +61,12 @@ export const passport = /\bpas+aporte?\b|\bpassport\b/
 export const asksToWrite =
   /\b(?:cual es|cual seria|escrib|indi[cq]|dinos|dejan|deja|pon|quin es|what is|write)/
 export const date = /\bfecha\b|\bque dia\b(?! de la semana)|\bnaciste\b|\bdata de\b|\bdate of\b|\bquin dia\b/
+/** Without it, what comes next cannot be done. To want some news is not this. */
+export const accepts =
+  /\b(?:he leido|acepto|declaro|me comprometo|he llegit|accepto|em comprometo|lin e|comprometome|irakurri|onartzen|i (?:have read|accept|agree|declare))\b/
+/** What somebody can say no to. */
+export const permits =
+  /\b(?:autorizo|consiento|doy mi|autoritzo|consento|baimena|i (?:authori[sz]e|consent|give))\b/
 /** Not how many hours. */
 export const time = /^[^a-z]*(?:la )?hora(?: |$|:)|\b(?:a )?que hora\b|\bwhat time\b|\ba quina hora\b/
 export const amount =

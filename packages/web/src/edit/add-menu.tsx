@@ -4,13 +4,13 @@ import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 
 const text = messages.edit
-/** In the order in which they are offered: what is written, chosen and rated, what says who somebody is, and what is attached. */
+/** In the order in which they are offered: what is written, chosen and rated, what says who somebody is, and what is attached or accepted. */
 const groups: QuestionTypeName[][] = [
   ['text', 'number', 'date', 'time'],
   ['choice', 'choices', 'yes-no'],
   ['rating', 'nps', 'matrix', 'ranking'],
   ['email', 'phone', 'web', 'identity', 'postcode', 'iban'],
-  ['file'],
+  ['file', 'consent'],
 ]
 
 export function QuestionTypes({ onChoose }: { onChoose: (type: QuestionTypeName) => void }) {
