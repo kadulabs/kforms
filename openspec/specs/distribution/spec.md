@@ -188,8 +188,7 @@ formulario sin que nada se envíe. Un enlace anulado no debe (MUST NOT) volver a
 
 ### Requirement: Qué tiene la copia de una plantilla
 
-Se debe (MUST) copiar lo que está publicado, también si el formulario está cerrado. No se deben (MUST NOT) copiar las respuestas, las personas ni los ajustes. Donde ponía quién es responsable y cómo contactar debe (MUST) quedar
-señalado que falta escribirlo.
+Se debe (MUST) copiar lo que está publicado, también si el formulario está cerrado. No se deben (MUST NOT) copiar las respuestas, las personas ni los ajustes, salvo que no lo responda nadie. Donde ponía quién es responsable y cómo contactar debe (MUST) quedar señalado que falta escribirlo.
 
 #### Scenario: Hacerse una copia
 

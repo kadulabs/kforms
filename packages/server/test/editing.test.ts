@@ -98,6 +98,14 @@ describe('to create a form', () => {
     expect((await app.inject('/api/forms')).json()).toEqual({ forms: [] })
   })
 
+  test('one that nobody is going to answer', async () => {
+    const { body } = await ask('POST', forms, { form: newForm('Certificados'), isDelivered: true })
+    expect((await ask('GET', `${forms}/${body.slug}`)).body).toMatchObject({
+      state: 'draft',
+      isDelivered: true,
+    })
+  })
+
   test('with the same title, or with one that the application uses, it has another address', async () => {
     expect(await create('Encuesta')).toBe('encuesta')
     expect(await create('¡Encuesta!')).toBe('encuesta-2')

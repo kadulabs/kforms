@@ -1,7 +1,8 @@
 import type { SharedTemplate } from '@kaduforms/api'
-import { type Form, questionsOf } from '@kaduforms/core'
+import { type Answers, type Form, questionsOf } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { Link, useLoaderData } from 'react-router'
+import { LetterSample } from '../edit/letter-as-read.tsx'
 import { sharedTrialAddress, templateTrialAddress } from '../fill/filling.ts'
 import { useOpenCollection } from '../manage/creation.ts'
 import { MayNotCreate, TitleToCreate } from '../manage/new-form.tsx'
@@ -20,7 +21,8 @@ export function TemplatePage() {
   const template = useLoaderData<Template>()
   const { query } = useOpenCollection()
   if (!mayCreateForms) return <MayNotCreate />
-  const { name, use, form } = template
+  const { name, use, form, delivered } = template
+  const total = questionsOf(form.pages).length
   return (
     <Template
       form={form}
@@ -33,10 +35,13 @@ export function TemplatePage() {
       trial={templateTrialAddress(name)}
       action={text.use}
       help={text.help}
+      isDelivered={Boolean(delivered)}
+      answers={delivered}
       read={(title) => formFrom(template, title)}
     >
       <p>
-        {text.about(use)} {text.size(questionsOf(form.pages).length, form.pages.length)} {text.brackets}
+        {text.about(use)} {delivered ? text.delivered(total) : text.size(total, form.pages.length)}{' '}
+        {text.brackets}
       </p>
       <p>{form.summary}</p>
     </Template>
@@ -66,18 +71,20 @@ export function SharedTemplatePage() {
         </MessagePage>
       </>
     )
-  const { form, owner } = shared
+  const { form, owner, isDelivered } = shared
+  const total = questionsOf(form.pages).length
   return (
     <Template
       form={form}
       trial={sharedTrialAddress(code)}
       action={text.copy}
       help={text.copyHelp}
+      isDelivered={isDelivered}
       read={mayCreateForms ? (title) => copyOf(form, title) : undefined}
     >
       <p>
         {text.sharedBy} <strong>{owner}</strong>.{' '}
-        {text.size(questionsOf(form.pages).length, form.pages.length)}
+        {isDelivered ? text.delivered(total) : text.size(total, form.pages.length)}
       </p>
     </Template>
   )
@@ -88,6 +95,10 @@ interface Props {
   back?: ReactNode
   /** The page to try it. */
   trial: string
+  /** Nobody answers it: what is seen of it is what each person will read. */
+  isDelivered: boolean
+  /** To see it with something of somebody. */
+  answers?: Answers | undefined
   /** What the button says. */
   action: string
   help: string
@@ -98,9 +109,10 @@ interface Props {
 }
 
 /** A form as who answers would see it, and the way to begin another one with it. */
-function Template({ form, back, trial, action, help, read, children }: Props) {
+function Template({ form, back, trial, isDelivered, answers, action, help, read, children }: Props) {
   const institution = useInstitution()
   const title = form.title.trim()
+  const letters = isDelivered ? (form.letters ?? []).filter(({ onlyTeam }) => !onlyTeam) : []
   return (
     <main className="page preview preview--wide">
       <title>{`${title} · ${institution}`}</title>
@@ -117,6 +129,7 @@ function Template({ form, back, trial, action, help, read, children }: Props) {
             help={help}
             action={action}
             proposed={title}
+            isDelivered={isDelivered}
             read={read}
           />
         ) : (
@@ -125,7 +138,16 @@ function Template({ form, back, trial, action, help, read, children }: Props) {
           </div>
         )}
       </div>
-      <PreviewFrame address={trial} title={title} />
+      {letters.length > 0 ? (
+        <section className="template__letters" aria-labelledby="letters">
+          <h2 id="letters">{text.whatIsRead}</h2>
+          {letters.map((letter) => (
+            <LetterSample key={letter.id} form={form} letter={letter} answers={answers} />
+          ))}
+        </section>
+      ) : (
+        <PreviewFrame address={trial} title={title} />
+      )}
     </main>
   )
 }

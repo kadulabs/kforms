@@ -62,6 +62,45 @@ test('a template is tried as who answers would do it, and nothing is sent', asyn
   expect(sent).toEqual([])
 })
 
+test('the one of the certificates shows what each person will read, and nobody answers it', async ({
+  page,
+}) => {
+  await openAs(page, 'ines', '/manage/new')
+  const all = page.getByRole('region', { name: 'Con una plantilla' })
+  await all.getByRole('link', { name: 'Certificado de un curso' }).click()
+  await expect(
+    page.getByText(/No lo responde nadie: lo rellenas tú, con 6 datos por persona\./),
+  ).toBeVisible()
+  const read = page.getByRole('region', { name: 'Lo que lee cada persona' })
+  await expect(read.getByText(/^certifica que Ana García López ha asistido al curso/)).toBeVisible()
+  await expect(page.locator('iframe')).toHaveCount(0)
+  await expectAccessible(page)
+
+  const title = aTitle()
+  await page.getByLabel('Título de tu formulario').fill(title)
+  await page.getByRole('button', { name: 'Usar esta plantilla' }).click()
+  await expect(page).toHaveURL(/\/edit$/)
+  const slug = new URL(page.url()).pathname.split('/')[2]!
+  await page.goto(`/manage/${slug}/publish`)
+  await expect(page.getByText('Nadie lo responde: lo rellena la unidad')).toBeVisible()
+  // What is missing in its document is said too.
+  const toFill = page.getByRole('region', { name: 'Queda algo entre corchetes' })
+  await expect(toFill.getByRole('listitem').filter({ hasText: 'Documento «Certificado»' })).toContainText(
+    '[Nombre y apellidos] y 5 más',
+  )
+  await expectAccessible(page)
+  await page.getByRole('main').getByRole('button', { name: 'Publicar' }).click()
+  await expect(page.getByRole('heading', { name: 'Publicada la versión 1' })).toBeFocused()
+
+  // A copy of it is not for anybody to answer either.
+  await page.goto('/manage/new')
+  await page.getByLabel('Qué formulario').selectOption({ label: title })
+  await page.getByRole('button', { name: 'Copiar', exact: true }).click()
+  await expect(page).toHaveURL(/\/edit$/)
+  await page.goto(page.url().replace('/edit', '/settings'))
+  await expect(page.getByLabel('Nadie: lo rellena la unidad')).toBeChecked()
+})
+
 test('a template that does not exist leads to the ones that there are', async ({ page }) => {
   await openAs(page, 'ines', '/manage/new/another')
   await expect(page).toHaveURL('/manage/new')

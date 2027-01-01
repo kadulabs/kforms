@@ -55,8 +55,8 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
       const missing = await missingIn(database, read.form)
       if (missing) return reply.code(422).send({ error: missing })
       const { id } = personOf(request)
-      const slug = await createForm(database, read.form, id)
-      const { collection } = request.body
+      const { collection, isDelivered } = request.body
+      const slug = await createForm(database, read.form, id, isDelivered)
       if (collection) await changePlacements(database, id, { add: [{ collection, form: slug }] })
       return reply.code(201).send({ slug })
     },

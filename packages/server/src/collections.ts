@@ -149,15 +149,15 @@ export async function copyCollection(
     if (!rowCount) return 'not_found'
     const copy = await addCollection(connection, personId, name)
     if (!copy) return 'name_taken'
-    const { rows } = await connection.query<{ form: Form; mayCopy: boolean }>(
-      `select draft as form, form_access.role > 'viewer' as "mayCopy" from ${known}
+    const { rows } = await connection.query<{ form: Form; isDelivered: boolean; mayCopy: boolean }>(
+      `select draft as form, is_delivered as "isDelivered", form_access.role > 'viewer' as "mayCopy" from ${known}
         and forms.id in (select form_id from collection_forms where collection_id = $2)
       order by draft_saved_at, forms.id`,
       [personId, id],
     )
     const mine = rows.filter(({ mayCopy }) => mayCopy)
-    for (const { form } of mine) {
-      const slug = await createForm(connection, form, personId)
+    for (const { form, isDelivered } of mine) {
+      const slug = await createForm(connection, form, personId, isDelivered)
       await connection.query(
         'insert into collection_forms (collection_id, form_id) select $1, id from forms where slug = $2',
         [copy, slug],

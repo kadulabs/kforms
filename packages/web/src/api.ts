@@ -433,8 +433,8 @@ export const restoreForm = (id: string, { isUndone = false } = {}) =>
 export const deleteTrashed = (id: string) => change<Trash>('DELETE', `/api/manage/trash/${id}`)
 
 /** It can be created in a collection. */
-export const createForm = (form: Form, collection?: string) =>
-  change<FormAddress>('POST', '/api/manage/forms', { form, collection })
+export const createForm = (form: Form, isDelivered?: boolean, collection?: string) =>
+  change<FormAddress>('POST', '/api/manage/forms', { form, isDelivered, collection })
 export const getDraft = (slug: string, request: Request) =>
   getSignedIn<Draft>(`${addressOf(slug)}/draft`, request)
 export const getDraftAgain = (slug: string) =>

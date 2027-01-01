@@ -93,7 +93,9 @@ describe('the link to copy a form', () => {
 describe('what there is in the link', () => {
   test('the form as it is published now, for who has signed in', async () => {
     const code = await create()
-    expect(await see(code)).toEqual({ status: 200, body: { form, owner: ines.name } })
+    expect(await see(code)).toEqual({ status: 200, body: { form, owner: ines.name, isDelivered: false } })
+    await database.query('update forms set is_delivered = true')
+    expect((await see(code)).body).toMatchObject({ isDelivered: true })
     expect((await see(code.toLowerCase())).status).toBe(200)
     expect((await app.inject(`/api/templates/${code}`)).statusCode).toBe(401)
     const { revision } = (await ask('GET', '/api/manage/forms/aulas/draft')).body

@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Certificado de un curso",
+  "summary": "Una fila por persona en una hoja de cálculo, y cada una recibe el suyo.",
+  "description": "El certificado de un curso de [tu unidad].",
+  "responsible": "[Tu unidad]",
+  "audience": "Quien ha hecho el curso.",
+  "contact": "[tu correo]",
+  "purpose": "Darte el certificado, y que lo puedas volver a leer.",
+  "retention": "[Los años que haya que guardar los certificados].",
+  "pages": [
+    {
+      "id": "certificate",
+      "title": "",
+      "blocks": [
+        {
+          "id": "person",
+          "title": "Para quién es",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "identity",
+              "type": "identity",
+              "label": "DNI, NIE o pasaporte",
+              "help": "Sólo si tiene que salir en el certificado.",
+              "passport": true
+            }
+          ]
+        },
+        {
+          "id": "about",
+          "title": "El curso",
+          "questions": [
+            {
+              "id": "course",
+              "type": "text",
+              "label": "Nombre del curso",
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "id": "hours",
+              "type": "number",
+              "label": "Horas",
+              "required": true,
+              "min": 0,
+              "decimals": 1,
+              "unit": "h"
+            },
+            {
+              "id": "when",
+              "type": "text",
+              "label": "Cuándo fue",
+              "help": "Tal como se va a leer: «del 15 al 19 de marzo de 2027».",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "passed",
+              "type": "yes-no",
+              "label": "Curso superado",
+              "help": "Con un sí, el certificado lo dice."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "letters": [
+    {
+      "id": "certificate",
+      "title": "Certificado",
+      "text": "[Nombre y apellidos], [cargo] de [tu unidad],\n\ncertifica que {name}, con documento de identidad {identity}, ha asistido al curso {course}, de {hours}, impartido {when}, y lo ha superado.\n\n[Ciudad], {$sent}\n\n[Nombre y apellidos]\n[Cargo]",
+      "format": {
+        "text": [
+          {
+            "from": 61,
+            "to": 67,
+            "bold": true
+          },
+          {
+            "from": 67,
+            "to": 107,
+            "passage": "with-identity"
+          },
+          {
+            "from": 129,
+            "to": 137,
+            "bold": true
+          },
+          {
+            "from": 167,
+            "to": 185,
+            "passage": "has-passed"
+          }
+        ]
+      },
+      "passages": [
+        {
+          "id": "with-identity",
+          "showIf": {
+            "question": "identity",
+            "answered": true
+          }
+        },
+        {
+          "id": "has-passed",
+          "showIf": {
+            "question": "passed",
+            "answers": ["yes"]
+          }
+        }
+      ]
+    }
+  ]
+}

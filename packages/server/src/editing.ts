@@ -19,11 +19,16 @@ export const asJson = (form: Form) =>
   )
 
 /** A form that nobody can answer yet. It returns its address, that comes from its title. */
-export async function createForm(database: Connection, form: Form, ownerId: string): Promise<string> {
+export async function createForm(
+  database: Connection,
+  form: Form,
+  ownerId: string,
+  isDelivered = false,
+): Promise<string> {
   const proposed = slugFrom(form.title)
   for (let number = 1; ; number++) {
     const slug = number === 1 ? proposed : `${proposed}-${number}`
-    if (isSlug(slug) && (await addForm(database, slug, form, ownerId))) return slug
+    if (isSlug(slug) && (await addForm(database, slug, form, ownerId, isDelivered))) return slug
   }
 }
 
@@ -33,17 +38,18 @@ export async function addForm(
   slug: string,
   form: Form,
   ownerId?: string,
+  isDelivered = false,
 ): Promise<boolean> {
   const { rowCount } = await database.query(
     `with address as (
       insert into form_addresses (slug, form_id) values ($1, uuidv7()) on conflict do nothing returning *
     ), form as (
-      insert into forms (id, slug, draft) select form_id, slug, $2 from address returning id
+      insert into forms (id, slug, draft, is_delivered) select form_id, slug, $2, $4 from address returning id
     ), owner as (
       insert into form_members (form_id, user_id, role) select id, $3, 'owner' from form where $3::uuid is not null
     )
     select from address`,
-    [slug, asJson(form), ownerId],
+    [slug, asJson(form), ownerId, isDelivered],
   )
   return rowCount === 1
 }

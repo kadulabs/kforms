@@ -5,29 +5,24 @@ import {
   formatLongDay,
   languageOfLetter,
   type Letter,
-  letterIn,
   lettersFor,
   type RequestState,
   stateName,
   statesOf,
   type ToWrite,
-  translated,
 } from '@kaduforms/core'
 import { useEffect, useMemo, useState } from 'react'
 import { getArrived, getArrivedOne } from '../api.ts'
 import { useToday } from '../fill/use-today.ts'
-import { LetterSheet } from '../letter/letter-sheet.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { knowsWho } from '../manage/knows-who.ts'
 import { messages } from '../messages.ts'
 import { useInstallation } from '../pages/parts.tsx'
-import { wordLanguageIn } from '../words/choice.ts'
-import { loadWords } from '../words/load.ts'
 import { useEditor } from './context.ts'
 import { SelectProperty } from './fields.tsx'
 import { titleOfLanguage } from './language-names.ts'
-import { madeUp, madeUpByTeam } from './made-up.ts'
-import { nameOfLetter, nameOfState } from './names.ts'
+import { AsRead, dataOfNobody, type ReadData, somebody, useLanguageWithWords } from './letter-as-read.tsx'
+import { nameOfState } from './names.ts'
 
 const text = messages.edit.letters.preview
 
@@ -52,7 +47,7 @@ export function LetterPreview({ letter }: { letter: Letter }) {
   const state =
     states.find(({ id }) => id === stateId) ?? states.find(({ phase }) => phase === 'accepted') ?? states[0]
   const nobody = useMemo(() => dataOfNobody(form, today), [form, today])
-  const data = one ? dataOfOne(form, one, timeZone) : { ...nobody, state, ...(isNamed && somebody) }
+  const data: ReadData = one ? dataOfOne(form, one, timeZone) : { ...nobody, state, ...(isNamed && somebody) }
   const languages = [form.language, ...Object.keys(form.translations ?? {})].filter(
     (each) => languageOfLetter(letter, form, each) === each,
   )
@@ -60,13 +55,6 @@ export function LetterPreview({ letter }: { letter: Letter }) {
   const isReady = lettersFor(form, data.state?.id).find(({ id }) => id === letter.id)?.isReady
   // While its words arrive, it is read in the one of before.
   const inWhich = useLanguageWithWords(form, chosen)
-  const written =
-    inWhich &&
-    letterIn(letter, inWhich, {
-      ...data,
-      state: statesOf(translated(form, inWhich)).find(({ id }) => id === data.state?.id) ?? data.state,
-      isForPerson: !letter.onlyTeam && isReady === true,
-    })
   return (
     <>
       <div className="letter-data">
@@ -104,19 +92,14 @@ export function LetterPreview({ letter }: { letter: Letter }) {
       {one && data.state && !letter.onlyTeam && !isReady && (
         <p className="prop__help">{text.notYet(stateName(data.state))}</p>
       )}
-      {written && (
-        <LetterSheet
-          isInside
-          timeZone={timeZone}
-          letter={{
-            id: letter.id,
-            number: data.number,
-            submittedAt: one?.submittedAt ?? `${today}T12:00:00Z`,
-            language: inWhich,
-            ...(isDelivered && { isReceived: true }),
-            ...written,
-            title: written.title.trim() || nameOfLetter(letter),
-          }}
+      {inWhich && (
+        <AsRead
+          letter={letter}
+          language={inWhich}
+          data={data}
+          submittedAt={one?.submittedAt}
+          isForPerson={!letter.onlyTeam && isReady === true}
+          isReceived={isDelivered}
         />
       )}
     </>
@@ -130,29 +113,11 @@ const statesToRead = (form: Form, { onlyTeam, forStates = [] }: Letter): Request
   return chosen.length > 0 ? chosen : all
 }
 
-type Data = Omit<ToWrite, 'isForPerson' | 'state'> & { state?: RequestState | undefined }
-
-/** Only if the form asks for it. If not, who writes it has to see what will be missing. */
-const { person: name, email } = messages.edit.madeUp
-const somebody = { name, email }
-
-function dataOfNobody(form: Form, day: string): Data {
-  const sent = { form, answers: madeUp(form, day) }
-  return {
-    form,
-    sent,
-    filled: madeUpByTeam(form, sent, day),
-    number: 'K7QM-2VXD',
-    sentOn: day,
-    since: day,
-  }
-}
-
 function dataOfOne(
   form: Form,
   { number, submittedAt, form: answered, answers, team, request, person }: ManagedSubmission,
   timeZone: string,
-): Data {
+): ReadData {
   const since = request?.changes.at(-1)?.at ?? submittedAt
   return {
     form,
@@ -164,22 +129,6 @@ function dataOfOne(
     since: dayIn(timeZone, new Date(since)),
     ...person,
   }
-}
-
-/** The last one that was asked for and can already be read. Nothing until the first one. */
-function useLanguageWithWords(form: Form, language: string): string | undefined {
-  const [ready, setReady] = useState<string>()
-  const words = wordLanguageIn(form, language)
-  useEffect(() => {
-    let hasLeft = false
-    void loadWords(words).then(() => {
-      if (!hasLeft) setReady(language)
-    })
-    return () => {
-      hasLeft = true
-    }
-  }, [words, language])
-  return ready
 }
 
 type Arrived = Pick<ManagedSubmission, 'number' | 'submittedAt'>

@@ -12,7 +12,7 @@ En **Mis formularios**, pulsa **Crear formulario** y elige cómo empezar. Se abr
 |---|---|
 | En blanco | El título que escribas y una página, sin preguntas |
 | [Desde un documento](from-document.md) | Las preguntas de una encuesta o de una solicitud que ya tienes en Word o en PDF |
-| Una copia de otro tuyo | Sus páginas y sus preguntas, tal como están ahora en el editor. No se copian ni las respuestas ni los [ajustes](settings.md) |
+| Una copia de otro tuyo | Sus páginas y sus preguntas, tal como están ahora en el editor. No se copian ni las respuestas ni los [ajustes](settings.md), salvo que [no lo responda nadie](delivering.md) |
 | [Con una plantilla](#con-una-plantilla) | Las preguntas que suele tener un formulario como el que necesitas |
 | Importar un formulario de Kadu Forms | Lo que dice una [definición que alguien ha descargado](publishing.md#guardar-la-definición-en-un-fichero), con su título |
 
@@ -22,12 +22,14 @@ El formulario nace como **borrador**: sólo lo ves tú, hasta que [lo publicas](
 
 ### Con una plantilla
 
-Hay trece, para lo que más se pide: opiniones, inscripciones, estudios y trámites. Pulsa una para verla y probarla como quien la responde: nada de lo que escribas ahí se envía. Si te sirve, ponle título y pulsa **Usar esta
+Hay catorce, para lo que más se pide: opiniones, inscripciones, estudios y trámites. Pulsa una para verla y probarla como quien la responde: nada de lo que escribas ahí se envía. Si te sirve, ponle título y pulsa **Usar esta
 plantilla**. Se crea un borrador tuyo, y puedes cambiar, quitar o añadir lo que quieras.
 
 **Lo que está entre corchetes lo pones tú**: `[Tu unidad]`, `[tu correo]`, `[Primera frase]`. Si al publicar queda alguno, la página te dice cuál y dónde.
 
 > La de **Gastos de un viaje** ya [hace las cuentas](calculations.md#calcular-en-cada-fila): suma las facturas y paga el kilómetro a 0,26 €. Si en tu universidad es otra cantidad, cámbiala en la fórmula de la columna **Importe** y en la ayuda de esa tabla.
+>
+> La de **Certificado de un curso** no la responde nadie: la rellenas tú con una fila por persona, y cada una [recibe su certificado](delivering.md).
 >
 > La de **Cuestionario con consentimiento informado** explica el estudio y pide permiso antes de preguntar nada. Es un punto de partida: antes de usarla, comprueba con el comité de ética de tu universidad qué tiene que decir en tu caso.
 

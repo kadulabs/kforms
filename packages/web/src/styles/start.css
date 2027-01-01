@@ -119,6 +119,13 @@
 .template__use .button {
   flex: 1 0 auto;
 }
+.template__letters {
+  display: grid;
+  gap: 0.5rem;
+}
+.template__letters h2 {
+  font-size: var(--size-heading);
+}
 @media (min-width: 60em) {
   .template {
     grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);

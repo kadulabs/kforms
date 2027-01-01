@@ -19,13 +19,15 @@ export function TemplateList({ templates }: { templates: readonly Template[] }) 
           <ul className="form-list" aria-labelledby={`use-${use}`}>
             {templates
               .filter((each) => each.use === use)
-              .map(({ name, form }) => (
+              .map(({ name, form, delivered }) => (
                 <li key={name} className="form-list__item">
                   <Link className="form-list__link" to={`/manage/new/${name}${query}`}>
                     {form.title}
                   </Link>
                   <p className="form-list__summary">{form.summary}</p>
-                  <p className="templates__count">{text.questions(questionsOf(form.pages).length)}</p>
+                  <p className="templates__count">
+                    {text[delivered ? 'data' : 'questions'](questionsOf(form.pages).length)}
+                  </p>
                 </li>
               ))}
           </ul>
