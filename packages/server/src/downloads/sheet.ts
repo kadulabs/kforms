@@ -10,6 +10,7 @@ import {
   questionsOf,
   scoredIn,
   seenWith,
+  simplified,
   stateName,
 } from '@kaduforms/core'
 import { isPending, type Received, type Table, type TableColumn, valueIn, worthOf } from '../received.ts'
@@ -94,6 +95,41 @@ function stateColumns({ states, submissions }: Table): SheetColumn[] {
   ]
 }
 
+/** The ones that do not depend on the form. */
+const usualHeadings = [
+  'Número',
+  'Fecha',
+  'Empezada',
+  'Cambiada',
+  'Enviado por',
+  'Correo de la cuenta',
+  'Idioma',
+  'Nota',
+  'Nota máxima',
+  'Estado',
+  'Desde',
+  'Comentario',
+]
+
+/** The title of each column of the unit. None is like another one: what is written in the sheet is found again by it. */
+export function teamHeadingsIn(columns: TableColumn[]): Map<string, string> {
+  const taken = new Set(
+    [...usualHeadings, ...columns.filter(({ isOfTeam }) => !isOfTeam).map(headingOfColumn)].map(simplified),
+  )
+  return new Map(
+    columns
+      .filter(({ isOfTeam }) => isOfTeam)
+      .map((column) => {
+        const usual = headingOfColumn(column)
+        let heading = usual
+        for (let copy = 1; taken.has(simplified(heading)); copy += 1)
+          heading = `${usual} (unidad${copy > 1 ? ` ${copy}` : ''})`
+        taken.add(simplified(heading))
+        return [column.id, heading]
+      }),
+  )
+}
+
 /** What was calculated, where who answers could put another thing. */
 type Proposals = (question: string) => ((submission: Received) => Answer | undefined) | undefined
 
@@ -124,9 +160,10 @@ function proposalsIn({ versions }: Table, timeZone: string): Proposals {
 /** After the ones of each question, what was calculated, its points and what has been said of it. */
 function questionColumns(table: Table, proposals: Proposals): SheetColumn[] {
   const { versions, columns, submissions } = table
+  const teamHeadings = teamHeadingsIn(columns)
   const answerColumns = (column: TableColumn, index: number): SheetColumn[] => {
     const proposal = column.isOfTeam ? undefined : proposals(column.id)
-    const answer = answerColumn(column, index)
+    const answer = answerColumn(column, index, teamHeadings.get(column.id))
     if (!proposal) return [answer]
     return [
       answer,
@@ -175,10 +212,13 @@ function questionColumns(table: Table, proposals: Proposals): SheetColumn[] {
 export const headingOf = (label: string, unit: string | undefined): string =>
   unit ? `${label} (${unit})` : label
 
-const answerColumn = (column: TableColumn, index: number): SheetColumn => {
-  const { label, kind, unit } = column
+const headingOfColumn = ({ label, kind, unit }: TableColumn) =>
+  headingOf(label, kind === 'number' ? unit : undefined)
+
+const answerColumn = (column: TableColumn, index: number, heading = headingOfColumn(column)): SheetColumn => {
+  const { kind } = column
   return {
-    heading: headingOf(label, kind === 'number' ? unit : undefined),
+    heading,
     valueOf(submission) {
       const text = submission.texts[index]!
       if (text === '') return undefined

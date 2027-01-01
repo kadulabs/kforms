@@ -83,6 +83,9 @@ import type {
   SubmissionComment,
   SubmissionTable,
   HiddenColumns,
+  FilledSheet,
+  SheetToFillIn,
+  TeamSheet,
   TeamAnswers,
   TemplateLink,
   TimedForm,
@@ -205,6 +208,12 @@ export const getManagedForm = (slug: string, request: Request) =>
 const viewOf = ({ url }: Request) => writeView(readView(new URL(url).searchParams))
 export const getSubmissions = (slug: string, request: Request) =>
   getSignedIn<SubmissionTable>(`${addressOf(slug)}/submissions${viewOf(request)}`, request)
+/** What the unit can fill in of many of them with a spreadsheet. */
+export const getTeamSheet = (slug: string, request: Request) =>
+  getSignedIn<TeamSheet>(`${addressOf(slug)}/team`, request)
+/** With what it returns in `seen`, it is kept. It fails with a 409 if the form no longer asks for one of the columns. */
+export const fillInSheet = (slug: string, sheet: SheetToFillIn) =>
+  change<FilledSheet>('PUT', `${addressOf(slug)}/team`, sheet)
 /** Only for who does it. */
 export const hideColumns = (slug: string, hidden: string[]) =>
   change<HiddenColumns>('PUT', `${addressOf(slug)}/columns`, { hidden })

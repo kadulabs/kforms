@@ -88,6 +88,27 @@ Se preparan en el editor, con [Añadir preguntas para la unidad](editor.md#pregu
 
 Si cambias esas preguntas y publicas, valen las nuevas para todas las respuestas, también las que ya habían llegado. Lo que estaba puesto en una pregunta que has quitado se sigue leyendo en **Lo que ya no se pide**.
 
+### En muchas a la vez
+
+Si ya lo tienes en una hoja de cálculo, o son cientos, no hace falta que las abras una a una. En **Descargar**, pulsa **Rellenar desde una hoja de cálculo** y:
+
+1. Descarga la hoja.
+2. Ábrela con Excel, LibreOffice o Google Sheets, rellena las columnas que te dice la página y guárdala como `.xlsx`.
+3. Elígela, o suéltala en la página.
+4. Mira qué va a cambiar, y pulsa **Guardar**. Hasta entonces no se guarda nada.
+
+![La página para rellenar desde una hoja de cálculo, con sus tres pasos. Debajo, las tres respuestas que van a cambiar, con lo que se pone en cada una y lo que había antes](../images/fill-in.png)
+
+- **Cada fila se busca por su número.** Da igual en qué orden estén, y puedes quitar filas y las columnas que no uses. No cambies los títulos de las que rellenas.
+- **Sólo se leen las columnas de la unidad.** Si cambias en la hoja lo que respondió alguien, no pasa nada: aquí sigue igual.
+- **Una casilla en blanco no borra lo que haya.** Para quitar algo, abre esa respuesta.
+- **Una casilla escrita sustituye a lo que haya,** aunque lo pusiera otra persona después de descargar la hoja. Por eso la lista dice lo que había **antes**.
+- **Si algo está mal, no se guarda nada.** La página te dice en qué fila está y qué le pasa: lo corriges en la hoja y la eliges otra vez.
+- Escribe las opciones con su nombre y, si son varias, separadas por comas. En una pregunta de sí o no, **Sí** o **No**.
+- **Lo que se calcula** sale solo. Las tablas y las preguntas de ordenar se rellenan en cada respuesta.
+
+Si una pregunta de la unidad se llama igual que otra columna, en la hoja lleva detrás **(unidad)**, para que no se confundan. Caben 20.000 filas en cada hoja.
+
 ## Los ficheros que han adjuntado
 
 En la tabla está el nombre del fichero o, si son varios, cuántos hay. Abre la respuesta y pulsa **Descargar** al lado de cada uno, o [descárgalos todos a la vez](#descargarlas). También se busca por

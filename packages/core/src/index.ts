@@ -62,6 +62,8 @@ export * from './new-parts.ts'
 export { isSame } from './nodes.ts'
 export { simplified } from './simplified.ts'
 export * from './team.ts'
+export * from './sheet-cells.ts'
+export { typedNumber, withoutUnit } from './typed-number.ts'
 export { type Answer, type Question, type QuestionTypeName, questionTypes } from './questions/index.ts'
 export {
   type Check,

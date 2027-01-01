@@ -471,6 +471,8 @@ oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs/kform
 
 Una descarga hace lo mismo y lo devuelve todo. La hoja de cálculo es la más lenta: 0,4 s y 2 s. Qué columnas lleva lo dice `sheet.ts`, y cada formato es un módulo de `server/src/downloads` que las escribe a su manera.
 
+Para [rellenar lo de la unidad desde una hoja](../guide/submissions.md#en-muchas-a-la-vez) el camino es el contrario. El navegador lee el `.xlsx` (`web/src/sheet`) y envía cada número con sus casillas; `readSheetRow`, en `core`, las convierte en respuestas, y se comprueban como si alguien las hubiera escrito en la página. El servidor contesta qué cambiaría, con una huella. Para guardar se repite la petición con ella: si ya no es la misma, no se guarda nada. Con 10 000 filas, leer la hoja tarda 0,8 s; ver qué cambia, 0,4 s, y guardarlo, 0,7 s.
+
 El `.zip` con los ficheros es distinto, porque puede ocupar gigabytes: se envía según se lee de la base de datos, trozo a trozo. No se comprime, así que se sabe cuánto va a ocupar antes de
 empezar, y el navegador enseña cuánto falta. Si uno se borra a medias, la descarga se corta en vez de dar un fichero roto.
 

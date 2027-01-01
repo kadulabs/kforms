@@ -146,6 +146,8 @@ export function buildApp({
   const app = fastify({
     // The entry is always in front, and it says who asks. What came written before that could be invented.
     trustProxy: (_address, hop) => hop === 0,
+    // What is in a cell can be a text, a number or nothing. Without this, each start would say that it is unusual.
+    ajv: { customOptions: { allowUnionTypes: true } },
     logger: {
       ...(log && { stream: log }),
       // Without the network address, the headers and what goes after `?`: they are data of people.

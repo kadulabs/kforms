@@ -1,4 +1,5 @@
 import { formatSize } from '@kaduforms/core'
+import { Link } from 'react-router'
 import { downloadAddress } from '../api.ts'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
@@ -14,10 +15,12 @@ interface Props {
   found: number
   /** What the files of all of them take up, if there are any. */
   filesSize: number | undefined
+  /** The unit can fill in something in the spreadsheet, and bring it back. */
+  canBringBack: boolean
 }
 
 /** What is being seen, in a file: all the pages, and in the same order. */
-export function DownloadMenu({ slug, view, found, filesSize }: Props) {
+export function DownloadMenu({ slug, view, found, filesSize, canBringBack }: Props) {
   if (found === 0) return null
   const summary = (
     <>
@@ -47,6 +50,15 @@ export function DownloadMenu({ slug, view, found, filesSize }: Props) {
                   {text.attached}
                   <span>.zip, {formatSize(filesSize)}</span>
                 </a>
+              </li>
+            </ul>
+          )}
+          {canBringBack && (
+            <ul>
+              <li>
+                <Link className="menu__item" to={`/manage/${slug}/fill-in`}>
+                  {messages.teamSheet.title}
+                </Link>
               </li>
             </ul>
           )}

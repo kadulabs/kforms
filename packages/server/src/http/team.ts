@@ -1,5 +1,13 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, type Team, TeamAnswers } from '@kaduforms/api'
+import {
+  ApiError,
+  FilledSheet,
+  mostSheetRows,
+  SheetToFillIn,
+  type Team,
+  TeamAnswers,
+  TeamSheet,
+} from '@kaduforms/api'
 import {
   type Answer,
   answerLines,
@@ -12,7 +20,11 @@ import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import type { Received, Table } from '../received.ts'
 import { fillIn, type TeamChange } from '../team.ts'
-import { formOf, personOf } from './access.ts'
+import { fillInSheet, readTeamSheet, toTeamSheet } from '../team-sheet.ts'
+import { formOf, partsOf, personOf } from './access.ts'
+
+/** In bytes, with a thousand for each row. */
+const largestSheet = mostSheetRows * 1000
 
 const refusals = { not_found: 404, changed: 409, invalid_answers: 422 } as const
 
@@ -45,6 +57,30 @@ export const teamRoutes: FastifyPluginCallbackTypebox<{ database: Database; time
       const problem = await fillIn(database, at, request.body, timeZone)
       if (problem) return reply.code(refusals[problem]).send({ error: problem })
       return reply.send({ isDone: true })
+    },
+  )
+  const refused = { 400: ApiError, 401: ApiError, 403: ApiError }
+  const params = Type.Object({ slug: Type.String() })
+  app.get(
+    '/api/manage/forms/:slug/team',
+    {
+      config: { access: 'partial', readsSubmissions: true },
+      schema: { params, response: { 200: TeamSheet, ...refused } },
+    },
+    async (request) => toTeamSheet(await readTeamSheet(database, formOf(request))),
+  )
+  app.put(
+    '/api/manage/forms/:slug/team',
+    {
+      config: { access: 'partial', readsSubmissions: true },
+      bodyLimit: largestSheet,
+      schema: { params, body: SheetToFillIn, response: { 200: FilledSheet, 409: ApiError, ...refused } },
+    },
+    async (request, reply) => {
+      const who = { formId: formOf(request), personId: personOf(request).id, parts: partsOf(request) }
+      const filled = await fillInSheet(database, who, request.body, timeZone)
+      if (!filled) return reply.code(409).send({ error: 'other_columns' })
+      return reply.send(filled)
     },
   )
   done()

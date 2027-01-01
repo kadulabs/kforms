@@ -299,6 +299,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      fflate:
+        specifier: 'catalog:'
+        version: 0.8.4
       oxlint:
         specifier: 'catalog:'
         version: 1.100.0

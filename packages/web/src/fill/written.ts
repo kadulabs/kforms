@@ -10,6 +10,8 @@ import {
   type Question,
   questionsOf,
   seenWith,
+  typedNumber,
+  withoutUnit,
 } from '@kaduforms/core'
 
 /** What there is in each field, by the identifier of its question. It is kept as it is, also half done. */
@@ -30,15 +32,8 @@ export function toValue(question: Question, value: unknown): unknown {
   if (question.type === 'ranking') return orderIn(question, value)
   if (question.type === 'choice' || question.type === 'choices') return offeredIn(question, value)
   if (question.type === 'table') return tableIn(question, value)
-  if (question.type === 'number') return toNumber(withoutUnit(value, question.unit), question.decimals)
-  return kindOf(question) === 'number' ? toNumber(value) : value
-}
-
-/** Somebody can write it also, although it is already there. */
-function withoutUnit(value: unknown, unit = ''): unknown {
-  if (typeof value !== 'string' || !unit) return value
-  const text = value.trim()
-  return text.toLowerCase().endsWith(unit.toLowerCase()) ? text.slice(0, -unit.length) : value
+  if (question.type === 'number') return typedNumber(withoutUnit(value, question.unit), question.decimals)
+  return kindOf(question) === 'number' ? typedNumber(value) : value
 }
 
 export type Matrix = Extract<Question, { type: 'matrix' }>
@@ -181,20 +176,6 @@ export const asWritten = (typed: string, sign: string): string =>
 export function asTyped(written: string, decimals: number | undefined, sign: string): string {
   if (sign === comma) return written
   // It was typed in another language, and there the dot can be of the thousands.
-  const value = written.includes('.') ? toNumber(written, decimals) : written
+  const value = written.includes('.') ? typedNumber(written, decimals) : written
   return `${value}`.replaceAll(/[,\u2009]/g, (each) => (each === comma ? '.' : comma))
-}
-
-/** `1.500`, `1 500` or `1.234.567,8`. */
-const withThousands = /^(-?[1-9]\d{0,2}(?:([.\s])\d{3}(?:\2\d{3})*))(?:,(\d+))?$/
-
-/** The decimals go after a comma or a dot. What is neither of these things stays as it is, to say that it is not a number. */
-function toNumber(value: unknown, decimals = 0): unknown {
-  if (typeof value !== 'string') return value
-  const text = value.trim()
-  // Where three decimals are accepted, somebody can write `1.125` and mean it.
-  const canBeDecimals = decimals > 2 && /^-?\d+\.\d{3}$/.test(text)
-  const [, whole, , part = '0'] = (canBeDecimals ? null : withThousands.exec(text)) ?? []
-  if (whole) return Number(`${whole.replaceAll(/[.\s]/g, '')}.${part}`)
-  return /^-?\d+([.,]\d+)?$/.test(text) ? Number(text.replace(',', '.')) : text
 }
