@@ -55,3 +55,9 @@ export function NoticeLine({ notice, say = () => undefined }: { notice: Notice |
     </div>
   )
 }
+
+/** What has been done in the page before this one. */
+export function JustDone() {
+  const [notice] = useNotice()
+  return <NoticeLine notice={notice} />
+}

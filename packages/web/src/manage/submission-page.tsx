@@ -1,4 +1,4 @@
-import type { ManagedSubmission } from '@kaduforms/api'
+import { canEdit, type ManagedSubmission } from '@kaduforms/api'
 import { type Answers, languageName } from '@kaduforms/core'
 import { useEffect } from 'react'
 import { Link, useLoaderData, useSearchParams } from 'react-router'
@@ -12,6 +12,7 @@ import { Correcting } from './correcting.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { rememberSeen } from './last-seen.ts'
 import { MoveButton } from './move-button.tsx'
+import { JustDone } from './notice-line.tsx'
 import { Notes } from './notes.tsx'
 import { RemoveSubmission } from './remove-submission.tsx'
 import { Reviewing } from './reviewing.tsx'
@@ -31,7 +32,7 @@ const told = ({ state, sentAt, failure }: NonNullable<ManagedSubmission['notice'
 /** One submission, with the questions of the version that was answered. */
 export function SubmissionPage() {
   const institution = useInstitution()
-  const { slug, title, role } = useManagedForm()
+  const { slug, title, role, state } = useManagedForm()
   const { keepsSubmissions } = useInstallation()
   const isHeld = useIsHeld()
   const submission = useLoaderData<ManagedSubmission>()
@@ -62,6 +63,7 @@ export function SubmissionPage() {
         <Icon name="back" />
         {view.search ? text.backToSearch(view.search) : text.back}
       </Link>
+      <JustDone key={`done-${number}`} />
       <div className="submission-head">
         <h2 aria-live="polite">{number}</h2>
         <p>
@@ -74,6 +76,12 @@ export function SubmissionPage() {
             </>
           )}
         </p>
+        {deliveredTo && !submission.request && state === 'delivered' && canEdit(role) && (
+          <Link className="button" to={`/manage/${slug}/submissions/${number}/edit`}>
+            <Icon name="pencil" />
+            <span className="button__text">{messages.deliveries.one.short}</span>
+          </Link>
+        )}
         <button type="button" className="button" onClick={() => print()}>
           <Icon name="print" />
           <span className="button__text">{text.print}</span>

@@ -1,5 +1,6 @@
 import type { Allowlist, Reply, RemovalList, WrittenLetter } from '@kaduforms/api'
 import { isToPractise } from './manage/practice.ts'
+import type { OneToWrite } from './sheet/deliver-one.tsx'
 import {
   type LoaderFunctionArgs,
   Outlet,
@@ -428,6 +429,17 @@ async function openResults({ params, request }: LoaderFunctionArgs): Promise<Ope
   return { results, ...(state && { state }) }
 }
 
+/** Only one that who manages the form has written: what a person has sent is not changed there. */
+async function openOneToWrite({ params, request }: LoaderFunctionArgs): Promise<OneToWrite> {
+  const { slug, number } = params
+  const [sheet, submission] = await Promise.all([
+    getDeliverySheet(slug!, request),
+    getSubmission(slug!, number!, request),
+  ])
+  if (!submission.deliveredTo || submission.request) throw replace(`/manage/${slug}/submissions/${number}`)
+  return { sheet, submission }
+}
+
 /** With too few submissions there is nothing to choose, and the page before says it. */
 async function openToPublish({ params, request }: LoaderFunctionArgs) {
   try {
@@ -572,6 +584,18 @@ export const routes: RouteObject[] = [
                                 path: 'deliver',
                                 loader: ({ params, request }) => getDeliverySheet(params.slug!, request),
                                 lazy: { Component: page('DeliverPage') },
+                              },
+                              {
+                                path: 'deliver/new',
+                                loader: async ({ params, request }): Promise<OneToWrite> => ({
+                                  sheet: await getDeliverySheet(params.slug!, request),
+                                }),
+                                lazy: { Component: page('DeliverOnePage') },
+                              },
+                              {
+                                path: 'submissions/:number/edit',
+                                loader: openOneToWrite,
+                                lazy: { Component: page('DeliverOnePage') },
                               },
                               {
                                 path: 'correct/:question?',

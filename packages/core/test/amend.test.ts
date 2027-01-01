@@ -4,6 +4,7 @@ import {
   canBeAmended,
   changedBetween,
   checkAmended,
+  checkWrittenFor,
   type Form,
   statesOf,
 } from '../src/index.ts'
@@ -132,4 +133,21 @@ describe('what was sent can be corrected', () => {
       problems: [],
     })
   })
+})
+
+test('what the unit writes for somebody has to be right, without what only its person can put', () => {
+  const course = form([
+    { id: 'name', type: 'text', label: 'Nombre', required: true },
+    { id: 'hours', type: 'number', label: 'Horas', max: 100 },
+    { id: 'rules', type: 'consent', label: 'Las normas', required: true },
+    { id: 'invoice', type: 'file', label: 'La factura', required: true },
+  ])
+  expect(checkWrittenFor(course, { name: 'Eva', hours: 20, rules: true, invoice })).toEqual({
+    answers: { name: 'Eva', hours: 20 },
+    problems: [],
+  })
+  expect(checkWrittenFor(course, { hours: 200 }).problems).toMatchObject([
+    { question: 'name', code: 'missing' },
+    { question: 'hours', code: 'too-big' },
+  ])
 })

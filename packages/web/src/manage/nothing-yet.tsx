@@ -15,9 +15,14 @@ export function NothingYet() {
       <div className="block">
         <EmptyMessage icon="sheet" {...messages.deliveries.none}>
           {state === 'delivered' && canEdit(role) && (
-            <Link className="button button--primary" to={`/manage/${slug}/deliver`}>
-              {messages.deliveries.add}
-            </Link>
+            <div className="message__actions">
+              <Link className="button button--primary" to={`/manage/${slug}/deliver`}>
+                {messages.deliveries.add}
+              </Link>
+              <Link className="button" to={`/manage/${slug}/deliver/new`}>
+                {messages.deliveries.one.add}
+              </Link>
+            </div>
           )}
         </EmptyMessage>
       </div>

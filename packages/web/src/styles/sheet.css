@@ -194,3 +194,12 @@
 .unreached li > span {
   color: var(--text-soft);
 }
+
+/* One by hand: whose it is, its questions, and whether its person is told. */
+.by-hand > * + * {
+  margin-block-start: var(--gap);
+}
+/* What has nothing to say yet takes no room. */
+.by-hand + .picked > :empty {
+  position: absolute;
+}
