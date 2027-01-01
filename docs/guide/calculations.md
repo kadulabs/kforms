@@ -140,6 +140,8 @@ Una columna de una tabla también se puede calcular, con lo que se escriba en su
 
 Aquí las columnas van solas, sin el nombre de la tabla, porque se usa la casilla de esa misma fila. Para sumarlas todas, añade debajo de la tabla un cálculo con `SUMA([Viajes: Importe])`.
 
+La plantilla [**Gastos de un viaje**](editor.md#con-una-plantilla) lo trae ya hecho.
+
 En una fila en blanco no se calcula nada. Y con un **Máximo** en la columna, nadie puede pasarse en ninguna fila.
 
 ## Lo que está en blanco

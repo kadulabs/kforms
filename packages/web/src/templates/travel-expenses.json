@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Gastos de un viaje",
+  "summary": "Las facturas y los kilómetros, con la cuenta hecha.",
+  "description": "Para que te paguemos lo que has gastado en un viaje de trabajo. Ten a mano las facturas y los billetes.",
+  "responsible": "[Tu unidad]",
+  "audience": "[Quién puede pedirlo]",
+  "contact": "[tu correo]",
+  "purpose": "Comprobar los gastos y hacerte el pago.",
+  "retention": "[Los años que haya que guardar la documentación].",
+  "pages": [
+    {
+      "id": "trip",
+      "title": "El viaje",
+      "blocks": [
+        {
+          "id": "person",
+          "title": "Quién ha viajado",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "identity",
+              "type": "identity",
+              "label": "DNI, NIE o pasaporte",
+              "required": true,
+              "passport": true
+            },
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Correo",
+              "help": "Ahí te avisaremos del pago.",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "journey",
+          "title": "A dónde y cuándo",
+          "questions": [
+            {
+              "id": "reason",
+              "type": "text",
+              "label": "¿A qué has ido?",
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "id": "place",
+              "type": "text",
+              "label": "Ciudad",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "departure",
+              "type": "date",
+              "label": "Salida",
+              "required": true,
+              "max": { "today": true }
+            },
+            {
+              "id": "return",
+              "type": "date",
+              "label": "Vuelta",
+              "required": true,
+              "min": { "question": "departure" }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "costs",
+      "title": "Los gastos",
+      "blocks": [
+        {
+          "id": "receipts-block",
+          "title": "Facturas y billetes",
+          "questions": [
+            {
+              "id": "receipts",
+              "type": "table",
+              "label": "¿Qué has pagado?",
+              "help": "Una fila por cada factura o billete.",
+              "rowName": "gasto",
+              "columns": [
+                {
+                  "id": "what",
+                  "type": "text",
+                  "label": "Concepto",
+                  "required": true
+                },
+                {
+                  "id": "kind",
+                  "type": "choice",
+                  "label": "Tipo",
+                  "required": true,
+                  "options": [
+                    {
+                      "id": "transport",
+                      "label": "Transporte"
+                    },
+                    {
+                      "id": "lodging",
+                      "label": "Alojamiento"
+                    },
+                    {
+                      "id": "meals",
+                      "label": "Comidas"
+                    },
+                    {
+                      "id": "other",
+                      "label": "Otro"
+                    }
+                  ]
+                },
+                {
+                  "id": "day",
+                  "type": "date",
+                  "label": "Fecha"
+                },
+                {
+                  "id": "amount",
+                  "type": "number",
+                  "label": "Importe",
+                  "required": true,
+                  "min": 0,
+                  "decimals": 2,
+                  "unit": "€"
+                }
+              ]
+            },
+            {
+              "id": "files",
+              "type": "file",
+              "label": "Adjunta las facturas y los billetes",
+              "requiredIf": { "question": "receipts", "answered": true },
+              "kinds": ["pdf", "image"],
+              "maxFiles": 10,
+              "maxSize": 10
+            }
+          ]
+        },
+        {
+          "id": "car",
+          "title": "En tu coche",
+          "questions": [
+            {
+              "id": "drove",
+              "type": "yes-no",
+              "label": "¿Has ido en tu coche?",
+              "required": true
+            },
+            {
+              "id": "drives",
+              "type": "table",
+              "label": "¿Qué trayectos has hecho?",
+              "help": "Se pagan a 0,26 € el kilómetro.",
+              "showIf": { "question": "drove", "answers": ["yes"] },
+              "required": true,
+              "rowName": "trayecto",
+              "columns": [
+                {
+                  "id": "from",
+                  "type": "text",
+                  "label": "Desde",
+                  "required": true
+                },
+                {
+                  "id": "to",
+                  "type": "text",
+                  "label": "Hasta",
+                  "required": true
+                },
+                {
+                  "id": "distance",
+                  "type": "number",
+                  "label": "Kilómetros",
+                  "required": true,
+                  "min": 0
+                },
+                {
+                  "id": "amount",
+                  "type": "number",
+                  "label": "Importe",
+                  "decimals": 2,
+                  "unit": "€",
+                  "calculation": { "formula": "{distance} * 0.26" }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "sums",
+          "title": "La cuenta",
+          "questions": [
+            {
+              "id": "total",
+              "type": "number",
+              "label": "En total",
+              "decimals": 2,
+              "unit": "€",
+              "calculation": { "formula": "sum({receipts:amount}, {drives:amount})" }
+            },
+            {
+              "id": "advance",
+              "type": "number",
+              "label": "¿Te han adelantado algo?",
+              "help": "Si no, déjalo en blanco.",
+              "min": 0,
+              "decimals": 2,
+              "unit": "€"
+            },
+            {
+              "id": "due",
+              "type": "number",
+              "label": "Queda por pagarte",
+              "decimals": 2,
+              "unit": "€",
+              "calculation": { "formula": "{total} - ifBlank({advance}, 0)" }
+            }
+          ]
+        },
+        {
+          "id": "give-back",
+          "title": "Te han adelantado más de lo que has gastado",
+          "description": "Tendrás que devolver la diferencia. Te diremos cómo.",
+          "notice": "warning",
+          "showIf": { "question": "due", "max": -0.01 },
+          "questions": []
+        }
+      ]
+    },
+    {
+      "id": "payment",
+      "title": "El pago",
+      "blocks": [
+        {
+          "id": "account",
+          "title": "Dónde te lo pagamos",
+          "questions": [
+            {
+              "id": "iban",
+              "type": "iban",
+              "label": "IBAN",
+              "help": "De una cuenta a tu nombre.",
+              "required": true
+            },
+            {
+              "id": "truth",
+              "type": "consent",
+              "label": "Lo que digo es cierto, y guardo las facturas originales",
+              "required": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

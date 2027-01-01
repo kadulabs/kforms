@@ -22,11 +22,13 @@ El formulario nace como **borrador**: sólo lo ves tú, hasta que [lo publicas](
 
 ### Con una plantilla
 
-Hay doce, para lo que más se pide: opiniones, inscripciones, estudios y trámites. Pulsa una para verla y probarla como quien la responde: nada de lo que escribas ahí se envía. Si te sirve, ponle título y pulsa **Usar esta
+Hay trece, para lo que más se pide: opiniones, inscripciones, estudios y trámites. Pulsa una para verla y probarla como quien la responde: nada de lo que escribas ahí se envía. Si te sirve, ponle título y pulsa **Usar esta
 plantilla**. Se crea un borrador tuyo, y puedes cambiar, quitar o añadir lo que quieras.
 
 **Lo que está entre corchetes lo pones tú**: `[Tu unidad]`, `[tu correo]`, `[Primera frase]`. Si al publicar queda alguno, la página te dice cuál y dónde.
 
+> La de **Gastos de un viaje** ya [hace las cuentas](calculations.md#calcular-en-cada-fila): suma las facturas y paga el kilómetro a 0,26 €. Si en tu universidad es otra cantidad, cámbiala en la fórmula de la columna **Importe** y en la ayuda de esa tabla.
+>
 > La de **Cuestionario con consentimiento informado** explica el estudio y pide permiso antes de preguntar nada. Es un punto de partida: antes de usarla, comprueba con el comité de ética de tu universidad qué tiene que decir en tu caso.
 
 Si lo que quieres es un formulario como el de otra persona de tu universidad, pídele que lo [comparta como plantilla](sharing.md#como-plantilla).

@@ -10,6 +10,7 @@ import researchConsent from './research-consent.json' with { type: 'json' }
 import room from './room.json' with { type: 'json' }
 import satisfaction from './satisfaction.json' with { type: 'json' }
 import training from './training.json' with { type: 'json' }
+import travelExpenses from './travel-expenses.json' with { type: 'json' }
 import workshop from './workshop.json' with { type: 'json' }
 
 // Each one is the definition of a form, as the one that is downloaded in «Publicar». To add another one, its file and its line here.
@@ -43,6 +44,7 @@ export const templates: readonly Template[] = [
   template('research', 'research-consent', researchConsent),
   template('research', 'agreement', agreement),
   template('procedure', 'request', request),
+  template('procedure', 'travel-expenses', travelExpenses),
   template('procedure', 'room', room),
   template('procedure', 'loan', loan),
   template('procedure', 'incident', incident),

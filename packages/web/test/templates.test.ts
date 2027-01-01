@@ -1,5 +1,5 @@
 import { readdirSync } from 'node:fs'
-import { blanksOf, type Form, newForm, readForm, reviewForm } from '@kaduforms/core'
+import { blanksOf, checkAnswers, type Form, newForm, readForm, reviewForm, seenWith } from '@kaduforms/core'
 import { describe, expect, test } from 'vitest'
 import { secretsAskedIn } from '../src/publish/secrets.ts'
 import { formFrom, templates, templateUses } from '../src/templates/index.ts'
@@ -22,6 +22,30 @@ describe.each(templates)('the template $name', (template) => {
   test('does not give its sentence to the form', () => {
     expect(formFrom(template, 'La mía')).toEqual({ ...form, title: 'La mía', summary: '' })
   })
+})
+
+test('the one of the expenses of a trip does the sums', () => {
+  const { form } = templates.find(({ name }) => name === 'travel-expenses')!
+  const spent = {
+    receipts: [
+      { what: 'Hotel', kind: { option: 'lodging' }, amount: 120.5 },
+      { what: 'Cena', kind: { option: 'meals' }, amount: 19.5 },
+    ],
+    drove: true,
+    drives: [{ from: 'Casa', to: 'El congreso', distance: 100 }],
+  }
+  const sumsOf = (values: object) => {
+    const { total, due } = checkAnswers(form, { ...values }).answers
+    return [total, due]
+  }
+  const warnsOf = (values: object) =>
+    seenWith(form, { ...values }).pages.flatMap(({ blocks }) => blocks.filter(({ notice }) => notice)).length
+  expect(sumsOf(spent)).toEqual([166, 166])
+  expect(sumsOf({ ...spent, drove: false, advance: 100 })).toEqual([140, 40])
+  expect(sumsOf({ drove: false })).toEqual([undefined, undefined])
+  expect(sumsOf({ ...spent, advance: 200 })).toEqual([166, -34])
+  // Exactly what was spent is not more.
+  expect([0, 166, 200].map((advance) => warnsOf({ ...spent, advance }))).toEqual([0, 0, 1])
 })
 
 test('each file is in the list, once and with its own name', () => {
