@@ -44,6 +44,9 @@ export type OwnSubmission = Static<typeof OwnSubmission>
 
 export const OwnSubmissionList = Type.Object({
   submissions: Type.Array(OwnSubmission, { description: 'The last ones first' }),
+  filesSize: Type.Optional(
+    Type.Integer({ description: 'What the files of all of them take up, in bytes, if there are any' }),
+  ),
 })
 export type OwnSubmissionList = Static<typeof OwnSubmissionList>
 

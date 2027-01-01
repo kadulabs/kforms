@@ -508,6 +508,11 @@ export const eu: Words = {
     over: 'Jada ezin da aldatu.',
     justChanged: 'Aldaketak jaso ditugu. Hau da orain zure erantzuna.',
     told: 'Jaso dutenek gehitutakoa',
+    download: {
+      action: 'Deskargatu',
+      note: 'Zure kontuarekin bidali duzun guztia.',
+      formats: { xlsx: 'Kalkulu-orria', json: 'Programetarako datuak', zip: 'Fitxategiak' },
+    },
     columns: {
       form: 'Formularioa',
       number: 'Zenbakia',

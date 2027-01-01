@@ -1,11 +1,11 @@
 import { type Form, newForm } from '@kaduforms/core'
-import { strFromU8, unzipSync } from 'fflate'
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
 import { keepPerson } from '../src/people.ts'
 import { publishForm } from '../src/publishing.ts'
 import { createDatabase } from './database.ts'
+import { readSheets } from './read-sheets.ts'
 import { headersOf, ines, marcos, startApp } from './start-app.ts'
 
 const form: Form = {
@@ -137,20 +137,10 @@ test('in a spreadsheet its rows have their own sheet, also after changing its co
     url: '/api/manage/forms/trips/submissions.xlsx?order=asc',
     headers: await headersOf(database, ines),
   })
-  const files = unzipSync(rawPayload)
-  const workbook = strFromU8(files['xl/workbook.xml']!)
-  expect([...workbook.matchAll(/<sheet name="([^"]*)"/g)].map(([, name]) => name)).toEqual([
-    'Respuestas',
-    'En qué se ha gastado',
-  ])
-  const sheet = strFromU8(files['xl/worksheets/sheet2.xml']!)
-  const rows = [...sheet.matchAll(/<row [^>]*>(.*?)<\/row>/g)].map(([, cells]) =>
-    [...cells!.matchAll(/<c r="([A-Z]+)\d+"[^>]*>(?:<v>|<is><t[^>]*>)([^<]*)/g)].map(
-      ([, column, value]) => `${column}: ${value}`,
-    ),
-  )
+  const sheets = readSheets(rawPayload)
+  expect(Object.keys(sheets)).toEqual(['Respuestas', 'En qué se ha gastado'])
   // What is no longer asked is at the end, and each cell is as its version.
-  expect(rows).toEqual([
+  expect(sheets['En qué se ha gastado']).toEqual([
     ['A: Número', 'B: Fila', 'C: Cuánto (€)', 'D: Concepto', 'E: Hora', 'F: Tipo', 'G: Fecha'],
     [`A: ${first}`, 'B: 1', 'C: 45.5', 'D: Tren', 'G: 46346'],
     [`A: ${first}`, 'B: 2', 'D: Hotel'],

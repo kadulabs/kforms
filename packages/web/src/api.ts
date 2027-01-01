@@ -192,6 +192,9 @@ export const getOwnSubmissions = (request: Request) =>
 export const replyAt = (code: string) => `/api/replies/${encodeURIComponent(code)}`
 /** With the link of an email, and without any account. */
 export const getReply = (code: string, signal: AbortSignal) => get<Reply>(replyAt(code), signal)
+/** All of them in a file, with its titles in that language. */
+export const ownDownload = (extension: 'xlsx' | 'json' | 'zip', lang: string): string =>
+  `/api/submissions.${extension}?${new URLSearchParams({ lang, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone })}`
 export const getOwnSubmission = (number: string, request: Request) =>
   getSignedIn<AnsweredForm>(`/api/submissions/${encodeURIComponent(number)}`, request)
 

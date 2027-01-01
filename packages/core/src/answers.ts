@@ -79,8 +79,8 @@ export function columnsOf(question: Question): Column[] {
 }
 
 /** What is read in each one of its columns. */
-export const cellsOf = (question: Question, answer: Answer): string[] =>
-  typeOf(question).cells?.(answer, question) ?? [answerLines(question, answer).join(', ')]
+export const cellsOf = (question: Question, answer: Answer, language?: string): string[] =>
+  typeOf(question).cells?.(answer, question, language) ?? [answerLines(question, answer, language).join(', ')]
 
 /** What the browser checks before going to the next page. */
 export const checkPage = (page: Page, values: Record<string, unknown>): Checked => check([page], values)

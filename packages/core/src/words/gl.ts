@@ -19,6 +19,17 @@ export const gl: Words = {
     denied: { name: 'Denegada', meaning: 'Xa está resolta: non a aceptaron.' },
     withdrawn: { name: 'Retirada', meaning: 'Retiráchela, e xa non a vai revisar ninguén.' },
   },
+  sent: {
+    title: 'Os meus envíos',
+    form: 'Formulario',
+    number: 'Número',
+    at: 'Enviado',
+    changedAt: 'Cambiado',
+    state: 'Estado',
+    score: 'Nota',
+    most: 'Nota máxima',
+    row: 'Fila',
+  },
   limits: {
     'too-short': (limit, isOne) => `Escribe polo menos ${limit} ${isOne ? 'carácter' : 'caracteres'}.`,
     'too-long': (limit, isOne) => `O máximo é de ${limit} ${isOne ? 'carácter' : 'caracteres'}.`,

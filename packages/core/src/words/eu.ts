@@ -19,6 +19,17 @@ export const eu: Words = {
     denied: { name: 'Ukatuta', meaning: 'Ebatzita dago: ez dute onartu.' },
     withdrawn: { name: 'Erretiratuta', meaning: 'Erretiratu egin duzu, eta inork ez du berrikusiko.' },
   },
+  sent: {
+    title: 'Nire bidalketak',
+    form: 'Formularioa',
+    number: 'Zenbakia',
+    at: 'Bidalita',
+    changedAt: 'Aldatuta',
+    state: 'Egoera',
+    score: 'Nota',
+    most: 'Gehieneko nota',
+    row: 'Errenkada',
+  },
   limits: {
     'too-short': (limit) => `Idatzi gutxienez ${limit} karaktere.`,
     'too-long': (limit) => `Gehienez ${limit} karaktere idatz daitezke.`,

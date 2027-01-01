@@ -308,6 +308,8 @@ demás: una página donde alguien ha entrado, en un marco ajeno, permitiría que
 **Un enlace con respuestas (RF-COM-06)** las lleva detrás de `#`, y su formato está en `prefill.ts`, en `core`. El navegador las guarda mientras dure la pestaña, porque para entrar con la cuenta hay que salir de
 la página y volver. Las lee con las comprobaciones de siempre, y lo que no vale para el formulario de ahora se descarta ([D41](decisions.md)).
 
+**Lo que descarga cada persona (RF-POR-11)** sale de `readOwn`, que lee lo mismo que la página de cada envío, y no de la tabla que ve quien gestiona: así no puede llevar nada que no sea para ella. `downloads/own.ts` lo reparte en hojas con las mismas piezas que las descargas de un formulario, y los títulos están en `core`, en los cinco idiomas ([D108](decisions.md)).
+
 **Repetir un envío (RF-POR-09)** usa el mismo camino. La página que enseña el envío ya tiene las respuestas: las deja en la pestaña y va a la del formulario, que empieza con ellas. `again` dice si se puede enviar otro y con qué nombre guarda el navegador lo que está a medias, para preguntar antes de perderlo ([D107](decisions.md)).
 
 **Invitar por correo (RF-COM-04 y 05).** El enlace de cada persona es la dirección del formulario con su código detrás, como `?i=8KQ4-TM2P-XW3D`. El navegador lo guarda mientras dure la pestaña y lo quita

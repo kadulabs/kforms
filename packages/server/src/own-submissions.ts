@@ -105,7 +105,7 @@ type Row = Scored &
     latest: Form | null
     teamAnswers: Answers | null
   }
-const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${again} as again, ${latestWithTeam} as latest, team_answers as "teamAnswers", ${stateChangesOf} as done, ${amendmentsOf} as amended, ${corrected} ${inForm}`
+const one = `select ${own}, submissions.form_id as "formId", version, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${again} as again, ${latestWithTeam} as latest, team_answers as "teamAnswers", ${stateChangesOf} as done, ${amendmentsOf} as amended, ${corrected} ${inForm}`
 
 /** What somebody has sent with its name, from the last one to the first one. */
 export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {
@@ -124,6 +124,18 @@ export async function listOwn(database: Database, personId: string): Promise<Own
     const state = withTerm(stateAmong(statesIn(said, answeredIn), stateKind, id), correctUntil)
     return { ...found, ...(known && { scoreState: known.scoreState }), ...(state && { state }) }
   })
+}
+
+/** All of them with what was answered, from the last one to the first one, and of which form each one is. */
+export async function readOwn(
+  database: Database,
+  personId: string,
+): Promise<(OwnWithAnswers & { formId: string; version: number })[]> {
+  const { rows } = await database.query<Row & { formId: string; version: number }>(
+    `${one} where person_id = $1 order by submitted_at desc, submissions.id desc`,
+    [personId],
+  )
+  return rows.map(({ formId, version, ...row }) => ({ ...withState(row), formId, version }))
 }
 
 /** One of them. Nothing if there is no such number, or it is of another person. */

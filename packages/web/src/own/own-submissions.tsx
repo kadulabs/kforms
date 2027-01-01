@@ -5,13 +5,14 @@ import { Link, useLoaderData } from 'react-router'
 import { Languages } from '../fill/languages.tsx'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
 import { StateName } from '../pages/request-state.tsx'
+import { DownloadOwn } from './download-own.tsx'
 import { isPast, shortDate, shortDeadline } from '../when.ts'
 import { useReadingIn, useWords } from '../words/reading-in.tsx'
 
 /** What somebody has sent with its account. */
 export function OwnSubmissions() {
   const institution = useInstitution()
-  const { submissions } = useLoaderData<OwnSubmissionList>()
+  const { submissions, filesSize } = useLoaderData<OwnSubmissionList>()
   const { words, ofPage } = useReadingIn()
   const text = words.own
   return (
@@ -24,6 +25,7 @@ export function OwnSubmissions() {
             <span className="toolbar__count"> {submissions.length.toLocaleString(ofPage)}</span>
           )}
         </h1>
+        {submissions.length > 0 && <DownloadOwn filesSize={filesSize} />}
         <Languages />
       </div>
       <div className="block">
@@ -38,7 +40,7 @@ export function OwnSubmissions() {
   )
 }
 
-function Submissions({ submissions }: OwnSubmissionList) {
+function Submissions({ submissions }: Pick<OwnSubmissionList, 'submissions'>) {
   const { own: text } = useWords()
   // If nothing can ever be changed, to say it in every line helps nobody.
   const hasChanges = submissions.some(

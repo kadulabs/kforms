@@ -130,6 +130,20 @@ Sólo ves los tuyos, y nadie más los ve desde ahí. A quien creó el formulario
 
 Si el ordenador no es tuyo, pulsa **Salir** al terminar.
 
+### Descargar todo lo que has enviado
+
+Con **Descargar**, en **Mis envíos**, te llevas una copia de todo:
+
+![El botón Descargar de Mis envíos, abierto, con la hoja de cálculo y los datos para programas](../images/own-download.png)
+
+| Qué | Para qué sirve |
+|---|---|
+| **Hoja de cálculo** (`.xlsx`) | Una lista de todos tus envíos y, detrás, una hoja por cada formulario con lo que respondiste. Si tiene una tabla, como la de unos gastos, sus filas van en otra hoja y se pueden sumar |
+| **Los ficheros** (`.zip`) | Los que adjuntaste, en una carpeta por cada envío. Sólo sale si adjuntaste alguno |
+| **Datos para programas** (`.json`) | Lo mismo que lees en cada envío, con sus preguntas, por si lo quieres llevar a otro programa |
+
+Los títulos van en el idioma en que estás leyendo la página. Lo anónimo no está, por lo mismo que no sale en la lista.
+
 ### Si es un cuestionario
 
 Al lado de cada uno pone cómo está tu nota:

@@ -1108,6 +1108,9 @@ async function ofOwnSubmissions(page: Page) {
   await page.reload()
   await page.getByText('Inscripción en la carrera popular').waitFor()
   await take(page, 'own-submissions', 344)
+  await page.locator('summary').filter({ hasText: 'Descargar' }).click()
+  await take(page, 'own-download', 344)
+  await page.keyboard.press('Escape')
   await database.query(
     `update submissions set answers = answers || '{"name": "Marcos Vidal", "email": "marcos@example.org"}' from users, forms
     where person_id = users.id and users.email = 'marcos@example.org' and form_id = forms.id and slug = 'material-audiovisual'`,

@@ -21,6 +21,17 @@ export const ca: Words = {
     denied: { name: 'Denegada', meaning: 'Ja està resolta: no l’han acceptada.' },
     withdrawn: { name: 'Retirada', meaning: 'L’has retirada, i ja no la revisarà ningú.' },
   },
+  sent: {
+    title: 'Els meus enviaments',
+    form: 'Formulari',
+    number: 'Número',
+    at: 'Enviat',
+    changedAt: 'Canviat',
+    state: 'Estat',
+    score: 'Nota',
+    most: 'Nota màxima',
+    row: 'Fila',
+  },
   limits: {
     'too-short': (limit, isOne) => `Escriu almenys ${limit} ${isOne ? 'caràcter' : 'caràcters'}.`,
     'too-long': (limit, isOne) => `El màxim és de ${limit} ${isOne ? 'caràcter' : 'caràcters'}.`,

@@ -476,6 +476,11 @@ export const ca: Words = {
     over: 'Ja no es pot canviar.',
     justChanged: 'Hem rebut els canvis. Aquesta és ara la teva resposta.',
     told: 'El que hi afegeix qui la va rebre',
+    download: {
+      action: 'Baixa',
+      note: 'Tot el que has enviat amb el teu compte.',
+      formats: { xlsx: 'Full de càlcul', json: 'Dades per a programes', zip: 'Els fitxers' },
+    },
     columns: {
       form: 'Formulari',
       number: 'Número',

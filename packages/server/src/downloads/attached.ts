@@ -1,3 +1,4 @@
+import type { SentFile } from '@kaduforms/core'
 import type { Database } from '../database.ts'
 import { contentOf, crcsOf } from '../files.ts'
 import { filesOf } from '../received.ts'
@@ -11,23 +12,36 @@ export async function listAttached(
   { table, submissions, localTime }: Omit<Download, 'slug'>,
   only?: string,
 ): Promise<Entry[]> {
-  const crcs = await crcsOf(database, formId)
-  return submissions.flatMap((submission) => {
+  const sent = submissions.map((submission) => ({
+    folder: submission.number,
+    date: localTime(submission.changedAt ?? submission.submittedAt),
+    files: filesOf(table, submission).filter(({ question }) => !only || question === only),
+  }))
+  return entriesOf(database, await crcsOf(database, { formId }), sent)
+}
+
+/** What has been attached to one submission. */
+export interface Attached {
+  folder: string
+  date: string
+  files: { label: string; file: SentFile }[]
+}
+
+export function entriesOf(database: Database, crcs: Map<string, number>, sent: Attached[]): Entry[] {
+  return sent.flatMap(({ folder, date, files }) => {
     const used = new Set<string>()
-    const date = localTime(submission.changedAt ?? submission.submittedAt)
-    const files = filesOf(table, submission).filter(({ question }) => !only || question === only)
     return files.flatMap(({ label, file: { id, name, size } }) => {
       const crc = crcs.get(id)
       // Its submission has been changed since the table was read.
       if (crc === undefined) return []
-      const path = `${submission.number}/${freeName(`${inName(label, 40)} - ${inName(name)}`, used)}`
+      const path = `${folder}/${freeName(`${inName(label, 40)} - ${inName(name)}`, used)}`
       return { path, size, crc, date, content: () => contentOf(database, id) }
     })
   })
 }
 
 /** What every system admits: https://learn.microsoft.com/windows/win32/fileio/naming-a-file */
-const inName = (text: string, longest = 140) =>
+export const inName = (text: string, longest = 140) =>
   [...text.replaceAll(/[<>:"/\\|?*\p{C}]/gu, '')]
     .slice(0, longest)
     .join('')

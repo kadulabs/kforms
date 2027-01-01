@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
 import { expectAccessible } from './accessible.ts'
 import { emailTo } from './mailbox.ts'
 import { origin } from './new-form.ts'
@@ -155,4 +156,39 @@ test('who has to send another one begins with a copy of what it sent', async ({ 
   await other.goto(`/sent/${number}`)
   await expect(other.getByText('La del fondo')).toBeVisible()
   await expect(again).toHaveCount(0)
+})
+
+test('who has sent something downloads all of it, in the language in which it reads the page', async ({
+  page,
+  browser,
+}) => {
+  const { slug, title } = await openSettings(page)
+  await askForAccount(page)
+  const other = await openAsMarcos(browser, slug)
+  await other.getByLabel('Aula').fill('La del fondo')
+  await send(other)
+  await expect(other.locator('.receipt__number')).toBeVisible()
+  await other.goto('/sent')
+  const menu = other.locator('summary').filter({ hasText: 'Descargar' })
+  await menu.press('Enter')
+  await expect(other.getByText('Todo lo que has enviado con tu cuenta.')).toBeVisible()
+  await expectAccessible(other)
+  const waiting = other.waitForEvent('download')
+  await other.getByRole('link', { name: 'Hoja de cálculo' }).press('Enter')
+  expect((await waiting).suggestedFilename()).toBe('mis-envios.xlsx')
+  await expect(other.getByText('Todo lo que has enviado con tu cuenta.')).toBeHidden()
+
+  await other.getByRole('link', { name: 'Galego' }).click()
+  await menu.click()
+  const data = other.waitForEvent('download')
+  await other.getByRole('link', { name: 'Datos para programas' }).click()
+  const file = await data
+  expect(file.suggestedFilename()).toBe('os-meus-envios.json')
+  const { submissions } = JSON.parse(await readFile(await file.path(), 'utf8'))
+  expect(submissions).toContainEqual(
+    expect.objectContaining({
+      answers: { room: 'La del fondo' },
+      form: expect.objectContaining({ title }),
+    }),
+  )
 })

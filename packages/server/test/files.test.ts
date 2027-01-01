@@ -374,6 +374,21 @@ describe('to read them', () => {
     expect(body.toString()).toContain('una.pdf / dos.pdf')
   })
 
+  test('who has sent them downloads all of them, in the folder of each submission', async () => {
+    await set({ needsAccount: true })
+    const { number } = (
+      await send({ letter: [await attached('a', { account: marcos })] }, { account: marcos })
+    ).body
+    await send({ letter: [await attached('b', { account: ines })] }, { account: ines })
+    expect((await ask('/api/submissions', { account: marcos })).body.filesSize).toBe(1)
+    const { headers, body } = await ask('/api/submissions.zip?lang=gl', { account: marcos })
+    expect(headers['content-disposition']).toBe('attachment; filename="os-meus-envios.zip"')
+    expect(headers['content-length']).toBe(`${body.length}`)
+    expect(
+      Object.entries(unzipSync(body)).map(([path, content]) => [path, Buffer.from(content).toString()]),
+    ).toEqual([[`${number} Ayudas/Carta - carta.pdf`, 'a']])
+  })
+
   test('all of them in a `.zip`, each one in the folder of its submission', async () => {
     const zipOf = async (search = '', question = '') => {
       const url = `/api/manage/forms/aid/submissions.zip?search=${search}&timeZone=Europe/Madrid&question=${question}`

@@ -9,12 +9,18 @@ import {
   SubmissionChange,
   Withdrawal,
 } from '@kaduforms/api'
+import { slugFrom, wordsOf } from '@kaduforms/core'
 import type { FastifyRequest } from 'fastify'
+import { Readable } from 'node:stream'
 import { Type } from 'typebox'
 import { changeSubmission, openToChange, type Which } from '../changes.ts'
 import type { Database } from '../database.ts'
+import { formats, timeIn } from '../downloads/index.ts'
+import { listOwnFiles, writeOwnSheets } from '../downloads/own.ts'
+import { writeZip } from '../downloads/zip.ts'
+import { sizeOfSent } from '../files.ts'
 import { networkOf } from '../limits.ts'
-import { findByCode, findOwn, listOwn, type Own, type OwnWithAnswers } from '../own-submissions.ts'
+import { findByCode, findOwn, listOwn, type Own, type OwnWithAnswers, readOwn } from '../own-submissions.ts'
 import { withdraw } from '../withdrawals.ts'
 import { personOf } from './access.ts'
 import type { SubmissionLimits } from './forms.ts'
@@ -92,6 +98,19 @@ const answered = ({
   ...(language && { language }),
 })
 
+/** All that is kept, with the form of each one: it says what each answer is of. */
+const asData = (found: OwnWithAnswers[]) => ({
+  submissions: found.map((each) => {
+    const { again: _again, canWithdraw: _canWithdraw, ...rest } = answered(each)
+    return { ...rest, ...(each.state && { state: each.state }) }
+  }),
+})
+
+const OwnDownloadQuery = Type.Object({
+  lang: Type.Optional(Type.String({ description: 'The one of the titles, and of the forms that have it' })),
+  timeZone: Type.Optional(Type.String({ description: 'Such as `Europe/Madrid`' })),
+})
+
 /** What each person has sent. */
 export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
@@ -102,8 +121,10 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
     '/api/submissions',
     { config: { access: 'signed-in' }, schema: { response: { 200: OwnSubmissionList, 401: ApiError } } },
     async (request) => {
-      const found = await listOwn(database, personOf(request).id)
+      const { id } = personOf(request)
+      const [found, filesSize] = await Promise.all([listOwn(database, id), sizeOfSent(database, id)])
       return {
+        ...(filesSize > 0 && { filesSize }),
         submissions: found.map(({ number, title, language, changes, scoreState, state, ...dates }) => ({
           number,
           title,
@@ -116,6 +137,27 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
       }
     },
   )
+
+  for (const extension of ['xlsx', 'json', 'zip'] as const)
+    app.get(
+      `/api/submissions.${extension}`,
+      { config: { access: 'signed-in' }, schema: { querystring: OwnDownloadQuery } },
+      async (request, reply) => {
+        const { lang = 'es', timeZone: where } = request.query
+        const localTime = timeIn(where)
+        if (!localTime) return reply.code(400).send({ error: 'invalid_request' } satisfies ApiError)
+        const { id } = personOf(request)
+        const found = await readOwn(database, id)
+        const name = slugFrom(wordsOf(lang).sent.title)
+        reply.header('content-disposition', `attachment; filename="${name}.${extension}"`)
+        if (extension === 'xlsx')
+          return reply.type(formats.xlsx.type).send(writeOwnSheets(found, lang, localTime))
+        if (extension === 'json')
+          return reply.type(formats.json.type).send(JSON.stringify(asData(found), undefined, 2))
+        const { size, content } = writeZip(await listOwnFiles(database, id, found, lang, localTime))
+        return reply.type('application/zip').header('content-length', size).send(Readable.from(content()))
+      },
+    )
 
   app.get(
     '/api/submissions/:number',
