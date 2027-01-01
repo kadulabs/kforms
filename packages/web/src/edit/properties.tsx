@@ -6,6 +6,8 @@ import {
   type FormChanges,
   type Found,
   isSlug,
+  type Notice,
+  notices,
   type Page,
   type Question,
   slugFrom,
@@ -255,7 +257,8 @@ const Description = ({ part, help, rows = 2, onChange }: DescriptionProps) => (
 )
 
 function BlockProperties({ block, page }: { block: Block; page: Page }) {
-  const { state, write, moveInside } = useEditor()
+  const { state, problems, write, moveInside } = useEditor()
+  const problem = problems.get(block.id)
   const { pages } = state.form
   return (
     <>
@@ -277,6 +280,21 @@ function BlockProperties({ block, page }: { block: Block; page: Page }) {
         isChecked={block.shuffle ?? false}
         onChange={(isShuffled) => write(block.id, { shuffle: isShuffled || undefined })}
       />
+      <SelectProperty
+        id="notice"
+        label={text.block.notice}
+        help={block.notice === 'stop' ? text.block.stopHelp : undefined}
+        problem={problem?.isNotice ? problem.what : undefined}
+        value={block.notice ?? ''}
+        onChange={(notice) => write(block.id, { notice: (notice || undefined) as Notice | undefined })}
+      >
+        <option value="">{text.block.usual}</option>
+        {notices.map((notice) => (
+          <option key={notice} value={notice}>
+            {text.block.notices[notice]}
+          </option>
+        ))}
+      </SelectProperty>
       <ConditionProperty part={block} />
       {pages.length > 1 && (
         <SelectProperty

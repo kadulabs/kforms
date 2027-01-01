@@ -28,18 +28,32 @@ export interface Piece {
  * the form says: the voice of a language does not know how to say the ones of another.
  */
 export const spoken = (
-  { id: block, title, description, image, video, questions }: Block,
+  whole: Block,
   words: Words | undefined,
   before: (string | undefined)[] = [],
 ): Piece[] =>
   [
-    { block, text: sentences(...before) },
-    {
-      block,
-      text: sentences(title, withoutLines(description), spokenImage(image, words), spokenVideo(video, words)),
-    },
-    ...questions.map((question) => ({ block, question: question.id, text: spokenQuestion(question, words) })),
+    { block: whole.id, text: sentences(...before) },
+    { block: whole.id, text: spokenBlock(whole, words) },
+    ...whole.questions.map((question) => ({
+      block: whole.id,
+      question: question.id,
+      text: spokenQuestion(question, words),
+    })),
   ].filter((piece) => piece.text !== '')
+
+/** What it says before its questions. */
+export const spokenBlock = (
+  { notice, title, description, image, video }: Block,
+  words: Words | undefined,
+): string =>
+  sentences(
+    notice && words?.fill.notices[notice],
+    title,
+    withoutLines(description),
+    spokenImage(image, words),
+    spokenVideo(video, words),
+  )
 
 function spokenQuestion(question: Question, words: Words | undefined): string {
   const text = words?.reading.spoken

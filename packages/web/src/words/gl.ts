@@ -71,6 +71,7 @@ export const gl: Words = {
       transcript: 'Ler o que se di',
     },
     atMost: (total) => `Ata ${total} preguntas`,
+    notices: { warning: 'Aviso', stop: 'Así non se pode enviar' },
     arrivals: {
       block: (title, questions) =>
         `Aparece un bloque máis${title ? `: ${title}` : ''}, con ${questions === 1 ? 'unha pregunta' : `${questions} preguntas`}.`,

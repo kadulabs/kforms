@@ -75,6 +75,7 @@ export const eu: Words = {
       transcript: 'Irakurri esaten dena',
     },
     atMost: (total) => `Gehienez ${total} galdera`,
+    notices: { warning: 'Oharra', stop: 'Horrela ezin da bidali' },
     arrivals: {
       block: (title, questions) =>
         `Beste bloke bat agertu da${title ? `: ${title}` : ''} (${questions === 1 ? 'galdera bat' : `${questions} galdera`}).`,

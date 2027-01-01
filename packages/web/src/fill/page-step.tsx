@@ -16,6 +16,7 @@ import { ListenButton } from '../reading/listen-button.tsx'
 import { hush, useAloud, useCanSpeak } from '../reading/speech.ts'
 import { useAfterPress } from './after-press.ts'
 import { useArrivals } from './arrivals.ts'
+import { blockClass, NoticeMark } from './notice.tsx'
 import { Picture } from './picture.tsx'
 import { Attempt, type Practice } from './practice.tsx'
 import { LongText } from './rich-text.tsx'
@@ -57,15 +58,19 @@ export function PageStep(props: Props) {
   const arrivals = useArrivals(page)
   const ownLine = useMemo(() => withOwnLine(whole), [whole])
   const summary = useRef<HTMLDivElement>(null)
+  /** What does not let go on. */
+  const wall = useRef<HTMLElement>(null)
   // The errors are not said while somebody is writing for the first time, but when they leave the question.
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set())
   const [attempts, setAttempts] = useState(0)
   const [lastLeft, setLastLeft] = useState<string>()
   const afterPress = useAfterPress()
 
+  const found = checkPage(page, toValues(form, seen)).problems
   const problems = new Map(
-    checkPage(page, toValues(form, seen)).problems.map((problem) => [problem.question!, problem]),
+    found.flatMap((problem) => (problem.question === undefined ? [] : [[problem.question, problem]])),
   )
+  const stop = found.find(({ code }) => code === 'stopped')?.block
   const isSaid = (id: string, problem: AnswerProblem) => attempts > 0 || (left.has(id) && isWrong(problem))
   const problemOf = ({ id }: Question) => {
     const problem = problems.get(id)
@@ -73,7 +78,8 @@ export function PageStep(props: Props) {
   }
 
   useEffect(() => {
-    if (attempts > 0) summary.current?.focus()
+    // What can be corrected goes first.
+    if (attempts > 0) (summary.current ?? wall.current)?.focus()
   }, [attempts])
 
   const canSpeak = useCanSpeak(form.language)
@@ -93,7 +99,7 @@ export function PageStep(props: Props) {
 
   const next = (event: FormEvent) => {
     event.preventDefault()
-    if (problems.size > 0) setAttempts(attempts + 1)
+    if (found.length > 0) setAttempts(attempts + 1)
     else if (hasReview) void navigate(`?step=${toReview ? last : step + 1}`)
     else onSend()
   }
@@ -158,14 +164,20 @@ export function PageStep(props: Props) {
         <section
           key={block.id}
           className={[
-            'block',
+            blockClass(block),
             aloud?.block === block.id && 'block--aloud',
             arrivals.blocks.includes(block) && 'block--new',
           ]
             .filter(Boolean)
             .join(' ')}
-          {...(block.title && { 'aria-labelledby': `block-${block.id}` })}
+          {...((block.title || block.notice) && {
+            'aria-labelledby': [block.notice && `notice-${block.id}`, block.title && `block-${block.id}`]
+              .filter(Boolean)
+              .join(' '),
+          })}
+          {...(block.id === stop && { ref: wall, tabIndex: -1 })}
         >
+          <NoticeMark block={block} />
           <BlockHead block={block}>
             {canSpeak && hasVoice && (
               <ListenButton

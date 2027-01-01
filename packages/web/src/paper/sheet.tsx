@@ -155,16 +155,19 @@ function GoTo({ directions }: { directions: Direction[] }) {
 
 function SheetBlock({ pages, block, level }: { pages: Page[]; block: Block; level: 2 | 3 }) {
   const text = usePaperWords()
+  const words = useWords()
+  const { notice, questions } = block
   const langOf = useLang()
   const title = block.title?.trim()
   const Heading = level === 2 ? 'h2' : 'h3'
   const needs = neededFor(pages, block.showIf)
   return (
-    <section className="sheet__block">
+    <section className={`sheet__block${notice ? ' sheet__block--notice' : ''}`}>
+      {notice && <p className="sheet__notice">{words.fill.notices[notice]}</p>}
       {title && <Heading lang={langOf(title)}>{title}</Heading>}
       {needs && (
         <p className="only-if">
-          <Sentence {...needs} write={text.partIf} />
+          <Sentence {...needs} write={questions.length > 0 ? text.partIf : text.readIf} />
         </p>
       )}
       {block.description && (
@@ -172,9 +175,9 @@ function SheetBlock({ pages, block, level }: { pages: Page[]; block: Block; leve
       )}
       {block.image && <PaperPicture image={block.image} />}
       {block.video && <PaperVideo video={block.video} />}
-      {block.questions.length > 0 && (
+      {questions.length > 0 && (
         <div className="asks">
-          {block.questions.map((question) => (
+          {questions.map((question) => (
             <Ask key={question.id} pages={pages} question={question} level={title ? level + 1 : level} />
           ))}
         </div>

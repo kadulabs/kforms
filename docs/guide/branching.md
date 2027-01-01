@@ -1,11 +1,12 @@
 # Que aparezca sólo lo que toca
 
-Si una pregunta no es para todo el mundo, no hace falta escribir «sólo si has marcado que sí». Hay tres formas de pedir a cada persona sólo lo suyo:
+Si una pregunta no es para todo el mundo, no hace falta escribir «sólo si has marcado que sí». Hay varias formas de pedir a cada persona sólo lo suyo:
 
 | Qué quieres | Cómo se hace |
 |---|---|
 | Que una pregunta, un bloque o una página aparezca según lo que se ha respondido antes | [Aparece sólo si…](#que-algo-aparezca-según-una-respuesta) |
 | Que la pueda responder todo el mundo, pero sólo haga falta a veces | [Obligatoria sólo si…](#que-sólo-sea-obligatoria-a-veces) |
+| Avisar a quien responde algo, o no dejarle seguir | [Un aviso](#avisar-o-no-dejar-seguir) |
 | Que quien responde una cosa se salte páginas, o termine ahí | [Según la respuesta](#saltar-a-otra-página-o-terminar) |
 
 Lo que no aparece no se pregunta, aunque sea obligatorio, y no te llega. En la tabla de respuestas y en las descargas su hueco está vacío.
@@ -62,6 +63,28 @@ Quien responde ve el asterisco en cuanto le hace falta, y no antes. Si además t
 
 > Si quien no la necesita no tiene nada que escribir ahí, mejor que no aparezca: se responde antes.
 
+## Avisar, o no dejar seguir
+
+Un aviso es un bloque con otro color, que dice algo a quien le afecta:
+
+![Un formulario con dos avisos. Uno dice que desde 1.000 € hacen falta tres presupuestos. Otro, que así no se puede enviar porque las ayudas son para el personal](../images/notices.png)
+
+1. Pulsa **Añadir bloque** donde lo quieras leer: mejor justo después de la pregunta de la que depende.
+2. Escribe el título y la descripción. Di qué pasa y qué puede hacer.
+3. En **Qué es**, elige **Un aviso** o **Un aviso que no deja enviar**.
+4. Marca **Aparece sólo si…** y elige [de qué depende](#de-qué-puede-depender).
+
+| | Un aviso | Un aviso que no deja enviar |
+|---|---|---|
+| Para qué | Algo que conviene saber: «Desde 1.000 € hacen falta tres presupuestos» | Algo que no se admite: «Estas ayudas son sólo para el personal» |
+| Qué lee encima | Aviso | Así no se puede enviar |
+| Qué pasa | Sigue como siempre | No pasa de esa página hasta que cambie la respuesta |
+
+- **Puede llevar preguntas.** Un aviso de que se pide fuera de plazo puede preguntar ahí mismo por qué.
+- **Uno que no deja enviar tiene que depender de algo.** Si lo viera todo el mundo, nadie podría responder, y no se puede publicar.
+- **Para un solo dato, mejor un límite.** Si una fecha no puede ser antes que otra, ponlo en [la pregunta](editor.md#un-límite-que-depende-de-otra-respuesta): se explica a su lado.
+- **Con tiempo máximo,** lo que haya se envía igual cuando se acaba.
+
 ## Saltar a otra página, o terminar
 
 1. Elige la pregunta que lo decide y abre **Según la respuesta**, a la derecha.
@@ -97,6 +120,7 @@ Al mover, borrar o cambiar preguntas, una condición, un salto o un límite se p
 | Se compara con una pregunta de otro tipo | [Un límite](editor.md#un-límite-que-depende-de-otra-respuesta) sólo puede depender de una pregunta del mismo tipo. Elige otra, o quita el límite |
 | Nadie puede cumplir esa condición, por sus límites | El mínimo es mayor que el máximo, o pide una cantidad que la pregunta no admite. Cambia uno de los dos |
 | Va a una página que está antes | Elige una de las que van después |
+| No deja enviar a nadie: di con qué respuestas aparece | Es un aviso que no deja enviar y lo vería todo el mundo. Marca **Aparece sólo si…**, o que sea sólo un aviso |
 | Nadie puede llegar a esta página | Todos los caminos se la saltan. Revisa los saltos de las páginas de antes |
 
 Si borras una opción, se quitan también su salto y su condición.

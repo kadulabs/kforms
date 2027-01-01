@@ -35,6 +35,8 @@ export const es = {
   },
   onlyIf: (needs: string) => `Responde sólo si ${needs}.`,
   partIf: (needs: string) => `Responde esta parte sólo si ${needs}.`,
+  /** The same, if there is nothing to answer in it. */
+  readIf: (needs: string) => `Lee esto sólo si ${needs}.`,
   requiredIf: (needs: string) => `Es obligatoria si ${needs}.`,
   /** They go inside the ones that come next, or alone. */
   goOn: {

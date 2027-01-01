@@ -1,3 +1,4 @@
+import { isStop } from './answers.ts'
 import { deciderOf, isAlwaysIn, isDecider, jumpsOf, mistakeIn, outcomesOf, placeOf } from './branching.ts'
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import {
@@ -66,6 +67,8 @@ export function reviewBranches({ pages }: Form): Mistake[] {
     const decider = deciderOf(page)
     for (const [b, block] of page.blocks.entries()) {
       reviewCondition(block.showIf, `pages[${p}].blocks[${b}]`, before)
+      if (isStop(block) && !block.showIf && !canBeSkipped(pages, p))
+        mistakes.push({ path: `pages[${p}].blocks[${b}].notice`, code: 'stops-everybody' })
       for (const [q, question] of block.questions.entries()) {
         const path = `pages[${p}].blocks[${b}].questions[${q}]`
         reviewCondition(question.showIf, path, before, block)
@@ -90,6 +93,17 @@ const placeOfCheck = (condition: Condition, index: number): string => {
   const name = ['all', 'any'].find((each) => each in condition)
   return name ? `.${name}[${index}]` : ''
 }
+
+/** Whether somebody can go from the beginning to the end without seeing a page. */
+const canBeSkipped = (pages: Page[], index: number): boolean =>
+  pages[index]!.showIf !== undefined ||
+  pages
+    .slice(0, index)
+    .some((page) =>
+      [page.goTo, ...questionsOf([page]).flatMap((question) => [...jumpsOf(question).values()])].some(
+        (target) => target !== undefined && placeOf(pages, target) > index,
+      ),
+    )
 
 /** The pages where nobody arrives, whatever they answer. */
 function unreachable(pages: Page[]): Mistake[] {

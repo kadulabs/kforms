@@ -76,6 +76,13 @@ export const toCorrect = (form: Form): ToCorrect[] =>
       }
     if (question) return ofQuestion(mistake, question, page!, rest)
     const field = fields[rest]
+    if (block)
+      return {
+        what: text.ofNotice,
+        where: whereInPage(form, page!, block),
+        part: block.id,
+        field: ids.firstProperty,
+      }
     if (page)
       return {
         what: text.ofPage[rest === 'title' ? 'title' : 'empty'],
@@ -115,7 +122,7 @@ function ofBranch(rest: string, question: Question | undefined): { field?: strin
   const name = conditionIn(rest)
   if (name) return { field: ids.condition(placeOfCheck(rest), name) }
   if (rest === '') return {}
-  if (rest === 'min' || rest === 'max') return { field: rest }
+  if (rest === 'min' || rest === 'max' || rest === 'notice') return { field: rest }
   if (!question) return { field: ids.end }
   const answer = /^goTo\.(.+)$/.exec(rest)?.[1] ?? outcomesOf(question)[0]?.id
   return answer === undefined ? {} : { field: ids.jump(answer) }

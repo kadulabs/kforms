@@ -36,6 +36,8 @@ export interface BranchProblem {
   check?: number
   /** Of a limit that depends on another answer. */
   limit?: 'min' | 'max'
+  /** Of a block that does not let anybody go on. */
+  isNotice?: boolean
 }
 
 /** From `showIf.all[1]` to `showIf`. Nothing, if it is not of a condition. */
@@ -56,6 +58,7 @@ export function branchProblems(form: Form): ReadonlyMap<string, BranchProblem> {
         what: messages.publish.mistakes.ofBranches[code as keyof typeof messages.publish.mistakes.ofBranches],
         ...(of && { of, check: placeOfCheck(rest) }),
         ...((rest === 'min' || rest === 'max') && { limit: rest }),
+        ...(rest === 'notice' && { isNotice: true }),
       })
   }
   return problems

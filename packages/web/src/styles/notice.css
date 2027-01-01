@@ -1,0 +1,62 @@
+/* A block that warns, or that does not let anybody go on: its colour, a drawing and what it is. */
+.block--notice {
+  --notice: var(--ink-orange);
+  flex: none;
+  border-color: color-mix(in srgb, var(--notice) 45%, var(--surface));
+  border-inline-start: 0.25rem solid var(--notice);
+  background: color-mix(in srgb, var(--notice) 7%, var(--surface));
+}
+.block--stop {
+  --notice: var(--danger);
+}
+/* It already has its own line at the side. */
+.block--notice.block--new::before {
+  content: none;
+}
+.block__notice {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  padding: 0.375rem var(--pad) 0;
+  color: var(--notice);
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+.block--notice .block__title {
+  border: 0;
+  background: none;
+}
+.block--notice .block__description {
+  padding-block: 0 0.5rem;
+  color: var(--text);
+  font-size: inherit;
+}
+/* Who has tried to go on gets here. */
+.block--stop:focus {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
+}
+
+/* In the editor, with its condition at the side of its title. */
+.block--notice > .pickable:not(.pickable--page) {
+  border-color: color-mix(in srgb, var(--notice) 20%, var(--surface));
+  background: none;
+}
+.block--notice > .pickable > .block__notice {
+  flex: 1 0 100%;
+}
+.block--notice > .pickable > .block__description {
+  background: none;
+  border: 0;
+}
+
+/* On paper there are no colours. */
+.sheet__block--notice {
+  padding: 2mm 3mm;
+  border: 0.75pt solid;
+  break-inside: avoid;
+}
+.sheet__notice {
+  font-weight: var(--weight-semibold);
+}

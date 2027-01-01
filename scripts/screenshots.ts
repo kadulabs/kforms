@@ -260,6 +260,7 @@ async function ofWhoManages(page: Page) {
 
   await ofConditions(page)
   await ofLimits(page)
+  await ofNotices(page)
   await ofVideos(page)
   await ofFormat(page)
   await ofFormula(page)
@@ -410,6 +411,42 @@ async function ofLimits(page: Page) {
   await page.setViewportSize({ width: 1180, height: 690 })
   await page.locator('#properties').evaluate((panel) => panel.scrollTo(0, panel.scrollHeight))
   await take(page, 'compare', 690)
+}
+
+/** What is said to who answers something, and what does not let them go on. */
+async function ofNotices(page: Page) {
+  const form = newForm('Ayudas para viajar')
+  const [first] = form.pages
+  first!.title = 'El viaje'
+  first!.blocks[0]!.questions = [
+    { ...newQuestion('yes-no'), id: 'staff', label: '¿Trabajas en la universidad?', required: true },
+    { ...newQuestion('number'), id: 'cost', label: '¿Cuánto cuesta?', required: true, unit: '€' },
+  ] as Question[]
+  first!.blocks.push(
+    {
+      id: 'quotes',
+      title: 'Hacen falta tres presupuestos',
+      description:
+        'Desde 1.000 €, adjunta los tres en la última página. Si sólo hay un proveedor, explica por qué.',
+      notice: 'warning',
+      showIf: { question: 'cost', min: 1000 },
+      questions: [],
+    },
+    {
+      id: 'staff-only',
+      title: 'Estas ayudas son para el personal',
+      description: 'Si estudias aquí, mira las becas de tu facultad.',
+      notice: 'stop',
+      showIf: { question: 'staff', answers: ['no'] },
+      questions: [],
+    },
+  )
+  await page.goto('/manage')
+  await page.goto(`/manage/${await createForm(page, form)}/preview/form`)
+  await page.getByRole('radio', { name: 'No' }).check()
+  await page.getByLabel('¿Cuánto cuesta?').fill('1200')
+  await page.getByText('¿Trabajas en la universidad?').click()
+  await take(page, 'notices', 400)
 }
 
 /** The bar is only seen in what is being written. */
