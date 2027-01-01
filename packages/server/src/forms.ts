@@ -2,6 +2,7 @@ import type { FormState, Role } from '@kaduforms/api'
 import { asOffered, type Form, languagesOf, type Told } from '@kaduforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
+import { isToReview } from './inbox.ts'
 
 /** What its owner decides, apart from what it says. The rest have no effect without the first one. */
 export interface AnswerSettings {
@@ -150,6 +151,8 @@ export interface ManagedForm extends AnswerSettings, Term, Finish, Stopped {
   allowed: number
   submissions: number
   lastSubmissionAt: Date | null
+  /** Of a request, how many somebody has to review. */
+  toReview: number | null
   role: Role
   /** The name of whose it is: a person, or a group. */
   owner: string
@@ -224,6 +227,8 @@ export async function listFormsOf(
       coalesce((definition -> 'quiz')::boolean, (draft -> 'quiz')::boolean, false) as "isQuiz",
       coalesce((definition -> 'request')::boolean, (draft -> 'request')::boolean, false) as "isRequest",
       jsonb_path_query_first(coalesce(definition, draft), '$.pages[*].blocks[*].questions[*] ? (@.type == "email").label') #>> '{}' as "emailQuestion",
+      case when (definition -> 'request')::boolean and not hides_submissions
+        then (select count(*)::integer from submissions where submissions.form_id = forms.id and ${isToReview}) end as "toReview",
       (select count(*)::integer from form_allowlist where form_allowlist.form_id = forms.id) as allowed,
       form_access.role, form_owners.name as owner, form_owners.email as "ownerEmail", is_group as "isOfGroup",
       array[draft ->> 'language'] || array(select jsonb_object_keys(draft -> 'translations')) as languages,

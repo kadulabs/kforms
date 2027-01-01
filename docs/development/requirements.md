@@ -108,6 +108,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-FLU-07 | Al corregir una solicitud, vuelve a estar en revisión y entre las que faltan por revisar | Base |
 | RF-FLU-08 | Cada cambio de estado queda apuntado, con quién lo hizo, cuándo y su comentario. El comentario lo puede leer, o no, quien envió la solicitud | Base |
 | RF-FLU-09 | Retirar una solicitud que se ha enviado, mientras no esté resuelta y si el formulario lo permite | Base |
+| RF-GES-01 | Ver en una página las que faltan por revisar en todos los formularios de cada persona, primero las que llevan más tiempo esperando | Base |
 | RF-GES-03 | Ver sólo las que están en un estado, y ordenarlas por él | Base |
 | RF-GES-12 | Revisar una solicitud en una sola pantalla: lo que se respondió, lo que se ha hecho y qué hacer con ella | Base |
 | RF-GES-13 | Pasar a la siguiente por revisar sin volver a la tabla | Base |
@@ -115,6 +116,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-GES-19 | Pedir a quien envió una solicitud que la corrija, diciendo junto a cada respuesta qué hay que corregir, todo de una vez y con un plazo | Base |
 | RF-GES-20 | Cuando la ha corregido, ver lo que ponía antes y lo que pone ahora en cada respuesta que ha cambiado | Base |
 | RF-GES-21 | Si no la corrige, darle más días, dejar de pedírselo o resolverla sin esperar | Base |
+| RF-AVI-06 | En la cabecera de todas las páginas se ve cuántas faltan, sin depender del correo | Base |
 | RF-AUD-02 | Al corregir una solicitud se guarda lo que ponía antes, también los ficheros | Base |
 | RF-AUD-03 | Quien la envió ve en qué está, desde cuándo y lo que se le ha dicho, sin lo interno ni el nombre de quien la revisa | Base |
 

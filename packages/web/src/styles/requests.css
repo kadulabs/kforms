@@ -357,3 +357,61 @@
 .stages .prop__help {
   padding-inline-start: 1.375rem;
 }
+
+/* ---------------------------------------------------------------- The ones that wait, of all the forms */
+
+.forms--inbox {
+  grid-template-columns: auto minmax(12rem, 3fr) minmax(8rem, 2fr) auto minmax(auto, 2fr);
+}
+.forms--inbox.forms--inbox-of-one {
+  grid-template-columns: auto minmax(8rem, 2fr) auto minmax(auto, 2fr);
+}
+.forms__number .forms__main {
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+.forms__number .forms__main:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.forms__nobody,
+.forms__more {
+  color: var(--text-soft);
+}
+.forms__last {
+  font-variant-numeric: tabular-nums;
+}
+.forms .forms__state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.625rem;
+  align-items: center;
+}
+/* In the list of forms, under how many have arrived. */
+.forms__waiting {
+  position: relative;
+  z-index: 1;
+  display: block;
+  color: var(--accent-text);
+  font-size: var(--size-small);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.forms__waiting:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (max-width: 59.99em) {
+  .forms__waiting {
+    display: inline;
+    margin-inline-start: 0.5rem;
+  }
+  .forms--inbox tbody tr {
+    padding-block-end: 0.5rem;
+  }
+  .forms--inbox .forms__of {
+    flex: 0 0 100%;
+  }
+}

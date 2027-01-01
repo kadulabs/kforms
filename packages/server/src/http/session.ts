@@ -4,6 +4,7 @@ import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { hasForms } from '../forms.ts'
 import { listHandovers } from '../handovers.ts'
+import { countRequests } from '../inbox.ts'
 import type { Identity, PendingSignIn } from '../identity.ts'
 import { countToReview } from '../reports.ts'
 import { closeSession, openSession, type Person, sessionLength } from '../sessions.ts'
@@ -46,9 +47,11 @@ export const sessionRoutes: FastifyPluginCallbackTypebox<Options> = (
     { config: { access: 'signed-in' }, schema: { response: { 200: Session, 401: ApiError } } },
     async (request) => {
       const person = personOf(request)
+      const requests = await countRequests(database, person.id)
       return {
         person,
         managesForms: await managesForms(person),
+        ...(requests !== undefined && { requests }),
         ...(isAdministrator(person) && { toReview: await countToReview(database) }),
       }
     },

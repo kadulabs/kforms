@@ -1,7 +1,8 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, StateMove } from '@kaduforms/api'
+import { ApiError, Inbox, InboxQuery, StateMove } from '@kaduforms/api'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
+import { readInbox } from '../inbox.ts'
 import { moveSubmission } from '../requests.ts'
 import { formOf, personOf } from './access.ts'
 
@@ -27,6 +28,14 @@ export const requestRoutes: FastifyPluginCallbackTypebox<Options> = (
   { database, sendsEmail, timeZone },
   done,
 ) => {
+  app.get(
+    '/api/manage/requests',
+    {
+      config: { access: 'signed-in' },
+      schema: { querystring: InboxQuery, response: { 200: Inbox, 400: ApiError, 401: ApiError } },
+    },
+    (request) => readInbox(database, personOf(request).id, request.query),
+  )
   app.put(
     '/api/manage/forms/:slug/submissions/:number/state',
     {

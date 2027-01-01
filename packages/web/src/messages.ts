@@ -82,6 +82,7 @@ export const messages = {
       actions: 'Qué puedes hacer',
     },
     submissions: (total: number) => (total === 1 ? ' respuesta' : ' respuestas'),
+    submissionsIn: (title: string) => ` en «${title}»`,
     last: 'Última: ',
     create: 'Crear formulario',
     untitled: 'Formulario sin título',
@@ -703,6 +704,43 @@ export const messages = {
     ask: '¿Quitar esta nota?',
     /** In the table. */
     count: (notes: number) => (notes === 1 ? '1 nota interna' : `${notes} notas internas`),
+  },
+  /** The requests that wait for somebody, of all its forms. */
+  inbox: {
+    title: 'Por revisar',
+    which: 'De qué formulario',
+    all: 'Todos',
+    requests: (total: number) => (total === 1 ? ' solicitud' : ' solicitudes'),
+    pages: 'Páginas de solicitudes',
+    columns: {
+      number: 'Número',
+      form: 'Formulario',
+      person: 'Enviada por',
+      arrived: 'Llegó',
+      state: 'Estado',
+    },
+    /** It is not known who has sent it. */
+    noName: 'Sin nombre',
+    ago: (days: number) => `hace ${days.toLocaleString('es-ES')} días`,
+    /** Who had sent it has done what it was asked for. */
+    corrected: 'ya corregida',
+    waiting: (total: number) =>
+      total === 1
+        ? 'Hay 1 más que espera a que la corrija quien la envió.'
+        : `Hay ${total.toLocaleString('es-ES')} más que esperan a que las corrijan quienes las enviaron.`,
+    none: {
+      title: 'No queda nada por revisar',
+      detail: 'Las solicitudes que lleguen irán saliendo aquí.',
+    },
+    noForms: {
+      title: 'Todavía no tienes solicitudes',
+      detail:
+        'Aquí se juntan las de todos los formularios que puedes ver y son una solicitud. Eso se marca al editarlos.',
+    },
+    /** In the list of forms. */
+    toReview: (total: number) => `${total.toLocaleString('es-ES')} por revisar`,
+    /** After the last one of a form. */
+    others: 'Por revisar en otros formularios',
   },
   reviewing: {
     state: 'En qué está',

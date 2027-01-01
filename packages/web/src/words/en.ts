@@ -556,6 +556,7 @@ export const en: Words = {
     },
     navigation: 'Main',
     myForms: 'My forms',
+    toReview: 'To review',
     reports: 'Reports',
     waiting: 'to review',
     signOut: 'Sign out',

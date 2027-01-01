@@ -124,6 +124,8 @@ en [su formato](form-format.md).
   exista el envío ([D95](decisions.md))
 - **Retirar una solicitud** es el único cambio de estado que hace quien la envió sin que se lo pidan (RF-FLU-09). `withdraw` comprueba, con la fila bloqueada, que nadie la ha resuelto, y en la misma operación lo apunta en `state_changes`, borra el correo que
   quedaba por salir y suma uno a lo que dirá el próximo aviso. Si sólo se puede enviar una por persona, quita a esa persona de `respondents`; en todo lo que cuenta quién ha respondido, lo retirado no cuenta ([D97](decisions.md))
+- **Las que faltan por revisar en todos los formularios** (RF-GES-01) se buscan en `inbox.ts`, con la misma vista `form_access` que dice quién puede entrar en cada uno. `isToReview` es el único sitio donde se dice, en SQL, qué es estar por revisar. Como la cabecera las cuenta al entrar, tienen su
+  propio índice, que sólo guarda las que pueden estarlo: si cambian los estados, hay que cambiarlo también ([D98](decisions.md))
 - **Las notas internas** son filas de `submission_notes` (RF-GES-15). Sólo salen en la respuesta de quien gestiona (`ManagedSubmission`) y en el `.json`: lo que recibe quien envió algo se construye aparte, en `own-submissions.ts`, y no las lee ([D96](decisions.md))
 - **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
   ellas se hacen deshacer, rehacer y el guardado automático.

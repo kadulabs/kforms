@@ -32,6 +32,7 @@ import {
   getReply,
   getPublicResultsState,
   getRemovals,
+  getInbox,
   getReportedForms,
   getResults,
   getResultsToPublish,
@@ -490,6 +491,9 @@ export const routes: RouteObject[] = [
           {
             id: 'session',
             loader: ({ request }) => getSession(request),
+            // How many requests are waiting changes without this person doing anything.
+            shouldRevalidate: ({ nextUrl, defaultShouldRevalidate }) =>
+              defaultShouldRevalidate || nextUrl.pathname === '/to-review',
             lazy: { Component: ownPage('SignedInLayout'), ErrorBoundary: ownPage('SignInProblem') },
             children: [
               {
@@ -625,6 +629,11 @@ export const routes: RouteObject[] = [
                 path: 'handover/:slug',
                 loader: openHandover,
                 lazy: { Component: page('HandoverPage') },
+              },
+              {
+                path: 'to-review',
+                loader: ({ request }) => getInbox(request),
+                lazy: { Component: page('InboxPage') },
               },
               {
                 path: 'reports',

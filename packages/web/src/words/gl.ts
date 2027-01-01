@@ -560,6 +560,7 @@ export const gl: Words = {
     },
     navigation: 'Principal',
     myForms: 'Os meus formularios',
+    toReview: 'Por revisar',
     reports: 'Denuncias',
     waiting: 'por revisar',
     signOut: 'Saír',

@@ -39,7 +39,8 @@ test('a form goes to the trash, and it can be undone', async ({ page }) => {
   const notice = page.getByRole('group', { name: new RegExp(`«${title}» está en la papelera hasta el`) })
   await expect(notice).toBeFocused()
   await expect(row(page, title)).toBeHidden()
-  await expectAccessible(page)
+  // Not the whole page, that has the forms of all the other tests and takes long to be checked.
+  await expectAccessible(page, '.notice')
   await notice.getByRole('button', { name: 'Deshacer' }).click()
   await expect(page.getByRole('group', { name: `«${title}» vuelve a estar como estaba.` })).toBeFocused()
   await expect(row(page, title)).toContainText('Recibe respuestas')

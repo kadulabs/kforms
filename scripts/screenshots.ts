@@ -1408,6 +1408,7 @@ async function ofRequests(page: Page, sender: Page, anyone: Page) {
       ],
     )
   }
+  await ofInbox(page)
   await page.goto(`/manage/${slug}`)
   await page.getByText('Lucía Marín').first().waitFor()
   await take(page, 'requests', 560)
@@ -1433,6 +1434,43 @@ async function ofRequests(page: Page, sender: Page, anyone: Page) {
     ;(field as HTMLInputElement).value = 'https://formularios.example.org/reply/8KQ4-TM2P-XW3D'
   })
   await take(anyone, 'request-link', 420)
+}
+
+/** What waits in several requests, with what has arrived to another one. */
+async function ofInbox(page: Page) {
+  const form: Form = { ...newForm('Préstamo de portátiles'), request: true }
+  form.pages[0]!.blocks[0]!.questions = [{ ...newQuestion('text'), id: 'what', label: 'Para qué' }]
+  const slug = await createForm(page, form)
+  const published = await page.request.post(`/api/manage/forms/${slug}/versions`, {
+    headers: origin(page),
+    data: { revision: 1 },
+  })
+  if (published.status() !== 201) throw new Error(`${slug}: ${published.status()}`)
+  await database.query(
+    `with others as (
+      insert into users (subject, name, email) values ('nuria', 'Nuria Ferrer', 'nuria@example.org')
+      on conflict (subject) do update set name = excluded.name returning id
+    ), sent as (
+      insert into submissions (key, form_id, version, answers, number, person_id, submitted_at, state)
+      select gen_random_uuid(), forms.id, 1, '{"what": "Un examen"}', arrived.number, people.id,
+        date_trunc('day', now()) - arrived.ago + interval '9 hours 12 minutes', arrived.state
+      from forms, (values ('K8ZR-2MWT', 3, interval '5 days 47 minutes', 'reviewing'), ('T6NB-9QHC', 5, interval '3 days 2 hours', 'reviewing'),
+        ('X4JD-7RVL', 6, interval '26 hours', null)) arrived (number, place, ago, state)
+        join (select id, row_number() over (order by email) as place from users where email like '%@example.org') people using (place)
+      where slug = $1 returning id, number, submitted_at
+    )
+    insert into state_changes (submission_id, state, changed_at, changed_by, is_told, corrected)
+    select sent.id, 'reviewing', submitted_at + interval '1 day', case when number = 'K8ZR-2MWT' then others.id end, false,
+      case when number = 'T6NB-9QHC' then '{}'::jsonb end
+    from sent, others where number <> 'X4JD-7RVL'`,
+    [slug],
+  )
+  const size = page.viewportSize()!
+  await page.setViewportSize({ width: 1280, height: 700 })
+  await page.goto('/to-review')
+  await page.getByText('K8ZR-2MWT').waitFor()
+  await take(page, 'to-review', 440)
+  await page.setViewportSize(size)
 }
 
 /** What is asked for, as who has sent it reads it, and what it has changed. */

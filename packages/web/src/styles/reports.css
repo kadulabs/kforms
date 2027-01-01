@@ -46,13 +46,23 @@
 .tabs .toolbar__count {
   margin-inline-start: 0.25rem;
 }
-/* With one more tab, in a phone they are nearer. */
+/* With one more tab, in a phone they are smaller and nearer. With four of them, they move to the side. */
 .tabs--many a {
+  flex: none;
   white-space: nowrap;
 }
 @media (max-width: 29.99em) {
-  .tabs--many {
+  .app-bar .tabs--many {
     gap: 0.75rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .tabs--many a {
+    font-size: var(--size-small);
+  }
+  .tabs--many a[aria-current]::after {
+    inset-block-end: 0;
   }
 }
 

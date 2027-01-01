@@ -50,6 +50,9 @@ export const daysUntil = (date: Date, now = new Date()) =>
 // Without the hour that some days have more, or fewer.
 const midnightOf = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
 
+/** The same, since then. */
+export const daysSince = (date: Date, now = new Date()) => daysUntil(now, date)
+
 /** Of a day that has no hour, as somebody has answered it: `30 nov 2026`. */
 export const shortDay = (answered: string) =>
   new Date(`${answered}T12:00:00Z`).toLocaleDateString('es-ES', {
