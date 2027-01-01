@@ -1,0 +1,195 @@
+import {
+  fixedOf,
+  formatAmount,
+  formatDay,
+  isFrom,
+  type LimitFrom,
+  limitsFrom,
+  mostPlus,
+  type PartChanges,
+  placeOfLimit,
+  type Question,
+} from '@kaduforms/core'
+import { messages } from '../messages.ts'
+import { IconButton } from '../pages/icon-button.tsx'
+import { Icon } from '../pages/parts.tsx'
+import { sourcesFor } from './branches.ts'
+import { useEditor } from './context.ts'
+import { DateProperty, NumberProperty, Pair, SelectProperty, TimeProperty } from './fields.tsx'
+import { SourceOptions } from './source-options.tsx'
+import { useFocus } from './use-focus.ts'
+
+const text = messages.edit.limits
+const { question: ofQuestion } = messages.edit.properties
+
+type Limited = Extract<Question, { type: 'number' | 'date' | 'time' }>
+type Name = 'min' | 'max'
+
+/** The first one and the last one that can be answered: always the same, or what is answered to a question of before. */
+export function LimitsProperty({ question }: { question: Limited }) {
+  const { state, write } = useEditor()
+  const focusOn = useFocus()
+  const { id, type } = question
+  const sources = sourcesFor(state.form, id)
+    .map(({ page, questions }) => ({ page, questions: questions.filter((each) => each.type === type) }))
+    .filter(({ questions }) => questions.length > 0)
+  const nearest = sources.at(-1)?.questions.at(-1)
+  const names = (['min', 'max'] as const).filter((name) => !isFrom(question[name]))
+  const change = (name: Name, value: number | string | LimitFrom | undefined, field?: string) =>
+    write(id, { [name]: value } as PartChanges, field)
+  return (
+    <>
+      {names.length > 0 && (
+        <Pair help={names.length === 2 ? ofQuestion[`${type}Help`] : undefined}>
+          {names.map((name) => (
+            <Fixed
+              key={name}
+              question={question}
+              name={name}
+              onChange={(value) => change(name, value, name)}
+            />
+          ))}
+        </Pair>
+      )}
+      {limitsFrom(question).map(({ name, from }) => (
+        <OfAnother
+          key={name}
+          question={question}
+          name={name}
+          from={from}
+          sources={sources}
+          onChange={(next, field) => change(name, next, field)}
+          onRemove={() => {
+            change(name, undefined)
+            focusOn(name)
+          }}
+        />
+      ))}
+      {nearest &&
+        names.map((name) => (
+          <button
+            key={name}
+            type="button"
+            className="choices__add"
+            onClick={() => {
+              change(name, { question: nearest.id })
+              focusOn(name)
+            }}
+          >
+            <Icon name="plus" />
+            {text[type].name[name]}
+          </button>
+        ))}
+    </>
+  )
+}
+
+interface FixedProps {
+  question: Limited
+  name: Name
+  onChange: (value: number | string | undefined) => void
+}
+
+function Fixed({ question, name, onChange }: FixedProps) {
+  const common = { id: name, onChange }
+  if (question.type === 'number')
+    return <NumberProperty {...common} label={ofQuestion[name]} value={fixedOf(question[name])} hasDecimals />
+  const Field = question.type === 'date' ? DateProperty : TimeProperty
+  const label = name === 'min' ? ofQuestion.from : ofQuestion.to
+  return <Field {...common} label={label} value={fixedOf(question[name])} />
+}
+
+type Way = 'same' | 'after' | 'before'
+const wayOf = ({ plus = 0 }: LimitFrom): Way => (plus === 0 ? 'same' : plus > 0 ? 'after' : 'before')
+
+interface OfAnotherProps {
+  question: Limited
+  name: Name
+  from: LimitFrom
+  sources: ReturnType<typeof sourcesFor>
+  /** In the field where somebody writes, that is `field`. */
+  onChange: (from: LimitFrom, field?: string) => void
+  onRemove: () => void
+}
+
+function OfAnother({ question, name, from, sources, onChange, onRemove }: OfAnotherProps) {
+  const { problems } = useEditor()
+  const { type } = question
+  const words = text[type]
+  const source = sources.flatMap(({ questions }) => questions).find((each) => each.id === from.question)
+  const problem = problems.get(question.id)
+  const way = wayOf(from)
+  const write = (next: number, field?: string) =>
+    onChange({ question: from.question, ...(next !== 0 && { plus: next }) }, field)
+  return (
+    <div className="check" role="group" aria-label={words.name[name]}>
+      <div className="check__head">
+        <span aria-hidden="true">{words.name[name]}</span>
+        <IconButton
+          icon="remove"
+          label={text.remove}
+          longLabel={`${text.remove}: ${words.name[name]}`}
+          onPress={onRemove}
+        />
+      </div>
+      <SelectProperty
+        id={name}
+        label={messages.edit.branches.source}
+        problem={source ? (problem?.limit === name ? problem.what : undefined) : text.gone}
+        value={source?.id ?? ''}
+        onChange={(chosen) => onChange({ ...from, question: chosen })}
+      >
+        {!source && <option value="">{messages.edit.branches.chooseSource}</option>}
+        <SourceOptions sources={sources} />
+      </SelectProperty>
+      {type !== 'number' && (
+        <div className={`margin${way === 'same' ? '' : ' margin--some'}`}>
+          <SelectProperty
+            id={`${name}-way`}
+            label={text.margin}
+            value={way}
+            onChange={(chosen) =>
+              write(chosen === 'same' ? 0 : (chosen === 'after' ? 1 : -1) * howMany(from))
+            }
+          >
+            {(['same', 'after', 'before'] satisfies Way[]).map((each) => (
+              <option key={each} value={each}>
+                {text[type].ways[each]}
+              </option>
+            ))}
+          </SelectProperty>
+          {way !== 'same' && (
+            <NumberProperty
+              id={`${name}-plus`}
+              label={text.howMany}
+              value={howMany(from)}
+              min={1}
+              max={mostPlus(type)}
+              // Blank while somebody writes another one: until then it is the one that there was.
+              onChange={(value) => value && write(way === 'after' ? value : -value, `${name} plus`)}
+            />
+          )}
+        </div>
+      )}
+      <p className="prop__help">
+        {exampleOf(question, name, from)} {text.ifBlank}
+      </p>
+    </div>
+  )
+}
+
+const howMany = ({ plus = 1 }: LimitFrom) => Math.abs(plus)
+
+/** With an answer that could be, so that nobody has to think whether the same day is also good. */
+const samples = { number: 10, date: '2027-03-10', time: '10:00' }
+
+function exampleOf(question: Limited, name: Name, from: LimitFrom): string {
+  const say = (value: number | string) =>
+    question.type === 'number'
+      ? formatAmount(value, question.unit)
+      : question.type === 'date'
+        ? formatDay(value)
+        : `${value}`
+  const sample = samples[question.type]
+  return text[question.type].example[name](say(sample), say(placeOfLimit(from, sample)!))
+}

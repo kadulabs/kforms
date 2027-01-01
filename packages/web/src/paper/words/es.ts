@@ -69,6 +69,24 @@ export const es = {
     since: (first: string) => `${first} o más tarde.`,
     until: (last: string) => `${last} o más temprano.`,
   },
+  /** When the limit is what has been answered in another question. */
+  another: {
+    day: (number: number, days: number) => {
+      const total = Math.abs(days)
+      const later = `${total} ${total === 1 ? 'día' : 'días'} ${days > 0 ? 'después' : 'antes'} del`
+      return `${days === 0 ? 'el' : later} día de la ${number}`
+    },
+    hour: (number: number, minutes: number) => {
+      const total = Math.abs(minutes)
+      const later = `${total} ${total === 1 ? 'minuto' : 'minutos'} ${minutes > 0 ? 'después' : 'antes'} de `
+      return `${minutes === 0 ? '' : later}la hora de la ${number}`
+    },
+    amount: (number: number) => `lo que pongas en la ${number}`,
+    since: (when: string) => `Como pronto, ${when}.`,
+    until: (when: string) => `Como tarde, ${when}.`,
+    atLeast: (amount: string) => `Como mínimo, ${amount}.`,
+    atMost: (amount: string) => `Como máximo, ${amount}.`,
+  },
   /** Under each line, in the order in which they are written. */
   date: [
     ['day', 'día'],

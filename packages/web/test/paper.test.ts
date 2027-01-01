@@ -8,7 +8,8 @@ import { loadWords, wordsIn } from '../src/words/load.ts'
 const ask = (type: string, more: object = {}) => ({ id: 'q', type, label: 'Pregunta', ...more }) as Question
 const options = (...labels: string[]) => ({ options: labels.map((label) => ({ id: label, label })) })
 const said = (type: string, more: object = {}) =>
-  instructionsOf(ask(type, more), 7, paperWordsIn('es'), wordsIn('es')).join(' ')
+  instructionsOf(ask(type, more), 7, () => 3, paperWordsIn('es'), wordsIn('es')).join(' ')
+const than = (plus?: number) => ({ question: 'other', ...(plus !== undefined && { plus }) })
 
 describe('what a screen would not let anybody do', () => {
   const days = options('Lunes', 'Martes', 'Jueves', 'Viernes')
@@ -52,6 +53,19 @@ describe('what a screen would not let anybody do', () => {
     expect(said('date', { max: '2027-04-30' })).toBe('El 30 de abril de 2027 o antes.')
   })
 
+  test('what is answered to another question', () => {
+    expect(said('date', { min: than() })).toBe('Como pronto, el día de la 3.')
+    expect(said('date', { min: than(1), max: '2027-04-30' })).toBe(
+      'El 30 de abril de 2027 o antes. Como pronto, 1 día después del día de la 3.',
+    )
+    expect(said('date', { max: than(-15) })).toBe('Como tarde, 15 días antes del día de la 3.')
+    expect(said('time', { min: than(30) })).toBe('Como pronto, 30 minutos después de la hora de la 3.')
+    expect(said('time', { max: than() })).toBe('Como tarde, la hora de la 3.')
+    expect(said('number', { min: 0, max: than() })).toBe(
+      'Un número, 0 o más. Como máximo, lo que pongas en la 3.',
+    )
+  })
+
   test('what is put in order, and what is attached', () => {
     expect(said('ranking', options('A'))).toBe('')
     expect(said('ranking', options('A', 'B'))).toBe('Escribe un 1 en la primera y un 2 en la segunda.')
@@ -60,9 +74,22 @@ describe('what a screen would not let anybody do', () => {
     expect(said('file', { maxFiles: 3 })).toContain('3 como mucho, y escribe en cada uno «Pregunta 7».')
   })
 
+  test.each([
+    ['ca', 'Com a molt aviat, 2 dies després del dia de la 3.', 'Com a molt tard, l’hora de la 3.'],
+    ['gl', 'Como moi cedo, 2 días despois do día da 3.', 'Como moi tarde, a hora da 3.'],
+    ['eu', 'Goizenez: 3. galderako eguna baino 2 egun geroago.', 'Beranduenez: 3. galderako ordua.'],
+    ['en', 'At the earliest, 2 days after the day in question 3.', 'At the latest, the time in question 3.'],
+  ] as const)('what is answered to another question, in %s', async (language, day, hour) => {
+    await Promise.all([loadWords(language), loadPaperWords(language)])
+    const own = (question: Question) =>
+      instructionsOf(question, 7, () => 3, paperWordsIn(language), wordsIn(language))
+    expect(own(ask('date', { min: { question: 'other', plus: 2 } }))).toEqual([day])
+    expect(own(ask('time', { max: { question: 'other' } }))).toEqual([hour])
+  })
+
   test('in the language of the form', async () => {
     await Promise.all([loadWords('eu'), loadPaperWords('eu')])
-    expect(instructionsOf(ask('date', { min: '2027-03-01' }), 7, paperWordsIn('eu'), wordsIn('eu')))
+    expect(instructionsOf(ask('date', { min: '2027-03-01' }), 7, () => 3, paperWordsIn('eu'), wordsIn('eu')))
       .toMatchInlineSnapshot(`
       [
         "Data hau edo geroagokoa: 2027ko martxoaren 1a.",

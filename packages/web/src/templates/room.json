@@ -66,19 +66,17 @@
             },
             {
               "id": "from",
-              "type": "text",
+              "type": "time",
               "label": "Desde qué hora",
-              "help": "Por ejemplo, 10:30.",
-              "required": true,
-              "maxLength": 5
+              "required": true
             },
             {
               "id": "to",
-              "type": "text",
+              "type": "time",
               "label": "Hasta qué hora",
               "help": "Contando lo que se tarda en recoger.",
               "required": true,
-              "maxLength": 5
+              "min": { "question": "from" }
             }
           ]
         },

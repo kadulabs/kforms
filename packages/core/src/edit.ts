@@ -3,6 +3,7 @@ import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import type { FormLook } from './look.ts'
 import { copyTranslations, idsIn, isOfPart, placesInside, removeTranslations } from './translate.ts'
 import { withChecks } from './questions/branches.ts'
+import { withLimits } from './questions/limits.ts'
 import type { Question } from './questions/index.ts'
 import { newId } from './questions/id.ts'
 
@@ -169,14 +170,18 @@ function copyOf(part: Part, copies: Map<string, string>): Part {
     copies.set(id, copy)
     return copy
   }
-  const ofQuestion = (question: Question): Question => withCondition({ ...question, id: idOf('q', question) })
+  const newOf = <Each extends { question: string }>(each: Each): Each => ({
+    ...each,
+    question: copies.get(each.question) ?? each.question,
+  })
+  const ofQuestion = (question: Question): Question =>
+    withLimits(withCondition({ ...question, id: idOf('q', question) }), newOf)
   const ofBlock = (block: Block): Block => ({
     ...withCondition(block),
     id: idOf('b', block),
     questions: block.questions.map(ofQuestion),
   })
-  const withCondition = <Each extends Part>(each: Each): Each =>
-    withChecks(each, (check) => ({ ...check, question: copies.get(check.question) ?? check.question }))
+  const withCondition = <Each extends Part>(each: Each): Each => withChecks(each, newOf)
   if ('blocks' in part) return { ...part, id: idOf('p', part), blocks: part.blocks.map(ofBlock) }
   // In a page only one question decides where to go, and it is already there.
   if ('questions' in part) return withoutJumps(ofBlock(part))

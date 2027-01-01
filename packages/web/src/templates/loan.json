@@ -89,7 +89,8 @@
               "id": "returned",
               "type": "date",
               "label": "Lo devuelves el",
-              "required": true
+              "required": true,
+              "min": { "question": "collected" }
             },
             {
               "id": "agrees",

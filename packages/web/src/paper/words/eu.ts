@@ -61,6 +61,23 @@ export const eu: PaperWords = {
     since: (first) => `Ordu hau edo beranduagokoa: ${first}.`,
     until: (last) => `Ordu hau edo lehenagokoa: ${last}.`,
   },
+  another: {
+    day: (number, days) => {
+      const total = Math.abs(days)
+      const later = ` baino ${total === 1 ? 'egun bat' : `${total} egun`} ${days > 0 ? 'geroago' : 'lehenago'}`
+      return `${number}. galderako eguna${days === 0 ? '' : later}`
+    },
+    hour: (number, minutes) => {
+      const total = Math.abs(minutes)
+      const later = ` baino ${total === 1 ? 'minutu bat' : `${total} minutu`} ${minutes > 0 ? 'geroago' : 'lehenago'}`
+      return `${number}. galderako ordua${minutes === 0 ? '' : later}`
+    },
+    amount: (number) => `${number}. galderan jarritakoa`,
+    since: (when) => `Goizenez: ${when}.`,
+    until: (when) => `Beranduenez: ${when}.`,
+    atLeast: (amount) => `Gutxienez: ${amount}.`,
+    atMost: (amount) => `Gehienez: ${amount}.`,
+  },
   date: [
     ['year', 'urtea'],
     ['month', 'hilabetea'],

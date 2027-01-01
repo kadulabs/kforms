@@ -110,10 +110,11 @@ const whereInQuestion = (page: Page, question: Question) => {
   return page.title.trim() ? text.inPage(nameOfPage(page), name) : `«${name}»`
 }
 
-/** The field that says with what it appears, or where it goes. */
+/** The field that says with what it appears, where it goes, or what its limit is. */
 function ofBranch(rest: string, question: Question | undefined): { field?: string } {
   if (rest.startsWith('showIf')) return { field: ids.condition(placeOfCheck(rest)) }
   if (rest === '') return {}
+  if (rest === 'min' || rest === 'max') return { field: rest }
   if (!question) return { field: ids.end }
   const answer = /^goTo\.(.+)$/.exec(rest)?.[1] ?? outcomesOf(question)[0]?.id
   return answer === undefined ? {} : { field: ids.jump(answer) }

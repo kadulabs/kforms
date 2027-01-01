@@ -59,6 +59,23 @@ export const gl: PaperWords = {
     since: (first) => `${first} ou máis tarde.`,
     until: (last) => `${last} ou máis cedo.`,
   },
+  another: {
+    day: (number, days) => {
+      const total = Math.abs(days)
+      const later = `${total} ${total === 1 ? 'día' : 'días'} ${days > 0 ? 'despois' : 'antes'} do`
+      return `${days === 0 ? 'o' : later} día da ${number}`
+    },
+    hour: (number, minutes) => {
+      const total = Math.abs(minutes)
+      const later = `${total} ${total === 1 ? 'minuto' : 'minutos'} ${minutes > 0 ? 'despois' : 'antes'} d`
+      return `${minutes === 0 ? '' : later}a hora da ${number}`
+    },
+    amount: (number) => `o que poñas na ${number}`,
+    since: (when) => `Como moi cedo, ${when}.`,
+    until: (when) => `Como moi tarde, ${when}.`,
+    atLeast: (amount) => `Como mínimo, ${amount}.`,
+    atMost: (amount) => `Como máximo, ${amount}.`,
+  },
   date: [
     ['day', 'día'],
     ['month', 'mes'],

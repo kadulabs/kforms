@@ -2,7 +2,6 @@ import {
   type Check,
   checksOf,
   conditionWith,
-  type Form,
   isAnyEnough,
   isOrdered,
   mostChecks,
@@ -28,7 +27,7 @@ import {
   TimeProperty,
 } from './fields.tsx'
 import { ids } from './ids.ts'
-import { nameOf, nameOfPage } from './names.ts'
+import { SourceOptions } from './source-options.tsx'
 import { useFocus } from './use-focus.ts'
 
 const text = messages.edit.branches
@@ -134,7 +133,6 @@ export function ConditionProperty({ part }: { part: Part }) {
             <CheckFields
               // oxlint-disable-next-line react/no-array-index-key -- The same question can be twice.
               key={`${index} ${check.question}`}
-              form={form}
               check={check}
               index={index}
               isOnly={checks.length === 1}
@@ -171,7 +169,6 @@ export function ConditionProperty({ part }: { part: Part }) {
 }
 
 interface CheckFieldsProps {
-  form: Form
   check: Check
   index: number
   isOnly: boolean
@@ -183,7 +180,7 @@ interface CheckFieldsProps {
 }
 
 /** What is asked of one question. */
-function CheckFields({ form, check, index, isOnly, sources, problem, onChange, onRemove }: CheckFieldsProps) {
+function CheckFields({ check, index, isOnly, sources, problem, onChange, onRemove }: CheckFieldsProps) {
   const questions = sources.flatMap((each) => each.questions)
   const source = questions.find((question) => question.id === check.question)
   const way = source && wayOf(check, source)
@@ -210,18 +207,7 @@ function CheckFields({ form, check, index, isOnly, sources, problem, onChange, o
         onChange={(chosen) => onChange(checkOf(questions.find((question) => question.id === chosen)!))}
       >
         {!source && <option value="">{text.chooseSource}</option>}
-        {sources.map(({ page, questions: here }) => (
-          <optgroup
-            key={page.id}
-            label={messages.edit.properties.pageNumber(form.pages.indexOf(page) + 1, nameOfPage(page))}
-          >
-            {here.map((question) => (
-              <option key={question.id} value={question.id}>
-                {nameOf({ kind: 'question', part: question })}
-              </option>
-            ))}
-          </optgroup>
-        ))}
+        <SourceOptions sources={sources} />
       </SelectProperty>
       {source && (
         <SelectProperty

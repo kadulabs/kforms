@@ -156,6 +156,12 @@ Cuando una página, un bloque o una pregunta dependen de lo que se ha respondido
 - **WHEN** se imprime
 - **THEN** encima se leen las dos cosas, con el número de cada pregunta
 
+#### Scenario: Un límite que es otra respuesta
+
+- **GIVEN** un día que tiene que ser como tarde 15 días antes que el de la 3
+- **WHEN** se imprime
+- **THEN** junto a la pregunta se lee, con el número de la otra
+
 ### Requirement: Compartirlo como plantilla
 
 Quien creó un formulario publicado debe (MUST) poder crear un enlace para que otras personas se hagan una copia, y poder anularlo. Quien abre el enlace tiene que entrar con su cuenta, y entonces ve quién lo comparte y prueba el

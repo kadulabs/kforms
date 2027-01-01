@@ -2,15 +2,16 @@ import { Type } from 'typebox'
 import { formatAmount, formatNumber } from '../format.ts'
 import { wordsOf } from '../words/index.ts'
 import { keyed } from './answer-key.ts'
+import { fixedOf, limit, reviewLimits } from './limits.ts'
 import { summarizeNumbers } from './summary.ts'
-import { defineType, greaterThan, questionSchema } from './type.ts'
+import { defineType, questionSchema } from './type.ts'
 
 export const longestUnit = 20
 
 export const number = defineType({
   schema: questionSchema('number', {
-    min: Type.Optional(Type.Number()),
-    max: Type.Optional(Type.Number()),
+    min: limit(Type.Number()),
+    max: limit(Type.Number()),
     /** How many are accepted. If it is not said, none. */
     decimals: Type.Optional(Type.Integer({ minimum: 0, maximum: 6 })),
     /** What it is of, such as €, % or «horas». It is read after the number, and it is not part of the answer. */
@@ -22,15 +23,16 @@ export const number = defineType({
     }),
   }),
   kind: 'number',
-  review: (question) => greaterThan(question, 'min', 'max'),
-  read(value, { min = -Infinity, max = Infinity, decimals = 0 }) {
+  review: reviewLimits,
+  read(value, { min, max, decimals = 0 }) {
     if (value === '') return undefined
     // The browser sends as it is what it cannot turn into a number.
     if (typeof value !== 'number' || !Number.isFinite(value)) return { problem: { code: 'not-a-number' } }
     if (Number(value.toFixed(decimals)) !== value)
       return { problem: { code: 'too-many-decimals', limit: decimals } }
-    if (value < min) return { problem: { code: 'too-small', limit: min } }
-    if (value > max) return { problem: { code: 'too-big', limit: max } }
+    const [from, to] = [fixedOf(min), fixedOf(max)]
+    if (from !== undefined && value < from) return { problem: { code: 'too-small', limit: from } }
+    if (to !== undefined && value > to) return { problem: { code: 'too-big', limit: to } }
     // JSON has no minus zero.
     return { answer: value === 0 ? 0 : value }
   },
@@ -48,7 +50,8 @@ export const number = defineType({
     isPossible(question) {
       const [from, to] = rightRange(question) ?? []
       if (from === undefined || to === undefined) return true
-      const { min = -Infinity, max = Infinity, decimals = 0 } = question
+      const { decimals = 0 } = question
+      const [min = -Infinity, max = Infinity] = [fixedOf(question.min), fixedOf(question.max)]
       const unit = 10 ** decimals
       // The first number that can be written from there on.
       return tidy(Math.ceil(tidy(Math.max(from, min) * unit)) / unit) <= Math.min(to, max)

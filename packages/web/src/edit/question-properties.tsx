@@ -17,14 +17,12 @@ import { Icon } from '../pages/parts.tsx'
 import { useEditor } from './context.ts'
 import {
   CheckProperty,
-  DateProperty,
   EitherProperty,
   NumberProperty,
   Pair,
   PickProperty,
   SelectProperty,
   TextProperty,
-  TimeProperty,
 } from './fields.tsx'
 import { FileProperties } from './file-properties.tsx'
 import { ids } from './ids.ts'
@@ -40,6 +38,7 @@ import {
   Worth,
   YesNoKey,
 } from './key-properties.tsx'
+import { LimitsProperty } from './limit-properties.tsx'
 import { ListProperty, OptionsProperty } from './options.tsx'
 
 const text = messages.edit.properties.question
@@ -101,22 +100,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
           <KeyChanged question={question} />
         </>
       )}
-      <Pair help={text.numberHelp}>
-        <NumberProperty
-          id="min"
-          label={text.min}
-          value={question.min}
-          hasDecimals
-          onChange={(value) => onChange({ min: value }, 'min')}
-        />
-        <NumberProperty
-          id="max"
-          label={text.max}
-          value={question.max}
-          hasDecimals
-          onChange={(value) => onChange({ max: value }, 'max')}
-        />
-      </Pair>
+      <LimitsProperty question={question} />
       <TextProperty
         id="unit"
         label={text.unit}
@@ -136,7 +120,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       />
     </>
   ),
-  date: ({ question, isScored, onChange }) => (
+  date: ({ question, isScored }) => (
     <>
       {isScored && (
         <>
@@ -145,20 +129,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
           <KeyChanged question={question} />
         </>
       )}
-      <Pair help={text.dateHelp}>
-        <DateProperty
-          id="min"
-          label={text.from}
-          value={question.min}
-          onChange={(value) => onChange({ min: value }, 'min')}
-        />
-        <DateProperty
-          id="max"
-          label={text.to}
-          value={question.max}
-          onChange={(value) => onChange({ max: value }, 'max')}
-        />
-      </Pair>
+      <LimitsProperty question={question} />
     </>
   ),
   'yes-no': ({ question, isScored }) =>
@@ -296,22 +267,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
       </>
     )
   },
-  time: ({ question, onChange }) => (
-    <Pair help={text.timeHelp}>
-      <TimeProperty
-        id="min"
-        label={text.from}
-        value={question.min}
-        onChange={(value) => onChange({ min: value }, 'min')}
-      />
-      <TimeProperty
-        id="max"
-        label={text.to}
-        value={question.max}
-        onChange={(value) => onChange({ max: value }, 'max')}
-      />
-    </Pair>
-  ),
+  time: ({ question }) => <LimitsProperty question={question} />,
   identity: ({ question, onChange }) => (
     <CheckProperty
       label={text.passport}
