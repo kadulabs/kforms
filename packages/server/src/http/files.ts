@@ -181,7 +181,7 @@ export const fileRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.get(
     '/api/manage/forms/:slug/submissions/:number/files/:id',
     {
-      config: { access: 'viewer', readsSubmissions: true },
+      config: { access: 'partial', readsSubmissions: true },
       schema: { params: Type.Interface([File], { slug: Type.String() }) },
     },
     async (request, reply) => {

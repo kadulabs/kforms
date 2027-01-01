@@ -1,4 +1,4 @@
-import type { ManagedForm } from '@kaduforms/api'
+import { canEdit, type ManagedForm } from '@kaduforms/api'
 import { type ReactNode, useLayoutEffect, useRef } from 'react'
 import { Link, Outlet, useLocation, useRouteLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
@@ -72,7 +72,7 @@ interface FormBarProps {
 /** Which form it is, and the way to each of its pages. Who can only see its submissions does not change it. */
 export function FormBar({ title, children }: FormBarProps) {
   const { slug, state, role } = useManagedForm()
-  const mayEdit = role !== 'viewer'
+  const mayEdit = canEdit(role)
   const page = pageAt(useLocation().pathname)
   const navigation = useRef<HTMLElement>(null)
   // In a narrow window the tabs do not all fit. With the current one in the middle, a piece of the ones at its sides is seen.

@@ -6,6 +6,7 @@ import { usualTimeZone } from './config.ts'
 import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
 import { state } from './forms.ts'
+import { noticesOf } from './parts.ts'
 import { verifiedEmail } from './people.ts'
 import { type Corrected, isRequest } from './requests.ts'
 import { checkToday } from './today.ts'
@@ -151,12 +152,12 @@ export async function changeSubmission(
       where submissions.id = $1 and ${changes} = 'open' for update of submissions
     ), changed as (
       update submissions set version = $2, answers = $3, changed_at = now(), language = $6 from target
-      where submissions.id = target.id and is_changed returning submissions.id, form_id, before
+      where submissions.id = target.id and is_changed returning submissions.id, form_id, before, answers
     ), unmarked as (
       delete from marks using changed
       where submission_id = changed.id and changed.before -> question is distinct from $3::jsonb -> question
     ), counted as (
-      update notices set changes = changes + 1 from changed where notices.form_id = changed.form_id
+      update notices set changes = changes + 1 ${noticesOf('changed')}
     ), copied as (
       insert into copies (submission_id) select id from changed where $4
       on conflict (submission_id) do update set send_at = now(), attempts = 0
@@ -205,9 +206,9 @@ async function correct(
       where submissions.id = $1 and ${isToCorrect} for update of submissions
     ), corrected as (
       update submissions set answers = $2, language = $3, changed_at = case when $7::jsonb = '{}' then changed_at else now() end, state = 'reviewing', correct_until = null from target
-      where submissions.id = target.id returning submissions.id, form_id
+      where submissions.id = target.id returning submissions.id, form_id, answers
     ), counted as (
-      update notices set changes = changes + 1 from corrected where notices.form_id = corrected.form_id
+      update notices set changes = changes + 1 ${noticesOf('corrected')}
     ), copied as (
       insert into copies (submission_id) select id from corrected where $4
       on conflict (submission_id) do update set send_at = now(), attempts = 0

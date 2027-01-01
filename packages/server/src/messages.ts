@@ -1,4 +1,4 @@
-import { byChange, type FormState, type ReportReason, type Role } from '@kaduforms/api'
+import { byChange, canEdit, type FormState, type ReportReason, type Role } from '@kaduforms/api'
 import {
   type Answers,
   answerLines,
@@ -91,7 +91,7 @@ export function accessOf(
   publicUrl: string,
 ) {
   const what = whatOf({ title })
-  const mayEdit = role !== 'viewer'
+  const mayEdit = canEdit(role)
   const canEnter = mayEdit || isPublished
   return {
     subject: `${by} te ha añadido a ${what}`,
@@ -100,7 +100,7 @@ export function accessOf(
       `${by} te ha añadido a ${title.trim() ? `${what}, un formulario de Kadu Forms` : what}. ${
         mayEdit
           ? 'Puedes cambiarlo, publicarlo y ver sus respuestas.'
-          : `Puedes ver sus respuestas${isPublished ? '' : ' cuando se publique: todavía es un borrador'}.`
+          : `Puedes ver ${role === 'partial' ? 'las respuestas que te tocan' : 'sus respuestas'}${isPublished ? '' : ' cuando se publique: todavía es un borrador'}.`
       }`,
       `Entra con tu cuenta en:\n${canEnter ? link(publicUrl, slug) : `${publicUrl}/manage`}`,
       ...(byEmail ? [`¿No sabes de qué se trata? Contesta a este correo y le llegará a ${by}.`] : []),
@@ -177,7 +177,7 @@ const letter = ({ name, by, byEmail }: HandoverNews, institution: string, paragr
 
 function afterwards({ role, slug, isPublished }: HandoverNews, publicUrl: string) {
   if (!role) return 'Ya no puedes entrar en él, como elegiste.'
-  if (role !== 'viewer') return `Tú lo puedes seguir editando en:\n${link(publicUrl, slug)}`
+  if (canEdit(role)) return `Tú lo puedes seguir editando en:\n${link(publicUrl, slug)}`
   return isPublished
     ? `Tú puedes seguir viendo las respuestas en:\n${link(publicUrl, slug)}`
     : 'Tú podrás ver las respuestas cuando se publique: todavía es un borrador.'

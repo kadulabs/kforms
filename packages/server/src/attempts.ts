@@ -12,6 +12,7 @@ import { type Database, inTransaction } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
 import { findForm, state } from './forms.ts'
 import { markAnswered } from './invitees.ts'
+import { noticesOf } from './parts.ts'
 import { verifiedEmail } from './people.ts'
 import { type Kept, newNumber, type Receipt, receiptOf, replyCodeOf } from './submissions.ts'
 import { checkToday } from './today.ts'
@@ -260,13 +261,13 @@ export async function finishAttempt(
         ), created as (
           insert into submissions (key, form_id, version, answers, number, person_id, is_time_over, submitted_at, language, started_at, reply_code)
           select id, form_id, version, $2, $3, person_id, $5, least(now(), ends_at), $7, started_at, case when person_id is null then $8 end from attempt
-          on conflict (number) do nothing returning id, form_id, person_id
+          on conflict (number) do nothing returning id, form_id, person_id, answers
         ), respondent as (
           insert into respondents (form_id, user_id)
           select form_id, person_id from attempt where is_once and person_id is not null
           on conflict do nothing
         ), counted as (
-          update notices set pending = pending + 1 from created where notices.form_id = created.form_id
+          update notices set pending = pending + 1 ${noticesOf('created')}
         ), copied as (
           insert into copies (submission_id) select created.id from created, attempt where is_copied and created.person_id is not null
         ), attached as (

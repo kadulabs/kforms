@@ -5,7 +5,7 @@ import type { Database } from '../database.ts'
 import { addNote, removeNote } from '../notes.ts'
 import { formOf, personOf } from './access.ts'
 
-const config = { access: 'viewer', readsSubmissions: true } as const
+const config = { access: 'partial', readsSubmissions: true } as const
 const refused = { 400: ApiError, 401: ApiError, 403: ApiError, 404: ApiError }
 const place = { slug: Type.String(), number: Type.String() }
 const Done = Type.Object({ isDone: Type.Literal(true) })

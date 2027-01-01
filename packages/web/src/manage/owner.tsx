@@ -1,4 +1,4 @@
-import type { AskedHandover, GivenRole, Member } from '@kaduforms/api'
+import type { AskedHandover, GivenRole, Member, MemberRole } from '@kaduforms/api'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { leaveForm } from '../api.ts'
@@ -136,7 +136,7 @@ function Leave({ members, everyone }: Pick<OwnerProps, 'members' | 'everyone'>) 
       {isAsking && (
         <Confirm
           title={leave.ask(title)}
-          detail={everyone ? after : `${leave.what[role as GivenRole]} ${detail}`}
+          detail={everyone ? after : `${leave.what[role as MemberRole]} ${detail}`}
           action={leave.confirm}
           startsAtCancel
           onConfirm={confirm}

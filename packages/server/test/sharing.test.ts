@@ -237,6 +237,7 @@ describe('what each one can do', () => {
         expect.objectContaining({ email: 'marcos@example.org', isYou: true, isNotified: false }),
         { id: expect.any(String), email: 'nuria@example.org', role: 'editor', isYou: false },
       ],
+      questions: [],
       groups: [],
     })
     expect((await ask('DELETE', `${members}/${seen.members[2]!.id}`, marcos)).statusCode).toBe(403)

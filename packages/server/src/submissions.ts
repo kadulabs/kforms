@@ -8,6 +8,7 @@ import type { Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
 import { findForm, type FormVersion, messageOf, state } from './forms.ts'
 import { markAnswered } from './invitees.ts'
+import { noticesOf } from './parts.ts'
 import { verifiedEmail } from './people.ts'
 import { checkToday } from './today.ts'
 
@@ -190,9 +191,9 @@ export async function submit(
     ), created as (
       insert into submissions (key, form_id, version, answers, number, person_id, language, started_at, reply_code)
       select $1, id, $3, $4, $5, $9, $12, now() - make_interval(secs => $13), $16 from form where not is_once or exists (select from respondent)
-      on conflict do nothing returning id, form_id, number, submitted_at, reply_code
+      on conflict do nothing returning id, form_id, number, submitted_at, reply_code, answers
     ), counted as (
-      update notices set pending = pending + 1 from created where notices.form_id = created.form_id
+      update notices set pending = pending + 1 ${noticesOf('created')}
     ), copied as (
       insert into copies (submission_id) select id from created where $10
     ), attached as (

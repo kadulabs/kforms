@@ -1,4 +1,4 @@
-import type { ManagedForm, ReleasedScores } from '@kaduforms/api'
+import { canEdit, type ManagedForm, type ReleasedScores } from '@kaduforms/api'
 import { useState } from 'react'
 import { useRevalidator } from 'react-router'
 import { releaseScores } from '../api.ts'
@@ -10,7 +10,7 @@ import { useManagedForm } from './form-layout.tsx'
 const text = messages.release
 
 /** Whether somebody can publish the scores, and not only correct. */
-export const mayRelease = ({ role }: ManagedForm) => role !== 'viewer'
+export const mayRelease = ({ role }: ManagedForm) => canEdit(role)
 
 export interface Release {
   isReleased: boolean

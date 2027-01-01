@@ -1,4 +1,10 @@
-import type { AnswerToCorrect, Corrections, MarkChange, SameAnswers } from '@kaduforms/api'
+import {
+  type AnswerToCorrect,
+  canEdit,
+  type Corrections,
+  type MarkChange,
+  type SameAnswers,
+} from '@kaduforms/api'
 import {
   type Answer,
   formatNumber,
@@ -300,7 +306,7 @@ interface TogetherProps extends Pick<AcceptProps, 'onAccept'> {
 /** The ones that are corrected by themselves: what people have said, and how many of them. */
 function Together({ question, variants, same, onAccept }: TogetherProps) {
   // Who only corrects does not change what is right.
-  const mayAccept = useManagedForm().role !== 'viewer' && question.type === 'text'
+  const mayAccept = canEdit(useManagedForm().role) && question.type === 'text'
   const found = same.map((each) => ({
     ...each,
     mark: each.points === undefined ? each.own : withPoints(each.own, each.points),

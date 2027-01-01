@@ -1,4 +1,4 @@
-import type { GivenRole, Joined, MemberLink, Remaining, Role } from '@kaduforms/api'
+import type { GivenRole, Joined, MemberLink, MemberRole, Part, Remaining, Role } from '@kaduforms/api'
 import { newCode } from './codes.ts'
 import type { Database } from './database.ts'
 
@@ -12,6 +12,8 @@ export interface Member {
   /** How many of a group have entered. */
   people: number | null
   role: Role
+  /** Which submissions it sees, if it does not see all of them. */
+  part: Part | null
   /** It is in the list because it opened the link. */
   isByLink: boolean
   /** It is who asks, or it is in that group. */
@@ -23,18 +25,18 @@ export interface Member {
 /** First whose it is, then the people, the groups, and at the end the ones that have not entered yet. */
 export async function listMembers(database: Database, formId: string, personId: string): Promise<Member[]> {
   const { rows } = await database.query<Member>(
-    `select id, name, email, people, role, "isByLink", "isYou", "isNotified" from (
-      select 1 as place, id, name, email, null::integer as people, role, is_by_link as "isByLink", id = $2 as "isYou",
+    `select id, name, email, people, role, part, "isByLink", "isYou", "isNotified" from (
+      select 1 as place, id, name, email, null::integer as people, role, part, is_by_link as "isByLink", id = $2 as "isYou",
         case when is_email_verified then notices.user_id is not null end as "isNotified"
       from form_members join users on users.id = user_id left join notices using (form_id, user_id)
       where form_id = $1
       union all
-      select 2, form_groups.id, form_groups.name, null, count(users.id)::integer, role, false,
+      select 2, form_groups.id, form_groups.name, null, count(users.id)::integer, role, part, false,
         coalesce(bool_or(users.id = $2), false), null
       from form_groups left join users on form_groups.name = any(groups)
       where form_id = $1 group by form_groups.id
       union all
-      select 3, id, null, email, null, role, false, false, null from form_invitations where form_id = $1
+      select 3, id, null, email, null, role, part, false, false, null from form_invitations where form_id = $1
     ) members
     order by role = 'owner' desc, place, name, email`,
     [formId, personId],
@@ -45,8 +47,14 @@ export async function listMembers(database: Database, formId: string, personId: 
 /** The most people that somebody can tell in a day that they can enter. */
 export const mostAccessEmails = 100
 
-interface Access {
-  role: GivenRole
+/** What somebody can do. Which submissions it sees, only if it does not see all of them. */
+export interface Given {
+  role: MemberRole
+  part?: Part | undefined
+}
+const partOf = ({ role, part }: Given) => (role === 'partial' ? JSON.stringify(part) : null)
+
+interface Access extends Given {
   /** Who gives it. */
   by: string
   /** Whether it is told by email. */
@@ -61,7 +69,7 @@ export async function share(
   database: Database,
   formId: string,
   email: string,
-  { role, by, isTold }: Access,
+  { by, isTold, ...given }: Access,
 ): Promise<boolean> {
   await forgetTold(database)
   const { rows } = await database.query<{ isRefused: boolean }>(
@@ -79,16 +87,16 @@ export async function share(
       ), refused as (
         select $5 and not exists (select from known) and not exists (select from told) as "isRefused"
       ), member as (
-        insert into form_members (form_id, user_id, role)
-        select $1, id, $3::form_role from person, refused where not "isRefused"
-        on conflict (form_id, user_id) do update set role = excluded.role where form_members.role <> 'owner'
+        insert into form_members (form_id, user_id, role, part)
+        select $1, id, $3::form_role, $7::jsonb from person, refused where not "isRefused"
+        on conflict (form_id, user_id) do update set role = excluded.role, part = excluded.part where form_members.role <> 'owner'
       ), invitation as (
-        insert into form_invitations (form_id, email, role)
-        select $1, lower($2), $3::form_role from refused where not "isRefused" and not exists (select from person)
-        on conflict (form_id, email) do update set role = excluded.role
+        insert into form_invitations (form_id, email, role, part)
+        select $1, lower($2), $3::form_role, $7::jsonb from refused where not "isRefused" and not exists (select from person)
+        on conflict (form_id, email) do update set role = excluded.role, part = excluded.part
       )
     select "isRefused" from refused`,
-    [formId, email, role, by, isTold, mostAccessEmails],
+    [formId, email, given.role, by, isTold, mostAccessEmails, partOf(given)],
   )
   return !rows[0]!.isRefused
 }
@@ -105,12 +113,12 @@ export async function shareWithGroup(
   database: Database,
   formId: string,
   name: string,
-  role: GivenRole,
+  given: Given,
 ): Promise<void> {
   await database.query(
-    `insert into form_groups (form_id, name, role) values ($1, $2, $3)
-    on conflict (form_id, name) do update set role = excluded.role where form_groups.role <> 'owner'`,
-    [formId, name, role],
+    `insert into form_groups (form_id, name, role, part) values ($1, $2, $3, $4)
+    on conflict (form_id, name) do update set role = excluded.role, part = excluded.part where form_groups.role <> 'owner'`,
+    [formId, name, given.role, partOf(given)],
   )
 }
 
@@ -119,16 +127,16 @@ export async function changeRole(
   database: Database,
   formId: string,
   id: string,
-  role: GivenRole,
+  given: Given,
 ): Promise<void> {
   await database.query(
     `with members as (
-      update form_members set role = $3 where form_id = $1 and $2 in (user_id, invitation_id) and role <> 'owner'
+      update form_members set role = $3, part = $4 where form_id = $1 and $2 in (user_id, invitation_id) and role <> 'owner'
     ), groups as (
-      update form_groups set role = $3 where form_id = $1 and id = $2 and role <> 'owner'
+      update form_groups set role = $3, part = $4 where form_id = $1 and id = $2 and role <> 'owner'
     )
-    update form_invitations set role = $3 where form_id = $1 and id = $2`,
-    [formId, id, role],
+    update form_invitations set role = $3, part = $4 where form_id = $1 and id = $2`,
+    [formId, id, given.role, partOf(given)],
   )
 }
 
@@ -209,7 +217,8 @@ export async function join(database: Database, code: string, personId: string): 
       where member_code = upper($1) and trashed_at is null
     ), member as (
       insert into form_members (form_id, user_id, role, is_by_link) select id, $2, given, true from form
-      on conflict (form_id, user_id) do update set role = greatest(form_members.role, excluded.role)
+      -- What the link gives is always all of them.
+      on conflict (form_id, user_id) do update set role = greatest(form_members.role, excluded.role), part = null
     )
     select slug, title, "isPublished",
       greatest(given, (select role from form_access where form_id = form.id and user_id = $2)) as role
@@ -232,9 +241,9 @@ export async function groupsToAdd(database: Database, formId: string): Promise<s
 /** What was waiting for somebody that has just entered, with an address that has been checked. */
 export async function acceptInvitations(database: Database, userId: string, email: string): Promise<void> {
   await database.query(
-    `with accepted as (delete from form_invitations where email = lower($2) returning id, form_id, role)
-    insert into form_members (form_id, user_id, role, invitation_id) select form_id, $1, role, id from accepted
-    on conflict (form_id, user_id) do update set role = greatest(form_members.role, excluded.role)`,
+    `with accepted as (delete from form_invitations where email = lower($2) returning id, form_id, role, part)
+    insert into form_members (form_id, user_id, role, part, invitation_id) select form_id, $1, role, part, id from accepted
+    on conflict (form_id, user_id) do update set role = excluded.role, part = excluded.part where excluded.role > form_members.role`,
     [userId, email],
   )
 }

@@ -1,6 +1,7 @@
 import type { Inbox, InboxQuery, RequestToReview } from '@kaduforms/api'
 import { statesOf } from '@kaduforms/core'
 import type { Database } from './database.ts'
+import { isSeen } from './parts.ts'
 import { isRequest } from './requests.ts'
 
 const states = statesOf({ request: true })
@@ -18,8 +19,8 @@ export const isToReview = `(submissions.state is null or submissions.state in ($
 /** Who has sent it still has to correct it. */
 const isWaiting = `(submissions.state in (${idsOf('waiting')}) and correct_until > now())`
 
-/** The requests of somebody: the ones whose submissions it can read, and so decide. */
-const requestsOf = `select forms.id, slug, definition ->> 'title' as title
+/** The requests of somebody: the ones whose submissions it can read, and so decide. Some of them, only in part. */
+const requestsOf = `select forms.id, slug, parts, definition ->> 'title' as title
   from form_access join forms on forms.id = form_access.form_id
     join form_versions on form_versions.form_id = forms.id and number = published_version
   where form_access.user_id = $1 and trashed_at is null and not hides_submissions and ${isRequest}`
@@ -28,7 +29,7 @@ const requestsOf = `select forms.id, slug, definition ->> 'title' as title
 export async function countRequests(database: Database, personId: string): Promise<number | undefined> {
   const { rows } = await database.query<{ total: number | null }>(
     `select sum(total)::integer as total from (${requestsOf}) as mine cross join lateral (
-      select count(*) as total from submissions where form_id = mine.id and ${isToReview}
+      select count(*) as total from submissions where form_id = mine.id and ${isToReview} and ${isSeen('parts')}
     ) as counted`,
     [personId],
   )
@@ -53,7 +54,7 @@ export async function readInbox(
   const { rows: forms } = await database.query<Inbox['forms'][number]>(
     `select slug, title, "toReview", waiting from (${requestsOf}) as mine cross join lateral (
       select count(*) filter (where ${isToReview})::integer as "toReview", count(*) filter (where ${isWaiting})::integer as waiting
-      from submissions where form_id = mine.id and (${isToReview} or ${isWaiting})
+      from submissions where form_id = mine.id and (${isToReview} or ${isWaiting}) and ${isSeen('parts')}
     ) as counted order by lower(title), slug`,
     [personId],
   )
@@ -74,7 +75,7 @@ export async function readInbox(
         order by changed_at desc, id desc limit 1
       ) as last on submissions.state in (${idsOf('open')})
       left join users as reviewers on reviewers.id = last.changed_by
-    where slug = any($2::text[]) and ${isToReview}
+    where slug = any($2::text[]) and ${isToReview} and ${isSeen('parts')}
     order by submitted_at, submissions.id limit $3 offset $4`,
     [personId, shown.map(({ slug }) => slug), pageSize, (page - 1) * pageSize],
   )

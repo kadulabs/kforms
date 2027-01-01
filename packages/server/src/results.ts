@@ -14,6 +14,7 @@ import {
 } from '@kaduforms/core'
 import type { Database } from './database.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
+import { isSeenWith, type Parts, toParameter } from './parts.ts'
 import { readVersions } from './received.ts'
 
 interface Answered {
@@ -26,13 +27,18 @@ interface Answered {
   marks: Record<string, Mark> | null
 }
 
-/** From the last one to the first one. Without the ones that are later than `until`. */
-export async function readAnswers(database: Database, formId: string, until?: Date) {
+/** From the last one to the first one. Without the ones that are later than `until`, or only the ones of some parts. */
+export async function readAnswers(
+  database: Database,
+  formId: string,
+  { until, parts }: { until?: Date; parts?: Parts } = {},
+) {
   const { rows } = await database.query<Answered>(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", version, answers, ${marksOf} as marks
     from submissions
-    where form_id = $1 and submitted_at <= coalesce($2::timestamptz, 'infinity') order by submitted_at desc, id desc`,
-    [formId, until],
+    where form_id = $1 and submitted_at <= coalesce($2::timestamptz, 'infinity') and ${isSeenWith('$3')}
+    order by submitted_at desc, id desc`,
+    [formId, until, toParameter(parts)],
   )
   // Later, so that no submission has a version that is not here.
   const versions = await readVersions(database, formId)
@@ -43,8 +49,8 @@ export async function readAnswers(database: Database, formId: string, until?: Da
 const mostWritten = 5
 
 /** What all the submissions of a form say together. */
-export async function readResults(database: Database, formId: string): Promise<Results> {
-  const { submissions, versions, gathered } = await readAnswers(database, formId)
+export async function readResults(database: Database, formId: string, parts?: Parts): Promise<Results> {
+  const { submissions, versions, gathered } = await readAnswers(database, formId, { parts })
   const [form] = versions.values()
   const [last, first] = [submissions[0], submissions.at(-1)]
   const usualSeconds = usualTime(submissions)
@@ -120,10 +126,12 @@ const pageSize = 50
 /** All that people have written in a question. Nothing if there is no question with that identifier. */
 export async function readWritten(
   database: Database,
-  { formId, question, page: asked }: { formId: string; question: string; page: number },
+  { formId, question, page: asked, parts }: { formId: string; question: string; page: number; parts?: Parts },
 ): Promise<WrittenAnswers | undefined> {
   // If it is there several times, it has been answered in several ways.
-  const all = (await readAnswers(database, formId)).gathered.filter((each) => each.question.id === question)
+  const all = (await readAnswers(database, formId, { parts })).gathered.filter(
+    (each) => each.question.id === question,
+  )
   if (all.length === 0) return undefined
   const written = all.flatMap(writtenIn)
   const page = Math.min(asked, Math.max(1, Math.ceil(written.length / pageSize)))

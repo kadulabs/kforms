@@ -6,6 +6,7 @@ import {
   byChange,
   byDate,
   byScore,
+  canEdit,
   FormSettings,
   ManagedForm,
   ManagedFormList,
@@ -31,7 +32,8 @@ import { marksFor } from '../marks.ts'
 import { filesOf, inPile, isToDo, pilesOf, readTable, type Received, search, worthOf } from '../received.ts'
 import type { StateChange } from '../requests.ts'
 import { listTrash } from '../trash.ts'
-import { formOf, personOf } from './access.ts'
+import { namesOf, readQuestions } from '../parts.ts'
+import { formOf, partsOf, personOf } from './access.ts'
 import { toHandover } from './handovers.ts'
 import { termOf } from './term.ts'
 
@@ -87,14 +89,14 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
     ...(emailQuestion !== null && { emailQuestion }),
     ...(toReview !== null && { toReview }),
     ...(short !== null && { short }),
-    ...(form.role !== 'viewer' && template !== null && { template }),
+    ...(canEdit(form.role) && template !== null && { template }),
     ...termOf({ opensAt, closesAt }),
     ...(closedMessage !== null && { closedMessage }),
     ...(finalMessage !== null && { finalMessage }),
     ...(timeLimit !== null && { timeLimit }),
     ...(lastSubmissionAt && { lastSubmissionAt: lastSubmissionAt.toISOString() }),
-    ...(form.role !== 'viewer' && { languages }),
-    ...(sendsEmail && form.role !== 'viewer' && { notified }),
+    ...(canEdit(form.role) && { languages }),
+    ...(sendsEmail && canEdit(form.role) && { notified }),
   })
   /** How who has sent it reads its score. */
   const readerOf = ({ person, email }: Received): Reader =>
@@ -110,7 +112,11 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       .map(({ number }) => number)
   const readForm = async (request: FastifyRequest) => {
     const [form] = await listFormsOf(database, personOf(request).id, formOf(request))
-    return toManagedForm(form!)
+    const parts = partsOf(request)
+    return {
+      ...toManagedForm(form!),
+      ...(parts && { sees: namesOf(await readQuestions(database, formOf(request)), parts) }),
+    }
   }
 
   app.get(
@@ -135,7 +141,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
 
   app.get(
     '/api/manage/forms/:slug',
-    { config: { access: 'viewer' }, schema: { params, response: { 200: ManagedForm, ...refused } } },
+    { config: { access: 'partial' }, schema: { params, response: { 200: ManagedForm, ...refused } } },
     readForm,
   )
 
@@ -159,7 +165,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.get(
     '/api/manage/forms/:slug/submissions',
     {
-      config: { access: 'viewer', readsSubmissions: true },
+      config: { access: 'partial', readsSubmissions: true },
       schema: {
         params,
         querystring: Type.Interface([SubmissionQuery], {
@@ -169,7 +175,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       },
     },
     async (request) => {
-      const table = await readTable(database, formOf(request))
+      const table = await readTable(database, formOf(request), partsOf(request))
       const matching = searchAs(table, request.query)
       const found = inPile(matching, request.query)
       const piles = pilesOf(table, matching)
@@ -246,7 +252,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.get(
     '/api/manage/forms/:slug/submissions/:number',
     {
-      config: { access: 'viewer', readsSubmissions: true },
+      config: { access: 'partial', readsSubmissions: true },
       schema: {
         params: Type.Object({ slug: Type.String(), number: Type.String() }),
         querystring: SubmissionQuery,
@@ -254,7 +260,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       },
     },
     async (request, reply) => {
-      const table = await readTable(database, formOf(request))
+      const table = await readTable(database, formOf(request), partsOf(request))
       const isIt = ({ number }: { number: string }) => number === request.params.number
       const submission = table.submissions.find(isIt)
       if (!submission) {
@@ -322,14 +328,14 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
     timeZone: Type.Optional(Type.String({ description: 'Such as `Europe/Madrid`' })),
   })
   const asDownload = {
-    config: { access: 'viewer', readsSubmissions: true },
+    config: { access: 'partial', readsSubmissions: true },
     schema: { params, querystring: DownloadQuery },
   } as const
   const download = async (request: FastifyRequest): Promise<Omit<Download, 'slug'> | undefined> => {
     const query = request.query as SubmissionQuery & { timeZone?: string }
     const localTime = timeIn(query.timeZone)
     if (!localTime) return undefined
-    const table = await readTable(database, formOf(request))
+    const table = await readTable(database, formOf(request), partsOf(request))
     return { table, submissions: inPile(searchAs(table, query), query), localTime, timeZone }
   }
 
@@ -349,7 +355,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
   })
   app.get(
     '/api/manage/forms/:slug/submissions.zip',
-    { config: { access: 'viewer', readsSubmissions: true }, schema: { params, querystring: FileQuery } },
+    { config: { access: 'partial', readsSubmissions: true }, schema: { params, querystring: FileQuery } },
     async (request, reply) => {
       const asked = await download(request)
       if (!asked) return reply.code(400).send({ error: 'invalid_request' } satisfies ApiError)

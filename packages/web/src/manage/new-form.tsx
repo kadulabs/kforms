@@ -1,4 +1,4 @@
-import type { ManagedForm, ManagedFormList } from '@kaduforms/api'
+import { canEdit, type ManagedForm, type ManagedFormList } from '@kaduforms/api'
 import { type Form, newForm } from '@kaduforms/core'
 import { type FormEvent, type ReactNode, useRef, useState } from 'react'
 import { Link, useLoaderData } from 'react-router'
@@ -26,7 +26,7 @@ export function NewForm() {
   const { forms, collections, templates } = useLoaderData<Beginnings>()
   const { collection, query } = useOpenCollection()
   if (!mayCreateForms) return <MayNotCreate />
-  const own = forms.filter(({ role }) => role !== 'viewer')
+  const own = forms.filter(({ role }) => canEdit(role))
   const opened = collections.find(({ id }) => id === collection)
   return (
     <main className="page page--list">

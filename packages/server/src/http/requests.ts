@@ -39,7 +39,7 @@ export const requestRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.put(
     '/api/manage/forms/:slug/submissions/:number/state',
     {
-      config: { access: 'viewer', readsSubmissions: true },
+      config: { access: 'partial', readsSubmissions: true },
       schema: {
         params: Type.Object({ slug: Type.String(), number: Type.String() }),
         body: StateMove,

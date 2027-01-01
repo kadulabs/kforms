@@ -88,7 +88,12 @@ export const messages = {
     untitled: 'Formulario sin título',
     own: 'Tuyo',
     of: 'De ',
-    can: { owner: 'Tu grupo', editor: 'Puedes editar', viewer: 'Sólo puedes ver' },
+    can: {
+      owner: 'Tu grupo',
+      editor: 'Puedes editar',
+      viewer: 'Sólo puedes ver',
+      partial: 'Sólo ves algunas',
+    },
     kinds: {
       label: 'Qué formularios ver',
       all: 'Todos',
@@ -522,6 +527,7 @@ export const messages = {
     },
     none: {
       title: 'Todavía no ha llegado ninguna respuesta',
+      ofPart: 'Todavía no ha llegado ninguna de las tuyas',
       detail: 'Comparte la dirección del formulario con quien tenga que rellenarlo.',
     },
     notFound: {
@@ -1189,9 +1195,21 @@ export const messages = {
     },
     who: 'Quién puede entrar',
     roles: {
-      given: { viewer: 'Ver las respuestas', editor: 'Editar y ver las respuestas' },
-      seen: { viewer: 'Ve las respuestas', editor: 'Edita y ve las respuestas' },
-      can: { viewer: 'ver las respuestas', editor: 'editar el formulario y ver las respuestas' },
+      given: {
+        partial: 'Ver sólo algunas',
+        viewer: 'Ver las respuestas',
+        editor: 'Editar y ver las respuestas',
+      },
+      seen: {
+        partial: 'Ve sólo algunas',
+        viewer: 'Ve las respuestas',
+        editor: 'Edita y ve las respuestas',
+      },
+      can: {
+        partial: 'ver sólo algunas respuestas',
+        viewer: 'ver las respuestas',
+        editor: 'editar el formulario y ver las respuestas',
+      },
       of: (who: string) => `Qué puede hacer ${who}`,
       ofNew: 'Qué podrá hacer',
       yours: 'Es tuyo',
@@ -1201,6 +1219,33 @@ export const messages = {
     explained: {
       editor: ['Quien edita', ' cambia el formulario y sus ajustes, lo publica y lo comparte. '],
       viewer: ['Quien ve las respuestas', ' también las descarga.'],
+      partial: [' Quien ve sólo algunas', ' hace lo mismo con ellas, y de las demás no sabe nada.'],
+    },
+    parts: {
+      ask: (who: string) => `¿Qué respuestas puede ver ${who}?`,
+      askGroup: (group: string) => `¿Qué respuestas pueden ver en «${group}»?`,
+      askNew: '¿Qué respuestas podrá ver?',
+      detail: 'Las que tengan algo de lo que marques.',
+      question: 'Según lo que se responda en',
+      search: 'Buscar una opción',
+      noneFound: 'Ninguna opción tiene ese texto.',
+      choose: 'Marca al menos una.',
+      save: 'Guardar',
+      pick: 'Elegir',
+      change: 'Cambiar',
+      whose: (who: string) => ` lo que ve ${who}`,
+      whoseNew: ' lo que verá',
+      isGone: 'Según una pregunta que ya no está: sólo ve las que la respondieron.',
+      everyoneSees: 'Ahora ve todas, porque está abierto a toda la universidad.',
+      youSee: (parts: { question: string; options: string[] }[]) =>
+        parts.length === 0
+          ? 'Sólo ves algunas respuestas: las que te tocan.'
+          : `Sólo ves ${list.format(
+              parts.map(
+                ({ question, options }) =>
+                  `las que tienen ${alternatives.format(options.map((option) => `«${option}»`))} en «${question}»`,
+              ),
+            )}.`,
     },
     notices:
       'Los avisos por correo dicen que han llegado respuestas, con un enlace y sin lo que ponen. Llega uno cada cuarto de hora, como mucho.',
@@ -1285,6 +1330,7 @@ export const messages = {
       what: {
         editor: 'Ya no podrás editarlo ni ver sus respuestas.',
         viewer: 'Ya no podrás ver sus respuestas.',
+        partial: 'Ya no podrás ver las que te tocan.',
       },
       confirm: 'Dejarlo',
       done: (title: string) => `Has dejado «${title}».`,
@@ -1346,6 +1392,7 @@ export const messages = {
             : ` Las ${written(people)} personas que ya han entrado con él siguen en la lista: si no quieres que estén, quítalas. Podrás crear otro enlace.`,
     },
     joined: {
+      partial: 'Ya puedes ver las respuestas que te tocan.',
       viewer: 'Ya puedes ver las respuestas.',
       editor: 'Ya puedes editar el formulario y ver las respuestas.',
       owner: 'Es el enlace para que entren otras personas. El formulario ya es tuyo.',

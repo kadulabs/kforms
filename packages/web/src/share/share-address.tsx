@@ -1,3 +1,4 @@
+import { canEdit } from '@kaduforms/api'
 import { Link } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
@@ -13,7 +14,7 @@ export function ShareAddress() {
   return (
     <div className="share-address">
       <AddressField label={text.addressOfForm} value={addressOf(slug)} done={text.copiedAddress} />
-      {role !== 'viewer' && (
+      {canEdit(role) && (
         <Link className="share__more" to={`/manage/${slug}/share`}>
           {text.more}
         </Link>

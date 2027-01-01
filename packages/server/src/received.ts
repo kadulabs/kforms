@@ -35,6 +35,7 @@ import type { Connection } from './database.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
 import { releaseOf, type Telling } from './release.ts'
 import { type Note, notesOf } from './notes.ts'
+import { isSeenWith, type Parts, toParameter } from './parts.ts'
 import { type StateChange, stateChangesOf } from './requests.ts'
 
 export interface Received {
@@ -112,7 +113,8 @@ export interface Order {
   isDescending: boolean
 }
 
-export async function readTable(connection: Connection, formId: string): Promise<Table> {
+/** All of them, or only the ones of some parts. */
+export async function readTable(connection: Connection, formId: string, parts?: Parts): Promise<Table> {
   const { rows } = await connection.query<
     Omit<
       Received,
@@ -145,8 +147,8 @@ export async function readTable(connection: Connection, formId: string): Promise
       case when is_email_verified then email end as "accountEmail",
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person
     from submissions left join users on users.id = person_id
-    where form_id = $1 order by submitted_at desc, submissions.id desc`,
-    [formId],
+    where form_id = $1 and ${isSeenWith('$2')} order by submitted_at desc, submissions.id desc`,
+    [formId, toParameter(parts)],
   )
   // Later, so that no submission has a version that is not here.
   const forms = await readVersions(connection, formId)

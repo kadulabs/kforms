@@ -1,4 +1,4 @@
-import type { ManagedForm, Results } from '@kaduforms/api'
+import { canEdit, type ManagedForm, type Results } from '@kaduforms/api'
 import type { Form } from '@kaduforms/core'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useLoaderData, useLocation, useNavigate, useSearchParams } from 'react-router'
@@ -204,7 +204,7 @@ function useLeaveTo(slug: string): string {
 function useWhere({ slug, short, role, state }: ManagedForm): Where | undefined {
   const [made, setMade] = useState(short)
   const isClosed = state === 'closed' || state === 'suspended'
-  const hasToMake = role !== 'viewer' && !made && !isClosed
+  const hasToMake = canEdit(role) && !made && !isClosed
   const asked = useRef(false)
   useEffect(() => {
     if (!hasToMake || asked.current) return

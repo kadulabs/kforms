@@ -82,6 +82,8 @@ En **Qué se ha hecho** pone quién la ha cambiado, cuándo, qué escribió y si
 
 Para deciros algo que no tiene que leer quien la envió, añadid [una nota interna](submissions.md#notas-internas).
 
+Si cada cual se ocupa de unas, por ejemplo de las de su facultad, [repartidlas](people.md#que-cada-persona-vea-sólo-las-suyas): cada persona sólo ve las que le tocan, también en **Por revisar**.
+
 Si otra persona la resuelve mientras tú la estás mirando, vale lo que ha hecho ella. Al pulsar el botón te lo dice, y no pierdes lo que habías escrito. Pasa lo mismo si quien la envió la cambia antes de que empieces.
 
 ## Pedir que se corrija algo

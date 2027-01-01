@@ -3,6 +3,7 @@ import { asOffered, type Form, languagesOf, type Told } from '@kaduforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
 import { isToReview } from './inbox.ts'
+import { isSeen, type Parts } from './parts.ts'
 
 /** What its owner decides, apart from what it says. The rest have no effect without the first one. */
 export interface AnswerSettings {
@@ -168,6 +169,8 @@ export interface ManagedForm extends AnswerSettings, Term, Finish, Stopped {
 export interface Membership {
   formId: string
   role: Role
+  /** Which submissions it sees, if it does not see all of them. */
+  parts: Parts
   /** Who runs the installation does not let anybody remove anything of it. */
   isHeld: boolean
   /** Nor see what it has received. */
@@ -186,15 +189,16 @@ export async function findMembership(
     // If it is for everybody, from now on it is also in its list of forms.
     `with form as (
       select id, published_version, hides_submissions, ${isHeld} as is_held, greatest(everyone_role,
-        (select role from form_access where form_id = forms.id and user_id = $2)) as role
+        (select role from form_access where form_id = forms.id and user_id = $2)) as role,
+        (select parts from form_access where form_id = forms.id and user_id = $2) as parts
       from forms where id = ${withAddress} and trashed_at is null
     ), known as (
-      select * from form where role > 'viewer' or (role = 'viewer' and published_version is not null)
+      select * from form where role > 'viewer' or (role is not null and published_version is not null)
     ), visit as (
       insert into form_visits (form_id, user_id) select id, $2 from known
       where not exists (select from form_access where form_id = known.id and user_id = $2) on conflict do nothing
     )
-    select id as "formId", role, is_held as "isHeld", hides_submissions as "hidesSubmissions" from known`,
+    select id as "formId", role, case when role < 'viewer' then parts end as parts, is_held as "isHeld", hides_submissions as "hidesSubmissions" from known`,
     [slug, personId],
   )
   return rows[0]
@@ -204,7 +208,7 @@ export async function findMembership(
 export async function hasForms(
   database: Database,
   personId: string,
-  role: Role = 'viewer',
+  role: Role = 'partial',
 ): Promise<boolean> {
   const { rowCount } = await database.query(
     `select from form_access join forms on forms.id = form_id where user_id = $1 and ${isKnown}
@@ -228,7 +232,8 @@ export async function listFormsOf(
       coalesce((definition -> 'request')::boolean, (draft -> 'request')::boolean, false) as "isRequest",
       jsonb_path_query_first(coalesce(definition, draft), '$.pages[*].blocks[*].questions[*] ? (@.type == "email").label') #>> '{}' as "emailQuestion",
       case when (definition -> 'request')::boolean and not hides_submissions
-        then (select count(*)::integer from submissions where submissions.form_id = forms.id and ${isToReview}) end as "toReview",
+        then (select count(*)::integer from submissions
+          where submissions.form_id = forms.id and ${isToReview} and ${isSeen('parts')}) end as "toReview",
       (select count(*)::integer from form_allowlist where form_allowlist.form_id = forms.id) as allowed,
       form_access.role, form_owners.name as owner, form_owners.email as "ownerEmail", is_group as "isOfGroup",
       array[draft ->> 'language'] || array(select jsonb_object_keys(draft -> 'translations')) as languages,
@@ -239,7 +244,12 @@ export async function listFormsOf(
       join form_owners on form_owners.form_id = forms.id
       cross join lateral (
         select count(*)::integer as submissions, max(submitted_at) as "lastSubmissionAt"
-        from submissions where submissions.form_id = forms.id
+        from (
+          select submitted_at from submissions where submissions.form_id = forms.id and parts is null
+          -- Apart, because then it is not enough with an index.
+          union all select submitted_at from submissions
+          where submissions.form_id = forms.id and parts is not null and is_in_parts(answers, parts)
+        ) as seen
       ) received
     where form_access.user_id = $1 and forms.id = coalesce($2, forms.id) and ${isKnown}
     order by greatest(draft_saved_at, "lastSubmissionAt") desc, forms.id desc`,
