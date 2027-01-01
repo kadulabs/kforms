@@ -10,7 +10,7 @@ import type { RichKind } from './use-rich-text.ts'
 
 const text = messages.edit.properties.rich
 
-export type BoxName = 'look' | 'list' | 'link' | 'formula' | 'datum' | 'way'
+export type BoxName = 'look' | 'list' | 'link' | 'formula' | 'datum' | 'way' | 'passage'
 
 export interface ToolBoxProps {
   kind: RichKind
@@ -23,18 +23,28 @@ interface BoxProps {
   role: 'dialog' | 'menu'
   label: string
   className?: string
+  /** What has to have the focus, if it is not what is chosen. */
+  first?: string
   onDone: () => void
   onKeyDown?: (event: KeyboardEvent<HTMLDivElement>) => void
   children: ReactNode
 }
 
 /** It begins in what there is to write, or in what is chosen now. */
-export function Box({ role, label, className = '', onDone, onKeyDown, children }: BoxProps) {
+export function Box({
+  role,
+  label,
+  className = '',
+  first = 'input:checked',
+  onDone,
+  onKeyDown,
+  children,
+}: BoxProps) {
   const box = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     box.current?.scrollIntoView({ block: 'nearest' })
-    box.current?.querySelector<HTMLElement>('[data-first], input:checked')?.focus()
-  }, [])
+    box.current?.querySelector<HTMLElement>(`[data-first], ${first}`)?.focus()
+  }, [first])
   return (
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- Its role is one of the two that there are.
     <div

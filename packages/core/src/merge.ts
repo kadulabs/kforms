@@ -274,7 +274,7 @@ const textNames = new Set([
   'meaning',
   'text',
 ])
-const lists = new Set(['options', 'rows', 'columns', 'requestStates', 'documents', 'letters'])
+const lists = new Set(['options', 'rows', 'columns', 'requestStates', 'documents', 'letters', 'passages'])
 /** What there is for each answer of a question, or for each one of its rows. */
 const byAnswer = new Set(['goTo', 'right'])
 const objects = new Set(['look', 'banner', 'logo', 'image', 'video'])

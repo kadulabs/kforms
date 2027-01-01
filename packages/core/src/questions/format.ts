@@ -1,4 +1,5 @@
 import { type Static, Type } from 'typebox'
+import { Id } from './id.ts'
 
 // A text never has anything besides what it says: what is seen of it goes apart, and says from which character to which one.
 // So a table, a mail or a voice have the text as it is, and what does not know about this loses nothing.
@@ -44,10 +45,12 @@ export const LetterMark = Type.Object(
   {
     ...Mark.properties,
     as: Type.Optional(Type.Unsafe<DatumWay>(Type.String({ pattern: `^(${datumWays.join('|')})$` }))),
+    /** The passage of the letter that it is in: it is only written if its condition is true. */
+    passage: Type.Optional(Id),
   },
   strict,
 )
-/** Only a letter has `as`. */
+/** Only a letter has `as` and `passage`. */
 export type Mark = Static<typeof LetterMark>
 /** An option is pressed to choose it, so nothing else can be pressed inside it. */
 export const OptionMark = Type.Object({ ...place, ...styles }, strict)
@@ -95,7 +98,8 @@ export function tidyMarks(text: string, marks: readonly Mark[] = []): Mark[] {
 
 /** A formula is seen in its own way, and it is always in one line. */
 function lookOf({ math, ownLine, ...look }: Look, text: string): Look {
-  if (math && !text.includes('\n')) return { math, ...(ownLine && { ownLine }) }
+  if (math && !text.includes('\n'))
+    return { math, ...(ownLine && { ownLine }), ...(look.passage && { passage: look.passage }) }
   return Object.fromEntries(Object.entries(look).filter(([, value]) => value))
 }
 
@@ -109,7 +113,8 @@ const isAlike = (one: Look, other: Look) =>
   one.ink === other.ink &&
   one.size === other.size &&
   one.link === other.link &&
-  one.as === other.as
+  one.as === other.as &&
+  one.passage === other.passage
 
 /** A part of a text that looks the same from the beginning to the end. */
 export interface Run extends Look {

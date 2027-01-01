@@ -10,7 +10,14 @@ import {
 } from '@kaduforms/core'
 import { describe, expect, test } from 'vitest'
 import { dataOf, isLetterText, withNames } from '../src/edit/datum-names.ts'
-import { edit, letterOf, placeOfLetter, startEditing, theLetters } from '../src/edit/history.ts'
+import {
+  edit,
+  letterOf,
+  placeOfLanguage,
+  placeOfLetter,
+  startEditing,
+  theLetters,
+} from '../src/edit/history.ts'
 import { ids } from '../src/edit/ids.ts'
 import { fieldOf } from '../src/edit/text-places.ts'
 import { changesOf } from '../src/publish/changes.ts'
@@ -148,6 +155,123 @@ describe('how each one is written', () => {
     expect(withNames({ text: 'De {help} a {help}.', marks }, data).text).toBe(
       'De «Ayuda, en letra» a «Ayuda».',
     )
+  })
+})
+
+describe('what is only written with a condition', () => {
+  const asked: Form = {
+    ...form,
+    pages: [
+      {
+        ...form.pages[0]!,
+        blocks: [
+          {
+            id: 'more',
+            questions: [
+              {
+                id: 'country',
+                type: 'choice',
+                label: 'País',
+                options: [
+                  { id: 'pt', label: 'Portugal' },
+                  { id: 'other', label: 'Otro' },
+                ],
+              },
+              { ...newQuestion('number'), id: 'nights', label: 'Noches' },
+              { ...newQuestion('text'), id: 'city', label: 'Ciudad' },
+            ],
+          },
+        ],
+      },
+    ],
+  } as Form
+  const abroad = { question: 'country', answers: ['other'] }
+  const passages = [
+    { id: 'far', showIf: abroad },
+    { id: 'long', showIf: { question: 'nights', min: 3 } },
+  ]
+
+  test('is read with its condition, and it is known if it is half done', () => {
+    const { say } = dataOf(asked)
+    expect(say(abroad)).toEqual({ said: 'Sólo si País es Otro', isWrong: false })
+    expect(say({ all: [abroad, { question: 'nights', min: 3 }] })).toEqual({
+      said: 'Sólo si País es Otro y Noches es 3 o más',
+      isWrong: false,
+    })
+    const halfDone = { said: 'Sólo si… falta decir con qué respuestas', isWrong: true }
+    expect(say({ question: 'country', answers: [] })).toEqual(halfDone)
+    const gone = { said: 'Sólo si… una pregunta que ya no está', isWrong: true }
+    expect(say({ question: 'none', answers: ['other'] })).toEqual(gone)
+    expect(say(undefined)).toEqual(gone)
+  })
+
+  test('is between brackets where it cannot be changed, and everything else is still in its place', () => {
+    const said = {
+      text: 'Va a {city} con visado.\n- Ropa.',
+      marks: [
+        { from: 5, to: 11, passage: 'far' },
+        { from: 11, to: 22, passage: 'far', bold: true as const },
+        { from: 26, to: 31, passage: 'long' },
+      ],
+    }
+    const { text, marks } = withNames(said, dataOf(asked), passages)
+    expect(text).toBe(
+      'Va a [Sólo si País es Otro: «Ciudad» con visado].\n- [Sólo si Noches es 3 o más: Ropa.]',
+    )
+    expect(marks!.map(({ from, to }) => text.slice(from, to))).toEqual(['«Ciudad»', ' con visado', 'Ropa.'])
+  })
+
+  test.each([
+    [[], 'far', 'Una de sus frases no dice con qué respuestas sale'],
+    [
+      [{ id: 'far', showIf: { question: 'country', answers: [] } }],
+      'far',
+      'Una de sus frases no dice con qué respuestas sale',
+    ],
+    [
+      [{ id: 'far', showIf: { question: 'none', answers: ['other'] } }],
+      'far',
+      'Una de sus frases depende de una pregunta que ya no está',
+    ],
+    [
+      [{ id: 'far', showIf: { question: 'country', answers: ['none'] } }],
+      'far',
+      'Una de sus frases depende de una respuesta que no puede tener',
+    ],
+    [
+      [{ id: 'far', showIf: { question: 'nights', min: 5, max: 3 } }],
+      'far',
+      'Una de sus frases no sale nunca: nadie puede cumplir su condición',
+    ],
+  ])('with %o it has to be corrected', (its, passage, what) => {
+    const wrong = addLetter(asked, 'permit', {
+      title: 'Permiso',
+      text: 'Con visado.',
+      format: { text: [{ from: 0, to: 11, passage }] },
+      passages: its,
+    })
+    const where = { where: 'Documento «Permiso»', part: placeOfLetter('permit'), field: ids.letterText }
+    expect(toCorrect(wrong)).toEqual([{ what, ...where }])
+  })
+
+  test('is the same in each language', () => {
+    const wrong: Form = {
+      ...addLetter(asked, 'permit', {
+        title: 'Permiso',
+        text: 'Con visado.',
+        format: { text: [{ from: 0, to: 11, passage: 'far' }] },
+        passages: passages.slice(0, 1),
+      }),
+      translations: { en: { offered: true, texts: { 'letters.permit.text': { text: 'With a visa.' } } } },
+    }
+    expect(toCorrect(wrong)).toEqual([
+      {
+        what: 'En inglés no salen las mismas frases sólo con algunas respuestas',
+        where: 'Documento «Permiso»',
+        part: placeOfLanguage('en'),
+        field: ids.translation('letters.permit.text'),
+      },
+    ])
   })
 })
 

@@ -106,8 +106,11 @@ export interface Sent {
  * What the unit fills in of a submission, as `seenWith` gives what is answered. What was sent is as it arrived: it is not checked
  * again, nor calculated.
  */
-export function teamWith(form: Form, sent: Sent, values: Record<string, unknown>): Page | undefined {
-  if (!form.team) return undefined
+export const teamWith = (form: Form, sent: Sent, values: Record<string, unknown>): Page | undefined =>
+  form.team && knownWith(form, sent, values).team
+
+/** The same, and whether what depends on any of the answers is so. For who cannot read one yet, it is not answered. */
+export function knownWith(form: Form, sent: Sent, values: Record<string, unknown>) {
   const passed: Passed = new Map()
   // The ones that were not there when it was sent are not answered.
   for (const question of questionsOf(form.pages)) passed.set(question.id, { question, given: {} })
@@ -115,7 +118,19 @@ export function teamWith(form: Form, sent: Sent, values: Record<string, unknown>
     const answer = valueIn(sent.answers, question)
     passed.set(question.id, { question, given: answer === undefined ? {} : { answer } })
   }
-  return walk({ ...form, pages: [form.team] }, values, undefined, passed).pages[0]
+  const team = form.team && walk({ ...form, pages: [form.team] }, values, undefined, passed).pages[0]
+  return {
+    team,
+    isSo: (condition: Condition, isHidden: (question: Question) => boolean = () => false): boolean => {
+      const known: Passed = new Map(
+        [...passed].map(([id, { question, given }]) => [
+          id,
+          { question, given: isHidden(question) ? {} : given },
+        ]),
+      )
+      return isTrueWith(known, condition, true) === true
+    },
+  }
 }
 
 /** Nothing, if it depends on what is not answered yet. */
@@ -126,18 +141,20 @@ const both = (one: Seen, other: Seen): Seen =>
 /** The questions that there have been, with what is known of them. The ones that are not seen have no answer. */
 type Passed = Map<string, { question: Question; given: Given | undefined }>
 
+/** `usually`, when there is nothing to check. */
+function isTrueWith(passed: Passed, condition: Condition | undefined, usually: boolean): Seen {
+  const checks = checksOf(condition).flatMap((check): Seen[] => {
+    const source = passed.get(check.question)
+    if (!source || mistakeIn(check, source.question)) return []
+    return [source.given && isTrue(check, source.question, source.given)]
+  })
+  if (checks.length === 0) return usually
+  return isAnyEnough(condition) ? anyOf(checks) : checks.reduce(both, true)
+}
+
 /** From the first question to the last one, because each thing only depends on what goes before. */
 function walk(form: Form, values: Record<string, unknown>, current?: string, passed: Passed = new Map()) {
-  /** `usually`, when there is nothing to check. */
-  const holds = (condition: Condition | undefined, usually: boolean): Seen => {
-    const checks = checksOf(condition).flatMap((check): Seen[] => {
-      const source = passed.get(check.question)
-      if (!source || mistakeIn(check, source.question)) return []
-      return [source.given && isTrue(check, source.question, source.given)]
-    })
-    if (checks.length === 0) return usually
-    return isAnyEnough(condition) ? anyOf(checks) : checks.reduce(both, true)
-  }
+  const holds = (condition: Condition | undefined, usually: boolean) => isTrueWith(passed, condition, usually)
   /** With only the options that can be chosen, and whether there is any. In a draft the other question can be wrong. */
   const offeredIn = (question: Question): { offered: Question; isAny: Seen } => {
     const source = 'optionsBy' in question && question.optionsBy && passed.get(question.optionsBy)

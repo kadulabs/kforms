@@ -165,6 +165,9 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'no-state': (detail) => `«${detail}» no es ninguno de los estados en los que se puede poner.`,
   'empty-letter': () => 'el documento no dice nada.',
   'unknown-datum': (detail) => `«${detail}» no es ninguna pregunta, ni nada que se sepa del envío.`,
+  'no-passage': (detail) => `no dice con qué condición sale el fragmento «${detail}».`,
+  'other-passages': (detail) =>
+    `en el idioma «${detail}» no tiene los mismos fragmentos con condición que en el original.`,
   'no-options': () => 'hace falta al menos una.',
   'repeated-label': () => 'dice lo mismo que otra.',
   'greater-than': (detail) => `es mayor que ${detail}.`,

@@ -1,6 +1,7 @@
 import { type Static, Type } from 'typebox'
 import { canBeInWords } from './in-words.ts'
-import { type DatumWay, formatOf, LetterMark, linesOf } from './questions/format.ts'
+import { type DatumWay, formatOf, LetterMark, linesOf, type Mark } from './questions/format.ts'
+import type { Condition } from './questions/branches.ts'
 import type { Question } from './questions/index.ts'
 import { Id } from './questions/id.ts'
 import { Label, LongText } from './questions/type.ts'
@@ -9,6 +10,18 @@ import { Label, LongText } from './questions/type.ts'
 // what has been answered to that question, and `{$number}` something of the submission.
 
 export const mostLetters = 10
+export const mostPassages = 200
+
+/** What of the text is only written for some submissions. The marks of the text say where it is, also in each language. */
+export const Passage = Type.Object(
+  {
+    id: Id,
+    /** What there is in it is checked apart. */
+    showIf: Type.Unsafe<Condition>(Type.Object({})),
+  },
+  { additionalProperties: false },
+)
+export type Passage = Static<typeof Passage>
 
 export const Letter = Type.Object(
   {
@@ -17,6 +30,7 @@ export const Letter = Type.Object(
     /** With the data between braces. */
     text: Type.Optional(LongText),
     format: formatOf(['text'], LetterMark),
+    passages: Type.Optional(Type.Array(Passage, { maxItems: mostPassages })),
     /** Who has sent it does not read it, nor knows that it is there. */
     onlyTeam: Type.Optional(Type.Boolean()),
     /** In a request, only once it is in one of these states. Without any, always. */
@@ -61,6 +75,11 @@ export function dataIn({ text = '', format }: Pick<Letter, 'text' | 'format'>): 
   const data = pieces.filter((piece) => typeof piece !== 'string')
   return [...new Map(data.map((each) => [writeDatum(each), each])).values()]
 }
+
+/** Each one once, by their identifiers. */
+export const passagesIn = (marks: readonly Mark[] = []): string[] => [
+  ...new Set(marks.flatMap(({ passage }) => (passage === undefined ? [] : [passage]))),
+]
 
 /** In how many ways it can be written, besides the one of always. */
 export const waysOfSubmission = (name: SubmissionDatum): DatumWay[] =>

@@ -1,5 +1,8 @@
 import { type Block, everyPage, type Form, type Page, questionsOf } from './form.ts'
-import { dataIn, isSubmissionDatum, writeDatum } from './letter.ts'
+import { dataIn, isSubmissionDatum, type Letter, passagesIn, writeDatum } from './letter.ts'
+import { mistakeIn } from './branching.ts'
+import { isSame } from './nodes.ts'
+import { checksOf } from './questions/branches.ts'
 import { pointsOf, scoredIn } from './quiz.ts'
 import { type Question, typeOf } from './questions/index.ts'
 import type { FormLook } from './look.ts'
@@ -81,8 +84,42 @@ function reviewLetters(form: Form): Mistake[] {
       ...(text.trim() === '' ? [{ path: 'text', code: 'empty-letter' } as const] : []),
       ...gone.map((datum) => ({ path: 'text', code: 'unknown-datum', detail: writeDatum(datum) }) as const),
       ...(unknown ? [{ path: 'forStates', code: 'no-state', detail: unknown } as const] : []),
+      ...reviewPassages(form, letter),
     ])
   })
+}
+
+/**
+ * The ones that the text has. In each language they have to be the same ones: if not, somebody would read what is not for them.
+ */
+function reviewPassages(form: Form, { id, format, passages = [], onlyTeam }: Letter): Mistake[] {
+  const questions = new Map(questionsOf(everyPage(form)).map((question) => [question.id, question]))
+  const inText = passagesIn(format?.text)
+  const known = new Map(passages.map((passage, index) => [passage.id, { ...passage, index }]))
+  const mistakes = inText.flatMap((passage): Mistake[] => {
+    const { showIf, index } = known.get(passage) ?? {}
+    if (!showIf) return [{ path: 'text', code: 'no-passage', detail: passage }]
+    const checks = checksOf(showIf)
+    const wrong = checks.length === 0 ? [{ code: 'no-answers' as const }] : []
+    const path = `passages[${index}].showIf`
+    return [
+      ...wrong,
+      ...checks.flatMap((check) => {
+        const question = questions.get(check.question)
+        if (!question) return [{ code: 'no-source' as const, detail: check.question }]
+        return mistakeIn(check, question) ?? []
+      }),
+    ].map((mistake) => ({ path, ...mistake }))
+  })
+  if (onlyTeam) return mistakes
+  const others = Object.entries(form.translations ?? {}).filter(([, { offered, texts }]) => {
+    const translated = texts[`letters.${id}.text`]
+    return offered && translated && !isSame(passagesIn(translated.format).toSorted(), inText.toSorted())
+  })
+  return [
+    ...mistakes,
+    ...others.map(([language]) => ({ path: 'text', code: 'other-passages', detail: language }) as const),
+  ]
 }
 
 /** With only the title there is no image over it, and then what is missing of it does not matter. */

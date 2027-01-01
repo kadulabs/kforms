@@ -13,8 +13,8 @@ interface Tool {
   label: string
   /** The key that does the same, with Ctrl. */
   shortcut?: string
-  /** It is also read, beside its icon. */
-  isNamed?: boolean
+  /** What is also read, beside its icon. */
+  seen?: string
   className?: string
   isOn?: boolean
   /** Now there is nothing that it can change. */
@@ -37,6 +37,8 @@ interface Props {
   hasData: boolean
   /** The datum that is chosen can be written in another way. */
   hasWays: boolean
+  /** What is chosen can be written only with a condition. Nothing, if there are no conditions here. */
+  canBePassage?: boolean | undefined
   onBox: (box: BoxName | undefined) => void
   /** With the mouse, that does not take the focus away from the text. */
   onTouch: () => void
@@ -45,10 +47,12 @@ interface Props {
 }
 
 /** The buttons for the look of what is being written. With the keyboard they are only one stop, and the arrows go from one to another. */
-export function RichBar({ ref, name, kind, tools, box, hasData, hasWays, onBox, onTouch, onLeave }: Props) {
+export function RichBar(props: Props) {
+  const { ref, name, kind, tools, box, hasData, hasWays, canBePassage, onBox, onTouch, onLeave } = props
   const { chosen, toggle } = tools
   const { title: datum, name: datumName } = messages.edit.letters.data
   const { title: way } = messages.edit.letters.ways
+  const { title: passage, name: passageName } = messages.edit.letters.passage
   const [stop, setStop] = useState<string>(hasData ? datum : text.bold)
   const format = (icon: 'bold' | 'italic' | 'underline', shortcut: string): Tool => ({
     icon,
@@ -70,11 +74,23 @@ export function RichBar({ ref, name, kind, tools, box, hasData, hasWays, onBox, 
     ...(hasData
       ? [
           [
-            { ...opens('plus', 'datum', datum), isNamed: true },
+            { ...opens('plus', 'datum', datum), seen: datumName },
             { ...opens('pencil', 'way', way), isOff: !hasWays },
           ],
         ]
       : []),
+    ...(canBePassage === undefined
+      ? []
+      : [
+          [
+            {
+              ...opens('when', 'passage', passage),
+              seen: passageName,
+              isOn: chosen.passage !== undefined,
+              isOff: !canBePassage,
+            },
+          ],
+        ]),
     [format('bold', 'B'), format('italic', 'I'), format('underline', 'U')],
     [
       {
@@ -118,13 +134,13 @@ export function RichBar({ ref, name, kind, tools, box, hasData, hasWays, onBox, 
       {groups.map((group) => (
         <span className="format__group" key={group[0]!.icon}>
           {group.map(
-            ({ icon, label, shortcut, isNamed, isOn, isOff: isIdle, className = '', onPress, ...state }) => {
+            ({ icon, label, shortcut, seen, isOn, isOff: isIdle, className = '', onPress, ...state }) => {
               const isOff = isIdle || (isFormula && icon !== 'formula')
               return (
                 <button
                   key={icon}
                   type="button"
-                  className={`format__button ${isOn ? 'format__button--on' : ''} ${isNamed ? 'format__button--named' : ''} ${className}`}
+                  className={`format__button ${isOn ? 'format__button--on' : ''} ${seen ? 'format__button--named' : ''} ${className}`}
                   title={shortcut ? `${label} (${isMac ? '⌘' : 'Ctrl+'}${shortcut})` : label}
                   aria-label={label}
                   {...state}
@@ -134,7 +150,7 @@ export function RichBar({ ref, name, kind, tools, box, hasData, hasWays, onBox, 
                   onClick={isOff ? undefined : onPress}
                 >
                   <Icon name={icon} />
-                  {isNamed && datumName}
+                  {seen}
                 </button>
               )
             },

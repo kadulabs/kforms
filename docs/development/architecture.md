@@ -135,7 +135,7 @@ en [su formato](form-format.md).
   rellena va en `submissions.team_answers`, aparte de lo respondido, y cada cambio, en `team_changes`. `teamWith` dice qué se ve, con lo que se envió tal como llegó y con la versión que se respondió. `team_revision` evita que dos personas se pisen. Quien respondió recibe sólo las líneas ya
   escritas de las preguntas con `told`, y nunca la pregunta ([D101](decisions.md))
 - **Los documentos con los datos puestos** están en `letters`, en la definición (RF-DOC-02). `writeLetter`, en `core`, junta el texto de la última versión con lo que se respondió y devuelve trozos ya escritos: párrafos, listas y tablas. Lo hace el servidor, así que quien respondió recibe lo que se lee y
-  nunca lo que hay detrás, ni los que son sólo para la unidad. El navegador sólo los dibuja, en la misma hoja que el formulario en papel. En el editor, cada dato es un nodo de Lexical (`DatumNode`) que se guarda como `{centre}` ([D109](decisions.md))
+  nunca lo que hay detrás, ni los que son sólo para la unidad. El navegador sólo los dibuja, en la misma hoja que el formulario en papel. En el editor, cada dato es un nodo de Lexical (`DatumNode`) que se guarda como `{centre}` ([D109](decisions.md)), y lo que sólo sale con una condición es otro que lo rodea (`PassageNode`) y que se guarda como una marca del formato ([D111](decisions.md))
 - **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
   ellas se hacen deshacer, rehacer y el guardado automático.
 

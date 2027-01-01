@@ -343,14 +343,16 @@
     {
       "id": "certificate",
       "title": "Certificado de la ayuda",
-      "text": "El Servicio de Movilidad certifica que {name}, con documento de identidad {identity}, tiene concedida una ayuda de {granted} ({granted}) para hacer una estancia en otra universidad:\n\n- Centro: {centre}, {country}.\n- Fechas: del {start} al {last}.\n- Número de la solicitud: {$number}.\n- Número de expediente: {file-number}.\n\nLa ayuda se concedió el {$since}. La mitad se paga al empezar la estancia, y la otra mitad con el informe de la vuelta.",
+      "text": "El Servicio de Movilidad certifica que {name}, con documento de identidad {identity}, tiene concedida una ayuda de {granted} ({granted}) para hacer una estancia en otra universidad:\n\n- Centro: {centre}, {country}.\n- Fechas: del {start} al {last}.\n- Número de la solicitud: {$number}.\n- Número de expediente: {file-number}.\n\nLa ayuda se concedió el {$since}. La mitad se paga al empezar la estancia, y la otra mitad con el informe de la vuelta.\n\nHa pedido otras ayudas, por {aids-total} en total. Si se las conceden, tiene que decirlo antes de empezar la estancia.",
       "format": {
         "text": [
           { "from": 39, "to": 45, "bold": true },
           { "from": 115, "to": 124, "bold": true },
-          { "from": 126, "to": 135, "as": "words" }
+          { "from": 126, "to": 135, "as": "words" },
+          { "from": 445, "to": 563, "passage": "other-aids" }
         ]
       },
+      "passages": [{ "id": "other-aids", "showIf": { "question": "aids-total", "min": 1 } }],
       "forStates": ["accepted", "in-part"]
     },
     {

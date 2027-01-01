@@ -165,8 +165,8 @@ function sayAnswers(question: Question, answers: string[]) {
   }
 }
 
-/** The questions of before, by their pages. */
-export function sourcesFor(form: Form, part: string): { page: Page; questions: Question[] }[] {
+/** The questions of before, by their pages. Without a part, all of them. */
+export function sourcesFor(form: Form, part?: string): { page: Page; questions: Question[] }[] {
   const sources: { page: Page; questions: Question[] }[] = []
   for (const page of everyPage(form)) {
     if (page.id === part) return sources

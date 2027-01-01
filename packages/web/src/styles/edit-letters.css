@@ -148,3 +148,34 @@ ul + .letters-foot {
 .datum-box .pieces {
   max-block-size: none;
 }
+
+/* ---------------------------------------------------------------- What is only written with a condition */
+
+/* Its condition goes before it, in the line: it is read as «only if the country is another one: with a visa». */
+.passage {
+  padding-block: 0.125rem;
+  border-block-end: 2px dotted var(--accent-line);
+  box-decoration-break: clone;
+}
+.passage::before {
+  margin-inline-end: 0.3125rem;
+  padding: 0.0625rem 0.3125rem;
+  border: 1px dashed var(--accent-line);
+  border-radius: var(--radius);
+  color: var(--accent-text);
+  font-size: var(--size-small);
+  font-weight: var(--weight-medium);
+  font-style: normal;
+  content: attr(data-when) ':';
+}
+/* What changes is its background and not its size: nothing moves. */
+.passage--chosen {
+  background: var(--accent-soft);
+}
+.passage--wrong {
+  border-color: var(--danger);
+}
+.passage--wrong::before {
+  border-color: var(--danger);
+  color: var(--danger);
+}

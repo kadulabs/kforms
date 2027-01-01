@@ -1,6 +1,7 @@
 import {
   type Block,
   type Form,
+  languageName,
   type Letter,
   type Mistake,
   outcomesOf,
@@ -11,7 +12,7 @@ import {
 } from '@kaduforms/core'
 import { conditionIn, placeOfCheck, problemInColumn } from '../edit/branches.ts'
 import { faultText } from '../edit/formula-names.ts'
-import { placeOfLetter, theLook, theQuiz, theRequest } from '../edit/history.ts'
+import { placeOfLanguage, placeOfLetter, theLook, theQuiz, theRequest } from '../edit/history.ts'
 import { ids } from '../edit/ids.ts'
 import { nameOf, nameOfLetter, nameOfPage } from '../edit/names.ts'
 import { partAt } from '../edit/part-at.ts'
@@ -73,7 +74,7 @@ export const toCorrect = (form: Form): ToCorrect[] =>
     const { page, block, question, rest } = partAt(form, mistake.path)
     const { code } = mistake
     const letter = form.letters?.[Number(/^letters\[(\d+)\]/.exec(rest)?.[1])]
-    if (letter) return ofLetter(letter, code)
+    if (letter) return ofLetter(letter, mistake)
     const inColumn = problemInColumn(form, code, question, rest)
     if (inColumn)
       return {
@@ -159,12 +160,28 @@ const ofLetters = {
   'empty-letter': ids.letterText,
   'unknown-datum': ids.letterText,
   'no-state': ids.forStates,
+  'no-passage': ids.letterText,
 }
-function ofLetter(letter: Letter, code: Mistake['code']): ToCorrect {
+function ofLetter(letter: Letter, { path, code, detail }: Mistake): ToCorrect {
+  const where = text.ofLetters.letter(nameOfLetter(letter))
+  if (code === 'other-passages')
+    return {
+      what: text.ofLetters[code](languageName(detail!)),
+      where,
+      part: placeOfLanguage(detail!),
+      field: ids.translation(`letters.${letter.id}.text`),
+    }
+  if (path.includes('.showIf'))
+    return {
+      what: text.ofPassages[code as keyof typeof text.ofPassages],
+      where,
+      part: placeOfLetter(letter.id),
+      field: ids.letterText,
+    }
   const its = code as keyof typeof ofLetters
   return {
     what: text.ofLetters[its],
-    where: text.ofLetters.letter(nameOfLetter(letter)),
+    where,
     part: placeOfLetter(letter.id),
     field: ofLetters[its],
   }

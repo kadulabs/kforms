@@ -1,5 +1,6 @@
 import { jumpsOf, outcomesOf } from './branching.ts'
 import { type Block, everyPage, type Form, inEveryPage, type Page, questionsOf } from './form.ts'
+import type { Passage } from './letter.ts'
 import type { FormLook } from './look.ts'
 import { copyTranslations, idsIn, isOfPart, placesInside, removeTranslations } from './translate.ts'
 import { withQuestionsOf } from './calculation/parse.ts'
@@ -101,7 +102,7 @@ function only(from: Record<string, string>, isThere: (name: string, value: strin
 
 /** An answer that goes away takes its jump with it, and nothing appears with it any more. */
 function withoutAnswers(form: Form, id: string, gone: Set<string>): Form {
-  const without = <Each extends Part>(part: Each): Each =>
+  const without = <Each extends Part | Passage>(part: Each): Each =>
     withChecks(part, (check) =>
       check.question === id && check.answers
         ? { ...check, answers: check.answers.filter((each) => !gone.has(each)) }
@@ -125,7 +126,10 @@ function withoutAnswers(form: Form, id: string, gone: Set<string>): Form {
     const goTo = [...jumpsOf(question)].filter(([answer]) => !gone.has(answer))
     return withChanges(question, { goTo: goTo.length > 0 ? Object.fromEntries(goTo) : undefined })
   }
-  return inEveryPage(form, (page) => ({
+  const letters = form.letters?.map((letter) =>
+    letter.passages ? { ...letter, passages: letter.passages.map(without) } : letter,
+  )
+  return inEveryPage(letters ? { ...form, letters } : form, (page) => ({
     ...without(page),
     blocks: page.blocks.map((block) => ({
       ...without(block),

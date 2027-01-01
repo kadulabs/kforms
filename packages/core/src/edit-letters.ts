@@ -1,6 +1,7 @@
 import { changeForm } from './edit.ts'
 import type { Form } from './form.ts'
-import type { Letter } from './letter.ts'
+import type { Letter, Passage } from './letter.ts'
+import type { Condition } from './questions/branches.ts'
 import { newId } from './questions/id.ts'
 import { removeTranslations } from './translate.ts'
 
@@ -35,3 +36,6 @@ export const removeLetter = (form: Form, id: string): Form =>
     ),
     (key) => key.startsWith(`letters.${id}.`),
   )
+
+/** Something of its text that is only written with a condition. */
+export const newPassage = (showIf: Condition): Passage => ({ id: newId('s'), showIf })

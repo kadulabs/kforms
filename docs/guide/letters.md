@@ -42,6 +42,22 @@ El mismo dato se puede poner dos veces, cada una a su manera: «900 € (novecie
 - **En letra** se pueden escribir los euros, los tantos por ciento y los números sin unidad, en castellano, catalán, gallego e inglés. En los demás idiomas esa manera no se ofrece, y el importe sale en cifras.
 - **Las casillas** salen cada una en su línea si el dato está solo en la suya. Con más de doce opciones no se ofrecen.
 
+### Frases que sólo salen con algunas respuestas
+
+Hay frases que sólo van con quien ha respondido algo: «Tiene que pedir el visado» si va a otro país, o «Ha pedido otras ayudas» si las ha pedido. Así no hacen falta dos documentos casi iguales.
+
+1. Selecciona la frase, o deja el cursor en ella si es una línea entera.
+2. Pulsa **Sólo si…** y di con qué respuesta sale. Se elige como [lo que aparece según lo que responden](branching.md).
+
+![El certificado con una frase subrayada con puntos que empieza por «Sólo si Entre todas es 1 € o más»: a la derecha, la pregunta y el límite con los que sale](../images/letter-passage.png)
+
+Cada una lleva delante su condición, que no se imprime. Si no se cumple, la frase no sale ni deja un hueco, y si era toda la línea, tampoco la línea.
+
+- **Para que salga una cosa u otra,** escribe las dos seguidas, cada una con su condición.
+- **Puede depender** de cualquier pregunta, también de las de la unidad. Quien respondió no lee una frase que depende de algo vuestro que todavía no puede leer.
+- **Lo que escribas en medio** es de la frase. Lo que escribas justo delante o detrás sale siempre. Para alargarla, selecciona la frase y lo nuevo, y pulsa otra vez **Sólo si…**.
+- **Para quitar la condición,** pulsa en la frase, **Sólo si…** y **Que salga siempre**. Si sólo seleccionas unas palabras, se quita de esas.
+
 ## Ver cómo queda
 
 Pulsa **Cómo queda**, encima del documento, y lo ves con los datos en su sitio, antes de publicar nada. Con **Escribir** vuelves al texto.
@@ -84,4 +100,4 @@ Si eliminas una pregunta que sale en un documento, al publicar te lo dice, y el 
 
 ## En varios idiomas
 
-Cada documento se traduce en **Idiomas**, [como los demás textos](editor.md#traducirlo-a-otros-idiomas), y en la traducción también se ponen los datos con **Dato**. Quien respondió lo lee en el idioma en que tenga la página, si está traducido. Las fechas y los números salen escritos como en ese idioma.
+Cada documento se traduce en **Idiomas**, [como los demás textos](editor.md#traducirlo-a-otros-idiomas), y en la traducción también se ponen los datos con **Dato**. Si en el original hay frases con condición, di en la traducción cuál es cada una: selecciónala, pulsa **Sólo si…** y elige su condición. Al publicar te dice si falta alguna. Quien respondió lo lee en el idioma en que tenga la página, si está traducido. Las fechas y los números salen escritos como en ese idioma.

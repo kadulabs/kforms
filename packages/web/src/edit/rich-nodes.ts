@@ -1,4 +1,15 @@
-import { dashOf, type Ink, inks, linesOf, type Look, type Mark, type Run, tidyMarks } from '@kaduforms/core'
+import {
+  dashOf,
+  type Ink,
+  inks,
+  linesOf,
+  type Look,
+  type Mark,
+  type Passage,
+  passagesIn,
+  type Run,
+  tidyMarks,
+} from '@kaduforms/core'
 import { $createLinkNode, $isLinkNode } from '@lexical/link'
 import { $createListItemNode, $createListNode, $isListNode, type ListNode } from '@lexical/list'
 import { getStyleObjectFromCSS } from '@lexical/selection'
@@ -15,12 +26,26 @@ import {
 } from 'lexical'
 import { $isDatumNode, $piecesOf, type DataNames } from './datum-node.ts'
 import { $isFormulaNode, FormulaNode } from './formula-node.ts'
+import { $isPassageNode, PassageNode, type SayPassage } from './passage-node.ts'
 
 // Between a text with its marks, which is what a form has, and what the library to write it has.
 
 export interface Written {
   text: string
   marks: Mark[]
+  /** The ones that the marks say, each one with its condition. */
+  passages?: Passage[] | undefined
+}
+
+/** What a field that has data of each submission knows of the form. */
+export interface FieldData extends DataNames {
+  say: SayPassage
+}
+
+/** Only the ones that are in the text, and in the order in which they are. */
+export function usedPassages(marks: Mark[], passages: Passage[] = []): Passage[] | undefined {
+  const used = passagesIn(marks).flatMap((id) => passages.find((each) => each.id === id) ?? [])
+  return used.length > 0 ? used : undefined
 }
 
 /** The library only knows of styles, and the page says what each one is. */
@@ -44,11 +69,11 @@ export function $lookOf(node: TextNode) {
 }
 
 /** Put in the field what a form has. With `data`, what goes between braces is a piece with its name. */
-export function $write({ text, marks }: Written, data?: DataNames) {
+export function $write({ text, marks, passages }: Written, data?: FieldData) {
   const root = $getRoot().clear()
   let list: ListNode | undefined
   for (const { kind, number, runs } of linesOf(text, marks)) {
-    const nodes = runs.flatMap((run) => $nodesOf(run, data))
+    const nodes = $inPassages(runs, passages, data)
     if (kind === 'text') {
       list = undefined
       root.append($createParagraphNode().append(...nodes))
@@ -61,6 +86,27 @@ export function $write({ text, marks }: Written, data?: DataNames) {
     }
     list.append($createListItemNode().append(...nodes))
   }
+}
+
+function $inPassages(runs: Run[], passages: Passage[] = [], data: FieldData | undefined): LexicalNode[] {
+  const nodes: LexicalNode[] = []
+  let open: PassageNode | undefined
+  for (const run of runs) {
+    const its = $nodesOf(run, data)
+    const id = run.passage
+    if (!data || id === undefined) {
+      open = undefined
+      nodes.push(...its)
+      continue
+    }
+    if (open?.passage !== id) {
+      const showIf = passages.find((each) => each.id === id)?.showIf
+      open = new PassageNode(id, showIf, data.say(showIf))
+      nodes.push(open)
+    }
+    open.append(...its)
+  }
+  return nodes
 }
 
 function $nodesOf(run: Run, data: DataNames | undefined): LexicalNode[] {
@@ -80,15 +126,26 @@ function $nodesOf(run: Run, data: DataNames | undefined): LexicalNode[] {
 export function $read(): Written {
   let text = ''
   const marks: Mark[] = []
-  const readInside = (inside: ElementNode, link?: string) => {
+  const passages = new Map<string, Passage>()
+  const readInside = (inside: ElementNode, around: Pick<Look, 'link' | 'passage'> = {}) => {
+    const { link, passage } = around
     for (const node of inside.getChildren()) {
       if ($isLineBreakNode(node)) text += '\n'
       else if ($isFormulaNode(node)) {
         const { text: aloud, ...look } = node.getFormula()
-        marks.push({ from: text.length, to: text.length + aloud.length, ...look })
+        marks.push({
+          from: text.length,
+          to: text.length + aloud.length,
+          ...look,
+          ...(passage && { passage }),
+        })
         text += aloud
-      } else if ($isLinkNode(node)) readInside(node, node.getURL())
-      else if ($isElementNode(node)) readInside(node, link)
+      } else if ($isLinkNode(node)) readInside(node, { ...around, link: node.getURL() })
+      else if ($isPassageNode(node)) {
+        const { passage: id, showIf } = node
+        if (showIf) passages.set(id, { id, showIf })
+        readInside(node, { ...around, passage: id })
+      } else if ($isElementNode(node)) readInside(node, around)
       else if ($isTextNode(node)) {
         const from = text.length
         const as = $isDatumNode(node) ? node.as : undefined
@@ -100,6 +157,7 @@ export function $read(): Written {
           ...(size && { size }),
           ...(link && { link }),
           ...(as && { as }),
+          ...(passage && { passage }),
         }
         marks.push({ from, to: text.length, ...mark })
       }
@@ -109,7 +167,8 @@ export function $read(): Written {
     text += `${index > 0 ? '\n' : ''}${line.dash}`
     readInside(line.node)
   }
-  return { text, marks: tidyMarks(text, marks) }
+  const tidy = tidyMarks(text, marks)
+  return { text, marks: tidy, passages: usedPassages(tidy, [...passages.values()]) }
 }
 
 function $lines(): { dash: string; node: ElementNode }[] {
