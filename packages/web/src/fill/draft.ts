@@ -53,6 +53,16 @@ export function readDraft(place: string): Draft {
   return { written: {}, isUntouched: true }
 }
 
+/** Whether somebody has written something there, and has not sent it. */
+export function isBegun(place: string): boolean {
+  try {
+    const { written } = JSON.parse(localStorage.getItem(keyOf(place)) ?? '{}') as { written?: Written }
+    return Object.keys(written ?? {}).length > 0
+  } catch {
+    return false
+  }
+}
+
 /** With when it was saved. Without it if the browser does not let us, as in some private windows. */
 export function saveDraft(place: string, written: Written, key?: string, version?: number): Draft {
   const savedAt = new Date()

@@ -124,6 +124,17 @@ export const AnsweredForm = Type.Object({
   canWithdraw: Type.Optional(
     Type.Boolean({ description: 'Who has sent it can say that it no longer wants it' }),
   ),
+  again: Type.Optional(
+    Type.Object(
+      {
+        slug: Type.String({ description: 'The address of the form' }),
+        personId: Type.Optional(
+          Type.String({ description: 'The one that it has in its form, if it asks for the account' }),
+        ),
+      },
+      { description: 'Who has sent it can send another one now, that begins with these answers' },
+    ),
+  ),
   told: Type.Optional(
     Type.Array(Type.Object({ label: Type.String(), lines: Type.Array(Type.String()) }), {
       description:

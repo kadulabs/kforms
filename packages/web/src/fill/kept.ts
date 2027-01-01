@@ -49,6 +49,8 @@ export const seeds = keptAs('seed')
  * is still here.
  */
 export const links = keptAs('link', () => sessionStorage)
+/** What each form begins with, if it is another one like one that was sent before. */
+export const copies = keptAs('copy', () => sessionStorage)
 /** What the link of who has been invited to each form has, for the same reason. */
 export const invitationCodes = keptAs('invitation', () => sessionStorage)
 /** What has been told of each form, and when: see `report-page.tsx`. */

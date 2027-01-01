@@ -214,6 +214,10 @@ export const eu: Words = {
       total === 1
         ? 'Orri honetako erantzun bat estekan zetorren jarrita. Begiratu, eta aldatu behar bada.'
         : `Orri honetako ${total} erantzun estekan zetozen jarrita. Begiratu, eta aldatu behar bada.`,
+    copied: (total) =>
+      total === 1
+        ? 'Orri honetako erantzun bat aurreko aldikoa da. Begiratu, eta aldatu behar bada.'
+        : `Orri honetako ${total} erantzun aurreko aldikoak dira. Begiratu, eta aldatu behar bada.`,
     saved: 'Gordeta',
     savedDetail: (time) => `nabigatzaile honetan (${time})`,
     notSaved: 'Gorde gabe.',
@@ -490,6 +494,15 @@ export const eu: Words = {
   own: {
     title: 'Nire bidalketak',
     change: 'Aldatu',
+    again: {
+      action: 'Antzeko beste bat egin',
+      ask: 'Erdizka zenuena ordeztu nahi duzu?',
+      detail:
+        'Nabigatzaile honetan bidali ez duzun formulario honen erantzun bat dago. Aurrera eginez gero, galdu egingo da, eta honen kopia batekin hasiko zara.',
+      replace: 'Kopiarekin hasi',
+      cancel: 'Nuena utzi',
+      failed: 'Ezin izan da formularioa ireki. Saiatu berriro.',
+    },
     changedAt: (when) => `Aldatuta: ${when}`,
     changeUntil: (when) => `Aldatzeko azken unea: ${when}.`,
     over: 'Jada ezin da aldatu.',

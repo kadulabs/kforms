@@ -214,6 +214,26 @@ se olvida lo que has escrito.
 
 Si el formulario tiene ahora otras preguntas, las respondes también. Quien recibe las respuestas ve lo último que envías, y que lo has cambiado.
 
+## Hacer otra parecida
+
+Si pides lo mismo cada mes, no hace falta escribirlo todo otra vez.
+
+1. En **Mis envíos**, abre el que más se parezca y pulsa **Hacer otra parecida**.
+2. Se abre el formulario con lo que respondiste aquella vez. En cada página pone cuántas respuestas vienen de ahí: **compruébalas**, sobre todo las fechas.
+3. Cambia lo que haga falta y pulsa **Enviar**. Es un envío nuevo, con su número, y el de antes se queda como estaba.
+
+![La primera página de un formulario que empieza con una copia: un aviso dice cuántas respuestas son las de la otra vez, y las preguntas ya están respondidas](../images/send-again.png)
+
+Hay cosas que no se copian:
+
+- **Los ficheros.** Adjúntalos otra vez.
+- **Lo que aceptaste,** como unas bases o una cláusula. Hay que aceptarlo cada vez.
+- **Lo que el formulario ya no tiene,** si ha cambiado desde entonces.
+
+Para empezar en blanco, pulsa **Borrar lo que he escrito**. Si en ese navegador tenías otra respuesta a medias, se pregunta antes de perderla.
+
+El botón no sale si el formulario está cerrado, si sólo admite una respuesta por persona, si tiene un tiempo máximo o si es un cuestionario. Tampoco si respondiste sin entrar con tu cuenta.
+
 ## Si parece un engaño
 
 Un formulario con el nombre de la universidad lo ha podido hacer alguien que no es quien dice. **No escribas nunca una contraseña en un formulario,** ni las claves o la tarjeta del banco: nadie de la universidad las necesita.

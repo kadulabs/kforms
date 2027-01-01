@@ -218,6 +218,11 @@ export const es = {
       total === 1
         ? 'Una respuesta de esta página venía ya puesta en el enlace. Compruébala, y cámbiala si hace falta.'
         : `${total} respuestas de esta página venían ya puestas en el enlace. Compruébalas, y cámbialas si hace falta.`,
+    /** It begins like one that was sent before. */
+    copied: (total: number) =>
+      total === 1
+        ? 'Una respuesta de esta página es la de la otra vez. Compruébala, y cámbiala si hace falta.'
+        : `${total} respuestas de esta página son las de la otra vez. Compruébalas, y cámbialas si hace falta.`,
     saved: 'Guardado',
     savedDetail: (time: string) => `en este navegador ${time}`,
     notSaved: 'Sin guardar.',
@@ -516,6 +521,16 @@ export const es = {
   own: {
     title: 'Mis envíos',
     change: 'Cambiar',
+    /** To send another one that begins like this one. */
+    again: {
+      action: 'Hacer otra parecida',
+      ask: '¿Cambiar la que tenías a medias?',
+      detail:
+        'En este navegador hay una respuesta de este formulario que no has enviado. Si sigues, se pierde y empiezas con una copia de esta.',
+      replace: 'Empezar con la copia',
+      cancel: 'Dejar la que tenía',
+      failed: 'No se ha podido abrir el formulario. Vuelve a intentarlo.',
+    },
     changedAt: (when: string) => `Cambiada el ${when}`,
     changeUntil: (when: string) => `Puedes cambiarla hasta el ${when}.`,
     over: 'Ya no se puede cambiar.',

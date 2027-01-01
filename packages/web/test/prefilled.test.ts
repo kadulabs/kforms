@@ -1,7 +1,7 @@
 import { newForm } from '@kaduforms/core'
 import { beforeEach, expect, test } from 'vitest'
 import { moveDraft } from '../src/fill/draft.ts'
-import { prefilled, takeLink } from '../src/fill/prefilled.ts'
+import { beginWith, copiedIn, hasBegunAnother, prefilled, takeLink } from '../src/fill/prefilled.ts'
 
 const form = newForm('Avería')
 form.pages[0]!.blocks[0]!.questions = [
@@ -71,6 +71,51 @@ test('after erasing or sending, it begins again with the link', () => {
   save({ room: '3.2' })
   clear()
   expect(read()).toEqual({ written: { room: '3.1' }, isUntouched: true })
+})
+
+test('another one begins like the one that was sent, until it is sent or erased', () => {
+  beginWith({ room: '3.1', people: 2.5, other: 'x' }, { slug })
+  const { given, isCopy, read, save, clear } = open(`/${slug}`)
+  const written = { room: '3.1', people: '2,5' }
+  expect([given, isCopy, read()]).toEqual([written, true, { written, isUntouched: true }])
+  save({ ...written, room: '3.2' })
+  expect(open(`/${slug}`).read().written).toEqual({ room: '3.2', people: '2,5' })
+  clear()
+  expect(read()).toEqual({ written: {}, isUntouched: true })
+  expect(open(`/${slug}`).isCopy).toBeUndefined()
+})
+
+test('to copy one is to lose the one that was half done, wherever it was', () => {
+  const again = { slug, personId: 'marcos' }
+  expect(hasBegunAnother(again)).toBe(false)
+  for (const place of [slug, `${slug}.marcos`]) {
+    prefilled(slug, place, { form, version: 1 }).save({ what: 'No hay luz' })
+    expect(hasBegunAnother(again)).toBe(true)
+    beginWith({ room: '3.1' }, again)
+    expect(hasBegunAnother(again)).toBe(false)
+    expect(prefilled(slug, place, { form, version: 1 }).read().written).toEqual({ room: '3.1' })
+  }
+})
+
+test('the last thing that was opened is the right one, be it a link or a copy', () => {
+  open(`/${slug}#room=3.1`)
+  beginWith({ room: '3.2' }, { slug })
+  expect(open(`/${slug}`).read().written).toEqual({ room: '3.2' })
+  const { isCopy, read } = open(`/${slug}#room=3.3`)
+  expect([isCopy, read().written]).toEqual([undefined, { room: '3.3' }])
+})
+
+test('neither its files nor what was accepted are copied, nor what the form no longer admits', () => {
+  const now = newForm('Avería')
+  now.pages[0]!.blocks[0]!.questions = [
+    { id: 'room', type: 'text', label: 'Aula' },
+    { id: 'kind', type: 'choice', label: 'De qué es', options: [{ id: 'light', label: 'Luz' }] },
+    { id: 'photo', type: 'file', label: 'Foto' },
+    { id: 'terms', type: 'consent', label: 'Datos', text: 'Lo leerá mantenimiento.', accept: 'Lo acepto' },
+  ]
+  const photo = [{ id: 'f1', name: 'foto.jpg', size: 10 }]
+  const answers = { room: '3.1', kind: { option: 'water' }, photo, terms: true, people: 2 }
+  expect(copiedIn(now, answers)).toEqual({ room: '3.1' })
 })
 
 test('the draft goes to another place with its link', () => {

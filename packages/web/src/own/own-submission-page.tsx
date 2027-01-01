@@ -10,6 +10,7 @@ import { Icon, useInstitution } from '../pages/parts.tsx'
 import { deadline, longDate } from '../when.ts'
 import { JustChanged } from './just-changed.tsx'
 import { OwnState } from './own-state.tsx'
+import { SendAgain } from './send-again.tsx'
 
 /** One of them, as it was answered. */
 export function OwnSubmissionPage() {
@@ -22,7 +23,7 @@ export function OwnSubmissionPage() {
 }
 
 function OwnSubmission(found: AnsweredForm) {
-  const { number, changes, closesAt, scoreState, correction } = found
+  const { number, changes, closesAt, scoreState, correction, again, answers } = found
   const words = useWords()
   const { own: text } = words
   return (
@@ -39,11 +40,14 @@ function OwnSubmission(found: AnsweredForm) {
           <AnsweredHead
             {...found}
             action={
-              changes === 'open' && (
-                <Link className="button" to="change">
-                  {text.change}
-                </Link>
-              )
+              <>
+                {changes === 'open' && (
+                  <Link className="button" to="change">
+                    {text.change}
+                  </Link>
+                )}
+                {again && <SendAgain again={again} answers={answers as Answers} />}
+              </>
             }
           >
             {changes !== 'never' && !correction && (

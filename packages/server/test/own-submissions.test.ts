@@ -130,6 +130,54 @@ describe('who comes back to a form of one from each person', () => {
   })
 })
 
+const again = async (number: string) => (await ask(`/api/submissions/${number}`)).body.again
+const change = (sql: string) => database.query(`update forms set ${sql}`)
+describe('to send another one like one that was sent', () => {
+  test('is possible while the form is open, and it says where its person has it', async () => {
+    const { number } = await send('Soria')
+    const personId = await keepPerson(database, marcos)
+    expect(await again(number)).toEqual({ slug: 'trip', personId })
+    expect((await ask('/api/forms/trip')).body.respondent.id).toBe(personId)
+    await set({ needsAccount: false })
+    expect(await again(number)).toEqual({ slug: 'trip' })
+  })
+
+  test.each([
+    ['it is closed', 'closed_at = now()'],
+    ['it has not opened yet', "opens_at = now() + interval '1 day'"],
+    ['it is over', 'closes_at = now()'],
+    ['it has been removed', 'trashed_at = now()'],
+    ['each one has a time limit', 'time_limit = 30'],
+  ])('not if %s', async (_, sql) => {
+    const { number } = await send('Soria')
+    expect(await again(number)).toBeDefined()
+    await change(sql)
+    expect(await again(number)).toBeUndefined()
+  })
+
+  test('not if it is a quiz', async () => {
+    await database.query(`update form_versions set definition = definition || '{"quiz": true}'`)
+    const { number } = await send('Soria')
+    expect(await again(number)).toBeUndefined()
+  })
+
+  test('not if each person sends only one', async () => {
+    await set({ isOnce: true })
+    const { number } = await send('Soria')
+    expect(await again(number)).toBeUndefined()
+    await set({ isOnce: false })
+    expect(await again(number)).toBeDefined()
+  })
+
+  test('not if its person is no longer among the ones that can answer', async () => {
+    const { number } = await send('Soria')
+    await change('is_limited = true')
+    expect(await again(number)).toBeUndefined()
+    await change('is_limited = false')
+    expect(await again(number)).toBeDefined()
+  })
+})
+
 const manages = async (account: typeof marcos) => (await ask('/api/session', account)).body.managesForms
 test('the session says whether somebody manages forms', async () => {
   expect([await manages(ines), await manages(marcos)]).toEqual([true, false])

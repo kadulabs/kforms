@@ -85,8 +85,10 @@ export interface Filling {
   seed: string
   /** What was sent, if this is to change it. */
   change?: Change
-  /** What the link with which it was opened brought. */
+  /** What the link with which it was opened brought, or what was sent another time. */
   given?: Written
+  /** It is the second one. */
+  isCopy?: boolean
   /** It was opened with the link that its person received by email. */
   isInvited?: boolean
   read: () => Draft
