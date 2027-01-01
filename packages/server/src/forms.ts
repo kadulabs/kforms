@@ -1,5 +1,5 @@
 import type { FormState, Role } from '@kaduforms/api'
-import { type Form, languagesOf, type Told } from '@kaduforms/core'
+import { asOffered, type Form, languagesOf, type Told } from '@kaduforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
 
@@ -91,14 +91,23 @@ const withAddress = '(select form_id from form_addresses where slug = $1)'
 
 /** The ones of the home page for somebody, or for who has not signed in, in no special order. */
 export async function listForms(database: Database, personId?: string) {
-  const { rows } = await database.query<{ slug: string; title: string; summary: string | null }>(
-    `select slug, definition ->> 'title' as title, definition ->> 'summary' as summary
+  const { rows } = await database.query<{ slug: string; form: Form }>(
+    `select slug, definition as form
     from forms join form_versions on form_id = forms.id and number = published_version
     where is_listed and ${state} = 'open'
       and (not (needs_account and is_limited) or ${isAllowed('forms.id', '$1')})`,
     [personId],
   )
-  return rows.map(({ slug, title, summary }) => ({ slug, title, ...(summary !== null && { summary }) }))
+  return rows.map(({ slug, form: { language, title, summary, translations } }) => ({
+    slug,
+    // In the other languages, only what is here.
+    ...asOffered({
+      language,
+      title,
+      ...(summary !== undefined && { summary }),
+      ...(translations && { translations }),
+    }),
+  }))
 }
 
 /** The version that is published now, or another one that was. Nothing if there is no such form. */

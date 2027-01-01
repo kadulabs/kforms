@@ -1,8 +1,18 @@
 import type { Links } from '@kaduforms/api'
-import { largestSize } from '@kaduforms/core'
+import { largestSize, wordLanguages } from '@kaduforms/core'
 import type { EmailOptions } from './email.ts'
 
 export const usualTimeZone = 'Europe/Madrid'
+/** The ones of the pages that are not of a form: all the ones that there are. */
+export const usualLanguages = wordLanguages.join()
+/** The ones that somebody can choose, and none of them twice. */
+export function areLanguages(text: string): boolean {
+  const chosen = text.split(',')
+  return (
+    new Set(chosen).size === chosen.length &&
+    chosen.every((each) => wordLanguages.some((one) => one === each))
+  )
+}
 
 /** In megabytes. */
 export const usualLargestFile = 50
@@ -46,6 +56,7 @@ export interface Config {
   identity: { issuer: string; url?: string | undefined; secret: string }
   /** The one of the university, such as `Europe/Madrid`. */
   timeZone: string
+  languages: string[]
   /** The group that can create forms. Without it, anybody who signs in. */
   creatorsGroup?: string | undefined
   /** Without it, no email is sent. */
@@ -138,6 +149,10 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   if (!isTimeZone(timeZone))
     problems.push('TIME_ZONE tiene que ser una zona horaria, como Europe/Madrid o Atlantic/Canary.')
 
+  const languages = env.LANGUAGES || usualLanguages
+  if (!areLanguages(languages))
+    problems.push(`LANGUAGES tiene que ser uno o varios de ${usualLanguages}, separados por comas.`)
+
   const antivirus = env.ANTIVIRUS_SERVER || undefined
   if (antivirus && !/^[^\s:/@]+:\d{1,5}$/.test(antivirus))
     problems.push('ANTIVIRUS_SERVER tiene que ser un nombre y un puerto, como antivirus:3310.')
@@ -165,6 +180,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
       secret,
     },
     timeZone,
+    languages: languages.split(','),
     creatorsGroup: env.FORM_CREATORS_GROUP || undefined,
     email: server ? { server, from, user, password } : undefined,
     administrators: administrators?.toLowerCase().split(',') ?? [],

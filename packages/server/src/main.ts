@@ -43,6 +43,7 @@ const app = buildApp({
   contact: config.contact,
   links: config.links,
   timeZone: config.timeZone,
+  languages: config.languages,
   web: fromHere('../../web/dist'),
   database,
   keepsSubmissions: config.keepsSubmissions,

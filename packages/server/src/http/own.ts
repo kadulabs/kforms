@@ -70,9 +70,10 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
     async (request) => {
       const found = await listOwn(database, personOf(request).id)
       return {
-        submissions: found.map(({ number, title, changes, scoreState, ...dates }) => ({
+        submissions: found.map(({ number, title, language, changes, scoreState, ...dates }) => ({
           number,
           title,
+          language,
           changes,
           ...(scoreState && { scoreState }),
           ...datesOf(dates),

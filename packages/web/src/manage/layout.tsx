@@ -7,21 +7,28 @@ import {
   Outlet,
   useRouteError,
   useRouteLoaderData,
+  useMatch,
   useSearchParams,
 } from 'react-router'
 import { signInAddress, signOut } from '../api.ts'
-import { messages } from '../messages.ts'
 import { Footer, Identity, MessagePage } from '../pages/parts.tsx'
 import { Problem } from '../pages/problem.tsx'
-
-const text = messages.manage
+import { InPages } from '../words/pages.tsx'
+import { useWords } from '../words/reading-in.tsx'
 
 /** Who has signed in. */
 const useSession = () => useRouteLoaderData('session') as Session
 export const usePerson = () => useSession().person
 
-/** What is around the pages of who has signed in. */
-export function SignedInLayout() {
+/** What is around the pages of who has signed in. What is to manage is in Spanish, and what is for everybody, in its language. */
+export const SignedInLayout = () => (
+  <InPages isSpanish={!useMatch('/sent/*')}>
+    <Layout />
+  </InPages>
+)
+
+function Layout() {
+  const { app: text, own } = useWords()
   const { person, managesForms, toReview } = useSession()
   const [isLeaving, setIsLeaving] = useState(false)
   const leave = async () => {
@@ -41,16 +48,16 @@ export function SignedInLayout() {
             </NavLink>
           )}
           <NavLink to="/sent" end>
-            {messages.own.title}
+            {own.title}
           </NavLink>
           {toReview !== undefined && (
             <NavLink to="/reports">
-              {messages.reports.title}
+              {text.reports}
               {toReview > 0 && (
                 <span className="toolbar__count">
                   {' '}
                   {toReview.toLocaleString('es-ES')}
-                  <span className="visually-hidden"> {messages.reports.waiting}</span>
+                  <span className="visually-hidden"> {text.waiting}</span>
                 </span>
               )}
             </NavLink>
@@ -77,9 +84,17 @@ export function SignedInLayout() {
 /** Somebody that wanted to sign in and could not. The other problems have the usual page. */
 export function SignInProblem() {
   const error = useRouteError()
-  const to = useSearchParams()[0].get('to') ?? '/manage'
   if (!isRouteErrorResponse(error) || error.status !== 401) return <Problem />
-  const { title, detail, retry } = text.signInFailed
+  return (
+    <InPages>
+      <SignInFailed />
+    </InPages>
+  )
+}
+
+function SignInFailed() {
+  const to = useSearchParams()[0].get('to') ?? '/manage'
+  const { title, detail, retry } = useWords().app.signInFailed
   return (
     <div className="layout">
       <header className="layout__side">

@@ -21,16 +21,16 @@ test.each([
   [new Date(2027, 0, 1, 0, 0), 'hoy, 0:00'],
   [new Date(2026, 11, 30, 12, 0), '30 dic 2026'],
 ])('%s is read as %s', (date, expected) => {
-  expect(shortDate(date, now)).toBe(expected)
+  expect(shortDate(date, es, now)).toBe(expected)
 })
 
 test.each([
-  [new Date(2027, 0, 1, 14, 0), 'hoy, 14:00'],
-  [new Date(2027, 0, 2, 0, 5), 'mañana, 0:05'],
-  [new Date(2027, 0, 29, 14, 0), 'el 29 ene, 14:00'],
-  [new Date(2028, 0, 2, 14, 0), 'el 2 ene 2028, 14:00'],
+  [new Date(2027, 0, 1, 14, 0), 'hasta hoy, 14:00'],
+  [new Date(2027, 0, 2, 0, 5), 'hasta mañana, 0:05'],
+  [new Date(2027, 0, 29, 14, 0), 'hasta el 29 ene, 14:00'],
+  [new Date(2028, 0, 2, 14, 0), 'hasta el 2 ene 2028, 14:00'],
 ])('%s is still to come: %s', (date, expected) => {
-  expect(shortDeadline(date, now)).toBe(expected)
+  expect(shortDeadline(date, es, now)).toBe(expected)
 })
 
 test('something goes on since then', () => {
@@ -46,7 +46,7 @@ test('something that is read some other day says its day', () => {
 })
 
 test('in the same year, the hour is there and the year is not', () => {
-  expect(shortDate(new Date(2027, 1, 3, 20, 14), new Date(2027, 5, 1))).toBe('3 feb, 20:14')
+  expect(shortDate(new Date(2027, 1, 3, 20, 14), es, new Date(2027, 5, 1))).toBe('3 feb, 20:14')
 })
 
 test.each([

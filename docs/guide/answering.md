@@ -40,6 +40,7 @@ Si el formulario está en varios idiomas, se abre en el de tu navegador. Para ca
 ![Un formulario en inglés, con los tres idiomas en los que se puede leer arriba](../images/languages.png)
 
 - **Vale para los demás formularios** que abras en ese navegador, si están también en ese idioma.
+- **La página de inicio y «Mis envíos»** se leen igual: en el idioma de tu navegador, o en el que elijas arriba.
 - **Si pone «Parte del texto está sin traducir»,** lo que falta se ve en el idioma en que se escribió el formulario.
 - **Los botones y los mensajes** están en castellano, catalán, euskera, gallego e inglés. En un formulario en otro idioma, salen en el del original.
 - **La copia por correo** te llega en el idioma en que respondiste, y lo que enviaste se lee después igual.

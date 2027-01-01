@@ -1,22 +1,24 @@
 import type { PublishedScore } from '@kaduforms/api'
 import { isRouteErrorResponse, Link, Outlet, useLoaderData, useRouteError } from 'react-router'
-import { messages } from '../messages.ts'
 import { Footer, Icon, Identity, MessagePage } from '../pages/parts.tsx'
+import { InPages } from '../words/pages.tsx'
 import { InLanguage, useWords } from '../words/reading-in.tsx'
 import { AnsweredHead, AnsweredWithScore } from './own-submission-page.tsx'
 import { OwnProblem } from './problem.tsx'
 
 /** Who opens the link of an email can have no account. */
 export const ScoreLayout = () => (
-  <div className="app">
-    <header className="app-bar">
-      <Link className="identity identity--small" to="/">
-        <Identity />
-      </Link>
-    </header>
-    <Outlet />
-    <Footer />
-  </div>
+  <InPages>
+    <div className="app">
+      <header className="app-bar">
+        <Link className="identity identity--small" to="/">
+          <Identity />
+        </Link>
+      </header>
+      <Outlet />
+      <Footer />
+    </div>
+  </InPages>
 )
 
 /** What somebody sent without its account, with its score. */
@@ -39,6 +41,7 @@ const OnlyYours = () => (
 /** Its link is not whole, or nobody can see it now. */
 export function ScoreProblem() {
   const error = useRouteError()
+  const { scoreGone } = useWords().own
   const isMissing = isRouteErrorResponse(error) && error.status === 404
-  return isMissing ? <MessagePage {...messages.own.scoreGone} /> : <OwnProblem />
+  return isMissing ? <MessagePage {...scoreGone} /> : <OwnProblem />
 }

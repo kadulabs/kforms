@@ -28,6 +28,19 @@ export const en: Words = {
   decimalSign: '.',
   quoted: (text) => `“${text}”`,
   when: {
+    today: 'today',
+    yesterday: 'yesterday',
+    short: (date, hasYear) =>
+      date.toLocaleDateString(locale, {
+        day: 'numeric',
+        month: 'short',
+        ...(hasYear && { year: 'numeric' }),
+      }),
+    until: {
+      today: (time) => `until today, ${time}`,
+      tomorrow: (time) => `until tomorrow, ${time}`,
+      day: (day, time) => `until ${day}, ${time}`,
+    },
     day: (date, hasYear) =>
       date.toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(hasYear && { year: 'numeric' }) }),
     at: (time) => `at ${time}`,
@@ -430,6 +443,77 @@ export const en: Words = {
     changeUntil: (when) => `You can change it until ${when}.`,
     over: 'It can no longer be changed.',
     justChanged: 'We have received the changes. These are your answers now.',
+    columns: {
+      form: 'Form',
+      number: 'Number',
+      when: 'Sent',
+      state: 'Status',
+      actions: 'What you can do',
+    },
+    sent: 'Sent: ',
+    changes: {
+      never: 'It cannot be changed',
+      open: 'It can be changed',
+      over: 'It can no longer be changed',
+      until: (until) => `It can be changed ${until}`,
+    },
+    score: {
+      ready: 'Your score is ready',
+      partly: 'Part of it still has to be marked',
+      waiting: 'Your score has not been published yet',
+    },
+    see: 'View',
+    changeWhat: (title, number) => `Change ${title}, ${number}`,
+    seeWhat: (title, number) => `View ${title}, ${number}`,
+    note: 'Anonymous answers are not listed here: nothing says which ones are yours.',
+    empty: {
+      title: 'You have not sent anything yet',
+      detail: 'What you send after signing in will be here, except anything anonymous.',
+    },
+    notFound: {
+      title: 'None of your submissions has that number',
+      detail: 'It may be mistyped, or you may have sent it with another account.',
+      goBack: 'View my submissions',
+    },
+    scoreGone: {
+      title: 'This score cannot be seen now',
+      detail:
+        'It may have been hidden, or part of the link may be missing. Open it from the email and, if you still cannot see it, ask whoever asked you to answer.',
+    },
+  },
+  app: {
+    home: {
+      name: 'Forms',
+      intro: 'Here you will find the forms of the university, to fill them in on your phone or computer.',
+      manage: 'Do you create or manage forms?',
+      goToManage: 'Go to My forms',
+      own: 'Have you answered with your account?',
+      goToOwn: 'You will find it in My submissions',
+      empty: {
+        title: 'There are no forms here yet',
+        detail: 'If you have been given the address of one, open it exactly as it was given to you.',
+      },
+    },
+    notFound: {
+      title: 'This page does not exist',
+      detail: 'The address may be mistyped, or the form may no longer be published.',
+      goHome: 'Go to the home page',
+    },
+    loadError: {
+      title: 'The page could not be loaded',
+      detail: 'Check your connection and try again.',
+      retry: 'Try again',
+    },
+    navigation: 'Main',
+    myForms: 'My forms',
+    reports: 'Reports',
+    waiting: 'to review',
+    signOut: 'Sign out',
+    signInFailed: {
+      title: 'You could not be signed in',
+      detail: 'You may have taken too long, or the accounts service may not be responding at the moment.',
+      retry: 'Try again',
+    },
   },
   report: {
     warning: 'Never type passwords in a form.',

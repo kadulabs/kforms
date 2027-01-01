@@ -67,81 +67,10 @@ interface Whose {
 export const messages = {
   // What who answers reads is also seen in the editor and in other pages.
   ...es,
-  loading: 'Cargando…',
-  loadError: {
-    title: 'No se ha podido cargar la página',
-    detail: 'Comprueba tu conexión y vuelve a intentarlo.',
-    retry: 'Volver a intentarlo',
-  },
-  home: {
-    name: 'Formularios',
-    intro:
-      'Aquí encontrarás los formularios y trámites de la universidad, para rellenarlos desde el móvil o el ordenador.',
-    manage: '¿Creas o gestionas formularios?',
-    goToManage: 'Entra en Mis formularios',
-    own: '¿Has respondido con tu cuenta?',
-    goToOwn: 'Lo tienes en Mis envíos',
-    empty: {
-      title: 'Aquí todavía no hay formularios',
-      detail: 'Si te han dado la dirección de uno, ábrela tal como te la han dado.',
-    },
-  },
-  notFound: {
-    title: 'Esta página no existe',
-    detail: 'Puede que la dirección esté mal escrita o que el formulario ya no esté publicado.',
-    goHome: 'Ir al inicio',
-  },
-  own: {
-    ...es.own,
-    columns: {
-      form: 'Formulario',
-      number: 'Número',
-      when: 'Enviado',
-      state: 'Estado',
-      actions: 'Qué puedes hacer',
-    },
-    sent: 'Enviado: ',
-    changes: {
-      never: 'No se puede cambiar',
-      open: 'Se puede cambiar',
-      over: 'Ya no se puede cambiar',
-      until: (when: string) => `Se puede cambiar hasta ${when}`,
-    },
-    score: {
-      ready: 'Ya está tu nota',
-      partly: 'Falta corregir una parte',
-      waiting: 'Tu nota todavía no se ha publicado',
-    },
-    see: 'Ver',
-    changeWhat: (title: string, number: string) => `Cambiar ${title}, ${number}`,
-    seeWhat: (title: string, number: string) => `Ver ${title}, ${number}`,
-    note: 'Las respuestas anónimas no salen aquí: no se guarda cuál es la tuya.',
-    empty: {
-      title: 'Todavía no has enviado nada',
-      detail: 'Aquí estará lo que envíes después de entrar con tu cuenta, menos lo anónimo.',
-    },
-    notFound: {
-      title: 'No hay ningún envío tuyo con ese número',
-      detail: 'Puede que esté mal escrito, o que lo enviaras con otra cuenta.',
-      goBack: 'Ver mis envíos',
-    },
-    /** For who opens the link of an email. */
-    scoreGone: {
-      title: 'Esta nota no se puede ver ahora',
-      detail:
-        'Puede que la hayan ocultado, o que falte una parte del enlace. Ábrelo desde el correo o, si sigue sin verse, pregunta a quien te lo pidió.',
-    },
-  },
-  manage: {
-    navigation: 'Principal',
-    myForms: 'Mis formularios',
-    signOut: 'Salir',
-    signInFailed: {
-      title: 'No se ha podido entrar',
-      detail: 'Puede que hayas tardado demasiado, o que el servicio de cuentas no responda en este momento.',
-      retry: 'Volver a intentarlo',
-    },
-  },
+  loadError: es.app.loadError,
+  goHome: es.app.notFound.goHome,
+  own: es.own,
+  manage: { myForms: es.app.myForms },
   myForms: {
     columns: {
       title: 'Formulario',
@@ -365,9 +294,8 @@ export const messages = {
   },
   /** For who runs the installation. */
   reports: {
-    title: 'Denuncias',
+    title: es.app.reports,
     which: 'Qué denuncias ver',
-    waiting: 'por revisar',
     statuses: {
       pending: 'Por revisar',
       suspended: 'Suspendidos',

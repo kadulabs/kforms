@@ -74,6 +74,7 @@ describe('in the pages', () => {
       institution: 'Universidad de Ejemplo',
       keepsSubmissions: false,
       timeZone: 'Europe/Madrid',
+      languages: ['es', 'ca', 'en', 'eu', 'gl'],
       takesReports: false,
       links: {},
     })

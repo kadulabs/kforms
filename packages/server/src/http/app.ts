@@ -4,7 +4,7 @@ import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox'
 import type { ApiError, Links } from '@kaduforms/api'
 import { videoSites } from '@kaduforms/core'
 import fastify, { type FastifyError, type FastifyReply } from 'fastify'
-import { usualInvitations, usualTimeZone } from '../config.ts'
+import { usualInvitations, usualLanguages, usualTimeZone } from '../config.ts'
 import type { Database } from '../database.ts'
 import type { Email } from '../email.ts'
 import type { Attachments } from '../files.ts'
@@ -53,6 +53,8 @@ export interface AppOptions {
   invitationsPerDay?: number
   /** The one of the university, to know which day it is and for the dates that are written in an email. */
   timeZone?: string
+  /** The ones of the pages that are not of a form. */
+  languages?: string[]
   /** Directory of the compiled web application. */
   web: string
   database: Database
@@ -133,6 +135,7 @@ export function buildApp({
 }: AppOptions) {
   const { publicUrl, identity, creatorsGroup, email } = options
   const { invitationsPerDay = usualInvitations, timeZone = usualTimeZone } = options
+  const { languages = usualLanguages.split(',') } = options
   const { administrators = [], contact, links = {} } = options
   const isAdministrator = administratorIn(administrators)
   const sendsEmail = Boolean(email)
@@ -201,6 +204,7 @@ export function buildApp({
     links,
     takesReports: administrators.length > 0,
     timeZone,
+    languages,
   })
   app.register(formRoutes, { database, limits, sendsEmail, timeZone })
   app.register(attemptRoutes, { database, limits, sendsEmail, timeZone })

@@ -37,6 +37,21 @@ export const es = {
   quoted: (text: string) => `«${text}»`,
   /** The dates. A day has its year only if it is another one. */
   when: {
+    today: 'hoy',
+    yesterday: 'ayer',
+    /** In a list: `28 dic`, or `28 dic 2025`. */
+    short: (date: Date, hasYear: boolean) =>
+      date.toLocaleDateString(locale, {
+        day: 'numeric',
+        month: 'short',
+        ...(hasYear && { year: 'numeric' }),
+      }),
+    /** The last moment to do something. */
+    until: {
+      today: (time: string) => `hasta hoy, ${time}`,
+      tomorrow: (time: string) => `hasta mañana, ${time}`,
+      day: (day: string, time: string) => `hasta el ${day}, ${time}`,
+    },
     day: (date: Date, hasYear: boolean) =>
       date.toLocaleDateString(locale, { day: 'numeric', month: 'long', ...(hasYear && { year: 'numeric' }) }),
     /** `isOne` is for one o'clock. */
@@ -476,6 +491,81 @@ export const es = {
     changeUntil: (when: string) => `Puedes cambiarla hasta el ${when}.`,
     over: 'Ya no se puede cambiar.',
     justChanged: 'Hemos recibido los cambios. Esta es ahora tu respuesta.',
+    columns: {
+      form: 'Formulario',
+      number: 'Número',
+      when: 'Enviado',
+      state: 'Estado',
+      actions: 'Qué puedes hacer',
+    },
+    sent: 'Enviado: ',
+    changes: {
+      never: 'No se puede cambiar',
+      open: 'Se puede cambiar',
+      over: 'Ya no se puede cambiar',
+      until: (until: string) => `Se puede cambiar ${until}`,
+    },
+    score: {
+      ready: 'Ya está tu nota',
+      partly: 'Falta corregir una parte',
+      waiting: 'Tu nota todavía no se ha publicado',
+    },
+    see: 'Ver',
+    changeWhat: (title: string, number: string) => `Cambiar ${title}, ${number}`,
+    seeWhat: (title: string, number: string) => `Ver ${title}, ${number}`,
+    note: 'Las respuestas anónimas no salen aquí: no se guarda cuál es la tuya.',
+    empty: {
+      title: 'Todavía no has enviado nada',
+      detail: 'Aquí estará lo que envíes después de entrar con tu cuenta, menos lo anónimo.',
+    },
+    notFound: {
+      title: 'No hay ningún envío tuyo con ese número',
+      detail: 'Puede que esté mal escrito, o que lo enviaras con otra cuenta.',
+      goBack: 'Ver mis envíos',
+    },
+    /** For who opens the link of an email. */
+    scoreGone: {
+      title: 'Esta nota no se puede ver ahora',
+      detail:
+        'Puede que la hayan ocultado, o que falte una parte del enlace. Ábrelo desde el correo o, si sigue sin verse, pregunta a quien te lo pidió.',
+    },
+  },
+  /** What is not of a form: the first page, and what goes around the others. */
+  app: {
+    home: {
+      name: 'Formularios',
+      intro:
+        'Aquí encontrarás los formularios y trámites de la universidad, para rellenarlos desde el móvil o el ordenador.',
+      manage: '¿Creas o gestionas formularios?',
+      goToManage: 'Entra en Mis formularios',
+      own: '¿Has respondido con tu cuenta?',
+      goToOwn: 'Lo tienes en Mis envíos',
+      empty: {
+        title: 'Aquí todavía no hay formularios',
+        detail: 'Si te han dado la dirección de uno, ábrela tal como te la han dado.',
+      },
+    },
+    notFound: {
+      title: 'Esta página no existe',
+      detail: 'Puede que la dirección esté mal escrita o que el formulario ya no esté publicado.',
+      goHome: 'Ir al inicio',
+    },
+    loadError: {
+      title: 'No se ha podido cargar la página',
+      detail: 'Comprueba tu conexión y vuelve a intentarlo.',
+      retry: 'Volver a intentarlo',
+    },
+    navigation: 'Principal',
+    myForms: 'Mis formularios',
+    /** Only for who reviews the ones that look like a trick. */
+    reports: 'Denuncias',
+    waiting: 'por revisar',
+    signOut: 'Salir',
+    signInFailed: {
+      title: 'No se ha podido entrar',
+      detail: 'Puede que hayas tardado demasiado, o que el servicio de cuentas no responda en este momento.',
+      retry: 'Volver a intentarlo',
+    },
   },
   /** To tell who runs the installation that a form looks like a trick. */
   report: {

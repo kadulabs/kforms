@@ -139,6 +139,23 @@ describe('who answers receives', () => {
     },
   }
 
+  test('in the home page, only its title and its summary in the languages that are offered', async () => {
+    expect((await ask('/api/forms')).body.forms).toEqual([
+      {
+        slug: 'trip',
+        language: 'es',
+        title: 'Salida al jardín botánico',
+        translations: {
+          en: {
+            offered: true,
+            texts: { title: { text: 'Trip to the botanical garden' } },
+          },
+          de: { offered: true, texts: { title: { text: 'Ausflug in den Botanischen Garten' } } },
+        },
+      },
+    ])
+  })
+
   test('the languages that are offered, and nothing of the others', async () => {
     const { body } = await ask('/api/forms/trip')
     expect(body.form.translations).toEqual(offered)
@@ -267,6 +284,20 @@ describe('who has answered with its account', () => {
     const { body } = await ask(`/api/submissions/${number}`, { account: marcos })
     expect(body).toMatchObject({ language: 'en', form: { title: 'Salida al jardín botánico' } })
     expect(Object.keys(body.form.translations)).toEqual(['de', 'en'])
+  })
+
+  test('finds it in its list with the title in that one, or as it was written if there is no other', async () => {
+    for (const language of ['en', 'es', undefined]) {
+      // oxlint-disable-next-line no-await-in-loop -- They are in this order in the list.
+      await send(language, marcos)
+    }
+    const { submissions } = (await ask('/api/submissions', { account: marcos })).body
+    const inSpanish = { title: 'Salida al jardín botánico', language: 'es' }
+    expect(submissions).toMatchObject([
+      inSpanish,
+      inSpanish,
+      { title: 'Trip to the botanical garden', language: 'en' },
+    ])
   })
 
   test('changes it in that one, or in another one', async () => {

@@ -16,6 +16,20 @@ const months = [
   'azaroaren',
   'abenduaren',
 ]
+const shortMonths = [
+  'urt.',
+  'ots.',
+  'mar.',
+  'api.',
+  'mai.',
+  'eka.',
+  'uzt.',
+  'abu.',
+  'ira.',
+  'urr.',
+  'aza.',
+  'abe.',
+]
 const weekdays = ['igandea', 'astelehena', 'asteartea', 'asteazkena', 'osteguna', 'ostirala', 'larunbata']
 /** It is written as it is said: `2026ko`, but `2025eko`. */
 const ofYear = (year: number) => `${year}${[1, 5, 10, 15].includes(year % 20) ? 'eko' : 'ko'}`
@@ -46,6 +60,15 @@ export const eu: Words = {
   decimalSign: ',',
   quoted: (text) => `«${text}»`,
   when: {
+    today: 'gaur',
+    yesterday: 'atzo',
+    short: (date, hasYear) =>
+      `${hasYear ? `${date.getFullYear()} ` : ''}${shortMonths[date.getMonth()]} ${date.getDate()}`,
+    until: {
+      today: (time) => `gaur, ${time}`,
+      tomorrow: (time) => `bihar, ${time}`,
+      day: (day, time) => `${day}, ${time}`,
+    },
     day: (date, hasYear) =>
       // The eleven and the thirty-one already end in that letter.
       `${hasYear ? `${ofYear(date.getFullYear())} ` : ''}${months[date.getMonth()]} ${date.getDate()}${date.getDate() % 20 === 11 ? '' : 'a'}`,
@@ -446,6 +469,78 @@ export const eu: Words = {
     changeUntil: (when) => `Aldatzeko azken unea: ${when}.`,
     over: 'Jada ezin da aldatu.',
     justChanged: 'Aldaketak jaso ditugu. Hau da orain zure erantzuna.',
+    columns: {
+      form: 'Formularioa',
+      number: 'Zenbakia',
+      when: 'Bidalita',
+      state: 'Egoera',
+      actions: 'Zer egin dezakezun',
+    },
+    sent: 'Bidalita: ',
+    changes: {
+      never: 'Ezin da aldatu',
+      open: 'Alda daiteke',
+      over: 'Jada ezin da aldatu',
+      until: (until) => `Aldatzeko azken unea: ${until}`,
+    },
+    score: {
+      ready: 'Zure nota prest dago',
+      partly: 'Zati bat zuzentzeko dago',
+      waiting: 'Zure nota oraindik ez da argitaratu',
+    },
+    see: 'Ikusi',
+    changeWhat: (title, number) => `Aldatu: ${title}, ${number}`,
+    seeWhat: (title, number) => `Ikusi: ${title}, ${number}`,
+    note: 'Erantzun anonimoak ez dira hemen agertzen: ez da gordetzen zein den zurea.',
+    empty: {
+      title: 'Oraindik ez duzu ezer bidali',
+      detail: 'Hemen egongo da zure kontuarekin sartu ondoren bidaltzen duzuna, anonimoa izan ezik.',
+    },
+    notFound: {
+      title: 'Ez dago zure bidalketarik zenbaki horrekin',
+      detail: 'Baliteke gaizki idatzita egotea, edo beste kontu batekin bidali izana.',
+      goBack: 'Ikusi nire bidalketak',
+    },
+    scoreGone: {
+      title: 'Nota hau ezin da orain ikusi',
+      detail:
+        'Baliteke ezkutatu izana, edo estekaren zati bat falta izatea. Ireki mezu elektronikotik eta, oraindik ikusten ez bada, galdetu eskatu zizunari.',
+    },
+  },
+  app: {
+    home: {
+      name: 'Formularioak',
+      intro:
+        'Hemen aurkituko dituzu unibertsitateko formularioak eta izapideak, mugikorretik edo ordenagailutik betetzeko.',
+      manage: 'Formularioak sortzen edo kudeatzen dituzu?',
+      goToManage: 'Sartu Nire formularioak atalean',
+      own: 'Zure kontuarekin erantzun duzu?',
+      goToOwn: 'Nire bidalketak atalean daukazu',
+      empty: {
+        title: 'Hemen oraindik ez dago formulariorik',
+        detail: 'Baten helbidea eman badizute, ireki eman dizuten bezalaxe.',
+      },
+    },
+    notFound: {
+      title: 'Orri hau ez da existitzen',
+      detail: 'Baliteke helbidea gaizki idatzita egotea edo formularioa jada argitaratuta ez egotea.',
+      goHome: 'Joan hasierara',
+    },
+    loadError: {
+      title: 'Ezin izan da orria kargatu',
+      detail: 'Egiaztatu konexioa eta saiatu berriro.',
+      retry: 'Saiatu berriro',
+    },
+    navigation: 'Nagusia',
+    myForms: 'Nire formularioak',
+    reports: 'Salaketak',
+    waiting: 'berrikusteko',
+    signOut: 'Irten',
+    signInFailed: {
+      title: 'Ezin izan da sartu',
+      detail: 'Baliteke denbora gehiegi igaro izana, edo kontuen zerbitzuak une honetan ez erantzutea.',
+      retry: 'Saiatu berriro',
+    },
   },
   report: {
     warning: 'Ez idatzi pasahitzik formulario batean.',
