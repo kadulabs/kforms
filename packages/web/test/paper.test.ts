@@ -1,6 +1,7 @@
-import type { Question } from '@kaduforms/core'
+import { type Condition, neededFor, newForm, type Question, wordLanguages } from '@kaduforms/core'
 import { describe, expect, test } from 'vitest'
 import { instructionsOf, isShort, linesOf } from '../src/paper/instructions.ts'
+import { needsText } from '../src/paper/needs.ts'
 import { loadPaperWords, paperWordsIn } from '../src/paper/words/load.ts'
 import { loadWords, wordsIn } from '../src/words/load.ts'
 
@@ -67,6 +68,52 @@ describe('what a screen would not let anybody do', () => {
         "Data hau edo geroagokoa: 2027ko martxoaren 1a.",
       ]
     `)
+  })
+})
+
+describe('what has been answered before', () => {
+  const form = newForm('Prueba')
+  form.pages[0]!.blocks[0]!.questions = [
+    ask('choice', { ...options('A', 'B'), id: 'one' }),
+    ask('number', { id: 'cost', unit: '€' }),
+    ask('date', { id: 'day' }),
+    ask('time', { id: 'hour' }),
+  ]
+  const cases: Condition[] = [
+    { question: 'one', answers: ['A', 'B'] },
+    { question: 'cost', min: 300 },
+    { question: 'cost', max: 300 },
+    { question: 'cost', min: 20, max: 30 },
+    { question: 'cost', min: 20, max: 20 },
+    { question: 'day', min: '2027-03-01' },
+    { question: 'day', max: '2027-03-01' },
+    { question: 'day', min: '2027-03-01', max: '2027-04-30' },
+    { question: 'hour', min: '09:30' },
+    { question: 'hour', max: '09:30' },
+    { question: 'hour', min: '09:30', max: '14:00' },
+    { question: 'one', answered: true },
+    {
+      all: [
+        { question: 'one', answers: ['A'] },
+        { question: 'cost', answered: false },
+      ],
+    },
+    {
+      any: [
+        { question: 'one', answers: ['A'] },
+        { question: 'cost', min: 300 },
+      ],
+    },
+  ]
+
+  test.each(wordLanguages)('is said in %s', async (language) => {
+    await Promise.all([loadWords(language), loadPaperWords(language)])
+    const [text, words] = [paperWordsIn(language), wordsIn(language)]
+    const sentences = cases.map((condition) => {
+      const { needed, isAnyEnough } = neededFor(form.pages, condition)!
+      return text.onlyIf(needsText(needed, isAnyEnough, (_, id) => words.quoted(id), text, words))
+    })
+    expect(sentences).toMatchSnapshot()
   })
 })
 

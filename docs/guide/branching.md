@@ -18,14 +18,33 @@ En el ejemplo «Visita al observatorio», quien no va a ir termina en la primera
 1. Escribe primero la pregunta de la que depende. Tiene que ir antes, en la misma página o en otra.
 2. Elige lo que sólo ven algunas personas: una pregunta, un bloque o una página entera.
 3. A la derecha, marca **Aparece sólo si…**.
-4. Elige la pregunta y marca con qué respuestas aparece. Si marcas varias, basta con una de ellas.
+4. Elige la pregunta y di [cuándo](#de-qué-puede-depender): con qué respuestas, a partir de qué cantidad o si está sin responder.
 
 En la página del editor sigue estando todo. Lo que no ve todo el mundo lleva encima la condición, como «Sólo si ¿Te quedas a comer? es Sí».
 
-Se puede depender de las preguntas que tienen unas respuestas contadas: **Una opción**, **Varias opciones**, **Sí o no**, **Valoración** y **Recomendación**. De un
-texto, un número o una fecha, no.
+Si varias preguntas seguidas dependen de lo mismo, ponlas en un bloque y pon la condición en el bloque.
 
-Cada cosa depende de una sola pregunta. Si varias preguntas seguidas dependen de lo mismo, ponlas en un bloque y pon la condición en el bloque.
+### De qué puede depender
+
+| La pregunta | Cuándo aparece |
+|---|---|
+| Una opción, varias opciones, sí o no, valoración y recomendación | **Tiene una de estas respuestas.** Si marcas varias, basta con una |
+| Número, fecha y hora | **Está entre estos límites.** Con el mínimo, «300 € o más»; con el máximo, «300 € o menos»; con los dos, entre uno y otro. Para una cantidad exacta, pon la misma en los dos |
+| Aceptar un texto | **Está marcada** o **Está sin marcar** |
+| Cualquiera | **Está respondida** o **Está sin responder** |
+
+Lo que aparece cuando algo está sin responder se ve desde el principio, hasta que se responde. Si lo pones en la página siguiente, sólo lo lee quien la ha dejado en blanco.
+
+### Con más de una condición
+
+Pulsa **Añadir otra condición** y elige si se tienen que cumplir **Todas** o **Basta una**:
+
+- **Todas:** «¿Por qué no hay otro más barato?», sólo si el viaje cuesta 300 € o más y se va en avión.
+- **Basta una:** «Nombre de tu madre, padre o tutor», si es menor de edad o si lo pide para otra persona.
+
+![Una pregunta que aparece con dos condiciones: que el viaje cueste 300 € o más, y que se vaya en avión](../images/conditions.png)
+
+Si necesitas mezclarlas, reparte las condiciones entre la pregunta y su bloque: la pregunta sólo se ve si se cumplen las de los dos.
 
 ## Saltar a otra página, o terminar
 
@@ -58,7 +77,8 @@ Al mover, borrar o cambiar preguntas, una condición o un salto se pueden quedar
 | Depende de una pregunta que está después | Mueve una de las dos, o quita la condición |
 | Depende de una pregunta que ya no existe | Elige otra, o quita la condición |
 | Depende de una pregunta que cambia de sitio | Las dos están en un bloque con [preguntas en orden aleatorio](editor.md#preguntas-en-orden-aleatorio). Marca **Siempre en su sitio** en la primera, o ponla en otro bloque |
-| No dice con qué respuestas aparece | Marca al menos una |
+| No dice con qué respuestas aparece | Marca al menos una, o escribe uno de los límites |
+| Nadie puede cumplir esa condición, por sus límites | El mínimo es mayor que el máximo, o pide una cantidad que la pregunta no admite. Cambia uno de los dos |
 | Va a una página que está antes | Elige una de las que van después |
 | Nadie puede llegar a esta página | Todos los caminos se la saltan. Revisa los saltos de las páginas de antes |
 

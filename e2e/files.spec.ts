@@ -100,6 +100,16 @@ test('files are attached, reviewed and sent, and who manages the form downloads 
   expect(await readFile(await download.path(), 'utf8')).toBe('inglés')
 })
 
+test('the budget is asked for only if the trip costs a lot', async ({ page }) => {
+  await openDocuments(page)
+  await expect(question(page, 'Presupuesto de una agencia')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Anterior' }).click()
+  await page.getByLabel('¿Cuánto cuesta el viaje?').fill('600')
+  await next(page)
+  await expect(question(page, 'Presupuesto de una agencia')).toContainText('600 € o más')
+  await expectAccessible(page)
+})
+
 test('what is wrong with a file is said in its line, and it does not let anybody go on', async ({ page }) => {
   await openDocuments(page)
   const others = question(page, 'Otros documentos')

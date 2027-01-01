@@ -126,6 +126,15 @@
               "label": "Certificados de idiomas",
               "kinds": ["pdf", "image"],
               "maxFiles": 5
+            },
+            {
+              "id": "budget",
+              "type": "file",
+              "label": "Presupuesto de una agencia de viajes",
+              "help": "Porque el viaje cuesta 600 € o más.",
+              "required": true,
+              "kinds": ["pdf", "image"],
+              "showIf": { "question": "trip", "min": 600 }
             }
           ]
         },
@@ -137,7 +146,7 @@
               "id": "others",
               "type": "file",
               "label": "Otros documentos",
-              "help": "El presupuesto del viaje, una carta de recomendación…",
+              "help": "Una carta de recomendación, el programa de un congreso…",
               "maxFiles": 3
             },
             { "id": "comments", "type": "text", "label": "¿Algo que debamos saber?", "multiline": true }

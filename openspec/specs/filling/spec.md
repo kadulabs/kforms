@@ -661,3 +661,13 @@ Si se publica otra versión del formulario, a quien lo tenía a medias se le deb
 - **GIVEN** alguien que ha escrito su nombre y ha aceptado las bases, sin enviar
 - **WHEN** se publican otras y vuelve a abrir el formulario
 - **THEN** su nombre sigue escrito, lee las nuevas y la casilla está vacía
+
+### Requirement: Lo que aparece con una cantidad
+
+Lo que depende de una cantidad, una fecha o una hora debe (MUST) aparecer en cuanto lo que se ha escrito lo cumple, y desaparecer si deja de cumplirlo.
+
+#### Scenario: Pasa de una cantidad
+
+- **GIVEN** una pregunta que aparece si el viaje cuesta 300 € o más
+- **WHEN** alguien cambia 299,99 por 300
+- **THEN** la pregunta aparece, y se dice que hay una más

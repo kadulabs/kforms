@@ -1,6 +1,6 @@
 import {
   formatNumber,
-  markedFor,
+  neededFor,
   type Option,
   type Page,
   pointsOf,
@@ -34,15 +34,15 @@ export function Ask({ pages, question, level }: Props) {
   const { label, format, help, required, image, video } = question
   const points = pointsOf(question)
   const number = questionsOf(pages).indexOf(question) + 1
-  const marked = markedFor(pages, question.showIf)
+  const needs = neededFor(pages, question.showIf)
   const Title = `h${level}` as 'h2'
   const instructions = instructionsOf(question, number, text, words).join(' ')
   const field = fieldOf(question)
   return (
     <div className={`ask${isShort(question) ? ' ask--half' : ''}`}>
-      {marked && (
+      {needs && (
         <p className="only-if">
-          <Sentence marked={marked} write={(answers) => text.onlyIf(marked.number, answers)} />
+          <Sentence {...needs} write={text.onlyIf} />
         </p>
       )}
       <Title className="ask__title">

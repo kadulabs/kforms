@@ -1,7 +1,7 @@
 import { type Block, findPart, type Page, progressOf, scoredIn, totalOf } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 import { Icon, type IconName } from '../pages/parts.tsx'
-import { conditionOf, routesOf } from './branches.ts'
+import { conditionOf, conditionText, routesOf } from './branches.ts'
 import { ClashIn, PeopleIn } from './company.tsx'
 import { useEditor } from './context.ts'
 import { pageOf, placeOfLanguage, theLanguages, theLook, theQuiz } from './history.ts'
@@ -153,12 +153,10 @@ function Marks({ part }: { part: Page | Block }) {
   const condition = part.showIf && conditionOf(form, part.showIf)
   const routes = 'blocks' in part && routesOf(form, part)
   const missing = form.quiz && inside.map(missingIn).find(Boolean)
-  const { onlyIf, endDiffers, endGoes } = text.branches
+  const { endDiffers, endGoes } = text.branches
   return (
     <>
-      {condition && (
-        <Mark icon="when" name={`${onlyIf} ${condition.question} ${condition.verb} ${condition.answers}`} />
-      )}
+      {condition && <Mark icon="when" name={conditionText(condition)} />}
       {routes && <Mark icon="jump" name={routes.decider ? endDiffers : `${endGoes} ${routes.otherwise}`} />}
       {missing && <Mark icon="alert" kind="todo" name={missing} />}
     </>

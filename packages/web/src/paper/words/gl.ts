@@ -6,14 +6,35 @@ export const gl: PaperWords = {
   required: 'Hai que contestala',
   accept: 'Acéptoo',
   sheet: ['Folla ', ' de ', ''],
-  onlyIf: (number, marked) => `Responde só se na ${number} marcaches ${marked}.`,
-  partIf: (number, marked) => `Responde esta parte só se na ${number} marcaches ${marked}.`,
+  needs: {
+    marked: (number, answers) => `na ${number} marcaches ${answers}`,
+    written: (number, what) => `na ${number} puxeches ${what}`,
+    answered: (number) => `contestaches a ${number}`,
+    blank: (number) => `deixaches en branco a ${number}`,
+    number: {
+      atLeast: (min) => `${min} ou máis`,
+      atMost: (max) => `${max} ou menos`,
+      between: (min, max) => `de ${min} a ${max}`,
+    },
+    date: {
+      atLeast: (first) => `o ${first} ou un día despois`,
+      atMost: (last) => `o ${last} ou un día antes`,
+      between: (first, last) => `un día do ${first} ao ${last}`,
+    },
+    time: {
+      atLeast: (first) => `${first} ou máis tarde`,
+      atMost: (last) => `${last} ou máis cedo`,
+      between: (first, last) => `de ${first} a ${last}`,
+    },
+  },
+  onlyIf: (needs) => `Responde só se ${needs}.`,
+  partIf: (needs) => `Responde esta parte só se ${needs}.`,
   goOn: {
     question: (number) => `pasa á ${number}`,
     page: (title) => `pasa a «${title}»`,
     end: 'xa remataches: non fai falta que sigas',
   },
-  ifMarked: (number, marked, goOn) => `Se na ${number} marcaches ${marked}, ${goOn}.`,
+  goOnIf: (needs, goOn) => `Se ${needs}, ${goOn}.`,
   ifNot: (goOn) => `Se non, ${goOn}.`,
   choices: {
     exactly: (total) => `Marca ${total}.`,

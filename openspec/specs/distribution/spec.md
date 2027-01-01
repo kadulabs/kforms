@@ -131,7 +131,7 @@ Quien creó un formulario publicado debe (MUST) poder imprimirlo entero, en cual
 
 ### Requirement: Decir en papel lo que en la pantalla pasa solo
 
-Cuando una página, un bloque o una pregunta dependen de una respuesta, la hoja debe (MUST) decir de cuál, con el número de su pregunta. Al final de una página debe (MUST) decir en qué pregunta se sigue, si no es en la siguiente. Los límites de una respuesta deben (MUST) estar escritos junto a la pregunta.
+Cuando una página, un bloque o una pregunta dependen de lo que se ha respondido, la hoja debe (MUST) decir de qué, con el número de cada pregunta. Al final de una página debe (MUST) decir en qué pregunta se sigue, si no es en la siguiente. Los límites de una respuesta deben (MUST) estar escritos junto a la pregunta.
 
 #### Scenario: Una pregunta que no es para todos
 
@@ -149,6 +149,12 @@ Cuando una página, un bloque o una pregunta dependen de una respuesta, la hoja 
 
 - **WHEN** se imprime una pregunta en la que se adjunta un fichero, o que lleva un vídeo
 - **THEN** pone que el fichero se adjunte a las hojas con el número de la pregunta, y dónde se puede ver el vídeo y qué se dice en él
+
+#### Scenario: Una pregunta con dos condiciones
+
+- **GIVEN** una pregunta que aparece si en la 1 se ha puesto 300 € o más y en la 2 se ha marcado «En avión»
+- **WHEN** se imprime
+- **THEN** encima se leen las dos cosas, con el número de cada pregunta
 
 ### Requirement: Compartirlo como plantilla
 

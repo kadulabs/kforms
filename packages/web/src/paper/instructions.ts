@@ -3,7 +3,7 @@ import type { Words } from '../words/words.ts'
 import type { PaperWords } from './words/es.ts'
 
 /** At noon, so that it is the same day in every time zone. */
-const dateOf = (day: string) => new Date(`${day}T12:00:00`)
+export const dateOf = (day: string) => new Date(`${day}T12:00:00`)
 
 /** What a screen would not let anybody do, or would say when it is already wrong. Here it is said before. */
 export function instructionsOf(

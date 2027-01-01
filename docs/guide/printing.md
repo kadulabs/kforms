@@ -17,7 +17,7 @@ Un formulario en la pantalla enseña a cada persona sólo sus preguntas. El pape
 
 | En la pantalla | En el papel |
 |---|---|
-| Una pregunta sale sólo [con una respuesta](branching.md) | «Responde sólo si en la 6 has marcado «Por mi cuenta»» |
+| Una pregunta sale sólo [con unas respuestas](branching.md) | «Responde sólo si en la 6 has marcado «Por mi cuenta»», o «si en la 2 has puesto 300 € o más» |
 | Una respuesta lleva a otra página | «Si en la 11 has marcado «No», pasa a la 16», al final de la página |
 | No deja elegir demasiadas opciones, ni un número que no vale | «Marca 3 como mucho», «Un número del 1 al 6» |
 | Se arrastran para ponerlas en orden | Se escribe un número al lado de cada una |

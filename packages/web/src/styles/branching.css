@@ -262,6 +262,23 @@
   border-inline-start: 3px solid var(--accent-line);
 }
 
+/* Each thing that is asked, when there are several. */
+.check {
+  display: grid;
+  gap: 0.5rem;
+}
+.check[role] {
+  padding-block: 0.25rem 0.5rem;
+  border-block-start: 1px solid var(--line);
+}
+.check__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
 /* ---------------------------------------------------------------- To fill it in */
 
 /*

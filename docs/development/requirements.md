@@ -107,6 +107,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 
 | Requisito | Qué | Prioridad |
 |---|---|---|
+| RF-LOG-03 | Condiciones sobre varias respuestas, combinadas con «y» o con «o»: una opción elegida, una cantidad, una fecha o una hora entre unos límites, y que algo esté respondido o no | Base |
 | RF-LOG-05 | Desde una pregunta, elegir qué aparece con cada respuesta: otras preguntas, bloques o páginas | Imprescindible |
 | RF-LOG-06 | Ir a una página posterior, o terminar el formulario, según una respuesta o al acabar una página | Imprescindible |
 | RF-LOG-09 | Lo que no aparece no se comprueba ni se envía | Imprescindible |

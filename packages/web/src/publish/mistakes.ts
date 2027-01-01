@@ -8,6 +8,7 @@ import {
   questionsOf,
   reviewForm,
 } from '@kaduforms/core'
+import { placeOfCheck } from '../edit/branches.ts'
 import { theLook, theQuiz } from '../edit/history.ts'
 import { ids } from '../edit/ids.ts'
 import { nameOf, nameOfPage } from '../edit/names.ts'
@@ -111,7 +112,7 @@ const whereInQuestion = (page: Page, question: Question) => {
 
 /** The field that says with what it appears, or where it goes. */
 function ofBranch(rest: string, question: Question | undefined): { field?: string } {
-  if (rest === 'showIf') return { field: ids.condition }
+  if (rest.startsWith('showIf')) return { field: ids.condition(placeOfCheck(rest)) }
   if (rest === '') return {}
   if (!question) return { field: ids.end }
   const answer = /^goTo\.(.+)$/.exec(rest)?.[1] ?? outcomesOf(question)[0]?.id

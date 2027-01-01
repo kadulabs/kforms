@@ -9,18 +9,39 @@ export const es = {
   accept: 'Lo acepto',
   /** At the foot, with its number and how many there are: before, between and after them. */
   sheet: ['Hoja ', ' de ', ''] as [string, string, string],
-  /** `marked` are the answers, already together. */
-  onlyIf: (number: number, marked: string) => `Responde sólo si en la ${number} has marcado ${marked}.`,
-  partIf: (number: number, marked: string) =>
-    `Responde esta parte sólo si en la ${number} has marcado ${marked}.`,
+  /** What has to be true, to go after «si». Several go together with «y» or with «o». */
+  needs: {
+    marked: (number: number, answers: string) => `en la ${number} has marcado ${answers}`,
+    written: (number: number, what: string) => `en la ${number} has puesto ${what}`,
+    answered: (number: number) => `has contestado la ${number}`,
+    blank: (number: number) => `has dejado en blanco la ${number}`,
+    number: {
+      atLeast: (min: string) => `${min} o más`,
+      atMost: (max: string) => `${max} o menos`,
+      between: (min: string, max: string) => `de ${min} a ${max}`,
+    },
+    /** `1 de marzo de 2027`. */
+    date: {
+      atLeast: (first: string) => `el ${first} o un día después`,
+      atMost: (last: string) => `el ${last} o un día antes`,
+      between: (first: string, last: string) => `un día del ${first} al ${last}`,
+    },
+    /** `09:30`. */
+    time: {
+      atLeast: (first: string) => `${first} o más tarde`,
+      atMost: (last: string) => `${last} o más temprano`,
+      between: (first: string, last: string) => `de ${first} a ${last}`,
+    },
+  },
+  onlyIf: (needs: string) => `Responde sólo si ${needs}.`,
+  partIf: (needs: string) => `Responde esta parte sólo si ${needs}.`,
   /** They go inside the ones that come next, or alone. */
   goOn: {
     question: (number: number) => `pasa a la ${number}`,
     page: (title: string) => `pasa a «${title}»`,
     end: 'has terminado: no hace falta que sigas',
   },
-  ifMarked: (number: number, marked: string, goOn: string) =>
-    `Si en la ${number} has marcado ${marked}, ${goOn}.`,
+  goOnIf: (needs: string, goOn: string) => `Si ${needs}, ${goOn}.`,
   ifNot: (goOn: string) => `Si no, ${goOn}.`,
   choices: {
     exactly: (total: number) => `Marca ${total}.`,
