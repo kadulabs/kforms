@@ -375,6 +375,9 @@ export const en: Words = {
       start: 'You have them in',
       read: 'to read them whenever you want.',
       change: 'and you can change them there while the form is open.',
+      /** It is reviewed: it can be changed until then, or never. */
+      request: 'where you can see its progress.',
+      requestChange: 'where you can see its progress. You can change it until somebody starts to review it.',
     },
     timeOver: {
       title: 'Your time is up',
@@ -458,6 +461,8 @@ export const en: Words = {
       over: 'It can no longer be changed',
       until: (until) => `It can be changed ${until}`,
     },
+    /** Somebody reviews it. */
+    request: { title: 'Status', why: 'Why' },
     score: {
       ready: 'Your score is ready',
       partly: 'Part of it still has to be marked',

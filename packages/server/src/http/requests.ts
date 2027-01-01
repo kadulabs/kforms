@@ -1,0 +1,46 @@
+import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
+import { ApiError, StateMove } from '@kaduforms/api'
+import { Type } from 'typebox'
+import type { Database } from '../database.ts'
+import { moveSubmission } from '../requests.ts'
+import { formOf, personOf } from './access.ts'
+
+const refusals = { not_found: 404, changed: 409, invalid_state: 422, no_reason: 422 } as const
+
+/** To review what has arrived to a request, that who can see the submissions can do. */
+export const requestRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (
+  app,
+  { database },
+  done,
+) => {
+  app.put(
+    '/api/manage/forms/:slug/submissions/:number/state',
+    {
+      config: { access: 'viewer', readsSubmissions: true },
+      schema: {
+        params: Type.Object({ slug: Type.String(), number: Type.String() }),
+        body: StateMove,
+        response: {
+          200: Type.Pick(StateMove, ['state']),
+          400: ApiError,
+          401: ApiError,
+          403: ApiError,
+          404: ApiError,
+          409: ApiError,
+          422: ApiError,
+        },
+      },
+    },
+    async (request, reply) => {
+      const place = {
+        formId: formOf(request),
+        number: request.params.number,
+        personId: personOf(request).id,
+      }
+      const problem = await moveSubmission(database, place, request.body)
+      if (problem) return reply.code(refusals[problem]).send({ error: problem })
+      return reply.send({ state: request.body.state })
+    },
+  )
+  done()
+}

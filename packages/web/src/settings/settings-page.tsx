@@ -87,7 +87,13 @@ function Who() {
             />
             <CheckProperty
               label={who.changes}
-              help={form.isQuiz && form.told !== 'nothing' ? who.changesUntilScore : who.changesDetail}
+              help={
+                form.isQuiz && form.told !== 'nothing'
+                  ? who.changesUntilScore
+                  : form.isRequest
+                    ? who.changesUntilReview
+                    : who.changesDetail
+              }
               whyNot={whyNoChanges(form)}
               isChecked={allowsChanges}
               onChange={(isChecked) => void set({ allowsChanges: isChecked })}

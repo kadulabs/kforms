@@ -409,6 +409,9 @@ export const es = {
       start: 'La tienes en',
       read: 'para leerla cuando quieras.',
       change: 'y ahí puedes cambiarla mientras el formulario reciba respuestas.',
+      /** It is reviewed: it can be changed until then, or never. */
+      request: 'y ahí ves en qué está.',
+      requestChange: 'y ahí ves en qué está. Puedes cambiarla hasta que la empiecen a revisar.',
     },
     /** It was not its person who sent it. */
     timeOver: {
@@ -507,6 +510,8 @@ export const es = {
       over: 'Ya no se puede cambiar',
       until: (until: string) => `Se puede cambiar ${until}`,
     },
+    /** Somebody reviews it. */
+    request: { title: 'En qué está', why: 'Por qué' },
     score: {
       ready: 'Ya está tu nota',
       partly: 'Falta corregir una parte',

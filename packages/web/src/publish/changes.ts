@@ -45,7 +45,7 @@ export function changesOf(before: Form, after: Form, submissions: number): Chang
     ...different.map((what) => ({
       id: what,
       kind: text.changed,
-      name: what === 'quiz' ? text.quiz(after.quiz ?? false) : text.outside[what],
+      name: what === 'quiz' || what === 'request' ? text[what](after[what] ?? false) : text.outside[what],
       detail: '',
     })),
   ]

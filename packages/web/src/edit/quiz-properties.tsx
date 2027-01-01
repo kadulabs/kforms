@@ -28,13 +28,15 @@ const text = messages.edit.quiz
 /** On the right: whether the form is a questionnaire, and what each of its questions is worth. */
 export function QuizProperties() {
   const { state, writeForm } = useEditor()
-  const { quiz = false } = state.form
+  const { quiz = false, request } = state.form
   return (
     <>
       <CheckProperty
         id={ids.firstProperty}
         label={text.isQuiz}
         help={text.isQuizHelp}
+        // If it is already both things, this is the way out.
+        whyNot={request && !quiz ? text.isRequest : undefined}
         isChecked={quiz}
         onChange={(isQuiz) => writeForm({ quiz: isQuiz || undefined })}
       />

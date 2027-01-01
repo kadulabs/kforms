@@ -1,0 +1,62 @@
+import { type UsualState, wordsOf } from '@kaduforms/core'
+import type { ReactNode } from 'react'
+import { longDate } from '../when.ts'
+import { useWords } from '../words/reading-in.tsx'
+import { Icon, type IconName } from './parts.tsx'
+
+const icons: Record<UsualState, IconName> = {
+  received: 'pending',
+  reviewing: 'partly',
+  accepted: 'hit',
+  denied: 'missed',
+}
+
+/** In which state a request is. Always with its drawing: it is never only a colour. */
+export function StateName({ state }: { state: UsualState }) {
+  const { language } = useWords()
+  return (
+    <span className={`state state--${state}`}>
+      <Icon name={icons[state]} />
+      {wordsOf(language).states[state].name}
+    </span>
+  )
+}
+
+/** A state in which a request is, or was. */
+export interface Stay {
+  state: UsualState
+  at: string
+  message?: string | undefined
+  /** Who has put it there, for the ones that review it. */
+  by?: string | undefined
+  /** What is said of the message. */
+  note?: string | undefined
+}
+
+/** All of them, from the last one to the first one. Under the one in which it is now, something else. */
+export function Stays({ stays, children }: { stays: Stay[]; children?: ReactNode }) {
+  const words = useWords()
+  return (
+    <ol className="stays">
+      {stays.map(({ state, at, message, by, note }, index) => (
+        <li key={at} className={index === 0 ? 'stay stay--now' : 'stay'}>
+          <p className="stay__head">
+            <StateName state={state} />
+            <time dateTime={at}>{longDate(new Date(at), words)}</time>
+            {by && <span>{by}</span>}
+          </p>
+          {index === 0 && children}
+          {message && (
+            <div className="remark">
+              <p className="remark__who">
+                {state === 'denied' ? words.own.request.why : words.marks.comment}
+                {note && ` · ${note}`}
+              </p>
+              <p className="remark__said">{message}</p>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  )
+}

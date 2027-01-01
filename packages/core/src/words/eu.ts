@@ -11,6 +11,12 @@ export const eu: Words = {
   no: 'Ez',
   agreed: 'Onartuta',
   levelOf: (level, last) => `${level} / ${last}`,
+  states: {
+    received: { name: 'Jasota', meaning: 'Iritsi da, eta berrikusteko zain dago.' },
+    reviewing: { name: 'Berrikusten', meaning: 'Dagoeneko berrikusten ari dira.' },
+    accepted: { name: 'Onartuta', meaning: 'Ebatzita dago: onartu egin dute.' },
+    denied: { name: 'Ukatuta', meaning: 'Ebatzita dago: ez dute onartu.' },
+  },
   limits: {
     'too-short': (limit) => `Idatzi gutxienez ${limit} karaktere.`,
     'too-long': (limit) => `Gehienez ${limit} karaktere idatz daitezke.`,

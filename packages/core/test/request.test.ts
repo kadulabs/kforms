@@ -1,0 +1,68 @@
+import { describe, expect, test } from 'vitest'
+import {
+  compareForms,
+  type Form,
+  newForm,
+  newQuestion,
+  readForm,
+  reviewForm,
+  statesOf,
+  touchedIn,
+  usualStates,
+  wordLanguages,
+  wordsOf,
+  writeForm,
+} from '../src/index.ts'
+
+const plain: Form = newForm('Préstamo de una sala')
+plain.pages[0]!.blocks[0]!.questions = [{ ...newQuestion('text'), id: 'why', label: 'Para qué' }]
+const request: Form = { ...plain, request: true }
+
+describe('the states of a request', () => {
+  test('a form that is not one has none', () => {
+    expect(statesOf(plain)).toEqual([])
+    expect(statesOf({ request: false })).toEqual([])
+  })
+
+  test('from the one in which everything arrives, each one can be reached', () => {
+    const states = statesOf(request)
+    const [first, ...others] = states.map(({ id }) => id)
+    const reached = states.flatMap(({ next }) => next)
+    expect(first).toBe('received')
+    expect(reached).toEqual(expect.arrayContaining(others))
+    // Nobody can say that it has not arrived.
+    expect(reached).not.toContain(first)
+    expect(states.every(({ id, next }) => next.length > 0 && !next.includes(id))).toBe(true)
+  })
+
+  test('what is denied is explained', () => {
+    expect(statesOf(request).filter(({ needsReason }) => needsReason)).toMatchObject([{ phase: 'denied' }])
+  })
+
+  test.each(wordLanguages)('each one has its name and what it means, in %s', (language) => {
+    const { states } = wordsOf(language)
+    const names = usualStates.map((id) => states[id].name)
+    expect(new Set(names).size).toBe(names.length)
+    expect(usualStates.every((id) => states[id].meaning.endsWith('.'))).toBe(true)
+  })
+})
+
+describe('a form that is a request', () => {
+  test('is read and written', () => {
+    expect(readForm(request)).toEqual({ form: request })
+    expect(JSON.parse(writeForm(request))).toEqual(request)
+    expect(reviewForm(request)).toEqual([])
+  })
+
+  test('cannot be also a questionnaire', () => {
+    const both: Form = { ...request, quiz: true }
+    expect(reviewForm(both)).toContainEqual({ path: 'request', code: 'quiz-and-request' })
+  })
+
+  test('is not the same as when it was not one', () => {
+    expect(compareForms(plain, request).different).toEqual(['request'])
+    expect(compareForms(request, plain).different).toEqual(['request'])
+    expect(compareForms(plain, { ...plain, request: false }).different).toEqual([])
+    expect(touchedIn(plain, request)).toEqual(['/request'])
+  })
+})

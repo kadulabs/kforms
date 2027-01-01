@@ -56,6 +56,7 @@ export const ManagedForm = Type.Object({
   isQuiz: Type.Boolean({
     description: 'It is a questionnaire, or it is going to be one when it is published',
   }),
+  isRequest: Type.Boolean({ description: 'The same: somebody reviews what arrives, and accepts it or not' }),
   told: Told,
   isToldLater: Type.Boolean({
     description: 'It is told when somebody publishes the scores, and not as soon as it is sent',

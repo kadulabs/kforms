@@ -191,6 +191,7 @@ export {
   withoutKeys,
   withoutPoints,
 } from './quiz.ts'
+export { type Phase, phases, type RequestState, statesOf, type UsualState, usualStates } from './request.ts'
 export {
   type GivenPoints,
   isCorrectedAlone,

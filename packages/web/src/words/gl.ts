@@ -379,6 +379,9 @@ export const gl: Words = {
       start: 'Tela en',
       read: 'para lela cando queiras.',
       change: 'e aí pódela cambiar mentres o formulario reciba respostas.',
+      /** It is reviewed: it can be changed until then, or never. */
+      request: 'e aí ves en que está.',
+      requestChange: 'e aí ves en que está. Podes cambiala ata que a empecen a revisar.',
     },
     timeOver: {
       title: 'Acabouse o tempo',
@@ -462,6 +465,8 @@ export const gl: Words = {
       over: 'Xa non se pode cambiar',
       until: (until) => `Pódese cambiar ${until}`,
     },
+    /** Somebody reviews it. */
+    request: { title: 'En que está', why: 'Por que' },
     score: {
       ready: 'Xa está a túa nota',
       partly: 'Falta corrixir unha parte',

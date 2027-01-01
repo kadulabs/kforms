@@ -72,6 +72,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `hideSteps` | Formulario | Con `true`, quien responde no ve qué páginas hay, sólo cuántas preguntas. Se puede omitir |
 | `shuffle` | Bloque | Con `true`, cada persona ve sus preguntas en un orden distinto. Se puede omitir |
 | `quiz` | Formulario | Con `true` es un cuestionario: sus preguntas pueden tener puntos y respuestas correctas. Está explicado en [Los cuestionarios](#los-cuestionarios). Se puede omitir |
+| `request` | Formulario | Con `true` es una solicitud: alguien revisa cada envío, y lo acepta o no. Está explicado en [Las solicitudes](#las-solicitudes). Se puede omitir |
 | `look` | Formulario | Sus colores, sus imágenes y cómo es su portada. Está explicado en [El aspecto](#el-aspecto). Se puede omitir |
 | `translations` | Formulario | Sus textos en otros idiomas. Está explicado en [Los idiomas](#los-idiomas). Se puede omitir |
 | `pages`, `blocks`, `questions` | Uno en cada nivel | Lo que hay dentro, en orden |
@@ -699,6 +700,21 @@ Lo que puede tener `answerKey` depende del tipo, y todo se puede omitir:
 
 En una pregunta de ordenar, los identificadores sí llegan a quien responde: que no digan el orden, como `first` y `second`.
 
+## Las solicitudes
+
+Con `request` a `true`, el formulario es una solicitud, y cada envío está siempre en un estado:
+
+| Estado | Qué quiere decir | A cuáles puede pasar |
+|---|---|---|
+| `received` | Ha llegado, y nadie ha empezado a revisarla | `reviewing`, `accepted`, `denied` |
+| `reviewing` | Alguien la está revisando | `accepted`, `denied` |
+| `accepted` | Está resuelta, y se ha aceptado | `reviewing` |
+| `denied` | Está resuelta, y no se ha aceptado. Hace falta decir por qué | `reviewing` |
+
+El estado no está en la definición ni en las respuestas: va en cada envío, y en las descargas. Sus nombres salen en el idioma de quien los lee.
+
+Un formulario no puede tener a la vez `quiz` y `request`. Si se quita `request`, los estados que había se guardan, pero no se ven.
+
 ## Un enlace con respuestas
 
 La dirección de un formulario puede llevar respuestas, y quien la abre se las encuentra puestas. Van detrás de `#`, con los identificadores de las preguntas:
@@ -730,7 +746,7 @@ https://forms.example.org/material-audiovisual#role=teacher&items=camera&items=o
 1. **Que sea un formulario.** Una propiedad mal escrita, un tipo que no existe o un identificador repetido son errores, y se dice dónde está
    cada uno: `pages[0].blocks[0].questions[1].requiered: esa propiedad no existe.` Hace falta al menos una página.
 2. **Que se pueda responder.** Se comprueba aparte, porque un borrador puede estar a medias: que haya preguntas, que tengan texto y opciones, y
-   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar. También que cada condición y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
+   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar, y que no sea también una solicitud. También que cada condición y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
    páginas pueda llegar alguien. Sin eso no se puede publicar.
 3. **Cada respuesta**, con el mismo código en el navegador y en el servidor. Se guarda sin espacios alrededor. Lo que está en blanco no se
    guarda.

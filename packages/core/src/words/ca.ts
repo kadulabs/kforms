@@ -13,6 +13,12 @@ export const ca: Words = {
   no: 'No',
   agreed: 'Acceptat',
   levelOf: (level, last) => `${level} de ${last}`,
+  states: {
+    received: { name: 'Rebuda', meaning: 'Ha arribat, i està pendent de revisar.' },
+    reviewing: { name: 'En revisió', meaning: 'Ja l’estan revisant.' },
+    accepted: { name: 'Acceptada', meaning: 'Ja està resolta: l’han acceptada.' },
+    denied: { name: 'Denegada', meaning: 'Ja està resolta: no l’han acceptada.' },
+  },
   limits: {
     'too-short': (limit, isOne) => `Escriu almenys ${limit} ${isOne ? 'caràcter' : 'caràcters'}.`,
     'too-long': (limit, isOne) => `El màxim és de ${limit} ${isOne ? 'caràcter' : 'caràcters'}.`,

@@ -4,7 +4,7 @@ import { Icon, type IconName } from '../pages/parts.tsx'
 import { conditionOf, conditionText, routesOf } from './branches.ts'
 import { ClashIn, PeopleIn } from './company.tsx'
 import { useEditor } from './context.ts'
-import { pageOf, placeOfLanguage, theLanguages, theLook, theQuiz } from './history.ts'
+import { pageOf, placeOfLanguage, theLanguages, theLook, theQuiz, theRequest } from './history.ts'
 import { ids } from './ids.ts'
 import { ItemBar } from './item-bar.tsx'
 import { missingIn } from './key.ts'
@@ -18,6 +18,7 @@ const ofForm = [
   { part: undefined, icon: 'form', name: text.formData },
   { part: theLook, icon: 'look', name: text.look.title },
   { part: theQuiz, icon: 'quiz', name: text.quiz.title },
+  { part: theRequest, icon: 'request', name: text.request.title },
   { part: theLanguages, icon: 'languages', name: text.languages.title },
 ] as const
 
@@ -46,6 +47,9 @@ export function Outline() {
                   <PeopleIn part={part} />
                   {part === theQuiz && form.quiz && (
                     <span className="outline__count">{text.quiz.ofPoints(totalOf(scoredIn(form)))}</span>
+                  )}
+                  {part === theRequest && form.request && (
+                    <span className="outline__count">{text.request.isOne}</span>
                   )}
                 </button>
                 {part === theLanguages && <Languages />}

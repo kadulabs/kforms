@@ -12,6 +12,7 @@ import { useManagedForm } from './form-layout.tsx'
 import { rememberSeen } from './last-seen.ts'
 import { MoveButton } from './move-button.tsx'
 import { RemoveSubmission } from './remove-submission.tsx'
+import { Reviewing } from './reviewing.tsx'
 import { useIsHeld } from './stopped.tsx'
 import { readView, writeView } from './view.ts'
 
@@ -74,8 +75,10 @@ export function SubmissionPage() {
       )}
       {language && <p className="submission-who">{text.answeredIn(languageName(language))}</p>}
       {isTimeOver && <p className="submission-who">{text.isTimeOver}</p>}
-      {submission.marks ? (
+      {submission.marks && !submission.request ? (
         <Correcting key={number} submission={submission} addressOf={addressOf} />
+      ) : submission.request ? (
+        <Reviewing key={number} submission={submission} request={submission.request} addressOf={addressOf} />
       ) : (
         <AnswerPages
           form={form}

@@ -8,16 +8,18 @@ import {
   byPersonEmail,
   byPersonName,
   byScore,
+  byState,
   type SubmissionRow,
   type SubmissionTable,
 } from '@kaduforms/api'
-import { formatNumber, languageName, type Verdict } from '@kaduforms/core'
+import { formatNumber, languageName, type Verdict, wordsOf } from '@kaduforms/core'
 import { type MouseEvent, type ReactNode, useEffect, useState } from 'react'
 import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router'
 import { messages } from '../messages.ts'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
 import { tableDate } from '../when.ts'
 import { verdictIcons } from '../pages/marked-answer.tsx'
+import { StateName } from '../pages/request-state.tsx'
 import { useWords } from '../words/reading-in.tsx'
 import { Count } from './count.tsx'
 import { coverScores, useCovered } from './covered.ts'
@@ -42,7 +44,8 @@ export function Submissions() {
   const { slug, title } = managed
   const table = useLoaderData<SubmissionTable>()
   const view = readView(useSearchParams()[0])
-  const { total, found, page, pageSize, piles } = table
+  const { total, found, page, pageSize, piles, states } = table
+  const isInAll = !view.pile && !view.state
   const [notice, setNotice] = useNotice()
   const [picked, setPicked] = useState<string[]>([])
   const [releasing, setReleasing] = useState<Release>()
@@ -85,7 +88,7 @@ export function Submissions() {
         <>
           <div className="toolbar toolbar--views">
             <h2 className="toolbar__title" id={headingId} aria-live="polite">
-              {text.count(found, total, Boolean(view.search ?? view.pile))}
+              {text.count(found, total, Boolean(view.search) || !isInAll)}
             </h2>
             <Views current="table" />
             <SearchBox
@@ -126,11 +129,14 @@ export function Submissions() {
             {found > 0 && <SortSelect table={table} view={view} isCovered={isCovered} />}
           </div>
           <NoticeLine notice={notice} />
-          {piles && <Piles {...piles} view={view} />}
-          {found === 0 && view.pile && (!view.search || (piles && piles.all > 0)) ? (
+          {states ? <States states={states} view={view} /> : piles && <Piles {...piles} view={view} />}
+          {found === 0 && !isInAll && (!view.search || totalIn(table) > 0) ? (
             <div className="block">
-              <EmptyMessage icon={emptyIcons[view.pile]} {...text.piles.none[view.pile]}>
-                <Link className="button" to={{ search: writeView({ ...view, pile: undefined }) }}>
+              <EmptyMessage {...nothingIn(view)}>
+                <Link
+                  className="button"
+                  to={{ search: writeView({ ...view, pile: undefined, state: undefined }) }}
+                >
                   {text.piles.seeAll}
                 </Link>
               </EmptyMessage>
@@ -202,6 +208,33 @@ const emptyIcons = {
   released: 'hide',
   changed: 'hit',
 } as const
+
+/** What has what is searched, in any pile. */
+const totalIn = ({ piles, states = [] }: SubmissionTable) =>
+  piles?.all ?? states.reduce((sum, { total }) => sum + total, 0)
+
+/** What is said of a pile without anything, or of a state. */
+const nothingIn = ({ pile, state }: View) =>
+  pile
+    ? { icon: emptyIcons[pile], ...text.piles.none[pile] }
+    : { icon: 'request' as const, ...text.states.none(state ? wordsOf().states[state].name : '') }
+
+/** Of a request, how many are in each state. */
+function States({ states, view }: { states: NonNullable<SubmissionTable['states']>; view: View }) {
+  const only = (state: View['state']) => ({
+    isCurrent: view.state === state,
+    to: `?${writeView({ ...view, state, page: 1 }).slice(1)}`,
+  })
+  const all = states.reduce((sum, { total }) => sum + total, 0)
+  return (
+    <nav className="counts" aria-label={text.piles.label}>
+      <Count total={all} name={text.piles.all} {...only(undefined)} />
+      {states.map(({ id, total }) => (
+        <Count key={id} total={total} name={text.states.names[id](total)} {...only(id)} />
+      ))}
+    </nav>
+  )
+}
 
 /** Of a questionnaire that a person has to correct, or whose scores are published, how many are in each moment. */
 function Piles({ all, view, ...piles }: NonNullable<SubmissionTable['piles']> & { view: View }) {
@@ -309,7 +342,7 @@ function mostIn({ submissions }: SubmissionTable): number | undefined {
 }
 
 function Table({ table, view, isCovered, picking }: TableProps & { picking?: Picking }) {
-  const { columns, submissions, hasScores } = table
+  const { columns, submissions, hasScores, states } = table
   const pickable = submissions.filter(({ canChangeRelease }) => canChangeRelease).map(({ number }) => number)
   const pick = (numbers: string[], isPicked: boolean) => {
     const others = picking!.picked.filter((number) => !numbers.includes(number))
@@ -327,7 +360,11 @@ function Table({ table, view, isCovered, picking }: TableProps & { picking?: Pic
   return (
     // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- To move it with the arrows.
     <div className="table-scroll" role="region" aria-labelledby={headingId} tabIndex={0}>
-      <table className={hasScores ? 'table table--marked' : 'table'} role="table" aria-labelledby={headingId}>
+      <table
+        className={hasScores ? 'table table--marked' : states ? 'table table--states' : 'table'}
+        role="table"
+        aria-labelledby={headingId}
+      >
         <thead role="rowgroup">
           <tr role="row">
             <SortHeader
@@ -351,6 +388,7 @@ function Table({ table, view, isCovered, picking }: TableProps & { picking?: Pic
             {extraColumns(table).map(({ id, label }) => (
               <SortHeader key={id} view={view} column={id} label={label} />
             ))}
+            {states && <SortHeader view={view} column={byState} label={text.state} />}
             {hasScores &&
               (isCovered ? (
                 <th role="columnheader" scope="col" className="table__number">
@@ -463,7 +501,11 @@ function SortSelect({ table, view, isCovered }: TableProps) {
           { value: `${byScore} asc`, label: text.worst },
         ]
       : []),
-    ...[...extraColumns(table), ...table.columns].flatMap(({ id, label }) => [
+    ...[
+      ...(table.states ? [{ id: byState, label: text.state }] : []),
+      ...extraColumns(table),
+      ...table.columns,
+    ].flatMap(({ id, label }) => [
       { value: `${id} asc`, label: text.by(label) },
       { value: `${id} desc`, label: text.byReversed(label) },
     ]),
@@ -502,7 +544,7 @@ interface RowProps extends TableProps {
 }
 
 function Row({ submission, table, most, view, isCovered, isPicked = false, onPick }: RowProps) {
-  const { number, submittedAt, changedAt, person, language, texts, verdicts } = submission
+  const { number, submittedAt, changedAt, person, language, texts, verdicts, state } = submission
   const { columns, hasChanges, hasPeople, hasLanguages, hasScores } = table
   const navigate = useNavigate()
   const { slug } = useManagedForm()
@@ -545,6 +587,11 @@ function Row({ submission, table, most, view, isCovered, isPicked = false, onPic
         </>
       )}
       {hasLanguages && <Answer text={language ? languageName(language) : ''} none={text.nobody} />}
+      {state && (
+        <td role="cell" className="table__state">
+          <StateName state={state} />
+        </td>
+      )}
       {hasScores && (
         <ScoreCells submission={submission} most={most} hasState={hasStates(table)} isCovered={isCovered} />
       )}

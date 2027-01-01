@@ -1,0 +1,108 @@
+/* What is done with what arrives to a request: its state, in the table, in its page, and for who has sent it. */
+
+/* ---------------------------------------------------------------- Its name */
+
+.state--received .icon {
+  color: var(--ink-orange);
+}
+.state--reviewing .icon {
+  color: var(--accent-text);
+}
+.state--accepted .icon {
+  color: var(--ok);
+}
+.state--denied .icon {
+  color: var(--danger);
+}
+.table--states .table__state .state {
+  font-weight: var(--weight-medium);
+}
+/* In a narrow window, under the number and the date: what has to be reviewed is found without opening each one. */
+@media (max-width: 59.99em) {
+  .table--states tbody tr > td.table__state {
+    display: block;
+    grid-column: 1 / -1;
+    font-size: var(--size-small);
+  }
+}
+
+/* ---------------------------------------------------------------- In which ones it has been */
+
+.stays {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stay {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.4375rem var(--pad);
+  line-height: 1.4;
+}
+.stay + .stay {
+  border-block-start: 1px solid var(--line-soft);
+}
+.stay__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  align-items: center;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.stay__head .state {
+  color: var(--text);
+  font-size: var(--size-body);
+}
+.stay--now .state {
+  font-weight: var(--weight-semibold);
+}
+.standing__contact {
+  padding: 0.375rem var(--pad);
+  border-block-start: 1px solid var(--line-soft);
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
+/* ---------------------------------------------------------------- What is done with it, always in sight */
+
+.picked--state .state {
+  font-weight: var(--weight-semibold);
+}
+.picked--state .picked__do {
+  align-items: center;
+}
+.picked--state .picked__failed {
+  flex: 1 1 14rem;
+}
+/* There it takes three lines: it goes after what has to be read, and covers none of it. */
+@media (max-width: 59.99em) {
+  .picked--state {
+    position: static;
+    row-gap: 0.375rem;
+    padding-block-start: 0.5rem;
+    box-shadow: none;
+  }
+  .picked--state .picked__do .picked__next {
+    flex-basis: 100%;
+  }
+}
+@media print {
+  .picked--state {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- In the editor */
+
+.stages {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0.25rem 0 0.375rem;
+  padding: 0;
+  list-style: none;
+}
+.stages .prop__help {
+  padding-inline-start: 1.375rem;
+}

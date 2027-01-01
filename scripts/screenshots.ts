@@ -15,6 +15,7 @@ import { leaveEditor, stayInEditor } from '../packages/server/src/editing-now.ts
 import { keepLogo, readLogo } from '../packages/server/src/logo.ts'
 import { addressOf } from '../packages/server/test/database.ts'
 import { aWord, paragraph, table } from '../packages/web/test/a-document.ts'
+import room from '../packages/web/src/templates/room.json' with { type: 'json' }
 
 const port = 3101
 const baseURL = `http://127.0.0.1:${port}`
@@ -1297,6 +1298,105 @@ async function ofCorrecting(page: Page) {
   await take(page, 'regrade', 560)
 }
 
+/** The requests of a room: all of them, one that is being reviewed, and one of them as who sent it sees it. */
+async function ofRequests(page: Page, sender: Page) {
+  const written = JSON.stringify(room)
+    .replace('[Salón de actos]', 'Salón de actos')
+    .replace('[Sala de reuniones]', 'Sala de reuniones')
+    .replace('[Aula 1]', 'Aula 1')
+    .replace('[cuántos] días', 'dos días')
+  const form = JSON.parse(written) as Form
+  // Who sends it has signed in, so nobody has to ask who it is.
+  form.pages[0]!.blocks.shift()
+  Object.assign(form, {
+    title: 'Reserva de salas',
+    responsible: 'Servicio de Espacios',
+    audience: 'Toda la universidad',
+    contact: 'espacios@example.org',
+    retention: 'Hasta que acabe el curso.',
+  })
+  await openAs(page, 'ines', '/manage')
+  const slug = await createForm(page, form)
+  const published = await page.request.post(`/api/manage/forms/${slug}/versions`, {
+    headers: origin(page),
+    data: { revision: 1 },
+  })
+  if (published.status() !== 201) throw new Error(`${slug}: ${published.status()}`)
+  await database.query('update forms set needs_account = true where slug = $1', [slug])
+  await openAs(sender, 'marcos', '/sent')
+  const states = [
+    'received',
+    'received',
+    'reviewing',
+    'reviewing',
+    'accepted',
+    'denied',
+    'accepted',
+    'accepted',
+  ]
+  for (const [index, state] of states.entries()) {
+    const { name, email } = answersOf(index)
+    const isOfMarcos = state === 'denied'
+    const answers = {
+      room: { option: pick(['meeting', 'hall', 'classroom'], index) },
+      day: `2027-03-${pick([10, 11, 12, 15, 16, 17, 18, 22], index)}`,
+      from: pick(['10:00', '16:30', '12:00'], index),
+      to: pick(['12:00', '19:00', '13:30'], index),
+      activity: pick(activities, index + 3),
+      people: pick([18, 140, 32, 24], index),
+      equipment: [{ option: 'projector' }, ...(index % 2 ? [{ option: 'microphones' }] : [])],
+    }
+    const { rows } = await database.query<{ id: string }>(
+      `with who as (
+        insert into users (subject, name, email) values ($1, $1, $2)
+        on conflict (subject) do update set name = excluded.name returning id
+      )
+      insert into submissions (key, form_id, version, answers, number, person_id, submitted_at, state)
+      select $3, forms.id, published_version, $4, $5,
+        coalesce((select id from users where $6 and email = 'marcos@example.org'), who.id),
+        date_trunc('day', now()) - $7 * interval '23 hours 37 minutes' + interval '8 hours', nullif($8, 'received')
+      from forms, who where slug = $9 returning id`,
+      [
+        name,
+        email,
+        crypto.randomUUID(),
+        JSON.stringify(answers),
+        `${pick(['R4TW', '7KHM', 'P9XD', '3VFN'], index)}-${pick(['8LQZ', 'C2YB', 'W6RJ'], index)}`,
+        isOfMarcos,
+        index + 1,
+        state,
+        slug,
+      ],
+    )
+    if (state === 'received') continue
+    await database.query(
+      `insert into state_changes (submission_id, state, changed_at, changed_by, message, is_told)
+      select $1, moved.state, date_trunc('day', now()) - $2 * interval '23 hours 37 minutes' + interval '8 hours' + moved.later, users.id, moved.message, moved.message is not null
+      from users, (values ('reviewing', interval '2 hours 7 minutes', null),
+        ($3::text, interval '5 hours 32 minutes', $4::text)) moved (state, later, message)
+      where users.email = 'ines@example.org' and ($3::text <> 'reviewing' or moved.later < interval '3 hours')`,
+      [
+        rows[0]!.id,
+        index + 1,
+        state,
+        state === 'denied'
+          ? 'Ese día el aula está ocupada por los exámenes. El martes 23 está libre a la misma hora: si te va bien, vuelve a pedirla.'
+          : null,
+      ],
+    )
+  }
+  await page.goto(`/manage/${slug}`)
+  await page.getByText('Lucía Marín').first().waitFor()
+  await take(page, 'requests', 560)
+  await page.getByRole('link', { name: 'P9XD-W6RJ' }).click()
+  await page.getByRole('button', { name: 'Denegar' }).waitFor()
+  await take(page, 'review-request', 700)
+  await sender.reload()
+  await sender.getByRole('row').filter({ hasText: 'Denegada' }).getByRole('link').first().click()
+  await sender.getByText('En qué está').waitFor()
+  await take(sender, 'own-request', 520)
+}
+
 async function ofWhoAnswers(page: Page, name: string, height: number) {
   await page.goto('/material-audiovisual')
   await page.getByLabel('Nombre y apellidos').fill('Lucía Marín')
@@ -1434,6 +1534,7 @@ try {
   await ofScore(await open(1180))
   await ofPractice(await open(1180))
   await ofCorrecting(await open(1180))
+  await ofRequests(await open(1180), await open(1180))
   await ofAnotherUniversity(await open(1180))
 } finally {
   await browser.close()

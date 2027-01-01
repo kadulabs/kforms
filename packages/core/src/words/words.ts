@@ -1,5 +1,6 @@
 import type { ProblemCode } from '../questions/type.ts'
 import type { FileKind } from '../questions/file.ts'
+import type { UsualState } from '../request.ts'
 import type { PatternRule } from '../questions/pattern.ts'
 
 /** What each limit is for is said with it. `limit` is how it is written: a number, a day or a time. */
@@ -36,6 +37,8 @@ export interface Words {
   /** Somebody has accepted a text. */
   agreed: string
   levelOf: (level: string, last: string) => string
+  /** In which state a request is, and what it means for who has sent it. */
+  states: Record<UsualState, { name: string; meaning: string }>
   limits: Record<LimitCode, (limit: string, isOne: boolean) => string>
   noDecimals: string
   /** What a text has to be like. `texts` are already quoted: «A», «B» or «C». */

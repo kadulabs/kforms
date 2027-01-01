@@ -423,6 +423,7 @@ function Answering({ form }: { form: Form }) {
           {form.quiz && <li>{answering.told(managed.told, managed.isToldLater)}</li>}
           {reads && !reads.canRead && <li>{reads.says}</li>}
           {form.quiz && isToPractise(managed) && <li>{answering.practice}</li>}
+          {form.request && <li>{answering.request(needsAccount && !isAnonymous)}</li>}
           <li>{isListed ? answering.listed : answering.notListed}</li>
         </ul>
         <Link className="button" to={`/manage/${slug}/settings`}>

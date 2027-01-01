@@ -1,5 +1,5 @@
 import type { FormState, Regraded } from '@kaduforms/api'
-import type { Told } from '@kaduforms/core'
+import type { Told, UsualState } from '@kaduforms/core'
 import { es as ofResults } from './results/words/es.ts'
 import { es } from './words/es.ts'
 
@@ -478,6 +478,19 @@ export const messages = {
       },
       seeAll: 'Ver todas',
     },
+    /** Of a request. */
+    states: {
+      names: {
+        received: (total: number) => (total === 1 ? 'Recibida' : 'Recibidas'),
+        reviewing: () => 'En revisión',
+        accepted: (total: number) => (total === 1 ? 'Aceptada' : 'Aceptadas'),
+        denied: (total: number) => (total === 1 ? 'Denegada' : 'Denegadas'),
+      },
+      none: (state: string) => ({
+        title: `Ninguna está «${state}»`,
+        detail: 'Cuando haya alguna, saldrá aquí.',
+      }),
+    },
     sort: 'Ordenar',
     newest: 'Las más recientes primero',
     oldest: 'Las más antiguas primero',
@@ -671,6 +684,38 @@ export const messages = {
         'Sólo lo lee quien ve las respuestas. En «Ajustes» está puesto que quien responde no vea su nota.',
     },
     isReleased: 'Su nota está publicada: verá en el momento lo que cambies aquí.',
+  },
+  /** To accept what arrives to a request, or not. */
+  reviewing: {
+    state: 'En qué está',
+    done: 'Qué se ha hecho',
+    you: 'Tú',
+    onlyHere: 'no lo lee quien la envió',
+    move: (to: UsualState, isFirst: boolean) =>
+      to === 'accepted'
+        ? 'Aceptar'
+        : to === 'denied'
+          ? 'Denegar'
+          : isFirst
+            ? 'Poner en revisión'
+            : 'Volver a revisarla',
+    ask: (to: UsualState, whose: string) =>
+      `${to === 'accepted' ? 'Aceptar' : to === 'denied' ? 'Denegar' : 'Volver a revisar'} la solicitud de ${whose}`,
+    isRead: 'Quien la envió lo verá en «Mis envíos». No le llega ningún correo.',
+    isNotRead: 'No se sabe quién la envió, así que no lo podrá ver: díselo si hace falta.',
+    why: 'Por qué',
+    whyHelp: 'Lo leerá quien la envió. Tu nombre no sale.',
+    whyHelpAlone: 'Lo leerán las personas que ven las respuestas.',
+    missing: 'Escribe por qué.',
+    comment: 'Comentario',
+    tell: 'Que lo lea quien la envió',
+    tellHelp: 'Tu nombre no sale. Sin marcar, sólo lo leen las personas que ven las respuestas.',
+    next: 'Siguiente por revisar',
+    isLast: 'Es la última por revisar.',
+    noneLeft: 'No queda ninguna por revisar.',
+    hasChanged: 'Ha cambiado mientras la mirabas, y no se ha hecho nada. Mira cómo está ahora.',
+    changed: (state: string, canMove: boolean) =>
+      `Ha cambiado mientras la mirabas, y no se ha hecho nada: ahora está «${state}».${canMove ? ' Ciérralo y mírala antes de seguir.' : ' Lo que has escrito sigue aquí, por si lo quieres copiar.'}`,
   },
   /** To correct what everybody has answered to a question, and then to the next one. */
   byQuestion: {
@@ -1706,6 +1751,10 @@ export const messages = {
         what: 'Es un cuestionario y ninguna pregunta tiene puntos',
         where: 'Pon puntos a alguna, o quita «Es un cuestionario».',
       },
+      ofRequest: {
+        what: 'No puede ser a la vez un cuestionario y una solicitud',
+        where: 'Quita «Es una solicitud» o «Es un cuestionario».',
+      },
       ofOptions: {
         none: 'No tiene opciones',
         blank: 'Una de sus opciones no tiene texto',
@@ -1776,6 +1825,7 @@ export const messages = {
         languages: 'Los idiomas en los que se puede leer, o lo que dice en ellos',
       },
       quiz: (isQuiz: boolean) => (isQuiz ? 'Pasa a ser un cuestionario' : 'Deja de ser un cuestionario'),
+      request: (isRequest: boolean) => (isRequest ? 'Pasa a ser una solicitud' : 'Deja de ser una solicitud'),
       /** What they said is the same, although it can be corrected in another way. */
       saidIsKept: 'Lo que ya han respondido no cambia. Nadie tiene que volver a responder.',
       kept: (submissions: number) =>
@@ -1886,6 +1936,8 @@ export const messages = {
           ? 'No ve su nota.'
           : `${isLater ? 'Cuando publiques las notas' : 'Al enviar'}, ve ${whatIsTold[told]}.`,
       practice: 'Es para practicar: puede comprobar cada respuesta antes de enviar.',
+      request: (isSeen: boolean) =>
+        `Es una solicitud. ${isSeen ? 'Quien la envía ve en «Mis envíos» en qué está.' : 'Quien la envía no puede ver en qué está: no se guarda quién es.'}`,
       listed: 'Sale en la página de inicio.',
       notListed: 'No sale en la página de inicio.',
       change: 'Cambiar los ajustes',
@@ -1924,6 +1976,7 @@ export const messages = {
       anonymousLater: 'No se guarda quién responde. Las que tenían nombre lo conservan',
       changes: 'Se puede cambiar lo enviado',
       changesDetail: 'Mientras el formulario reciba respuestas',
+      changesUntilReview: 'Mientras el formulario reciba respuestas y nadie la haya empezado a revisar',
       changesUntilScore: 'Mientras el formulario reciba respuestas y no se publique su nota',
       noChanges: 'Con respuestas anónimas no se puede: no se sabe cuál es de cada persona',
       noChangesInTime: 'Con un tiempo máximo no se puede: se podría seguir después',
@@ -2296,6 +2349,7 @@ export const messages = {
         form: 'en los datos del formulario',
         look: 'en el aspecto',
         quiz: 'en el cuestionario',
+        request: 'en la solicitud',
         languages: 'en los idiomas',
         language: (name: string) => `en la traducción al ${name}`,
         new: 'en algo que acaba de añadir',
@@ -2531,10 +2585,30 @@ export const messages = {
       backgroundHelp: 'Se ve alrededor de las preguntas, en pantallas anchas. Nunca debajo del texto.',
       reset: 'Volver al aspecto de la universidad',
     },
+    /** To say that what arrives is accepted or not. */
+    request: {
+      title: 'Solicitud',
+      isOne: 'sí',
+      isRequest: 'Es una solicitud',
+      isRequestHelp: 'Alguien revisa cada una, y la acepta o no',
+      isQuiz: 'Es un cuestionario, y no puede ser las dos cosas.',
+      whatFor:
+        'Sirve para una ayuda, un permiso o una reserva. Al marcarlo, cada respuesta está en un estado, y quien la envió lo ve.',
+      states: 'En qué puede estar',
+      statesHelp: 'Es lo que lee quien la envió. Si se deniega, hay que decir por qué.',
+      who: 'Quién interviene',
+      reviewers: 'Las revisan las personas que pueden ver las respuestas.',
+      seeMembers: 'Ver quiénes son',
+      isSeen: 'Quien la envía ve en «Mis envíos» en qué está.',
+      noAccount: 'Se responde sin entrar con la cuenta: quien la envíe no podrá ver en qué está.',
+      isAnonymous: 'Las respuestas son anónimas: quien la envíe no podrá ver en qué está.',
+      change: 'Cambiarlo en Ajustes',
+    },
     /** To give points and right answers. */
     quiz: {
       title: 'Cuestionario',
       isQuiz: 'Es un cuestionario',
+      isRequest: 'Es una solicitud, y no puede ser las dos cosas.',
       isQuizHelp: 'Con puntos, respuestas correctas y nota',
       whatFor:
         'Las preguntas son las mismas. Al marcarlo, cada una puede tener puntos y una respuesta correcta. Si lo quitas, se guardan por si vuelves.',

@@ -11,6 +11,12 @@ export const gl: Words = {
   no: 'Non',
   agreed: 'Aceptado',
   levelOf: (level, last) => `${level} de ${last}`,
+  states: {
+    received: { name: 'Recibida', meaning: 'Chegou, e está pendente de revisar.' },
+    reviewing: { name: 'En revisión', meaning: 'Xa a están revisando.' },
+    accepted: { name: 'Aceptada', meaning: 'Xa está resolta: aceptárona.' },
+    denied: { name: 'Denegada', meaning: 'Xa está resolta: non a aceptaron.' },
+  },
   limits: {
     'too-short': (limit, isOne) => `Escribe polo menos ${limit} ${isOne ? 'carácter' : 'caracteres'}.`,
     'too-long': (limit, isOne) => `O máximo é de ${limit} ${isOne ? 'carácter' : 'caracteres'}.`,

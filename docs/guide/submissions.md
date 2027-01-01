@@ -11,6 +11,8 @@ respuestas anónimas esos huecos están vacíos y, si lo son todas, no hay colum
 
 Si es un cuestionario, hay también una columna con la nota de cada persona. Se explica en [Corregir un cuestionario](correcting.md).
 
+Si es una solicitud, hay una columna que dice en qué está cada una: recibida, en revisión, aceptada o denegada. Se explica en [Revisar solicitudes](requests.md).
+
 Para ver de un vistazo qué dicen todas juntas, con gráficos, pulsa **Resumen**. Se explica en [su página](summary.md).
 
 ## Buscar una respuesta
@@ -96,6 +98,10 @@ En un [cuestionario](quizzes.md), los tres primeros llevan también lo que se ha
 - **Estado:** por corregir, corregida, sin publicar o publicada. Sólo sale si hay algo que corregir a mano o que publicar.
 - **Puntos** de cada pregunta, en una columna detrás de lo que se respondió.
 - **Comentarios,** si has escrito alguno: el de todo el cuestionario, al lado de la nota; el de una pregunta, detrás de sus puntos.
+
+### En qué está una solicitud
+
+En una [solicitud](requests.md), la hoja de cálculo y el `.csv` llevan dos columnas más: **Estado**, y **Desde**, con la fecha en que pasó a él. Si al cambiarla se ha escrito algo, hay otra: **Comentario**. En el `.json` va todo lo que se ha hecho con cada una.
 
 ## Si el formulario ha cambiado
 

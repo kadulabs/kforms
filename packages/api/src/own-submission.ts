@@ -1,4 +1,4 @@
-import { Score } from '@kaduforms/core'
+import { phases, Score, usualStates } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { PublishedForm, Term } from './form.ts'
 import { Submission } from './submission.ts'
@@ -11,6 +11,13 @@ export const OwnScore = Type.Enum(['ready', 'partly', 'waiting'], {
 })
 export type OwnScore = Static<typeof OwnScore>
 
+/** In which state a request is, for who has sent it. */
+export const OwnState = Type.Object({
+  id: Type.Enum([...usualStates]),
+  phase: Type.Enum([...phases]),
+})
+export type OwnState = Static<typeof OwnState>
+
 const Own = Type.Object({
   number: Type.String(),
   submittedAt: Type.String({ format: 'date-time' }),
@@ -20,6 +27,8 @@ const Own = Type.Object({
   closesAt: Type.Optional(Term.properties.closesAt),
   /** Nothing if it has none, or if it is never told. */
   scoreState: Type.Optional(OwnScore),
+  /** Only if it is a request. */
+  state: Type.Optional(OwnState),
 })
 
 /** What somebody has sent with its account, in the list of all of them. */
@@ -53,13 +62,29 @@ export const AnsweredForm = Type.Object({
   comments: Type.Optional(
     Type.Record(Type.String(), Type.String(), { description: 'The same, of each question' }),
   ),
+  stateChanges: Type.Optional(
+    Type.Array(
+      Type.Object({
+        ...OwnState.properties,
+        at: Type.String({ format: 'date-time' }),
+        message: Type.Optional(Type.String({ description: 'What who reviews it says' })),
+      }),
+      { description: 'In which ones it has been, from the last one to the first one' },
+    ),
+  ),
   answers,
   language,
 })
 export type AnsweredForm = Static<typeof AnsweredForm>
 
 /** One whose score is published, for who opens the link that arrived by email. */
-export const PublishedScore = Type.Omit(AnsweredForm, ['changes', 'closesAt', 'scoreState'])
+export const PublishedScore = Type.Omit(AnsweredForm, [
+  'changes',
+  'closesAt',
+  'scoreState',
+  'state',
+  'stateChanges',
+])
 export type PublishedScore = Static<typeof PublishedScore>
 
 /** One, with what is needed to answer it again. */

@@ -109,6 +109,7 @@ export type MistakeCode =
   | 'no-video'
   | 'no-video-title'
   | 'no-points'
+  | 'quiz-and-request'
   | 'right-not-possible'
 
 /** An answer that can be named: the option, a level, yes or no. */

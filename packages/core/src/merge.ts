@@ -413,14 +413,16 @@ export function touchedIn(before: Form, after: Form): string[] {
   const {
     pages: _b,
     quiz: quizBefore,
+    request: requestBefore,
     look: lookBefore,
     translations: languagesBefore,
     ...cardBefore
   } = before
-  const { pages: _a, quiz, look, translations, ...card } = after
+  const { pages: _a, quiz, request, look, translations, ...card } = after
   const ofForm: [string, boolean][] = [
     ['/card', !isSame(cardBefore, card)],
     ['/quiz', !isSame(quizBefore, quiz)],
+    ['/request', !isSame(requestBefore, request)],
     ['/look', !isSame(lookBefore, look)],
     ['/languages', !isSame(languagesBefore, translations)],
     [

@@ -9,6 +9,7 @@
   "contact": "[tu correo]",
   "purpose": "Comprobar los gastos y hacerte el pago.",
   "retention": "[Los años que haya que guardar la documentación].",
+  "request": true,
   "pages": [
     {
       "id": "trip",

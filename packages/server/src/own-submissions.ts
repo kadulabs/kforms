@@ -1,9 +1,10 @@
-import type { OwnScore } from '@kaduforms/api'
-import { type Answers, asOffered, type Form, type Score } from '@kaduforms/core'
+import type { AnsweredForm, OwnScore, OwnState } from '@kaduforms/api'
+import { type Answers, asOffered, type Form, type Score, statesOf } from '@kaduforms/core'
 import { type Changes, changes } from './changes.ts'
 import type { Database } from './database.ts'
 import { marksOf } from './marks.ts'
 import { type Corrected, knownOf } from './release.ts'
+import { isRequest, type StateChange, stateChangesOf } from './requests.ts'
 
 export interface Own {
   number: string
@@ -18,6 +19,7 @@ interface OwnWithTitle extends Own {
   /** The one of the title. */
   language: string
   scoreState?: OwnScore
+  state?: OwnState
 }
 export interface OwnWithAnswers extends Own {
   changedAt: Date | null
@@ -28,12 +30,21 @@ export interface OwnWithAnswers extends Own {
   /** What a person has said of it, and of each answer. */
   comment?: string
   comments?: Record<string, string>
+  /** If it is a request. */
+  state?: OwnState
+  stateChanges?: NonNullable<AnsweredForm['stateChanges']>
   answers: Answers
   /** The one in which it was answered, if it had several. */
   language: string | null
 }
 
 const own = `submissions.number, submitted_at as "submittedAt", ${changes} as changes, closes_at as "closesAt"`
+/** In which state it is, if it is a request now. */
+const ownState = `${isRequest} as request, submissions.state as "stateId"`
+interface InState {
+  request: boolean
+  stateId: string | null
+}
 const inForm = `from submissions join forms on forms.id = form_id
   join form_versions on form_versions.form_id = forms.id and form_versions.number = version`
 
@@ -41,22 +52,24 @@ const translatedTitle = `definition #>> array['translations', submissions.langua
 
 /** What is needed to know its score. */
 const corrected = `answers, told, is_told_later as "isToldLater", is_released as "isReleased", submissions.comment, coalesce(${marksOf}, '{}') as marks`
-type Row = Omit<OwnWithAnswers, 'comment'> & Corrected
-const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${corrected} ${inForm}`
+type Scored = Omit<OwnWithAnswers, 'comment'> & Corrected
+type Row = Scored & InState & { said: StateChange[] | null }
+const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${stateChangesOf} as said, ${corrected} ${inForm}`
 
 /** What somebody has sent with its name, from the last one to the first one. */
 export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {
-  const { rows } = await database.query<OwnWithTitle & { quiz: Corrected | null }>(
-    `select ${own}, coalesce(${translatedTitle}, definition ->> 'title') as title,
+  const { rows } = await database.query<OwnWithTitle & InState & { quiz: Corrected | null }>(
+    `select ${own}, ${ownState}, coalesce(${translatedTitle}, definition ->> 'title') as title,
       case when ${translatedTitle} is null then definition ->> 'language' else submissions.language end as language,
       case when told <> 'nothing' and (definition -> 'quiz')::boolean then
         (select to_jsonb(quiz) from (select definition as form, ${corrected}) as quiz) end as quiz
       ${inForm} where person_id = $1 order by submitted_at desc, submissions.id desc`,
     [personId],
   )
-  return rows.map(({ quiz, ...found }) => {
+  return rows.map(({ quiz, request, stateId, ...found }) => {
     const known = quiz && knownOf(quiz)
-    return { ...found, ...(known && { scoreState: known.scoreState }) }
+    const state = stateIn({ request }, stateId)
+    return { ...found, ...(known && { scoreState: known.scoreState }), ...(state && { state }) }
   })
 }
 
@@ -70,10 +83,39 @@ export async function findOwn(
     personId,
     number,
   ])
-  return rows[0] && withScore(rows[0])
+  return rows[0] && withState(rows[0])
 }
 
-function withScore({ form, told, isToldLater, isReleased, marks, comment, ...found }: Row): OwnWithAnswers {
+/** What is known of a state. Without one, it is as it arrived. Nothing if it is not a request. */
+function stateIn(form: { request: boolean }, asked: string | null): OwnState | undefined {
+  const states = statesOf(form)
+  const found = states.find(({ id }) => id === asked) ?? states[0]
+  return found && { id: found.id, phase: found.phase }
+}
+
+/** Also the ones in which it was before, without who has put it there, nor what is not for its person. */
+function withState({ request, stateId, said, ...row }: Row): OwnWithAnswers {
+  const found = withScore(row)
+  const state = stateIn({ request }, stateId)
+  if (!state) return found
+  const later = (said ?? []).map(({ state: id, at, message, isTold }) => ({
+    ...stateIn({ request }, id)!,
+    at,
+    ...(message && isTold && { message }),
+  }))
+  const arrived = { ...stateIn({ request }, null)!, at: row.submittedAt.toISOString() }
+  return { ...found, state, stateChanges: [arrived, ...later].toReversed() }
+}
+
+function withScore({
+  form,
+  told,
+  isToldLater,
+  isReleased,
+  marks,
+  comment,
+  ...found
+}: Scored): OwnWithAnswers {
   const { answers } = found
   const known = knownOf({ form, answers, told, isToldLater, isReleased, marks, comment })
   const { result, ...said } = known ?? {}

@@ -281,6 +281,7 @@ describe('who can see them', () => {
       isAnonymous: false,
       isOnce: false,
       isQuiz: false,
+      isRequest: false,
       told: 'marks',
       isToldLater: false,
       isPractice: false,

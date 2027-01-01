@@ -46,6 +46,8 @@ const formWith = <Question extends TSchema>(Question: Question) =>
       hideSteps: Type.Optional(Type.Boolean()),
       /** Its questions can have points and right answers. Without it, the ones that they have are only kept. */
       quiz: Type.Optional(Type.Boolean()),
+      /** Somebody reviews what arrives, to accept it or not, and who has sent it sees in what state it is. */
+      request: Type.Optional(Type.Boolean()),
       look: Type.Optional(FormLook),
       pages: Type.Array(
         Type.Object(

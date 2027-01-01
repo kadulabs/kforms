@@ -402,6 +402,9 @@ export const eu: Words = {
       start: 'Hemen duzu:',
       read: 'nahi duzunean irakurtzeko.',
       change: 'eta bertan alda dezakezu, formularioak erantzunak jasotzen dituen bitartean.',
+      /** It is reviewed: it can be changed until then, or never. */
+      request: 'eta hor ikus dezakezu nola dagoen.',
+      requestChange: 'eta hor ikus dezakezu nola dagoen. Alda dezakezu berrikusten hasi arte.',
     },
     timeOver: {
       title: 'Denbora amaitu da',
@@ -484,6 +487,8 @@ export const eu: Words = {
       over: 'Jada ezin da aldatu',
       until: (until) => `Aldatzeko azken unea: ${until}`,
     },
+    /** Somebody reviews it. */
+    request: { title: 'Nola dagoen', why: 'Zergatik' },
     score: {
       ready: 'Zure nota prest dago',
       partly: 'Zati bat zuzentzeko dago',
