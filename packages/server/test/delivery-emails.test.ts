@@ -170,6 +170,55 @@ test('who could not be told is said, and why', async () => {
   expect((await noticesOf())[ana]).toEqual({ state: 'failed', failure: 'unknown' })
 })
 
+const write = async (given: object, number?: string) => {
+  const response = await app.inject({
+    method: number ? 'PUT' : 'POST',
+    url: `/api/manage/forms/course/deliveries${number ? `/${number}` : ''}`,
+    headers: await headersOf(database, ines),
+    payload: { email: ana, answers: { hours: 20 }, isTold: true, ...given },
+  })
+  return { status: response.statusCode, ...response.json<{ number: string; error?: string }>() }
+}
+
+describe('by hand', () => {
+  test('with another address, the link of the first one is no longer good', async () => {
+    const { number } = await write({ email: 'aan@example.org' })
+    await sendAll()
+    const first = codeIn(sent[0])
+    expect((await open(first)).status).toBe(200)
+    failures = { 'aan@example.org': { command: 'RCPT TO', responseCode: 550 } }
+    expect(await write({}, number)).toMatchObject({ status: 200 })
+    expect(await noticesOf()).toEqual({ [ana]: { state: 'waiting' } })
+    expect((await open(first)).status).toBe(404)
+    await sendAll()
+    expect(sent.map(({ to }) => to)).toEqual(['aan@example.org', ana])
+    expect((await open(codeIn(sent[1]))).body).toMatchObject({ number, answers: { hours: 20 } })
+  })
+
+  test('one that has not been sent yet does not arrive at the first address', async () => {
+    const { number } = await write({ email: 'aan@example.org' })
+    await write({ isTold: false }, number)
+    await sendAll()
+    expect(sent).toEqual([])
+    expect(await noticesOf()).toEqual({ [ana]: undefined })
+  })
+
+  test('when only what it says is changed, nobody is told again', async () => {
+    const { number } = await write({})
+    await sendAll()
+    expect(await write({ answers: { hours: 30 } }, number)).toMatchObject({ status: 200 })
+    await sendAll()
+    expect(sent).toHaveLength(1)
+    expect((await noticesOf())[ana]).toMatchObject({ state: 'sent' })
+  })
+
+  test('not if nobody else can be told today', async () => {
+    await give(['a@example.org', 'b@example.org', 'c@example.org'])
+    expect(await write({})).toMatchObject({ status: 422, error: 'too_many' })
+    expect(await write({ isTold: false })).toMatchObject({ status: 201 })
+  })
+})
+
 describe('how many in a day', () => {
   const people = ['a@example.org', 'b@example.org', 'c@example.org', 'd@example.org']
 

@@ -1,12 +1,22 @@
 import { type Static, Type } from 'typebox'
 import { EmailFailure } from './invitations.ts'
+import { WrittenForm } from './written-form.ts'
 import { FilledSheet, mostSheetRows, SheetToFillIn } from './team-sheet.ts'
 
 // A form that nobody answers: who manages it writes one submission for each person, in a spreadsheet, and each person reads its
 // own.
 
+const left = Type.Optional(
+  Type.Integer({
+    description:
+      'How many more emails can be asked for today, with the invitations. Nothing if there is no server of email',
+  }),
+)
+
 /** What can be written for each person. */
 export const DeliverySheet = Type.Object({
+  form: Type.Optional(WrittenForm),
+  left,
   columns: Type.Array(
     Type.Object({
       id: Type.String({ description: 'In a scale each row is a column, and it is `question.row`' }),
@@ -69,12 +79,7 @@ export const DeliveredSheet = Type.Object({
   withoutAccount: Type.Integer({
     description: 'How many of the new ones are for somebody who has never signed in here',
   }),
-  left: Type.Optional(
-    Type.Integer({
-      description:
-        'How many more emails can be asked for today, with the invitations. Nothing if there is no server of email',
-    }),
-  ),
+  left,
   same,
   wrong,
   problems: Type.Array(
@@ -88,6 +93,25 @@ export const DeliveredSheet = Type.Object({
   ),
 })
 export type DeliveredSheet = Static<typeof DeliveredSheet>
+
+/** What somebody writes by hand for one person, or what changes in one that there is. */
+export const OneToDeliver = Type.Object(
+  {
+    email: Type.String({ maxLength: 320 }),
+    answers: Type.Record(Type.String(), Type.Unknown()),
+    isTold: Type.Boolean({
+      description: 'Its person is told by email. In one that there was, only if it is for another address',
+    }),
+    changedAt: Type.Optional(
+      Type.String({ format: 'date-time', description: 'When what is being seen was changed the last time' }),
+    ),
+  },
+  { additionalProperties: false },
+)
+export type OneToDeliver = Static<typeof OneToDeliver>
+
+export const DeliveredOne = Type.Object({ number: Type.String() })
+export type DeliveredOne = Static<typeof DeliveredOne>
 
 /** If its person was going to be told that it is there. */
 export const DeliveryNotice = Type.Object({

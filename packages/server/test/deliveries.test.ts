@@ -113,6 +113,7 @@ test('what can be written, with the titles of the file, where none is like anoth
       { id: 'sent', heading: 'Correo (2)', isRequired: false },
     ],
     notInSheet: ['Las normas'],
+    form,
   })
   // With nobody yet, it is the one to fill in.
   const file = await ask('/api/manage/forms/course/submissions.xlsx', ines)
@@ -296,6 +297,83 @@ test('with one thing wrong nothing is given, and it is said in which row it is',
 })
 
 const open = async (account?: typeof ines) => (await ask('/api/forms/course', account)).json<RefusedForm>()
+
+const write = async (given: object, number?: string, account = ines) => {
+  const response = await ask(
+    number ? `${deliveries}/${number}` : deliveries,
+    account,
+    { email: marcos.email, answers: { name: 'Marcos', hours: 20 }, isTold: false, ...given },
+    number ? 'PUT' : 'POST',
+  )
+  return { status: response.statusCode, ...response.json<{ number?: string; error?: string }>() }
+}
+
+const changedAtOf = async (number: string) => {
+  const response = await ask(`/api/manage/forms/course/submissions/${number}`, ines)
+  const { changedAt } = response.json<{ changedAt?: string }>()
+  return changedAt ? { changedAt } : {}
+}
+
+describe('one by hand', () => {
+  test('its person reads it, and what it cannot accept for it stays blank', async () => {
+    await keepPerson(database, marcos)
+    const { status, number } = await write({ answers: { name: ' Marcos ', hours: 20, rules: true } })
+    expect(status).toBe(201)
+    expect(await ownOf(marcos)).toMatchObject([{ number, isReceived: true }])
+    const { submissions } = await table()
+    expect(submissions).toMatchObject([{ number, deliveredTo: marcos.email }])
+    expect(submissions[0]!.texts).toEqual(['Marcos', '20\u00a0h', '', '', '', ''])
+    // Without having seen that it was already there.
+    expect(await write({})).toMatchObject({ status: 409, error: 'already' })
+  })
+
+  test('with something wrong it is not kept', async () => {
+    expect(await write({ email: 'marcos' })).toMatchObject({ status: 422, error: 'invalid_email' })
+    expect(await write({ answers: { hours: 20 } })).toMatchObject({ status: 422, error: 'invalid_answers' })
+    expect(await write({ answers: { name: 'Marcos', hours: 200 } })).toMatchObject({ status: 422 })
+    expect((await table()).total).toBe(0)
+  })
+
+  test('it is changed if nobody has changed it meanwhile', async () => {
+    const { number } = await write({})
+    expect(await write({ answers: { name: 'Marcos Vidal' } }, number)).toMatchObject({ status: 200, number })
+    expect(await write({}, number)).toMatchObject({ status: 409, error: 'changed' })
+    const seen = await changedAtOf(number!)
+    expect(await write({ ...seen }, number)).toMatchObject({ status: 200 })
+    expect((await table()).submissions[0]!.texts.slice(0, 2)).toEqual(['Marcos', '20\u00a0h'])
+  })
+
+  test('a wrong address can be changed until somebody signs in with it', async () => {
+    const { number } = await write({ email: 'marcso@example.org' })
+    await keepPerson(database, marcos)
+    expect(await write({}, number)).toMatchObject({ status: 200 })
+    expect(await ownOf(marcos)).toMatchObject([{ number }])
+    expect(await write({ email: 'ana@example.org', ...(await changedAtOf(number!)) }, number)).toMatchObject({
+      status: 409,
+      error: 'has_reader',
+    })
+    expect(await ownOf(marcos)).toHaveLength(1)
+  })
+
+  test('not one that its person sent, nor one that there is not, nor if the form is answered again', async () => {
+    await database.query('update forms set is_delivered = false')
+    const sent = { version: 1, key: randomUUID(), answers: { name: 'Ana', rules: true }, isAnonymous: false }
+    const arrived = await ask('/api/forms/course/submissions', undefined, sent, 'POST')
+    expect(arrived.statusCode).toBe(201)
+    expect(await write({})).toMatchObject({ status: 409, error: 'not_delivered' })
+    await database.query('update forms set is_delivered = true')
+    const { number } = arrived.json<{ number: string }>()
+    expect(await write({}, number)).toMatchObject({ status: 404 })
+    expect(await write({}, 'AAAA-AAAA')).toMatchObject({ status: 404 })
+  })
+
+  test('only who can edit the form does it', async () => {
+    expect(await write({}, undefined, lorena)).toMatchObject({ status: 403 })
+    const { number } = await write({})
+    expect(await write({}, number, lorena)).toMatchObject({ status: 403 })
+    expect(await write({}, number, marcos)).toMatchObject({ status: 403 })
+  })
+})
 
 describe('at the address of the form', () => {
   test('each person finds its own, and there is nothing to answer', async () => {

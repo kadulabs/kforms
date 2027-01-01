@@ -1604,6 +1604,12 @@ async function ofDeliveries(page: Page, receiver: Page) {
   await take(page, 'deliver', 704)
   await add.click()
   await page.getByText('Guardadas 4 respuestas.').waitFor()
+  await page.goto(`/manage/${slug}/deliver/new`)
+  await page.getByLabel('Último día').fill('2027-03-19')
+  await page.getByLabel('Horas').fill('20')
+  await page.getByLabel('Nombre y apellidos').fill('Nora Castro Gil')
+  await page.getByRole('textbox', { name: 'Correo' }).fill('nora.castro@example.org')
+  await take(page, 'deliver-one', 430)
   await database.query(
     `update submissions set number = 'C7KR-Q2XM', submitted_at = '2027-03-22T09:15:00Z'
     from forms where forms.id = form_id and slug = $1 and delivered_to = 'marcos@example.org'`,

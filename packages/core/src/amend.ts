@@ -30,16 +30,30 @@ export const canBeAmended = ({ phase }: Pick<RequestState, 'phase'>): boolean =>
 /** What was attached and what was accepted. Who reviews it cannot do it in the name of who sent it. */
 export const isOnlyOfSender = ({ type }: Pick<Question, 'type'>): boolean => !canBeOfTeam(type)
 
+const onlyOfSenderIn = ({ pages }: Form): Set<string> =>
+  new Set(
+    questionsOf(pages)
+      .filter(isOnlyOfSender)
+      .map(({ id }) => id),
+  )
+
+/** What the unit writes for somebody. What is only of who sends something stays blank, and nothing stops it. */
+export function checkWrittenFor(form: Form, values: Record<string, unknown>): Checked {
+  const theirs = onlyOfSenderIn(form)
+  const given = Object.fromEntries(Object.entries(values).filter(([id]) => !theirs.has(id)))
+  const { answers, problems } = checkAnswers(form, given)
+  return {
+    answers,
+    problems: problems.filter(({ code, question = '' }) => code !== 'stopped' && !theirs.has(question)),
+  }
+}
+
 /**
  * What was sent, with something corrected by who reviews it. What is only of who sent it stays as it was while it is asked. What
  * was already wrong can stay as it is, and nothing stops who reviews it.
  */
 export function checkAmended(form: Form, sent: Answers, values: Record<string, unknown>): Checked {
-  const theirs = new Set(
-    questionsOf(form.pages)
-      .filter(isOnlyOfSender)
-      .map(({ id }) => id),
-  )
+  const theirs = onlyOfSenderIn(form)
   const given = {
     ...Object.fromEntries(Object.entries(values).filter(([id]) => !theirs.has(id))),
     ...Object.fromEntries(Object.entries(sent).filter(([id]) => theirs.has(id))),

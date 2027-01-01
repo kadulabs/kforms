@@ -131,7 +131,8 @@ test('one that is already there is changed with its number, and the same sheet t
   await result(page).getByRole('button', { name: 'Añadir 1', exact: true }).click()
   await expect(page.getByText('Guardada 1 respuesta. Su persona ya la puede leer.')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Añadir desde una hoja de cálculo' }).click()
+  await page.locator('summary', { hasText: 'Añadir' }).click()
+  await page.getByRole('link', { name: 'Desde una hoja de cálculo' }).click()
   await upload(page, file)
   await expect(result(page).getByRole('heading')).toHaveText('No hay nada nuevo')
   const { submissions } = (await (
@@ -207,4 +208,59 @@ test('who could not be told is said over the table, and how many can be in a day
   await expectAccessible(page, 'main')
   await page.getByRole('link', { name: 'nobody@example.org' }).click()
   await expect(page.getByText('Para nobody@example.org')).toBeVisible()
+})
+
+test('somebody is added by hand, and its address is corrected until it comes', async ({ browser, page }) => {
+  const form = certificates()
+  const slug = await open(page, form)
+  await page.goto(`/manage/${slug}`)
+  await page.getByRole('link', { name: 'Añadir a una persona' }).click()
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Añadir a una persona')
+  await expectAccessible(page, 'main')
+  const email = page.getByRole('textbox', { name: 'Correo' })
+  const name = page.getByRole('textbox', { name: 'Nombre' })
+  await email.fill('eva@')
+  await page.getByRole('button', { name: 'Añadir y avisar' }).click()
+  await expect(email).toBeFocused()
+  await expect(page.locator('.question--error')).toHaveCount(2)
+  await expectAccessible(page, 'main')
+
+  const first = `${crypto.randomUUID().slice(0, 8)}@example.org`
+  await email.fill(first)
+  await name.fill('Marcos')
+  await page.getByText('Avisar por correo').click()
+  await page.getByRole('button', { name: 'Añadir', exact: true }).click()
+  await expect(
+    page.getByRole('group', { name: /^Añadida .{9}\. Su persona ya la puede leer\.$/ }),
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Añadir otra' })).toBeVisible()
+
+  await page.getByRole('row').filter({ hasText: 'Marcos' }).getByRole('link').click()
+  await page.getByRole('link', { name: 'Cambiar' }).click()
+  await expect(email).toHaveValue(first)
+  // To leave without having changed anything asks for nothing.
+  await page.getByRole('link', { name: 'Cancelar' }).click()
+  await page.getByRole('link', { name: 'Cambiar' }).click()
+  await name.fill('Marcos Vidal')
+  await page.getByRole('link', { name: 'Cancelar' }).click()
+  const leaving = page.getByRole('alertdialog', { name: '¿Salir sin guardar?' })
+  await expectAccessible(page)
+  await leaving.getByRole('button', { name: 'Cancelar' }).click()
+  // Nothing can be written under it.
+  await expect(leaving).toHaveCount(0)
+  await email.fill('marcos@example.org')
+  await page.getByRole('button', { name: 'Guardar y avisar' }).click()
+  await expect(page.getByText('Guardado. El aviso ya está saliendo.')).toBeVisible()
+  await expect(page.getByText('Marcos Vidal').first()).toBeVisible()
+  await expectAccessible(page, 'main')
+  await emailTo('marcos@example.org', `Hay algo para ti: ${form.title}`)
+
+  // Since it is of somebody, it is not given to another one.
+  const other = await openAsMarcos(browser, slug)
+  await expect(other.getByRole('link', { name: 'Leerlo' })).toBeVisible()
+  await other.close()
+  await page.getByRole('link', { name: 'Cambiar' }).click()
+  await expect(page.getByText('Esa persona ya ha entrado y lo puede leer.')).toBeVisible()
+  await expect(email).toHaveCount(0)
+  await expectAccessible(page, 'main')
 })

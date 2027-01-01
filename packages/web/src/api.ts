@@ -17,6 +17,7 @@ import type {
   CopiedCollection,
   Corrections,
   Decision,
+  DeliveredOne,
   DeliveredSheet,
   DeliverySheet,
   Draft,
@@ -54,6 +55,7 @@ import type {
   NewVersion,
   Next,
   OpenedHandover,
+  OneToDeliver,
   OwnSubmissionList,
   PlacementChange,
   Presence,
@@ -237,6 +239,13 @@ export const getDeliverySheet = (slug: string, request: Request) =>
 /** The same, of what is written for each person. It also fails if the form is no longer one that nobody answers. */
 export const deliverSheet = (slug: string, sheet: SheetToDeliver) =>
   change<DeliveredSheet>('PUT', `${addressOf(slug)}/deliveries`, sheet)
+/** One by hand or, with its number, one that there already is. */
+export const deliverOne = (slug: string, one: OneToDeliver, number?: string) =>
+  sendAnswers<DeliveredOne>(
+    number ? 'PUT' : 'POST',
+    `${addressOf(slug)}/deliveries${number ? `/${encodeURIComponent(number)}` : ''}`,
+    one,
+  )
 /** Only for who does it. */
 export const hideColumns = (slug: string, hidden: string[]) =>
   change<HiddenColumns>('PUT', `${addressOf(slug)}/columns`, { hidden })

@@ -3,17 +3,22 @@ import {
   type DeliverySheet,
   type FormState,
   mostTold,
+  type OneToDeliver,
   type SheetToDeliver,
 } from '@kaduforms/api'
 import {
   answerLines,
   type Answers,
   canBeDelivered,
+  checkAmended,
+  checkWrittenFor,
+  dayIn,
   deliveryColumnsOf,
   filledIn,
   type Form,
   isCalculated,
   isSame,
+  onDay,
   problemText,
   type Question,
   questionsOf,
@@ -32,8 +37,8 @@ import { newNumber } from './submissions.ts'
 import { calculateAgain } from './team.ts'
 import { checkerToday } from './today.ts'
 
-// A form that nobody answers: who manages it writes one submission for each person, in a spreadsheet, and each person reads its
-// own. First it is only told what would be given; then, if nothing else has changed, it is kept.
+// A form that nobody answers: who manages it writes one submission for each person, in a spreadsheet or by hand, and each person
+// reads its own. Of a spreadsheet, first it is only told what would be given; then, if nothing else has changed, it is kept.
 
 /** What is looked at before letting others pass. */
 const rowsAtOnce = 200
@@ -52,9 +57,15 @@ async function readSheet(connection: Connection, formId: string) {
   }
 }
 
-export async function readDeliverySheet(database: Database, formId: string): Promise<DeliverySheet> {
+export async function readDeliverySheet(
+  database: Database,
+  { formId, personId }: { formId: string; personId: string },
+  mostEmails: number | undefined,
+): Promise<DeliverySheet> {
   const { form, columns } = await readSheet(database, formId)
   return {
+    ...(form && { form }),
+    ...(mostEmails !== undefined && { left: await leftToday(database, personId, mostEmails) }),
     columns: columns.map(({ id, heading, question }) => ({
       id,
       heading,
@@ -314,13 +325,111 @@ async function keep(database: Database, place: Place, deliveries: Delivery[]): P
   return true
 }
 
-/** In the table they are in the order of the sheet, and the last one that arrived is the first one. */
+/** Why one cannot be written by hand, or changed. */
+type NotOne =
+  | 'not_delivered'
+  | 'not_found'
+  | 'changed'
+  /** Its person has the same one. */
+  | 'already'
+  | 'invalid_email'
+  | 'invalid_answers'
+  /** Who has signed in with its address already has it. */
+  | 'has_reader'
+  | 'too_many'
+
+interface KeptOne extends Kept {
+  hasReader: boolean
+}
+
+/** To write one, or to change the one that has that number. */
+export async function deliverOne(
+  database: Database,
+  { formId, personId, number }: { formId: string; personId: string; number?: string },
+  { email: written, answers: values, isTold, changedAt }: OneToDeliver,
+  { timeZone, mostEmails }: Where,
+): Promise<{ number: string } | { refused: NotOne }> {
+  const { version, form } = await readSheet(database, formId)
+  if (!form || !version || !(await isDelivered(database, formId))) return { refused: 'not_delivered' }
+  const kept = number === undefined ? undefined : await readOne(database, formId, number)
+  // What its person has sent is not of who manages the form.
+  if (number !== undefined && !kept?.email) return { refused: 'not_found' }
+  const email = readAddress(written)
+  if (!email) return { refused: 'invalid_email' }
+  const isForAnother = email !== kept?.email
+  if (kept?.hasReader && isForAnother) return { refused: 'has_reader' }
+  const today = onDay(form, dayIn(timeZone, new Date()))
+  const { answers, problems } = kept
+    ? checkAmended(today, kept.answers, values)
+    : checkWrittenFor(today, values)
+  if (problems.length > 0) return { refused: 'invalid_answers' }
+  const { byEmail } = await readKept(database, formId, [{ email, number: '' }])
+  const others = (byEmail.get(email) ?? []).filter(({ id }) => id !== kept?.id)
+  if (others.some((other) => isSame(other.answers, answers))) return { refused: 'already' }
+  const willBeTold = isTold && isForAnother
+  if (willBeTold && (mostEmails === undefined || (await leftToday(database, personId, mostEmails)) < 1))
+    return { refused: 'too_many' }
+  const place = { formId, version, personId, form, isTold: willBeTold }
+  try {
+    const done = await inTransaction(database, async (connection) => {
+      if (kept) await changeOne(connection, place, { ...kept, changedAt }, { email, answers })
+      const [added] = kept ? [kept.number] : await add(connection, place, [{ email, answers }])
+      if (willBeTold) await tell(connection, place)
+      return added!
+    })
+    if (kept && form.team) await calculateAgain(database, kept.id)
+    return { number: done }
+  } catch (error) {
+    if (error instanceof NotAsItWas) return { refused: 'changed' }
+    throw error
+  }
+}
+
+async function readOne(database: Database, formId: string, number: string): Promise<KeptOne | undefined> {
+  const { rows } = await database.query<KeptOne>(
+    `select id, number, answers, delivered_to as email, person_id is not null as "hasReader" from submissions
+    where form_id = $1 and number = $2`,
+    [formId, number],
+  )
+  return rows[0]
+}
+
+/** With another address it is of another person: the link that the first one could have is no longer good. */
+async function changeOne(
+  connection: Connection,
+  { version, personId, isTold }: Place,
+  { id, email: before, changedAt }: Kept & { changedAt: string | undefined },
+  { email, answers }: Pick<Delivery, 'email' | 'answers'>,
+): Promise<void> {
+  const isAsItWas = `id = $1 and date_trunc('milliseconds', changed_at) is not distinct from $2::timestamptz`
+  const { rowCount } = await connection.query(
+    `update submissions set answers = $3, version = $4, changed_at = now(), delivered_by = $5 where ${isAsItWas}`,
+    [id, changedAt ?? null, JSON.stringify(answers), version, personId],
+  )
+  if (rowCount !== 1) throw new NotAsItWas()
+  if (email === before) return
+  await connection.query('delete from reply_emails where submission_id = $1', [id])
+  const moved = await connection.query(
+    `update submissions set delivered_to = $2, person_id = known.id,
+      reply_code = case when $3 and known.id is null then $4 end,
+      notice_asked_at = case when $3 then now() end, notice_asked_by = case when $3 then $5::uuid end,
+      notice_sent_at = null, notice_failure = null
+    from (select 1) as one left join lateral (
+      select id from users where is_email_verified and lower(email) = $2 order by id limit 1
+    ) as known on true
+    where submissions.id = $1 and person_id is null`,
+    [id, email, isTold, newCode(), personId],
+  )
+  if (moved.rowCount !== 1) throw new NotAsItWas()
+}
+
+/** In the table they are in the order of the sheet, and the last one that arrived is the first one. It returns their numbers. */
 async function add(
   connection: Connection,
   { formId, version, personId, isTold }: Place,
   added: Delivery[],
-): Promise<void> {
-  const { rowCount } = await connection.query(
+): Promise<string[]> {
+  const { rows } = await connection.query<{ number: string }>(
     `with given as (
       select * from jsonb_to_recordset($1::jsonb) as each (email text, number text, code text, place integer, answers jsonb)
     ), known as (
@@ -332,7 +441,7 @@ async function add(
       case when $5 then now() end, case when $5 then $4::uuid end, case when $5 and known.id is null then code end
     from given join forms on forms.id = $2 and published_version = $3 and ${state} = 'delivered'
       left join known on known.email = given.email
-    on conflict do nothing`,
+    on conflict do nothing returning number`,
     [
       JSON.stringify(
         added.map(({ email, answers }, place) => ({
@@ -349,7 +458,8 @@ async function add(
       isTold,
     ],
   )
-  if (rowCount !== added.length) throw new NotAsItWas()
+  if (rows.length !== added.length) throw new NotAsItWas()
+  return rows.map(({ number }) => number)
 }
 
 /** The ones that have just been added. Within a transaction, it is always the same hour. */

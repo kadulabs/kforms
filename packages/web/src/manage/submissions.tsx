@@ -23,6 +23,7 @@ import { dayAndMonth, isPast, tableDate } from '../when.ts'
 import { verdictIcons } from '../pages/marked-answer.tsx'
 import { StateName } from '../pages/request-state.tsx'
 import { useWords } from '../words/reading-in.tsx'
+import { AddMenu } from './add-menu.tsx'
 import { ColumnsButton, extraColumns } from './columns.tsx'
 import { Count } from './count.tsx'
 import { coverScores, useCovered } from './covered.ts'
@@ -117,12 +118,7 @@ export function Submissions() {
             />
             {found > 0 && <ColumnsButton table={table} onHide={hide} />}
             {table.hasScores && <CoverButton isCovered={isCovered} />}
-            {managed.state === 'delivered' && canEdit(managed.role) && (
-              <Link className="button toolbar__last" to={`/manage/${slug}/deliver`}>
-                <Icon name="sheet" />
-                {messages.deliveries.add}
-              </Link>
-            )}
+            {managed.state === 'delivered' && canEdit(managed.role) && <AddMenu />}
             {!isPicking && toRelease.length > 0 ? (
               <button
                 type="button"

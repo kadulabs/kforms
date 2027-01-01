@@ -888,6 +888,38 @@ export const messages = {
   /** A form that nobody answers: one for each person, that only reads its own. */
   deliveries: {
     add: 'Añadir desde una hoja de cálculo',
+    /** The button that opens both ways to do it, and each one. */
+    menu: { add: 'Añadir', one: 'A una persona', sheet: 'Desde una hoja de cálculo' },
+    /** By hand. */
+    one: {
+      add: 'Añadir a una persona',
+      change: (number: string) => `Cambiar ${number}`,
+      short: 'Cambiar',
+      back: (number: string) => `Volver a ${number}`,
+      whose: 'Para quién',
+      receiverHelp: 'Con el que esa persona entra aquí.',
+      hasReader:
+        'Esa persona ya ha entrado y lo puede leer. Si era para otra, elimina esta respuesta y añade una nueva.',
+      blank: 'Aquí no se puede poner: se queda en blanco.',
+      tellHelp: 'Recibe un enlace que abre lo suyo, aunque no tenga cuenta. El correo no dice qué hay.',
+      actions: 'Guardar',
+      save: (isChange: boolean, isTold: boolean) =>
+        `${isChange ? 'Guardar' : 'Añadir'}${isTold ? ' y avisar' : ''}`,
+      added: (number: string, isTold: boolean) =>
+        `Añadida ${number}. ${isTold ? 'El aviso ya está saliendo.' : 'Su persona ya la puede leer.'}`,
+      another: 'Añadir otra',
+      changed: (isTold: boolean) =>
+        isTold ? 'Guardado. El aviso ya está saliendo.' : 'Guardado. Su persona lee ya lo nuevo.',
+      /** Why it has not been kept. */
+      failures: {
+        already: 'Esa persona ya tiene una igual.',
+        changed: 'Alguien ha cambiado algo mientras tanto. Repásalo y guarda otra vez.',
+        has_reader: 'Esa persona ya ha entrado y lo puede leer: el correo ya no se puede cambiar.',
+        not_delivered: 'Ahora no se puede: el formulario ya no lo rellena la unidad.',
+        too_many: 'Hoy ya no puedes avisar a nadie más. Quita la marca y guárdalo sin avisar.',
+      },
+      leaving: { title: '¿Salir sin guardar?', action: 'Salir' },
+    },
     none: {
       title: 'Todavía no hay nada para nadie',
       detail: 'Escribe una fila por persona en una hoja de cálculo. Cada una leerá sólo lo suyo.',

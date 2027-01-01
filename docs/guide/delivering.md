@@ -13,7 +13,7 @@ Con esa opción no cuentan los demás ajustes de quien responde: ni las fechas, 
 
 ## Escribir los datos de cada persona
 
-Pulsa **Añadir desde una hoja de cálculo**, en **Respuestas** o en **Ajustes**.
+En **Respuestas**, pulsa **Añadir** y elige **Desde una hoja de cálculo**. También se llega desde **Ajustes**.
 
 1. Descarga la hoja. Trae una columna por pregunta y lo que ya hayas añadido.
 2. Ábrela con Excel, LibreOffice o Google Sheets, escribe una fila por persona y guárdala como `.xlsx`.
@@ -29,6 +29,20 @@ Pulsa **Añadir desde una hoja de cálculo**, en **Respuestas** o en **Ajustes**
 - **Subir la misma hoja dos veces no repite nada.** Así puedes añadir al final a quien faltaba, y volver a subirla entera.
 
 Caben 20.000 filas en cada hoja. Los ficheros, las tablas y las preguntas de ordenar no se pueden escribir en ella: la página te dice cuáles se quedan en blanco.
+
+### Una a una
+
+Para una sola persona no hace falta la hoja. En **Respuestas**, pulsa **Añadir** y elige **A una persona**: escribe su correo y sus datos, y pulsa **Añadir y avisar**. Aquí sí se pueden rellenar las tablas y las preguntas de ordenar.
+
+![La página para añadir a una persona: su correo, su nombre, las horas, el último día y la casilla para avisarle por correo](../images/deliver-one.png)
+
+Lo que adjuntaría o aceptaría la propia persona se queda en blanco.
+
+### Corregir o quitar
+
+- **Para corregir una,** ábrela en **Respuestas** y pulsa **Cambiar**. Al guardar, su persona lee ya lo nuevo.
+- **Para corregir muchas,** descarga la hoja, cambia lo que esté mal sin tocar el **Número**, y súbela. Una casilla en blanco no borra lo que haya: eso se hace con **Cambiar**.
+- **Si el correo estaba mal,** cámbialo también con **Cambiar**. El enlace que se hubiera enviado al otro deja de servir. Se puede hacer hasta que alguien entre con ese correo; desde entonces es suya, y hay que [eliminarla](submissions.md#eliminarlas) y añadir otra.
 
 ### Si alguien no ha entrado nunca
 
@@ -50,15 +64,9 @@ Cada día puedes avisar a 2000 personas como mucho, contando las que [invitas a 
 
 Encima de la tabla de **Respuestas** pone a quién no se ha podido avisar y por qué: esa dirección no existe, su buzón está lleno o su servidor de correo no lo acepta. Al abrir la de cada persona lees también cuándo se le avisó.
 
-Si la dirección estaba mal, [elimina esa respuesta](submissions.md#eliminarlas) y añádela con la buena. Si estaba bien, dale tú la dirección del formulario.
+Pulsa en el correo para abrir esa respuesta. Si la dirección estaba mal, [cámbiala](#corregir-o-quitar) y vuelve a avisar. Si estaba bien, dale tú la dirección del formulario.
 
 Algunos servidores aceptan el correo y lo devuelven después, o lo dejan en la carpeta del correo no deseado. Eso no se ve aquí.
-
-### Corregir o quitar
-
-- **Para corregir,** descarga la hoja, cambia lo que esté mal sin tocar el **Número**, y súbela. Se cambia esa fila, y quien la recibió lee ya lo nuevo.
-- **Una casilla en blanco no borra lo que haya.** Para eso, elimina esa respuesta y añádela otra vez.
-- **Si era para otra persona,** [elimínala](submissions.md#eliminarlas) y añade una fila nueva. El correo de una que ya está no se puede cambiar.
 
 ## Cómo lo lee cada persona
 
