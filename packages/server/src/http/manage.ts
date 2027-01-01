@@ -8,6 +8,7 @@ import {
   byScore,
   canEdit,
   FormSettings,
+  HiddenColumns,
   ManagedForm,
   ManagedFormList,
   ManagedSubmission,
@@ -27,6 +28,7 @@ import { type Download, formats, localTimeIn } from '../downloads/index.ts'
 import { writeZip } from '../downloads/zip.ts'
 import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
 import { listHandovers } from '../handovers.ts'
+import { hiddenColumnsOf, hideColumns } from '../hidden-columns.ts'
 import { changeSettings } from '../publishing.ts'
 import { marksFor } from '../marks.ts'
 import {
@@ -185,7 +187,10 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       },
     },
     async (request) => {
-      const table = await readTable(database, formOf(request), partsOf(request))
+      const [table, hidden] = await Promise.all([
+        readTable(database, formOf(request), partsOf(request)),
+        hiddenColumnsOf(database, { formId: formOf(request), personId: personOf(request).id }),
+      ])
       const matching = searchAs(table, request.query)
       const found = inPile(matching, request.query)
       const piles = pilesOf(table, matching)
@@ -193,6 +198,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       const files = found.flatMap((each) => filesOf(table, each))
       return {
         columns: table.columns,
+        hidden,
         hasChanges: table.hasChanges,
         hasPeople: table.hasPeople,
         hasLanguages: table.hasLanguages,
@@ -255,6 +261,23 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         pageSize,
         ...(files.length > 0 && { filesSize: files.reduce((sum, { file }) => sum + file.size, 0) }),
       }
+    },
+  )
+
+  app.put(
+    '/api/manage/forms/:slug/columns',
+    {
+      config: { access: 'partial' },
+      schema: {
+        params,
+        body: HiddenColumns,
+        response: { 200: HiddenColumns, 400: ApiError, ...refused },
+      },
+    },
+    async (request) => {
+      const { hidden } = request.body
+      await hideColumns(database, { formId: formOf(request), personId: personOf(request).id }, hidden)
+      return { hidden }
     },
   )
 

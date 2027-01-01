@@ -82,6 +82,7 @@ import type {
   SubmissionChange,
   SubmissionComment,
   SubmissionTable,
+  HiddenColumns,
   TeamAnswers,
   TemplateLink,
   TimedForm,
@@ -204,6 +205,9 @@ export const getManagedForm = (slug: string, request: Request) =>
 const viewOf = ({ url }: Request) => writeView(readView(new URL(url).searchParams))
 export const getSubmissions = (slug: string, request: Request) =>
   getSignedIn<SubmissionTable>(`${addressOf(slug)}/submissions${viewOf(request)}`, request)
+/** Only for who does it. */
+export const hideColumns = (slug: string, hidden: string[]) =>
+  change<HiddenColumns>('PUT', `${addressOf(slug)}/columns`, { hidden })
 export const getSubmission = (slug: string, number: string, request: Request) =>
   getSignedIn<ManagedSubmission>(
     `${addressOf(slug)}/submissions/${encodeURIComponent(number)}${viewOf(request)}`,

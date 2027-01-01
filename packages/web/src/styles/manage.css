@@ -371,9 +371,13 @@
     flex: 1 0 100%;
     order: 1;
   }
+  /* With what changes how the list is seen. */
+  .toolbar__columns {
+    order: 2;
+  }
   .toolbar .sort-by {
     display: block;
-    flex: 1 0 100%;
+    flex: 1 1 10rem;
     order: 2;
   }
 }

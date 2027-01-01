@@ -95,6 +95,7 @@ describe('the table', () => {
       { texts: ['Ana', '1200,5', '15/03/2027', 'Campus sur'] },
     ])
     expect(rest).toEqual({
+      hidden: [],
       hasChanges: false,
       hasPeople: false,
       hasLanguages: false,

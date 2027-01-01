@@ -97,6 +97,7 @@ const fill = async () => {
     [id],
   )
   await database.query('insert into form_visits (form_id, user_id) values ($1, $2)', [id, person])
+  await database.query(`insert into hidden_columns values ($1, $2, '{room}')`, [id, person])
   await database.query(
     `with collection as (insert into collections (user_id, name, key) values ($2, 'Una', 'una') returning id)
     insert into collection_forms select id, $1 from collection`,

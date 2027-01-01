@@ -191,7 +191,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 
 | Requisito | Qué | Prioridad |
 |---|---|---|
-| RF-GES-02 | Tabla con una fila por respuesta | Imprescindible |
+| RF-GES-02 | Tabla con una fila por respuesta, con las columnas que elija cada persona | Imprescindible |
 | RF-GES-03 | Buscar, y ordenar por cualquier columna | Imprescindible |
 | RF-GES-08 | Descargar las respuestas en hoja de cálculo, CSV o JSON. En la hoja de cálculo, cada tabla tiene su propia hoja | Imprescindible |
 | RF-GES-09 | La descarga incluye cuándo se empezó y cuándo se envió cada respuesta, quién la envió (si no es anónima) y el idioma | Base |

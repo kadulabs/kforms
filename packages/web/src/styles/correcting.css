@@ -95,9 +95,6 @@
     order: 2;
     min-inline-size: 6.5rem;
   }
-  .toolbar .toolbar__cover ~ .sort-by {
-    flex: 1 1 10rem;
-  }
   /* There is no room for it, and it is still read aloud. */
   .toolbar .toolbar__more,
   .picked__which {
