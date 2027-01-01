@@ -10,6 +10,7 @@ import {
   theEnd,
 } from './questions/branches.ts'
 import { type Answer, type Question, typeOf } from './questions/index.ts'
+import { hasOptions, offeredWith } from './questions/options.ts'
 import { isFromToday, placeOfLimit, withLimits } from './questions/limits.ts'
 import type { Mistake } from './questions/type.ts'
 
@@ -106,6 +107,14 @@ function walk(form: Form, values: Record<string, unknown>, current?: string) {
     if (checks.length === 0) return usually
     return isAnyEnough(condition) ? anyOf(checks) : checks.reduce(both, true)
   }
+  /** With only the options that can be chosen, and whether there is any. In a draft the other question can be wrong. */
+  const offeredIn = (question: Question): { offered: Question; isAny: Seen } => {
+    const source = 'optionsBy' in question && question.optionsBy && passed.get(question.optionsBy)
+    if (!source || outcomesOf(source.question).length === 0) return { offered: question, isAny: true }
+    const { question: other, given } = source
+    const offered = offeredWith(question, given ? chosenIn(other, given) : [])
+    return { offered, isAny: hasOptions(offered) || (given ? !hasOptions(question) : undefined) }
+  }
   const pages: Page[] = []
   const route: (string | undefined)[] = []
   const addUnknown = () => {
@@ -128,15 +137,17 @@ function walk(form: Form, values: Record<string, unknown>, current?: string) {
         const source = passed.get(limit.question)
         return source?.question.type === written.type ? placeOfLimit(limit, source.given?.answer) : undefined
       })
-      const isSeen = both(isBlockSeen, holds(question.showIf, true))
+      const { offered, isAny } = offeredIn(question)
+      const isSeen = both(both(isBlockSeen, holds(question.showIf, true)), isAny)
       const unanswered = isAhead ? undefined : {}
-      const given = isSeen === false ? {} : isSeen ? (givenTo(question, values) ?? unanswered) : undefined
+      const given = isSeen === false ? {} : isSeen ? (givenTo(offered, values) ?? unanswered) : undefined
+      // What depends on one of its options does it also when it is not offered.
       passed.set(question.id, { question, given })
       if (isDecider(question) && isSeen !== false) {
         isTargetKnown = given !== undefined
         target = jumpsOf(question).get(given ? (chosenIn(question, given)[0] ?? '') : '') ?? target
       }
-      return [question, isSeen]
+      return [offered, isSeen]
     }
     const looked = page.blocks.map((block) => {
       const isBlockSeen = both(isPageSeen, holds(block.showIf, true))

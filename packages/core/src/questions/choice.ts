@@ -1,13 +1,23 @@
 import { Type } from 'typebox'
 import { amongOutcomes, isRight, keyed, rightAmong } from './answer-key.ts'
 import { jumps } from './branches.ts'
-import { choiceLine, newOption, Option, optionsOf, readChoice, reviewOptions, toOutcome } from './options.ts'
+import {
+  byAnother,
+  choiceLine,
+  newOption,
+  Option,
+  optionsOf,
+  readChoice,
+  reviewOptions,
+  toOutcome,
+} from './options.ts'
 import { summarizeOptions, withGone } from './summary.ts'
 import { defineType, questionSchema } from './type.ts'
 
 export const choice = defineType({
   schema: questionSchema('choice', {
     options: Type.Array(Option),
+    ...byAnother,
     /** Closed until somebody opens it, for long lists. If not, all the options are seen. */
     dropdown: Type.Optional(Type.Boolean()),
     /** Each person sees them in another order. */

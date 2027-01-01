@@ -314,6 +314,12 @@
   grid-template-columns: repeat(auto-fill, minmax(min(38mm, 100%), 1fr));
   gap: 2mm 5mm;
 }
+.marks__if {
+  margin-block: 2mm 1mm;
+  font-size: 9pt;
+  font-weight: var(--weight-semibold);
+  break-after: avoid;
+}
 .marks--medium {
   grid-template-columns: repeat(auto-fill, minmax(min(70mm, 100%), 1fr));
 }

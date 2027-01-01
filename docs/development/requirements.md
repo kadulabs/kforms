@@ -114,6 +114,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-LOG-07 | Comparar respuestas entre sí: que una fecha, una hora o un número no sea menor o mayor que lo respondido en otra pregunta, o que una fecha no sea anterior o posterior al día en que se responde, con un margen de días o de minutos y un mensaje propio | Base |
 | RF-LOG-08 | Avisar según lo que se ha respondido, y no dejar seguir cuando así no se puede enviar | Base |
 | RF-LOG-09 | Lo que no aparece no se comprueba ni se envía | Imprescindible |
+| RF-LOG-10 | Ofrecer unas opciones u otras según lo respondido en otra pregunta, como sólo los edificios del campus elegido | Base |
 
 ## Responder
 

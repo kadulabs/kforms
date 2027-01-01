@@ -37,6 +37,8 @@ export const es = {
   partIf: (needs: string) => `Responde esta parte sólo si ${needs}.`,
   /** The same, if there is nothing to answer in it. */
   readIf: (needs: string) => `Lee esto sólo si ${needs}.`,
+  /** Over the options that only somebody can mark. */
+  optionsIf: (needs: string) => `Si ${needs}:`,
   requiredIf: (needs: string) => `Es obligatoria si ${needs}.`,
   /** They go inside the ones that come next, or alone. */
   goOn: {

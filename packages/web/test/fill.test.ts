@@ -20,6 +20,8 @@ const second = {
 }
 const third = { accepted: [{ option: 'yes' }] }
 
+const pick = (option: string) => ({ option })
+
 const people = (written: string) => toValues(form, { people: written }).people
 
 describe('from what is written to an answer', () => {
@@ -242,5 +244,47 @@ describe('the draft', () => {
     expect(readDraft('one')).toEqual({ written: {}, isUntouched: true })
     expect(saveDraft('one', { a: 'b' }).savedAt).toBeUndefined()
     expect(() => clearDraft('one')).not.toThrow()
+  })
+})
+
+describe('an option that is only offered with an answer to another question', () => {
+  const booking = structuredClone(form)
+  booking.pages = booking.pages.slice(0, 1)
+  booking.pages[0]!.blocks = [
+    {
+      id: 'room',
+      questions: [
+        {
+          id: 'campus',
+          type: 'choice',
+          label: 'Campus',
+          options: ['north', 'south'].map((id) => ({ id, label: id })),
+        },
+        {
+          id: 'building',
+          type: 'choice',
+          label: 'Edificio',
+          required: true,
+          optionsBy: 'campus',
+          options: [
+            { id: 'online', label: 'En línea' },
+            { id: 'lab', label: 'Laboratorio', onlyWith: ['north'] },
+          ],
+        },
+      ],
+    },
+  ]
+  const inLab = (campus: string) => {
+    const written = { campus: pick(campus), building: pick('lab') }
+    return toValues(wayOf(booking, written).form, written)
+  }
+
+  test('is blank if it is not there any more, and comes back with the answer', () => {
+    expect(inLab('north')).toMatchObject({ building: pick('lab') })
+    expect(checkAnswers(booking, inLab('north')).problems).toEqual([])
+    expect(inLab('south').building).toBeNull()
+    expect(checkAnswers(booking, inLab('south')).problems).toMatchObject([
+      { question: 'building', code: 'missing' },
+    ])
   })
 })

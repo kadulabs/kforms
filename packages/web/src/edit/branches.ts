@@ -36,6 +36,8 @@ export interface BranchProblem {
   check?: number
   /** Of a limit that depends on another answer. */
   limit?: 'min' | 'max'
+  /** Of the options that depend on another answer. */
+  isOptions?: boolean
   /** Of a block that does not let anybody go on. */
   isNotice?: boolean
 }
@@ -59,6 +61,7 @@ export function branchProblems(form: Form): ReadonlyMap<string, BranchProblem> {
         ...(of && { of, check: placeOfCheck(rest) }),
         ...((rest === 'min' || rest === 'max') && { limit: rest }),
         ...(rest === 'notice' && { isNotice: true }),
+        ...(rest.startsWith('options') && { isOptions: true }),
       })
   }
   return problems
@@ -174,6 +177,18 @@ export const limitedBy = ({ pages }: Form, question: string): Shown[] =>
   questionsOf(pages)
     .filter((each) => limitsFrom(each).some(({ from }) => !isFromToday(from) && from.question === question))
     .map((each) => ({ id: each.id, name: nameOfQuestion(each) }))
+
+/** The ones whose options depend on the answer to a question. */
+export const offeredBy = ({ pages }: Form, question: string): Shown[] =>
+  questionsOf(pages)
+    .filter((each) => 'optionsBy' in each && each.optionsBy === question)
+    .map((each) => ({ id: each.id, name: nameOfQuestion(each) }))
+
+/** The name of the question on which the options of another one depend, if it is there. */
+export const sourceOfOptions = ({ pages }: Form, question: Question): string | undefined => {
+  const source = 'optionsBy' in question && questionsOf(pages).find(({ id }) => id === question.optionsBy)
+  return source ? nameOfQuestion(source) : undefined
+}
 
 export interface Changed {
   shown: Shown[]

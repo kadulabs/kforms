@@ -25,7 +25,7 @@ export interface QuestionComparison {
   addedOptions: Option[]
   removedOptions: Option[]
   /**
-   * `options` is what the ones that stay say, or their order; `branches`, when it appears and where it goes; `rest`, everything
+   * `options` is what the ones that stay say, or their order; `offered`, with which answers to another question; `branches`, when it appears and where it goes; `rest`, everything
    * that the others are not.
    */
   different: (
@@ -36,6 +36,7 @@ export interface QuestionComparison {
     | 'video'
     | 'required'
     | 'options'
+    | 'offered'
     | 'points'
     | 'key'
     | 'branches'
@@ -85,8 +86,14 @@ function compareQuestions(before: Question, after: Question): QuestionComparison
       video: !isSame(before.video ?? null, after.video ?? null),
       required: !isSame(requiredOf(before), requiredOf(after)),
       options: !isSame(
-        options.kept.map(([option]) => option),
-        optionsOf(after).filter((option) => !options.added.includes(option)),
+        options.kept.map(([option]) => alone(option)),
+        optionsOf(after)
+          .filter((option) => !options.added.includes(option))
+          .map(alone),
+      ),
+      offered: !isSame(
+        [sourceOf(before), ...options.kept.map(([option]) => option.onlyWith ?? null)],
+        [sourceOf(after), ...options.kept.map(([, option]) => option.onlyWith ?? null)],
       ),
       points: pointsOf(before) !== pointsOf(after),
       key: !isSame(keyOf(before), keyOf(after)),
@@ -106,6 +113,9 @@ function offeredOf(form: Form, other: Form) {
 }
 
 const optionsOf = (question: Question): Option[] => ('options' in question ? question.options : [])
+const alone = (option: Option) => ({ ...option, onlyWith: undefined })
+/** The question on which its options depend. */
+const sourceOf = (question: Question) => ('optionsBy' in question && question.optionsBy) || null
 /** Always, never, or with some answers. */
 const requiredOf = (question: Question) => requiredIfOf(question) ?? question.required ?? false
 const branchesOf = (question: Question) => [question.showIf ?? null, 'goTo' in question && question.goTo]
@@ -120,6 +130,7 @@ const restOf = (question: Question) => ({
   required: undefined,
   requiredIf: undefined,
   options: undefined,
+  optionsBy: undefined,
   points: undefined,
   answerKey: undefined,
   showIf: undefined,

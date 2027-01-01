@@ -30,6 +30,7 @@ export const ca: PaperWords = {
   onlyIf: (needs) => `Respon només si ${needs}.`,
   partIf: (needs) => `Respon aquesta part només si ${needs}.`,
   readIf: (needs) => `Llegeix això només si ${needs}.`,
+  optionsIf: (needs) => `Si ${needs}:`,
   requiredIf: (needs) => `És obligatòria si ${needs}.`,
   goOn: {
     question: (number) => `passa a la ${number}`,

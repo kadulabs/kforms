@@ -146,7 +146,7 @@ describe('what has been answered before', () => {
     })
     const { needed } = neededFor(form.pages, cases[0])!
     const needs = needsText(needed, false, (_, id) => words.quoted(id), text, words)
-    expect([...sentences, text.requiredIf(needs)]).toMatchSnapshot()
+    expect([...sentences, text.requiredIf(needs), text.optionsIf(needs)]).toMatchSnapshot()
   })
 })
 

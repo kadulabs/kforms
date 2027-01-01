@@ -30,6 +30,7 @@ export const gl: PaperWords = {
   onlyIf: (needs) => `Responde só se ${needs}.`,
   partIf: (needs) => `Responde esta parte só se ${needs}.`,
   readIf: (needs) => `Le isto só se ${needs}.`,
+  optionsIf: (needs) => `Se ${needs}:`,
   requiredIf: (needs) => `É obrigatoria se ${needs}.`,
   goOn: {
     question: (number) => `pasa á ${number}`,

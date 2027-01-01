@@ -260,6 +260,7 @@ async function ofWhoManages(page: Page) {
 
   await ofConditions(page)
   await ofLimits(page)
+  await ofOffered(page)
   await ofNotices(page)
   await ofVideos(page)
   await ofFormat(page)
@@ -411,6 +412,45 @@ async function ofLimits(page: Page) {
   await page.setViewportSize({ width: 1180, height: 690 })
   await page.locator('#properties').evaluate((panel) => panel.scrollTo(0, panel.scrollHeight))
   await take(page, 'compare', 690)
+}
+
+/** The buildings of each campus. */
+async function ofOffered(page: Page) {
+  const form = newForm('Reserva de una sala')
+  form.pages[0]!.title = 'La sala'
+  form.pages[0]!.blocks[0]!.questions = [
+    {
+      ...newQuestion('choice'),
+      id: 'campus',
+      label: '¿En qué campus?',
+      options: [
+        { id: 'north', label: 'Campus norte' },
+        { id: 'south', label: 'Campus sur' },
+      ],
+    },
+    {
+      ...newQuestion('choice'),
+      id: 'building',
+      label: '¿En qué edificio?',
+      optionsBy: 'campus',
+      options: [
+        { id: 'online', label: 'Por videoconferencia' },
+        { id: 'library', label: 'Biblioteca', onlyWith: ['north', 'south'] },
+        { id: 'lab', label: 'Laboratorios', onlyWith: ['north'] },
+        { id: 'hall', label: 'Aulario', onlyWith: ['south'] },
+      ],
+    },
+  ] as Question[]
+  await page.goto('/manage')
+  await page.goto(`/manage/${await createForm(page, form)}/edit`)
+  await page.getByRole('button', { name: /^¿En qué edificio\?/ }).click()
+  await page.mouse.move(0, 0)
+  for (const campus of ['norte', 'sur']) await page.getByText(`Con «Campus ${campus}»`).click()
+  await page.setViewportSize({ width: 1180, height: 672 })
+  await page
+    .getByText('No siempre las mismas')
+    .evaluate((label) => label.closest('label')!.scrollIntoView({ block: 'start' }))
+  await take(page, 'offered', 672)
 }
 
 /** What is said to who answers something, and what does not let them go on. */

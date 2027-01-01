@@ -18,6 +18,7 @@ import { QuestionField } from '../fill/question.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { AddMenu, QuestionTypes } from './add-menu.tsx'
+import { sourceOfOptions } from './branches.ts'
 import { When } from './condition.tsx'
 import { There, usePeopleAt } from './company.tsx'
 import { useEditor } from './context.ts'
@@ -149,7 +150,8 @@ function QuestionPart({ question, isLast }: { question: Question; isLast: boolea
     'slot',
     isSelected && 'slot--chosen',
     untitled(question.label) && 'slot--untitled',
-    (question.showIf || requiredIfOf(question) || problems.has(id)) && 'slot--when',
+    (question.showIf || requiredIfOf(question) || sourceOfOptions(form, question) || problems.has(id)) &&
+      'slot--when',
     (question.showIf || problems.has(id)) && 'slot--sometimes',
   ]
   return (

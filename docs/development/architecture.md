@@ -337,6 +337,8 @@ cierta, falsa o no se sabe: con «o» basta una cierta, y con «y», una falsa.
 
 **Avisos (RF-LOG-08).** Un aviso es un bloque como los demás, que aparece con su condición. Si no deja seguir, `checkPage` y `checkAnswers` lo devuelven como un problema del bloque, y con eso basta: el navegador no pasa de página y el servidor no lo admite.
 
+**Opciones según otra respuesta (RF-LOG-10).** `seenWith` devuelve cada pregunta sólo con las opciones que se pueden elegir. Todo lo demás, del navegador al servidor, trabaja con esa pregunta y no sabe que había otras: lo que ya no se ofrece no es una de sus opciones, y no se admite.
+
 **Un límite que depende de otra respuesta (RF-LOG-07).** También lo pone `seenWith`: en el formulario que devuelve, cada `min` y cada `max` son ya un valor, el de esa persona. Lo que
 comprueba una respuesta sólo conoce límites fijos, y nada de lo demás ha tenido que cambiar.
 

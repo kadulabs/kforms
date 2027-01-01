@@ -2,6 +2,7 @@ import { deciderOf, isAlwaysIn, jumpsOf, mistakeIn, outcomesOf, placeOf } from '
 import { type Page, questionsOf } from './form.ts'
 import { checksOf, type Condition, isAnyEnough } from './questions/branches.ts'
 import type { Question } from './questions/index.ts'
+import { type Option, placeAtTheEnd } from './questions/options.ts'
 import type { Outcome } from './questions/type.ts'
 
 // On paper all the form is seen at once, and nobody but who answers can skip what is not for them: what a screen does by itself
@@ -50,6 +51,39 @@ export function neededFor(pages: Page[], showIf: Condition | undefined): AllNeed
     ]
   })
   return needed.length > 0 ? { needed, isAnyEnough: isAnyEnough(showIf) } : undefined
+}
+
+/** Some of the options of a question, and what has to be answered before to choose them: nothing, if they are for everybody. */
+export interface Offered {
+  needed?: Needed
+  options: Option[]
+}
+
+/** The options of a question, together the ones that are chosen with the same answers to another one. */
+export function offeredFor(
+  pages: Page[],
+  question: Extract<Question, { type: 'choice' | 'choices' }>,
+): Offered[] {
+  const { options, optionsBy } = question
+  const some = new Map<string, Offered>()
+  const always: Option[] = []
+  for (const option of options) {
+    const { onlyWith } = option
+    const needed =
+      optionsBy !== undefined && onlyWith
+        ? neededFor(pages, { question: optionsBy, answers: onlyWith })?.needed[0]
+        : undefined
+    if (!needed) {
+      always.push(option)
+      continue
+    }
+    const key = needed.answers?.map(({ id }) => id).join(' ') ?? ''
+    some.set(key, { needed, options: [...(some.get(key)?.options ?? []), option] })
+  }
+  // «Other» and «none of the above» go below all the others, that are the ones they speak of.
+  const first = always.filter((option) => placeAtTheEnd(option) === 0)
+  const last = always.filter((option) => placeAtTheEnd(option) > 0)
+  return [{ options: first }, ...some.values(), { options: last }].filter((each) => each.options.length > 0)
 }
 
 /** Where who has finished a page goes on, if it is not in the next one. What nobody would do is not said. */

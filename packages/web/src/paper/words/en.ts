@@ -30,6 +30,7 @@ export const en: PaperWords = {
   onlyIf: (needs) => `Answer only if ${needs}.`,
   partIf: (needs) => `Answer this part only if ${needs}.`,
   readIf: (needs) => `Read this only if ${needs}.`,
+  optionsIf: (needs) => `If ${needs}:`,
   requiredIf: (needs) => `It is required if ${needs}.`,
   goOn: {
     question: (number) => `go to question ${number}`,

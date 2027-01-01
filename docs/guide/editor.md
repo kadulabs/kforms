@@ -188,6 +188,7 @@ tienes que escribirle después.
   puede cambiar por otro, como «No asistiré».
 - **Opciones en orden aleatorio** las saca en un orden distinto para cada persona, para que no se marquen más las primeras. «Otro», «Ninguna…» y «Todas…» se quedan
   donde están. No lo marques si tienen un orden propio, como los meses o de menos a más.
+- **No siempre las mismas** ofrece unas u otras [según lo que se haya respondido antes](branching.md#opciones-según-otra-respuesta): sólo los edificios del campus elegido.
 
 ## Dar formato al texto
 

@@ -199,6 +199,8 @@ export {
   type AllNeeded,
   type Needed,
   neededFor,
+  type Offered,
+  offeredFor,
   type Stop,
   stopAfter,
 } from './paper.ts'

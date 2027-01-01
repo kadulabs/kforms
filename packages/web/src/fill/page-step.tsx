@@ -25,7 +25,7 @@ import { fieldId, QuestionField } from './question.tsx'
 import { SendButton, SendProblemText, type Sending, Waiting } from './send-button.tsx'
 import type { Way } from './steps.ts'
 import { withOwnLine } from './width.ts'
-import { toValues, type Written } from './written.ts'
+import { offeredIn, toValues, type Written } from './written.ts'
 
 interface Props {
   /** Also with what is not seen. */
@@ -202,7 +202,7 @@ export function PageStep(props: Props) {
               <QuestionField
                 key={question.id}
                 question={question}
-                value={written[question.id]}
+                value={offeredIn(question, written[question.id])}
                 problem={problemOf(question)}
                 isAloud={aloud?.question === question.id}
                 isNew={arrivals.questions.includes(question)}

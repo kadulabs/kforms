@@ -6,6 +6,7 @@ Si una pregunta no es para todo el mundo, no hace falta escribir «sólo si has 
 |---|---|
 | Que una pregunta, un bloque o una página aparezca según lo que se ha respondido antes | [Aparece sólo si…](#que-algo-aparezca-según-una-respuesta) |
 | Que la pueda responder todo el mundo, pero sólo haga falta a veces | [Obligatoria sólo si…](#que-sólo-sea-obligatoria-a-veces) |
+| Que sólo se pueda elegir lo que corresponde a otra respuesta, como los edificios de un campus | [No siempre las mismas](#opciones-según-otra-respuesta) |
 | Avisar a quien responde algo, o no dejarle seguir | [Un aviso](#avisar-o-no-dejar-seguir) |
 | Que quien responde una cosa se salte páginas, o termine ahí | [Según la respuesta](#saltar-a-otra-página-o-terminar) |
 
@@ -63,6 +64,24 @@ Quien responde ve el asterisco en cuanto le hace falta, y no antes. Si además t
 
 > Si quien no la necesita no tiene nada que escribir ahí, mejor que no aparezca: se responde antes.
 
+## Opciones según otra respuesta
+
+Si cada campus tiene sus edificios, no hace falta una pregunta para cada campus: basta con una que sólo ofrezca los del que se ha elegido.
+
+1. Escribe primero la pregunta de la que depende, como «¿En qué campus?». Tiene que tener respuestas para elegir: una opción, varias, sí o no, valoración o recomendación.
+2. En la otra, que tiene que ser de una opción o de varias, escribe todas las opciones: los edificios de todos los campus.
+3. Debajo de las opciones, marca **No siempre las mismas** y elige **Según qué pregunta**.
+4. Abre cada respuesta, como **Con «Campus norte»**, y marca las opciones que se ofrecen con ella.
+
+![Las propiedades de «¿En qué edificio?»: con «Campus norte» se ofrecen la biblioteca y los laboratorios, y con «Campus sur», la biblioteca y el aulario. «Por videoconferencia» se ofrece siempre](../images/offered.png)
+
+- **Una misma opción puede ir con varias respuestas.** Si los dos campus tienen biblioteca, escríbela una vez y márcala en los dos.
+- **La que no marcas en ninguna se ofrece siempre.** Lo dice a su lado. «Ninguna de las anteriores» y «Todas las anteriores» también salen siempre que haya alguna más.
+- **Si no queda ninguna, la pregunta no aparece,** aunque sea obligatoria. Por eso, hasta que se elige el campus, no se ve la del edificio, salvo que haya una opción que se ofrezca siempre.
+- **Si cambia de campus,** el edificio que había elegido se quita si no es del nuevo, y tiene que elegir otro.
+- **En la hoja de cálculo** los edificios están todos en la misma columna.
+- **En un cuestionario,** deja con cada respuesta alguna que sea correcta. Si no, a quien responda eso no le queda ninguna con la que acertar.
+
 ## Avisar, o no dejar seguir
 
 Un aviso es un bloque con otro color, que dice algo a quien le afecta:
@@ -117,10 +136,11 @@ Al mover, borrar o cambiar preguntas, una condición, un salto o un límite se p
 | Depende de una pregunta que ya no existe | Elige otra, o quita la condición o el límite |
 | Depende de una pregunta que cambia de sitio | Las dos están en un bloque con [preguntas en orden aleatorio](editor.md#preguntas-en-orden-aleatorio). Marca **Siempre en su sitio** en la primera, o ponla en otro bloque |
 | No dice con qué respuestas aparece, o es obligatoria | Marca al menos una, o escribe uno de los límites |
+| Una de sus opciones no se puede elegir con ninguna respuesta | Has borrado la única respuesta con la que se ofrecía. Abre **No siempre las mismas** y márcala con otra, o bórrala |
 | Se compara con una pregunta de otro tipo | [Un límite](editor.md#un-límite-que-depende-de-otra-respuesta) sólo puede depender de una pregunta del mismo tipo. Elige otra, o quita el límite |
 | Nadie puede cumplir esa condición, por sus límites | El mínimo es mayor que el máximo, o pide una cantidad que la pregunta no admite. Cambia uno de los dos |
 | Va a una página que está antes | Elige una de las que van después |
 | No deja enviar a nadie: di con qué respuestas aparece | Es un aviso que no deja enviar y lo vería todo el mundo. Marca **Aparece sólo si…**, o que sea sólo un aviso |
 | Nadie puede llegar a esta página | Todos los caminos se la saltan. Revisa los saltos de las páginas de antes |
 
-Si borras una opción, se quitan también su salto y su condición.
+Si borras una opción, se quitan también su salto y las condiciones que dependían de ella.

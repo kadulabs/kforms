@@ -16,6 +16,7 @@ import {
   changedBy,
   changedByOthers,
   limitedBy,
+  offeredBy,
   type Routes,
   routesOf,
   type Shown,
@@ -153,13 +154,15 @@ export function OutcomesProperty({ question, page }: { question: Question; page:
   const others = changedByOthers(form, question)
   const hasOthers = isAny(others)
   const limited = limitedBy(form, question.id)
+  const offered = offeredBy(form, question.id)
   const outcomes = outcomesOf(question).map(({ id, label }) => ({
     id,
     label: label.trim() || messages.edit.untitled.option,
     changed: changedBy(form, question.id, id),
   }))
   const jumps = jumpsOf(question)
-  const changes = jumps.size > 0 || hasOthers || outcomes.some(({ changed }) => isAny(changed))
+  const changes =
+    jumps.size > 0 || hasOthers || offered.length > 0 || outcomes.some(({ changed }) => isAny(changed))
   const [isOpen, setIsOpen] = useState(changes)
   if (outcomes.length === 0)
     return (
@@ -218,7 +221,8 @@ export function OutcomesProperty({ question, page }: { question: Question; page:
             ))}
           </ul>
           <ChangedList {...others} text={text.dependsToo} />
-          {problem && problem.check === undefined && (
+          {offered.length > 0 && <ShownList shown={offered} text={text.offered.isSource} />}
+          {problem && problem.check === undefined && !problem.isOptions && (
             <p className="question__error">
               <Icon name="alert" />
               <span>

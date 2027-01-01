@@ -43,6 +43,22 @@ export function reviewBranches({ pages }: Form): Mistake[] {
         mistakes.push({ path: `${path}.${name}`, code: 'source-of-other-type', detail: from.question })
     }
   }
+  const reviewOptionsOf = (question: Question, path: string, before: number, block: Block) => {
+    if (!('optionsBy' in question) || !question.optionsBy) return
+    const source = sourceOf(question.optionsBy, `${path}.optionsBy`, before, block)
+    if (!source) return
+    const outcomes = outcomesOf(source).map(({ id }) => id)
+    if (outcomes.length === 0)
+      mistakes.push({ path: `${path}.optionsBy`, code: 'source-of-other-type', detail: source.id })
+    else
+      for (const [index, { onlyWith }] of question.options.entries()) {
+        const inOption = `${path}.options[${index}].onlyWith`
+        const unknown = onlyWith?.find((answer) => !outcomes.includes(answer))
+        if (onlyWith?.length === 0) mistakes.push({ path: inOption, code: 'never-offered' })
+        else if (unknown !== undefined)
+          mistakes.push({ path: inOption, code: 'unknown-answer', detail: unknown })
+      }
+  }
   const reviewCondition = (
     condition: Condition | undefined,
     path: string,
@@ -74,6 +90,7 @@ export function reviewBranches({ pages }: Form): Mistake[] {
         reviewCondition(question.showIf, path, before, block)
         reviewCondition(requiredIfOf(question), path, before, block, 'requiredIf')
         reviewLimitsOf(question, path, before, block)
+        reviewOptionsOf(question, path, before, block)
         // It would not be known which one of the two to obey.
         if (isDecider(question) && question !== decider)
           mistakes.push({ path: `${path}.goTo`, code: 'two-deciders', detail: decider!.id })

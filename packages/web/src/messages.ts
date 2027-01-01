@@ -1757,6 +1757,7 @@ export const messages = {
         'two-deciders': 'En su página ya hay otra pregunta que decide a dónde se va',
         unreachable: 'Nadie puede llegar a esta página',
         'stops-everybody': 'No deja enviar a nadie: di con qué respuestas aparece',
+        'never-offered': 'Una de sus opciones no se puede elegir con ninguna respuesta',
       },
       ofNotice: 'Es un aviso y no dice nada: ponle un título',
       ofQuestion: {
@@ -1809,6 +1810,7 @@ export const messages = {
         removed: (total: number, first: string) =>
           total === 1 ? `ya no tiene la opción «${first}»` : `tiene ${total} opciones menos`,
         other: 'cambian sus opciones',
+        offered: 'cambia con qué respuestas a otra pregunta se ofrecen sus opciones',
       },
       you: 'Tú',
       who: (names: string[]) => list.format(names),
@@ -2754,6 +2756,18 @@ export const messages = {
         between: (from: string, to: string) => `entre ${from} y ${to}`,
       },
       fromTo: (first: string, last: string) => `de ${first} a ${last}`,
+      offered: {
+        by: 'Opciones según',
+        onlySome: 'No siempre las mismas',
+        onlySomeHelp: 'Según lo que se responda en otra pregunta',
+        noSources: 'Antes no hay ninguna pregunta con respuestas para elegir',
+        source: 'Según qué pregunta',
+        with: (answer: string) => `Con «${answer}»`,
+        count: (total: number) => (total === 0 ? 'Ninguna' : total === 1 ? '1 opción' : `${total} opciones`),
+        always: 'Siempre',
+        help: 'Marca cada una con las respuestas que hagan falta. Si con una no queda ninguna, la pregunta no aparece.',
+        isSource: 'De esta pregunta dependen las opciones de',
+      },
       condition: 'Aparece sólo si…',
       required: {
         onlyIf: 'Obligatoria si',

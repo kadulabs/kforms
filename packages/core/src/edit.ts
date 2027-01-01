@@ -6,6 +6,7 @@ import { withChecks } from './questions/branches.ts'
 import { isFromToday, withLimits } from './questions/limits.ts'
 import type { Question } from './questions/index.ts'
 import { newId } from './questions/id.ts'
+import type { Option } from './questions/options.ts'
 
 // How a form is changed. Each function returns another one, and the one that there was stays as it is: to undo is to go back
 // to it.
@@ -102,7 +103,20 @@ function withoutAnswers(form: Form, id: string, gone: Set<string>): Form {
         : check,
     )
   const ofQuestion = (question: Question): Question => {
-    if (question.id !== id) return without(question)
+    if (question.id !== id)
+      return without(
+        withSource(question, (source, options) => ({
+          optionsBy: source,
+          options:
+            source === id
+              ? options.map((option) =>
+                  option.onlyWith
+                    ? { ...option, onlyWith: option.onlyWith.filter((answer) => !gone.has(answer)) }
+                    : option,
+                )
+              : options,
+        })),
+      )
     const goTo = [...jumpsOf(question)].filter(([answer]) => !gone.has(answer))
     return withChanges(question, { goTo: goTo.length > 0 ? Object.fromEntries(goTo) : undefined })
   }
@@ -117,6 +131,15 @@ function withoutAnswers(form: Form, id: string, gone: Set<string>): Form {
     })),
   }
 }
+
+/** The same question, with another source of its options, if they depend on one. */
+const withSource = (
+  question: Question,
+  sourceFor: (source: string, options: Option[]) => { optionsBy: string; options?: Option[] },
+): Question =>
+  'optionsBy' in question && question.optionsBy
+    ? { ...question, ...sourceFor(question.optionsBy, question.options) }
+    : question
 
 /** What each type can say of its right answer. */
 type AnswerKey = Extract<Question, { answerKey?: unknown }>['answerKey']
@@ -175,8 +198,13 @@ function copyOf(part: Part, copies: Map<string, string>): Part {
     question: copies.get(each.question) ?? each.question,
   })
   const ofQuestion = (question: Question): Question =>
-    withLimits(withCondition({ ...question, id: idOf('q', question) }), (from) =>
-      isFromToday(from) ? from : newOf(from),
+    withLimits(
+      withCondition(
+        withSource({ ...question, id: idOf('q', question) }, (source) => ({
+          optionsBy: copies.get(source) ?? source,
+        })),
+      ),
+      (from) => (isFromToday(from) ? from : newOf(from)),
     )
   const ofBlock = (block: Block): Block => ({
     ...withCondition(block),
