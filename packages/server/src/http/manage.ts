@@ -16,7 +16,7 @@ import {
   SubmissionQuery,
   SubmissionTable,
 } from '@kaduforms/api'
-import { readEmail } from '@kaduforms/core'
+import { nextStates, readEmail } from '@kaduforms/core'
 import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import { allow, groupsToAllow, listAllowed, stopAllowing } from '../allowlist.ts'
@@ -29,8 +29,17 @@ import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
 import { listHandovers } from '../handovers.ts'
 import { changeSettings } from '../publishing.ts'
 import { marksFor } from '../marks.ts'
-import { filesOf, inPile, isToDo, pilesOf, readTable, type Received, search, worthOf } from '../received.ts'
-import type { StateChange } from '../requests.ts'
+import {
+  filesOf,
+  inPile,
+  isToDo,
+  pilesOf,
+  readTable,
+  type Received,
+  search,
+  type StateSince,
+  worthOf,
+} from '../received.ts'
 import { listTrash } from '../trash.ts'
 import { namesOf, readQuestions } from '../parts.ts'
 import { formOf, partsOf, personOf } from './access.ts'
@@ -189,10 +198,9 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         hasScores: table.submissions.some(({ score }) => score),
         ...(piles && { piles }),
         ...(table.states.length > 0 && {
-          states: table.states.map(({ id, phase }) => ({
-            id,
-            phase,
-            total: inPile(matching, { state: id }).length,
+          states: table.states.map((state) => ({
+            ...state,
+            total: inPile(matching, { state: state.id }).length,
           })),
         }),
         ...(table.isReleasing && {
@@ -234,7 +242,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
                 },
                 verdicts,
               }),
-              ...(state && { state: state.id }),
+              ...(state && { state }),
               ...(state && correctUntil && { correctUntil: correctUntil.toISOString() }),
               ...(notes.length > 0 && { notes: notes.length }),
               ...releaseIn(each),
@@ -292,10 +300,8 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         ...(nextPending && { nextPending: nextPending.number }),
         ...(submission.state && {
           request: {
-            state: submission.state.id,
-            phase: submission.state.phase,
-            next: submission.state.next
-              .map((id) => table.states.find((state) => state.id === id)!)
+            state: submission.state,
+            next: nextStates([...table.versions.values()][0]!, submission.state)
               // If nobody knows who has sent it, nobody can correct it.
               .filter(({ phase }) => phase !== 'waiting' || followerOf(submission) !== 'nobody'),
             changes: submission.stateChanges.map((change) => changeFor(change, personOf(request).id)),
@@ -434,7 +440,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
 }
 
 /** For one of the people who review them. */
-const changeFor = ({ by, ...change }: StateChange, personId: string) => ({
+const changeFor = ({ by, ...change }: StateSince, personId: string) => ({
   ...change,
   ...(by && { by: { name: by.name, isYou: by.id === personId } }),
 })

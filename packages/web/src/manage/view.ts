@@ -1,8 +1,5 @@
 import { byChange, byDate, byScore, type SubmissionQuery } from '@kaduforms/api'
-import { usualStates } from '@kaduforms/core'
-
 type Pile = NonNullable<SubmissionQuery['pile']>
-type State = NonNullable<SubmissionQuery['state']>
 const piles: Pile[] = ['pending', 'corrected', 'unreleased', 'released', 'changed']
 
 /** What is being seen of the submissions. It is in the address, so that going back works, and it can be kept. */
@@ -21,13 +18,13 @@ export function readView(params: URLSearchParams): View {
     ...(sort && sort !== byDate && { sort: sort.slice(0, 64) }),
     ...((order === 'asc' || order === 'desc') && { order }),
     ...(isPile(pile) && { pile }),
-    ...(isState(state) && { state }),
+    // Each form has its own ones: if it has none that is called so, none of its submissions is in it.
+    ...(state && { state: state.slice(0, 64) }),
     ...(Number.isSafeInteger(page) && page > 1 && page < 2 ** 31 && { page }),
   }
 }
 export const longestSearch = 200
 const isPile = (value: string | null): value is Pile => piles.some((pile) => pile === value)
-const isState = (value: string | null): value is State => usualStates.some((state) => state === value)
 
 /** With its `?`, or nothing if it is what is seen at the beginning. */
 export function writeView({ search, sort, order, pile, state, page }: View): string {

@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { Correction } from '@kaduforms/api'
-import { answeredIn, type Answers, asOffered, type Form, questionsOf } from '@kaduforms/core'
+import { answeredIn, type Answers, asOffered, type Form, questionsOf, statesOf } from '@kaduforms/core'
 import { isAllowed } from './allowlist.ts'
 import { usualTimeZone } from './config.ts'
 import type { Database } from './database.ts'
@@ -8,7 +8,7 @@ import { idsIn, withFiles } from './files.ts'
 import { state } from './forms.ts'
 import { noticesOf } from './parts.ts'
 import { verifiedEmail } from './people.ts'
-import { type Corrected, isRequest } from './requests.ts'
+import { type Corrected, isRequest, statesSaid, type StatesSaid } from './requests.ts'
 import { checkToday } from './today.ts'
 
 /** Whether what somebody has sent can be changed: the form does not let it, it can be done now, or not any more. */
@@ -181,6 +181,21 @@ export async function changeSubmission(
   return kept.rows[0].isChanged && copyTo ? { copyTo } : {}
 }
 
+/** In which state it is reviewed again: the one in which it was, if its form still has it, or the first one in which it can be. */
+async function whereItGoesBack(database: Database, id: string): Promise<string> {
+  const { rows } = await database.query<{ said: StatesSaid; before: string | null }>(
+    `select ${statesSaid} as said, (
+        select coalesce(own_state, state) from state_changes where submission_id = submissions.id and state = 'reviewing'
+        order by changed_at desc, state_changes.id desc limit 1
+      ) as before
+    from submissions join forms on forms.id = form_id where submissions.id = $1`,
+    [id],
+  )
+  const { said, before } = rows[0]!
+  const states = statesOf(said[0]!).filter(({ kind }) => kind === 'reviewing')
+  return (states.find((each) => each.id === before) ?? states[0]!).id
+}
+
 /** What was there before is kept, also its files: who reviews it sees both things. Then it is reviewed again. */
 async function correct(
   database: Database,
@@ -200,12 +215,13 @@ async function correct(
   const said = message?.trim() || null
   // Who cannot correct it has to say why.
   if (Object.keys(corrected).length === 0 && !said) return { refused: 'nothing_changed' }
+  const back = await whereItGoesBack(database, id)
   const { rowCount } = await database.query(
     `with target as (
       select submissions.id from submissions join forms on forms.id = form_id
       where submissions.id = $1 and ${isToCorrect} for update of submissions
     ), corrected as (
-      update submissions set answers = $2, language = $3, changed_at = case when $7::jsonb = '{}' then changed_at else now() end, state = 'reviewing', correct_until = null from target
+      update submissions set answers = $2, language = $3, changed_at = case when $7::jsonb = '{}' then changed_at else now() end, state = 'reviewing', own_state = $8, correct_until = null from target
       where submissions.id = target.id returning submissions.id, form_id, answers
     ), counted as (
       update notices set changes = changes + 1 ${noticesOf('corrected')}
@@ -218,8 +234,8 @@ async function correct(
     ), untold as (
       delete from reply_emails using corrected where submission_id = corrected.id
     )
-    insert into state_changes (submission_id, state, message, is_told, corrected)
-    select id, 'reviewing', $6, true, $7::jsonb from corrected`,
+    insert into state_changes (submission_id, state, own_state, message, is_told, corrected)
+    select id, 'reviewing', $8, $6, true, $7::jsonb from corrected`,
     [
       id,
       JSON.stringify(answers),
@@ -228,6 +244,7 @@ async function correct(
       idsIn(form, answers),
       said,
       JSON.stringify(corrected),
+      back === 'reviewing' ? null : back,
     ],
   )
   if (rowCount !== 1) return { refused: 'closed' }

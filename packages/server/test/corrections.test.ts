@@ -122,6 +122,7 @@ const correct = (number: string, answers: object, message?: string) =>
     method: 'PUT',
     payload: { version: 1, answers: { why: 'Un congreso', nights: 2, ...answers }, message },
   })
+const usual = (id: string, phase: string) => ({ id, kind: id, phase })
 const publishAnother = (next: Form) =>
   database.query(
     `with version as (
@@ -136,11 +137,11 @@ describe('to ask for it', () => {
     const { number } = await send()
     await askFor(number, { message: ' Mira también la factura. ' })
     const { request, answers } = await read(number)
-    expect(request).toMatchObject({ state: 'correcting', phase: 'waiting' })
+    expect(request).toMatchObject({ state: { id: 'correcting', phase: 'waiting' } })
     expect(request!.next.map(({ id }) => id)).toEqual(['correcting', 'reviewing', 'denied', 'accepted'])
     expect(request!.changes).toEqual([
       {
-        state: 'correcting',
+        state: usual('correcting', 'waiting'),
         at: expect.any(String),
         by: { name: 'Inés Robledo', isYou: true },
         message: 'Mira también la factura.',
@@ -182,7 +183,7 @@ describe('to ask for it', () => {
       status: 422,
       body: { error },
     })
-    expect((await read(number)).request).toMatchObject({ state: 'received', changes: [] })
+    expect((await read(number)).request).toMatchObject({ state: { id: 'received' }, changes: [] })
   })
 
   test('is not done if nobody can correct it', async () => {
@@ -204,7 +205,7 @@ describe('to ask for it', () => {
     await move(number, { from: 'correcting', state: 'reviewing' })
     expect(await own(number)).not.toHaveProperty('correction')
     expect((await toCorrect(`/api/submissions/${number}`, asMarcos)).status).toBe(409)
-    expect((await read(number)).request!.changes.map(({ state }) => state)).toEqual([
+    expect((await read(number)).request!.changes.map(({ state }) => state.id)).toEqual([
       'correcting',
       'correcting',
       'reviewing',
@@ -214,9 +215,9 @@ describe('to ask for it', () => {
   test('is not to be reviewed until there is no more time', async () => {
     const [waiting, other] = [(await send()).number, (await send()).number]
     await askFor(waiting)
-    expect((await table()).states).toContainEqual({ id: 'correcting', phase: 'waiting', total: 1 })
+    expect((await table()).states).toContainEqual({ ...usual('correcting', 'waiting'), total: 1 })
     expect((await table()).submissions.find(({ number }) => number === waiting)).toMatchObject({
-      state: 'correcting',
+      state: { id: 'correcting' },
       correctUntil: expect.any(String),
     })
     expect(await read(other)).not.toHaveProperty('nextPending')
@@ -231,7 +232,7 @@ describe('to correct it', () => {
     await askFor(number, { message: 'Mira la factura.' })
     const listed = (await ask('/api/submissions', asMarcos)).body as OwnSubmissionList
     expect(listed.submissions[0]).toMatchObject({
-      state: { id: 'correcting', phase: 'waiting', until: expect.any(String) },
+      state: { ...usual('correcting', 'waiting'), until: expect.any(String) },
       changes: 'never',
     })
     const { status, body } = await toCorrect(`/api/submissions/${number}`, asMarcos)
@@ -251,9 +252,9 @@ describe('to correct it', () => {
     const { request, answers, changedAt } = await read(number)
     expect(answers).toEqual({ why: 'Un congreso', nights: 1 })
     expect(changedAt).toEqual(expect.any(String))
-    expect(request).toMatchObject({ state: 'reviewing', phase: 'open' })
+    expect(request).toMatchObject({ state: { id: 'reviewing', phase: 'open' } })
     expect(request!.changes[1]).toEqual({
-      state: 'reviewing',
+      state: usual('reviewing', 'open'),
       at: expect.any(String),
       message: 'Me equivoqué.',
       isTold: true,
@@ -296,7 +297,7 @@ describe('to correct it', () => {
     const { number } = await send()
     await askFor(number)
     expect(await correct(number, {})).toEqual({ status: 422, body: { error: 'nothing_changed' } })
-    expect((await read(number)).request).toMatchObject({ state: 'correcting' })
+    expect((await read(number)).request).toMatchObject({ state: { id: 'correcting' } })
     expect((await correct(number, {}, 'Fueron dos noches, por el horario de los trenes.')).status).toBe(200)
     const found = await read(number)
     expect(found).not.toHaveProperty('changedAt')

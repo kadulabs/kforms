@@ -7,6 +7,7 @@ import { Image } from './questions/image.ts'
 import { Option } from './questions/options.ts'
 import { columnSchemas } from './questions/table.ts'
 import { Video } from './questions/video.ts'
+import { OwnState } from './request.ts'
 import { Translation, type Translations, translationsInOrder } from './translations.ts'
 
 const { items: Page } = Outline.properties.pages
@@ -29,6 +30,7 @@ const schemas = [
   Video,
   Mark,
   Translation,
+  OwnState,
 ]
 /** What says which one it is goes first. The rest, as the format describes it. */
 const names = [

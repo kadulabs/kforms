@@ -10,7 +10,7 @@ import {
   questionsOf,
   scoredIn,
   seenWith,
-  wordsOf,
+  stateName,
 } from '@kaduforms/core'
 import { isPending, type Received, type Table, worthOf } from '../received.ts'
 
@@ -79,7 +79,10 @@ const lastOf = ({ stateChanges }: Received) => stateChanges.at(-1)
 function stateColumns({ states, submissions }: Table): SheetColumn[] {
   if (states.length === 0) return []
   return [
-    { heading: 'Estado', valueOf: ({ state }) => state && wordsOf().states[state.id].name },
+    {
+      heading: 'Estado',
+      valueOf: ({ state }) => state && stateName(state),
+    },
     {
       heading: 'Desde',
       valueOf: (submission) => new Date(lastOf(submission)?.at ?? submission.submittedAt),

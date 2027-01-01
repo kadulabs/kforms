@@ -2,17 +2,18 @@ import type { Asked, ManagedSubmission, Reader, StateChange, StateMove } from '@
 import {
   type Answers,
   isCalculated,
-  type Phase,
+  type NamedState,
   type Question,
   questionsOf,
+  type RequestState,
+  stateName,
   type UsualState,
-  wordsOf,
 } from '@kaduforms/core'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useRevalidator } from 'react-router'
 import { filesReceived, moveSubmission } from '../api.ts'
-import { CheckProperty, TextProperty } from '../edit/fields.tsx'
+import { CheckProperty, PickProperty, TextProperty } from '../edit/fields.tsx'
 import { inboxAddress } from '../inbox/inbox-page.tsx'
 import { messages } from '../messages.ts'
 import { AnswerPages } from '../pages/answer-list.tsx'
@@ -27,7 +28,8 @@ import { useRequests } from './layout.tsx'
 import { longest } from './giving.tsx'
 
 const text = messages.reviewing
-const nameOf = (state: UsualState) => wordsOf().states[state].name
+/** The name of the only one in which it can be put, if its form gives it a name. */
+const only = (states: NamedState[]) => (states.length === 1 ? states[0]!.label : undefined)
 
 interface Props {
   submission: ManagedSubmission
@@ -40,10 +42,16 @@ interface Props {
 export function Reviewing({ submission, request, addressOf }: Props) {
   const { slug } = useManagedForm()
   const { number, submittedAt, changedAt, form, answers, nextPending } = submission
-  const { state, phase, next, changes, reader, email } = request
+  const { state, next, changes, reader, email } = request
   const { revalidate } = useRevalidator()
   const requests = useRequests()
-  const isToDo = phase === 'open'
+  const isToDo = state.phase === 'open'
+  /** Each one has a button, even if the form has several of them. */
+  const kinds = [...new Set(next.map(({ kind }) => kind))]
+  const nextOf = (kind: UsualState) => next.filter((each) => each.kind === kind)
+  /** Nobody has to explain that it begins, if there is nothing to choose. */
+  const isImmediate = (kind: UsualState) =>
+    kind === 'reviewing' && isToDo && nextOf(kind).every(({ label }) => label === undefined)
   const [moving, setMoving] = useState<UsualState>()
   const [notice, setNotice] = useState<string>()
   /** It was not as it was being seen when it was going to be asked. */
@@ -55,7 +63,8 @@ export function Reviewing({ submission, request, addressOf }: Props) {
   const filesAt = filesReceived(slug, number)
   const questions = questionsOf(form.pages)
   const last = changes.at(-1)
-  const until = state === 'correcting' ? last?.until : undefined
+  const isToCorrect = state.kind === 'correcting'
+  const until = isToCorrect ? last?.until : undefined
   const isLate = until !== undefined && isPast(until)
   /** Without this one, that is also in them while somebody has to review it. */
   const inOtherForms = requests - (isToDo || isLate ? 1 : 0)
@@ -63,10 +72,10 @@ export function Reviewing({ submission, request, addressOf }: Props) {
   const corrected = changes.findLast((change) => change.corrected)?.corrected
 
   /** It says what is wrong, if it has not been done because it is not as it was being seen. */
-  const move = async (to: UsualState, said?: Said | Asking) => {
+  const move = async (to: string, said?: Said | Asking) => {
     const isDone = await moveSubmission(slug, number, {
       state: to,
-      from: state,
+      from: state.id,
       ...(changedAt && { changedAt }),
       ...said,
     })
@@ -84,10 +93,9 @@ export function Reviewing({ submission, request, addressOf }: Props) {
   const press = async (to: UsualState) => {
     if (to === 'correcting') {
       setIsAskedChecked(false)
-      return setAsked(state === 'correcting' ? (last?.asked ?? {}) : {})
+      return setAsked(isToCorrect ? (last?.asked ?? {}) : {})
     }
-    // Nobody has to explain that it begins.
-    if (to !== 'reviewing' || phase !== 'open') return setMoving(to)
+    if (!isImmediate(to)) return setMoving(to)
     try {
       if (!(await move(to))) setNotice(text.hasChanged)
     } catch {
@@ -160,17 +168,15 @@ export function Reviewing({ submission, request, addressOf }: Props) {
             </p>
           )}
           <div className="picked__do">
-            {next.map(({ id }) => (
+            {kinds.map((kind) => (
               <button
-                key={id}
+                key={kind}
                 type="button"
-                className={id === 'accepted' && isToDo ? 'button button--primary' : 'button'}
-                aria-haspopup={
-                  id === 'correcting' || (id === 'reviewing' && phase === 'open') ? undefined : 'dialog'
-                }
-                onClick={() => void press(id)}
+                className={kind === 'accepted' && isToDo ? 'button button--primary' : 'button'}
+                aria-haspopup={kind === 'correcting' || isImmediate(kind) ? undefined : 'dialog'}
+                onClick={() => void press(kind)}
               >
-                {text.move(id, phase)}
+                {text.move(kind, state, only(nextOf(kind)))}
               </button>
             ))}
             {nextPending ? (
@@ -202,19 +208,12 @@ export function Reviewing({ submission, request, addressOf }: Props) {
         <AskDialog
           form={form}
           asked={asked}
-          before={state === 'correcting' ? last : undefined}
+          before={isToCorrect ? last : undefined}
           number={number}
           name={person}
           reader={reader}
           email={email}
-          news={
-            hasChanged
-              ? text.changed(
-                  nameOf(state),
-                  next.some(({ id }) => id === moving),
-                )
-              : undefined
-          }
+          news={hasChanged ? text.changed(stateName(state), nextOf(moving).length > 0) : undefined}
           onAsk={async (asking) => setHasChanged(!(await move(moving, asking)))}
           onClose={() => {
             setMoving(undefined)
@@ -225,15 +224,13 @@ export function Reviewing({ submission, request, addressOf }: Props) {
       {moving && moving !== 'correcting' && (
         <MoveDialog
           to={moving}
-          from={phase}
           now={state}
+          possible={nextOf(moving)}
           number={number}
           name={person}
           reader={reader}
           email={email}
-          canMove={next.some(({ id }) => id === moving)}
-          needsReason={next.some(({ id, needsReason }) => id === moving && needsReason)}
-          onMove={(said) => move(moving, said)}
+          onMove={move}
           onClose={() => setMoving(undefined)}
         />
       )}
@@ -246,20 +243,20 @@ type Done = Stay & Pick<StateChange, 'asked' | 'corrected'>
 /** From the last one. The first one is how it arrived. */
 const staysOf = (changes: StateChange[], submittedAt: string, reader: Reader): Done[] =>
   [
-    { state: 'received' as const, at: submittedAt },
+    { state: { kind: 'received' as const }, at: submittedAt },
     ...changes.map(({ state, at, by, message, isTold, isEmailed, until, asked, corrected }) => ({
       state,
       at,
       message,
       by: [
-        corrected || state === 'withdrawn' ? text.sender : by && (by.isYou ? text.you : by.name),
+        corrected || state.kind === 'withdrawn' ? text.sender : by && (by.isYou ? text.you : by.name),
         until && shortDeadline(new Date(until)),
         isEmailed && text.isEmailed,
       ]
         .filter(Boolean)
         .join(' · '),
       note: reader !== 'nobody' && !isTold ? text.onlyHere : undefined,
-      saidBy: corrected || state === 'withdrawn' ? text.senderMessage : undefined,
+      saidBy: corrected || state.kind === 'withdrawn' ? text.senderMessage : undefined,
       ...(asked && { asked }),
       ...(corrected && { corrected }),
     })),
@@ -278,9 +275,10 @@ type Said = Required<Pick<StateMove, 'message' | 'isTold' | 'isEmailed'>>
 
 interface MoveProps {
   to: UsualState
-  from: Phase
   /** In which one it is. It can change while this is open. */
-  now: UsualState
+  now: RequestState
+  /** The ones of that kind in which it can be put now. */
+  possible: RequestState[]
   number: string
   /** The one of who has sent it. */
   name: string | undefined
@@ -288,55 +286,60 @@ interface MoveProps {
   reader: Reader
   /** Where it can be told that there is something new. */
   email: string | undefined
-  /** From the one in which it is now. */
-  canMove: boolean
-  needsReason: boolean
   /** It returns whether it has been done. */
-  onMove: (said: Said) => Promise<boolean>
+  onMove: (to: string, said: Said) => Promise<boolean>
   onClose: () => void
 }
 
 /** What is going to be said of it. What is written stays here if somebody else has done something first. */
-function MoveDialog({
-  to,
-  from,
-  now,
-  number,
-  name,
-  reader,
-  email,
-  canMove,
-  needsReason,
-  onMove,
-  onClose,
-}: MoveProps) {
+function MoveDialog({ to, now, possible, number, name, reader, email, onMove, onClose }: MoveProps) {
   const isRead = reader !== 'nobody'
   const [message, setMessage] = useState('')
   const [isTold, setIsTold] = useState(isRead)
   const [isEmailed, setIsEmailed] = useState(email !== undefined)
   const [isMissing, setIsMissing] = useState(false)
   const [hasChanged, setHasChanged] = useState(false)
-  // The first time that it was seen: a reason is still a reason when it can no longer be given.
-  const [isReason] = useState(needsReason)
-  const [phaseThen] = useState(from)
+  // As they were the first time: what has been written and chosen is still there when it can no longer be done.
+  const [then] = useState(now)
+  const [states] = useState(possible)
+  const [into, setInto] = useState(states[0]!.id)
+  const isReason = states.some(({ needsReason }) => needsReason)
+  const onlyOne = only(states)
+  const action = text.move(to, then, onlyOne)
   const confirm = async () => {
     if (isReason && !message.trim()) {
       setIsMissing(true)
       document.getElementById('message')!.focus()
       return
     }
-    setHasChanged(!(await onMove({ message, isTold, isEmailed })))
+    setHasChanged(!(await onMove(into, { message, isTold, isEmailed })))
   }
   return (
     <Confirm
       isForm
-      title={text.ask(to, phaseThen, number, name)}
-      detail={`${phaseThen === 'withdrawn' ? `${text.wasWithdrawn} ` : ''}${text.isRead[reader]}`}
-      action={text.move(to, phaseThen)}
-      news={hasChanged ? text.changed(nameOf(now), canMove) : undefined}
+      title={text.ask(to, then, number, name)}
+      detail={[
+        then.phase === 'withdrawn' && text.wasWithdrawn,
+        onlyOne && !action.includes(onlyOne) && text.willBe(onlyOne),
+        text.isRead[reader],
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      action={action}
+      news={hasChanged ? text.changed(stateName(now), possible.length > 0) : undefined}
       onConfirm={confirm}
       onClose={onClose}
     >
+      {states.length > 1 && (
+        <PickProperty
+          id="into"
+          label={text.into}
+          names={Object.fromEntries(states.map((state) => [state.id, stateName(state)]))}
+          descriptions={Object.fromEntries(states.map(({ id, meaning }) => [id, meaning]))}
+          value={into}
+          onChange={setInto}
+        />
+      )}
       <TextProperty
         id="message"
         label={isReason ? text.why : text.comment}

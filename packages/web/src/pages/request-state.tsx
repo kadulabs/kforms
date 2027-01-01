@@ -1,4 +1,4 @@
-import { type UsualState, wordsOf } from '@kaduforms/core'
+import { type NamedState, stateName, type UsualState } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { longDate } from '../when.ts'
 import { useWords } from '../words/reading-in.tsx'
@@ -14,19 +14,22 @@ const icons: Record<UsualState, IconName> = {
 }
 
 /** In which state a request is. Always with its drawing: it is never only a colour. */
-export function StateName({ state }: { state: UsualState }) {
+export function StateName({ state }: { state: NamedState }) {
   const { language } = useWords()
   return (
-    <span className={`state state--${state}`}>
-      <Icon name={icons[state]} />
-      {wordsOf(language).states[state].name}
+    <span className={`state state--${state.kind}`}>
+      <StateIcon kind={state.kind} />
+      {stateName(state, language)}
     </span>
   )
 }
 
+/** Without its name, that has to be beside. */
+export const StateIcon = ({ kind }: { kind: UsualState }) => <Icon name={icons[kind]} />
+
 /** A state in which a request is, or was. */
 export interface Stay {
-  state: UsualState
+  state: NamedState
   at: string
   message?: string | undefined
   /** Who has put it there, for the ones that review it. */
@@ -55,7 +58,7 @@ export function Stays({ stays, children }: { stays: Stay[]; children?: ReactNode
           {message && (
             <div className="remark">
               <p className="remark__who">
-                {saidBy ?? (state === 'denied' ? words.own.request.why : words.marks.comment)}
+                {saidBy ?? (state.kind === 'denied' ? words.own.request.why : words.marks.comment)}
                 {note && ` · ${note}`}
               </p>
               <p className="remark__said">{message}</p>

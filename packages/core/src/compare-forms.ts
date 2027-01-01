@@ -15,9 +15,9 @@ export interface FormComparison {
   /**
    * `card` is what the form says of itself; `parts`, its pages and its blocks without their questions; `languages`, the ones that
    * who answers can choose, and what the texts that were already there say in them; `quiz`, that it is a questionnaire or that it
-   * is not any more; `request`, the same of a request.
+   * is not any more; `request`, the same of a request; `states`, the names of the ones in which a request can be.
    */
-  different: ('card' | 'quiz' | 'request' | 'look' | 'languages' | 'parts' | 'order')[]
+  different: ('card' | 'quiz' | 'request' | 'states' | 'look' | 'languages' | 'parts' | 'order')[]
 }
 
 export interface QuestionComparison {
@@ -51,8 +51,15 @@ export interface QuestionComparison {
 export function compareForms(one: Form, other: Form): FormComparison {
   // When it is a questionnaire only now, or only before, all its points are new or are not there: it is said once.
   const [before, after] = one.quiz && other.quiz ? [one, other] : [withoutQuiz(one), withoutQuiz(other)]
-  const { pages: pagesBefore, look: lookBefore, translations: _before, request: _was, ...cardBefore } = before
-  const { pages, look, translations: _after, request: _is, ...card } = after
+  const {
+    pages: pagesBefore,
+    look: lookBefore,
+    translations: _before,
+    request: _was,
+    requestStates: statesBefore,
+    ...cardBefore
+  } = before
+  const { pages, look, translations: _after, request: _is, requestStates, ...card } = after
   const questions = matchById(questionsOf(pagesBefore), questionsOf(pages))
   return {
     added: questions.added,
@@ -64,6 +71,7 @@ export function compareForms(one: Form, other: Form): FormComparison {
       card: !isSame(cardBefore, card),
       quiz: !one.quiz !== !other.quiz,
       request: !one.request !== !other.request,
+      states: Boolean(one.request && other.request) && !isSame(statesBefore ?? [], requestStates ?? []),
       look: !isSame(lookBefore ?? null, look ?? null),
       languages: !isSame(offeredOf(before, after), offeredOf(after, before)),
       parts: !isSame(partsOf(before), partsOf(after)),

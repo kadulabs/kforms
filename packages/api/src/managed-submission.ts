@@ -12,9 +12,17 @@ export const byLanguage = 'answerLanguage'
 export const byScore = 'quizScore'
 export const byState = 'requestState'
 
-/** In which state a request is, and whether it is already decided. */
-export const StateId = Type.Enum([...usualStates])
-const phase = Type.Enum([...phases])
+/** In which state a request is. */
+export const RequestState = Type.Object({
+  id: Type.String({ description: 'The one that its form gives it, or the name of its kind' }),
+  kind: Type.Enum([...usualStates], { description: 'The usual one that it is as' }),
+  phase: Type.Enum([...phases], { description: 'Whether it is already decided' }),
+  label: Type.Optional(Type.String({ description: 'Only if its form gives it a name' })),
+  meaning: Type.Optional(Type.String({ description: 'For who has sent it, if its form says it' })),
+  needsReason: Type.Optional(Type.Boolean({ description: 'Who has sent it has to read why' })),
+})
+export type RequestState = Static<typeof RequestState>
+const stateId = Type.String({ maxLength: 64 })
 
 /** What is seen of the submissions of a form: all of these together, and by default all of them, the last ones first. */
 export const SubmissionQuery = Type.Object({
@@ -34,7 +42,10 @@ export const SubmissionQuery = Type.Object({
     }),
   ),
   state: Type.Optional(
-    Type.Enum([...usualStates], { description: 'Of a request, only the ones in that one' }),
+    Type.String({
+      maxLength: 64,
+      description: 'Of a request, only the ones in the one with that identifier',
+    }),
   ),
 })
 export type SubmissionQuery = Static<typeof SubmissionQuery>
@@ -114,7 +125,7 @@ export const SubmissionRow = Type.Object({
   canChangeRelease: Type.Optional(
     Type.Boolean({ description: 'Its score can be published, or hidden if it already is' }),
   ),
-  state: Type.Optional(StateId),
+  state: Type.Optional(RequestState),
   correctUntil: Type.Optional(
     Type.String({
       format: 'date-time',
@@ -150,7 +161,7 @@ export const SubmissionTable = Type.Object({
     ),
   ),
   states: Type.Optional(
-    Type.Array(Type.Object({ id: StateId, phase, total: Type.Integer() }), {
+    Type.Array(Type.Object({ ...RequestState.properties, total: Type.Integer() }), {
       description: 'Only of a request: how many of the ones that have what is searched are in each one',
     }),
   ),
@@ -230,7 +241,7 @@ export type Asked = Static<typeof Asked>
 
 /** Somebody has put it in another state. */
 export const StateChange = Type.Object({
-  state: StateId,
+  state: RequestState,
   at: Type.String({ format: 'date-time' }),
   by: Type.Optional(Type.Object({ name: Type.String(), isYou: Type.Boolean() })),
   message: Type.Optional(Type.String()),
@@ -253,8 +264,8 @@ export type StateChange = Static<typeof StateChange>
 
 /** To put it in another one. If it is not as it was being seen, nothing is done. */
 export const StateMove = Type.Object({
-  state: StateId,
-  from: StateId,
+  state: stateId,
+  from: stateId,
   changedAt: Type.Optional(
     Type.String({ format: 'date-time', description: 'When who sent it changed it, as it is being seen' }),
   ),
@@ -318,11 +329,8 @@ export const ManagedSubmission = Type.Object({
   request: Type.Optional(
     Type.Object(
       {
-        state: StateId,
-        phase,
-        next: Type.Array(Type.Object({ id: StateId, phase, needsReason: Type.Optional(Type.Boolean()) }), {
-          description: 'To which ones it can go now',
-        }),
+        state: RequestState,
+        next: Type.Array(RequestState, { description: 'To which ones it can go now' }),
         changes: Type.Array(StateChange, { description: 'From the first one' }),
         reader: Reader,
         email: Type.Optional(

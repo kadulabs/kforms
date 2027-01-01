@@ -117,6 +117,8 @@ en [su formato](form-format.md).
 - **En qué está una solicitud** es `state` en cada envío (RF-FLU-01), vacío mientras nadie la toca. `statesOf`, en `core`, dice qué estados hay, a cuáles se puede pasar desde cada uno y cuáles exigen un motivo; lo usan el servidor y el navegador. Cada
   cambio es una fila de `state_changes`, con quién, cuándo y su mensaje, que no se modifica nunca. Quien la mueve dice en qué estado la veía: si ya no está en ése, o se ha cambiado lo que se envió, `moveSubmission` no hace nada y contesta 409 (RF-GES-14). A quien
   la envió no le llegan ni los nombres ni los mensajes que son sólo para la unidad ([D93](decisions.md))
+- **Los estados propios de un formulario** están en su definición (RF-FLU-02), y cada uno es como uno de los de siempre. En la base de datos, `state` guarda como cuál es y `own_state`, cuál: lo que busca las que faltan por revisar o las resueltas sigue mirando sólo
+  `state`. `everyStateOf` junta los de la versión publicada con los de las anteriores, para que lo que está en uno que se ha quitado se llame como se llamaba. Quien la envió lo lee en el idioma en que respondió ([D100](decisions.md))
 - **Lo que se dice de una solicitud** sale de la misma tabla y se lee en la misma página que una nota: `about` dice de qué es cada correo (RF-FLU-04). Si no se guarda de quién es, el código de su enlace se crea al enviarla y va en el recibo. El navegador no lo guarda en el
   historial, como las respuestas ([D94](decisions.md))
 - **Pedir que se corrija** es un cambio de estado más, a `correcting`, con lo que se pide (`asked`, por pregunta) y hasta cuándo (RF-GES-19). Mientras dura, quien la envió la abre con las mismas rutas `…/change` que para cambiar lo enviado, por su número o por el

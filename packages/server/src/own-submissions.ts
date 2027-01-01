@@ -1,10 +1,18 @@
 import type { AnsweredForm, OwnScore, OwnState } from '@kaduforms/api'
-import { type Answers, asOffered, type Form, type Score, statesOf } from '@kaduforms/core'
+import { type Answers, asOffered, type Form, type RequestState, type Score } from '@kaduforms/core'
 import { type Changes, changes } from './changes.ts'
 import type { Database } from './database.ts'
 import { marksOf } from './marks.ts'
 import { type Corrected, knownOf } from './release.ts'
-import { isRequest, type StateChange, stateChangesOf } from './requests.ts'
+import {
+  isRequest,
+  stateAmong,
+  type StateChange,
+  stateChangesOf,
+  statesIn,
+  statesSaid,
+  type StatesSaid,
+} from './requests.ts'
 import { canWithdraw } from './withdrawals.ts'
 
 export interface Own {
@@ -45,10 +53,11 @@ export interface OwnWithAnswers extends Own {
 
 const own = `submissions.number, submitted_at as "submittedAt", ${changes} as changes, closes_at as "closesAt"`
 /** In which state it is, if it is a request now. */
-const ownState = `${isRequest} as request, submissions.state as "stateId", correct_until as "correctUntil"`
+const ownState = `${statesSaid} as said, submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil"`
 interface InState {
-  request: boolean
-  stateId: string | null
+  said: StatesSaid
+  stateKind: string | null
+  ownState: string | null
   /** Until when it can be corrected, if it has been asked. */
   correctUntil: Date | null
 }
@@ -60,22 +69,24 @@ const translatedTitle = `definition #>> array['translations', submissions.langua
 /** What is needed to know its score. */
 const corrected = `answers, told, is_told_later as "isToldLater", is_released as "isReleased", submissions.comment, coalesce(${marksOf}, '{}') as marks`
 type Scored = Omit<OwnWithAnswers, 'comment'> & Corrected
-type Row = Scored & InState & { said: StateChange[] | null }
-const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${stateChangesOf} as said, ${corrected} ${inForm}`
+type Row = Scored & InState & { done: StateChange[] | null }
+const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${stateChangesOf} as done, ${corrected} ${inForm}`
 
 /** What somebody has sent with its name, from the last one to the first one. */
 export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {
-  const { rows } = await database.query<OwnWithTitle & InState & { quiz: Corrected | null }>(
-    `select ${own}, ${ownState}, coalesce(${translatedTitle}, definition ->> 'title') as title,
+  const { rows } = await database.query<
+    OwnWithTitle & InState & { quiz: Corrected | null; answeredIn: string | null }
+  >(
+    `select ${own}, ${ownState}, submissions.language as "answeredIn", coalesce(${translatedTitle}, definition ->> 'title') as title,
       case when ${translatedTitle} is null then definition ->> 'language' else submissions.language end as language,
       case when told <> 'nothing' and (definition -> 'quiz')::boolean then
         (select to_jsonb(quiz) from (select definition as form, ${corrected}) as quiz) end as quiz
       ${inForm} where person_id = $1 order by submitted_at desc, submissions.id desc`,
     [personId],
   )
-  return rows.map(({ quiz, request, stateId, correctUntil, ...found }) => {
+  return rows.map(({ quiz, answeredIn, said, stateKind, ownState: id, correctUntil, ...found }) => {
     const known = quiz && knownOf(quiz)
-    const state = stateIn({ request }, stateId, correctUntil)
+    const state = withTerm(stateAmong(statesIn(said, answeredIn), stateKind, id), correctUntil)
     return { ...found, ...(known && { scoreState: known.scoreState }), ...(state && { state }) }
   })
 }
@@ -93,35 +104,30 @@ export async function findOwn(
   return rows[0] && withState(rows[0])
 }
 
-/** What is known of a state. Without one, it is as it arrived. Nothing if it is not a request. */
-function stateIn(
-  form: { request: boolean },
-  asked: string | null,
-  until?: Date | null,
-): OwnState | undefined {
-  const states = statesOf(form)
-  const found = states.find(({ id }) => id === asked) ?? states[0]
-  return found && { id: found.id, phase: found.phase, ...(until && { until: until.toISOString() }) }
-}
+const withTerm = (state: RequestState | undefined, until: Date | null): OwnState | undefined =>
+  state && { ...state, ...(until && { until: until.toISOString() }) }
 
 /** Also the ones in which it was before, without who has put it there, nor what is not for its person. */
-function withState({ request, stateId, correctUntil, said, ...row }: Row): OwnWithAnswers {
+function withState({ said, stateKind, ownState: now, correctUntil, done, ...row }: Row): OwnWithAnswers {
   const found = withScore(row)
-  const state = stateIn({ request }, stateId, correctUntil)
+  const states = statesIn(said, row.language)
+  const state = withTerm(stateAmong(states, stateKind, now), correctUntil)
   if (!state) return found
-  const later = (said ?? []).map(({ state: id, at, message, isTold, asked, corrected: changed }) => ({
-    ...stateIn({ request }, id)!,
-    at,
-    ...(message && isTold && { message }),
-    ...(asked && { asked }),
-    ...((changed || id === 'withdrawn') && { isYours: true }),
-  }))
-  const arrived = { ...stateIn({ request }, null)!, at: row.submittedAt.toISOString() }
+  const later = (done ?? []).map(
+    ({ state: kind, own: id, at, message, isTold, asked, corrected: changed }) => ({
+      ...stateAmong(states, kind, id)!,
+      at,
+      ...(message && isTold && { message }),
+      ...(asked && { asked }),
+      ...((changed || kind === 'withdrawn') && { isYours: true }),
+    }),
+  )
+  const arrived = { ...stateAmong(states)!, at: row.submittedAt.toISOString() }
   return {
     ...found,
     state,
     stateChanges: [arrived, ...later].toReversed(),
-    ...(correctUntil && { correction: correctionIn(said?.at(-1), correctUntil) }),
+    ...(correctUntil && { correction: correctionIn(done?.at(-1), correctUntil) }),
   }
 }
 

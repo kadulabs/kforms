@@ -96,7 +96,7 @@ describe('what waits for somebody', () => {
       slug: 'loan',
       title: 'Préstamo de un portátil',
       submittedAt: expect.any(String),
-      state: 'received',
+      state: { id: 'received', kind: 'received', phase: 'open' },
       person: 'Lorena Pastor',
     })
     expect(found.forms).toEqual([
@@ -140,8 +140,8 @@ describe('what waits for somebody', () => {
     await move('room', accepted, { state: 'accepted' })
     await move('room', denied, { state: 'denied', message: 'No hay sitio.', isTold: true })
     expect((await inbox()).requests).toMatchObject([
-      { number: mine, state: 'reviewing', by: { isYou: true } },
-      { number: others, state: 'reviewing', by: { name: 'Marcos Vidal' } },
+      { number: mine, state: { id: 'reviewing' }, by: { isYou: true } },
+      { number: others, state: { id: 'reviewing' }, by: { name: 'Marcos Vidal' } },
     ])
     expect(await countOf()).toBe(2)
   })
@@ -162,8 +162,8 @@ describe('what waits for somebody', () => {
     const { requests, forms } = await inbox()
     expect(forms[1]).toMatchObject({ toReview: 2, waiting: 0 })
     expect(requests).toMatchObject([
-      { number: corrected, state: 'reviewing', isCorrected: true },
-      { number: late, state: 'correcting', isLate: true },
+      { number: corrected, state: { id: 'reviewing' }, isCorrected: true },
+      { number: late, state: { id: 'correcting' }, isLate: true },
     ])
     expect(requests[0]).not.toHaveProperty('by')
     expect(requests[1]).not.toHaveProperty('by')

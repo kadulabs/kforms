@@ -1437,6 +1437,48 @@ async function ofRequests(page: Page, sender: Page, anyone: Page) {
   await ofParts(page, slug)
 }
 
+/** The states that a form gives to a request: where they are written, and when one of them is chosen. */
+async function ofOwnStates(page: Page) {
+  const slug = 'ayudas-estancia'
+  const answers = {
+    centre: 'Universidade de Aveiro',
+    country: 'Portugal',
+    start: '2027-04-05',
+    weeks: 6,
+    last: '2027-05-16',
+    plan: 'Terminar el capítulo de mi tesis sobre salinas, en el laboratorio que tiene las muestras.',
+    name: 'Carla Peñalver',
+    trip: 186,
+  }
+  const { rows } = await database.query<{ id: string }>(
+    `with who as (
+      insert into users (subject, name, email, is_email_verified) values ('carla', 'Carla Peñalver', 'carla@example.org', true) returning id
+    )
+    insert into submissions (key, form_id, version, answers, number, submitted_at, person_id, state, own_state)
+    select $1, forms.id, published_version, $2, '6TNB-X4RC', date_trunc('day', now()) - interval '3 days 13 hours', who.id, 'reviewing', 'committee'
+    from forms, who where slug = $3 returning id`,
+    [crypto.randomUUID(), JSON.stringify(answers), slug],
+  )
+  await database.query(
+    `insert into state_changes (submission_id, state, own_state, changed_at, changed_by, message, is_told)
+    select $1, 'reviewing', moved.state, date_trunc('day', now()) - moved.before, users.id, moved.message, false
+    from users, (values ('report', interval '2 days 14 hours', null),
+      ('committee', interval '13 hours 20 minutes', 'El informe es favorable, pero propone pagar sólo cuatro semanas.')) moved (state, before, message)
+    where users.email = 'ines@example.org'`,
+    [rows[0]!.id],
+  )
+  await openAs(page, 'ines', `/manage/${slug}/submissions/6TNB-X4RC`)
+  await page.getByRole('button', { name: 'Aceptar' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByText('Concedida en parte').click()
+  await dialog.getByRole('textbox').fill('Te pagamos cuatro semanas, del 5 de abril al 2 de mayo.')
+  await take(page, 'accept-as', 560)
+  await dialog.getByRole('button', { name: 'Cancelar' }).click()
+  await page.goto(`/manage/${slug}/edit`)
+  await page.getByRole('button', { name: /^Solicitud/ }).click()
+  await take(page, 'own-states', 790)
+}
+
 /** Which submissions a group sees. */
 async function ofParts(page: Page, slug: string) {
   await database.query(
@@ -1677,6 +1719,7 @@ try {
   await ofPractice(await open(1180))
   await ofCorrecting(await open(1180))
   await ofRequests(await open(1180), await open(1180), await open(1180))
+  await ofOwnStates(await open(1180))
   await ofAnotherUniversity(await open(1180))
 } finally {
   await browser.close()

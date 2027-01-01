@@ -98,7 +98,7 @@ function Row({
         <td role="cell" className="forms__change">
           {state ? (
             <>
-              <StateName state={state.id} />
+              <StateName state={state} />
               {isToCorrect && ` ${shortDeadline(new Date(state.until!), words)}`}
             </>
           ) : changes === 'open' && closesAt ? (

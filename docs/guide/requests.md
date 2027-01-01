@@ -31,7 +31,23 @@ Las plantillas «Solicitud general», «Reserva de un espacio», «Préstamo de 
 | **Denegada** | Está resuelta. Siempre se dice por qué |
 | **Retirada** | Quien la envió ya no la quiere, y no hay que revisarla |
 
-Son los mismos en todos los formularios. Puedes aceptar o denegar una sin ponerla antes en revisión: ese paso sirve para que las demás personas sepan que alguien se está ocupando.
+Puedes aceptar o denegar una sin ponerla antes en revisión: ese paso sirve para que las demás personas sepan que alguien se está ocupando.
+
+### Con otros nombres, o con más de uno
+
+Si en tu unidad se dice de otra manera, o hay más de una manera de aceptar, cámbialo en el editor, en **Solicitud**:
+
+1. Debajo de «En revisión», «Aceptada» o «Denegada», pulsa **Cambiar** para ponerle otro nombre, o **Añadir otro** para tener más de uno.
+2. Escribe qué significa, si no se entiende sólo con el nombre. Lo lee quien la envió.
+3. [Publica](publishing.md) el cambio.
+
+![La parte Solicitud del editor: «Pendiente de informe» y «En la comisión» en el lugar de En revisión, y «Concedida» y «Concedida en parte» en el de Aceptada, cada uno con lo que significa](../images/own-states.png)
+
+- **Cada uno es como el de siempre del que sale.** Una que está «Concedida en parte» está aceptada, y a quien tenga una «Fuera de plazo» hay que decirle por qué, como con cualquiera que se deniega.
+- **Recibida, Por corregir y Retirada** son siempre iguales.
+- **Si cambias un nombre,** las que ya estaban en ese estado también se llaman así.
+- **Si quitas uno,** las que están en él lo conservan, y no se pueden poner más.
+- **Si el formulario está en varios idiomas,** traduce también los nombres, en [Idiomas](editor.md#traducirlo-a-otros-idiomas).
 
 ## Ver cuáles faltan
 
@@ -67,6 +83,12 @@ Salen las de los formularios que están en **Mis formularios**, también los que
 **Al denegar tienes que escribir por qué,** y quien la envió lo lee. Explícalo para que lo entienda sin llamarte: qué falta o qué no se cumple, y qué puede hacer.
 
 **Al aceptar puedes añadir un comentario,** como dónde se recoge la llave. Si desmarcas **Que lo lea quien la envió**, sólo lo leen las personas que ven las respuestas.
+
+**Si hay [más de un estado](#con-otros-nombres-o-con-más-de-uno) para aceptarla,** eliges en cuál queda. Igual al denegarla.
+
+![Al aceptar una solicitud: se elige entre «Concedida» y «Concedida en parte», se puede escribir un comentario y avisar por correo](../images/accept-as.png)
+
+**Si hay varios mientras se revisa,** como «Pendiente de informe» y «En la comisión», pásala de uno a otro con **Cambiar de estado**. Si sólo hay otro, el botón dice cuál es. Puedes explicar por qué y avisar por correo.
 
 **Si dejas marcado Avisar por correo,** le llega uno que dice que hay novedades en su solicitud, con un botón para verlas. No pone si la has aceptado o no, ni lo que has escrito: un correo lo puede ver cualquiera que esté al lado. Si contesta a ese correo, le llega al contacto del formulario, y no a ti.
 
@@ -150,7 +172,7 @@ Si la envió con su cuenta, en **Mis envíos** pone en qué está cada una. Al a
 ![Una solicitud denegada en Mis envíos: en qué está, por qué, los estados por los que ha pasado y a quién preguntar](../images/own-request.png)
 
 - **No ve quién la ha revisado,** ni los comentarios que son sólo para vosotros.
-- **Cuando la pones en revisión no le llega ningún correo:** sólo al pedirle que la corrija, al aceptarla, al denegarla o al volver a revisarla, si lo dejas marcado.
+- **Cuando la pones en revisión no le llega ningún correo:** sólo al pedirle que la corrija, al aceptarla, al denegarla o al volver a revisarla, si lo dejas marcado. También si le has puesto otro nombre a «En revisión».
 - **Si respondió sin cuenta, o era anónima,** lee lo mismo con su enlace. Le sale al enviarla, y va también en el correo:
 
 ![Lo que sale al enviar una solicitud sin cuenta: su número y el enlace para saber en qué está, con el botón Copiar](../images/request-link.png)

@@ -101,17 +101,19 @@ const correcting = {
   until: dayIn('Europe/Madrid', new Date(Date.now() + 86_400_000)),
 } as const
 
+const withdrawn = { id: 'withdrawn', kind: 'withdrawn', phase: 'withdrawn' }
+
 describe('to withdraw it', () => {
   test('is told to who reviews it, with what its person says', async () => {
     const { number } = await send()
     expect((await own(number)).canWithdraw).toBe(true)
     expect(await withdraw(number, ' Ya no hace falta. ')).toEqual({ status: 200, body: {} })
     const { request, answers } = await read(number)
-    expect(request).toMatchObject({ state: 'withdrawn', phase: 'withdrawn' })
+    expect(request).toMatchObject({ state: { id: 'withdrawn', phase: 'withdrawn' } })
     expect(request!.next.map(({ id }) => id)).toEqual(['reviewing'])
     expect(request!.changes).toEqual([
       {
-        state: 'withdrawn',
+        state: withdrawn,
         at: expect.any(String),
         message: 'Ya no hace falta.',
         isTold: true,
@@ -119,7 +121,7 @@ describe('to withdraw it', () => {
       },
     ])
     expect(answers).toEqual({ why: 'Una reunión' })
-    expect((await table()).states).toContainEqual({ id: 'withdrawn', phase: 'withdrawn', total: 1 })
+    expect((await table()).states).toContainEqual({ ...withdrawn, total: 1 })
   })
 
   test('is seen by who has done it, and it cannot be done again', async () => {
@@ -129,8 +131,8 @@ describe('to withdraw it', () => {
     expect(found).toMatchObject({ state: { id: 'withdrawn' }, changes: 'never' })
     expect(found).not.toHaveProperty('canWithdraw')
     expect(found.stateChanges).toEqual([
-      { id: 'withdrawn', phase: 'withdrawn', at: expect.any(String), isYours: true },
-      { id: 'received', phase: 'open', at: expect.any(String) },
+      { ...withdrawn, at: expect.any(String), isYours: true },
+      { id: 'received', kind: 'received', phase: 'open', at: expect.any(String) },
     ])
     const { submissions } = (await ask('/api/submissions', { account: marcos })).body as OwnSubmissionList
     expect(submissions).toMatchObject([{ state: { id: 'withdrawn' } }])
@@ -144,8 +146,8 @@ describe('to withdraw it', () => {
     await move(toCorrect, { ...correcting, isEmailed: true })
     await withdraw(reviewed)
     await withdraw(toCorrect)
-    expect((await read(reviewed)).request).toMatchObject({ state: 'withdrawn' })
-    expect((await read(toCorrect)).request).toMatchObject({ state: 'withdrawn' })
+    expect((await read(reviewed)).request).toMatchObject({ state: { id: 'withdrawn' } })
+    expect((await read(toCorrect)).request).toMatchObject({ state: { id: 'withdrawn' } })
     const { rows } = await database.query(
       'select correct_until from submissions where correct_until is not null',
     )
@@ -161,7 +163,7 @@ describe('to withdraw it', () => {
     await move(number, { state, message: 'Está libre.' })
     expect(await own(number)).not.toHaveProperty('canWithdraw')
     expect((await withdraw(number)).status).toBe(410)
-    expect((await read(number)).request).toMatchObject({ state })
+    expect((await read(number)).request).toMatchObject({ state: { id: state } })
   })
 
   test('cannot be if its form does not let it, or if it is not a request', async () => {
@@ -189,7 +191,7 @@ describe('to withdraw it', () => {
   test('is only of who has sent it', async () => {
     const { number } = await send()
     expect(await withdraw(number, '', ines)).toEqual({ status: 404, body: { error: 'not_found' } })
-    expect((await read(number)).request).toMatchObject({ state: 'received' })
+    expect((await read(number)).request).toMatchObject({ state: { id: 'received' } })
   })
 
   test('can be with the link of who sent it without its account', async () => {
@@ -222,7 +224,7 @@ describe('when it has been withdrawn', () => {
     await withdraw(number)
     expect(await move(number, { state: 'accepted' })).toBe(409)
     expect(await move(number, { from: 'reviewing', state: 'withdrawn' })).toBe(422)
-    expect((await read(number)).request).toMatchObject({ state: 'withdrawn' })
+    expect((await read(number)).request).toMatchObject({ state: { id: 'withdrawn' } })
   })
 
   test('its person can send another one, if it only could send one', async () => {

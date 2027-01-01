@@ -2,22 +2,23 @@ import type { Inbox, InboxQuery, RequestToReview } from '@kaduforms/api'
 import { statesOf } from '@kaduforms/core'
 import type { Database } from './database.ts'
 import { isSeen } from './parts.ts'
-import { isRequest } from './requests.ts'
+import { isRequest, stateAmong, statesIn, statesSaid, type StatesSaid } from './requests.ts'
 
 const states = statesOf({ request: true })
-const idsOf = (phase: string) =>
+/** The ones of a form are of one of these kinds. */
+const kindsOf = (phase: string) =>
   states
     .filter((state) => state.phase === phase)
-    .map(({ id }) => `'${id}'`)
+    .map(({ kind }) => `'${kind}'`)
     .join(', ')
 
 /**
  * Somebody has to review it: also if who had to correct it has not done it in time. In a query that has the submission.
  * There is an index with only the ones that can be like this.
  */
-export const isToReview = `(submissions.state is null or submissions.state in (${idsOf('open')}) or correct_until <= now())`
+export const isToReview = `(submissions.state is null or submissions.state in (${kindsOf('open')}) or correct_until <= now())`
 /** Who has sent it still has to correct it. */
-const isWaiting = `(submissions.state in (${idsOf('waiting')}) and correct_until > now())`
+const isWaiting = `(submissions.state in (${kindsOf('waiting')}) and correct_until > now())`
 
 /** The requests of somebody: the ones whose submissions it can read, and so decide. Some of them, only in part. */
 const requestsOf = `select forms.id, slug, parts, definition ->> 'title' as title
@@ -36,7 +37,9 @@ export async function countRequests(database: Database, personId: string): Promi
   return rows[0]!.total ?? undefined
 }
 
-interface Row extends Pick<RequestToReview, 'number' | 'slug' | 'title' | 'state'> {
+interface Row extends Pick<RequestToReview, 'number' | 'slug' | 'title'> {
+  kind: string | null
+  own: string | null
   submittedAt: Date
   person: string | null
   by: RequestToReview['by'] | null
@@ -64,7 +67,7 @@ export async function readInbox(
   const total = shown.reduce((sum, { toReview }) => sum + toReview, 0)
   const page = Math.min(query.page ?? 1, Math.max(1, Math.ceil(total / pageSize)))
   const { rows } = await database.query<Row>(
-    `select submissions.number, slug, title, submitted_at as "submittedAt", coalesce(submissions.state, '${states[0]!.id}') as state,
+    `select submissions.number, slug, title, submitted_at as "submittedAt", submissions.state as kind, own_state as own,
       correct_until is not null as "isLate", last.corrected is not null as "isCorrected", people.name as person,
       case when reviewers.id = $1 then jsonb_build_object('isYou', true)
         when reviewers.id is not null then jsonb_build_object('name', reviewers.name) end as by
@@ -73,17 +76,23 @@ export async function readInbox(
       left join lateral (
         select changed_by, corrected from state_changes where submission_id = submissions.id
         order by changed_at desc, id desc limit 1
-      ) as last on submissions.state in (${idsOf('open')})
+      ) as last on submissions.state in (${kindsOf('open')})
       left join users as reviewers on reviewers.id = last.changed_by
     where slug = any($2::text[]) and ${isToReview} and ${isSeen('parts')}
     order by submitted_at, submissions.id limit $3 offset $4`,
     [personId, shown.map(({ slug }) => slug), pageSize, (page - 1) * pageSize],
   )
+  const { rows: names } = await database.query<{ slug: string; said: StatesSaid }>(
+    `select slug, ${statesSaid} as said from forms where slug = any($1::text[])`,
+    [[...new Set(rows.map(({ slug }) => slug))]],
+  )
+  const statesBy = new Map(names.map(({ slug, said }) => [slug, statesIn(said)]))
   return {
     forms,
     ...(chosen && { form: chosen.slug }),
-    requests: rows.map(({ submittedAt, person, by, isLate, isCorrected, ...request }) => ({
+    requests: rows.map(({ submittedAt, kind, own, person, by, isLate, isCorrected, ...request }) => ({
       ...request,
+      state: stateAmong(statesBy.get(request.slug)!, kind, own)!,
       submittedAt: submittedAt.toISOString(),
       ...(person !== null && { person }),
       ...(by && { by }),

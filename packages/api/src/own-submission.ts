@@ -1,7 +1,7 @@
-import { phases, Score, usualStates } from '@kaduforms/core'
+import { Score } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { PublishedForm, Term } from './form.ts'
-import { Asked } from './managed-submission.ts'
+import { Asked, RequestState } from './managed-submission.ts'
 import { Submission } from './submission.ts'
 import { WrittenForm } from './written-form.ts'
 
@@ -12,10 +12,9 @@ export const OwnScore = Type.Enum(['ready', 'partly', 'waiting'], {
 })
 export type OwnScore = Static<typeof OwnScore>
 
-/** In which state a request is, for who has sent it. */
+/** In which state a request is, for who has sent it. What it says is in the language in which it was answered. */
 export const OwnState = Type.Object({
-  id: Type.Enum([...usualStates]),
-  phase: Type.Enum([...phases]),
+  ...RequestState.properties,
   until: Type.Optional(
     Type.String({ format: 'date-time', description: 'Until when it can be corrected, if it has been asked' }),
   ),
