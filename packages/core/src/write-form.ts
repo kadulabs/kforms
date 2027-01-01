@@ -30,8 +30,17 @@ const schemas = [
 ]
 /** What says which one it is goes first. The rest, as the format describes it. */
 const names = [
-  ...new Set(['id', 'type', 'label', ...schemas.flatMap(({ properties }) => Object.keys(properties))]),
+  ...new Set([
+    'id',
+    'question',
+    'type',
+    'label',
+    ...schemas.flatMap(({ properties }) => Object.keys(properties)),
+  ]),
 ]
+
+/** The ones that are not of a part, such as what is said of a question of before, go after the ones that are. */
+const placeOf = (name: string) => (names.includes(name) ? names.indexOf(name) : names.length)
 
 /** The same thing, with its properties always in the same order: a database can forget it. */
 export function inOrder<Value>(value: Value): Value {
@@ -39,7 +48,7 @@ export function inOrder<Value>(value: Value): Value {
   if (typeof value !== 'object' || value === null) return value
   const properties = Object.entries(value)
     .filter(([, inside]) => inside !== undefined)
-    .toSorted(([one], [other]) => names.indexOf(one) - names.indexOf(other) || (one < other ? -1 : 1))
+    .toSorted(([one], [other]) => placeOf(one) - placeOf(other) || (one < other ? -1 : 1))
   return Object.fromEntries(properties.map(([name, inside]) => [name, inOrder(inside)])) as Value
 }
 

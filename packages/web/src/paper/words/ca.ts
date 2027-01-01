@@ -59,6 +59,23 @@ export const ca: PaperWords = {
     since: (first) => `${first} o més tard.`,
     until: (last) => `${last} o més d’hora.`,
   },
+  another: {
+    day: (number, days) => {
+      const total = Math.abs(days)
+      const later = `${total} ${total === 1 ? 'dia' : 'dies'} ${days > 0 ? 'després' : 'abans'} del`
+      return `${days === 0 ? 'el' : later} dia de la ${number}`
+    },
+    hour: (number, minutes) => {
+      const total = Math.abs(minutes)
+      const later = `${total} ${total === 1 ? 'minut' : 'minuts'} ${minutes > 0 ? 'després' : 'abans'} de `
+      return `${minutes === 0 ? '' : later}l’hora de la ${number}`
+    },
+    amount: (number) => `el que posis a la ${number}`,
+    since: (when) => `Com a molt aviat, ${when}.`,
+    until: (when) => `Com a molt tard, ${when}.`,
+    atLeast: (amount) => `Com a mínim, ${amount}.`,
+    atMost: (amount) => `Com a màxim, ${amount}.`,
+  },
   date: [
     ['day', 'dia'],
     ['month', 'mes'],

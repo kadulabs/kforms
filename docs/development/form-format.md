@@ -403,6 +403,27 @@ Todo esto se escribe en el editor, en [Idiomas](../guide/editor.md#traducirlo-a-
 
 Un texto que no está traducido se ve en el idioma del original. Uno de un sitio que ya no existe no se ve, y no es un error.
 
+## Un límite que depende de otra respuesta
+
+En `number`, `date` y `time`, `min` y `max` son un valor fijo, escrito como en su respuesta, o lo que se ha respondido en otra pregunta:
+
+```json
+{
+  "id": "returns",
+  "type": "date",
+  "label": "¿Qué día vuelves?",
+  "min": { "question": "leaves", "plus": 1 },
+  "max": "2027-12-31"
+}
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `question` | Una pregunta que va antes y es del mismo tipo |
+| `plus` | Cuántos días después, en una fecha, o cuántos minutos, en una hora. Con un número negativo, antes. Se puede omitir, y en un `number` no está |
+
+Si la otra pregunta no se ve, está sin responder o no está bien, no hay límite. Una hora no pasa a otro día: 30 minutos después de las 23:45 son las 23:59.
+
 ## Lo que ve cada persona
 
 Una página, un bloque o una pregunta con `showIf` sólo aparecen con lo que se ha respondido antes. Esta pregunta aparece si en la pregunta `needs` se ha elegido la opción
@@ -539,7 +560,7 @@ https://forms.example.org/material-audiovisual#role=teacher&items=camera&items=o
 1. **Que sea un formulario.** Una propiedad mal escrita, un tipo que no existe o un identificador repetido son errores, y se dice dónde está
    cada uno: `pages[0].blocks[0].questions[1].requiered: esa propiedad no existe.` Hace falta al menos una página.
 2. **Que se pueda responder.** Se comprueba aparte, porque un borrador puede estar a medias: que haya preguntas, que tengan texto y opciones, y
-   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar. También que cada `showIf` dependa de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
+   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar. También que cada `showIf` y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
    páginas pueda llegar alguien. Sin eso no se puede publicar.
 3. **Cada respuesta**, con el mismo código en el navegador y en el servidor. Se guarda sin espacios alrededor. Lo que está en blanco no se
    guarda.

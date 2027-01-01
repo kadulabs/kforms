@@ -259,6 +259,7 @@ async function ofWhoManages(page: Page) {
   await take(page, 'publish', 584)
 
   await ofConditions(page)
+  await ofLimits(page)
   await ofVideos(page)
   await ofFormat(page)
   await ofFormula(page)
@@ -384,6 +385,31 @@ async function ofConditions(page: Page) {
   await page.setViewportSize({ width: 1180, height: 780 })
   await page.locator('#properties').evaluate((panel) => panel.scrollTo(0, panel.scrollHeight))
   await take(page, 'conditions', 780)
+}
+
+/** The day to go back, that cannot be before the one to go. */
+async function ofLimits(page: Page) {
+  const form = newForm('Comisión de servicio')
+  const [first] = form.pages
+  first!.title = 'El viaje'
+  first!.blocks[0]!.questions = [
+    { ...newQuestion('text'), id: 'where', label: '¿A dónde vas?' },
+    { ...newQuestion('date'), id: 'leaves', label: '¿Qué día sales?', required: true },
+    {
+      ...newQuestion('date'),
+      id: 'returns',
+      label: '¿Qué día vuelves?',
+      required: true,
+      min: { question: 'leaves', plus: 1 },
+    },
+  ] as Question[]
+  await page.goto('/manage')
+  await page.goto(`/manage/${await createForm(page, form)}/edit`)
+  await page.getByRole('button', { name: /^¿Qué día vuelves/ }).click()
+  await page.mouse.move(0, 0)
+  await page.setViewportSize({ width: 1180, height: 690 })
+  await page.locator('#properties').evaluate((panel) => panel.scrollTo(0, panel.scrollHeight))
+  await take(page, 'compare', 690)
 }
 
 /** The bar is only seen in what is being written. */

@@ -70,14 +70,15 @@ Pruébalo en la [vista previa](publishing.md#probarlo) con cada respuesta: es la
 
 ## Si algo no encaja
 
-Al mover, borrar o cambiar preguntas, una condición o un salto se pueden quedar sin sentido. Se dice en el sitio, en rojo, y no se puede publicar hasta corregirlo:
+Al mover, borrar o cambiar preguntas, una condición, un salto o un límite se pueden quedar sin sentido. Se dice en el sitio, en rojo, y no se puede publicar hasta corregirlo:
 
 | Qué pone | Qué hacer |
 |---|---|
-| Depende de una pregunta que está después | Mueve una de las dos, o quita la condición |
-| Depende de una pregunta que ya no existe | Elige otra, o quita la condición |
+| Depende de una pregunta que está después | Mueve una de las dos, o quita la condición o el límite |
+| Depende de una pregunta que ya no existe | Elige otra, o quita la condición o el límite |
 | Depende de una pregunta que cambia de sitio | Las dos están en un bloque con [preguntas en orden aleatorio](editor.md#preguntas-en-orden-aleatorio). Marca **Siempre en su sitio** en la primera, o ponla en otro bloque |
 | No dice con qué respuestas aparece | Marca al menos una, o escribe uno de los límites |
+| Se compara con una pregunta de otro tipo | [Un límite](editor.md#un-límite-que-depende-de-otra-respuesta) sólo puede depender de una pregunta del mismo tipo. Elige otra, o quita el límite |
 | Nadie puede cumplir esa condición, por sus límites | El mínimo es mayor que el máximo, o pide una cantidad que la pregunta no admite. Cambia uno de los dos |
 | Va a una página que está antes | Elige una de las que van después |
 | Nadie puede llegar a esta página | Todos los caminos se la saltan. Revisa los saltos de las páginas de antes |

@@ -354,10 +354,10 @@ export const SelectProperty = ({ value, onChange, children, ...common }: PlacePr
 )
 
 /** For the ones that go together, with one help for the two of them. */
-export const Pair = ({ help, children }: { help: ReactNode; children: ReactNode }) => (
+export const Pair = ({ help, children }: { help?: ReactNode; children: ReactNode }) => (
   <div className="props__pair">
     {children}
-    <p className="prop__help">{help}</p>
+    {help && <p className="prop__help">{help}</p>}
   </div>
 )
 

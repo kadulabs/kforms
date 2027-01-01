@@ -279,6 +279,15 @@
   font-size: var(--size-small);
 }
 
+/* How far a limit is from the other answer. The number is of a few figures. */
+.margin {
+  display: grid;
+  gap: 0.625rem;
+}
+.margin--some {
+  grid-template-columns: minmax(0, 1fr) 4rem;
+}
+
 /* ---------------------------------------------------------------- To fill it in */
 
 /*

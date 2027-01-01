@@ -3,10 +3,11 @@ import type { Form, Page } from './form.ts'
 import { questionsOf } from './form.ts'
 import { type Check, checksOf, type Condition, isAnyEnough, theEnd } from './questions/branches.ts'
 import { type Answer, type Question, typeOf } from './questions/index.ts'
+import { placeOfLimit, withLimits } from './questions/limits.ts'
 import type { Mistake } from './questions/type.ts'
 
-// Not everybody sees the same form: something can appear only with an answer to a question of before, and a page can go on to
-// one that is not the next one.
+// Not everybody sees the same form: something can appear only with an answer to a question of before, a page can go on to one
+// that is not the next one, and the limit of an answer can be another one.
 
 /** The answers of a question that can decide what is seen later. None, if it cannot. */
 export const outcomesOf = (question: Question) => typeOf(question).outcomes?.all(question) ?? []
@@ -64,7 +65,8 @@ export const jumpsOf = (question: Question) =>
   new Map(Object.entries(('goTo' in question && question.goTo) || {}))
 
 /**
- * The form with only what somebody who has answered this sees. What is not right in a draft is as if it was not there.
+ * The form with only what somebody who has answered this sees, and with the limits that their answers put to others. What is
+ * not right in a draft is as if it was not there.
  */
 export const seenWith = (form: Form, values: Record<string, unknown>): Form => ({
   ...form,
@@ -109,7 +111,11 @@ function walk(form: Form, values: Record<string, unknown>, current?: string) {
     const isPageSeen = both(next === undefined ? undefined : index >= next, holds(page))
     let target: string | undefined = page.goTo
     let isTargetKnown = true
-    const lookAt = (question: Question, isBlockSeen: Seen) => {
+    const lookAt = (written: Question, isBlockSeen: Seen): [Question, Seen] => {
+      const question = withLimits(written, (limit) => {
+        const source = passed.get(limit.question)
+        return source?.question.type === written.type ? placeOfLimit(limit, source.given?.answer) : undefined
+      })
       const isSeen = both(isBlockSeen, holds(question))
       const unanswered = isAhead ? undefined : {}
       const given = isSeen === false ? {} : isSeen ? (givenTo(question, values) ?? unanswered) : undefined
@@ -118,11 +124,11 @@ function walk(form: Form, values: Record<string, unknown>, current?: string) {
         isTargetKnown = given !== undefined
         target = jumpsOf(question).get(given ? (chosenIn(question, given)[0] ?? '') : '') ?? target
       }
-      return isSeen
+      return [question, isSeen]
     }
     const looked = page.blocks.map((block) => {
       const isBlockSeen = both(isPageSeen, holds(block))
-      const questions = block.questions.map((question) => [question, lookAt(question, isBlockSeen)] as const)
+      const questions = block.questions.map((question) => lookAt(question, isBlockSeen))
       const seen = questions.filter(([, isSeen]) => isSeen).map(([question]) => question)
       // Without what it had there is nothing to do in it.
       return {

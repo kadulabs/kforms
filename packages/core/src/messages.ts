@@ -116,6 +116,7 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'no-source': (detail) => `no hay ninguna pregunta «${detail}».`,
   'source-not-before': (detail) => `«${detail}» no va antes.`,
   'source-moves': (detail) => `«${detail}» puede salir después, porque su bloque cambia de orden.`,
+  'source-of-other-type': (detail) => `«${detail}» no es del mismo tipo.`,
   'no-answers': () => 'falta decir con qué respuestas.',
   'never-true': () => 'no se puede cumplir nunca: el mínimo es mayor que el máximo.',
   'unknown-answer': (detail) => `«${detail}» no es una respuesta de esa pregunta.`,

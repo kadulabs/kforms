@@ -1,4 +1,4 @@
-import { formatAmount, mostFilesOf, type Question } from '@kaduforms/core'
+import { fixedOf, formatAmount, limitsFrom, mostFilesOf, type Question } from '@kaduforms/core'
 import type { Words } from '../words/words.ts'
 import type { PaperWords } from './words/es.ts'
 
@@ -9,6 +9,8 @@ export const dateOf = (day: string) => new Date(`${day}T12:00:00`)
 export function instructionsOf(
   question: Question,
   number: number,
+  /** The number of another question. */
+  numberOf: (id: string) => number,
   text: PaperWords,
   { language, quoted, when }: Words,
 ): string[] {
@@ -34,7 +36,8 @@ export function instructionsOf(
       ]
     }
     case 'number': {
-      const { min, max, decimals = 0, unit } = question
+      const { decimals = 0, unit } = question
+      const [min, max] = [fixedOf(question.min), fixedOf(question.max)]
       const written = (value: number) => formatAmount(value, unit, language)
       return [
         ...(min !== undefined && max !== undefined
@@ -44,29 +47,36 @@ export function instructionsOf(
             : max !== undefined
               ? [text.number.atMost(written(max))]
               : []),
+        ...ofAnother(question, numberOf, text),
         ...(decimals > 0 ? [text.number.decimals(decimals)] : []),
       ]
     }
     case 'date': {
-      const { min, max } = question
+      const [min, max] = [fixedOf(question.min), fixedOf(question.max)]
       const written = (day: string) => when.day(dateOf(day), true)
-      return min !== undefined && max !== undefined
-        ? [text.days.between(written(min), written(max))]
-        : min !== undefined
-          ? [text.days.since(written(min))]
-          : max !== undefined
-            ? [text.days.until(written(max))]
-            : []
+      return [
+        ...(min !== undefined && max !== undefined
+          ? [text.days.between(written(min), written(max))]
+          : min !== undefined
+            ? [text.days.since(written(min))]
+            : max !== undefined
+              ? [text.days.until(written(max))]
+              : []),
+        ...ofAnother(question, numberOf, text),
+      ]
     }
     case 'time': {
-      const { min, max } = question
-      return min !== undefined && max !== undefined
-        ? [text.times.between(min, max)]
-        : min !== undefined
-          ? [text.times.since(min)]
-          : max !== undefined
-            ? [text.times.until(max)]
-            : []
+      const [min, max] = [fixedOf(question.min), fixedOf(question.max)]
+      return [
+        ...(min !== undefined && max !== undefined
+          ? [text.times.between(min, max)]
+          : min !== undefined
+            ? [text.times.since(min)]
+            : max !== undefined
+              ? [text.times.until(max)]
+              : []),
+        ...ofAnother(question, numberOf, text),
+      ]
     }
     case 'ranking':
       return question.options.length > 1 ? [text.order(question.options.length)] : []
@@ -76,6 +86,16 @@ export function instructionsOf(
       return []
   }
 }
+
+/** The limits that are what is answered to others. */
+const ofAnother = (question: Question, numberOf: (id: string) => number, { another }: PaperWords) =>
+  limitsFrom(question).map(({ name, from: { question: id, plus = 0 } }) => {
+    const number = numberOf(id)
+    if (question.type === 'number')
+      return (name === 'min' ? another.atLeast : another.atMost)(another.amount(number))
+    const when = (question.type === 'date' ? another.day : another.hour)(number, plus)
+    return (name === 'min' ? another.since : another.until)(when)
+  })
 
 /** What fits in a line written by hand. */
 const inALine = 70

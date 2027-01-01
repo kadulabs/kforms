@@ -4,6 +4,7 @@ import { type Form, Outline, schemaVersion } from './form.ts'
 import { type ImageContents, imagesOf, isImageData } from './images.ts'
 import { schemaOfCheck, schemaOfCondition } from './questions/branches.ts'
 import { questionTypes } from './questions/index.ts'
+import { limitsFrom, schemaOfLimit, withLimits } from './questions/limits.ts'
 import type { Mistake } from './questions/type.ts'
 
 /** Turn into a form what comes from a file, or say everything that is wrong. A draft that is half done is a form. */
@@ -55,7 +56,14 @@ function mistakesInQuestions(value: unknown): Mistake[] {
         if (type === undefined) return [{ path: `${path}.type`, code: 'missing-property' } as const]
         if (typeof type !== 'string' || !Object.hasOwn(questionTypes, type))
           return [{ path: `${path}.type`, code: 'unknown-type' } as const]
-        const found = mistakesIn(questionTypes[type as keyof typeof questionTypes].schema, question, path)
+        const { schema } = questionTypes[type as keyof typeof questionTypes]
+        const fixed = 'min' in schema.properties ? withLimits(question as object, () => undefined) : question
+        const found = [
+          ...mistakesIn(schema, fixed, path),
+          ...(fixed === question ? [] : limitsFrom(question as object)).flatMap(({ name, from }) =>
+            mistakesIn(schemaOfLimit(type), from, `${path}.${name}`),
+          ),
+        ]
         // The limits of a date have the same names.
         return type === 'time'
           ? found.map((each) =>

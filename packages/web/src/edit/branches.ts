@@ -8,6 +8,7 @@ import {
   formatDay,
   isAnyEnough,
   jumpsOf,
+  limitsFrom,
   outcomesOf,
   type Page,
   type Part,
@@ -29,6 +30,8 @@ export interface BranchProblem {
   what: string
   /** Of its condition, and not of where it goes: of which one of its checks. */
   check?: number
+  /** Of a limit that depends on another answer. */
+  limit?: 'min' | 'max'
 }
 
 /** From `showIf.all[1]` to 1. With a single one, it is the first. */
@@ -44,6 +47,7 @@ export function branchProblems(form: Form): ReadonlyMap<string, BranchProblem> {
       problems.set(id, {
         what: messages.publish.mistakes.ofBranches[code as keyof typeof messages.publish.mistakes.ofBranches],
         ...(rest.startsWith('showIf') && { check: placeOfCheck(rest) }),
+        ...((rest === 'min' || rest === 'max') && { limit: rest }),
       })
   }
   return problems
@@ -154,6 +158,12 @@ export interface Shown {
   id: string
   name: string
 }
+/** The ones whose limit is the answer to a question. */
+export const limitedBy = ({ pages }: Form, question: string): Shown[] =>
+  questionsOf(pages)
+    .filter((each) => limitsFrom(each).some(({ from }) => from.question === question))
+    .map((each) => ({ id: each.id, name: nameOfQuestion(each) }))
+
 function shownWith({ pages }: Form, question: string, isSo: (check: Check) => boolean): Shown[] {
   const depends = ({ showIf }: Part) =>
     checksOf(showIf).some((check) => check.question === question && isSo(check))

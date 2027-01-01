@@ -2,24 +2,38 @@ import { deciderOf, isAlwaysIn, isDecider, jumpsOf, mistakeIn, outcomesOf, place
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import { type Check, checksOf, type Condition } from './questions/branches.ts'
 import type { Question } from './questions/index.ts'
+import { limitsFrom } from './questions/limits.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
 
-/** The conditions and the jumps that cannot be. */
+/** The conditions, the jumps and the limits that depend on another answer, when they cannot be. */
 export function reviewBranches({ pages }: Form): Mistake[] {
   const mistakes: Mistake[] = []
   const questions = questionsOf(pages)
   const places = new Map(questions.map((question, index) => [question.id, { question, index }]))
-  /** `before` is how many questions there are before it. */
+  /** The question that something depends on, if it can. `before` is how many questions there are before it. */
+  const sourceOf = (id: string, path: string, before: number, block?: Block): Question | undefined => {
+    const source = places.get(id)
+    const code: MistakeCode | undefined = !source
+      ? 'no-source'
+      : source.index >= before
+        ? 'source-not-before'
+        : block && canComeBefore(block, questions[before]!, source.question)
+          ? 'source-moves'
+          : undefined
+    if (code) mistakes.push({ path, code, detail: id })
+    return code ? undefined : source?.question
+  }
   const reviewCheck = (check: Check, path: string, before: number, block?: Block) => {
-    const say = (code: MistakeCode, detail?: string) =>
-      mistakes.push({ path, code, ...(detail !== undefined && { detail }) })
-    const source = places.get(check.question)
-    if (!source) return say('no-source', check.question)
-    if (source.index >= before) return say('source-not-before', check.question)
-    if (block && canComeBefore(block, questions[before]!, source.question))
-      return say('source-moves', check.question)
-    const mistake = mistakeIn(check, source.question)
-    return mistake && say(mistake.code, mistake.detail)
+    const source = sourceOf(check.question, path, before, block)
+    const mistake = source && mistakeIn(check, source)
+    if (mistake) mistakes.push({ path, ...mistake })
+  }
+  const reviewLimitsOf = (question: Question, path: string, before: number, block: Block) => {
+    for (const { name, from } of limitsFrom(question)) {
+      const source = sourceOf(from.question, `${path}.${name}`, before, block)
+      if (source && source.type !== question.type)
+        mistakes.push({ path: `${path}.${name}`, code: 'source-of-other-type', detail: from.question })
+    }
   }
   const reviewCondition = (showIf: Condition | undefined, path: string, before: number, block?: Block) => {
     for (const [index, check] of checksOf(showIf).entries())
@@ -42,6 +56,7 @@ export function reviewBranches({ pages }: Form): Mistake[] {
       for (const [q, question] of block.questions.entries()) {
         const path = `pages[${p}].blocks[${b}].questions[${q}]`
         reviewCondition(question.showIf, path, before, block)
+        reviewLimitsOf(question, path, before, block)
         // It would not be known which one of the two to obey.
         if (isDecider(question) && question !== decider)
           mistakes.push({ path: `${path}.goTo`, code: 'two-deciders', detail: decider!.id })

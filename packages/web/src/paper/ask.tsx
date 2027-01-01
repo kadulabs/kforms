@@ -33,10 +33,12 @@ export function Ask({ pages, question, level }: Props) {
   const text = usePaperWords()
   const { label, format, help, required, image, video } = question
   const points = pointsOf(question)
-  const number = questionsOf(pages).indexOf(question) + 1
+  const questions = questionsOf(pages)
+  const number = questions.indexOf(question) + 1
+  const numberOf = (id: string) => questions.findIndex((each) => each.id === id) + 1
   const needs = neededFor(pages, question.showIf)
   const Title = `h${level}` as 'h2'
-  const instructions = instructionsOf(question, number, text, words).join(' ')
+  const instructions = instructionsOf(question, number, numberOf, text, words).join(' ')
   const field = fieldOf(question)
   return (
     <div className={`ask${isShort(question) ? ' ask--half' : ''}`}>

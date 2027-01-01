@@ -1748,6 +1748,7 @@ export const messages = {
         'no-source': 'Depende de una pregunta que ya no existe',
         'source-not-before': 'Depende de una pregunta que está después',
         'source-moves': 'Depende de una pregunta que cambia de sitio',
+        'source-of-other-type': 'Se compara con una pregunta de otro tipo',
         'no-answers': 'No dice con qué respuestas aparece',
         'unknown-answer': 'Depende de una respuesta que no puede tener',
         'never-true': 'Nadie puede cumplir esa condición, por sus límites',
@@ -2687,6 +2688,38 @@ export const messages = {
       question: 'Pregunta sin texto',
       option: 'Opción sin texto',
       row: 'Fila sin texto',
+    },
+    /** A limit that is what is answered to a question of before. */
+    limits: {
+      number: {
+        name: { min: 'No menor que otro número', max: 'No mayor que otro número' },
+        example: {
+          min: (there: string, here: string) => `Si allí se pone ${there}, aquí vale ${here} o más.`,
+          max: (there: string, here: string) => `Si allí se pone ${there}, aquí vale ${here} o menos.`,
+        },
+      },
+      date: {
+        name: { min: 'No antes que otra fecha', max: 'No después que otra fecha' },
+        ways: { same: 'El mismo día vale', after: 'Días después', before: 'Días antes' },
+        example: {
+          min: (there: string, here: string) => `Si allí se pone el ${there}, aquí vale desde el ${here}.`,
+          max: (there: string, here: string) => `Si allí se pone el ${there}, aquí vale hasta el ${here}.`,
+        },
+      },
+      time: {
+        name: { min: 'No antes que otra hora', max: 'No después que otra hora' },
+        ways: { same: 'La misma hora vale', after: 'Minutos después', before: 'Minutos antes' },
+        example: {
+          min: (there: string, here: string) => `Si allí se ponen las ${there}, aquí vale desde las ${here}.`,
+          max: (there: string, here: string) => `Si allí se ponen las ${there}, aquí vale hasta las ${here}.`,
+        },
+      },
+      margin: 'Margen',
+      howMany: 'Cuántos',
+      remove: 'Quitar el límite',
+      gone: 'La que había ya no existe, está después o es de otro tipo. Elige otra, o quita el límite.',
+      ifBlank: 'Si se deja en blanco, no hay límite.',
+      isLimitOf: 'Su respuesta es el límite de',
     },
     /** What only appears with an answer, and where each page goes. */
     branches: {

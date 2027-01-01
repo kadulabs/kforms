@@ -53,9 +53,9 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Tipo | Para qué | Qué se puede ajustar |
 |---|---|---|
 | Texto | Un nombre, una explicación | Una línea o varias, y cuántos caracteres |
-| Número | Una cantidad, un importe, un porcentaje | Mínimo, máximo, decimales y [de qué es](#una-cantidad-de-algo) |
-| Fecha | Un día | Desde cuándo y hasta cuándo |
-| Hora | Una hora del día, de 00:00 a 23:59 | Desde qué hora y hasta cuál |
+| Número | Una cantidad, un importe, un porcentaje | [Mínimo y máximo](#un-límite-que-depende-de-otra-respuesta), decimales y [de qué es](#una-cantidad-de-algo) |
+| Fecha | Un día | [Desde cuándo y hasta cuándo](#un-límite-que-depende-de-otra-respuesta) |
+| Hora | Una hora del día, de 00:00 a 23:59 | [Desde qué hora y hasta cuál](#un-límite-que-depende-de-otra-respuesta) |
 | Una opción | Elegir una de una lista | Las opciones, y si se ven todas o al desplegar |
 | Varias opciones | Marcar las que hagan falta | Las opciones, y cuántas se pueden marcar |
 | Sí o no | Una respuesta de dos | |
@@ -90,6 +90,23 @@ Si un número es de euros, de horas o un porcentaje, escríbelo en **Unidad**: `
 - **Un porcentaje** es un número de 0 a 100. Ponlo en **Mínimo** y **Máximo**.
 
 ![Cuánto cuesta el viaje, con el símbolo del euro detrás del hueco, y al lado la cuenta en la que se ingresa la ayuda](../images/amounts.png)
+
+### Un límite que depende de otra respuesta
+
+El día de vuelta no puede ser antes que el de ida, y no puede haber más menores que personas. Para que se compruebe al responder:
+
+1. Escribe las dos preguntas, primero la que sirve de límite. Tienen que ser del mismo tipo: dos fechas, dos horas o dos números.
+2. Elige la segunda y pulsa **No antes que otra fecha** o **No después que otra fecha**. En un número, **No menor que otro número** o **No mayor que otro número**.
+3. Elige la pregunta con la que se compara. Empieza con la más cercana.
+4. En una fecha o una hora, di el **Margen**: si vale el mismo día, o cuántos días después o antes.
+
+![Las propiedades de «¿Qué día vuelves?»: no puede ser antes que «¿Qué día sales?», con un margen de un día después, y un ejemplo con dos fechas](../images/compare.png)
+
+Debajo hay un ejemplo, para ver si es lo que quieres. Con el margen se dicen otras cosas: una solicitud que se pide 15 días antes del viaje, o una reunión de dos horas como mucho.
+
+- **Se dice cuál es el límite de cada persona.** Si ha puesto que sale el 10 de marzo, lee «La primera fecha posible es el 11/03/2027». Con **Mensaje propio** puedes explicar por qué.
+- **Si la otra está en blanco, no hay límite.** Si hace falta siempre, márcala **Obligatoria**.
+- **Un límite es fijo o depende de otra respuesta,** pero no las dos cosas. El otro puede ser distinto: no antes que la ida, y hasta el 31 de diciembre.
 
 ### Escala por filas
 

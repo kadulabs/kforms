@@ -333,6 +333,9 @@ comprueba, se revisa, se guarda y va en la copia por correo, así que lo demás 
 Cada tipo de pregunta declara con `outcomes` las respuestas de las que se puede depender, y con `kind`, si las suyas van una detrás de otra y se les puede poner un límite. Mientras no se sabe una respuesta, una condición es
 cierta, falsa o no se sabe: con «o» basta una cierta, y con «y», una falsa.
 
+**Un límite que depende de otra respuesta (RF-LOG-07).** También lo pone `seenWith`: en el formulario que devuelve, cada `min` y cada `max` son ya un valor, el de esa persona. Lo que
+comprueba una respuesta sólo conoce límites fijos, y nada de lo demás ha tenido que cambiar.
+
 **Preguntas y opciones en orden aleatorio (RF-CUM-14 y RF-CAM-04).** Las ordena el navegador, con una función de `core` que da siempre el mismo orden con la misma semilla. La semilla se
 guarda en el navegador hasta que se envía, y no llega al servidor. Con tiempo máximo es el identificador de lo que se ha empezado, para que en otro navegador el orden
 sea el mismo.

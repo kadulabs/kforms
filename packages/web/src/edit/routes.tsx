@@ -11,7 +11,15 @@ import {
 import { Fragment, useState } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
-import { type Routes, routesOf, type Shown, shownBy, shownByOthers, targetName } from './branches.ts'
+import {
+  limitedBy,
+  type Routes,
+  routesOf,
+  type Shown,
+  shownBy,
+  shownByOthers,
+  targetName,
+} from './branches.ts'
 import { useEditor } from './context.ts'
 import { SelectProperty } from './fields.tsx'
 import { ids } from './ids.ts'
@@ -132,6 +140,7 @@ export function OutcomesProperty({ question, page }: { question: Question; page:
   const { state, problems, write, show } = useEditor()
   const { form } = state
   const others = shownByOthers(form, question)
+  const limited = limitedBy(form, question.id)
   const outcomes = outcomesOf(question).map(({ id, label }) => ({
     id,
     label: label.trim() || messages.edit.untitled.option,
@@ -142,9 +151,10 @@ export function OutcomesProperty({ question, page }: { question: Question; page:
   const [isOpen, setIsOpen] = useState(changes)
   if (outcomes.length === 0)
     return (
-      others.length > 0 && (
+      (others.length > 0 || limited.length > 0) && (
         <div className="props__own">
-          <ShownList shown={others} text={text.depends(others.length)} />
+          {others.length > 0 && <ShownList shown={others} text={text.depends(others.length)} />}
+          {limited.length > 0 && <ShownList shown={limited} text={messages.edit.limits.isLimitOf} />}
         </div>
       )
     )

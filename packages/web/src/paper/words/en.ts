@@ -59,6 +59,23 @@ export const en: PaperWords = {
     since: (first) => `${first} or later.`,
     until: (last) => `${last} or earlier.`,
   },
+  another: {
+    day: (number, days) => {
+      const total = Math.abs(days)
+      const later = `${total} ${total === 1 ? 'day' : 'days'} ${days > 0 ? 'after' : 'before'} `
+      return `${days === 0 ? '' : later}the day in question ${number}`
+    },
+    hour: (number, minutes) => {
+      const total = Math.abs(minutes)
+      const later = `${total} ${total === 1 ? 'minute' : 'minutes'} ${minutes > 0 ? 'after' : 'before'} `
+      return `${minutes === 0 ? '' : later}the time in question ${number}`
+    },
+    amount: (number) => `what you write in question ${number}`,
+    since: (when) => `At the earliest, ${when}.`,
+    until: (when) => `At the latest, ${when}.`,
+    atLeast: (amount) => `At least ${amount}.`,
+    atMost: (amount) => `At most ${amount}.`,
+  },
   date: [
     ['day', 'day'],
     ['month', 'month'],
