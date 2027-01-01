@@ -1,5 +1,6 @@
 import { type Answers, checkAnswer } from './answers.ts'
 import { type Form, questionsOf } from './form.ts'
+import { calculationOf } from './questions/calculation.ts'
 import type { Answer, Question } from './questions/index.ts'
 import type { Choice } from './questions/options.ts'
 
@@ -12,8 +13,9 @@ import type { Choice } from './questions/options.ts'
 
 export type Given = [name: string, value: string][]
 
-/** Whether it can come in a link. The files cannot, and nobody can accept something for another person. */
-export const canPrefill = ({ type }: Question): boolean => type !== 'file' && type !== 'consent'
+/** Whether it can come in a link. The files cannot, nor what is calculated, and nobody can accept something for another person. */
+export const canPrefill = (question: Question): boolean =>
+  question.type !== 'file' && question.type !== 'consent' && !calculationOf(question)
 
 /** What goes in the link. */
 export const writePrefill = (form: Form, answers: Answers): Given =>

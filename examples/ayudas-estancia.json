@@ -37,6 +37,12 @@
               "max": 13
             },
             {
+              "id": "last",
+              "type": "date",
+              "label": "Último día",
+              "calculation": { "formula": "{start} + {weeks} * 7 - 1" }
+            },
+            {
               "id": "plan",
               "type": "text",
               "label": "¿Qué vas a hacer allí?",

@@ -87,6 +87,8 @@ export type MistakeCode =
   | 'unreachable'
   | 'stops-everybody'
   | 'never-offered'
+  | 'no-formula'
+  | 'wrong-formula'
   | 'no-image-text'
   | 'no-image-file'
   | 'no-video'

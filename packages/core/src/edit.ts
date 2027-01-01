@@ -2,7 +2,9 @@ import { jumpsOf, outcomesOf } from './branching.ts'
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import type { FormLook } from './look.ts'
 import { copyTranslations, idsIn, isOfPart, placesInside, removeTranslations } from './translate.ts'
+import { withQuestionsOf } from './calculation/parse.ts'
 import { withChecks } from './questions/branches.ts'
+import { calculationOf } from './questions/calculation.ts'
 import { isFromToday, withLimits } from './questions/limits.ts'
 import type { Question } from './questions/index.ts'
 import { newId } from './questions/id.ts'
@@ -141,6 +143,13 @@ const withSource = (
     ? { ...question, ...sourceFor(question.optionsBy, question.options) }
     : question
 
+const withFormula = (question: Question, write: (formula: string) => string): Question => {
+  const calculation = calculationOf(question)
+  return calculation
+    ? ({ ...question, calculation: { formula: write(calculation.formula) } } as Question)
+    : question
+}
+
 /** What each type can say of its right answer. */
 type AnswerKey = Extract<Question, { answerKey?: unknown }>['answerKey']
 type EachKey<Key> = Key extends object ? { [Name in keyof Key]?: Key[Name] | undefined } : never
@@ -200,9 +209,12 @@ function copyOf(part: Part, copies: Map<string, string>): Part {
   const ofQuestion = (question: Question): Question =>
     withLimits(
       withCondition(
-        withSource({ ...question, id: idOf('q', question) }, (source) => ({
-          optionsBy: copies.get(source) ?? source,
-        })),
+        withFormula(
+          withSource({ ...question, id: idOf('q', question) }, (source) => ({
+            optionsBy: copies.get(source) ?? source,
+          })),
+          (formula) => withQuestionsOf(formula, (source) => copies.get(source) ?? source),
+        ),
       ),
       (from) => (isFromToday(from) ? from : newOf(from)),
     )

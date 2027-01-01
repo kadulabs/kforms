@@ -1,4 +1,6 @@
 import type { Form } from './form.ts'
+import { calculationOf } from './questions/calculation.ts'
+import type { Question } from './questions/index.ts'
 import { isFromToday, placeOfLimit, withLimits } from './questions/limits.ts'
 
 /** The day that it is in a place, such as `2027-03-15`. */
@@ -15,8 +17,8 @@ export function dayIn(timeZone: string, moment: Date): string {
 }
 
 /**
- * The form for who answers it on a day. Without this, a limit that depends on the day is as if it was not there: what was sent is
- * still right when it is read a month later.
+ * The form for who answers it on a day. Without this, a limit that depends on the day is as if it was not there, and what is
+ * calculated with it is what was kept: what was sent is still right when it is read a month later.
  */
 export const onDay = (form: Form, day: string): Form => ({
   ...form,
@@ -25,8 +27,13 @@ export const onDay = (form: Form, day: string): Form => ({
     blocks: page.blocks.map((block) => ({
       ...block,
       questions: block.questions.map((question) =>
-        withLimits(question, (from) => (isFromToday(from) ? placeOfLimit(from, day) : from)),
+        withLimits(withToday(question, day), (from) => (isFromToday(from) ? placeOfLimit(from, day) : from)),
       ),
     })),
   })),
 })
+
+function withToday(question: Question, today: string): Question {
+  const calculation = calculationOf(question)
+  return calculation ? ({ ...question, calculation: { ...calculation, today } } as Question) : question
+}

@@ -18,6 +18,7 @@ nav = [
     { "Crear y editar un formulario" = "guide/editor.md" },
     { "Crearlo con un documento" = "guide/from-document.md" },
     { "Que aparezca sólo lo que toca" = "guide/branching.md" },
+    { "Que se calcule solo" = "guide/calculations.md" },
     { "Hacer un cuestionario" = "guide/quizzes.md" },
     { "Corregir un cuestionario" = "guide/correcting.md" },
     { "Probar y publicar" = "guide/publishing.md" },

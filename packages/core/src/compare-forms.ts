@@ -1,5 +1,6 @@
 import { type Form, questionsOf } from './form.ts'
 import { requiredIfOf } from './questions/branches.ts'
+import { calculationOf } from './questions/calculation.ts'
 import type { Question } from './questions/index.ts'
 import type { Option } from './questions/options.ts'
 import { pointsOf, withoutQuiz } from './quiz.ts'
@@ -25,7 +26,8 @@ export interface QuestionComparison {
   addedOptions: Option[]
   removedOptions: Option[]
   /**
-   * `options` is what the ones that stay say, or their order; `offered`, with which answers to another question; `branches`, when it appears and where it goes; `rest`, everything
+   * `options` is what the ones that stay say, or their order; `offered`, with which answers to another question; `calculation`, how it is
+   * calculated; `branches`, when it appears and where it goes; `rest`, everything
    * that the others are not.
    */
   different: (
@@ -37,6 +39,7 @@ export interface QuestionComparison {
     | 'required'
     | 'options'
     | 'offered'
+    | 'calculation'
     | 'points'
     | 'key'
     | 'branches'
@@ -97,6 +100,7 @@ function compareQuestions(before: Question, after: Question): QuestionComparison
       ),
       points: pointsOf(before) !== pointsOf(after),
       key: !isSame(keyOf(before), keyOf(after)),
+      calculation: formulaOf(before) !== formulaOf(after),
       branches: !isSame(branchesOf(before), branchesOf(after)),
       rest: !isSame(restOf(before), restOf(after)),
     }),
@@ -113,6 +117,7 @@ function offeredOf(form: Form, other: Form) {
 }
 
 const optionsOf = (question: Question): Option[] => ('options' in question ? question.options : [])
+const formulaOf = (question: Question) => calculationOf(question)?.formula
 const alone = (option: Option) => ({ ...option, onlyWith: undefined })
 /** The question on which its options depend. */
 const sourceOf = (question: Question) => ('optionsBy' in question && question.optionsBy) || null
@@ -131,6 +136,7 @@ const restOf = (question: Question) => ({
   requiredIf: undefined,
   options: undefined,
   optionsBy: undefined,
+  calculation: undefined,
   points: undefined,
   answerKey: undefined,
   showIf: undefined,

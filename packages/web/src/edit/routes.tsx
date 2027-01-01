@@ -10,8 +10,9 @@ import {
 } from '@kaduforms/core'
 import { Fragment, useState } from 'react'
 import { messages } from '../messages.ts'
-import { Icon } from '../pages/parts.tsx'
+import { Icon, type IconName } from '../pages/parts.tsx'
 import {
+  calculatedBy,
   type Changed,
   changedBy,
   changedByOthers,
@@ -119,11 +120,11 @@ export function EndProperty({ page }: { page: Page }) {
 }
 
 /** To go to each one. */
-function ShownList({ shown, text: start }: { shown: Shown[]; text: string }) {
+function ShownList({ shown, text: start, icon = 'when' }: { shown: Shown[]; text: string; icon?: IconName }) {
   const { show } = useEditor()
   return (
     <p className="then__shows">
-      <Icon name="when" />
+      <Icon name={icon} />
       <span>
         {start}{' '}
         {shown.map((part, index) => (
@@ -155,6 +156,10 @@ export function OutcomesProperty({ question, page }: { question: Question; page:
   const hasOthers = isAny(others)
   const limited = limitedBy(form, question.id)
   const offered = offeredBy(form, question.id)
+  const calculated = calculatedBy(form, question.id)
+  const used = calculated.length > 0 && (
+    <ShownList shown={calculated} text={messages.edit.calculation.isSource} icon="calculation" />
+  )
   const outcomes = outcomesOf(question).map(({ id, label }) => ({
     id,
     label: label.trim() || messages.edit.untitled.option,
@@ -162,14 +167,19 @@ export function OutcomesProperty({ question, page }: { question: Question; page:
   }))
   const jumps = jumpsOf(question)
   const changes =
-    jumps.size > 0 || hasOthers || offered.length > 0 || outcomes.some(({ changed }) => isAny(changed))
+    jumps.size > 0 ||
+    hasOthers ||
+    offered.length > 0 ||
+    calculated.length > 0 ||
+    outcomes.some(({ changed }) => isAny(changed))
   const [isOpen, setIsOpen] = useState(changes)
   if (outcomes.length === 0)
     return (
-      (hasOthers || limited.length > 0) && (
+      (hasOthers || limited.length > 0 || calculated.length > 0) && (
         <div className="props__own">
           <ChangedList {...others} text={text.depends} />
           {limited.length > 0 && <ShownList shown={limited} text={messages.edit.limits.isLimitOf} />}
+          {used}
         </div>
       )
     )
@@ -222,7 +232,8 @@ export function OutcomesProperty({ question, page }: { question: Question; page:
           </ul>
           <ChangedList {...others} text={text.dependsToo} />
           {offered.length > 0 && <ShownList shown={offered} text={text.offered.isSource} />}
-          {problem && problem.check === undefined && !problem.isOptions && (
+          {used}
+          {problem && problem.check === undefined && !problem.isOptions && !problem.isFormula && (
             <p className="question__error">
               <Icon name="alert" />
               <span>

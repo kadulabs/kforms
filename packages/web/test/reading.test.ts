@@ -123,6 +123,21 @@ describe('what is said of a block', () => {
       { block: 'block', text: 'La planta. Un plano.' },
       { block: 'block', question: 'a', text: 'A. No. Sí.' },
     ])
+    // What comes out of a calculation, or that it is going to come out.
+    const calculation = { formula: '{a} * 2' }
+    const total = { id: 't', type: 'number', label: 'Total', unit: '€', required: true } as const
+    expect(
+      spoken(
+        {
+          id: 'block',
+          questions: [
+            { ...total, calculation },
+            { ...total, calculation: { ...calculation, result: { answer: 12.5 } } },
+          ],
+        },
+        es,
+      ).map(({ text }) => text),
+    ).toEqual(['Total. Se calcula con lo que respondas.', 'Total. 12,50\u00a0€.'])
     expect(spoken({ id: 'block', questions: [] }, es, ['Encuesta', undefined, ' '])).toEqual([
       { block: 'block', text: 'Encuesta.' },
     ])

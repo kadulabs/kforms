@@ -13,6 +13,7 @@ export const ids = {
     `${name === 'showIf' ? 'condition' : 'required-if'}${index === 0 ? '' : `-${index}`}`,
   /** The question that decides which options can be chosen. */
   optionsBy: 'options-by',
+  formula: 'formula',
   addCondition: (name: ConditionName) => `${ids.condition(0, name)}-add`,
   imageText: 'image-alt',
   logoText: 'logo-says',

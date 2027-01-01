@@ -1,12 +1,14 @@
 import { type Form, questionsOf } from './form.ts'
+import { calculationOf } from './questions/calculation.ts'
 import { type Answer, type Question, typeOf } from './questions/index.ts'
 import { mixed } from './shuffle.ts'
 import { wordsOf } from './words/index.ts'
 
 // A questionnaire is a form with points. What each type of question knows of its right answer is in `scoring`.
 
-/** Whether a question can be worth points. */
-export const canScore = (question: Question): boolean => Boolean(typeOf(question).scoring)
+/** Whether a question can be worth points. Nobody can be right or wrong in what is calculated. */
+export const canScore = (question: Question): boolean =>
+  Boolean(typeOf(question).scoring) && !calculationOf(question)
 /** Without what a computer adds: ten times 0.1 is 1. */
 export const rounded = (points: number) => Number(points.toFixed(2))
 /** What it is worth. Zero is not to count for the score. */

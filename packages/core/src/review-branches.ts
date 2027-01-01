@@ -1,4 +1,6 @@
 import { isStop } from './answers.ts'
+import { faultIn } from './calculation/calculate.ts'
+import { questionsIn } from './calculation/parse.ts'
 import { deciderOf, isAlwaysIn, isDecider, jumpsOf, mistakeIn, outcomesOf, placeOf } from './branching.ts'
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import {
@@ -8,11 +10,12 @@ import {
   type ConditionName,
   requiredIfOf,
 } from './questions/branches.ts'
+import { calculationOf } from './questions/calculation.ts'
 import type { Question } from './questions/index.ts'
 import { isFromToday, limitsFrom } from './questions/limits.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
 
-/** The conditions, the jumps and the limits that depend on another answer, when they cannot be. */
+/** The conditions, the jumps, the limits and what is calculated, that depend on another answer, when they cannot be. */
 export function reviewBranches({ pages }: Form): Mistake[] {
   const mistakes: Mistake[] = []
   const questions = questionsOf(pages)
@@ -59,6 +62,29 @@ export function reviewBranches({ pages }: Form): Mistake[] {
           mistakes.push({ path: inOption, code: 'unknown-answer', detail: unknown })
       }
   }
+  const reviewCalculationOf = (question: Question, path: string, before: number, block: Block) => {
+    const calculation = calculationOf(question)
+    if (!calculation) return
+    const { formula } = calculation
+    const inFormula = `${path}.calculation.formula`
+    const isOutOfPlace = questionsIn(formula)
+      .map((id) => sourceOf(id, inFormula, before, block))
+      .includes(undefined)
+    if (isOutOfPlace) return
+    const fault = faultIn(formula, question, (id) => places.get(id) && { question: places.get(id)!.question })
+    if (!fault) return
+    const { code, text } = fault
+    mistakes.push(
+      code === 'empty'
+        ? { path: inFormula, code: 'no-formula' }
+        : {
+            path: inFormula,
+            code: 'wrong-formula',
+            detail: code,
+            ...(text !== undefined && { other: text }),
+          },
+    )
+  }
   const reviewCondition = (
     condition: Condition | undefined,
     path: string,
@@ -91,6 +117,7 @@ export function reviewBranches({ pages }: Form): Mistake[] {
         reviewCondition(requiredIfOf(question), path, before, block, 'requiredIf')
         reviewLimitsOf(question, path, before, block)
         reviewOptionsOf(question, path, before, block)
+        reviewCalculationOf(question, path, before, block)
         // It would not be known which one of the two to obey.
         if (isDecider(question) && question !== decider)
           mistakes.push({ path: `${path}.goTo`, code: 'two-deciders', detail: decider!.id })

@@ -81,6 +81,8 @@ export const es = {
           ? `Aparece una pregunta más: ${labels[0]}`
           : `Aparecen ${labels.length} preguntas más: ${list.format(labels)}`,
     },
+    /** In place of what is calculated, while it is not known. */
+    calculated: 'Se calcula con lo que respondas',
     required: 'obligatoria',
     /** What a question is worth. */
     points: (points: string, isOne: boolean) => `${points}\u00a0${isOne ? 'punto' : 'puntos'}`,

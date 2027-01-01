@@ -1,4 +1,5 @@
 import {
+  calculationOf,
   type Check,
   checksOf,
   type Condition,
@@ -15,6 +16,7 @@ import {
   type Page,
   type Part,
   type Question,
+  questionsIn,
   questionsOf,
   requiredIfOf,
   reviewBranches,
@@ -22,6 +24,7 @@ import {
   theEnd,
 } from '@kaduforms/core'
 import { messages } from '../messages.ts'
+import { faultText } from './formula-names.ts'
 import { nameOf, nameOfPage } from './names.ts'
 import { partAt } from './part-at.ts'
 
@@ -38,6 +41,8 @@ export interface BranchProblem {
   limit?: 'min' | 'max'
   /** Of the options that depend on another answer. */
   isOptions?: boolean
+  /** Of how it is calculated. */
+  isFormula?: boolean
   /** Of a block that does not let anybody go on. */
   isNotice?: boolean
 }
@@ -55,13 +60,16 @@ export function branchProblems(form: Form): ReadonlyMap<string, BranchProblem> {
     const { page, block, question, rest } = partAt(form, path)
     const { id } = (question ?? block ?? page)!
     const of = conditionIn(rest)
-    if (code !== 'no-answers' && !problems.has(id))
+    if (code !== 'no-answers' && code !== 'no-formula' && !problems.has(id))
       problems.set(id, {
-        what: messages.publish.mistakes.ofBranches[code as keyof typeof messages.publish.mistakes.ofBranches],
+        what:
+          (code === 'wrong-formula' && question && faultText(form, question)) ||
+          messages.publish.mistakes.ofBranches[code as keyof typeof messages.publish.mistakes.ofBranches],
         ...(of && { of, check: placeOfCheck(rest) }),
         ...((rest === 'min' || rest === 'max') && { limit: rest }),
         ...(rest === 'notice' && { isNotice: true }),
         ...(rest.startsWith('options') && { isOptions: true }),
+        ...(rest.startsWith('calculation') && { isFormula: true }),
       })
   }
   return problems
@@ -182,6 +190,12 @@ export const limitedBy = ({ pages }: Form, question: string): Shown[] =>
 export const offeredBy = ({ pages }: Form, question: string): Shown[] =>
   questionsOf(pages)
     .filter((each) => 'optionsBy' in each && each.optionsBy === question)
+    .map((each) => ({ id: each.id, name: nameOfQuestion(each) }))
+
+/** The ones that are calculated with the answer to a question. */
+export const calculatedBy = ({ pages }: Form, question: string): Shown[] =>
+  questionsOf(pages)
+    .filter((each) => questionsIn(calculationOf(each)?.formula ?? '').includes(question))
     .map((each) => ({ id: each.id, name: nameOfQuestion(each) }))
 
 /** The name of the question on which the options of another one depend, if it is there. */

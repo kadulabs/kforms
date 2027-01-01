@@ -84,6 +84,7 @@ export const eu: Words = {
           ? `Beste galdera bat agertu da: ${labels[0]}`
           : `Beste ${labels.length} galdera agertu dira: ${listOf(labels)}`,
     },
+    calculated: 'Zure erantzunekin kalkulatzen da',
     required: 'nahitaezkoa',
     /** What a question is worth. */
     points: (points: string, isOne: boolean) => (isOne ? 'puntu\u00a01' : `${points}\u00a0puntu`),

@@ -339,10 +339,14 @@ cierta, falsa o no se sabe: con «o» basta una cierta, y con «y», una falsa.
 
 **Opciones según otra respuesta (RF-LOG-10).** `seenWith` devuelve cada pregunta sólo con las opciones que se pueden elegir. Todo lo demás, del navegador al servidor, trabaja con esa pregunta y no sabe que había otras: lo que ya no se ofrece no es una de sus opciones, y no se admite.
 
+**Cálculos (RF-CAL-01 a 06).** `core/src/calculation` tiene el lenguaje de las fórmulas, en tres partes: `parse.ts` las convierte en un árbol, `functions.ts` es la tabla de lo que pueden hacer, con lo que toma y lo que da cada función, y `calculate.ts` recorre el árbol. Antes de que nadie responda ya se sabe de qué tipo es cada trozo, y con eso se avisa de lo que está mal. El resultado lo pone `seenWith`, de la primera pregunta a la última, así que puede haber condiciones, límites y otros cálculos que dependan de él; y como una fórmula sólo ve las preguntas de antes, no hay círculos. `checkAnswer` toma ese resultado y no lo que llega.
+
+El editor no guarda los nombres de las preguntas, que cambian: `edit/formula-names.ts` pasa cada trozo de una forma a la otra, y deja como está lo que está a medias.
+
 **Un límite que depende de otra respuesta (RF-LOG-07).** También lo pone `seenWith`: en el formulario que devuelve, cada `min` y cada `max` son ya un valor, el de esa persona. Lo que
 comprueba una respuesta sólo conoce límites fijos, y nada de lo demás ha tenido que cambiar.
 
-Los que dependen del día los pone antes `onDay`, también en `core`, con la fecha que es en `TIME_ZONE`. Sólo se usa al responder y al comprobar lo que llega: en cualquier otro sitio ese límite
+Los que dependen del día, y el `today()` de las fórmulas, los pone antes `onDay`, también en `core`, con la fecha que es en `TIME_ZONE`. Sólo se usa al responder y al comprobar lo que llega: en cualquier otro sitio ese límite
 no está, así que lo que se envió bien sigue bien cuando se lee un mes después. En el servidor, `checkToday` da por bueno también el día de hace una hora, para quien empezó antes de medianoche; con tiempo
 máximo, el día en que empezó; y al cambiar algo enviado, sólo el día en que se envió.
 

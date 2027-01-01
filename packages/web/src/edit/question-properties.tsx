@@ -1,4 +1,6 @@
 import {
+  calculationOf,
+  canCalculate,
   canScore,
   pointsOf,
   type Question,
@@ -14,6 +16,7 @@ import {
 import type { ReactNode } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { CalculationProperty } from './calculation-property.tsx'
 import { useEditor } from './context.ts'
 import {
   CheckProperty,
@@ -374,6 +377,14 @@ export function OwnProperties(props: Omit<Props<Question>, 'isScored'>) {
   const { quiz: isQuiz = false } = useEditor().state.form
   const Own = own[question.type] as ((props: Props<Question>) => ReactNode) | undefined
   const isScored = isQuiz && canScore(question)
-  const content = Own?.({ ...props, isScored })
-  return content && <div className="props__own">{content}</div>
+  // Of a text that is calculated there is nothing else to say.
+  const content = (question.type !== 'text' || !calculationOf(question)) && Own?.({ ...props, isScored })
+  return (
+    (content || canCalculate(question)) && (
+      <div className="props__own">
+        <CalculationProperty question={question} />
+        {content}
+      </div>
+    )
+  )
 }

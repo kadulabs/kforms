@@ -65,6 +65,7 @@ export const en: Words = {
           ? `Another question appears: ${labels[0]}`
           : `${labels.length} more questions appear: ${list.format(labels)}`,
     },
+    calculated: 'It is worked out from your answers',
     required: 'required',
     /** What a question is worth. */
     points: (points: string, isOne: boolean) => `${points}\u00a0${isOne ? 'point' : 'points'}`,

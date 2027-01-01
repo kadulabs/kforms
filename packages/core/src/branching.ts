@@ -1,4 +1,5 @@
 import { checkAnswer } from './answers.ts'
+import { calculate } from './calculation/calculate.ts'
 import type { Form, Page } from './form.ts'
 import { questionsOf } from './form.ts'
 import {
@@ -9,6 +10,7 @@ import {
   requiredIfOf,
   theEnd,
 } from './questions/branches.ts'
+import { calculationOf } from './questions/calculation.ts'
 import { type Answer, type Question, typeOf } from './questions/index.ts'
 import { hasOptions, offeredWith } from './questions/options.ts'
 import { isFromToday, placeOfLimit, withLimits } from './questions/limits.ts'
@@ -48,7 +50,12 @@ const isOver = (from: unknown, to: unknown): boolean =>
 /** Whether it is what would be answered, without its own limits. */
 function isLimitOf(question: Question, limit: number | string): boolean {
   if (!isOrdered(question)) return false
-  const { min: _min, max: _max, ...loose } = question as Question & { min?: unknown; max?: unknown }
+  const {
+    min: _min,
+    max: _max,
+    calculation: _calculation,
+    ...loose
+  } = question as Question & { min?: unknown; max?: unknown; calculation?: unknown }
   return checkAnswer({ ...loose, decimals: 6 } as Question, limit).answer === limit
 }
 
@@ -73,8 +80,8 @@ export const jumpsOf = (question: Question) =>
   new Map(Object.entries(('goTo' in question && question.goTo) || {}))
 
 /**
- * The form with only what somebody who has answered this sees, with the limits that their answers put to others, and with what
- * they have to answer. What is not right in a draft is as if it was not there.
+ * The form with only what somebody who has answered this sees, with the limits that their answers put to others, with what they
+ * have to answer, and with what is calculated. What is not right in a draft is as if it was not there.
  */
 export const seenWith = (form: Form, values: Record<string, unknown>): Form => ({
   ...form,
@@ -115,6 +122,20 @@ function walk(form: Form, values: Record<string, unknown>, current?: string) {
     const offered = offeredWith(question, given ? chosenIn(other, given) : [])
     return { offered, isAny: hasOptions(offered) || (given ? !hasOptions(question) : undefined) }
   }
+  const withResult = (question: Question): Question => {
+    const calculation = calculationOf(question)
+    if (!calculation) return question
+    const { value, needsDay } = calculate(calculation.formula, question, {
+      find(id) {
+        const source = passed.get(id)
+        return source && { question: source.question, answer: source.given?.answer }
+      },
+      today: calculation.today,
+      language: form.language,
+    })
+    const result = value === undefined ? {} : { answer: value }
+    return { ...question, calculation: { ...calculation, ...(!needsDay && { result }) } } as Question
+  }
   const pages: Page[] = []
   const route: (string | undefined)[] = []
   const addUnknown = () => {
@@ -137,12 +158,12 @@ function walk(form: Form, values: Record<string, unknown>, current?: string) {
         const source = passed.get(limit.question)
         return source?.question.type === written.type ? placeOfLimit(limit, source.given?.answer) : undefined
       })
-      const { offered, isAny } = offeredIn(question)
+      const { offered, isAny } = offeredIn(withResult(question))
       const isSeen = both(both(isBlockSeen, holds(question.showIf, true)), isAny)
       const unanswered = isAhead ? undefined : {}
       const given = isSeen === false ? {} : isSeen ? (givenTo(offered, values) ?? unanswered) : undefined
       // What depends on one of its options does it also when it is not offered.
-      passed.set(question.id, { question, given })
+      passed.set(question.id, { question: calculationOf(question) ? offered : question, given })
       if (isDecider(question) && isSeen !== false) {
         isTargetKnown = given !== undefined
         target = jumpsOf(question).get(given ? (chosenIn(question, given)[0] ?? '') : '') ?? target

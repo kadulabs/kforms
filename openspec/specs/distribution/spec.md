@@ -228,3 +228,13 @@ Si las opciones de una pregunta dependen de otra, la hoja debe (MUST) juntar las
 - **GIVEN** una pregunta de edificio que depende del campus, que es la pregunta 1
 - **WHEN** alguien imprime el formulario
 - **THEN** sobre los edificios del norte lee «Si en la 1 has marcado «Campus norte»:»
+
+### Requirement: En papel, lo que se calcula
+
+Junto a una pregunta que se calcula, la hoja debe (MUST) decir que se puede dejar en blanco. Un enlace con respuestas ya puestas no debe (MUST NOT) ofrecer esa pregunta.
+
+#### Scenario: El importe en la hoja
+
+- **GIVEN** un formulario con un importe que se calcula
+- **WHEN** alguien lo imprime
+- **THEN** junto al importe lee «Se calcula con lo demás: la puedes dejar en blanco»

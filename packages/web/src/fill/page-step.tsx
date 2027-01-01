@@ -1,6 +1,7 @@
 import {
   type AnswerProblem,
   type Block,
+  calculationOf,
   checkPage,
   type Form,
   type Page,
@@ -71,10 +72,14 @@ export function PageStep(props: Props) {
     found.flatMap((problem) => (problem.question === undefined ? [] : [[problem.question, problem]])),
   )
   const stop = found.find(({ code }) => code === 'stopped')?.block
-  const isSaid = (id: string, problem: AnswerProblem) => attempts > 0 || (left.has(id) && isWrong(problem))
-  const problemOf = ({ id }: Question) => {
-    const problem = problems.get(id)
-    return problem && isSaid(id, problem) ? problem : undefined
+  const problemOf = (question: Question) => {
+    const problem = problems.get(question.id)
+    // Nobody writes what is calculated: it is wrong with what they have already answered.
+    const isSaid =
+      attempts > 0 ||
+      calculationOf(question) !== undefined ||
+      (problem && left.has(question.id) && isWrong(problem))
+    return isSaid ? problem : undefined
   }
 
   useEffect(() => {

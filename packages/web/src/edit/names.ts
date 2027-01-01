@@ -1,4 +1,4 @@
-import type { Found, Page } from '@kaduforms/core'
+import { calculationOf, type Found, type Page, type Question } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 
 const text = messages.edit.untitled
@@ -9,6 +9,10 @@ export function nameOf({ kind, part }: Pick<Found, 'kind' | 'part'>): string {
   return written?.trim() || text[kind]
 }
 export const nameOfPage = (part: Page) => nameOf({ kind: 'page', part })
+
+/** What it is for who writes the form. What is calculated is not any more what it was to be answered. */
+export const kindOfQuestion = (question: Question) =>
+  calculationOf(question) ? 'calculation' : question.type
 
 /** `untitled` changes how it is seen. */
 export const untitled = (written: string | undefined) => (written?.trim() ? '' : 'untitled')

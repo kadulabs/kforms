@@ -1,6 +1,7 @@
 import { Type } from 'typebox'
 import { formatDay } from '../format.ts'
 import { keyed } from './answer-key.ts'
+import { calculated } from './calculation.ts'
 import { fixedOf, limit, reviewLimits } from './limits.ts'
 import { summarizeDays } from './summary.ts'
 import { defineType, questionSchema } from './type.ts'
@@ -10,6 +11,7 @@ const Day = Type.String({ pattern: '^[1-9]\\d{3}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d
 
 export const date = defineType({
   schema: questionSchema('date', {
+    ...calculated,
     min: limit(Day),
     max: limit(Day),
     ...keyed({ right: Type.Optional(Day) }),

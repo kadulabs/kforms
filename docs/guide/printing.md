@@ -21,6 +21,7 @@ Un formulario en la pantalla enseña a cada persona sólo sus preguntas. El pape
 | Una respuesta lleva a otra página | «Si en la 11 has marcado «No», pasa a la 16», al final de la página |
 | No deja elegir demasiadas opciones, ni un número que no vale | «Marca 3 como mucho», «Un número del 1 al 6» |
 | Se arrastran para ponerlas en orden | Se escribe un número al lado de cada una |
+| Algo [se calcula solo](calculations.md) | «Se calcula con lo demás: la puedes dejar en blanco» |
 | Se adjunta un fichero | «Adjúntalo a estas hojas y escribe en él «Pregunta 25»» |
 | Se ve un vídeo | Su título, su dirección y lo que se dice en él |
 

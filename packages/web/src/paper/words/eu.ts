@@ -33,6 +33,7 @@ export const eu: PaperWords = {
   partIf: (needs) => `Erantzun atal honi bakarrik ${needs}.`,
   readIf: (needs) => `Irakurri hau bakarrik ${needs}.`,
   optionsIf: (needs) => `${needs}:`,
+  calculated: 'Gainerakoarekin kalkulatzen da: hutsik utz dezakezu.',
   requiredIf: (needs) => `Nahitaezkoa da ${needs}.`,
   goOn: {
     question: (number) => `joan ${number}. galderara`,

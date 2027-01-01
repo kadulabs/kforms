@@ -1,5 +1,6 @@
 import {
   type Block,
+  calculationOf,
   correctorOf,
   findPart,
   pointsOf,
@@ -26,7 +27,7 @@ import { pageOf } from './history.ts'
 import { ids } from './ids.ts'
 import { ItemBar } from './item-bar.tsx'
 import { missingIn } from './key.ts'
-import { nameOf, nameOfPage, untitled } from './names.ts'
+import { kindOfQuestion, nameOf, nameOfPage, untitled } from './names.ts'
 import { PageEnd } from './routes.tsx'
 
 const text = messages.edit
@@ -125,7 +126,7 @@ function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
         <div className="first">
           <p className="message__title">{text.first.title}</p>
           <p className="message__text">{text.first.detail}</p>
-          <QuestionTypes onChoose={(type) => addQuestion(type, { inside: id })} />
+          <QuestionTypes isFirst onChoose={(type) => addQuestion(type, { inside: id })} />
         </div>
       ) : (
         <AddMenu
@@ -140,7 +141,7 @@ function BlockPart({ block, isBlank }: { block: Block; isBlank: boolean }) {
 
 function QuestionPart({ question, isLast }: { question: Question; isLast: boolean }) {
   const { state, problems, addQuestion } = useEditor()
-  const { id, type } = question
+  const { id } = question
   const { form } = state
   const isSelected = state.selected === id
   const people = usePeopleAt(id)
@@ -150,7 +151,11 @@ function QuestionPart({ question, isLast }: { question: Question; isLast: boolea
     'slot',
     isSelected && 'slot--chosen',
     untitled(question.label) && 'slot--untitled',
-    (question.showIf || requiredIfOf(question) || sourceOfOptions(form, question) || problems.has(id)) &&
+    (question.showIf ||
+      requiredIfOf(question) ||
+      sourceOfOptions(form, question) ||
+      calculationOf(question) ||
+      problems.has(id)) &&
       'slot--when',
     (question.showIf || problems.has(id)) && 'slot--sometimes',
   ]
@@ -170,7 +175,7 @@ function QuestionPart({ question, isLast }: { question: Question; isLast: boolea
         id={id}
         name={[
           name,
-          text.types[type].name,
+          text.types[kindOfQuestion(question)].name,
           ...(people.length > 0 ? [text.together.isHere(people.map((person) => person.name))] : []),
         ].join('. ')}
       />

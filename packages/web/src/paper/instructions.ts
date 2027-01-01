@@ -1,4 +1,12 @@
-import { fixedOf, formatAmount, isFromToday, limitsFrom, mostFilesOf, type Question } from '@kaduforms/core'
+import {
+  calculationOf,
+  fixedOf,
+  formatAmount,
+  isFromToday,
+  limitsFrom,
+  mostFilesOf,
+  type Question,
+} from '@kaduforms/core'
 import type { Words } from '../words/words.ts'
 import type { PaperWords } from './words/es.ts'
 
@@ -14,6 +22,7 @@ export function instructionsOf(
   text: PaperWords,
   { language, quoted, when }: Words,
 ): string[] {
+  if (calculationOf(question)) return [text.calculated]
   switch (question.type) {
     case 'choices': {
       const alone = question.options.filter(({ above }) => above)
