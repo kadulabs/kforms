@@ -58,13 +58,17 @@ Con **Avisar por correo** marcado, al guardar le llega un correo a cada persona 
 
 Si cambias lo que ya estaba, no se avisa otra vez. Y si prefieres decírselo tú, quita la marca y dales la dirección del formulario.
 
+**Para avisar más tarde,** guárdalo sin la marca y repásalo con calma. Encima de la tabla de **Respuestas** queda un botón, como **Enviar 12 avisos**, que los envía todos. Y al abrir la de una persona puedes avisarle sólo a ella, también otra vez si te dice que no le ha llegado: el enlace es el mismo.
+
 Cada día puedes avisar a 2000 personas como mucho, contando las que [invitas a responder](inviting.md). Quien administra Kadu Forms puede haber puesto otro máximo. Si en la hoja hay más, la casilla no se puede marcar: deja las que sobran para mañana.
 
 ### Si un aviso no llega
 
 Encima de la tabla de **Respuestas** pone a quién no se ha podido avisar y por qué: esa dirección no existe, su buzón está lleno o su servidor de correo no lo acepta. Al abrir la de cada persona lees también cuándo se le avisó.
 
-Pulsa en el correo para abrir esa respuesta. Si la dirección estaba mal, [cámbiala](#corregir-o-quitar) y vuelve a avisar. Si estaba bien, dale tú la dirección del formulario.
+- **Si la dirección estaba mal,** pulsa en ella para abrir esa respuesta, [cámbiala](#corregir-o-quitar) y avisa a la buena.
+- **Si tenía el buzón lleno,** pulsa **Volver a intentarlo** otro día.
+- **Si se lo has dicho tú,** pulsa **Descartar**, y deja de salir.
 
 Algunos servidores aceptan el correo y lo devuelven después, o lo dejan en la carpeta del correo no deseado. Eso no se ve aquí.
 

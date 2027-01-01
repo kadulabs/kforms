@@ -931,6 +931,20 @@ export const messages = {
       waiting: 'El aviso por correo está saliendo.',
       sent: (when: string) => `Se le avisó por correo: ${when}.`,
       failed: (why: string) => `No se le ha podido avisar por correo. ${why}.`,
+      never: 'No se le ha avisado por correo.',
+      tell: 'Avisar ahora',
+      again: 'Volver a avisar',
+      tooMany: 'Hoy ya no puedes avisar a más personas. Prueba mañana.',
+    },
+    /** All the ones that nobody was told of. */
+    untold: {
+      action: (total: number) => (total === 1 ? 'Enviar 1 aviso' : `Enviar ${written(total)} avisos`),
+      ask: (total: number) =>
+        total === 1 ? '¿Enviar el aviso que falta?' : `¿Enviar los ${written(total)} avisos que faltan?`,
+      detail:
+        'Cada persona recibe un enlace que abre lo suyo, aunque no tenga cuenta. El correo no dice qué hay.',
+      tooMany: 'Hoy no puedes enviar tantos. Prueba mañana.',
+      sent: 'Los avisos ya están saliendo.',
     },
     unreached: {
       title: (total: number) =>
@@ -938,6 +952,7 @@ export const messages = {
           ? 'No se ha podido avisar por correo a una persona:'
           : `No se ha podido avisar por correo a ${written(total)} personas:`,
       others: (total: number) => `Y ${total === 1 ? 'otra más' : `otras ${written(total)} más`}.`,
+      forget: 'Descartar',
     },
     sheet: {
       title: 'Añadir desde una hoja de cálculo',

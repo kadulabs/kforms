@@ -5,13 +5,15 @@ import {
   DeliveredSheet,
   DeliverySheet,
   mostSheetRows,
+  NoticesToSend,
   OneToDeliver,
+  SentNotices,
   SheetToDeliver,
 } from '@kaduforms/api'
-import type { FastifyRequest } from 'fastify'
+import type { FastifyReply, FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
-import { deliver, deliverOne, readDeliverySheet } from '../deliveries.ts'
+import { deliver, deliverOne, forgetFailed, readDeliverySheet, tellLater } from '../deliveries.ts'
 import { formOf, personOf } from './access.ts'
 
 /** In bytes, with a thousand for each row. */
@@ -35,6 +37,9 @@ const refusals = {
 } as const
 
 const whoIn = (request: FastifyRequest) => ({ formId: formOf(request), personId: personOf(request).id })
+
+const answerWith = (reply: FastifyReply, told: Awaited<ReturnType<typeof tellLater>>) =>
+  typeof told === 'string' ? reply.code(refusals[told]).send({ error: told }) : reply.send({ total: told })
 
 /** What who manages a form that nobody answers writes for each person. */
 export const deliveryRoutes: FastifyPluginCallbackTypebox<Options> = (app, { database, ...where }, done) => {
@@ -91,6 +96,35 @@ export const deliveryRoutes: FastifyPluginCallbackTypebox<Options> = (app, { dat
       if ('refused' in delivered)
         return reply.code(refusals[delivered.refused]).send({ error: delivered.refused })
       return reply.send(delivered)
+    },
+  )
+  const notices = '/api/manage/forms/:slug/deliveries/notices'
+  app.put(
+    notices,
+    {
+      config: { access: 'editor' },
+      schema: { params, body: NoticesToSend, response: { 200: SentNotices, ...refusedOne } },
+    },
+    async (request, reply) =>
+      answerWith(reply, await tellLater(database, whoIn(request), request.body.which, where.mostEmails)),
+  )
+  app.delete(
+    notices,
+    { config: { access: 'editor' }, schema: { params, response: { 200: SentNotices, ...refused } } },
+    async (request) => ({ total: await forgetFailed(database, formOf(request)) }),
+  )
+  app.put(
+    '/api/manage/forms/:slug/deliveries/:number/notice',
+    {
+      config: { access: 'editor' },
+      schema: {
+        params: Type.Object({ slug: Type.String(), number: Type.String() }),
+        response: { 200: SentNotices, ...refusedOne },
+      },
+    },
+    async (request, reply) => {
+      const { number } = request.params
+      return answerWith(reply, await tellLater(database, whoIn(request), { number }, where.mostEmails))
     },
   )
   done()

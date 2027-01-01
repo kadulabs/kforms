@@ -236,6 +236,71 @@ describe('how many in a day', () => {
   })
 })
 
+const notices = async (method: 'PUT' | 'DELETE', which?: string) => {
+  const response = await app.inject({
+    method,
+    url: '/api/manage/forms/course/deliveries/notices',
+    headers: await headersOf(database, ines),
+    ...(which && { payload: { which } }),
+  })
+  return { status: response.statusCode, ...response.json<{ total?: number; error?: string }>() }
+}
+
+const tellOne = async (number: string) => {
+  const url = `/api/manage/forms/course/deliveries/${number}/notice`
+  const response = await app.inject({ method: 'PUT', url, headers: await headersOf(database, ines) })
+  return { status: response.statusCode, ...response.json<{ total?: number }>() }
+}
+
+describe('later', () => {
+  test('the ones that nobody was told of, and only once', async () => {
+    await give([ana, marcos.email], false)
+    await give(['eva@example.org'])
+    expect(await manage<SubmissionTable>()).toMatchObject({ untold: 2 })
+    expect(await notices('PUT', 'untold')).toEqual({ status: 200, total: 2 })
+    expect(await notices('PUT', 'untold')).toEqual({ status: 200, total: 0 })
+    expect(await manage<SubmissionTable>()).not.toHaveProperty('untold')
+    await sendAll()
+    expect(sent.map(({ to }) => to).toSorted()).toEqual([ana, 'eva@example.org', marcos.email])
+    expect(codeIn(sent.find(({ to }) => to === ana))).toBeDefined()
+    expect(codeIn(sent.find(({ to }) => to === marcos.email))).toBeUndefined()
+  })
+
+  test('the ones that could not be, or they are left as they are', async () => {
+    failures = { [ana]: { command: 'RCPT TO', responseCode: 552 } }
+    await give([ana, marcos.email])
+    await sendAll()
+    expect(await manage<SubmissionTable>()).toMatchObject({ unreached: { total: 1 } })
+    expect(await notices('PUT', 'failed')).toEqual({ status: 200, total: 1 })
+    expect(await manage<SubmissionTable>()).not.toHaveProperty('unreached')
+    await sendAll()
+    expect(await notices('DELETE')).toEqual({ status: 200, total: 1 })
+    const table = await manage<SubmissionTable>()
+    expect(table).not.toHaveProperty('unreached')
+    expect(table.untold).toBe(1)
+    expect(sent).toHaveLength(1)
+  })
+
+  test('one of them once more, with the same link', async () => {
+    await give([ana])
+    await sendAll()
+    const { submissions } = await manage<SubmissionTable>()
+    expect(await tellOne(submissions[0]!.number)).toEqual({ status: 200, total: 1 })
+    // It is already on its way.
+    expect(await tellOne(submissions[0]!.number)).toEqual({ status: 200, total: 0 })
+    await sendAll()
+    expect(sent).toHaveLength(2)
+    expect(codeIn(sent[1])).toBe(codeIn(sent[0]))
+  })
+
+  test('not more than what is left for today, nor if the form is answered again', async () => {
+    await give(['a@example.org', 'b@example.org', 'c@example.org', 'd@example.org'], false)
+    expect(await notices('PUT', 'untold')).toEqual({ status: 422, error: 'too_many' })
+    await database.query('update forms set is_delivered = false')
+    expect(await notices('PUT', 'untold')).toEqual({ status: 409, error: 'not_delivered' })
+  })
+})
+
 test('without a server of email it is not offered, and nobody can ask for it', async () => {
   const without = startApp(database)
   const { seen, ...seenFirst } = await see([ana], {}, without)

@@ -113,6 +113,13 @@ export type OneToDeliver = Static<typeof OneToDeliver>
 export const DeliveredOne = Type.Object({ number: Type.String() })
 export type DeliveredOne = Static<typeof DeliveredOne>
 
+/** Which ones are told by email now: the ones that nobody was told of, or the ones whose email could not be sent. */
+export const NoticesToSend = Type.Object({ which: Type.Enum(['untold', 'failed']) })
+export type NoticesToSend = Static<typeof NoticesToSend>
+
+export const SentNotices = Type.Object({ total: Type.Integer() })
+export type SentNotices = Static<typeof SentNotices>
+
 /** If its person was going to be told that it is there. */
 export const DeliveryNotice = Type.Object({
   state: Type.Enum(['waiting', 'sent', 'failed']),
