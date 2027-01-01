@@ -9,7 +9,6 @@ import {
   type FunctionName,
   kindInFormula,
   longestFormula,
-  outcomesOf,
   type PartChanges,
   type Question,
   questionsIn,
@@ -25,7 +24,7 @@ import { Icon, useInstallation } from '../pages/parts.tsx'
 import { sourcesFor } from './branches.ts'
 import { useEditor } from './context.ts'
 import { CheckProperty, described, Property } from './fields.tsx'
-import { formulaNames, functionGroups, isUsable } from './formula-names.ts'
+import { formulaNames, functionGroups, insideOf, isUsable } from './formula-names.ts'
 import { ids } from './ids.ts'
 import { nameOf } from './names.ts'
 
@@ -179,13 +178,11 @@ interface PieceProps {
 }
 
 const Piece = ({ name, hint, more, longName, onChoose }: PieceProps) => (
-  <button
-    type="button"
-    className="piece"
-    {...(longName && { 'aria-label': text.example(longName) })}
-    onClick={onChoose}
-  >
-    <span className="piece__name">{name}</span>
+  <button type="button" className="piece" onClick={onChoose}>
+    {longName && <span className="visually-hidden">{text.example(longName)}</span>}
+    <span className="piece__name" aria-hidden={longName ? true : undefined}>
+      {name}
+    </span>
     {hint && <span className="piece__hint">{hint}</span>}
     {more && <span className="piece__hint">{more}</span>}
   </button>
@@ -197,7 +194,7 @@ interface AnswersProps {
   onChoose: (question: string, option?: string) => void
 }
 
-/** The questions that go before, with the options of the ones that have them. */
+/** The questions that go before, with their options or their columns if they have some. */
 function Answers({ question, nameIn, onChoose }: AnswersProps) {
   const { form } = useEditor().state
   const sources = sourcesFor(form, question.id)
@@ -208,7 +205,7 @@ function Answers({ question, nameIn, onChoose }: AnswersProps) {
     <ul className="pieces">
       {sources.map((each) => {
         const kind = kindInFormula(each)!
-        const options = kind === 'option' || kind === 'options' ? outcomesOf(each) : []
+        const inside = ['option', 'options', 'rows'].includes(kind) ? insideOf(each) : []
         return (
           <li key={each.id}>
             <Piece
@@ -216,12 +213,13 @@ function Answers({ question, nameIn, onChoose }: AnswersProps) {
               hint={text.kinds[kind]}
               onChoose={() => onChoose(each.id)}
             />
-            {options.length > 0 && (
+            {inside.length > 0 && (
               <ul className="pieces__options">
-                {options.map(({ id, label }) => (
+                {inside.map(({ id, name, kind: own }) => (
                   <li key={id}>
                     <Piece
-                      name={label.trim() || messages.edit.untitled.option}
+                      name={name}
+                      hint={own && text.kinds[own]}
                       longName={nameIn(each.id, id).slice(1, -1)}
                       onChoose={() => onChoose(each.id, id)}
                     />
@@ -267,6 +265,13 @@ function sampleOf(question: Question): Question {
   const rest: Record<string, unknown> = { ...question }
   for (const name of ['help', 'format', 'image', 'video', 'required', 'calculation', 'min', 'max', 'message'])
     delete rest[name]
+  if (question.type === 'table') {
+    delete rest.minRows
+    rest.columns = question.columns.map(({ required: _required, ...column }) => {
+      const { min: _min, max: _max, ...loose } = column as { min?: unknown; max?: unknown }
+      return loose
+    })
+  }
   return { ...rest, ...sample, ...(type === 'consent' && { label, help: question.help }) } as Question
 }
 
@@ -299,7 +304,8 @@ function Trial({ question, formula, isWrong }: TrialProps) {
   const known = new Map(
     sources.map(({ question: each, sample }) => {
       const { answer, problem } = checkAnswer(sample, values[sample.id])
-      const isBlank = problem !== undefined || answer === undefined
+      // In a table, the rows that are right are enough.
+      const isBlank = (problem !== undefined && each.type !== 'table') || answer === undefined
       const given = each.type === 'file' ? Array.from({ length: Number(answer ?? 0) }) : answer
       return [each.id, { question: each, ...(!isBlank && { answer: given }) }] as const
     }),

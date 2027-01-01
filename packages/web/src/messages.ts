@@ -2753,6 +2753,11 @@ export const messages = {
         option: 'una opción',
         options: 'varias opciones',
         files: 'ficheros',
+        rows: 'las filas de una tabla',
+        numbers: 'un número en cada fila',
+        days: 'una fecha en cada fila',
+        times: 'una hora en cada fila',
+        texts: 'un texto en cada fila',
       },
       faults: {
         empty: 'Falta decir cómo se calcula',
@@ -2765,8 +2770,12 @@ export const messages = {
         'wrong-kind': (name: string, wanted: string, got: string) =>
           `Con ${name} hace falta ${wanted}, y hay ${got}`,
         option: 'Para saber si se ha elegido una opción, añádela con su pregunta: [Habitación: Doble]',
+        /** Of a table, where there can be several of them. */
+        several: (got: string) =>
+          `Ahí hay ${got}. Júntalo con una función: SUMA, PROMEDIO, MIN, MAX o CONTAR`,
         'not-usable': (name: string) => `Con la respuesta a «${name}» no se puede calcular`,
-        'unknown-option': (name: string) => `«${name}» ya no tiene una de las opciones que usa`,
+        'unknown-option': (name: string) =>
+          `«${name}» ya no tiene una de las opciones o de las columnas que usa`,
         'other-result': (got: string, wanted: string) =>
           `Sale ${got}, y esta pregunta es para ${wanted}. Marca «Se calcula» en una que sea para ${got}`,
       },
@@ -2774,7 +2783,7 @@ export const messages = {
         sum: {
           name: 'SUMA',
           how: 'SUMA(un número; otro; …)',
-          does: 'Lo que esté en blanco no cuenta',
+          does: 'También los de una columna: SUMA([Gastos: Importe]). Lo que esté en blanco no cuenta',
         },
         average: { name: 'PROMEDIO', how: 'PROMEDIO(un número; otro; …)', does: 'La media' },
         min: { name: 'MIN', how: 'MIN(uno; otro; …)', does: 'El menor. También la primera fecha u hora' },
@@ -2796,8 +2805,8 @@ export const messages = {
         },
         count: {
           name: 'CONTAR',
-          how: 'CONTAR(pregunta de varias opciones)',
-          does: 'Cuántas se han marcado, o cuántos ficheros hay',
+          how: 'CONTAR(una pregunta)',
+          does: 'Cuántas opciones se han marcado, cuántos ficheros hay o cuántas filas tiene una tabla',
         },
         today: { name: 'HOY', how: 'HOY()', does: 'El día en que se responde' },
         daysBetween: {

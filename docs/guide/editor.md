@@ -216,7 +216,9 @@ Para pedir lo mismo varias veces, sin saber cuántas: los gastos de un viaje, la
 - **Pon las columnas justas.** Caben diez, pero con más de cinco o seis ya no se ve como una tabla en muchas pantallas. En un móvil, cada fila es una ficha con sus datos uno debajo de otro.
 - **Si lo que quieres es una opinión sobre varias cosas** que tú ya sabes, usa **Escala por filas**.
 
-En la hoja de cálculo, todas las filas de una persona van en una sola casilla. Una tabla no tiene puntos en un [cuestionario](quizzes.md), no se usa en las [fórmulas](calculations.md) ni se [publica](publishing-results.md).
+En la hoja de cálculo, todas las filas de una persona van en una sola casilla. Una tabla no tiene puntos en un [cuestionario](quizzes.md) ni se [publica](publishing-results.md).
+
+**Para que salga el total,** añade debajo un [cálculo](calculations.md#sumar-las-filas-de-una-tabla): `SUMA([Gastos: Importe])`.
 
 ## Dar formato al texto
 

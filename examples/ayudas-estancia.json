@@ -149,6 +149,20 @@
               ],
               "maxRows": 10,
               "rowName": "ayuda"
+            },
+            {
+              "id": "aids-total",
+              "type": "number",
+              "label": "Entre todas",
+              "decimals": 2,
+              "unit": "€",
+              "showIf": {
+                "question": "aids",
+                "answered": true
+              },
+              "calculation": {
+                "formula": "sum({aids:amount})"
+              }
             }
           ]
         }

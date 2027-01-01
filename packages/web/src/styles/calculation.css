@@ -51,6 +51,7 @@
   padding-block-end: 0.25rem;
 }
 .piece {
+  position: relative;
   display: grid;
   inline-size: 100%;
   min-block-size: 1.5rem;

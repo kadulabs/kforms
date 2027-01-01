@@ -8,6 +8,7 @@ import {
   checkAnswers,
   compareForms,
   duplicate,
+  faultIn,
   type Form,
   functionNames,
   mistakeText,
@@ -463,6 +464,76 @@ describe('what comes out, if it is only a proposal', () => {
     expect(calculationOf(questionsOf([copy.pages[1]!])[7]!)).toMatchObject({ canChange: true })
     const fixed = trip('', { calculation: { formula: calculation.formula }, max: 500 })
     expect(compareForms(form, fixed).changed.map(({ different }) => different)).toEqual([['calculation']])
+  })
+})
+
+describe('with the rows of a table', () => {
+  const columns = [
+    { id: 'what', type: 'text', label: 'Concepto', required: true },
+    { id: 'amount', type: 'number', label: 'Importe', decimals: 2, unit: '€' },
+    { id: 'day', type: 'date', label: 'Fecha' },
+    { id: 'hour', type: 'time', label: 'Hora' },
+    { id: 'kind', type: 'choice', label: 'Tipo', options: [{ id: 'train', label: 'Tren' }] },
+  ]
+  const costs = ask('table', 'costs', { columns })
+  const rows = [
+    { what: 'Ida', amount: 45.1, day: '2027-03-11', hour: '09:30', kind: pick('train') },
+    { what: 'Cena', day: '2027-03-09' },
+    { what: 'Vuelta', amount: 45.2, kind: pick('train') },
+  ]
+  const of = (formula: string, type: QuestionTypeName, answer: object[] | undefined) =>
+    calculate(formula, ask(type, 'total', type === 'number' ? { decimals: 6 } : {}), {
+      find: (id) => (id === 'costs' ? { question: costs, answer } : undefined),
+    }).value
+
+  test.each([
+    ['sum({costs:amount})', 90.3],
+    ['sum({costs:amount}, 10, 0.7)', 101],
+    ['average({costs:amount})', 45.15],
+    ['max({costs:amount}) - min({costs:amount})', 0.1],
+    ['daysBetween(min({costs:day}), max({costs:day}))', 2],
+    // How many rows there are, and how many of them have something there.
+    ['count({costs})', 3],
+    ['count({costs:amount})', 2],
+    ['count({costs:hour})', 1],
+    ['if(isBlank({costs}), 1, 2)', 2],
+  ])('%s is %j', (formula, value) => {
+    expect(of(formula, 'number', rows)).toBe(value)
+  })
+
+  test('the first day, the last hour, and a list of what is written', () => {
+    expect(of('min({costs:day})', 'date', rows)).toBe('2027-03-09')
+    expect(of('max({costs:hour})', 'time', rows)).toBe('09:30')
+    expect(of('"Gastos: " & {costs:what}', 'text', rows)).toBe('Gastos: Ida, Cena, Vuelta')
+    expect(of('{costs:amount} & ""', 'text', rows)).toBe('45,10\u00a0€, 45,20\u00a0€')
+  })
+
+  test('without any row, there is nothing to add up, and they are none', () => {
+    expect(of('sum({costs:amount})', 'number', undefined)).toBeUndefined()
+    expect(of('sum({costs:amount}, 5)', 'number', undefined)).toBe(5)
+    expect(of('count({costs})', 'number', undefined)).toBe(0)
+    expect(of('if(isBlank({costs:amount}), 1, 2)', 'number', [{ what: 'Cena' }])).toBe(1)
+  })
+
+  test.each([
+    ['{costs:amount} * 2', { code: 'wrong-kind', text: '*', wanted: 'number', got: 'numbers' }],
+    ['{costs:amount}', { code: 'other-result', wanted: 'number', got: 'numbers' }],
+    ['sum({costs:what})', { code: 'wrong-kind', text: 'sum', wanted: 'number', got: 'texts' }],
+    ['sum({costs})', { code: 'wrong-kind', text: 'sum', wanted: 'number', got: 'rows' }],
+    ['sum({costs:gone})', { code: 'unknown-option', text: 'costs' }],
+  ])('%s cannot be calculated', (formula, fault) => {
+    expect(faultIn(formula, ask('number', 'total'), () => ({ question: costs }))).toEqual(fault)
+  })
+
+  test('while somebody fills it in, the rows that are not right yet do not stop it', () => {
+    const total = ask('number', 'total', { calculation: { formula: 'sum({costs:amount})' } })
+    const why = ask('text', 'why', { showIf: { question: 'total', min: 100 } })
+    const form = newForm('Gastos')
+    form.pages[0]!.blocks[0]!.questions = [costs, total, why]
+    const values = { costs: [{ what: 'Ida', amount: 60 }, { amount: 50 }, { amount: 'cien' }] }
+    expect(questionsOf(seenWith(form, values).pages).map(({ id }) => id)).toEqual(['costs', 'total', 'why'])
+    expect(checkAnswers(form, values)).toMatchObject({ answers: { total: 110 } })
+    expect(checkAnswers(form, {}).answers).toEqual({})
   })
 })
 

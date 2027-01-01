@@ -3,7 +3,13 @@ import { placeOfLimit } from '../questions/limits.ts'
 // Everything that a formula can do. None of it knows anything but what it is given.
 
 /** What a piece of a formula is, that is known before anybody answers. */
-export type Kind = 'number' | 'day' | 'time' | 'text' | 'boolean' | 'option' | 'options' | 'files'
+export type Kind = One | Many
+type One = 'number' | 'day' | 'time' | 'text' | 'boolean' | 'option'
+/** Several things at once: what is checked, what is attached, the rows of a table, and what there is in one of its columns. */
+const many = ['options', 'files', 'rows', 'numbers', 'days', 'times', 'texts'] as const
+export type Many = (typeof many)[number]
+/** What there is in each row of a column. */
+export const columnKinds = { numbers: 'number', days: 'day', times: 'time', texts: 'text' } as const
 /** What a function takes: one of those, or anything, or anything that can be read as a text. */
 export type Wanted = Kind | 'any' | 'readable'
 
@@ -14,6 +20,8 @@ export interface Way {
   /** What it takes, when it is given so many things. Nothing, if it cannot be so many. */
   takes(count: number): Wanted[] | undefined
   gives: Kind
+  /** A column of a table is given as if all that there is in it was written one by one. */
+  joins?: boolean
   run(values: Value[], today: () => string | undefined): Value
 }
 
@@ -126,6 +134,7 @@ const extreme = (sign: 1 | -1): Way[] =>
   inOrder.map((gives) => ({
     takes: some(gives),
     gives,
+    joins: true,
     run: ofAll<number | string>((values) =>
       values.reduce((best, value) => (compare(value, best) === sign ? value : best)),
     ),
@@ -201,12 +210,15 @@ const operators: Record<string, Way[]> = {
 
 /** By their name in the definition. */
 const functions = {
-  sum: [number(some('number'), ofAll(total))],
+  sum: [{ ...number(some('number'), ofAll(total)), joins: true }],
   average: [
-    number(
-      some('number'),
-      ofAll((values: number[]) => total(values) / values.length),
-    ),
+    {
+      ...number(
+        some('number'),
+        ofAll((values: number[]) => total(values) / values.length),
+      ),
+      joins: true,
+    },
   ],
   min: extreme(-1),
   max: extreme(1),
@@ -232,7 +244,7 @@ const functions = {
       strict((value: number) => roundTo(value, 0, Math.floor)),
     ),
   ],
-  count: (['options', 'files'] as const).map((kind) => number(just(kind), ([many]) => many)),
+  count: many.map((kind) => number(just(kind), ([count]) => count)),
 
   today: [day(just(), (_, today) => today())],
   daysBetween: [number(just('day', 'day'), strict(daysBetween))],
@@ -290,8 +302,7 @@ const functions = {
     ),
   ],
   isBlank: [
-    boolean(just('options'), ([many]) => many === 0),
-    boolean(just('files'), ([many]) => many === 0),
+    ...many.map((kind) => boolean(just(kind), ([count]) => count === 0)),
     boolean(just('any'), ([value]) => value === undefined),
   ],
   ifBlank: eachKind(

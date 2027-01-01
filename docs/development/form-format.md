@@ -501,6 +501,7 @@ Las fórmulas se escriben como en una hoja de cálculo, con los identificadores 
 |---|---|
 | `{nights}` | La respuesta a una pregunta que va antes. Valen todos los tipos, salvo `matrix` y `ranking` |
 | `{room:double}` | Si se ha elegido esa opción, en `choice` y `choices` |
+| `{costs:amount}` | Lo que hay en esa columna de una `table`, en todas sus filas. Sólo vale dentro de `sum`, `average`, `min`, `max`, `count` e `isBlank`, o unido a un texto |
 | `60.5`, `"Del "` | Un número, y un texto. Para poner comillas dentro de un texto, dos seguidas: `""` |
 | `+`, `-`, `*`, `/`, `%` | Las cuentas. También una fecha y un número de días, o una fecha menos otra |
 | `=`, `<>`, `<`, `<=`, `>`, `>=` | Comparar dos cosas iguales: dos números, dos fechas, dos horas o dos textos |
