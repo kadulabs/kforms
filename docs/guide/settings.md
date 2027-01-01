@@ -74,7 +74,7 @@ escribirte.
 - **Hace falta saber de quién es cada respuesta.** Por eso hay que pedir la cuenta, y no puede ser anónima.
 - **No se puede en [un cuestionario](quizzes.md#cuándo-lo-ve) si la nota se ve al enviar.** Bastaría con enviarlo para saber qué hay que corregir. Si la publicas más adelante, sí: cada persona puede cambiar su respuesta
   hasta que publiques su nota, y ya no, aunque la ocultes después.
-- **En [una solicitud](requests.md), sólo hasta que alguien la empiece a revisar.** Desde ese momento no cambia, y quien la envió lo lee en «Mis envíos».
+- **En [una solicitud](requests.md), sólo hasta que alguien la empiece a revisar.** Desde ese momento no cambia, salvo que le [pidas que la corrija](requests.md#pedir-que-se-corrija-algo), y quien la envió lo lee en «Mis envíos».
 - **Tú ves siempre lo último.** Lo que ponía antes no se guarda. En [las respuestas](submissions.md#si-alguien-cambia-la-suya) pone cuáles han cambiado y cuándo.
 - **Cierra el formulario antes de ponerte a trabajar con las respuestas,** si no es una solicitud. Mientras esté abierto, cualquiera puede cambiar la suya.
 

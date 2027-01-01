@@ -286,6 +286,15 @@ export const ca: Words = {
     isNewVersion: 'El formulari ha canviat des d’aleshores: repassa’l sencer.',
     leave: 'Deixa-la com estava',
     confirmLeave: 'Vols deixar la teva resposta com estava? Es perd el que has escrit ara.',
+    correction: {
+      title: 'Què cal corregir',
+      why: 'Cal corregir-la',
+      isChanged: 'ja l’has canviada',
+      note: 'També pots canviar la resta. Qui la revisa veurà el que hi posaves abans i el que hi posis ara.',
+      reviewNote: 'Fins que no premis «Envia» no es canvia res.',
+      explain: 'Si vols explicar alguna cosa',
+      explainHelp: 'Per exemple, per què no pots corregir alguna cosa. Ho llegirà qui la revisa.',
+    },
   },
   send: {
     send: 'Envia',
@@ -342,6 +351,10 @@ export const ca: Words = {
         title: 'Ara es desa el teu nom, i abans no',
         detail:
           'Qui gestiona el formulari ho ha canviat mentre responies. No s’ha enviat res, i el que has escrit continua aquí. Recarrega la pàgina i decideix si vols enviar-ho.',
+      },
+      'nothing-changed': {
+        title: 'No has canviat res',
+        detail: 'Corregeix el que se’t demana. Si no pots, explica per què i torna a prémer «Envia».',
       },
       'files-gone': {
         title: 'Cal tornar a adjuntar els fitxers',
@@ -467,6 +480,15 @@ export const ca: Words = {
       why: 'Per què',
       onlyYours:
         'Aquest enllaç és només teu: qui el tingui pot llegir el que vas demanar i el que t’han dit.',
+      toCorrect: 'Què cal corregir',
+      until: (when) => `Tens temps fins al ${when}.`,
+      isLate: (when) =>
+        `El termini es va acabar el ${when} i ja no es pot corregir aquí. Si encara ho vols fer, pregunta a qui la revisa.`,
+      correct: 'Corregeix',
+      correctWhat: (title, number) => `Corregeix ${title}, ${number}`,
+      yours: 'La vas corregir tu',
+      yourMessage: 'El que vas explicar',
+      justCorrected: 'Hem rebut el que has corregit. Ara la tornen a revisar.',
     },
     score: {
       ready: 'Ja tens la nota',

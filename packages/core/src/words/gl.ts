@@ -14,6 +14,7 @@ export const gl: Words = {
   states: {
     received: { name: 'Recibida', meaning: 'Chegou, e está pendente de revisar.' },
     reviewing: { name: 'En revisión', meaning: 'Xa a están revisando.' },
+    correcting: { name: 'Por corrixir', meaning: 'Para seguir, hai que corrixir algo.' },
     accepted: { name: 'Aceptada', meaning: 'Xa está resolta: aceptárona.' },
     denied: { name: 'Denegada', meaning: 'Xa está resolta: non a aceptaron.' },
   },

@@ -1,5 +1,13 @@
-import type { ManagedSubmission, Reader, StateChange, StateMove } from '@kaduforms/api'
-import { type Answers, type UsualState, wordsOf } from '@kaduforms/core'
+import type { Asked, ManagedSubmission, Reader, StateChange, StateMove } from '@kaduforms/api'
+import {
+  type Answers,
+  isCalculated,
+  type Phase,
+  type Question,
+  questionsOf,
+  type UsualState,
+  wordsOf,
+} from '@kaduforms/core'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useRevalidator } from 'react-router'
@@ -7,8 +15,11 @@ import { filesReceived, moveSubmission } from '../api.ts'
 import { CheckProperty, TextProperty } from '../edit/fields.tsx'
 import { messages } from '../messages.ts'
 import { AnswerPages } from '../pages/answer-list.tsx'
+import { AskedList } from '../pages/asked-list.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { type Stay, StateName, Stays } from '../pages/request-state.tsx'
+import { isPast, shortDeadline } from '../when.ts'
+import { AskBar, AskDialog, AskFor, type Asking, Before, WhatHasChanged } from './asking.tsx'
 import { Confirm } from './confirm.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { longest } from './giving.tsx'
@@ -29,12 +40,25 @@ export function Reviewing({ submission, request, addressOf }: Props) {
   const { number, submittedAt, changedAt, form, answers, nextPending } = submission
   const { state, phase, next, changes, reader, email } = request
   const { revalidate } = useRevalidator()
+  const isToDo = phase === 'open'
   const [moving, setMoving] = useState<UsualState>()
   const [notice, setNotice] = useState<string>()
+  /** It was not as it was being seen when it was going to be asked. */
+  const [hasChanged, setHasChanged] = useState(false)
   const line = useRef<HTMLParagraphElement>(null)
+  /** What has to be corrected, while it is being said. */
+  const [asked, setAsked] = useState<Asked>()
+  const [isAskedChecked, setIsAskedChecked] = useState(false)
+  const filesAt = filesReceived(slug, number)
+  const questions = questionsOf(form.pages)
+  const last = changes.at(-1)
+  const until = state === 'correcting' ? last?.until : undefined
+  const isLate = until !== undefined && isPast(until)
+  /** What there was before it was corrected the last time. */
+  const corrected = changes.findLast((change) => change.corrected)?.corrected
 
   /** It says what is wrong, if it has not been done because it is not as it was being seen. */
-  const move = async (to: UsualState, said?: Said) => {
+  const move = async (to: UsualState, said?: Said | Asking) => {
     const isDone = await moveSubmission(slug, number, {
       state: to,
       from: state,
@@ -47,11 +71,16 @@ export function Reviewing({ submission, request, addressOf }: Props) {
     flushSync(() => {
       setMoving(undefined)
       setNotice(undefined)
+      setAsked(undefined)
     })
     line.current?.focus()
     return true
   }
   const press = async (to: UsualState) => {
+    if (to === 'correcting') {
+      setIsAskedChecked(false)
+      return setAsked(state === 'correcting' ? (last?.asked ?? {}) : {})
+    }
     // Nobody has to explain that it begins.
     if (to !== 'reviewing' || phase !== 'open') return setMoving(to)
     try {
@@ -60,6 +89,25 @@ export function Reviewing({ submission, request, addressOf }: Props) {
       setNotice(messages.confirm.failed)
     }
   }
+  const notesOf = (question: Question) => {
+    const { id } = question
+    if (asked)
+      // Nobody writes what is calculated.
+      return isCalculated(question) ? undefined : (
+        <AskFor
+          question={question}
+          isBlank={answers[id] === undefined}
+          why={asked[id]}
+          isChecked={isAskedChecked}
+          onChange={(why) => {
+            const { [id]: _before, ...others } = asked
+            setAsked(why === undefined ? others : { ...others, [id]: why })
+          }}
+        />
+      )
+    return corrected?.[id] && <Before question={question} before={corrected[id].before} filesAt={filesAt} />
+  }
+  const person = submission.person?.name
   return (
     <>
       {changes.length > 0 && (
@@ -67,55 +115,104 @@ export function Reviewing({ submission, request, addressOf }: Props) {
           <h3 className="block__title" id="standing">
             {text.done}
           </h3>
-          <Stays stays={staysOf(changes, submittedAt, reader)} />
+          <Stays
+            stays={staysOf(changes, submittedAt, reader).map((stay) => ({
+              ...stay,
+              more: moreOf(stay, questions, filesAt),
+            }))}
+          />
         </section>
       )}
       <AnswerPages
         form={form}
         answers={answers as Answers}
         submittedAt={submittedAt}
-        filesAt={filesReceived(slug, number)}
+        filesAt={filesAt}
+        notesOf={notesOf}
       />
-      <div className="picked picked--state" role="group" aria-label={text.state}>
-        <p role="status" ref={line} tabIndex={-1}>
-          <StateName state={state} />
-        </p>
-        {notice && (
-          <p className="picked__failed" role="alert">
-            {notice}
+      {asked && (
+        <AskBar
+          asked={asked}
+          onCheck={() => setIsAskedChecked(true)}
+          onNext={() => setMoving('correcting')}
+          onCancel={() => {
+            flushSync(() => setAsked(undefined))
+            line.current?.focus()
+          }}
+        />
+      )}
+      {!asked && (
+        <div className="picked picked--state" role="group" aria-label={text.state}>
+          <p role="status" className="picked__state" ref={line} tabIndex={-1}>
+            <StateName state={state} />
+            {until && (
+              <span className="picked__until">{isLate ? text.isLate : shortDeadline(new Date(until))}</span>
+            )}
           </p>
-        )}
-        <div className="picked__do">
-          {next.map(({ id }) => (
-            <button
-              key={id}
-              type="button"
-              className={id === 'accepted' ? 'button button--primary' : 'button'}
-              aria-haspopup={id === 'reviewing' && phase === 'open' ? undefined : 'dialog'}
-              onClick={() => void press(id)}
-            >
-              {text.move(id, phase === 'open')}
-            </button>
-          ))}
-          {nextPending ? (
-            <Link
-              className={phase === 'open' ? 'button picked__next' : 'button button--primary picked__next'}
-              to={addressOf(nextPending)}
-            >
-              {text.next}
-              <Icon name="right" />
-            </Link>
-          ) : (
-            <p className="picked__hint">{phase === 'open' ? text.isLast : text.noneLeft}</p>
+          {notice && (
+            <p className="picked__failed" role="alert">
+              {notice}
+            </p>
           )}
+          <div className="picked__do">
+            {next.map(({ id }) => (
+              <button
+                key={id}
+                type="button"
+                className={id === 'accepted' && isToDo ? 'button button--primary' : 'button'}
+                aria-haspopup={
+                  id === 'correcting' || (id === 'reviewing' && phase === 'open') ? undefined : 'dialog'
+                }
+                onClick={() => void press(id)}
+              >
+                {text.move(id, phase)}
+              </button>
+            ))}
+            {nextPending ? (
+              <Link
+                className={isToDo ? 'button picked__next' : 'button button--primary picked__next'}
+                to={addressOf(nextPending)}
+              >
+                {text.next}
+                <Icon name="right" />
+              </Link>
+            ) : (
+              <p className="picked__hint">{isToDo ? text.isLast : text.noneLeft}</p>
+            )}
+          </div>
         </div>
-      </div>
-      {moving && (
+      )}
+      {moving === 'correcting' && asked && (
+        <AskDialog
+          form={form}
+          asked={asked}
+          before={state === 'correcting' ? last : undefined}
+          number={number}
+          name={person}
+          reader={reader}
+          email={email}
+          news={
+            hasChanged
+              ? text.changed(
+                  nameOf(state),
+                  next.some(({ id }) => id === moving),
+                )
+              : undefined
+          }
+          onAsk={async (asking) => setHasChanged(!(await move(moving, asking)))}
+          onClose={() => {
+            setMoving(undefined)
+            setHasChanged(false)
+          }}
+        />
+      )}
+      {moving && moving !== 'correcting' && (
         <MoveDialog
           to={moving}
+          from={phase}
           now={state}
           number={number}
-          name={submission.person?.name}
+          name={person}
           reader={reader}
           email={email}
           canMove={next.some(({ id }) => id === moving)}
@@ -128,24 +225,44 @@ export function Reviewing({ submission, request, addressOf }: Props) {
   )
 }
 
+type Done = Stay & Pick<StateChange, 'asked' | 'corrected'>
+
 /** From the last one. The first one is how it arrived. */
-const staysOf = (changes: StateChange[], submittedAt: string, reader: Reader): Stay[] =>
+const staysOf = (changes: StateChange[], submittedAt: string, reader: Reader): Done[] =>
   [
     { state: 'received' as const, at: submittedAt },
-    ...changes.map(({ state, at, by, message, isTold, isEmailed }) => ({
+    ...changes.map(({ state, at, by, message, isTold, isEmailed, until, asked, corrected }) => ({
       state,
       at,
       message,
-      by: [by && (by.isYou ? text.you : by.name), isEmailed && text.isEmailed].filter(Boolean).join(' · '),
+      by: [
+        corrected ? text.sender : by && (by.isYou ? text.you : by.name),
+        until && shortDeadline(new Date(until)),
+        isEmailed && text.isEmailed,
+      ]
+        .filter(Boolean)
+        .join(' · '),
       note: reader !== 'nobody' && !isTold ? text.onlyHere : undefined,
+      saidBy: corrected && text.senderMessage,
+      ...(asked && { asked }),
+      ...(corrected && { corrected }),
     })),
   ].toReversed()
+
+/** What was asked, or what has been corrected. */
+const moreOf = ({ asked, corrected }: Done, questions: Question[], filesAt: string) =>
+  corrected ? (
+    <WhatHasChanged corrected={corrected} questions={questions} filesAt={filesAt} />
+  ) : (
+    asked && <AskedList asked={asked} questions={questions} />
+  )
 
 /** What goes with it. */
 type Said = Required<Pick<StateMove, 'message' | 'isTold' | 'isEmailed'>>
 
 interface MoveProps {
   to: UsualState
+  from: Phase
   /** In which one it is. It can change while this is open. */
   now: UsualState
   number: string
@@ -166,6 +283,7 @@ interface MoveProps {
 /** What is going to be said of it. What is written stays here if somebody else has done something first. */
 function MoveDialog({
   to,
+  from,
   now,
   number,
   name,
@@ -184,6 +302,7 @@ function MoveDialog({
   const [hasChanged, setHasChanged] = useState(false)
   // The first time that it was seen: a reason is still a reason when it can no longer be given.
   const [isReason] = useState(needsReason)
+  const [phaseThen] = useState(from)
   const confirm = async () => {
     if (isReason && !message.trim()) {
       setIsMissing(true)
@@ -195,9 +314,9 @@ function MoveDialog({
   return (
     <Confirm
       isForm
-      title={text.ask(to, number, name)}
+      title={text.ask(to, phaseThen, number, name)}
       detail={text.isRead[reader]}
-      action={text.move(to, to !== 'reviewing')}
+      action={text.move(to, phaseThen)}
       news={hasChanged ? text.changed(nameOf(now), canMove) : undefined}
       onConfirm={confirm}
       onClose={onClose}

@@ -1,6 +1,7 @@
 import { phases, Score, usualStates } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { PublishedForm, Term } from './form.ts'
+import { Asked } from './managed-submission.ts'
 import { Submission } from './submission.ts'
 import { WrittenForm } from './written-form.ts'
 
@@ -15,6 +16,9 @@ export type OwnScore = Static<typeof OwnScore>
 export const OwnState = Type.Object({
   id: Type.Enum([...usualStates]),
   phase: Type.Enum([...phases]),
+  until: Type.Optional(
+    Type.String({ format: 'date-time', description: 'Until when it can be corrected, if it has been asked' }),
+  ),
 })
 export type OwnState = Static<typeof OwnState>
 
@@ -51,6 +55,14 @@ const answers = Type.Record(Type.String(), Type.Unknown(), {
 /** Nothing if the form only had one. */
 const language = Type.Optional(Type.String({ description: 'The one in which it was answered' }))
 
+/** What somebody has to correct of what it has sent. */
+export const Correction = Type.Object({
+  asked: Asked,
+  message: Type.Optional(Type.String({ description: 'Of all of it together' })),
+  until: Type.String({ format: 'date-time' }),
+})
+export type Correction = Static<typeof Correction>
+
 /** One, with what is needed to read it as it was answered. */
 export const AnsweredForm = Type.Object({
   ...Own.properties,
@@ -67,9 +79,24 @@ export const AnsweredForm = Type.Object({
       Type.Object({
         ...OwnState.properties,
         at: Type.String({ format: 'date-time' }),
-        message: Type.Optional(Type.String({ description: 'What who reviews it says' })),
+        message: Type.Optional(
+          Type.String({
+            description: 'What who reviews it says, or what its own person said when it corrected it',
+          }),
+        ),
+        asked: Type.Optional(Asked),
+        isYours: Type.Optional(Type.Boolean({ description: 'Who has sent it had corrected it' })),
       }),
       { description: 'In which ones it has been, from the last one to the first one' },
+    ),
+  ),
+  correction: Type.Optional(
+    Type.Object(
+      {
+        ...Correction.properties,
+        isOver: Type.Boolean({ description: 'It can no longer be corrected' }),
+      },
+      { description: 'Only while it waits for it' },
     ),
   ),
   answers,
@@ -87,6 +114,7 @@ export const ChangeableForm = Type.Object({
   number: Type.String(),
   submittedAt: Type.String({ format: 'date-time' }),
   isNewVersion: Type.Boolean({ description: 'The form is not the one that was answered' }),
+  correction: Type.Optional(Correction),
   answers,
   language,
 })
@@ -97,10 +125,14 @@ export const SubmissionChange = Type.Object({
   version: PublishedForm.properties.version,
   answers,
   language: Submission.properties.language,
+  message: Type.Optional(
+    Type.String({ maxLength: 2000, description: 'For who reviews it, when it is to correct it' }),
+  ),
 })
 export type SubmissionChange = Static<typeof SubmissionChange>
 
 export const ChangeReceipt = Type.Object({
+  isCorrected: Type.Optional(Type.Boolean({ description: 'It was asked for, and it is reviewed again' })),
   copyTo: Type.Optional(
     Type.String({ description: 'The address where a copy is going to arrive, if there is one' }),
   ),

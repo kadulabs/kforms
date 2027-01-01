@@ -13,7 +13,7 @@ import { type Limit, networkOf } from '../limits.ts'
 import { whyNot } from '../submissions.ts'
 import { formOf, personOf } from './access.ts'
 import { refusals } from './forms.ts'
-import { changeRefusals } from './own.ts'
+import { changeRefusals, waysToChange } from './own.ts'
 
 interface Options {
   database: Database
@@ -128,23 +128,21 @@ export const fileRoutes: FastifyPluginCallbackTypebox<Options> = (
     },
   )
 
-  app.post(
-    '/api/submissions/:number/files',
-    {
-      config: { access: 'signed-in' },
-      schema: {
-        params: Type.Object({ number: Type.String() }),
-        querystring: Type.Interface([NewFile], { version }),
-        response,
+  for (const { path, access, params, whichOf } of waysToChange)
+    app.post(
+      `${path}/files`,
+      {
+        config: { access },
+        schema: { params, querystring: Type.Interface([NewFile], { version }), response },
       },
-    },
-    async (request, reply) => {
-      const found = await openToChange(database, personOf(request).id, request.params.number)
-      if ('refused' in found) return reply.code(changeRefusals[found.refused]).send({ error: found.refused })
-      const form = await findForm(database, found.slug, request.query.version)
-      return form ? receive(request, reply, form) : reply.code(404).send({ error: 'not_found' })
-    },
-  )
+      async (request, reply) => {
+        const found = await openToChange(database, whichOf(request))
+        if ('refused' in found)
+          return reply.code(changeRefusals[found.refused]).send({ error: found.refused })
+        const form = await findForm(database, found.slug, (request.query as { version: number }).version)
+        return form ? receive(request, reply, form) : reply.code(404).send({ error: 'not_found' })
+      },
+    )
 
   app.delete(
     '/api/files/:id',

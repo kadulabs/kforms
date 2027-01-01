@@ -3,7 +3,7 @@ import { isRouteErrorResponse, Link, Outlet, useLoaderData, useRouteError } from
 import { Footer, Icon, Identity, MessagePage } from '../pages/parts.tsx'
 import { InPages } from '../words/pages.tsx'
 import { InLanguage, useWords } from '../words/reading-in.tsx'
-import { AnsweredHead, AnsweredWithScore } from './own-submission-page.tsx'
+import { AnsweredHead, AnsweredWithScore, JustChanged } from './own-submission-page.tsx'
 import { OwnState } from './own-state.tsx'
 import { OwnProblem } from './problem.tsx'
 
@@ -27,7 +27,16 @@ export function ReplyPage() {
   const found = useLoaderData<Reply>()
   return (
     <InLanguage form={found.form} only={found.language ?? found.form.language}>
-      <AnsweredWithScore {...found} head={<AnsweredHead {...found} />} note={<Said {...found} />} />
+      <AnsweredWithScore
+        {...found}
+        head={
+          <>
+            <JustChanged />
+            <AnsweredHead {...found} />
+          </>
+        }
+        note={<Said {...found} />}
+      />
     </InLanguage>
   )
 }

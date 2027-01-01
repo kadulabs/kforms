@@ -2,12 +2,12 @@ import type { Form } from './form.ts'
 
 // A request is a form whose submissions are reviewed by somebody, one by one. Each submission is always in one state.
 
-/** What a state means for everybody, whatever its name is. */
-export const phases = ['open', 'accepted', 'denied'] as const
+/** What a state means for everybody, whatever its name is. While it is waiting, it is who has sent it who has to do something. */
+export const phases = ['open', 'waiting', 'accepted', 'denied'] as const
 export type Phase = (typeof phases)[number]
 
 /** The ones that there are without choosing anything. */
-export const usualStates = ['received', 'reviewing', 'accepted', 'denied'] as const
+export const usualStates = ['received', 'reviewing', 'correcting', 'accepted', 'denied'] as const
 export type UsualState = (typeof usualStates)[number]
 
 export interface RequestState {
@@ -20,8 +20,10 @@ export interface RequestState {
 }
 
 const all: Record<UsualState, RequestState> = {
-  received: { id: 'received', phase: 'open', next: ['reviewing', 'denied', 'accepted'] },
-  reviewing: { id: 'reviewing', phase: 'open', next: ['denied', 'accepted'] },
+  received: { id: 'received', phase: 'open', next: ['reviewing', 'correcting', 'denied', 'accepted'] },
+  reviewing: { id: 'reviewing', phase: 'open', next: ['correcting', 'denied', 'accepted'] },
+  // To itself, to ask for another thing or to give more time. Nobody has to wait for who does not answer.
+  correcting: { id: 'correcting', phase: 'waiting', next: ['correcting', 'reviewing', 'denied', 'accepted'] },
   // Anybody can be wrong: it can be reviewed again.
   accepted: { id: 'accepted', phase: 'accepted', next: ['reviewing'] },
   denied: { id: 'denied', phase: 'denied', next: ['reviewing'], needsReason: true },

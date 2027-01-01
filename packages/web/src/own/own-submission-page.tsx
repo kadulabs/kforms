@@ -21,7 +21,7 @@ export function OwnSubmissionPage() {
 }
 
 function OwnSubmission(found: AnsweredForm) {
-  const { number, changes, closesAt, scoreState } = found
+  const { number, changes, closesAt, scoreState, correction } = found
   const words = useWords()
   const { own: text } = words
   return (
@@ -45,7 +45,7 @@ function OwnSubmission(found: AnsweredForm) {
               )
             }
           >
-            {changes !== 'never' && (
+            {changes !== 'never' && !correction && (
               <p className="submission-head__until">
                 {changes === 'over'
                   ? text.over
@@ -152,8 +152,8 @@ export function AnsweredWithScore({
   )
 }
 
-/** For who comes from changing it. */
-function JustChanged() {
+/** For who comes from changing it, or from correcting it. */
+export function JustChanged() {
   const { own: text, sent } = useWords()
   const receipt = (useLocation().state as { change?: ChangeReceipt } | null)?.change
   const notice = useRef<HTMLParagraphElement>(null)
@@ -161,7 +161,8 @@ function JustChanged() {
   if (!receipt) return null
   return (
     <p ref={notice} tabIndex={-1} className="notice">
-      {text.justChanged} {receipt.copyTo && sent.copy(receipt.copyTo)}
+      {receipt.isCorrected ? text.request.justCorrected : text.justChanged}{' '}
+      {receipt.copyTo && sent.copy(receipt.copyTo)}
     </p>
   )
 }

@@ -21,6 +21,7 @@ export const en: Words = {
   states: {
     received: { name: 'Received', meaning: 'It has arrived, and it is waiting to be reviewed.' },
     reviewing: { name: 'Under review', meaning: 'It is being reviewed now.' },
+    correcting: { name: 'Changes needed', meaning: 'Something has to be corrected before going on.' },
     accepted: { name: 'Accepted', meaning: 'It has been decided: it is accepted.' },
     denied: { name: 'Denied', meaning: 'It has been decided: it is not accepted.' },
   },

@@ -207,6 +207,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
               before,
               verdicts,
               state,
+              correctUntil,
               ...each
             }) => ({
               number,
@@ -225,6 +226,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
                 verdicts,
               }),
               ...(state && { state: state.id }),
+              ...(state && correctUntil && { correctUntil: correctUntil.toISOString() }),
               ...releaseIn(each),
             }),
           ),
@@ -258,7 +260,9 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       const found = searchAs(table, request.query)
       const index = found.findIndex(isIt)
       const [previous, next] = [found[index - 1]?.number, found[index + 1]?.number]
-      const nextPending = [...found.slice(index + 1), ...found.slice(0, Math.max(index, 0))].find(isToDo)
+      const nextPending = [...found.slice(index + 1), ...found.slice(0, Math.max(index, 0))].find((each) =>
+        isToDo(each),
+      )
       // The place is the one that it has in all of them: when it is corrected, it is no longer in the same pile.
       const inTable = inPile(found, request.query).findIndex(isIt)
       return {
@@ -280,7 +284,10 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
           request: {
             state: submission.state.id,
             phase: submission.state.phase,
-            next: submission.state.next.map((id) => table.states.find((state) => state.id === id)!),
+            next: submission.state.next
+              .map((id) => table.states.find((state) => state.id === id)!)
+              // If nobody knows who has sent it, nobody can correct it.
+              .filter(({ phase }) => phase !== 'waiting' || followerOf(submission) !== 'nobody'),
             changes: submission.stateChanges.map((change) => changeFor(change, personOf(request).id)),
             reader: followerOf(submission),
             ...(sendsEmail && submission.email && { email: submission.email }),

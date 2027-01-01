@@ -327,6 +327,16 @@ export const es = {
     isNewVersion: 'El formulario ha cambiado desde entonces: repásalo entero.',
     leave: 'Dejarla como estaba',
     confirmLeave: '¿Dejar tu respuesta como estaba? Se pierde lo que has escrito ahora.',
+    /** Who reviews it has asked for it. */
+    correction: {
+      title: 'Qué hay que corregir',
+      why: 'Hay que corregirla',
+      isChanged: 'ya la has cambiado',
+      note: 'También puedes cambiar lo demás. Quien la revisa verá lo que ponías antes y lo que pongas ahora.',
+      reviewNote: 'Hasta que pulses «Enviar» no se cambia nada.',
+      explain: 'Si quieres explicar algo',
+      explainHelp: 'Por ejemplo, por qué no puedes corregir algo. Lo leerá quien la revisa.',
+    },
   },
   send: {
     send: 'Enviar',
@@ -383,6 +393,10 @@ export const es = {
         title: 'Ahora se guarda tu nombre, y antes no',
         detail:
           'Quien gestiona el formulario lo ha cambiado mientras respondías. No se ha enviado nada, y lo que has escrito sigue aquí. Recarga la página y decide si quieres enviarlo.',
+      },
+      'nothing-changed': {
+        title: 'No has cambiado nada',
+        detail: 'Corrige lo que se te pide. Si no puedes, explica por qué y vuelve a pulsar «Enviar».',
       },
       'files-gone': {
         title: 'Hay que volver a adjuntar los ficheros',
@@ -522,6 +536,16 @@ export const es = {
       title: 'En qué está',
       why: 'Por qué',
       onlyYours: 'Este enlace es sólo tuyo: quien lo tenga puede leer lo que pediste y lo que te han dicho.',
+      /** Something of it has to be corrected. */
+      toCorrect: 'Qué hay que corregir',
+      until: (when: string) => `Tienes hasta el ${when}.`,
+      isLate: (when: string) =>
+        `El plazo terminó el ${when} y ya no se puede corregir aquí. Si todavía quieres hacerlo, pregunta a quien la revisa.`,
+      correct: 'Corregir',
+      correctWhat: (title: string, number: string) => `Corregir ${title}, ${number}`,
+      yours: 'La corregiste tú',
+      yourMessage: 'Lo que explicaste',
+      justCorrected: 'Hemos recibido lo que has corregido. Ahora la vuelven a revisar.',
     },
     score: {
       ready: 'Ya está tu nota',

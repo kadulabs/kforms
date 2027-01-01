@@ -1,26 +1,61 @@
-import type { Corrections } from '@kaduforms/api'
-import type { Form } from '@kaduforms/core'
+import type {
+  AnsweredForm,
+  ArrivedFile,
+  ChangeableForm,
+  ManagedSubmission,
+  OwnSubmissionList,
+  Receipt,
+  Reply,
+  StateMove,
+  SubmissionTable,
+} from '@kaduforms/api'
+import { dayIn, type Form } from '@kaduforms/core'
 import { randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
+import type { Message } from '../src/email.ts'
 import { keepPerson } from '../src/people.ts'
 import { publishForm } from '../src/publishing.ts'
+import { sendReplies } from '../src/reply-emails.ts'
 import { createDatabase } from './database.ts'
-import { answers, quiz } from './lab.ts'
-import { headersOf, ines, lorena, marcos, startApp } from './start-app.ts'
+import { headersOf, ines, marcos, pretendEmail, publicUrl, startApp } from './start-app.ts'
 
-// What everybody has answered to one question of a questionnaire, to correct all of them one after another.
+// To ask who has sent a request to correct something of it. It sends it Marcos, and Inés reviews it.
+
+const form: Form = {
+  schemaVersion: 1,
+  language: 'es',
+  title: 'Ayudas de viaje',
+  contact: 'ayudas@example.org',
+  request: true,
+  pages: [
+    {
+      id: 'trip',
+      title: '',
+      blocks: [
+        {
+          id: 'what',
+          questions: [
+            { id: 'why', type: 'text', label: 'Para qué', required: true },
+            { id: 'nights', type: 'number', label: 'Noches' },
+            { id: 'invoice', type: 'file', label: 'Factura' },
+            { id: 'email', type: 'email', label: 'Tu correo' },
+          ],
+        },
+      ],
+    },
+  ],
+}
 
 let created: Awaited<ReturnType<typeof createDatabase>>
 let database: Database
 let app: ReturnType<typeof startApp>
-let owner: string
 
 beforeAll(async () => {
   created = await createDatabase()
   database = openDatabase(created.url, () => undefined)
   await migrate(database)
-  app = startApp(database)
+  app = startApp(database, { email: pretendEmail, attachments: { limit: 5 } })
 })
 afterAll(async () => {
   await app.close()
@@ -29,192 +64,381 @@ afterAll(async () => {
 })
 beforeEach(async () => {
   await database.query('truncate users, forms, form_versions cascade')
-  owner = await keepPerson(database, ines)
-  await publishForm(database, 'lab', quiz, owner)
+  await publishForm(database, 'aid', form, await keepPerson(database, ines))
+  await database.query('update forms set needs_account = true')
 })
 
-const send = async (changes: Record<string, unknown> = {}, version = 1) => {
+type Method = 'GET' | 'PUT' | 'POST'
+const ask = async (
+  url: string,
+  { account, method = 'GET', payload }: { account?: typeof marcos; method?: Method; payload?: object } = {},
+) => {
+  const headers = account && (await headersOf(database, account))
   const response = await app.inject({
-    url: '/api/forms/lab/submissions',
+    url,
+    method,
+    ...(headers && { headers }),
+    ...(payload && { payload }),
+  })
+  const isJson = `${response.headers['content-type']}`.includes('json')
+  return { status: response.statusCode, body: (isJson ? response.json() : response.body) as unknown }
+}
+const manage = '/api/manage/forms/aid/submissions'
+const asMarcos = { account: marcos }
+const send = async (answers: object = {}, account: typeof marcos | undefined = marcos) => {
+  const payload = {
+    version: 1,
+    key: randomUUID(),
+    answers: { why: 'Un congreso', nights: 2, ...answers },
+    isAnonymous: false,
+  }
+  const { status, body } = await ask('/api/forms/aid/submissions', {
+    ...(account && { account }),
     method: 'POST',
-    payload: { version, key: randomUUID(), answers: { ...answers, ...changes } },
+    payload,
   })
-  expect(response.statusCode).toBe(201)
-  return response.json<{ number: string }>().number
+  expect(status).toBe(201)
+  return body as Receipt
 }
-const mark = async (number: string, question: string, change: object) => {
-  const response = await app.inject({
-    url: `/api/manage/forms/lab/submissions/${number}/marks/${question}`,
-    method: 'PATCH',
-    headers: await headersOf(database, ines),
-    payload: change,
+const inDays = (days: number) => dayIn('Europe/Madrid', new Date(Date.now() + days * 86_400_000))
+const move = (number: string, moved: Partial<StateMove>) =>
+  ask(`${manage}/${number}/state`, { account: ines, method: 'PUT', payload: { from: 'received', ...moved } })
+const asked = { nights: 'El congreso sólo dura una noche.' }
+const askFor = async (number: string, moved: Partial<StateMove> = {}) => {
+  const answer = await move(number, { state: 'correcting', asked, until: inDays(3), ...moved })
+  expect(answer).toEqual({ status: 200, body: { state: 'correcting' } })
+}
+const read = async (number: string) =>
+  (await ask(`${manage}/${number}`, { account: ines })).body as ManagedSubmission
+const table = async () => (await ask(manage, { account: ines })).body as SubmissionTable
+const own = async (number: string) => (await ask(`/api/submissions/${number}`, asMarcos)).body as AnsweredForm
+const toCorrect = async (address: string, as: object = {}) => {
+  const { status, body } = await ask(`${address}/change`, as)
+  return { status, body: body as ChangeableForm }
+}
+const correct = (number: string, answers: object, message?: string) =>
+  ask(`/api/submissions/${number}`, {
+    account: marcos,
+    method: 'PUT',
+    payload: { version: 1, answers: { why: 'Un congreso', nights: 2, ...answers }, message },
   })
-  expect(response.statusCode).toBe(200)
-}
-const ask = async (question?: string, account = ines) => {
-  const response = await app.inject({
-    url: `/api/manage/forms/lab/corrections${question ? `?question=${question}` : ''}`,
-    headers: await headersOf(database, account),
-  })
-  return { status: response.statusCode, body: response.json<Corrections>() }
-}
-const read = async (question?: string) => (await ask(question)).body
-const orderOf = async (question: string) =>
-  (await read(question)).current!.answers!.map(({ number }) => number)
-/** The same questionnaire, with some changes in one of its questions. */
-const changed = (id: string, changes: object): Form => ({
-  ...quiz,
-  pages: quiz.pages.map((page) => ({
-    ...page,
-    blocks: page.blocks.map((block) => ({
-      ...block,
-      questions: block.questions.map((question) =>
-        question.id === id ? ({ ...question, ...changes } as typeof question) : question,
-      ),
-    })),
-  })),
-})
+const publishAnother = (next: Form) =>
+  database.query(
+    `with version as (
+      insert into form_versions (form_id, number, definition) select id, 2, $1 from forms returning form_id
+    ) update forms set published_version = 2 from version where id = form_id`,
+    [JSON.stringify(next)],
+  )
+const end = () => database.query(`update submissions set correct_until = now() - interval '1 minute'`)
 
-test('the ones that a person corrects go first, with what is left of each one', async () => {
-  const [first] = [await send(), await send({ spill: { option: 'tell' } })]
-  await mark(first, 'burn', { points: 0.5 })
-  const { total, questions, current } = await read()
-  expect(total).toBe(2)
-  expect(questions.map(({ id }) => id)).toEqual([
-    'burn',
-    'spill',
-    'wear',
-    'drink',
-    'sheet',
-    'acid',
-    'bins',
-    'alarm',
-  ])
-  expect(questions[0]).toMatchObject({ isByPerson: true, pending: 1, partly: 1, right: 0, wrong: 0 })
-  expect(questions[1]).toMatchObject({ isByPerson: false, pending: 0, right: 1, wrong: 1 })
-  expect(current?.id).toBe('burn')
-})
+describe('to ask for it', () => {
+  test('says what, why and until when', async () => {
+    const { number } = await send()
+    await askFor(number, { message: ' Mira también la factura. ' })
+    const { request, answers } = await read(number)
+    expect(request).toMatchObject({ state: 'correcting', phase: 'waiting' })
+    expect(request!.next.map(({ id }) => id)).toEqual(['correcting', 'reviewing', 'denied', 'accepted'])
+    expect(request!.changes).toEqual([
+      {
+        state: 'correcting',
+        at: expect.any(String),
+        by: { name: 'Inés Robledo', isYou: true },
+        message: 'Mira también la factura.',
+        isTold: true,
+        isEmailed: false,
+        asked,
+        until: expect.any(String),
+      },
+    ])
+    // Until the last minute of that day, where the installation is.
+    const until = new Date(request!.changes[0]!.until!)
+    expect(dayIn('Europe/Madrid', until)).toBe(inDays(3))
+    expect(dayIn('Europe/Madrid', new Date(until.getTime() + 60_000))).toBe(inDays(4))
+    expect(answers).toMatchObject({ nights: 2 })
+  })
 
-describe('the ones that a person corrects', () => {
-  test('one by one, with what has been said of each one', async () => {
-    const [first, second] = [await send({ burn: 'Agua' }), await send({ burn: 'Hielo' })]
-    await mark(first, 'burn', { points: 1, comment: 'Bien' })
-    const { variants, answers: given = [], same } = (await read('burn')).current!
-    expect(same).toBeUndefined()
-    expect(variants).toHaveLength(1)
-    const own = { id: 'burn', verdict: 'pending', of: 1 }
-    expect(given).toHaveLength(2)
-    expect(given).toContainEqual({
-      variant: 0,
-      answer: 'Agua',
-      own,
-      number: first,
-      mark: { points: 1, comment: 'Bien', givenBy: { name: 'Inés Robledo', isYou: true } },
+  test('can be only a message, and the last day can be today', async () => {
+    const { number } = await send()
+    await askFor(number, { asked: {}, message: 'Falta el programa del congreso.', until: inDays(0) })
+    expect((await own(number)).correction).toEqual({
+      asked: {},
+      message: 'Falta el programa del congreso.',
+      until: expect.any(String),
+      isOver: false,
     })
-    expect(given).toContainEqual({ variant: 0, answer: 'Hielo', own, number: second })
   })
 
-  test('always in the same order, that is not the one in which they arrived', async () => {
-    const numbers = []
-    // oxlint-disable-next-line no-await-in-loop -- One after another: their order is what is compared.
-    for (let index = 0; index < 12; index += 1) numbers.push(await send())
-    const seen = await orderOf('burn')
-    expect(seen.toSorted()).toEqual(numbers.toSorted())
-    expect(seen).not.toEqual(numbers)
-    expect(seen).not.toEqual(numbers.toReversed())
-    await mark(numbers[0]!, 'burn', { points: 1 })
-    expect(await orderOf('burn')).toEqual(seen)
-  })
-
-  test('with who has sent each one and whether it knows its score', async () => {
-    await database.query(`update forms set needs_account = true, is_told_later = true where slug = 'lab'`)
-    const response = await app.inject({
-      url: '/api/forms/lab/submissions',
-      method: 'POST',
-      headers: await headersOf(database, marcos),
-      payload: { version: 1, key: randomUUID(), answers, isAnonymous: false },
+  test.each([
+    ['without saying what', { asked: {} }, 'no_reason'],
+    ['without saying why', { asked: { nights: ' ' } }, 'no_reason'],
+    ['of something that was not asked', { asked: { days: 'Son dos.' } }, 'unknown_question'],
+    ['without a last day', { until: undefined }, 'invalid_until'],
+    ['until a day that is past', { until: inDays(-1) }, 'invalid_until'],
+    ['until a day of another century', { until: '2207-01-15' }, 'invalid_until'],
+  ])('is not done %s', async (_name, moved, error) => {
+    const { number } = await send()
+    const next = { state: 'correcting', asked, until: inDays(3), ...moved } as Partial<StateMove>
+    expect(await move(number, next)).toEqual({
+      status: 422,
+      body: { error },
     })
-    const { number } = response.json<{ number: string }>()
-    await mark(number, 'burn', { points: 1 })
-    expect((await read('burn')).current!.answers).toMatchObject([{ number, person: 'Marcos Vidal' }])
-    expect((await read('burn')).current!.answers![0]).not.toHaveProperty('isReleased')
-    await database.query('update submissions set is_released = true')
-    expect((await read('burn')).current!.answers).toMatchObject([{ number, isReleased: true }])
+    expect((await read(number)).request).toMatchObject({ state: 'received', changes: [] })
   })
 
-  test('what was left blank is only counted', async () => {
-    await database.query('update form_versions set definition = $1', [
-      JSON.stringify(changed('burn', { required: false })),
+  test('is not done if nobody can correct it', async () => {
+    await database.query('update forms set needs_account = false')
+    const { number } = await send({}, undefined)
+    await database.query('update submissions set reply_code = null')
+    expect((await read(number)).request!.next.map(({ id }) => id)).not.toContain('correcting')
+    expect(await move(number, { state: 'correcting', asked, until: inDays(3) })).toEqual({
+      status: 422,
+      body: { error: 'unreachable' },
+    })
+  })
+
+  test('can be asked for again, with more time, and nobody has to wait for it', async () => {
+    const { number } = await send()
+    await askFor(number)
+    await askFor(number, { from: 'correcting', asked: { why: '¿Cuál?' }, until: inDays(9) })
+    expect((await own(number)).correction).toMatchObject({ asked: { why: '¿Cuál?' }, isOver: false })
+    await move(number, { from: 'correcting', state: 'reviewing' })
+    expect(await own(number)).not.toHaveProperty('correction')
+    expect((await toCorrect(`/api/submissions/${number}`, asMarcos)).status).toBe(409)
+    expect((await read(number)).request!.changes.map(({ state }) => state)).toEqual([
+      'correcting',
+      'correcting',
+      'reviewing',
     ])
-    await send({ burn: '' })
-    const { questions, current } = await read('burn')
-    expect(questions.find(({ id }) => id === 'burn')).toMatchObject({ blank: 1, pending: 0 })
-    expect(current!.answers).toEqual([])
+  })
+
+  test('is not to be reviewed until there is no more time', async () => {
+    const [waiting, other] = [(await send()).number, (await send()).number]
+    await askFor(waiting)
+    expect((await table()).states).toContainEqual({ id: 'correcting', phase: 'waiting', total: 1 })
+    expect((await table()).submissions.find(({ number }) => number === waiting)).toMatchObject({
+      state: 'correcting',
+      correctUntil: expect.any(String),
+    })
+    expect(await read(other)).not.toHaveProperty('nextPending')
+    await end()
+    expect((await read(other)).nextPending).toBe(waiting)
   })
 })
 
-describe('the ones that are corrected by themselves', () => {
-  test('the ones that say the same are only once, first what more people say', async () => {
-    await send({ sheet: 'etiqueta' })
-    await send({ sheet: 'FDS' })
-    await send({ sheet: ' Etiqueta. ' })
-    const { same = [], answers: given } = (await read('sheet')).current!
-    expect(given).toBeUndefined()
-    expect(same.map(({ total, own }) => [total, own.verdict])).toEqual([
-      [2, 'wrong'],
-      [1, 'right'],
+describe('to correct it', () => {
+  test('sends it back to be reviewed, with what there was before', async () => {
+    const { number } = await send()
+    await askFor(number, { message: 'Mira la factura.' })
+    const listed = (await ask('/api/submissions', asMarcos)).body as OwnSubmissionList
+    expect(listed.submissions[0]).toMatchObject({
+      state: { id: 'correcting', phase: 'waiting', until: expect.any(String) },
+      changes: 'never',
+    })
+    const { status, body } = await toCorrect(`/api/submissions/${number}`, asMarcos)
+    expect(status).toBe(200)
+    expect(body).toMatchObject({
+      number,
+      version: 1,
+      isNewVersion: false,
+      correction: { asked, message: 'Mira la factura.' },
+      answers: { nights: 2 },
+    })
+    expect(new Date(body.closesAt!)).toEqual(new Date(body.correction!.until))
+    expect(await correct(number, { nights: 1 }, ' Me equivoqué. ')).toEqual({
+      status: 200,
+      body: { isCorrected: true },
+    })
+    const { request, answers, changedAt } = await read(number)
+    expect(answers).toEqual({ why: 'Un congreso', nights: 1 })
+    expect(changedAt).toEqual(expect.any(String))
+    expect(request).toMatchObject({ state: 'reviewing', phase: 'open' })
+    expect(request!.changes[1]).toEqual({
+      state: 'reviewing',
+      at: expect.any(String),
+      message: 'Me equivoqué.',
+      isTold: true,
+      isEmailed: false,
+      corrected: { nights: { before: 2, after: 1 } },
+    })
+    expect((await own(number)).stateChanges).toMatchObject([
+      { id: 'reviewing', message: 'Me equivoqué.', isYours: true },
+      { id: 'correcting', asked, message: 'Mira la factura.' },
+      { id: 'received' },
     ])
+    // Only once.
+    expect((await correct(number, { nights: 3 })).status).toBe(409)
   })
 
-  test('as more people write it and, if there are as many of each, the shortest way', async () => {
-    for (const sheet of ['La Hoja', 'la hoja', 'la hoja', 'la hoja.', '«Etiqueta»', 'Etiqueta', 'etiqueta.'])
-      // oxlint-disable-next-line no-await-in-loop -- One after another: the last one is not the one that is seen.
-      await send({ sheet })
-    const { same = [] } = (await read('sheet')).current!
-    expect(same.map(({ answer, total }) => [answer, total])).toEqual([
-      ['la hoja', 4],
-      ['Etiqueta', 3],
-    ])
+  test('tells it to who receives an email with each submission', async () => {
+    const { number } = await send()
+    await database.query(
+      `insert into notices (form_id, user_id) select forms.id, users.id from forms, users where users.email = $1`,
+      [ines.email],
+    )
+    await askFor(number)
+    await correct(number, { nights: 1 })
+    const { rows } = await database.query('select changes from notices')
+    expect(rows).toEqual([{ changes: 1 }])
   })
 
-  test('the ones whose points somebody has changed go apart', async () => {
-    const first = await send()
-    await send()
-    await mark(first, 'sheet', { points: 0.5 })
-    const { questions, current } = await read('sheet')
-    expect(current!.same).toHaveLength(2)
-    expect(current!.same).toContainEqual(expect.objectContaining({ total: 1, points: 0.5 }))
-    expect(questions.find(({ id }) => id === 'sheet')).toMatchObject({ partly: 1, wrong: 1 })
+  test('can be to answer something, or to leave it blank', async () => {
+    const { number } = await send({ email: 'marcos@example.org' })
+    await askFor(number)
+    await correct(number, { nights: undefined, why: 'Un curso' })
+    expect((await read(number)).request!.changes[1]!.corrected).toEqual({
+      why: { before: 'Un congreso', after: 'Un curso' },
+      nights: { before: 2 },
+      email: { before: 'marcos@example.org' },
+    })
   })
 
-  test('with several versions, each answer is with the question that it was asked', async () => {
-    await send({ sheet: 'etiqueta' })
-    const { rows } = await database.query<{ id: string }>(`select id from forms where slug = 'lab'`)
-    await database.query('insert into form_versions (form_id, number, definition) values ($1, 2, $2)', [
-      rows[0]!.id,
-      JSON.stringify(changed('sheet', { answerKey: { right: ['Etiqueta'] } })),
-    ])
-    await database.query('update forms set published_version = 2')
-    await send({ sheet: 'etiqueta' }, 2)
-    const { variants, same } = (await read('sheet')).current!
-    expect(variants[0]).toMatchObject({ answerKey: { right: ['Etiqueta'] } })
-    expect(same!.map(({ variant, own }) => [variant, own.verdict]).toSorted()).toEqual([
-      [0, 'right'],
-      [1, 'wrong'],
-    ])
+  test('changes something, or says why not', async () => {
+    const { number } = await send()
+    await askFor(number)
+    expect(await correct(number, {})).toEqual({ status: 422, body: { error: 'nothing_changed' } })
+    expect((await read(number)).request).toMatchObject({ state: 'correcting' })
+    expect((await correct(number, {}, 'Fueron dos noches, por el horario de los trenes.')).status).toBe(200)
+    const found = await read(number)
+    expect(found).not.toHaveProperty('changedAt')
+    expect(found.request!.changes[1]).toMatchObject({ corrected: {}, message: expect.any(String) })
+  })
+
+  test('has to be right, as the first time', async () => {
+    const { number } = await send()
+    await askFor(number)
+    expect((await correct(number, { why: '' })).body).toEqual({ error: 'invalid_answers' })
+  })
+
+  test('can be done although the form is closed, but not when the time is over', async () => {
+    const { number } = await send()
+    await askFor(number)
+    await database.query('update forms set closed_at = now()')
+    expect((await toCorrect(`/api/submissions/${number}`, asMarcos)).status).toBe(200)
+    await end()
+    expect((await toCorrect(`/api/submissions/${number}`, asMarcos)).status).toBe(409)
+    expect((await correct(number, { nights: 1 })).status).toBe(409)
+    expect((await own(number)).correction).toMatchObject({ isOver: true })
+  })
+
+  test('cannot be done if the university has suspended the form', async () => {
+    const { number } = await send()
+    await askFor(number)
+    await database.query('update forms set stopped_at = now()')
+    expect((await correct(number, { nights: 1 })).status).toBe(409)
+  })
+
+  test('is of the version that was answered', async () => {
+    await database.query('update forms set allows_changes = true')
+    const { number } = await send()
+    await publishAnother({ ...form, title: 'Otras ayudas' })
+    expect((await toCorrect(`/api/submissions/${number}`, asMarcos)).body).toMatchObject({ version: 2 })
+    await askFor(number)
+    expect((await toCorrect(`/api/submissions/${number}`, asMarcos)).body).toMatchObject({
+      version: 1,
+      isNewVersion: false,
+      form: { title: 'Ayudas de viaje' },
+    })
+    // It had already opened the other one.
+    const payload = { version: 2, answers: { why: 'Un congreso', nights: 1 } }
+    expect(await ask(`/api/submissions/${number}`, { ...asMarcos, method: 'PUT', payload })).toEqual({
+      status: 409,
+      body: { error: 'not_changeable' },
+    })
+  })
+
+  test('keeps the file that there was before', async () => {
+    const attach = async (address: string, name: string) => {
+      const response = await app.inject({
+        method: 'POST',
+        url: `${address}/files?question=invoice&version=1&name=${name}`,
+        headers: {
+          ...(await headersOf(database, marcos)),
+          'content-type': 'application/octet-stream',
+          'content-length': '3',
+        },
+        payload: Buffer.from('abc'),
+      })
+      expect(response.statusCode).toBe(201)
+      const { id, name: kept, size } = response.json() as ArrivedFile
+      return { id, name: kept, size }
+    }
+    const before = await attach('/api/forms/aid', 'billete.pdf')
+    const { number } = await send({ invoice: [before] })
+    expect(
+      (await app.inject({ method: 'POST', url: `/api/submissions/${number}/files` })).statusCode,
+    ).not.toBe(201)
+    await askFor(number, { asked: { invoice: 'No es la factura.' } })
+    const after = await attach(`/api/submissions/${number}`, 'factura.pdf')
+    expect((await correct(number, { invoice: [after] })).status).toBe(200)
+    const { answers, request } = await read(number)
+    expect(answers.invoice).toEqual([after])
+    expect(request!.changes[1]!.corrected).toEqual({ invoice: { before: [before], after: [after] } })
+    for (const { id } of [before, after])
+      expect((await ask(`${manage}/${number}/files/${id}`, { account: ines })).status).toBe(200)
+  })
+
+  test('is only for who has sent it', async () => {
+    const { number } = await send()
+    await askFor(number)
+    expect((await toCorrect(`/api/submissions/${number}`, { account: ines })).status).toBe(404)
+    expect((await toCorrect(`/api/submissions/${number}`)).status).toBe(401)
   })
 })
 
-test('only for who can see the answers, and only of what is worth points', async () => {
-  await send()
-  expect((await ask('burn', lorena)).status).toBe(403)
-  expect((await ask('labs')).status).toBe(404)
-  expect((await ask('nothing')).status).toBe(404)
-})
+describe('without an account', () => {
+  beforeEach(() => database.query('update forms set needs_account = false'))
 
-test('of a form that is not a questionnaire there is nothing to correct', async () => {
-  const { quiz: _quiz, ...form } = quiz
-  await database.query('update form_versions set definition = $1', [JSON.stringify(form)])
-  await send()
-  expect(await read()).toEqual({ total: 1, questions: [] })
+  test('is done with the link of the request', async () => {
+    const { number, code } = await send({}, undefined)
+    const address = `/api/replies/${code}`
+    expect((await toCorrect(address)).status).toBe(409)
+    await askFor(number)
+    expect((await ask(address)).body as Reply).toMatchObject({ correction: { asked, isOver: false } })
+    expect((await toCorrect(address)).body).toMatchObject({ number, answers: { nights: 2 } })
+    const payload = { version: 1, answers: { why: 'Un congreso', nights: 1 } }
+    expect(await ask(address, { method: 'PUT', payload })).toEqual({
+      status: 200,
+      body: { isCorrected: true },
+    })
+    expect((await read(number)).answers).toMatchObject({ nights: 1 })
+    expect((await ask(address, { method: 'PUT', payload })).status).toBe(409)
+    expect((await ask('/api/replies/2345-6789-ABCD', { method: 'PUT', payload })).status).toBe(404)
+  })
+
+  test('an email says that there is something to correct and until when, and not what', async () => {
+    const sent: Message[] = []
+    const deliver = () =>
+      sendReplies({
+        database,
+        email: { send: async (message) => void sent.push(message) },
+        institution: 'Universidad de Ejemplo',
+        publicUrl,
+        timeZone: 'Europe/Madrid',
+      })
+    const { number, code } = await send({ email: 'marcos@example.net' }, undefined)
+    await askFor(number, { isEmailed: true })
+    await deliver()
+    expect(sent).toHaveLength(1)
+    const [{ to, subject, text, html }] = sent as [Message]
+    expect({ to, subject }).toEqual({
+      to: 'marcos@example.net',
+      subject: 'Tienes que corregir tu solicitud: Ayudas de viaje',
+    })
+    const last = new Date(`${inDays(3)}T12:00:00Z`).toLocaleDateString('es-ES', { dateStyle: 'long' })
+    expect(text).toContain(`Puedes hacerlo hasta el ${last}, ese día incluido.`)
+    expect(text).toContain(`Ver qué hay que corregir:\n${publicUrl}/reply/${code}`)
+    expect(`${text} ${html}`).not.toMatch(/una noche|Noches|Inés/)
+
+    // It is no longer asked for when it is going to be sent.
+    await askFor(number, { from: 'correcting', isEmailed: true })
+    await move(number, { from: 'correcting', state: 'reviewing' })
+    await deliver()
+    expect(sent[1]!.subject).toBe('Hay novedades en tu solicitud: Ayudas de viaje')
+    // And nobody has to be told of what it has already done.
+    await askFor(number, { from: 'reviewing', isEmailed: true })
+    const payload = { version: 1, answers: { why: 'Un congreso', nights: 1 } }
+    await ask(`/api/replies/${code}`, { method: 'PUT', payload })
+    await deliver()
+    expect(sent).toHaveLength(2)
+  })
 })

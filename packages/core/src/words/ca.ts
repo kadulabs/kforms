@@ -16,6 +16,7 @@ export const ca: Words = {
   states: {
     received: { name: 'Rebuda', meaning: 'Ha arribat, i està pendent de revisar.' },
     reviewing: { name: 'En revisió', meaning: 'Ja l’estan revisant.' },
+    correcting: { name: 'Per corregir', meaning: 'Per continuar, cal corregir alguna cosa.' },
     accepted: { name: 'Acceptada', meaning: 'Ja està resolta: l’han acceptada.' },
     denied: { name: 'Denegada', meaning: 'Ja està resolta: no l’han acceptada.' },
   },

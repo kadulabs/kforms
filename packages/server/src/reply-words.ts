@@ -1,8 +1,8 @@
 import { type WordLanguage, wordLanguageOf } from '@kaduforms/core'
 import { type InvitationWords, invitationWordsOf } from './invitation-words.ts'
 
-/** What there is to tell: that there is a score, that it is now another one, or that a request is in another state. */
-export type About = 'score' | 'other-score' | 'state'
+/** What there is to tell: that there is a score, that it is now another one, that a request is in another state, or that something of it has to be corrected. */
+export type About = 'score' | 'other-score' | 'state' | 'correction'
 
 /**
  * What the email that says that there is something to read says. Neither the score nor what has been decided is in it: anybody
@@ -26,12 +26,16 @@ interface Shared {
   hasComments: string
   /** Where to ask, if it is not an email. */
   ask: (contact: string) => string
+  /** The last day to correct it. */
+  until: (day: string) => string
 }
 export interface ReplyWords extends Words, Shared, Pick<InvitationWords, 'locale' | 'otherwise'> {}
 
 interface OfLanguage extends Shared {
-  quiz: Omit<Words, 'subject' | 'says'> & Record<Exclude<About, 'state'>, Pick<Words, 'subject' | 'says'>>
+  quiz: Omit<Words, 'subject' | 'says'> & Record<'score' | 'other-score', Pick<Words, 'subject' | 'says'>>
   request: Words
+  /** The rest is as in any other request. */
+  correction: Pick<Words, 'subject' | 'says' | 'see'>
 }
 
 const words: Record<WordLanguage, OfLanguage> = {
@@ -39,6 +43,7 @@ const words: Record<WordLanguage, OfLanguage> = {
     needsAccount: 'Te pedirá que entres con tu cuenta.',
     hasComments: 'También te han escrito comentarios.',
     ask: (contact) => `¿Tienes dudas? Pregunta aquí: ${contact}`,
+    until: (day) => `Puedes hacerlo hasta el ${day}, ese día incluido.`,
     quiz: {
       score: { subject: (title) => `Ya está tu nota: ${title}`, says: 'Ya puedes ver tu nota.' },
       'other-score': {
@@ -58,11 +63,17 @@ const words: Record<WordLanguage, OfLanguage> = {
       onlyYours: 'Este enlace es sólo tuyo: quien lo tenga puede leer lo que pediste y lo que te han dicho.',
       questions: (who) => `¿Tienes dudas? Contesta a este correo y le llegará a ${who}.`,
     },
+    correction: {
+      subject: (title) => `Tienes que corregir tu solicitud: ${title}`,
+      says: 'Para seguir con tu solicitud, tienes que corregir algo.',
+      see: 'Ver qué hay que corregir',
+    },
   },
   ca: {
     needsAccount: 'Et demanarà que entris amb el teu compte.',
     hasComments: 'També t’han escrit comentaris.',
     ask: (contact) => `Tens dubtes? Pregunta aquí: ${contact}`,
+    until: (day) => `Ho pots fer fins al ${day}, aquest dia inclòs.`,
     quiz: {
       score: { subject: (title) => `Ja tens la nota: ${title}`, says: 'Ja pots veure la teva nota.' },
       'other-score': {
@@ -83,11 +94,17 @@ const words: Record<WordLanguage, OfLanguage> = {
         'Aquest enllaç és només teu: qui el tingui pot llegir el que vas demanar i el que t’han dit.',
       questions: (who) => `Tens dubtes? Contesta aquest correu i li arribarà a ${who}.`,
     },
+    correction: {
+      subject: (title) => `Has de corregir la teva sol·licitud: ${title}`,
+      says: 'Per continuar amb la teva sol·licitud, has de corregir alguna cosa.',
+      see: 'Veure què cal corregir',
+    },
   },
   en: {
     needsAccount: 'You will have to sign in with your account.',
     hasComments: 'There are also comments for you.',
     ask: (contact) => `Any questions? Ask here: ${contact}`,
+    until: (day) => `You have until the end of ${day}.`,
     quiz: {
       score: { subject: (title) => `Your score is ready: ${title}`, says: 'You can now see your score.' },
       'other-score': {
@@ -108,11 +125,17 @@ const words: Record<WordLanguage, OfLanguage> = {
         'This link is only yours: anyone who has it can read what you asked for and what you have been told.',
       questions: (who) => `Any questions? Reply to this email and ${who} will receive it.`,
     },
+    correction: {
+      subject: (title) => `Your request needs changes: ${title}`,
+      says: 'To go on with your request, you have to correct something.',
+      see: 'See what to correct',
+    },
   },
   eu: {
     needsAccount: 'Zure kontuarekin sartzeko eskatuko dizu.',
     hasComments: 'Iruzkinak ere idatzi dizkizute.',
     ask: (contact) => `Zalantzarik baduzu, galdetu hemen: ${contact}`,
+    until: (day) => `Azken eguna: ${day} (egun hori barne).`,
     quiz: {
       score: { subject: (title) => `Zure nota prest dago: ${title}`, says: 'Orain zure nota ikus dezakezu.' },
       'other-score': {
@@ -134,11 +157,17 @@ const words: Record<WordLanguage, OfLanguage> = {
         'Esteka hau zurea bakarrik da: daukan edonork irakur ditzake eskatu zenuena eta esan dizutena.',
       questions: (who) => `Zalantzarik baduzu, erantzun mezu honi. Hartzailea: ${who}.`,
     },
+    correction: {
+      subject: (title) => `Zure eskaera zuzendu behar duzu: ${title}`,
+      says: 'Zure eskaerarekin aurrera egiteko, zerbait zuzendu behar duzu.',
+      see: 'Ikusi zer zuzendu behar den',
+    },
   },
   gl: {
     needsAccount: 'Pedirache que entres coa túa conta.',
     hasComments: 'Tamén che escribiron comentarios.',
     ask: (contact) => `Tes dúbidas? Pregunta aquí: ${contact}`,
+    until: (day) => `Podes facelo ata o ${day}, ese día incluído.`,
     quiz: {
       score: { subject: (title) => `Xa está a túa nota: ${title}`, says: 'Xa podes ver a túa nota.' },
       'other-score': {
@@ -158,6 +187,11 @@ const words: Record<WordLanguage, OfLanguage> = {
       onlyYours: 'Esta ligazón é só túa: quen a teña pode ler o que pediches e o que che dixeron.',
       questions: (who) => `Tes dúbidas? Contesta a este correo e chegaralle a ${who}.`,
     },
+    correction: {
+      subject: (title) => `Tes que corrixir a túa solicitude: ${title}`,
+      says: 'Para seguir coa túa solicitude, tes que corrixir algo.',
+      see: 'Ver que hai que corrixir',
+    },
   },
 }
 
@@ -165,6 +199,12 @@ const words: Record<WordLanguage, OfLanguage> = {
 export function replyWordsOf(about: About, language: string, original: string): ReplyWords {
   const found = wordLanguageOf(language, original)
   const { locale, otherwise } = invitationWordsOf(found)
-  const { quiz, request, ...shared } = words[found]
-  return { ...shared, ...(about === 'state' ? request : { ...quiz, ...quiz[about] }), locale, otherwise }
+  const { quiz, request, correction, ...shared } = words[found]
+  const own =
+    about === 'state'
+      ? request
+      : about === 'correction'
+        ? { ...request, ...correction }
+        : { ...quiz, ...quiz[about] }
+  return { ...shared, ...own, locale, otherwise }
 }

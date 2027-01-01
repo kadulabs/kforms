@@ -12,6 +12,7 @@ import {
   getAllowlist,
   getAttempt,
   getChangeable,
+  getCorrectable,
   getCorrections,
   getDraft,
   getEditingNow,
@@ -57,6 +58,7 @@ import {
   reportedTrialAddress,
   sharedTrialAddress,
   templateTrialAddress,
+  type OpenedChange,
   type Trial,
   trialAddress,
 } from './fill/filling.ts'
@@ -305,6 +307,19 @@ async function openToChange({ params, request }: LoaderFunctionArgs) {
   } catch (error) {
     if (![404, 409, 410].includes(statusOf(error) ?? 0)) throw error
     throw replace(`/sent/${params.number}`)
+  }
+}
+
+/** The same, with the link of who has sent it without its account. */
+async function openToCorrect({ params, request }: LoaderFunctionArgs): Promise<OpenedChange> {
+  const code = params.code!
+  try {
+    const found = await getCorrectable(code, request.signal)
+    await prepareLanguage(found.form, { before: found.language })
+    return { ...found, code }
+  } catch (error) {
+    if (![404, 409, 410].includes(statusOf(error) ?? 0)) throw error
+    throw replace(`/reply/${code}`)
   }
 }
 
@@ -662,6 +677,12 @@ export const routes: RouteObject[] = [
             loader: openToChange,
             Component: ChangePage,
             lazy: { ErrorBoundary: ownPage('SignInProblem') },
+          },
+          {
+            path: 'reply/:code/change',
+            loader: openToCorrect,
+            Component: ChangePage,
+            lazy: { ErrorBoundary: ownPage('ReplyProblem') },
           },
           // It goes inside its preview, without what is around the other ones.
           {

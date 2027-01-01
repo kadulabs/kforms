@@ -8,8 +8,9 @@ import {
   Reply,
   SubmissionChange,
 } from '@kaduforms/api'
+import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
-import { changeSubmission, openToChange } from '../changes.ts'
+import { changeSubmission, openToChange, type Which } from '../changes.ts'
 import type { Database } from '../database.ts'
 import { networkOf } from '../limits.ts'
 import { findByCode, findOwn, listOwn, type Own, type OwnWithAnswers } from '../own-submissions.ts'
@@ -30,7 +31,26 @@ export const changeRefusals = {
   closed: 410,
   invalid_answers: 422,
   files_gone: 422,
+  nothing_changed: 422,
 } as const
+/** With an account, each one what it has sent. With the link of a request, only that one, and while it has to be corrected. */
+export const waysToChange = [
+  {
+    path: '/api/submissions/:number',
+    access: 'signed-in',
+    params,
+    whichOf: (request: FastifyRequest): Which => ({
+      personId: personOf(request).id,
+      number: (request.params as { number: string }).number,
+    }),
+  },
+  {
+    path: '/api/replies/:code',
+    access: 'public',
+    params: Type.Object({ code: Type.String() }),
+    whichOf: (request: FastifyRequest): Which => ({ code: (request.params as { code: string }).code }),
+  },
+] as const
 const datesOf = ({ submittedAt, closesAt }: Pick<Own, 'submittedAt' | 'closesAt'>) => ({
   submittedAt: submittedAt.toISOString(),
   ...(closesAt && { closesAt: closesAt.toISOString() }),
@@ -45,6 +65,7 @@ const answered = ({
   comment,
   comments,
   stateChanges,
+  correction,
   answers,
   language,
 }: OwnWithAnswers): Reply => ({
@@ -56,6 +77,7 @@ const answered = ({
   ...(comment && { comment }),
   ...(comments && { comments }),
   ...(stateChanges && { stateChanges }),
+  ...(correction && { correction }),
   answers,
   ...(language && { language }),
 })
@@ -121,62 +143,63 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
     },
   )
 
-  app.get(
-    '/api/submissions/:number/change',
-    {
-      config: { access: 'signed-in' },
-      schema: {
-        params,
-        response: { 200: ChangeableForm, 401: ApiError, 404: ApiError, 409: ApiError, 410: ApiError },
-      },
-    },
-    async (request, reply) => {
-      const found = await openToChange(database, personOf(request).id, request.params.number)
-      if ('refused' in found) {
-        reply.code(changeRefusals[found.refused])
-        return { error: found.refused }
-      }
-      const { submittedAt, closesAt, language, ...rest } = found
-      return { ...rest, ...datesOf({ submittedAt, closesAt }), ...(language && { language }) }
-    },
-  )
-
-  app.put(
-    '/api/submissions/:number',
-    {
-      config: { access: 'signed-in' },
-      schema: {
-        params,
-        body: SubmissionChange,
-        response: {
-          200: ChangeReceipt,
-          401: ApiError,
-          403: ApiError,
-          404: ApiError,
-          409: ApiError,
-          410: ApiError,
-          422: ApiError,
-          429: ApiError,
+  for (const { path, access, params: keys, whichOf } of waysToChange) {
+    app.get(
+      `${path}/change`,
+      {
+        config: { access },
+        schema: {
+          params: keys,
+          response: { 200: ChangeableForm, 401: ApiError, 404: ApiError, 409: ApiError, 410: ApiError },
         },
       },
-    },
-    async (request, reply) => {
-      const wait = limits.network(networkOf(request.ip))
-      if (wait !== undefined) {
-        reply.code(429).header('retry-after', wait)
-        return { error: 'too_many_requests' }
-      }
-      const { id } = personOf(request)
-      const result = await changeSubmission(database, id, request.params.number, request.body, {
-        sendsEmail,
-        timeZone,
-      })
-      if ('refused' in result) {
-        reply.code(changeRefusals[result.refused])
-        return { error: result.refused }
-      }
-      return result
-    },
-  )
+      async (request, reply) => {
+        const found = await openToChange(database, whichOf(request))
+        if ('refused' in found) {
+          reply.code(changeRefusals[found.refused])
+          return { error: found.refused }
+        }
+        const { submittedAt, closesAt, language, ...rest } = found
+        return { ...rest, ...datesOf({ submittedAt, closesAt }), ...(language && { language }) }
+      },
+    )
+
+    app.put(
+      path,
+      {
+        config: { access },
+        schema: {
+          params: keys,
+          body: SubmissionChange,
+          response: {
+            200: ChangeReceipt,
+            401: ApiError,
+            403: ApiError,
+            404: ApiError,
+            409: ApiError,
+            410: ApiError,
+            422: ApiError,
+            429: ApiError,
+          },
+        },
+      },
+      async (request, reply) => {
+        const wait = limits.network(networkOf(request.ip))
+        if (wait !== undefined) {
+          reply.code(429).header('retry-after', wait)
+          return { error: 'too_many_requests' }
+        }
+        const result = await changeSubmission(database, whichOf(request), request.body, {
+          sendsEmail,
+          timeZone,
+        })
+        if ('refused' in result) {
+          reply.code(changeRefusals[result.refused])
+          return { error: result.refused }
+        }
+        return result
+      },
+    )
+  }
   done()
 }

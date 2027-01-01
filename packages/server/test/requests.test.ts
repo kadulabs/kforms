@@ -97,6 +97,7 @@ describe('what arrives to a request', () => {
       phase: 'open',
       next: [
         { id: 'reviewing', phase: 'open' },
+        { id: 'correcting', phase: 'waiting' },
         { id: 'denied', phase: 'denied', needsReason: true },
         { id: 'accepted', phase: 'accepted' },
       ],
@@ -106,6 +107,7 @@ describe('what arrives to a request', () => {
     expect((await table()).states).toEqual([
       { id: 'received', phase: 'open', total: 1 },
       { id: 'reviewing', phase: 'open', total: 0 },
+      { id: 'correcting', phase: 'waiting', total: 0 },
       { id: 'accepted', phase: 'accepted', total: 0 },
       { id: 'denied', phase: 'denied', total: 0 },
     ])
@@ -200,7 +202,7 @@ describe('the table', () => {
     const numbersIn = async (query: string) => (await table(query)).submissions.map(({ number }) => number)
     expect(await numbersIn('?state=accepted')).toEqual([accepted])
     expect(await numbersIn('?state=reviewing')).toEqual([])
-    expect((await table('?state=accepted')).states!.map(({ total }) => total)).toEqual([1, 0, 1, 1])
+    expect((await table('?state=accepted')).states!.map(({ total }) => total)).toEqual([1, 0, 0, 1, 1])
     expect(await numbersIn('?sort=requestState&order=asc')).toEqual([received, accepted, denied])
     expect(await numbersIn('?sort=requestState&order=desc')).toEqual([denied, accepted, received])
     expect((await ask(`${manage}/submissions?state=lost`, ines)).status).toBe(400)

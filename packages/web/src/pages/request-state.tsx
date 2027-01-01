@@ -7,6 +7,7 @@ import { Icon, type IconName } from './parts.tsx'
 const icons: Record<UsualState, IconName> = {
   received: 'pending',
   reviewing: 'partly',
+  correcting: 'pencil',
   accepted: 'hit',
   denied: 'missed',
 }
@@ -31,6 +32,10 @@ export interface Stay {
   by?: string | undefined
   /** What is said of the message. */
   note?: string | undefined
+  /** Whose message it is, if it is not of who reviews it. */
+  saidBy?: string | undefined
+  /** What else there is to read of it. */
+  more?: ReactNode
 }
 
 /** All of them, from the last one to the first one. Under the one in which it is now, something else. */
@@ -38,7 +43,7 @@ export function Stays({ stays, children }: { stays: Stay[]; children?: ReactNode
   const words = useWords()
   return (
     <ol className="stays">
-      {stays.map(({ state, at, message, by, note }, index) => (
+      {stays.map(({ state, at, message, by, note, saidBy, more }, index) => (
         <li key={at} className={index === 0 ? 'stay stay--now' : 'stay'}>
           <p className="stay__head">
             <StateName state={state} />
@@ -49,12 +54,13 @@ export function Stays({ stays, children }: { stays: Stay[]; children?: ReactNode
           {message && (
             <div className="remark">
               <p className="remark__who">
-                {state === 'denied' ? words.own.request.why : words.marks.comment}
+                {saidBy ?? (state === 'denied' ? words.own.request.why : words.marks.comment)}
                 {note && ` · ${note}`}
               </p>
               <p className="remark__said">{message}</p>
             </div>
           )}
+          {more}
         </li>
       ))}
     </ol>

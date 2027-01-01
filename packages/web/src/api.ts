@@ -178,14 +178,18 @@ export const changePlacements = (changes: PlacementChange) =>
 
 export const getOwnSubmissions = (request: Request) =>
   getSignedIn<OwnSubmissionList>('/api/submissions', request)
+const replyAt = (code: string) => `/api/replies/${encodeURIComponent(code)}`
 /** With the link of an email, and without any account. */
-export const getReply = (code: string, signal: AbortSignal) =>
-  get<Reply>(`/api/replies/${encodeURIComponent(code)}`, signal)
+export const getReply = (code: string, signal: AbortSignal) => get<Reply>(replyAt(code), signal)
 export const getOwnSubmission = (number: string, request: Request) =>
   getSignedIn<AnsweredForm>(`/api/submissions/${encodeURIComponent(number)}`, request)
 
 export const getChangeable = (number: string, request: Request) =>
   getSignedIn<ChangeableForm>(`/api/submissions/${encodeURIComponent(number)}/change`, request)
+
+/** The same of a request, with the link of who has sent it without its account. */
+export const getCorrectable = (code: string, signal: AbortSignal) =>
+  get<ChangeableForm>(`${replyAt(code)}/change`, signal)
 
 const addressOf = (slug: string) => `/api/manage/forms/${encodeURIComponent(slug)}`
 export const getManagedForm = (slug: string, request: Request) =>
@@ -469,6 +473,8 @@ export const checkAnswer = (slug: string, answer: AnswerToCheck) =>
   sendAnswers<CheckedAnswer>('POST', `/api/forms/${encodeURIComponent(slug)}/checks`, answer)
 export const sendChange = (number: string, answers: Sent<SubmissionChange>) =>
   sendAnswers<ChangeReceipt>('PUT', `/api/submissions/${encodeURIComponent(number)}`, answers)
+export const sendCorrection = (code: string, answers: Sent<SubmissionChange>) =>
+  sendAnswers<ChangeReceipt>('PUT', replyAt(code), answers)
 
 const attemptAddress = (id: string) => `/api/attempts/${encodeURIComponent(id)}`
 export const startAttempt = (slug: string, attempt: Sent<NewAttempt>) =>
@@ -496,6 +502,7 @@ export const finishAttempt = (id: string, answers: Sent<AttemptAnswers>) =>
 export const filesOfForm = (slug: string) => `/api/forms/${encodeURIComponent(slug)}/files`
 export const filesOfAttempt = (id: string) => `${attemptAddress(id)}/files`
 export const filesOfSubmission = (number: string) => `/api/submissions/${encodeURIComponent(number)}/files`
+export const filesOfReply = (code: string) => `${replyAt(code)}/files`
 /** The same, for who receives it. */
 export const filesReceived = (slug: string, number: string) =>
   `${addressOf(slug)}/submissions/${encodeURIComponent(number)}/files`

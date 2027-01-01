@@ -115,6 +115,12 @@ export const SubmissionRow = Type.Object({
     Type.Boolean({ description: 'Its score can be published, or hidden if it already is' }),
   ),
   state: Type.Optional(StateId),
+  correctUntil: Type.Optional(
+    Type.String({
+      format: 'date-time',
+      description: 'Until when who has sent it can correct it, if it has been asked to',
+    }),
+  ),
 })
 export type SubmissionRow = Static<typeof SubmissionRow>
 
@@ -211,6 +217,16 @@ export type MarkChange = Static<typeof MarkChange>
 export const SubmissionComment = Type.Object({ comment })
 export type SubmissionComment = Static<typeof SubmissionComment>
 
+/** What who has sent it has to correct. */
+export const Asked = Type.Record(
+  Type.String({ maxLength: 64 }),
+  Type.String({ minLength: 1, maxLength: 2000 }),
+  {
+    description: 'Why, by question',
+  },
+)
+export type Asked = Static<typeof Asked>
+
 /** Somebody has put it in another state. */
 export const StateChange = Type.Object({
   state: StateId,
@@ -219,6 +235,18 @@ export const StateChange = Type.Object({
   message: Type.Optional(Type.String()),
   isTold: Type.Boolean({ description: 'Who has sent it reads the message' }),
   isEmailed: Type.Boolean({ description: 'An email has told it that there was something new' }),
+  asked: Type.Optional(Asked),
+  until: Type.Optional(Type.String({ format: 'date-time', description: 'Until when it can be corrected' })),
+  corrected: Type.Optional(
+    Type.Record(
+      Type.String(),
+      Type.Object({ before: Type.Optional(Type.Unknown()), after: Type.Optional(Type.Unknown()) }),
+      {
+        description:
+          'Who has sent it has corrected it: what there was, and what there is after, by question. Only the ones that have changed. The message is its own',
+      },
+    ),
+  ),
 })
 export type StateChange = Static<typeof StateChange>
 
@@ -235,6 +263,13 @@ export const StateMove = Type.Object({
     Type.Boolean({
       description:
         'An email tells who has sent it that there is something new, and not what. If there is where',
+    }),
+  ),
+  asked: Type.Optional(Asked),
+  until: Type.Optional(
+    Type.String({
+      format: 'date',
+      description: 'The last day to correct it, in the time zone of the installation. Only to ask for it',
     }),
   ),
 })
@@ -261,7 +296,7 @@ export const ManagedSubmission = Type.Object({
   nextPending: Type.Optional(
     Type.String({
       description:
-        'The next one with something that a person has to correct or, of a request, that is still to be decided. After the last one, the first one',
+        'The next one with something that a person has to correct or, of a request, that waits for who reviews it. After the last one, the first one',
     }),
   ),
   request: Type.Optional(

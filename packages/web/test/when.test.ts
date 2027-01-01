@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import {
+  afterWorkingDays,
   atTime,
   dayAndTime,
   daysUntil,
@@ -88,4 +89,12 @@ test('the days that are left are the ones of the calendar, and not the ones that
   expect(daysUntil(until, new Date(2027, 1, 2))).toBe(0)
   // One of them has 23 hours.
   expect(daysUntil(new Date(2027, 3, 1), new Date(2027, 2, 27))).toBe(5)
+})
+
+test.each([
+  ['a Friday', '2027-01-01', 10, '2027-01-15'],
+  ['a Saturday', '2027-01-02', 1, '2027-01-04'],
+  ['the end of a year', '2026-12-30', 3, '2027-01-04'],
+])('the days of work after %s leave out the weekends', (_when, from, days, last) => {
+  expect(afterWorkingDays(from, days)).toBe(last)
 })

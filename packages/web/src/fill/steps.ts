@@ -13,6 +13,14 @@ export interface Way {
   furthest: number
 }
 
+/** What goes with a link to a step. */
+export interface Going {
+  /** Who comes from the review goes back to it. */
+  toReview?: boolean
+  /** The one to which it goes, and not to the beginning of its page. */
+  question?: string
+}
+
 /** What somebody goes through. It changes while they answer, always after the page where they are. */
 export function wayOf(whole: Form, written: Written): Way {
   const form = withNumbers(seenWith(whole, toValues(whole, written)))

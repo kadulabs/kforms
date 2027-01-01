@@ -1,5 +1,5 @@
 import type { FormState, Regraded } from '@kaduforms/api'
-import type { Told, UsualState } from '@kaduforms/core'
+import type { Phase, Told, UsualState } from '@kaduforms/core'
 import { es as ofResults } from './results/words/es.ts'
 import { es } from './words/es.ts'
 
@@ -483,6 +483,7 @@ export const messages = {
       names: {
         received: (total: number) => (total === 1 ? 'Recibida' : 'Recibidas'),
         reviewing: () => 'En revisión',
+        correcting: () => 'Por corregir',
         accepted: (total: number) => (total === 1 ? 'Aceptada' : 'Aceptadas'),
         denied: (total: number) => (total === 1 ? 'Denegada' : 'Denegadas'),
       },
@@ -691,16 +692,77 @@ export const messages = {
     done: 'Qué se ha hecho',
     you: 'Tú',
     onlyHere: 'no lo lee quien la envió',
-    move: (to: UsualState, isFirst: boolean) =>
+    /** Who has sent it, when it is what it has done. */
+    sender: 'Quien la envió',
+    senderMessage: 'Lo que explica',
+    move: (to: UsualState, from: Phase) =>
       to === 'accepted'
         ? 'Aceptar'
         : to === 'denied'
           ? 'Denegar'
-          : isFirst
-            ? 'Poner en revisión'
-            : 'Volver a revisarla',
-    ask: (to: UsualState, number: string, name: string | undefined) =>
-      `${to === 'accepted' ? 'Aceptar' : to === 'denied' ? 'Denegar' : 'Volver a revisar'} la solicitud ${name ? `de ${name}` : number}`,
+          : to === 'correcting'
+            ? from === 'waiting'
+              ? 'Cambiar lo que se pide'
+              : 'Pedir que la corrija'
+            : from === 'waiting'
+              ? 'Dejar de pedirlo'
+              : from === 'open'
+                ? 'Poner en revisión'
+                : 'Volver a revisarla',
+    ask: (to: UsualState, from: Phase, number: string, name: string | undefined) => {
+      const which = `la solicitud ${name ? `de ${name}` : number}`
+      if (to === 'accepted') return `Aceptar ${which}`
+      if (to === 'denied') return `Denegar ${which}`
+      return from === 'waiting' ? `Dejar de pedir que corrija ${which}` : `Volver a revisar ${which}`
+    },
+    /** Of a submission that waits for it. */
+    isLate: 'No la ha corregido a tiempo',
+    /** In the table. */
+    until: (day: string) => `hasta el ${day}`,
+    late: 'fuera de plazo',
+    /** What has changed since it was asked. */
+    corrected: {
+      changed: (questions: string) => `Ha cambiado: ${questions}`,
+      nothing: 'No ha cambiado ninguna respuesta.',
+      before: 'Antes',
+      after: 'Ahora',
+    },
+    /** While somebody says what has to be corrected. */
+    asking: {
+      start: 'Marca las respuestas que hay que corregir y escribe por qué.',
+      mark: 'Pedir que la corrija',
+      why: 'Qué hay que corregir',
+      unmark: 'Quitar',
+      of: (question: string) => ` «${question}»`,
+      count: (marked: number) =>
+        marked === 0
+          ? 'Ninguna respuesta marcada'
+          : marked === 1
+            ? '1 respuesta por corregir'
+            : `${marked} respuestas por corregir`,
+      blank: 'Escribe qué hay que corregir.',
+      /** To write it with a click. */
+      usual: {
+        blank: ['Hace falta responderla.'],
+        file: ['No se lee bien.', 'Falta una página.', 'No es el documento que se pide.'],
+        table: ['Falta alguna fila.', 'Hay una fila que no es correcta.'],
+        text: ['Explícalo un poco más.', 'No es correcto.'],
+        other: ['No es correcto.'],
+      },
+      goOn: 'Seguir',
+      cancel: 'Cancelar',
+      title: (number: string, name: string | undefined) =>
+        name ? `Pedir a ${name} que corrija la solicitud` : `Pedir que corrija la solicitud ${number}`,
+      action: 'Pedírselo',
+      until: 'Hasta qué día',
+      untilHelp: 'Ese día incluido. Si no la corrige, puedes darle más tiempo o resolverla.',
+      badUntil: 'Pon un día que no haya pasado, de aquí a un año como mucho.',
+      message: 'Algo más que le quieras decir',
+      onlyMessage: 'Qué hay que corregir',
+      messageHelp: 'Lo leerá quien la envió. Tu nombre no sale.',
+      emailHelp: (address: string) =>
+        `A ${address}. Dice que hay algo que corregir y hasta cuándo, y no qué.`,
+    },
     isRead: {
       account: 'Quien la envió lo verá en «Mis envíos».',
       link: 'Quien la envió lo verá con su enlace, el que le salió al enviarla.',
