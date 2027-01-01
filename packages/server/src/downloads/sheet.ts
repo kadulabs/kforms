@@ -147,9 +147,12 @@ function questionColumns(table: Table, proposals: Proposals): SheetColumn[] {
   })
 }
 
+/** What a number is of goes here: only the number is in the cell, to add it to others. */
+export const headingOf = (label: string, unit: string | undefined): string =>
+  unit ? `${label} (${unit})` : label
+
 const answerColumn = ({ id, label, kind, unit }: Column, index: number): SheetColumn => ({
-  // Only the number is in the cell, to add it to others.
-  heading: kind === 'number' && unit ? `${label} (${unit})` : label,
+  heading: headingOf(label, kind === 'number' ? unit : undefined),
   valueOf({ answers, texts }) {
     const text = texts[index]!
     if (text === '') return undefined
