@@ -486,6 +486,11 @@ export const gl: Words = {
     over: 'Xa non se pode cambiar.',
     justChanged: 'Recibimos os cambios. Esta é agora a túa resposta.',
     told: 'O que engade quen a recibiu',
+    download: {
+      action: 'Descargar',
+      note: 'Todo o que enviaches coa túa conta.',
+      formats: { xlsx: 'Folla de cálculo', json: 'Datos para programas', zip: 'Os ficheiros' },
+    },
     columns: {
       form: 'Formulario',
       number: 'Número',

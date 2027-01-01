@@ -482,6 +482,11 @@ export const en: Words = {
     over: 'It can no longer be changed.',
     justChanged: 'We have received the changes. These are your answers now.',
     told: 'Added by the people who received it',
+    download: {
+      action: 'Download',
+      note: 'Everything you have sent with your account.',
+      formats: { xlsx: 'Spreadsheet', json: 'Data for programs', zip: 'The files' },
+    },
     columns: {
       form: 'Form',
       number: 'Number',

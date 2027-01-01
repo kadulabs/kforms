@@ -14,7 +14,7 @@ const contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml
 /** The position of each one in `cellXfs`. The dates are written as in the country of who opens it. */
 const styles = { heading: 1, day: 2, moment: 3, time: 4 }
 
-interface Sheet {
+export interface Sheet {
   name: string
   headings: string[]
   rows: Value[][]
@@ -23,8 +23,11 @@ interface Sheet {
 export function writeSpreadsheet({ table, submissions, localTime, timeZone }: Download): Uint8Array {
   const columns = sheetOf(table, timeZone)
   const tables = rowsSheetsOf(table)
-  const names = sheetNames(tables.map(({ label }) => label))
-  const sheets: Sheet[] = [
+  const names = sheetNames(
+    tables.map(({ label }) => label),
+    [answersName],
+  )
+  const sheets = [
     {
       name: answersName,
       headings: columns.map(({ heading }) => heading),
@@ -36,6 +39,11 @@ export function writeSpreadsheet({ table, submissions, localTime, timeZone }: Do
       rows: rowsOf(submissions),
     })),
   ]
+  return writeSheets(sheets, localTime)
+}
+
+/** The name of each one can only be in one of them. */
+export function writeSheets(sheets: Sheet[], localTime: Download['localTime']): Uint8Array {
   const files = {
     ...structureOf(sheets.map(({ name }) => name)),
     ...Object.fromEntries(
@@ -65,9 +73,9 @@ const answersName = 'Respuestas'
 const longestName = 31
 
 /** The questions, without what a sheet cannot have in its name, and none of them twice. */
-export function sheetNames(labels: string[]): string[] {
+export function sheetNames(labels: string[], used: string[]): string[] {
   // Excel keeps the last two for itself.
-  const taken = new Set([answersName, 'History', 'Historial'].map(lower))
+  const taken = new Set([...used, 'History', 'Historial'].map(lower))
   return labels.map((label) => {
     const whole = label
       .replaceAll(/[¿?]/g, '')

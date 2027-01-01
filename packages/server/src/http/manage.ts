@@ -24,7 +24,7 @@ import { allow, groupsToAllow, listAllowed, stopAllowing } from '../allowlist.ts
 import { listCollections } from '../collections.ts'
 import type { Database } from '../database.ts'
 import { listAttached } from '../downloads/attached.ts'
-import { type Download, formats, localTimeIn } from '../downloads/index.ts'
+import { type Download, formats, timeIn } from '../downloads/index.ts'
 import { writeZip } from '../downloads/zip.ts'
 import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
 import { listHandovers } from '../handovers.ts'
@@ -488,11 +488,3 @@ const searchAs = (table: Parameters<typeof search>[0], { search: text = '', sort
     by: sort ?? byDate,
     isDescending: order ? order === 'desc' : [byDate, byChange, byScore].includes(sort ?? byDate),
   })
-
-function timeIn(timeZone = 'UTC') {
-  try {
-    return localTimeIn(timeZone)
-  } catch {
-    return undefined
-  }
-}

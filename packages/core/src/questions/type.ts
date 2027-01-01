@@ -156,7 +156,7 @@ export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown
   /** Only for the ones that take several columns of a table. Its identifiers are not the one of any question. */
   columns?(question: Static<Schema>): { id: string; label: string }[]
   /** What goes in each one of its `columns`. Blank, if it has no answer. */
-  cells?(answer: Answer, question: Static<Schema>): string[]
+  cells?(answer: Answer, question: Static<Schema>, language?: string): string[]
   /**
    * What several answers say together: at least one. `before` is the same question in the versions that are not the last one.
    * Without it, they are only read one by one.

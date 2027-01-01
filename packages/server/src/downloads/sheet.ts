@@ -212,7 +212,7 @@ function questionColumns(table: Table, proposals: Proposals): SheetColumn[] {
 export const headingOf = (label: string, unit: string | undefined): string =>
   unit ? `${label} (${unit})` : label
 
-const headingOfColumn = ({ label, kind, unit }: TableColumn) =>
+export const headingOfColumn = ({ label, kind, unit }: TableColumn) =>
   headingOf(label, kind === 'number' ? unit : undefined)
 
 const answerColumn = (column: TableColumn, index: number, heading = headingOfColumn(column)): SheetColumn => {
@@ -229,7 +229,7 @@ const answerColumn = (column: TableColumn, index: number, heading = headingOfCol
   }
 }
 
-function toValue(kind: Column['kind'], answer: unknown): Value {
+export function toValue(kind: Column['kind'], answer: unknown): Value {
   if (answer === undefined) return undefined
   if (kind === 'day') return { day: answer as string }
   return kind === 'time' ? { time: answer as string } : (answer as number | string)

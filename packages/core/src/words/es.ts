@@ -21,6 +21,17 @@ export const es: Words = {
     denied: { name: 'Denegada', meaning: 'Ya está resuelta: no la han aceptado.' },
     withdrawn: { name: 'Retirada', meaning: 'La has retirado, y ya no la va a revisar nadie.' },
   },
+  sent: {
+    title: 'Mis envíos',
+    form: 'Formulario',
+    number: 'Número',
+    at: 'Enviado',
+    changedAt: 'Cambiado',
+    state: 'Estado',
+    score: 'Nota',
+    most: 'Nota máxima',
+    row: 'Fila',
+  },
   limits: {
     'too-short': (limit, isOne) => `Escribe al menos ${limit} ${isOne ? 'carácter' : 'caracteres'}.`,
     'too-long': (limit, isOne) => `El máximo es de ${limit} ${isOne ? 'carácter' : 'caracteres'}.`,

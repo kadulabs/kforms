@@ -11,6 +11,7 @@ import {
   type SubmissionQuery,
 } from '@kaduforms/api'
 import {
+  type Answer,
   type Answers,
   cellsOf,
   type Column,
@@ -215,15 +216,10 @@ export async function readTable(connection: Connection, formId: string, parts?: 
     const isAlone = said ? isCorrectedAlone(form, row.answers) : !score.pending
     const release = score.questions.length > 0 ? releaseOf(telling, { isAlone, isReleased }) : undefined
     const team = teamAnswers ? everyFilled(all, teamAnswers) : []
-    const cells = new Map(
-      [
-        ...questions.get(row.version)!.map((question) => ({ question, answer: row.answers[question.id] })),
-        ...team,
-      ].flatMap(({ question, answer }) => {
-        const texts = answer === undefined ? [] : cellsOf(question, answer)
-        return columnsOf(question).map(({ id }, index) => [id, texts[index] ?? ''] as const)
-      }),
-    )
+    const cells = textsOf([
+      ...questions.get(row.version)!.map((question) => ({ question, answer: row.answers[question.id] })),
+      ...team,
+    ])
     const texts = columns.map(({ id }) => cells.get(id) ?? '')
     return {
       ...row,
@@ -268,6 +264,18 @@ export async function readTable(connection: Connection, formId: string, parts?: 
     submissions,
   }
 }
+
+/** What is read in each column, by its identifier. */
+export const textsOf = (
+  answered: { question: Question; answer: Answer | undefined }[],
+  language?: string,
+): Map<string, string> =>
+  new Map(
+    answered.flatMap(({ question, answer }) => {
+      const texts = answer === undefined ? [] : cellsOf(question, answer, language)
+      return columnsOf(question).map(({ id }, index) => [id, texts[index] ?? ''] as const)
+    }),
+  )
 
 async function readTelling(connection: Connection, formId: string): Promise<Telling> {
   const { rows } = await connection.query<Telling>(

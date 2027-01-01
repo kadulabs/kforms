@@ -123,3 +123,18 @@
 [dir='rtl'] :is(.icon--left, .icon--right, .icon--back, .icon--jump, .icon--open) {
   scale: -1 1;
 }
+
+/* In a phone they are under the button of the menu: it is over all of them, and not over a part of each one. */
+@media (max-width: 59.99em) {
+  .toolbar:has(.languages) {
+    position: relative;
+  }
+  .toolbar:has(.languages) .menu {
+    position: static;
+  }
+  .toolbar:has(.languages) .menu__panel {
+    inset-inline: -0.3125rem 0;
+    inline-size: auto;
+    max-inline-size: none;
+  }
+}

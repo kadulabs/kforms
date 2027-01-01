@@ -26,6 +26,17 @@ export const en: Words = {
     denied: { name: 'Denied', meaning: 'It has been decided: it is not accepted.' },
     withdrawn: { name: 'Withdrawn', meaning: 'You have withdrawn it, and nobody is going to review it.' },
   },
+  sent: {
+    title: 'My submissions',
+    form: 'Form',
+    number: 'Number',
+    at: 'Sent',
+    changedAt: 'Changed',
+    state: 'Status',
+    score: 'Score',
+    most: 'Highest score',
+    row: 'Row',
+  },
   limits: {
     'too-short': (limit, isOne) => `Write at least ${limit} ${isOne ? 'character' : 'characters'}.`,
     'too-long': (limit, isOne) => `The most you can write is ${limit} ${isOne ? 'character' : 'characters'}.`,

@@ -29,9 +29,13 @@ export const formats: Record<'xlsx' | 'csv' | 'json', Format> = {
   json: { type: 'application/json; charset=utf-8', write: writeJson },
 }
 
-/** It fails if the time zone does not exist. */
-export function localTimeIn(timeZone: string): Download['localTime'] {
+/** Nothing if the time zone does not exist. */
+export function timeIn(timeZone = 'UTC'): Download['localTime'] | undefined {
   // In Sweden dates are written as programs do.
-  const format = new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short', timeStyle: 'medium' })
-  return (date) => format.format(date)
+  try {
+    const format = new Intl.DateTimeFormat('sv-SE', { timeZone, dateStyle: 'short', timeStyle: 'medium' })
+    return (date) => format.format(date)
+  } catch {
+    return undefined
+  }
 }

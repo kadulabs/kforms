@@ -1,6 +1,9 @@
-import { cellText, everyPage, questionsOf, type Row, type TableColumn } from '@kaduforms/core'
+import { cellText, everyPage, questionsOf, type Row, type TableColumn, wordsOf } from '@kaduforms/core'
 import type { Received, Table } from '../received.ts'
 import { headingOf, type Value } from './sheet.ts'
+
+/** What is needed of each submission. */
+type Filled = Pick<Received, 'number' | 'version' | 'answers' | 'team'>
 
 /** The rows that people have added to a table, one under the other. */
 export interface RowsSheet {
@@ -8,11 +11,12 @@ export interface RowsSheet {
   label: string
   headings: string[]
   /** The number of the submission goes first, to find it in the other sheets. */
-  rowsOf: (submissions: Received[]) => Value[][]
+  rowsOf: (submissions: Filled[]) => Value[][]
 }
 
 /** One for each table of the form, also the ones that are no longer in it. */
-export function rowsSheetsOf({ versions }: Table): RowsSheet[] {
+export function rowsSheetsOf({ versions }: Pick<Table, 'versions'>, language?: string): RowsSheet[] {
+  const words = wordsOf(language).sent
   const tables = new Map<string, { label: string; columns: Map<string, TableColumn> }>()
   // As it is in each version: who chose an option read its name there.
   const columnsIn = new Map<number, Map<string, TableColumn[]>>()
@@ -31,7 +35,7 @@ export function rowsSheetsOf({ versions }: Table): RowsSheet[] {
   }
   return [...tables].map(([id, { label, columns }]) => ({
     label,
-    headings: ['Número', 'Fila', ...[...columns.values()].map(headingOfColumn)],
+    headings: [words.number, words.row, ...[...columns.values()].map(headingOfColumn)],
     rowsOf: (submissions) =>
       submissions.flatMap(({ number, version, answers, team }) => {
         // What the unit fills in is not of the version that was answered.
@@ -47,6 +51,7 @@ export function rowsSheetsOf({ versions }: Table): RowsSheet[] {
             valueOf(
               row,
               own.find((each) => each.id === column),
+              language,
             ),
           ),
         ])
@@ -57,10 +62,10 @@ export function rowsSheetsOf({ versions }: Table): RowsSheet[] {
 const headingOfColumn = (column: TableColumn): string =>
   headingOf(column.label, column.type === 'number' ? column.unit : undefined)
 
-function valueOf(row: Row, column: TableColumn | undefined): Value {
+function valueOf(row: Row, column: TableColumn | undefined, language?: string): Value {
   const cell = column && row[column.id]
   if (cell === undefined) return undefined
   if (column!.type === 'number') return cell as number
   if (column!.type === 'date') return { day: cell as string }
-  return column!.type === 'time' ? { time: cell as string } : cellText(cell, column!)
+  return column!.type === 'time' ? { time: cell as string } : cellText(cell, column!, language)
 }

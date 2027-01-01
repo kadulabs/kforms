@@ -537,6 +537,12 @@ export const es = {
     justChanged: 'Hemos recibido los cambios. Esta es ahora tu respuesta.',
     /** What the unit has filled in for who has sent it. */
     told: 'Lo que añade quien la recibió',
+    /** In a file, all of them. */
+    download: {
+      action: 'Descargar',
+      note: 'Todo lo que has enviado con tu cuenta.',
+      formats: { xlsx: 'Hoja de cálculo', json: 'Datos para programas', zip: 'Los ficheros' },
+    },
     columns: {
       form: 'Formulario',
       number: 'Número',

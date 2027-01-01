@@ -39,6 +39,19 @@ export interface Words {
   levelOf: (level: string, last: string) => string
   /** In which state a request is, and what it means for who has sent it. */
   states: Record<UsualState, { name: string; meaning: string }>
+  /** The titles of a file with all that somebody has sent. */
+  sent: {
+    title: string
+    form: string
+    number: string
+    at: string
+    changedAt: string
+    state: string
+    score: string
+    most: string
+    /** Of a table. */
+    row: string
+  }
   limits: Record<LimitCode, (limit: string, isOne: boolean) => string>
   noDecimals: string
   /** What a text has to be like. `texts` are already quoted: «A», «B» or «C». */

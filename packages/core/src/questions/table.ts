@@ -152,7 +152,7 @@ export const table = defineType({
   },
   /** One line for each row, with the name of each column: two numbers by themselves would not say which one each of them is. */
   lines: (answer, { columns }, language) => linesOf(answer, columns, language),
-  cells: (answer, { columns }) => [linesOf(answer, columns).join('; ')],
+  cells: (answer, { columns }, language) => [linesOf(answer, columns, language).join('; ')],
   written: (answer, { columns }) => linesOf(answer, columns).join('\n'),
 })
 

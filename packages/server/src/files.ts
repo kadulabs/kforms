@@ -118,13 +118,26 @@ export async function findFile(
   return rows[0]
 }
 
-/** Of all the ones that a form has received. It says whether a file is whole. */
-export async function crcsOf(database: Database, formId: string): Promise<Map<string, number>> {
+/** Of all the ones that a form has received, or that somebody has sent with its name. It says whether a file is whole. */
+export async function crcsOf(
+  database: Database,
+  { formId, personId }: { formId?: string; personId?: string },
+): Promise<Map<string, number>> {
   const { rows } = await database.query<{ id: string; crc: string }>(
-    'select id, crc from files where form_id = $1 and submission_id is not null',
-    [formId],
+    `select files.id, crc from files join submissions on submissions.id = submission_id
+      where ${formId ? 'files.form_id' : 'person_id'} = $1`,
+    [formId ?? personId],
   )
   return new Map(rows.map(({ id, crc }) => [id, Number(crc)]))
+}
+
+/** What the files that somebody has sent with its name take up. */
+export async function sizeOfSent(database: Database, personId: string): Promise<number> {
+  const { rows } = await database.query<{ size: string | null }>(
+    'select sum(size) as size from files join submissions on submissions.id = submission_id where person_id = $1',
+    [personId],
+  )
+  return Number(rows[0]!.size)
 }
 
 /** Its person has thought better of it. One that was sent is not touched. */
