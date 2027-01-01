@@ -62,6 +62,11 @@ export const eu: PaperWords = {
     until: (last) => `Ordu hau edo lehenagokoa: ${last}.`,
   },
   another: {
+    today: (days) => {
+      const total = Math.abs(days)
+      const later = ` baino ${total === 1 ? 'egun bat' : `${total} egun`} ${days > 0 ? 'geroago' : 'lehenago'}`
+      return `orri hau betetzen duzun eguna${days === 0 ? '' : later}`
+    },
     day: (number, days) => {
       const total = Math.abs(days)
       const later = ` baino ${total === 1 ? 'egun bat' : `${total} egun`} ${days > 0 ? 'geroago' : 'lehenago'}`

@@ -2,14 +2,20 @@ import { type Static, type TSchema, Type } from 'typebox'
 import { Id } from './id.ts'
 import { greaterThan } from './type.ts'
 
-// The limit of a day, of a time or of a number: always the same one, or what is answered to a question of before.
+// The limit of a day, of a time or of a number: always the same one, or something that is not the same for everybody.
 
 /** What is answered to a question of before, that has to be of the same type. */
-export interface LimitFrom {
+export interface LimitFromAnswer {
   question: string
   /** How many days later, or how many minutes. Below 0, before. Not in a number. */
   plus?: number
 }
+/** The day when it is answered. Only for a day. */
+export interface LimitFromToday {
+  today: true
+  plus?: number
+}
+export type LimitFrom = LimitFromAnswer | LimitFromToday
 export type Limit<Fixed> = Fixed | LimitFrom
 
 /**
@@ -23,10 +29,10 @@ export const limit = <Fixed extends TSchema>(fixed: Fixed) =>
 const most: Record<string, number> = { date: 36_525, time: 1439 }
 
 /** What can be written in a limit that is an object, by the type of its question. */
-export const schemaOfLimit = (type: string): TSchema =>
+export const schemaOfLimit = (type: string, from: LimitFrom): TSchema =>
   Type.Object(
     {
-      question: Id,
+      ...(type === 'date' && isFromToday(from) ? { today: Type.Literal(true) } : { question: Id }),
       ...(type in most && {
         plus: Type.Optional(Type.Integer({ minimum: -most[type]!, maximum: most[type]! })),
       }),
@@ -38,7 +44,9 @@ export const mostPlus = (type: 'date' | 'time'): number => most[type]!
 export const isFrom = (value: unknown): value is LimitFrom =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-/** Nothing, if it depends on another answer. */
+export const isFromToday = (from: LimitFrom): from is LimitFromToday => 'today' in from
+
+/** Nothing, if it is not the same for everybody. */
 export const fixedOf = <Fixed extends number | string>(value: Limit<Fixed> | undefined): Fixed | undefined =>
   isFrom(value) ? undefined : value
 
@@ -46,7 +54,7 @@ type Limits = { min?: Limit<number | string>; max?: Limit<number | string> }
 
 /** Two that go together. If each one depends on something different, it cannot be known. */
 export function reviewLimits({ min, max }: Limits) {
-  const areOfTheSame = isFrom(min) && isFrom(max) && min.question === max.question
+  const areOfTheSame = isFrom(min) && isFrom(max) && sourceOf(min) === sourceOf(max)
   const [from, to] = areOfTheSame ? [min.plus ?? 0, max.plus ?? 0] : [fixedOf(min), fixedOf(max)]
   return greaterThan(
     { ...(from !== undefined && { min: from }), ...(to !== undefined && { max: to }) },
@@ -55,14 +63,16 @@ export function reviewLimits({ min, max }: Limits) {
   )
 }
 
-/** The limits of a question that depend on another answer, with their names. */
+const sourceOf = (from: LimitFrom) => (isFromToday(from) ? from.today : from.question)
+
+/** The limits of a question that are not the same for everybody, with their names. */
 export const limitsFrom = (question: object): { name: 'min' | 'max'; from: LimitFrom }[] =>
   (['min', 'max'] as const).flatMap((name) => {
     const from = (question as Limits)[name]
     return isFrom(from) ? [{ name, from }] : []
   })
 
-/** The same question, with the limits that depend on another answer changed. Nothing in place of one is to be without it. */
+/** The same question, with the limits that are not the same for everybody changed. Nothing in place of one is to be without it. */
 export function withLimits<Each extends object>(
   question: Each,
   change: (limit: LimitFrom) => Limit<number | string> | undefined,
@@ -76,7 +86,7 @@ export function withLimits<Each extends object>(
   return Object.fromEntries(next.filter(([, value]) => value !== undefined)) as Each
 }
 
-/** What a limit is when the other question has an answer. */
+/** What a limit is, with the answer to the other question or with the day that it is. */
 export function placeOfLimit({ plus = 0 }: LimitFrom, answer: unknown): number | string | undefined {
   if (typeof answer === 'number') return answer
   if (typeof answer !== 'string') return undefined

@@ -24,6 +24,7 @@ export const Installation = Type.Object({
   contact: Type.Optional(Type.String({ description: 'The address of who runs it' })),
   links: Links,
   takesReports: Type.Boolean({ description: 'Somebody can be told that a form looks like a trick' }),
+  timeZone: Type.String({ description: 'Such as `Europe/Madrid`, to know which day it is there' }),
   keepsSubmissions: Type.Boolean({ description: 'Nobody can remove what a form has received' }),
   files: Type.Optional(
     Type.Object(

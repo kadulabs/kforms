@@ -64,7 +64,8 @@
             {
               "id": "when",
               "type": "date",
-              "label": "¿Qué día?"
+              "label": "¿Qué día?",
+              "max": { "today": true }
             },
             {
               "id": "photo",

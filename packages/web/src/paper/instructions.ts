@@ -1,4 +1,4 @@
-import { fixedOf, formatAmount, limitsFrom, mostFilesOf, type Question } from '@kaduforms/core'
+import { fixedOf, formatAmount, isFromToday, limitsFrom, mostFilesOf, type Question } from '@kaduforms/core'
 import type { Words } from '../words/words.ts'
 import type { PaperWords } from './words/es.ts'
 
@@ -87,10 +87,12 @@ export function instructionsOf(
   }
 }
 
-/** The limits that are what is answered to others. */
+/** The limits that are not the same for everybody. */
 const ofAnother = (question: Question, numberOf: (id: string) => number, { another }: PaperWords) =>
-  limitsFrom(question).map(({ name, from: { question: id, plus = 0 } }) => {
-    const number = numberOf(id)
+  limitsFrom(question).map(({ name, from }) => {
+    const { plus = 0 } = from
+    const number = isFromToday(from) ? undefined : numberOf(from.question)
+    if (number === undefined) return (name === 'min' ? another.since : another.until)(another.today(plus))
     if (question.type === 'number')
       return (name === 'min' ? another.atLeast : another.atMost)(another.amount(number))
     const when = (question.type === 'date' ? another.day : another.hour)(number, plus)

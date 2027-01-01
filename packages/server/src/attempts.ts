@@ -2,18 +2,19 @@ import {
   answeredIn,
   type Answers,
   asOffered,
-  checkAnswers,
   type Form,
   offeredScore,
   type OfferedScore,
   type Told,
 } from '@kaduforms/core'
+import { usualTimeZone } from './config.ts'
 import { type Database, inTransaction } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
 import { findForm, state } from './forms.ts'
 import { markAnswered } from './invitees.ts'
 import { verifiedEmail } from './people.ts'
 import { type Kept, newNumber, type Receipt, receiptOf } from './submissions.ts'
+import { checkToday } from './today.ts'
 
 // To answer a form with a time limit. What is written is kept here while the time runs, and when it is over it is sent, with
 // what there is. Nobody else sees it until then.
@@ -202,6 +203,7 @@ interface Finish {
   answers?: Unchecked
   language?: string
   sendsEmail: boolean
+  timeZone?: string
 }
 
 /**
@@ -211,7 +213,7 @@ interface Finish {
 export async function finishAttempt(
   database: Database,
   id: string,
-  { answers, language, sendsEmail }: Finish,
+  { answers, language, sendsEmail, timeZone = usualTimeZone }: Finish,
 ): Promise<SentAttempt | { refused: 'not_found' | 'suspended' | 'invalid_answers' | 'files_gone' }> {
   const refused = await inTransaction(database, async (connection) => {
     // If two arrive at the same time, the second one waits here, and finds nothing.
@@ -221,9 +223,10 @@ export async function finishAttempt(
       saved: Unchecked
       savedLanguage: string | null
       secondsLeft: number
+      startedAt: Date
       isStopped: boolean
     }>(
-      `select stopped_at is not null as "isStopped", definition as form, forms.id as "formId", answers as saved, language as "savedLanguage", ${secondsLeft} as "secondsLeft"
+      `select started_at as "startedAt", stopped_at is not null as "isStopped", definition as form, forms.id as "formId", answers as saved, language as "savedLanguage", ${secondsLeft} as "secondsLeft"
       from attempts join forms on forms.id = form_id
         join form_versions on form_versions.form_id = forms.id and number = version
       where attempts.id = $1 for update of attempts`,
@@ -241,7 +244,7 @@ export async function finishAttempt(
       found,
     )
     if (!attached.areAll && !isTimeOver) return 'files_gone'
-    const checked = checkAnswers(found.form, attached.answers)
+    const checked = checkToday(found.form, attached.answers, timeZone, [new Date(), found.startedAt])
     if (checked.problems.length > 0 && !isTimeOver) return 'invalid_answers'
 
     // Its number can be the one of another: then there is nothing in `created`, and it is tried with another number.
@@ -291,7 +294,7 @@ export async function finishAttempt(
 
 /** Send the ones that nobody has sent when their time was over: the page was closed, or it had no connection. */
 export async function finishOverdue(
-  { database, sendsEmail }: { database: Database; sendsEmail: boolean },
+  { database, ...options }: { database: Database; sendsEmail: boolean; timeZone?: string },
   onError: (error: unknown) => void,
 ): Promise<void> {
   const { rows } = await database.query<{ id: string }>(
@@ -299,5 +302,5 @@ export async function finishOverdue(
     where ${secondsLeft} <= -${grace} and stopped_at is null order by started_at limit 100`,
   )
   // One that cannot be sent does not stop the others.
-  for (const { id } of rows) await finishAttempt(database, id, { sendsEmail }).catch(onError)
+  for (const { id } of rows) await finishAttempt(database, id, options).catch(onError)
 }

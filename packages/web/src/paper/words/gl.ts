@@ -60,6 +60,11 @@ export const gl: PaperWords = {
     until: (last) => `${last} ou máis cedo.`,
   },
   another: {
+    today: (days) => {
+      const total = Math.abs(days)
+      const later = `${total} ${total === 1 ? 'día' : 'días'} ${days > 0 ? 'despois' : 'antes'} do`
+      return `${days === 0 ? 'o' : later} día en que enches esta folla`
+    },
     day: (number, days) => {
       const total = Math.abs(days)
       const later = `${total} ${total === 1 ? 'día' : 'días'} ${days > 0 ? 'despois' : 'antes'} do`

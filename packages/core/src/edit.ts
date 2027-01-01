@@ -3,7 +3,7 @@ import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import type { FormLook } from './look.ts'
 import { copyTranslations, idsIn, isOfPart, placesInside, removeTranslations } from './translate.ts'
 import { withChecks } from './questions/branches.ts'
-import { withLimits } from './questions/limits.ts'
+import { isFromToday, withLimits } from './questions/limits.ts'
 import type { Question } from './questions/index.ts'
 import { newId } from './questions/id.ts'
 
@@ -175,7 +175,9 @@ function copyOf(part: Part, copies: Map<string, string>): Part {
     question: copies.get(each.question) ?? each.question,
   })
   const ofQuestion = (question: Question): Question =>
-    withLimits(withCondition({ ...question, id: idOf('q', question) }), newOf)
+    withLimits(withCondition({ ...question, id: idOf('q', question) }), (from) =>
+      isFromToday(from) ? from : newOf(from),
+    )
   const ofBlock = (block: Block): Block => ({
     ...withCondition(block),
     id: idOf('b', block),

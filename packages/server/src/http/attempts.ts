@@ -31,6 +31,7 @@ interface Options {
   database: Database
   limits: SubmissionLimits
   sendsEmail: boolean
+  timeZone: string
 }
 
 const tooMany = (reply: FastifyReply, wait: number) =>
@@ -41,7 +42,7 @@ const refused = { 401: ApiError, 404: ApiError, 429: ApiError }
 /** What is being answered with a time limit. */
 export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, limits, sendsEmail },
+  { database, limits, sendsEmail, timeZone },
   done,
 ) => {
   /** In each one, while it is being answered: it is much more than what somebody can write. */
@@ -143,7 +144,7 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
       preHandler: [limitChanges, refuseOthers],
     },
     async ({ params: { id }, body }, reply) => {
-      const result = await finishAttempt(database, id, { ...body, sendsEmail })
+      const result = await finishAttempt(database, id, { ...body, sendsEmail, timeZone })
       if ('refused' in result) return reply.code(refusals[result.refused]).send({ error: result.refused })
       return reply.send(toSent(result))
     },

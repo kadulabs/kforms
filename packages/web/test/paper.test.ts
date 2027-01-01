@@ -59,6 +59,10 @@ describe('what a screen would not let anybody do', () => {
       'El 30 de abril de 2027 o antes. Como pronto, 1 día después del día de la 3.',
     )
     expect(said('date', { max: than(-15) })).toBe('Como tarde, 15 días antes del día de la 3.')
+    expect(said('date', { min: { today: true, plus: 15 } })).toBe(
+      'Como pronto, 15 días después del día en que rellenas esta hoja.',
+    )
+    expect(said('date', { max: { today: true } })).toBe('Como tarde, el día en que rellenas esta hoja.')
     expect(said('time', { min: than(30) })).toBe('Como pronto, 30 minutos después de la hora de la 3.')
     expect(said('time', { max: than() })).toBe('Como tarde, la hora de la 3.')
     expect(said('number', { min: 0, max: than() })).toBe(

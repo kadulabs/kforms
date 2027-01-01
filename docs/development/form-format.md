@@ -405,7 +405,7 @@ Un texto que no está traducido se ve en el idioma del original. Uno de un sitio
 
 ## Un límite que depende de otra respuesta
 
-En `number`, `date` y `time`, `min` y `max` son un valor fijo, escrito como en su respuesta, o lo que se ha respondido en otra pregunta:
+En `number`, `date` y `time`, `min` y `max` son un valor fijo, escrito como en su respuesta, o dependen de lo que se ha respondido en otra pregunta:
 
 ```json
 {
@@ -420,9 +420,12 @@ En `number`, `date` y `time`, `min` y `max` son un valor fijo, escrito como en s
 | Propiedad | Qué es |
 |---|---|
 | `question` | Una pregunta que va antes y es del mismo tipo |
+| `today` | En lugar de `question`, y sólo en una fecha. Siempre `true`: se compara con el día en que se responde |
 | `plus` | Cuántos días después, en una fecha, o cuántos minutos, en una hora. Con un número negativo, antes. Se puede omitir, y en un `number` no está |
 
 Si la otra pregunta no se ve, está sin responder o no está bien, no hay límite. Una hora no pasa a otro día: 30 minutos después de las 23:45 son las 23:59.
+
+`"min": { "today": true, "plus": 15 }` es desde 15 días después del día en que se responde, en la zona horaria de la instalación. Se comprueba al enviar. Al leer lo enviado, ese límite no está.
 
 ## Lo que ve cada persona
 

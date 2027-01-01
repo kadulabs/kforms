@@ -61,7 +61,7 @@ function mistakesInQuestions(value: unknown): Mistake[] {
         const found = [
           ...mistakesIn(schema, fixed, path),
           ...(fixed === question ? [] : limitsFrom(question as object)).flatMap(({ name, from }) =>
-            mistakesIn(schemaOfLimit(type), from, `${path}.${name}`),
+            mistakesIn(schemaOfLimit(type, from), from, `${path}.${name}`),
           ),
         ]
         // The limits of a date have the same names.

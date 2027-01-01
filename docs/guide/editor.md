@@ -97,16 +97,31 @@ El día de vuelta no puede ser antes que el de ida, y no puede haber más menore
 
 1. Escribe las dos preguntas, primero la que sirve de límite. Tienen que ser del mismo tipo: dos fechas, dos horas o dos números.
 2. Elige la segunda y pulsa **No antes que otra fecha** o **No después que otra fecha**. En un número, **No menor que otro número** o **No mayor que otro número**.
-3. Elige la pregunta con la que se compara. Empieza con la más cercana.
+3. En **Se compara con**, elige la pregunta. Empieza con la más cercana.
 4. En una fecha o una hora, di el **Margen**: si vale el mismo día, o cuántos días después o antes.
 
 ![Las propiedades de «¿Qué día vuelves?»: no puede ser antes que «¿Qué día sales?», con un margen de un día después, y un ejemplo con dos fechas](../images/compare.png)
 
-Debajo hay un ejemplo, para ver si es lo que quieres. Con el margen se dicen otras cosas: una solicitud que se pide 15 días antes del viaje, o una reunión de dos horas como mucho.
+Debajo hay un ejemplo, para ver si es lo que quieres. Con el margen se dicen otras cosas: que una reunión dure dos horas como mucho, o que los papeles lleguen 15 días antes del viaje.
 
 - **Se dice cuál es el límite de cada persona.** Si ha puesto que sale el 10 de marzo, lee «La primera fecha posible es el 11/03/2027». Con **Mensaje propio** puedes explicar por qué.
 - **Si la otra está en blanco, no hay límite.** Si hace falta siempre, márcala **Obligatoria**.
 - **Un límite es fijo o depende de otra respuesta,** pero no las dos cosas. El otro puede ser distinto: no antes que la ida, y hasta el 31 de diciembre.
+
+### A partir de hoy, o hasta hoy
+
+Una fecha se puede comparar también con el día en que alguien responde. En **Se compara con**, elige **El día en que se responde**:
+
+| Qué quieres | Qué se pone |
+|---|---|
+| Una reserva, que no sea para un día que ya ha pasado | No antes que otra fecha: el mismo día vale |
+| Pedir algo con 15 días de antelación | No antes que otra fecha: 15 días después |
+| Algo que ya ha ocurrido, como una avería | No después que otra fecha: el mismo día vale |
+| Un gasto de los últimos 30 días | No antes que otra fecha: 30 días antes |
+
+- **Es el día de la universidad,** aunque quien responda esté en otro país.
+- **Si luego cambia lo que envió,** cuenta el día en que lo envió por primera vez. Si no, no podría corregir su teléfono dos semanas después.
+- **Para tener una edad un día concreto,** pon una fecha fija en **Hasta**: la edad en años no se cuenta bien en días.
 
 ### Escala por filas
 

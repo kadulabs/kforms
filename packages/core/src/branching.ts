@@ -3,7 +3,7 @@ import type { Form, Page } from './form.ts'
 import { questionsOf } from './form.ts'
 import { type Check, checksOf, type Condition, isAnyEnough, theEnd } from './questions/branches.ts'
 import { type Answer, type Question, typeOf } from './questions/index.ts'
-import { placeOfLimit, withLimits } from './questions/limits.ts'
+import { isFromToday, placeOfLimit, withLimits } from './questions/limits.ts'
 import type { Mistake } from './questions/type.ts'
 
 // Not everybody sees the same form: something can appear only with an answer to a question of before, a page can go on to one
@@ -113,6 +113,8 @@ function walk(form: Form, values: Record<string, unknown>, current?: string) {
     let isTargetKnown = true
     const lookAt = (written: Question, isBlockSeen: Seen): [Question, Seen] => {
       const question = withLimits(written, (limit) => {
+        // It has to be known which day it is: see `onDay`.
+        if (isFromToday(limit)) return undefined
         const source = passed.get(limit.question)
         return source?.question.type === written.type ? placeOfLimit(limit, source.given?.answer) : undefined
       })

@@ -60,6 +60,11 @@ export const ca: PaperWords = {
     until: (last) => `${last} o més d’hora.`,
   },
   another: {
+    today: (days) => {
+      const total = Math.abs(days)
+      const later = `${total} ${total === 1 ? 'dia' : 'dies'} ${days > 0 ? 'després' : 'abans'} del`
+      return `${days === 0 ? 'el' : later} dia en què omples aquest full`
+    },
     day: (number, days) => {
       const total = Math.abs(days)
       const later = `${total} ${total === 1 ? 'dia' : 'dies'} ${days > 0 ? 'després' : 'abans'} del`

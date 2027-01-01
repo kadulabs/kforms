@@ -8,9 +8,11 @@ import type {
   TimedForm,
 } from '@kaduforms/api'
 import {
+  dayIn,
   type Form,
   isBranched,
   type OfferedScore,
+  onDay,
   type Page,
   questionsOf,
   routeOf,
@@ -22,7 +24,7 @@ import { InLanguage, useLang, useTranslated, useWords } from '../words/reading-i
 import { es } from '../words/es.ts'
 import { languageToSend } from '../words/choice.ts'
 import type { Words } from '../words/words.ts'
-import { Icon } from '../pages/parts.tsx'
+import { Icon, useInstallation } from '../pages/parts.tsx'
 import { type Refusal, saveAttempt, startAttempt } from '../api.ts'
 import { atTime } from '../when.ts'
 import { AsWho } from './as-who.tsx'
@@ -46,6 +48,7 @@ import { stepOf, type Way, wayOf } from './steps.ts'
 import { SavedThere, TimeLeft, useClock } from './time-left.tsx'
 import { TimeOver } from './time-over.tsx'
 import { isPending, keptIn, withFile, withoutFiles, withUploads } from './uploads.ts'
+import { useToday } from './use-today.ts'
 import { toValues, type Written } from './written.ts'
 
 /** With only one page, its title is usually blank. */
@@ -270,7 +273,11 @@ function Fill({
   const langOf = useLang()
   const definition = useTranslated(untranslated)
   const [seed] = useState(filling.seed)
-  const whole = useMemo(() => shuffled(definition, seed), [definition, seed])
+  const { timeZone } = useInstallation()
+  const today = useToday(timeZone)
+  // To change what was sent, the day is the one when it was sent.
+  const day = filling.change ? dayIn(timeZone, new Date(filling.change.submittedAt)) : today
+  const whole = useMemo(() => onDay(shuffled(definition, seed), day), [definition, seed, day])
   const [draft, setDraft] = useState(filling.read)
   // It changes when all is erased, to start with new fields.
   const [round, setRound] = useState(0)

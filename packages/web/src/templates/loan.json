@@ -83,7 +83,8 @@
               "id": "collected",
               "type": "date",
               "label": "Lo recoges el",
-              "required": true
+              "required": true,
+              "min": { "today": true }
             },
             {
               "id": "returned",

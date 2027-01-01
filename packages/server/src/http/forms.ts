@@ -31,6 +31,7 @@ interface Options {
   database: Database
   limits: SubmissionLimits
   sendsEmail: boolean
+  timeZone: string
 }
 
 const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
@@ -53,7 +54,7 @@ export const refusals = {
 
 export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, limits, sendsEmail },
+  { database, limits, sendsEmail, timeZone },
   done,
 ) => {
   app.get(
@@ -181,7 +182,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
         reply.code(429).header('retry-after', wait)
         return { error: 'too_many_requests' }
       }
-      const result = await submit(database, slug, body, { personId: signedIn?.id, sendsEmail })
+      const result = await submit(database, slug, body, { personId: signedIn?.id, sendsEmail, timeZone })
       if ('refused' in result) {
         reply.code(refusals[result.refused])
         return { error: result.refused }
