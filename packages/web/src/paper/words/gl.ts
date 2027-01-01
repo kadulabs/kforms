@@ -4,6 +4,7 @@ export const gl: PaperWords = {
   one: 'Marca só unha',
   several: 'Podes marcar varias',
   required: 'Hai que contestala',
+  accept: 'Acéptoo',
   sheet: ['Folla ', ' de ', ''],
   onlyIf: (number, marked) => `Responde só se na ${number} marcaches ${marked}.`,
   partIf: (number, marked) => `Responde esta parte só se na ${number} marcaches ${marked}.`,

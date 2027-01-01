@@ -788,6 +788,7 @@ async function ofFiles(page: Page) {
   await page.mouse.move(0, 0)
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
   await takePart(page.locator('form section').first(), 'files')
+  await takePart(page.locator('form section').nth(2), 'consent')
 }
 
 /** What somebody reads when it has sent a questionnaire that says everything. */

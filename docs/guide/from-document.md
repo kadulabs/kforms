@@ -37,6 +37,7 @@ Las que tienen un fondo de color **conviene mirarlas**, y dicen por qué. No son
 | Una tabla con las respuestas arriba y las frases a la izquierda | Una escala por filas |
 | «Ordena de mayor a menor», «adjunta», «fecha de nacimiento», «hora de llegada» | Una pregunta para ordenar, un fichero, una fecha, una hora |
 | «Correo», «teléfono», «DNI», «código postal», «cuenta bancaria», «página web» | Una pregunta de ese tipo, que se comprueba sola |
+| Un solo cuadro con su frase, como «☐ He leído y acepto las normas» | Una casilla para aceptarlo, con el texto que tiene encima |
 | Un asterisco o «(obligatoria)» | Obligatoria |
 | Un título, o una línea en mayúsculas | El título de un bloque |
 | Lo demás | Una explicación, que se lee y no se responde |

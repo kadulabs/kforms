@@ -107,6 +107,8 @@ export interface QuestionType<Schema extends TSchema = TSchema, Answer = unknown
   kind?: 'number' | 'day' | 'time' | 'file'
   /** Its answer says who somebody is, or how to find them: it is not for a wall, nor for anybody to read. */
   isOfSomebody?: true
+  /** It is there to be able to send the form, and not to know something: what people say together means nothing to others. */
+  isOnlyToSend?: true
   /** What a new question of this type has. Without it, only what all of them have. */
   start?(): Partial<Static<Schema>>
   /** What does not let anybody answer it well. The paths start in the question. */

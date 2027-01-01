@@ -68,6 +68,7 @@ test.describe('in a computer', () => {
       nps: 'Recomendación',
       matrix: 'Escala por filas',
       file: 'Fichero',
+      consent: 'Aceptar un texto',
       ranking: 'Ordenar',
     }
     await canvas(page)
@@ -81,11 +82,15 @@ test.describe('in a computer', () => {
           .click()
       }
       // To write is the first thing that is done with it.
-      const label = page.getByLabel('Pregunta', { exact: true })
+      // It is always required, and its asterisk is next to its text.
+      const isConsent = kind === kinds.consent
+      const label = page.getByLabel(isConsent ? 'Junto a la casilla' : 'Pregunta', { exact: true })
       await expect(label).toBeFocused()
       await expect(canvas(page).getByText('Pregunta sin texto')).toBeVisible()
       await label.fill(`De ${kind.toLowerCase()}`)
-      await expect(canvas(page).getByText(`De ${kind.toLowerCase()}`, { exact: true }).first()).toBeVisible()
+      await expect(
+        canvas(page).getByText(`De ${kind.toLowerCase()}`, { exact: !isConsent }).first(),
+      ).toBeVisible()
       await expectAccessible(page)
     }
     await expect(saved(page)).toBeVisible()

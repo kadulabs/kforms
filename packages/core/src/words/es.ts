@@ -11,6 +11,7 @@ export const es: Words = {
   day: (year, month, day) => `${day}/${month}/${year}`,
   yes: 'Sí',
   no: 'No',
+  agreed: 'Aceptado',
   levelOf: (level, last) => `${level} de ${last}`,
   limits: {
     'too-short': (limit, isOne) => `Escribe al menos ${limit} ${isOne ? 'carácter' : 'caracteres'}.`,
@@ -53,6 +54,7 @@ export const es: Words = {
   problem: 'Esta respuesta no vale para esta pregunta.',
   unsorted: 'Ordena la lista, o di que te vale como está.',
   noFile: 'Adjunta un fichero.',
+  notAccepted: 'Para enviar el formulario, marca esta casilla.',
   onlyKinds: (kinds) => `Aquí sólo valen ${kinds}.`,
   files: {
     pdf: { one: 'un PDF', name: 'PDF', several: 'PDF' },

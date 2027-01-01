@@ -347,3 +347,13 @@ En una descarga, un número que es de algo se debe (MUST) dar como un número, y
 - **GIVEN** una pregunta de hora
 - **WHEN** alguien descarga la hoja de cálculo
 - **THEN** se puede ordenar por ella, de la primera a la última del día
+
+### Requirement: Saber qué texto se aceptó
+
+Al abrir una respuesta se debe (MUST) leer el texto que aceptó esa persona, que es el de la versión que respondió.
+
+#### Scenario: Las bases han cambiado después
+
+- **GIVEN** una respuesta enviada con unas bases, y otras publicadas más tarde
+- **WHEN** alguien abre esa respuesta
+- **THEN** lee las que se aceptaron, y no las de ahora

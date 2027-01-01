@@ -6,6 +6,7 @@ export const es = {
   one: 'Marca sólo una',
   several: 'Puedes marcar varias',
   required: 'Hay que contestarla',
+  accept: 'Lo acepto',
   /** At the foot, with its number and how many there are: before, between and after them. */
   sheet: ['Hoja ', ' de ', ''] as [string, string, string],
   /** `marked` are the answers, already together. */

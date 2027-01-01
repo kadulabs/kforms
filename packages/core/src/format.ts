@@ -49,6 +49,8 @@ export function formatSize(bytes: number, language?: string): string {
   return `${numbersOf(wordsOf(language), digits).format(amount)} ${isKilo ? 'kB' : 'MB'}`
 }
 
+export const formatAccepted = (language?: string): string => wordsOf(language).agreed
+
 export function formatYesNo(value: boolean, language?: string): string {
   const { yes, no } = wordsOf(language)
   return value ? yes : no

@@ -142,6 +142,20 @@
             },
             { "id": "comments", "type": "text", "label": "¿Algo que debamos saber?", "multiline": true }
           ]
+        },
+        {
+          "id": "terms",
+          "title": "Las bases",
+          "questions": [
+            {
+              "id": "rules",
+              "type": "consent",
+              "label": "He leído las bases y las acepto",
+              "help": "Puede pedir esta ayuda quien estudie un máster o un doctorado en la universidad durante este curso.\nSi te la damos, te comprometes a:\n- Hacer la estancia en las fechas y en el centro que has dicho. Si algo cambia, avisa antes de salir.\n- Entregar un informe de dos páginas en los 30 días siguientes a la vuelta, con el certificado del centro.\n- Decir que has recibido la ayuda en lo que publiques con el trabajo de la estancia.\n- Devolver el dinero si no haces la estancia, o la parte que corresponda si vuelves antes.\nLas solicitudes se ordenan por el expediente académico (40 %), el plan de trabajo (40 %) y los idiomas (20 %). La lista provisional se publica en la web del servicio, y hay diez días para reclamar.\nLa ayuda paga el viaje y el alojamiento, hasta 1200 € en Europa y 1800 € en otros países. Se ingresa en dos veces: la mitad al empezar y la otra mitad con el informe. Se puede sumar a otras becas, si entre todas no pasan de lo que cuesta la estancia.",
+              "format": { "help": [{ "from": 116, "to": 132, "bold": true }] },
+              "required": true
+            }
+          ]
         }
       ]
     }

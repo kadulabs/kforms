@@ -4,6 +4,7 @@ export const ca: PaperWords = {
   one: 'Marca’n només una',
   several: 'Pots marcar-ne diverses',
   required: 'Cal contestar-la',
+  accept: 'Ho accepto',
   sheet: ['Full ', ' de ', ''],
   onlyIf: (number, marked) => `Respon només si a la ${number} has marcat ${marked}.`,
   partIf: (number, marked) => `Respon aquesta part només si a la ${number} has marcat ${marked}.`,

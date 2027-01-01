@@ -12,8 +12,8 @@ import type { Choice } from './questions/options.ts'
 
 export type Given = [name: string, value: string][]
 
-/** Whether it can come in a link. The files cannot. */
-export const canPrefill = ({ type }: Question): boolean => type !== 'file'
+/** Whether it can come in a link. The files cannot, and nobody can accept something for another person. */
+export const canPrefill = ({ type }: Question): boolean => type !== 'file' && type !== 'consent'
 
 /** What goes in the link. */
 export const writePrefill = (form: Form, answers: Answers): Given =>

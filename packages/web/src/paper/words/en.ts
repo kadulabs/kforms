@@ -4,6 +4,7 @@ export const en: PaperWords = {
   one: 'Mark only one',
   several: 'You can mark several',
   required: 'It has to be answered',
+  accept: 'I accept',
   sheet: ['Sheet ', ' of ', ''],
   onlyIf: (number, marked) => `Answer only if you marked ${marked} in question ${number}.`,
   partIf: (number, marked) => `Answer this part only if you marked ${marked} in question ${number}.`,

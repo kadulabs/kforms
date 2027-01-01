@@ -9,6 +9,7 @@ export const gl: Words = {
   day: (year, month, day) => `${day}/${month}/${year}`,
   yes: 'Si',
   no: 'Non',
+  agreed: 'Aceptado',
   levelOf: (level, last) => `${level} de ${last}`,
   limits: {
     'too-short': (limit, isOne) => `Escribe polo menos ${limit} ${isOne ? 'carácter' : 'caracteres'}.`,
@@ -51,6 +52,7 @@ export const gl: Words = {
   problem: 'Esta resposta non vale para esta pregunta.',
   unsorted: 'Ordena a lista, ou di que che vale como está.',
   noFile: 'Achega un ficheiro.',
+  notAccepted: 'Para enviar o formulario, marca esta casa.',
   onlyKinds: (kinds) => `Aquí só valen ${kinds}.`,
   files: {
     pdf: { one: 'un PDF', name: 'PDF', several: 'PDF' },

@@ -141,3 +141,13 @@ De una pregunta de hora no se debe (MUST NOT) publicar la primera ni la última.
 - **GIVEN** una persona que llega a las 09:00, cinco a las 10:00 y cuatro a las 11:00
 - **WHEN** alguien lee los resultados publicados
 - **THEN** ve que seis llegan a las «10:00 o antes», y no que una llega a las 09:00
+
+### Requirement: Lo que se acepta no es un resultado
+
+Las preguntas para aceptar un texto no se deben (MUST NOT) publicar ni proyectar: no dicen lo que piensa nadie.
+
+#### Scenario: Elegir qué se publica
+
+- **GIVEN** un formulario que pide aceptar unas normas
+- **WHEN** alguien elige qué se publica
+- **THEN** esa pregunta no se puede marcar, y pone por qué

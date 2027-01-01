@@ -127,7 +127,7 @@ function BeforeAttempt({ form, place, onBegin }: { form: TimedForm; place: strin
     }
     attempts.keep(place, result.id)
     // It was being answered before there was a time limit, or its link brings something.
-    const before = prefilled(form.slug, place, result.form)
+    const before = prefilled(form.slug, place, result)
     const { written } = before.read()
     if (Object.keys(written).length > 0) {
       await saveAttempt(result.id, {

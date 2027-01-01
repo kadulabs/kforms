@@ -80,6 +80,8 @@ export const ca: Words = {
     chooseOne: 'Tria una opció',
     which: 'Escriu quina',
     clear: 'Desmarca',
+    readWhole: 'Llegir el text sencer',
+    fold: 'Plegar el text',
     alone: 'En marcar-la es treuen les altres',
     levelOf: (level, last) => `${level} de ${last}`,
     end: (level, meaning) => `${level} és «${meaning}»`,

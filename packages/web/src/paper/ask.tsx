@@ -85,6 +85,8 @@ function fieldOf(question: Question): ReactNode {
       return <Time />
     case 'yes-no':
       return <YesNo />
+    case 'consent':
+      return <Accept />
     case 'choice':
     case 'choices':
       return <Marks question={question} />
@@ -151,6 +153,15 @@ function YesNo() {
     </ul>
   )
 }
+
+const Accept = () => (
+  <ul className="marks">
+    <li>
+      <span className="mark mark--box" />
+      <span>{usePaperWords().accept}</span>
+    </li>
+  </ul>
+)
 
 const sizes = { short: '', medium: ' marks--medium', long: ' marks--long', images: ' marks--image' }
 /** With more, they go down in columns, as in a list that unfolds. */

@@ -20,6 +20,7 @@ import { OptionPicture, Picture } from './picture.tsx'
 import { LongText, RichText } from './rich-text.tsx'
 import { VideoFigure } from './video.tsx'
 import { Ranking } from './ranking.tsx'
+import { Terms } from './terms.tsx'
 import { asTyped, asWritten } from './written.ts'
 import { isClearable, isGroup, type OptionSize, shapeOf } from './width.ts'
 
@@ -47,7 +48,10 @@ interface Props {
 }
 
 /** A question with its field, its help and its error. */
-export function QuestionField(props: Props) {
+export const QuestionField = (props: Props) =>
+  props.question.type === 'consent' ? <Consent {...props} /> : <AnyQuestion {...props} />
+
+function AnyQuestion(props: Props) {
   const { fill: text, language } = useWords()
   const {
     question,
@@ -97,10 +101,7 @@ export function QuestionField(props: Props) {
       <RichText text={question.label} marks={question.format?.label} />
       {question.required && (
         <>
-          {'\u00a0'}
-          <span className="question__required" aria-hidden="true">
-            *
-          </span>
+          <Asterisk />
           {/* A group cannot say it in another way. A field says it by itself. */}
           {hasOptions && <span className="visually-hidden">({text.required})</span>}
         </>
@@ -168,14 +169,7 @@ export function QuestionField(props: Props) {
         ) : (
           <Field {...props} id={id} describedBy={describedBy} />
         )}
-        {problem && !isInAFile && (
-          <p className="question__error" id={`${id}-error`}>
-            <Icon name="alert" />
-            <span>
-              <span className="visually-hidden">{text.error}</span> {problemText(problem, question, language)}
-            </span>
-          </p>
-        )}
+        {problem && !isInAFile && <Wrong problem={problem} question={question} />}
         {note}
       </div>
       {question.type === 'text' && question.multiline && question.maxLength !== undefined && (
@@ -188,6 +182,75 @@ export function QuestionField(props: Props) {
           {text.clear}
         </button>
       )}
+    </div>
+  )
+}
+
+const Asterisk = () => (
+  <>
+    {'\u00a0'}
+    <span className="question__required" aria-hidden="true">
+      *
+    </span>
+  </>
+)
+
+function Wrong({ problem, question }: { problem: AnswerProblem; question: Question }) {
+  const { fill: text, language } = useWords()
+  return (
+    <p className="question__error" id={`${fieldId(question)}-error`}>
+      <Icon name="alert" />
+      <span>
+        <span className="visually-hidden">{text.error}</span> {problemText(problem, question, language)}
+      </span>
+    </p>
+  )
+}
+
+/** What is accepted goes first, as it is read, and then the box. It is never checked by itself. */
+function Consent(props: Props) {
+  const { question, value, problem, onChange, onLeave, isAloud, isNew, hasOwnLine, isSample, note } = props
+  const { label, help, format, image, video, required = false } = question
+  const id = fieldId(question)
+  const describedBy = [help && `${id}-help`, image && altOf(image) && `${id}-image`, problem && `${id}-error`]
+  const classes = [
+    'question question--full question--consent',
+    problem && 'question--error',
+    isAloud && 'question--aloud',
+    isNew && 'question--new',
+    hasOwnLine && 'question--line',
+  ]
+  return (
+    <div
+      className={classes.filter(Boolean).join(' ')}
+      inert={isSample}
+      onBlur={({ currentTarget, relatedTarget }) => {
+        if (!currentTarget.contains(relatedTarget)) onLeave()
+      }}
+    >
+      {help && <Terms text={help} marks={format?.help} id={`${id}-help`} />}
+      <div className="question__field">
+        {image && <Picture image={image} id={`${id}-image`} />}
+        {video && <VideoFigure video={video} />}
+        <label className="option">
+          <input
+            className="option__mark"
+            type="checkbox"
+            id={id}
+            checked={value === true}
+            required={required}
+            aria-describedby={describedBy.filter(Boolean).join(' ') || undefined}
+            aria-invalid={problem ? true : undefined}
+            onChange={({ target }) => onChange(target.checked || null)}
+          />
+          <span>
+            <RichText text={label} marks={format?.label} />
+            {required && <Asterisk />}
+          </span>
+        </label>
+        {problem && <Wrong problem={problem} question={question} />}
+        {note}
+      </div>
     </div>
   )
 }

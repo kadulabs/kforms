@@ -1,7 +1,7 @@
 import type { QuestionResults, Results } from '@kaduforms/api'
 import {
   type Form,
-  isOfSomebody,
+  isToBeShown,
   type Option,
   type Page,
   pointsOf,
@@ -42,8 +42,8 @@ export function askedIn(form: Form, { questions }: Pick<Results, 'questions'>): 
   })
 }
 
-/** An address, a telephone or a file say whose they are, and everybody in the room would read it. */
-export const isShown = ({ question }: Asked): boolean => !isOfSomebody(question)
+/** An address, a telephone or a file say whose they are, and everybody in the room would read it. What is accepted says nothing. */
+export const isShown = ({ question }: Asked): boolean => isToBeShown(question)
 
 /** The one that goes after the one with that number, or before it. Nothing at the end. From 0, the first one. */
 export const nextOf = (asked: Asked[], from: number): Asked | undefined =>

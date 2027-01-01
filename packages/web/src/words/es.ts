@@ -99,6 +99,9 @@ export const es = {
     chooseOne: 'Elige una opción',
     which: 'Escribe cuál',
     clear: 'Desmarcar',
+    /** What has to be accepted, when it is long. */
+    readWhole: 'Leer el texto entero',
+    fold: 'Plegar el texto',
     alone: 'Al marcarla se quitan las demás',
     levelOf: (level: number, last: number) => `${level} de ${last}`,
     end: (level: number, meaning: string) => `${level} es «${meaning}»`,

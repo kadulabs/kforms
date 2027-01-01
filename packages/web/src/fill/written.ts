@@ -63,6 +63,16 @@ export const fromValues = (values: Record<string, unknown>): Written =>
     ]),
   )
 
+/** What was accepted has to be accepted again. */
+export function withoutAccepted(form: Form, written: Written): Written {
+  const accepted = new Set(
+    questionsOf(form.pages)
+      .filter(({ type }) => type === 'consent')
+      .map(({ id }) => id),
+  )
+  return Object.fromEntries(Object.entries(written).filter(([id]) => !accepted.has(id)))
+}
+
 // In some languages the comma and the dot are the other way round. What is written is always kept in the same way, because its
 // person can change the language in the middle: there the comma is of the decimals, and their thousands have a space that is not
 // in any keyboard.

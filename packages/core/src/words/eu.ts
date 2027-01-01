@@ -9,6 +9,7 @@ export const eu: Words = {
   day: (year, month, day) => `${year}/${month}/${day}`,
   yes: 'Bai',
   no: 'Ez',
+  agreed: 'Onartuta',
   levelOf: (level, last) => `${level} / ${last}`,
   limits: {
     'too-short': (limit) => `Idatzi gutxienez ${limit} karaktere.`,
@@ -51,6 +52,7 @@ export const eu: Words = {
   problem: 'Erantzun honek ez du balio galdera honetarako.',
   unsorted: 'Ordenatu zerrenda, edo esan dagoen bezala balio dizula.',
   noFile: 'Erantsi fitxategi bat.',
+  notAccepted: 'Formularioa bidaltzeko, markatu lauki hau.',
   onlyKinds: (kinds) => `Hemen hauek bakarrik onartzen dira: ${kinds}.`,
   files: {
     pdf: { one: 'PDF bat', name: 'PDFa', several: 'PDFak' },

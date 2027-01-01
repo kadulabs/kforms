@@ -26,6 +26,7 @@ export const kinds = [
   'choice',
   'choices',
   'yes-no',
+  'consent',
   'rating',
   'nps',
   'matrix',
@@ -144,6 +145,8 @@ function toQuestion(guess: Guess): Question {
 function ownOf(guess: Guess): object {
   const { kind, options = [], rows = [], scale, most } = guess
   if (kind === 'long-text') return { multiline: true }
+  // A new one is, and here it is what the document says.
+  if (kind === 'consent') return { required: guess.isRequired ?? false }
   if (kind === 'identity' && passport.test(bare(guess.label))) return { passport: true }
   if (kind === 'number' && scale) return { min: scale.min, max: scale.max }
   if (kind === 'rating' && scale && scale.min === 1 && scale.max >= 2 && scale.max <= 10)

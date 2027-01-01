@@ -1,5 +1,6 @@
+import type { Form } from '@kaduforms/core'
 import { attempts, seeds, taken } from './kept.ts'
-import type { Written } from './written.ts'
+import { withoutAccepted, type Written } from './written.ts'
 
 // What somebody has written, to go on later. It only leaves the browser when it is sent.
 
@@ -9,6 +10,8 @@ export interface Draft {
   isUntouched?: boolean
   /** Nothing if it is not saved. */
   savedAt?: Date | undefined
+  /** The one of the form that was being answered. */
+  version?: number | undefined
   /** The one of a submission that failed: it could have arrived. If something is written after that, it is another one. */
   key?: string | undefined
 }
@@ -29,14 +32,19 @@ export function secondsSinceBegun(place: string, now = Date.now()): number | und
 
 export function readDraft(place: string): Draft {
   try {
-    const { written, savedAt, begunAt, key } = JSON.parse(
+    const { written, savedAt, begunAt, key, version } = JSON.parse(
       localStorage.getItem(keyOf(place)) ?? 'null',
     ) as Record<keyof Draft | 'begunAt', unknown>
     const date = new Date(savedAt as string)
     if (written && typeof written === 'object' && !Number.isNaN(date.getTime())) {
       // It can be from before this was kept.
       beginnings.set(place, Number(begunAt ?? Number.NaN))
-      return { written: written as Written, savedAt: date, ...(typeof key === 'string' && { key }) }
+      return {
+        written: written as Written,
+        savedAt: date,
+        ...(typeof key === 'string' && { key }),
+        ...(typeof version === 'number' && { version }),
+      }
     }
   } catch {
     // There is nothing, it is not ours or the browser does not let us look: the form starts blank.
@@ -46,18 +54,31 @@ export function readDraft(place: string): Draft {
 }
 
 /** With when it was saved. Without it if the browser does not let us, as in some private windows. */
-export function saveDraft(place: string, written: Written, key?: string): Draft {
+export function saveDraft(place: string, written: Written, key?: string, version?: number): Draft {
   const savedAt = new Date()
   try {
     localStorage.setItem(
       keyOf(place),
-      JSON.stringify({ written, savedAt, begunAt: beginnings.get(place), key }),
+      JSON.stringify({ written, savedAt, begunAt: beginnings.get(place), key, version }),
     )
-    return { written, savedAt, key }
+    return { written, savedAt, key, version }
   } catch {
-    return { written, key }
+    return { written, key, version }
   }
 }
+
+/**
+ * Where what is answered to a version of a form is kept. What was accepted in another one is no longer: its text can have
+ * changed, and nobody would see it.
+ */
+export const keptIn = (place: string, { form, version }: { form: Form; version: number }) => ({
+  read(): Draft {
+    const draft = readDraft(place)
+    return draft.version === version ? draft : { ...draft, written: withoutAccepted(form, draft.written) }
+  },
+  save: (written: Written, key?: string) => saveDraft(place, written, key, version),
+  clear: () => clearDraft(place),
+})
 
 /** The form has another address now, or it asks for the account since then. */
 export function moveDraft(from: string, to: string): void {
