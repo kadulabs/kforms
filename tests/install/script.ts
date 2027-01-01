@@ -28,14 +28,18 @@ export function newDirectory(url: string, usualVersion: string) {
     files: () => readdirSync(directory).toSorted(),
     inDatabase: (query: string) =>
       inService('database', ['psql', '--username=kaduforms', '-Atc', query]).stdout.trim(),
-    /** As its administrator would do it. */
-    inKeycloak: (...args: string[]) =>
-      inService('keycloak', [
+    /** As its administrator would do it. If it cannot be done, it says why. */
+    inKeycloak(...args: string[]) {
+      const result = inService('keycloak', [
         'bash',
         '-c',
-        `/opt/keycloak/bin/kcadm.sh ${args.join(' ')} --target-realm kaduforms --no-config --server http://localhost:8080/auth \
-          --realm master --user admin --password "$KC_BOOTSTRAP_ADMIN_PASSWORD"`,
-      ]),
+        // It can begin with a hyphen: after `--password` it would be taken as another option.
+        `KC_CLI_PASSWORD="$KC_BOOTSTRAP_ADMIN_PASSWORD" /opt/keycloak/bin/kcadm.sh ${args.join(' ')} \
+          --target-realm kaduforms --no-config --server http://localhost:8080/auth --realm master --user admin`,
+      ])
+      expectOk(result)
+      return result.stdout
+    },
   }
 }
 
