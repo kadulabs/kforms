@@ -11,6 +11,7 @@ import {
 } from '@kaduforms/core'
 import { useState } from 'react'
 import { messages } from '../messages.ts'
+import { Switch } from '../pages/switch.tsx'
 import { useEditor } from './context.ts'
 import { ids } from './ids.ts'
 import { titleOfLanguage } from './language-names.ts'
@@ -61,19 +62,16 @@ export function TextsStage({ language }: { language: string }) {
       <div className="texts__head">
         <div className="texts__bar">
           <h2>{titleOfLanguage(language)}</h2>
-          <div className="switch" role="group" aria-label={text.filter}>
-            {Object.entries({ all: total, missing, old }).map(([which, count]) => (
-              <button
-                key={which}
-                type="button"
-                className="switch__item"
-                aria-pressed={which === filter}
-                onClick={() => choose(which as Filter)}
-              >
-                {text.filters[which as Filter]} <span>{count}</span>
-              </button>
-            ))}
-          </div>
+          <Switch
+            label={text.filter}
+            chosen={filter}
+            options={[
+              { name: 'all', label: text.filters.all, count: total },
+              { name: 'missing', label: text.filters.missing, count: missing },
+              { name: 'old', label: text.filters.old, count: old },
+            ]}
+            onChange={choose}
+          />
         </div>
         <div className="texts__names" aria-hidden="true">
           <span>{titleOfLanguage(form.language)}</span>

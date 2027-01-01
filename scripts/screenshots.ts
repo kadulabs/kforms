@@ -1562,6 +1562,7 @@ async function ofLetters(page: Page, slug: string) {
   await page.getByRole('button', { name: 'Certificado de la ayuda' }).first().click()
   await page.getByRole('button', { name: 'Poner un dato de la respuesta' }).click()
   await take(page, 'letter-editor', 690)
+  await page.keyboard.press('Escape')
   await database.query(
     `with accepted as (
       update submissions set state = 'accepted', own_state = 'in-part', answers = answers || '{"identity": "12345678Z"}',
@@ -1571,6 +1572,10 @@ async function ofLetters(page: Page, slug: string) {
     insert into state_changes (submission_id, state, own_state, changed_at, is_told)
     select id, 'accepted', 'in-part', date_trunc('day', now()) + interval '9 hours', false from accepted`,
   )
+  await page.getByRole('button', { name: 'Cómo queda' }).click()
+  await page.getByLabel('Con qué datos').selectOption('6TNB-X4RC')
+  await page.getByText('tiene concedida una ayuda de 600').waitFor()
+  await take(page, 'letter-preview', 690)
   await page.goto(`/manage/${slug}/submissions/6TNB-X4RC/letters/certificate`)
   await page.getByRole('heading', { name: 'Certificado de la ayuda' }).waitFor()
   await take(page, 'letter', 560)

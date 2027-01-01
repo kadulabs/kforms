@@ -12,25 +12,35 @@ Un resguardo, una autorización, un certificado: el texto es siempre el mismo, y
 
 Cada dato es una pieza: se borra de una vez, y se le puede poner negrita, como al resto. Lo demás es [texto con formato](editor.md#dar-formato-al-texto), con sus listas y sus enlaces.
 
-Para ver cómo queda, [publica](publishing.md) el formulario y abre una respuesta.
-
 | Dato | Qué sale |
 |---|---|
 | Una pregunta | Lo que se respondió. Una fecha, en letra: «15 de marzo de 2027» |
 | Una tabla | Si está sola en su línea, una tabla. Si no, sus filas, una detrás de otra |
 | Una pregunta de la unidad | Lo que habéis rellenado |
 | **Número** y **Fecha en que se envió** | Los de la respuesta |
-| **Nombre** y **Correo de quien responde** | Los de su cuenta. Si respondió sin ella, o las respuestas son anónimas, nada |
+| **Nombre** y **Correo de quien responde** | Los de su cuenta. Si el formulario no la pide, o las respuestas son anónimas, nada: a la derecha te lo avisa |
 | **Estado de la solicitud** y **Fecha del estado** | En qué está una [solicitud](requests.md) y desde qué día |
 | **Todas las respuestas** | Cada pregunta con lo que respondió. Ponlo solo en su línea |
 
 **Lo que está en blanco no deja huecos raros:** si en una línea no se ha respondido a ninguno de sus datos, esa línea no sale. Así que pon en su propia línea lo que no sea obligatorio, como «Teléfono: …».
 
+## Ver cómo queda
+
+Pulsa **Cómo queda**, encima del documento, y lo ves con los datos en su sitio, antes de publicar nada. Con **Escribir** vuelves al texto.
+
+![El mismo certificado en Cómo queda: la hoja con el nombre, el importe y las fechas de una respuesta, y encima, la lista para elegir con qué datos se ve](../images/letter-preview.png)
+
+- **Con qué datos:** al principio son inventados. Si ya han llegado respuestas, puedes elegir una de las cinco últimas: así ves qué pasa cuando alguien no responde a algo, o escribe mucho.
+- **Con la solicitud:** en qué estado estaría, si el formulario es [una solicitud](requests.md).
+- **En qué idioma:** si está traducido.
+
+Sólo lo ves tú, y no cambia nada de esas respuestas.
+
 ## Quién lo lee
 
 Quien ve las respuestas los lee todos. Quien respondió, los que tengan marcado **Lo lee también quien responde**, que es como están al añadirlos.
 
-- **Si es una solicitud,** di cuándo en **Cuándo lo lee**. Un certificado que marques en «Aceptada» no lo encuentra nadie mientras no se acepte la suya. Vosotros sí lo podéis abrir antes, y pone **borrador**.
+- **Si es una solicitud,** di cuándo en **Cuándo lo lee**. Un certificado que marques en «Aceptada» no lo encuentra nadie mientras no se acepte la suya. Vosotros sí lo podéis abrir antes: pone **borrador**, y lo que tengáis que [rellenar para resolverla](editor.md#preguntas-para-la-unidad) sale entre corchetes, como «[Importe concedido]».
 - **Si sólo es para vosotros,** como un resumen para una comisión, quita la marca. Quien respondió no sabe que existe.
 - **Cuidado con lo de la unidad:** si pones en él una [pregunta vuestra](editor.md#preguntas-para-la-unidad) que quien respondió no lee en ningún otro sitio, ahí la leerá. A la derecha te lo avisa.
 

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
-import { Icon, useInstitution } from '../pages/parts.tsx'
+import { useInstitution } from '../pages/parts.tsx'
+import { Switch } from '../pages/switch.tsx'
 import { trialAddress } from '../fill/filling.ts'
 
 const text = messages.preview
@@ -43,25 +44,14 @@ interface SwitchProps {
 }
 
 /** To see a form as in a computer, or as in a phone. */
-export function DeviceSwitch({ isPhone, onChange }: SwitchProps) {
-  const devices = [
-    { name: text.computer, icon: 'computer', isChosen: !isPhone },
-    { name: text.phone, icon: 'phone', isChosen: isPhone },
-  ] as const
-  return (
-    <div className="switch" role="group" aria-label={text.seeAs}>
-      {devices.map(({ name, icon, isChosen }) => (
-        <button
-          key={name}
-          type="button"
-          className="switch__item"
-          aria-pressed={isChosen}
-          onClick={() => onChange(icon === 'phone')}
-        >
-          <Icon name={icon} />
-          {name}
-        </button>
-      ))}
-    </div>
-  )
-}
+export const DeviceSwitch = ({ isPhone, onChange }: SwitchProps) => (
+  <Switch
+    label={text.seeAs}
+    chosen={isPhone ? 'phone' : 'computer'}
+    options={[
+      { name: 'computer', label: text.computer, icon: 'computer' },
+      { name: 'phone', label: text.phone, icon: 'phone' },
+    ]}
+    onChange={(device) => onChange(device === 'phone')}
+  />
+)

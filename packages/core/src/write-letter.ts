@@ -8,7 +8,9 @@ import { type Answer, type Question } from './questions/index.ts'
 import { cellText, type Row } from './questions/table.ts'
 import { stateName, type NamedState } from './request.ts'
 import { everyFilled } from './team.ts'
+import { translated } from './translations.ts'
 import { wordsOf } from './words/index.ts'
+import { emailIn } from './written-email.ts'
 
 /** All that is needed to write a letter of a submission. */
 export interface ToWrite {
@@ -23,6 +25,7 @@ export interface ToWrite {
   since?: string | undefined
   /** Of who has sent it, if it is known. */
   name?: string | undefined
+  /** Without it, what it has written where the form asks for one. */
   email?: string | undefined
   /** Then what is for other states is not read: it can still be decided. */
   isForPerson: boolean
@@ -42,6 +45,22 @@ export type LetterPart =
 
 /** Something that takes the place of a datum. What takes more than a line, only if it is alone in its own. */
 type Said = { text: string; part?: Exclude<LetterPart, Paragraph> }
+
+/** All that is read of a letter in a language, whatever the one of the forms is. */
+export function letterIn(
+  letter: Letter,
+  language: string,
+  { form, sent, ...data }: ToWrite,
+): { title: string; formTitle: string; parts: LetterPart[] } {
+  const inLanguage = translated(form, language)
+  const its = inLanguage.letters?.find(({ id }) => id === letter.id) ?? letter
+  const parts = writeLetter(its, {
+    ...data,
+    form: inLanguage,
+    sent: { ...sent, form: translated(sent.form, language) },
+  })
+  return { title: its.title, formTitle: inLanguage.title, parts }
+}
 
 /** The letter with its data. What takes more than a line separates what goes before it from what goes after. */
 export function writeLetter(letter: Letter, data: ToWrite): LetterPart[] {
@@ -116,7 +135,7 @@ function sayingWith(data: ToWrite): (datum: Datum) => Said {
     number: () => ({ text: number }),
     sent: () => ({ text: formatLongDay(sentOn, language) }),
     person: () => ({ text: name ?? '' }),
-    email: () => ({ text: email ?? '' }),
+    email: () => ({ text: email ?? emailIn(sent.form, sent.answers as Answers) ?? '' }),
     state: () => ({ text: state ? stateName(state, language) : '' }),
     since: () => ({ text: since ? formatLongDay(since, language) : '' }),
     answers: () => ({ text: '', part: { kind: 'answers', parts: answeredIn(sent, language) } }),
@@ -127,13 +146,20 @@ function sayingWith(data: ToWrite): (datum: Datum) => Said {
     if (question) return sayAnswer(question, valueIn(sent.answers, question), language)
     const own = ofTeam.get(datum.question)
     if (!own || (isForPerson && isStillOpen(own, form, state?.id))) return { text: '' }
-    return sayAnswer(own, valueIn(answersOfTeam, own), language)
+    const answer = valueIn(answersOfTeam, own)
+    // The unit sees what it still has to fill in, and not a sentence with a hole.
+    return answer === undefined && isToResolve(own, form) && !isForPerson
+      ? { text: `[${own.label}]` }
+      : sayAnswer(own, answer, language)
   }
 }
 
+/** It is filled in to put the request in some states. */
+const isToResolve = ({ forStates = [] }: Question, { request }: Form) =>
+  request === true && forStates.length > 0
 /** What the unit decides in some states says nothing until then. */
-const isStillOpen = ({ forStates }: Question, { request }: Form, state: string | undefined) =>
-  Boolean(request && forStates?.length && !(state !== undefined && forStates.includes(state)))
+const isStillOpen = (question: Question, form: Form, state: string | undefined) =>
+  isToResolve(question, form) && !(state !== undefined && question.forStates!.includes(state))
 
 const valueIn = (answers: Record<string, unknown>, { id }: Question) =>
   Object.hasOwn(answers, id) ? (answers[id] as Answer | undefined) : undefined
