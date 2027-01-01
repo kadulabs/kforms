@@ -136,10 +136,12 @@ export function useEditing(start: Form, to: Destination = {}) {
     /** The same, with a form in which the states of a request have been changed. */
     writeStates: (next: Form, field?: string) =>
       dispatch({ type: 'change', form: next, field: field && `state ${field}` }),
-    addLetter() {
-      const next = addLetter(form)
-      focusNext.current = ids.letterTitle
+    /** A blank one, or one that was already written, with what is said of it. */
+    addLetter(letter?: Partial<Letter>, said?: string) {
+      const next = addLetter(form, undefined, letter)
+      focusNext.current = letter ? ids.letterText : ids.letterTitle
       dispatch({ type: 'change', form: next, select: placeOfLetter(next.letters!.at(-1)!.id) })
+      if (said) say(said)
     },
     writeLetter: (
       id: string,

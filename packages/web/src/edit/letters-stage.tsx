@@ -1,5 +1,8 @@
 import { type Form, type Letter, mostLetters } from '@kaduforms/core'
-import { useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { DocumentField } from '../document/document-field.tsx'
+import type { FoundLetter } from '../document/letter.ts'
+import { readLetter } from '../document/read-document.ts'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { Switch } from '../pages/switch.tsx'
@@ -11,6 +14,7 @@ import { ids } from './ids.ts'
 import { LetterPreview } from './letter-preview.tsx'
 import { nameOfLetter, statesFor, untitled } from './names.ts'
 import { RichProperty, withMarks } from './rich-property.tsx'
+import { countRoom } from './room.ts'
 
 const text = messages.edit.letters
 
@@ -45,7 +49,7 @@ export function LettersStage() {
         )}
         <div className="letters-foot">
           {letters.length < mostLetters ? (
-            <button type="button" className="choices__add" onClick={addLetter}>
+            <button type="button" className="choices__add" onClick={() => addLetter()}>
               <Icon name="plus" />
               {text.add}
             </button>
@@ -54,7 +58,32 @@ export function LettersStage() {
           )}
         </div>
       </div>
+      {letters.length < mostLetters && <FromDocument />}
     </section>
+  )
+}
+
+/** One that somebody already has: what it says, with the data in its gaps. */
+function FromDocument() {
+  const { state, addLetter } = useEditor()
+  const [found, setFound] = useState<FoundLetter>()
+  // While it was being read, the form can have changed.
+  const add = useEffectEvent(({ letter, data }: FoundLetter) =>
+    addLetter(letter, text.fromDocument.done(data, countRoom(letter.text ?? ''))),
+  )
+  useEffect(() => {
+    if (found) add(found)
+  }, [found])
+  return (
+    <DocumentField
+      title={text.fromDocument.title}
+      limits={text.fromDocument.limits}
+      onRead={async (file, options) => {
+        const result = await readLetter(file, state.form, options)
+        if ('problem' in result) return messages.fromDocument.problems[result.problem]
+        if (!options.signal.aborted) setFound(result)
+      }}
+    />
   )
 }
 

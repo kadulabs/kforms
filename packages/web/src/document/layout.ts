@@ -52,7 +52,8 @@ interface Row {
 const median = (values: number[], usual = 0) =>
   values.toSorted((one, other) => one - other)[Math.floor(values.length / 2)] ?? usual
 
-export function readLayout(pages: readonly PageContent[]): Piece[] {
+/** In a form, what has room to write is a question by itself; to keep the document, it is one more line of its paragraph. */
+export function readLayout(pages: readonly PageContent[], { isToKeep = false } = {}): Piece[] {
   const all = pages.map((page, at) => columnsOf(page).flatMap((column) => rowsOf(column, at)))
   const rows = withoutMargins(all, pages)
   const size = usualSize(rows)
@@ -65,7 +66,7 @@ export function readLayout(pages: readonly PageContent[]): Piece[] {
     1.2,
   )
   const [left, right] = [Math.min(...rows.map(leftOf)), Math.max(0, ...rows.map(rightOf))]
-  const measures = { size, step, right, width: right - left, sizes: titleSizes(rows, size) }
+  const measures = { size, step, right, width: right - left, sizes: titleSizes(rows, size), isToKeep }
   const pieces: Piece[] = []
   for (let at = 0; at < rows.length;) {
     const table = tableAt(rows, at, measures)
@@ -92,6 +93,7 @@ interface Measures {
   width: number
   /** The ones of the titles, from the biggest one. */
   sizes: number[]
+  isToKeep: boolean
 }
 
 const rightOf = ({ segments }: Row) => segments.at(-1)?.right ?? 0
@@ -264,8 +266,10 @@ function goesOn(row: Row, next: Row, measures: Measures): boolean {
   const [before, after] = [textOf(row), textOf(next)]
   if (row.options.length > 0 || row.segments.length > 2 || next.segments.length > 1) return false
   if (Math.abs(row.size - next.size) > 0.6 || isApart(row, next, measures)) return false
-  if (takeMark(after).mark || after.startsWith('¿') || before.includes(room) || after.includes(room))
-    return false
+  if (takeMark(after).mark || after.startsWith('¿')) return false
+  if (`${before}${after}`.includes(room) && !measures.isToKeep) return false
+  // A name and its line to write, and under it another one.
+  if (before.endsWith(room) && !/^[\p{Ll}\d(,.;]/u.test(after)) return false
   if (row.isStrong !== next.isStrong && /[?:.]$/.test(before)) return false
   // The title of two lines is in the middle, and does not get to the margin.
   const isTitle =

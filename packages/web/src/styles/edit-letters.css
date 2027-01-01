@@ -122,6 +122,20 @@ ul + .letters-foot {
   box-shadow: inset 0 0 0 1px var(--danger);
   color: var(--danger);
 }
+/* Where there is still something to put. */
+.datum--gap {
+  background: none;
+  box-shadow: none;
+  outline: 1px dashed var(--accent-line);
+  outline-offset: -1px;
+  /* To arrive at one is to see it, and not under the bar. */
+  scroll-margin-block: calc(var(--control) + 1rem) 1rem;
+  color: var(--accent-text);
+}
+.datum--gap.datum--chosen {
+  background: var(--accent-soft);
+  outline-style: solid;
+}
 @media (forced-colors: active) {
   .datum {
     outline: 1px solid;

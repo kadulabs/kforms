@@ -1,3 +1,5 @@
+import type { Run } from '@kaduforms/core'
+
 // What a document says, whether it was of Word or a PDF. Each reader writes it in this way, and `understand.ts` looks for its questions.
 
 /** A line, or a paragraph if the document knows where it ends. The ones that are blank are also here. */
@@ -53,6 +55,38 @@ export const inFont = (text: string, font = ''): string =>
   /^(wingdings|webdings|symbol)/i.test(font)
     ? text.replaceAll(/[!-\u00FF]/g, (letter) => String.fromCodePoint(0xf000 + letter.codePointAt(0)!))
     : text
+
+/** Where something has to be put, with its name if it has one: `Nombre_del_centro` is how it is called in a letter of Word. */
+export const gapFor = (name?: string): string => {
+  const own = name?.replaceAll(/[_[\]\s]+/g, ' ').trim()
+  return own ? `[${own}]` : room
+}
+
+interface LetterLook {
+  isBold?: boolean | undefined
+  isItalic?: boolean | undefined
+  isUnderlined?: boolean | undefined
+}
+/** How what goes after it looks, in one sign that nobody writes. `plainText` leaves it in its place. */
+export const lookSign = ({ isBold, isItalic, isUnderlined }: LetterLook): string =>
+  String.fromCodePoint(firstSign + (isBold ? 1 : 0) + (isItalic ? 2 : 0) + (isUnderlined ? 4 : 0))
+const firstSign = 0xe000
+
+/** A line in the parts in which its look changes. */
+export const runsIn = (text: string): Run[] =>
+  text
+    .split(/(?=[\uE000-\uE007])/)
+    .map((part) => {
+      const isSigned = /^[\uE000-\uE007]/.test(part)
+      const look = isSigned ? part.codePointAt(0)! - firstSign : 0
+      return {
+        text: isSigned ? part.slice(1) : part,
+        ...(look & 1 && { bold: true }),
+        ...(look & 2 && { italic: true }),
+        ...(look & 4 && { underline: true }),
+      }
+    })
+    .filter((run) => run.text !== '')
 
 /** One way to write the same thing: there are many spaces, many squares and many circles. */
 export const plainText = (text: string): string =>

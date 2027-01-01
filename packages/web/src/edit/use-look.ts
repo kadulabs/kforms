@@ -9,13 +9,14 @@ import {
   $insertNodes,
   $isRangeSelection,
   $isTextNode,
+  $onUpdate,
   HISTORY_PUSH_TAG,
   type LexicalEditor,
   type RangeSelection,
   SKIP_DOM_SELECTION_TAG,
 } from 'lexical'
 import { useMemo, useSyncExternalStore } from 'react'
-import { $chosenDatum, $createDatumNode, type DataNames } from './datum-node.ts'
+import { $chosenDatum, $createDatumNode, $gaps, $nextGap, type DataNames } from './datum-node.ts'
 import { $chosenFormula, type FormulaLook, FormulaNode } from './formula-node.ts'
 import {
   $canBePassage,
@@ -27,6 +28,7 @@ import {
   type PassageNode,
   type SaidPassage,
 } from './passage-node.ts'
+import { isRoom } from './room.ts'
 import { inkOf, sizeOf, styleOfInk, styleOfSize } from './rich-nodes.ts'
 
 export type ListKind = 'dots' | 'numbers'
@@ -45,6 +47,9 @@ export interface Chosen {
   formula?: FormulaLook | undefined
   /** As the form writes it, such as `{centre}`. */
   datum?: { written: string; as?: DatumWay | undefined } | undefined
+  /** In how many places there is still something to put, and which one of them this is, if it is one. */
+  gaps?: number
+  gap?: string | undefined
   /** With which condition it is written, if it is not always. */
   passage?: Partial<Passage> | undefined
   /** The one of a part of what is selected. */
@@ -128,12 +133,30 @@ export function useLook(editor: LexicalEditor) {
         editor.update(
           () => {
             const node = $createDatumNode(datum, names)
+            const before = $chosenDatum()
+            if (before && isRoom(before.datum)) {
+              before.replace(node.setFormat(before.getFormat()).setStyle(before.getStyle()))
+              node.selectEnd()
+              return
+            }
             const selection = $getSelection()
             if ($isRangeSelection(selection)) node.setFormat(selection.format).setStyle(selection.style)
             $insertNodes([node])
             node.selectEnd()
           },
           { discrete: true, tag: HISTORY_PUSH_TAG },
+        ),
+      isAtGap: () => editor.read($chosen).gap !== undefined,
+      /** To the next one. Whoever is going to fill it in has to see it. */
+      goToGap: () =>
+        editor.update(
+          () => {
+            const gap = $nextGap()
+            gap?.selectEnd()
+            if (gap)
+              $onUpdate(() => editor.getElementByKey(gap.getKey())?.scrollIntoView({ block: 'nearest' }))
+          },
+          { discrete: true, tag: SKIP_DOM_SELECTION_TAG },
         ),
       /** Of the one that is chosen, how it is written. */
       setWay: (as: DatumWay | undefined, names: DataNames) =>
@@ -181,6 +204,8 @@ function $chosen(): Chosen {
     link: link?.getURL(),
     list: list ? (list.getListType() === 'number' ? 'numbers' : 'dots') : undefined,
     datum: datum && { written: datum.datum, as: datum.as },
+    gaps: $gaps().length,
+    gap: datum && isRoom(datum.datum) ? datum.getKey() : undefined,
     passage: passageOf($chosenPassage()),
     touchedPassage: passageOf($touchedPassage()),
     canBePassage: $canBePassage(),

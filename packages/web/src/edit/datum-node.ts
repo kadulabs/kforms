@@ -1,6 +1,7 @@
 import { type Datum, type DatumWay, piecesOf, writeDatum } from '@kaduforms/core'
 import {
   $createTextNode,
+  $getRoot,
   $getSelection,
   $isElementNode,
   $isRangeSelection,
@@ -11,6 +12,7 @@ import {
   type Spread,
   TextNode,
 } from 'lexical'
+import { isRoom, withRoomApart } from './room.ts'
 
 /** What the data that are in a letter are called, as the form writes them: `{centre}`. Nothing if there is no such datum. */
 export type NameOfDatum = (written: string, as?: DatumWay) => string | undefined
@@ -19,10 +21,10 @@ type Serialized = Spread<{ datum: string; isGone: boolean; as?: DatumWay }, Seri
 
 /**
  * Something that each submission says, in the field where a letter is written. Its name is seen, and it is one piece: it is chosen and
- * removed at once, and it can be in bold as any other text.
+ * removed at once, and it can be in bold as any other text. It is also a gap in which one can go.
  */
 export class DatumNode extends TextNode {
-  /** `{centre}`. */
+  /** `{centre}`. Of a gap, what is written: `____` or `[Name of the centre]`. */
   readonly datum: string
   readonly isGone: boolean
   /** How it is written. Another one takes its place when it changes. */
@@ -58,6 +60,7 @@ export class DatumNode extends TextNode {
     const element = super.createDOM(config)
     element.classList.add('datum')
     if (this.isGone) element.classList.add('datum--gone')
+    if (isRoom(this.datum)) element.classList.add('datum--gap')
     element.spellcheck = false
     return element
   }
@@ -76,6 +79,20 @@ export class DatumNode extends TextNode {
 
 export const $isDatumNode = (node: LexicalNode | null | undefined): node is DatumNode =>
   node instanceof DatumNode
+
+/** All the gaps of the text, in order. */
+export const $gaps = (): DatumNode[] =>
+  $getRoot()
+    .getAllTextNodes()
+    .filter((node): node is DatumNode => $isDatumNode(node) && isRoom(node.datum))
+
+/** The next one after what is selected, and after the last one, the first. */
+export function $nextGap(): DatumNode | undefined {
+  const gaps = $gaps()
+  const selection = $getSelection()
+  const here = $isRangeSelection(selection) ? selection.focus.getNode() : undefined
+  return gaps.find((each) => here && !each.is(here) && here.isBefore(each)) ?? gaps[0]
+}
 
 /** The one that is selected, or that is just before the place where it would be written. */
 export function $chosenDatum(): DatumNode | undefined {
@@ -110,11 +127,19 @@ export interface DataNames {
   gone: string
 }
 
-/** The pieces of a text, each one with the look that it had. Nothing if it has no data. */
+/** The pieces of a text, each one with the look that it had. Nothing if it has neither data nor gaps. */
 export function $piecesOf(text: string, names: DataNames, as?: DatumWay): TextNode[] | undefined {
-  const pieces = piecesOf(text)
-  if (pieces.every((piece) => typeof piece === 'string')) return undefined
+  const pieces = piecesOf(text).flatMap<string | Datum>((piece) =>
+    typeof piece === 'string' ? withRoomApart(piece) : [piece],
+  )
+  if (pieces.every((piece) => typeof piece === 'string' && !isRoom(piece))) return undefined
   return pieces.map((piece) =>
-    typeof piece === 'string' ? $createTextNode(piece) : $createDatumNode(piece, names, as),
+    typeof piece !== 'string'
+      ? $createDatumNode(piece, names, as)
+      : isRoom(piece)
+        ? $createGap(piece)
+        : $createTextNode(piece),
   )
 }
+export const $createGap = (written: string): DatumNode =>
+  new DatumNode(written, written, false).setMode('token')

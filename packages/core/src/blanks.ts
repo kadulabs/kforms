@@ -6,7 +6,8 @@ export interface Blank extends Pick<FormText, 'key' | 'kind'> {
 }
 
 /** It begins with a letter: `[1, 2]` is more a piece of a list than something to be written. */
-const blank = /\[\p{L}[^[\]\n]*\]/gu
+export const blankPattern = String.raw`\[\p{L}[^[\]\n]*\]`
+const blank = new RegExp(blankPattern, 'gu')
 
 /** What is still between brackets, in the order in which it is read. */
 export const blanksOf = (form: Translatable): Blank[] =>

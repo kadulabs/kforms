@@ -1524,6 +1524,7 @@ async function ofOwnStates(page: Page) {
   await take(page, 'unit-questions', 790)
   await ofFillingIn(page, slug)
   await ofLetters(page, slug)
+  await ofLetterFromDocument(page, slug)
 }
 
 /** What the unit has written in a spreadsheet, before it is kept. */
@@ -1588,6 +1589,33 @@ async function ofLetters(page: Page, slug: string) {
   await page.goto(`/manage/${slug}/submissions/6TNB-X4RC/letters/certificate`)
   await page.getByRole('heading', { name: 'Certificado de la ayuda' }).waitFor()
   await take(page, 'letter', 560)
+}
+
+/** One that somebody already had, with what is left to put in it. It is not kept in the form. */
+async function ofLetterFromDocument(page: Page, slug: string) {
+  await page.goto(`/manage/${slug}/edit`)
+  await page.getByRole('button', { name: 'Documentos', exact: true }).click()
+  const permit = aWord(
+    paragraph('Autorización para la estancia', { style: 'Ttulo' }),
+    paragraph('[Nombre de quien firma], como responsable del Servicio de Relaciones Internacionales,'),
+    paragraph('AUTORIZA', { isBold: true }),
+    paragraph(
+      'a D./Dña. ____________________, con DNI ______________, a pasar en ____________________ (centro de destino) desde el __ de ________ de 20__ hasta el __ de ________ de 20__, con una ayuda de ________ euros.',
+    ),
+    paragraph('Teléfono durante la estancia: ______________'),
+    paragraph('Persona de contacto en el centro: ______________'),
+    paragraph('En Madrid, a __ de ________ de 20__'),
+  )
+  await page
+    .getByRole('button', { name: 'Desde un documento' })
+    .setInputFiles({ name: 'autorizacion.docx', mimeType: '', buffer: Buffer.from(permit) })
+  await page.getByRole('button', { name: /huecos: poner/ }).click()
+  await page.getByRole('button', { name: /huecos: poner/ }).click()
+  await page.getByRole('dialog', { name: 'Qué va en el hueco' }).waitFor()
+  await take(page, 'letter-from-document', 600)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  await page.getByText('Guardado', { exact: true }).waitFor()
 }
 
 /** Which submissions a group sees. */

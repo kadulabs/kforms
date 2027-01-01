@@ -95,7 +95,7 @@ export function understand(pieces: readonly Piece[], name: string): Understood {
 }
 
 /** `comedor_v2.docx` is «Comedor v2». */
-const titleFrom = (name: string) => {
+export const titleFrom = (name: string) => {
   const words = name
     .replace(/\.[^.]*$/, '')
     .replaceAll(/[-_\s]+/g, ' ')

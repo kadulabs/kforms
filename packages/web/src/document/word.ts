@@ -1,5 +1,16 @@
 import { strFromU8, type Unzipped } from 'fflate'
-import { circle, inFont, type Line, type Piece, plainText, room, roomForDate, square } from './line.ts'
+import {
+  circle,
+  gapFor,
+  inFont,
+  type Line,
+  lookSign,
+  type Piece,
+  plainText,
+  room,
+  roomForDate,
+  square,
+} from './line.ts'
 import { type Numbering, readNumbering } from './numbering.ts'
 import { type Element, elementsIn, find, readXml } from './xml.ts'
 
@@ -14,6 +25,7 @@ const isOn = (element: Element) => !['0', 'false', 'off', 'none'].includes(value
 
 interface Look {
   isBold?: boolean | undefined
+  isItalic?: boolean | undefined
   size?: number | undefined
   heading?: number | undefined
   list?: string | undefined
@@ -33,8 +45,11 @@ export function mainPartOf(files: Unzipped): string | undefined {
   return path && files[path] ? path : undefined
 }
 
-/** The lines and the tables of a document of Word, with what it numbers by itself. */
-export function readWord(files: Unzipped, main: string): Piece[] {
+/**
+ * The lines and the tables of a document of Word, with what it numbers by itself. To keep the document, and not only to know what
+ * it asks, its look is wanted too, and what each gap is called.
+ */
+export function readWord(files: Unzipped, main: string, { isToKeep = false } = {}): Piece[] {
   const folder = main.slice(0, main.lastIndexOf('/') + 1)
   const part = (name: string) => {
     const content = files[`${folder}${name}`]
@@ -43,7 +58,7 @@ export function readWord(files: Unzipped, main: string): Piece[] {
   const styles = readStyles(part('styles.xml'))
   const numbering = readNumbering(part('numbering.xml'))
   const body = find(readXml(strFromU8(files[main]!)), 'w:document', 'w:body')
-  return body ? readBlocks(body, { styles, numbering }) : []
+  return body ? readBlocks(body, { styles, numbering, isToKeep }) : []
 }
 
 interface Styles {
@@ -54,6 +69,7 @@ interface Styles {
 interface Context {
   styles: Styles
   numbering: Numbering
+  isToKeep: boolean
 }
 
 function readStyles(root: Element | undefined): Styles {
@@ -97,8 +113,13 @@ const written = (look: Look): Look =>
 
 function lookOfText(properties: Element | undefined): Look {
   const bold = find(properties, 'w:b')
+  const italic = find(properties, 'w:i')
   const size = valueOf(find(properties, 'w:sz'))
-  return { isBold: bold && isOn(bold), size: size ? Number(size) / 2 : undefined }
+  return {
+    isBold: bold && isOn(bold),
+    isItalic: italic && isOn(italic),
+    size: size ? Number(size) / 2 : undefined,
+  }
 }
 
 function lookOfParagraph(properties: Element | undefined): Look {
@@ -143,7 +164,7 @@ const unwrapped = (parent: Element, name: string): Element[] =>
 /** A control that takes a whole paragraph: a list, a day or a place to write. */
 function readControl(control: Element, context: Context): Piece[] {
   const content = find(control, 'w:sdtContent')
-  const field = fieldOf(find(control, 'w:sdtPr'))
+  const field = fieldOf(find(control, 'w:sdtPr'), context)
   if (!content) return []
   const hasParagraphs = elementsIn(content).some(({ name }) => name === 'w:p')
   if (!field || !hasParagraphs) return readBlocks(content, context)
@@ -157,9 +178,11 @@ interface Field {
 }
 
 /** What is asked for in a control. Nothing if it only wraps a text. */
-function fieldOf(properties: Element | undefined): Field | undefined {
+function fieldOf(properties: Element | undefined, { isToKeep }: Context): Field | undefined {
   if (!properties) return undefined
   const list = find(properties, 'w:dropDownList') ?? find(properties, 'w:comboBox')
+  const isToWrite = list ?? find(properties, 'w:date') ?? find(properties, 'w:showingPlcHdr')
+  if (isToKeep && isToWrite) return { text: gapFor(valueOf(find(properties, 'w:alias'))) }
   if (list) {
     const options = elementsIn(list)
       .filter(({ attributes }) => attributes['w:value'])
@@ -173,8 +196,9 @@ function fieldOf(properties: Element | undefined): Field | undefined {
 }
 
 /** A field of the forms of Word before 2007. */
-function oldFieldOf(data: Element): Field {
+function oldFieldOf(data: Element, { isToKeep }: Context): Field {
   if (find(data, 'w:checkBox')) return { text: square }
+  if (isToKeep) return { text: room }
   const list = find(data, 'w:ddList')
   const options = list
     ? elementsIn(list)
@@ -241,6 +265,7 @@ function readText(paragraph: Element, look: Look, context: Context): Written {
   /** Where in a field it is. What the ones of a form show is not a text of the document. */
   let field: 'code' | 'result' | undefined
   let isOfForm = false
+  let code = ''
 
   const add = (found: Field) => {
     text += ` ${found.text} `
@@ -249,11 +274,18 @@ function readText(paragraph: Element, look: Look, context: Context): Written {
 
   const readField = (mark: Element) => {
     const type = mark.attributes['w:fldCharType']
+    // To put what there is in a spreadsheet, its name is enough: the result is only the one of somebody.
+    if (type !== 'begin' && field === 'code' && context.isToKeep && !isOfForm) {
+      const name = mergedName(code)
+      isOfForm = name !== undefined
+      if (name !== undefined) text += gapFor(name)
+    }
     field = type === 'begin' ? 'code' : type === 'separate' ? 'result' : undefined
     if (type !== 'begin') return
+    code = ''
     const data = find(mark, 'w:ffData')
     isOfForm = !!data
-    if (data) add(oldFieldOf(data))
+    if (data) add(oldFieldOf(data, context))
   }
 
   const readBoxes = (parent: Element) => {
@@ -270,6 +302,7 @@ function readText(paragraph: Element, look: Look, context: Context): Written {
 
   const readPiece = (piece: Element, { isStrong, isUnderlined, font }: ReturnType<typeof lookOfRun>) => {
     if (piece.name === 'w:fldChar') readField(piece)
+    else if (piece.name === 'w:instrText') code += piece.children.join('')
     // Its boxes are twice, the second time for the old versions.
     else if (piece.name === 'mc:AlternateContent') readBoxes(find(piece, 'mc:Choice') ?? piece)
     else if (['w:drawing', 'w:pict', 'w:object'].includes(piece.name)) readBoxes(piece)
@@ -284,8 +317,8 @@ function readText(paragraph: Element, look: Look, context: Context): Written {
     else if (piece.name === 'w:br' || piece.name === 'w:cr') text += '\n'
     else if (piece.name === 'w:noBreakHyphen') text += '-'
     else if (piece.name === 'w:sym') {
-      const code = Number.parseInt(piece.attributes['w:char'] ?? '', 16)
-      if (code > 0) text += inFont(String.fromCodePoint(code), piece.attributes['w:font'])
+      const sign = Number.parseInt(piece.attributes['w:char'] ?? '', 16)
+      if (sign > 0) text += inFont(String.fromCodePoint(sign), piece.attributes['w:font'])
     }
   }
 
@@ -293,11 +326,15 @@ function readText(paragraph: Element, look: Look, context: Context): Written {
     for (const child of elementsIn(parent)) {
       if (child.name === 'w:r') {
         const run = lookOfRun(find(child, 'w:rPr'), look, context.styles)
-        if (!run.isHidden) for (const piece of elementsIn(child)) readPiece(piece, run)
+        if (run.isHidden) continue
+        if (context.isToKeep) text += lookSign(run)
+        for (const piece of elementsIn(child)) readPiece(piece, run)
       } else if (child.name === 'w:sdt') {
-        const found = fieldOf(find(child, 'w:sdtPr'))
+        const found = fieldOf(find(child, 'w:sdtPr'), context)
         if (found) add(found)
         else read(child)
+      } else if (context.isToKeep && mergedName(child.attributes['w:instr'])) {
+        text += gapFor(mergedName(child.attributes['w:instr']))
       } else if (wrappers.has(child.name) || child.name === 'w:fldSimple') read(child)
     }
   }
@@ -305,9 +342,17 @@ function readText(paragraph: Element, look: Look, context: Context): Written {
   return { text, options, isStrong: letters > 0 && strong === letters, boxes }
 }
 
+/** What a column of a spreadsheet is called, in a letter that is written for each one of its rows. */
+const mergedName = (code = ''): string | undefined =>
+  /^\s*MERGEFIELD\s+(?:"([^"]+)"|([^\s\\]+))/i.exec(code)?.slice(1).find(Boolean)
+
 function lookOfRun(properties: Element | undefined, look: Look, styles: Styles) {
   const style = valueOf(find(properties, 'w:rStyle'))
-  const { isBold, size = 0 } = {
+  const {
+    isBold,
+    isItalic,
+    size = 0,
+  } = {
     ...look,
     ...(style && written(styles.of(style))),
     ...written(lookOfText(properties)),
@@ -316,6 +361,8 @@ function lookOfRun(properties: Element | undefined, look: Look, styles: Styles) 
   const hidden = find(properties, 'w:vanish')
   return {
     isStrong: isBold || size > styles.usualSize + 1,
+    isBold,
+    isItalic,
     isUnderlined: !!line && isOn(line),
     isHidden: !!hidden && isOn(hidden),
     font: find(properties, 'w:rFonts')?.attributes['w:ascii'],
