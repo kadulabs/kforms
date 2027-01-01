@@ -111,14 +111,15 @@ export function arrived(
   address: string,
   form: Form,
   answers: Finished['answers'],
-  { result, ...receipt }: Receipt,
+  { result, code, ...receipt }: Receipt,
 ): Arrived {
-  // The score is not in the history either: it is as private as the answers.
+  // Neither the score nor the link are in the history: they are as private as the answers.
   keepJustSent({
     number: receipt.number,
     form: result?.form ?? form,
     answers: checkAnswers(form, answers).answers,
     score: result?.score,
+    code,
   })
   return { to: `${address}/sent`, state: { receipt } }
 }
@@ -224,11 +225,15 @@ export function asTrial({ address, form, quiz, finish, sendsEmail, timed }: Tria
         ...(isTimeOver && { isTimeOver }),
         ...(result && { result }),
         ...(scoreTo && { scoreTo }),
+        ...(form.request && { isRequest: true, ...(!finish.isNamed && { code: noCode }) }),
       }
       return arrived(address, form, answers, receipt)
     },
   }
 }
+
+/** The link of a trial opens nothing. */
+const noCode = '····-····-····'
 
 /** The file does not leave the browser, and nobody looks at what it has inside. */
 const pretendToAttach: Attach = async (_question, { name, size }, { onProgress, signal }) => {

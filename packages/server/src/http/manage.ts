@@ -97,6 +97,8 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
   /** How who has sent it reads its score. */
   const readerOf = ({ person, email }: Received): Reader =>
     person ? 'account' : email && sendsEmail ? 'link' : 'nobody'
+  /** And in which state it is, if it is a request: then it has had the link since it sent it. */
+  const followerOf = (each: Received): Reader => (!each.person && each.hasCode ? 'link' : readerOf(each))
   /** The ones whose score can be published, or hidden. */
   const numbersOf = (submissions: Received[], what: Received['release'], reader?: Reader) =>
     submissions
@@ -280,7 +282,8 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
             phase: submission.state.phase,
             next: submission.state.next.map((id) => table.states.find((state) => state.id === id)!),
             changes: submission.stateChanges.map((change) => changeFor(change, personOf(request).id)),
-            isRead: Boolean(submission.person),
+            reader: followerOf(submission),
+            ...(sendsEmail && submission.email && { email: submission.email }),
           },
         }),
         ...(index >= 0 && {

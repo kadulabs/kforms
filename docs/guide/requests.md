@@ -14,7 +14,8 @@ Todo lo demás es igual que en cualquier formulario: se escribe en el mismo edit
 
 Las plantillas «Solicitud general», «Reserva de un espacio», «Préstamo de material» y «Gastos de un viaje» ya lo tienen marcado. Si no lo necesitas, desmárcalo.
 
-- **Para que quien la envía vea en qué está,** en **Ajustes** tiene que poder responder sólo [quien entre con su cuenta](settings.md#quién-puede-responder), y no puede ser anónima. Si no es así, lo pone en el editor y antes de publicar.
+- **Conviene que se responda con [la cuenta](settings.md#quién-puede-responder).** Así quien la envía la tiene siempre en **Mis envíos**. Si no, le sale un enlace al terminar, y lo tiene que guardar.
+- **Para avisar por correo a quien responde sin cuenta,** pregúntale su correo. Se usa la primera pregunta de ese tipo.
 - **Lo que ya había llegado** queda como «Recibida».
 - **Un cuestionario no puede ser una solicitud.** Uno tiene una nota, y la otra, un resultado.
 - **Si desmarcas la casilla y publicas,** los estados dejan de verse. Se guardan, por si la vuelves a marcar.
@@ -52,6 +53,8 @@ En **Respuestas**, la columna **Estado** dice en qué está cada una.
 
 **Al aceptar puedes añadir un comentario,** como dónde se recoge la llave. Si desmarcas **Que lo lea quien la envió**, sólo lo leen las personas que ven las respuestas.
 
+**Si dejas marcado Avisar por correo,** le llega uno que dice que hay novedades en su solicitud, con un botón para verlas. No pone si la has aceptado o no, ni lo que has escrito: un correo lo puede ver cualquiera que esté al lado. Si contesta a ese correo, le llega al contacto del formulario, y no a ti.
+
 Lo puede hacer cualquiera que [vea las respuestas](people.md#qué-puede-hacer-cada-persona). Para que te ayude alguien, añádelo en **Personas**.
 
 ### Si te equivocas
@@ -60,19 +63,23 @@ Pulsa **Volver a revisarla**. Pasa a «En revisión», y la puedes aceptar o den
 
 ### Si la revisáis varias personas
 
-En **Qué se ha hecho** pone quién la ha cambiado, cuándo y qué escribió.
+En **Qué se ha hecho** pone quién la ha cambiado, cuándo, qué escribió y si se avisó por correo.
 
 Si otra persona la resuelve mientras tú la estás mirando, vale lo que ha hecho ella. Al pulsar el botón te lo dice, y no pierdes lo que habías escrito. Pasa lo mismo si quien la envió la cambia antes de que empieces.
 
 ## Qué ve quien la envió
 
-En **Mis envíos**, al lado de cada una, pone en qué está. Al abrirla lee qué quiere decir, lo que le has dicho, desde cuándo está así y [el contacto](editor.md#los-datos-del-formulario) del formulario, para preguntar.
+Si la envió con su cuenta, en **Mis envíos** pone en qué está cada una. Al abrirla lee qué quiere decir, lo que le has dicho, desde cuándo está así y [el contacto](editor.md#los-datos-del-formulario) del formulario, para preguntar.
 
 ![Una solicitud denegada en Mis envíos: en qué está, por qué, los estados por los que ha pasado y a quién preguntar](../images/own-request.png)
 
 - **No ve quién la ha revisado,** ni los comentarios que son sólo para vosotros.
-- **No le llega ningún correo.** Si corre prisa, escríbele tú.
-- **Si respondió sin cuenta, o era anónima,** no lo puede ver: al resolverla pone que se lo digas tú, si hace falta.
+- **Cuando la pones en revisión no le llega ningún correo:** sólo al aceptarla, al denegarla o al volver a revisarla, si lo dejas marcado.
+- **Si respondió sin cuenta, o era anónima,** lee lo mismo con su enlace. Le sale al enviarla, y va también en el correo:
+
+![Lo que sale al enviar una solicitud sin cuenta: su número y el enlace para saber en qué está, con el botón Copiar](../images/request-link.png)
+
+Ese enlace es sólo suyo: quien lo tenga puede leer lo que pidió y lo que se le ha dicho. Si lo pierde, y no escribió su correo, tendrás que decírselo tú.
 
 Si puede [cambiar lo que envió](settings.md#cambiar-lo-enviado), es sólo hasta que alguien la empiece a revisar. Así nadie acepta algo que no ha leído.
 

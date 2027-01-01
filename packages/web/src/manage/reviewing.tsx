@@ -1,4 +1,4 @@
-import type { ManagedSubmission, StateChange } from '@kaduforms/api'
+import type { ManagedSubmission, Reader, StateChange, StateMove } from '@kaduforms/api'
 import { type Answers, type UsualState, wordsOf } from '@kaduforms/core'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -27,14 +27,14 @@ interface Props {
 export function Reviewing({ submission, request, addressOf }: Props) {
   const { slug } = useManagedForm()
   const { number, submittedAt, changedAt, form, answers, nextPending } = submission
-  const { state, phase, next, changes, isRead } = request
+  const { state, phase, next, changes, reader, email } = request
   const { revalidate } = useRevalidator()
   const [moving, setMoving] = useState<UsualState>()
   const [notice, setNotice] = useState<string>()
   const line = useRef<HTMLParagraphElement>(null)
 
   /** It says what is wrong, if it has not been done because it is not as it was being seen. */
-  const move = async (to: UsualState, said?: { message: string; isTold: boolean }) => {
+  const move = async (to: UsualState, said?: Said) => {
     const isDone = await moveSubmission(slug, number, {
       state: to,
       from: state,
@@ -67,7 +67,7 @@ export function Reviewing({ submission, request, addressOf }: Props) {
           <h3 className="block__title" id="standing">
             {text.done}
           </h3>
-          <Stays stays={staysOf(changes, submittedAt, isRead)} />
+          <Stays stays={staysOf(changes, submittedAt, reader)} />
         </section>
       )}
       <AnswerPages
@@ -114,8 +114,10 @@ export function Reviewing({ submission, request, addressOf }: Props) {
         <MoveDialog
           to={moving}
           now={state}
-          whose={submission.person?.name ?? number}
-          isRead={isRead}
+          number={number}
+          name={submission.person?.name}
+          reader={reader}
+          email={email}
           canMove={next.some(({ id }) => id === moving)}
           needsReason={next.some(({ id, needsReason }) => id === moving && needsReason)}
           onMove={(said) => move(moving, said)}
@@ -127,38 +129,57 @@ export function Reviewing({ submission, request, addressOf }: Props) {
 }
 
 /** From the last one. The first one is how it arrived. */
-const staysOf = (changes: StateChange[], submittedAt: string, isRead: boolean): Stay[] =>
+const staysOf = (changes: StateChange[], submittedAt: string, reader: Reader): Stay[] =>
   [
     { state: 'received' as const, at: submittedAt },
-    ...changes.map(({ state, at, by, message, isTold }) => ({
+    ...changes.map(({ state, at, by, message, isTold, isEmailed }) => ({
       state,
       at,
       message,
-      by: by && (by.isYou ? text.you : by.name),
-      note: isRead && !isTold ? text.onlyHere : undefined,
+      by: [by && (by.isYou ? text.you : by.name), isEmailed && text.isEmailed].filter(Boolean).join(' · '),
+      note: reader !== 'nobody' && !isTold ? text.onlyHere : undefined,
     })),
   ].toReversed()
+
+/** What goes with it. */
+type Said = Required<Pick<StateMove, 'message' | 'isTold' | 'isEmailed'>>
 
 interface MoveProps {
   to: UsualState
   /** In which one it is. It can change while this is open. */
   now: UsualState
-  /** The name of who has sent it, or its number. */
-  whose: string
-  /** Who has sent it can see it. */
-  isRead: boolean
+  number: string
+  /** The one of who has sent it. */
+  name: string | undefined
+  /** How who has sent it sees it. */
+  reader: Reader
+  /** Where it can be told that there is something new. */
+  email: string | undefined
   /** From the one in which it is now. */
   canMove: boolean
   needsReason: boolean
   /** It returns whether it has been done. */
-  onMove: (said: { message: string; isTold: boolean }) => Promise<boolean>
+  onMove: (said: Said) => Promise<boolean>
   onClose: () => void
 }
 
 /** What is going to be said of it. What is written stays here if somebody else has done something first. */
-function MoveDialog({ to, now, whose, isRead, canMove, needsReason, onMove, onClose }: MoveProps) {
+function MoveDialog({
+  to,
+  now,
+  number,
+  name,
+  reader,
+  email,
+  canMove,
+  needsReason,
+  onMove,
+  onClose,
+}: MoveProps) {
+  const isRead = reader !== 'nobody'
   const [message, setMessage] = useState('')
   const [isTold, setIsTold] = useState(isRead)
+  const [isEmailed, setIsEmailed] = useState(email !== undefined)
   const [isMissing, setIsMissing] = useState(false)
   const [hasChanged, setHasChanged] = useState(false)
   // The first time that it was seen: a reason is still a reason when it can no longer be given.
@@ -169,13 +190,13 @@ function MoveDialog({ to, now, whose, isRead, canMove, needsReason, onMove, onCl
       document.getElementById('message')!.focus()
       return
     }
-    setHasChanged(!(await onMove({ message, isTold })))
+    setHasChanged(!(await onMove({ message, isTold, isEmailed })))
   }
   return (
     <Confirm
       isForm
-      title={text.ask(to, whose)}
-      detail={isRead ? text.isRead : text.isNotRead}
+      title={text.ask(to, number, name)}
+      detail={text.isRead[reader]}
       action={text.move(to, to !== 'reviewing')}
       news={hasChanged ? text.changed(nameOf(now), canMove) : undefined}
       onConfirm={confirm}
@@ -198,6 +219,14 @@ function MoveDialog({ to, now, whose, isRead, canMove, needsReason, onMove, onCl
       />
       {!isReason && isRead && (
         <CheckProperty label={text.tell} help={text.tellHelp} isChecked={isTold} onChange={setIsTold} />
+      )}
+      {email && (
+        <CheckProperty
+          label={text.email}
+          help={text.emailHelp(email)}
+          isChecked={isEmailed}
+          onChange={setIsEmailed}
+        />
       )}
     </Confirm>
   )

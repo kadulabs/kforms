@@ -80,10 +80,10 @@ export const Release = Type.Enum(['released', 'unreleased'], {
 })
 export type Release = Static<typeof Release>
 
-/** How who has sent something reads its score. */
+/** How who has sent something reads its score, or in which state it is. */
 export const Reader = Type.Enum(['account', 'link', 'nobody'], {
   description:
-    'With its account, only with the link that arrives by email, or in no way: it is not known who it is, nor its email',
+    'With its account, only with the link that it has or that arrives by email, or in no way: it is not known who it is, nor its email',
 })
 export type Reader = Static<typeof Reader>
 
@@ -218,6 +218,7 @@ export const StateChange = Type.Object({
   by: Type.Optional(Type.Object({ name: Type.String(), isYou: Type.Boolean() })),
   message: Type.Optional(Type.String()),
   isTold: Type.Boolean({ description: 'Who has sent it reads the message' }),
+  isEmailed: Type.Boolean({ description: 'An email has told it that there was something new' }),
 })
 export type StateChange = Static<typeof StateChange>
 
@@ -230,6 +231,12 @@ export const StateMove = Type.Object({
   ),
   message: Type.Optional(comment),
   isTold: Type.Optional(Type.Boolean({ description: 'Who has sent it reads the message. A reason, always' })),
+  isEmailed: Type.Optional(
+    Type.Boolean({
+      description:
+        'An email tells who has sent it that there is something new, and not what. If there is where',
+    }),
+  ),
 })
 export type StateMove = Static<typeof StateMove>
 
@@ -266,7 +273,12 @@ export const ManagedSubmission = Type.Object({
           description: 'To which ones it can go now',
         }),
         changes: Type.Array(StateChange, { description: 'From the first one' }),
-        isRead: Type.Boolean({ description: 'Who has sent it can see in what state it is' }),
+        reader: Reader,
+        email: Type.Optional(
+          Type.String({
+            description: 'Where who has sent it can be told that there is something new, if emails are sent',
+          }),
+        ),
       },
       { description: 'Only if the form is one' },
     ),

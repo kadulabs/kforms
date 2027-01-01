@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLoaderData, useLocation } from 'react-router'
 import { InLanguage, useTranslated, useWords } from '../words/reading-in.tsx'
 import { AnswerPages } from '../pages/answer-list.tsx'
+import { AddressField } from '../pages/copy.tsx'
 import { ScoreText } from '../pages/marked-answer.tsx'
 import { longDate } from '../when.ts'
 import type { Trial } from './filling.ts'
@@ -104,6 +105,17 @@ function Sent({ form: whole, address, isTrial }: Props) {
             </div>
           )}
         </dl>
+        {sent?.code && (
+          <AddressField
+            label={text.link.label}
+            help={text.link.help}
+            copy={text.link.copy}
+            done={text.link.copied}
+            value={linkTo(sent.code)}
+          />
+        )}
+        {/* In its field only the beginning would be read. */}
+        {sent?.code && <p className="only-printed receipt__link">{linkTo(sent.code)}</p>}
         <p className="receipt__note">
           {isNamed ? (
             <>
@@ -142,6 +154,8 @@ function Sent({ form: whole, address, isTrial }: Props) {
     </FormFrame>
   )
 }
+
+const linkTo = (code: string) => `${location.origin}/reply/${code}`
 
 const SentAnswers = ({ form, answers, score, submittedAt }: JustSent & { submittedAt: string }) => (
   <AnswerPages form={useTranslated(form)} answers={answers} score={score} submittedAt={submittedAt} />

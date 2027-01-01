@@ -336,13 +336,13 @@ Antes de publicar se debe (MUST) avisar si el formulario pide datos de quien res
 
 ### Requirement: Publicar una solicitud
 
-Al publicar una solicitud se debe (MUST) leer que lo es, y si quien la envía podrá ver en qué está. Si se responde sin cuenta o es anónima, debe (MUST) decir que no. No se debe (MUST NOT) poder publicar un formulario que es a la vez una solicitud y un cuestionario.
+Al publicar una solicitud se debe (MUST) leer que lo es, y cómo ve quien la envía en qué está: en «Mis envíos» o, si se responde sin cuenta o es anónima, con un enlace que sale al enviarla. No se debe (MUST NOT) poder publicar un formulario que es a la vez una solicitud y un cuestionario.
 
 #### Scenario: Se responde sin cuenta
 
 - **GIVEN** una solicitud que puede responder cualquiera que tenga la dirección
 - **WHEN** alguien la va a publicar
-- **THEN** lee que quien la envía no podrá ver en qué está
+- **THEN** lee que al enviarla sale un enlace para ver en qué está
 
 #### Scenario: Viene de un fichero
 

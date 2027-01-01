@@ -699,10 +699,16 @@ export const messages = {
           : isFirst
             ? 'Poner en revisión'
             : 'Volver a revisarla',
-    ask: (to: UsualState, whose: string) =>
-      `${to === 'accepted' ? 'Aceptar' : to === 'denied' ? 'Denegar' : 'Volver a revisar'} la solicitud de ${whose}`,
-    isRead: 'Quien la envió lo verá en «Mis envíos». No le llega ningún correo.',
-    isNotRead: 'No se sabe quién la envió, así que no lo podrá ver: díselo si hace falta.',
+    ask: (to: UsualState, number: string, name: string | undefined) =>
+      `${to === 'accepted' ? 'Aceptar' : to === 'denied' ? 'Denegar' : 'Volver a revisar'} la solicitud ${name ? `de ${name}` : number}`,
+    isRead: {
+      account: 'Quien la envió lo verá en «Mis envíos».',
+      link: 'Quien la envió lo verá con su enlace, el que le salió al enviarla.',
+      nobody: 'No se sabe quién la envió, así que no lo podrá ver: díselo si hace falta.',
+    },
+    email: 'Avisar por correo',
+    emailHelp: (address: string) => `A ${address}. Dice que hay novedades, y no cuáles.`,
+    isEmailed: 'se le avisó por correo',
     why: 'Por qué',
     whyHelp: 'Lo leerá quien la envió. Tu nombre no sale.',
     whyHelpAlone: 'Lo leerán las personas que ven las respuestas.',
@@ -1937,7 +1943,7 @@ export const messages = {
           : `${isLater ? 'Cuando publiques las notas' : 'Al enviar'}, ve ${whatIsTold[told]}.`,
       practice: 'Es para practicar: puede comprobar cada respuesta antes de enviar.',
       request: (isSeen: boolean) =>
-        `Es una solicitud. ${isSeen ? 'Quien la envía ve en «Mis envíos» en qué está.' : 'Quien la envía no puede ver en qué está: no se guarda quién es.'}`,
+        `Es una solicitud. ${isSeen ? 'Quien la envía ve en «Mis envíos» en qué está.' : 'Al enviarla sale un enlace para ver en qué está.'}`,
       listed: 'Sale en la página de inicio.',
       notListed: 'No sale en la página de inicio.',
       change: 'Cambiar los ajustes',
@@ -2600,9 +2606,16 @@ export const messages = {
       reviewers: 'Las revisan las personas que pueden ver las respuestas.',
       seeMembers: 'Ver quiénes son',
       isSeen: 'Quien la envía ve en «Mis envíos» en qué está.',
-      noAccount: 'Se responde sin entrar con la cuenta: quien la envíe no podrá ver en qué está.',
-      isAnonymous: 'Las respuestas son anónimas: quien la envíe no podrá ver en qué está.',
-      change: 'Cambiarlo en Ajustes',
+      noAccount:
+        'Se responde sin entrar con la cuenta: al enviarla sale un enlace, y quien lo guarde ve en qué está.',
+      isAnonymous:
+        'Las respuestas son anónimas: al enviarla sale un enlace, y quien lo guarde ve en qué está.',
+      byEmail: 'Al aceptarla o denegarla, se le puede avisar por correo.',
+      byEmailIn: (question: string | undefined) =>
+        question
+          ? `Al aceptarla o denegarla, se le puede avisar en el correo que escriba en «${question}».`
+          : 'Para poder avisarle por correo, añade una pregunta de tipo correo.',
+      change: 'Cambiar quién puede responder',
     },
     /** To give points and right answers. */
     quiz: {

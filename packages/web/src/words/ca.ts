@@ -372,6 +372,12 @@ export const ca: Words = {
       request: 'i allà veus en quin punt està.',
       requestChange: 'i allà veus en quin punt està. La pots canviar fins que la comencin a revisar.',
     },
+    link: {
+      label: 'Guarda aquest enllaç per saber en quin punt està',
+      help: 'És només teu: qui el tingui pot llegir el que has respost. Quan surtis d’aquesta pàgina, aquí no tornarà a sortir.',
+      copy: 'Copia',
+      copied: 'Copiat',
+    },
     timeOver: {
       title: 'S’ha acabat el temps',
       detail: 'Hem enviat el que havies respost. No has de fer res més.',
@@ -456,7 +462,12 @@ export const ca: Words = {
       until: (until) => `Es pot canviar ${until}`,
     },
     /** Somebody reviews it. */
-    request: { title: 'En quin punt està', why: 'Per què' },
+    request: {
+      title: 'En quin punt està',
+      why: 'Per què',
+      onlyYours:
+        'Aquest enllaç és només teu: qui el tingui pot llegir el que vas demanar i el que t’han dit.',
+    },
     score: {
       ready: 'Ja tens la nota',
       partly: 'Falta corregir-ne una part',
@@ -475,10 +486,10 @@ export const ca: Words = {
       detail: 'Pot ser que estigui mal escrit, o que l’enviessis amb un altre compte.',
       goBack: 'Mostra els meus enviaments',
     },
-    scoreGone: {
-      title: 'Aquesta nota no es pot veure ara',
+    replyGone: {
+      title: 'Ara no es pot veure',
       detail:
-        'Pot ser que l’hagin amagada, o que falti una part de l’enllaç. Obre’l des del correu o, si continua sense veure’s, pregunta-ho a qui t’ho va demanar.',
+        'Pot ser que ho hagin amagat, o que falti una part de l’enllaç. Torna’l a obrir tal com et va arribar o, si continua sense veure’s, pregunta-ho a qui t’ho va demanar.',
     },
   },
   app: {

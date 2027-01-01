@@ -86,13 +86,13 @@ export async function release(
       select * from unnest($3::text[], $4::text[], $5::text[]) as told (number, email, code)
     ), changed as (
       update submissions set is_released = true, released_at = coalesce(released_at, now()),
-        score_code = coalesce(score_code, (select code from told where told.number = submissions.number))
+        reply_code = coalesce(reply_code, (select code from told where told.number = submissions.number))
       where form_id = $1 and number = any($2) and not is_released returning id, number
     ), waiting as (
-      insert into score_emails (submission_id, email, sent_by)
+      insert into reply_emails (submission_id, email, sent_by)
       select id, email, $6 from changed join told on told.number = changed.number
       on conflict (submission_id) do update
-      set email = excluded.email, sent_by = excluded.sent_by, is_change = false, send_at = now(), attempts = 0
+      set email = excluded.email, sent_by = excluded.sent_by, about = 'score', send_at = now(), attempts = 0
       returning submission_id
     )
     select (select count(*)::integer from changed) as changed, (select count(*)::integer from waiting) as told`,
@@ -122,11 +122,11 @@ export async function tellChange(
   const { rowCount } = await connection.query(
     `with told as (
       update submissions set is_released = true, released_at = coalesce(released_at, now()),
-        score_code = coalesce(score_code, code)
+        reply_code = coalesce(reply_code, code)
       from unnest($2::text[], $3::text[], $4::text[]) as next (number, email, code)
       where form_id = $1 and submissions.number = next.number returning id, email
     )
-    insert into score_emails (submission_id, email, sent_by, is_change) select id, email, $5, true from told
+    insert into reply_emails (submission_id, email, sent_by, about) select id, email, $5, 'other-score' from told
     on conflict (submission_id) do nothing`,
     [
       formId,
@@ -146,7 +146,7 @@ export async function hide(database: Database, formId: string, numbers: string[]
       update submissions set is_released = false
       where form_id = $1 and number = any($2) and is_released returning id
     ), silent as (
-      delete from score_emails using changed where submission_id = changed.id
+      delete from reply_emails using changed where submission_id = changed.id
     )
     select count(*)::integer as changed from changed`,
     [formId, numbers],

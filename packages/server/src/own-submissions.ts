@@ -122,13 +122,13 @@ function withScore({
   return { ...found, ...said, form: result?.form ?? asOffered(form), ...(result && { score: result.score }) }
 }
 
-/** The one of a link, if its score is published. Not if nobody can open the form now. */
+/** The one of a link, if its score is published or if it is a request. Not if nobody can open the form now. */
 export async function findByCode(database: Database, code: string): Promise<OwnWithAnswers | undefined> {
   const { rows } = await database.query<Row>(
-    `${one} where score_code = $1 and is_released and told <> 'nothing' and trashed_at is null and stopped_at is null`,
+    `${one} where reply_code = $1 and (${isRequest} or is_released and told <> 'nothing') and trashed_at is null and stopped_at is null`,
     [code],
   )
-  return rows[0] && withScore(rows[0])
+  return rows[0] && withState(rows[0])
 }
 
 /** The last one that somebody has sent to a form. Nothing if it was anonymous. */

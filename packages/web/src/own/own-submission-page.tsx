@@ -1,4 +1,4 @@
-import type { AnsweredForm, ChangeReceipt, PublishedScore } from '@kaduforms/api'
+import type { AnsweredForm, ChangeReceipt, Reply } from '@kaduforms/api'
 import type { Answers } from '@kaduforms/core'
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Link, useLoaderData, useLocation } from 'react-router'
@@ -66,7 +66,7 @@ function OwnSubmission(found: AnsweredForm) {
   )
 }
 
-interface HeadProps extends PublishedScore {
+interface HeadProps extends Reply {
   /** What else can be done with it. */
   action?: ReactNode
   children?: ReactNode
@@ -99,7 +99,7 @@ export function AnsweredHead({ form: whole, number, submittedAt, changedAt, acti
   )
 }
 
-interface AnsweredProps extends PublishedScore {
+interface AnsweredProps extends Reply {
   head: ReactNode
   /** What is said before its score. */
   note: ReactNode

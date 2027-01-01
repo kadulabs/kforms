@@ -1299,7 +1299,7 @@ async function ofCorrecting(page: Page) {
 }
 
 /** The requests of a room: all of them, one that is being reviewed, and one of them as who sent it sees it. */
-async function ofRequests(page: Page, sender: Page) {
+async function ofRequests(page: Page, sender: Page, anyone: Page) {
   const written = JSON.stringify(room)
     .replace('[Salón de actos]', 'Salón de actos')
     .replace('[Sala de reuniones]', 'Sala de reuniones')
@@ -1395,6 +1395,20 @@ async function ofRequests(page: Page, sender: Page) {
   await sender.getByRole('row').filter({ hasText: 'Denegada' }).getByRole('link').first().click()
   await sender.getByText('En qué está').waitFor()
   await take(sender, 'own-request', 520)
+  await database.query('update forms set needs_account = false where slug = $1', [slug])
+  await anyone.goto(`/${slug}`)
+  await anyone.getByLabel('Espacio').selectOption('Sala de reuniones')
+  await anyone.getByLabel('Día').fill('2027-03-24')
+  await anyone.getByLabel('Desde qué hora').fill('10:00')
+  await anyone.getByLabel('Hasta qué hora').fill('12:00')
+  await anyone.getByLabel('Actividad').fill('Reunión de antiguas alumnas')
+  await anyone.getByLabel('¿Cuántas personas irán?').fill('15')
+  await anyone.getByRole('button', { name: 'Enviar' }).click()
+  await anyone.getByRole('textbox', { name: 'Guarda este enlace' }).waitFor()
+  await anyone.getByRole('textbox', { name: 'Guarda este enlace' }).evaluate((field) => {
+    ;(field as HTMLInputElement).value = 'https://formularios.example.org/reply/8KQ4-TM2P-XW3D'
+  })
+  await take(anyone, 'request-link', 420)
 }
 
 async function ofWhoAnswers(page: Page, name: string, height: number) {
@@ -1534,7 +1548,7 @@ try {
   await ofScore(await open(1180))
   await ofPractice(await open(1180))
   await ofCorrecting(await open(1180))
-  await ofRequests(await open(1180), await open(1180))
+  await ofRequests(await open(1180), await open(1180), await open(1180))
   await ofAnotherUniversity(await open(1180))
 } finally {
   await browser.close()

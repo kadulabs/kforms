@@ -1,4 +1,4 @@
-import type { Allowlist, PublishedScore, RemovalList } from '@kaduforms/api'
+import type { Allowlist, Reply, RemovalList } from '@kaduforms/api'
 import { isToPractise } from './manage/practice.ts'
 import {
   type LoaderFunctionArgs,
@@ -28,7 +28,7 @@ import {
   getManagedForms,
   getMembers,
   getPublicResults,
-  getPublishedScore,
+  getReply,
   getPublicResultsState,
   getRemovals,
   getReportedForms,
@@ -287,14 +287,14 @@ const publicPage = (name: keyof typeof PublicPages) => async () =>
 const ownPage = (name: keyof typeof OwnPages) => async () => (await import('./own/pages.ts'))[name]
 
 /** It is read in the language in which it was answered. */
-async function inItsOwnLanguage<Found extends PublishedScore>(found: Found): Promise<Found> {
+async function inItsOwnLanguage<Found extends Reply>(found: Found): Promise<Found> {
   await loadWords(wordLanguageIn(found.form, found.language ?? found.form.language))
   return found
 }
 const openOwn = async ({ params, request }: LoaderFunctionArgs) =>
   inItsOwnLanguage(await getOwnSubmission(params.number!, request))
-const openScore = async ({ params, request }: LoaderFunctionArgs) =>
-  inItsOwnLanguage(await getPublishedScore(params.code!, request.signal))
+const openReply = async ({ params, request }: LoaderFunctionArgs) =>
+  inItsOwnLanguage(await getReply(params.code!, request.signal))
 
 /** If it cannot be changed, its own page says it. */
 async function openToChange({ params, request }: LoaderFunctionArgs) {
@@ -647,13 +647,13 @@ export const routes: RouteObject[] = [
             ],
           },
           {
-            path: 'score',
-            lazy: { Component: ownPage('ScoreLayout') },
+            path: 'reply',
+            lazy: { Component: ownPage('ReplyLayout') },
             children: [
               {
                 path: ':code',
-                loader: openScore,
-                lazy: { Component: ownPage('ScorePage'), ErrorBoundary: ownPage('ScoreProblem') },
+                loader: openReply,
+                lazy: { Component: ownPage('ReplyPage'), ErrorBoundary: ownPage('ReplyProblem') },
               },
             ],
           },

@@ -13,7 +13,7 @@ import { type Database, migrate, openDatabase } from '../src/database.ts'
 import type { Message } from '../src/email.ts'
 import { keepPerson } from '../src/people.ts'
 import { publishForm } from '../src/publishing.ts'
-import { sendScores } from '../src/score-emails.ts'
+import { sendReplies } from '../src/reply-emails.ts'
 import { createDatabase } from './database.ts'
 import { answers, quiz } from './lab.ts'
 import { headersOf, ines, marcos, pretendEmail, publicUrl, startApp } from './start-app.ts'
@@ -119,19 +119,19 @@ const release = (receipts: Receipt[], { isTold = true, isReleased = true, from =
     method: 'PUT',
     payload: { isReleased, isTold, numbers: receipts.map(({ number }) => number) },
   }) as Promise<ReleasedScores>
-const codeIn = (message: Message | undefined) => /\/score\/([\w-]+)/.exec(message?.text ?? '')?.[1]
+const codeIn = (message: Message | undefined) => /\/reply\/([\w-]+)/.exec(message?.text ?? '')?.[1]
 const open = async (code: string | undefined) => {
-  const response = await app.inject({ url: `/api/scores/${code}` })
+  const response = await app.inject({ url: `/api/replies/${code}` })
   return { status: response.statusCode, body: response.json() as AnsweredForm }
 }
-const waiting = async () => (await database.query('select from score_emails')).rowCount
+const waiting = async () => (await database.query('select from reply_emails')).rowCount
 
 describe('without an account', () => {
   test('a link arrives where it was written, and who has it reads the score', async () => {
     const receipt = await receive({ email: 'lucia@example.org', tutor: 'tutora@example.org' })
     expect(receipt).toMatchObject({ isNamed: false, isScoreLater: true, scoreTo: 'lucia@example.org' })
     expect(await release([receipt])).toEqual({ changed: 1, told: 1 })
-    await sendScores(sender())
+    await sendReplies(sender())
     expect(sent).toHaveLength(1)
     const [message] = sent as [Message]
     expect(message).toMatchObject({
@@ -144,7 +144,7 @@ describe('without an account', () => {
     expect(message.text).not.toContain('comentarios')
     // Neither the score nor what was answered.
     expect(message.text + message.html).not.toMatch(/de 9|La etiqueta|Llamar/)
-    expect(message.html).toContain(`href="${publicUrl}/score/${codeIn(message)}"`)
+    expect(message.html).toContain(`href="${publicUrl}/reply/${codeIn(message)}"`)
 
     const { status, body } = await open(codeIn(message))
     expect(status).toBe(200)
@@ -160,13 +160,13 @@ describe('without an account', () => {
   test('the link does not open anything if the score is hidden, or if nobody can open the form', async () => {
     const receipt = await receive({ email: 'lucia@example.org' })
     await release([receipt])
-    await sendScores(sender())
+    await sendReplies(sender())
     const code = codeIn(sent[0])
     await release([receipt], { isReleased: false })
     expect((await open(code)).status).toBe(404)
     // It is the same one if it is published again.
     await release([receipt])
-    await sendScores(sender())
+    await sendReplies(sender())
     expect(codeIn(sent[1])).toBe(code)
     expect((await open(code)).status).toBe(200)
     for (const change of [
@@ -221,7 +221,7 @@ describe('with an account', () => {
       payload: { comment: 'Casi.' },
     })
     await release([receipt])
-    await sendScores(sender())
+    await sendReplies(sender())
     const [message] = sent as [Message]
     expect(message.to).toBe('marcos@example.org')
     expect(message.text).toContain(`${publicUrl}/sent/${receipt.number}`)
@@ -246,7 +246,7 @@ describe('with an account', () => {
     await database.query('update form_versions set definition = $1', [definition])
     const receipt = await receive({}, { account: marcos, language: 'en' })
     await release([receipt])
-    await sendScores(sender())
+    await sendReplies(sender())
     expect(sent[0]!.subject).toMatch(/^Your score is ready: /)
     expect(sent[0]!.html).toContain('<html lang="en">')
   })
@@ -280,11 +280,11 @@ describe('when something else is right', () => {
       await receive({ email: 'unpublished@example.org' }),
     ]
     await release([up, same])
-    await sendScores(sender())
+    await sendReplies(sender())
     const code = codeIn(sent.find(({ to }) => to === 'up@example.org'))
     sent = []
     expect(await publishWater()).toBe(1)
-    await sendScores(sender())
+    await sendReplies(sender())
     expect(sent).toHaveLength(1)
     const [message] = sent as [Message]
     expect(message).toMatchObject({
@@ -301,17 +301,17 @@ describe('when something else is right', () => {
 
   test('nobody is told if it is not asked', async () => {
     await release([await receive({ email: 'up@example.org' })])
-    await sendScores(sender())
+    await sendReplies(sender())
     sent = []
     expect(await publishWater(false)).toBe(0)
-    await sendScores(sender())
+    await sendReplies(sender())
     expect(sent).toEqual([])
   })
 
   test('who has not been told yet that there is a score is told that, and not that it is another one', async () => {
     await release([await receive({ email: 'up@example.org' })])
     expect(await publishWater()).toBe(0)
-    await sendScores(sender())
+    await sendReplies(sender())
     expect(sent.map(({ subject }) => subject)).toEqual(['Ya está tu nota: Seguridad en el laboratorio'])
   })
 })
@@ -325,31 +325,31 @@ describe('when it is sent', () => {
     expect(await release([one], { isTold: false })).toEqual({ changed: 1, told: 0 })
     await release([two])
     await release([two], { isReleased: false })
-    await sendScores(sender())
+    await sendReplies(sender())
     expect(sent).toEqual([])
   })
 
   test('it waits while the form is suspended, or if the score is no longer told', async () => {
     await release([await receive({ email: 'one@example.org' })])
     await database.query('update forms set stopped_at = now()')
-    await sendScores(sender())
+    await sendReplies(sender())
     await database.query(`update forms set stopped_at = null, told = 'nothing'`)
-    await sendScores(sender())
+    await sendReplies(sender())
     expect(sent).toEqual([])
     await database.query(`update forms set told = 'score'`)
-    await sendScores(sender())
+    await sendReplies(sender())
     expect(sent).toHaveLength(1)
   })
 
   test('one that is refused does not stop the others, and if the server does not answer it is tried later', async () => {
     await release([await receive({ email: 'one@example.org' })])
     failure = {}
-    await expect(sendScores(sender())).rejects.toThrow('It fails')
+    await expect(sendReplies(sender())).rejects.toThrow('It fails')
     expect(await waiting()).toBe(1)
-    await sendScores(sender())
+    await sendReplies(sender())
     failure = { command: 'RCPT TO', responseCode: 550, response: '550 5.1.1 User unknown' }
-    await database.query('update score_emails set send_at = now()')
-    await sendScores(sender())
+    await database.query('update reply_emails set send_at = now()')
+    await sendReplies(sender())
     expect(await waiting()).toBe(0)
   })
 })

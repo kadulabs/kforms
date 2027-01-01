@@ -153,7 +153,13 @@ Al lado de cada una pone en qué está. Pulsa **Ver** para leer qué quiere deci
 
 ![Una solicitud denegada en Mis envíos: en qué está, por qué, los estados por los que ha pasado y a quién preguntar](../images/own-request.png)
 
-Por ahora no llega ningún correo cuando cambia: entra de vez en cuando. Si no estás de acuerdo o no entiendes algo, escribe al contacto que pone debajo. **Si respondiste sin cuenta,** no lo puedes ver aquí: pregunta con el número que te dio la página.
+Cuando se resuelva, puede que te llegue un correo. Sólo dice que hay novedades: pulsa el botón para leerlas. Si no estás de acuerdo o no entiendes algo, escribe al contacto que pone debajo.
+
+#### Si la enviaste sin cuenta
+
+No está en «Mis envíos». Al enviarla sale un enlace para saber en qué está: **cópialo y guárdalo antes de salir de la página**, porque ahí no vuelve a salir. Si escribiste tu correo, el mismo enlace te puede llegar cuando se resuelva. Es sólo tuyo: quien lo tenga puede leer lo que pediste, así que no lo reenvíes.
+
+Si lo has perdido, pregunta con el número que te dio la página.
 
 ## Cambiar lo que enviaste
 

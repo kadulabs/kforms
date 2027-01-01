@@ -2,6 +2,7 @@ import { type Browser, expect, type Page, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 import { type Form, newForm, newQuestion } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
+import { emailTo } from './mailbox.ts'
 import { aTitle, createForm, origin } from './new-form.ts'
 import { askForAccount, choose, openAsMarcos } from './settings.ts'
 import { openAs } from './sign-in.ts'
@@ -88,6 +89,66 @@ test('a request is reviewed, and who has sent it knows in what state it is', asy
   await expectAccessible(other)
 })
 
+test('who sends it without its account keeps a link, and an email says that there is news', async ({
+  page,
+  browser,
+}) => {
+  const title = aTitle()
+  const form: Form = {
+    ...newForm(title),
+    request: true,
+    contact: 'salas@example.org',
+    responsible: 'Espacios',
+  }
+  form.pages[0]!.blocks[0]!.questions = [
+    { ...newQuestion('text'), id: 'why', label: 'Para qué' },
+    { ...newQuestion('email'), id: 'email', label: 'Tu correo' },
+  ]
+  await openAs(page, 'ines', '/manage')
+  const slug = await createForm(page, form)
+  const published = await page.request.post(`/api/manage/forms/${slug}/versions`, {
+    headers: origin(page),
+    data: { revision: 1 },
+  })
+  expect(published.status()).toBe(201)
+
+  const anyone = await (await browser.newContext()).newPage()
+  await anyone.goto(`/${slug}`)
+  await anyone.getByLabel('Para qué').fill('Un examen')
+  const address = `${randomUUID()}@example.org`
+  await anyone.getByLabel('Tu correo').fill(address)
+  await anyone.getByRole('button', { name: 'Enviar' }).click()
+  const link = anyone.getByRole('textbox', { name: 'Guarda este enlace para saber en qué está' })
+  const kept = await link.inputValue()
+  expect(kept).toMatch(/\/reply\/[\dA-Z]{4}-[\dA-Z]{4}-[\dA-Z]{4}$/)
+  await expectAccessible(anyone)
+  // In a computer of several people, the next one does not find it.
+  await anyone.goto('/')
+  await anyone.goBack()
+  await expect(anyone.getByRole('heading', { name: 'Hemos recibido tu respuesta' })).toBeVisible()
+  await expect(link).toHaveCount(0)
+  await anyone.goto(kept)
+  await expect(standing(anyone)).toContainText('Ha llegado, y está pendiente de revisar.')
+  await expectAccessible(anyone)
+
+  await page.goto(`/manage/${slug}`)
+  await page.getByRole('link', { name: /^[\dA-Z]{4}-[\dA-Z]{4}$/ }).click()
+  await press(page, 'Denegar')
+  await expect(dialog(page)).toContainText(`A ${address}. Dice que hay novedades, y no cuáles.`)
+  await dialog(page).getByRole('textbox').fill('Ese día está ocupada.')
+  await expectAccessible(page)
+  await confirm(page, 'Denegar')
+  await expect(done(page)).toContainText('Tú · se le avisó por correo')
+
+  const message = await emailTo(address, `Hay novedades en tu solicitud: ${title}`)
+  expect(message.Text).not.toContain('ocupada')
+  expect(message.Text).toContain(new URL(kept).pathname)
+  await anyone.goto(kept)
+  await expect(standing(anyone)).toContainText('Ese día está ocupada.')
+  await expect(anyone.getByText('Inés')).toHaveCount(0)
+  await expectAccessible(anyone)
+})
+
 test('a comment can be only for the ones that review it', async ({ page, browser }) => {
   const { slug, other, numbers } = await receive(page, browser, ['Un examen'])
   await page.goto(`/manage/${slug}/submissions/${numbers[0]}`)
@@ -161,7 +222,8 @@ test('a form is made into a request, if it is not a questionnaire', async ({ pag
   const properties = page.getByRole('main').locator('#properties')
   await expect(properties).toContainText('Ya está resuelta: la han aceptado.')
   // By default, who answers does not sign in.
-  await expect(properties).toContainText('quien la envíe no podrá ver en qué está')
+  await expect(properties).toContainText('al enviarla sale un enlace, y quien lo guarde ve en qué está')
+  await expect(properties).toContainText('añade una pregunta de tipo correo')
   await expectAccessible(page)
 
   await page.getByRole('button', { name: /^Cuestionario/ }).click()
@@ -172,5 +234,5 @@ test('a form is made into a request, if it is not a questionnaire', async ({ pag
   await expect(quiz).not.toBeChecked()
 
   await page.getByRole('link', { name: 'Publicar' }).click()
-  await expect(page.getByText(/Es una solicitud\. Quien la envía no puede ver/)).toBeVisible()
+  await expect(page.getByText(/Es una solicitud\. Al enviarla sale un enlace/)).toBeVisible()
 })

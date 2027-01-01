@@ -413,6 +413,13 @@ export const es = {
       request: 'y ahí ves en qué está.',
       requestChange: 'y ahí ves en qué está. Puedes cambiarla hasta que la empiecen a revisar.',
     },
+    /** To a request, without its name: there is no other way to know what is said of it. */
+    link: {
+      label: 'Guarda este enlace para saber en qué está',
+      help: 'Es sólo tuyo: quien lo tenga puede leer lo que has respondido. Cuando salgas de esta página, aquí no vuelve a salir.',
+      copy: 'Copiar',
+      copied: 'Copiado',
+    },
     /** It was not its person who sent it. */
     timeOver: {
       title: 'Se ha acabado el tiempo',
@@ -511,7 +518,11 @@ export const es = {
       until: (until: string) => `Se puede cambiar ${until}`,
     },
     /** Somebody reviews it. */
-    request: { title: 'En qué está', why: 'Por qué' },
+    request: {
+      title: 'En qué está',
+      why: 'Por qué',
+      onlyYours: 'Este enlace es sólo tuyo: quien lo tenga puede leer lo que pediste y lo que te han dicho.',
+    },
     score: {
       ready: 'Ya está tu nota',
       partly: 'Falta corregir una parte',
@@ -531,10 +542,10 @@ export const es = {
       goBack: 'Ver mis envíos',
     },
     /** For who opens the link of an email. */
-    scoreGone: {
-      title: 'Esta nota no se puede ver ahora',
+    replyGone: {
+      title: 'Ahora no se puede ver',
       detail:
-        'Puede que la hayan ocultado, o que falte una parte del enlace. Ábrelo desde el correo o, si sigue sin verse, pregunta a quien te lo pidió.',
+        'Puede que lo hayan ocultado, o que falte una parte del enlace. Ábrelo otra vez como te llegó o, si sigue sin verse, pregunta a quien te lo pidió.',
     },
   },
   /** What is not of a form: the first page, and what goes around the others. */

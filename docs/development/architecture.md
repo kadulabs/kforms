@@ -112,11 +112,13 @@ en [su formato](form-format.md).
   con las opciones que tenía entonces y, si no se puede, igual que estaba. Como la nota no se guarda, no hay nada más que rehacer. `POST …/regrading` hace la misma cuenta sin cambiar nada, para decirlo antes ([D72](decisions.md))
 - **Publicar una nota** es una marca en cada envío (RF-CUE-07). `releaseOf` dice si quien lo envió ya la conoce, y `knownOf` es el único sitio donde se decide qué se le manda: los puntos y los comentarios de una persona no salen hasta entonces.
   `released_at` apunta la primera vez, y desde ahí ese envío ya no se cambia, aunque la nota se oculte ([D63](decisions.md)).
-- **El aviso de que ya está la nota** va en la misma cola que los demás correos, en `score_emails`, y se apunta en la misma operación que publica. Al enviarlo se vuelve a mirar si la nota sigue publicada, y al ocultarla se borra lo que quedaba por salir.
-  Quien no tiene cuenta la lee en `/score/:code`. El código se crea la primera vez que hace falta (`score_code`) y no sale nunca en los registros. `readerOf` dice cómo puede leerla cada persona: con su cuenta, con el enlace o de ninguna manera ([D64](decisions.md))
+- **El aviso de que ya está la nota** va en la misma cola que los demás correos, en `reply_emails`, y se apunta en la misma operación que publica. Al enviarlo se vuelve a mirar si la nota sigue publicada, y al ocultarla se borra lo que quedaba por salir.
+  Quien no tiene cuenta la lee en `/reply/:code`. El código se crea la primera vez que hace falta (`reply_code`) y no sale nunca en los registros. `readerOf` dice cómo puede leerla cada persona: con su cuenta, con el enlace o de ninguna manera ([D64](decisions.md))
 - **En qué está una solicitud** es `state` en cada envío (RF-FLU-01), vacío mientras nadie la toca. `statesOf`, en `core`, dice qué estados hay, a cuáles se puede pasar desde cada uno y cuáles exigen un motivo; lo usan el servidor y el navegador. Cada
   cambio es una fila de `state_changes`, con quién, cuándo y su mensaje, que no se modifica nunca. Quien la mueve dice en qué estado la veía: si ya no está en ése, o se ha cambiado lo que se envió, `moveSubmission` no hace nada y contesta 409 (RF-GES-14). A quien
   la envió no le llegan ni los nombres ni los mensajes que son sólo para la unidad ([D93](decisions.md))
+- **Lo que se dice de una solicitud** sale de la misma tabla y se lee en la misma página que una nota: `about` dice de qué es cada correo (RF-FLU-04). Si no se guarda de quién es, el código de su enlace se crea al enviarla y va en el recibo. El navegador no lo guarda en el
+  historial, como las respuestas ([D94](decisions.md))
 - **Los cambios son operaciones.** El editor cambia la definición con funciones pequeñas de `core` (añadir, mover, cambiar, quitar). Sobre
   ellas se hacen deshacer, rehacer y el guardado automático.
 

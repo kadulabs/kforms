@@ -659,6 +659,14 @@
 .receipt__note {
   text-wrap: pretty;
 }
+.receipt .share ~ .receipt__note {
+  margin-block-start: 0.75rem;
+}
+@media print {
+  .receipt .share__line {
+    display: none;
+  }
+}
 
 /* What has been answered, after its number. */
 .only-printed {

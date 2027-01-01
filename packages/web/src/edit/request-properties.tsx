@@ -1,4 +1,4 @@
-import { statesOf, wordsOf } from '@kaduforms/core'
+import { emailQuestionOf, statesOf, wordsOf } from '@kaduforms/core'
 import { Link } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
@@ -55,10 +55,12 @@ const States = () => (
   </div>
 )
 
-/** Who reviews them, and whether who sends one can know in what state it is. */
+/** Who reviews them, and how who sends one knows in which state it is. */
 function WhoSees() {
-  const { slug, needsAccount, isAnonymous } = useManagedForm()
+  const { slug, needsAccount, isAnonymous, notified } = useManagedForm()
+  const { form } = useEditor().state
   const isKnown = needsAccount && !isAnonymous
+  const sendsEmail = notified !== undefined
   return (
     <div className="prop">
       <h3 className="question__label">{text.who}</h3>
@@ -68,15 +70,14 @@ function WhoSees() {
           {text.seeMembers}
         </Link>
       </p>
-      {isKnown ? (
-        <p>{text.isSeen}</p>
-      ) : (
-        <div className="notice notice--changed">
-          <p>{isAnonymous ? text.isAnonymous : text.noAccount}</p>
-          <Link className="link-button" to={`/manage/${slug}/settings`}>
+      <p>{isKnown ? text.isSeen : isAnonymous ? text.isAnonymous : text.noAccount}</p>
+      {sendsEmail && <p>{isKnown ? text.byEmail : text.byEmailIn(emailQuestionOf(form)?.label.trim())}</p>}
+      {!isKnown && (
+        <p>
+          <Link className="link-button points__link" to={`/manage/${slug}/settings`}>
             {text.change}
           </Link>
-        </div>
+        </p>
       )}
     </div>
   )
