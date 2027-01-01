@@ -42,6 +42,7 @@ import {
   getOwnSubmissions,
   getSubmission,
   getSubmissions,
+  getTeamSheet,
   getTrash,
   getWritten,
   previewRegrading,
@@ -549,6 +550,11 @@ export const routes: RouteObject[] = [
                                 loader: ({ params, request }) =>
                                   getSubmission(params.slug!, params.number!, request),
                                 lazy: { Component: page('SubmissionPage') },
+                              },
+                              {
+                                path: 'fill-in',
+                                loader: ({ params, request }) => getTeamSheet(params.slug!, request),
+                                lazy: { Component: page('FillInPage') },
                               },
                               {
                                 path: 'correct/:question?',

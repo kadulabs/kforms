@@ -106,7 +106,13 @@ export function Submissions() {
               label={text.search}
               addressOf={(search) => writeView({ ...view, search, page: 1 })}
             />
-            <DownloadMenu slug={slug} view={view} found={found} filesSize={table.filesSize} />
+            <DownloadMenu
+              slug={slug}
+              view={view}
+              found={found}
+              filesSize={table.filesSize}
+              canBringBack={table.hasTeamSheet ?? false}
+            />
             {found > 0 && <ColumnsButton table={table} onHide={hide} />}
             {table.hasScores && <CoverButton isCovered={isCovered} />}
             {!isPicking && toRelease.length > 0 ? (

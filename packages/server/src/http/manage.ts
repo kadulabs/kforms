@@ -17,7 +17,7 @@ import {
   SubmissionQuery,
   SubmissionTable,
 } from '@kaduforms/api'
-import { nextStates, readEmail } from '@kaduforms/core'
+import { nextStates, readEmail, teamColumnsOf } from '@kaduforms/core'
 import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import { allow, groupsToAllow, listAllowed, stopAllowing } from '../allowlist.ts'
@@ -196,6 +196,8 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       const piles = pilesOf(table, matching)
       const page = Math.min(request.query.page ?? 1, pageOf(Math.max(found.length - 1, 0)))
       const files = found.flatMap((each) => filesOf(table, each))
+      // There is none until the form is published.
+      const [latest] = table.versions.values()
       return {
         columns: table.columns,
         hidden,
@@ -203,6 +205,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         hasPeople: table.hasPeople,
         hasLanguages: table.hasLanguages,
         hasScores: table.submissions.some(({ score }) => score),
+        ...(latest && teamColumnsOf(latest).length > 0 && { hasTeamSheet: true as const }),
         ...(piles && { piles }),
         ...(table.states.length > 0 && {
           states: table.states.map((state) => ({

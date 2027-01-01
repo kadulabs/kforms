@@ -767,6 +767,114 @@ export const messages = {
       discard: 'Seguir sin guardar',
     },
   },
+  /** To fill in what is of the unit in many submissions at once, with a spreadsheet. */
+  teamSheet: {
+    title: 'Rellenar desde una hoja de cálculo',
+    back: 'Volver a las respuestas',
+    steps: {
+      download: {
+        title: 'Descarga las respuestas',
+        detail: 'Van con lo que ya esté relleno. Si tienes la hoja de antes, también sirve.',
+        action: 'Descargar la hoja',
+      },
+      write: {
+        title: 'Rellena estas columnas y guárdala',
+        detail:
+          'No cambies sus títulos, ni la columna Número. Las demás no se leen: puedes quitarlas. Una casilla en blanco no borra lo que haya.',
+        told: 'lo lee quien respondió',
+      },
+      upload: { title: 'Súbela', detail: 'Antes de guardar nada, verás qué va a cambiar.' },
+    },
+    limits: 'Un .xlsx de 10 MB como máximo.',
+    choose: 'Elegir la hoja',
+    chooseAnother: 'Elegir otra',
+    orDrop: 'o suéltala aquí',
+    drop: 'Suéltala',
+    reading: 'Leyéndola…',
+    error: 'Error:',
+    problems: {
+      'too-heavy': {
+        what: 'Es demasiado grande.',
+        instead: 'Quita las columnas que no hagan falta y vuelve a guardarla.',
+      },
+      'other-kind': {
+        what: 'No es una hoja de cálculo .xlsx.',
+        instead: 'Ábrela con Excel, LibreOffice o Google Sheets y guárdala como .xlsx.',
+      },
+      'old-excel': {
+        what: 'Es un Excel antiguo (.xls), y no se puede leer aquí.',
+        instead: 'Ábrelo y guárdalo como .xlsx.',
+      },
+      password: {
+        what: 'Tiene contraseña.',
+        instead: 'Ábrela, guarda una copia sin contraseña y elige esa.',
+      },
+      broken: {
+        what: 'No se puede abrir. Puede que esté dañada.',
+        instead: 'Ábrela con su programa, guárdala otra vez y prueba con esa.',
+      },
+      'no-number': {
+        what: 'No tiene la columna Número.',
+        instead:
+          'Hace falta para saber de qué respuesta es cada fila. Descarga la hoja otra vez, y no cambies ese título.',
+      },
+      'no-columns': {
+        what: 'No tiene ninguna de las columnas que se pueden rellenar.',
+        instead: 'Los títulos tienen que ser como los de arriba.',
+      },
+      repeated: { what: 'Tiene dos veces la misma columna.', instead: 'Deja sólo la que vale.' },
+      blank: {
+        what: 'No hay nada escrito en esas columnas.',
+        instead: 'Rellénalas, guarda la hoja y elígela otra vez.',
+      },
+      'too-long': { what: 'Tiene más de 20.000 filas.', instead: 'Repártelas en varias hojas.' },
+      changed: {
+        what: 'El formulario ha cambiado, y ya no pide alguna de esas columnas.',
+        instead: 'Mira cuáles son ahora y elige la hoja otra vez.',
+      },
+      failed: { what: 'No se ha podido comprobar.', instead: 'Mira si tienes conexión y elígela otra vez.' },
+    },
+    twice: (title: string) => `Tiene dos columnas «${title}».`,
+    wrong: {
+      title: (total: number) =>
+        total === 1 ? 'Hay una cosa por corregir' : `Hay ${written(total)} cosas por corregir`,
+      detail: 'No se ha guardado nada. Corrígelo en la hoja, guárdala y elígela otra vez.',
+      line: (line: number) => `Fila ${written(line)}`,
+      all: 'Toda la fila',
+    },
+    changes: {
+      title: (total: number) =>
+        total === 0
+          ? 'No hay nada nuevo'
+          : total === 1
+            ? 'Va a cambiar 1 respuesta'
+            : `Van a cambiar ${written(total)} respuestas`,
+      nothing: 'Lo que pone la hoja es lo que ya había.',
+      same: (total: number) =>
+        total === 1 ? 'Otra se queda como está.' : `Otras ${written(total)} se quedan como están.`,
+      unknown: (numbers: string[], others: number) =>
+        numbers.length === 1
+          ? `Aquí no hay ninguna respuesta con el número ${numbers[0]}. Esa fila no se usa.`
+          : `Aquí no hay ninguna respuesta con estos números, y sus filas no se usan: ${numbers.join(', ')}${others > 0 ? ` y ${written(others)} más` : ''}.`,
+      withoutNumber: (total: number) =>
+        total === 1
+          ? 'Una fila no tiene número, y no se usa.'
+          : `${written(total)} filas no tienen número, y no se usan.`,
+      others: (total: number) => `Y ${written(total)} más.`,
+      changed:
+        'Algo ha cambiado mientras lo mirabas, y no se ha guardado nada. Esto es lo que cambiaría ahora.',
+      failed: 'No se ha podido guardar. Comprueba tu conexión y vuelve a intentarlo.',
+      before: 'antes',
+      blank: 'En blanco',
+      save: (total: number) => (total === 1 ? 'Guardar 1 respuesta' : `Guardar ${written(total)} respuestas`),
+    },
+    saved: (total: number) =>
+      total === 1 ? 'Guardado en 1 respuesta.' : `Guardado en ${written(total)} respuestas.`,
+    nothingToFill: {
+      title: 'Aquí no hay nada que rellenar así',
+      detail: 'El formulario no tiene preguntas para la unidad, o se calculan solas.',
+    },
+  },
   /** The requests that wait for somebody, of all its forms. */
   inbox: {
     title: 'Por revisar',

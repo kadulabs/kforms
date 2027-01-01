@@ -184,10 +184,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
   const originals = await readOriginals(connection, formId)
   const telling = await readTelling(connection, formId)
   const all = [...forms.values()]
-  const columns: TableColumn[] = [
-    ...columnsOfAll(all.map(({ pages }) => questionsOf(pages))),
-    ...columnsOfAll(all.map(teamQuestionsOf)).map((column) => ({ ...column, isOfTeam: true as const })),
-  ]
+  const columns = columnsIn(all)
   const questions = new Map([...forms].map(([version, { pages }]) => [version, questionsOf(pages)]))
   const states = everyStateOf(all)
   const [latest] = all
@@ -309,6 +306,12 @@ async function readOriginals(connection: Connection, formId: string): Promise<Ma
   )
   return new Map(rows.map(({ number, form }) => [number, form]))
 }
+
+/** What people answer, and then what the unit fills in. The versions go from the last one to the first one. */
+export const columnsIn = (versions: Form[]): TableColumn[] => [
+  ...columnsOfAll(versions.map(({ pages }) => questionsOf(pages))),
+  ...columnsOfAll(versions.map(teamQuestionsOf)).map((column) => ({ ...column, isOfTeam: true as const })),
+]
 
 /** First the questions of the last version, as they are there. Then the ones that are no longer in it. */
 function columnsOfAll(versions: Question[][]): Column[] {

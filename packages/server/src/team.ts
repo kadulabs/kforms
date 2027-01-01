@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
 import {
+  type AnswerProblem,
   type Answers,
   type Changed,
   changedBetween,
@@ -57,27 +58,9 @@ export async function fillIn(
   ])
   const [row] = rows
   if (!row?.form) return 'not_found'
-  const { id, form, formThen, before } = row
-  const checked = checkTeam(
-    onDay(form, dayIn(timeZone, new Date())),
-    { form: formThen, answers: row.answers },
-    answers,
-  )
-  // What was already there can stay as it is, although it could not be written today.
-  const isKept = (question: string) =>
-    before !== null && question in before && isDeepStrictEqual(before[question], answers[question])
-  if (checked.problems.some(({ question }) => question === undefined || !isKept(question)))
-    return 'invalid_answers'
-  const seen = new Set(everyFilled([form], before ?? {}).map(({ question }) => question.id))
-  const next: Answers = {
-    // What is no longer asked, or not in that way, is not lost.
-    ...Object.fromEntries(Object.entries(before ?? {}).filter(([question]) => !seen.has(question))),
-    ...Object.fromEntries(
-      checked.problems.flatMap(({ question }) => (question ? [[question, before![question]!]] : [])),
-    ),
-    ...checked.answers,
-  }
-  const changed = changedBetween(before ?? {}, next)
+  const { id, form } = row
+  const { next, changed, problems } = filledWith({ ...row, form }, answers, dayIn(timeZone, new Date()))
+  if (problems.length > 0) return 'invalid_answers'
   const hasChanged = Object.keys(changed).length > 0
   const { rowCount } = await database.query(
     `with filled as (
@@ -89,6 +72,35 @@ export async function fillIn(
     [id, revision, JSON.stringify(next), hasChanged ? 1 : 0, personId, JSON.stringify(changed)],
   )
   return rowCount === 1 ? undefined : 'changed'
+}
+
+/** What is going to be kept with what has been written, if nothing is wrong. */
+export function filledWith(
+  { form, formThen, answers, before }: Pick<Found, 'formThen' | 'answers' | 'before'> & { form: Form },
+  values: Record<string, unknown>,
+  today: string,
+): { next: Answers; changed: Changed; problems: AnswerProblem[] } {
+  const checked = checkTeam(onDay(form, today), { form: formThen, answers }, values)
+  // What was already there can stay as it is, although it could not be written today.
+  const isKept = ({ question }: AnswerProblem) =>
+    question !== undefined &&
+    before !== null &&
+    question in before &&
+    isDeepStrictEqual(before[question], values[question])
+  const seen = new Set(everyFilled([form], before ?? {}).map(({ question }) => question.id))
+  const next: Answers = {
+    // What is no longer asked, or not in that way, is not lost.
+    ...Object.fromEntries(Object.entries(before ?? {}).filter(([question]) => !seen.has(question))),
+    ...Object.fromEntries(
+      checked.problems.filter(isKept).map(({ question }) => [question!, before![question!]!]),
+    ),
+    ...checked.answers,
+  }
+  return {
+    next,
+    changed: changedBetween(before ?? {}, next),
+    problems: checked.problems.filter((problem) => !isKept(problem)),
+  }
 }
 
 /** When what was sent is another thing, what was calculated with it is too. What people have written stays. */

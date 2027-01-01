@@ -73,7 +73,7 @@ Salen las de los formularios que están en **Mis formularios**, también los que
 
 ## Apuntar lo que hace falta para resolverla
 
-Si en cada una tenéis que poner algo, como el número de expediente, si está toda la documentación o cuánto se concede, añade [preguntas para la unidad](editor.md#preguntas-para-la-unidad). Se rellenan debajo de lo que pide, y quien la envió sólo lee las que tú digas.
+Si en cada una tenéis que poner algo, como el número de expediente, si está toda la documentación o cuánto se concede, añade [preguntas para la unidad](editor.md#preguntas-para-la-unidad). Si son muchas solicitudes, se puede [rellenar con una hoja de cálculo](submissions.md#en-muchas-a-la-vez). Se rellenan debajo de lo que pide, y quien la envió sólo lee las que tú digas.
 
 De cada una puedes decir para qué estados hace falta. Así no se concede una ayuda sin poner cuánto, ni quien la pidió lee una cantidad que todavía es una propuesta.
 

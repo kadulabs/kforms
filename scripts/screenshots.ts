@@ -15,6 +15,7 @@ import { leaveEditor, stayInEditor } from '../packages/server/src/editing-now.ts
 import { keepLogo, readLogo } from '../packages/server/src/logo.ts'
 import { addressOf } from '../packages/server/test/database.ts'
 import { aWord, paragraph, table } from '../packages/web/test/a-document.ts'
+import { aWorkbook, rowsOf } from '../packages/web/test/a-workbook.ts'
 import room from '../packages/web/src/templates/room.json' with { type: 'json' }
 
 const port = 3101
@@ -1499,6 +1500,36 @@ async function ofOwnStates(page: Page) {
     .first()
     .click()
   await take(page, 'unit-questions', 790)
+  await ofFillingIn(page, slug)
+}
+
+/** What the unit has written in a spreadsheet, before it is kept. */
+async function ofFillingIn(page: Page, slug: string) {
+  await database.query(
+    `insert into submissions (key, form_id, version, answers, number, submitted_at, person_id, state, team_answers)
+    select gen_random_uuid(), form_id, version, answers, other.number, submitted_at + other.later, person_id, 'received', other.filled
+    from submissions, (values ('H4QC-9WLD', interval '5 hours', null), ('2PXK-M7TF', interval '1 day 2 hours', '{"weekly": 120}'::jsonb),
+      ('W8JN-3RVA', interval '1 day 7 hours', null)) other (number, later, filled)
+    where submissions.number = '6TNB-X4RC'`,
+  )
+  const sheet = aWorkbook({
+    sheets: [
+      rowsOf([
+        ['Número', 'Número de expediente', '¿Está toda la documentación?', 'Ayuda por semana (€)'],
+        ['H4QC-9WLD', '2027/015', 'Sí', 150],
+        ['2PXK-M7TF', '2027/016', 'Sí', 150],
+        ['W8JN-3RVA', '2027/017', 'No', 90],
+      ]),
+    ],
+  })
+  await page.goto(`/manage/${slug}/fill-in`)
+  await page.getByLabel('Elegir la hoja').setInputFiles({
+    name: 'ayudas-estancia.xlsx',
+    mimeType: '',
+    buffer: Buffer.from(await sheet.arrayBuffer()),
+  })
+  await page.getByRole('button', { name: 'Guardar 3 respuestas' }).waitFor()
+  await take(page, 'fill-in', 668)
 }
 
 /** Which submissions a group sees. */

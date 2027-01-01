@@ -343,7 +343,9 @@ test('each route that they can use looks only for those', async () => {
     'GET /api/manage/forms/:slug/submissions.json',
     'GET /api/manage/forms/:slug/submissions.xlsx',
     'GET /api/manage/forms/:slug/submissions.zip',
+    'GET /api/manage/forms/:slug/team',
     'PATCH /api/manage/forms/:slug/members/:id',
     'PUT /api/manage/forms/:slug/columns',
+    'PUT /api/manage/forms/:slug/team',
   ])
 })

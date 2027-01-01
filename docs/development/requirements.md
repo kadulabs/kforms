@@ -195,6 +195,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-GES-03 | Buscar, y ordenar por cualquier columna | Imprescindible |
 | RF-GES-08 | Descargar las respuestas en hoja de cálculo, CSV o JSON. En la hoja de cálculo, cada tabla tiene su propia hoja | Imprescindible |
 | RF-GES-09 | La descarga incluye cuándo se empezó y cuándo se envió cada respuesta, quién la envió (si no es anónima) y el idioma | Base |
+| RF-GES-11 | Rellenar lo de la unidad en muchas respuestas a la vez con una hoja de cálculo. Antes de guardar se ve qué va a cambiar | Base |
 | RF-GES-15 | Escribir notas internas en una respuesta. Las leen las personas que ven las respuestas, y nunca quien la envió | Base |
 | RF-GES-23 | Imprimir una respuesta entera, o guardarla en PDF | Base |
 | RF-GES-27 | Eliminar una respuesta o todas las de un formulario, con confirmación y dejando registro de quién lo hizo. La instalación puede impedirlo | Base |

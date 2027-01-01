@@ -149,6 +149,9 @@ export const SubmissionTable = Type.Object({
   hasPeople: Type.Boolean({ description: 'It is known who has sent some of them' }),
   hasLanguages: Type.Boolean({ description: 'Some of them could be answered in several languages' }),
   hasScores: Type.Boolean({ description: 'Some of them are of a questionnaire' }),
+  hasTeamSheet: Type.Optional(
+    Type.Literal(true, { description: 'The unit can fill in something of many of them with a spreadsheet' }),
+  ),
   piles: Type.Optional(
     Type.Object(
       {
