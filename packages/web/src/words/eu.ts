@@ -521,6 +521,17 @@ export const eu: Words = {
       yours: 'Zuk zuzendu zenuen',
       yourMessage: 'Zuk azaldutakoa',
       justCorrected: 'Zuzendu duzuna jaso dugu. Orain berriro berrikusten ari dira.',
+      withdraw: {
+        action: 'Erretiratu eskaera',
+        ask: 'Eskaera erretiratu nahi duzu?',
+        detail:
+          'Inork ez du berrikusiko, eta ezingo duzu aldatu. Erantzun zenuena ez da ezabatzen: jaso zuenak ikusten jarraituko du.',
+        why: 'Zergatik erretiratzen duzun, esan nahi baduzu',
+        cancel: 'Ez erretiratu',
+        failed: 'Ezin izan da egin. Egiaztatu konexioa eta saiatu berriro.',
+        done: 'Eskaera erretiratu duzu.',
+        isLate: 'Jada ezin da erretiratu. Begiratu nola dagoen orain.',
+      },
     },
     score: {
       ready: 'Zure nota prest dago',

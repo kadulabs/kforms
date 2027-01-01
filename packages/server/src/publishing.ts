@@ -118,6 +118,7 @@ const columns = {
   isAnonymous: 'is_anonymous',
   isOnce: 'is_once',
   allowsChanges: 'allows_changes',
+  allowsWithdrawal: 'allows_withdrawal',
   closedMessage: 'closed_message',
   timeLimit: 'time_limit',
   finalMessage: 'final_message',
@@ -179,7 +180,8 @@ export async function changeSettings(
   if (settings.isOnce)
     await database.query(
       `insert into respondents (form_id, user_id)
-      select distinct form_id, person_id from submissions where form_id = $1 and person_id is not null
+      select distinct form_id, person_id from submissions
+      where form_id = $1 and person_id is not null and state is distinct from 'withdrawn'
       on conflict do nothing`,
       [formId],
     )

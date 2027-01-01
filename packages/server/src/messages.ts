@@ -22,11 +22,13 @@ export interface Notice {
   pending: number
   /** How many times one that was already there has been changed: it can be several times the same one. */
   changes: number
+  /** How many requests have been withdrawn by who had sent them. */
+  withdrawn: number
 }
 
 /** What says that something has arrived, and not what: it would stay in a mailbox, where nobody decides who reads it. */
 export function noticeOf(
-  { name, slug, title, pending, changes }: Notice,
+  { name, slug, title, pending, changes, withdrawn }: Notice,
   institution: string,
   publicUrl: string,
 ) {
@@ -41,14 +43,28 @@ export function noticeOf(
     `${pending > 0 ? 'Además, alguien' : 'Alguien'} ha cambiado lo que había respondido a «${title}».`,
     `Para ver primero las respuestas cambiadas, entra en:\n${link(publicUrl, slug)}?sort=${byChange}`,
   ]
+  const areSeveral = withdrawn > 1
+  const gone = [
+    `${pending + changes > 0 ? 'Además, ' : ''}${areSeveral ? `${withdrawn.toLocaleString('es-ES')} personas han` : 'alguien ha'} retirado ${areSeveral ? 'sus solicitudes' : 'su solicitud'} de «${title}».`,
+    `Para ver${areSeveral ? 'las' : 'la'}, entra en:\n${link(publicUrl, slug)}?state=withdrawn`,
+  ]
   const what =
-    pending === 0 ? 'Respuestas cambiadas' : isOne ? 'Respuesta nueva' : `${many} respuestas nuevas`
+    pending === 1
+      ? 'Respuesta nueva'
+      : pending > 0
+        ? `${many} respuestas nuevas`
+        : changes > 0
+          ? 'Respuestas cambiadas'
+          : areSeveral
+            ? 'Solicitudes retiradas'
+            : 'Solicitud retirada'
   return {
     subject: `${what} en «${title}»`,
     text: [
       `Hola, ${name}:`,
       ...(pending > 0 ? arrived : []),
       ...(changes > 0 ? changed : []),
+      ...(withdrawn > 0 ? gone.map(capital) : []),
       `Recibes este correo porque en «Personas» está marcado que te avisemos. Para no recibir más, quita la marca en:\n${members}`,
       `Si llegan muchas seguidas, van juntas en un solo correo cada cuarto de hora.`,
       institution,

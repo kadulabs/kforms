@@ -11,9 +11,12 @@ export interface AnswerSettings {
   isOnce: boolean
   /** Who has answered can change it, while it is open. Not if it is anonymous. */
   allowsChanges: boolean
+  /** Who has sent a request can withdraw it, while nobody has decided it. */
+  allowsWithdrawal: boolean
 }
 const answerSettings = `needs_account as "needsAccount", is_limited as "isLimited", is_anonymous as "isAnonymous",
-  is_once as "isOnce", allows_changes as "allowsChanges"`
+  is_once as "isOnce", allows_changes as "allowsChanges",
+  allows_withdrawal as "allowsWithdrawal"`
 
 /** Nobody has to open it nor close it at its time: it is calculated each time that somebody asks. */
 export const state = `case when published_version is null then 'draft'

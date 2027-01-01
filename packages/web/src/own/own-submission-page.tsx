@@ -1,13 +1,14 @@
-import type { AnsweredForm, ChangeReceipt, Reply } from '@kaduforms/api'
+import type { AnsweredForm, Reply } from '@kaduforms/api'
 import type { Answers } from '@kaduforms/core'
-import { type ReactNode, useEffect, useRef } from 'react'
-import { Link, useLoaderData, useLocation } from 'react-router'
-import { filesOfSubmission } from '../api.ts'
+import type { ReactNode } from 'react'
+import { Link, useLoaderData } from 'react-router'
+import { filesOfSubmission, submissionAt } from '../api.ts'
 import { InLanguage, useLang, useReadingIn, useTranslated, useWords } from '../words/reading-in.tsx'
 import { AnswerPages } from '../pages/answer-list.tsx'
 import { Remark, ScoreText } from '../pages/marked-answer.tsx'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { deadline, longDate } from '../when.ts'
+import { JustChanged } from './just-changed.tsx'
 import { OwnState } from './own-state.tsx'
 
 /** One of them, as it was answered. */
@@ -59,7 +60,7 @@ function OwnSubmission(found: AnsweredForm) {
         scoreState === 'waiting' ? (
           <p className="notice notice--changed">{words.marks.waiting}</p>
         ) : (
-          <OwnState {...found} />
+          <OwnState {...found} address={submissionAt(number)} />
         )
       }
     />
@@ -149,20 +150,5 @@ export function AnsweredWithScore({
         level={2}
       />
     </main>
-  )
-}
-
-/** For who comes from changing it, or from correcting it. */
-export function JustChanged() {
-  const { own: text, sent } = useWords()
-  const receipt = (useLocation().state as { change?: ChangeReceipt } | null)?.change
-  const notice = useRef<HTMLParagraphElement>(null)
-  useEffect(() => notice.current?.focus({ preventScroll: true }), [])
-  if (!receipt) return null
-  return (
-    <p ref={notice} tabIndex={-1} className="notice">
-      {receipt.isCorrected ? text.request.justCorrected : text.justChanged}{' '}
-      {receipt.copyTo && sent.copy(receipt.copyTo)}
-    </p>
   )
 }

@@ -17,6 +17,9 @@
 .state--denied .icon {
   color: var(--danger);
 }
+.state--withdrawn .icon {
+  color: var(--ink-gray);
+}
 .table--states .table__state .state {
   font-weight: var(--weight-medium);
 }
@@ -68,9 +71,16 @@
 .stay--now .state {
   font-weight: var(--weight-semibold);
 }
-.standing__contact {
+.standing__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  align-items: center;
+  justify-content: space-between;
   padding: 0.375rem var(--pad);
   border-block-start: 1px solid var(--line-soft);
+}
+.standing__contact {
   color: var(--text-soft);
   font-size: var(--size-small);
 }

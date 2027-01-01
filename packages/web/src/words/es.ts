@@ -546,6 +546,17 @@ export const es = {
       yours: 'La corregiste tú',
       yourMessage: 'Lo que explicaste',
       justCorrected: 'Hemos recibido lo que has corregido. Ahora la vuelven a revisar.',
+      withdraw: {
+        action: 'Retirar la solicitud',
+        ask: '¿Retirar la solicitud?',
+        detail:
+          'Nadie la va a revisar y ya no la podrás cambiar. Lo que respondiste no se borra: quien la recibió lo sigue viendo.',
+        why: 'Por qué la retiras, si lo quieres decir',
+        cancel: 'No retirarla',
+        failed: 'No se ha podido hacer. Comprueba tu conexión y vuelve a intentarlo.',
+        done: 'Has retirado la solicitud.',
+        isLate: 'Ya no se puede retirar. Mira en qué está ahora.',
+      },
     },
     score: {
       ready: 'Ya está tu nota',

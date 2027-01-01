@@ -19,6 +19,7 @@ export const ca: Words = {
     correcting: { name: 'Per corregir', meaning: 'Per continuar, cal corregir alguna cosa.' },
     accepted: { name: 'Acceptada', meaning: 'Ja està resolta: l’han acceptada.' },
     denied: { name: 'Denegada', meaning: 'Ja està resolta: no l’han acceptada.' },
+    withdrawn: { name: 'Retirada', meaning: 'L’has retirada, i ja no la revisarà ningú.' },
   },
   limits: {
     'too-short': (limit, isOne) => `Escriu almenys ${limit} ${isOne ? 'caràcter' : 'caràcters'}.`,

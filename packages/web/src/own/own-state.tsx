@@ -6,13 +6,16 @@ import { AskedList } from '../pages/asked-list.tsx'
 import { Stays } from '../pages/request-state.tsx'
 import { deadline } from '../when.ts'
 import { useTranslated, useWords } from '../words/reading-in.tsx'
+import { Withdrawing } from './withdrawing.tsx'
 
 /** In which state a request is, what that means, and in which ones it was before. */
 export function OwnState({
   stateChanges = [],
   correction,
+  canWithdraw,
   form: whole,
-}: Pick<AnsweredForm, 'stateChanges' | 'correction' | 'form'>) {
+  address,
+}: Pick<AnsweredForm, 'stateChanges' | 'correction' | 'canWithdraw' | 'form'> & { address: string }) {
   const { fill, language, own } = useWords()
   const form = useTranslated(whole)
   const [now] = stateChanges
@@ -31,16 +34,25 @@ export function OwnState({
         stays={stateChanges.map(({ id, asked, isYours, ...stay }) => ({
           ...stay,
           state: id,
-          ...(isYours && { by: own.request.yours, saidBy: own.request.yourMessage }),
+          // That it is withdrawn already says who has done it.
+          ...(isYours && {
+            ...(id !== 'withdrawn' && { by: own.request.yours }),
+            saidBy: own.request.yourMessage,
+          }),
           more: asked && <AskedList asked={asked} questions={questions} />,
         }))}
       >
         {correction ? <ToDo {...correction} /> : <p>{wordsOf(language).states[now.id].meaning}</p>}
       </Stays>
-      {contact && (
-        <p className="standing__contact">
-          {fill.contact}: <Contact contact={contact} />
-        </p>
+      {(contact || canWithdraw) && (
+        <div className="standing__foot">
+          {contact && (
+            <p className="standing__contact">
+              {fill.contact}: <Contact contact={contact} />
+            </p>
+          )}
+          {canWithdraw && <Withdrawing address={address} />}
+        </div>
       )}
     </section>
   )

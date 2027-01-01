@@ -495,6 +495,17 @@ export const en: Words = {
       yours: 'You corrected it',
       yourMessage: 'What you explained',
       justCorrected: 'We have received your corrections. It is being reviewed again.',
+      withdraw: {
+        action: 'Withdraw the request',
+        ask: 'Withdraw the request?',
+        detail:
+          'Nobody will review it and you will not be able to change it. Your answers are not deleted: whoever received them can still see them.',
+        why: 'Why you are withdrawing it, if you want to say',
+        cancel: 'Keep it',
+        failed: 'It could not be done. Check your connection and try again.',
+        done: 'You have withdrawn the request.',
+        isLate: 'It can no longer be withdrawn. See its status now.',
+      },
     },
     score: {
       ready: 'Your score is ready',

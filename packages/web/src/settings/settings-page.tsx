@@ -10,6 +10,7 @@ import { Finish } from './finish.tsx'
 import { Group, useSettings } from './group.tsx'
 import { Quiz } from './quiz.tsx'
 import { Removal } from './removal.tsx'
+import { Request } from './request.tsx'
 import { When } from './when.tsx'
 
 const text = messages.settings
@@ -17,7 +18,7 @@ const text = messages.settings
 /** What is decided of a form apart from what it says. It is so as soon as it is chosen. */
 export function SettingsPage() {
   const institution = useInstitution()
-  const { title, isQuiz } = useManagedForm()
+  const { title, isQuiz, isRequest } = useManagedForm()
   const [notice, setNotice] = useState<Notice>()
   return (
     <main className="page page--list">
@@ -31,6 +32,7 @@ export function SettingsPage() {
         <div className="settings__side">
           <Who />
           {isQuiz && <Quiz />}
+          {isRequest && <Request />}
           <InHomePage />
         </div>
         <div className="settings__side">

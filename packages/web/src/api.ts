@@ -84,6 +84,7 @@ import type {
   Trash,
   TrashedForm,
   TrialMailing,
+  Withdrawal,
   WrittenAnswers,
 } from '@kaduforms/api'
 import type { Form } from '@kaduforms/core'
@@ -179,7 +180,7 @@ export const changePlacements = (changes: PlacementChange) =>
 
 export const getOwnSubmissions = (request: Request) =>
   getSignedIn<OwnSubmissionList>('/api/submissions', request)
-const replyAt = (code: string) => `/api/replies/${encodeURIComponent(code)}`
+export const replyAt = (code: string) => `/api/replies/${encodeURIComponent(code)}`
 /** With the link of an email, and without any account. */
 export const getReply = (code: string, signal: AbortSignal) => get<Reply>(replyAt(code), signal)
 export const getOwnSubmission = (number: string, request: Request) =>
@@ -484,6 +485,14 @@ export const sendChange = (number: string, answers: Sent<SubmissionChange>) =>
 export const sendCorrection = (code: string, answers: Sent<SubmissionChange>) =>
   sendAnswers<ChangeReceipt>('PUT', replyAt(code), answers)
 
+/** Who has sent a request no longer wants it. It returns whether it has been done: not if somebody has just decided it. */
+export async function withdraw(address: string, message: string): Promise<boolean> {
+  const done = await tryToChange<object>('PUT', `${address}/withdrawal`, { message } satisfies Withdrawal)
+  if (typeof done === 'object') return true
+  if (done === 410) return false
+  throw new Error(`The server has answered ${done}`)
+}
+
 const attemptAddress = (id: string) => `/api/attempts/${encodeURIComponent(id)}`
 export const startAttempt = (slug: string, attempt: Sent<NewAttempt>) =>
   sendAnswers<RunningAttempt>('POST', `/api/forms/${encodeURIComponent(slug)}/attempts`, attempt)
@@ -509,7 +518,8 @@ export const finishAttempt = (id: string, answers: Sent<AttemptAnswers>) =>
 /** What somebody attaches: to the form, to the one that is being answered or to what was sent. */
 export const filesOfForm = (slug: string) => `/api/forms/${encodeURIComponent(slug)}/files`
 export const filesOfAttempt = (id: string) => `${attemptAddress(id)}/files`
-export const filesOfSubmission = (number: string) => `/api/submissions/${encodeURIComponent(number)}/files`
+export const submissionAt = (number: string) => `/api/submissions/${encodeURIComponent(number)}`
+export const filesOfSubmission = (number: string) => `${submissionAt(number)}/files`
 export const filesOfReply = (code: string) => `${replyAt(code)}/files`
 /** The same, for who receives it. */
 export const filesReceived = (slug: string, number: string) =>

@@ -73,7 +73,7 @@ poder saber desde la aplicación.
 ### Requirement: Una respuesta por persona
 
 Un formulario que pide la cuenta debe (MUST) poder limitarse a una respuesta por persona, también si es anónimo. Repetir un envío que no se sabe si llegó no
-debe (MUST NOT) contar como otra respuesta.
+debe (MUST NOT) contar como otra respuesta. Una solicitud retirada no debe (MUST NOT) contar, salvo que sea anónima.
 
 #### Scenario: Ya había respondido
 
@@ -91,6 +91,12 @@ debe (MUST NOT) contar como otra respuesta.
 - **GIVEN** un formulario que alguien ha respondido con su nombre
 - **WHEN** quien lo creó lo limita a una por persona
 - **THEN** esa persona ya no puede responder otra vez
+
+#### Scenario: Ha retirado la suya
+
+- **GIVEN** una solicitud que admite una por persona
+- **WHEN** alguien retira la que había enviado y abre el formulario
+- **THEN** puede enviar otra
 
 ### Requirement: Los ajustes valen al momento
 

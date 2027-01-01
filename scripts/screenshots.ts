@@ -1460,6 +1460,20 @@ async function ofCorrections(page: Page, sender: Page, address: string) {
   await page.reload()
   await page.getByText('Ha cambiado: Espacio').click()
   await take(page, 'corrected-request', 700)
+  await ofWithdrawal(page, sender)
+}
+
+/** Who has just corrected it no longer wants it. */
+async function ofWithdrawal(page: Page, sender: Page) {
+  await sender.getByRole('button', { name: 'Retirar la solicitud' }).click()
+  const dialog = sender.getByRole('dialog')
+  await dialog.getByRole('textbox').fill('Hemos encontrado sala en otro edificio.')
+  await take(sender, 'withdraw-request', 560)
+  await dialog.getByRole('button', { name: 'Retirar la solicitud' }).click()
+  await sender.getByText('Has retirado la solicitud').waitFor()
+  await page.reload()
+  await page.getByText('Hemos encontrado sala').waitFor()
+  await take(page, 'withdrawn-request', 640)
 }
 
 async function ofWhoAnswers(page: Page, name: string, height: number) {

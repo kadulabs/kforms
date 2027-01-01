@@ -28,7 +28,7 @@ export async function removeSubmission(
     // Who sent it can answer again. If it was anonymous, it is not known who it was.
     await connection.query(
       `delete from respondents where form_id = $1 and user_id = $2
-        and not exists (select from submissions where form_id = $1 and person_id = $2)`,
+        and not exists (select from submissions where form_id = $1 and person_id = $2 and state is distinct from 'withdrawn')`,
       [formId, rows[0].sender],
     )
     await writeDown(connection, formId, { personId, number, total: 1 })
@@ -58,7 +58,7 @@ export async function removeSubmissions(
     if (!rowCount) return false
     await connection.query(
       `delete from respondents where form_id = $1
-        and not exists (select from submissions where form_id = $1 and person_id = user_id)`,
+        and not exists (select from submissions where form_id = $1 and person_id = user_id and state is distinct from 'withdrawn')`,
       [formId],
     )
     await writeDown(connection, formId, { personId, number: null, total: rowCount })

@@ -489,6 +489,17 @@ export const ca: Words = {
       yours: 'La vas corregir tu',
       yourMessage: 'El que vas explicar',
       justCorrected: 'Hem rebut el que has corregit. Ara la tornen a revisar.',
+      withdraw: {
+        action: 'Retira la sol·licitud',
+        ask: 'Vols retirar la sol·licitud?',
+        detail:
+          'Ningú no la revisarà i ja no la podràs canviar. El que vas respondre no s’esborra: qui la va rebre ho continua veient.',
+        why: 'Per què la retires, si ho vols dir',
+        cancel: 'No la retiris',
+        failed: 'No s’ha pogut fer. Comprova la connexió i torna-ho a provar.',
+        done: 'Has retirat la sol·licitud.',
+        isLate: 'Ja no es pot retirar. Mira en quin punt està ara.',
+      },
     },
     score: {
       ready: 'Ja tens la nota',

@@ -110,6 +110,7 @@ describe('what arrives to a request', () => {
       { id: 'correcting', phase: 'waiting', total: 0 },
       { id: 'accepted', phase: 'accepted', total: 0 },
       { id: 'denied', phase: 'denied', total: 0 },
+      { id: 'withdrawn', phase: 'withdrawn', total: 0 },
     ])
     expect((await table()).submissions[0]).toMatchObject({ state: 'received' })
   })
@@ -202,7 +203,7 @@ describe('the table', () => {
     const numbersIn = async (query: string) => (await table(query)).submissions.map(({ number }) => number)
     expect(await numbersIn('?state=accepted')).toEqual([accepted])
     expect(await numbersIn('?state=reviewing')).toEqual([])
-    expect((await table('?state=accepted')).states!.map(({ total }) => total)).toEqual([1, 0, 0, 1, 1])
+    expect((await table('?state=accepted')).states!.map(({ total }) => total)).toEqual([1, 0, 0, 1, 1, 0])
     expect(await numbersIn('?sort=requestState&order=asc')).toEqual([received, accepted, denied])
     expect(await numbersIn('?sort=requestState&order=desc')).toEqual([denied, accepted, received])
     expect((await ask(`${manage}/submissions?state=lost`, ines)).status).toBe(400)

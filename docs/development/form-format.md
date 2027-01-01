@@ -711,6 +711,7 @@ Con `request` a `true`, el formulario es una solicitud, y cada envío está siem
 | `correcting` | Quien la envió tiene que corregir algo, hasta un día. Al corregirla pasa a `reviewing` | `correcting`, para cambiar lo que se pide; `reviewing`, `accepted`, `denied` |
 | `accepted` | Está resuelta, y se ha aceptado | `reviewing` |
 | `denied` | Está resuelta, y no se ha aceptado. Hace falta decir por qué | `reviewing` |
+| `withdrawn` | Quien la envió la ha retirado, que sólo lo puede hacer esa persona y mientras no esté resuelta | `reviewing` |
 
 El estado no está en la definición ni en las respuestas: va en cada envío, y en las descargas. Sus nombres salen en el idioma de quien los lee.
 

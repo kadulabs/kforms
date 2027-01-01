@@ -1,9 +1,11 @@
 import type { Reply } from '@kaduforms/api'
-import { isRouteErrorResponse, Link, Outlet, useLoaderData, useRouteError } from 'react-router'
+import { isRouteErrorResponse, Link, Outlet, useLoaderData, useParams, useRouteError } from 'react-router'
+import { replyAt } from '../api.ts'
 import { Footer, Icon, Identity, MessagePage } from '../pages/parts.tsx'
 import { InPages } from '../words/pages.tsx'
 import { InLanguage, useWords } from '../words/reading-in.tsx'
-import { AnsweredHead, AnsweredWithScore, JustChanged } from './own-submission-page.tsx'
+import { JustChanged } from './just-changed.tsx'
+import { AnsweredHead, AnsweredWithScore } from './own-submission-page.tsx'
 import { OwnState } from './own-state.tsx'
 import { OwnProblem } from './problem.tsx'
 
@@ -43,13 +45,14 @@ export function ReplyPage() {
 
 function Said(found: Reply) {
   const { marks, own } = useWords()
+  const { code } = useParams()
   return (
     <>
       <p className="as-who">
         <Icon name="email" />
         <span>{found.stateChanges ? own.request.onlyYours : marks.onlyYours}</span>
       </p>
-      <OwnState {...found} />
+      <OwnState {...found} address={replyAt(code!)} />
     </>
   )
 }

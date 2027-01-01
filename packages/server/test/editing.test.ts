@@ -80,6 +80,7 @@ describe('to create a form', () => {
         isToldLater: false,
         isPractice: false,
         allowsChanges: false,
+        allowsWithdrawal: true,
         offersAnother: false,
         sendsCopy: false,
         isLimited: false,

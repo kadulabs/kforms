@@ -81,11 +81,14 @@ export const AnsweredForm = Type.Object({
         at: Type.String({ format: 'date-time' }),
         message: Type.Optional(
           Type.String({
-            description: 'What who reviews it says, or what its own person said when it corrected it',
+            description:
+              'What who reviews it says, or what its own person said when it corrected it or withdrew it',
           }),
         ),
         asked: Type.Optional(Asked),
-        isYours: Type.Optional(Type.Boolean({ description: 'Who has sent it had corrected it' })),
+        isYours: Type.Optional(
+          Type.Boolean({ description: 'It is who has sent it who did it: it corrected it, or withdrew it' }),
+        ),
       }),
       { description: 'In which ones it has been, from the last one to the first one' },
     ),
@@ -98,6 +101,9 @@ export const AnsweredForm = Type.Object({
       },
       { description: 'Only while it waits for it' },
     ),
+  ),
+  canWithdraw: Type.Optional(
+    Type.Boolean({ description: 'Who has sent it can say that it no longer wants it' }),
   ),
   answers,
   language,
@@ -130,6 +136,12 @@ export const SubmissionChange = Type.Object({
   ),
 })
 export type SubmissionChange = Static<typeof SubmissionChange>
+
+/** Who has sent a request no longer wants it. */
+export const Withdrawal = Type.Object({
+  message: Type.Optional(Type.String({ maxLength: 2000, description: 'For who reviews it' })),
+})
+export type Withdrawal = Static<typeof Withdrawal>
 
 export const ChangeReceipt = Type.Object({
   isCorrected: Type.Optional(Type.Boolean({ description: 'It was asked for, and it is reviewed again' })),

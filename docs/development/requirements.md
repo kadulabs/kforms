@@ -107,6 +107,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-FLU-04 | Al aceptar o denegar una solicitud, avisar por correo a quien la envió, sin decir en el correo qué se ha decidido. Quien la envió sin que se sepa quién es lo ve con un enlace que sale al enviarla | Base |
 | RF-FLU-07 | Al corregir una solicitud, vuelve a estar en revisión y entre las que faltan por revisar | Base |
 | RF-FLU-08 | Cada cambio de estado queda apuntado, con quién lo hizo, cuándo y su comentario. El comentario lo puede leer, o no, quien envió la solicitud | Base |
+| RF-FLU-09 | Retirar una solicitud que se ha enviado, mientras no esté resuelta y si el formulario lo permite | Base |
 | RF-GES-03 | Ver sólo las que están en un estado, y ordenarlas por él | Base |
 | RF-GES-12 | Revisar una solicitud en una sola pantalla: lo que se respondió, lo que se ha hecho y qué hacer con ella | Base |
 | RF-GES-13 | Pasar a la siguiente por revisar sin volver a la tabla | Base |
