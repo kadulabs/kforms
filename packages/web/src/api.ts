@@ -218,6 +218,11 @@ export const getManagedForm = (slug: string, request: Request) =>
 const viewOf = ({ url }: Request) => writeView(readView(new URL(url).searchParams))
 export const getSubmissions = (slug: string, request: Request) =>
   getSignedIn<SubmissionTable>(`${addressOf(slug)}/submissions${viewOf(request)}`, request)
+/** The last ones that have arrived, and one of them, without leaving the page. */
+export const getArrived = (slug: string, signal: AbortSignal) =>
+  get<SubmissionTable>(`${addressOf(slug)}/submissions`, signal)
+export const getArrivedOne = (slug: string, number: string, signal: AbortSignal) =>
+  get<ManagedSubmission>(`${addressOf(slug)}/submissions/${encodeURIComponent(number)}`, signal)
 /** What the unit can fill in of many of them with a spreadsheet. */
 export const getTeamSheet = (slug: string, request: Request) =>
   getSignedIn<TeamSheet>(`${addressOf(slug)}/team`, request)

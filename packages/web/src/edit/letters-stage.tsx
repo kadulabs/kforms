@@ -1,12 +1,14 @@
 import { type Form, type Letter, mostLetters } from '@kaduforms/core'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
+import { Switch } from '../pages/switch.tsx'
 import { useEditor } from './context.ts'
 import { dataOf } from './datum-names.ts'
 import { TextProperty } from './fields.tsx'
 import { letterOf, placeOfLetter } from './history.ts'
 import { ids } from './ids.ts'
+import { LetterPreview } from './letter-preview.tsx'
 import { nameOfLetter, statesFor, untitled } from './names.ts'
 import { RichProperty, withMarks } from './rich-property.tsx'
 
@@ -59,45 +61,64 @@ export function LettersStage() {
 const whoReads = (form: Form, letter: Letter): string =>
   letter.onlyTeam ? text.readBy.team : text.readBy.person(statesFor(form, letter))
 
-/** One of them, as a sheet where it is written. */
+/** One of them: where it is written, or as it will be read. */
 export function LetterStage() {
-  const { state, writeLetter } = useEditor()
-  const { form, selected } = state
+  const { form, selected } = useEditor().state
+  const [isRead, setIsRead] = useState(false)
   const id = letterOf(selected)
   const letter = form.letters?.find((each) => each.id === id)
-  const data = useMemo(() => dataOf(form), [form])
   if (!letter) return null
   return (
-    <section className="editor__form" id={ids.form} aria-label={text.ofForm} tabIndex={-1}>
+    <section className="editor__form editor__letter" id={ids.form} aria-label={text.ofForm} tabIndex={-1}>
+      <div className="letter-bar">
+        <Switch
+          label={text.preview.seeAs}
+          chosen={isRead ? 'read' : 'write'}
+          options={[
+            { name: 'write', label: text.preview.write, icon: 'pencil' },
+            { name: 'read', label: text.preview.read, icon: 'sheet' },
+          ]}
+          onChange={(name) => setIsRead(name === 'read')}
+        />
+      </div>
       <div className="page__head">
         <h2 className={untitled(letter.title)}>{nameOfLetter(letter)}</h2>
         <p className="page__note">{whoReads(form, letter)}</p>
       </div>
-      <div className="block block--short letter-edited">
-        <TextProperty
-          id={ids.letterTitle}
-          label={text.titleLabel}
-          value={letter.title}
-          onChange={(title) => writeLetter(letter.id, { title }, 'title')}
-        />
-        <RichProperty
-          id={ids.letterText}
-          kind="long"
-          label={text.textLabel}
-          help={text.textHelp}
-          rows={14}
-          data={data}
-          value={letter.text}
-          marks={letter.format?.text}
-          onChange={({ text: written, marks }) =>
-            writeLetter(
-              letter.id,
-              { text: written || undefined, format: withMarks(letter.format, 'text', marks) },
-              'text',
-            )
-          }
-        />
-      </div>
+      {isRead ? <LetterPreview letter={letter} /> : <LetterWriting letter={letter} />}
     </section>
+  )
+}
+
+function LetterWriting({ letter }: { letter: Letter }) {
+  const { state, writeLetter } = useEditor()
+  const { form } = state
+  const data = useMemo(() => dataOf(form), [form])
+  return (
+    <div className="block block--short letter-edited">
+      <TextProperty
+        id={ids.letterTitle}
+        label={text.titleLabel}
+        value={letter.title}
+        onChange={(title) => writeLetter(letter.id, { title }, 'title')}
+      />
+      <RichProperty
+        id={ids.letterText}
+        kind="long"
+        label={text.textLabel}
+        help={text.textHelp}
+        rows={14}
+        data={data}
+        value={letter.text}
+        marks={letter.format?.text}
+        onChange={({ text: written, marks }) =>
+          writeLetter(
+            letter.id,
+            { text: written || undefined, format: withMarks(letter.format, 'text', marks) },
+            'text',
+          )
+        }
+      />
+    </div>
   )
 }

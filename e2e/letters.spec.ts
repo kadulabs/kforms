@@ -139,6 +139,50 @@ test.describe('in the editor', () => {
     await expect(other.getByText('Oporto desde el 15 de marzo de 2027')).toBeVisible()
   })
 
+  test('it is seen as it will be read, with data of nobody and with the ones of a submission', async ({
+    page,
+  }) => {
+    const form = trips()
+    form.team!.blocks[0]!.questions[0]!.forStates = ['accepted']
+    form.letters![1]!.text += ' Para {$person}.'
+    form.letters![1]!.forStates = ['accepted', 'reviewing']
+    form.translations = {
+      en: { offered: true, texts: { 'letters.permit.text': { text: 'You can go to {city}. {$state}.' } } },
+    }
+    const slug = await publish(page, form)
+    const sheet = page.getByRole('article')
+    const edit = async () => {
+      await page.goto(`/manage/${slug}/edit`)
+      await page.getByRole('button', { name: 'Autorización', exact: true }).click()
+      await page.getByRole('button', { name: 'Cómo queda' }).click()
+    }
+    await edit()
+    await expect(sheet.getByRole('heading')).toHaveText('Autorización')
+    await expect(sheet).toContainText('Puede ir a Texto de ejemplo, según el expediente Texto de ejemplo.')
+    await expect(page.getByLabel('Con la solicitud')).toHaveValue('accepted')
+    await expect(page.getByLabel('Con qué datos')).toHaveCount(0)
+    await expect(page.getByText('«Nombre de quien responde» no saldrá')).toBeVisible()
+    await expectAccessible(page)
+    await page.getByLabel('En qué idioma').selectOption('en')
+    await page.getByLabel('Con la solicitud').selectOption('reviewing')
+    await expect(sheet).toContainText('You can go to Texto de ejemplo. Under review.')
+    await expect(sheet).toContainText('Number K7QM-2VXD, sent on')
+
+    const { number } = await sendAs(page, slug, '198.51.196.1')
+    await edit()
+    await page.getByLabel('Con qué datos').selectOption(number)
+    await expect(sheet).toContainText('Puede ir a Lisboa, según el expediente [Número de expediente]')
+    await expect(page.getByText('todavía no lee este documento: está en «Recibida»')).toBeVisible()
+    await expect(page.getByLabel('Con la solicitud')).toHaveCount(0)
+    await expectAccessible(page)
+    // What is being written, also before it is published.
+    await page.getByRole('button', { name: 'Escribir' }).click()
+    await words(page).press('Control+End')
+    await page.keyboard.type(' Buen viaje.')
+    await page.getByRole('button', { name: 'Cómo queda' }).click()
+    await expect(sheet).toContainText('Buen viaje.')
+  })
+
   test('a long list of what the form has moves on its own, and the page does not', async ({ page }) => {
     const form = trips()
     form.pages[0]!.blocks.push(

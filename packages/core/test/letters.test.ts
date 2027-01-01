@@ -9,6 +9,7 @@ import {
   dataIn,
   type Form,
   type Letter,
+  letterIn,
   type LetterPart,
   lettersFor,
   merge,
@@ -23,7 +24,6 @@ import {
   textsToTranslate,
   touchedIn,
   type ToWrite,
-  translated,
   writeForm,
   writeLetter,
   writeText,
@@ -230,27 +230,43 @@ describe('a letter', () => {
     ])
   })
 
+  test('says to the unit what it still has to fill in to resolve it', () => {
+    const asking = { filled: {} }
+    const text = 'Se conceden {granted} para ir a {city}.\nNotas: {notes}'
+    expect(said(write(text, { ...asking, isForPerson: false }))).toEqual([
+      'Se conceden [Importe concedido] para ir a Lisboa.',
+    ])
+    expect(said(write(text, asking))).toEqual(['Se conceden  para ir a Lisboa.'])
+  })
+
+  test('says the email that was written, if its person is not known', () => {
+    const pages = structuredClone(form.pages)
+    pages[0]!.blocks[0]!.questions.push({ id: 'mail', type: 'email', label: 'Tu correo' })
+    const sent = { form: { ...form, pages }, answers: { ...answers, mail: 'ana@example.org' } }
+    expect(said(write('A {$email}', { sent }))).toEqual(['A marcos@example.org'])
+    expect(said(write('A {$email}', { sent, email: undefined }))).toEqual(['A ana@example.org'])
+  })
+
   test('is written in the language in which it is read', () => {
-    const english = translated(
-      {
-        ...form,
-        translations: {
-          en: {
-            offered: true,
-            texts: {
-              'letters.permit.text': { text: 'To {city}, from {from}: {means}. {$state}' },
-              'means.options.train.label': { text: 'train' },
-              'means.options.plane.label': { text: 'plane' },
-            },
+    const bilingual: Form = {
+      ...form,
+      translations: {
+        en: {
+          offered: true,
+          texts: {
+            title: { text: 'Trips' },
+            'letters.permit.text': { text: 'To {city}, from {from}: {means}. {$state}' },
+            'means.options.train.label': { text: 'train' },
+            'means.options.plane.label': { text: 'plane' },
           },
         },
       },
-      'en',
-    )
-    const inEnglish = { form: english, sent: { form: english, answers } }
-    expect(said(writeLetter(english.letters![0]!, { ...data, ...inEnglish }))).toEqual([
-      'To Lisboa, from 15 March 2027: train and plane. Accepted',
-    ])
+    }
+    const both = { ...data, form: bilingual, sent: { form: bilingual, answers } }
+    const { title, formTitle, parts } = letterIn(permit, 'en', both)
+    expect([title, formTitle]).toEqual(['Autorización del viaje', 'Trips'])
+    expect(said(parts)).toEqual(['To Lisboa, from 15 March 2027: train and plane. Accepted'])
+    expect(letterIn(permit, 'es', both).parts).toEqual(writeLetter(permit, data))
   })
 })
 

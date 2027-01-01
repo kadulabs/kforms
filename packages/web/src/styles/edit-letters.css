@@ -18,8 +18,36 @@ ul + .letters-foot {
 /* ---------------------------------------------------------------- One of them */
 
 /* Who reads it is always under its title, however long that is: nothing moves while it is written. */
-.editor__form:has(.letter-edited) > .page__head {
+.editor__letter > .page__head {
   display: block;
+}
+/* To write it or to read it, always at hand: a long one is corrected while it is read. */
+.editor__letter {
+  --letter-bar: calc(var(--control) + 1rem);
+
+  padding-block-start: 0;
+  scroll-padding-block-start: calc(var(--letter-bar) + 0.5rem);
+}
+.letter-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 4;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 0.5rem var(--gutter);
+  background: var(--ground);
+}
+/* With what it is read. Each one is as wide as what it says, and they go to another line if they do not fit. */
+.letter-data {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+.letter-data .input {
+  inline-size: auto;
+  max-inline-size: 100%;
+}
+.letter-data + .prop__help {
+  margin-block-start: 0.5rem;
 }
 
 .letter-edited {
@@ -29,7 +57,7 @@ ul + .letters-foot {
 /* To write one is to use the bar: it is always there, also while the end of a long one is being written. */
 .letter-edited .rich-area > .format {
   position: sticky;
-  inset: 0 auto auto;
+  inset: var(--letter-bar) auto auto;
   z-index: 3;
   justify-self: end;
   margin-block: -1.625rem 0.125rem;

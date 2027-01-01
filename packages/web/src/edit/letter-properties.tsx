@@ -1,4 +1,5 @@
-import { dataIn, type Letter, statesToPut, teamQuestionsOf } from '@kaduforms/core'
+import { dataIn, emailQuestionOf, type Letter, statesToPut, teamQuestionsOf } from '@kaduforms/core'
+import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { useEditor } from './context.ts'
@@ -50,6 +51,7 @@ export function LetterProperties() {
           <Untold letter={letter} />
         </>
       )}
+      <Unknown letter={letter} />
       <div className="props__own">
         <button type="button" className="choices__add" onClick={() => removeLetter(letter.id)}>
           <Icon name="remove" />
@@ -57,6 +59,25 @@ export function LetterProperties() {
         </button>
       </div>
     </>
+  )
+}
+
+/** What is never known of who answers, and then is never written. */
+function Unknown({ letter }: { letter: Letter }) {
+  const { form } = useEditor().state
+  const { needsAccount, isAnonymous } = useManagedForm()
+  if (needsAccount && !isAnonymous) return null
+  const data = dataIn(letter).flatMap((datum) => ('submission' in datum ? [datum.submission] : []))
+  const unknown = (['person', 'email'] as const).filter(
+    (name) => data.includes(name) && !(name === 'email' && emailQuestionOf(form)),
+  )
+  if (unknown.length === 0) return null
+  const names = unknown.map((name) => text.data.names[name].name)
+  return (
+    <p className="props__line">
+      <Icon name="alert" />
+      <span>{text.unknown(names, isAnonymous)}</span>
+    </p>
   )
 }
 

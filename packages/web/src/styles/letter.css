@@ -14,9 +14,11 @@
   font-size: 11pt;
   font-weight: var(--weight-semibold);
 }
-.letter h1 {
+.letter .letter__title {
   margin-block: 0 7mm;
   font-size: 17pt;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 .letter__body > * + * {
   margin-block-start: 3.5mm;
@@ -60,7 +62,8 @@
   break-inside: avoid;
 }
 
-.letter__answers h2 {
+.letter__answers :is(h2, h4) {
+  margin: 0;
   padding-block-end: 0.75mm;
   border-block-end: 0.75pt solid;
   font-size: 11.5pt;

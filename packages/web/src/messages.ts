@@ -2849,6 +2849,19 @@ export const messages = {
         'Cada documento se abre en la página de cada respuesta. Se puede imprimir o guardar en PDF.',
         'No se guarda: se escribe cada vez, con lo que diga aquí la versión publicada. Si corriges una falta, sale corregida en todos.',
       ],
+      /** To see one with data, where it is written. */
+      preview: {
+        seeAs: 'Ver el documento',
+        write: 'Escribir',
+        read: 'Cómo queda',
+        data: 'Con qué datos',
+        madeUp: 'Inventados',
+        received: 'De una respuesta',
+        state: 'Con la solicitud',
+        language: 'En qué idioma',
+        notYet: (state: string) =>
+          `Quien envió esta solicitud todavía no lee este documento: está en «${state}».`,
+      },
       forPerson: 'Lo lee también quien responde',
       forPersonHelp: (states: string[]) =>
         states.length > 0
@@ -2859,6 +2872,8 @@ export const messages = {
       /** The unit wrote them for itself. */
       untold: (names: string[]) =>
         `Aquí leerá ${list.format(names.map((name) => `«${name}»`))}, que ${names.length === 1 ? 'es' : 'son'} de la unidad y en ningún otro sitio lee.`,
+      unknown: (names: string[], isAnonymous: boolean) =>
+        `${list.format(names.map((name) => `«${name}»`))} no ${names.length === 1 ? 'saldrá' : 'saldrán'}: ${isAnonymous ? 'en este formulario no se guarda quién responde' : 'este formulario no pide entrar con la cuenta'}. Se cambia en «Ajustes».`,
       remove: 'Eliminar documento',
       removed: (name: string) => `Eliminado «${name}». Se puede deshacer.`,
       /** What is put in it. */
@@ -2879,6 +2894,15 @@ export const messages = {
           answers: { name: 'Todas las respuestas', hint: 'Cada pregunta con lo que ha respondido.' },
         },
       },
+    },
+    /** What is put where nobody has answered anything yet. */
+    madeUp: {
+      person: 'Ana García López',
+      user: 'ana.garcia',
+      email: 'ana.garcia@example.org',
+      short: 'Texto de ejemplo',
+      long: 'Un texto de ejemplo más largo, para ver cómo queda cuando alguien escribe varias frases seguidas. Esta es la segunda, y con ella ya ocupa más de una línea.',
+      file: 'documento',
     },
     languages: {
       title: 'Idiomas',

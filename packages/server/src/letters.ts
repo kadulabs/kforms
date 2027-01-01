@@ -2,13 +2,12 @@ import type { LetterTitle, ManagedLetter, WrittenLetter } from '@kaduforms/api'
 import {
   type Answers,
   dayIn,
-  emailIn,
   type Form,
   languageOfLetter,
   type Letter,
+  letterIn,
   lettersFor,
   translated,
-  writeLetter,
 } from '@kaduforms/core'
 import { isIt, keysOf, type Which } from './changes.ts'
 import { usualTimeZone } from './config.ts'
@@ -125,31 +124,24 @@ function write(
   const letter = lettersFor(latest, state?.id).find((each) => each.id === id)
   if (!letter) return undefined
   const language = languageOfLetter(letter, latest, answeredIn)
-  const inLanguage = translated(latest, language)
-  const { title, ...rest } = inLanguage.letters?.find((each) => each.id === id) ?? letter
   return {
     id,
-    title,
     number,
     submittedAt: submittedAt.toISOString(),
-    formTitle: inLanguage.title,
     language,
     ...(letter.onlyTeam ? { isOnlyForTeam: true } : !letter.isReady && { isDraft: true }),
-    parts: writeLetter(
-      { title, ...rest },
-      {
-        form: inLanguage,
-        sent: { form: translated(form, language), answers },
-        filled: filled ?? {},
-        number,
-        sentOn: dayIn(timeZone, submittedAt),
-        state: state && stateAmong(statesIn(said, language), stateKind, ownState),
-        since: dayIn(timeZone, since ?? submittedAt),
-        name: name ?? undefined,
-        email: email ?? emailIn(form, answers),
-        // Who sees the submissions reads the same as its person, unless it is a draft: then, what has been filled in until now.
-        isForPerson: isForPerson || (!letter.onlyTeam && letter.isReady),
-      },
-    ),
+    ...letterIn(letter, language, {
+      form: latest,
+      sent: { form, answers },
+      filled: filled ?? {},
+      number,
+      sentOn: dayIn(timeZone, submittedAt),
+      state: state && stateAmong(statesIn(said, language), stateKind, ownState),
+      since: dayIn(timeZone, since ?? submittedAt),
+      name: name ?? undefined,
+      email: email ?? undefined,
+      // Who sees the submissions reads the same as its person, unless it is a draft: then, what has been filled in until now.
+      isForPerson: isForPerson || (!letter.onlyTeam && letter.isReady),
+    }),
   }
 }

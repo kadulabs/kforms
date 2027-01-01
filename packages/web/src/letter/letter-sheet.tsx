@@ -7,10 +7,18 @@ import { useFoot } from '../paper/foot.ts'
 import { usePaperWords } from '../paper/sentence.tsx'
 import { InLanguage, useReadingIn, useWords } from '../words/reading-in.tsx'
 
+interface Props {
+  letter: WrittenLetter
+  timeZone: string
+  /** It is not all that there is in its page, as in the editor. */
+  isInside?: boolean
+}
+
 /** A letter as it is printed, in the language in which it is written. */
-export function LetterSheet({ letter, timeZone }: { letter: WrittenLetter; timeZone: string }) {
+export function LetterSheet({ letter, timeZone, isInside = false }: Props) {
   const { language, title } = letter
   const form = useMemo(() => ({ language, title }), [language, title])
+  const Sheet = isInside ? Inside : Alone
   return (
     <InLanguage form={form} only={language}>
       <Sheet letter={letter} timeZone={timeZone} />
@@ -18,26 +26,53 @@ export function LetterSheet({ letter, timeZone }: { letter: WrittenLetter; timeZ
   )
 }
 
-function Sheet({ letter, timeZone }: { letter: WrittenLetter; timeZone: string }) {
-  const { title, number, submittedAt, language, parts } = letter
-  const { ofPage } = useReadingIn()
+function useFootOf({ number, submittedAt, language }: WrittenLetter, timeZone: string): string {
   const { letters: text } = useWords().own
-  const foot = text.foot(number, formatLongDay(dayIn(timeZone, new Date(submittedAt)), language))
+  return text.foot(number, formatLongDay(dayIn(timeZone, new Date(submittedAt)), language))
+}
+
+function Alone({ letter, timeZone }: Props) {
+  const foot = useFootOf(letter, timeZone)
   useFoot(foot, usePaperWords())
   return (
-    <main className="sheet letter" lang={ofPage} dir={directionOf(language)}>
-      <div className="letter__from identity">
-        <Identity />
-      </div>
-      <h1>{title}</h1>
-      <div className="letter__body long-text">{withKeys(parts as LetterPart[], (part) => partOf(part))}</div>
-      {/* On paper it is at the foot of each sheet. */}
-      <p className="letter__foot">{foot}</p>
+    <main className="sheet letter" {...useItsLanguage(letter)}>
+      <Written letter={letter} foot={foot} headings={['h1', 'h2']} />
     </main>
   )
 }
+const Inside = ({ letter, timeZone }: Props) => (
+  <article className="sheet letter" {...useItsLanguage(letter)}>
+    <Written letter={letter} foot={useFootOf(letter, timeZone)} headings={['h3', 'h4']} />
+  </article>
+)
+const useItsLanguage = ({ language }: WrittenLetter) => ({
+  lang: useReadingIn().ofPage,
+  dir: directionOf(language),
+})
 
-function partOf(part: LetterPart): ReactNode {
+type Heading = 'h1' | 'h2' | 'h3' | 'h4'
+interface WrittenProps {
+  letter: WrittenLetter
+  foot: string
+  /** The one of its title, and the one of each part of the answers. */
+  headings: [Heading, Heading]
+}
+
+const Written = ({ letter: { title, parts }, foot, headings: [Title, Part] }: WrittenProps) => (
+  <>
+    <div className="letter__from identity">
+      <Identity />
+    </div>
+    <Title className="letter__title">{title}</Title>
+    <div className="letter__body long-text">
+      {withKeys(parts as LetterPart[], (part) => partOf(part, Part))}
+    </div>
+    {/* On paper it is at the foot of each sheet. */}
+    <p className="letter__foot">{foot}</p>
+  </>
+)
+
+function partOf(part: LetterPart, Heading: Heading): ReactNode {
   if (part.kind === 'table')
     return (
       // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- In a narrow window, a wide one is moved with the arrows.
@@ -67,7 +102,7 @@ function partOf(part: LetterPart): ReactNode {
   if (part.kind === 'answers')
     return withKeys(part.parts, ({ title, answers }) => (
       <section className="letter__answers">
-        {title && <h2>{title}</h2>}
+        {title && <Heading>{title}</Heading>}
         <dl>
           {withKeys(answers, ({ label, lines }) => (
             <div>

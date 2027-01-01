@@ -847,14 +847,14 @@ Un dato es el identificador de una pregunta, de `pages` o de `team`, o una de es
 |---|---|
 | `{$number}` | El número del envío |
 | `{$sent}` | El día en que se envió |
-| `{$person}`, `{$email}` | El nombre y el correo de la cuenta de quien lo envió. Sin cuenta, nada |
+| `{$person}`, `{$email}` | El nombre y el correo de la cuenta de quien lo envió. Sin cuenta, ningún nombre, y el correo que haya escrito en la primera pregunta de tipo `email` |
 | `{$state}`, `{$since}` | En qué está una solicitud, y desde qué día |
 | `{$answers}` | Todo lo que se respondió |
 
 - **Una línea que tiene datos, y todos en blanco, no sale.** En una lista numerada, las siguientes cuentan una menos.
 - **Una tabla y `{$answers}`** ocupan su sitio enteros si están solos en su línea.
 - **Se escribe cada vez que se abre,** con el `text` de la última versión publicada y lo que se respondió, con las preguntas como estaban entonces. No se guarda.
-- **Una pregunta de la unidad con `forStates`** sale en blanco, para quien envió la solicitud, mientras no esté en uno de esos estados.
+- **Una pregunta de la unidad con `forStates`** sale en blanco, para quien envió la solicitud, mientras no esté en uno de esos estados. A quien ve las respuestas, si está sin rellenar, le sale su `label` entre corchetes.
 - **Lo que está entre las llaves de una fórmula** no es un dato.
 - **Un documento con `onlyTeam`** no llega nunca a quien responde, ni siquiera su título.
 
