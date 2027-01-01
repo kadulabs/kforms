@@ -22,6 +22,12 @@ import { readView, writeView } from './view.ts'
 const text = messages.submission
 const secondsBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 1000
 
+const told = ({ state, sentAt, failure }: NonNullable<ManagedSubmission['notice']>) => {
+  const { waiting, sent, failed } = messages.deliveries.notice
+  if (failure) return failed(messages.invitations.failures[failure])
+  return state === 'sent' && sentAt ? sent(longDate(new Date(sentAt))) : waiting
+}
+
 /** One submission, with the questions of the version that was answered. */
 export function SubmissionPage() {
   const institution = useInstitution()
@@ -37,6 +43,7 @@ export function SubmissionPage() {
     isTimeOver,
     person,
     deliveredTo,
+    notice,
     language,
     form,
     answers,
@@ -89,6 +96,7 @@ export function SubmissionPage() {
           {!person && ` · ${messages.deliveries.neverCame}`}
         </p>
       )}
+      {notice && <p className="submission-who">{told(notice)}</p>}
       {language && <p className="submission-who">{text.answeredIn(languageName(language))}</p>}
       {isTimeOver && <p className="submission-who">{text.isTimeOver}</p>}
       {letters.length > 0 && (

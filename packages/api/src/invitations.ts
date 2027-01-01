@@ -56,17 +56,17 @@ export type MailingProposal = Static<typeof MailingProposal>
 export const InviteeState = Type.Enum(['answered', 'unanswered', 'sent', 'waiting', 'failed', 'opted_out'])
 export type InviteeState = Static<typeof InviteeState>
 
+export const EmailFailure = Type.Enum(['unknown', 'full', 'refused'], {
+  description: 'Why it could not be sent: nobody has that address, its mailbox is full, or it was refused',
+})
+export type EmailFailure = Static<typeof EmailFailure>
+
 /** Somebody that has been invited to answer. */
 export const Invitee = Type.Object({
   id: Type.String(),
   email: Type.String(),
   state: InviteeState,
-  failure: Type.Optional(
-    Type.Enum(['unknown', 'full', 'refused'], {
-      description:
-        'Why it could not be sent: nobody has that address, its mailbox is full, or it was refused',
-    }),
-  ),
+  failure: Type.Optional(EmailFailure),
   invitedAt: Type.Optional(Type.String({ format: 'date-time' })),
   remindedAt: Type.Optional(
     Type.String({

@@ -61,15 +61,17 @@ export interface Mailing {
   by: string
 }
 
-/** How many more people somebody can invite today, in all the forms together. */
+/** How many more people somebody can write to today, in all the forms together: to invite them, or to tell them that there is something for them. */
 export async function leftToday(
   database: Pick<Database, 'query'>,
   personId: string,
   most: number,
 ): Promise<number> {
   const { rows } = await database.query<{ total: number }>(
-    `select count(*)::integer as total from invitees
-    where added_by = $1 and added_at > now() - interval '1 day'`,
+    `select (
+      (select count(*) from invitees where added_by = $1 and added_at > now() - interval '1 day')
+      + (select count(*) from submissions where notice_asked_by = $1 and notice_asked_at > now() - interval '1 day')
+    )::integer as total`,
     [personId],
   )
   return Math.max(0, most - rows[0]!.total)

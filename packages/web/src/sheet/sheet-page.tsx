@@ -4,6 +4,7 @@ import { flushSync } from 'react-dom'
 import { Link, useNavigate, useRevalidator } from 'react-router'
 import { downloadAddress, statusOf } from '../api.ts'
 import { FileState, useDropped } from '../document/choose-file.tsx'
+import { CheckProperty } from '../edit/fields.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { sayNext } from '../manage/notice-line.tsx'
 import { messages } from '../messages.ts'
@@ -42,6 +43,13 @@ export interface Found {
   save: string
   /** What is said once it is kept. */
   saved: string
+  /** If its people can be told of it by email. */
+  telling?: { help: string; whyNot?: string | undefined; save: string }
+}
+/** What somebody has seen and wants to keep, and whether its people are told. */
+export interface Keeping {
+  seen: string
+  isTold: boolean
 }
 
 interface Texts {
@@ -64,7 +72,7 @@ interface Props<Sheet extends Read> {
   children?: ReactNode
   read: (file: File) => Promise<Reading<Sheet>>
   /** With what somebody has seen, it is kept. */
-  send: (sheet: Sheet, seen?: string) => Promise<Found>
+  send: (sheet: Sheet, keeping?: Keeping) => Promise<Found>
 }
 
 interface Seen<Sheet> {
@@ -271,12 +279,14 @@ function Changes<Sheet extends Read>({ read, found, hasChanged, send, onSeen }: 
   const { slug } = useManagedForm()
   const navigate = useNavigate()
   const [status, setStatus] = useState<'saving' | 'failed'>()
-  const { total, changes, notes, seen } = found
+  const { total, changes, notes, seen, telling } = found
+  const [isAsked, setIsAsked] = useState(true)
+  const isTold = Boolean(telling && !telling.whyNot && isAsked)
   const save = async () => {
     if (status === 'saving') return
     setStatus('saving')
     try {
-      const after = await send(read, seen)
+      const after = await send(read, { seen, isTold })
       if (!after.isSaved) {
         setStatus(undefined)
         return onSeen({ found: after, hasChanged: true })
@@ -328,6 +338,15 @@ function Changes<Sheet extends Read>({ read, found, hasChanged, send, onSeen }: 
             ))}
           </ul>
           {total > changes.length && <p>{text.others(total - changes.length)}</p>}
+          {telling && (
+            <CheckProperty
+              label={text.tell}
+              help={telling.help}
+              whyNot={telling.whyNot}
+              isChecked={isAsked}
+              onChange={setIsAsked}
+            />
+          )}
           <div className="sheet-result__do">
             <button
               type="button"
@@ -335,7 +354,7 @@ function Changes<Sheet extends Read>({ read, found, hasChanged, send, onSeen }: 
               aria-disabled={status === 'saving' || undefined}
               onClick={() => void save()}
             >
-              {found.save}
+              {isTold ? telling!.save : found.save}
             </button>
           </div>
         </>

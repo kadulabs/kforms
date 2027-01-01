@@ -176,3 +176,21 @@
     grid-column: 1 / -1;
   }
 }
+
+/* The ones that could not be told by email: each one with why. */
+.unreached {
+  display: grid;
+  justify-content: start;
+  padding-block: 0.5rem;
+}
+.unreached ul {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.unreached li > span {
+  color: var(--text-soft);
+}

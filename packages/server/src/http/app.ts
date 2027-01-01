@@ -231,7 +231,7 @@ export function buildApp({
   app.register(requestRoutes, { database, sendsEmail, timeZone })
   app.register(noteRoutes, { database })
   app.register(teamRoutes, { database, timeZone })
-  app.register(deliveryRoutes, { database, timeZone })
+  app.register(deliveryRoutes, { database, timeZone, mostEmails: email && invitationsPerDay })
   app.register(letterRoutes, { database, timeZone })
   app.register(resultRoutes, { database })
   app.register(publicResultRoutes, { database, timeZone })

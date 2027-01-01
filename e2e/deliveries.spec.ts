@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { type Form, newForm } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
+import { emailTo } from './mailbox.ts'
 import { aTitle, createForm, origin } from './new-form.ts'
 import { openAsMarcos } from './settings.ts'
 import { openAs } from './sign-in.ts'
@@ -39,7 +40,8 @@ async function open(page: Page, form = certificates()) {
 const result = (page: Page) => page.getByRole('region', { name: /nuevas?|cambian?|No hay nada|^Hay/ })
 
 test('each person reads what has been written for it in the spreadsheet', async ({ browser, page }) => {
-  const slug = await open(page)
+  const form = certificates()
+  const slug = await open(page, form)
   // Nothing of what is decided of who answers has an effect.
   await expect(page.getByRole('region', { name: 'Cuándo' })).toHaveCount(0)
   await expect(page.getByRole('checkbox')).toHaveCount(0)
@@ -75,13 +77,30 @@ test('each person reads what has been written for it in the spreadsheet', async 
   await expect(result(page)).toContainText(/(?:Una persona no ha|2 personas no han) entrado nunca aquí/)
   await expect(result(page).getByRole('listitem').first()).toContainText('20\u00a0h')
   await expectAccessible(page, 'main')
-  await result(page).getByRole('button', { name: 'Añadir 2' }).click()
+  await expect(result(page).getByRole('checkbox', { name: 'Avisar por correo' })).toBeChecked()
+  await result(page).getByRole('button', { name: 'Añadir 2 y avisar' }).click()
   await expect(page).toHaveURL(new RegExp(`/manage/${slug}$`))
-  await expect(page.getByText('Guardadas 2 respuestas.')).toBeVisible()
+  await expect(page.getByText('Guardadas 2 respuestas. Los avisos ya están saliendo.')).toBeVisible()
   await expectAccessible(page, 'main')
 
   await page.getByRole('row').filter({ hasText: 'Eva Ruiz' }).getByRole('link').click()
   await expect(page.getByText(`Para ${email} · todavía no ha entrado nunca con ese correo`)).toBeVisible()
+
+  // Who has no account reads it with the link that it receives.
+  const { Text } = await emailTo(email, `Hay algo para ti: ${form.title}`)
+  expect(Text).not.toContain('Eva')
+  const eva = await (await browser.newContext()).newPage()
+  await eva.goto(/\/reply\/[\w-]+/.exec(Text)![0])
+  await expect(
+    eva.getByText('Este enlace es sólo tuyo: quien lo tenga puede leer lo que pone.'),
+  ).toBeVisible()
+  await expect(eva.getByText('Eva Ruiz')).toBeVisible()
+  await expectAccessible(eva)
+  await eva.close()
+  await expect(async () => {
+    await page.reload()
+    await expect(page.getByText('Se le avisó por correo: ')).toBeVisible({ timeout: 2000 })
+  }).toPass()
 
   const other = await openAsMarcos(browser, slug)
   await expect(other.getByRole('heading', { name: 'Hay algo para ti' })).toBeVisible()
@@ -108,8 +127,9 @@ test('one that is already there is changed with its number, and the same sheet t
   const rows = [{ Correo: 'marcos@example.org', Nombre: 'Marcos', 'Horas (h)': 20 }]
   const file = writeRows(await download(page), rows)
   await upload(page, file)
-  await result(page).getByRole('button', { name: 'Añadir 1' }).click()
-  await expect(page.getByText('Guardada 1 respuesta.')).toBeVisible()
+  await result(page).getByText('Avisar por correo').click()
+  await result(page).getByRole('button', { name: 'Añadir 1', exact: true }).click()
+  await expect(page.getByText('Guardada 1 respuesta. Su persona ya la puede leer.')).toBeVisible()
 
   await page.getByRole('link', { name: 'Añadir desde una hoja de cálculo' }).click()
   await upload(page, file)
@@ -153,4 +173,38 @@ test('who has nothing knows with which account it has come, and who has none has
   await page.goto(`/manage/${slug}/publish`)
   await expect(page.getByText('Nadie lo responde: lo rellena la unidad')).toBeVisible()
   await expectAccessible(page, 'main')
+})
+
+test('who could not be told is said over the table, and how many can be in a day', async ({ page }) => {
+  const slug = await open(page)
+  await page.goto(`/manage/${slug}/deliver`)
+  const file = writeRows(await download(page), [{ Correo: 'nobody@example.org', Nombre: 'Nadie' }])
+  // Nobody can be told today.
+  await page.route('**/deliveries', async (route) => {
+    const response = await route.fetch()
+    return route.fulfill({ response, json: { ...(await response.json()), left: 0 } })
+  })
+  await upload(page, file)
+  const tell = result(page).getByRole('checkbox', { name: 'Avisar por correo' })
+  await expect(tell).not.toBeChecked()
+  await expect(result(page).getByText('Hoy ya no puedes avisar a nadie más.')).toBeVisible()
+  await expectAccessible(page, 'main')
+  await result(page).getByRole('button', { name: 'Añadir 1', exact: true }).click()
+  await expect(page.getByText('Guardada 1 respuesta. Su persona ya la puede leer.')).toBeVisible()
+
+  // Its server of email does not want it.
+  await page.route('**/submissions', async (route) => {
+    const response = await route.fetch()
+    const table = await response.json()
+    const first = [{ number: table.submissions[0].number, email: 'nobody@example.org', failure: 'unknown' }]
+    return route.fulfill({ response, json: { ...table, unreached: { total: 1, first } } })
+  })
+  await page.reload()
+  await expect(page.getByText('No se ha podido avisar por correo a una persona:')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'nobody@example.org' })).toContainText(
+    'Esa dirección no existe',
+  )
+  await expectAccessible(page, 'main')
+  await page.getByRole('link', { name: 'nobody@example.org' }).click()
+  await expect(page.getByText('Para nobody@example.org')).toBeVisible()
 })

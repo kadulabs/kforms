@@ -1,6 +1,6 @@
 # Repartir algo a cada persona
 
-Los certificados de un curso, las calificaciones de un tribunal, una carta a cada becario: los datos ya los tienes tú, y nadie tiene que rellenar nada. Escribes una fila por persona en una hoja de cálculo, y cada una entra con su cuenta y lee sólo lo suyo.
+Los certificados de un curso, las calificaciones de un tribunal, una carta a cada becario: los datos ya los tienes tú, y nadie tiene que rellenar nada. Escribes una fila por persona en una hoja de cálculo, y cada una recibe un correo con un enlace y lee sólo lo suyo.
 
 ## Prepararlo
 
@@ -18,9 +18,9 @@ Pulsa **Añadir desde una hoja de cálculo**, en **Respuestas** o en **Ajustes**
 1. Descarga la hoja. Trae una columna por pregunta y lo que ya hayas añadido.
 2. Ábrela con Excel, LibreOffice o Google Sheets, escribe una fila por persona y guárdala como `.xlsx`.
 3. Elígela, o suéltala en la página.
-4. Mira qué va a leer cada persona, y pulsa **Añadir**. Hasta entonces no se guarda nada.
+4. Mira qué va a leer cada persona, y pulsa **Añadir y avisar**. Hasta entonces no se guarda nada ni sale ningún correo.
 
-![La página para añadir desde una hoja de cálculo, con sus tres pasos. Debajo, las cuatro personas de la hoja, con el nombre, las horas y el último día de cada una](../images/deliver.png)
+![La página para añadir desde una hoja de cálculo, con sus tres pasos. Debajo, las cuatro personas de la hoja, con el nombre, las horas y el último día de cada una, y la casilla para avisarles por correo](../images/deliver.png)
 
 - **El correo dice de quién es cada fila.** Tiene que ser con el que esa persona entra en Kadu Forms. Puede repetirse: quien ha hecho dos cursos tiene dos filas.
 - **También vale tu propia hoja,** si tiene una columna **Correo** y las demás se titulan como las preguntas. Las que no conoce no las lee.
@@ -32,7 +32,27 @@ Caben 20.000 filas en cada hoja. Los ficheros, las tablas y las preguntas de ord
 
 ### Si alguien no ha entrado nunca
 
-La página te dice cuántas de esas personas no han entrado todavía en Kadu Forms. No pasa nada: lo encontrarán la primera vez que entren con ese correo. Pero si esperabas que estuvieran todas, repasa los correos, porque si uno está mal escrito, esa persona no encontrará lo suyo.
+La página te dice cuántas de esas personas no han entrado todavía en Kadu Forms. No pasa nada: lo leerán con el enlace del aviso, o la primera vez que entren con ese correo. Pero si esperabas que estuvieran todas, repasa los correos. Si uno está mal escrito, el aviso le puede llegar a otra persona, y leerá lo que pone.
+
+## Avisar por correo
+
+Con **Avisar por correo** marcado, al guardar le llega un correo a cada persona nueva. Pone de qué formulario es y que hay algo para ella, pero no qué es: cualquiera puede estar mirando un buzón.
+
+- **Quien tiene cuenta** entra con ella y lo lee.
+- **Quien no la tiene** lo lee con su enlace, que es sólo suyo.
+- **Si alguien contesta al correo,** le llega al contacto del formulario. Si no tiene ninguno, te llega a ti.
+
+Si cambias lo que ya estaba, no se avisa otra vez. Y si prefieres decírselo tú, quita la marca y dales la dirección del formulario.
+
+Cada día puedes avisar a 2000 personas como mucho, contando las que [invitas a responder](inviting.md). Quien administra Kadu Forms puede haber puesto otro máximo. Si en la hoja hay más, la casilla no se puede marcar: deja las que sobran para mañana.
+
+### Si un aviso no llega
+
+Encima de la tabla de **Respuestas** pone a quién no se ha podido avisar y por qué: esa dirección no existe, su buzón está lleno o su servidor de correo no lo acepta. Al abrir la de cada persona lees también cuándo se le avisó.
+
+Si la dirección estaba mal, [elimina esa respuesta](submissions.md#eliminarlas) y añádela con la buena. Si estaba bien, dale tú la dirección del formulario.
+
+Algunos servidores aceptan el correo y lo devuelven después, o lo dejan en la carpeta del correo no deseado. Eso no se ve aquí.
 
 ### Corregir o quitar
 
@@ -42,7 +62,7 @@ La página te dice cuántas de esas personas no han entrado todavía en Kadu For
 
 ## Cómo lo lee cada persona
 
-Da a todas la misma dirección: la del formulario, que está en **Compartir**. Cada una entra con su cuenta y encuentra lo suyo. También le queda en [Mis envíos](answering.md#volver-a-leer-lo-que-enviaste), con **Recibido**.
+Cada persona abre el enlace del aviso, o entra con su cuenta en la dirección del formulario, que está en **Compartir** y es la misma para todas. Encuentra sólo lo suyo. También le queda en [Mis envíos](answering.md#volver-a-leer-lo-que-enviaste), con **Recibido**.
 
 ![Lo que lee una persona: el nombre del curso, el número, que lo han rellenado para ella y a quién escribir si algo no está bien, su certificado y sus datos](../images/received.png)
 
@@ -50,9 +70,6 @@ Debajo del título pone a quién escribir si algo no está bien. Es el contacto 
 
 - Quien no tiene nada lee con qué correo ha entrado, por si tiene otra cuenta.
 - De lo de las demás personas no se ve nada, ni cuántas son.
-
-> [!NOTE]
-> Kadu Forms todavía no les avisa por correo. Envíales tú la dirección.
 
 ## Lo que has añadido
 

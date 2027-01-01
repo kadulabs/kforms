@@ -515,6 +515,7 @@ export const en: Words = {
     received: 'Received',
     forYou: 'It has been filled in for you.',
     ifWrong: ['If something is not right, write to', '.'],
+    receivedOnlyYours: 'This link is only yours: anyone who has it can read what it says.',
     changes: {
       never: 'It cannot be changed',
       open: 'It can be changed',

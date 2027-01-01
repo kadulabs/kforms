@@ -53,6 +53,8 @@ import { termOf } from './term.ts'
 const params = Type.Object({ slug: Type.String() })
 const refused = { 401: ApiError, 403: ApiError }
 const pageSize = 50
+/** What is told of the ones that could not be told: the rest is only counted. */
+const mostUnreached = 5
 const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 
 /** What somebody can do with its forms, and with the ones that others have shared with it. */
@@ -197,6 +199,9 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       const piles = pilesOf(table, matching)
       const page = Math.min(request.query.page ?? 1, pageOf(Math.max(found.length - 1, 0)))
       const files = found.flatMap((each) => filesOf(table, each))
+      const unreached = table.submissions.flatMap(({ number, deliveredTo, notice }) =>
+        deliveredTo && notice?.failure ? [{ number, email: deliveredTo, failure: notice.failure }] : [],
+      )
       // There is none until the form is published.
       const [latest] = table.versions.values()
       return {
@@ -206,6 +211,9 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         hasPeople: table.hasPeople,
         hasLanguages: table.hasLanguages,
         hasScores: table.submissions.some(({ score }) => score),
+        ...(unreached.length > 0 && {
+          unreached: { total: unreached.length, first: unreached.slice(0, mostUnreached) },
+        }),
         ...(latest && teamColumnsOf(latest).length > 0 && { hasTeamSheet: true as const }),
         ...(piles && { piles }),
         ...(table.states.length > 0 && {
@@ -321,6 +329,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         ...(submission.isTimeOver && { isTimeOver: true }),
         ...(submission.person && { person: submission.person }),
         ...(submission.deliveredTo && { deliveredTo: submission.deliveredTo }),
+        ...(submission.notice && { notice: submission.notice }),
         ...(submission.language && { language: submission.language }),
         form: table.versions.get(submission.version)!,
         answers: submission.answers,

@@ -509,6 +509,7 @@ export const ca: Words = {
     received: 'Rebut',
     forYou: 'Ho han emplenat per a tu.',
     ifWrong: ['Si hi ha res que no està bé, escriu a', '.'],
+    receivedOnlyYours: 'Aquest enllaç és només teu: qui el tingui pot llegir el que hi diu.',
     changes: {
       never: 'No es pot canviar',
       open: 'Es pot canviar',

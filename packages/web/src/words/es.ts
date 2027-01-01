@@ -578,6 +578,7 @@ export const es = {
     forYou: 'Lo han rellenado para ti.',
     /** Before and after an address of email. */
     ifWrong: ['Si algo no está bien, escribe a', '.'] as [string, string],
+    receivedOnlyYours: 'Este enlace es sólo tuyo: quien lo tenga puede leer lo que pone.',
     changes: {
       never: 'No se puede cambiar',
       open: 'Se puede cambiar',

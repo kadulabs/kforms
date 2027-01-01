@@ -22,9 +22,11 @@ import {
 } from '@kaduforms/core'
 import { createHash } from 'node:crypto'
 import { setImmediate } from 'node:timers/promises'
+import { newCode } from './codes.ts'
 import { type Connection, type Database, inTransaction } from './database.ts'
 import { deliveryHeadingsIn } from './downloads/sheet.ts'
 import { state } from './forms.ts'
+import { leftToday } from './invitees.ts'
 import { readVersions } from './received.ts'
 import { newNumber } from './submissions.ts'
 import { calculateAgain } from './team.ts'
@@ -85,12 +87,18 @@ type Problem = DeliveredSheet['problems'][number]
 /** Why nothing can be given now. */
 type Refusal = 'not_delivered' | 'other_columns'
 
+interface Where {
+  timeZone: string
+  /** How many emails each person can ask for in a day. Nothing if there is no server of email. */
+  mostEmails: number | undefined
+}
+
 /** With what somebody has seen, if it is still the same, it is kept. */
 export async function deliver(
   database: Database,
   { formId, personId }: { formId: string; personId: string },
-  { columns, rows, seen }: SheetToDeliver,
-  timeZone: string,
+  { columns, rows, seen, isTold = false }: SheetToDeliver,
+  { timeZone, mostEmails }: Where,
 ): Promise<DeliveredSheet | { refused: Refusal }> {
   const { version, form, columns: offered } = await readSheet(database, formId)
   if (!form || !version || !(await isDelivered(database, formId))) return { refused: 'not_delivered' }
@@ -152,10 +160,15 @@ export async function deliver(
   }
   const added = deliveries.filter(({ kept }) => !kept)
   const digest = digestOf(version, deliveries)
+  const left = mostEmails === undefined ? undefined : await leftToday(database, personId, mostEmails)
+  // Without telling some of them, nobody would know which ones.
+  const canBeTold = left !== undefined && added.length <= left
   const canBeSaved = seen === digest && problems.length === 0 && deliveries.length > 0
+  const place = { formId, version, personId, form, isTold }
   return {
-    isSaved: canBeSaved && (await keep(database, { formId, version, personId, form }, deliveries)),
+    isSaved: canBeSaved && (!isTold || canBeTold) && (await keep(database, place, deliveries)),
     seen: digest,
+    ...(left !== undefined && { left }),
     added: added.length,
     changed: deliveries.length - added.length,
     deliveries: deliveries.slice(0, mostTold).map(({ email, kept, answers }) => ({
@@ -273,6 +286,8 @@ interface Place {
   version: number
   personId: string
   form: Form
+  /** The new ones are told to their people by email. */
+  isTold: boolean
 }
 
 /** Somebody has changed one of them or the form meanwhile, or a number was already of another one. */
@@ -287,6 +302,7 @@ async function keep(database: Database, place: Place, deliveries: Delivery[]): P
   try {
     await inTransaction(database, async (connection) => {
       await add(connection, place, added)
+      if (place.isTold) await tell(connection, place)
       await change(connection, place, changed)
     })
   } catch (error) {
@@ -301,31 +317,48 @@ async function keep(database: Database, place: Place, deliveries: Delivery[]): P
 /** In the table they are in the order of the sheet, and the last one that arrived is the first one. */
 async function add(
   connection: Connection,
-  { formId, version, personId }: Place,
+  { formId, version, personId, isTold }: Place,
   added: Delivery[],
 ): Promise<void> {
   const { rowCount } = await connection.query(
     `with given as (
-      select * from jsonb_to_recordset($1::jsonb) as each (email text, number text, place integer, answers jsonb)
+      select * from jsonb_to_recordset($1::jsonb) as each (email text, number text, code text, place integer, answers jsonb)
     ), known as (
       select distinct on (lower(email)) lower(email) as email, id from users where is_email_verified order by lower(email), id
     )
-    insert into submissions (key, form_id, version, answers, number, submitted_at, delivered_to, delivered_by, person_id)
-    select gen_random_uuid(), forms.id, $3, answers, given.number, now() - place * interval '1 microsecond', given.email, $4, known.id
+    insert into submissions (key, form_id, version, answers, number, submitted_at, delivered_to, delivered_by, person_id,
+      notice_asked_at, notice_asked_by, reply_code)
+    select gen_random_uuid(), forms.id, $3, answers, given.number, now() - place * interval '1 microsecond', given.email, $4, known.id,
+      case when $5 then now() end, case when $5 then $4::uuid end, case when $5 and known.id is null then code end
     from given join forms on forms.id = $2 and published_version = $3 and ${state} = 'delivered'
       left join known on known.email = given.email
     on conflict do nothing`,
     [
       JSON.stringify(
-        added.map(({ email, answers }, place) => ({ email, answers, place, number: newNumber() })),
+        added.map(({ email, answers }, place) => ({
+          email,
+          answers,
+          place,
+          number: newNumber(),
+          code: newCode(),
+        })),
       ),
       formId,
       version,
       personId,
+      isTold,
     ],
   )
   if (rowCount !== added.length) throw new NotAsItWas()
 }
+
+/** The ones that have just been added. Within a transaction, it is always the same hour. */
+const tell = (connection: Connection, { formId, personId }: Place) =>
+  connection.query(
+    `insert into reply_emails (submission_id, email, sent_by, about)
+    select id, delivered_to, $2, 'delivery' from submissions where form_id = $1 and notice_asked_at = now()`,
+    [formId, personId],
+  )
 
 async function change(
   connection: Connection,
