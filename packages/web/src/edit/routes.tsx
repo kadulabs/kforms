@@ -12,12 +12,13 @@ import { Fragment, useState } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import {
+  type Changed,
+  changedBy,
+  changedByOthers,
   limitedBy,
   type Routes,
   routesOf,
   type Shown,
-  shownBy,
-  shownByOthers,
   targetName,
 } from './branches.ts'
 import { useEditor } from './context.ts'
@@ -26,6 +27,8 @@ import { ids } from './ids.ts'
 import { nameOf } from './names.ts'
 
 const text = messages.edit.branches
+
+const isAny = ({ shown, required }: Changed) => shown.length + required.length > 0
 
 /** To choose where to go. What cannot be is only there if it is what there was. */
 function Targets({ form, page, chosen }: { form: Form; page: Page; chosen: string | undefined }) {
@@ -135,25 +138,34 @@ function ShownList({ shown, text: start }: { shown: Shown[]; text: string }) {
   )
 }
 
+/** What appears, and what has to be answered. */
+const ChangedList = ({ shown, required, text: start }: Changed & { text: (total: number) => string }) => (
+  <>
+    {shown.length > 0 && <ShownList shown={shown} text={start(shown.length)} />}
+    {required.length > 0 && <ShownList shown={required} text={text.required.with(required.length)} />}
+  </>
+)
+
 /** In the properties of a question: what each answer changes. Nothing, if its answers are not a few. */
 export function OutcomesProperty({ question, page }: { question: Question; page: Page }) {
   const { state, problems, write, show } = useEditor()
   const { form } = state
-  const others = shownByOthers(form, question)
+  const others = changedByOthers(form, question)
+  const hasOthers = isAny(others)
   const limited = limitedBy(form, question.id)
   const outcomes = outcomesOf(question).map(({ id, label }) => ({
     id,
     label: label.trim() || messages.edit.untitled.option,
-    shown: shownBy(form, question.id, id),
+    changed: changedBy(form, question.id, id),
   }))
   const jumps = jumpsOf(question)
-  const changes = jumps.size > 0 || others.length > 0 || outcomes.some(({ shown }) => shown.length > 0)
+  const changes = jumps.size > 0 || hasOthers || outcomes.some(({ changed }) => isAny(changed))
   const [isOpen, setIsOpen] = useState(changes)
   if (outcomes.length === 0)
     return (
-      (others.length > 0 || limited.length > 0) && (
+      (hasOthers || limited.length > 0) && (
         <div className="props__own">
-          {others.length > 0 && <ShownList shown={others} text={text.depends(others.length)} />}
+          <ChangedList {...others} text={text.depends} />
           {limited.length > 0 && <ShownList shown={limited} text={messages.edit.limits.isLimitOf} />}
         </div>
       )
@@ -186,7 +198,7 @@ export function OutcomesProperty({ question, page }: { question: Question; page:
             </p>
           )}
           <ul className="then">
-            {outcomes.map(({ id, label, shown }) => (
+            {outcomes.map(({ id, label, changed }) => (
               <li key={id} className="then__row">
                 <span className="then__answer">{label}</span>
                 {isJumping && (
@@ -201,11 +213,11 @@ export function OutcomesProperty({ question, page }: { question: Question; page:
                     <Targets form={form} page={page} chosen={jumps.get(id)} />
                   </select>
                 )}
-                {shown.length > 0 && <ShownList shown={shown} text={text.appears(shown.length)} />}
+                <ChangedList {...changed} text={text.appears} />
               </li>
             ))}
           </ul>
-          {others.length > 0 && <ShownList shown={others} text={text.dependsToo(others.length)} />}
+          <ChangedList {...others} text={text.dependsToo} />
           {problem && problem.check === undefined && (
             <p className="question__error">
               <Icon name="alert" />

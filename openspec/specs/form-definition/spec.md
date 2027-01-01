@@ -427,3 +427,19 @@ El mínimo y el máximo de una fecha deben (MUST) poder ser el día en que se re
 - **GIVEN** una reserva que se hizo para el día siguiente
 - **WHEN** quien la recibe la abre un mes después
 - **THEN** ve la respuesta entera, como se envió
+
+### Requirement: Obligatoria sólo con algunas respuestas
+
+Una pregunta debe (MUST) poder ser obligatoria sólo cuando se cumple una condición sobre las preguntas de antes. Cuando no se cumple, o no se puede saber, se debe (MUST) poder dejar en blanco. Si es obligatoria siempre, la condición no cuenta.
+
+#### Scenario: Un correo o un teléfono
+
+- **GIVEN** un teléfono que es obligatorio si el correo está sin responder
+- **WHEN** alguien envía el formulario sin ninguno de los dos
+- **THEN** no se admite, y lee que le falta el teléfono
+
+#### Scenario: Con el correo basta
+
+- **GIVEN** un teléfono que es obligatorio si el correo está sin responder
+- **WHEN** alguien escribe su correo y deja en blanco el teléfono
+- **THEN** se envía

@@ -73,7 +73,7 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Aceptar un texto | [Unas bases, unas normas o una autorización](#aceptar-un-texto) | El texto, y lo que se lee junto a la casilla |
 
 En todas puedes escribir una **Ayuda**, que se lee junto a la pregunta, y marcar **Obligatoria**. Si una sólo es para algunas personas, haz que [aparezca según lo que han
-respondido antes](branching.md).
+respondido antes](branching.md), o que [sólo sea obligatoria para ellas](branching.md#que-sólo-sea-obligatoria-a-veces).
 
 Al responder, si alguien se pasa de un límite, se le explica cuál es. Si prefieres decirlo con tus palabras, escríbelo en **Mensaje propio**.
 

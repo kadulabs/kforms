@@ -112,7 +112,7 @@ test.describe('in a computer', () => {
     await pick(page, 'Aula').click()
     await page.getByRole('textbox', { name: 'Ayuda' }).fill('Con proyector o sin él.')
     await expect(canvas(page).getByText('Con proyector o sin él.')).toBeVisible()
-    await page.getByLabel('Obligatoria').check()
+    await page.getByLabel('Obligatoria', { exact: true }).check()
     await expect(canvas(page).getByRole('textbox', { name: 'Aula', includeHidden: true })).toHaveAttribute(
       'required',
     )

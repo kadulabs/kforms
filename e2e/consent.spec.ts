@@ -96,6 +96,6 @@ test('it is added with its text, and it has to be accepted unless it is said', a
   await page.getByLabel('Junto a la casilla', { exact: true }).fill('Me comprometo a devolverlo')
   await page.getByLabel('Texto que se acepta', { exact: true }).fill('En el plazo que se diga.')
   await expect(canvas.getByText('En el plazo que se diga.')).toBeVisible()
-  await expect(page.getByRole('checkbox', { name: 'Obligatoria' })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: /^Obligatoria(?! sólo)/ })).toBeChecked()
   await expectAccessible(page)
 })

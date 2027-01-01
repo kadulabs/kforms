@@ -1,5 +1,5 @@
 import { type Static, type TProperties, type TSchema, Type } from 'typebox'
-import { showIf } from './branches.ts'
+import { requiredIf, showIf } from './branches.ts'
 import { formatOf } from './format.ts'
 import { Id } from './id.ts'
 import { Image } from './image.ts'
@@ -182,6 +182,8 @@ export const questionSchema = <const Name extends string, Properties extends TPr
       image: Type.Optional(Image),
       video: Type.Optional(Video),
       required: Type.Optional(Type.Boolean()),
+      /** If it is not always required, with which answers it is. */
+      requiredIf,
       /** What is said when a limit is passed, in place of the usual text. */
       message: Type.Optional(Label),
       showIf,

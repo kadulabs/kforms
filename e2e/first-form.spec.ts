@@ -25,10 +25,10 @@ test('the first form, as the guide says', async ({ page, browser, isMobile }) =>
 
   await expect(page.getByText('Añade la primera pregunta')).toBeVisible()
   await add(page, 'Texto', 'Nombre y apellidos')
-  await page.getByLabel('Obligatoria').check()
+  await page.getByLabel('Obligatoria', { exact: true }).check()
   await canvas(page).getByText('Añadir pregunta al final').click()
   await add(page, 'Correo', 'Tu correo')
-  await page.getByLabel('Obligatoria').check()
+  await page.getByLabel('Obligatoria', { exact: true }).check()
   await canvas(page).getByText('Añadir pregunta al final').click()
   await add(page, 'Una opción', '¿Qué día te viene mejor?')
   await page.getByRole('textbox', { name: 'Opción 1', exact: true }).fill('Martes 9 de marzo')

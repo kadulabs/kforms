@@ -42,21 +42,33 @@ export const schemaOfCondition = (condition: object): TSchema => {
 export const schemaOfCheck = (check: object): TSchema =>
   'answers' in check ? ofAnswers : 'answered' in check ? ofAnswered : ofLimits
 
-export const showIf = Type.Optional(Type.Unsafe<Condition>(Type.Object({})))
+/** In the schema it is only an object: what there is in it is checked apart. */
+const AnyCondition = Type.Optional(Type.Unsafe<Condition>(Type.Object({})))
+export const showIf = AnyCondition
+export const requiredIf = AnyCondition
+
+/** What a condition can decide of a part: whether it appears, and whether it has to be answered. */
+export const conditionNames = ['showIf', 'requiredIf'] as const
+export type ConditionName = (typeof conditionNames)[number]
+type WithConditions = { [Name in ConditionName]?: Condition }
+
+/** With what a question has to be answered. Nothing, if it is always so: then it does not count. */
+export const requiredIfOf = (question: {
+  required?: boolean
+  requiredIf?: Condition
+}): Condition | undefined => (question.required ? undefined : question.requiredIf)
 
 export const checksOf = (condition: Condition | undefined): Check[] =>
   !condition ? [] : 'all' in condition ? condition.all : 'any' in condition ? condition.any : [condition]
 /** Whether it is enough with one of its checks. */
 export const isAnyEnough = (condition: Condition | undefined): boolean =>
   condition !== undefined && 'any' in condition
-/** The same one, with its checks changed. */
-export const withChecks = <Each extends { showIf?: Condition }>(
-  part: Each,
-  change: (check: Check) => Check,
-): Each =>
-  part.showIf
-    ? { ...part, showIf: conditionWith(checksOf(part.showIf).map(change), isAnyEnough(part.showIf))! }
-    : part
+/** The same part, with the checks of its conditions changed. */
+export const withChecks = <Each extends WithConditions>(part: Each, change: (check: Check) => Check): Each =>
+  conditionNames.reduce((each, name) => {
+    const had = each[name]
+    return had ? { ...each, [name]: conditionWith(checksOf(had).map(change), isAnyEnough(had))! } : each
+  }, part)
 /** The only way to write each condition: with a single check, there is nothing to put together. */
 export const conditionWith = (checks: Check[], isOneEnough: boolean): Condition | undefined =>
   checks.length < 2 ? checks[0] : isOneEnough ? { any: checks } : { all: checks }

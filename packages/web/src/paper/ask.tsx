@@ -6,6 +6,7 @@ import {
   pointsOf,
   type Question,
   questionsOf,
+  requiredIfOf,
   type Scale,
   scaleOf,
 } from '@kaduforms/core'
@@ -37,6 +38,7 @@ export function Ask({ pages, question, level }: Props) {
   const number = questions.indexOf(question) + 1
   const numberOf = (id: string) => questions.findIndex((each) => each.id === id) + 1
   const needs = neededFor(pages, question.showIf)
+  const requiredNeeds = neededFor(pages, requiredIfOf(question))
   const Title = `h${level}` as 'h2'
   const instructions = instructionsOf(question, number, numberOf, text, words).join(' ')
   const field = fieldOf(question)
@@ -67,6 +69,11 @@ export function Ask({ pages, question, level }: Props) {
       </Title>
       {help && <LongText className="ask__help" text={help} marks={format?.help} />}
       {instructions && <p className="ask__help">{instructions}</p>}
+      {requiredNeeds && (
+        <p className="ask__help">
+          <Sentence {...requiredNeeds} write={text.requiredIf} />
+        </p>
+      )}
       {image && <PaperPicture image={image} />}
       {video && <PaperVideo video={video} />}
       {field && <div className="ask__field">{field}</div>}

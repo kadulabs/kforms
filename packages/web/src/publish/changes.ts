@@ -1,4 +1,11 @@
-import { compareForms, type Form, pointsOf, type Question, type QuestionComparison } from '@kaduforms/core'
+import {
+  compareForms,
+  type Form,
+  pointsOf,
+  type Question,
+  type QuestionComparison,
+  requiredIfOf,
+} from '@kaduforms/core'
 import { messages } from '../messages.ts'
 
 const text = messages.publish.changes
@@ -55,7 +62,9 @@ function detailsOf({ before, after, addedOptions, removedOptions, different }: Q
     ...(different.includes('label') ? [text.label(before.label)] : []),
     ...options.flatMap(({ list, say }) => (list.length > 0 ? [say(list.length, list[0]!.label)] : [])),
     ...(different.includes('options') ? [text.options.other] : []),
-    ...(different.includes('required') ? [after.required ? text.required : text.notRequired] : []),
+    ...(different.includes('required')
+      ? [requiredIfOf(after) ? text.requiredIf : after.required ? text.required : text.notRequired]
+      : []),
     ...(different.includes('help') ? [text.help] : []),
     ...(different.includes('format') ? [text.format] : []),
     ...(different.includes('image') ? [text.image] : []),

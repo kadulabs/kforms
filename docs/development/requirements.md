@@ -73,7 +73,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CAM-09 | Identificadores comprobados de verdad, y no sólo su formato: DNI y NIE, cuenta bancaria y código postal | Base |
 | RF-CAM-17 | Fichero adjunto: uno o varios, de los tipos que se digan | Imprescindible |
 | RF-CAM-18 | Aceptar un texto que se puede leer entero, como las bases de una convocatoria o una autorización. Siempre se sabe qué texto aceptó cada persona | Base |
-| RF-CAM-20 | Restricciones de cada pregunta: si es obligatoria, su longitud, su mínimo y su máximo, fijos, según otra respuesta o según el día, con un mensaje propio | Imprescindible |
+| RF-CAM-20 | Restricciones de cada pregunta: si es obligatoria, siempre o según otra respuesta, su longitud, su mínimo y su máximo, fijos, según otra respuesta o según el día, con un mensaje propio | Imprescindible |
 | RF-CAM-21 | Texto de ayuda bajo cada pregunta, que explica sus límites antes de que haya un error | Imprescindible |
 | RF-CAM-22 | Fórmulas matemáticas en preguntas y opciones, con un teclado de símbolos | Imprescindible |
 
@@ -107,6 +107,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 
 | Requisito | Qué | Prioridad |
 |---|---|---|
+| RF-LOG-02 | Hacer obligatoria una pregunta sólo con algunas respuestas a otras | Base |
 | RF-LOG-03 | Condiciones sobre varias respuestas, combinadas con «y» o con «o»: una opción elegida, una cantidad, una fecha o una hora entre unos límites, y que algo esté respondido o no | Base |
 | RF-LOG-05 | Desde una pregunta, elegir qué aparece con cada respuesta: otras preguntas, bloques o páginas | Imprescindible |
 | RF-LOG-06 | Ir a una página posterior, o terminar el formulario, según una respuesta o al acabar una página | Imprescindible |
