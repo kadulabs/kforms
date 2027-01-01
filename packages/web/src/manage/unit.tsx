@@ -13,7 +13,7 @@ import {
   questionsOf,
   teamWith,
 } from '@kaduforms/core'
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useRevalidator } from 'react-router'
 import { fillIn } from '../api.ts'
@@ -78,17 +78,35 @@ function read(submission: ManagedSubmission, team: Team, today: string, mine: Mi
   return { form, title: form.team!, page, questions, written, values, answers, saved, changed, wrong }
 }
 
+/**
+ * To read it again, until it is seen. The router ends a little before: what is pressed then would still be done with what there
+ * was.
+ */
+function useReadAgain(submission: ManagedSubmission) {
+  const { revalidate } = useRevalidator()
+  const waiting = useRef<{ before: ManagedSubmission; goOn: () => void }>(undefined)
+  useLayoutEffect(() => {
+    if (waiting.current?.before !== submission) waiting.current?.goOn()
+  }, [submission])
+  return async () => {
+    const isSeen = new Promise<void>((goOn) => (waiting.current = { before: submission, goOn }))
+    await revalidate()
+    await isSeen
+  }
+}
+
 /** To fill it in. What is written is not kept until somebody says so: who has sent it can read some of it. */
 export function useUnit(submission: ManagedSubmission) {
   const { slug } = useManagedForm()
   const { number, team } = submission
-  const { revalidate } = useRevalidator()
+  const readAgain = useReadAgain(submission)
   const today = useToday(useInstallation().timeZone)
   const [mine, setMine] = useState<Mine>({})
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set())
   const [isTried, setIsTried] = useState(false)
   const [notice, setNotice] = useState<Notice>()
-  const isSaving = useRef(false)
+  /** What is being kept now, and how it ends. */
+  const saving = useRef<Promise<boolean>>(undefined)
   const afterPress = useAfterPress()
   const now = team?.isAsked ? read(submission, team, today, mine) : undefined
   const isDirty = now !== undefined && now.changed.length > 0
@@ -100,9 +118,8 @@ export function useUnit(submission: ManagedSubmission) {
     document.getElementById(statusId)?.focus()
     return false
   }
-  /** It returns whether it has been done. If not, it says why, and goes to what is wrong in `place`. */
-  const save = async (place = '.for-unit'): Promise<boolean> => {
-    if (!now || !team || isSaving.current) return false
+  const keep = async (place: string): Promise<boolean> => {
+    if (!now || !team) return false
     if (now.wrong.length > 0) {
       flushSync(() => {
         setIsTried(true)
@@ -111,10 +128,9 @@ export function useUnit(submission: ManagedSubmission) {
       focusOnWrong(place)
       return false
     }
-    isSaving.current = true
     try {
       const isDone = await fillIn(slug, number, { answers: now.values, revision: team.revision })
-      await revalidate()
+      await readAgain()
       if (!isDone) return tellAndFocus('changed')
       // What has been written since then is still to be kept.
       setMine((after) =>
@@ -129,9 +145,17 @@ export function useUnit(submission: ManagedSubmission) {
       return true
     } catch {
       return tellAndFocus('failed')
-    } finally {
-      isSaving.current = false
     }
+  }
+  /**
+   * It returns whether it has been done. If not, it says why, and goes to what is wrong in `place`. Somebody can press «Accept»
+   * while it is still being kept: then it is the same one that ends.
+   */
+  const save = (place = '.for-unit'): Promise<boolean> => {
+    saving.current ??= keep(place).finally(() => {
+      saving.current = undefined
+    })
+    return saving.current
   }
   return {
     team,

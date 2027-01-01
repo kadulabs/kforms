@@ -75,6 +75,46 @@ async function receive(page: Page, browser: Browser, form = aid()) {
 const unit = (page: Page) => page.getByRole('region', { name: 'Para la unidad' })
 const state = (page: Page) => page.getByRole('group', { name: 'En qué está' })
 
+test('to accept it waits for what is being kept', async ({ page, browser }) => {
+  const { slug, number } = await receive(page, browser)
+  const answered = Promise.withResolvers<void>()
+  await page.route(`**/api/manage/forms/${slug}/submissions/${number}/team`, async (route) => {
+    await answered.promise
+    await route.continue()
+  })
+  await unit(page).getByLabel('Importe concedido').fill('300')
+  await unit(page).getByRole('button', { name: 'Guardar' }).click()
+  await state(page).getByRole('button', { name: 'Aceptar' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  answered.resolve()
+  await expect(page.getByRole('dialog').getByLabel('Importe concedido')).toHaveValue('300')
+})
+
+test('it is not kept twice, whenever the next button is pressed', async ({ page, browser }) => {
+  await receive(page, browser)
+  await unit(page).getByLabel('Importe concedido').fill('300')
+  const kept: string[] = []
+  page.on('request', (request) => request.method() === 'PUT' && kept.push(request.url()))
+  // When it has been read again, at each moment until it is seen.
+  await state(page)
+    .getByRole('button', { name: 'Aceptar' })
+    .evaluate((button: HTMLButtonElement) => {
+      const { json } = Response.prototype
+      Response.prototype.json = async function read() {
+        const body: unknown = await json.call(this)
+        void Array.from({ length: 200 }).reduce<Promise<void>>(
+          (before) => before.then(() => button.click()),
+          Promise.resolve(),
+        )
+        return body
+      }
+    })
+  await unit(page).getByRole('button', { name: 'Guardar' }).click()
+  await expect(page.getByRole('dialog').getByLabel('Importe concedido')).toHaveValue('300')
+  await expect(page.locator('#unit-status')).toHaveText('Guardado.')
+  expect(kept).toHaveLength(1)
+})
+
 test('nobody decides without what is needed, and it is only read then', async ({ page, browser }) => {
   const { other, number } = await receive(page, browser)
   await expect(unit(page)).toContainText('Hace falta para «Concedida» o «Concedida en parte»')
