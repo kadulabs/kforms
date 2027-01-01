@@ -131,6 +131,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 
 | Requisito | Qué | Prioridad |
 |---|---|---|
+| RF-DOC-01 | Añadir de una vez un resguardo ya escrito, con el número, la fecha y todo lo respondido, que se puede cambiar como cualquier documento | Base |
 | RF-DOC-02 | Un formulario puede escribir uno o varios documentos con lo que responde cada persona, como un resguardo o un certificado, para leerlos, imprimirlos o guardarlos en PDF | Base |
 | RF-DOC-03 | Cada documento se escribe en el editor, en una hoja, con listas y formato y con los datos puestos en su sitio | Base |
 | RF-DOC-04 | Elegir cómo se escribe cada dato: una fecha en cifras o con el día de la semana, un importe en letra, unas opciones con sus casillas o un nombre en mayúsculas | Base |

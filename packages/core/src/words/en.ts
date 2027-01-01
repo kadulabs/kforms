@@ -43,6 +43,12 @@ export const en: Words = {
     denied: { name: 'Denied', meaning: 'It has been decided: it is not accepted.' },
     withdrawn: { name: 'Withdrawn', meaning: 'You have withdrawn it, and nobody is going to review it.' },
   },
+  receipt: {
+    title: 'Receipt',
+    says: 'This is what we have received. Keep it, in case you need it.',
+    person: 'Name',
+    email: 'Email',
+  },
   sent: {
     title: 'My submissions',
     form: 'Form',

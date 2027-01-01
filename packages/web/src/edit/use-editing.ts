@@ -3,6 +3,7 @@ import {
   addInside,
   addLanguage,
   addLetter,
+  addReceipt,
   addTeam,
   canScore,
   change,
@@ -142,6 +143,11 @@ export function useEditing(start: Form, to: Destination = {}) {
       focusNext.current = letter ? ids.letterText : ids.letterTitle
       dispatch({ type: 'change', form: next, select: placeOfLetter(next.letters!.at(-1)!.id) })
       if (said) say(said)
+    },
+    addReceipt(isNamed: boolean) {
+      const next = addReceipt(form, isNamed)
+      focusNext.current = ids.letterText
+      dispatch({ type: 'change', form: next, select: placeOfLetter(next.letters!.at(-1)!.id) })
     },
     writeLetter: (
       id: string,

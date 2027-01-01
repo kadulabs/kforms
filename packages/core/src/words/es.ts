@@ -38,6 +38,12 @@ export const es: Words = {
     denied: { name: 'Denegada', meaning: 'Ya está resuelta: no la han aceptado.' },
     withdrawn: { name: 'Retirada', meaning: 'La has retirado, y ya no la va a revisar nadie.' },
   },
+  receipt: {
+    title: 'Resguardo',
+    says: 'Esto es lo que hemos recibido. Guárdalo, por si te hace falta.',
+    person: 'Nombre',
+    email: 'Correo',
+  },
   sent: {
     title: 'Mis envíos',
     form: 'Formulario',

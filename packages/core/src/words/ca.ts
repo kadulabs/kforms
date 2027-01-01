@@ -38,6 +38,12 @@ export const ca: Words = {
     denied: { name: 'Denegada', meaning: 'Ja està resolta: no l’han acceptada.' },
     withdrawn: { name: 'Retirada', meaning: 'L’has retirada, i ja no la revisarà ningú.' },
   },
+  receipt: {
+    title: 'Resguard',
+    says: 'Això és el que hem rebut. Guarda-ho, per si et fa falta.',
+    person: 'Nom',
+    email: 'Correu',
+  },
   sent: {
     title: 'Els meus enviaments',
     form: 'Formulari',
