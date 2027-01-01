@@ -498,6 +498,17 @@ export const gl: Words = {
       yours: 'Corrixíchela ti',
       yourMessage: 'O que explicaches',
       justCorrected: 'Recibimos o que corrixiches. Agora volven revisala.',
+      withdraw: {
+        action: 'Retirar a solicitude',
+        ask: 'Queres retirar a solicitude?',
+        detail:
+          'Ninguén a vai revisar e xa non a poderás cambiar. O que respondiches non se borra: quen a recibiu segue véndoo.',
+        why: 'Por que a retiras, se o queres dicir',
+        cancel: 'Non retirala',
+        failed: 'Non se puido facer. Comproba a conexión e volve intentalo.',
+        done: 'Retiraches a solicitude.',
+        isLate: 'Xa non se pode retirar. Mira en que está agora.',
+      },
     },
     score: {
       ready: 'Xa está a túa nota',

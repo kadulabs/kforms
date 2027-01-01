@@ -151,6 +151,7 @@ Al lado de cada una pone en qué está. Pulsa **Ver** para leer qué quiere deci
 | **Por corregir** | Tienes que [corregir algo](#si-te-piden-que-la-corrijas) para que sigan |
 | **Aceptada** | Está resuelta: la han aceptado |
 | **Denegada** | Está resuelta: no la han aceptado. Al abrirla lees por qué |
+| **Retirada** | [La has retirado](#si-ya-no-la-quieres), y no la va a revisar nadie |
 
 ![Una solicitud denegada en Mis envíos: en qué está, por qué, los estados por los que ha pasado y a quién preguntar](../images/own-request.png)
 
@@ -171,9 +172,19 @@ Pone **Por corregir** y hasta cuándo puedes. Mientras no lo hagas, está parada
 - **Puedes cambiar también lo demás.** Quien la revisa ve lo que ponía antes y lo que pones ahora.
 - **Sólo la puedes enviar una vez,** así que corrígelo todo antes. Si cierras la página a medias, en ese navegador sigues donde estabas.
 
+#### Si ya no la quieres
+
+Ábrela y pulsa **Retirar la solicitud**. Si quieres, explica por qué, y confírmalo. Puedes hasta que la acepten o la denieguen. Si no sale el botón, es que ese formulario no lo permite: escribe al contacto.
+
+![La pregunta antes de retirar una solicitud: qué pasa al hacerlo, y un hueco para decir por qué](../images/withdraw-request.png)
+
+- **Nadie la va a revisar,** y ya no la puedes cambiar.
+- **Lo que respondiste no se borra:** quien la recibió lo sigue viendo. Si quieres que lo borren, pídeselo.
+- **Si te arrepientes,** escribe al contacto del formulario. También puedes enviar otra, si el formulario sigue abierto.
+
 #### Si la enviaste sin cuenta
 
-No está en «Mis envíos». Al enviarla sale un enlace para saber en qué está: **cópialo y guárdalo antes de salir de la página**, porque ahí no vuelve a salir. Si escribiste tu correo, el mismo enlace te puede llegar cuando se resuelva o cuando haya que corregir algo. Con él también la corriges. Es sólo tuyo: quien lo tenga puede leer lo que pediste, así que no lo reenvíes.
+No está en «Mis envíos». Al enviarla sale un enlace para saber en qué está: **cópialo y guárdalo antes de salir de la página**, porque ahí no vuelve a salir. Si escribiste tu correo, el mismo enlace te puede llegar cuando se resuelva o cuando haya que corregir algo. Con él también la corriges o la retiras. Es sólo tuyo: quien lo tenga puede leer lo que pediste, así que no lo reenvíes.
 
 Si lo has perdido, pregunta con el número que te dio la página.
 

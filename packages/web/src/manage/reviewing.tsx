@@ -236,14 +236,14 @@ const staysOf = (changes: StateChange[], submittedAt: string, reader: Reader): D
       at,
       message,
       by: [
-        corrected ? text.sender : by && (by.isYou ? text.you : by.name),
+        corrected || state === 'withdrawn' ? text.sender : by && (by.isYou ? text.you : by.name),
         until && shortDeadline(new Date(until)),
         isEmailed && text.isEmailed,
       ]
         .filter(Boolean)
         .join(' · '),
       note: reader !== 'nobody' && !isTold ? text.onlyHere : undefined,
-      saidBy: corrected && text.senderMessage,
+      saidBy: corrected || state === 'withdrawn' ? text.senderMessage : undefined,
       ...(asked && { asked }),
       ...(corrected && { corrected }),
     })),
@@ -315,7 +315,7 @@ function MoveDialog({
     <Confirm
       isForm
       title={text.ask(to, phaseThen, number, name)}
-      detail={text.isRead[reader]}
+      detail={`${phaseThen === 'withdrawn' ? `${text.wasWithdrawn} ` : ''}${text.isRead[reader]}`}
       action={text.move(to, phaseThen)}
       news={hasChanged ? text.changed(nameOf(now), canMove) : undefined}
       onConfirm={confirm}

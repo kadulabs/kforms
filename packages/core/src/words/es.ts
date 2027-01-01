@@ -19,6 +19,7 @@ export const es: Words = {
     correcting: { name: 'Por corregir', meaning: 'Para seguir, hay que corregir algo.' },
     accepted: { name: 'Aceptada', meaning: 'Ya está resuelta: la han aceptado.' },
     denied: { name: 'Denegada', meaning: 'Ya está resuelta: no la han aceptado.' },
+    withdrawn: { name: 'Retirada', meaning: 'La has retirado, y ya no la va a revisar nadie.' },
   },
   limits: {
     'too-short': (limit, isOne) => `Escribe al menos ${limit} ${isOne ? 'carácter' : 'caracteres'}.`,

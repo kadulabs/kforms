@@ -78,6 +78,12 @@ escribirte.
 - **Tú ves siempre lo último.** Lo que ponía antes no se guarda. En [las respuestas](submissions.md#si-alguien-cambia-la-suya) pone cuáles han cambiado y cuándo.
 - **Cierra el formulario antes de ponerte a trabajar con las respuestas,** si no es una solicitud. Mientras esté abierto, cualquiera puede cambiar la suya.
 
+## Retirar una solicitud
+
+Sólo sale si el formulario es [una solicitud](requests.md). Al principio está marcado **Se puede retirar**: quien la envió puede decir que ya no la quiere, mientras no esté aceptada ni denegada. Se explica en [Si quien la envió la retira](requests.md#si-quien-la-envió-la-retira).
+
+Desmárcalo si retirarla tiene consecuencias que hay que hablar antes. Entonces tendrá que escribir al contacto del formulario.
+
 ## Que salga en la página de inicio
 
 Al principio, un formulario sólo lo encuentra quien tiene la dirección. Si es para todo el mundo, marca **Que salga en la página de inicio**. Ahí se

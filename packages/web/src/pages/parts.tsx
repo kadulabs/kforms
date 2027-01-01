@@ -253,6 +253,12 @@ const drawings = {
       <path d="m7.5 7.5 5 5M12.5 7.5l-5 5" />
     </>
   ),
+  withdrawn: (
+    <>
+      <circle cx="10" cy="10" r="6.75" />
+      <path d="M13.25 10h-6.5M9.25 7.5 6.75 10l2.5 2.5" />
+    </>
+  ),
   alert: (
     <>
       <circle cx="10" cy="10" r="7" />

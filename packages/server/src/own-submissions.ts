@@ -5,6 +5,7 @@ import type { Database } from './database.ts'
 import { marksOf } from './marks.ts'
 import { type Corrected, knownOf } from './release.ts'
 import { isRequest, type StateChange, stateChangesOf } from './requests.ts'
+import { canWithdraw } from './withdrawals.ts'
 
 export interface Own {
   number: string
@@ -35,6 +36,8 @@ export interface OwnWithAnswers extends Own {
   stateChanges?: NonNullable<AnsweredForm['stateChanges']>
   /** If it waits for it to be corrected. */
   correction?: NonNullable<AnsweredForm['correction']>
+  /** Its person can say that it no longer wants it. */
+  canWithdraw?: boolean
   answers: Answers
   /** The one in which it was answered, if it had several. */
   language: string | null
@@ -58,7 +61,7 @@ const translatedTitle = `definition #>> array['translations', submissions.langua
 const corrected = `answers, told, is_told_later as "isToldLater", is_released as "isReleased", submissions.comment, coalesce(${marksOf}, '{}') as marks`
 type Scored = Omit<OwnWithAnswers, 'comment'> & Corrected
 type Row = Scored & InState & { said: StateChange[] | null }
-const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${stateChangesOf} as said, ${corrected} ${inForm}`
+const one = `select ${own}, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${stateChangesOf} as said, ${corrected} ${inForm}`
 
 /** What somebody has sent with its name, from the last one to the first one. */
 export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {
@@ -111,7 +114,7 @@ function withState({ request, stateId, correctUntil, said, ...row }: Row): OwnWi
     at,
     ...(message && isTold && { message }),
     ...(asked && { asked }),
-    ...(changed && { isYours: true }),
+    ...((changed || id === 'withdrawn') && { isYours: true }),
   }))
   const arrived = { ...stateIn({ request }, null)!, at: row.submittedAt.toISOString() }
   return {

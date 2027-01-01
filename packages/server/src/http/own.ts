@@ -7,6 +7,7 @@ import {
   OwnSubmissionList,
   Reply,
   SubmissionChange,
+  Withdrawal,
 } from '@kaduforms/api'
 import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
@@ -14,6 +15,7 @@ import { changeSubmission, openToChange, type Which } from '../changes.ts'
 import type { Database } from '../database.ts'
 import { networkOf } from '../limits.ts'
 import { findByCode, findOwn, listOwn, type Own, type OwnWithAnswers } from '../own-submissions.ts'
+import { withdraw } from '../withdrawals.ts'
 import { personOf } from './access.ts'
 import type { SubmissionLimits } from './forms.ts'
 
@@ -66,6 +68,7 @@ const answered = ({
   comments,
   stateChanges,
   correction,
+  canWithdraw,
   answers,
   language,
 }: OwnWithAnswers): Reply => ({
@@ -78,6 +81,7 @@ const answered = ({
   ...(comments && { comments }),
   ...(stateChanges && { stateChanges }),
   ...(correction && { correction }),
+  ...(canWithdraw && { canWithdraw }),
   answers,
   ...(language && { language }),
 })
@@ -198,6 +202,39 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
           return { error: result.refused }
         }
         return result
+      },
+    )
+
+    app.put(
+      `${path}/withdrawal`,
+      {
+        config: { access },
+        schema: {
+          params: keys,
+          body: Withdrawal,
+          response: {
+            200: Type.Object({}),
+            400: ApiError,
+            401: ApiError,
+            403: ApiError,
+            404: ApiError,
+            410: ApiError,
+            429: ApiError,
+          },
+        },
+      },
+      async (request, reply) => {
+        const wait = limits.network(networkOf(request.ip))
+        if (wait !== undefined) {
+          reply.code(429).header('retry-after', wait)
+          return { error: 'too_many_requests' }
+        }
+        const refused = await withdraw(database, whichOf(request), request.body.message)
+        if (refused) {
+          reply.code(changeRefusals[refused])
+          return { error: refused }
+        }
+        return {}
       },
     )
   }

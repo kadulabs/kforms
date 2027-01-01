@@ -17,6 +17,7 @@ export const eu: Words = {
     correcting: { name: 'Zuzentzeko', meaning: 'Aurrera egiteko, zerbait zuzendu behar da.' },
     accepted: { name: 'Onartuta', meaning: 'Ebatzita dago: onartu egin dute.' },
     denied: { name: 'Ukatuta', meaning: 'Ebatzita dago: ez dute onartu.' },
+    withdrawn: { name: 'Erretiratuta', meaning: 'Erretiratu egin duzu, eta inork ez du berrikusiko.' },
   },
   limits: {
     'too-short': (limit) => `Idatzi gutxienez ${limit} karaktere.`,

@@ -39,7 +39,7 @@ async function take(database: Database): Promise<Taken | undefined> {
   const { rows } = await database.query<Taken>(`
     with next as (
       select form_id, user_id from notices join users on users.id = user_id join forms on forms.id = form_id
-      where trashed_at is null and (pending > 0 or changes > 0) and send_at <= now() and is_email_verified
+      where trashed_at is null and (pending > 0 or changes > 0 or withdrawn > 0) and send_at <= now() and is_email_verified
       order by send_at limit 1 for update of notices skip locked
     ), taken as (
       update notices
@@ -47,7 +47,7 @@ async function take(database: Database): Promise<Taken | undefined> {
       from next where notices.form_id = next.form_id and notices.user_id = next.user_id
       returning notices.*
     )
-    select taken.form_id as "formId", taken.user_id as "userId", pending, changes, person.email as to, person.name, slug,
+    select taken.form_id as "formId", taken.user_id as "userId", pending, changes, withdrawn, person.email as to, person.name, slug,
       definition ->> 'title' as title
     from taken
       join users person on person.id = taken.user_id
@@ -65,10 +65,10 @@ export async function sendNotices(sender: Sender): Promise<void> {
   await email.send({ to, ...noticeOf(notice, institution, publicUrl) })
   await database.query(
     // Meanwhile, others can have arrived.
-    `update notices set pending = greatest(pending - $3, 0), changes = greatest(changes - $4, 0), attempts = 0,
-      send_at = now() + interval '15 minutes'
+    `update notices set pending = greatest(pending - $3, 0), changes = greatest(changes - $4, 0),
+      withdrawn = greatest(withdrawn - $5, 0), attempts = 0, send_at = now() + interval '15 minutes'
     where form_id = $1 and user_id = $2`,
-    [formId, userId, notice.pending, notice.changes],
+    [formId, userId, notice.pending, notice.changes, notice.withdrawn],
   )
   return sendNotices(sender)
 }

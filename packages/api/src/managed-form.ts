@@ -44,6 +44,10 @@ export const ManagedForm = Type.Object({
     description:
       'Who has answered can change it, while it is open. Only if it asks for the account, is not anonymous and has no time limit',
   }),
+  allowsWithdrawal: Type.Boolean({
+    description:
+      'Who has sent a request can withdraw it, while nobody has decided it. Only if it is a request',
+  }),
   finalMessage: Type.Optional(Type.String({ description: 'For who has just answered' })),
   finalMessageIn: MessageIn,
   offersAnother: Type.Boolean({
@@ -127,6 +131,7 @@ export const FormSettings = Type.Partial(
         'isAnonymous',
         'isOnce',
         'allowsChanges',
+        'allowsWithdrawal',
         'offersAnother',
         'sendsCopy',
         'told',

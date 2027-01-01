@@ -11,7 +11,7 @@ respuestas anónimas esos huecos están vacíos y, si lo son todas, no hay colum
 
 Si es un cuestionario, hay también una columna con la nota de cada persona. Se explica en [Corregir un cuestionario](correcting.md).
 
-Si es una solicitud, hay una columna que dice en qué está cada una: recibida, en revisión, por corregir, aceptada o denegada. Se explica en [Revisar solicitudes](requests.md).
+Si es una solicitud, hay una columna que dice en qué está cada una: recibida, en revisión, por corregir, aceptada, denegada o retirada. Se explica en [Revisar solicitudes](requests.md).
 
 Para ver de un vistazo qué dicen todas juntas, con gráficos, pulsa **Resumen**. Se explica en [su página](summary.md).
 

@@ -17,6 +17,7 @@ export const gl: Words = {
     correcting: { name: 'Por corrixir', meaning: 'Para seguir, hai que corrixir algo.' },
     accepted: { name: 'Aceptada', meaning: 'Xa está resolta: aceptárona.' },
     denied: { name: 'Denegada', meaning: 'Xa está resolta: non a aceptaron.' },
+    withdrawn: { name: 'Retirada', meaning: 'Retiráchela, e xa non a vai revisar ninguén.' },
   },
   limits: {
     'too-short': (limit, isOne) => `Escribe polo menos ${limit} ${isOne ? 'carácter' : 'caracteres'}.`,

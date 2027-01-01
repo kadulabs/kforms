@@ -486,6 +486,7 @@ export const messages = {
         correcting: () => 'Por corregir',
         accepted: (total: number) => (total === 1 ? 'Aceptada' : 'Aceptadas'),
         denied: (total: number) => (total === 1 ? 'Denegada' : 'Denegadas'),
+        withdrawn: (total: number) => (total === 1 ? 'Retirada' : 'Retiradas'),
       },
       none: (state: string) => ({
         title: `Ninguna está «${state}»`,
@@ -779,6 +780,8 @@ export const messages = {
       emailHelp: (address: string) =>
         `A ${address}. Dice que hay algo que corregir y hasta cuándo, y no qué.`,
     },
+    /** Before reviewing again one that its person does not want any more. */
+    wasWithdrawn: 'La retiró quien la envió: vuelve a revisarla sólo si te lo ha pedido.',
     isRead: {
       account: 'Quien la envió lo verá en «Mis envíos».',
       link: 'Quien la envió lo verá con su enlace, el que le salió al enviarla.',
@@ -2067,6 +2070,13 @@ export const messages = {
       noChangesWithScore: 'En un cuestionario no se puede si se ve la nota al enviar',
     },
     /** What who answers knows of its score. */
+    request: {
+      title: 'Solicitud',
+      withdrawal: 'Se puede retirar',
+      help: 'Lo hace quien la envió, mientras no esté aceptada ni denegada.',
+      again: 'Después puede enviar otra.',
+      notAgain: 'No puede enviar otra: las respuestas son anónimas y no se sabe cuál era la suya.',
+    },
     quiz: {
       title: 'Cuestionario',
       told: 'Qué ve quien responde',

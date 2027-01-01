@@ -229,9 +229,12 @@ function States({ states, view }: { states: NonNullable<SubmissionTable['states'
   return (
     <nav className="counts" aria-label={text.piles.label}>
       <Count total={all} name={text.piles.all} {...only(undefined)} />
-      {states.map(({ id, total }) => (
-        <Count key={id} total={total} name={text.states.names[id](total)} {...only(id)} />
-      ))}
+      {states
+        // Almost nobody does it: it is there when somebody has.
+        .filter(({ id, total }) => id !== 'withdrawn' || total > 0 || view.state === id)
+        .map(({ id, total }) => (
+          <Count key={id} total={total} name={text.states.names[id](total)} {...only(id)} />
+        ))}
     </nav>
   )
 }

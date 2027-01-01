@@ -24,6 +24,7 @@ export const en: Words = {
     correcting: { name: 'Changes needed', meaning: 'Something has to be corrected before going on.' },
     accepted: { name: 'Accepted', meaning: 'It has been decided: it is accepted.' },
     denied: { name: 'Denied', meaning: 'It has been decided: it is not accepted.' },
+    withdrawn: { name: 'Withdrawn', meaning: 'You have withdrawn it, and nobody is going to review it.' },
   },
   limits: {
     'too-short': (limit, isOne) => `Write at least ${limit} ${isOne ? 'character' : 'characters'}.`,

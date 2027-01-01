@@ -28,8 +28,9 @@ const isToCorrect = `(correct_until > now() and ${isRequest} and trashed_at is n
 
 /** Which one of what has been sent: one of an account, or the one that a link opens. */
 export type Which = { personId: string; number: string } | { code: string }
-const isIt = `(submissions.number = $1::text and person_id = $2::uuid or reply_code = $3::text)`
-const keysOf = (which: Which) =>
+/** In a query that has `keysOf` as its first values. */
+export const isIt = `(submissions.number = $1::text and person_id = $2::uuid or reply_code = $3::text)`
+export const keysOf = (which: Which) =>
   'code' in which ? [null, null, which.code] : [which.number, which.personId, null]
 
 export interface Changeable {

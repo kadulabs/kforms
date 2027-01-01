@@ -5,7 +5,7 @@ Una solicitud es un formulario en el que alguien mira lo que llega y dice que s�
 Todo lo demás es igual que en cualquier formulario: se escribe en el mismo editor, se publica y se comparte de la misma manera.
 
 > [!NOTE]
-> Sirve para organizar el trabajo de una unidad. Aceptar o denegar aquí no es una resolución con validez legal, y pedir que se corrija algo no es una notificación ni abre un plazo legal: si tu trámite lo necesita, sigue el procedimiento de tu universidad.
+> Sirve para organizar el trabajo de una unidad. Aceptar o denegar aquí no es una resolución con validez legal, pedir que se corrija algo no es una notificación ni abre un plazo legal, y retirarla tampoco es un desistimiento formal: si tu trámite lo necesita, sigue el procedimiento de tu universidad.
 
 ## Convertir un formulario en solicitud
 
@@ -29,6 +29,7 @@ Las plantillas «Solicitud general», «Reserva de un espacio», «Préstamo de 
 | **Por corregir** | Le habéis pedido que corrija algo, y tiene unos días para hacerlo |
 | **Aceptada** | Está resuelta |
 | **Denegada** | Está resuelta. Siempre se dice por qué |
+| **Retirada** | Quien la envió ya no la quiere, y no hay que revisarla |
 
 Son los mismos en todos los formularios. Puedes aceptar o denegar una sin ponerla antes en revisión: ese paso sirve para que las demás personas sepan que alguien se está ocupando.
 
@@ -112,6 +113,20 @@ Mientras está **Por corregir** puedes hacer cualquiera de estas cosas, sin espe
 - **Aceptarla o denegarla.**
 
 Cuando acaba el plazo ya no la puede corregir. No se deniega sola: en la tabla pone **fuera de plazo**, y vuelve a estar entre las que faltan por revisar para que decidas tú.
+
+## Si quien la envió la retira
+
+Quien envió una solicitud la puede retirar mientras no esté aceptada ni denegada, también si le has pedido que la corrija. Puede decir por qué, pero no está obligado a ello.
+
+- **Deja de estar entre las que faltan por revisar.** En la tabla pone **Retirada**, y arriba sale cuántas hay.
+- **No se borra nada.** Sigues viendo lo que respondió y, en **Qué se ha hecho**, cuándo la retiró y lo que explica.
+- **Si has elegido que [se te avise de las respuestas](people.md#recibir-un-aviso-cuando-lleguen-respuestas),** te llega un correo que dice que se ha retirado una, y no cuál.
+- **Si se arrepiente y te lo pide,** pulsa **Volver a revisarla**.
+- **Si sólo se puede enviar una por persona,** después puede enviar otra. Si las respuestas son anónimas no, porque no se sabe de quién era.
+
+![Una solicitud retirada: cuándo la retiró quien la envió y lo que explica, y el botón Volver a revisarla](../images/withdrawn-request.png)
+
+Si en tu caso no se puede, desmarca **Se puede retirar** en [Ajustes](settings.md#retirar-una-solicitud).
 
 ## Qué ve quien la envió
 

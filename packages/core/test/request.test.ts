@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   compareForms,
   type Form,
+  isUndecided,
   newForm,
   newQuestion,
   readForm,
@@ -24,17 +25,24 @@ describe('the states of a request', () => {
     expect(statesOf({ request: false })).toEqual([])
   })
 
-  test('from the one in which everything arrives, each one can be reached', () => {
+  test('from the one in which everything arrives, who reviews it reaches the others', () => {
     const states = statesOf(request)
-    const [first, ...others] = states.map(({ id }) => id)
-    const reached = states.flatMap(({ next }) => next)
-    expect(first).toBe('received')
-    expect(reached).toEqual(expect.arrayContaining(others))
-    // Nobody can say that it has not arrived.
-    expect(reached).not.toContain(first)
+    const ids = states.map(({ id }) => id)
+    const reached = new Set(states.flatMap(({ next }) => next))
+    // Nobody can say that it has not arrived, nor that its person does not want it any more.
+    expect(ids.filter((id) => !reached.has(id))).toEqual(['received', 'withdrawn'])
+    expect(ids[0]).toBe('received')
     expect(states.every(({ next }) => next.length > 0)).toBe(true)
     // Only to ask for another thing, or to give more time.
     expect(states.filter(({ id, next }) => next.includes(id)).map(({ phase }) => phase)).toEqual(['waiting'])
+  })
+
+  test('only what nobody has decided can be withdrawn', () => {
+    expect(statesOf(request).filter(({ phase }) => isUndecided(phase))).toMatchObject([
+      { id: 'received' },
+      { id: 'reviewing' },
+      { id: 'correcting' },
+    ])
   })
 
   test('what is denied is explained', () => {

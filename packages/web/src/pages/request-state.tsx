@@ -10,6 +10,7 @@ const icons: Record<UsualState, IconName> = {
   correcting: 'pencil',
   accepted: 'hit',
   denied: 'missed',
+  withdrawn: 'withdrawn',
 }
 
 /** In which state a request is. Always with its drawing: it is never only a colour. */

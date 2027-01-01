@@ -40,20 +40,24 @@ export function RequestProperties() {
   )
 }
 
-const States = () => (
-  <div className="prop">
-    <h3 className="question__label">{text.states}</h3>
-    <ul className="stages">
-      {statesOf({ request: true }).map(({ id }) => (
-        <li key={id}>
-          <StateName state={id} />
-          <p className="prop__help">{wordsOf().states[id].meaning}</p>
-        </li>
-      ))}
-    </ul>
-    <p className="prop__help">{text.statesHelp}</p>
-  </div>
-)
+function States() {
+  const { allowsWithdrawal } = useManagedForm()
+  const states = statesOf({ request: true }).filter(({ id }) => allowsWithdrawal || id !== 'withdrawn')
+  return (
+    <div className="prop">
+      <h3 className="question__label">{text.states}</h3>
+      <ul className="stages">
+        {states.map(({ id }) => (
+          <li key={id}>
+            <StateName state={id} />
+            <p className="prop__help">{wordsOf().states[id].meaning}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="prop__help">{text.statesHelp}</p>
+    </div>
+  )
+}
 
 /** Who reviews them, and how who sends one knows in which state it is. */
 function WhoSees() {
