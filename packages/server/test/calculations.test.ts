@@ -48,6 +48,8 @@ const form: Form = {
     },
   ],
 }
+/** The cells of its questions, in a row of what is downloaded. */
+const ofForm = (row: string) => row.split(',').slice(-6).join(',')
 const inDays = (days: number) => dayIn('Europe/Madrid', new Date(Date.now() + days * 86_400_000))
 
 let created: Awaited<ReturnType<typeof createDatabase>>
@@ -78,10 +80,15 @@ async function ask(
   const response = await app.inject({ method, url, headers, ...(payload && { payload }) })
   return { status: response.statusCode, body: response.json() }
 }
-const send = (answers: object) =>
-  ask('POST', '/api/forms/trip/submissions', { version: 1, key: randomUUID(), answers, isAnonymous: false })
-const received = async (number: string) =>
-  (await ask('GET', `/api/manage/forms/trip/submissions/${number}`, undefined, ines)).body.answers
+const send = (answers: object, slug = 'trip') =>
+  ask('POST', `/api/forms/${slug}/submissions`, {
+    version: 1,
+    key: randomUUID(),
+    answers,
+    isAnonymous: false,
+  })
+const received = async (number: string, slug = 'trip') =>
+  (await ask('GET', `/api/manage/forms/${slug}/submissions/${number}`, undefined, ines)).body.answers
 
 test('what comes out is what counts, and not what is sent', async () => {
   const sent = await send({ nights: 3, total: 1, until: '2020-01-01' })
@@ -107,4 +114,35 @@ test('when it is changed it comes out again, with the day when it was sent', asy
   const changed = await ask('PUT', `/api/submissions/${number}`, { version: 1, answers: { nights: 2 } })
   expect(changed.status).toBe(200)
   expect(await received(number)).toEqual({ nights: 2, total: 121, until: inDays(20) })
+})
+
+test('what is only proposed can be changed, and both things are downloaded', async () => {
+  const proposed = structuredClone(form)
+  for (const question of proposed.pages[0]!.blocks[0]!.questions.slice(1))
+    if ('calculation' in question) Object.assign(question.calculation!, { canChange: true })
+  await publishForm(database, 'car', proposed, await keepPerson(database, ines))
+  await ask('PATCH', '/api/manage/forms/car', { needsAccount: true }, ines)
+  const kept = (await send({ nights: 2 }, 'car')).body.number
+  const changed = (await send({ nights: 2, total: 100, until: '2030-01-31' }, 'car')).body.number
+  expect(await received(kept, 'car')).toEqual({ nights: 2, total: 121, until: inDays(30) })
+  expect(await received(changed, 'car')).toEqual({ nights: 2, total: 100, until: '2030-01-31' })
+  expect((await send({ nights: 2, total: 601 }, 'car')).status).toBe(422)
+
+  // A while later, what was calculated is what came out on the day when it was sent.
+  await database.query(
+    `update submissions set submitted_at = submitted_at - interval '10 days' where number = $1`,
+    [changed],
+  )
+  const file = await app.inject({
+    url: '/api/manage/forms/car/submissions.csv?order=asc',
+    headers: await headersOf(database, ines),
+  })
+  const rows = file.body.trim().split('\r\n')
+  expect(ofForm(rows[0]!)).toBe(
+    '¿Cuántas noches?,Importe (€),Calculado: Importe (€),¿Por qué tantas?,Se justifica antes del,Calculado: Se justifica antes del',
+  )
+  expect(rows.slice(1).map(ofForm)).toEqual([
+    `2,100,121,,2030-01-31,${inDays(20)}`,
+    `2,121,121,,${inDays(30)},${inDays(30)}`,
+  ])
 })

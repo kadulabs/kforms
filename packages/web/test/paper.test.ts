@@ -75,6 +75,10 @@ describe('what a screen would not let anybody do', () => {
     expect(said('number', { calculation, max: 100, unit: '€' })).toBe(
       'Se calcula con lo demás: la puedes dejar en blanco.',
     )
+    // If another thing can be written, also how.
+    expect(said('number', { calculation: { ...calculation, canChange: true }, max: 100, unit: '€' })).toBe(
+      'Un número, 100\u00a0€ o menos. Si la dejas en blanco, se calcula con lo demás.',
+    )
   })
 
   test('what is put in order, and what is attached', () => {

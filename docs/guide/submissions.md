@@ -60,7 +60,7 @@ Pulsa **Descargar** y elige:
 | Los ficheros, `.zip` | Tener a la vez todo lo que han adjuntado. Sólo sale si hay alguno, con lo que ocupan entre todos |
 
 En los tres primeros van también cuándo se envió cada respuesta, cuándo la **empezó** quien la envió y, si se saben, su nombre y su correo. De los ficheros adjuntos van sólo los nombres. Si un número es de algo, como euros, lo dice el título de su columna:
-**El viaje (€)**.
+**El viaje (€)**. Si una respuesta [se calcula y se puede cambiar](calculations.md#si-lo-calculado-es-sólo-una-propuesta), detrás hay una columna más con lo calculado: **Calculado: El viaje (€)**.
 
 Se descargan todas las respuestas, y no sólo las de la página que estás viendo. **Si hay algo escrito en el buscador, sólo las encontradas.**
 

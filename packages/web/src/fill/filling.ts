@@ -10,6 +10,8 @@ import type {
 import {
   type Answers,
   checkAnswers,
+  dayIn,
+  onDay,
   emailIn,
   type Form,
   isShuffled,
@@ -239,7 +241,7 @@ const pretendToAttach: Attach = async (_question, { name, size }, { onProgress, 
 }
 
 /** It begins with what was sent, until something is written. */
-export function toChange(found: ChangeableForm): Filling {
+export function toChange(found: ChangeableForm, timeZone: string): Filling {
   const { number, submittedAt, version, isNewVersion, form, answers } = found
   const kept = keptIn(number, { form, version })
   const ownAddress = `/sent/${number}`
@@ -253,7 +255,8 @@ export function toChange(found: ChangeableForm): Filling {
     read: () => {
       const draft = kept.read()
       if (!draft.isUntouched) return draft
-      const sent = toWritten(form, answers as Answers)
+      const then = onDay(form, dayIn(timeZone, new Date(submittedAt)))
+      const sent = toWritten(then, answers as Answers)
       return { ...draft, written: isNewVersion ? withoutAccepted(form, sent) : sent }
     },
     send: async ({ answers: next }) => {

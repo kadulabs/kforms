@@ -74,13 +74,21 @@ export function When({ part }: { part: Part }) {
         key={messages.edit.calculation.by}
         used={usedIn(state.form, part as Question)}
         isHalfDone={calculation.formula.trim() === ''}
+        canChange={calculation.canChange ?? false}
       />,
     )
   return said.length > 1 ? <div className="whens">{said}</div> : said
 }
 
-function Calculated({ used, isHalfDone }: { used: string[]; isHalfDone: boolean }) {
-  const { by, alone, halfDone } = messages.edit.calculation
+interface CalculatedProps {
+  /** The questions that it is calculated with. */
+  used: string[]
+  isHalfDone: boolean
+  canChange: boolean
+}
+
+function Calculated({ used, isHalfDone, canChange }: CalculatedProps) {
+  const { by, alone, halfDone, orChanged } = messages.edit.calculation
   return (
     <p className="when">
       <Icon name="calculation" />
@@ -93,6 +101,7 @@ function Calculated({ used, isHalfDone }: { used: string[]; isHalfDone: boolean 
             <b>{name}</b>
           </Fragment>
         ))}
+        {canChange && !isHalfDone && orChanged}
       </span>
     </p>
   )

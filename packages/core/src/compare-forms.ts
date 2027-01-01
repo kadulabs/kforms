@@ -117,7 +117,7 @@ function offeredOf(form: Form, other: Form) {
 }
 
 const optionsOf = (question: Question): Option[] => ('options' in question ? question.options : [])
-const formulaOf = (question: Question) => calculationOf(question)?.formula
+const formulaOf = (question: Question) => JSON.stringify(calculationOf(question))
 const alone = (option: Option) => ({ ...option, onlyWith: undefined })
 /** The question on which its options depend. */
 const sourceOf = (question: Question) => ('optionsBy' in question && question.optionsBy) || null

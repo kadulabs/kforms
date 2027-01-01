@@ -4,6 +4,7 @@ import {
   calculationOf,
   canScore,
   change,
+  checkAnswer,
   checkAnswers,
   compareForms,
   duplicate,
@@ -13,6 +14,7 @@ import {
   newForm,
   newQuestion,
   onDay,
+  proposalOf,
   type Question,
   type QuestionTypeName,
   questionsOf,
@@ -249,7 +251,7 @@ function trip(formula: string, more: object = {}, type: QuestionTypeName = 'numb
   const [page] = form.pages
   page!.title = 'La estancia'
   page!.blocks[0]!.questions = [
-    ...before.slice(0, 4),
+    ...structuredClone(before.slice(0, 4)),
     ask('yes-no', 'car'),
     ask('choice', 'room', options('single', 'double')),
     ask('ranking', 'order', options('a', 'b')),
@@ -409,6 +411,58 @@ describe('a question that is calculated', () => {
         ['nights', '2'],
       ]),
     ).toEqual({ nights: 2 })
+  })
+})
+
+describe('what comes out, if it is only a proposal', () => {
+  const calculation = { formula: '{nights} * {price}', canChange: true }
+  const form = trip('', { calculation, max: 500 })
+  const known = { nights: 3, price: 40 }
+  const totalIn = (values: object, of = form) => {
+    const total = questionsOf(seenWith(of, { ...values }).pages).find(({ id }) => id === 'total')!
+    return { proposal: proposalOf(total), ...checkAnswer(total, (values as { total?: unknown }).total) }
+  }
+
+  test('is the answer, until somebody gives another one', () => {
+    expect(readForm(form)).toEqual({ form })
+    expect(totalIn(known)).toEqual({ proposal: 120, answer: 120 })
+    expect(totalIn({ ...known, total: 99.5 })).toEqual({ proposal: 120, answer: 99.5 })
+    expect(totalIn({ ...known, total: '' })).toEqual({ proposal: 120, answer: 120 })
+  })
+
+  test('is checked as any other answer', () => {
+    expect(totalIn({ ...known, total: 501 }).problem).toMatchObject({ code: 'too-big' })
+    expect(totalIn({ nights: 300, price: 40 })).toEqual({
+      proposal: 12_000,
+      problem: { code: 'too-big', limit: 500 },
+    })
+  })
+
+  test('has to be answered if nothing comes out and it is required', () => {
+    const required = trip('', { calculation, required: true })
+    expect(totalIn({ nights: 3 }, required)).toEqual({ proposal: undefined, problem: { code: 'missing' } })
+    expect(totalIn({ nights: 3, total: 70 }, required)).toMatchObject({ answer: 70 })
+    expect(totalIn({ nights: 3 }, form)).toEqual({ proposal: undefined })
+  })
+
+  test('the others depend on what there is in the end', () => {
+    expect(idsIn(form, known)).toContain('why')
+    expect(idsIn(form, { ...known, total: 99 })).not.toContain('why')
+  })
+
+  test('there is none when it cannot be changed, nor without the day that it needs', () => {
+    expect(totalIn(known, trip('{nights} * {price}')).proposal).toBeUndefined()
+    const late = trip('', { calculation: { formula: 'daysBetween({from}, today())', canChange: true } })
+    const sent = { from: '2027-01-31', total: 12 }
+    expect(totalIn(sent, late)).toEqual({ proposal: undefined, answer: 12 })
+    expect(totalIn(sent, onDay(late, '2027-02-10'))).toEqual({ proposal: 10, answer: 12 })
+  })
+
+  test('is still one in a copy, and to stop being one is a change', () => {
+    const copy = duplicate(form, form.pages[0]!.id)
+    expect(calculationOf(questionsOf([copy.pages[1]!])[7]!)).toMatchObject({ canChange: true })
+    const fixed = trip('', { calculation: { formula: calculation.formula }, max: 500 })
+    expect(compareForms(form, fixed).changed.map(({ different }) => different)).toEqual([['calculation']])
   })
 })
 

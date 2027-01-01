@@ -80,6 +80,25 @@
   font-size: var(--size-small);
 }
 
+/* What is calculated and can be changed: the field, and under it what was calculated. */
+.proposed {
+  display: grid;
+}
+.proposed__note .link-button {
+  min-block-size: 1.5rem;
+}
+/* It has the height of its button also without it: nothing moves when somebody writes. */
+.proposed__note {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.5rem;
+  align-items: center;
+  min-block-size: 1.5rem;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
 /* To try it. */
 .trial {
   display: grid;

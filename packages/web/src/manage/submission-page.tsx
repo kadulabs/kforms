@@ -77,7 +77,12 @@ export function SubmissionPage() {
       {submission.marks ? (
         <Correcting key={number} submission={submission} addressOf={addressOf} />
       ) : (
-        <AnswerPages form={form} answers={answers as Answers} filesAt={filesReceived(slug, number)} />
+        <AnswerPages
+          form={form}
+          answers={answers as Answers}
+          submittedAt={submittedAt}
+          filesAt={filesReceived(slug, number)}
+        />
       )}
     </main>
   )

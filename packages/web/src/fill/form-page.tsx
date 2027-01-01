@@ -193,6 +193,7 @@ function SentMeanwhile({
 export function ChangePage() {
   const found = useLoaderData<ChangeableForm>()
   const { number, form, version, closesAt, score, language } = found
+  const { timeZone } = useInstallation()
   return (
     <InLanguage form={form} before={language}>
       <Fill
@@ -201,7 +202,7 @@ export function ChangePage() {
         version={version}
         closesAt={closesAt}
         score={score}
-        filling={toChange(found)}
+        filling={toChange(found, timeZone)}
       />
     </InLanguage>
   )

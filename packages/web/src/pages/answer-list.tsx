@@ -2,8 +2,11 @@ import {
   type Answers,
   type Answer,
   answerLines,
+  dayIn,
   type Form,
+  onDay,
   type Page,
+  proposalOf,
   type Question,
   questionsOf,
   scaleOf,
@@ -17,11 +20,14 @@ import { chosenIn, type Matrix } from '../fill/written.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'
 import { FileList, OnlyFormulas, optionThatSays } from './answer-parts.tsx'
 import { type GivingOf, MarkedAnswer, Remark } from './marked-answer.tsx'
+import { useInstallation } from './parts.tsx'
 
 /** All the answers of a form, with a block for each page. What did not appear is not here either. */
 export function AnswerPages({ level = 3, ...props }: AnswerPagesProps) {
-  const { form, answers, score } = props
+  const { answers, score, submittedAt } = props
   const { fill: text } = useWords()
+  const { timeZone } = useInstallation()
+  const form = onDay(props.form, dayIn(timeZone, new Date(submittedAt)))
   const langOf = useLang()
   const Heading = `h${level}` as const
   return seenWith(form, answers).pages.map((page) => (
@@ -41,6 +47,8 @@ export function AnswerPages({ level = 3, ...props }: AnswerPagesProps) {
 interface AnswerPagesProps {
   form: Form
   answers: Answers
+  /** What is calculated with the day is calculated with that one. */
+  submittedAt: string
   /** Of a questionnaire. With its questions, it is said whether each answer is right. */
   score?: Score | undefined
   /** What a person says of each one, by question. */
@@ -101,6 +109,7 @@ export function AnswerList({ page, answers, score, comments, givingOf, filesAt, 
                   </dd>
                 ))}
                 <Ends question={question} />
+                <Changed question={question} answer={answer} />
                 {question.type === 'consent' && question.help && (
                   <dd className="answer__terms">
                     <Terms text={question.help} marks={question.format?.help} />
@@ -141,6 +150,18 @@ function RowList({ question, answer }: { question: Matrix; answer: Answer }) {
         )
       })}
     </dl>
+  )
+}
+
+/** What was calculated, where somebody has put another thing. */
+function Changed({ question, answer }: { question: Question; answer: Answer }) {
+  const { fill: text, language } = useWords()
+  const proposal = proposalOf(question)
+  return (
+    proposal !== undefined &&
+    proposal !== answer && (
+      <dd className="answer__note">{text.proposal(answerLines(question, proposal, language).join(' '))}</dd>
+    )
   )
 }
 

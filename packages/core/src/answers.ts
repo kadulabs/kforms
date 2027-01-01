@@ -1,6 +1,6 @@
 import { seenWith } from './branching.ts'
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
-import { calculationOf } from './questions/calculation.ts'
+import { calculationOf, isCalculated } from './questions/calculation.ts'
 import { type Answer, type Question, typeOf } from './questions/index.ts'
 import type { Problem, ProblemCode } from './questions/type.ts'
 
@@ -23,13 +23,25 @@ export interface Checked {
 
 /**
  * The answer as it is kept, or what is wrong. Nothing, if it is blank and that is allowed. Of one that is calculated, what
- * comes out counts, and not what is given; only if it is not known, as when it is read a month later, it is what was kept.
+ * comes out counts, and not what is given, unless it is only a proposal; if it is not known, as when it is read a month later,
+ * it is what was kept.
  */
 export function checkAnswer(question: Question, value: unknown): { answer?: Answer; problem?: Problem } {
-  const calculation = calculationOf(question)
-  const given = calculation?.result ? calculation.result.answer : value
-  const reading = given === undefined || given === null ? undefined : typeOf(question).read(given, question)
-  return reading ?? (question.required && !calculation ? { problem: { code: 'missing' } } : {})
+  const read = (given: unknown) =>
+    given === undefined || given === null ? undefined : typeOf(question).read(given, question)
+  const { result, canChange } = calculationOf(question) ?? {}
+  const reading = (result && !canChange ? undefined : read(value)) ?? read(result?.answer)
+  return reading ?? (question.required && !isCalculated(question) ? { problem: { code: 'missing' } } : {})
+}
+
+/**
+ * What came out where it is only a proposal, if it is known: the form has to be the one that `seenWith` gives. Somebody has
+ * changed it if their answer is another one.
+ */
+export function proposalOf(question: Question): Answer | undefined {
+  const { result, canChange } = calculationOf(question) ?? {}
+  if (!canChange || result?.answer === undefined) return undefined
+  return typeOf(question).read(result.answer, question)?.answer ?? result.answer
 }
 
 /** An answer that is already checked, as a person reads it. Without the language, in Spanish. */

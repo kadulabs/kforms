@@ -487,7 +487,7 @@ Si con lo respondido no queda ninguna opción, la pregunta no debe (MUST NOT) ap
 
 ### Requirement: Preguntas que se calculan
 
-Una pregunta de número, fecha, hora o texto debe (MUST) poder llevar una fórmula con las respuestas a preguntas que van antes. Su respuesta debe (MUST) ser lo que sale de la fórmula, con los decimales de la pregunta. Lo que no aparece debe (MUST) contar como en blanco.
+Una pregunta de número, fecha, hora o texto debe (MUST) poder llevar una fórmula con las respuestas a preguntas que van antes. Su respuesta debe (MUST) ser lo que sale de la fórmula, con los decimales de la pregunta, salvo que sea sólo una propuesta. Lo que no aparece debe (MUST) contar como en blanco.
 
 #### Scenario: El importe de un alojamiento
 
@@ -532,3 +532,19 @@ Una fórmula no debe (MUST NOT) poder leer otra cosa que las respuestas a las pr
 - **GIVEN** una definición con una fórmula que llama a una función que no está en la lista
 - **WHEN** alguien intenta guardarla o publicarla
 - **THEN** no se ejecuta nada, y se dice que no hay ninguna función con ese nombre
+
+### Requirement: Un cálculo que sólo propone
+
+La definición debe (MUST) poder decir que el resultado de un cálculo se puede cambiar. Entonces la respuesta debe (MUST) ser la que alguien escriba, comprobada como cualquier otra, y si no escribe ninguna, lo calculado. Las condiciones y los cálculos que dependan de ella deben (MUST) usar la que valga al final.
+
+#### Scenario: Cambiar el importe cambia lo que aparece
+
+- **GIVEN** un importe que se propone, y una pregunta que aparece desde 300 €
+- **WHEN** sale 181,50 € y alguien escribe 310 €
+- **THEN** su respuesta es 310, y aparece esa pregunta
+
+#### Scenario: Hace falta y no se puede calcular
+
+- **GIVEN** un importe obligatorio que se propone con las noches
+- **WHEN** alguien deja en blanco las noches y el importe
+- **THEN** se le pide el importe

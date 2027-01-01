@@ -124,6 +124,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CAL-01 | Preguntas que se calculan con otras respuestas, y cambian al momento | Base |
 | RF-CAL-02 | Funciones para números, fechas, horas y textos, y según lo que se responda | Base |
 | RF-CAL-03 | Probar una fórmula en el editor con respuestas de ejemplo | Base |
+| RF-CAL-04 | Un resultado que es sólo una propuesta y se puede cambiar. Si se cambia, se dice y se puede volver a lo calculado | Base |
 | RF-CAL-05 | El servidor repite el cálculo al recibir una respuesta: el resultado no se puede falsear | Base |
 | RF-CAL-06 | Una fórmula sólo puede calcular: no puede leer nada más, ni hacer que la aplicación espere | Base |
 

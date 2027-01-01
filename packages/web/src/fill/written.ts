@@ -1,4 +1,14 @@
-import { type Answers, checkAnswer, type Form, kindOf, type Question, questionsOf } from '@kaduforms/core'
+import {
+  type Answers,
+  checkAnswer,
+  type Form,
+  isMoney,
+  kindOf,
+  proposalOf,
+  type Question,
+  questionsOf,
+  seenWith,
+} from '@kaduforms/core'
 
 /** What there is in each field, by the identifier of its question. It is kept as it is, also half done. */
 export type Written = Record<string, unknown>
@@ -13,7 +23,7 @@ export function toValues(form: Form, written: Written): Record<string, unknown> 
 }
 
 /** The numbers, that are written in a field of text, are numbers. Almost all the rest is already as it has to be. */
-function toValue(question: Question, value: unknown): unknown {
+export function toValue(question: Question, value: unknown): unknown {
   if (question.type === 'matrix') return chosenIn(question, value)
   if (question.type === 'ranking') return orderIn(question, value)
   if (question.type === 'choice' || question.type === 'choices') return offeredIn(question, value)
@@ -61,11 +71,17 @@ export function orderIn({ options }: Ranking, value: unknown): string[] | undefi
   return isWhole ? (value as string[]) : undefined
 }
 
-/** The other way round, with what was answered to a version of the form. What can no longer be answered is left out. */
+/**
+ * The other way round, with what was answered to a version of the form. What can no longer be answered is left out, and what was
+ * proposed and nobody changed: it will be proposed again.
+ */
 export function toWritten(form: Form, answers: Answers): Written {
+  const proposals = new Map(
+    questionsOf(seenWith(form, answers).pages).map((question) => [question.id, proposalOf(question)]),
+  )
   const written = questionsOf(form.pages)
     .map((question) => [question.id, checkAnswer(question, answers[question.id]).answer] as const)
-    .filter(([, answer]) => answer !== undefined)
+    .filter(([id, answer]) => answer !== undefined && answer !== proposals.get(id))
   return fromValues(Object.fromEntries(written))
 }
 
@@ -77,6 +93,15 @@ export const fromValues = (values: Record<string, unknown>): Written =>
       typeof value === 'number' ? `${value}`.replace('.', ',') : value,
     ]),
   )
+
+/** What is proposed, as somebody would write it: `181,50` if it is money. */
+export function proposedIn(question: Question): string {
+  const proposal = proposalOf(question)
+  if (typeof proposal !== 'number') return `${proposal ?? ''}`
+  const hasCents = question.type === 'number' && isMoney(question.unit) && !Number.isInteger(proposal)
+  const [, cents = ''] = `${proposal}`.split('.')
+  return (hasCents ? proposal.toFixed(Math.max(2, cents.length)) : `${proposal}`).replace('.', comma)
+}
 
 /** What was accepted has to be accepted again. */
 export function withoutAccepted(form: Form, written: Written): Written {

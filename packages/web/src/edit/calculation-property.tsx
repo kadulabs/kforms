@@ -2,6 +2,7 @@ import {
   type Answer,
   answerLines,
   calculate,
+  type Calculation,
   calculationOf,
   canCalculate,
   checkAnswer,
@@ -62,7 +63,7 @@ export function CalculationProperty({ question }: { question: Question }) {
           )
         }
       />
-      {calculation && <Formula question={question} formula={calculation.formula} />}
+      {calculation && <Formula question={question} calculation={calculation} />}
     </>
   )
 }
@@ -70,7 +71,8 @@ export function CalculationProperty({ question }: { question: Question }) {
 /** How long somebody has to stop for what is half written to be wrong. */
 const aPause = 1500
 
-function Formula({ question, formula }: { question: Question; formula: string }) {
+function Formula({ question, calculation }: { question: Question; calculation: Calculation }) {
+  const { formula, canChange = false } = calculation
   const { state, problems, write } = useEditor()
   const { form } = state
   const names = useMemo(() => formulaNames(form), [form])
@@ -86,11 +88,8 @@ function Formula({ question, formula }: { question: Question; formula: string })
   /** In a `field`, what is written without doing another thing is undone at once. */
   const change = (next: string, within?: string) => {
     setTyped(next)
-    write(
-      question.id,
-      { calculation: { formula: names.kept(next).slice(0, longestFormula) } } as PartChanges,
-      within,
-    )
+    const kept = names.kept(next).slice(0, longestFormula)
+    write(question.id, { calculation: { ...calculation, formula: kept } } as PartChanges, within)
   }
   const found = problems.get(question.id)
   const problem = found?.isFormula && !isWriting ? found.what : undefined
@@ -129,6 +128,19 @@ function Formula({ question, formula }: { question: Question; formula: string })
           onBlur={() => setIsWriting(false)}
         />
       </Property>
+      <CheckProperty
+        label={text.canChange}
+        help={text.canChangeHelp}
+        isChecked={canChange}
+        onChange={(isOnlyProposed) =>
+          write(
+            question.id,
+            (isOnlyProposed
+              ? { calculation: { formula, canChange: true } }
+              : { ...ofAnswered, calculation: { formula } }) as PartChanges,
+          )
+        }
+      />
       <Fold title={text.add}>
         <Answers
           question={question}

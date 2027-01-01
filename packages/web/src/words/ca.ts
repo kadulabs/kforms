@@ -66,6 +66,9 @@ export const ca: Words = {
           : `Apareixen ${labels.length} preguntes més: ${list.format(labels)}`,
     },
     calculated: 'Es calcula amb el que responguis',
+    proposed: 'Es calcula sol, i ho pots canviar',
+    proposal: (answer) => `Calculat: ${answer}`,
+    takeProposal: 'Fes-lo servir',
     required: 'obligatòria',
     /** What a question is worth. */
     points: (points: string, isOne: boolean) => `${points}\u00a0${isOne ? 'punt' : 'punts'}`,

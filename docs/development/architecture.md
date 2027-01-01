@@ -341,6 +341,8 @@ cierta, falsa o no se sabe: con «o» basta una cierta, y con «y», una falsa.
 
 **Cálculos (RF-CAL-01 a 06).** `core/src/calculation` tiene el lenguaje de las fórmulas, en tres partes: `parse.ts` las convierte en un árbol, `functions.ts` es la tabla de lo que pueden hacer, con lo que toma y lo que da cada función, y `calculate.ts` recorre el árbol. Antes de que nadie responda ya se sabe de qué tipo es cada trozo, y con eso se avisa de lo que está mal. El resultado lo pone `seenWith`, de la primera pregunta a la última, así que puede haber condiciones, límites y otros cálculos que dependan de él; y como una fórmula sólo ve las preguntas de antes, no hay círculos. `checkAnswer` toma ese resultado y no lo que llega.
 
+**Si es sólo una propuesta (RF-CAL-04),** `checkAnswer` toma lo que llega y, si no hay nada, el resultado. Lo calculado no se guarda: `proposalOf` lo da otra vez, con la versión que se respondió y `onDay` en el día del envío. Así lo enseñan la página de una respuesta y la columna «Calculado» de las descargas. Mientras alguien responde, lo que no ha tocado no está entre lo escrito, y por eso sigue cambiando con lo demás ([D85](decisions.md)).
+
 El editor no guarda los nombres de las preguntas, que cambian: `edit/formula-names.ts` pasa cada trozo de una forma a la otra, y deja como está lo que está a medias.
 
 **Un límite que depende de otra respuesta (RF-LOG-07).** También lo pone `seenWith`: en el formulario que devuelve, cada `min` y cada `max` son ya un valor, el de esa persona. Lo que

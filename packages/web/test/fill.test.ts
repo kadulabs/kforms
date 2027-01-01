@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
-import { checkAnswers, type Form, questionsOf } from '@kaduforms/core'
+import { checkAnswers, type Form, newQuestion, type Question, questionsOf, seenWith } from '@kaduforms/core'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { clearDraft, readDraft, saveDraft, secondsSinceBegun } from '../src/fill/draft.ts'
 import { stepOf, wayOf } from '../src/fill/steps.ts'
-import { toValues, toWritten } from '../src/fill/written.ts'
+import { proposedIn, toValues, toWritten } from '../src/fill/written.ts'
 
 const form = JSON.parse(
   readFileSync(new URL('../../../examples/material-audiovisual.json', import.meta.url), 'utf8'),
@@ -88,6 +88,32 @@ describe('from what was answered to what is written', () => {
     const { items, ...rest } = { ...first, ...second, ...third }
     expect(items).toBeDefined()
     expect(toWritten(later, { ...answers, 'old-question': 'x' })).toEqual(rest)
+  })
+
+  test.each([
+    ['181.5', { decimals: 2, unit: '€' }, '181,50'],
+    ['181.505', { decimals: 3, unit: '€' }, '181,505'],
+    ['120', { decimals: 2, unit: '€' }, '120'],
+    ['1.5', { decimals: 1, unit: 'horas' }, '1,5'],
+    ['', {}, ''],
+  ])('a proposal of %s with %o is %j', (formula, more, written) => {
+    const question = { ...newQuestion('number'), ...more, calculation: { formula, canChange: true } }
+    const proposed = structuredClone(form)
+    proposed.pages[0]!.blocks[0]!.questions = [question as Question]
+    expect(proposedIn(questionsOf(seenWith(proposed, {}).pages)[0]!)).toBe(written)
+  })
+
+  test('what was proposed is proposed again, unless somebody changed it', () => {
+    const proposed = structuredClone(form)
+    for (const question of questionsOf(proposed.pages))
+      if (question.id === 'people')
+        Object.assign(question, { calculation: { formula: '6 * 7', canChange: true } })
+    expect(toWritten(proposed, { ...answers, people: 42 })).not.toHaveProperty('people')
+    expect(toWritten(proposed, { ...answers, people: 40 })).toMatchObject({ people: '40' })
+    // Nobody could change it then.
+    for (const question of questionsOf(proposed.pages))
+      if (question.id === 'people') Object.assign(question, { calculation: { formula: '6 * 7' } })
+    expect(toValues(proposed, toWritten(proposed, { ...answers, people: 42 }))).toMatchObject({ people: 42 })
   })
 })
 

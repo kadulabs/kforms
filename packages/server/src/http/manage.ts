@@ -49,9 +49,15 @@ const pageSize = 50
 const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 
 /** What somebody can do with its forms, and with the ones that others have shared with it. */
-export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; sendsEmail: boolean }> = (
+interface Options {
+  database: Database
+  sendsEmail: boolean
+  timeZone: string
+}
+
+export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, sendsEmail },
+  { database, sendsEmail, timeZone },
   done,
 ) => {
   const toManagedForm = ({
@@ -293,7 +299,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
     const localTime = timeIn(query.timeZone)
     if (!localTime) return undefined
     const table = await readTable(database, formOf(request))
-    return { table, submissions: inPile(searchAs(table, query), query.pile), localTime }
+    return { table, submissions: inPile(searchAs(table, query), query.pile), localTime, timeZone }
   }
 
   for (const [extension, { type, write }] of Object.entries(formats))

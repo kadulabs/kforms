@@ -81,6 +81,9 @@ export const gl: Words = {
           : `Aparecen ${labels.length} preguntas máis: ${listOf(labels)}`,
     },
     calculated: 'Calcúlase co que respondas',
+    proposed: 'Calcúlase só, e podes cambialo',
+    proposal: (answer) => `Calculado: ${answer}`,
+    takeProposal: 'Usalo',
     required: 'obrigatoria',
     /** What a question is worth. */
     points: (points: string, isOne: boolean) => `${points}\u00a0${isOne ? 'punto' : 'puntos'}`,
