@@ -1,4 +1,4 @@
-import type { Mark } from '@kaduforms/core'
+import type { Mark, Passage } from '@kaduforms/core'
 import { type CSSProperties, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { messages } from '../messages.ts'
@@ -7,6 +7,7 @@ import { Clash, PropertyTop, useWriter } from './company.tsx'
 import { DatumBox, WayBox } from './datum-box.tsx'
 import type { FormData } from './datum-names.ts'
 import { FormulaBox } from './formula-box.tsx'
+import { PassageBox, PassagePicker, useNewPassage } from './passage-box.tsx'
 import { RichBar } from './rich-bar.tsx'
 import { type BoxName, LinkBox, ListBox, LookBox } from './rich-box.tsx'
 import type { Written } from './rich-nodes.ts'
@@ -25,6 +26,10 @@ interface FieldProps {
   onChange: (written: Written) => void
   /** What each submission says, that can be put in the text. */
   data?: FormData | undefined
+  /** With which conditions some of the text is written. */
+  passages?: Passage[] | undefined
+  /** The conditions are the ones of the original, and here it is only said where each one is. */
+  isTranslation?: boolean
   /** How many lines are seen when it is blank. */
   rows?: number
   /** An option that does have a line for its bar, over it. */
@@ -55,6 +60,8 @@ export function RichField(props: FieldProps) {
     marks,
     rows = 1,
     data,
+    passages,
+    isTranslation = false,
     hasRoom = kind !== 'option',
     className = '',
     placeholder,
@@ -66,6 +73,7 @@ export function RichField(props: FieldProps) {
     kind,
     text: value,
     marks,
+    passages,
     most: kind === 'long' ? 10_000 : 500,
     onChange,
     onEnter,
@@ -89,9 +97,21 @@ export function RichField(props: FieldProps) {
     flushSync(() => setIsAsked(true))
     bar.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
   }
-  const Opened = box && box !== 'datum' && box !== 'way' && boxes[box]
+  const Opened = box && box in boxes && boxes[box as keyof typeof boxes]
   const { datum: chosen } = tools.chosen
   const ways = (chosen && data?.waysOf(chosen.written)) ?? []
+  const hasPassages = data !== undefined && (!isTranslation || (passages ?? []).length > 0)
+  const { passage, touchedPassage, canBePassage = false } = tools.chosen
+  const newPassage = useNewPassage()
+  const openBox = (next: BoxName | undefined) => {
+    if (next === 'passage' && data && !isTranslation && !passage) {
+      const { id: touched, showIf } = touchedPassage ?? {}
+      const its = touched !== undefined && showIf ? { id: touched, showIf } : newPassage()
+      if (!its) return
+      tools.putPassage(its, data.say(its.showIf))
+    }
+    setBox(next)
+  }
   return (
     <div
       ref={area}
@@ -137,7 +157,10 @@ export function RichField(props: FieldProps) {
           box={box}
           hasData={data !== undefined}
           hasWays={ways.length > 0}
-          onBox={setBox}
+          canBePassage={
+            hasPassages ? passage !== undefined || (canBePassage && data.groups.length > 1) : undefined
+          }
+          onBox={openBox}
           onTouch={() => {
             // Where it is always in sight, it can be pressed from anywhere else.
             if (!area.current?.contains(document.activeElement)) editor.focus()
@@ -171,12 +194,22 @@ export function RichField(props: FieldProps) {
           onDone={goToText}
         />
       )}
+      {box === 'passage' &&
+        data &&
+        (isTranslation ? (
+          <PassagePicker tools={tools} data={data} passages={passages ?? []} onDone={goToText} />
+        ) : (
+          <PassageBox tools={tools} data={data} onDone={goToText} />
+        ))}
       {Opened && <Opened kind={kind} tools={tools} onDone={goToText} />}
     </div>
   )
 }
 
-interface Props extends Pick<FieldProps, 'id' | 'value' | 'marks' | 'rows' | 'data' | 'onChange'> {
+interface Props extends Pick<
+  FieldProps,
+  'id' | 'value' | 'marks' | 'rows' | 'data' | 'passages' | 'onChange'
+> {
   kind?: RichKind
   label: string
   help?: string | undefined

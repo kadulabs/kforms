@@ -111,10 +111,11 @@ function LetterWriting({ letter }: { letter: Letter }) {
         data={data}
         value={letter.text}
         marks={letter.format?.text}
-        onChange={({ text: written, marks }) =>
+        passages={letter.passages}
+        onChange={({ text: written, marks, passages }) =>
           writeLetter(
             letter.id,
-            { text: written || undefined, format: withMarks(letter.format, 'text', marks) },
+            { text: written || undefined, format: withMarks(letter.format, 'text', marks), passages },
             'text',
           )
         }

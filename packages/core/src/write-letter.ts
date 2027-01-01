@@ -1,9 +1,10 @@
 import { type Answers, answerLines } from './answers.ts'
-import { type Sent, teamWith } from './branching.ts'
+import { knownWith, type Sent } from './branching.ts'
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import { formatAmount, formatDay, formatLongDay, formatWithWeekday, formatYesNo } from './format.ts'
 import { inWords } from './in-words.ts'
 import { type Datum, type Letter, piecesOf, waysOfAnswer } from './letter.ts'
+import type { Condition } from './questions/branches.ts'
 import {
   type DatumWay,
   type Line,
@@ -55,6 +56,11 @@ export type LetterPart =
 /** Something that takes the place of a datum. What takes more than a line, only if it is alone in its own. */
 type Said = { text: string; part?: LetterPart }
 type Say = (datum: Datum, as: DatumWay | undefined) => Said
+interface Saying {
+  say: Say
+  /** Whether what is only for some submissions is for this one. */
+  isSo: (condition: Condition) => boolean
+}
 
 /** All that is read of a letter in a language, whatever the one of the forms is. */
 export function letterIn(
@@ -94,29 +100,35 @@ export function writeLetter(letter: Letter, data: ToWrite): LetterPart[] {
 
 type Written = Line | NonNullable<Said['part']>
 /**
- * A line whose data are all blank is not there: «Notes: » would say nothing. In a list, the numbers of the next ones are then one
- * less.
+ * A line whose data are all blank is not there: «Notes: » would say nothing. Nor is it if all that it had is for others. In a list,
+ * the numbers of the next ones are then one less.
  */
-function writtenLines({ text = '', format }: Letter, say: Say): Written[] {
+function writtenLines({ text = '', format, passages = [] }: Letter, { say, isSo }: Saying): Written[] {
+  const out = new Set(passages.filter(({ showIf }) => !isSo(showIf)).map(({ id }) => id))
   let [removed, last] = [0, 'text']
-  return linesOf(text, format?.text).flatMap(({ kind, number, runs }): Written[] => {
+  return linesOf(text, format?.text).flatMap(({ kind, number, runs: all }): Written[] => {
     if (kind !== last) removed = 0
     last = kind
-    const said = runs.map(({ as, ...run }) => ({
+    const runs = withoutPassages(all, out)
+    if (runs.length < all.length && runs.every((run) => run.text.trim() === '')) {
+      removed++
+      return []
+    }
+    const said = runs.map(({ as, passage: _passage, ...run }) => ({
       run,
       pieces:
         run.math === undefined
           ? piecesOf(run.text).map((piece) => (typeof piece === 'string' ? piece : say(piece, as)))
           : [run.text],
     }))
-    const all = said.flatMap(({ pieces }) => pieces)
-    const data = all.filter((piece) => typeof piece !== 'string')
+    const inLine = said.flatMap(({ pieces }) => pieces)
+    const data = inLine.filter((piece) => typeof piece !== 'string')
     if (data.length > 0 && data.every((each) => each.text === '' && !each.part)) {
       removed++
       return []
     }
     const [only] = data
-    if (only?.part && all.every((each) => each === only || isBlank(each))) return [only.part]
+    if (only?.part && inLine.every((each) => each === only || isBlank(each))) return [only.part]
     return [
       {
         kind,
@@ -130,12 +142,36 @@ function writtenLines({ text = '', format }: Letter, say: Say): Written[] {
   })
 }
 
+/** The space that there was before one is also of it, if there is another one after it, or what closes the sentence. */
+function withoutPassages(runs: Run[], out: Set<string>): Run[] {
+  const left: Run[] = []
+  let isAfterOne = false
+  for (const run of runs) {
+    if (run.passage !== undefined && out.has(run.passage)) {
+      isAfterOne = true
+      continue
+    }
+    const last = left.at(-1)
+    if (
+      isAfterOne &&
+      last &&
+      last.math === undefined &&
+      last.text.endsWith(' ') &&
+      /^[\s.,;:)]/.test(run.text)
+    )
+      left[left.length - 1] = { ...last, text: last.text.slice(0, -1) }
+    isAfterOne = false
+    left.push(run)
+  }
+  return left
+}
+
 const isBlank = (piece: string | Said) => typeof piece === 'string' && piece.trim() === ''
 
-function sayingWith(data: ToWrite): Say {
+function sayingWith(data: ToWrite): Saying {
   const { form, sent, filled, number, sentOn, state, since, name, email, isForPerson } = data
   const { language } = form
-  const team = teamWith(form, sent, filled)
+  const { team, isSo } = knownWith(form, sent, filled)
   const ofSent = new Map(questionsOf(sent.form.pages).map((question) => [question.id, question]))
   const ofTeam = new Map(team ? questionsOf([team]).map((question) => [question.id, question]) : [])
   // What was filled in when a question was of another type cannot be read with it.
@@ -151,18 +187,21 @@ function sayingWith(data: ToWrite): Say {
     since: (_, as) => ({ text: since ? sayDay(since, language, as) : '' }),
     answers: () => ({ text: '', part: { kind: 'answers', parts: answeredIn(sent, language) } }),
   }
-  return (datum, as) => {
+  const isHidden = (question: Question) =>
+    ofTeam.has(question.id) && isForPerson && isStillOpen(question, form, state?.id)
+  const say: Say = (datum, as) => {
     if ('submission' in datum) return ofSubmission[datum.submission]?.(datum, as) ?? { text: '' }
     const question = ofSent.get(datum.question)
     if (question) return sayAnswer(question, valueIn(sent.answers, question), language, as)
     const own = ofTeam.get(datum.question)
-    if (!own || (isForPerson && isStillOpen(own, form, state?.id))) return { text: '' }
+    if (!own || isHidden(own)) return { text: '' }
     const answer = valueIn(answersOfTeam, own)
     // The unit sees what it still has to fill in, and not a sentence with a hole.
     return answer === undefined && isToResolve(own, form) && !isForPerson
       ? { text: `[${own.label}]` }
       : sayAnswer(own, answer, language, as)
   }
+  return { say, isSo: (condition) => isSo(condition, isHidden) }
 }
 
 /** It is filled in to put the request in some states. */

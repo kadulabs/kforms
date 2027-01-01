@@ -139,8 +139,8 @@ function mistakesInCondition(part: unknown, path: string, property: ConditionNam
   ]
 }
 
-const mistakesInConditions = (value: unknown): Mistake[] =>
-  pagesIn(value).flatMap(({ page, inPage }) => [
+const mistakesInConditions = (value: unknown): Mistake[] => [
+  ...pagesIn(value).flatMap(({ page, inPage }) => [
     ...mistakesInCondition(page, inPage),
     ...list(page, 'blocks').flatMap((block, b) => [
       ...mistakesInCondition(block, `${inPage}.blocks[${b}]`),
@@ -150,7 +150,13 @@ const mistakesInConditions = (value: unknown): Mistake[] =>
         ),
       ),
     ]),
-  ])
+  ]),
+  ...list(value, 'letters').flatMap((letter, l) =>
+    list(letter, 'passages').flatMap((passage, p) =>
+      mistakesInCondition(passage, `letters[${l}].passages[${p}]`),
+    ),
+  ),
+]
 
 /** The errors of the library, with our codes: people read them in their language, and with the place. */
 function mistakesIn(schema: TSchema, value: unknown, start: string): Mistake[] {
@@ -219,7 +225,11 @@ function repeatedIds(form: Form): Mistake[] {
     else look(id, path, states)
   }
   const ofLetters = new Map<string, string>()
-  for (const [l, { id }] of letters.entries()) look(id, `letters[${l}]`, ofLetters)
+  for (const [l, { id, passages = [] }] of letters.entries()) {
+    look(id, `letters[${l}]`, ofLetters)
+    const inLetter = new Map<string, string>()
+    for (const [p, passage] of passages.entries()) look(passage.id, `letters[${l}].passages[${p}]`, inLetter)
+  }
   const places = new Map<string, string>()
   for (const [p, page] of everyPage(form).entries()) {
     const inPage = p < pages.length ? `pages[${p}]` : 'team'

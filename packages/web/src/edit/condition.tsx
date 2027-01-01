@@ -164,7 +164,7 @@ function checkOf(question: Question, way: Way = waysOf(question)[0]!): Check {
     : { question: question.id, answered: way === 'answered' }
 }
 
-type Sources = ReturnType<typeof sourcesFor>
+export type Sources = ReturnType<typeof sourcesFor>
 
 /** What is different in each condition: what it is called, and why it cannot be asked for. */
 const wordsFor = {
@@ -175,21 +175,14 @@ const wordsFor = {
 /** In the properties: whether it only appears with some answers, or is only required with them, and which ones. */
 export function ConditionProperty({ part, name = 'showIf' }: { part: Part; name?: ConditionName }) {
   const { state, problems, write } = useEditor()
-  const focusOn = useFocus()
   const { form } = state
   const { id } = part
   const condition: Condition | undefined =
     name === 'showIf' ? part.showIf : 'type' in part ? requiredIfOf(part) : undefined
   const isAlways = name === 'requiredIf' && 'type' in part && part.required === true
-  const sources = sourcesFor(form, id).filter(({ questions }) => questions.length > 0)
-  const questions = sources.flatMap((each) => each.questions)
+  const sources = withQuestions(sourcesFor(form, id))
   const problem = problems.get(id)
-  const checks = checksOf(condition)
-  const isOneEnough = isAnyEnough(condition)
-  const ask = (next: Check[], isAny = isOneEnough, field?: string) =>
-    write(id, { [name]: conditionWith(next, isAny) }, field)
-  // Usually it depends on the one that has just been written, if it has answers to choose from.
-  const usual = questions.findLast((question) => outcomesOf(question).length > 0) ?? questions.at(-1)
+  const usual = usualCheck(sources)
   // It is enough to be told once.
   if (name === 'requiredIf' && !usual && !condition) return null
   return (
@@ -198,56 +191,99 @@ export function ConditionProperty({ part, name = 'showIf' }: { part: Part; name?
         label={wordsFor[name].label}
         whyNot={isAlways ? text.required.always : !usual && !condition ? text.noSources : undefined}
         isChecked={condition !== undefined}
-        onChange={(isChecked) => (isChecked ? ask([checkOf(usual!)]) : write(id, { [name]: undefined }))}
+        onChange={(isChecked) => write(id, { [name]: isChecked ? usual : undefined })}
       />
       {condition && (
         <div className="prop__more" role="group" aria-label={wordsFor[name].label}>
-          {checks.length > 1 && (
-            <EitherProperty
-              id={`${ids.condition(0, name)}-joint`}
-              label={text.joint}
-              names={[text.all, text.any]}
-              value={isOneEnough}
-              onChange={(isAny) => ask(checks, isAny)}
-            />
-          )}
-          {checks.map((check, index) => (
-            <CheckFields
-              // oxlint-disable-next-line react/no-array-index-key -- The same question can be twice.
-              key={`${index} ${check.question}`}
-              check={check}
-              index={index}
-              id={ids.condition(index, name)}
-              isOnly={checks.length === 1}
-              sources={sources}
-              problem={problem?.of === name && problem.check === index ? problem.what : undefined}
-              onChange={(next, field) =>
-                ask(checks.with(index, next), isOneEnough, field && `${ids.condition(index, name)} ${field}`)
-              }
-              onRemove={() => {
-                ask(checks.toSpliced(index, 1))
-                focusOn(ids.condition(Math.max(index - 1, 0), name))
-              }}
-            />
-          ))}
-          {usual && checks.length < mostChecks && (
-            <button
-              type="button"
-              id={ids.addCondition(name)}
-              className="choices__add"
-              onClick={() => {
-                ask([...checks, checkOf(usual)])
-                focusOn(ids.condition(checks.length, name))
-              }}
-            >
-              <Icon name="plus" />
-              {text.addCheck}
-            </button>
-          )}
+          <ConditionFields
+            condition={condition}
+            name={name}
+            sources={sources}
+            problemIn={(index) =>
+              problem?.of === name && problem.check === index ? problem.what : undefined
+            }
+            onChange={(next, field) => write(id, { [name]: next }, field)}
+          />
           <p className="prop__help">{wordsFor[name].help}</p>
         </div>
       )}
     </div>
+  )
+}
+
+export const withQuestions = (sources: Sources): Sources =>
+  sources.filter(({ questions }) => questions.length > 0)
+
+/** Usually it depends on the one that has just been written, if it has answers to choose from. None, if there is none yet. */
+export function usualCheck(sources: Sources): Check | undefined {
+  const questions = sources.flatMap((each) => each.questions)
+  const usual = questions.findLast((question) => outcomesOf(question).length > 0) ?? questions.at(-1)
+  return usual && checkOf(usual)
+}
+
+interface ConditionFieldsProps {
+  condition: Condition
+  name: ConditionName
+  sources: Sources
+  /** What is wrong in one of its checks. */
+  problemIn: (index: number) => string | undefined
+  /** In a field where somebody writes, that is `field`. */
+  onChange: (condition: Condition | undefined, field?: string) => void
+}
+
+/** Each thing that has to be true, and whether all of them have to be. */
+export function ConditionFields({ condition, name, sources, problemIn, onChange }: ConditionFieldsProps) {
+  const focusOn = useFocus()
+  const checks = checksOf(condition)
+  const isOneEnough = isAnyEnough(condition)
+  const ask = (next: Check[], isAny = isOneEnough, field?: string) =>
+    onChange(conditionWith(next, isAny), field)
+  const usual = usualCheck(sources)
+  return (
+    <>
+      {checks.length > 1 && (
+        <EitherProperty
+          id={`${ids.condition(0, name)}-joint`}
+          label={text.joint}
+          names={[text.all, text.any]}
+          value={isOneEnough}
+          onChange={(isAny) => ask(checks, isAny)}
+        />
+      )}
+      {checks.map((check, index) => (
+        <CheckFields
+          // oxlint-disable-next-line react/no-array-index-key -- The same question can be twice.
+          key={`${index} ${check.question}`}
+          check={check}
+          index={index}
+          id={ids.condition(index, name)}
+          isOnly={checks.length === 1}
+          sources={sources}
+          problem={problemIn(index)}
+          onChange={(next, field) =>
+            ask(checks.with(index, next), isOneEnough, field && `${ids.condition(index, name)} ${field}`)
+          }
+          onRemove={() => {
+            ask(checks.toSpliced(index, 1))
+            focusOn(ids.condition(Math.max(index - 1, 0), name))
+          }}
+        />
+      ))}
+      {usual && checks.length < mostChecks && (
+        <button
+          type="button"
+          id={ids.addCondition(name)}
+          className="choices__add"
+          onClick={() => {
+            ask([...checks, usual])
+            focusOn(ids.condition(checks.length, name))
+          }}
+        >
+          <Icon name="plus" />
+          {text.addCheck}
+        </button>
+      )}
+    </>
   )
 }
 

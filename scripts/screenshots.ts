@@ -1567,6 +1567,11 @@ async function ofLetters(page: Page, slug: string) {
   await page.getByRole('dialog', { name: 'Cómo se escribe el dato' }).waitFor()
   await take(page, 'letter-ways', 440)
   await page.keyboard.press('Escape')
+  await page.locator('.passage').click()
+  await page.getByRole('button', { name: 'Que salga sólo si…' }).click()
+  await page.getByRole('dialog', { name: 'Que salga sólo si…' }).waitFor()
+  await take(page, 'letter-passage', 690)
+  await page.keyboard.press('Escape')
   await database.query(
     `with accepted as (
       update submissions set state = 'accepted', own_state = 'in-part', answers = answers || '{"identity": "12345678Z"}',

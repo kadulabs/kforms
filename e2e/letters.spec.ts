@@ -83,6 +83,32 @@ const documents = (page: Page) => page.getByRole('region', { name: 'Documentos' 
 const words = (page: Page) => page.getByRole('textbox', { name: 'Qué dice' })
 const put = (page: Page) => page.getByRole('button', { name: 'Poner un dato de la respuesta' })
 
+/** With which answers what is chosen is read. */
+const only = (page: Page) => page.getByRole('button', { name: 'Que salga sólo si…' })
+const condition = (page: Page) => page.getByRole('dialog', { name: 'Que salga sólo si…' })
+const passages = (page: Page) => words(page).locator('.passage')
+async function press(page: Page, key: string, times = 1) {
+  // oxlint-disable-next-line no-await-in-loop -- One after another, as in a keyboard.
+  for (let time = 0; time < times; time++) await page.keyboard.press(key)
+}
+
+const abroad = (text = 'Puedes ir.\n\nPide el visado.\n\nLleva ropa.'): Form => {
+  const form = newForm(aTitle())
+  form.pages[0]!.blocks[0]!.questions = [
+    {
+      id: 'country',
+      type: 'choice',
+      label: 'País',
+      options: [
+        { id: 'pt', label: 'Portugal' },
+        { id: 'other', label: 'Otro' },
+      ],
+    },
+    { id: 'nights', type: 'number', label: 'Noches' },
+  ]
+  return { ...form, letters: [{ id: 'permit', title: 'Permiso', text }] }
+}
+
 test.describe('in the editor', () => {
   test.skip(({ isMobile }) => isMobile, 'It needs a wider window.')
   test('one is written with data, published, and read by who has answered', async ({ page, browser }) => {
@@ -238,6 +264,154 @@ test.describe('in the editor', () => {
     await expect(page.getByRole('article')).toContainText(
       /El (lunes|martes|miércoles|jueves|viernes|sábado|domingo), \d+ de .*: doce euros en total\./,
     )
+  })
+
+  test('a sentence is only read with some answers, and it is said on it', async ({ page, browser }) => {
+    await openAs(page, 'ines', '/manage')
+    const slug = await createForm(page, abroad())
+    await page.goto(`/manage/${slug}/edit`)
+    await page.getByRole('button', { name: 'Permiso', exact: true }).click()
+    await expect(only(page)).toBeDisabled()
+
+    // With the mouse. Who presses three times chooses the line, and not the next one.
+    await words(page).getByText('Pide el visado').click({ clickCount: 3 })
+    await only(page).click()
+    await expect(condition(page).getByLabel('La pregunta')).toBeFocused()
+    await expectAccessible(page)
+    await condition(page).getByText('Otro').click()
+    await expect(passages(page)).toHaveText(['Pide el visado.'])
+    await expect(passages(page)).toHaveAttribute('data-when', 'Sólo si País es Otro')
+    await condition(page).getByRole('button', { name: 'Hecho' }).click()
+    await expect(words(page)).toBeFocused()
+
+    // With the keyboard, and without choosing anything: the line where the cursor is.
+    await page.keyboard.press('Control+End')
+    await page.keyboard.press('Alt+F10')
+    for (let step = 0; step < 2; step++) await page.keyboard.press('ArrowRight')
+    await expect(only(page)).toBeFocused()
+    await page.keyboard.press('Enter')
+    await condition(page).getByLabel('La pregunta').selectOption({ label: 'Noches' })
+    await condition(page).getByLabel('Mínimo').fill('3')
+    await page.keyboard.press('Escape')
+    await expect(words(page)).toBeFocused()
+    await expect(passages(page)).toHaveText(['Pide el visado.', 'Lleva ropa.'])
+    await expect(passages(page).last()).toHaveAttribute('data-when', 'Sólo si Noches es 3 o más')
+    await expectAccessible(page)
+
+    await expect(page.getByText('Guardado', { exact: true })).toBeVisible()
+    await page.reload()
+    await page.getByRole('button', { name: 'Permiso', exact: true }).click()
+    await expect(passages(page)).toHaveText(['Pide el visado.', 'Lleva ropa.'])
+    await page.getByRole('link', { name: 'Publicar' }).click()
+    await page.getByRole('button', { name: 'Publicar' }).click()
+    await expect(page.getByRole('heading', { name: /publicad/i })).toBeVisible()
+    const sheetOf = async (country: string, nights: string) => {
+      const other = await open(browser, `/${slug}`)
+      await other.getByText(country, { exact: true }).click()
+      await other.getByLabel('Noches').fill(nights)
+      await send(other)
+      await other.getByRole('link', { name: 'Permiso' }).click()
+      return other.getByRole('main')
+    }
+    const short = await sheetOf('Portugal', '1')
+    await expect(short).toContainText('Puedes ir.')
+    await expect(short).not.toContainText(/visado|ropa/)
+    await expect(await sheetOf('Otro', '4')).toContainText(/Puedes ir\.\s*Pide el visado\.\s*Lleva ropa\./)
+  })
+
+  test('what is written in the middle of it is of it, and at its edges is not', async ({ page }) => {
+    await openAs(page, 'ines', '/manage')
+    const form = abroad('Puedes ir. Pide el visado en {country} ya.')
+    form.letters![0]!.format = { text: [{ from: 11, to: 42, passage: 'visa' }] }
+    form.letters![0]!.passages = [{ id: 'visa', showIf: { question: 'country', answers: ['other'] } }]
+    const slug = await createForm(page, form)
+    await page.goto(`/manage/${slug}/edit`)
+    await page.getByRole('button', { name: 'Permiso', exact: true }).click()
+    await expect(passages(page)).toHaveText(['Pide el visado en País ya.'])
+    await words(page).press('Control+End')
+    await page.keyboard.type(' Buen viaje.')
+    await expect(passages(page)).toHaveText(['Pide el visado en País ya.'])
+    await expect(words(page)).toHaveText('Puedes ir. Pide el visado en País ya. Buen viaje.')
+
+    await press(page, 'Control+Home')
+    await press(page, 'ArrowRight', 15)
+    await page.keyboard.type(' pronto')
+    await expect(passages(page)).toHaveText(['Pide pronto el visado en País ya.'])
+    await put(page).click()
+    await page.getByRole('button', { name: 'Noches' }).click()
+    await expect(passages(page)).toHaveText(['Pide prontoNoches el visado en País ya.'])
+    // Its line is divided: what goes to the next one still is of it.
+    await page.keyboard.press('Enter')
+    await expect(passages(page)).toHaveText(['Pide prontoNoches', ' el visado en País ya.'])
+    await expect(words(page).locator('p')).toHaveCount(2)
+    await page.keyboard.press('Backspace')
+    await expect(passages(page)).toHaveText(['Pide prontoNoches el visado en País ya.'])
+
+    // Only what is chosen is always read. A datum is one piece, also if only a part of it is chosen.
+    await press(page, 'Control+End')
+    await press(page, 'ArrowLeft', 18)
+    await press(page, 'Shift+ArrowRight', 6)
+    await only(page).click()
+    await condition(page).getByRole('button', { name: 'Que salga siempre' }).click()
+    await expect(passages(page)).toHaveText(['Pide prontoNoches el visado en '])
+    await expect(words(page)).toHaveText('Puedes ir. Pide prontoNoches el visado en País ya. Buen viaje.')
+    await expect(words(page)).toBeFocused()
+    await page.keyboard.press('Control+z')
+    await expect(passages(page)).toHaveText(['Pide prontoNoches el visado en País ya.'])
+
+    // With more around it, it is the same one and it is longer.
+    await words(page).press('Control+a')
+    await only(page).click()
+    await expect(condition(page).getByRole('checkbox', { name: 'Otro' })).toBeChecked()
+    await expect(passages(page)).toHaveText([
+      'Puedes ir. Pide prontoNoches el visado en País ya. Buen viaje.',
+    ])
+    await condition(page).getByRole('button', { name: 'Que salga siempre' }).click()
+    await expect(passages(page)).toHaveCount(0)
+  })
+
+  test('with a condition that cannot be, or another one in a language, it is not published', async ({
+    page,
+  }) => {
+    await openAs(page, 'ines', '/manage')
+    const form = abroad()
+    form.letters![0]!.format = { text: [{ from: 12, to: 27, passage: 'visa' }] }
+    form.letters![0]!.passages = [{ id: 'visa', showIf: { question: 'country', answers: [] } }]
+    form.translations = {
+      en: { offered: true, texts: { 'letters.permit.text': { text: 'You can go.\n\nAsk for a visa.' } } },
+    }
+    const slug = await createForm(page, form)
+    await page.goto(`/manage/${slug}/edit`)
+    await page.getByRole('link', { name: 'Publicar' }).click()
+    const wrong = page.getByRole('listitem').filter({ hasText: '«Permiso»' })
+    await expect(wrong).toContainText([
+      'Una de sus frases no dice con qué respuestas sale',
+      'En inglés no salen las mismas frases sólo con algunas respuestas',
+    ])
+    await wrong.first().getByRole('link').click()
+    await expect(words(page)).toBeFocused()
+    await expect(words(page).locator('.passage--wrong')).toHaveAttribute('data-when', /falta decir/)
+    await words(page).getByText('Pide el visado').click()
+    await only(page).click()
+    await condition(page).getByText('Otro').click()
+    await page.getByRole('link', { name: 'Publicar' }).click()
+    await expect(wrong).toHaveCount(1)
+    await wrong.getByRole('link').click()
+
+    // In the other language it is said which one of the original it is.
+    const row = page.locator('.text', { hasText: 'Pide el visado.' })
+    await expect(row).toContainText('[Sólo si País es Otro: Pide el visado.]')
+    const english = row.getByRole('textbox')
+    await expect(english).toBeFocused()
+    await english.getByText('Ask for').click()
+    await row.getByRole('button', { name: 'Que salga sólo si…' }).click()
+    await expect(condition(page).getByRole('radio', { name: 'Siempre' })).toBeChecked()
+    await expectAccessible(page)
+    await condition(page).getByText('Sólo si País es Otro').click()
+    await expect(condition(page)).toHaveCount(0)
+    await expect(english.locator('.passage')).toHaveText(['Ask for a visa.'])
+    await page.getByRole('link', { name: 'Publicar' }).click()
+    await expect(page.getByRole('button', { name: 'Publicar' })).toBeEnabled()
   })
 
   test('a long list of what the form has moves on its own, and the page does not', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { type Datum, type DatumWay, type Ink, type Look, piecesOf } from '@kaduforms/core'
+import { type Datum, type DatumWay, type Ink, type Look, type Passage, piecesOf } from '@kaduforms/core'
 import { $isLinkNode, $toggleLink, type LinkNode } from '@lexical/link'
 import { $insertList, $isListNode, $removeList } from '@lexical/list'
 import { $getSelectionStyleValueForProperty, $patchStyleText } from '@lexical/selection'
@@ -17,6 +17,16 @@ import {
 import { useMemo, useSyncExternalStore } from 'react'
 import { $chosenDatum, $createDatumNode, type DataNames } from './datum-node.ts'
 import { $chosenFormula, type FormulaLook, FormulaNode } from './formula-node.ts'
+import {
+  $canBePassage,
+  $chosenPassage,
+  $passages,
+  $putPassage,
+  $removePassage,
+  $touchedPassage,
+  type PassageNode,
+  type SaidPassage,
+} from './passage-node.ts'
 import { inkOf, sizeOf, styleOfInk, styleOfSize } from './rich-nodes.ts'
 
 export type ListKind = 'dots' | 'numbers'
@@ -35,6 +45,12 @@ export interface Chosen {
   formula?: FormulaLook | undefined
   /** As the form writes it, such as `{centre}`. */
   datum?: { written: string; as?: DatumWay | undefined } | undefined
+  /** With which condition it is written, if it is not always. */
+  passage?: Partial<Passage> | undefined
+  /** The one of a part of what is selected. */
+  touchedPassage?: Partial<Passage> | undefined
+  /** There is something to put one to. */
+  canBePassage?: boolean
 }
 
 const nothing: Chosen = { text: '', formats: [] }
@@ -132,6 +148,14 @@ export function useLook(editor: LexicalEditor) {
           },
           { discrete: true, tag: [HISTORY_PUSH_TAG, SKIP_DOM_SELECTION_TAG] },
         ),
+      /** Of what is selected, or of the whole line. */
+      putPassage: (passage: Passage, said: SaidPassage) => change(() => $putPassage(passage, said)),
+      /** Wherever it is. */
+      setCondition: ({ id, showIf }: Passage, said: SaidPassage) =>
+        change(() => {
+          for (const each of $passages()) if (each.passage === id) each.setCondition(showIf, said)
+        }),
+      removePassage: () => change(() => $removePassage()),
       setFormula: changeFormula,
       removeFormula: () => changeFormula(undefined),
     }
@@ -157,8 +181,14 @@ function $chosen(): Chosen {
     link: link?.getURL(),
     list: list ? (list.getListType() === 'number' ? 'numbers' : 'dots') : undefined,
     datum: datum && { written: datum.datum, as: datum.as },
+    passage: passageOf($chosenPassage()),
+    touchedPassage: passageOf($touchedPassage()),
+    canBePassage: $canBePassage(),
   }
 }
+
+const passageOf = (node: PassageNode | undefined): Partial<Passage> | undefined =>
+  node && { id: node.passage, ...(node.showIf && { showIf: node.showIf }) }
 
 /** The one of all that is selected, or of the place where it would be written. */
 function $linkIn(selection: RangeSelection): LinkNode | undefined {

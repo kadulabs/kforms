@@ -2154,7 +2154,18 @@ export const messages = {
         'empty-letter': 'No dice nada',
         'unknown-datum': 'Tiene un dato de una pregunta que ya no está',
         'no-state': 'Se lee en un estado que ya no está',
+        'no-passage': 'Una de sus frases no dice con qué respuestas sale',
+        'other-passages': (language: string) =>
+          `En ${lower(language)} no salen las mismas frases sólo con algunas respuestas`,
         letter: (title: string) => `Documento «${title}»`,
+      },
+      /** Of a sentence of a document that is only written with a condition. */
+      ofPassages: {
+        'no-source': 'Una de sus frases depende de una pregunta que ya no está',
+        'source-of-other-type': 'Una de sus frases se compara con una pregunta de otro tipo',
+        'no-answers': 'Una de sus frases no dice con qué respuestas sale',
+        'unknown-answer': 'Una de sus frases depende de una respuesta que no puede tener',
+        'never-true': 'Una de sus frases no sale nunca: nadie puede cumplir su condición',
       },
       ofOptions: {
         none: 'No tiene opciones',
@@ -2836,7 +2847,7 @@ export const messages = {
       titleLabel: 'Título',
       textLabel: 'Qué dice',
       textHelp:
-        'Con «Dato» pones lo que se responda a una pregunta, y al pulsarlo eliges cómo se escribe. Si alguien no responde, la línea que sólo tenga ese dato no sale.',
+        'Con «Dato» pones lo que se responda a una pregunta, y al pulsarlo eliges cómo se escribe. Con «Sólo si…», lo que tengas seleccionado sale sólo con algunas respuestas. Una línea que se queda sin nada que decir no sale.',
       /** Under the name of each one. */
       readBy: {
         team: 'Sólo para quien ve las respuestas',
@@ -2865,6 +2876,19 @@ export const messages = {
         boxes: { title: 'Todas las opciones, con casillas', short: 'con casillas' },
         capitals: { title: 'En mayúsculas', short: 'en mayúsculas' },
         inside: (name: string, way: string) => `${name}, ${way}`,
+      },
+      /** What is only written for some submissions. */
+      passage: {
+        title: 'Que salga sólo si…',
+        name: 'Sólo si…',
+        help: 'Si no se cumple, no sale, ni deja un hueco. Para que salga otra cosa, escríbela al lado con la condición contraria.',
+        done: 'Hecho',
+        remove: 'Que salga siempre',
+        again: 'Poner una condición',
+        gone: 'Sólo si… una pregunta que ya no está',
+        halfDone: 'Sólo si… falta decir con qué respuestas',
+        asInOriginal: 'Cuándo sale en el original',
+        always: 'Siempre',
       },
       /** To see one with data, where it is written. */
       preview: {

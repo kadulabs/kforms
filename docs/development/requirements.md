@@ -134,6 +134,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-DOC-02 | Un formulario puede escribir uno o varios documentos con lo que responde cada persona, como un resguardo o un certificado, para leerlos, imprimirlos o guardarlos en PDF | Base |
 | RF-DOC-03 | Cada documento se escribe en el editor, en una hoja, con listas y formato y con los datos puestos en su sitio | Base |
 | RF-DOC-04 | Elegir cómo se escribe cada dato: una fecha en cifras o con el día de la semana, un importe en letra, unas opciones con sus casillas o un nombre en mayúsculas | Base |
+| RF-DOC-05 | Una frase de un documento puede salir sólo con algunas respuestas, como «tiene que pedir el visado» si el país es otro | Base |
 | RF-DOC-07 | Ver cada documento como quedará mientras se escribe, con datos inventados o con los de una respuesta que ya ha llegado | Base |
 | RF-DOC-08 | Los documentos llevan la identidad de la universidad | Base |
 | RF-DOC-10 | Elegir quién lee cada documento: sólo la unidad, o también quien respondió, y en qué estados de su solicitud | Base |

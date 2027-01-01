@@ -1,4 +1,4 @@
-import { type DatumWay, linkOf, type Mark, tidyMarks } from '@kaduforms/core'
+import { type DatumWay, linkOf, type Mark, type Passage, tidyMarks } from '@kaduforms/core'
 import { createEmptyHistoryState, registerHistory } from '@lexical/history'
 import { LinkNode } from '@lexical/link'
 import { $isListItemNode, ListItemNode, ListNode, registerList } from '@lexical/list'
@@ -19,6 +19,7 @@ import {
   CLEAR_HISTORY_COMMAND,
   COMMAND_PRIORITY_HIGH,
   createEditor,
+  INSERT_PARAGRAPH_COMMAND,
   type ElementNode,
   type LexicalEditor,
   type LexicalNode,
@@ -31,9 +32,18 @@ import {
   TextNode,
 } from 'lexical'
 import { useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
-import { $chosenDatum, $isDatumNode, $piecesOf, type DataNames, DatumNode } from './datum-node.ts'
+import { $chosenDatum, $isDatumNode, $piecesOf, DatumNode } from './datum-node.ts'
 import { $chosenFormula, $isFormulaNode, FormulaNode } from './formula-node.ts'
-import { $lookOf, $read, $write, styleOf, type Written } from './rich-nodes.ts'
+import {
+  $chosenPassage,
+  $divideAtCursor,
+  $isPassageNode,
+  $passages,
+  $unwrap,
+  PassageNode,
+  type SaidPassage,
+} from './passage-node.ts'
+import { $lookOf, $read, $write, type FieldData, styleOf, usedPassages, type Written } from './rich-nodes.ts'
 
 /** `long` can have several lines and lists; `line`, only one line; `option` is also pressed, so it has no links. */
 export type RichKind = 'long' | 'line' | 'option'
@@ -42,6 +52,8 @@ interface Options {
   kind: RichKind
   text: string
   marks: Mark[] | undefined
+  /** The conditions of what is only written for some submissions. */
+  passages: Passage[] | undefined
   /** How many characters it can have. */
   most: number
   onChange: (written: Written) => void
@@ -49,7 +61,7 @@ interface Options {
   /** Several lines, in a field where they do not fit. It says whether it knows what to do with them. */
   onPasteLines?: ((text: string) => boolean) | undefined
   /** If there can be data of each submission in it. */
-  data?: DataNames | undefined
+  data?: FieldData | undefined
   /** The formula that is chosen has to be changed. */
   onFormula: () => void
   /** A datum has been pressed: how it is written can be changed. */
@@ -61,6 +73,7 @@ export function useRichText({
   kind,
   text,
   marks,
+  passages,
   most,
   onChange,
   onEnter,
@@ -73,7 +86,7 @@ export function useRichText({
   const [editor] = useState(() =>
     createEditor({
       namespace: 'kaduforms',
-      nodes: [LinkNode, ListNode, ListItemNode, FormulaNode, DatumNode],
+      nodes: [LinkNode, ListNode, ListItemNode, FormulaNode, DatumNode, PassageNode],
       onError(error) {
         throw error
       },
@@ -85,6 +98,7 @@ export function useRichText({
   const enter = useEffectEvent(() => onEnter?.())
   const $pieces = useEffectEvent((written: string, as?: DatumWay) => data && $piecesOf(written, data, as))
   const $put = useEffectEvent((next: Written) => $write(next, data))
+  const say = useEffectEvent((node: PassageNode) => data?.say(node.showIf))
   const openFormula = useEffectEvent(onFormula)
   const openDatum = useEffectEvent(onDatum)
   const pasteLines = useEffectEvent((pasted: string) => onPasteLines?.(pasted) ?? false)
@@ -100,6 +114,7 @@ export function useRichText({
         ...(kind === 'long' ? [] : keepInOneLine(editor, enter, pasteLines)),
         ...onlyWhatIsKept(editor, kind),
         ...dataArePieces(editor, $pieces, openDatum),
+        ...passagesAreKept(editor, say),
         keepShort(editor, most),
         // It would take the focus away from here, and who uses the keyboard would have to come back.
         editor.registerCommand(KEY_ESCAPE_COMMAND, () => true, COMMAND_PRIORITY_HIGH),
@@ -116,7 +131,8 @@ export function useRichText({
 
   // It has changed from outside, such as when it is undone.
   useLayoutEffect(() => {
-    const next = { text, marks: tidyMarks(text, marks) }
+    const tidy = tidyMarks(text, marks)
+    const next = { text, marks: tidy, passages: usedPassages(tidy, passages) }
     if (isSame(next, last.current)) return
     last.current = next
     editor.update(
@@ -127,7 +143,7 @@ export function useRichText({
       { discrete: true },
     )
     editor.dispatchCommand(CLEAR_HISTORY_COMMAND, undefined)
-  }, [editor, text, marks])
+  }, [editor, text, marks, passages])
 
   useLayoutEffect(() => {
     editor.setRootElement(field.current)
@@ -138,7 +154,8 @@ export function useRichText({
 }
 
 const isSame = (one: Written, other: Written | undefined) =>
-  one.text === other?.text && JSON.stringify(one.marks) === JSON.stringify(other.marks)
+  one.text === other?.text &&
+  JSON.stringify([one.marks, one.passages]) === JSON.stringify([other.marks, other.passages])
 
 /** Whatever comes, also if it is dropped or it comes from another program. */
 const keepInOneLine = (
@@ -284,6 +301,47 @@ const dataArePieces = (
     const isHere = node.isSelected()
     node.remove()
     if (isHere) nodes.at(-1)!.selectEnd()
+  }),
+]
+
+/** In a field where there cannot be any, it is only a text. And there are none inside others. */
+const passagesAreKept = (editor: LexicalEditor, say: (node: PassageNode) => SaidPassage | undefined) => [
+  editor.registerNodeTransform(PassageNode, (node) => {
+    const said = say(node)
+    if (!said || node.getParents().some((each) => each instanceof PassageNode)) return $unwrap(node)
+    // It comes from another field, where its questions were other ones.
+    if (said.said !== node.said || said.isWrong !== node.isWrong) node.setCondition(node.showIf, said)
+    // Two lines that are now one.
+    const next = node.getNextSibling()
+    if (!$isPassageNode(next) || next.passage !== node.passage) return
+    node.append(...next.getChildren())
+    next.remove()
+  }),
+  editor.registerCommand(
+    INSERT_PARAGRAPH_COMMAND,
+    () => {
+      $divideAtCursor()
+      return false
+    },
+    COMMAND_PRIORITY_HIGH,
+  ),
+  editor.registerCommand(
+    PASTE_COMMAND,
+    (event) => {
+      if ('clipboardData' in event && event.clipboardData?.getData('text/plain').includes('\n'))
+        $divideAtCursor()
+      return false
+    },
+    COMMAND_PRIORITY_HIGH,
+  ),
+  editor.registerUpdateListener(({ editorState }) => {
+    const chosen = editorState.read(() => {
+      const passage = $chosenPassage()?.passage
+      return $passages().flatMap((each) => (each.passage === passage ? [each.getKey()] : []))
+    })
+    for (const each of editor.getRootElement()?.querySelectorAll('.passage--chosen') ?? [])
+      each.classList.remove('passage--chosen')
+    for (const key of chosen) editor.getElementByKey(key)?.classList.add('passage--chosen')
   }),
 ]
 

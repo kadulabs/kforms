@@ -2,6 +2,7 @@ import {
   diffOf,
   directionOf,
   type FormText,
+  type Passage,
   repeatedOf,
   type Said,
   stateOf,
@@ -16,7 +17,7 @@ import { IconButton } from '../pages/icon-button.tsx'
 import { Icon } from '../pages/parts.tsx'
 import { Clash, useWriter } from './company.tsx'
 import { useEditor } from './context.ts'
-import { dataOf, type FormData, withNames } from './datum-names.ts'
+import { dataOf, type FormData, passagesAt, withNames } from './datum-names.ts'
 import { ids } from './ids.ts'
 import { RichField } from './rich-property.tsx'
 import { whenReleased } from './when-released.ts'
@@ -68,6 +69,7 @@ export function TextRow({ language, one, kind, isFirst }: Props) {
   })
   const from = state === 'old' ? translation?.from : lastFrom
 
+  const passages = passagesAt(form, one.key)
   /** What can be put in it, if it is what a letter says. */
   const data = useMemo(
     () => (one.kind === 'letterText' ? dataOf(form, language) : undefined),
@@ -147,6 +149,7 @@ export function TextRow({ language, one, kind, isFirst }: Props) {
         name={kind.name}
         isRich={hadFormat}
         data={data}
+        passages={passages}
       />
       {/* oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- It only knows when somebody comes to what is inside, or leaves it. */}
       <div className={`text__field text__field--${way}${writer.className}`} onFocus={come} onBlur={leave}>
@@ -162,6 +165,8 @@ export function TextRow({ language, one, kind, isFirst }: Props) {
               kind={one.format === 'lines' ? 'long' : one.format === 'option' ? 'option' : 'line'}
               hasRoom
               data={data}
+              passages={passages}
+              isTranslation
               value={said?.text}
               marks={said?.marks}
               aria-labelledby={`${id}-original`}
@@ -242,11 +247,12 @@ interface OriginalProps {
   name: string
   isRich: boolean
   data: FormData | undefined
+  passages: Passage[] | undefined
 }
 
 /** What it says in the language in which it was written. If it has changed, with what is new and what is not there any more. */
-function Original({ one, language, from, id, name, isRich, data }: OriginalProps) {
-  const read = (said: Said) => (data ? withNames(said, data) : said)
+function Original({ one, language, from, id, name, isRich, data, passages }: OriginalProps) {
+  const read = (said: Said) => (data ? withNames(said, data, passages) : said)
   const { text: said, marks } = read(one)
   const way = { lang: language, dir: directionOf(language) }
   const isLong = one.format === 'lines'

@@ -838,6 +838,7 @@ En `letters` están los textos que se escriben con lo que responde cada persona,
 | `title` | Lo que se lee arriba, y lo que se pulsa para abrirlo |
 | `text` | Lo que dice, con los datos entre llaves |
 | `format` | Cómo se ve `text`, como en [El formato de los textos](#el-formato-de-los-textos). Lo que va entre llaves cuenta como está escrito aquí. Se puede omitir |
+| `passages` | Las condiciones de lo que sólo sale con algunas respuestas, como se explica abajo. 200 como mucho. Se puede omitir |
 | `onlyTeam` | Con `true`, sólo lo lee quien ve las respuestas. Se puede omitir |
 | `forStates` | En una solicitud, los estados en los que lo lee quien la envió, como en [Lo que rellena la unidad](#lo-que-rellena-la-unidad). Sin ella, desde que la envía. Se puede omitir |
 
@@ -871,6 +872,21 @@ Un dato es el identificador de una pregunta, de `pages` o de `team`, o una de es
 | `capitals` | `text` de una línea, `choice`, `choices`, `{$person}` y `{$state}` | Lo mismo, en mayúsculas |
 
 Si a un dato no le corresponde su `as`, sale como los demás.
+
+**Lo que sólo sale con algunas respuestas** lleva una marca con `passage`, que es el `id` de uno de los `passages` del documento. Ahí está su `showIf`, que es como el de [lo que no siempre se ve](#lo-que-ve-cada-persona), y puede ser de cualquier pregunta de `pages` o de `team`:
+
+```json
+{
+  "text": "Puede ir a {city}. Tiene que pedir el visado.",
+  "format": { "text": [{ "from": 19, "to": 45, "passage": "visa" }] },
+  "passages": [{ "id": "visa", "showIf": { "question": "country", "answers": ["other"] } }]
+}
+```
+
+- **Si no se cumple, no sale.** Tampoco la línea en la que sólo estaba eso, ni los espacios que lo separaban de lo demás.
+- **Varias marcas** pueden llevar el mismo `passage`, también en líneas distintas.
+- **En una traducción** van sólo las marcas. Tienen que estar los mismos `passage` que en el original, para que nadie lea en otro idioma lo que no es para él.
+- **Para quien respondió,** una pregunta de la unidad que no puede leer todavía cuenta como sin responder.
 
 - **Una línea que tiene datos, y todos en blanco, no sale.** En una lista numerada, las siguientes cuentan una menos.
 - **Una tabla y `{$answers}`** ocupan su sitio enteros si están solos en su línea.
@@ -910,7 +926,7 @@ https://forms.example.org/material-audiovisual#role=teacher&items=camera&items=o
 1. **Que sea un formulario.** Una propiedad mal escrita, un tipo que no existe o un identificador repetido son errores, y se dice dónde está
    cada uno: `pages[0].blocks[0].questions[1].requiered: esa propiedad no existe.` Hace falta al menos una página.
 2. **Que se pueda responder.** Se comprueba aparte, porque un borrador puede estar a medias: que haya preguntas, que tengan texto y opciones, y
-   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar, y que no sea también una solicitud. En una solicitud, que sus estados propios tengan nombre y no se repita. Si tiene `team`, que tenga alguna pregunta, de un tipo que pueda rellenar la unidad, y que los estados de su `forStates` existan. Si escribe documentos, que tengan título y texto, y que no nombren una pregunta ni un estado que no hay. También que cada condición y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
+   que sus límites no se contradigan. En un cuestionario, que alguna pregunta tenga puntos y que la respuesta correcta se pueda dar, y que no sea también una solicitud. En una solicitud, que sus estados propios tengan nombre y no se repita. Si tiene `team`, que tenga alguna pregunta, de un tipo que pueda rellenar la unidad, y que los estados de su `forStates` existan. Si escribe documentos, que tengan título y texto, y que no nombren una pregunta ni un estado que no hay; y que las condiciones de sus frases se puedan cumplir, y sean las mismas en cada traducción. También que cada condición y cada límite dependan de algo que va antes, que cada `goTo` vaya hacia delante y que a todas las
    páginas pueda llegar alguien. Sin eso no se puede publicar.
 3. **Cada respuesta**, con el mismo código en el navegador y en el servidor. Se guarda sin espacios alrededor. Lo que está en blanco no se
    guarda.

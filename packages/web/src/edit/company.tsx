@@ -7,7 +7,7 @@ import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { useCompanyOfEditor, useField } from './company-context.ts'
 import { useEditor } from './context.ts'
-import { dataOf, isLetterText, withNames } from './datum-names.ts'
+import { dataOf, isLetterText, passagesAt, withNames } from './datum-names.ts'
 import { languageOf, letterOf, theLanguages, theLetters, theLook, theQuiz, theRequest } from './history.ts'
 import { initialsOf, nameOf } from './names.ts'
 import type { Undecided } from './saver.ts'
@@ -205,7 +205,7 @@ function Choice({ undecided, field, className }: { undecided: Undecided; field: 
   const { by, wasOffline, place } = undecided
   const { text: written = '', marks } = undecided.theirs
   const theirs = isLetterText(place)
-    ? withNames({ text: written, marks }, dataOf(state.form))
+    ? withNames({ text: written, marks }, dataOf(state.form), passagesAt(state.form, place))
     : undecided.theirs
   const choose = (whose: 'mine' | 'theirs') => {
     decide(undecided, whose)
