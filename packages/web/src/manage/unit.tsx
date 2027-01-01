@@ -6,6 +6,7 @@ import {
   checkPage,
   type Form,
   isCalculated,
+  isNeededFor,
   isSame,
   onDay,
   proposalOf,
@@ -17,7 +18,8 @@ import { useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useBlocker, useRevalidator } from 'react-router'
 import { fillIn } from '../api.ts'
-import { nameOf } from '../edit/names.ts'
+import { nameOf, statesFor } from '../edit/names.ts'
+import { TeamNotes } from '../edit/team-notes.tsx'
 import { useAfterPress } from '../fill/after-press.ts'
 import { blockClass, NoticeMark } from '../fill/notice.tsx'
 import { Picture } from '../fill/picture.tsx'
@@ -81,7 +83,7 @@ function read(submission: ManagedSubmission, team: Team, today: string, mine: Mi
     ({ code, question: id }) =>
       code !== 'missing' && id !== undefined && !(saved[id] !== undefined && isSame(saved[id], values[id])),
   )
-  return { title: form.team!, page, questions, written, values, answers, saved, changed, wrong }
+  return { form, title: form.team!, page, questions, written, values, answers, saved, changed, wrong }
 }
 
 /** To fill it in. What is written is not kept until somebody says so: who has sent it can read some of it. */
@@ -98,23 +100,23 @@ export function useUnit(submission: ManagedSubmission) {
   const afterPress = useAfterPress()
   const now = team?.isAsked ? read(submission, team, today, mine) : undefined
   const isDirty = now !== undefined && now.changed.length > 0
+  /** Also what is proposed, and nobody has touched. */
+  const canSave = now !== undefined && !isSame(now.answers, now.saved)
 
   const tellAndFocus = (next: Notice) => {
     flushSync(() => setNotice(next))
     document.getElementById(statusId)?.focus()
     return false
   }
-  /** It returns whether it has been done. If not, it says why. */
-  const save = async (): Promise<boolean> => {
+  /** It returns whether it has been done. If not, it says why, and goes to what is wrong in `place`. */
+  const save = async (place = '.for-unit'): Promise<boolean> => {
     if (!now || !team || isSaving.current) return false
     if (now.wrong.length > 0) {
       flushSync(() => {
         setIsTried(true)
         setNotice('wrong')
       })
-      document
-        .querySelector<HTMLElement>('.for-unit .question--error :is(input, select, textarea, button)')
-        ?.focus()
+      focusOnWrong(place)
       return false
     }
     isSaving.current = true
@@ -144,7 +146,14 @@ export function useUnit(submission: ManagedSubmission) {
     now,
     notice,
     isDirty,
+    canSave,
     save,
+    /** What has to be filled in to put it in a state, with what has been answered. */
+    neededFor: (state: string) => now?.questions.filter((question) => isNeededFor(question, state)) ?? [],
+    isBlank: ({ id }: Question) =>
+      now?.answers[id] === undefined && !now?.wrong.some(({ question }) => question === id),
+    /** What has not been kept, if it is said. */
+    failed: notice && isBad(notice) ? text.notices[notice] : undefined,
     isTold: (question: Question) => Boolean(question.told) && readerOf(submission) !== 'nobody',
     problemOf(question: Question) {
       const problem = now?.wrong.find((each) => each.question === question.id)
@@ -177,7 +186,12 @@ export function useUnit(submission: ManagedSubmission) {
     },
   }
 }
-type Filling = ReturnType<typeof useUnit>
+export type Filling = ReturnType<typeof useUnit>
+
+export const focusOnWrong = (place: string) =>
+  document
+    .querySelector<HTMLElement>(`${place} .question--error :is(input, select, textarea, button)`)
+    ?.focus()
 
 /** How who has sent it reads what is for them. */
 const readerOf = ({ request, marks, person }: ManagedSubmission) =>
@@ -190,13 +204,12 @@ export const Unit = ({ submission }: { submission: ManagedSubmission }) => (
 
 /** What the unit writes down of a submission: its fields, and what has been done with them. */
 export function UnitPart({ filling }: { filling: Filling }) {
-  const { team, now, notice, isDirty, save, discard, isTold } = filling
+  const { team, now, notice, isDirty, canSave, save, discard, isTold } = filling
   if (!team) return null
   const { others, changes } = team
   const page = now?.page
   const name = now ? nameOf({ kind: 'team', part: now.title }) : messages.edit.untitled.team
   const hasTold = now?.questions.some(isTold) ?? false
-  const canSave = now !== undefined && !isSame(now.answers, now.saved)
   return (
     <section className="for-unit" aria-labelledby="unit">
       <div className="for-unit__head">
@@ -236,7 +249,7 @@ export function UnitPart({ filling }: { filling: Filling }) {
                 {block.video && <VideoFigure video={block.video} />}
                 <div className="questions">
                   {block.questions.map((question) => (
-                    <Field key={question.id} question={question} filling={filling} />
+                    <UnitField key={question.id} question={question} filling={filling} />
                   ))}
                 </div>
               </section>
@@ -276,14 +289,25 @@ export function UnitPart({ filling }: { filling: Filling }) {
 
 const isBad = (notice: Notice | undefined) => ['wrong', 'changed', 'failed'].includes(notice ?? '')
 
-function Field({ question, filling }: { question: Question; filling: Filling }) {
-  const { now, write, leave, problemOf, clashOf, takeTheirs, isTold } = filling
+interface FieldProps {
+  question: Question
+  filling: Filling
+  /** It is being asked to put it in a state, and not only to write it down. */
+  isNeeded?: boolean
+  /** It is time to say that it is missing. */
+  isChecked?: boolean
+}
+
+export function UnitField({ question, filling, isNeeded = false, isChecked = false }: FieldProps) {
+  const { now, write, leave, problemOf, clashOf, takeTheirs, isTold, isBlank } = filling
   const clash = clashOf(question)
+  // It is already in the page: there, it is another field.
+  const asked: Question = isNeeded ? { ...question, id: `into-${question.id}`, required: true } : question
   return (
     <QuestionField
-      question={question}
+      question={asked}
       value={offeredIn(question, now!.written[question.id])}
-      problem={problemOf(question)}
+      problem={isChecked && isBlank(question) ? checkAnswer(asked, undefined).problem : problemOf(question)}
       onChange={(value) => write(question, value)}
       onLeave={() => leave(question)}
       note={
@@ -300,12 +324,12 @@ function Field({ question, filling }: { question: Question; filling: Filling }) 
               </button>
             </div>
           )}
-          {isTold(question) && (
-            <p className="only-team">
-              <Icon name="show" />
-              {text.isTold}
-            </p>
-          )}
+          <TeamNotes
+            question={question}
+            states={isNeeded ? [] : statesFor(now!.form, question)}
+            isTold={isTold(question)}
+            who="sent"
+          />
         </>
       }
     />

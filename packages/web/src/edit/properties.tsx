@@ -12,6 +12,7 @@ import {
   type Page,
   type Question,
   slugFrom,
+  statesToPut,
 } from '@kaduforms/core'
 import { type ReactNode, useRef, useState } from 'react'
 import { useManagedForm } from '../manage/form-layout.tsx'
@@ -20,7 +21,7 @@ import { Icon, type IconName } from '../pages/parts.tsx'
 import { AlsoHere } from './company.tsx'
 import { useEditor } from './context.ts'
 import { ConditionProperty } from './condition.tsx'
-import { CheckProperty, FinishedProperty, SelectProperty, TextProperty } from './fields.tsx'
+import { CheckProperty, FinishedProperty, OptionText, SelectProperty, TextProperty } from './fields.tsx'
 import { languageOf, theLanguages, theLook, theQuiz, theRequest } from './history.ts'
 import { ids } from './ids.ts'
 import { SaidProperty } from './key-properties.tsx'
@@ -29,7 +30,7 @@ import { titleOfLanguage } from './language-names.ts'
 import { LanguageProperties, LanguagesProperties } from './language-properties.tsx'
 import { LookProperties } from './look-properties.tsx'
 import { MediaProperties } from './media-properties.tsx'
-import { kindOfQuestion, nameOf, nameOfPage, placeName } from './names.ts'
+import { kindOfQuestion, nameOf, nameOfPage, nameOfState, placeName, statesFor } from './names.ts'
 import { OwnProperties } from './question-properties.tsx'
 import { QuizProperties } from './quiz-properties.tsx'
 import { RequestProperties } from './request-properties.tsx'
@@ -351,6 +352,47 @@ function BlockProperties({ block, page }: { block: Block; page: Page }) {
   )
 }
 
+/** Of what the unit fills in of a request: the states for which it is. */
+function StatesProperty({ question }: { question: Question }) {
+  const { state, write } = useEditor()
+  const states = statesToPut(state.form)
+  const { id, told, forStates: chosen = [] } = question
+  const isFixed = isCalculated(question)
+  // What is calculated, and nobody else reads, is the same in all of them.
+  if (states.length === 0 || (isFixed && !told && chosen.length === 0)) return null
+  const known = states.map((each) => ({ id: each.id, name: nameOfState(state.form, each) }))
+  const gone = chosen.filter((each) => !states.some((other) => other.id === each))
+  const all = [...known, ...gone.map((each) => ({ id: each, name: text.team.stateGone }))]
+  const choose = (one: string, isChosen: boolean) => {
+    const next = all
+      .map((each) => each.id)
+      .filter((each) => (each === one ? isChosen : chosen.includes(each)))
+    write(id, { forStates: next.length > 0 ? next : undefined })
+  }
+  return (
+    <fieldset className="prop" aria-describedby={`${ids.forStates}-help`}>
+      <legend className="question__label">{isFixed ? text.team.toldIn : text.team.neededFor}</legend>
+      <div className="options">
+        {all.map((each, index) => (
+          <label key={each.id} className="option">
+            <input
+              id={index === 0 ? ids.forStates : undefined}
+              className="option__mark"
+              type="checkbox"
+              checked={chosen.includes(each.id)}
+              onChange={({ target }) => choose(each.id, target.checked)}
+            />
+            <OptionText name={each.name} />
+          </label>
+        ))}
+      </div>
+      <p className="prop__help" id={`${ids.forStates}-help`}>
+        {isFixed ? text.team.toldInHelp : text.team.neededForHelp}
+      </p>
+    </fieldset>
+  )
+}
+
 interface QuestionPropertiesProps {
   question: Question
   block: Block
@@ -390,12 +432,15 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
         }
       />
       {isOfTeam ? (
-        <CheckProperty
-          label={text.team.told}
-          help={text.team.toldHelp}
-          isChecked={question.told ?? false}
-          onChange={(isTold) => write(id, { told: isTold || undefined })}
-        />
+        <>
+          <CheckProperty
+            label={text.team.told}
+            help={text.team.toldHelp(statesFor(state.form, question))}
+            isChecked={question.told ?? false}
+            onChange={(isTold) => write(id, { told: isTold || undefined })}
+          />
+          <StatesProperty question={question} />
+        </>
       ) : (
         <CheckProperty
           label={text.question.required}

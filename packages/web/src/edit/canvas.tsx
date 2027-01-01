@@ -27,8 +27,9 @@ import { pageOf } from './history.ts'
 import { ids } from './ids.ts'
 import { ItemBar } from './item-bar.tsx'
 import { missingIn } from './key.ts'
-import { kindOfQuestion, nameOf, untitled } from './names.ts'
+import { kindOfQuestion, nameOf, statesFor, untitled } from './names.ts'
 import { PageEnd } from './routes.tsx'
+import { TeamNotes } from './team-notes.tsx'
 
 const text = messages.edit
 
@@ -204,12 +205,13 @@ function QuestionPart({ question, isLast, isOfTeam }: QuestionProps) {
           isQuiz && pointsOf(question) > 0 ? (
             <Key question={named} />
           ) : (
-            isOfTeam &&
-            question.told && (
-              <p className="only-team">
-                <Icon name="show" />
-                {text.team.isTold}
-              </p>
+            isOfTeam && (
+              <TeamNotes
+                question={question}
+                states={statesFor(form, question)}
+                isTold={question.told ?? false}
+                who="answered"
+              />
             )
           )
         }

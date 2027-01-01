@@ -263,7 +263,7 @@ export const StateChange = Type.Object({
 })
 export type StateChange = Static<typeof StateChange>
 
-/** To put it in another one. If it is not as it was being seen, nothing is done. */
+/** To put it in another one. If it is not as it was being seen, or what is needed for it is missing, nothing is done. */
 export const StateMove = Type.Object({
   state: stateId,
   from: stateId,

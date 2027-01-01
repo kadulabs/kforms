@@ -56,16 +56,34 @@ export function recalculateTeam(form: Form, sent: Sent, answers: Answers): Answe
   return Object.fromEntries(next)
 }
 
+/** What has to be filled in to put it in a state. What is calculated depends on the others. */
+export const isNeededFor = (question: Question, state: string): boolean =>
+  !isCalculated(question) && (question.forStates?.includes(state) ?? false)
+
+/** What is still missing for it, as it has been kept. */
+export function missingFor(form: Form, sent: Sent, answers: Answers, state: string): Question[] {
+  const page = teamWith(form, sent, answers)
+  const needed = (page ? questionsOf([page]) : []).filter((question) => isNeededFor(question, state))
+  const filled = new Set(filledIn(needed, answers).map(({ question }) => question))
+  return needed.filter((question) => !filled.has(question))
+}
+
 /** Something that the unit has filled in, with its question. */
 export interface Filled {
   question: Question
   answer: Answer
 }
 
-/** What who has sent it reads, in order: only what is for them, and has an answer. */
-export function toldOf(form: Form, sent: Sent, answers: Answers): Filled[] {
+/**
+ * What who has sent it reads, in order: only what is for them, and has an answer. In a request, what is for some states is not read
+ * in the others: what is proposed is still not decided.
+ */
+export function toldOf(form: Form, sent: Sent, answers: Answers, state?: string): Filled[] {
   const page = teamWith(form, sent, answers)
-  return filledIn(page ? questionsOf([page]) : [], answers).filter(({ question }) => question.told)
+  return filledIn(page ? questionsOf([page]) : [], answers).filter(
+    ({ question: { told, forStates } }) =>
+      told && (!form.request || !forStates?.length || (state !== undefined && forStates.includes(state))),
+  )
 }
 
 /**

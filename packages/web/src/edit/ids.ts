@@ -42,6 +42,8 @@ export const ids = {
   option: (option: string) => `edited-option-${option}`,
   /** A state of a request, and what puts one in the place of the usual one. */
   state: (state: string) => `edited-state-${state}`,
+  /** The ones for which is a question that the unit fills in. */
+  forStates: 'for-states',
   ownState: (kind: string) => `own-state-${kind}`,
   /** The description of an option, and what is seen in its image. */
   moreOf: (option: string) => `${option}-more`,

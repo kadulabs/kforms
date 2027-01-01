@@ -1,8 +1,9 @@
 import { type Block, type Form, type Page, questionsOf } from './form.ts'
 import { pointsOf, scoredIn } from './quiz.ts'
-import { typeOf } from './questions/index.ts'
+import { type Question, typeOf } from './questions/index.ts'
 import type { FormLook } from './look.ts'
 import { type Mistake, needsAlt, reviewMedia } from './questions/type.ts'
+import { statesToPut } from './request.ts'
 import { canBeOfTeam } from './team.ts'
 import { reviewBranches } from './review-branches.ts'
 
@@ -30,8 +31,7 @@ export function reviewForm(form: Form): Mistake[] {
     mistakes.push(...reviewPage(team, 'team', false))
     for (const [b, { questions }] of team.blocks.entries())
       for (const [q, question] of questions.entries())
-        if (!canBeOfTeam(question.type))
-          mistakes.push({ path: `team.blocks[${b}].questions[${q}].type`, code: 'not-for-team' })
+        mistakes.push(...inside(`team.blocks[${b}].questions[${q}]`, reviewOfTeam(question, form)))
   }
   return [...mistakes, ...reviewBranches(form)]
 }
@@ -53,6 +53,16 @@ function reviewPage(page: Page, inPage: string, isQuiz: boolean): Mistake[] {
     }
   }
   return mistakes
+}
+
+/** What is only of what the unit fills in. */
+function reviewOfTeam({ type, forStates = [] }: Question, form: Form): Mistake[] {
+  const states = statesToPut(form).map(({ id }) => id)
+  const unknown = form.request && forStates.find((state) => !states.includes(state))
+  return [
+    ...(canBeOfTeam(type) ? [] : [{ path: 'type', code: 'not-for-team' } as const]),
+    ...(unknown ? [{ path: 'forStates', code: 'no-state', detail: unknown } as const] : []),
+  ]
 }
 
 /** With only the title there is no image over it, and then what is missing of it does not matter. */

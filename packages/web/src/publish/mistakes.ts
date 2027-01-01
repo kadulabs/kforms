@@ -89,6 +89,13 @@ export const toCorrect = (form: Form): ToCorrect[] =>
       }
     if (code === 'empty-team')
       return { what: text.ofTeam.empty, where: messages.edit.untitled.team, part: page!.id }
+    if (code === 'no-state')
+      return {
+        what: text.ofTeam.noState,
+        where: whereInQuestion(page!, question!),
+        part: question!.id,
+        field: ids.forStates,
+      }
     if (question) return ofQuestion(mistake, question, page!, rest)
     const field = fields[rest]
     if (block)

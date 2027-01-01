@@ -41,6 +41,7 @@ test.each(Object.entries(questionTypes))('the documentation has all the properti
     'points',
     'answerKey',
     'told',
+    'forStates',
   ]
   expect(row).toBeDefined()
   const written = [...(row?.split('|')[3] ?? '').matchAll(/`(\w+)`/g)].map(([, property]) => property)

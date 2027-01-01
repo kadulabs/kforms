@@ -26,7 +26,7 @@ import { Confirm } from './confirm.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { useRequests } from './layout.tsx'
 import { longest } from './giving.tsx'
-import { UnitPart, useUnit } from './unit.tsx'
+import { type Filling, focusOnWrong, UnitField, UnitPart, useUnit } from './unit.tsx'
 
 const text = messages.reviewing
 /** The name of the only one in which it can be put, if its form gives it a name. */
@@ -50,9 +50,6 @@ export function Reviewing({ submission, request, addressOf }: Props) {
   /** Each one has a button, even if the form has several of them. */
   const kinds = [...new Set(next.map(({ kind }) => kind))]
   const nextOf = (kind: UsualState) => next.filter((each) => each.kind === kind)
-  /** Nobody has to explain that it begins, if there is nothing to choose. */
-  const isImmediate = (kind: UsualState) =>
-    kind === 'reviewing' && isToDo && nextOf(kind).every(({ label }) => label === undefined)
   const [moving, setMoving] = useState<UsualState>()
   const [notice, setNotice] = useState<string>()
   /** It was not as it was being seen when it was going to be asked. */
@@ -62,6 +59,15 @@ export function Reviewing({ submission, request, addressOf }: Props) {
   const [asked, setAsked] = useState<Asked>()
   const [isAskedChecked, setIsAskedChecked] = useState(false)
   const filling = useUnit(submission)
+  /** Nobody has to explain that it begins, if there is nothing to choose nor to fill in. */
+  const isImmediate = (kind: UsualState) =>
+    kind === 'reviewing' &&
+    isToDo &&
+    nextOf(kind).every(({ id, label }) => label === undefined && !filling.neededFor(id).some(filling.isBlank))
+  /** Also what is proposed, if it is needed and nothing else is going to be asked. */
+  const isToKeep = (kind: UsualState) =>
+    filling.isDirty ||
+    (filling.canSave && isImmediate(kind) && nextOf(kind).some(({ id }) => filling.neededFor(id).length > 0))
   const filesAt = filesReceived(slug, number)
   const questions = questionsOf(form.pages)
   const last = changes.at(-1)
@@ -94,7 +100,7 @@ export function Reviewing({ submission, request, addressOf }: Props) {
   }
   const press = async (to: UsualState) => {
     // What was being written down may be why it is accepted, and who has sent it may read it.
-    if (filling.isDirty && !(await filling.save())) return
+    if (isToKeep(to) && !(await filling.save())) return
     if (to === 'correcting') {
       setIsAskedChecked(false)
       return setAsked(isToCorrect ? (last?.asked ?? {}) : {})
@@ -231,6 +237,7 @@ export function Reviewing({ submission, request, addressOf }: Props) {
           to={moving}
           now={state}
           possible={nextOf(moving)}
+          filling={filling}
           number={number}
           name={person}
           reader={reader}
@@ -284,6 +291,8 @@ interface MoveProps {
   now: RequestState
   /** The ones of that kind in which it can be put now. */
   possible: RequestState[]
+  /** What the unit fills in, that can be needed for it. */
+  filling: Filling
   number: string
   /** The one of who has sent it. */
   name: string | undefined
@@ -297,12 +306,14 @@ interface MoveProps {
 }
 
 /** What is going to be said of it. What is written stays here if somebody else has done something first. */
-function MoveDialog({ to, now, possible, number, name, reader, email, onMove, onClose }: MoveProps) {
+function MoveDialog(props: MoveProps) {
+  const { to, now, possible, filling, number, name, reader, email, onMove, onClose } = props
   const isRead = reader !== 'nobody'
   const [message, setMessage] = useState('')
   const [isTold, setIsTold] = useState(isRead)
   const [isEmailed, setIsEmailed] = useState(email !== undefined)
   const [isMissing, setIsMissing] = useState(false)
+  const [isChecked, setIsChecked] = useState(false)
   const [hasChanged, setHasChanged] = useState(false)
   // As they were the first time: what has been written and chosen is still there when it can no longer be done.
   const [then] = useState(now)
@@ -311,12 +322,20 @@ function MoveDialog({ to, now, possible, number, name, reader, email, onMove, on
   const isReason = states.some(({ needsReason }) => needsReason)
   const onlyOne = only(states)
   const action = text.move(to, then, onlyOne)
+  const needed = filling.neededFor(into)
   const confirm = async () => {
-    if (isReason && !message.trim()) {
-      setIsMissing(true)
-      document.getElementById('message')!.focus()
+    const isBlank = needed.some(filling.isBlank)
+    const hasNoReason = isReason && !message.trim()
+    if (isBlank || hasNoReason) {
+      flushSync(() => {
+        setIsChecked(isBlank)
+        setIsMissing(hasNoReason)
+      })
+      if (isBlank) focusOnWrong('.confirm')
+      else document.getElementById('message')!.focus()
       return
     }
+    if (needed.length > 0 && filling.canSave && !(await filling.save('.confirm'))) return
     setHasChanged(!(await onMove(into, { message, isTold, isEmailed })))
   }
   return (
@@ -331,7 +350,7 @@ function MoveDialog({ to, now, possible, number, name, reader, email, onMove, on
         .filter(Boolean)
         .join(' ')}
       action={action}
-      news={hasChanged ? text.changed(stateName(now), possible.length > 0) : undefined}
+      news={hasChanged ? text.changed(stateName(now), possible.length > 0) : filling.failed}
       onConfirm={confirm}
       onClose={onClose}
     >
@@ -342,8 +361,29 @@ function MoveDialog({ to, now, possible, number, name, reader, email, onMove, on
           names={Object.fromEntries(states.map((state) => [state.id, stateName(state)]))}
           descriptions={Object.fromEntries(states.map(({ id, meaning }) => [id, meaning]))}
           value={into}
-          onChange={setInto}
+          onChange={(next) => {
+            setInto(next)
+            setIsChecked(false)
+          }}
         />
+      )}
+      {needed.length > 0 && (
+        <div className="needed" role="group" aria-labelledby="needed">
+          <h3 className="needed__title" id="needed">
+            {text.needed(stateName(states.find(({ id }) => id === into)!))}
+          </h3>
+          <div className="questions">
+            {needed.map((question) => (
+              <UnitField
+                key={question.id}
+                question={question}
+                filling={filling}
+                isNeeded
+                isChecked={isChecked}
+              />
+            ))}
+          </div>
+        </div>
       )}
       <TextProperty
         id="message"

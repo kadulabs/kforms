@@ -6,6 +6,7 @@ import {
   everyStateOf,
   type Form,
   isOwnKind,
+  missingFor,
   nextStates,
   questionsOf,
   type RequestState,
@@ -16,6 +17,7 @@ import {
 import { newCode } from './codes.ts'
 import { usualTimeZone } from './config.ts'
 import type { Database } from './database.ts'
+import { latestWithTeam } from './team.ts'
 
 /** Somebody has put a submission in another state. */
 export interface StateChange {
@@ -89,6 +91,10 @@ interface Found {
   /** As it was answered. */
   formThen: Form
   answers: Answers
+  /** The last version, if the unit fills in something there, and what it has filled in. */
+  latest: Form | null
+  filled: Answers | null
+  filledTimes: number
   isNamed: boolean
   hasCode: boolean
   accountEmail: string | null
@@ -103,6 +109,7 @@ type MoveProblem =
   | 'not_found'
   | 'invalid_state'
   | 'no_reason'
+  | 'missing_answers'
   | 'invalid_until'
   | 'unknown_question'
   | 'unreachable'
@@ -116,7 +123,8 @@ export async function moveSubmission(
   timeZone = usualTimeZone,
 ): Promise<MoveProblem | undefined> {
   const { rows } = await database.query<Found>(
-    `select ${statesSaid} as said, answered.definition as "formThen", answers, person_id is not null as "isNamed",
+    `select ${statesSaid} as said, answered.definition as "formThen", answers, ${latestWithTeam} as latest,
+      team_answers as filled, team_revision as "filledTimes", person_id is not null as "isNamed",
       reply_code is not null as "hasCode", case when is_email_verified then email end as "accountEmail", (
         select moment from (select ($3::date + 1)::timestamp at time zone $4 - interval '1 minute' as moment) as day
         where moment between now() and now() + interval '1 year'
@@ -134,11 +142,14 @@ export async function moveSubmission(
   if (!next) return 'invalid_state'
   const message = said?.trim() || null
   if (next.needsReason && !message) return 'no_reason'
+  const { latest, formThen, answers } = found
+  if (latest && missingFor(latest, { form: formThen, answers }, found.filled ?? {}, next.id).length > 0)
+    return 'missing_answers'
   const to = isEmailed ? emailOf(found) : undefined
   const isToCorrect = next.phase === 'waiting'
   const reasons = Object.entries(asked).map(([id, why]) => [id, why.trim()] as const)
   if (isToCorrect) {
-    const known = new Set(questionsOf(found.formThen.pages).map(({ id }) => id))
+    const known = new Set(questionsOf(formThen.pages).map(({ id }) => id))
     if (reasons.some(([id]) => !known.has(id))) return 'unknown_question'
     if (reasons.some(([, why]) => !why) || (reasons.length === 0 && !message)) return 'no_reason'
     if (!found.end) return 'invalid_until'
@@ -147,7 +158,7 @@ export async function moveSubmission(
   }
   const { rowCount } = await database.query(
     `with moved as (
-      update submissions set state = $3, own_state = $14, correct_until = $11::timestamptz, reply_code = coalesce(reply_code, $9::text) where form_id = $1 and number = $2 and state is not distinct from $4 and own_state is not distinct from $15
+      update submissions set state = $3, own_state = $14, correct_until = $11::timestamptz, reply_code = coalesce(reply_code, $9::text) where form_id = $1 and number = $2 and state is not distinct from $4 and own_state is not distinct from $15 and team_revision = $16
         and date_trunc('milliseconds', changed_at) is not distinct from $5::timestamptz
       returning id
     ), told as (
@@ -173,6 +184,7 @@ export async function moveSubmission(
       isToCorrect ? JSON.stringify(Object.fromEntries(reasons)) : null,
       keptAs(next)[1],
       keptAs(now)[1],
+      found.filledTimes,
     ],
   )
   return rowCount === 1 ? undefined : 'changed'

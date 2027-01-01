@@ -11,6 +11,7 @@ const refusals = {
   changed: 409,
   invalid_state: 422,
   no_reason: 422,
+  missing_answers: 422,
   invalid_until: 422,
   unknown_question: 422,
   unreachable: 422,

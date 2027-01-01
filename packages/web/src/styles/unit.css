@@ -52,6 +52,18 @@
 .for-unit__do > .for-unit__bad {
   color: var(--danger);
 }
+/* To put a request in a state: what it needs, in the question that is asked before. */
+.needed {
+  container-type: inline-size;
+  margin-block-start: 0.375rem;
+}
+.needed .questions {
+  padding: 0.375rem 0 0;
+}
+.needed__title {
+  font-size: var(--size-body);
+  font-weight: var(--weight-semibold);
+}
 .for-unit__clash {
   display: flex;
   flex-wrap: wrap;

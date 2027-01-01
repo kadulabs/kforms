@@ -250,8 +250,9 @@ Hay cosas que no responde quien rellena el formulario, sino quien lo recibe: el 
 Se escriben como las demás, en bloques, y en cualquier formulario. Sólo cambia esto:
 
 - **Quien responde no las ve,** ni sabe que están. Tampoco salen en la vista previa, en papel ni en el resumen.
-- **Ninguna es obligatoria:** se rellenan poco a poco, [al abrir cada respuesta](submissions.md#lo-que-rellena-tu-unidad).
+- **Se rellenan poco a poco,** [al abrir cada respuesta](submissions.md#lo-que-rellena-tu-unidad): se pueden guardar a medias.
 - **Marca Quien respondió la puede leer** en las que sean para esa persona, como el importe concedido. Lee la pregunta y lo que pongáis, en cuanto lo guardéis.
+- **En una solicitud, elige para qué estados hace falta.** Si en «Importe concedido» marcas «Aceptada», nadie puede aceptar una sin poner cuánto. Y si quien la envió lo puede leer, lo lee sólo cuando está aceptada, y no mientras es una propuesta.
 - **Pueden depender de lo que se respondió:** aparecer sólo con unas respuestas, o calcularse con ellas. Por ejemplo, la ayuda por semana multiplicada por las semanas que pidió.
 - **No se pueden pedir ficheros ni que se acepte un texto.**
 

@@ -323,6 +323,44 @@ describe('when something changes', () => {
   })
 })
 
+describe('what is needed for a state', () => {
+  const asking = withQuestions((questions) =>
+    questions.map((question) =>
+      question.id === 'amount' ? { ...question, forStates: ['accepted'] } : question,
+    ),
+  )
+
+  test('has to be filled in before, and is not read until then', async () => {
+    const number = await send()
+    await publishAnother(asking)
+    const refused = await ask(`${manage}/${number}/state`, ines, 'PUT', {
+      from: 'received',
+      state: 'accepted',
+    })
+    expect(refused).toMatchObject({ status: 422, body: { error: 'missing_answers' } })
+    await fill(number, { amount: 200, result: { option: 'all' } }, 0)
+    expect((await own(number)).told).toEqual([{ label: 'Propuesta', lines: ['Todo'] }])
+    expect(await move(number, 'received', 'accepted')).toBe(200)
+    expect((await own(number)).told).toContainEqual({ label: 'Importe concedido', lines: ['200'] })
+    // To review it again, it is as before.
+    expect(await move(number, 'accepted', 'reviewing')).toBe(200)
+    expect((await own(number)).told).toHaveLength(1)
+  })
+
+  test('the others do not need it', async () => {
+    const number = await send()
+    await publishAnother(asking)
+    expect(await move(number, 'received', 'reviewing')).toBe(200)
+    expect(await move(number, 'reviewing', 'denied', { message: 'No hay dinero.' })).toBe(200)
+  })
+
+  test('who sends it does not know what it is, nor for what', async () => {
+    await publishAnother(asking)
+    const { written } = await ask('/api/forms/aid', undefined)
+    expect(written).not.toMatch(/forStates|Importe/)
+  })
+})
+
 describe('who has sent it', () => {
   test('reads only what is for them, in the language in which it answered', async () => {
     const [inSpanish, inEnglish] = [await send(), await send(answers, { language: 'en' })]
