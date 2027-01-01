@@ -1,3 +1,4 @@
+export * from './amend.ts'
 export * from './answers.ts'
 export {
   canJump,

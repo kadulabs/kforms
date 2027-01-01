@@ -92,6 +92,26 @@ export const AnsweredForm = Type.Object({
       { description: 'In which ones it has been, from the last one to the first one' },
     ),
   ),
+  amendments: Type.Optional(
+    Type.Array(
+      Type.Object({
+        at: Type.String({ format: 'date-time' }),
+        reason: Type.String(),
+        changed: Type.Array(
+          Type.Object({
+            label: Type.String(),
+            before: Type.Optional(Type.Array(Type.String())),
+            after: Type.Optional(Type.Array(Type.String())),
+          }),
+          { description: 'Nothing before if it was not answered, or after if it is now blank' },
+        ),
+      }),
+      {
+        description:
+          'What who reviews it has corrected, from the last time to the first one, in the language in which it was answered',
+      },
+    ),
+  ),
   correction: Type.Optional(
     Type.Object(
       {

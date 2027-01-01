@@ -1,4 +1,6 @@
 import type {
+  Amended,
+  AmendedAnswers,
   AcceptedAnswer,
   AcceptedIn,
   Allowlist,
@@ -440,6 +442,18 @@ export async function moveSubmission(slug: string, number: string, move: StateMo
   if (typeof done === 'object') return true
   // To a state to which it can no longer go.
   if (done === 409 || done === 422) return false
+  throw new Error(`The server has answered ${done}`)
+}
+/** To correct something of what was sent. Nothing if it has not been done: it is no longer as it was being seen. */
+export async function amendSubmission(
+  slug: string,
+  number: string,
+  amended: AmendedAnswers,
+): Promise<Amended | undefined> {
+  const path = `${addressOf(slug)}/submissions/${encodeURIComponent(number)}/answers`
+  const done = await tryToChange<Amended>('PUT', path, amended)
+  if (typeof done === 'object') return done
+  if (done === 409 || done === 422) return undefined
   throw new Error(`The server has answered ${done}`)
 }
 /** What the unit fills in of a submission. Nothing is done if it is not as it was being seen, or if something else is asked now. */

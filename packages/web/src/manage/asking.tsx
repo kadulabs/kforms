@@ -272,40 +272,45 @@ export function Before({
   )
 }
 
-/** Which ones have changed, with what there was and what there is after. */
-export function WhatHasChanged({
-  corrected,
-  questions,
-  filesAt,
-}: {
+interface ChangedProps {
   corrected: Corrected
   questions: Question[]
   filesAt: string
-}) {
+}
+
+/** Which ones have changed, with what there was and what there is after. */
+export function WhatHasChanged({ corrected, questions, filesAt }: ChangedProps) {
   const changed = questions.filter(({ id }) => corrected[id])
   if (changed.length === 0) return <p>{ofCorrected.nothing}</p>
   return (
     <details className="corrected">
       <summary>{ofCorrected.changed(changed.map(({ label }) => label).join(', '))}</summary>
-      <dl>
-        {changed.map((question) => (
-          <div key={question.id}>
-            <dt>{question.label}</dt>
-            {(['before', 'after'] as const).map((when) => (
-              <dd key={when} className="was">
-                <p className="was__label">{ofCorrected[when]}</p>
-                <div>
-                  <AnswerValue
-                    question={question}
-                    answer={corrected[question.id]![when] as Answers[string]}
-                    filesAt={filesAt}
-                  />
-                </div>
-              </dd>
-            ))}
-          </div>
-        ))}
-      </dl>
+      <ChangedList corrected={corrected} questions={questions} filesAt={filesAt} />
     </details>
   )
 }
+
+/** The same, open. */
+export const ChangedList = ({ corrected, questions, filesAt }: ChangedProps) => (
+  <dl className="corrected__list">
+    {questions
+      .filter(({ id }) => corrected[id])
+      .map((question) => (
+        <div key={question.id}>
+          <dt>{question.label}</dt>
+          {(['before', 'after'] as const).map((when) => (
+            <dd key={when} className="was">
+              <p className="was__label">{ofCorrected[when]}</p>
+              <div>
+                <AnswerValue
+                  question={question}
+                  answer={corrected[question.id]![when] as Answers[string]}
+                  filesAt={filesAt}
+                />
+              </div>
+            </dd>
+          ))}
+        </div>
+      ))}
+  </dl>
+)

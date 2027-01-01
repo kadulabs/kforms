@@ -296,7 +296,7 @@ function BlockHead({ block: { id, title }, children }: { block: Block; children:
   )
 }
 
-function focusField(id: string) {
+export function focusField(id: string) {
   const field = document.getElementById(fieldId({ id }))
   // It can be the one of «other», that is under the options, or a row that has no answer.
   const wrong = field

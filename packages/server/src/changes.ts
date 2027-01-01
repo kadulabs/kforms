@@ -1,6 +1,5 @@
-import { isDeepStrictEqual } from 'node:util'
 import type { Correction } from '@kaduforms/api'
-import { answeredIn, type Answers, asOffered, type Form, questionsOf, statesOf } from '@kaduforms/core'
+import { answeredIn, type Answers, asOffered, changedBetween, type Form, statesOf } from '@kaduforms/core'
 import { isAllowed } from './allowlist.ts'
 import { usualTimeZone } from './config.ts'
 import type { Database } from './database.ts'
@@ -8,7 +7,7 @@ import { idsIn, withFiles } from './files.ts'
 import { state } from './forms.ts'
 import { noticesOf } from './parts.ts'
 import { verifiedEmail } from './people.ts'
-import { type Corrected, isRequest, statesSaid, type StatesSaid } from './requests.ts'
+import { isRequest, statesSaid, type StatesSaid } from './requests.ts'
 import { calculateAgain } from './team.ts'
 import { checkToday } from './today.ts'
 
@@ -19,8 +18,8 @@ export type Changes = 'never' | 'open' | 'over'
 const hasScore = `(told <> 'nothing' and (not is_told_later or released_at is not null) and exists (select from form_versions as answered
   where answered.form_id = forms.id and answered.number = submissions.version and (answered.definition -> 'quiz')::boolean))`
 const isPermitted = `allows_changes and needs_account and not is_anonymous and time_limit is null and not ${hasScore}`
-/** Somebody has begun to review it: what it reads cannot be another thing. */
-const isInReview = `(submissions.state is not null and ${isRequest})`
+/** Somebody has begun to review it, or has corrected something of it: what it reads cannot be another thing. */
+const isInReview = `((submissions.state is not null or exists (select from amendments where submission_id = submissions.id)) and ${isRequest})`
 const isOpen = `(${state} = 'open' and not ${isInReview} and (not is_limited or ${isAllowed('forms.id', 'person_id')}))`
 
 /** A `Changes`, in a query that has the submission and its form. */
@@ -209,15 +208,7 @@ async function correct(
   { answers, message, language }: Change & { answers: Answers },
   copyTo: string | undefined,
 ): Promise<ChangeDone | { refused: 'closed' | 'nothing_changed' }> {
-  const corrected: Corrected = Object.fromEntries(
-    questionsOf(form.pages).flatMap(({ id: question }) => {
-      const [was, is] = [before[question], answers[question]]
-      if (isDeepStrictEqual(was, is)) return []
-      return [
-        [question, { ...(was !== undefined && { before: was }), ...(is !== undefined && { after: is }) }],
-      ]
-    }),
-  )
+  const corrected = changedBetween(before, answers)
   const said = message?.trim() || null
   // Who cannot correct it has to say why.
   if (Object.keys(corrected).length === 0 && !said) return { refused: 'nothing_changed' }

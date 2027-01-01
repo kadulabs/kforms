@@ -240,6 +240,12 @@ export const Asked = Type.Record(
 )
 export type Asked = Static<typeof Asked>
 
+/** Without something before, it was not answered. Without it after, it has been left blank. */
+const BeforeAndAfter = Type.Object({
+  before: Type.Optional(Type.Unknown()),
+  after: Type.Optional(Type.Unknown()),
+})
+
 /** Somebody has put it in another state. */
 export const StateChange = Type.Object({
   state: RequestState,
@@ -251,24 +257,58 @@ export const StateChange = Type.Object({
   asked: Type.Optional(Asked),
   until: Type.Optional(Type.String({ format: 'date-time', description: 'Until when it can be corrected' })),
   corrected: Type.Optional(
-    Type.Record(
-      Type.String(),
-      Type.Object({ before: Type.Optional(Type.Unknown()), after: Type.Optional(Type.Unknown()) }),
-      {
-        description:
-          'Who has sent it has corrected it: what there was, and what there is after, by question. Only the ones that have changed. The message is its own',
-      },
-    ),
+    Type.Record(Type.String(), BeforeAndAfter, {
+      description:
+        'Who has sent it has corrected it: what there was, and what there is after, by question. Only the ones that have changed. The message is its own',
+    }),
   ),
 })
 export type StateChange = Static<typeof StateChange>
+
+/** Who reviews it has corrected something of what was sent. */
+export const Amendment = Type.Object({
+  at: Type.String({ format: 'date-time' }),
+  by: Type.Optional(Type.Object({ name: Type.String(), isYou: Type.Boolean() })),
+  reason: Type.String({ description: 'Who has sent it reads it too' }),
+  isEmailed: Type.Boolean({ description: 'An email has told it that there was something new' }),
+  changed: Type.Record(Type.String(), BeforeAndAfter, {
+    description:
+      'What there was, and what there is after, by question. Only the ones that have changed, also if they are calculated',
+  }),
+})
+export type Amendment = Static<typeof Amendment>
+
+/** To do it. If it is not as it was being seen, nothing is done. */
+export const AmendedAnswers = Type.Object({
+  answers: Type.Record(Type.String({ maxLength: 64 }), Type.Unknown(), {
+    description:
+      'All of them, also the ones that stay as they were. What was attached and what was accepted cannot change',
+  }),
+  changedAt: Type.Optional(
+    Type.String({ format: 'date-time', description: 'When its answers changed, as it is being seen' }),
+  ),
+  reason: comment,
+  isEmailed: Type.Optional(
+    Type.Boolean({
+      description:
+        'An email tells who has sent it that there is something new, and not what. If there is where',
+    }),
+  ),
+})
+export type AmendedAnswers = Static<typeof AmendedAnswers>
+
+/** Who sees only some submissions can have put it among the others. */
+export const Amended = Type.Object({
+  isSeen: Type.Boolean({ description: 'Whether who has done it still sees it' }),
+})
+export type Amended = Static<typeof Amended>
 
 /** To put it in another one. If it is not as it was being seen, or what is needed for it is missing, nothing is done. */
 export const StateMove = Type.Object({
   state: stateId,
   from: stateId,
   changedAt: Type.Optional(
-    Type.String({ format: 'date-time', description: 'When who sent it changed it, as it is being seen' }),
+    Type.String({ format: 'date-time', description: 'When its answers changed, as it is being seen' }),
   ),
   message: Type.Optional(comment),
   isTold: Type.Optional(Type.Boolean({ description: 'Who has sent it reads the message. A reason, always' })),
@@ -368,6 +408,7 @@ export const ManagedSubmission = Type.Object({
         state: RequestState,
         next: Type.Array(RequestState, { description: 'To which ones it can go now' }),
         changes: Type.Array(StateChange, { description: 'From the first one' }),
+        amendments: Type.Array(Amendment, { description: 'From the first one' }),
         reader: Reader,
         email: Type.Optional(
           Type.String({

@@ -1,7 +1,8 @@
 import { isDeepStrictEqual } from 'node:util'
 import {
-  type Answer,
   type Answers,
+  type Changed,
+  changedBetween,
   checkTeam,
   dayIn,
   everyFilled,
@@ -18,7 +19,7 @@ import type { Connection, Database } from './database.ts'
 export interface TeamChange {
   at: string
   by?: { id: string; name: string }
-  changed: Record<string, { before?: Answer; after?: Answer }>
+  changed: Changed
 }
 
 /** All of them, from the first one. In a query that has the submission. */
@@ -76,7 +77,7 @@ export async function fillIn(
     ),
     ...checked.answers,
   }
-  const changed = differences(before ?? {}, next)
+  const changed = changedBetween(before ?? {}, next)
   const hasChanged = Object.keys(changed).length > 0
   const { rowCount } = await database.query(
     `with filled as (
@@ -88,19 +89,6 @@ export async function fillIn(
     [id, revision, JSON.stringify(next), hasChanged ? 1 : 0, personId, JSON.stringify(changed)],
   )
   return rowCount === 1 ? undefined : 'changed'
-}
-
-function differences(before: Answers, after: Answers): TeamChange['changed'] {
-  const questions = new Set([...Object.keys(before), ...Object.keys(after)])
-  return Object.fromEntries(
-    [...questions].flatMap((question) => {
-      const [was, is] = [before[question], after[question]]
-      if (isDeepStrictEqual(was, is)) return []
-      return [
-        [question, { ...(was !== undefined && { before: was }), ...(is !== undefined && { after: is }) }],
-      ]
-    }),
-  )
 }
 
 /** When what was sent is another thing, what was calculated with it is too. What people have written stays. */

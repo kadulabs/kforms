@@ -495,6 +495,9 @@ export const en: Words = {
       correctWhat: (title, number) => `Correct ${title}, ${number}`,
       yours: 'You corrected it',
       yourMessage: 'What you explained',
+      amended: 'Corrected by whoever reviews it',
+      before: 'Before',
+      after: 'Now',
       justCorrected: 'We have received your corrections. It is being reviewed again.',
       withdraw: {
         action: 'Withdraw the request',

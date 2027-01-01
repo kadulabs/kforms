@@ -1419,6 +1419,7 @@ async function ofRequests(page: Page, sender: Page, anyone: Page) {
   await sender.getByRole('row').filter({ hasText: 'Denegada' }).getByRole('link').first().click()
   await sender.getByText('En qué está').waitFor()
   await take(sender, 'own-request', 520)
+  await ofAmendment(page, `/manage/${slug}/submissions/R4TW-8LQZ`)
   await ofCorrections(page, sender, `/manage/${slug}/submissions/3VFN-8LQZ`)
   await database.query('update forms set needs_account = false where slug = $1', [slug])
   await anyone.goto(`/${slug}`)
@@ -1552,6 +1553,18 @@ async function ofInbox(page: Page) {
   await page.getByText('K8ZR-2MWT').waitFor()
   await take(page, 'to-review', 440)
   await page.setViewportSize(size)
+}
+
+/** Who reviews it corrects something that it has been told. Nothing is kept: the others are as they were. */
+async function ofAmendment(page: Page, address: string) {
+  await page.goto(address)
+  await page.getByRole('button', { name: 'Corregir algún dato' }).click()
+  await page.getByLabel('Cuántas personas').fill('12')
+  await page.getByRole('button', { name: 'Seguir' }).click()
+  await page.getByLabel('Por qué').fill('Por teléfono nos has dicho que sois 12, y no 18.')
+  await take(page, 'amend-request', 620)
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click()
+  await page.getByRole('button', { name: 'Cancelar' }).click()
 }
 
 /** What is asked for, as who has sent it reads it, and what it has changed. */

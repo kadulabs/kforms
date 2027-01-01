@@ -871,6 +871,36 @@ export const messages = {
       emailHelp: (address: string) =>
         `A ${address}. Dice que hay algo que corregir y hasta cuándo, y no qué.`,
     },
+    /** To correct something of what was sent. */
+    amending: {
+      start: 'Corregir algún dato',
+      title: 'Corregir datos',
+      count: (changed: number) =>
+        changed === 0
+          ? 'Ningún dato cambiado'
+          : changed === 1
+            ? '1 dato cambiado'
+            : `${changed} datos cambiados`,
+      hint: 'Para una errata, o lo que ya te hayan dicho. Si te lo tiene que decir quien la envió, pídele que la corrija.',
+      fixed: 'Sólo lo puede cambiar quien la envió.',
+      cancel: 'Cancelar',
+      goOn: 'Seguir',
+      ask: (number: string, name: string | undefined) =>
+        `Corregir datos de la solicitud ${name ? `de ${name}` : number}`,
+      action: 'Corregir',
+      done: 'Datos corregidos.',
+      amended: 'Datos corregidos',
+      putBack: 'Volver a poner lo de antes',
+      putBackReason: 'Se deja como estaba.',
+      /** Who sees only some of them has put it among the others. */
+      notSeen: (number: string) =>
+        `Has corregido la ${number}. Con lo que pone ahora, ya no es de las que puedes ver.`,
+      leaving: {
+        title: '¿Dejar de corregir los datos?',
+        detail: 'Lo que has cambiado no se ha guardado.',
+        action: 'Dejarlo',
+      },
+    },
     /** Before reviewing again one that its person does not want any more. */
     wasWithdrawn: 'La retiró quien la envió: vuelve a revisarla sólo si te lo ha pedido.',
     isRead: {

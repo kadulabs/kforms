@@ -11,11 +11,14 @@ import { Withdrawing } from './withdrawing.tsx'
 /** In which state a request is, what that means, and in which ones it was before. */
 export function OwnState({
   stateChanges = [],
+  amendments = [],
   correction,
   canWithdraw,
   form: whole,
   address,
-}: Pick<AnsweredForm, 'stateChanges' | 'correction' | 'canWithdraw' | 'form'> & { address: string }) {
+}: Pick<AnsweredForm, 'stateChanges' | 'amendments' | 'correction' | 'canWithdraw' | 'form'> & {
+  address: string
+}) {
   const { fill, language, own } = useWords()
   const form = useTranslated(whole)
   const [now] = stateChanges
@@ -33,17 +36,25 @@ export function OwnState({
         {own.request.title}
       </h2>
       <Stays
-        stays={stateChanges.map(({ kind, label, at, message, asked, isYours }) => ({
-          at,
-          message,
-          state: { kind, ...(label !== undefined && { label }) },
-          // That it is withdrawn already says who has done it.
-          ...(isYours && {
-            ...(kind !== 'withdrawn' && { by: own.request.yours }),
-            saidBy: own.request.yourMessage,
-          }),
-          more: asked && <AskedList asked={asked} questions={questions} />,
-        }))}
+        stays={[
+          ...stateChanges.map(({ kind, label, at, message, asked, isYours }) => ({
+            at,
+            message,
+            state: { kind, ...(label !== undefined && { label }) },
+            // That it is withdrawn already says who has done it.
+            ...(isYours && {
+              ...(kind !== 'withdrawn' && { by: own.request.yours }),
+              saidBy: own.request.yourMessage,
+            }),
+            more: asked && <AskedList asked={asked} questions={questions} />,
+          })),
+          ...amendments.map(({ at, reason, changed }) => ({
+            action: own.request.amended,
+            at,
+            message: reason,
+            more: <Amended changed={changed} />,
+          })),
+        ]}
       >
         {correction ? <ToDo {...correction} /> : meaning && <p>{meaning}</p>}
       </Stays>
@@ -58,6 +69,30 @@ export function OwnState({
         </div>
       )}
     </section>
+  )
+}
+
+/** What there was and what there is, of what has been corrected by who reviews it. */
+function Amended({ changed }: Pick<NonNullable<AnsweredForm['amendments']>[number], 'changed'>) {
+  const { own, unanswered } = useWords()
+  return (
+    <dl className="corrected__list">
+      {changed.map(({ label, ...both }) => (
+        <div key={label}>
+          <dt>{label}</dt>
+          {(['before', 'after'] as const).map((when) => (
+            <dd key={when} className="was">
+              <p className="was__label">{own.request[when]}</p>
+              <div>
+                {both[when]?.map((line) => <p key={line}>{line}</p>) ?? (
+                  <p className="answer__none">{unanswered}</p>
+                )}
+              </div>
+            </dd>
+          ))}
+        </div>
+      ))}
+    </dl>
   )
 }
 

@@ -172,6 +172,10 @@ Pone **Por corregir** y hasta cuándo puedes. Mientras no lo hagas, está parada
 - **Puedes cambiar también lo demás.** Quien la revisa ve lo que ponía antes y lo que pones ahora.
 - **Sólo la puedes enviar una vez,** así que corrígelo todo antes. Si cierras la página a medias, en ese navegador sigues donde estabas.
 
+#### Si te corrigen algo
+
+Quien la revisa puede corregir un dato, como una errata o algo que le has dicho por teléfono. Al abrirla pone **Corregida por quien la revisa**, con lo que ponía antes, lo que pone ahora y por qué. Lo que has adjuntado y lo que has aceptado no lo puede cambiar. Si no estás de acuerdo, escribe al contacto del formulario.
+
 #### Si ya no la quieres
 
 Ábrela y pulsa **Retirar la solicitud**. Si quieres, explica por qué, y confírmalo. Puedes hasta que la acepten o la denieguen. Si no sale el botón, es que ese formulario no lo permite: escribe al contacto.
