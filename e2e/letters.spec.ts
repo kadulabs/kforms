@@ -111,6 +111,28 @@ const abroad = (text = 'Puedes ir.\n\nPide el visado.\n\nLleva ropa.'): Form => 
 
 test.describe('in the editor', () => {
   test.skip(({ isMobile }) => isMobile, 'It needs a wider window.')
+  test('a receipt is added at once, already written', async ({ page }) => {
+    const { letters: _letters, ...form } = trips()
+    await openAs(page, 'ines', '/manage')
+    const slug = await createForm(page, form)
+    await page.goto(`/manage/${slug}/edit`)
+    await page.getByRole('button', { name: 'Documentos', exact: true }).click()
+    await page.getByRole('button', { name: 'Añadir resguardo con lo respondido' }).click()
+    await expect(page.getByLabel('Título')).toHaveValue('Resguardo')
+    await expect(words(page)).toBeFocused()
+    // Nobody has to say who is answering, so it says nothing of it.
+    await expect(words(page).locator('.datum')).toHaveText([
+      'Número',
+      'Fecha en que se envió',
+      'Todas las respuestas',
+    ])
+    await expectAccessible(page)
+    await page.getByRole('button', { name: 'Cómo queda' }).click()
+    await expect(page.getByRole('article')).toContainText('Ciudad')
+    await page.getByRole('button', { name: 'Deshacer' }).click()
+    await expect(page.getByRole('button', { name: 'Añadir resguardo con lo respondido' })).toBeVisible()
+  })
+
   test('one is written with data, published, and read by who has answered', async ({ page, browser }) => {
     const { letters: _letters, ...form } = trips()
     await openAs(page, 'ines', '/manage')

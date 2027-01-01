@@ -2847,6 +2847,7 @@ export const messages = {
       whatFor:
         'Un certificado, una autorización, un resguardo… Se escribe aquí una vez, y en cada respuesta sale con los datos de quien la envió.',
       add: 'Añadir documento',
+      addReceipt: 'Añadir resguardo con lo respondido',
       noMore: (most: number) => `Un formulario puede tener ${most} documentos como mucho.`,
       titleLabel: 'Título',
       textLabel: 'Qué dice',

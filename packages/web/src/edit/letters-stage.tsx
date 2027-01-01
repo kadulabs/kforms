@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { DocumentField } from '../document/document-field.tsx'
 import type { FoundLetter } from '../document/letter.ts'
 import { readLetter } from '../document/read-document.ts'
+import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { Switch } from '../pages/switch.tsx'
@@ -20,7 +21,8 @@ const text = messages.edit.letters
 
 /** In the middle, with «Letters»: the ones that there are, and who reads each one. */
 export function LettersStage() {
-  const { state, show, addLetter } = useEditor()
+  const { state, show, addLetter, addReceipt } = useEditor()
+  const { needsAccount, isAnonymous } = useManagedForm()
   const { form } = state
   const { letters = [] } = form
   return (
@@ -49,10 +51,20 @@ export function LettersStage() {
         )}
         <div className="letters-foot">
           {letters.length < mostLetters ? (
-            <button type="button" className="choices__add" onClick={() => addLetter()}>
-              <Icon name="plus" />
-              {text.add}
-            </button>
+            <>
+              <button type="button" className="choices__add" onClick={() => addLetter()}>
+                <Icon name="plus" />
+                {text.add}
+              </button>
+              <button
+                type="button"
+                className="choices__add"
+                onClick={() => addReceipt(needsAccount && !isAnonymous)}
+              >
+                <Icon name="plus" />
+                {text.addReceipt}
+              </button>
+            </>
           ) : (
             <p className="prop__help">{text.noMore(mostLetters)}</p>
           )}

@@ -43,6 +43,8 @@ export interface Words {
   levelOf: (level: string, last: string) => string
   /** In which state a request is, and what it means for who has sent it. */
   states: Record<UsualState, { name: string; meaning: string }>
+  /** A letter that is already written, with all that somebody has answered. */
+  receipt: { title: string; says: string; person: string; email: string }
   /** The titles of a file with all that somebody has sent. */
   sent: {
     title: string

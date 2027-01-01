@@ -38,6 +38,12 @@ export const eu: Words = {
     denied: { name: 'Ukatuta', meaning: 'Ebatzita dago: ez dute onartu.' },
     withdrawn: { name: 'Erretiratuta', meaning: 'Erretiratu egin duzu, eta inork ez du berrikusiko.' },
   },
+  receipt: {
+    title: 'Frogagiria',
+    says: 'Hau da jaso duguna. Gorde ezazu, badaezpada.',
+    person: 'Izena',
+    email: 'Helbide elektronikoa',
+  },
   sent: {
     title: 'Nire bidalketak',
     form: 'Formularioa',

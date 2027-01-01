@@ -36,6 +36,12 @@ export const gl: Words = {
     denied: { name: 'Denegada', meaning: 'Xa está resolta: non a aceptaron.' },
     withdrawn: { name: 'Retirada', meaning: 'Retiráchela, e xa non a vai revisar ninguén.' },
   },
+  receipt: {
+    title: 'Xustificante',
+    says: 'Isto é o que recibimos. Gárdao, por se che fai falta.',
+    person: 'Nome',
+    email: 'Correo',
+  },
   sent: {
     title: 'Os meus envíos',
     form: 'Formulario',

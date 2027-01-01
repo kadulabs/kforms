@@ -24,6 +24,10 @@ Cada dato es una pieza: se borra de una vez, y se le puede poner negrita, como a
 
 **Lo que está en blanco no deja huecos raros:** si en una línea no se ha respondido a ninguno de sus datos, esa línea no sale. Así que pon en su propia línea lo que no sea obligatorio, como «Teléfono: …».
 
+### Un resguardo ya escrito
+
+Para que quien responde se quede con una copia de lo que ha enviado, pulsa **Añadir resguardo con lo respondido**. Lleva el número, la fecha y todas las respuestas, y si el formulario pide la cuenta, también el nombre y el correo. Es un documento como los demás: cámbialo como quieras. Si el formulario está en varios idiomas, viene ya traducido al catalán, al gallego, al euskera y al inglés.
+
 ### Traer uno que ya tienes
 
 Si el certificado o la autorización ya está en un Word o en un PDF, no hace falta copiarlo. En **Documentos**, en **Desde un documento**, elígelo o suéltalo. Se lee en tu navegador: no se envía a ningún sitio.

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   addLetter,
+  addReceipt,
   addState,
   type Answers,
   asOffered,
@@ -471,5 +472,44 @@ describe('to change it', () => {
   test('what only the unit reads is not translated', () => {
     expect(keys(form)).toEqual(expect.arrayContaining(['letters.permit.title', 'letters.permit.text']))
     expect(keys(changeLetter(form, 'permit', { onlyTeam: true })).join(' ')).not.toContain('letters.')
+  })
+})
+
+const receiptOf = ({ letters }: Form) => letters!.at(-1)!
+describe('a receipt that is already written', () => {
+  const survey: Form = {
+    ...newForm('Encuesta'),
+    translations: { en: { offered: true, texts: {} }, fr: { texts: {} } },
+  }
+
+  test('with the number, the day and all that has been answered', () => {
+    const { title, text } = receiptOf(addReceipt(survey, false))
+    expect(title).toBe('Resguardo')
+    expect(text!.split('\n')).toEqual([
+      expect.stringContaining('Guárdalo'),
+      '',
+      'Número: {$number}',
+      'Enviado: {$sent}',
+      '',
+      '{$answers}',
+    ])
+  })
+
+  test('with who has sent it, only if it is known', () => {
+    const { text } = receiptOf(addReceipt(survey, true))
+    expect(text).toContain('Nombre: {$person}\nCorreo: {$email}')
+  })
+
+  test('in the languages of the form in which it is known how to say it', () => {
+    const next = addReceipt(survey, false)
+    const { id } = receiptOf(next)
+    expect(next.translations!.en!.texts).toMatchObject({
+      [`letters.${id}.title`]: { text: 'Receipt', from: 'Resguardo' },
+      [`letters.${id}.text`]: { text: expect.stringContaining('Sent: {$sent}') },
+    })
+    expect(next.translations!.fr!.texts).toEqual({})
+    expect(receiptOf(addReceipt({ ...newForm('Enquesta'), language: 'ca-valencia' }, false)).title).toBe(
+      'Resguard',
+    )
   })
 })
