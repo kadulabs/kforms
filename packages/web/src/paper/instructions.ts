@@ -106,6 +106,7 @@ function ownInstructions(
       return [text.attach(number, mostFilesOf(question))]
     case 'table': {
       const { columns, minRows = 1, maxRows } = question
+      const calculated = columns.filter(isCalculated)
       return [
         ...(minRows > 1
           ? [maxRows === undefined ? text.rows.atLeast(minRows) : text.rows.between(minRows, maxRows)]
@@ -117,6 +118,9 @@ function ownInstructions(
             ? [text.rows.oneOf(column.label, wordsOf(language).or(column.options.map(({ label }) => label)))]
             : [],
         ),
+        ...(calculated.length > 0
+          ? [text.rows.calculated(wordsOf(language).and(calculated.map(({ label }) => `«${label}»`)))]
+          : []),
         ...(rowsToWrite(question) < (maxRows ?? Infinity) ? [text.rows.more] : []),
       ]
     }

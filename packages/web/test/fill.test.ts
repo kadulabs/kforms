@@ -3,7 +3,15 @@ import { checkAnswers, type Form, newQuestion, type Question, questionsOf, seenW
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { clearDraft, readDraft, saveDraft, secondsSinceBegun } from '../src/fill/draft.ts'
 import { stepOf, wayOf } from '../src/fill/steps.ts'
-import { proposedIn, rowKey, rowsIn, type Table, toValues, toWritten } from '../src/fill/written.ts'
+import {
+  isBlankRow,
+  proposedIn,
+  rowKey,
+  rowsIn,
+  type Table,
+  toValues,
+  toWritten,
+} from '../src/fill/written.ts'
 
 const form = JSON.parse(
   readFileSync(new URL('../../../examples/material-audiovisual.json', import.meta.url), 'utf8'),
@@ -218,6 +226,16 @@ describe('the rows of a table', () => {
       { amount: '3', [rowKey]: 2 },
     ])
     expect(toValues(withTable, written).costs).toEqual(answers.costs)
+  })
+
+  test('what was calculated is not written by anybody', () => {
+    const tax = { id: 'tax', type: 'number', label: 'IVA', calculation: { formula: '{amount} * 21%' } }
+    const taxed = { ...costs, columns: [...costs.columns, tax] } as Table
+    const withTax = structuredClone(form)
+    withTax.pages[0]!.blocks[0]!.questions.push(taxed)
+    const written = toWritten(withTax, { costs: [{ amount: 100, tax: 21 }] })
+    expect(toValues(withTax, written).costs).toEqual([{ amount: 100 }])
+    expect(isBlankRow(taxed, { [rowKey]: 1, tax: '21' })).toBe(true)
   })
 })
 

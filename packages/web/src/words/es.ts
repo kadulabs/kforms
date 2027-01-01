@@ -140,6 +140,8 @@ export const es = {
       undo: 'Deshacer',
       count: (total: number, most: number) => `${total} de ${most}`,
       full: (most: number) => `No caben más de ${most}.`,
+      /** In a row, in place of what is calculated in it, while it is not known. */
+      calculated: 'Se calcula',
     },
     which: 'Escribe cuál',
     clear: 'Desmarcar',

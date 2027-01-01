@@ -114,6 +114,7 @@ export const en: Words = {
       undo: 'Undo',
       count: (total, most) => `${total} of ${most}`,
       full: (most) => `There is no room for more than ${most}.`,
+      calculated: 'Worked out',
     },
     which: 'Write which one',
     clear: 'Clear',

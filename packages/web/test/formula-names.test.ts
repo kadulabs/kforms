@@ -8,7 +8,7 @@ import {
 } from '@kaduforms/core'
 import { describe, expect, test } from 'vitest'
 import { branchProblems, calculatedBy } from '../src/edit/branches.ts'
-import { faultText, formulaNames, functionGroups, usedIn } from '../src/edit/formula-names.ts'
+import { faultText, formulaNames, functionGroups, type Table, usedIn } from '../src/edit/formula-names.ts'
 
 const rooms = [
   { id: 'single', label: 'Individual' },
@@ -120,6 +120,60 @@ describe('the columns of a table', () => {
     ['sum({costs:gone})', '«Gastos» ya no tiene una de las opciones o de las columnas que usa'],
   ])('%s', (formula, what) => {
     expect(faultOf(formula)).toBe(what)
+  })
+})
+
+describe('in a column of a table', () => {
+  const columns = [
+    { id: 'transport', type: 'choice', label: 'Transporte', options: [{ id: 'car', label: 'Coche' }] },
+    { id: 'distance', type: 'number', label: 'Kilómetros' },
+    { id: 'nights', type: 'number', label: 'Otras noches' },
+    { id: 'cost', type: 'number', label: 'Importe', decimals: 2 },
+    { id: 'last', type: 'text', label: '' },
+  ] as TableColumn[]
+  const tableWith = (formula: string): Table => ({
+    id: 'trips',
+    type: 'table',
+    label: 'Viajes',
+    columns: columns.with(3, { ...columns[3]!, calculation: { formula } } as TableColumn),
+  })
+  const problemOf = (formula: string) =>
+    branchProblems(withQuestions(...questions, tableWith(formula))).get('trips')
+  const inRow = formulaNames(withQuestions(...questions, tableWith('')), tableWith(''))
+
+  test.each([
+    ['if({transport:car}, {distance} * 0.26, 0)', 'SI([Transporte: Coche]; [Kilómetros] * 0,26; 0)'],
+    // A question of before, and a column that is called in the same way inside the form.
+    ['{distance} * {price}', '[Kilómetros] * [Precio (por noche)]'],
+    ['{nights} + {cost} & {last}', '[Otras noches] + [Importe] & [Columna sin nombre]'],
+  ])('%s', (kept, shown) => {
+    expect(inRow.shown(kept)).toBe(shown)
+    expect(inRow.kept(shown)).toBe(kept)
+  })
+
+  test('it can also be written as it is called out of its table', () => {
+    expect(inRow.kept('[Viajes: Kilómetros] * 2')).toBe('{distance} * 2')
+    expect(inRow.kept('[viajes: kilometros] * 2')).toBe('{distance} * 2')
+  })
+
+  test.each([
+    ['{distance} *', 'Está sin terminar. Mira si falta algo al final, o cerrar un paréntesis'],
+    ['[Millas] * 2', 'No hay ninguna columna ni ninguna pregunta que se llame «Millas»'],
+    ['{last}', 'Usa una columna o una pregunta que está después'],
+    ['{gone}', 'Usa una columna o una pregunta que ya no existe'],
+    ['today()', 'Sale una fecha, y esta columna es para un número. Cambia qué se escribe en ella'],
+  ])('what is wrong with %s', (formula, what) => {
+    expect(problemOf(formula)).toMatchObject({
+      what: `Columna «Importe». ${what}`,
+      column: { id: 'cost', what },
+    })
+  })
+
+  test('the question that it uses says it, and a column is not a question', () => {
+    const whole = withQuestions(...questions, tableWith('{distance} * {price} + {nights}'))
+    expect(calculatedBy(whole, 'price')).toEqual([{ id: 'trips', name: 'Viajes' }])
+    expect(calculatedBy(whole, 'nights')).toEqual([])
+    expect(problemOf('')).toBeUndefined()
   })
 })
 

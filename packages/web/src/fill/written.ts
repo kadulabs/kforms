@@ -2,6 +2,7 @@ import {
   type Answers,
   checkAnswer,
   type Form,
+  isCalculated,
   isMoney,
   kindOf,
   proposalOf,
@@ -88,17 +89,17 @@ export function rowsIn(question: Table, value: unknown): WrittenRow[] {
 }
 
 const isBlankCell = (cell: unknown) => cell === undefined || cell === null || `${cell}`.trim() === ''
-export const isBlankRow = ({ columns }: Table, row: WrittenRow): boolean =>
-  columns.every(({ id }) => isBlankCell(row[id]))
+/** The ones of its columns where somebody writes. What was calculated can still be there, in what was already sent. */
+const writtenIn = ({ columns }: Table, row: WrittenRow) =>
+  columns.filter((column) => !isCalculated(column) && !isBlankCell(row[column.id]))
+export const isBlankRow = (question: Table, row: WrittenRow): boolean => writtenIn(question, row).length === 0
 
 /** All the rows, also the ones that are blank: what is wrong says in which one it is. */
-const tableIn = ({ columns }: Table, value: unknown): unknown =>
+const tableIn = (question: Table, value: unknown): unknown =>
   Array.isArray(value)
     ? (value as WrittenRow[]).map((row) =>
         Object.fromEntries(
-          columns
-            .filter(({ id }) => !isBlankCell(row[id]))
-            .map((column) => [column.id, toValue(column as Question, row[column.id])]),
+          writtenIn(question, row).map((column) => [column.id, toValue(column as Question, row[column.id])]),
         ),
       )
     : value

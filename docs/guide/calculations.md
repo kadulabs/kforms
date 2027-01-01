@@ -121,6 +121,27 @@ Una columna tiene una cosa en cada fila, así que no se puede usar sola: `[Gasto
 
 El total cambia mientras se rellena la tabla. Con **Máximo** en el cálculo, nadie puede pasarse de lo que se paga.
 
+## Calcular en cada fila
+
+Una columna de una tabla también se puede calcular, con lo que se escriba en su fila. Así sale lo que se paga por cada viaje en coche, y nadie tiene que hacer la cuenta:
+
+![Una tabla de dos viajes con su motivo, cómo se ha ido, los kilómetros y el billete. La última columna, el importe, está en gris con lo que sale en cada fila, y debajo de la tabla está el total](../images/row-calculation.png)
+
+1. En las propiedades de la tabla, añade una columna de número, fecha, hora o texto **detrás** de las que vas a usar.
+2. Marca en ella **Se calcula**.
+3. En **Cómo se calcula**, escribe la fórmula con las otras columnas: `[Kilómetros] * 0,26`. En **Añadir una columna o una pregunta** están las que puedes usar.
+
+| Qué quieres | Fórmula |
+|---|---|
+| El precio de varias unidades | `[Unidades] * [Precio]` |
+| El kilometraje si se ha ido en coche, y si no, el billete | `SI([Transporte: Coche]; [Kilómetros] * 0,26; [Billete])` |
+| Con un precio que se ha puesto antes de la tabla | `[Kilómetros] * [Precio por kilómetro]` |
+| Las noches de cada viaje | `DÍAS.ENTRE([Ida]; [Vuelta])` |
+
+Aquí las columnas van solas, sin el nombre de la tabla, porque se usa la casilla de esa misma fila. Para sumarlas todas, añade debajo de la tabla un cálculo con `SUMA([Viajes: Importe])`.
+
+En una fila en blanco no se calcula nada. Y con un **Máximo** en la columna, nadie puede pasarse en ninguna fila.
+
 ## Lo que está en blanco
 
 - **En una suma, no cuenta.** Si alguien deja en blanco los taxis, se suma lo demás. Tampoco cuenta en `PROMEDIO`, `MIN` y `MAX`.

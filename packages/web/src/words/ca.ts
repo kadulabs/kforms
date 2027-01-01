@@ -114,6 +114,7 @@ export const ca: Words = {
       undo: 'Desfés',
       count: (total, most) => `${total} de ${most}`,
       full: (most) => `No n’hi caben més de ${most}.`,
+      calculated: 'Es calcula',
     },
     which: 'Escriu quina',
     clear: 'Desmarca',

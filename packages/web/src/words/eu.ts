@@ -143,6 +143,7 @@ export const eu: Words = {
       undo: 'Desegin',
       count: (total, most) => `${total} / ${most}`,
       full: (most) => `Ez dira ${most} baino gehiago sartzen.`,
+      calculated: 'Kalkulatzen da',
     },
     which: 'Idatzi zein',
     clear: 'Kendu marka',

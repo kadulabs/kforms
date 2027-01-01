@@ -1,5 +1,6 @@
 import { type Static, type TProperties, type TSchema, Type } from 'typebox'
 import { wordsOf } from '../words/index.ts'
+import { calculatedInRow, isCalculated, rowCalculationOf } from './calculation.ts'
 import { choice } from './choice.ts'
 import { phone, web } from './contact.ts'
 import { date, Day } from './date.ts'
@@ -50,7 +51,7 @@ const columnWith = <const Name extends ColumnType, Properties extends TPropertie
       id: Id,
       type: Type.Literal(name),
       label: Label,
-      /** In each row that somebody uses. */
+      /** In each row that somebody uses. Not of one that is calculated. */
       required: Type.Optional(Type.Boolean()),
       ...properties,
     },
@@ -62,15 +63,16 @@ export const longestCell = 500
 const { decimals, unit } = number.schema.properties
 /** What can be written in each one. Its limits are the same for everybody. */
 export const columnSchemas = {
-  text: columnWith('text', {}),
+  text: columnWith('text', { ...calculatedInRow }),
   number: columnWith('number', {
     min: Type.Optional(Type.Number()),
     max: Type.Optional(Type.Number()),
     decimals,
     unit,
+    ...calculatedInRow,
   }),
-  date: columnWith('date', { min: Type.Optional(Day), max: Type.Optional(Day) }),
-  time: columnWith('time', { min: Type.Optional(Time), max: Type.Optional(Time) }),
+  date: columnWith('date', { min: Type.Optional(Day), max: Type.Optional(Day), ...calculatedInRow }),
+  time: columnWith('time', { min: Type.Optional(Time), max: Type.Optional(Time), ...calculatedInRow }),
   choice: columnWith('choice', {
     options: Type.Array(Type.Object({ id: Id, label: Label }, { additionalProperties: false })),
   }),
@@ -134,7 +136,7 @@ export const table = defineType({
   /** A row that is blank is as if it was not there. */
   read(value, { columns, minRows = 0, maxRows = mostRows }): Reading<Row[]> | undefined {
     if (!Array.isArray(value)) return { problem: { code: 'wrong-kind' } }
-    const rows = value.map((row) => readRow(row, columns))
+    const rows = value.map((row, index) => readRow(row, columns, index))
     if (rows.includes('wrong-kind')) return { problem: { code: 'wrong-kind' } }
     const read = rows as ReadRow[]
     const answer = read.map(({ row }) => row).filter((row) => Object.keys(row).length > 0)
@@ -165,6 +167,7 @@ const linesOf = (rows: Row[], columns: TableColumn[], language?: string): string
 function reviewColumns(columns: TableColumn[]): Mistake[] {
   if (columns.length === 0) return [{ path: 'columns', code: 'no-columns' }]
   return [
+    ...(columns.every(isCalculated) ? [{ path: 'columns', code: 'only-calculated' } as const] : []),
     ...reviewOptions(columns as { id: string; label: string }[], 'columns'),
     ...columns.flatMap((column, index) => [
       ...('options' in column ? reviewOptions(column.options, `columns[${index}].options`) : []),
@@ -181,25 +184,34 @@ interface ReadRow {
   row: Row
   problems: Omit<CellProblem, 'row'>[]
 }
-function readRow(value: unknown, columns: TableColumn[]): ReadRow | 'wrong-kind' {
+function readRow(value: unknown, columns: TableColumn[], index: number): ReadRow | 'wrong-kind' {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return 'wrong-kind'
   const given = new Map(Object.entries(value))
   if ([...given.keys()].some((name) => !columns.some(({ id }) => id === name))) return 'wrong-kind'
-  const read = columns.map((column) => ({ column, ...readCell(given.get(column.id), column) }))
-  const isBlank = read.every(({ answer, problem }) => answer === undefined && !problem)
+  const read = columns.map((column) => {
+    // What comes out counts, and not what is given. If it is not known, as when it is read a month later, it is what was kept.
+    const result = rowCalculationOf(column)?.results?.[index]
+    return { column, ...readCell(result ? result.answer : given.get(column.id), column) }
+  })
+  const isBlank = read.every(
+    ({ column, answer, problem }) => isCalculated(column) || (answer === undefined && !problem),
+  )
+  if (isBlank) return { row: {}, problems: [] }
   return {
     row: Object.fromEntries(
       read.flatMap(({ column, answer }) => (answer === undefined ? [] : [[column.id, answer]])),
     ),
-    problems: read.flatMap(({ column: { id, required }, answer, problem }) => {
+    problems: read.flatMap(({ column, answer, problem }) => {
+      const { id, required } = column
       if (problem) return [{ column: id, ...problem }]
-      return required && !isBlank && answer === undefined ? [{ column: id, code: 'missing' as const }] : []
+      const isMissing = required && !isCalculated(column) && answer === undefined
+      return isMissing ? [{ column: id, code: 'missing' as const }] : []
     }),
   }
 }
 
 /** With what is right and with what is not, as an answer. */
-function readCell(value: unknown, column: TableColumn): { answer?: Cell; problem?: Problem } {
+export function readCell(value: unknown, column: TableColumn): { answer?: Cell; problem?: Problem } {
   if (value === undefined || value === null) return {}
   const whole = column.type === 'text' ? { ...column, maxLength: longestCell } : column
   return typeOfColumn(column).read(value, whole) ?? {}

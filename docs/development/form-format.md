@@ -201,10 +201,10 @@ Cada columna tiene `id`, que no se repite en la tabla, `type`, `label` y, si hac
 
 | `type` | Qué más puede tener |
 |---|---|
-| `text` | |
-| `number` | `min`, `max`, `decimals`, `unit` |
-| `date` | `min`, `max` |
-| `time` | `min`, `max` |
+| `text` | `calculation` |
+| `number` | `min`, `max`, `decimals`, `unit`, `calculation` |
+| `date` | `min`, `max`, `calculation` |
+| `time` | `min`, `max`, `calculation` |
 | `choice` | `options`, que es obligatoria. Cada opción tiene sólo `id` y `label` |
 | `email` | |
 | `phone` | |
@@ -217,6 +217,24 @@ Cada columna tiene `id`, que no se repite en la tabla, `type`, `label` y, si hac
 
 La respuesta es una lista de filas, y cada fila lleva lo que se ha escrito en cada columna, guardado como en la pregunta de su tipo. Lo que se ha dejado en blanco no está, y una fila que está toda en blanco, tampoco. Una columna con
 `required` sólo hace falta en las filas que se usan.
+
+Una columna con `calculation` no la rellena nadie: sale en cada fila con [una fórmula](#lo-que-se-calcula), como en una pregunta. Ésta cuenta lo que se paga por ir en coche:
+
+```json
+{
+  "id": "amount",
+  "type": "number",
+  "label": "Importe",
+  "unit": "€",
+  "decimals": 2,
+  "calculation": { "formula": "if({transport:car}, {distance} * 0.26, {ticket})" }
+}
+```
+
+- **Las otras columnas de la fila se nombran como si fueran preguntas:** `{distance}`, y `{transport:car}` para saber si se ha elegido una opción. Tienen que ir antes que la que se calcula.
+- **También valen las preguntas que van antes de la tabla.** Si una se llama igual que una columna, es la columna.
+- **En una fila en blanco no se calcula nada,** y sigue en blanco. Alguna columna de la tabla se tiene que rellenar.
+- **No admite `canChange`:** quien responde no puede poner otra cosa.
 
 ## El formato de los textos
 

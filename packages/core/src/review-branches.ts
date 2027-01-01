@@ -10,7 +10,7 @@ import {
   type ConditionName,
   requiredIfOf,
 } from './questions/branches.ts'
-import { calculationOf } from './questions/calculation.ts'
+import { calculationOf, rowCalculationOf } from './questions/calculation.ts'
 import type { Question } from './questions/index.ts'
 import { isFromToday, limitsFrom } from './questions/limits.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
@@ -62,16 +62,25 @@ export function reviewBranches({ pages }: Form): Mistake[] {
           mistakes.push({ path: inOption, code: 'unknown-answer', detail: unknown })
       }
   }
-  const reviewCalculationOf = (question: Question, path: string, before: number, block: Block) => {
-    const calculation = calculationOf(question)
-    if (!calculation) return
-    const { formula } = calculation
+  /** `ofRow` is what a column has in its row, by its identifier. Nothing, if it does not go before it. */
+  const reviewFormula = (
+    formula: string,
+    result: Question,
+    path: string,
+    before: number,
+    block: Block,
+    ofRow = new Map<string, Question | undefined>(),
+  ) => {
     const inFormula = `${path}.calculation.formula`
-    const isOutOfPlace = questionsIn(formula)
-      .map((id) => sourceOf(id, inFormula, before, block))
-      .includes(undefined)
-    if (isOutOfPlace) return
-    const fault = faultIn(formula, question, (id) => places.get(id) && { question: places.get(id)!.question })
+    const sources = new Map(
+      questionsIn(formula).map((id) => {
+        if (!ofRow.has(id)) return [id, sourceOf(id, inFormula, before, block)]
+        if (!ofRow.get(id)) mistakes.push({ path: inFormula, code: 'source-not-before', detail: id })
+        return [id, ofRow.get(id)]
+      }),
+    )
+    if ([...sources.values()].includes(undefined)) return
+    const fault = faultIn(formula, result, (id) => sources.get(id) && { question: sources.get(id)! })
     if (!fault) return
     const { code, text } = fault
     mistakes.push(
@@ -84,6 +93,19 @@ export function reviewBranches({ pages }: Form): Mistake[] {
             ...(text !== undefined && { other: text }),
           },
     )
+  }
+  const reviewCalculationsOf = (question: Question, path: string, before: number, block: Block) => {
+    const calculation = calculationOf(question)
+    if (calculation) reviewFormula(calculation.formula, question, path, before, block)
+    if (question.type !== 'table') return
+    for (const [index, column] of question.columns.entries()) {
+      const inRow = rowCalculationOf(column)
+      const ofRow = new Map(
+        question.columns.map((each, place) => [each.id, place < index ? (each as Question) : undefined]),
+      )
+      if (inRow)
+        reviewFormula(inRow.formula, column as Question, `${path}.columns[${index}]`, before, block, ofRow)
+    }
   }
   const reviewCondition = (
     condition: Condition | undefined,
@@ -117,7 +139,7 @@ export function reviewBranches({ pages }: Form): Mistake[] {
         reviewCondition(requiredIfOf(question), path, before, block, 'requiredIf')
         reviewLimitsOf(question, path, before, block)
         reviewOptionsOf(question, path, before, block)
-        reviewCalculationOf(question, path, before, block)
+        reviewCalculationsOf(question, path, before, block)
         // It would not be known which one of the two to obey.
         if (isDecider(question) && question !== decider)
           mistakes.push({ path: `${path}.goTo`, code: 'two-deciders', detail: decider!.id })

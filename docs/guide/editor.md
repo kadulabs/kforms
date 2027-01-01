@@ -218,7 +218,7 @@ Para pedir lo mismo varias veces, sin saber cuántas: los gastos de un viaje, la
 
 En la hoja de cálculo, cada tabla tiene [su propia hoja](submissions.md#las-filas-de-una-tabla), con una línea por cada fila. Una tabla no tiene puntos en un [cuestionario](quizzes.md) ni se [publica](publishing-results.md).
 
-**Para que salga el total,** añade debajo un [cálculo](calculations.md#sumar-las-filas-de-una-tabla): `SUMA([Gastos: Importe])`.
+**Para que salga el total,** añade debajo un [cálculo](calculations.md#sumar-las-filas-de-una-tabla): `SUMA([Gastos: Importe])`. **Y para que una columna salga sola,** como kilómetros por precio, marca en ella [**Se calcula**](calculations.md#calcular-en-cada-fila).
 
 ## Dar formato al texto
 

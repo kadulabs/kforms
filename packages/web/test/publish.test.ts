@@ -117,6 +117,8 @@ const withColumns = (...columns: object[]) => {
   return form
 }
 
+const result = (formula: string) => column('result', 'number', 'Importe', { calculation: { formula } })
+
 describe('the columns of a table', () => {
   const kind = (...options: string[]) =>
     column('kind', 'choice', 'Tipo', { options: options.map((label, index) => ({ id: `k${index}`, label })) })
@@ -137,6 +139,17 @@ describe('the columns of a table', () => {
     [[kind('Tren', '')], 'En la columna «Tipo» falta escribir las opciones', 'edited-option-k1'],
     [[kind('Tren', 'Tren')], 'En la columna «Tipo» hay una opción repetida', 'edited-option-k1'],
     [[kind()], 'En la columna «Tipo» falta escribir las opciones', 'edited-column-kind'],
+    [
+      [column('one', 'text', 'Nombre'), result('')],
+      'Columna «Importe». Falta decir cómo se calcula',
+      'edited-column-result-formula',
+    ],
+    [
+      [column('one', 'text', 'Nombre'), result('{one} * 2')],
+      'Columna «Importe». Con «*» hace falta un número, y hay un texto',
+      'edited-column-result-formula',
+    ],
+    [[result('1')], 'Todas sus columnas se calculan: no hay nada que rellenar', undefined],
   ])('%j', (columns, what, field) => {
     expect(toCorrect(withColumns(...columns))).toEqual([
       { what, where: 'Tus datos, «Gastos»', part: 'costs', ...(field && { field }) },

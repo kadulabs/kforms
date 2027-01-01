@@ -90,6 +90,15 @@ describe('what a screen would not let anybody do', () => {
     expect(said('table', { columns: [name, kind], minRows: 2, maxRows: 30 })).toBe(
       `Rellena entre 2 y 30 filas. En «Tipo», escribe Tren u Hotel. ${another}`,
     )
+    const [half, double] = ['Mitad', 'Doble'].map((label, index) => ({
+      id: `result-${index}`,
+      type: 'number',
+      label,
+      calculation: { formula: '1' },
+    }))
+    expect(said('table', { columns: [name, half, double] })).toBe(
+      `Esto se calcula con lo demás, y lo puedes dejar en blanco: «Mitad» y «Doble». ${another}`,
+    )
   })
 
   test('what is put in order, and what is attached', () => {

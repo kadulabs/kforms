@@ -97,6 +97,7 @@ export type MistakeCode =
   | 'stops-everybody'
   | 'never-offered'
   | 'no-formula'
+  | 'only-calculated'
   | 'wrong-formula'
   | 'no-image-text'
   | 'no-image-file'

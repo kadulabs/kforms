@@ -241,3 +241,142 @@ test('on paper there is room for some rows', async ({ page }) => {
     page.getByText('Rellena 3 filas como mucho. En «Tipo», escribe Transporte o Alojamiento.'),
   ).toBeVisible()
 })
+
+/** What is paid for each trip: in a car, by its kilometres. */
+const trips = {
+  id: 'trips',
+  type: 'table',
+  label: '¿Qué viajes has hecho?',
+  rowName: 'viaje',
+  columns: [
+    { id: 'why', type: 'text', label: 'Motivo' },
+    {
+      id: 'transport',
+      type: 'choice',
+      label: 'Transporte',
+      required: true,
+      options: [
+        { id: 'car', label: 'Coche' },
+        { id: 'train', label: 'Tren' },
+      ],
+    },
+    { id: 'distance', type: 'number', label: 'Kilómetros', min: 0 },
+    { id: 'ticket', type: 'number', label: 'Billete', decimals: 2, unit: '€', min: 0 },
+    {
+      id: 'amount',
+      type: 'number',
+      label: 'Importe',
+      decimals: 2,
+      unit: '€',
+      max: 200,
+      calculation: { formula: 'if({transport:car}, {distance} * 0.26, {ticket})' },
+    },
+  ],
+} as Question
+const trip = (page: Page, number: number) => page.getByRole('group', { name: `Viaje ${number}`, exact: true })
+
+test('a column can be calculated with the others of its row', async ({ page }) => {
+  await openAs(page, 'ines', '/manage')
+  const form = newForm(aTitle())
+  form.pages[0]!.blocks[0]!.questions = [
+    trips,
+    {
+      id: 'total',
+      type: 'number',
+      label: 'En total',
+      decimals: 2,
+      unit: '€',
+      calculation: { formula: 'sum({trips:amount})' },
+    },
+  ]
+  const slug = await publish(page, form, [])
+  await page.goto(`/${slug}`)
+  const amount = (number: number) => trip(page, number).getByLabel('Importe')
+  await expect(amount(1)).toHaveText('Se calcula')
+  await expectAccessible(page)
+  await trip(page, 1).getByLabel('Motivo').fill('Un tribunal')
+  await trip(page, 1).getByLabel('Transporte').selectOption('Coche')
+  await expect(amount(1)).toHaveText('Se calcula')
+  await trip(page, 1).getByLabel('Kilómetros').fill('1000')
+  await expect(amount(1)).toHaveText('260\u00a0€')
+
+  // Nobody can write in it, but it says what is wrong.
+  await page.getByRole('button', { name: 'Enviar' }).click()
+  await expect(trip(page, 1).getByText('El máximo es 200\u00a0€.')).toBeVisible()
+  await expect(page.getByRole('link', { name: '¿Qué viajes has hecho?' })).toBeVisible()
+  await expectAccessible(page)
+  await trip(page, 1).getByLabel('Kilómetros').fill('100')
+  await expect(trip(page, 1).getByText('El máximo es 200\u00a0€.')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Añadir viaje' }).click()
+  await expect(trip(page, 2).getByLabel('Motivo')).toBeFocused()
+  await trip(page, 2).getByLabel('Transporte').selectOption('Tren')
+  await trip(page, 2).getByLabel('Billete').fill('45,50')
+  await expect(amount(2)).toHaveText('45,50\u00a0€')
+  await expect(page.getByLabel('En total')).toHaveText('71,50\u00a0€')
+
+  // Another row with nothing in it does not count, and the one that is removed comes back as it was.
+  await page.getByRole('button', { name: 'Añadir viaje' }).click()
+  await page.getByRole('button', { name: 'Quitar viaje 1' }).click()
+  await expect(page.getByLabel('En total')).toHaveText('45,50\u00a0€')
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(amount(1)).toHaveText('26\u00a0€')
+  await page.getByRole('button', { name: 'Enviar' }).click()
+  await expect(page).toHaveURL(/\/sent$/)
+
+  await page.goto(`/manage/${slug}`)
+  await expect(page.getByRole('main')).toContainText(
+    'Transporte: Tren · Billete: 45,50\u00a0€ · Importe: 45,50\u00a0€',
+  )
+  await expect(page.getByRole('main')).toContainText('71,50\u00a0€')
+  await page.goto(`/manage/${slug}/share/paper`)
+  await expect(page.getByText('lo puedes dejar en blanco: «Importe».')).toBeVisible()
+})
+
+test('to write how a column is calculated, and to try it', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'It is edited in a computer')
+  await openAs(page, 'ines', '/manage')
+  const form = newForm(aTitle())
+  const rate: Question = { id: 'rate', type: 'number', label: 'Precio por kilómetro', decimals: 2 }
+  const plain = { ...trips, columns: (trips as typeof trips & { columns: object[] }).columns.slice(0, 3) }
+  form.pages[0]!.blocks[0]!.questions = [rate, plain as Question]
+  const slug = await createForm(page, form)
+  await page.goto(`/manage/${slug}/edit`)
+  await page.getByRole('button', { name: '¿Qué viajes has hecho?. Tabla' }).click()
+  const properties = page.getByRole('main').locator('#properties')
+  await properties.getByRole('button', { name: 'Añadir columna' }).click()
+  await page.keyboard.type('Importe')
+  await properties.getByLabel('Qué se escribe en «Importe»').selectOption('Número')
+  await expect(properties.getByLabel('Se calcula «Transporte»')).toHaveCount(0)
+  await properties.getByLabel('Se calcula «Importe»').check()
+  await expect(properties.getByLabel('Obligatoria «Importe»')).toHaveCount(0)
+
+  const formula = properties.getByLabel('Cómo se calcula')
+  await expect(formula).toBeVisible()
+  await properties.getByText('Añadir una columna o una pregunta').click()
+  await expectAccessible(page)
+  await properties.getByRole('button', { name: /^Kilómetros/ }).click()
+  await page.keyboard.type(' * ')
+  await properties.getByRole('button', { name: /^Precio por kilómetro/ }).click()
+  await expect(formula).toHaveValue('[Kilómetros] * [Precio por kilómetro]')
+
+  await properties.getByText('Pruébalo').click()
+  await properties.getByRole('textbox', { name: 'Kilómetros' }).fill('10')
+  await properties.getByRole('textbox', { name: 'Precio por kilómetro' }).fill('0,5')
+  await expect(properties.getByText('Sale: 5')).toBeVisible()
+  await expectAccessible(page)
+
+  await formula.fill('[Kilómetros] * [Precio')
+  await properties.getByLabel('Cada fila es').focus()
+  await expect(
+    properties.getByText('No hay ninguna columna ni ninguna pregunta que se llame «Precio»').first(),
+  ).toBeVisible()
+  await formula.fill('SI([transporte: coche]; [kilometros] * 0,26; 0)')
+  await expect(properties.getByText('No hay ninguna columna ni ninguna pregunta')).toHaveCount(0)
+  await properties.getByRole('button', { name: 'Subir «Importe»' }).click()
+  await expect(properties.getByText('Usa una columna o una pregunta que está después').first()).toBeVisible()
+  await page.getByRole('link', { name: 'Publicar' }).click()
+  await expect(page).toHaveURL(/\/publish$/)
+  await expect(
+    page.getByText('Columna «Importe». Usa una columna o una pregunta que está después'),
+  ).toBeVisible()
+})

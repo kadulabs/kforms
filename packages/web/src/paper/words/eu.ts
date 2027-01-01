@@ -107,6 +107,8 @@ export const eu: PaperWords = {
     between: (least, most) =>
       least === most ? `Bete ${most} errenkada.` : `Bete ${least} eta ${most} errenkada artean.`,
     oneOf: (column, options) => `«${column}» zutabean, idatzi ${options}.`,
+    calculated: (columns: string) =>
+      `Hau gainerakoarekin kalkulatzen da, eta hutsik utz dezakezu: ${columns}.`,
     more: 'Errenkadak falta bazaizkizu, jarraitu beste orri batean.',
   },
   sentence: 'Esaldia',

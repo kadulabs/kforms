@@ -105,6 +105,7 @@ export const ca: PaperWords = {
     between: (least, most) =>
       least === most ? `Emplena ${most} files.` : `Emplena entre ${least} i ${most} files.`,
     oneOf: (column, options) => `A «${column}», escriu ${options}.`,
+    calculated: (columns: string) => `Això es calcula amb la resta, i ho pots deixar en blanc: ${columns}.`,
     more: 'Si et falten files, continua en un altre full.',
   },
   sentence: 'Frase',

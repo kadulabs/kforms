@@ -14,6 +14,8 @@ export const ids = {
   /** The question that decides which options can be chosen. */
   optionsBy: 'options-by',
   formula: 'formula',
+  /** The one of a column of a table. */
+  formulaOf: (column: string) => `${ids.column(column)}-formula`,
   addCondition: (name: ConditionName) => `${ids.condition(0, name)}-add`,
   imageText: 'image-alt',
   logoText: 'logo-says',

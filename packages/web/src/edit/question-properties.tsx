@@ -283,10 +283,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
   time: ({ question }) => <LimitsProperty question={question} />,
   table: ({ question, onChange }) => (
     <>
-      <ColumnsProperty
-        columns={question.columns}
-        onChange={(columns, field) => onChange({ columns }, field)}
-      />
+      <ColumnsProperty table={question} onChange={(columns, field) => onChange({ columns }, field)} />
       <TextProperty
         id="row-name"
         label={text.table.rowName}

@@ -14,6 +14,7 @@ import {
   questionsIn,
   questionsOf,
   readAnswer,
+  type TableColumn,
   tokensOf,
   writeAnswer,
 } from '@kaduforms/core'
@@ -70,7 +71,11 @@ export interface FormulaNames {
   nameOf(question: string, option?: string): string
 }
 
-export function formulaNames({ pages }: Form): FormulaNames {
+export type Table = Extract<Question, { type: 'table' }>
+export const nameOfColumn = ({ label }: TableColumn): string => label.trim() || messages.edit.untitled.column
+
+/** With a table, for the formulas of its columns: there, the ones of its row are as if they were questions. */
+export function formulaNames({ pages }: Form, table?: Table): FormulaNames {
   const names = new Map<string, string>()
   const taken = new Map<string, string>()
   const add = (piece: string, name: string) => {
@@ -80,16 +85,26 @@ export function formulaNames({ pages }: Form): FormulaNames {
     names.set(piece, free)
     return free
   }
-  for (const question of questionsOf(pages)) {
-    const name = add(
-      writeAnswer({ question: question.id }),
-      shorten(nameOf({ kind: 'question', part: question })),
-    )
+  const addAll = (question: Question, called: string) => {
+    const piece = writeAnswer({ question: question.id })
+    if (names.has(piece)) return
+    const name = add(piece, shorten(called))
     for (const inside of insideOf(question))
       add(writeAnswer({ question: question.id, option: inside.id }), `${name}: ${shorten(inside.name)}`)
   }
+  const columns = table?.columns ?? []
+  for (const column of columns) addAll(column as Question, nameOfColumn(column))
+  const questions = questionsOf(pages).filter(({ id }) => id !== table?.id)
+  for (const question of questions) addAll(question, nameOf({ kind: 'question', part: question }))
   const byHand = new Map<string, string | undefined>()
   for (const [name, piece] of taken) byHand.set(loosely(name), byHand.has(loosely(name)) ? undefined : piece)
+  // Out of its table, a column is called `[Gastos: Importe]`. Somebody can write it also here.
+  for (const column of columns) {
+    const name = loosely(
+      `${shorten(nameOf({ kind: 'question', part: table! }))}: ${shorten(nameOfColumn(column))}`,
+    )
+    if (!byHand.has(name)) byHand.set(name, writeAnswer({ question: column.id }))
+  }
   const nameOfPiece = (piece: string) => `[${names.get(piece) ?? text.gone}]`
 
   return {
@@ -173,23 +188,23 @@ export const functionGroups: Record<keyof typeof text.groups, FunctionName[]> = 
 }
 
 /** What is wrong with how a question is calculated, when the questions that it uses are where they have to be. */
-function faultOf(form: Form, question: Question): Fault | undefined {
+function faultOf(form: Form, question: Question, table?: Table): Fault | undefined {
   const calculation = calculationOf(question)
   if (!calculation) return undefined
-  const questions = questionsOf(form.pages)
+  const questions = [...((table?.columns ?? []) as Question[]), ...questionsOf(form.pages)]
   return faultIn(calculation.formula, question, (id) => {
     const found = questions.find((each) => each.id === id)
     return found && { question: found }
   })
 }
 
-/** The same, for who writes it. */
-export function faultText(form: Form, question: Question): string | undefined {
-  const fault = faultOf(form, question)
+/** The same, for who writes it. With a table, `question` is one of its columns. */
+export function faultText(form: Form, question: Question, table?: Table): string | undefined {
+  const fault = faultOf(form, question, table)
   if (!fault) return undefined
   const { code, wanted, got, text: piece = '' } = fault
   const { faults, kinds } = text
-  const names = formulaNames(form)
+  const names = formulaNames(form, table)
   const kindOf = (kind: string | undefined) => kinds[kind as keyof typeof kinds]
   const how = isFunction(piece) ? text.functions[piece] : undefined
   // One in each row is not one by itself.
@@ -199,7 +214,7 @@ export function faultText(form: Form, question: Question): string | undefined {
     case 'unexpected':
       return faults.unexpected(names.shown(piece))
     case 'unknown-name':
-      return faults['unknown-name'](piece.replace(/^\[|\]$/g, ''))
+      return (table ? text.inRow : faults)['unknown-name'](piece.replace(/^\[|\]$/g, ''))
     case 'unknown-function':
       return faults['unknown-function'](piece)
     case 'wrong-count':
@@ -215,7 +230,7 @@ export function faultText(form: Form, question: Question): string | undefined {
     case 'unknown-option':
       return faults[code](names.nameOf(piece).slice(1, -1))
     case 'other-result':
-      return faults['other-result'](kindOf(got), kindOf(wanted))
+      return (table ? text.inRow : faults)['other-result'](kindOf(got), kindOf(wanted))
     default:
       return faults[code]
   }

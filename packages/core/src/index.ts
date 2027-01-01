@@ -94,7 +94,14 @@ export {
   tokensOf,
   writeAnswer,
 } from './calculation/parse.ts'
-export { type Calculation, calculationOf, isCalculated } from './questions/calculation.ts'
+export { usedToCalculate } from './calculation/rows.ts'
+export {
+  type Calculation,
+  calculationOf,
+  isCalculated,
+  type RowCalculation,
+  rowCalculationOf,
+} from './questions/calculation.ts'
 export {
   fixedOf,
   isFrom,

@@ -126,6 +126,7 @@ export const gl: Words = {
       undo: 'Desfacer',
       count: (total, most) => `${total} de ${most}`,
       full: (most) => `Non caben máis de ${most}.`,
+      calculated: 'Calcúlase',
     },
     which: 'Escribe cal',
     clear: 'Desmarcar',
