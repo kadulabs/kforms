@@ -15,6 +15,10 @@ const from = Type.Optional(
   }),
 )
 
+const arrivedAs = Type.Optional(
+  Type.String({ description: 'The number that it had, if it was another request before' }),
+)
+
 /** One, for who reviews the request. */
 export const RequestMessage = Type.Object({
   id,
@@ -33,6 +37,7 @@ export const RequestMessage = Type.Object({
     }),
   ),
   failure: Type.Optional(EmailFailure),
+  arrivedAs,
   email: Type.Optional(
     Type.Object(
       {
@@ -55,6 +60,7 @@ export const OwnMessage = Type.Object({
   at,
   text: Type.String(),
   isYours: Type.Optional(Type.Literal(true)),
+  arrivedAs,
   from,
   files: Type.Optional(
     Type.Array(Type.String(), { description: 'The names of what came with it, if it was an email' }),

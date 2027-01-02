@@ -1833,7 +1833,7 @@ async function ofOwnStates(page: Page) {
   const dialog = page.getByRole('dialog')
   await dialog.getByText('Concedida en parte').click()
   await dialog.getByLabel('Comentario').fill('Te pagamos cuatro semanas, del 5 de abril al 2 de mayo.')
-  await take(page, 'accept-as', 690)
+  await take(page, 'accept-as', 720)
   await dialog.getByRole('button', { name: 'Cancelar' }).click()
   await page.goto(`/manage/${slug}/edit`)
   await page.getByRole('button', { name: /^Solicitud/ }).click()
@@ -2114,7 +2114,8 @@ async function ofCorrections(page: Page, sender: Page, address: string) {
   await sender.getByText('Hemos recibido lo que has corregido').waitFor()
   await page.reload()
   await page.getByText('Ha cambiado: Espacio').click()
-  await take(page, 'corrected-request', 700)
+  await page.evaluate(() => scrollTo(0, 0))
+  await take(page, 'corrected-request', 720)
   await ofWithdrawal(page, sender)
 }
 
@@ -2128,7 +2129,8 @@ async function ofWithdrawal(page: Page, sender: Page) {
   await sender.getByText('Has retirado la solicitud').waitFor()
   await page.reload()
   await page.getByText('Hemos encontrado sala').waitFor()
-  await take(page, 'withdrawn-request', 640)
+  await page.evaluate(() => scrollTo(0, 0))
+  await take(page, 'withdrawn-request', 660)
 }
 
 async function ofWhoAnswers(page: Page, name: string, height: number) {
@@ -2474,6 +2476,8 @@ async function ofEmails(page: Page) {
   await page.getByText('Correo recibido').waitFor()
   await take(page, 'received-email', 620)
   await ofConversation(page, slug, 'P7KD-3WXN')
+  await ofSavedTexts(page, slug, 'P7KD-3WXN')
+  await ofJoining(page, slug)
 }
 
 /** In the request that is open: what the unit asks, and what who sent it answers by email. */
@@ -2516,6 +2520,52 @@ async function ofConversation(page: Page, slug: string, number: string) {
   await page.goto(`/reply/${toRead}`)
   await region.getByText('Aquí va el recibo').waitFor()
   await takePart(region, 'own-messages')
+}
+
+/** In the same request: what the unit says to everybody, and one more that is being written. */
+async function ofSavedTexts(page: Page, slug: string, number: string) {
+  const texts = {
+    'Falta el recibo':
+      'Para seguir nos falta tu último recibo de la matrícula. Mándalo contestando a este correo.',
+    'Plazo cerrado': 'El plazo de esta ayuda ya ha acabado. La próxima convocatoria sale en septiembre.',
+    'Venir a la oficina':
+      'Estamos en el edificio de Rectorado, de lunes a viernes, de 9:00 a 14:00. Trae tu carné.',
+  }
+  for (const [name, text] of Object.entries(texts))
+    await page.request.put(`/api/manage/forms/${slug}/texts`, { data: { name, text }, headers: origin(page) })
+  await page.goto(`/manage/${slug}/submissions/${number}`)
+  const region = page.getByRole('region', { name: 'Mensajes' })
+  await region.getByRole('button', { name: 'Contestar', exact: true }).click()
+  await region
+    .getByRole('textbox')
+    .fill('Ya lo tenemos todo. La comisión se reúne el día 20, y te escribiremos ese mismo día.')
+  await region.getByRole('button', { name: 'Textos guardados' }).click()
+  await region.getByLabel('Guardar lo que has escrito, con el nombre').fill('Ya está todo')
+  // All of it has to be above the bar at the foot of the window.
+  await page.setViewportSize({ ...page.viewportSize()!, height: 1400 })
+  await takePart(region.locator('form'), 'saved-texts')
+}
+
+/** The same person writes another email about the same thing. */
+async function ofJoining(page: Page, slug: string) {
+  await writeTo(slug, {
+    from: 'Nuria Ferrer <nuria@example.org>',
+    subject: 'Familia numerosa',
+    text: 'Hola:\n\nSe me olvidó deciros que tengo el título de familia numerosa, por si cuenta para la ayuda.\n\nNuria',
+  })
+  const list = `/api/manage/forms/${slug}/submissions`
+  let number: string | undefined
+  while (!number) {
+    const { submissions } = await (await page.request.get(list)).json()
+    number = submissions.find((one: { number: string }) => one.number !== 'P7KD-3WXN')?.number
+  }
+  await database.query(`update submissions set number = 'R5TN-8LHC' where number = $1`, [number])
+  await page.goto(`/manage/${slug}/submissions/R5TN-8LHC`)
+  await page.getByRole('button', { name: 'Juntarla con ella' }).click()
+  await takePart(page.getByRole('dialog'), 'join-requests')
+  // As it was before, for the other pictures.
+  await page.getByRole('button', { name: 'Juntarlas' }).click()
+  await page.getByText('ya está aquí').waitFor()
 }
 
 async function ofReports(creator: Page, visitor: Page, administrator: Page) {

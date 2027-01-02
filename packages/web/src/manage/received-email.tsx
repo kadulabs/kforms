@@ -1,5 +1,6 @@
 import type { LostFile, SubmissionEmail } from '@kaduforms/api'
 import type { Answers } from '@kaduforms/core'
+import type { ReactNode } from 'react'
 import { messages } from '../messages.ts'
 import { FileList } from '../pages/answer-parts.tsx'
 import { Icon } from '../pages/parts.tsx'
@@ -11,10 +12,12 @@ interface Props {
   answers: Answers
   /** Where its files are. */
   filesAt: string
+  /** What else can be done with it. */
+  children?: ReactNode
 }
 
 /** The email with which a submission began, as it was written. What has gone to a question is read there. */
-export function ReceivedEmail({ email, answers, filesAt }: Props) {
+export function ReceivedEmail({ email, answers, filesAt, children }: Props) {
   const { subject, text: written, original, lost } = email
   const files = email.files.filter(({ id }) => !isInAnswers(id, answers))
   return (
@@ -39,6 +42,7 @@ export function ReceivedEmail({ email, answers, filesAt }: Props) {
         </details>
         {files.length > 0 && <FileList files={files} at={filesAt} />}
         <Lost files={lost} isInOriginal={Boolean(original)} />
+        {children}
       </div>
     </section>
   )

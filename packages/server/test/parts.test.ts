@@ -143,6 +143,7 @@ describe('who sees some of the submissions', () => {
         ask(`${other}/notes`, marcos, 'POST', { text: 'Le llamo' }),
         ask(`${other}/messages`, marcos, 'POST', { text: 'Hola' }),
         ask(`${other}/messages/read`, marcos, 'PUT', {}),
+        ask(`${other}/joined`, marcos, 'POST', { into: numbers.law }),
         ask(`${other}/notes/${randomUUID()}`, marcos, 'DELETE'),
         ask(`${other}/marks/why`, marcos, 'PATCH', { points: 1 }),
         ask(`${other}/state`, marcos, 'PUT', accepted),
@@ -336,6 +337,7 @@ test('each route that they can use looks only for those', async () => {
   // With `:number` it is checked before. One more without it has to be tried here first.
   expect(routes.filter((route) => !route.includes('/:number')).toSorted()).toEqual([
     'DELETE /api/manage/forms/:slug/members/me',
+    'DELETE /api/manage/forms/:slug/texts/:id',
     'GET /api/manage/forms/:slug',
     'GET /api/manage/forms/:slug/corrections',
     'GET /api/manage/forms/:slug/members',
@@ -348,8 +350,10 @@ test('each route that they can use looks only for those', async () => {
     'GET /api/manage/forms/:slug/submissions.xlsx',
     'GET /api/manage/forms/:slug/submissions.zip',
     'GET /api/manage/forms/:slug/team',
+    'GET /api/manage/forms/:slug/texts',
     'PATCH /api/manage/forms/:slug/members/:id',
     'PUT /api/manage/forms/:slug/columns',
     'PUT /api/manage/forms/:slug/team',
+    'PUT /api/manage/forms/:slug/texts',
   ])
 })

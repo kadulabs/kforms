@@ -119,6 +119,7 @@ const belongings = [
   'review_actions',
   'report_emails',
   'public_results',
+  'saved_texts',
 ]
 
 /** One of the ones in the trash. All or nothing. It returns false if there is none. */

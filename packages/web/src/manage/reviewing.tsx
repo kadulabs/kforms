@@ -31,6 +31,7 @@ import { useManagedForm } from './form-layout.tsx'
 import { useRequests } from './layout.tsx'
 import { longest } from './giving.tsx'
 import { type Filling, focusOnWrong, UnitField, UnitPart, useUnit } from './unit.tsx'
+import { SavedTexts } from './saved-texts.tsx'
 
 const text = messages.reviewing
 /** The name of the only one in which it can be put, if its form gives it a name. */
@@ -470,6 +471,15 @@ function MoveDialog(props: MoveProps) {
         maxLength={longest}
         value={message}
         onChange={(next) => {
+          setMessage(next)
+          setIsMissing(false)
+        }}
+      />
+      <SavedTexts
+        field="message"
+        written={message}
+        longest={longest}
+        onWrite={(next) => {
           setMessage(next)
           setIsMissing(false)
         }}

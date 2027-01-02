@@ -32,12 +32,14 @@ import { requestRoutes } from './requests.ts'
 import { memberRoutes } from './members.ts'
 import { nextFormRoutes } from './next-forms.ts'
 import { noteRoutes } from './notes.ts'
+import { joiningRoutes } from './joining.ts'
 import { letterRoutes } from './letters.ts'
 import { teamRoutes } from './team.ts'
 import { ownRoutes } from './own.ts'
 import { publicResultRoutes } from './public-results.ts'
 import { reminderRoutes } from './reminders.ts'
 import { removalRoutes } from './removals.ts'
+import { savedTextRoutes } from './saved-texts.ts'
 import { reportRoutes } from './reports.ts'
 import { resultRoutes } from './results.ts'
 import { sectionRoutes } from './sections.ts'
@@ -249,8 +251,10 @@ export function buildApp({
   app.register(markRoutes, { database, sendsEmail })
   app.register(requestRoutes, { database, sendsEmail, timeZone })
   app.register(conversationRoutes, { database, sendsEmail })
+  app.register(joiningRoutes, { database })
   app.register(byEmailRoutes, { database, timeZone, address: inbox })
   app.register(noteRoutes, { database })
+  app.register(savedTextRoutes, { database })
   app.register(nextFormRoutes, { database })
   app.register(sectionRoutes, { database, isAdministrator })
   app.register(teamRoutes, { database, timeZone })

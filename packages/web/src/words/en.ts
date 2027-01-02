@@ -619,6 +619,7 @@ export const en: Words = {
       unit: 'Whoever is reviewing it',
       /** If it is not the address that is known. */
       from: (address: string) => `from ${address}`,
+      arrivedAs: (number) => `arrived as ${number}`,
       files: (names: string) => `With ${names}.`,
       problems: {
         hasChanged: 'Another message arrived while you were writing. Read it before sending yours.',
@@ -648,6 +649,12 @@ export const en: Words = {
       title: 'This cannot be seen now',
       detail:
         'It may have been hidden, or part of the link may be missing. Open it again as you received it and, if you still cannot see it, ask whoever asked you to answer.',
+    },
+    joined: {
+      title: 'It is now with another request',
+      detail: (number, into) =>
+        `Your request ${number} and ${into} are about the same thing, and now they are only one: ${into}.`,
+      open: (into) => `See ${into}`,
     },
   },
   app: {

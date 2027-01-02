@@ -22,6 +22,8 @@ export interface ConversationMessage {
   text: string
   sending?: 'waiting' | 'sent' | 'failed'
   failure?: Failure
+  /** Its number, if it was a request before. */
+  arrivedAs?: string
   /** If it arrived by email. */
   email?: {
     /** From where, if it is not the address that is known. */
@@ -35,7 +37,7 @@ export interface ConversationMessage {
 export const messagesOf: KeptApart = {
   what: 'jsonb_agg(jsonb_strip_nulls(said) order by at, id)',
   from: `(select submission_id, at, submission_messages.id, jsonb_build_object('id', submission_messages.id, 'at', at, 'isOfUnit', is_of_unit,
-      'by', case when writers.id is not null then jsonb_build_object('id', writers.id, 'name', writers.name) end, 'text', text,
+      'by', case when writers.id is not null then jsonb_build_object('id', writers.id, 'name', writers.name) end, 'text', text, 'arrivedAs', arrived_as,
       'sending', case when failure is not null then 'failed' when sent_at is not null then 'sent' when send_at is not null then 'waiting' end,
       'failure', failure, 'email', case when email_id is not null then jsonb_build_object('from', sent_from,
         'lost', (select lost from emails where emails.id = email_id),
@@ -50,13 +52,14 @@ export const canWrite = `(${isRequest} and trashed_at is null and stopped_at is 
 
 /** What its person reads. Who of the unit has written it is not said. */
 export const ownMessages = (messages: ConversationMessage[]): OwnMessage[] =>
-  messages.map(({ id, at, text, isOfUnit, email }) => {
+  messages.map(({ id, at, text, isOfUnit, arrivedAs, email }) => {
     const files = (email?.files ?? []).flatMap(({ name, isEmail }) => (isEmail ? [] : [name]))
     return {
       id,
       at,
       text,
       ...(!isOfUnit && { isYours: true }),
+      ...(arrivedAs && { arrivedAs }),
       ...(email?.from && { from: email.from }),
       ...(files.length > 0 && { files }),
     }

@@ -612,6 +612,7 @@ export const ca: Words = {
       unit: 'Qui la revisa',
       /** If it is not the address that is known. */
       from: (address: string) => `des de ${address}`,
+      arrivedAs: (number) => `va arribar com a ${number}`,
       files: (names: string) => `Amb ${names}.`,
       problems: {
         hasChanged: 'Mentre escrivies ha arribat un altre missatge. Llegeix-lo abans d’enviar el teu.',
@@ -641,6 +642,12 @@ export const ca: Words = {
       title: 'Ara no es pot veure',
       detail:
         'Pot ser que ho hagin amagat, o que falti una part de l’enllaç. Torna’l a obrir tal com et va arribar o, si continua sense veure’s, pregunta-ho a qui t’ho va demanar.',
+    },
+    joined: {
+      title: 'Ara és amb una altra sol·licitud',
+      detail: (number, into) =>
+        `La teva sol·licitud ${number} i la ${into} tracten del mateix, i ara són una de sola: la ${into}.`,
+      open: (into) => `Veure la ${into}`,
     },
   },
   app: {

@@ -205,6 +205,17 @@ export type AnsweredForm = Static<typeof AnsweredForm>
 export const Reply = Type.Omit(AnsweredForm, ['changes', 'closesAt', 'scoreState', 'state'])
 export type Reply = Static<typeof Reply>
 
+/** The link of a request that is now part of another one. */
+export const JoinedRequest = Type.Object({
+  error: Type.Literal('joined'),
+  number: Type.String({ description: 'The one that it had' }),
+  into: Type.String({ description: 'The one of the request where it is now' }),
+  address: Type.Optional(
+    Type.String({ description: 'Where it can be read, if it is known that it is of the same person' }),
+  ),
+})
+export type JoinedRequest = Static<typeof JoinedRequest>
+
 /** One, with what is needed to answer it again. */
 export const ChangeableForm = Type.Object({
   ...Type.Omit(PublishedForm, ['respondent']).properties,

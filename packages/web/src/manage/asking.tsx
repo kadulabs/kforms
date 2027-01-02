@@ -9,6 +9,7 @@ import { Icon, useInstallation } from '../pages/parts.tsx'
 import { afterWorkingDays } from '../when.ts'
 import { Confirm } from './confirm.tsx'
 import { longest } from './giving.tsx'
+import { SavedTexts } from './saved-texts.tsx'
 
 // To ask who has sent a request to correct something of it, and to see what it has changed.
 
@@ -236,6 +237,7 @@ export function AskDialog({
         value={message}
         onChange={setMessage}
       />
+      <SavedTexts field="message" written={message} longest={longest} onWrite={setMessage} />
       {email && (
         <CheckProperty
           label={messages.reviewing.email}

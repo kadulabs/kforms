@@ -1174,6 +1174,52 @@ export const messages = {
     isNew: 'Acaba de llegar otro mensaje. Léelo antes.',
     /** In the table. */
     isUnanswered: 'Con un mensaje sin contestar',
+    arrivedAs: (number: string) => `llegó como ${number}`,
+  },
+  /** What the unit writes again and again. */
+  savedTexts: {
+    title: 'Textos guardados',
+    none: 'Todavía no hay ninguno. Escribe algo que repitas a menudo, y guárdalo aquí.',
+    remove: 'Quitar',
+    removeOne: (name: string) => `Quitar «${name}»`,
+    removed: (name: string) => `Se ha quitado «${name}».`,
+    keep: 'Guardar lo que has escrito, con el nombre',
+    example: 'Falta un documento',
+    help: 'Lo podrá usar quien revise este formulario. Quita antes los datos de esa persona.',
+    isThere: 'Ya hay uno que se llama así: se cambiará por éste.',
+    save: 'Guardar',
+    change: 'Cambiar',
+    saved: (name: string) => `Se ha guardado «${name}».`,
+    noName: 'Ponle un nombre, para encontrarlo después.',
+    tooLong: (longest: number) => `Es demasiado largo: caben ${written(longest)} caracteres.`,
+    doesNotFit: 'No cabe con lo que ya has escrito.',
+    problems: {
+      taken: 'Ya hay uno que se llama así, y es de otra persona. Ponle otro nombre.',
+      too_many: 'Hay demasiados guardados. Quita alguno que ya no uses.',
+    },
+  },
+  /** Two requests that are the same. */
+  joining: {
+    others: (total: number) =>
+      total === 1 ? 'Otra solicitud de la misma persona:' : 'Otras solicitudes de la misma persona:',
+    rest: (total: number) => `y ${total} más`,
+    question: '¿Es de una solicitud que ya había?',
+    start: 'Juntarla con ella',
+    title: (number: string) => `¿Juntar la ${number} con otra?`,
+    detail:
+      'Este correo pasa a los mensajes de la otra, con lo que trae y con vuestras notas. Dejan de ser dos, y no se puede deshacer.',
+    which: 'Con cuál',
+    another: 'Con otra',
+    number: 'Su número',
+    numberHelp: 'Como K8ZR-2MWT. Está al principio de su página.',
+    action: 'Juntarlas',
+    blank: 'Escribe el número.',
+    unknown: 'No hay ninguna solicitud con ese número en este formulario.',
+    isItself: 'Es el número de ésta. Escribe el de la otra.',
+    gone: 'Esa solicitud ya no está. Elige otra.',
+    hasChanged:
+      'Ya se ha hecho algo con esta solicitud, y se perdería. Cierra esta ventana para ver cómo está.',
+    done: (number: string) => `La ${number} ya está aquí, en «Mensajes».`,
   },
   /** What who is answering a form asks about it. */
   doubts: {

@@ -112,7 +112,11 @@ async function writeDown(
     number,
     total,
   ])
-  // Nobody is told that something new has arrived if it is no longer there.
+  await settleNotices(connection, formId)
+}
+
+/** Nobody is told that something new has arrived if it is no longer there. */
+export async function settleNotices(connection: Connection, formId: string): Promise<void> {
   await connection.query(
     `update notices set pending = least(pending, there), changes = least(changes, there), messages = least(messages, written)
     from (select count(*)::integer as there from submissions where form_id = $1) counted, (

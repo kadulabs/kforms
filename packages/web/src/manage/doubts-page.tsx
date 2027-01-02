@@ -20,6 +20,7 @@ import { addToHelp, goToHelp, HelpEditor, isHelpBegun } from './help-editor.tsx'
 import { useLookAgain } from './look-again.ts'
 import { NoticeLine, useNotice } from './notice-line.tsx'
 import { useIsHeld } from './stopped.tsx'
+import { SavedTexts } from './saved-texts.tsx'
 
 const text = messages.doubts
 
@@ -507,6 +508,7 @@ function Replying({ doubt, others, sendsEmail, onReply, onHelp, onCancel }: Repl
       <p className="prop__help" id={`${field}-help`}>
         {sendsEmail ? text.byEmail : text.here}
       </p>
+      <SavedTexts field={field} written={answer} longest={longestReply} onWrite={write} />
       {others.length > 0 && (
         <fieldset className="prop">
           <legend className="question__label">{text.also}</legend>

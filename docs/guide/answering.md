@@ -257,6 +257,8 @@ No está en «Mis envíos». Al enviarla sale un enlace para saber en qué está
 
 Si lo has perdido, pregunta con el número que te dio la página.
 
+Si escribiste dos correos por lo mismo, puede que los junten. Al abrir el enlace de uno pone **Ahora está con otra solicitud**, y con qué número: ahí sigue todo lo que enviaste.
+
 ## Cambiar lo que enviaste
 
 Si quien creó el formulario lo permite, en **Mis envíos** pone **Se puede cambiar** y hasta cuándo.

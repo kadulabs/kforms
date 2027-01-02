@@ -125,8 +125,9 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-COR-04 | Las respuestas automáticas, los correos devueltos y los boletines no crean envíos. Quedan en una lista de descartados, de la que se pueden sacar | Base |
 | RF-COR-11 | A quien escribe le llega un correo con el número de su solicitud y el enlace para saber en qué está | Base |
 | RF-COR-12 | Ver en cada solicitud todo lo que se han escrito la unidad y quien la envió, y aparte las notas internas | Base |
-| RF-COR-13 | Escribir desde una solicitud a quien la envió. Le llega por correo, y lo lee también en la página de su solicitud | Base |
+| RF-COR-13 | Escribir desde una solicitud a quien la envió, también con textos que la unidad tiene guardados. Le llega por correo, y lo lee también en la página de su solicitud | Base |
 | RF-COR-15 | Lo que contesta, desde su página o al correo, vuelve a su solicitud, y se sabe cuáles esperan una contestación | Base |
+| RF-COR-16 | Ver qué otras solicitudes ha enviado la misma persona, y juntar dos que son lo mismo | Base |
 | RF-GES-01 | Ver en una página las que faltan por revisar en todos los formularios de cada persona, primero las que llevan más tiempo esperando | Base |
 | RF-GES-03 | Ver sólo las que están en un estado, y ordenarlas por él | Base |
 | RF-GES-12 | Revisar una solicitud en una sola pantalla: lo que se respondió, lo que se ha hecho y qué hacer con ella | Base |

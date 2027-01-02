@@ -620,6 +620,7 @@ export const gl: Words = {
       unit: 'Quen a revisa',
       /** If it is not the address that is known. */
       from: (address: string) => `desde ${address}`,
+      arrivedAs: (number) => `chegou como ${number}`,
       files: (names: string) => `Con ${names}.`,
       problems: {
         hasChanged: 'Mentres escribías chegou outra mensaxe. Lea antes de enviar a túa.',
@@ -649,6 +650,12 @@ export const gl: Words = {
       title: 'Agora non se pode ver',
       detail:
         'Pode que o ocultasen, ou que falte unha parte da ligazón. Ábrea outra vez como che chegou ou, se segue sen verse, pregúntalle a quen cho pediu.',
+    },
+    joined: {
+      title: 'Agora está con outra solicitude',
+      detail: (number, into) =>
+        `A túa solicitude ${number} e a ${into} tratan do mesmo, e agora son unha soa: a ${into}.`,
+      open: (into) => `Ver a ${into}`,
     },
   },
   app: {

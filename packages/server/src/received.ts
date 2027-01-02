@@ -451,6 +451,18 @@ export function search({ columns, states, submissions }: Table, text: string, or
   return inOrder(found, columns, order, order.by === byState ? placeOf : usualKeys[order.by])
 }
 
+const addressesOf = ({ person, email, deliveredTo, sender }: Received): string[] =>
+  [person?.email, email, deliveredTo, sender?.email].flatMap((each) => each?.toLowerCase() ?? [])
+/** What the same person has sent, in the same order. Nothing if nobody knows who it is. */
+export function othersOf({ submissions }: Pick<Table, 'submissions'>, submission: Received): Received[] {
+  const own = new Set(addressesOf(submission))
+  return own.size === 0
+    ? []
+    : submissions.filter(
+        (each) => each.number !== submission.number && addressesOf(each).some((address) => own.has(address)),
+      )
+}
+
 /** Where it was given, whatever address its account has. Without an account, from where it was sent. */
 export const addressOf = ({
   person,
@@ -461,9 +473,16 @@ export const addressOf = ({
 export const senderNameOf = ({ person, sender }: Pick<Received, 'person' | 'sender'>) =>
   person?.name ?? sender?.name
 
-function hasAll({ number, follows, person, deliveredTo, sender, texts }: Received, words: string[]): boolean {
+function hasAll(
+  { number, follows, person, deliveredTo, sender, messages, texts }: Received,
+  words: string[],
+): boolean {
   const who = [person?.name, person?.email, deliveredTo, sender?.name, sender?.email]
-  const all = plain([number, number.replace('-', ''), follows, ...who, ...texts].join('\n'))
+  // Also the number of another one that is now part of it.
+  const numbers = [number, ...messages.flatMap(({ arrivedAs }) => arrivedAs ?? [])]
+  const all = plain(
+    [...numbers.flatMap((each) => [each, each.replace('-', '')]), follows, ...who, ...texts].join('\n'),
+  )
   return words.every((word) => all.includes(word))
 }
 

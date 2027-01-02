@@ -10,6 +10,7 @@ import { useWriting, Writing } from '../pages/writing.tsx'
 import { longDate } from '../when.ts'
 import { useManagedForm } from './form-layout.tsx'
 import { Lost } from './received-email.tsx'
+import { SavedTexts } from './saved-texts.tsx'
 
 const text = messages.conversation
 
@@ -94,6 +95,9 @@ export function Conversation({ number, person, sender, deliveredTo, request }: P
           }}
           longest={longestRequestMessage}
           rows={4}
+          more={
+            <SavedTexts field="message" written={written} longest={longestRequestMessage} onWrite={write} />
+          }
           written={written}
           onWrite={write}
           onAdd={send}
@@ -121,7 +125,7 @@ interface OneProps {
 }
 
 function One({ message, name, filesAt }: OneProps) {
-  const { at, text: written, isOfUnit, by, sending, failure, email } = message
+  const { at, text: written, isOfUnit, by, sending, failure, arrivedAs, email } = message
   const who = isOfUnit ? (by ? (by.isYou ? messages.notes.you : by.name) : messages.notes.somebody) : name
   const how = email
     ? email.from
@@ -134,6 +138,7 @@ function One({ message, name, filesAt }: OneProps) {
         <strong>{who}</strong>
         <time dateTime={at}>{longDate(new Date(at))}</time>
         {how && <span>{how}</span>}
+        {arrivedAs && <span>{text.arrivedAs(arrivedAs)}</span>}
         {email?.original && (
           <a className="link-button" href={`${filesAt}/${email.original}`} download>
             {messages.byEmail.received.original}

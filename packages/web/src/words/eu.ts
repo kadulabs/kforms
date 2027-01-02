@@ -645,6 +645,7 @@ export const eu: Words = {
       unit: 'Berrikusten duena',
       /** If it is not the address that is known. */
       from: (address: string) => `${address} helbidetik`,
+      arrivedAs: (number) => `${number} gisa iritsi zen`,
       files: (names: string) => `Fitxategiak: ${names}.`,
       problems: {
         hasChanged: 'Idazten ari zinela beste mezu bat iritsi da. Irakurri zurea bidali aurretik.',
@@ -674,6 +675,12 @@ export const eu: Words = {
       title: 'Orain ezin da ikusi',
       detail:
         'Baliteke ezkutatu izana, edo estekaren zati bat falta izatea. Ireki berriro iritsi zitzaizun bezala eta, oraindik ikusten ez bada, galdetu eskatu zizunari.',
+    },
+    joined: {
+      title: 'Orain beste eskaera batekin dago',
+      detail: (number, into) =>
+        `Zure ${number} eta ${into} eskaerak gauza berari buruzkoak dira, eta orain bakarra dira: ${into}.`,
+      open: (into) => `Ikusi ${into}`,
     },
   },
   app: {
