@@ -14,6 +14,7 @@ import {
   type Question,
   questionsOf,
   seenWith,
+  withoutPlaces,
 } from '@kaduforms/core'
 import { useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -96,7 +97,8 @@ export function Amend({ submission, request, start, filesAt, table, onDone, onCa
   const [isAsking, setIsAsking] = useState(false)
   const [news, setNews] = useState<string>()
 
-  const form = onDay(submission.form as Form, dayIn(timeZone, new Date(submittedAt)))
+  // Who reviews it can go over the places that there are.
+  const form = withoutPlaces(onDay(submission.form as Form, dayIn(timeZone, new Date(submittedAt))))
   const written = { ...writtenFrom(questionsOf(seenWith(form, sent).pages), sent), ...mine }
   const values = toValues(form, written)
   const { pages } = seenWith(form, values)

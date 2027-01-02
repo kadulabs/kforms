@@ -319,9 +319,28 @@ select.input {
   visibility: hidden;
 }
 
-.option__description {
+.option__description,
+.option__places {
   color: var(--text-soft);
   font-size: var(--size-small);
+}
+
+/* There is no place left in it. */
+.option:has(:disabled) {
+  border-style: dashed;
+  border-color: var(--line);
+  background: var(--muted);
+  cursor: default;
+}
+
+.option__mark:disabled {
+  border-color: var(--line);
+  background: transparent;
+  cursor: default;
+}
+
+.option:has(:disabled) .option__name {
+  color: var(--text-soft);
 }
 
 @media (forced-colors: active) {
@@ -432,11 +451,11 @@ select.input {
 }
 
 /* Many options are not one field: the borders and the marks of all of them are red. */
-.question--error:not(.question--which-error) .option:not(:has(:checked)) {
+.question--error:not(.question--which-error) .option:not(:has(:checked, :disabled)) {
   border-color: color-mix(in srgb, var(--danger) 50%, var(--surface));
 }
 
-.question--error:not(.question--which-error) .option__mark:not(:checked) {
+.question--error:not(.question--which-error) .option__mark:not(:checked, :disabled) {
   border-color: var(--danger);
 }
 

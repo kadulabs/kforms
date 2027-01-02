@@ -122,6 +122,10 @@ export const en: Words = {
     readWhole: 'Read the whole text',
     fold: 'Fold the text',
     alone: 'Choosing it clears the others',
+    places: {
+      left: (total, isOne) => (isOne ? '1 place left' : `${total} places left`),
+      full: 'Full',
+    },
     levelOf: (level, last) => `${level} out of ${last}`,
     end: (level, meaning) => `${level} is “${meaning}”`,
     ends: (low, high) => `${low[0]} is “${low[1]}” and ${high[0]} is “${high[1]}”`,
@@ -368,6 +372,11 @@ export const en: Words = {
       'nothing-changed': {
         title: 'You have not changed anything',
         detail: 'Correct what you are asked to. If you cannot, explain why and press “Send” again.',
+      },
+      full: {
+        title: 'There are no places left in what you had chosen',
+        detail:
+          'The last one was taken while you were answering, and nothing has been sent. Choose another option: the rest is still here.',
       },
       'files-gone': {
         title: 'You have to attach the files again',
@@ -704,6 +713,10 @@ export const en: Words = {
       detail: (account, hasContact) =>
         `You have signed in as ${account}.${hasContact ? ' If you think you should be able to answer, write to the contact of the form.' : ''}`,
       action: 'Sign in with another account',
+    },
+    full: {
+      title: 'There are no places left',
+      detail: 'They are all taken. If one becomes free, you will be able to answer at this same address.',
     },
     already: {
       title: 'You have already answered',

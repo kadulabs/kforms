@@ -213,6 +213,7 @@ tienes que escribirle después.
   puede cambiar por otro, como «No asistiré».
 - **Opciones en orden aleatorio** las saca en un orden distinto para cada persona, para que no se marquen más las primeras. «Otro», «Ninguna…» y «Todas…» se quedan
   donde están. No lo marques si tienen un orden propio, como los meses o de menos a más.
+- **Limitar las plazas** dice [cuánta gente puede elegir cada una](#plazas-limitadas), como los turnos de un taller.
 - **No siempre las mismas** ofrece unas u otras [según lo que se haya respondido antes](branching.md#opciones-según-otra-respuesta): sólo los edificios del campus elegido.
 
 ### Listas largas
@@ -225,6 +226,28 @@ Con asignaturas, países o edificios, nadie encuentra lo suyo en una lista de oc
 - **«Otra» sale siempre al final,** también cuando no se encuentra nada.
 - **Pega la lista entera,** por ejemplo una columna de una hoja de cálculo: cada línea es una opción.
 - Con doce opciones o menos, y si sólo se elige una, sale la lista desplegable del navegador, sin buscador.
+
+### Plazas limitadas
+
+Para los turnos de un taller, las visitas de una jornada o el autobús de una excursión. En una pregunta de una opción o de varias, marca **Limitar las plazas**.
+
+![Los turnos de un taller en el editor, con las plazas de cada uno en las propiedades de la pregunta](../images/places.png)
+
+1. En **En cada opción**, escribe cuántas hay. Se pone en todas.
+2. Si una tiene otras, cámbiala debajo. En blanco no tiene límite: así puedes añadir una como «En ninguno: avisadme si hay otro», que hace de lista de espera.
+
+Quien responde ve cuántas quedan de cada una, y lo que está completo ya no se puede elegir:
+
+![La pregunta del turno, con un turno completo, otro en el que queda una plaza y otro en el que quedan siete](../images/places-left.png)
+
+- **La plaza se ocupa al enviar,** no al elegirla. Si alguien se queda con la última mientras otra persona está respondiendo, a esa le decimos que elija otra, y no pierde nada de lo que ha escrito.
+- **Si una pregunta obligatoria se queda sin ninguna,** el formulario dice que ya no quedan plazas. No hace falta que lo cierres.
+- **Una plaza vuelve a estar libre** si eliminas la respuesta, si esa persona [cambia lo que envió](settings.md#cambiar-lo-enviado) o, en una [solicitud](requests.md), si la retira o se la deniegas.
+- **Para añadir o quitar plazas,** cambia el número y publica otra vez. Nadie pierde la que ya tenía, aunque ahora haya menos.
+- **Tú puedes pasarte.** Lo que corrige o rellena la unidad no tiene límite: si alguien llama y cabe, añádelo.
+- **Cuántas quedan** lo tienes también en el [resumen](summary.md) de las respuestas.
+
+> Si además hay un [tiempo máximo](settings.md#un-tiempo-máximo-para-responder) y se acaba, se envía lo que haya, sin lo que se ha quedado sin plazas. Para una inscripción no lo pongas.
 
 ## Tablas
 

@@ -183,3 +183,13 @@ De una pregunta para aceptar un texto, el resumen debe (MUST) decir cuántas per
 - **GIVEN** diez respuestas, y cuatro con la autorización marcada
 - **WHEN** alguien mira el resumen
 - **THEN** pone que la han aceptado cuatro personas
+
+### Requirement: Cuántas plazas quedan de cada opción
+
+En el resumen, cada opción con las plazas limitadas debe (MUST) decir cuántas quedan y cuántas había.
+
+#### Scenario: Un turno casi lleno
+
+- **GIVEN** un turno de 20 plazas con 17 personas
+- **WHEN** quien ve las respuestas abre el resumen
+- **THEN** lee «Quedan 3 de 20» junto a ese turno

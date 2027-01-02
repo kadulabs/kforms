@@ -48,6 +48,7 @@ import { LimitsProperty } from './limit-properties.tsx'
 import { OfferedOptions } from './offered-options.tsx'
 import { ListProperty, OptionsProperty } from './options.tsx'
 import { PatternProperty } from './pattern-property.tsx'
+import { PlacesProperty } from './places-property.tsx'
 
 const text = messages.edit.properties.question
 const quiz = messages.edit.quiz
@@ -159,6 +160,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
         onChange={onChange}
       />
       {isScored && <KeyChanged question={question} />}
+      <PlacesProperty question={question} onChange={(options, field) => onChange({ options }, field)} />
       <OfferedOptions question={question} onChange={onChange} />
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
       <ShowOptions isClosed={dropdown} onChange={onChange} />
@@ -183,6 +185,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
           <KeyChanged question={question} />
         </>
       )}
+      <PlacesProperty question={question} onChange={(options, field) => onChange({ options }, field)} />
       <OfferedOptions question={question} onChange={onChange} />
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
       <ShowOptions isClosed={dropdown} onChange={onChange} />

@@ -285,6 +285,7 @@ function Fill({
   takesFocus = false,
 }: FillProps) {
   const navigate = useNavigate()
+  const { revalidate } = useRevalidator()
   const isInside = useIsInside()
   const words = useWords()
   const { fill: text, review } = words
@@ -339,7 +340,10 @@ function Fill({
 
   // What is being sent does not change in the meantime.
   const write = (next: Written) => {
-    if (!sending.isSending) keep(filling.save(next))
+    if (sending.isSending) return
+    keep(filling.save(next))
+    // It can be another option, that has places.
+    if (sending.problem === 'full') setSending({ isSending: false })
   }
   const send = async () => {
     if (sending.isSending) return
@@ -357,6 +361,8 @@ function Fill({
       }
       const problem = problemOf(result, { isChange: Boolean(change), isInside })
       if (problem === 'files-gone') keep(filling.save(withoutFiles(form, written)))
+      // To see what is still left.
+      if (problem === 'full') await revalidate()
       setSending({ isSending: false, problem })
     } catch {
       setSending({ isSending: false, problem: 'failed' })
@@ -650,6 +656,7 @@ function problemOf(
   if (error === 'conditions_changed') return 'conditions-changed'
   if (error === 'not_started') return 'now-timed'
   if (error === 'files_gone') return 'files-gone'
+  if (error === 'full') return 'full'
   if (error === 'nothing_changed') return 'nothing-changed'
   return status < 500 ? 'refused' : 'failed'
 }

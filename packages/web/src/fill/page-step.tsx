@@ -98,6 +98,8 @@ export function PageStep(props: Props) {
     if (!problem) return undefined
     // Nobody writes what is calculated: it is wrong with what they have already answered.
     if (attempts > 0 || isCalculated(question)) return problem
+    // It was right when it was chosen: somebody else has taken the last place.
+    if (problem.code === 'full') return problem
     return left.has(question.id) || isProposal(question) ? wrongIn(problem) : undefined
   }
 

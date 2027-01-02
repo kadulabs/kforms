@@ -129,7 +129,7 @@ export {
   mostPlus,
   placeOfLimit,
 } from './questions/limits.ts'
-export { type Choice, newOption, type Option, placeAtTheEnd } from './questions/options.ts'
+export { type Choice, mostPlaces, newOption, type Option, placeAtTheEnd } from './questions/options.ts'
 export { type FoundEmail, readEmail, readEmails, withoutEmails } from './questions/email.ts'
 export {
   acceptOf,
@@ -197,6 +197,7 @@ export { longestText } from './questions/text.ts'
 export type { Mistake, MistakeCode, Outcome, Problem, ProblemCode } from './questions/type.ts'
 export { type Blank, blankPattern, blanksOf } from './blanks.ts'
 export { withNumber, withNumbers } from './numbers.ts'
+export * from './places.ts'
 export { readForm, readFormFile, type WholeForm } from './read-form.ts'
 export {
   canBeGiven,

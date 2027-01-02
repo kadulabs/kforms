@@ -17,6 +17,11 @@ export const QuestionResults = Type.Object({
   answered: Type.Integer({ description: 'How many submissions have an answer to it' }),
   summary: Type.Optional(Summary),
   said: Type.Optional(SaidAnswers),
+  left: Type.Optional(
+    Type.Record(Type.String(), Type.Integer(), {
+      description: 'How many places are left in each option that has a limit',
+    }),
+  ),
   written: Type.Optional(
     Type.Object(
       { total: Type.Integer(), latest: Type.Array(Written) },

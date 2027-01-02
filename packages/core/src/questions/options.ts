@@ -5,6 +5,9 @@ import { OptionImage } from './image.ts'
 import { cleanText, lengthOf } from './clean.ts'
 import { Label, type Mistake, type Outcome, type Reading } from './type.ts'
 
+/** No option can have more. */
+export const mostPlaces = 100_000
+
 export const Option = Type.Object(
   {
     id: Id,
@@ -19,6 +22,8 @@ export const Option = Type.Object(
     above: Type.Optional(Type.Union([Type.Literal('none'), Type.Literal('all')])),
     /** With `optionsBy`, the answers of the other question with which it can be chosen. Without this, always. */
     onlyWith: Type.Optional(Type.Array(Id)),
+    /** How many people can choose it. In a form that is being answered, how many still can: it can be zero. */
+    places: Type.Optional(Type.Integer({ minimum: 1, maximum: mostPlaces })),
   },
   { additionalProperties: false },
 )
@@ -64,6 +69,7 @@ export function readChoice(value: unknown, options: Option[]): Reading<Choice> {
   const option = options.find((each) => each.id === id)
   if (!option || (text !== undefined && (typeof text !== 'string' || !option.asksWhich)))
     return { problem: { code: 'not-an-option' } }
+  if (option.places === 0) return { problem: { code: 'full' } }
   if (!option.asksWhich) return { answer: { option: option.id } }
   const answer = cleanText(text ?? '')
   if (answer === '') return { problem: { code: 'missing-text' } }

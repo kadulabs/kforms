@@ -103,6 +103,7 @@ export const en: Words = {
     'not-a-postcode': 'Write the five digits, such as 47001.',
     'not-an-iban': 'That IBAN is not right. Check whether a digit is missing, extra or wrong.',
     'not-an-option': 'Choose one of the options.',
+    full: 'There are no places left in what you had chosen. Choose another option.',
     'missing-text': 'Write which one.',
     'not-together': 'You have chosen two options that cannot go together.',
     'missing-rows': 'Some rows still need an answer.',

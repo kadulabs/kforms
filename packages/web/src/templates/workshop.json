@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "language": "es",
   "title": "Inscripción a un taller con turnos",
-  "summary": "Cada persona elige su turno, y otro por si se llena.",
-  "description": "El taller de [tema] se repite en varios turnos. Elige el que te venga mejor, y otro por si se llena.",
+  "summary": "Cada persona elige su turno, y el que se llena ya no se puede elegir.",
+  "description": "El taller de [tema] se repite en varios turnos. Elige el que te venga mejor.",
   "responsible": "[Tu unidad]",
   "audience": "[Quién puede venir]",
   "contact": "[tu correo]",
@@ -29,7 +29,7 @@
               "id": "email",
               "type": "email",
               "label": "Correo",
-              "help": "Ahí te diremos en qué turno estás.",
+              "help": "Ahí te avisaremos si cambia algo.",
               "required": true
             },
             {
@@ -45,45 +45,29 @@
           "title": "El turno",
           "questions": [
             {
-              "id": "first",
+              "id": "when",
               "type": "choice",
-              "label": "Primera opción",
+              "label": "¿En qué turno vienes?",
               "required": true,
               "options": [
                 {
                   "id": "one",
-                  "label": "[Lunes 1, de 10:00 a 12:00]"
+                  "label": "[Lunes 1, de 10:00 a 12:00]",
+                  "places": 20
                 },
                 {
                   "id": "two",
-                  "label": "[Miércoles 3, de 10:00 a 12:00]"
+                  "label": "[Miércoles 3, de 10:00 a 12:00]",
+                  "places": 20
                 },
                 {
                   "id": "three",
-                  "label": "[Miércoles 3, de 16:00 a 18:00]"
-                }
-              ]
-            },
-            {
-              "id": "second",
-              "type": "choice",
-              "label": "Si está lleno",
-              "options": [
-                {
-                  "id": "one",
-                  "label": "[Lunes 1, de 10:00 a 12:00]"
+                  "label": "[Miércoles 3, de 16:00 a 18:00]",
+                  "places": 20
                 },
                 {
-                  "id": "two",
-                  "label": "[Miércoles 3, de 10:00 a 12:00]"
-                },
-                {
-                  "id": "three",
-                  "label": "[Miércoles 3, de 16:00 a 18:00]"
-                },
-                {
-                  "id": "none",
-                  "label": "Prefiero no ir"
+                  "id": "waiting",
+                  "label": "En ninguno: avisadme si hay otro"
                 }
               ]
             }

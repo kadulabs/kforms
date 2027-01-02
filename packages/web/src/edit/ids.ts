@@ -13,6 +13,9 @@ export const ids = {
     `${name === 'showIf' ? 'condition' : 'required-if'}${index === 0 ? '' : `-${index}`}`,
   /** The question that decides which options can be chosen. */
   optionsBy: 'options-by',
+  /** How many people can choose each option, and only one of them. */
+  places: 'places',
+  placesOf: (option: string) => `places-${option}`,
   formula: 'formula',
   /** The one of a column of a table. */
   formulaOf: (column: string) => `${ids.column(column)}-formula`,

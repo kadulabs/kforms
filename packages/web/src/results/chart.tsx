@@ -17,6 +17,8 @@ export interface ChartProps<Kind extends SafeSummary['kind']> {
   labelledBy: string
   /** Of a questionnaire: which one is right is also said. */
   showsRight?: boolean | undefined
+  /** What is said beside some options, by their identifier. */
+  notes?: Record<string, string> | undefined
 }
 
 export function Chart({ summary, ...own }: ChartProps<SafeSummary['kind']>): ReactNode {

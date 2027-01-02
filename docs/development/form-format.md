@@ -165,9 +165,12 @@ En `consent`, el texto que se acepta va en `help`, y `label` es lo que se lee ju
 En `rating`, `levels` va de 2 a 10, y son 5 si no se dice. `symbol` puede ser `star`, `heart` o `number`. `lowLabel` y `highLabel` dicen qué significan el primero y el
 último.
 
-**Las opciones** tienen `id`, `label` y, si hace falta, `description`. En `choice` y `choices` pueden tener dos propiedades más. Con `asksWhich`, quien la elige tiene que escribir cuál, y la respuesta
+**Las opciones** tienen `id`, `label` y, si hace falta, `description`. En `choice` y `choices` pueden tener otras. Con `asksWhich`, quien la elige tiene que escribir cuál, y la respuesta
 lleva ese texto: `{ "option": "other", "text": "Un trípode" }`. Con `above` a `none` es «Ninguna de las anteriores», y a `all`, «Todas las anteriores»: en `choices` no se
 puede marcar con otra. También pueden tener una `image`, que no se ve si la pregunta lleva `dropdown`, y `onlyWith`, si [dependen de otra respuesta](#lo-que-ve-cada-persona).
+
+Con `places` sólo pueden elegir esa opción tantas personas como diga, de 1 a 100.000: `{ "id": "monday", "label": "Lunes", "places": 20 }`. Cuentan los envíos que hay, sin los que se han denegado o retirado, y el límite es el de la
+versión publicada. En el formulario que se está respondiendo, `places` dice cuántas quedan, y puede ser 0. En las preguntas de la unidad no hace nada.
 
 Con `shuffleOptions`, cada persona ve las opciones en un orden distinto. Las que llevan `asksWhich` o `above` no se mueven de su sitio.
 

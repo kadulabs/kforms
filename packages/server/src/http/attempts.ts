@@ -9,6 +9,7 @@ import {
   SavedAttempt,
   SentAttempt,
 } from '@kaduforms/api'
+import { isFull } from '@kaduforms/core'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import {
@@ -17,12 +18,14 @@ import {
   type RunningAttempt as Running,
   type SentAttempt as Sent,
   readAttempt,
+  runningAttempt,
   saveAttempt,
   startAttempt,
 } from '../attempts.ts'
 import type { Database } from '../database.ts'
 import { findForm } from '../forms.ts'
 import { createLimit, networkOf } from '../limits.ts'
+import { withPlacesNow } from '../places.ts'
 import type { Person } from '../sessions.ts'
 import { whyNot } from '../submissions.ts'
 import { refusals, type SubmissionLimits } from './forms.ts'
@@ -69,6 +72,9 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
       const isNamed = needsAccount && !isAnonymous
       if (timeLimit === null || (isNamed && body.isAnonymous !== false))
         return reply.code(409).send({ error: 'conditions_changed' })
+      const isStarted = isNamed && signedIn && (await runningAttempt(database, form.formId, signedIn.id))
+      if (!isStarted && isFull(await withPlacesNow(database, form.form, form.formId)))
+        return reply.code(409).send({ error: 'full' })
       const id = await startAttempt(database, form.formId, {
         personId: signedIn?.id,
         language: body.language,
@@ -139,7 +145,7 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
       schema: {
         params: AttemptId,
         body: AttemptAnswers,
-        response: { 200: SentAttempt, 422: ApiError, ...refused },
+        response: { 200: SentAttempt, 409: ApiError, 410: ApiError, 422: ApiError, ...refused },
       },
       preHandler: [limitChanges, refuseOthers],
     },

@@ -134,6 +134,10 @@ export const gl: Words = {
     readWhole: 'Ler o texto enteiro',
     fold: 'Pregar o texto',
     alone: 'Ao marcala quítanse as demais',
+    places: {
+      left: (total, isOne) => (isOne ? 'Queda 1 praza' : `Quedan ${total} prazas`),
+      full: 'Completo',
+    },
     levelOf: (level, last) => `${level} de ${last}`,
     end: (level, meaning) => `${level} é «${meaning}»`,
     ends: (low, high) => `${low[0]} é «${low[1]}» e ${high[0]}, «${high[1]}»`,
@@ -372,6 +376,11 @@ export const gl: Words = {
       'nothing-changed': {
         title: 'Non cambiaches nada',
         detail: 'Corrixe o que se che pide. Se non podes, explica por que e volve premer «Enviar».',
+      },
+      full: {
+        title: 'Xa non quedan prazas no que escolleras',
+        detail:
+          'A última ocupouse mentres respondías, e non se enviou nada. Escolle outra opción: o demais segue aquí.',
       },
       'files-gone': {
         title: 'Hai que volver achegar os ficheiros',
@@ -708,6 +717,10 @@ export const gl: Words = {
       detail: (account, hasContact) =>
         `Entraches como ${account}.${hasContact ? ' Se cres que deberías poder, escribe ao contacto do formulario.' : ''}`,
       action: 'Entrar con outra conta',
+    },
+    full: {
+      title: 'Xa non quedan prazas',
+      detail: 'Están todas ocupadas. Se queda algunha libre, poderás responder neste mesmo enderezo.',
     },
     already: {
       title: 'Xa respondiches',

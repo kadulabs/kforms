@@ -3,6 +3,7 @@ import { type KeyboardEvent, useLayoutEffect, useMemo, useRef, useState } from '
 import { flushSync } from 'react-dom'
 import { Icon } from '../pages/parts.tsx'
 import { useLang, useWords } from '../words/reading-in.tsx'
+import { isTaken, PlacesLeft } from './places-left.tsx'
 import { RichText } from './rich-text.tsx'
 import { meant, searched } from './searched.ts'
 
@@ -45,6 +46,8 @@ export function Finder(props: Props) {
   const picked = chosen.flatMap((one) => options.find((option) => option.id === one) ?? [])
   const own = isSeveral ? '' : (picked[0]?.label ?? '')
   const idOf = (option: string) => `${id}-pick-${option}`
+  /** Nobody else can choose it. Who had chosen it can leave it. */
+  const isOut = (option: Option) => isTaken(option) && !chosen.includes(option.id)
   const hasFound = found.some(({ asksWhich, above }) => !asksWhich && !above)
 
   useLayoutEffect(() => {
@@ -64,6 +67,7 @@ export function Finder(props: Props) {
     setActive(undefined)
   }
   const choose = (option: string) => {
+    if (options.some((each) => each.id === option && isOut(each))) return
     if (!isSeveral) {
       onChoose(option)
       close()
@@ -77,7 +81,13 @@ export function Finder(props: Props) {
   }
   const leave = () => {
     if (query !== undefined) {
-      const option = query.trim() === '' ? undefined : meant(options, query)?.id
+      const option =
+        query.trim() === ''
+          ? undefined
+          : meant(
+              options.filter((each) => !isOut(each)),
+              query,
+            )?.id
       if (option === undefined ? !isSeveral && query.trim() === '' : !chosen.includes(option))
         onChoose(option)
     }
@@ -169,6 +179,7 @@ export function Finder(props: Props) {
                     role="option"
                     tabIndex={-1}
                     aria-selected={isChosen}
+                    aria-disabled={isOut(option) || undefined}
                     className={`finder__one${option.id === active ? ' finder__one--active' : ''}`}
                     onClick={() => choose(option.id)}
                   >
@@ -179,6 +190,12 @@ export function Finder(props: Props) {
                         <small>
                           <RichText text={option.description} marks={option.format?.description} />
                         </small>
+                      )}
+                      {option.places !== undefined && (
+                        <>
+                          {' '}
+                          <PlacesLeft places={option.places} />
+                        </>
                       )}
                     </span>
                   </div>

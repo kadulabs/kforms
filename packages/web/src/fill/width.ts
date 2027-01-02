@@ -121,12 +121,16 @@ const longestOption = (question: Question) =>
     ? Math.max(
         0,
         ...question.options.map(
-          ({ label, description, format }: Option) =>
+          ({ label, description, format, places }: Option) =>
             seenLength(label, format?.label) +
-            (description === undefined ? 0 : 1 + seenLength(description, format?.description)),
+            (description === undefined ? 0 : 1 + seenLength(description, format?.description)) +
+            (places === undefined ? 0 : roomForPlaces),
         ),
       )
     : 0
+
+/** What is said after an option of how many places are left. */
+const roomForPlaces = 20
 
 /** The text of a formula is how it is read, that is much longer than what is seen. */
 const seenLength = (text: string, marks: Mark[] | undefined) =>

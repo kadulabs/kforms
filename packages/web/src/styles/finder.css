@@ -58,6 +58,14 @@
 .finder__mark {
   color: var(--accent-text);
 }
+.finder__one[aria-disabled='true'] {
+  color: var(--text-soft);
+  cursor: default;
+}
+.finder__text .option__places {
+  margin-inline-start: 0.5rem;
+  font-weight: var(--weight-normal);
+}
 .finder__text small {
   display: block;
   color: var(--text-soft);
