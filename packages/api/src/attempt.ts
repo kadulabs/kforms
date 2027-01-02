@@ -1,4 +1,5 @@
 import { Type, type Static } from 'typebox'
+import { Doubts } from './doubt.ts'
 import { Respondent, score } from './form.ts'
 import { Receipt, Submission } from './submission.ts'
 import { WrittenForm } from './written-form.ts'
@@ -37,6 +38,7 @@ export const RunningAttempt = Type.Object({
   secondsLeft,
   answers: AttemptAnswers.properties.answers,
   respondent: Type.Optional(Respondent),
+  doubts: Type.Optional(Doubts),
 })
 export type RunningAttempt = Static<typeof RunningAttempt>
 

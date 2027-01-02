@@ -120,6 +120,7 @@ const columns = {
   isOnce: 'is_once',
   allowsChanges: 'allows_changes',
   allowsWithdrawal: 'allows_withdrawal',
+  takesDoubts: 'takes_doubts',
   closedMessage: 'closed_message',
   timeLimit: 'time_limit',
   finalMessage: 'final_message',

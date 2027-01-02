@@ -38,6 +38,7 @@ import { AsWho } from './as-who.tsx'
 import { goOn } from './attempt.ts'
 import { ChangeNote, LeaveAsItWas } from './change-note.tsx'
 import { Explain, ToCorrect } from './correction.tsx'
+import { AskDoubt, useDoubtsState, WithDoubts } from './doubts.tsx'
 import type { Draft } from './draft.ts'
 import { FileSender, useSender } from './files.tsx'
 import { useWhatIsWritten } from './being-written.ts'
@@ -336,6 +337,7 @@ function Fill({
   // What is already being answered, or was already sent, is not begun again.
   const isAtCover = definition.look?.cover === 'page' && asked === null && !change && !clock
   const practice = usePractice(score?.practice, filling.check)
+  const doubts = useDoubtsState(filling.asking)
   const heading = useFocusOnChange(isAtCover ? 0 : step, takesFocus)
 
   // What is being sent does not change in the meantime.
@@ -490,21 +492,29 @@ function Fill({
             <PrefilledNote page={page} given={given} isCopy={isCopy} />
           )}
           {page ? (
-            <PageStep
-              key={`${round}-${page.id}`}
-              whole={whole}
-              way={way}
-              page={page}
-              step={step}
-              written={written}
-              seen={seen}
-              onWrite={write}
-              practice={practice}
-              asked={correction?.asked}
-              beforeSending={explain}
-              sending={state}
-              onSend={() => waitsFor === 0 && void send()}
-            />
+            <WithDoubts state={doubts}>
+              <PageStep
+                key={`${round}-${page.id}`}
+                whole={whole}
+                way={way}
+                page={page}
+                step={step}
+                written={written}
+                seen={seen}
+                onWrite={write}
+                practice={practice}
+                asked={correction?.asked}
+                beforeSending={explain}
+                sending={state}
+                onSend={() => waitsFor === 0 && void send()}
+              />
+              <AskDoubt
+                state={doubts}
+                page={page}
+                isOnly={whole.pages.length === 1}
+                values={toValues(form, seen)}
+              />
+            </WithDoubts>
           ) : (
             <ReviewStep
               form={form}

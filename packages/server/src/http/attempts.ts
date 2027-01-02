@@ -23,6 +23,7 @@ import {
   startAttempt,
 } from '../attempts.ts'
 import type { Database } from '../database.ts'
+import { doubtsFor } from '../doubts.ts'
 import { findForm } from '../forms.ts'
 import { createLimit, networkOf } from '../limits.ts'
 import { withPlacesNow } from '../places.ts'
@@ -83,9 +84,22 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
       const started = id && (await readAttempt(database, id, sendsEmail))
       // Something has happened just now: the next time that it asks, it will know what.
       if (!started || 'receipt' in started) return reply.code(409).send({ error: 'conditions_changed' })
-      return reply.send(toRunning(started, signedIn))
+      return reply.send(await toRunning(started, signedIn))
     },
   )
+
+  const toRunning = async (
+    { needsAccount, isAnonymous, isOnce, ...attempt }: Running,
+    person: Person | undefined,
+  ): Promise<RunningAttempt> => {
+    const personId = needsAccount ? person?.id : undefined
+    const doubts = await doubtsFor(database, attempt.slug, { personId, sendsEmail })
+    return {
+      ...attempt,
+      ...(needsAccount && person && { respondent: { ...person, isAnonymous, isOnce } }),
+      ...(doubts && { doubts }),
+    }
+  }
 
   /** Only for who has begun it, that may have signed out since then. */
   const refuseOthers = async (
@@ -115,7 +129,7 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
     async ({ params: { id }, signedIn }, reply) => {
       const found = await readAttempt(database, id, sendsEmail)
       if (!found) return reply.code(404).send({ error: 'not_found' })
-      return reply.send('receipt' in found ? toSent(found) : toRunning(found, signedIn))
+      return reply.send('receipt' in found ? toSent(found) : await toRunning(found, signedIn))
     },
   )
 
@@ -157,14 +171,6 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
   )
   done()
 }
-
-const toRunning = (
-  { needsAccount, isAnonymous, isOnce, ...attempt }: Running,
-  person: Person | undefined,
-): RunningAttempt => ({
-  ...attempt,
-  ...(needsAccount && person && { respondent: { ...person, isAnonymous, isOnce } }),
-})
 
 export const toReceipt = ({ submittedAt, ...receipt }: Sent['receipt']): Receipt => ({
   ...receipt,

@@ -1,6 +1,8 @@
 import type {
   ChangeableForm,
   CheckedAnswer,
+  Doubts,
+  NewDoubt,
   PublishedForm,
   Receipt,
   Respondent,
@@ -21,6 +23,7 @@ import {
   tryAnswer,
 } from '@kaduforms/core'
 import {
+  askDoubt,
   checkAnswer,
   filesOfAttempt,
   filesOfForm,
@@ -59,6 +62,7 @@ export interface Trial {
   sendsEmail?: boolean
   /** What would be read before beginning, with a time limit. */
   timed?: TimedForm
+  doubts?: Doubts
 }
 type Finish = Omit<Receipt, 'number' | 'submittedAt'>
 
@@ -99,6 +103,7 @@ export interface Filling {
   /** Whether an answer is right, in a questionnaire to practise. Nothing if it could not be known. */
   check?: Check
   attach: Attach
+  asking?: Asking
   /** One that was attached, and is not going to be sent. */
   forgetFile: (id: string) => void
   /** What is wrong, if something is. It fails if there is no answer. */
@@ -114,6 +119,39 @@ export interface Change extends Pick<
   /** As it was. */
   sent: Written
 }
+
+/** To ask something about the form, if it takes doubts. */
+export interface Asking extends Doubts {
+  /** What is answered has no name. */
+  isAnonymous: boolean
+  isTrial: boolean
+  /** It fails with the status of what is wrong. */
+  ask: (doubt: Omit<NewDoubt, 'version' | 'language'>) => Promise<void>
+}
+
+const askingIn = (
+  {
+    slug,
+    version,
+    form,
+    respondent,
+    doubts,
+  }: Pick<PublishedForm, 'slug' | 'version' | 'form' | 'respondent' | 'doubts'>,
+  before?: string,
+): Pick<Filling, 'asking'> =>
+  doubts
+    ? {
+        asking: {
+          ...doubts,
+          isAnonymous: respondent?.isAnonymous ?? false,
+          isTrial: false,
+          ask: (doubt) => {
+            const language = languageToSend(form, { before })
+            return askDoubt(slug, { ...doubt, version, ...(language && { language }) })
+          },
+        },
+      }
+    : {}
 
 export type Check = (question: string, answer: unknown) => Promise<CheckedAnswer | undefined>
 
@@ -141,14 +179,16 @@ export function arrived(
 }
 
 export function forReal(
-  { slug, version, form, respondent }: PublishedForm,
+  published: PublishedForm,
   { address, place }: { address: string; place: string },
 ): Filling {
+  const { slug, version, form, respondent } = published
   const invitation = invitationCodes.find(slug)
   return {
     address,
     isTrial: false,
     isInvited: invitation !== undefined,
+    ...askingIn(published),
     seed: isShuffled(form) ? seedIn(place) : '',
     ...prefilled(slug, place, { form, version }),
     ...filesTo(filesOfForm(slug), { version: `${version}` }),
@@ -181,16 +221,17 @@ function seedIn(place: string): string {
 
 /** With a time limit. What is written is in the server, and not here. */
 export const inAttempt = (
-  { slug, form, id }: RunningAttempt,
+  { id, ...running }: RunningAttempt,
   { address, place }: { address: string; place: string },
   attempt: Attempt,
 ): Filling => ({
   // In another browser, the same one.
   seed: id,
+  ...askingIn(running),
   address,
   isTrial: false,
   clock: attempt,
-  given: givenIn(form, slug),
+  given: givenIn(running.form, running.slug),
   read: () => ({
     written: attempt.written(),
     isUntouched: Object.keys(attempt.written()).length === 0,
@@ -205,7 +246,7 @@ export const inAttempt = (
     const result = await attempt.finish(answers)
     if ('status' in result) return result
     attempts.forget(place)
-    return arrived(address, form, result.answers, result.receipt)
+    return arrived(address, running.form, result.answers, result.receipt)
   },
 })
 
@@ -215,10 +256,21 @@ export const sharedTrialAddress = (code: string) => `/template/${code}/form`
 export const reportedTrialAddress = (slug: string) => `/reports/${slug}/form`
 
 /** Nothing leaves the page, and nothing is there the next time. */
-export function asTrial({ address, form, quiz, finish, sendsEmail, timed }: Trial): Filling {
+export function asTrial({
+  address,
+  form,
+  quiz,
+  finish,
+  sendsEmail,
+  timed,
+  doubts,
+  ...trial
+}: Trial): Filling {
+  const isAnonymous = (timed ?? trial).respondent?.isAnonymous ?? false
   const clock = timed && startClock(timed.available)
   return {
     ...(clock && { clock }),
+    ...(doubts && { asking: { ...doubts, isAnonymous, isTrial: true, ask: async () => undefined } }),
     address,
     isTrial: true,
     seed: crypto.randomUUID(),
@@ -279,6 +331,7 @@ export function toChange(found: OpenedChange, timeZone: string): Filling {
     isTrial: false,
     seed: number,
     change: { number, submittedAt, isNewVersion, page, sent, ...(correction && { correction }) },
+    ...askingIn(found, found.language),
     read: () => {
       const draft = kept.read()
       return draft.isUntouched ? { ...draft, written: sent } : draft

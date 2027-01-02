@@ -108,6 +108,7 @@
 .views a {
   position: relative;
   display: flex;
+  gap: 0.25rem;
   align-items: center;
   min-block-size: var(--control);
   padding-inline: 0.625rem;

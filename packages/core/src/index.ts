@@ -30,6 +30,7 @@ export {
 } from './format.ts'
 export { longestUnit } from './questions/number.ts'
 export * from './form.ts'
+export { type FormPart, partsIn } from './form-parts.ts'
 export {
   type DocumentContents,
   documentProblem,

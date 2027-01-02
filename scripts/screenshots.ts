@@ -1984,6 +1984,69 @@ async function ofAnotherUniversity(page: Page) {
   )
   await ofWhoAnswers(page, 'brand', 580)
 }
+/** What is not understood of a form: who asks it, and who answers several at once. */
+async function ofDoubts(creator: Page, visitor: Page) {
+  await openAs(creator, 'ines', '/manage')
+  await creator.getByRole('heading', { name: 'Mis formularios' }).waitFor()
+  const slug = 'ayudas-estancia'
+  const letAsk = (takesDoubts: boolean) =>
+    creator.request.patch(`/api/manage/forms/${slug}`, { data: { takesDoubts }, headers: origin(creator) })
+  await letAsk(true)
+  const asked = [
+    [
+      'letter',
+      'hugo@example.org',
+      'Me han dicho que sí por correo. ¿Vale eso como carta?',
+      '2027-01-11T09:12Z',
+    ],
+    [
+      'letter',
+      'nuria@example.org',
+      '¿Tiene que llevar sello? En el centro me dicen que ya no lo ponen.',
+      '2027-01-11T16:40Z',
+    ],
+    [
+      'letter',
+      'pablo@example.org',
+      'Hola, sólo tengo un correo de la profesora que me acoge. ¿Sirve?',
+      '2027-01-12T08:05Z',
+    ],
+    [
+      'weeks',
+      'irene@example.org',
+      'Voy tres semanas en marzo y otras dos en mayo. ¿Pongo cinco?',
+      '2027-01-12T11:30Z',
+    ],
+  ] as const
+  for (const [part, email, text, at] of asked) {
+    const key = crypto.randomUUID()
+    await visitor.request.post(`/api/forms/${slug}/doubts`, { data: { key, version: 1, part, email, text } })
+    await database.query('update doubts set asked_at = $2 where id = $1', [key, at])
+  }
+  await visitor.goto(`/${slug}`)
+  await visitor.getByLabel('Universidad o centro de destino').fill('Instituto Superior de Muestra')
+  await visitor.getByRole('button', { name: '¿Tienes alguna duda? Pregúntala' }).click()
+  await visitor.getByLabel('Sobre qué').selectOption({ label: '¿Cuántas semanas?' })
+  await visitor
+    .getByRole('textbox', { name: 'Tu duda' })
+    .fill('Voy tres semanas en marzo y otras dos en mayo. ¿Pongo cinco?')
+  await visitor.getByRole('textbox', { name: 'Tu correo' }).fill('irene@example.org')
+  await visitor.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await visitor.mouse.move(0, 0)
+  await takePart(visitor.getByRole('region', { name: 'Pregunta tu duda' }), 'ask-doubt')
+
+  await creator.goto(`/manage/${slug}/doubts`)
+  await creator.getByRole('button', { name: 'Responder a hugo@example.org', exact: true }).click()
+  await creator
+    .getByRole('textbox', { name: 'Tu respuesta' })
+    .fill('Sí, si lo envían desde una dirección del centro. Guárdalo en PDF, con la fecha a la vista.')
+  await creator.getByRole('checkbox', { name: /^pablo/ }).check()
+  await creator.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await take(creator, 'doubts', 620)
+  await database.query('delete from doubts')
+  await letAsk(false)
+}
+
 /** A form that looks like a trick: who tells it, and who reviews what several people have told. */
 async function ofReports(creator: Page, visitor: Page, administrator: Page) {
   await openAs(creator, 'ines', '/manage')
@@ -2081,6 +2144,7 @@ try {
   await ofFiles(await open(1180))
   await ofWhoManages(await open(1180))
   await ofOwnSubmissions(await open(1180))
+  await ofDoubts(await open(1180), await open(1180))
   await ofReports(await open(1180), await open(1180), await open(1180))
   await ofScore(await open(1180))
   await ofPractice(await open(1180))

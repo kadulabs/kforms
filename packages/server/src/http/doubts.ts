@@ -1,0 +1,89 @@
+import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
+import { ApiError, DoubtList, DoubtReply, NewDoubt, RepliedDoubts } from '@kaduforms/api'
+import { readEmail } from '@kaduforms/core'
+import { Type } from 'typebox'
+import type { Database } from '../database.ts'
+import { ask, readDoubts, replyToDoubts } from '../doubts.ts'
+import { findForm } from '../forms.ts'
+import { type Limit, networkOf } from '../limits.ts'
+import { formOf, personOf } from './access.ts'
+
+interface Options {
+  database: Database
+  sendsEmail: boolean
+  /** For what comes from the same network. */
+  limit: Limit
+}
+
+const params = Type.Object({ slug: Type.String() })
+const refused = { 400: ApiError, 401: ApiError, 403: ApiError }
+const refusals = {
+  invalid_request: 400,
+  not_signed_in: 401,
+  not_allowed: 403,
+  not_taken: 409,
+  suspended: 410,
+  closed_by_institution: 410,
+} as const
+// Who only sees some of the submissions does not see them: a doubt is not of any submission.
+const config = { access: 'viewer', readsSubmissions: true } as const
+
+/** What who is answering a form asks about it, and what it is answered. */
+export const doubtRoutes: FastifyPluginCallbackTypebox<Options> = (
+  app,
+  { database, sendsEmail, limit },
+  done,
+) => {
+  app.post(
+    '/api/forms/:slug/doubts',
+    {
+      config: { access: 'respondent' },
+      // What somebody has written in a page, that can be a long text.
+      bodyLimit: 256 * 1024,
+      schema: {
+        params,
+        body: NewDoubt,
+        response: {
+          204: Type.Null(),
+          ...refused,
+          404: ApiError,
+          409: ApiError,
+          410: ApiError,
+          429: ApiError,
+        },
+      },
+    },
+    async ({ params: { slug }, body, ip, signedIn }, reply) => {
+      const wait = limit(networkOf(ip))
+      if (wait !== undefined)
+        return reply.code(429).header('retry-after', wait).send({ error: 'too_many_requests' })
+      const { email: written, ...doubt } = body
+      const email = written?.trim() ? readEmail(written) : undefined
+      if (written?.trim() && !email) return reply.code(400).send({ error: 'invalid_request' })
+      const found = await findForm(database, slug, doubt.version)
+      if (!found) return reply.code(404).send({ error: 'not_found' })
+      const asked = { ...doubt, ...(email && { email }) }
+      const reason = await ask(database, found, asked, { personId: signedIn?.id, sendsEmail })
+      return reason ? reply.code(refusals[reason]).send({ error: reason }) : reply.code(204).send(null)
+    },
+  )
+
+  app.get(
+    '/api/manage/forms/:slug/doubts',
+    { config, schema: { params, response: { 200: DoubtList, ...refused } } },
+    async (request) => readDoubts(database, formOf(request), sendsEmail),
+  )
+
+  app.post(
+    '/api/manage/forms/:slug/doubts/replies',
+    { config, schema: { params, body: DoubtReply, response: { 200: RepliedDoubts, ...refused } } },
+    async (request, reply) => {
+      const { body } = request
+      if (body.answer !== undefined && !body.answer.trim())
+        return reply.code(400).send({ error: 'invalid_request' })
+      const replying = { formId: formOf(request), personId: personOf(request).id, sendsEmail }
+      return { done: await replyToDoubts(database, replying, body) }
+    },
+  )
+  done()
+}

@@ -1,0 +1,252 @@
+import { type Browser, expect, type Page, test } from '@playwright/test'
+import { type Form, newForm } from '../packages/core/src/index.ts'
+import { expectAccessible } from './accessible.ts'
+import { emailTo } from './mailbox.ts'
+import { aTitle, origin } from './new-form.ts'
+import { choose, openAsMarcos } from './settings.ts'
+import { openAs } from './sign-in.ts'
+import { publish } from './survey.ts'
+
+/** Two pages. One of the questions has more help. */
+const aForm = (more: Partial<Form> = {}): Form => ({
+  ...newForm(aTitle()),
+  pages: [
+    {
+      id: 'stay',
+      title: 'La estancia',
+      blocks: [
+        {
+          id: 'where',
+          questions: [
+            { id: 'centre', type: 'text', label: 'Centro', moreHelp: 'Vale cualquier universidad.' },
+            { id: 'country', type: 'text', label: 'País' },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'money',
+      title: 'Los gastos',
+      blocks: [{ id: 'costs', questions: [{ id: 'notes', type: 'text', label: 'Detalles' }] }],
+    },
+  ],
+  ...more,
+})
+
+/** One that takes doubts, of Inés. */
+async function takingDoubts(page: Page, { form = aForm(), ...settings }: Record<string, unknown> = {}) {
+  await openAs(page, 'ines', '/manage')
+  const slug = await publish(page, form as Form, [])
+  const data = { takesDoubts: true, ...settings }
+  const response = await page.request.patch(`/api/manage/forms/${slug}`, { headers: origin(page), data })
+  expect(response.status()).toBe(200)
+  return slug
+}
+
+const ofSomebody = async (browser: Browser) => (await browser.newContext()).newPage()
+const ask = (page: Page) => page.getByRole('button', { name: '¿Tienes alguna duda? Pregúntala' })
+const textOf = (page: Page) => page.getByRole('textbox', { name: 'Tu duda' })
+const send = (page: Page) => page.getByRole('button', { name: 'Enviar la duda' })
+const sent = (page: Page) => page.getByText('Duda enviada')
+const fold = (page: Page, name: string) => page.locator('summary').filter({ hasText: name })
+
+test('who has no account asks with its email, and the answer arrives there', async ({ page, browser }) => {
+  const form = aForm()
+  const slug = await takingDoubts(page, { form })
+  const other = await ofSomebody(browser)
+  const email = `${slug}@example.org`
+  await other.goto(`/${slug}`)
+  await other.getByLabel('Centro', { exact: true }).fill('Un hospital')
+
+  // From the help that was not enough, it is already about that question.
+  await fold(other, 'Más ayuda').click()
+  const more = other.getByRole('button', { name: '¿Sigues con la duda? Pregúntala' })
+  await more.click()
+  await expect(textOf(other)).toBeFocused()
+  await expect(other.getByLabel('Sobre qué')).toHaveValue('centre')
+  await send(other).click()
+  await expect(textOf(other)).toBeFocused()
+  await expect(other.getByText('Escribe tu correo, para que te puedan responder.')).toBeVisible()
+  await expectAccessible(other)
+  await textOf(other).fill('¿Vale un hospital?')
+  await other.getByRole('textbox', { name: 'Tu correo' }).fill(email)
+  await expect(other.getByRole('checkbox', { name: /en esta página/ })).not.toBeChecked()
+  await send(other).click()
+  await expect(other.getByText(`La respuesta te llegará a ${email}.`)).toBeVisible()
+  await expectAccessible(other)
+  await other.getByRole('button', { name: 'Volver a donde estabas' }).click()
+  await expect(more).toBeFocused()
+  await expect(other.getByLabel('Centro', { exact: true })).toHaveValue('Un hospital')
+
+  // Who manages the form sees it next to the help that it has.
+  await page.goto(`/manage/${slug}`)
+  await page.getByRole('link', { name: 'Dudas 1' }).click()
+  const about = page.getByRole('region', { name: 'Centro' })
+  await expect(about.getByText('Página 1: La estancia')).toBeVisible()
+  await fold(page, 'La ayuda que tiene ahora').click()
+  await expect(about.getByText('Vale cualquier universidad.')).toBeVisible()
+  await expect(about.getByText('Lo que tenía escrito')).toHaveCount(0)
+  await about.getByRole('button', { name: `Responder a ${email}`, exact: true }).click()
+  await about.getByRole('button', { name: 'Enviar la respuesta' }).click()
+  await expect(about.getByText('Escribe la respuesta.')).toBeVisible()
+  await expectAccessible(page)
+  await about.getByRole('textbox', { name: 'Tu respuesta' }).fill('Sí, si es universitario.')
+  await about.getByRole('button', { name: 'Enviar la respuesta' }).click()
+  await expect(page.getByText('Respuesta enviada.')).toBeVisible()
+  await expect(page.getByText('No hay dudas sin responder')).toBeVisible()
+  const { Text } = await emailTo(email, `Respuesta a tu duda: ${form.title}`)
+  expect(Text).toContain('¿Vale un hospital?')
+  expect(Text).toContain('Sí, si es universitario.')
+  expect(Text).not.toContain('Inés')
+  await page.getByRole('link', { name: /^Todas/ }).click()
+  await expect(about.getByText('Respondió Inés Robledo')).toBeVisible()
+  await expect(about.getByText('Correo enviado')).toBeVisible()
+})
+
+test('who has signed in reads the answer where it asked', async ({ page, browser }) => {
+  const slug = await takingDoubts(page, { needsAccount: true })
+  const marcos = await openAsMarcos(browser, slug)
+  await marcos.getByLabel('Centro', { exact: true }).fill('Un hospital')
+  await ask(marcos).click()
+  await expect(marcos.getByRole('textbox', { name: 'Tu correo' })).toHaveCount(0)
+  await marcos.getByLabel('Sobre qué').selectOption({ label: 'País' })
+  await textOf(marcos).fill('¿El de la universidad\no el mío?')
+  await marcos.getByRole('checkbox', { name: 'Enviar también lo que he respondido en esta página' }).check()
+  await send(marcos).click()
+  await expect(sent(marcos)).toBeVisible()
+  await marcos.getByRole('button', { name: 'Preguntar otra cosa' }).click()
+  await marcos.getByLabel('Sobre qué').selectOption({ label: 'Toda la página' })
+  await textOf(marcos).fill('Hola, ¿hay alguien?')
+  await send(marcos).click()
+  await expect(sent(marcos)).toBeVisible()
+  await expect(fold(marcos, 'Tu duda, sin responder todavía')).toHaveCount(2)
+  await marcos.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(ask(marcos)).toBeFocused()
+
+  await page.goto(`/manage/${slug}/doubts`)
+  const about = page.getByRole('region', { name: 'País' })
+  await expect(about.getByText('No tiene ninguna ayuda escrita.')).toBeVisible()
+  await fold(page, 'Lo que tenía escrito en esa página').click()
+  await expect(about.getByText('Un hospital')).toBeVisible()
+  await expectAccessible(page)
+  await about.getByRole('button', { name: /^Responder a Marcos/ }).click()
+  const answer = about.getByRole('textbox', { name: 'Tu respuesta' })
+  await answer.fill('El de la universidad.')
+  // What has been begun is still there.
+  await page.getByRole('link', { name: 'Ajustes' }).click()
+  await page.getByRole('link', { name: 'Hay 2 sin responder' }).click()
+  await expect(answer).toHaveValue('El de la universidad.')
+  await about.getByRole('button', { name: 'Enviar la respuesta' }).click()
+  await expect(page.getByText('Respuesta enviada.')).toBeVisible()
+  await page.getByRole('button', { name: /^No hace falta responder/ }).click()
+  await expect(page.getByText('Cerrada sin responder.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Dudas', exact: true })).toBeVisible()
+
+  await marcos.reload()
+  await fold(marcos, 'Respuesta a tu duda').click()
+  await expect(marcos.getByText('El de la universidad.')).toBeVisible()
+  await expectAccessible(marcos)
+  await marcos.goto('/sent')
+  const own = marcos.getByRole('region', { name: 'Tus dudas' })
+  const mine = own.getByRole('listitem').filter({ hasText: 'El de la universidad.' })
+  await expect(mine.first()).toContainText('País')
+  await expect(own.getByText('Cerrada sin respuesta').first()).toBeVisible()
+  await expectAccessible(marcos)
+})
+
+test('the same answer is for several', async ({ page, browser, isMobile }) => {
+  test.skip(isMobile, 'It is the same, and it is seen in the other test.')
+  const slug = await takingDoubts(page, { needsAccount: true })
+  const marcos = await openAsMarcos(browser, slug)
+  for (const text of ['¿Vale un hospital?', '¿Y una fundación?', '¿Hay comedor?']) {
+    const button = marcos.getByRole('button', { name: 'Preguntar otra cosa' })
+    await ask(marcos).or(button).click()
+    await textOf(marcos).fill(text)
+    await send(marcos).click()
+    await expect(sent(marcos)).toBeVisible()
+  }
+  await page.goto(`/manage/${slug}/doubts`)
+  await page
+    .getByRole('button', { name: /^Responder a/ })
+    .first()
+    .click()
+  const also = page.getByRole('group', { name: 'Responder lo mismo también a' })
+  await also.getByRole('checkbox', { name: /fundación/ }).check()
+  await page.getByRole('textbox', { name: 'Tu respuesta' }).fill('Sí, con convenio.')
+  await page.getByRole('button', { name: 'Enviar la respuesta a 2' }).click()
+  await expect(page.getByText('Respuesta enviada a 2 personas.')).toBeVisible()
+  await expect(page.getByText('¿Hay comedor?')).toBeVisible()
+  await expect(page.getByText('¿Y una fundación?')).toHaveCount(0)
+})
+
+test('in an anonymous form it says that the doubt is not', async ({ page, browser }) => {
+  const slug = await takingDoubts(page, { needsAccount: true, isAnonymous: true })
+  const marcos = await openAsMarcos(browser, slug)
+  await marcos.getByLabel('Centro', { exact: true }).fill('Un hospital')
+  await ask(marcos).click()
+  await expect(
+    marcos.getByText('Tu duda lleva tu nombre. Lo que respondas en el formulario, no.'),
+  ).toBeVisible()
+  await expect(marcos.getByRole('checkbox', { name: /en esta página/ })).toHaveCount(0)
+})
+
+test('it is an option of the form, and it can be tried', async ({ page }) => {
+  await openAs(page, 'ines', '/manage')
+  const slug = await publish(page, aForm(), [])
+  await page.goto(`/${slug}`)
+  await expect(page.getByLabel('Centro', { exact: true })).toBeVisible()
+  await expect(ask(page)).toHaveCount(0)
+  await page.goto(`/manage/${slug}/settings`)
+  await expect(page.getByRole('link', { name: /^Dudas/ })).toHaveCount(0)
+  await choose(page, 'Se pueden preguntar dudas')
+  await expect(page.getByText('Guardado', { exact: true })).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('link', { name: 'Ver las dudas' }).click()
+  await expect(page.getByText('Nadie ha preguntado nada todavía')).toBeVisible()
+  await expectAccessible(page)
+  await page.goto(`/manage/${slug}/preview`)
+  const shown = page.frameLocator('iframe').first()
+  await shown.getByRole('button', { name: '¿Tienes alguna duda? Pregúntala' }).click()
+  await shown.getByRole('textbox', { name: 'Tu duda' }).fill('¿Se ve así?')
+  await shown.getByRole('textbox', { name: 'Tu correo' }).fill('ana@example.org')
+  await shown.getByRole('button', { name: 'Enviar la duda' }).click()
+  await expect(shown.getByText('Es una prueba: no le ha llegado a nadie.')).toBeVisible()
+  await page.goto(`/manage/${slug}/doubts`)
+  await expect(page.getByText('Nadie ha preguntado nada todavía')).toBeVisible()
+})
+
+test('with a dark background, and inside another page', async ({ page, browser }) => {
+  const form = aForm({ look: { theme: 'night', backdrop: 'deep' } } as Partial<Form>)
+  const slug = await takingDoubts(page, { form })
+  const other = await ofSomebody(browser)
+  await other.goto(`/${slug}`)
+  await expectAccessible(other)
+  await ask(other).click()
+  await expectAccessible(other)
+  await other.goto(`/embed/${slug}`)
+  await ask(other).click()
+  await textOf(other).fill('¿Desde aquí también?')
+  await other.getByRole('textbox', { name: 'Tu correo' }).fill('ana@example.org')
+  await send(other).click()
+  await expect(sent(other)).toBeVisible()
+  await expectAccessible(other)
+})
+
+test('with a maximum time, and in another page', async ({ page, browser }) => {
+  const slug = await takingDoubts(page, { timeLimit: 30 })
+  const other = await ofSomebody(browser)
+  await other.goto(`/${slug}`)
+  await other.getByRole('button', { name: 'Empezar' }).click()
+  await ask(other).click()
+  await textOf(other).fill('Sin terminar de escr')
+  await other.getByRole('button', { name: 'Siguiente' }).click()
+  // What was being written is still there, and it is about the page that is seen.
+  await expect(other.getByRole('heading', { name: 'Los gastos' })).toBeVisible()
+  await expect(other.getByLabel('Sobre qué')).toHaveValue('money')
+  await textOf(other).fill('¿Hacen falta las facturas?')
+  await other.getByRole('textbox', { name: 'Tu correo' }).fill('ana@example.org')
+  await send(other).click()
+  await expect(sent(other)).toBeVisible()
+  await page.goto(`/manage/${slug}/doubts`)
+  await expect(page.getByRole('region', { name: 'Página 2: Los gastos' })).toContainText('las facturas?')
+})

@@ -1,0 +1,334 @@
+import { type DoubtList, type DoubtsOfPart, longestReply, type ReceivedDoubt } from '@kaduforms/api'
+import { type FormEvent, useId, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router'
+import { replyToDoubts } from '../api.ts'
+import { OptionText } from '../edit/fields.tsx'
+import { LongText } from '../fill/rich-text.tsx'
+import { messages } from '../messages.ts'
+import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
+import { longDate } from '../when.ts'
+import { useManagedForm } from './form-layout.tsx'
+import { useLookAgain } from './look-again.ts'
+import { NoticeLine, useNotice } from './notice-line.tsx'
+
+const text = messages.doubts
+
+/** What has been begun and not sent, by doubt: it is there when somebody comes back to it. */
+const begun = new Map<string, string>()
+
+/** What who is answering the form has asked about it, next to the help that each part already has. */
+export function DoubtsPage() {
+  const institution = useInstitution()
+  const { title, slug, takesDoubts, role } = useManagedForm()
+  const { open, closed, parts, sendsEmail } = useLoaderData<DoubtList>()
+  const isWhole = useSearchParams()[0].get('show') === 'all'
+  const [notice, setNotice] = useNotice()
+  const { revalidate } = useRevalidator()
+  useLookAgain(parts.some(({ doubts }) => doubts.some((doubt) => doubt.closed?.email === 'waiting')))
+  const shown = isWhole
+    ? parts
+    : parts.flatMap((part) => {
+        const waiting = part.doubts.filter((doubt) => !doubt.closed)
+        return waiting.length > 0 ? [{ ...part, doubts: waiting }] : []
+      })
+  const reply = async (doubts: string[], answer?: string) => {
+    const { done } = await replyToDoubts(slug, { doubts, ...(answer && { answer }) })
+    for (const id of doubts) begun.delete(id)
+    await revalidate()
+    const others = doubts.length - done.length
+    setNotice({
+      text: [
+        done.length > 0 && (answer ? text.done(done.length) : text.isClosed),
+        others > 0 && text.others(others),
+      ]
+        .filter(Boolean)
+        .join(' '),
+    })
+  }
+  return (
+    <main className="page page--list">
+      <title>{`${text.title} · ${title} · ${institution}`}</title>
+      <div className="toolbar toolbar--views">
+        <h2 className="toolbar__title">{text.title}</h2>
+        {open + closed > 0 && (
+          <nav className="views" aria-label={text.show}>
+            <Link to={`/manage/${slug}/doubts`} aria-current={isWhole ? undefined : 'page'}>
+              {text.waiting} <span className="toolbar__count">{open.toLocaleString('es-ES')}</span>
+            </Link>
+            <Link to={`/manage/${slug}/doubts?show=all`} aria-current={isWhole ? 'page' : undefined}>
+              {text.all} <span className="toolbar__count">{(open + closed).toLocaleString('es-ES')}</span>
+            </Link>
+          </nav>
+        )}
+      </div>
+      <NoticeLine notice={notice} />
+      {!takesDoubts && (
+        <p className="list-note">
+          {text.off}{' '}
+          {(role === 'owner' || role === 'editor') && (
+            <Link to={`/manage/${slug}/settings`}>{messages.managedForm.settings}</Link>
+          )}
+        </p>
+      )}
+      {shown.length > 0 ? (
+        shown.map((part) => <OfPart key={part.part} part={part} sendsEmail={sendsEmail} onReply={reply} />)
+      ) : (
+        <div className="block">
+          <EmptyMessage icon="ask" {...(open + closed > 0 ? text.nothingWaiting : text.nothing)} />
+        </div>
+      )}
+    </main>
+  )
+}
+
+interface PartProps {
+  part: DoubtsOfPart
+  sendsEmail: boolean
+  onReply: (doubts: string[], answer?: string) => Promise<void>
+}
+
+/** What it is called: a page and a block can have no title. */
+const nameOf = ({ kind, name, page }: DoubtsOfPart) =>
+  name || (kind === 'block' ? text.noTitle : page ? text.page(page.number, '') : text.wholeForm)
+
+function OfPart({ part, sendsEmail, onReply }: PartProps) {
+  const id = useId()
+  const { kind, page, isGone, doubts } = part
+  const where = isGone ? text.gone : page && kind !== 'page' && text.page(page.number, page.title)
+  return (
+    <section className="block block--short" aria-labelledby={id}>
+      <div className="block__bar">
+        <h3 className="block__title" id={id}>
+          {kind === 'page' && page && part.name ? text.page(page.number, page.title) : nameOf(part)}
+        </h3>
+        {where && <p className="queries__where">{where}</p>}
+      </div>
+      {!isGone && <Help part={part} />}
+      <ol className="notes__list queries">
+        {doubts.map((doubt) => (
+          <li key={doubt.id}>
+            <One
+              doubt={doubt}
+              others={doubts.filter((other) => other !== doubt && !other.closed)}
+              sendsEmail={sendsEmail}
+              onReply={onReply}
+            />
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+/** What who asks could already read. */
+function Help({ part: { help, moreHelp, format } }: { part: DoubtsOfPart }) {
+  if (!help && !moreHelp) return <p className="queries__help">{text.noHelp}</p>
+  return (
+    <details className="fold queries__help">
+      <summary>
+        {text.help}
+        <Icon name="menu" />
+      </summary>
+      {help && <LongText className="more-help__text" text={help} marks={format?.help} />}
+      {moreHelp && <LongText className="more-help__text" text={moreHelp} marks={format?.moreHelp} />}
+    </details>
+  )
+}
+
+const whoAsks = ({ person, email }: ReceivedDoubt) => person ?? email
+
+interface OneProps extends Omit<PartProps, 'part'> {
+  doubt: ReceivedDoubt
+  /** The ones about the same that also wait. */
+  others: ReceivedDoubt[]
+}
+
+function One({ doubt, others, sendsEmail, onReply }: OneProps) {
+  const { id, person, email, askedAt, answered, closed } = doubt
+  const [isReplying, setIsReplying] = useState(() => begun.has(id))
+  const [hasFailed, setHasFailed] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const start = () => {
+    flushSync(() => setIsReplying(true))
+    document.getElementById(`reply-${id}`)?.focus()
+  }
+  const cancel = () => {
+    begun.delete(id)
+    flushSync(() => setIsReplying(false))
+    button.current?.focus()
+  }
+  const close = async () => {
+    setHasFailed(false)
+    try {
+      await onReply([id])
+    } catch {
+      setHasFailed(true)
+    }
+  }
+  return (
+    <>
+      <p className="notes__who">
+        <strong>{whoAsks(doubt)}</strong>
+        {person && <span>{email}</span>}
+        <time dateTime={askedAt}>{longDate(new Date(askedAt))}</time>
+      </p>
+      <p className="notes__text">{doubt.text}</p>
+      {answered && answered.length > 0 && (
+        <details className="fold queries__answered">
+          <summary>
+            {text.answered}
+            <Icon name="menu" />
+          </summary>
+          <dl>
+            {/* Two questions can be called the same. */}
+            {Object.entries(answered).map(([place, { label, lines }]) => (
+              <div key={place} className="answer">
+                <dt>{label}</dt>
+                {lines.map((line) => (
+                  <dd key={line}>{line}</dd>
+                ))}
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
+      {closed && <Closed {...closed} />}
+      {isReplying ? (
+        <Replying
+          doubt={doubt}
+          others={others}
+          sendsEmail={sendsEmail}
+          onReply={async (doubts, answer) => {
+            await onReply(doubts, answer)
+            setIsReplying(false)
+          }}
+          onCancel={cancel}
+        />
+      ) : (
+        closed?.answer === undefined && (
+          <p className="queries__do">
+            <button ref={button} type="button" className="button" onClick={start}>
+              {text.reply}
+              <span className="visually-hidden"> {text.to(whoAsks(doubt))}</span>
+            </button>
+            {!closed && (
+              <button type="button" className="link-button" onClick={() => void close()}>
+                {text.close}
+                <span className="visually-hidden"> {text.to(whoAsks(doubt))}</span>
+              </button>
+            )}
+          </p>
+        )
+      )}
+      <div role="alert">
+        {hasFailed && <p className="notice notice--problem">{messages.confirm.failed}</p>}
+      </div>
+    </>
+  )
+}
+
+function Closed({ at, by, answer, email }: NonNullable<ReceivedDoubt['closed']>) {
+  const when = longDate(new Date(at))
+  if (answer === undefined) return <p className="queries__closed">{text.closedBy(by, when)}</p>
+  return (
+    <div className="queries__reply">
+      <p className="notes__who">
+        <strong>{text.by(by)}</strong>
+        <time dateTime={at}>{when}</time>
+        {email && (
+          <span className={email === 'failed' ? 'queries__failed' : undefined}>{text.emails[email]}</span>
+        )}
+      </p>
+      <p className="notes__text">{answer}</p>
+    </div>
+  )
+}
+
+interface ReplyingProps extends OneProps {
+  onCancel: () => void
+}
+
+function Replying({ doubt, others, sendsEmail, onReply, onCancel }: ReplyingProps) {
+  const field = `reply-${doubt.id}`
+  const [answer, setAnswer] = useState(() => begun.get(doubt.id) ?? '')
+  const [also, setAlso] = useState<string[]>([])
+  const [problem, setProblem] = useState<string>()
+  const [isSending, setIsSending] = useState(false)
+  const write = (next: string) => {
+    setAnswer(next)
+    setProblem(undefined)
+    begun.set(doubt.id, next)
+  }
+  const send = async (event: FormEvent) => {
+    event.preventDefault()
+    if (isSending) return
+    if (!answer.trim()) {
+      setProblem(text.noText)
+      document.getElementById(field)?.focus()
+      return
+    }
+    setIsSending(true)
+    try {
+      const some = others.filter(({ id }) => also.includes(id)).map(({ id }) => id)
+      await onReply([doubt.id, ...some], answer.trim())
+    } catch {
+      setProblem(messages.confirm.failed)
+      setIsSending(false)
+    }
+  }
+  return (
+    <form className="queries__new" noValidate onSubmit={(event) => void send(event)}>
+      <label className="question__label" htmlFor={field}>
+        {text.label}
+      </label>
+      <textarea
+        id={field}
+        className="input"
+        rows={3}
+        maxLength={longestReply}
+        aria-invalid={problem === text.noText || undefined}
+        aria-describedby={problem ? `${field}-problem ${field}-help` : `${field}-help`}
+        value={answer}
+        onChange={({ target }) => write(target.value)}
+      />
+      {problem && (
+        <p className="question__error" id={`${field}-problem`} role="alert">
+          <Icon name="alert" />
+          <span>{problem}</span>
+        </p>
+      )}
+      <p className="prop__help" id={`${field}-help`}>
+        {sendsEmail ? text.byEmail : text.here}
+      </p>
+      {others.length > 0 && (
+        <fieldset className="prop">
+          <legend className="question__label">{text.also}</legend>
+          <div className="options">
+            {others.map((other) => (
+              <label key={other.id} className="option">
+                <input
+                  className="option__mark"
+                  type="checkbox"
+                  checked={also.includes(other.id)}
+                  onChange={({ target }) =>
+                    setAlso(target.checked ? [...also, other.id] : also.filter((id) => id !== other.id))
+                  }
+                />
+                <OptionText name={whoAsks(other)} description={other.text} />
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+      <div className="doubts__do">
+        <button type="button" className="button" onClick={onCancel}>
+          {messages.confirm.cancel}
+        </button>
+        <button type="submit" className="button button--primary" aria-disabled={isSending || undefined}>
+          {text.send(1 + also.length)}
+        </button>
+      </div>
+    </form>
+  )
+}

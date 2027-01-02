@@ -140,7 +140,7 @@ Se abren en otra pestaña, para no perder lo que se está respondiendo. La que n
 ### El correo
 
 Kadu Forms avisa por correo de las respuestas nuevas y envía a quien responde una copia de la suya, si el formulario lo pide. También se lo dice a la persona con la que se [comparte un formulario](guide/people.md), y envía las invitaciones de quien
-crea un formulario, sus recordatorios, y los avisos de que ya está la nota de un cuestionario o de que hay novedades en una solicitud. Keycloak envía el enlace para
+crea un formulario, sus recordatorios, y los avisos de que ya está la nota de un cuestionario o de que hay novedades en una solicitud, y las respuestas a [las dudas](guide/doubts.md). Keycloak envía el enlace para
 recuperar la contraseña. Los dos usan el servidor de correo de la universidad:
 
 ```bash
@@ -173,7 +173,7 @@ Si no se puede enviar, dice por qué y qué opción hay que mirar.
 
 Cada persona puede escribir a 2000 en un día, entre todos sus formularios: para invitarlas a responder, para avisarles de lo que ha [añadido para ellas](guide/delivering.md) o para [recordarles lo que falta](guide/missing.md#recordárselo). Se cambia con `INVITATIONS_PER_DAY`. Los recordatorios a quien ya estaba invitado no cuentan, ni los avisos de una nota.
 
-Sin servidor de correo todo lo demás funciona. Quien gestiona un formulario ve que ahí no se envían avisos ni se puede invitar, quien responde un cuestionario sin cuenta no puede leer la nota que se publica después, y quien olvida su contraseña tiene
+Sin servidor de correo todo lo demás funciona. Quien gestiona un formulario ve que ahí no se envían avisos ni se puede invitar, quien responde un cuestionario sin cuenta no puede leer la nota que se publica después, las dudas sólo las puede preguntar quien entra con la suya, y quien olvida su contraseña tiene
 que pedir otra a quien administra las cuentas.
 
 ### Quién revisa las denuncias

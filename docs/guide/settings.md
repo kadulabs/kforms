@@ -92,6 +92,12 @@ leen su título y su resumen, mientras recibe respuestas. Si sólo pueden respon
 
 Si lo has [traducido](editor.md#traducirlo-a-otros-idiomas), cada persona los lee en su idioma.
 
+## Que se puedan preguntar dudas
+
+Al principio, quien tiene una duda escribe al contacto del formulario. Si marcas **Se pueden preguntar dudas**, la puede preguntar desde la página en la que está. Te llegan a la pestaña **Dudas**, y se explica en [Responder dudas](doubts.md).
+
+Si en la universidad no está conectado el correo, hay que pedir la cuenta: sin ella no habría cómo hacer llegar la respuesta.
+
 ## Cuándo se puede responder
 
 Al publicarlo, un formulario recibe respuestas hasta que lo cierras. Lo puedes hacer con el botón, o decir en qué fecha y a qué hora.

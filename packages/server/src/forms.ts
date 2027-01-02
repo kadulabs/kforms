@@ -17,10 +17,12 @@ export interface AnswerSettings {
   allowsChanges: boolean
   /** Who has sent a request can withdraw it, while nobody has decided it. */
   allowsWithdrawal: boolean
+  /** Who is answering it can ask something about it. */
+  takesDoubts: boolean
 }
 const answerSettings = `is_delivered as "isDelivered", needs_account as "needsAccount", is_limited as "isLimited", is_anonymous as "isAnonymous",
   is_once as "isOnce", allows_changes as "allowsChanges",
-  allows_withdrawal as "allowsWithdrawal"`
+  allows_withdrawal as "allowsWithdrawal", takes_doubts as "takesDoubts"`
 
 /** Nobody has to open it nor close it at its time: it is calculated each time that somebody asks. */
 export const state = `case when published_version is null then 'draft'
@@ -159,6 +161,8 @@ export interface ManagedForm extends AnswerSettings, Term, Finish, Stopped {
   lastSubmissionAt: Date | null
   /** Of a request, how many somebody has to review. */
   toReview: number | null
+  /** How many of what has been asked about it nobody has answered. */
+  doubts: number | null
   role: Role
   /** The name of whose it is: a person, or a group. */
   owner: string
@@ -240,6 +244,9 @@ export async function listFormsOf(
       case when (definition -> 'request')::boolean and not hides_submissions
         then (select count(*)::integer from submissions
           where submissions.form_id = forms.id and ${isToReview} and ${isSeen('parts')}) end as "toReview",
+      case when form_access.role >= 'viewer' and not hides_submissions then (
+        select case when takes_doubts or count(*) > 0 then count(*) filter (where settled_at is null) end::integer
+        from doubts where doubts.form_id = forms.id) end as doubts,
       (select count(*)::integer from form_allowlist where form_allowlist.form_id = forms.id) as allowed,
       form_access.role, form_owners.name as owner, form_owners.email as "ownerEmail", is_group as "isOfGroup",
       array[draft ->> 'language'] || array(select jsonb_object_keys(draft -> 'translations')) as languages,

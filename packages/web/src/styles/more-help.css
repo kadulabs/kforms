@@ -35,14 +35,14 @@
   background: none;
 }
 
-:is(.block, .pickable) > .more-help {
+:is(.block, .pickable) > .helps {
   margin: 0.125rem var(--pad) 0;
 }
 /* The one of a page is not in any box. */
-form > .more-help {
+form > .helps {
   margin-block-end: var(--gap);
 }
-.pickable--page > .more-help {
+.pickable--page > .helps {
   margin: 0;
 }
 

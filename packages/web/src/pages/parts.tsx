@@ -361,6 +361,7 @@ const drawings = {
       <circle className="icon__fill" cx="9.25" cy="14" r="1.75" />
     </>
   ),
+  ask: 'M4 4h12v9.5H9.5L6 16.5v-3H4zM8.35 7.1a1.7 1.7 0 1 1 2.4 1.55c-.5.22-.75.5-.75 1M10 11.3h.01',
   flag: 'M5 17V3.75M5 4.5h9.5l-2 3.25 2 3.25H5',
   bold: 'M6 4.25h4.75a2.85 2.85 0 0 1 0 5.7H6zM6 9.95h5.5a2.9 2.9 0 0 1 0 5.8H6z',
   italic: 'M8.75 4.25h5M6.25 15.75h5M11.25 4.25l-2.5 11.5',
@@ -445,3 +446,12 @@ export function EmptyMessage({ icon, title, detail, children }: Partial<MessageP
     </div>
   )
 }
+
+/** The text of something that is chosen, as in a question. */
+export const OptionName = ({ name }: { name: string }) => (
+  <span className="option__text">
+    <span className="option__name" data-name={name}>
+      {name}
+    </span>
+  </span>
+)
