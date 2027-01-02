@@ -11,6 +11,7 @@ import { removeUnused } from './kept.ts'
 import { connectIdentity } from './identity.ts'
 import { endHandovers } from './handovers.ts'
 import { forgetRemoved } from './invitees.ts'
+import { forgetWhoWasInCharge } from './reminders.ts'
 import { finishOverdue } from './attempts.ts'
 import { startSending } from './outbox.ts'
 import { repeat } from './repeat.ts'
@@ -74,6 +75,10 @@ app.addHook(
 app.addHook(
   'onClose',
   repeat(() => forgetRemoved(database), onError),
+)
+app.addHook(
+  'onClose',
+  repeat(() => forgetWhoWasInCharge(database), onError),
 )
 app.addHook(
   'onClose',

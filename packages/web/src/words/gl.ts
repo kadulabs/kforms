@@ -659,7 +659,7 @@ export const gl: Words = {
   noMoreEmails: {
     title: 'Non queres máis correos deste formulario?',
     detail:
-      'Non che chegarán máis convites nin recordatorios. Poderás responder igualmente, e quen te convidou verá que non queres máis.',
+      'Non che chegarán máis convites nin recordatorios. Poderás responder igualmente, e quen che escribiu verá que non queres máis.',
     action: 'Non quero máis correos',
     failed: 'Non se puido gardar. Téntao de novo.',
     done: 'Non recibirás máis correos deste formulario',

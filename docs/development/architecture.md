@@ -166,8 +166,11 @@ Kadu Forms usan ese mismo registro.
 | `review_actions` | Qué ha hecho con cada formulario quien administra, quién ha sido, cuándo y qué ha dicho a quien lo creó |
 | `report_emails` | A quién de los que administran hay que decírselo por correo, y cuándo se le dijo |
 | `access_emails` | A quién hay que decirle por correo que puede entrar en un formulario, que se lo quieren pasar, qué le han contestado o que quien administra lo ha suspendido, abierto o cerrado, y a quién se le ha dicho en el último día |
-| `mailings` | Lo que se escribe a quienes se invita a un formulario: quién, el asunto, el mensaje, y si es un recordatorio |
+| `mailings` | Lo que se escribe a quienes se invita a un formulario, o a quienes se encargan de lo que falta: quién, el asunto, el mensaje, y si es un recordatorio |
 | `invitees` | A quién se ha invitado, el código de su enlace, si ha respondido, sin la fecha ni cuál es su respuesta, si no quiere más correos, y cuándo hay que enviarle el siguiente |
+| `not_needed` | Lo que se esperaba y no hace falta: qué opción de qué pregunta, por qué, quién lo dijo y cuándo |
+| `in_charge` | Quién se encarga de cada cosa que se espera: su correo, quién lo apuntó y cuándo |
+| `in_charge_emails` | Los recordatorios a cada persona que se encarga de algo: el código de su enlace para no recibir más, si lo ha pedido, cuándo hay que enviarle el siguiente y cuándo salió el último |
 | `form_allowlist` | La lista de cada formulario limitado: correos y nombres de grupos |
 | `submissions` | Versión del formulario, número público, respuestas, inicio, envío y último cambio, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo. Si la ha escrito la unidad, para quién es y quién la escribió |
 | `attempts` | Lo que se está respondiendo en un formulario con tiempo máximo: desde cuándo, los minutos que había al empezar y lo escrito. Al enviarse, su fila se borra |
@@ -528,6 +531,8 @@ intenta más. Un fallo en los avisos no detiene las copias, ni al revés.
 Cada una lleva `List-Unsubscribe`, con el que los programas de correo ponen su propio botón para no recibir más ([RFC 8058](https://www.rfc-editor.org/rfc/rfc8058)). Kadu Forms no recibe correo, así que no se
 entera de los que otro servidor devuelve más tarde.
 
+**Los recordatorios a quien se encarga de lo que falta** van igual. `reminders.ts` mira qué falta justo antes de enviar cada uno, y si ya ha llegado todo no lo envía.
+
 Si el servidor se para entre enviar un correo y apuntarlo, ese correo se repite. Nunca se pierde uno. En los registros queda el código del
 fallo, y no la dirección de la persona.
 
@@ -623,4 +628,5 @@ La interfaz está en castellano y el código, en inglés. Estas son las parejas.
 | Ajustes, pedir la cuenta, limitado, anónimo, una por persona | `settings`, `needsAccount`, `isLimited`, `isAnonymous`, `isOnce` |
 | Quién puede responder, en la lista | `allowlist`, `allowed` |
 | Invitación, recordatorio, a quién se invita | `invitation`, `reminder`, `invitee` |
+| Lo que se espera, quién se encarga, lo que no hace falta | `expected`, `inCharge`, `notNeeded` |
 | Quien responde, diseñador, gestor | `respondent`, `designer`, `manager` |

@@ -4,7 +4,7 @@ import { Link, useLoaderData, useNavigate, useSearchParams } from 'react-router'
 import { putInCharge } from '../api.ts'
 import { messages } from '../messages.ts'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
-import { readExpectedView, writeExpectedView } from './expected-view.ts'
+import { emailsOf, questionIn, readExpectedView, writeExpectedView } from './expected-view.ts'
 import { useManagedForm } from './form-layout.tsx'
 import { type PastedList, readInChargeList } from './in-charge-list.ts'
 import { sayNext } from './notice-line.tsx'
@@ -20,8 +20,7 @@ export function InChargePage() {
   const { slug, title } = useManagedForm()
   const { questions } = useLoaderData<Expected>()
   const navigate = useNavigate()
-  const asked = readExpectedView(useSearchParams()[0]).question
-  const question = questions.find(({ id }) => id === asked) ?? questions[0]!
+  const question = questionIn(questions, readExpectedView(useSearchParams()[0]))
   const [pasted, setPasted] = useState('')
   const [status, setStatus] = useState<'saving' | 'failed'>()
   const read = readInChargeList(useDeferredValue(pasted), question.options)
@@ -148,16 +147,16 @@ function Changes({ changes }: PastedList) {
   return (
     <div>
       <ul className="sheet-changes">
-        {changes.slice(0, mostNamed).map(({ option: { id, label, group, inCharge: before }, emails }) => (
-          <li key={id}>
+        {changes.slice(0, mostNamed).map(({ option, emails }) => (
+          <li key={option.id}>
             <div>
-              <strong>{label}</strong> {group && <span>{group}</span>}
+              <strong>{option.label}</strong> {option.group && <span>{option.group}</span>}
             </div>
             <div className="charge__people">
               {emails.join(', ')}{' '}
-              {before.length > 0 && (
+              {option.inCharge.length > 0 && (
                 <span>
-                  {text.before} {before.join(', ')}
+                  {text.before} {emailsOf(option).join(', ')}
                 </span>
               )}
             </div>

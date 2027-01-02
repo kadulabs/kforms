@@ -1,6 +1,6 @@
 import type { InvitationTable, MailingProposal } from '@kaduforms/api'
 import { Navigate, useLoaderData, useNavigate, useRevalidator } from 'react-router'
-import { remind, statusOf } from '../api.ts'
+import { remind, sampleOfInvitation, statusOf } from '../api.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { sayNext } from '../manage/notice-line.tsx'
 import { messages } from '../messages.ts'
@@ -26,7 +26,7 @@ export function RemindPage() {
   if (!useSendsEmail() || !canRemind) return <Navigate to={invited} replace />
   return (
     <MailingForm
-      isReminder
+      sample={sampleOfInvitation(slug, { isReminder: true })}
       proposal={proposal}
       title={text.title(toRemind === undefined)}
       back={{ to: invited, text: text.back }}

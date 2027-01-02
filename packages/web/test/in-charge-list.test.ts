@@ -12,7 +12,7 @@ const option = (id: string, label: string, more: Partial<ExpectedOption> = {}): 
 })
 const options = [
   option('l1', 'Derecho, primer curso'),
-  option('l2', 'Derecho, segundo curso', { inCharge: ['ana@example.org'] }),
+  option('l2', 'Derecho, segundo curso', { inCharge: [{ email: 'ana@example.org', canBeReminded: true }] }),
   option('f1', 'Física, primer curso'),
 ]
 const read = (pasted: string, all = options) => {

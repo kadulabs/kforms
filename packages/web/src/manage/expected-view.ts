@@ -2,6 +2,7 @@ import {
   type ExpectedAnswers,
   type ExpectedOption,
   type ExpectedState,
+  inChargeOfMissing,
   stateOfExpected,
 } from '@kaduforms/api'
 import { simplified } from '@kaduforms/core'
@@ -42,15 +43,44 @@ export const writeExpectedView = ({ question, show, search, page }: ExpectedView
     ...(page && page > 1 && { page: `${page}` }),
   })}`
 
+/** The one that is being seen. Without it, or if it is no longer there, the first one. */
+export const questionIn = (questions: ExpectedAnswers[], { question }: ExpectedView): ExpectedAnswers =>
+  questions.find(({ id }) => id === question) ?? questions[0]!
+
 /** How many there are of each one. */
 export function countStates(options: ExpectedOption[]): Record<ExpectedState, number> {
   const count = (state: ExpectedState) => options.filter((each) => stateOfExpected(each) === state).length
   return { missing: count('missing'), arrived: count('arrived'), 'not-needed': count('not-needed') }
 }
 
+/** Who has to send it. */
+export const emailsOf = ({ inCharge }: ExpectedOption): string[] => inCharge.map(({ email }) => email)
+
 /** It is missing, and nobody has to send it. */
 export const isOfNobody = (option: ExpectedOption) =>
   option.inCharge.length === 0 && stateOfExpected(option) === 'missing'
+
+/** Who would receive a reminder of what is missing, and who would not. */
+export function whoToRemind({ options }: ExpectedAnswers, chosen?: string[]) {
+  const missing = options.filter(
+    (option) => stateOfExpected(option) === 'missing' && (chosen === undefined || chosen.includes(option.id)),
+  )
+  const people = inChargeOfMissing(missing)
+  const optedOut = people.filter(({ hasOptedOut }) => hasOptedOut).length
+  const emails = people.filter(({ canBeReminded }) => canBeReminded).map(({ email }) => email)
+  return {
+    emails,
+    /** The option of which the first one is in charge. */
+    first: missing.find(({ inCharge }) => inCharge.some(({ email }) => email === emails[0]))?.id,
+    /** The names of what it is about. */
+    options: missing.map(({ label }) => label),
+    optedOut,
+    /** They have received one in the last day, or it is on its way. */
+    notYet: people.length - optedOut - emails.length,
+    /** How many would stay as they are, because nobody is in charge of them. */
+    ofNobody: missing.filter(isOfNobody).length,
+  }
+}
 
 const isShown = (option: ExpectedOption, show: ExpectedView['show'] = undefined) =>
   show === 'all' || (show === 'nobody' ? isOfNobody(option) : stateOfExpected(option) === (show ?? 'missing'))
@@ -79,7 +109,7 @@ export function findExpected(
       [
         option.label,
         option.group ?? '',
-        ...option.inCharge,
+        ...emailsOf(option),
         ...option.latest.flatMap(({ number, person = '' }) => [number, person]),
       ].some((each) => simplified(each).includes(wanted)),
   )

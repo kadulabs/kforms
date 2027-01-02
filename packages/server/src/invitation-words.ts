@@ -26,6 +26,15 @@ export interface InvitationWords {
   alreadyAnswered: string
   questions: (owner: string) => string
   noMore: string
+  /** To who is in charge of something that has not arrived. */
+  remindsWhatIsMissing: (owner: string) => string
+  askForIt: (owner: string) => string
+  /** Before the list. */
+  missing: (total: number) => string
+  /** After the ones that are said. */
+  more: (total: number) => string
+  inCharge: string
+  alreadySent: string
 }
 
 const words: Record<WordLanguage, InvitationWords> = {
@@ -51,6 +60,13 @@ const words: Record<WordLanguage, InvitationWords> = {
     alreadyAnswered: 'Si ya respondiste con otro enlace, no tienes que hacer nada.',
     questions: (owner) => `¿Tienes dudas? Contesta a este correo y le llegará a ${owner}.`,
     noMore: 'No quiero más correos de este formulario',
+    remindsWhatIsMissing: (owner) => `${owner} te recuerda que falta por enviar algo de lo que te encargas.`,
+    askForIt: (owner) =>
+      `Hola:\n\nTodavía no nos ha llegado lo que tienes debajo. ¿Nos lo puedes enviar?\n\nGracias,\n${owner}`,
+    missing: (total) => (total === 1 ? 'Falta por llegar:' : 'Faltan por llegar:'),
+    more: (total) => `Y ${total} más.`,
+    inCharge: 'Te llega a ti porque apareces como responsable.',
+    alreadySent: 'Si ya lo has enviado, no tienes que hacer nada.',
   },
   ca: {
     locale: 'ca-ES',
@@ -73,6 +89,14 @@ const words: Record<WordLanguage, InvitationWords> = {
     alreadyAnswered: 'Si ja vas respondre amb un altre enllaç, no has de fer res.',
     questions: (owner) => `Tens dubtes? Contesta aquest correu i li arribarà a ${owner}.`,
     noMore: 'No vull més correus d’aquest formulari',
+    remindsWhatIsMissing: (owner) =>
+      `${owner} et recorda que falta per enviar una cosa de la qual t’encarregues.`,
+    askForIt: (owner) =>
+      `Hola:\n\nEncara no ens ha arribat el que tens a sota. Ens ho pots enviar?\n\nGràcies,\n${owner}`,
+    missing: (total) => (total === 1 ? 'Falta per arribar:' : 'Falten per arribar:'),
+    more: (total) => `I ${total} més.`,
+    inCharge: 'T’arriba a tu perquè hi apareixes com a responsable.',
+    alreadySent: 'Si ja ho has enviat, no has de fer res.',
   },
   en: {
     locale: 'en-GB',
@@ -96,6 +120,14 @@ const words: Record<WordLanguage, InvitationWords> = {
     alreadyAnswered: 'If you have already answered with another link, you do not have to do anything.',
     questions: (owner) => `Any questions? Reply to this email and ${owner} will receive it.`,
     noMore: 'I do not want more emails about this form',
+    remindsWhatIsMissing: (owner) =>
+      `${owner} reminds you that something you are in charge of has not been sent yet.`,
+    askForIt: (owner) =>
+      `Hello:\n\nWe have not received what you can see below yet. Could you send it?\n\nThank you,\n${owner}`,
+    missing: () => 'Still missing:',
+    more: (total) => `And ${total} more.`,
+    inCharge: 'You receive it because you are listed as the person in charge.',
+    alreadySent: 'If you have already sent it, you do not have to do anything.',
   },
   eu: {
     locale: 'eu-ES',
@@ -119,6 +151,13 @@ const words: Record<WordLanguage, InvitationWords> = {
     alreadyAnswered: 'Beste esteka batekin erantzun baduzu, ez duzu ezer egin behar.',
     questions: (owner) => `Zalantzarik baduzu, erantzun mezu honi. Hartzailea: ${owner}.`,
     noMore: 'Ez dut formulario honen mezu gehiagorik nahi',
+    remindsWhatIsMissing: (owner) => `Zure ardurapeko zerbait bidaltzeko falta da. Gogorarazlea: ${owner}.`,
+    askForIt: (owner) =>
+      `Kaixo:\n\nBehean agertzen dena oraindik ez zaigu iritsi. Bidaliko diguzu?\n\nEskerrik asko,\n${owner}`,
+    missing: (total) => (total === 1 ? 'Iristeko falta da:' : 'Iristeko falta dira:'),
+    more: (total) => `Eta beste ${total}.`,
+    inCharge: 'Zuri iritsi zaizu arduradun gisa agertzen zarelako.',
+    alreadySent: 'Dagoeneko bidali baduzu, ez duzu ezer egin behar.',
   },
   gl: {
     locale: 'gl-ES',
@@ -141,6 +180,13 @@ const words: Record<WordLanguage, InvitationWords> = {
     alreadyAnswered: 'Se xa respondiches con outra ligazón, non tes que facer nada.',
     questions: (owner) => `Tes dúbidas? Contesta a este correo e chegaralle a ${owner}.`,
     noMore: 'Non quero máis correos deste formulario',
+    remindsWhatIsMissing: (owner) => `${owner} lémbrache que falta por enviar algo do que te encargas.`,
+    askForIt: (owner) =>
+      `Ola:\n\nAínda non nos chegou o que tes debaixo. Pódesnolo enviar?\n\nGrazas,\n${owner}`,
+    missing: (total) => (total === 1 ? 'Falta por chegar:' : 'Faltan por chegar:'),
+    more: (total) => `E ${total} máis.`,
+    inCharge: 'Chégache a ti porque apareces como responsable.',
+    alreadySent: 'Se xa o enviaches, non tes que facer nada.',
   },
 }
 

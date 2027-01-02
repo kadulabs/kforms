@@ -1,5 +1,5 @@
 import { type Form, newForm } from '@kaduforms/core'
-import { expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { type Invitation, invitationOf } from '../src/invitation-email.ts'
 
 const installation = {
@@ -82,4 +82,30 @@ test('without an address that has been checked, nobody is told to reply', () => 
   expect(sent.replyTo).toBeUndefined()
   expect(sent.text).not.toContain('Contesta a este correo')
   expect(sent.text).toContain('Si ya respondiste con otro enlace')
+})
+
+/** As many as that, each one with its address. */
+const missing = (total: number) =>
+  Array.from({ length: total }, (_each, index) => ({
+    label: `Grupo <${index + 1}>`,
+    address: `https://forms.example.org/quimica#group=${index + 1}`,
+  }))
+
+describe('to who is in charge of something that has not arrived', () => {
+  test('each thing has its button, and there is not one for all of them', () => {
+    const { html, text } = written({ isReminder: true, missing: missing(2) })
+    expect(html).toContain('Grupo &lt;1&gt;')
+    expect(html).toContain('href="https://forms.example.org/quimica#group=2"')
+    expect(html).not.toContain(`href="${invitation.address}"`)
+    expect(text).toContain('Faltan por llegar:')
+    expect(text).not.toContain('?i=')
+  })
+
+  test('if they are many, the rest are only counted', () => {
+    const { html, text } = written({ isReminder: true, missing: missing(53) })
+    expect(text).toContain('#group=50')
+    expect(text).not.toContain('#group=51')
+    expect(text).toContain('Y 3 más.')
+    expect(html).toContain('Y 3 más.')
+  })
 })

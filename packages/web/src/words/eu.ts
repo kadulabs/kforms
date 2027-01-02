@@ -683,7 +683,7 @@ export const eu: Words = {
   noMoreEmails: {
     title: 'Ez duzu formulario honen mezu gehiagorik nahi?',
     detail:
-      'Ez zaizu gonbidapen edo gogorarazpen gehiagorik iritsiko. Hala ere, erantzun ahal izango duzu, eta gonbidatu zaituenak ikusiko du ez duzula gehiagorik nahi.',
+      'Ez zaizu gonbidapen edo gogorarazpen gehiagorik iritsiko. Hala ere, erantzun ahal izango duzu, eta idatzi dizunak ikusiko du ez duzula gehiagorik nahi.',
     action: 'Ez dut mezu gehiagorik nahi',
     failed: 'Ezin izan da gorde. Saiatu berriro.',
     done: 'Ez duzu formulario honen mezu gehiagorik jasoko',

@@ -1,4 +1,4 @@
-import type { Expected, ExpectedAnswers, ExpectedOption } from '@kaduforms/api'
+import type { Expected, ExpectedAnswers, ExpectedOption, PersonInCharge } from '@kaduforms/api'
 import {
   type Answer,
   answerLines,
@@ -34,7 +34,7 @@ interface Arrived {
 }
 
 /** Of the form that is published now. Nothing is awaited if it has no question that says it. */
-export async function readExpected(database: Database, formId: string): Promise<Expected> {
+export async function readExpected(database: Database, formId: string): Promise<Pick<Expected, 'questions'>> {
   const versions = await readVersions(database, formId)
   const [form] = versions.values()
   const questions = form ? expectingIn(questionsOf(form.pages)) : []
@@ -110,19 +110,44 @@ async function readNotNeeded(database: Database, formId: string): Promise<Map<st
   return new Map(rows.map((row) => [`${row.question} ${row.option}`, row]))
 }
 
-async function readInCharge(database: Database, formId: string): Promise<Map<string, string[]>> {
-  const { rows } = await database.query<{ question: string; option: string; emails: string[] }>(
-    `select question, option, array_agg(email order by email) as emails
-    from in_charge where form_id = $1 group by question, option`,
+interface InChargeRow extends Pick<PersonInCharge, 'email' | 'canBeReminded'> {
+  question: string
+  option: string
+  remindedAt: Date | null
+  isWaiting: boolean
+  failure: PersonInCharge['failure'] | null
+  hasOptedOut: boolean
+}
+
+async function readInCharge(database: Database, formId: string): Promise<Map<string, PersonInCharge[]>> {
+  const { rows } = await database.query<InChargeRow>(
+    `select in_charge.question, option, email, reminded_at as "remindedAt", failure, coalesce(has_opted_out, false) as "hasOptedOut",
+      send_at is not null and not has_opted_out as "isWaiting",
+      code is null or (send_at is null and not has_opted_out and (reminded_at is null or reminded_at <= now() - interval '1 day'))
+        as "canBeReminded"
+    from in_charge left join in_charge_emails as written using (form_id, email)
+    where form_id = $1 order by email`,
     [formId],
   )
-  return new Map(rows.map(({ question, option, emails }) => [`${question} ${option}`, emails]))
+  const people = rows.map(({ question, option, remindedAt, isWaiting, failure, hasOptedOut, ...person }) => ({
+    of: `${question} ${option}`,
+    person: {
+      ...person,
+      ...(remindedAt && { remindedAt: remindedAt.toISOString() }),
+      ...(isWaiting && { isWaiting }),
+      ...(failure && { failure }),
+      ...(hasOptedOut && { hasOptedOut }),
+    },
+  }))
+  return new Map(
+    [...Map.groupBy(people, (each) => each.of)].map(([of, some]) => [of, some.map(({ person }) => person)]),
+  )
 }
 
 /** What has been said of each option. */
 interface Said {
   notNeeded: Map<string, Mark>
-  inCharge: Map<string, string[]>
+  inCharge: Map<string, PersonInCharge[]>
 }
 
 /** By the answers of the other question, if they depend on another one. */
@@ -184,7 +209,7 @@ const toArrived = ({ number, submittedAt, person }: Arrived) => ({
 })
 
 /** What is said of some options, and who says it. */
-type Saying = Record<'formId' | 'question' | 'personId', string>
+export type Saying = Record<'formId' | 'question' | 'personId', string>
 
 /** Whether something is awaited of all of them, in the form that is published now. */
 async function areAwaited(

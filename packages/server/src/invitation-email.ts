@@ -1,4 +1,4 @@
-import { colourOf, type Form } from '@kaduforms/core'
+import { colourOf, type Form, toWrite } from '@kaduforms/core'
 import {
   emailPage,
   type EmailPage,
@@ -27,6 +27,8 @@ export interface Invitation {
   closesAt: Date | null
   /** Where it is answered. */
   address: string
+  /** To who is in charge of something: what has not arrived of theirs, each one with the link where it is already chosen. */
+  missing?: { label: string; address: string }[] | undefined
   /** Where somebody says that it does not want more emails. Nothing if it is only a trial. */
   noMore?: { page: string; oneClick: string } | undefined
 }
@@ -38,6 +40,12 @@ export interface Sent {
   timeZone: string
   /** The colour of the university. */
   color?: string | undefined
+}
+
+/** The same, to who is in charge of something that has not arrived. */
+export function proposalToWhoIsInCharge(form: Form, owner: string) {
+  const words = invitationWordsOf(form.language)
+  return { subject: words.reminderSubject(form.title), message: words.askForIt(owner) }
 }
 
 /** What is proposed to who is going to write it, in the language of the form. */
@@ -82,6 +90,7 @@ interface Said {
   about: string
   message: string
   address: string
+  missing: Invitation['missing']
   term: string | undefined
   notes: string[]
   noMore: string | undefined
@@ -92,7 +101,7 @@ function whatIsSaid(
   { institution, publicUrl, timeZone }: Sent,
 ): Said {
   const words = invitationWordsOf(form.language)
-  const { subject, message, address } = invitation
+  const { subject, message, address, missing } = invitation
   return {
     words,
     language: form.language,
@@ -100,16 +109,22 @@ function whatIsSaid(
     title: form.title,
     subject,
     image: imageOf(form, publicUrl),
-    invites: isReminder ? words.reminds(owner) : words.invites(owner),
+    invites: missing
+      ? words.remindsWhatIsMissing(owner)
+      : isReminder
+        ? words.reminds(owner)
+        : words.invites(owner),
     about: aboutOf(form),
     message: message.trim(),
     address,
+    missing,
     term: termOf(invitation, words, timeZone),
     notes: [
-      isAnonymous ? words.personalAnonymous : words.personal,
-      [...(isReminder ? [words.alreadyAnswered] : []), ...(ownerEmail ? [words.questions(owner)] : [])].join(
-        ' ',
-      ),
+      missing ? words.inCharge : isAnonymous ? words.personalAnonymous : words.personal,
+      [
+        ...(missing ? [words.alreadySent] : isReminder ? [words.alreadyAnswered] : []),
+        ...(ownerEmail ? [words.questions(owner)] : []),
+      ].join(' '),
     ].filter(Boolean),
     noMore: noMore?.page,
   }
@@ -151,16 +166,54 @@ function written(
   return isWholeDay ? said : at(said, time)
 }
 
-const textOf = ({ words, institution, title, invites, about, message, address, term, notes, noMore }: Said) =>
-  [
+/** The ones that are said. With many more, some programs cut the email. */
+const mostMissing = 50
+const whatIsMissing = ({ words, missing = [] }: Said) => ({
+  heading: words.missing(missing.length),
+  shown: missing.slice(0, mostMissing),
+  rest: missing.length > mostMissing ? words.more(missing.length - mostMissing) : undefined,
+})
+
+function missingInText(said: Said): string {
+  const { heading, shown, rest } = whatIsMissing(said)
+  return [
+    heading,
+    ...shown.map(({ label, address }) => `- ${label}\n  ${address}`),
+    ...(rest ? [rest] : []),
+  ].join('\n')
+}
+
+/** Each one with its own button: they are different submissions. */
+function missingInPage(said: Said, colour: string): string {
+  const { heading, shown, rest } = whatIsMissing(said)
+  const cell = 'padding:8px 0;border-top:1px solid #e2e5ea'
+  const rows = shown.map(
+    ({ label, address }) =>
+      `<tr><td style="${cell};padding-right:12px">${escaped(label)}</td><td align="right" style="${cell};white-space:nowrap"><a href="${escaped(address)}" style="display:inline-block;padding:5px 14px;border:1px solid ${toWrite(colour)};border-radius:3px;font-size:14px;line-height:20px;font-weight:600;text-decoration:none;color:${toWrite(colour)}">${escaped(said.words.answer)}</a></td></tr>`,
+  )
+  return `<tr><td class="part" style="padding:20px 28px 0">
+<p style="margin:0;padding-bottom:6px;font-weight:600">${escaped(heading)}</p>
+<table ${table} width="100%">
+${rows.join('\n')}
+</table>
+${rest ? `<p style="margin:0;padding-top:6px">${escaped(rest)}</p>` : ''}
+${said.term ? `<p style="margin:0;padding-top:10px">${withBold(said.term)}</p>` : ''}
+</td></tr>
+`
+}
+
+const textOf = (said: Said) => {
+  const { words, institution, title, invites, about, message, address, term, notes, noMore } = said
+  return [
     `${institution}\n${title}`,
     [invites, about].filter(Boolean).join(' '),
     ...(message ? [message] : []),
-    `${words.answer}:\n${address}`,
+    said.missing ? missingInText(said) : `${words.answer}:\n${address}`,
     ...(term ? [withoutBold(term)] : []),
     `--\n${notes.join('\n')}`,
     ...(noMore ? [`${words.noMore}:\n${noMore}`] : []),
   ].join('\n\n')
+}
 
 const inLines = (text: string) => escaped(text).replaceAll(/\r?\n/g, '<br>')
 
@@ -174,8 +227,10 @@ function htmlOf(said: Said, colour: string): string {
     before: `<tr><td class="part" style="padding:16px 28px 0">
 <table ${table} width="100%"><tr><td style="padding:2px 0 2px 14px;border-left:3px solid #cfd3db"><p id="message" style="margin:0">${inLines(message)}</p></td></tr></table>
 </td></tr>
-`,
-    button: { says: words.answer, address, under: term && withBold(term), otherwise: words.otherwise },
+${said.missing ? missingInPage(said, colour) : ''}`,
+    ...(!said.missing && {
+      button: { says: words.answer, address, under: term && withBold(term), otherwise: words.otherwise },
+    }),
     notes: [...notes.map(escaped), ...(noMore ? [linkTo(noMore, words.noMore, colour)] : [])],
   })
 }

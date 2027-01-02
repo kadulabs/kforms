@@ -32,6 +32,7 @@ import { letterRoutes } from './letters.ts'
 import { teamRoutes } from './team.ts'
 import { ownRoutes } from './own.ts'
 import { publicResultRoutes } from './public-results.ts'
+import { reminderRoutes } from './reminders.ts'
 import { removalRoutes } from './removals.ts'
 import { reportRoutes } from './reports.ts'
 import { resultRoutes } from './results.ts'
@@ -235,7 +236,8 @@ export function buildApp({
   app.register(deliveryRoutes, { database, timeZone, mostEmails: email && invitationsPerDay })
   app.register(letterRoutes, { database, timeZone })
   app.register(resultRoutes, { database })
-  app.register(expectedRoutes, { database })
+  app.register(expectedRoutes, { database, sendsEmail: email !== undefined })
+  app.register(reminderRoutes, { database, email, most: invitationsPerDay, ...sent })
   app.register(publicResultRoutes, { database, timeZone })
   app.register(templateRoutes, { database })
   app.register(trashRoutes, { database, keepsSubmissions })

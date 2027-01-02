@@ -107,6 +107,14 @@ const fill = async () => {
     [id],
   )
   await database.query(
+    `with mailing as (
+      insert into mailings (form_id, subject, message, is_reminder, sent_by) values ($1, 'Falta', '', true, $2) returning id
+    )
+    insert into in_charge_emails (form_id, email, code, question, mailing_id, asked_by)
+    select $1, 'a@example.org', $3, 'room', id, $2 from mailing`,
+    [id, person, `code-${id}`],
+  )
+  await database.query(
     `with collection as (insert into collections (user_id, name, key) values ($2, 'Una', 'una') returning id)
     insert into collection_forms select id, $1 from collection`,
     [id, person],

@@ -2,7 +2,7 @@ import { type EmailCheck, type MailingProposal, mostEmails } from '@kaduforms/ap
 import { readEmails, withoutEmails } from '@kaduforms/core'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useLoaderData, useNavigate, useRevalidator } from 'react-router'
-import { allow, checkEmails, invite, statusOf } from '../api.ts'
+import { allow, checkEmails, invite, sampleOfInvitation, statusOf } from '../api.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { sayNext } from '../manage/notice-line.tsx'
 import { messages } from '../messages.ts'
@@ -49,7 +49,7 @@ export function InvitePage() {
   }
   return (
     <MailingForm
-      isReminder={false}
+      sample={sampleOfInvitation(slug, { isReminder: false })}
       proposal={proposal}
       title={block.title}
       back={{ to: `/manage/${slug}/share`, text: text.back }}

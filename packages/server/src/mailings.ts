@@ -5,7 +5,7 @@ import { type Failure, isWaiting } from './invitees.ts'
 import type { Sender } from './outbox.ts'
 
 /** After these, in some four days, nobody tries again. */
-const mostAttempts = 15
+export const mostAttempts = 15
 
 /** Where who has been invited answers, and where it says that it does not want more emails. */
 export const addressesOf = (publicUrl: string, slug: string, code: string) => ({

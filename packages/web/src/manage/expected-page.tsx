@@ -5,8 +5,11 @@ import {
   type ExpectedAnswers,
   type ExpectedOption,
   type ExpectedState,
+  inChargeOfMissing,
   longestReason,
   mostInCharge,
+  type PersonInCharge,
+  peopleToRemind,
   stateOfExpected,
 } from '@kaduforms/api'
 import { readEmails } from '@kaduforms/core'
@@ -21,18 +24,22 @@ import { Confirm } from './confirm.tsx'
 import { Count } from './count.tsx'
 import {
   countStates,
+  emailsOf,
   type ExpectedGroup,
   type ExpectedView,
   findExpected,
   isOfNobody,
   pageSize,
+  questionIn,
   readExpectedView,
   writeExpectedView,
 } from './expected-view.ts'
 import { useManagedForm } from './form-layout.tsx'
 import { isSamePeople } from './in-charge-list.ts'
+import { useLookAgain } from './look-again.ts'
 import { NoticeLine, useNotice } from './notice-line.tsx'
 import { Pager } from './pager.tsx'
+import type { ChosenToRemind } from './remind-in-charge-page.tsx'
 import { SearchBox } from './search-box.tsx'
 import { Views } from './views.tsx'
 
@@ -43,13 +50,19 @@ const headingId = 'expected'
 export function ExpectedPage() {
   const institution = useInstitution()
   const { title } = useManagedForm()
-  const { questions } = useLoaderData<Expected>()
+  const { questions, canRemind } = useLoaderData<Expected>()
   const view = readExpectedView(useSearchParams()[0])
-  const question = questions.find(({ id }) => id === view.question) ?? questions[0]!
+  const question = questionIn(questions, view)
   return (
     <main className="page page--list">
       <title>{`${text.title} · ${title} · ${institution}`}</title>
-      <Awaited key={question.id} questions={questions} question={question} view={view} />
+      <Awaited
+        key={question.id}
+        questions={questions}
+        question={question}
+        view={view}
+        canRemind={canRemind}
+      />
     </main>
   )
 }
@@ -58,15 +71,18 @@ interface AwaitedProps {
   questions: ExpectedAnswers[]
   question: ExpectedAnswers
   view: ExpectedView
+  /** Who is in charge can be written to. */
+  canRemind: boolean
 }
 
-function Awaited({ questions, question, view }: AwaitedProps) {
+function Awaited({ questions, question, view, canRemind }: AwaitedProps) {
   const { slug } = useManagedForm()
   const { revalidate } = useRevalidator()
   const [picked, setPicked] = useState<string[]>([])
   const [notice, setNotice] = useNotice()
   const [asking, setAsking] = useState<'why' | 'who'>()
   const { groups, found, page, options } = findExpected(question, view)
+  useLookAgain(question.options.some(({ inCharge }) => inCharge.some(({ isWaiting }) => isWaiting)))
   // Another search can have left some of them out.
   const chosen = options.filter(({ id }) => picked.includes(id))
   const toLeaveOut = chosen.filter((option) => stateOfExpected(option) === 'missing')
@@ -104,7 +120,7 @@ function Awaited({ questions, question, view }: AwaitedProps) {
     return said
   }
   const assign = async (emails: string[]) => {
-    const before = toLeaveOut.map(({ id, inCharge }) => ({ option: id, emails: inCharge }))
+    const before = toLeaveOut.map((option) => ({ option: option.id, emails: emailsOf(option) }))
     const said = await say(
       toLeaveOut.map(({ id }) => ({ option: id, emails })),
       text.inCharge.done(
@@ -146,6 +162,15 @@ function Awaited({ questions, question, view }: AwaitedProps) {
         <a className="button" href={expectedDownload(slug)} download>
           {messages.submissions.download}
         </a>
+        {canRemind && inChargeOfMissing(question.options).length > 0 && (
+          <Link
+            className="button button--primary"
+            to={`/manage/${slug}/missing/remind${writeExpectedView({ question: question.id })}`}
+          >
+            <Icon name="bell" />
+            {text.remind.title}
+          </Link>
+        )}
       </div>
       <NoticeLine notice={notice} say={setNotice} />
       {questions.length > 1 && <ChooseQuestion questions={questions} current={question.id} />}
@@ -206,6 +231,16 @@ function Awaited({ questions, question, view }: AwaitedProps) {
                 >
                   {text.inCharge.put}
                 </button>
+                {canRemind && peopleToRemind(toLeaveOut).length > 0 && (
+                  <Link
+                    className="button"
+                    to={`/manage/${slug}/missing/remind${writeExpectedView({ question: question.id })}`}
+                    state={{ options: toLeaveOut.map(({ id }) => id) } satisfies ChosenToRemind}
+                  >
+                    <Icon name="bell" />
+                    {text.remind.action}
+                  </Link>
+                )}
               </>
             )}
           </div>
@@ -473,18 +508,31 @@ function Row({ option, seen, isSomebody, isPicked, onPick }: RowProps) {
       )}
       {seen.people && (
         <td role="cell" className="forms__people">
-          {inCharge.length > 0
-            ? inCharge.map((email, index) => (
-                <span key={email}>
-                  {index > 0 && ', '}
-                  {email}
-                </span>
-              ))
-            : isSomebody && state === 'missing' && <small>{text.inCharge.nobody}</small>}
+          {inCharge.length > 0 ? (
+            <ul>
+              {inCharge.map((person) => (
+                <li key={person.email}>
+                  {person.email} {state === 'missing' && <Reminded {...person} />}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            isSomebody && state === 'missing' && <small>{text.inCharge.nobody}</small>
+          )}
         </td>
       )}
     </tr>
   )
+}
+
+/** What has been written to somebody. */
+function Reminded({ hasOptedOut, isWaiting, failure, remindedAt }: PersonInCharge) {
+  const { remind } = text
+  const { states, failures } = messages.invitations
+  if (hasOptedOut) return <small>{states.opted_out}</small>
+  if (isWaiting) return <small>{remind.isWaiting}</small>
+  if (failure) return <small className="forms__refused">{remind.failed(failures[failure])}</small>
+  return remindedAt ? <small>{remind.at(shortDate(new Date(remindedAt)))}</small> : null
 }
 
 /** What has arrived of it, or why nothing has to. */
@@ -562,7 +610,7 @@ interface WhoProps {
 
 /** Who has to send some of them. */
 function WhoIsInCharge({ options, onConfirm, onClose }: WhoProps) {
-  const [first, ...others] = options.map(({ inCharge }) => inCharge)
+  const [first, ...others] = options.map(emailsOf)
   // If not all of them have the same people, it would seem that the ones of one of them are of all.
   const [written, setWritten] = useState(() =>
     others.every((people) => isSamePeople(people, first!)) ? first!.join(', ') : '',

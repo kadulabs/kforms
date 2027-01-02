@@ -14,9 +14,17 @@ export interface EmailPage {
   /** What goes under the title, and then before the button. In HTML, as all the rest of what follows. */
   lead: string
   before?: string
-  button: { says: string; address: string; under?: string | undefined; otherwise: string }
+  /** Without it, what has to be pressed is in `before`. */
+  button?: EmailButton
   /** What is written small at the end. */
   notes: string[]
+}
+
+interface EmailButton {
+  says: string
+  address: string
+  under?: string | undefined
+  otherwise: string
 }
 
 interface EmailImage {
@@ -48,9 +56,6 @@ export const linkTo = (address: string, says: string, colour: string) =>
 /** With tables, and each style in its place: many programs of email do not know anything more modern. */
 export function emailPage(page: EmailPage): string {
   const { language, subject, preview, institution, title, image, colour, lead, before = '', notes } = page
-  const { says, address, under, otherwise } = page.button
-  // It can be cut after these signs, if it does not fit.
-  const shown = escaped(address.replace(/^https?:\/\//, '')).replaceAll(/[/?]/g, '$&<wbr>')
   const top = image ? '' : `border-top:4px solid ${colour};`
   return `<!doctype html>
 <html lang="${escaped(language)}">
@@ -82,12 +87,7 @@ ${
 <h1 style="margin:2px 0 0;font-size:24px;line-height:30px;font-weight:700">${escaped(title)}</h1>
 ${lead}
 </td></tr>
-${before}<tr><td class="part" style="padding:20px 28px 0">
-<table class="press" ${table}><tr><td style="border-radius:3px;background:${colour}"><a class="press" href="${escaped(address)}" style="display:inline-block;padding:11px 28px;border:1px solid ${colour};border-radius:3px;font-size:16px;line-height:20px;font-weight:600;text-align:center;text-decoration:none;color:${over(colour)}">${escaped(says)}</a></td></tr></table>
-${under ? `<p style="margin:0;padding-top:10px">${under}</p>` : ''}
-<p style="margin:0;padding-top:6px;font-size:14px;line-height:20px;color:#555a66">${escaped(otherwise)}<br><a href="${escaped(address)}" style="color:${toWrite(colour)};overflow-wrap:anywhere">${shown}</a></p>
-</td></tr>
-<tr><td class="part" style="padding:20px 28px 24px">
+${before}${page.button ? buttonIn(page.button, colour) : ''}<tr><td class="part" style="padding:20px 28px 24px">
 <table ${table} width="100%"><tr><td style="padding-top:14px;border-top:1px solid #e2e5ea;font-size:13px;line-height:19px;color:#555a66">
 ${notes.map((note, index) => `<p style="margin:0${index > 0 ? ';padding-top:6px' : ''}">${note}</p>`).join('\n')}
 </td></tr></table>
@@ -96,5 +96,16 @@ ${notes.map((note, index) => `<p style="margin:0${index > 0 ? ';padding-top:6px'
 </td></tr></table>
 </body>
 </html>
+`
+}
+
+function buttonIn({ says, address, under, otherwise }: EmailButton, colour: string): string {
+  // It can be cut after these signs, if it does not fit.
+  const shown = escaped(address.replace(/^https?:\/\//, '')).replaceAll(/[/?]/g, '$&<wbr>')
+  return `<tr><td class="part" style="padding:20px 28px 0">
+<table class="press" ${table}><tr><td style="border-radius:3px;background:${colour}"><a class="press" href="${escaped(address)}" style="display:inline-block;padding:11px 28px;border:1px solid ${colour};border-radius:3px;font-size:16px;line-height:20px;font-weight:600;text-align:center;text-decoration:none;color:${over(colour)}">${escaped(says)}</a></td></tr></table>
+${under ? `<p style="margin:0;padding-top:10px">${under}</p>` : ''}
+<p style="margin:0;padding-top:6px;font-size:14px;line-height:20px;color:#555a66">${escaped(otherwise)}<br><a href="${escaped(address)}" style="color:${toWrite(colour)};overflow-wrap:anywhere">${shown}</a></p>
+</td></tr>
 `
 }

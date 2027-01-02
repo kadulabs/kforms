@@ -604,7 +604,7 @@ async function ofMissing(page: Page) {
       [
         'Grupo\tCorreo',
         'Derecho, segundo curso\tdaniel.ruiz@example.org',
-        'Derecho, tercer curso\telsa.martin@example.org',
+        'Derecho, tercer curso\tdaniel.ruiz@example.org',
         'Física, primer curso\tfatima.soler@example.org',
         'Física, tercer curso\tgael.prieto@example.org, hugo.vidal@example.org',
         'Física, quinto curso\tirene.campos@example.org',
@@ -612,6 +612,11 @@ async function ofMissing(page: Page) {
     )
   await page.getByRole('button', { name: 'Guardar 4 cambios' }).waitFor()
   await take(page, 'in-charge', 610)
+
+  await page.getByRole('button', { name: 'Guardar 4 cambios' }).click()
+  await page.getByRole('link', { name: 'Recordar lo que falta' }).click()
+  await page.frameLocator('iframe').getByText('Derecho, tercer curso').waitFor()
+  await take(page, 'remind-missing', 850)
 }
 
 /** The expenses of a trip, with one in each row. */

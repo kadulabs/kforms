@@ -7,6 +7,7 @@ import type { Database } from '../database.ts'
 import { writeExpected } from '../downloads/expected.ts'
 import { formats, timeIn } from '../downloads/index.ts'
 import { markNotNeeded, putInCharge, readExpected } from '../expected.ts'
+import { findForm } from '../forms.ts'
 import { formOf, personOf } from './access.ts'
 
 // Who only sees some of the submissions does not see this: it would say that the others are missing.
@@ -23,15 +24,21 @@ const sayingOf = (request: FastifyRequest, question: string) => ({
 })
 
 /** What has arrived of what was awaited, and what is missing. */
-export const expectedRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (
+export const expectedRoutes: FastifyPluginCallbackTypebox<{ database: Database; sendsEmail: boolean }> = (
   app,
-  { database },
+  { database, sendsEmail },
   done,
 ) => {
   app.get(
     '/api/manage/forms/:slug/expected',
     { config, schema: { params, response: { 200: Expected, ...refused } } },
-    (request) => readExpected(database, formOf(request)),
+    async (request) => {
+      const [{ questions }, form] = await Promise.all([
+        readExpected(database, formOf(request)),
+        findForm(database, request.params.slug),
+      ])
+      return { questions, canRemind: sendsEmail && form?.state === 'open' }
+    },
   )
   app.put(
     '/api/manage/forms/:slug/expected/:question/not-needed',
