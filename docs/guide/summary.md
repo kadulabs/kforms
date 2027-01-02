@@ -84,6 +84,32 @@ Arriba pone siempre cuántas se están contando, como «37 de 120 respuestas».
 > [!NOTE]
 > Con varios filtros pueden quedar muy pocas, y lo que dicen dos o tres personas no es lo que piensa el grupo.
 
+## Comparar lo que dice cada grupo
+
+En **Comparar según**, encima de los gráficos, elige una pregunta. Cada gráfico pasa a tener una fila por cada una de sus respuestas: la valoración de cada facultad, los gastos de cada departamento o a qué hora prefiere venir cada curso.
+
+![Una encuesta comparada según lo que hace cada persona: una fila por grupo, con una barra partida entre los niveles, la media y cuántas personas son](../images/compare-groups.png)
+
+| Pregunta | Qué dice de cada grupo |
+|---|---|
+| Una opción, o sí y no | Qué parte ha elegido cada una |
+| Varias opciones | Qué parte ha marcado cada una, con una barra para cada opción |
+| Valoración | Cómo se reparte, y la media |
+| Recomendación de 0 a 10 | Detractores, pasivos y promotores, y el índice |
+| Número | La media y la suma |
+| Las notas de un [cuestionario](quizzes.md) | La media, sólo con las que no tienen nada por corregir |
+| Los estados de una [solicitud](requests.md) | Cuántas hay en cada uno, y los días que se tarda de media en resolverlas |
+
+Se puede comparar según una pregunta de una opción, de varias, de sí y no, o de valoración. Los textos, las fechas, los ficheros, las tablas y las escalas por filas no se comparan, y salen como siempre.
+
+- **Al final de cada fila** pone cuántas personas son. Mírala antes de sacar conclusiones: en un grupo de cuatro, una sola persona es un 25 %.
+- **Quien no ha respondido** a la pregunta con la que comparas está en la fila **No lo han dicho**.
+- **Si se podían marcar varias,** cada persona cuenta en todas las que marcó.
+- **Si hay muchas opciones,** se ven las más elegidas, y las demás van juntas. Lo mismo con los grupos, a partir de treinta.
+- **Puedes filtrar a la vez,** por ejemplo para comparar las facultades sólo con lo de este mes.
+
+Mientras comparas no están **Presentar** ni **Publicar los resultados**: enseñarían otra cosa. **Imprimir** sí, y en la hoja pone según qué se compara.
+
 ## Leer todos los textos de una pregunta
 
 Pulsa **Ver las 65**, o el número que ponga. Los más recientes van primero. El código que hay al lado de cada uno abre la respuesta entera, por si hace falta saber qué más respondió esa persona.

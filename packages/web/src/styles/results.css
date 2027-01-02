@@ -581,6 +581,12 @@
     align-items: start;
   }
 }
+/* Eight do not fit in one line of a phone, one beside the other or not. */
+@container (max-width: 35.99rem) {
+  .tones--8 .splits {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 /* How many have answered each sentence, when it is not the same in all of them. */
 .tallies .splits--people td:last-child {
   flex-direction: row;
@@ -637,6 +643,101 @@
     font-size: inherit;
   }
   .splits td .swatch {
+    display: none;
+  }
+}
+
+/* What says the most of each row, in one number. In a phone, beside how many people there are, under the rest. */
+.splits__figure strong {
+  font-weight: var(--weight-semibold);
+}
+.tallies .splits--figure .splits__figure {
+  flex-direction: row;
+  grid-column: span 2;
+  gap: 0.25rem;
+  white-space: nowrap;
+}
+.tallies .splits--figure.splits--people td:last-child {
+  grid-column: 3 / -1;
+}
+.tallies .tones--2 .splits--figure .splits__figure {
+  grid-column: span 1;
+}
+.tallies .tones--2 .splits--figure.splits--people td:last-child {
+  grid-column: 2 / -1;
+}
+@container (min-width: 36rem) {
+  .splits--figure.splits--people {
+    grid-template-columns:
+      fit-content(38%) minmax(6rem, 1fr) repeat(var(--tones), minmax(0, var(--number, 3.375rem)))
+      4rem 4rem;
+  }
+  .splits--figure thead th:nth-last-child(2) {
+    color: var(--text-soft);
+    font-size: var(--size-small);
+  }
+  .tallies .splits--figure .splits__figure,
+  .tallies .splits--figure.splits--people td:last-child,
+  .tallies .tones--2 .splits--figure .splits__figure,
+  .tallies .tones--2 .splits--figure.splits--people td:last-child {
+    grid-column: auto;
+  }
+}
+/* One bar for each answer, because together they can be more than all of them. */
+.splits__bar--several {
+  block-size: calc(var(--tones) * 0.4375rem);
+}
+
+/* A number of each group. In a phone, under its bar and with what it is beside it. */
+.averages thead th {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  text-align: end;
+}
+.bars.averages td:nth-child(2) {
+  color: var(--text);
+  font-weight: var(--weight-semibold);
+}
+.bars.averages td:last-child {
+  color: var(--text-soft);
+  font-weight: var(--weight-normal);
+}
+.averages__unit {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-weight: var(--weight-normal);
+}
+@container (max-width: 24.99rem) {
+  .averages thead tr {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    min-block-size: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .averages tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1875rem 0.875rem;
+    padding-block: 0.375rem;
+  }
+  .averages tbody tr + tr {
+    border-block-start: 1px solid var(--line-soft);
+  }
+  .averages tbody th {
+    flex: 0 0 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (min-width: 25rem) {
+  .averages thead th:first-child {
+    grid-column: span 2;
+  }
+  .averages--total {
+    grid-template-columns: fit-content(40%) minmax(4rem, 1fr) auto auto auto;
+  }
+  .averages__unit {
     display: none;
   }
 }

@@ -538,6 +538,8 @@ cada persona y los puntos puestos a mano, como en la tabla; con 10 000 respuesta
 
 **Contar sólo algunas (RF-PAN-06).** Lo que se pide va en la dirección, `?from=2027-01-01&only=faculty.law.arts`, y la web lo pasa tal cual al servidor ([D131](decisions.md)). `lookAt`, en `results.ts`, decide cuáles cuentan con `missesOf`, de `core`, que usa los mismos `outcomes` con los que se escriben las condiciones. Para cada pregunta que se pide se vuelve a contar sin ella. Apenas se nota: con 10 000 respuestas, 0,01 s más.
 
+**Comparar lo que dice cada grupo (RF-PAN-05).** La pregunta va también en la dirección, en `by` ([D141](decisions.md)). `groupsBy`, de `core/src/compare-groups.ts`, hace con sus respuestas un conjunto de envíos por grupo, y `compareGroups` cuenta con ellos las de cada pregunta. Los conjuntos se hacen una vez, con todos los envíos, y valen igual para los gráficos, las notas, los estados y los días. Lo que sale va en `compared`, al lado del resumen de siempre, que sigue ahí: el navegador enseña uno o el otro.
+
 Los gráficos son tablas de HTML con una barra SVG en cada fila, sin ninguna biblioteca: con un lector de pantalla son una tabla, y se imprimen. Sus tonos salen del color de la universidad, de claro a
 oscuro, y el número siempre está escrito.
 

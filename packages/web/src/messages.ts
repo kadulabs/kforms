@@ -884,6 +884,23 @@ export const messages = {
           ...asked.map(({ name, answers }) => `con «${name}: ${answers}»`),
         ])}.`,
     },
+    /** What each group of people says, one beside the other. */
+    compare: {
+      by: 'Comparar según',
+      none: 'Nada',
+      hint: 'Los textos, las fechas y los ficheros no se comparan: salen como siempre.',
+      printed: (question: string) => `Se comparan según «${question}».`,
+      group: 'Grupo',
+      silent: 'No lo han dicho',
+      rest: 'Las demás',
+      level: (level: string, last: number) => `${level} de ${last}`,
+      onlyMost: (options: number) => `Sólo están las ${options} más elegidas.`,
+      total: 'En total',
+      ofTotal: 'en total',
+      index: 'Índice',
+      ofIndex: 'de índice',
+      scores: 'Nota media de cada grupo',
+    },
     /** When they arrive and, if they are requests, how they go. */
     progress: {
       arrivals: 'Cuándo han llegado',
@@ -902,6 +919,7 @@ export const messages = {
       review: (total: number) => (total === 1 ? 'Revisarla' : 'Revisarlas'),
       time: 'Cuánto se tarda en resolver',
       workingDays: 'días laborables',
+      averageDays: 'Días de media',
       resolved: (total: number) => (total === 1 ? '1 resuelta' : `${written(total)} resueltas`),
       onlyOne: (days: number) =>
         days === 0 ? 'Se resolvió el mismo día.' : `Se resolvió en ${inWorkingDays(days)}.`,

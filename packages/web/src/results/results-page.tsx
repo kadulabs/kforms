@@ -10,6 +10,7 @@ import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { dayRange, duration } from '../when.ts'
 import { es } from '../words/es.ts'
+import { ComparedBy, ScoresOfGroups } from './compared.tsx'
 import { Narrow } from './narrow.tsx'
 import { Arrivals, RequestProgress } from './progress.tsx'
 import { PublishedResults, PublishResults } from './published.tsx'
@@ -30,10 +31,12 @@ export function ResultsPage() {
   const { title, slug, role, isDelivered } = useManagedForm()
   const mayPublish = canEdit(role)
   const {
-    results: { total, all, form, questions, quiz, progress },
+    results: { total, all, form, by, questions, quiz, progress },
     state,
   } = useLoaderData<OpenedResults>()
   const isNarrowed = all !== undefined
+  /** To show them to others as if that were what is seen here would deceive. */
+  const isAsItIs = !isNarrowed && by === undefined
   const [notice, setNotice] = useNotice()
   const isPublished = state !== undefined && !state.isRetired
   const isEnough = total >= enoughToPublish
@@ -57,20 +60,19 @@ export function ResultsPage() {
             </h2>
             <Views current="summary" />
             <Facts />
-            {/* To show them to others as if they were all would deceive. When only some are counted, it is not what is seen here. */}
-            {role !== 'partial' && !isNarrowed && (
+            {role !== 'partial' && isAsItIs && (
               <Link className="button" to={`/manage/${slug}/present`}>
                 <Icon name="present" />
                 {messages.present.present}
               </Link>
             )}
-            {mayPublish && !isPublished && !isNarrowed && <PublishResults isEnough={isEnough} />}
+            {mayPublish && !isPublished && isAsItIs && <PublishResults isEnough={isEnough} />}
             <button type="button" className="button" onClick={() => print()}>
               <Icon name="print" />
               {text.print}
             </button>
           </div>
-          {mayPublish && !isPublished && !isEnough && !isNarrowed && (
+          {mayPublish && !isPublished && !isEnough && isAsItIs && (
             <p className="page__text" id="few">
               {messages.publicResults.few}
             </p>
@@ -85,12 +87,20 @@ export function ResultsPage() {
               count={all === undefined ? undefined : messages.submissions.count(total, all, true)}
             />
           )}
-          {progress?.requests && <RequestProgress progress={{ ...progress, requests: progress.requests }} />}
-          {quiz && quiz.pending > 0 && <Pending pending={quiz.pending} />}
-          {quiz && <Scores quiz={quiz} />}
-          {form?.pages.map((page) => (
-            <PageOfTallies key={page.id} page={page} results={questions} scored={scored} />
-          ))}
+          <ComparedBy value={form && questionsOf(form.pages).find(({ id }) => id === by)}>
+            {progress?.requests && (
+              <RequestProgress progress={{ ...progress, requests: progress.requests }} />
+            )}
+            {quiz && quiz.pending > 0 && <Pending pending={quiz.pending} />}
+            {quiz && (
+              <Scores quiz={quiz}>
+                <ScoresOfGroups quiz={quiz} />
+              </Scores>
+            )}
+            {form?.pages.map((page) => (
+              <PageOfTallies key={page.id} page={page} results={questions} scored={scored} />
+            ))}
+          </ComparedBy>
           {gone.length > 0 && (
             <section className="block block--tallies" aria-labelledby="gone">
               <h3 className="block__title" id="gone">

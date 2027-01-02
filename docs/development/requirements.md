@@ -249,6 +249,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-PAN-02 | Cada tipo de pregunta se resume a su manera: media de las valoraciones, índice de recomendación, posición media al ordenar, una barra por fila en las escalas y la lista de respuestas en los textos | Base |
 | RF-PAN-03 | Cuándo han llegado y, en una solicitud, cuántas hay en cada estado, cuántos días laborables se tarda en resolverlas y cuántas se resuelven según llegan | Base |
 | RF-PAN-04 | Cuánto se suele tardar en responder | Base |
+| RF-PAN-05 | Comparar en el resumen lo que dice cada grupo de personas, según lo que han respondido a otra pregunta | Base |
 | RF-PAN-06 | Contar en el resumen sólo las respuestas de unas fechas, o las que tienen unas opciones, pulsándolas en los gráficos | Base |
 | RF-PAN-11 | Imprimir el resumen o guardarlo en PDF | Base |
 | RF-PAN-13 | Publicar los resultados en una dirección que se ve sin cuenta, también dentro de otra web. Se elige qué preguntas se ven, y se pueden actualizar y retirar | Base |

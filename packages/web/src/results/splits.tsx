@@ -7,6 +7,18 @@ import { useReader } from './reader.tsx'
 import { rightInRow, RightOne } from './right.tsx'
 import { UntoldNote, UntoldSign } from './untold.tsx'
 
+interface SplitsProps extends ChartProps<'rows'> {
+  kind?: 'marks'
+  /** What each row is. */
+  rowHeading?: string
+  /** How many people each row has is always said, and not only if they are not the same in all of them. */
+  isCounted?: boolean
+  /** Who is in a row can have chosen several: each one has its own bar. */
+  isSeveral?: boolean
+  /** What says the most of each row, in one number. In a phone, `unit` is after it. */
+  figures?: { heading: string; unit: string; all: string[] } | undefined
+}
+
 /** Each row with all its answers, one beside the other. */
 export function Splits({
   summary,
@@ -14,7 +26,11 @@ export function Splits({
   labelledBy,
   showsRight = false,
   kind,
-}: ChartProps<'rows'> & { kind?: 'marks' }) {
+  rowHeading,
+  isCounted = false,
+  isSeveral = false,
+  figures,
+}: SplitsProps) {
   const { text, amount, percentage } = useReader()
   const { rows } = summary
   // The ones that are gone, if they are together, have no name.
@@ -22,7 +38,7 @@ export function Splits({
     option.label === '' && option.isGone ? { ...option, label: text.others, isGone: false } : option,
   )
   // How many people have answered each one only says something if they are not always the same.
-  const hasPeople = new Set(rows.map(({ count }) => count)).size > 1
+  const hasPeople = isCounted || new Set(rows.map(({ count }) => count)).size > 1
   // Of the marks, the darkest one is the best one, and it goes first.
   const toneOf = (index: number) => (kind === 'marks' ? options.length - index : index + 1)
   const amounts = rows.flatMap(({ count, counts }) => [count, ...counts])
@@ -49,7 +65,12 @@ export function Splits({
           )}
         </ul>
         <ChartTable
-          className={['splits', hasPeople && 'splits--people', kind && `splits--${kind}`]
+          className={[
+            'splits',
+            hasPeople && 'splits--people',
+            figures && 'splits--figure',
+            kind && `splits--${kind}`,
+          ]
             .filter(Boolean)
             .join(' ')}
           labelledBy={labelledBy}
@@ -57,7 +78,9 @@ export function Splits({
           headings={
             <>
               <Heading>
-                <span className="visually-hidden">{kind ? text.quiz.question : text.row}</span>
+                <span className="visually-hidden">
+                  {rowHeading ?? (kind ? text.quiz.question : text.row)}
+                </span>
               </Heading>
               {options.map(({ id, label }, index) => (
                 <Heading key={id}>
@@ -71,11 +94,12 @@ export function Splits({
                   )}
                 </Heading>
               ))}
+              {figures && <Heading>{figures.heading}</Heading>}
               {hasPeople && <Heading>{text.people}</Heading>}
             </>
           }
         >
-          {rows.map(({ id, label, isGone, count, counts }) => {
+          {rows.map(({ id, label, isGone, count, counts }, place) => {
             const right = showsRight ? rightInRow(question, id) : undefined
             return (
               <Row key={id}>
@@ -85,7 +109,11 @@ export function Splits({
                     <Gone isGone={isGone ?? false} />
                     {right !== undefined && <RightOne is={right} />}
                   </span>
-                  <SplitBar counts={counts} total={count} toneOf={toneOf} />
+                  {isSeveral ? (
+                    <SeveralBars counts={counts} total={count} toneOf={toneOf} />
+                  ) : (
+                    <SplitBar counts={counts} total={count} toneOf={toneOf} />
+                  )}
                 </RowName>
                 {options.map((option, index) => (
                   <Cell key={option.id}>
@@ -93,6 +121,14 @@ export function Splits({
                     <Part amount={counts[index]!} write={(each) => percentage(each, known(count))} />
                   </Cell>
                 ))}
+                {figures && (
+                  <Cell className="splits__figure">
+                    <strong>{figures.all[place]}</strong>
+                    <span className="splits__unit" aria-hidden="true">
+                      {figures.unit}
+                    </span>
+                  </Cell>
+                )}
                 {hasPeople && (
                   <Cell>
                     <Part amount={count} write={(each) => amount(each)} />
@@ -131,6 +167,22 @@ interface SplitBarProps {
   total: Amount
   toneOf: (index: number) => number
 }
+
+/** One under the other, in the same order as their names. */
+const SeveralBars = ({ counts, total, toneOf }: SplitBarProps) => (
+  <svg className="splits__bar splits__bar--several" aria-hidden="true">
+    {counts.map((count, index) => (
+      <rect
+        // oxlint-disable-next-line react/no-array-index-key -- Its place is what it is.
+        key={index}
+        className={`tone--${toneOf(index)}`}
+        y={barLength(index, counts.length)}
+        width={barLength(known(count), known(total) || 1)}
+        height={barLength(0.75, counts.length)}
+      />
+    ))}
+  </svg>
+)
 
 /** What is not said goes at the end. */
 function SplitBar({ counts, total: all, toneOf }: SplitBarProps) {

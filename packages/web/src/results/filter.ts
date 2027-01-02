@@ -1,4 +1,4 @@
-import { onlyPattern, readOnly, writeOnly } from '@kaduforms/api'
+import { byPattern, onlyPattern, readOnly, writeOnly } from '@kaduforms/api'
 import type { Only } from '@kaduforms/core'
 import { useLocation, useNavigate, useNavigation } from 'react-router'
 
@@ -8,11 +8,14 @@ export interface Filter {
   to?: string | undefined
   /** All of them have to be true. */
   only: Only[]
+  /** The question whose answers make the groups that are compared. */
+  by?: string | undefined
 }
 
 export const isFiltering = ({ from, to, only }: Filter) => Boolean(from || to || only.length > 0)
 
 const isOnly = (written: string) => new RegExp(onlyPattern).test(written)
+const isQuestion = (written: string) => new RegExp(byPattern).test(written)
 /** Such as `2027-01-31`. */
 function dayOf(written: string | null): string | undefined {
   const time = /^\d{4}-\d\d-\d\d$/.test(written ?? '') ? Date.parse(written!) : Number.NaN
@@ -25,13 +28,15 @@ export const readFilter = (params: URLSearchParams): Filter => ({
   from: dayOf(params.get('from')),
   to: dayOf(params.get('to')),
   only: params.getAll('only').filter(isOnly).slice(0, most).map(readOnly),
+  by: params.getAll('by').find(isQuestion),
 })
 
 /** With its `?`, or nothing if it counts all of them. */
-export function writeFilter({ from, to, only }: Filter, page = 1): string {
+export function writeFilter({ from, to, only, by }: Filter, page = 1): string {
   const params = new URLSearchParams({
     ...(from && { from }),
     ...(to && { to }),
+    ...(by && { by }),
     ...(page > 1 && { page: `${page}` }),
   })
   for (const each of only) params.append('only', writeOnly(each))

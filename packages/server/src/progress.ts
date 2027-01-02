@@ -1,5 +1,14 @@
 import type { Progress } from '@kaduforms/api'
-import { dayIn, summarizeDays, summarizeNumbers, workingDaysBetween } from '@kaduforms/core'
+import {
+  compareKinds,
+  compareNumbers,
+  dayIn,
+  type Group,
+  stateName,
+  summarizeDays,
+  summarizeNumbers,
+  workingDaysBetween,
+} from '@kaduforms/core'
 import type { Database } from './database.ts'
 import { isToReview } from './inbox.ts'
 import { isSeenWith, type Parts, toParameter } from './parts.ts'
@@ -26,7 +35,18 @@ interface Row {
 export async function readProgress(
   database: Database,
   formId: string,
-  { parts, filter, numbers }: { parts: Parts | undefined; filter: Filter; numbers?: Set<string> | undefined },
+  {
+    parts,
+    filter,
+    numbers,
+    groups: compared,
+  }: {
+    parts: Parts | undefined
+    filter: Filter
+    numbers?: Set<string> | undefined
+    /** To say the same of each one of them. */
+    groups?: Group<{ number: string }>[] | undefined
+  },
 ): Promise<Progress | undefined> {
   const { from, to, timeZone } = filter
   const { rows } = await database.query<Row>(
@@ -52,6 +72,19 @@ export async function readProgress(
   if (states.length === 0) return days.length > 0 ? { arrivals: summarizeDays(days) } : undefined
 
   const byState = Map.groupBy(sent, ({ kind, own }) => stateAmong(states, kind, own)!)
+  const seen = states
+    .map(({ id, kind, label }) => ({ id, kind, ...(label && { label }) }))
+    .map((state, index) => ({ ...state, count: byState.get(states[index]!)?.length ?? 0 }))
+    // The ones that the form does not have any more only matter if there is something in them.
+    .filter(({ count }) => count > 0)
+  const took = resolved.map(({ number, sentOn, resolvedOn }) => ({
+    from: number,
+    value: workingDaysBetween(sentOn, resolvedOn!),
+  }))
+  const groups = compared?.map((group) => ({
+    ...group,
+    has: new Set([...group.has].map(({ number }) => number)),
+  }))
   const toReview = sent.filter((each) => each.isToReview)
   // Both with the same days, so that they can be compared.
   const both = summarizeDays([...days, ...resolved.map(({ resolvedOn }) => resolvedOn!)])
@@ -61,20 +94,22 @@ export async function readProgress(
   return {
     arrivals: { ...both, groups: both.groups.map((group, index) => ({ ...group, count: arrived[index]! })) },
     requests: {
-      states: states
-        .map((state) => ({ state, count: byState.get(state)?.length ?? 0 }))
-        // The ones that the form does not have any more only matter if there is something in them.
-        .filter(({ count }) => count > 0)
-        .map(({ state: { id, kind, label }, count }) => ({ id, kind, ...(label && { label }), count })),
+      states: seen,
+      ...(groups && {
+        compared: compareKinds(
+          sent.map(({ number, kind, own }) => ({ from: number, option: stateAmong(states, kind, own)!.id })),
+          groups,
+          seen.map((state) => ({ id: state.id, label: stateName(state), count: state.count })),
+        ),
+      }),
       toReview: toReview.length,
       ...(toReview[0] && { waiting: workingDaysBetween(toReview[0].sentOn, dayIn(timeZone, new Date())) }),
       ...(resolved.length > 0 && {
         resolved: {
           total: resolved.length,
           groups: countIn(resolved.map(({ resolvedOn }) => resolvedOn!)),
-          days: summarizeNumbers(
-            resolved.map(({ sentOn, resolvedOn }) => workingDaysBetween(sentOn, resolvedOn!)),
-          ),
+          days: summarizeNumbers(took.map(({ value }) => value)),
+          ...(groups && { compared: compareNumbers(took, groups) }),
         },
       }),
     },

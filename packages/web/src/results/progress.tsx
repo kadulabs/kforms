@@ -8,6 +8,7 @@ import { most } from './amounts.ts'
 import { Bars } from './bars.tsx'
 import { TallyBox } from './chart.tsx'
 import { Columns, columnsOf, Days, Numbers } from './columns.tsx'
+import { Averages, Shares } from './compared.tsx'
 import { isFiltering, useFilter } from './filter.ts'
 import { dayLabels } from './labels.tsx'
 import { useReader } from './reader.tsx'
@@ -40,8 +41,9 @@ export function Arrivals({ arrivals, total }: { arrivals: Progress['arrivals']; 
 export function RequestProgress({ progress }: { progress: Progress & { requests: Requests } }) {
   const { slug } = useManagedForm()
   const { filter } = useFilter()
+  const { amount } = useReader()
   const { arrivals, requests } = progress
-  const { states, toReview, waiting = 0, resolved } = requests
+  const { states, compared, toReview, waiting = 0, resolved } = requests
   const total = states.reduce((sum, { count }) => sum + count, 0)
   return (
     <section className="block block--tallies" aria-labelledby="progress">
@@ -49,18 +51,33 @@ export function RequestProgress({ progress }: { progress: Progress & { requests:
         {text.title}
       </h3>
       <div className="tallies">
-        <TallyBox label={text.states} level={4} count={undefined} question={undefined} labelledBy="states">
-          <Bars
-            summary={{
-              kind: 'options',
-              isSeveral: false,
-              options: states.map((state) => ({ id: state.id, label: stateName(state), count: state.count })),
-            }}
-            heading={text.state}
-            question={undefined}
-            answered={total}
-            labelledBy="states"
-          />
+        <TallyBox
+          label={text.states}
+          level={4}
+          count={undefined}
+          isWide={compared !== undefined}
+          question={undefined}
+          labelledBy="states"
+        >
+          {compared ? (
+            <Shares compared={compared} labelledBy="states" />
+          ) : (
+            <Bars
+              summary={{
+                kind: 'options',
+                isSeveral: false,
+                options: states.map((state) => ({
+                  id: state.id,
+                  label: stateName(state),
+                  count: state.count,
+                })),
+              }}
+              heading={text.state}
+              question={undefined}
+              answered={total}
+              labelledBy="states"
+            />
+          )}
           <p className="tally__note">
             {toReview === 0 ? (
               text.noneToReview
@@ -76,12 +93,20 @@ export function RequestProgress({ progress }: { progress: Progress & { requests:
           label={text.time}
           level={4}
           count={resolved && text.resolved(resolved.total)}
+          isWide={resolved?.compared !== undefined}
           question={undefined}
           labelledBy="time"
         >
           {resolved ? (
             <>
-              {resolved.total === 1 ? (
+              {resolved.compared ? (
+                <Averages
+                  compared={resolved.compared}
+                  labelledBy="time"
+                  heading={text.averageDays}
+                  write={(average) => amount(average, 1)}
+                />
+              ) : resolved.total === 1 ? (
                 <p>{text.onlyOne(resolved.days.min)}</p>
               ) : (
                 <Numbers

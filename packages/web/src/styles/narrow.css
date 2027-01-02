@@ -59,6 +59,16 @@
   inline-size: auto;
   color: var(--text);
 }
+/* A question can be very long. */
+.narrow__compare {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.narrow__compare .input {
+  min-inline-size: 0;
+  max-inline-size: 16rem;
+  text-overflow: ellipsis;
+}
 .narrow__hint {
   color: var(--text-soft);
   font-size: var(--size-small);

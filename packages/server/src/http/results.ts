@@ -34,6 +34,7 @@ export const resultRoutes: FastifyPluginCallbackTypebox<{ database: Database; ti
       readResults(database, formOf(request), {
         parts: partsOf(request),
         filter: filterOf(request.query, timeZone),
+        by: request.query.by,
       }),
   )
 

@@ -374,6 +374,60 @@ describe('only some of the submissions', () => {
   })
 })
 
+const groupsOf = ({ id, compared: each }: Results['questions'][number]) =>
+  each && [id, ...each.groups.map(({ label, count, counts }) => `${label}: ${count}: ${counts.join(' ')}`)]
+const compared = async (query: string) => {
+  const { by, questions } = (await written(query)) as Results
+  return { by, questions: questions.map(groupsOf).filter(Boolean) }
+}
+
+describe('what each group says, one beside the other', () => {
+  const food: Question = { id: 'food', type: 'rating', label: 'La comida' }
+  const again: Question = { id: 'again', type: 'yes-no', label: '¿Volverás?' }
+  beforeEach(async () => {
+    await publishForm(database, 'canteen', formWith(often, food, again, why))
+    await answer({ often: { option: 'daily' }, food: 1, again: false, why: 'Está fría' }, 2)
+    await answer({ often: { option: 'daily' }, food: 2, again: true }, 2)
+    await answer({ often: { option: 'never' }, food: 5, again: true }, 2)
+    await answer({ food: 5 }, 2)
+  })
+
+  test('the ones of a question, in all the others that can be compared', async () => {
+    expect(await compared('?by=often')).toEqual({
+      by: 'often',
+      questions: [
+        ['food', 'Todos los días: 2: 1 1 0 0 0', 'Nunca: 1: 0 0 0 0 1', ': 1: 0 0 0 0 1'],
+        ['again', 'Todos los días: 2: 1 1', 'Nunca: 1: 1 0'],
+      ],
+    })
+  })
+
+  test('only of the submissions that are counted, and in the question of a filter also of the rest', async () => {
+    expect(await compared('?by=often&only=food.1')).toMatchObject({
+      questions: [
+        ['food', 'Todos los días: 2: 1 1 0 0 0', 'Nunca: 1: 0 0 0 0 1', ': 1: 0 0 0 0 1'],
+        ['again', 'Todos los días: 1: 0 1'],
+      ],
+    })
+  })
+
+  test('by none if it makes no groups, or if it does not exist', async () => {
+    for (const by of ['why', 'nothing']) expect(await compared(`?by=${by}`)).toEqual({ questions: [] })
+    expect((await get('?by=No%20vale')).statusCode).toBe(400)
+  })
+
+  test('the average score of a questionnaire, without the ones that have something to be corrected', async () => {
+    await publishForm(database, 'canteen', quiz)
+    const numbers = [await answer(given, 3), await answer({ ...given, drink: false }, 3)]
+    await answer(given, 3)
+    for (const number of numbers) expect((await correct(number, 1)).statusCode).toBe(200)
+    expect(((await written('?by=drink')) as Results).quiz!.compared!.groups).toMatchObject([
+      { id: 'yes', count: 1, average: 3 },
+      { id: 'no', count: 1, average: 3.5 },
+    ])
+  })
+})
+
 test('only for who can see the submissions, and nothing of them is in the log', async () => {
   await answer({ why: 'Un secreto' })
   for (const path of ['', '/why']) {

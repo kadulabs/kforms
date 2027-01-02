@@ -30,12 +30,9 @@ export type ScoreSummary = Static<typeof ScoreSummary>
 
 /** Nothing if none is complete: one with something still to be corrected would be another one tomorrow. */
 export function summarizeScores(scores: Score[]): ScoreSummary | undefined {
-  const complete = scores.filter(({ of, pending }) => of > 0 && !pending)
-  if (complete.length === 0) return undefined
-  const [first, ...others] = new Set(complete.map(({ of }) => of))
-  const isShare = others.length > 0
-  const most = isShare ? 100 : first!
-  const values = complete.map(({ points, of }) => (isShare ? rounded((points / of) * 100) : points))
+  const { most, isShare, complete } = measureScores(scores)
+  if (most === undefined) return undefined
+  const values = complete.map(({ value }) => value)
   const { average, median, min, max } = summarizeNumbers(values)
   const step = stepsFrom(most).find((each) => fitsIn(each, 0, most))!
   const placeOf = (value: number) => Math.floor(tidy(value / step))
@@ -52,6 +49,21 @@ export function summarizeScores(scores: Score[]): ScoreSummary | undefined {
       // With two decimals, as the points.
       to: Math.min(tidy((place + 1) * step - 0.01), most),
       count: counts.get(place) ?? 0,
+    })),
+  }
+}
+
+/** The ones that are complete, all measured in the same way: as they are, or as percentages if not all are out of the same. */
+export function measureScores<Of extends Score>(scores: Of[]) {
+  const complete = scores.filter(({ of, pending }) => of > 0 && !pending)
+  const [first, ...others] = new Set(complete.map(({ of }) => of))
+  const isShare = others.length > 0
+  return {
+    most: isShare ? 100 : first,
+    isShare,
+    complete: complete.map((score) => ({
+      score,
+      value: isShare ? rounded((score.points / score.of) * 100) : score.points,
     })),
   }
 }

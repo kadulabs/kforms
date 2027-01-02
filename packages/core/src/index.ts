@@ -337,11 +337,21 @@ export {
   countHits,
   Hits,
   hitsOf,
+  measureScores,
   SaidAnswers,
   saidIn,
   ScoreSummary,
   summarizeScores,
 } from './summarize-quiz.ts'
+export {
+  Compared,
+  compareGroups,
+  compareKinds,
+  compareNumbers,
+  type Group,
+  groupsBy,
+  makesGroups,
+} from './compare-groups.ts'
 export { type Gathered, gatherAnswers, missesOf, type Only, summaryOf, writtenIn } from './summarize.ts'
 export { summarizeDays, summarizeNumbers, Summary } from './questions/summary.ts'
 export {
