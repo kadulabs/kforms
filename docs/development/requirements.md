@@ -39,6 +39,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-DIS-24 | Comprobación antes de publicar. Dice qué está mal, lleva a cada problema y no deja publicar con errores. Avisa, sin impedirlo, si una pregunta parece pedir una contraseña | Imprescindible |
 | RF-DIS-25 | Vista previa como la verá quien responde, en ordenador y en móvil | Imprescindible |
 | RF-DIS-28 | Publicar crea una versión que no cambia nunca. El borrador se puede seguir cambiando sin afectarla, ni a las respuestas | Imprescindible |
+| RF-DIS-29 | Ver las versiones que se han publicado: quién, cuándo, qué cambió y una nota de quien la publicó. Se puede recuperar cualquiera en el editor, sin publicarla | Base |
 | RF-DIS-30 | Imprimir el formulario en blanco, para rellenarlo en papel. Dice en palabras lo que en la pantalla pasa solo: qué hay que responder, qué no es para todos y a qué pregunta se pasa | Base |
 | RF-DIS-31 | Varias personas en un formulario: quien lo creó elige quién lo edita y quién sólo ve sus respuestas, persona a persona, por grupos, con un enlace que se puede anular o toda la universidad. Lo pueden editar a la vez | Base |
 | RF-DIS-32 | Pasar un formulario a otra persona o a un grupo, que lo tiene que aceptar, sin que cambien su dirección ni sus respuestas | Base |
@@ -235,6 +236,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-AYU-09 | Ver las dudas de un formulario juntas por pregunta, al lado de la ayuda que ya tiene | Base |
 | RF-AYU-10 | Responder lo mismo a varias personas a la vez | Base |
 | RF-AYU-11 | Añadir la respuesta a la ayuda de la pregunta, y publicar sólo la ayuda: nada más del formulario cambia, y quien lo está respondiendo no lo nota | Base |
+| RF-AYU-12 | Ver cada cambio de la ayuda, con lo que decía antes, y deshacerlo sin tocar lo que se ha publicado después. Cada respuesta dice con qué versión se rellenó | Base |
 | RF-AVI-04 | Avisar por correo de las dudas nuevas a quien quiera saberlo, sin decir qué preguntan | Base |
 | RF-PAN-01 | Todo formulario tiene un resumen de sus respuestas sin configurar nada, a partir de sus preguntas | Base |
 | RF-PAN-02 | Cada tipo de pregunta se resume a su manera: media de las valoraciones, índice de recomendación, posición media al ordenar, una barra por fila en las escalas y la lista de respuestas en los textos | Base |

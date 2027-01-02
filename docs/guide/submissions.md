@@ -54,6 +54,8 @@ siguiente, tardó un día.
 
 ![Una respuesta entera: su número, su fecha y lo que se respondió a cada pregunta](../images/submission.png)
 
+Si el formulario ha cambiado desde entonces, pone con qué versión se respondió, y las preguntas son las de esa versión. Quien lo edita puede pulsar **Ver cómo era** para leer también la ayuda que tenía.
+
 Si el formulario [escribe documentos](letters.md), están debajo del número, en **Documentos**: pulsa uno para leerlo, imprimirlo o guardarlo en PDF. Si pone **borrador**, quien respondió todavía no lo puede leer.
 
 ## Notas internas

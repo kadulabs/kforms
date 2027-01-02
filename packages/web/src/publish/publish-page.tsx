@@ -3,6 +3,7 @@ import {
   type Draft,
   type ManagedForm,
   type OtherEditor,
+  type PublishedDraft,
   type PublishedVersion,
   type Regraded,
 } from '@kaduforms/api'
@@ -21,6 +22,7 @@ import {
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLoaderData, useRevalidator } from 'react-router'
 import { publishDraft, statusOf } from '../api.ts'
+import { TextProperty } from '../edit/fields.tsx'
 import { placeOfLanguage } from '../edit/history.ts'
 import { nameOf } from '../edit/names.ts'
 import { useManagedForm } from '../manage/form-layout.tsx'
@@ -63,6 +65,7 @@ export function PublishPage() {
       <Publication draft={draft} people={people} {...(regraded && { regraded })} />
       <div className="publish__side">
         <Answering form={draft.form} />
+        {draft.published && <Versions {...draft.published} />}
         <DefinitionFile draft={draft} />
       </div>
     </main>
@@ -80,6 +83,7 @@ function Publication({ draft, people, regraded }: ToPublish) {
   /** The version that has just been published here. */
   const [justNow, setJustNow] = useState<PublishedVersion>()
   const [again, setAgain] = useState<Again>({ isAgain: true, isTold: true })
+  const [note, setNote] = useState('')
   const heading = useRef<HTMLHeadingElement>(null)
   const isJustNow = justNow !== undefined && justNow.version === published?.version
   // The button that was pressed is no longer there.
@@ -99,8 +103,10 @@ function Publication({ draft, people, regraded }: ToPublish) {
     setProblem(undefined)
     try {
       const isTold = again.isTold && Boolean(found?.tellable)
-      const done = await publishDraft(slug, draft, found && again.isAgain ? { isTold } : undefined)
+      const regrades = found && again.isAgain ? { isTold } : undefined
+      const done = await publishDraft(slug, draft, { ...(regrades && { regrades }), note })
       await revalidate()
+      setNote('')
       setJustNow(done)
     } catch (error) {
       const isOther = [409, 422].includes(statusOf(error) ?? 0)
@@ -193,6 +199,11 @@ function Publication({ draft, people, regraded }: ToPublish) {
       <ToFill slug={slug} form={form} />
       {changes && <Changes changes={changes} submissions={submissions} isRegrading={Boolean(found)} />}
       <HalfTranslated slug={slug} form={form} />
+      {published && (
+        <div className="block block--short publish__about">
+          <TextProperty id="version-note" {...messages.versions.note} value={note} onChange={setNote} />
+        </div>
+      )}
       <div className="publish__actions">
         <button
           type="button"
@@ -458,6 +469,25 @@ function Answering({ form }: { form: Form }) {
           </Link>
         </p>
       )}
+    </section>
+  )
+}
+
+/** The way to the ones that there have been. */
+function Versions({ version, publishedAt }: PublishedDraft) {
+  const { slug } = useManagedForm()
+  return (
+    <section className="block block--short" aria-labelledby="versions">
+      <h3 className="block__title" id="versions">
+        {messages.versions.title}
+      </h3>
+      <div className="publish__part">
+        <p>{messages.versions.published(version, atTime(new Date(publishedAt)))}</p>
+        <Link className="button" to={`/manage/${slug}/versions`}>
+          <Icon name="clock" />
+          {messages.versions.seeAll}
+        </Link>
+      </div>
     </section>
   )
 }

@@ -61,6 +61,22 @@ Publicar no cambia los ajustes: si el formulario [está cerrado](settings.md#dej
 > [!TIP]
 > Si vas a preguntar otra cosa, no cambies el texto de una pregunta que ya tiene respuestas: elimínala y añade una nueva. Así no se mezclan.
 
+## Volver a una versión anterior
+
+Cada vez que publicas se guarda otra versión, y las de antes no se pierden. En **Publicar**, a la derecha, pulsa **Ver las versiones**: salen desde la última, con quién publicó cada una, cuándo y qué cambió.
+
+![La página Versiones: de cada una pone quién la publicó, cuándo y qué cambió, y se puede recuperar o ver](../images/versions.png)
+
+- **Recuperar** pone en el editor lo que decía esa versión. Quien responde no nota nada hasta que lo publiques, y antes puedes cambiar lo que quieras. Si tenías algo sin publicar, te avisa de que se pierde.
+- **Ver** la abre como la vista previa, para recordar cómo era.
+- **Deshacer el cambio** sale en las que sólo cambiaron la ayuda, [desde las dudas](doubts.md#que-no-vuelvan-a-preguntarlo). Vuelve a poner lo de antes y lo publica en el momento. Lo que se haya publicado después se queda como está.
+
+Al publicar puedes escribir una **nota**, como «Añadimos el turno de tarde». Sale aquí, y sólo la leen las personas que editan el formulario.
+
+La versión que está **en uso** también se puede recuperar: así se deja el editor como está lo publicado, si has empezado a cambiar algo y te arrepientes.
+
+Una versión no guarda los [ajustes](settings.md) ni las respuestas. Al recuperar una, siguen como están.
+
 ## Guardar la definición en un fichero
 
 **Descargar la definición**, también en **Publicar**, da un fichero con las páginas y las preguntas, con sus imágenes y sin respuestas. Sirve para guardarlo, o para

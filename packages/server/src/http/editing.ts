@@ -9,12 +9,14 @@ import {
   NewForm,
   NewVersion,
   Presence,
+  PublishedDraft,
   PublishedHelp,
   PublishedVersion,
   Regraded,
   RegradingPreview,
   SavedDraft,
   ShortAddress,
+  VersionHistory,
 } from '@kaduforms/api'
 import { isSlug, readForm } from '@kaduforms/core'
 import { Type } from 'typebox'
@@ -27,11 +29,14 @@ import type { Attachments } from '../files.ts'
 import { publishHelp } from '../help.ts'
 import { publishDraft, readPublished } from '../publishing.ts'
 import { previewRegrading } from '../regrading.ts'
+import { readHistory, readVersion } from '../versions.ts'
 import { formOf, personOf } from './access.ts'
 
 const params = Type.Object({ slug: Type.String() })
 const refused = { 401: ApiError, 403: ApiError }
 
+/** Each one comes whole, to say what changed in it. */
+const versionsPerPage = 10
 const refusals = { changed_elsewhere: 409, no_files: 409, cannot_be_published: 422 } as const
 
 interface Options {
@@ -147,7 +152,7 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
       },
     },
     async (request, reply) => {
-      const { revision, seen, regrades } = request.body
+      const { revision, seen, regrades, note } = request.body
       // Nobody that has it can know anything of what has been answered.
       if (regrades && request.membership!.hidesSubmissions)
         return reply.code(403).send({ error: 'submissions_hidden' })
@@ -155,18 +160,66 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
       if (read && !('form' in read)) return reply.code(422).send({ error: 'invalid_form' })
       const missing = read && (await missingIn(database, read.form))
       if (missing) return reply.code(422).send({ error: missing })
-      const result = await publishDraft(
-        database,
-        formOf(request),
-        revision,
-        personOf(request).id,
-        Boolean(attachments),
-        read && { form: read.form, version: seen.version },
-        regrades && { isTold: regrades.isTold && sendsEmail },
-      )
+      const result = await publishDraft(database, formOf(request), revision, {
+        personId: personOf(request).id,
+        acceptsFiles: Boolean(attachments),
+        seen: read && { form: read.form, version: seen.version },
+        regrades: regrades && { isTold: regrades.isTold && sendsEmail },
+        note,
+      })
       if ('refused' in result) return reply.code(refusals[result.refused]).send({ error: result.refused })
       const { publishedAt, isNew, ...published } = result
       return reply.code(isNew ? 201 : 200).send({ ...published, publishedAt: publishedAt.toISOString() })
+    },
+  )
+
+  app.get(
+    '/api/manage/forms/:slug/versions',
+    {
+      config: { access: 'editor' },
+      schema: {
+        params,
+        querystring: Type.Object({ page: Type.Optional(Type.Integer({ minimum: 1, maximum: 1_000_000 })) }),
+        response: { 200: VersionHistory, 400: ApiError, ...refused },
+      },
+    },
+    async (request) => {
+      const { total, page, versions, before } = await readHistory(database, formOf(request), {
+        personId: personOf(request).id,
+        page: request.query.page ?? 1,
+        pageSize: versionsPerPage,
+      })
+      return {
+        total,
+        page,
+        pageSize: versionsPerPage,
+        versions: versions.map(({ publishedAt, by, note, ...version }) => ({
+          ...version,
+          publishedAt: publishedAt.toISOString(),
+          ...(by && { by }),
+          ...(note && { note }),
+        })),
+        ...(before && { before: { form: before } }),
+      }
+    },
+  )
+
+  app.get(
+    '/api/manage/forms/:slug/versions/:version',
+    {
+      config: { access: 'editor' },
+      schema: {
+        params: Type.Object({
+          ...params.properties,
+          version: Type.Integer({ minimum: 1, maximum: 2_147_483_647 }),
+        }),
+        response: { 200: PublishedDraft, 400: ApiError, 404: ApiError, ...refused },
+      },
+    },
+    async (request, reply) => {
+      const found = await readVersion(database, formOf(request), request.params.version)
+      if (!found) return reply.code(404).send({ error: 'not_found' })
+      return reply.send({ ...found, publishedAt: found.publishedAt.toISOString() })
     },
   )
 

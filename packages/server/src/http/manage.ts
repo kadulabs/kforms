@@ -340,6 +340,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         ...(submission.notice && { notice: submission.notice }),
         ...(submission.language && { language: submission.language }),
         form: table.versions.get(submission.version)!,
+        ...(submission.version !== [...table.versions.keys()][0] && { versionBefore: submission.version }),
         answers: submission.answers,
         ...(submission.score && { marks: marksFor(submission.marks, personOf(request).id) }),
         ...(submission.comment !== null && { comment: submission.comment }),

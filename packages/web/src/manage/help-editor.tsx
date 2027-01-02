@@ -1,5 +1,5 @@
 import type { DoubtList, DoubtsOfPart, HelpChange } from '@kaduforms/api'
-import { directionOf, helpPlaces, isSame, languageName, type Said } from '@kaduforms/core'
+import { directionOf, helpIn, helpPlaces, isSame, languageName, type Said } from '@kaduforms/core'
 import { type FormEvent, useState } from 'react'
 import { useRevalidator } from 'react-router'
 import { changeHelp, statusOf } from '../api.ts'
@@ -53,12 +53,9 @@ export function addToHelp(slug: string, part: DoubtsOfPart, { version }: Publish
 }
 
 const idOf = ({ part }: DoubtsOfPart) => `help-${part}`
-/** What who has accepted a text has read is not changed without asking for it again: that is another version. */
-const namesOf = ({ isToAccept }: DoubtsOfPart): ('help' | 'moreHelp')[] =>
-  isToAccept ? ['moreHelp'] : ['help', 'moreHelp']
 /** To the first thing that is going to be written. */
 export const goToHelp = (part: DoubtsOfPart, isAdded: boolean) =>
-  document.getElementById(`${idOf(part)}-${isAdded ? 'moreHelp' : namesOf(part)[0]}`)?.focus()
+  document.getElementById(`${idOf(part)}-${isAdded ? 'moreHelp' : helpIn(part)[0]}`)?.focus()
 
 interface Props {
   slug: string
@@ -155,7 +152,7 @@ export function HelpEditor({ slug, part, published, isAdded, onDone, onCancel }:
       />
     )
   }
-  const names = namesOf(part)
+  const names = helpIn(part)
   /** To translate a text that is not there is to translate nothing. */
   const toTranslate = (language: string) =>
     names.filter((name) => saidAt(places[name]).text.trim() || saidAt(`${language}/${places[name]}`).text)

@@ -12,9 +12,11 @@ const text = messages.managedForm
 export const useManagedForm = () => useRouteLoaderData('managed-form') as ManagedForm
 
 /** The pages of a form, by the end of their address. The one of its submissions has none. */
-type FormPage = 'edit' | 'preview' | 'share' | 'submissions' | 'doubts' | 'members' | 'settings' | 'publish'
+type FormPage = 'edit' | 'preview' | 'share' | 'submissions' | 'doubts' | 'members' | 'settings' | Hidden
+/** The ones that are not in the tabs: the way to them is in another one. */
+type Hidden = 'publish' | 'versions'
 const pageAt = (address: string) =>
-  (/^\/manage\/[^/]+\/(edit|preview|share|doubts|members|settings|publish)/.exec(address)?.[1] ??
+  (/^\/manage\/[^/]+\/(edit|preview|share|doubts|members|settings|publish|versions)/.exec(address)?.[1] ??
     'submissions') as FormPage
 
 /** What is around the pages of a form. The editor has its own bar. */
@@ -29,14 +31,15 @@ export function FormLayout() {
             <PublishLink />
           </div>
         )}
-        {(state === 'open' || state === 'delivered') && !['preview', 'publish'].includes(page) && (
-          <a className="form-bar__open" href={`/${slug}`} target="_blank" rel="noreferrer">
-            <span>
-              {text.open} <span className="visually-hidden">{text.newTab}</span>
-            </span>
-            <Icon name="open" />
-          </a>
-        )}
+        {(state === 'open' || state === 'delivered') &&
+          !['preview', 'publish', 'versions'].includes(page) && (
+            <a className="form-bar__open" href={`/${slug}`} target="_blank" rel="noreferrer">
+              <span>
+                {text.open} <span className="visually-hidden">{text.newTab}</span>
+              </span>
+              <Icon name="open" />
+            </a>
+          )}
       </FormBar>
       <Outlet />
     </>
@@ -95,7 +98,7 @@ export function FormBar({ title, children }: FormBarProps) {
     ...(doubts === undefined ? [] : [{ name: 'doubts', to: `/manage/${slug}/doubts`, waiting: doubts }]),
     { name: 'members', to: `/manage/${slug}/members` },
     ...(mayEdit ? [{ name: 'settings', to: `/manage/${slug}/settings` }] : []),
-  ] as { name: Exclude<FormPage, 'publish'>; to: string; waiting?: number }[]
+  ] as { name: Exclude<FormPage, Hidden>; to: string; waiting?: number }[]
   return (
     <>
       <section className="form-bar" aria-labelledby="form-title">

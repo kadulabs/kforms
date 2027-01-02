@@ -27,7 +27,7 @@ const secondsBetween = (from: string, to: string) => (Date.parse(to) - Date.pars
 /** One submission, with the questions of the version that was answered. */
 export function SubmissionPage() {
   const institution = useInstitution()
-  const { slug, title, role, state } = useManagedForm()
+  const { slug, title, role, state, isDelivered } = useManagedForm()
   const { keepsSubmissions } = useInstallation()
   const isHeld = useIsHeld()
   const submission = useLoaderData<ManagedSubmission>()
@@ -37,6 +37,7 @@ export function SubmissionPage() {
     startedAt,
     changedAt,
     isTimeOver,
+    versionBefore,
     person,
     deliveredTo,
     notice,
@@ -101,6 +102,14 @@ export function SubmissionPage() {
       )}
       {deliveredTo && <Told key={`told-${number}`} number={number} notice={notice} />}
       {language && <p className="submission-who">{text.answeredIn(languageName(language))}</p>}
+      {versionBefore !== undefined && (
+        <p className="submission-who">
+          {text.versionBefore(versionBefore)}{' '}
+          {canEdit(role) && !isDelivered && (
+            <Link to={`/manage/${slug}/versions/${versionBefore}`}>{text.seeVersion}</Link>
+          )}
+        </p>
+      )}
       {isTimeOver && <p className="submission-who">{text.isTimeOver}</p>}
       {letters.length > 0 && (
         <section className="block block--fit letters" aria-labelledby="letters">

@@ -15,19 +15,25 @@ type Publication =
   | (Version & Pick<PublishedVersion, 'regraded'> & { isNew: boolean })
   | { refused: 'changed_elsewhere' | 'cannot_be_published' | 'no_files' }
 
+interface ToPublish {
+  personId?: string | undefined
+  /** Whether something can be attached in this installation. */
+  acceptsFiles?: boolean
+  /** What it said then, and the version that there was. With it, that is published, also if somebody else has gone on. */
+  seen?: { form: Form; version?: number | undefined } | undefined
+  /** What has already been answered is corrected again with what is right now. */
+  regrades?: { isTold: boolean } | undefined
+  /** What is said of it to the other ones who change the form. */
+  note?: string | undefined
+}
+
 /** Its draft is another version, that never changes. If it says the same as the one that is published, there is no other one. */
 export async function publishDraft(
   database: Database,
   formId: string,
   /** What somebody has seen. */
   revision: number,
-  personId?: string,
-  /** Whether something can be attached in this installation. */
-  acceptsFiles = true,
-  /** What it said then, and the version that there was. With it, that is published, also if somebody else has gone on. */
-  seen?: { form: Form; version?: number | undefined },
-  /** What has already been answered is corrected again with what is right now. */
-  regrades?: { isTold: boolean },
+  { personId, acceptsFiles = true, seen, regrades, note }: ToPublish = {},
 ): Promise<Publication> {
   return inTransaction(database, async (connection) => {
     const { rows } = await connection.query<
@@ -61,6 +67,7 @@ export async function publishDraft(
       form,
       before && { form: before, version: version! },
       personId,
+      note,
     )
     // What has been changed later is still to be published.
     await connection.query('delete from draft_authors where form_id = $1 and revision <= $2', [
@@ -78,13 +85,21 @@ export async function addVersion(
   form: Form,
   before: { form: Form; version: number } | null,
   personId: string | undefined,
+  note = '',
 ): Promise<Version> {
   const { rows } = await connection.query<Version>(
-    `insert into form_versions (form_id, number, definition, published_by, help_of)
-    values ($1, $2::integer + 1, $4, $3, case when $5::boolean then (
+    `insert into form_versions (form_id, number, definition, published_by, note, help_of)
+    values ($1, $2::integer + 1, $4, $3, $6, case when $5::boolean then (
       select coalesce(help_of, number) from form_versions where form_id = $1 and number = $2) end)
     returning number as version, published_at as "publishedAt"`,
-    [formId, before?.version ?? 0, personId, asJson(form), before !== null && isOnlyHelp(before.form, form)],
+    [
+      formId,
+      before?.version ?? 0,
+      personId,
+      asJson(form),
+      before !== null && isOnlyHelp(before.form, form),
+      written(note.replaceAll('\0', '')),
+    ],
   )
   const published = rows[0]!
   await connection.query('update forms set published_version = $2 where id = $1', [formId, published.version])
@@ -221,7 +236,7 @@ export async function publishForm(
     [slug, asJson(form)],
   )
   const { id, revision } = rows[0]!
-  const result = await publishDraft(database, id, revision, ownerId)
+  const result = await publishDraft(database, id, revision, { personId: ownerId })
   if ('refused' in result) throw new Error(`${slug}: ${result.refused}`)
   return result.version
 }

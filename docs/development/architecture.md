@@ -154,7 +154,7 @@ Kadu Forms usan ese mismo registro.
 | `form_addresses` | La dirección de cada formulario, la corta y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `draft_authors` | Quién ha cambiado cada parte del borrador desde la última vez que se publicó |
 | `editing_now` | Quién tiene abierto el editor, qué tiene elegido y hasta cuándo se cree. No se escribe en el registro de la base de datos (*unlogged*): si se cae, se pierde, y en unos segundos vuelve a estar |
-| `form_versions` | Formulario, número, definición, quién la publicó y cuándo. Si sólo cambia la ayuda, desde cuál pregunta lo mismo (`help_of`). Después sólo se cambia qué respuestas son correctas, y entonces guarda también cómo se publicó |
+| `form_versions` | Formulario, número, definición, quién la publicó, cuándo y su nota. Si sólo cambia la ayuda, desde cuál pregunta lo mismo (`help_of`). Después sólo se cambia qué respuestas son correctas, y entonces guarda también cómo se publicó |
 | `form_members` | De quién es cada formulario, si es de una persona, quién más lo puede editar, quién ver sus respuestas y quién sólo algunas, cuáles son, y si entró con el enlace |
 | `form_invitations` | Lo mismo, para los correos con los que nadie ha entrado todavía |
 | `form_groups` | Lo mismo, para todas las personas de un grupo. Un formulario también puede ser de uno |
@@ -293,6 +293,10 @@ Una regla nueva va con su prueba en `understand.test.ts`, donde cada documento s
 3. El navegador envía el borrador que ha enseñado, y eso es lo que se publica, aunque alguien haya seguido cambiándolo. Si entre medias se ha publicado otra versión, el servidor lo rechaza con un 409.
 4. El servidor lo comprueba otra vez con el mismo código de `core`, y guarda una versión nueva. Lo que pregunta no cambia nunca. Cuál es la respuesta correcta, sí
    ([D66](decisions.md)).
+
+**Las versiones anteriores (RF-DIS-29)** se leen de diez en diez, cada una con su definición entera: lo que cambió lo dice el navegador, con el mismo código que la página de publicar.
+Recuperar una es guardar el borrador con lo que decía, como si alguien lo hubiera escrito, así que no hay nada suyo en el servidor. Deshacer un cambio de la ayuda es publicar la de antes: el servidor sólo lo admite si esos textos siguen diciendo
+lo mismo que en esa versión ([D127](decisions.md)).
 
 **Los ajustes no se publican.** Quién puede responder, si sale en la página de inicio y si está cerrado son columnas de `forms`, y no parte de la definición
 ([D24](decisions.md)).

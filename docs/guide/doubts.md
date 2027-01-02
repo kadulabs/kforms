@@ -64,6 +64,6 @@ También puedes cambiarla sin responder nada, con **Cambiar la ayuda**.
 - **Quien está respondiendo no lo nota.** La lee la próxima vez que abre el formulario, con lo que ya había escrito.
 - **Si el formulario está en varios idiomas,** debajo tienes la ayuda de cada uno. Mientras no la cambies, en ese idioma se sigue leyendo la de antes.
 - **El texto que se acepta no es una ayuda.** En una pregunta de [Aceptar un texto](editor.md#aceptar-un-texto), aquí sólo se cambia **Más ayuda**. Unas bases se cambian en el editor, porque hay que volver a pedir que se acepten.
-- **Si te has equivocado,** pulsa **Deshacer** en el aviso que sale arriba.
+- **Si te has equivocado,** pulsa **Deshacer** en el aviso que sale arriba. Más tarde, se deshace en [las versiones](publishing.md#volver-a-una-versión-anterior).
 
 Lo pueden hacer las personas que editan el formulario. Para la ayuda de lo que nadie ha preguntado, ve al [editor](editor.md#más-ayuda-para-quien-la-necesite).
