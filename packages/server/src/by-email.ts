@@ -15,11 +15,13 @@ import {
   usualEmailAnswers,
 } from '@kaduforms/core'
 import { newCode } from './codes.ts'
+import { keepFromPerson } from './conversation.ts'
 import { type Connection, type Database, inTransaction } from './database.ts'
 import { type Attachments, receiveFile } from './files.ts'
+import { codesIn, emailAddressOf, slugsIn } from './mailbox-addresses.ts'
 import { noticesOf } from './parts.ts'
 import { type ReadEmail, readEmail, whatIsNew } from './read-email.ts'
-import { isRequest } from './requests.ts'
+import { emailOf, isRequest } from './requests.ts'
 import { newNumber } from './submissions.ts'
 import { checkToday } from './today.ts'
 
@@ -37,25 +39,6 @@ export interface Receiving {
   address: string
   attachments: Attachments | undefined
   timeZone: string
-}
-
-/** What can go before the `@`, in all the servers. */
-const longestLocal = 64
-
-/** `solicitudes+ayudas@example.org`: where the requests of a form arrive. Nothing if none of its addresses fits in an email. */
-export function emailAddressOf(address: string, slugs: (string | null)[]): string | undefined {
-  const [local = '', domain] = address.split('@')
-  const slug = slugs.find((each) => each && local.length + 1 + each.length <= longestLocal)
-  return slug ? `${local}+${slug}@${domain}` : undefined
-}
-
-/** The addresses of the forms to which an email has been sent. */
-export function slugsIn(recipients: string[], address: string): string[] {
-  const [name = '', domain = ''] = address.toLowerCase().split('@')
-  return recipients.flatMap((recipient) => {
-    const [local = '', at] = recipient.split('@')
-    return at === domain && local.startsWith(`${name}+`) ? [local.slice(name.length + 1)] : []
-  })
 }
 
 interface Receiver {
@@ -81,23 +64,96 @@ async function receiversOf(database: Database, slugs: string[]): Promise<Receive
   return rows
 }
 
+/** A request to which an email answers. */
+interface Answered {
+  id: string
+  number: string
+  formId: string
+  isSuspended: boolean
+  /** The ones from which its person can write. */
+  known: string[]
+}
+
+type FoundAnswered = Omit<Answered, 'known'> &
+  Parameters<typeof emailOf>[0] & { anyAccountEmail: string | null }
+const answeredIn = `select submissions.id, submissions.number, forms.id as "formId", stopped_at is not null as "isSuspended", definition as "formThen", answers,
+    person_id is not null as "isNamed", case when is_email_verified then email end as "accountEmail", email as "anyAccountEmail",
+    delivered_to as "deliveredTo", emailed_from as "emailedFrom"
+  from submissions join forms on forms.id = form_id
+    join form_versions on form_versions.form_id = forms.id and form_versions.number = version
+    left join users on users.id = person_id
+  where trashed_at is null and ${isRequest}`
+const toAnswered = ({
+  id,
+  number,
+  formId,
+  isSuspended,
+  anyAccountEmail,
+  ...found
+}: FoundAnswered): Answered => ({
+  id,
+  number,
+  formId,
+  isSuspended,
+  known: [emailOf(found), anyAccountEmail, found.deliveredTo, found.emailedFrom].flatMap((each) =>
+    each ? [each.toLowerCase()] : [],
+  ),
+})
+
+/** The ones whose address to answer is among the ones to which it has been sent. Only who has had an email of theirs knows it. */
+async function findAnswered(database: Database, slugs: string[]): Promise<Answered[]> {
+  const codes = codesIn(slugs)
+  if (codes.length === 0) return []
+  const { rows } = await database.query<FoundAnswered>(`${answeredIn} and email_code = any($1)`, [codes])
+  return rows.map(toAnswered)
+}
+
+/** The one that began with an email to which this one answers, if it is of the same person: it has written again to the address of the form. */
+async function findContinued(
+  database: Database,
+  formId: string,
+  { from, answersTo }: ReadEmail,
+): Promise<Answered | undefined> {
+  if (!from || answersTo.length === 0) return undefined
+  const { rows } = await database.query<FoundAnswered>(
+    `${answeredIn} and forms.id = $1 and emailed_from = $2
+      and submissions.id in (select submission_id from emails where form_id = $1 and key = any($3))
+    order by submitted_at desc limit 1`,
+    [formId, from.address, answersTo],
+  )
+  return rows[0] && toAnswered(rows[0])
+}
+
 /**
- * Keep an email as a submission of its form, or apart if nobody waits for an answer to it. It says to how many forms it has gone:
- * the same one can arrive twice, and it is only kept once. If it fails, it has to be tried again.
+ * Keep an email as a submission of its form, as an answer to one, or apart if nobody waits for an answer to it. It says to how many
+ * forms it has gone: the same one can arrive twice, and it is only kept once. If it fails, it has to be tried again.
  */
 export async function receiveEmail(receiving: Receiving, raw: Uint8Array): Promise<number> {
   // One that cannot be understood would not be tomorrow either.
   const email = await readEmail(raw).catch(() => undefined)
   if (!email) return 0
-  const receivers = await receiversOf(receiving.database, slugsIn(email.recipients, receiving.address))
-  // oxlint-disable-next-line no-await-in-loop -- Almost always there is only one.
-  for (const receiver of receivers) await keep(receiving, receiver, email, raw)
-  return receivers.length
+  const { database, address } = receiving
+  const slugs = slugsIn(email.recipients, address)
+  const answered = await findAnswered(database, slugs)
+  const receivers = await receiversOf(database, slugs)
+  // Almost always there is only one. What answers to a request goes first: it is only kept once in each form.
+  // oxlint-disable-next-line no-await-in-loop -- One after another: they can have large files.
+  for (const each of answered) await keep(receiving, { answered: each }, email, raw)
+  for (const receiver of receivers) {
+    // oxlint-disable-next-line no-await-in-loop -- The same.
+    const continued = await findContinued(database, receiver.formId, email)
+    // oxlint-disable-next-line no-await-in-loop -- The same.
+    await keep(receiving, continued ? { answered: continued } : { receiver }, email, raw)
+  }
+  return answered.length + receivers.length
 }
 
-async function keep(receiving: Receiving, receiver: Receiver, email: ReadEmail, raw: Uint8Array) {
+/** Something new for a form, or an answer to one of its requests. */
+type Destination = { receiver: Receiver } | { answered: Answered }
+
+async function keep(receiving: Receiving, to: Destination, email: ReadEmail, raw: Uint8Array) {
   const { database, address, attachments } = receiving
-  const { formId } = receiver
+  const { formId, isSuspended } = 'answered' in to ? to.answered : to.receiver
   const { from } = email
   const isOwn = from && (from.address === address || slugsIn([from.address], address).length > 0)
   const { rows } = await database.query<{ isKept: boolean; isTooMany: boolean }>(
@@ -109,22 +165,25 @@ async function keep(receiving: Receiving, receiver: Receiver, email: ReadEmail, 
   if (isKept) return
   const discarded: Discarded | undefined =
     (isOwn ? 'automatic' : email.discarded) ??
-    (isTooMany ? 'too-many' : receiver.isSuspended ? 'suspended' : undefined)
+    (isTooMany ? 'too-many' : isSuspended ? 'suspended' : undefined)
 
   const { kept, lost } = await keepFiles(database, formId, email.files, attachments)
   const original = attachments && (await keepOriginal(database, formId, raw, attachments))
   await inTransaction(database, async (connection) => {
     const { subject, text } = email
     const said = { from, subject, text, files: kept, isTold: true }
-    const created = discarded
+    const answeredId = 'answered' in to ? to.answered.id : undefined
+    const submissionId = discarded
       ? undefined
-      : await createSubmission(connection, receiver, said, receiving.timeZone)
+      : 'answered' in to
+        ? answeredId
+        : (await createSubmission(connection, to.receiver, said, receiving.timeZone)).id
     const { rows: added } = await connection.query<{ id: string }>(
-      `insert into emails (form_id, submission_id, key, sent_at, from_address, from_name, subject, text, discarded, lost)
-      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning id`,
+      `insert into emails (form_id, submission_id, key, sent_at, from_address, from_name, subject, text, discarded, lost, answers_to)
+      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) returning id`,
       [
         formId,
-        created?.id,
+        submissionId,
         email.key,
         email.sentAt,
         from?.address,
@@ -133,11 +192,21 @@ async function keep(receiving: Receiving, receiver: Receiver, email: ReadEmail, 
         email.wholeText,
         discarded,
         JSON.stringify(lost),
+        discarded && answeredId,
       ],
     )
+    const emailId = added[0]!.id
+    if (submissionId && 'answered' in to)
+      await keepFromPerson(connection, submissionId, {
+        text,
+        email: {
+          id: emailId,
+          from: from && !to.answered.known.includes(from.address) ? from.address : undefined,
+        },
+      })
     await connection.query(
       'update files set email_id = $1, submission_id = $2, is_email = id is not distinct from $4 where id = any($3)',
-      [added[0]!.id, created?.id, [...kept.map(({ id }) => id), ...(original ? [original] : [])], original],
+      [emailId, submissionId, [...kept.map(({ id }) => id), ...(original ? [original] : [])], original],
     )
   })
 }
@@ -230,8 +299,8 @@ async function createSubmission(
   )
   const { rows } = await connection.query<{ id: string; number: string }>(
     `with created as (
-      insert into submissions (key, form_id, version, answers, number, reply_code, emailed_from, emailed_name, submitted_at)
-      values ($1, $2, $3, $4, $5, $6, $7, $8, coalesce($10, now())) returning id, number, form_id, answers
+      insert into submissions (key, form_id, version, answers, number, reply_code, emailed_from, emailed_name, submitted_at, email_code)
+      values ($1, $2, $3, $4, $5, $6, $7, $8, coalesce($10, now()), $11) returning id, number, form_id, answers
     ), counted as (
       update notices set pending = pending + 1 ${noticesOf('created')}
     ), told as (
@@ -250,6 +319,8 @@ async function createSubmission(
       from?.name,
       isTold,
       at,
+      // And what it answers to that email comes back to it.
+      from && newCode(),
     ],
   )
   return rows[0]!
@@ -343,7 +414,7 @@ export async function emailOfSubmission(
       from files where email_id = emails.id
     ) as files
     from emails where form_id = $1 and submission_id = (select id from submissions where form_id = $1 and number = $2)
-    order by arrived_at limit 1`,
+      and not exists (select from submission_messages where email_id = emails.id)`,
     [formId, number],
   )
   if (!rows[0]) return undefined
@@ -368,14 +439,22 @@ const mostShown = 200
 
 /** What did not look like a request, from the last one. */
 export async function listDiscarded(database: Database, formId: string): Promise<DiscardedEmails> {
-  const { rows } = await database.query<Row & { id: string; why: Discarded; files: string[] }>(
-    `select id, ${row}, discarded as why,
+  const { rows } = await database.query<
+    Row & { id: string; why: Discarded; files: string[]; answersTo: string | null }
+  >(
+    `select id, ${row}, discarded as why, (select number from submissions where submissions.id = answers_to) as "answersTo",
       array(select files.name from files where email_id = emails.id and not is_email order by files.name, files.id) as files
     from emails where form_id = $1 and submission_id is null order by arrived_at desc, id desc limit ${mostShown}`,
     [formId],
   )
   return {
-    emails: rows.map(({ id, why, files, ...email }) => ({ id, ...contentOf(email), files, why })),
+    emails: rows.map(({ id, why, files, answersTo, ...email }) => ({
+      id,
+      ...contentOf(email),
+      files,
+      why,
+      ...(answersTo && { answersTo }),
+    })),
     total: await countDiscarded(database, formId),
     days: daysDiscarded,
   }
@@ -385,8 +464,8 @@ export async function listDiscarded(database: Database, formId: string): Promise
 const isWaiting = (why: Discarded) => ['junk', 'too-many', 'suspended'].includes(why)
 
 /**
- * It was a request, and somebody has seen it: it is now a submission, since it arrived. It returns its number, or nothing if it is
- * no longer among the ones that were not, or if the form is not a request now.
+ * It was a request, and somebody has seen it: it is now a submission, since it arrived. Or it answered to one, and now it is part of
+ * it. It returns its number, or nothing if it is no longer among the ones that were not, or if the form is not a request now.
  */
 export async function submitDiscarded(
   database: Database,
@@ -396,9 +475,9 @@ export async function submitDiscarded(
 ): Promise<string | undefined> {
   return inTransaction(database, async (connection) => {
     const { rows: found } = await connection.query<
-      Row & { why: Discarded; files: (SentFile & { isEmail: boolean })[] }
+      Row & { why: Discarded; files: (SentFile & { isEmail: boolean })[]; answersTo: string | null }
     >(
-      `select ${row}, discarded as why, array(
+      `select ${row}, discarded as why, answers_to as "answersTo", array(
         select jsonb_build_object('id', files.id, 'name', files.name, 'size', size, 'isEmail', is_email)
         from files where email_id = emails.id order by files.name, files.id
       ) as files
@@ -411,7 +490,8 @@ export async function submitDiscarded(
       [formId],
     )
     if (!found[0] || !receivers[0]) return undefined
-    const { at, address, name, subject, text, why, files } = found[0]
+    const { at, address, name, subject, text, why, files, answersTo } = found[0]
+    if (answersTo) return addAnswer(connection, { id, answersTo, at, address, text: whatIsNew(text) })
     const created = await createSubmission(
       connection,
       receivers[0],
@@ -425,13 +505,39 @@ export async function submitDiscarded(
       },
       timeZone,
     )
-    await connection.query('update emails set submission_id = $2, discarded = null where id = $1', [
-      id,
-      created.id,
-    ])
-    await connection.query('update files set submission_id = $2 where email_id = $1', [id, created.id])
+    await putIn(connection, id, created.id)
     return created.number
   })
+}
+
+async function addAnswer(
+  connection: Connection,
+  {
+    id,
+    answersTo,
+    at,
+    address,
+    text,
+  }: { id: string; answersTo: string; text: string } & Pick<Row, 'at' | 'address'>,
+): Promise<string | undefined> {
+  const { rows } = await connection.query<FoundAnswered>(`${answeredIn} and submissions.id = $1`, [answersTo])
+  if (!rows[0]) return undefined
+  const { known, number } = toAnswered(rows[0])
+  await putIn(connection, id, answersTo)
+  await keepFromPerson(connection, answersTo, {
+    text,
+    email: { id, at, from: address && !known.includes(address) ? address : undefined },
+  })
+  return number
+}
+
+/** It is of a submission now, with what came with it. */
+async function putIn(connection: Connection, emailId: string, submissionId: string) {
+  await connection.query(
+    'update emails set submission_id = $2, discarded = null, answers_to = null where id = $1',
+    [emailId, submissionId],
+  )
+  await connection.query('update files set submission_id = $2 where email_id = $1', [emailId, submissionId])
 }
 
 /** The ones that nobody has missed. What came with them goes too. */

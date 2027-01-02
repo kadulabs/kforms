@@ -77,9 +77,11 @@ test('what waits in all the forms is reviewed from one page', async ({ page, bro
   await bar(page).getByRole('link', { name: 'Por revisar en otros formularios' }).click()
   await expect(page).toHaveURL('/to-review')
   await expect(tab(page)).toHaveAttribute('aria-current', 'page')
-  await expect(page.getByRole('link', { name: second.numbers[0]! })).toBeVisible()
   await expect(page.getByRole('link', { name: first.numbers[0]! })).toHaveCount(0)
   await expectAccessible(page)
+  // The ones of the other tests go before, and there can be more than one page.
+  await page.goto(`/to-review?form=${second.slug}`)
+  await expect(page.getByRole('link', { name: second.numbers[0]! })).toBeVisible()
   await page.goto(`/to-review?form=${first.slug}`)
   await expect(page.getByRole('heading', { name: 'No queda nada por revisar' })).toBeVisible()
   await expectAccessible(page)

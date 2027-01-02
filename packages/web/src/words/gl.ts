@@ -602,6 +602,31 @@ export const gl: Words = {
         isLate: 'Xa non se pode retirar. Mira en que está agora.',
       },
     },
+    /** What who reviews a request and who has sent it write to each other. */
+    messages: {
+      title: 'Mensaxes',
+      start: 'Escribir',
+      answer: 'Contestar',
+      writing: {
+        label: 'Mensaxe para quen revisa a túa solicitude',
+        help: 'Leo quen revisa a túa solicitude.',
+        add: 'Enviar',
+        blank: 'Escribe a mensaxe.',
+        cancel: 'Cancelar',
+        failed: 'Non se puido enviar. Comproba a conexión e volve intentalo.',
+      },
+      you: 'Ti',
+      /** Without its name. */
+      unit: 'Quen a revisa',
+      /** If it is not the address that is known. */
+      from: (address: string) => `desde ${address}`,
+      files: (names: string) => `Con ${names}.`,
+      problems: {
+        hasChanged: 'Mentres escribías chegou outra mensaxe. Lea antes de enviar a túa.',
+        isOver: 'Xa non se pode escribir sobre esta solicitude.',
+        isTooMuch: 'Escribiches moito en pouco tempo. Agarda un anaco e volve intentalo.',
+      },
+    },
     score: {
       ready: 'Xa está a túa nota',
       partly: 'Falta corrixir unha parte',

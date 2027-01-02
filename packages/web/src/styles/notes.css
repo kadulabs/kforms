@@ -1,4 +1,5 @@
-/* What who sees the submissions writes down of one of them. Without any, it is only a line with its button. */
+/* What who sees the submissions writes down of one of them, and what it and who has sent it write to each other. Without any, it is only
+   a line with its button. */
 
 .page--form .notes {
   flex: none;
@@ -66,6 +67,38 @@
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+/* Its person waits for an answer. */
+.notes__waiting {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem var(--pad);
+}
+.notes__waiting span,
+.notes__failed {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+}
+.notes__waiting + .notes__list,
+.notes__problem + .notes__list {
+  border-block-start: 1px solid var(--line-soft);
+}
+.notes__waiting .icon,
+.notes__failed .icon,
+.table__notes--new {
+  flex: none;
+  color: var(--ink-orange);
+}
+.notes__problem {
+  padding-inline: var(--pad);
+}
+.notes__files {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
 /* In the table, the ones that have some. */
 .table__notes {
   margin-inline-start: 0.375rem;
@@ -80,6 +113,7 @@
   .notes:not(:has(.notes__list)),
   .notes__start,
   .notes__new,
+  .notes__waiting,
   .notes__who .link-button {
     display: none;
   }

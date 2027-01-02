@@ -2424,9 +2424,16 @@ async function ofSections(creator: Page, visitor: Page, administrator: Page) {
 }
 
 /** A request that somebody has sent with an email, and where it is said that it can be done. */
+const daysAgo = (days: number) => `date_trunc('day', now(), 'Europe/Madrid') - interval '${days} days'`
+
 async function ofEmails(page: Page) {
   await openAs(page, 'ines', '/manage')
-  const form: Form = { ...newForm('Ayudas de matrícula'), request: true, contact: 'ayudas@example.org' }
+  const form: Form = {
+    ...newForm('Ayudas de matrícula'),
+    request: true,
+    responsible: 'Servicio de Ayudas',
+    contact: 'ayudas@example.org',
+  }
   form.pages[0]!.blocks[0]!.questions = [
     { id: 'name', type: 'text', label: 'Tu nombre', required: true },
     { id: 'email', type: 'email', label: 'Tu correo', required: true },
@@ -2459,13 +2466,56 @@ async function ofEmails(page: Page) {
     await new Promise((resolve) => setTimeout(resolve, 250))
   }
   await database.query(
-    `update submissions set number = 'P7KD-3WXN', submitted_at = '2027-01-11 09:42+01'
+    `update submissions set number = 'P7KD-3WXN', submitted_at = ${daysAgo(4)} + interval '9 hours 42 minutes'
     where form_id = (select id from forms where slug = $1)`,
     [slug],
   )
   await page.goto(`/manage/${slug}/submissions/P7KD-3WXN`)
   await page.getByText('Correo recibido').waitFor()
   await take(page, 'received-email', 620)
+  await ofConversation(page, slug, 'P7KD-3WXN')
+}
+
+/** In the request that is open: what the unit asks, and what who sent it answers by email. */
+async function ofConversation(page: Page, slug: string, number: string) {
+  const region = page.getByRole('region', { name: 'Mensajes' })
+  await region.getByRole('button', { name: 'Escribir' }).click()
+  await region
+    .getByRole('textbox')
+    .fill(
+      'Hola, Nuria: sí, la ayuda de emergencia está abierta todo el curso.\n\nPara pedirla nos falta tu último recibo de la matrícula. ¿Nos lo puedes mandar contestando a este correo?',
+    )
+  await region.getByRole('button', { name: 'Enviar' }).click()
+  await region.getByRole('listitem').waitFor()
+  const { rows } = await database.query<{ toAnswer: string; toRead: string }>(
+    `select email_code as "toAnswer", reply_code as "toRead" from submissions where number = $1`,
+    [number],
+  )
+  const { toAnswer, toRead } = rows[0]!
+  await writeTo(`re.${toAnswer.toLowerCase()}`, {
+    from: 'Nuria Ferrer <nuria@example.org>',
+    subject: 'Re: Te han escrito sobre tu solicitud',
+    text: 'Muchas gracias. Aquí va el recibo.',
+    files: [{ name: 'recibo.pdf', content: `%PDF-1.4\n${'%'.repeat(96_000)}\n%%EOF` }],
+  })
+  const address = `/api/manage/forms/${slug}/submissions/${number}`
+  for (;;) {
+    const response = await page.request.get(address)
+    if ((await response.json()).request.isUnanswered) break
+    await new Promise((resolve) => setTimeout(resolve, 250))
+  }
+  await database.query(
+    `update submission_messages set sent_at = case when is_of_unit then now() end, send_at = null,
+      at = case when is_of_unit then ${daysAgo(4)} + interval '11 hours 20 minutes' else ${daysAgo(3)} + interval '8 hours 55 minutes' end
+    where submission_id = (select id from submissions where number = $1)`,
+    [number],
+  )
+  await page.reload()
+  await region.getByText('Aquí va el recibo').waitFor()
+  await takePart(region, 'request-messages')
+  await page.goto(`/reply/${toRead}`)
+  await region.getByText('Aquí va el recibo').waitFor()
+  await takePart(region, 'own-messages')
 }
 
 async function ofReports(creator: Page, visitor: Page, administrator: Page) {

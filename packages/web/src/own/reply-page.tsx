@@ -7,6 +7,7 @@ import { InPages } from '../words/pages.tsx'
 import { InLanguage, useWords } from '../words/reading-in.tsx'
 import { JustChanged } from './just-changed.tsx'
 import { AnsweredHead, AnsweredWithScore } from './own-submission-page.tsx'
+import { OwnMessages } from './own-messages.tsx'
 import { OwnState } from './own-state.tsx'
 import { OwnProblem } from './problem.tsx'
 
@@ -66,6 +67,7 @@ function Said(found: Reply) {
         </span>
       </p>
       <OwnState {...found} address={replyAt(code!)} />
+      <OwnMessages {...found} address={replyAt(code!)} />
     </>
   )
 }

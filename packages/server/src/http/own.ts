@@ -4,6 +4,7 @@ import {
   ApiError,
   ChangeableForm,
   ChangeReceipt,
+  NewMessage,
   OwnSubmissionList,
   Reply,
   SubmissionChange,
@@ -14,6 +15,7 @@ import type { FastifyRequest } from 'fastify'
 import { Readable } from 'node:stream'
 import { Type } from 'typebox'
 import { changeSubmission, openToChange, type Which } from '../changes.ts'
+import { writeToUnit } from '../conversation.ts'
 import type { Database } from '../database.ts'
 import { doubtsFor, listAsked } from '../doubts.ts'
 import { formats, timeIn } from '../downloads/index.ts'
@@ -42,6 +44,8 @@ export const changeRefusals = {
   files_gone: 422,
   nothing_changed: 422,
   full: 409,
+  changed: 409,
+  too_many_requests: 429,
 } as const
 /** With an account, each one what it has sent. With the link of a request, only that one, and while it has to be corrected. */
 export const waysToChange = [
@@ -79,6 +83,8 @@ const answered = ({
   amendments,
   correction,
   canWithdraw,
+  messages,
+  canWrite,
   again,
   told,
   letters,
@@ -100,6 +106,8 @@ const answered = ({
   ...(amendments && { amendments }),
   ...(correction && { correction }),
   ...(canWithdraw && { canWithdraw }),
+  ...(messages && { messages }),
+  ...(canWrite && { canWrite }),
   ...(again && { again }),
   ...(told && { told }),
   ...(letters && { letters }),
@@ -113,7 +121,13 @@ const answered = ({
 /** All that is kept, with the form of each one: it says what each answer is of. */
 const asData = (found: OwnWithAnswers[]) => ({
   submissions: found.map((each) => {
-    const { again: _again, canWithdraw: _canWithdraw, letters: _letters, ...rest } = answered(each)
+    const {
+      again: _again,
+      canWithdraw: _canWithdraw,
+      canWrite: _canWrite,
+      letters: _letters,
+      ...rest
+    } = answered(each)
     return { ...rest, ...(each.state && { state: each.state }) }
   }),
 })
@@ -311,6 +325,41 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
           reply.code(changeRefusals[refused])
           return { error: refused }
         }
+        return {}
+      },
+    )
+
+    app.post(
+      `${path}/messages`,
+      {
+        config: { access },
+        schema: {
+          params: keys,
+          body: NewMessage,
+          response: {
+            201: Type.Object({}),
+            400: ApiError,
+            401: ApiError,
+            403: ApiError,
+            404: ApiError,
+            409: ApiError,
+            410: ApiError,
+            429: ApiError,
+          },
+        },
+      },
+      async (request, reply) => {
+        const wait = limits.network(whoAsks(request))
+        const refused =
+          wait === undefined
+            ? await writeToUnit(database, whichOf(request), request.body)
+            : 'too_many_requests'
+        if (refused === 'too_many_requests') reply.header('retry-after', wait ?? 3600)
+        if (refused) {
+          reply.code(changeRefusals[refused])
+          return { error: refused }
+        }
+        reply.code(201)
         return {}
       },
     )

@@ -103,6 +103,7 @@ describe('what arrives to a request', () => {
       next: [reviewing, correcting, denied, accepted],
       changes: [],
       amendments: [],
+      messages: [],
       reader: 'account',
     })
     expect((await table()).states).toEqual([

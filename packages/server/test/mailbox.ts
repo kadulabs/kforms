@@ -9,6 +9,7 @@ interface Received {
   ID: string
   From: { Name: string; Address: string }
   To: { Address: string }[]
+  ReplyTo: { Address: string }[]
   Subject: string
   Text: string
   HTML: string

@@ -13,6 +13,7 @@ import { LetterList } from '../letter/letter-list.tsx'
 import { NextForms } from '../fill/next-forms.tsx'
 import { JustChanged } from './just-changed.tsx'
 import { LinkedTo } from '../pages/linked-to.tsx'
+import { OwnMessages } from './own-messages.tsx'
 import { OwnState } from './own-state.tsx'
 import { SendAgain } from './send-again.tsx'
 
@@ -70,7 +71,10 @@ function OwnSubmission(found: AnsweredForm) {
         scoreState === 'waiting' ? (
           <p className="notice notice--changed">{words.marks.waiting}</p>
         ) : (
-          <OwnState {...found} address={submissionAt(number)} />
+          <>
+            <OwnState {...found} address={submissionAt(number)} />
+            <OwnMessages {...found} address={submissionAt(number)} />
+          </>
         )
       }
     />

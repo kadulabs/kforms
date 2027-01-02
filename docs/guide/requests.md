@@ -48,7 +48,7 @@ Al abrir una, debajo de quién la envió está **Correo recibido**. Pulsa el asu
 - **En la respuesta va sólo lo que ha escrito esa vez,** sin el correo al que contestaba ni la firma.
 - **Los ficheros** que admite la pregunta están en ella, y los demás, junto al correo. Si alguno es un programa u ocupa demasiado, lo pone ahí, y sólo está dentro del original. Lo que tenía un virus no se guarda en ningún sitio: pídeselo otra vez.
 - **Cualquiera puede escribir con el nombre de otra persona.** Por eso pone **por correo, sin comprobar quién es**. Si lo que pide es delicado, compruébalo antes de contestar.
-- **Cada correo es una solicitud.** Si alguien escribe otra vez para añadir algo, llega otra, con otro número.
+- **Si contesta a un correo de su solicitud,** lo que escribe va a ella, en [Mensajes](#escribirte-con-quien-la-envió). Si empieza un correo nuevo, es otra solicitud, con otro número.
 
 Llegan también cuando el formulario está cerrado, porque quien escribe un correo no lo sabe. Si ya no los quieres, desmarca la casilla, y quita la dirección de donde la pusiste: a quien siga escribiendo no le contestará nadie.
 
@@ -56,7 +56,7 @@ Llegan también cuando el formulario está cerrado, porque quien escribe un corr
 
 Un aviso de que alguien está de vacaciones, un boletín o un correo devuelto no son solicitudes. No salen en la tabla ni se contestan, para no estar contestándose dos programas entre ellos.
 
-Encima de la tabla pone cuántos han llegado. Pulsa **Verlos** para mirar quién los envió, qué decían y por qué están ahí. Si alguno sí lo era, pulsa **Convertir en solicitud**. Los demás se borran a los 30 días.
+Encima de la tabla pone cuántos han llegado. Pulsa **Verlos** para mirar quién los envió, qué decían y por qué están ahí. Si alguno sí lo era, pulsa **Convertir en solicitud** o, si contestaba a una, **Añadir a la solicitud**. Los demás se borran a los 30 días.
 
 Están ahí también los de una dirección que envía más de veinte en una hora, y los que llegan mientras el formulario está [suspendido](README.md#si-te-suspenden-un-formulario).
 
@@ -107,7 +107,7 @@ Si te ocupas de varias solicitudes, pulsa **Por revisar**, arriba. Ahí está ju
 
 - **Pulsa una** para abrirla y resolverla.
 - **A la izquierda** eliges si ver las de un solo formulario. En un móvil se elige encima de la lista.
-- **Al lado de «En revisión»** pone quién se está ocupando. Si pone «ya corregida», quien la envió ha corregido lo que le pedisteis.
+- **Al lado de «En revisión»** pone quién se está ocupando. Si pone «ya corregida», quien la envió ha corregido lo que le pedisteis. Si pone «ha escrito», [espera que le contestéis](#cuando-contesta).
 - **Las que esperan a que alguien las corrija** no salen hasta que lo hace o se le acaba el plazo. Debajo de la tabla pone cuántas hay.
 
 Salen las de los formularios que están en **Mis formularios**, también los que otra persona ha compartido contigo. En esa lista, debajo de cuántas respuestas tiene cada uno, pone cuántas faltan por revisar.
@@ -139,7 +139,7 @@ De cada una puedes decir para qué estados hace falta. Así no se concede una ay
 
 **Si hay varios mientras se revisa,** como «Pendiente de informe» y «En la comisión», pásala de uno a otro con **Cambiar de estado**. Si sólo hay otro, el botón dice cuál es. Puedes explicar por qué y avisar por correo.
 
-**Si dejas marcado Avisar por correo,** le llega uno que dice que hay novedades en su solicitud, con un botón para verlas. No pone si la has aceptado o no, ni lo que has escrito: un correo lo puede ver cualquiera que esté al lado. Si contesta a ese correo, le llega al contacto del formulario, y no a ti.
+**Si dejas marcado Avisar por correo,** le llega uno que dice que hay novedades en su solicitud, con un botón para verlas. No pone si la has aceptado o no, ni lo que has escrito: un correo lo puede ver cualquiera que esté al lado. Si contesta a ese correo, le llega al contacto del formulario, y no a ti. Cuando ya os habéis escrito, y hay [un buzón para las solicitudes](#recibirlas-también-por-correo), lo que conteste va a **Mensajes**.
 
 Lo puede hacer cualquiera que [vea las respuestas](people.md#qué-puede-hacer-cada-persona). Para que te ayude alguien, añádelo en **Personas**.
 
@@ -160,6 +160,29 @@ Si otra persona la resuelve mientras tú la estás mirando, vale lo que ha hecho
 ### Si después hay que hacer algo más
 
 Cuando al aceptarla empieza otra parte, como justificar una ayuda, [ofrece ese formulario](next-form.md) para cuando esté aceptada. Quien la envió lo encuentra en la misma página, con sus datos puestos.
+
+## Escribirte con quien la envió
+
+Para preguntarle algo, o contarle cómo va, no hace falta aceptarla, denegarla ni pedirle que corrija nada.
+
+1. Abre la solicitud y, en **Mensajes**, pulsa **Escribir**.
+2. Debajo pone cómo lo va a recibir. Escribe el mensaje y pulsa **Enviar**.
+
+![Los mensajes de una solicitud: lo que ha preguntado la unidad, y lo que ha contestado quien la envió, con un documento](../images/request-messages.png)
+
+- **Le llega por correo, tal como lo escribas.** Un correo lo puede ver cualquiera que esté al lado: si es algo delicado, pídele que llame o que pase a verte.
+- **Si no se sabe su correo,** sólo lo lee al abrir su solicitud, en «Mis envíos» o con [su enlace](#qué-ve-quien-la-envió).
+- **Tu nombre no sale.** Firma quien ponga en el formulario como [responsable](editor.md#los-datos-del-formulario). Las demás personas que ven las respuestas sí leen quién lo ha escrito.
+- **No cambia en qué está.** Para que arregle una respuesta es mejor [pedir que la corrija](#pedir-que-se-corrija-algo): la cambia en su sitio, y tiene un plazo.
+
+### Cuando contesta
+
+Lo puede hacer en la página de su solicitud y, si hay [un buzón para las solicitudes](#recibirlas-también-por-correo), también contestando al correo. De cualquiera de las dos maneras llega a **Mensajes**, con los ficheros que traiga.
+
+- **Hasta que le contestes** sale en [Por revisar](#en-todos-tus-formularios), aunque ya esté aceptada o denegada, y en la tabla hay un sobre al lado de su número. Si no hay nada que decirle, pulsa **No hace falta contestar**.
+- **Si has elegido que [se te avise de las respuestas](people.md#recibir-un-aviso-cuando-lleguen-respuestas),** te llega un correo que dice que hay mensajes, y no lo que ponen.
+- **No puede empezar sin ti,** salvo que su solicitud llegara por correo. Si tiene una duda, está el contacto del formulario.
+- **Si pone «desde otra dirección»,** ha contestado alguien que tiene el correo que le enviaste, pero no desde la dirección que conoces. Suele ser la misma persona con otra cuenta. Si es algo delicado, compruébalo.
 
 ## Pedir que se corrija algo
 
@@ -247,6 +270,7 @@ Si la envió con su cuenta, en **Mis envíos** pone en qué está cada una. Al a
 ![Una solicitud denegada en Mis envíos: en qué está, por qué, los estados por los que ha pasado y a quién preguntar](../images/own-request.png)
 
 - **No ve quién la ha revisado,** ni los comentarios que son sólo para vosotros.
+- **Ve [los mensajes](#escribirte-con-quien-la-envió)** que os habéis escrito, y ahí mismo puede contestar.
 - **Si le [corriges un dato](#corregir-tú-un-dato),** ve qué ponía antes, qué pone ahora y por qué.
 - **Cuando la pones en revisión no le llega ningún correo:** sólo al pedirle que la corrija, al aceptarla, al denegarla o al volver a revisarla, si lo dejas marcado. También si le has puesto otro nombre a «En revisión».
 - **Si respondió sin cuenta, o era anónima,** lee lo mismo con su enlace. Le sale al enviarla, y va también en el correo:

@@ -74,7 +74,7 @@ para. En los registros no debe (MUST NOT) aparecer la dirección de nadie.
 
 ### Requirement: Avisar de lo que cambia
 
-A quien recibe un aviso de las respuestas de un formulario se le debe (MUST) avisar también de que alguna ha cambiado, o de que se ha retirado una solicitud, con el mismo ritmo, sin decir cuál ni qué
+A quien recibe un aviso de las respuestas de un formulario se le debe (MUST) avisar también de que alguna ha cambiado, de que se ha retirado una solicitud o de que quien envió una ha escrito, con el mismo ritmo, sin decir cuál ni qué
 ponía, y con un enlace a ellas.
 
 #### Scenario: Sólo un cambio
@@ -93,3 +93,9 @@ ponía, y con un enlace a ellas.
 - **GIVEN** alguien que recibe los avisos de una solicitud
 - **WHEN** quien envió una la retira
 - **THEN** le llega un correo que dice que se ha retirado una, y no cuál ni por qué
+
+#### Scenario: Contestan a una pregunta
+
+- **GIVEN** alguien que recibe los avisos de una solicitud
+- **WHEN** quien la envió contesta a lo que se le preguntó
+- **THEN** le llega un correo que dice que hay un mensaje, y no lo que pone

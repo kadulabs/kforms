@@ -6,6 +6,7 @@ import { sendDoubtNotices } from './doubt-notices.ts'
 import type { Email } from './email.ts'
 import { sendInvitations } from './mailings.ts'
 import { sendNotices } from './notices.ts'
+import { sendMessages } from './message-emails.ts'
 import { sendReminders } from './reminders.ts'
 import { sendReports } from './reports.ts'
 import { repeat } from './repeat.ts'
@@ -18,6 +19,8 @@ export interface Sender {
   publicUrl: string
   /** The one of the university, for the dates that are written in an email. */
   timeZone: string
+  /** The address of the mailbox, if what people send by email arrives here. */
+  inbox?: string | undefined
   /** The colour of the university, such as `#7b1e3a`. Without it, the one of Kadu Forms. */
   color?: string | undefined
   /** The addresses of who runs the installation. */
@@ -37,6 +40,7 @@ export function startSending(sender: Sender, onError: (error: unknown) => void):
     sendReminders,
     sendReports,
     sendReplies,
+    sendMessages,
     sendDoubtReplies,
     sendDoubtNotices,
   ]

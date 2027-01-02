@@ -594,6 +594,31 @@ export const ca: Words = {
         isLate: 'Ja no es pot retirar. Mira en quin punt està ara.',
       },
     },
+    /** What who reviews a request and who has sent it write to each other. */
+    messages: {
+      title: 'Missatges',
+      start: 'Escriure',
+      answer: 'Contestar',
+      writing: {
+        label: 'Missatge per a qui revisa la teva sol·licitud',
+        help: 'El llegeix qui revisa la teva sol·licitud.',
+        add: 'Envia',
+        blank: 'Escriu el missatge.',
+        cancel: 'Cancel·la',
+        failed: 'No s’ha pogut enviar. Comprova la connexió i torna-ho a provar.',
+      },
+      you: 'Tu',
+      /** Without its name. */
+      unit: 'Qui la revisa',
+      /** If it is not the address that is known. */
+      from: (address: string) => `des de ${address}`,
+      files: (names: string) => `Amb ${names}.`,
+      problems: {
+        hasChanged: 'Mentre escrivies ha arribat un altre missatge. Llegeix-lo abans d’enviar el teu.',
+        isOver: 'Ja no es pot escriure sobre aquesta sol·licitud.',
+        isTooMuch: 'Has escrit molt en poc temps. Espera una estona i torna-ho a provar.',
+      },
+    },
     score: {
       ready: 'Ja tens la nota',
       partly: 'Falta corregir-ne una part',

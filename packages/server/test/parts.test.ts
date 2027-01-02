@@ -130,6 +130,7 @@ describe('who sees some of the submissions', () => {
     expect(((await ask(mine)).body as ManagedSubmission).number).toBe(numbers.law)
     expect((await ask(mine)).body).not.toHaveProperty('place.next')
     expect((await ask(`${mine}/notes`, marcos, 'POST', { text: 'Le llamo' })).status).toBe(201)
+    expect((await ask(`${mine}/messages/read`, marcos, 'PUT', {})).status).toBe(200)
     const accepted = { from: 'received', state: 'accepted' }
     expect((await ask(`${mine}/state`, marcos, 'PUT', accepted)).status).toBe(200)
     const nothing = { status: 404, body: { error: 'not_found' } }
@@ -140,6 +141,8 @@ describe('who sees some of the submissions', () => {
         ask(other),
         ask(other, marcos, 'PATCH', { comment: 'Hola' }),
         ask(`${other}/notes`, marcos, 'POST', { text: 'Le llamo' }),
+        ask(`${other}/messages`, marcos, 'POST', { text: 'Hola' }),
+        ask(`${other}/messages/read`, marcos, 'PUT', {}),
         ask(`${other}/notes/${randomUUID()}`, marcos, 'DELETE'),
         ask(`${other}/marks/why`, marcos, 'PATCH', { points: 1 }),
         ask(`${other}/state`, marcos, 'PUT', accepted),

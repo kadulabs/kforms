@@ -609,7 +609,7 @@ interface RowProps extends TableProps {
 
 function Row({ submission, table, most, view, isCovered, isPicked = false, onPick }: RowProps) {
   const { number, submittedAt, changedAt, person, deliveredTo, sender, language, texts } = submission
-  const { verdicts, state, correctUntil, notes } = submission
+  const { verdicts, state, correctUntil, notes, isUnanswered } = submission
   const { columns, hasChanges, hasPeople, hasLanguages, hasScores } = table
   const navigate = useNavigate()
   const { slug } = useManagedForm()
@@ -633,6 +633,12 @@ function Row({ submission, table, most, view, isCovered, isPicked = false, onPic
         <Link id={number} to={address}>
           {number}
         </Link>
+        {isUnanswered && (
+          <span className="table__notes table__notes--new" title={messages.conversation.isUnanswered}>
+            <Icon name="email" />
+            <span className="visually-hidden">{messages.conversation.isUnanswered}</span>
+          </span>
+        )}
         {notes && (
           <span className="table__notes" title={messages.notes.count(notes)}>
             <Icon name="note" />

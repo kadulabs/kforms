@@ -30,7 +30,7 @@ async function take(database: Database): Promise<Taken | undefined> {
       from next where reply_emails.submission_id = next.submission_id returning reply_emails.*
     )
     select submission_id as id, taken.email as to, attempts, definition as form, submissions.language,
-      submissions.number, submitted_at as "submittedAt", case when person_id is null then reply_code end as code,
+      submissions.number, submitted_at as "submittedAt", case when person_id is null then reply_code end as code, email_code as "emailCode",
       submissions.comment is not null or exists (
         select from marks where marks.submission_id = submissions.id and marks.comment is not null
       ) as "hasComments",

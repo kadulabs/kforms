@@ -20,12 +20,12 @@ export function DiscardedPage() {
   const { revalidate } = useRevalidator()
   const [notice, setNotice] = useNotice()
   const [doing, setDoing] = useState<string>()
-  const submit = async ({ id }: DiscardedEmail) => {
+  const submit = async ({ id, answersTo }: DiscardedEmail) => {
     if (doing) return
     setDoing(id)
     try {
       const { number } = await submitDiscarded(slug, id)
-      sayNext({ text: text.done })
+      sayNext({ text: answersTo ? text.added : text.done })
       await navigate(`/manage/${slug}/submissions/${number}`)
     } catch (error) {
       const isGone = statusOf(error) === 404
@@ -74,7 +74,7 @@ interface OneProps {
 }
 
 function One({ email, isDoing, onSubmit }: OneProps) {
-  const { id, at, from, subject, text: written, files, lost, why } = email
+  const { id, at, from, subject, text: written, files, lost, why, answersTo } = email
   return (
     <>
       <p className="notes__who">
@@ -101,7 +101,7 @@ function One({ email, isDoing, onSubmit }: OneProps) {
           aria-disabled={isDoing || undefined}
           onClick={onSubmit}
         >
-          {text.submit}
+          {answersTo ? text.add(answersTo) : text.submit}
         </button>
       )}
     </>

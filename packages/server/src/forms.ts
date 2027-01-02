@@ -2,7 +2,7 @@ import type { FormList, FormState, Role } from '@kaduforms/api'
 import { asOffered, type Form, languagesOf, type Told } from '@kaduforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
-import { isToReview } from './inbox.ts'
+import { waitsForUs } from './inbox.ts'
 import { isSeen, type Parts } from './parts.ts'
 
 /** What its owner decides, apart from what it says. If it asks for the account, the rest have an effect. */
@@ -286,7 +286,7 @@ export async function listFormsOf(
       jsonb_path_query_first(coalesce(definition, draft), '$.pages[*].blocks[*].questions[*] ? (@.type == "email").label') #>> '{}' as "emailQuestion",
       case when (definition -> 'request')::boolean and not hides_submissions and form_access.role > 'summary'
         then (select count(*)::integer from submissions
-          where submissions.form_id = forms.id and ${isToReview} and ${isSeen('parts')}) end as "toReview",
+          where submissions.form_id = forms.id and ${waitsForUs} and ${isSeen('parts')}) end as "toReview",
       case when form_access.role >= 'viewer' and not hides_submissions then (
         select case when takes_doubts or count(*) > 0 then count(*) filter (where settled_at is null) end::integer
         from doubts where doubts.form_id = forms.id) end as doubts,

@@ -116,7 +116,7 @@ Si lo que quieres es que se vean los resultados, y no lo que ha puesto cada pers
 Al principio no se avisa a nadie. Marca **Avisar por correo** en tu fila y, si el formulario es tuyo, también en la de quien quieras.
 
 - El primer correo sale en cuanto llega una respuesta. Si llegan más, van juntas en otro, un cuarto de hora después.
-- Dice cuántas han llegado y si alguien ha cambiado la suya o ha retirado su solicitud, y lleva a ellas. **No dice lo que han respondido**, para que esos datos no se queden en un buzón.
+- Dice cuántas han llegado, y si alguien ha cambiado la suya, ha retirado su solicitud o [ha escrito](requests.md#cuando-contesta), y lleva a ellas. **No dice lo que han respondido**, para que esos datos no se queden en un buzón.
 - A quien aún no ha entrado no se le puede avisar. Podrás marcarlo cuando entre. A un grupo tampoco: añade también a la persona que quieras avisar.
 - Para dejar de recibirlos, quita la marca. El correo lleva a donde está.
 - De las [dudas](doubts.md#enterarte-de-que-ha-llegado-una) se avisa aparte, y se marca en **Dudas**.

@@ -233,6 +233,14 @@ Pone **Por corregir** y hasta cuándo puedes. Mientras no lo hagas, está parada
 
 Quien la revisa puede corregir un dato, como una errata o algo que le has dicho por teléfono. Al abrirla pone **Corregida por quien la revisa**, con lo que ponía antes, lo que pone ahora y por qué. Lo que has adjuntado y lo que has aceptado no lo puede cambiar. Si no estás de acuerdo, escribe al contacto del formulario.
 
+#### Si te escriben
+
+Quien la revisa te puede preguntar algo, o contarte cómo va. Si sabe tu correo, te llega ahí. Además lo tienes siempre en **Mensajes**, al abrirla.
+
+![Los mensajes en la página de una solicitud, con el botón Contestar](../images/own-messages.png)
+
+Pulsa **Contestar**, escribe y pulsa **Enviar**. Si el correo dice que puedes contestarlo, también vale, y es la manera de mandar un documento. Si no te han escrito, pregunta al contacto que pone debajo.
+
 #### Si ya no la quieres
 
 Ábrela y pulsa **Retirar la solicitud**. Si quieres, explica por qué, y confírmalo. Puedes hasta que la acepten o la denieguen. Si no sale el botón, es que ese formulario no lo permite: escribe al contacto.

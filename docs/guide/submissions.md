@@ -191,7 +191,7 @@ En un [cuestionario](quizzes.md), los tres primeros llevan también lo que se ha
 
 ### En qué está una solicitud
 
-En una [solicitud](requests.md), la hoja de cálculo y el `.csv` llevan dos columnas más: **Estado**, y **Desde**, con la fecha en que pasó a él. Si al cambiarla se ha escrito algo, hay otra: **Comentario**. En el `.json` va todo lo que se ha hecho con cada una.
+En una [solicitud](requests.md), la hoja de cálculo y el `.csv` llevan dos columnas más: **Estado**, y **Desde**, con la fecha en que pasó a él. Si al cambiarla se ha escrito algo, hay otra: **Comentario**. En el `.json` va todo lo que se ha hecho con cada una, y [los mensajes](requests.md#escribirte-con-quien-la-envió).
 
 ### De cuál viene
 

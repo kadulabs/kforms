@@ -129,7 +129,8 @@ if (config.inbox) {
 
 if (email) {
   const { institution, publicUrl, timeZone, color, administrators, contact } = config
-  const sender = { database, email, institution, publicUrl, timeZone, color, administrators, contact }
+  const inbox = config.inbox?.address
+  const sender = { database, email, institution, publicUrl, timeZone, inbox, color, administrators, contact }
   const stop = startSending(sender, (error) =>
     app.log.error({ reason: reasonOf(error) }, 'An email could not be sent: it will be tried again'),
   )

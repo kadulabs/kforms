@@ -38,6 +38,8 @@ export interface Sent {
   institution: string
   publicUrl: string
   timeZone: string
+  /** The address of the mailbox, if what people send by email arrives here. */
+  inbox?: string | undefined
   /** The colour of the university. */
   color?: string | undefined
 }

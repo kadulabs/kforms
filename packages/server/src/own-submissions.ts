@@ -13,6 +13,7 @@ import {
 import { isAllowed } from './allowlist.ts'
 import { type Amendment, amendmentsOf } from './amendments.ts'
 import { type Changes, changes } from './changes.ts'
+import { canWrite, type ConversationMessage, messagesOf, ownMessages } from './conversation.ts'
 import type { Database } from './database.ts'
 import { state as stateOfForm } from './forms.ts'
 import { ofThis } from './kept-apart.ts'
@@ -66,6 +67,10 @@ export interface OwnWithAnswers extends Own {
   correction?: NonNullable<AnsweredForm['correction']>
   /** Its person can say that it no longer wants it. */
   canWithdraw?: boolean
+  /** What who reviews it and its person have written to each other. */
+  messages?: NonNullable<AnsweredForm['messages']>
+  /** Its person can write something to who reviews it. */
+  canWrite?: boolean
   /** If its person can send another one, that begins with the same answers. */
   again?: AnsweredForm['again'] | null
   /** What the form writes with it, if it can already be read. */
@@ -112,15 +117,16 @@ type Scored = Omit<OwnWithAnswers, 'comment'> & Corrected
 /** The last version of its form, if the unit fills in something there, or something is written with it. In a query that has the form. */
 const latestToTell = `(select latest.definition from form_versions as latest
   where latest.form_id = forms.id and latest.number = published_version and latest.definition ?| array['team', 'letters'])`
-type Row = Scored &
+type Row = Omit<Scored, 'messages'> &
   InState & {
     key: string
+    messages: ConversationMessage[] | null
     done: StateChange[] | null
     amended: Amendment[] | null
     latest: Form | null
     teamAnswers: Answers | null
   }
-const one = `select ${own}, key, ${beforeIt} as follows, ${afterIt} as "followedBy", submissions.form_id as "formId", version, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${again} as again, ${latestToTell} as latest, team_answers as "teamAnswers", ${ofThis(stateChangesOf)} as done, ${ofThis(amendmentsOf)} as amended, ${corrected} ${inForm}`
+const one = `select ${own}, key, ${beforeIt} as follows, ${afterIt} as "followedBy", submissions.form_id as "formId", version, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${canWrite} as "canWrite", ${ofThis(messagesOf)} as messages, ${again} as again, ${latestToTell} as latest, team_answers as "teamAnswers", ${ofThis(stateChangesOf)} as done, ${ofThis(amendmentsOf)} as amended, ${corrected} ${inForm}`
 
 /** What somebody has sent with its name, from the last one to the first one. */
 export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {
@@ -176,7 +182,7 @@ const withTerm = (state: RequestState | undefined, until: Date | null): OwnState
   state && { ...state, ...(until && { until: until.toISOString() }) }
 
 /** Also the ones in which it was before, without who has put it there, nor what is not for its person. */
-function withState({ latest, teamAnswers, amended, key: _key, ...row }: Row): OwnWithAnswers {
+function withState({ latest, teamAnswers, amended, messages, key: _key, ...row }: Row): OwnWithAnswers {
   const found = withStates(row)
   const told = latest && teamAnswers ? toldIn(latest, row, teamAnswers, found.state?.id) : []
   const amendments = found.state && amended?.toReversed().map((amendment) => amendedIn(amendment, row))
@@ -186,6 +192,7 @@ function withState({ latest, teamAnswers, amended, key: _key, ...row }: Row): Ow
     ...(told.length > 0 && { told }),
     ...(letters.length > 0 && { letters }),
     ...(amendments && { amendments }),
+    ...(found.state && messages && { messages: ownMessages(messages) }),
   }
 }
 
@@ -231,7 +238,7 @@ function withStates({
   correctUntil,
   done,
   ...row
-}: Omit<Row, 'latest' | 'teamAnswers' | 'amended' | 'key'>): OwnWithAnswers {
+}: Omit<Row, 'latest' | 'teamAnswers' | 'amended' | 'messages' | 'key'>): OwnWithAnswers {
   const found = withScore(row)
   const states = statesIn(said, row.language)
   const state = withTerm(stateAmong(states, stateKind, now), correctUntil)

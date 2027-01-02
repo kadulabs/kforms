@@ -114,8 +114,11 @@ async function writeDown(
   ])
   // Nobody is told that something new has arrived if it is no longer there.
   await connection.query(
-    `update notices set pending = least(pending, there), changes = least(changes, there)
-    from (select count(*)::integer as there from submissions where form_id = $1) counted where form_id = $1`,
+    `update notices set pending = least(pending, there), changes = least(changes, there), messages = least(messages, written)
+    from (select count(*)::integer as there from submissions where form_id = $1) counted, (
+      select count(*)::integer as written from submission_messages join submissions on submissions.id = submission_id
+      where form_id = $1 and not is_of_unit
+    ) conversations where form_id = $1`,
     [formId],
   )
 }

@@ -20,7 +20,8 @@ export const LostFile = Type.Object({
 })
 export type LostFile = Static<typeof LostFile>
 
-const ReceivedFile = Type.Object({
+/** Something that came with an email. */
+export const ReceivedFile = Type.Object({
   id: Type.String({ format: 'uuid' }),
   name: Type.String(),
   size: Type.Integer({ description: 'In bytes' }),
@@ -56,6 +57,9 @@ export const DiscardedEmail = Type.Object({
   ...EmailContent.properties,
   files: Type.Array(Type.String(), { description: 'The names of what came with it' }),
   why: Discarded,
+  answersTo: Type.Optional(
+    Type.String({ description: 'The number of the request to which it answers, if it is one' }),
+  ),
 })
 export type DiscardedEmail = Static<typeof DiscardedEmail>
 

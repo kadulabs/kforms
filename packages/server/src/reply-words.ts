@@ -1,8 +1,8 @@
 import { type WordLanguage, wordLanguageOf } from '@kaduforms/core'
 import { type InvitationWords, invitationWordsOf } from './invitation-words.ts'
 
-/** What there is to tell: that there is a score, that it is now another one, that a request is in another state, that something of it has to be corrected, that somebody has written something for its person, or that what it has sent by email has arrived. */
-export type About = 'score' | 'other-score' | 'state' | 'correction' | 'delivery' | 'received'
+/** What there is to tell: that there is a score, that it is now another one, that a request is in another state, that something of it has to be corrected, that somebody has written something for its person, that what it has sent by email has arrived, or that who reviews it has written. */
+export type About = 'score' | 'other-score' | 'state' | 'correction' | 'delivery' | 'received' | 'message'
 
 /**
  * What the email that says that there is something to read says. Neither the score, nor what has been decided, nor what
@@ -40,6 +40,10 @@ interface OfLanguage extends Shared {
   delivery: Omit<Words, 'questions'>
   /** It was sent by email. */
   received: Pick<Words, 'subject' | 'says'>
+  message: Pick<Words, 'subject' | 'says' | 'see'> & {
+    /** If what is replied arrives to the same request. */
+    canReply: string
+  }
 }
 
 const words: Record<WordLanguage, OfLanguage> = {
@@ -83,6 +87,12 @@ const words: Record<WordLanguage, OfLanguage> = {
       subject: (title) => `Ha llegado tu solicitud: ${title}`,
       says: 'Tu correo ha llegado, y ya es una solicitud.',
     },
+    message: {
+      subject: (title) => `Te han escrito sobre tu solicitud: ${title}`,
+      says: 'Te han escrito sobre tu solicitud.',
+      see: 'Verlo y contestar',
+      canReply: 'También puedes contestar a este correo.',
+    },
   },
   ca: {
     needsAccount: 'Et demanarà que entris amb el teu compte.',
@@ -125,6 +135,12 @@ const words: Record<WordLanguage, OfLanguage> = {
       subject: (title) => `Ha arribat la teva sol·licitud: ${title}`,
       says: 'El teu correu ha arribat, i ja és una sol·licitud.',
     },
+    message: {
+      subject: (title) => `T’han escrit sobre la teva sol·licitud: ${title}`,
+      says: 'T’han escrit sobre la teva sol·licitud.',
+      see: 'Veure-ho i contestar',
+      canReply: 'També pots contestar aquest correu.',
+    },
   },
   en: {
     needsAccount: 'You will have to sign in with your account.',
@@ -166,6 +182,12 @@ const words: Record<WordLanguage, OfLanguage> = {
     received: {
       subject: (title) => `Your request has arrived: ${title}`,
       says: 'Your email has arrived, and it is now a request.',
+    },
+    message: {
+      subject: (title) => `You have a message about your request: ${title}`,
+      says: 'You have a message about your request.',
+      see: 'See it and reply',
+      canReply: 'You can also reply to this email.',
     },
   },
   eu: {
@@ -210,6 +232,12 @@ const words: Record<WordLanguage, OfLanguage> = {
       subject: (title) => `Zure eskaera iritsi da: ${title}`,
       says: 'Zure mezua iritsi da, eta eskaera bat da orain.',
     },
+    message: {
+      subject: (title) => `Zure eskaerari buruz idatzi dizute: ${title}`,
+      says: 'Zure eskaerari buruz idatzi dizute.',
+      see: 'Ikusi eta erantzun',
+      canReply: 'Mezu honi ere erantzun diezaiokezu.',
+    },
   },
   gl: {
     needsAccount: 'Pedirache que entres coa túa conta.',
@@ -251,14 +279,23 @@ const words: Record<WordLanguage, OfLanguage> = {
       subject: (title) => `Chegou a túa solicitude: ${title}`,
       says: 'O teu correo chegou, e xa é unha solicitude.',
     },
+    message: {
+      subject: (title) => `Escribíronche sobre a túa solicitude: ${title}`,
+      says: 'Escribíronche sobre a túa solicitude.',
+      see: 'Velo e contestar',
+      canReply: 'Tamén podes contestar a este correo.',
+    },
   },
 }
 
 /** In the language in which it was answered. If it is not one of these, in the one of the form or in Spanish. */
+export const canReplyIn = (language: string, original: string) =>
+  words[wordLanguageOf(language, original)].message.canReply
+
 export function replyWordsOf(about: About, language: string, original: string): ReplyWords {
   const found = wordLanguageOf(language, original)
   const { locale, otherwise } = invitationWordsOf(found)
-  const { quiz, request, correction, delivery, received, ...shared } = words[found]
+  const { quiz, request, correction, delivery, received, message, ...shared } = words[found]
   const own: Record<About, () => Words> = {
     score: () => ({ ...quiz, ...quiz.score }),
     'other-score': () => ({ ...quiz, ...quiz['other-score'] }),
@@ -266,6 +303,7 @@ export function replyWordsOf(about: About, language: string, original: string): 
     correction: () => ({ ...request, ...correction }),
     delivery: () => ({ ...request, ...delivery }),
     received: () => ({ ...request, ...received }),
+    message: () => ({ ...request, ...message }),
   }
   return { ...shared, ...own[about](), locale, otherwise }
 }

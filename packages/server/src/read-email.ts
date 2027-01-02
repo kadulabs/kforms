@@ -11,6 +11,8 @@ export type NotFromAPerson = 'automatic' | 'undelivered' | 'list' | 'no-reply' |
 export interface ReadEmail {
   /** What tells it from the others. */
   key: string
+  /** The keys of the ones to which it answers. */
+  answersTo: string[]
   from?: { address: string; name?: string }
   subject: string
   /** What its person has written in this one. */
@@ -26,6 +28,7 @@ export interface ReadEmail {
 
 const mostText = 100_000
 const mostFiles = 50
+const mostAnswered = 50
 
 /** It fails if it is not an email, or if it has been made to be hard to read. */
 export async function readEmail(raw: Uint8Array): Promise<ReadEmail> {
@@ -41,6 +44,9 @@ export async function readEmail(raw: Uint8Array): Promise<ReadEmail> {
   const discarded = whyDiscarded(email, from?.address, recipients)
   return {
     key: keyOf(email, raw),
+    answersTo: [
+      ...new Set(`${email.inReplyTo ?? ''} ${email.references ?? ''}`.match(/<[^<>\s]+>/g)?.map(hashOf)),
+    ].slice(0, mostAnswered),
     ...(from && { from }),
     subject: inOneLine(email.subject ?? '').slice(0, 1000),
     text: whatIsNew(wholeText),
@@ -94,10 +100,8 @@ function senderOf({ headers, from, replyTo = [] }: Email, recipients: string[]):
 }
 
 /** The one that its server gave it. Without it, what it says: the same one can arrive twice. */
-const keyOf = ({ messageId }: Email, raw: Uint8Array) =>
-  createHash('sha256')
-    .update(messageId?.trim() || raw)
-    .digest('base64url')
+const keyOf = ({ messageId }: Email, raw: Uint8Array) => hashOf(messageId?.trim() || raw)
+const hashOf = (said: string | Uint8Array) => createHash('sha256').update(said).digest('base64url')
 
 /** Who sends it on keeps what it said, and only some servers write down where it has arrived. */
 const whereItArrives = new Set([

@@ -10,6 +10,7 @@ import { LinkedTo } from '../pages/linked-to.tsx'
 import { Icon, useInstallation, useInstitution } from '../pages/parts.tsx'
 import { duration, longDate } from '../when.ts'
 import { Correcting } from './correcting.tsx'
+import { Conversation } from './conversation.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { rememberSeen } from './last-seen.ts'
 import { MoveButton } from './move-button.tsx'
@@ -147,6 +148,9 @@ export function SubmissionPage() {
           answers={answers as Answers}
           filesAt={filesReceived(slug, number)}
         />
+      )}
+      {submission.request && (
+        <Conversation key={`messages-${number}`} {...submission} request={submission.request} />
       )}
       <Notes key={`notes-${number}`} number={number} notes={submission.notes} />
       {submission.marks && !submission.request ? (

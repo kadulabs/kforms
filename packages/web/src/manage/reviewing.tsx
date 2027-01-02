@@ -49,7 +49,7 @@ interface Props {
 export function Reviewing({ submission, request, addressOf, table }: Props) {
   const { slug } = useManagedForm()
   const { number, submittedAt, changedAt, form, answers, nextPending } = submission
-  const { state, next, changes, amendments, reader, email } = request
+  const { state, next, changes, amendments, reader, email, isUnanswered } = request
   const { revalidate } = useRevalidator()
   const requests = useRequests()
   const isToDo = state.phase === 'open'
@@ -81,7 +81,7 @@ export function Reviewing({ submission, request, addressOf, table }: Props) {
   const until = isToCorrect ? last?.until : undefined
   const isLate = until !== undefined && isPast(until)
   /** Without this one, that is also in them while somebody has to review it. */
-  const inOtherForms = requests - (isToDo || isLate ? 1 : 0)
+  const inOtherForms = requests - (isToDo || isLate || isUnanswered ? 1 : 0)
   const before = beforeIt(changes, amendments)
   /** Something of it is being corrected by who reviews it, if it still can be. */
   const [amending, setAmending] = useState<Start>()
