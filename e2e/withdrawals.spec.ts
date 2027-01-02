@@ -126,7 +126,7 @@ test('with its link, and not when it has just been decided', async ({ page, brow
 test('whether it can be withdrawn is chosen in the settings', async ({ page, browser }) => {
   const { slug, other, number } = await receive(page, browser)
   await page.goto(`/manage/${slug}/settings`)
-  const group = page.getByRole('region', { name: 'Solicitud' })
+  const group = page.getByRole('region', { name: 'Solicitud', exact: true })
   await expect(group.getByRole('checkbox', { name: 'Se puede retirar' })).toBeChecked()
   await expect(group).not.toContainText('Después puede enviar otra')
   await choose(page, 'Una respuesta por persona', 'checkbox')

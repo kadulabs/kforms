@@ -184,6 +184,81 @@ Cada persona puede escribir a 2000 en un día, entre todos sus formularios: para
 Sin servidor de correo todo lo demás funciona. Quien gestiona un formulario ve que ahí no se envían avisos ni se puede invitar, quien responde un cuestionario sin cuenta no puede leer la nota que se publica después, las dudas sólo las puede preguntar quien entra con la suya, y quien olvida su contraseña tiene
 que pedir otra a quien administra las cuentas.
 
+### Recibir solicitudes por correo
+
+Es opcional. Si la instalación tiene un buzón, quien prepara [una solicitud](guide/requests.md#recibirlas-también-por-correo) puede elegir que le lleguen también por correo: cada mensaje es una solicitud más, y se revisa con las demás. Hace falta que ya
+funcione [el envío de correos](#el-correo), porque a quien escribe se le contesta con su número.
+
+Pide a quien lleva el correo de la universidad un buzón que cumpla tres cosas:
+
+- **Que sea sólo para esto,** como `solicitudes@example.org`. Kadu Forms saca de la bandeja de entrada todo lo que llega.
+- **Que reciba también lo que se envía a su dirección con un signo más:** `solicitudes+ayudas@example.org` es la del formulario `ayudas`. Así basta con un buzón para todos. En Exchange Online
+  [funciona sin hacer nada](https://learn.microsoft.com/en-us/exchange/recipients-in-exchange-online/plus-addressing-in-exchange-online), y en Postfix es la opción `recipient_delimiter`.
+- **Que se pueda leer con IMAP** desde la máquina donde está Kadu Forms. Siempre es ella la que se conecta: no hay que abrir ningún puerto.
+
+Escribe en el fichero `.env` el servidor, la dirección y la contraseña, entre comillas simples:
+
+```bash
+INBOX_SERVER=imap.example.org:993
+INBOX_ADDRESS=solicitudes@example.org
+INBOX_PASSWORD='…'
+```
+
+Después arranca con esas opciones y comprueba que entra. Si no puede, dice por qué y qué opción hay que mirar:
+
+```bash
+./kaduforms start
+./kaduforms try-inbox
+```
+
+Por el puerto 993 la conexión va cifrada desde el principio. Por otro, como el 143, empieza sin cifrar, y si el servidor no puede cifrarla no se envía la contraseña.
+
+**Qué hace con cada correo.** Lo lee en cuanto llega, lo guarda con las respuestas del formulario y lo pasa a una de estas dos carpetas del buzón. Si no puede guardarlo, lo deja en la bandeja de entrada y lo vuelve a intentar.
+
+| Carpeta | Qué hay |
+|---|---|
+| «Kadu Forms - Recibidos» | Los que ya están en su formulario |
+| «Kadu Forms - Sin formulario» | Los que no se sabe de cuál son, porque la dirección está mal escrita o ese formulario ya no recibe correos. Mírala de vez en cuando: a quien escribió no se le ha contestado |
+
+Lo que hay en esas dos carpetas se borra a los 30 días. Hasta entonces sirve por si hay que [recuperar una copia](#recuperar-una-copia): lo que llegó después de hacerla sigue ahí, y basta con devolverlo a la bandeja de entrada. También quiere decir que, al
+[eliminar una respuesta](#lo-que-se-ha-eliminado), su correo sigue en el buzón hasta 30 días.
+
+> [!IMPORTANT]
+> Nadie comprueba que quien escribe sea quien dice. Los ficheros pasan por [el antivirus](#los-ficheros-que-se-adjuntan), y quien abre la solicitud lee si traían algún programa. El correo no deseado lo tiene que filtrar antes el servidor de la universidad.
+
+#### Con Microsoft 365
+
+No deja leer un buzón con usuario y contraseña, sino con una aplicación registrada. Lo prepara quien administra Microsoft 365, como explica
+[su documentación](https://learn.microsoft.com/en-us/exchange/client-developer/legacy-protocols/how-to-authenticate-an-imap-pop-smtp-application-by-using-oauth):
+
+1. En Microsoft Entra, registra una aplicación y crea para ella un secreto.
+2. Dale el permiso de aplicación `IMAP.AccessAsApp`, que está en «Office 365 Exchange Online», y el consentimiento de administrador.
+3. En la consola de Exchange Online, da de alta la aplicación y dale acceso a ese buzón, y a ningún otro. El identificador de objeto es el que sale en «Aplicaciones empresariales», y no el de «Registros de aplicaciones»:
+
+   ```powershell
+   New-ServicePrincipal -AppId <aplicación> -ObjectId <objeto>
+   Add-MailboxPermission -Identity solicitudes@example.org -User <objeto> -AccessRights FullAccess
+   ```
+
+4. En el fichero `.env`, deja vacía `INBOX_PASSWORD` y escribe lo demás:
+
+   ```bash
+   INBOX_SERVER=outlook.office365.com:993
+   INBOX_ADDRESS=solicitudes@example.org
+   INBOX_TOKEN_URL=https://login.microsoftonline.com/<universidad>/oauth2/v2.0/token
+   INBOX_CLIENT_ID=<aplicación>
+   INBOX_CLIENT_SECRET='…'
+   ```
+
+El secreto caduca. Apunta cuándo: ese día dejan de llegar solicitudes, y `./kaduforms logs` y `./kaduforms try-inbox` lo dicen. Cuando se cambia, llegan todas las que estaban esperando.
+
+#### Con Google Workspace
+
+No sirve la contraseña de la cuenta. Puede servir una [contraseña de aplicación](https://support.google.com/accounts/answer/185833), si quien administra Google Workspace deja usarlas. Ese buzón necesita la verificación en dos pasos.
+
+> [!NOTE]
+> Se ha probado con un servidor de correo propio, y todavía no con un buzón de Microsoft 365 ni de Google. Si lo usas con alguno, [cuéntanos](https://github.com/kadulabs/kforms/issues) cómo ha ido.
+
 ### Quién revisa las denuncias
 
 Cualquiera que entre puede hacer un formulario que se parezca a los de la universidad, también quien haya robado una cuenta. Por eso, al pie de cada uno puede poner **¿Parece un engaño?**, para que quien lo
@@ -251,6 +326,11 @@ Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué
 | `EMAIL_SERVER` | [Servidor de correo](#el-correo) y su puerto, como `smtp.example.org:587` | No se envía ninguno |
 | `EMAIL_FROM` | Dirección desde la que se envían los correos | Si hay servidor, hay que decirla |
 | `EMAIL_USER` y `EMAIL_PASSWORD` | Usuario y contraseña del servidor de correo | Entra sin ellos |
+| `INBOX_SERVER` | Servidor IMAP del buzón donde se [reciben solicitudes por correo](#recibir-solicitudes-por-correo), y su puerto, como `imap.example.org:993` | No se reciben |
+| `INBOX_ADDRESS` | Dirección de ese buzón | Si hay servidor, hay que decirla |
+| `INBOX_USER` e `INBOX_PASSWORD` | Usuario y contraseña del buzón | El usuario es la dirección |
+| `INBOX_TOKEN_URL`, `INBOX_CLIENT_ID` e `INBOX_CLIENT_SECRET` | En lugar de la contraseña, [una aplicación registrada](#con-microsoft-365) | Entra con la contraseña |
+| `INBOX_SCOPE` | Con una aplicación registrada, el permiso que se pide | El de Microsoft 365 |
 | `INVITATIONS_PER_DAY` | A cuántas personas puede escribir cada una en un día, para [invitarlas a responder](guide/inviting.md), para avisarles de lo que ha [añadido para ellas](guide/delivering.md) o para [recordarles lo que falta](guide/missing.md#recordárselo). De 1 a 999999 | 2000 |
 | `ADMINISTRATORS` | Correos de [quien revisa las denuncias](#quién-revisa-las-denuncias) y lleva las secciones, separados por comas | No se puede avisar de un formulario, ni hay secciones |
 | `CONTACT_EMAIL` | Correo al que escribe quien tiene dudas | Con `ADMINISTRATORS`, hay que decirlo |
@@ -352,6 +432,7 @@ forma.
 | `./kaduforms logs` | Enseña lo que dice cada servicio. No tiene respuestas. Si alguien no consigue entrar, dice con qué usuario y desde dónde |
 | `./kaduforms logo <fichero>` | Pone o cambia [el logotipo](#el-color-y-el-logotipo) |
 | `./kaduforms try-email <dirección>` | Envía un correo de prueba, o dice por qué no se puede |
+| `./kaduforms try-inbox` | Entra en [el buzón de las solicitudes](#recibir-solicitudes-por-correo), o dice por qué no puede. No cambia nada |
 | `./kaduforms stop` y `./kaduforms start` | Lo para y lo arranca. No se pierde nada |
 | `./kaduforms backup` | Guarda [una copia de todo](#copias-de-seguridad) |
 | `./kaduforms restore <copia>` | Lo deja [como estaba en esa copia](#recuperar-una-copia) |

@@ -7,7 +7,7 @@ aparecido](branching.md).
 ![Las respuestas de un formulario, en una tabla, con el buscador y el botón Descargar encima](../images/submissions.png)
 
 Si el formulario [pide la cuenta](settings.md#quién-puede-responder), las primeras columnas son **Enviado por** y **Correo de la cuenta**. En las
-respuestas anónimas esos huecos están vacíos y, si lo son todas, no hay columnas.
+respuestas anónimas esos huecos están vacíos y, si lo son todas, no hay columnas. En las que [llegaron por correo](requests.md#recibirlas-también-por-correo) está lo que puso quien escribió, sin comprobar.
 
 Si es un cuestionario, hay también una columna con la nota de cada persona. Se explica en [Corregir un cuestionario](correcting.md).
 
@@ -239,7 +239,7 @@ Si el formulario admite [una respuesta por persona](settings.md#una-respuesta-po
 podrá si eliminas todas.
 
 **Si alguien te pide que borres sus datos,** busca su nombre y su correo en el buscador de la tabla, y elimina lo que haya enviado. Mira también si ha preguntado [alguna duda](doubts.md#eliminarlas). Borra también los ficheros que te hayas descargado. En las
-[copias de seguridad](../install.md#lo-que-se-ha-eliminado) sigue estando hasta que caducan: díselo a quien administra Kadu Forms.
+[copias de seguridad](../install.md#lo-que-se-ha-eliminado) sigue estando hasta que caducan, y un correo que te envió, hasta 30 días en el buzón de la universidad: díselo a quien administra Kadu Forms.
 
 Si no ves el botón, tu universidad ha decidido que las respuestas no se eliminen. Lo pone en **Ajustes**.
 

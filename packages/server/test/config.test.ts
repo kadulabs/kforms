@@ -21,6 +21,7 @@ test('the rest has a usual value', () => {
     languages: ['es', 'ca', 'en', 'eu', 'gl'],
     creatorsGroup: undefined,
     email: undefined,
+    inbox: undefined,
     files: undefined,
     administrators: [],
     contact: undefined,
@@ -94,6 +95,47 @@ test('to send emails it needs a server and an address, and sometimes a user', ()
   const withUser = { ...valid, ...email, EMAIL_USER: 'forms', EMAIL_PASSWORD: '1234' }
   expect(readConfig(withUser).email).toMatchObject({ user: 'forms', password: '1234' })
   expect(() => readConfig({ ...valid, ...email, EMAIL_FROM: '' })).toThrow('EMAIL_FROM')
+})
+
+const email = { EMAIL_SERVER: 'smtp.example.org:587', EMAIL_FROM: 'forms@example.org' }
+const inbox = { INBOX_SERVER: 'imap.example.org:993', INBOX_ADDRESS: 'Solicitudes@example.org' }
+const registered = {
+  INBOX_TOKEN_URL: 'https://login.example.org/token',
+  INBOX_CLIENT_ID: 'kaduforms',
+  INBOX_CLIENT_SECRET: '1234',
+}
+
+test('the mailbox of the requests is read with a password, or as what is registered', () => {
+  const withPassword = { ...valid, ...email, ...inbox, INBOX_PASSWORD: '1234' }
+  expect(readConfig(withPassword).inbox).toMatchObject({
+    server: 'imap.example.org:993',
+    address: 'solicitudes@example.org',
+    user: 'Solicitudes@example.org',
+    password: '1234',
+    canBeOpen: false,
+  })
+  expect(readConfig({ ...withPassword, INBOX_USER: 'forms' }).inbox).toMatchObject({ user: 'forms' })
+  expect(readConfig({ ...valid, ...email, ...inbox, ...registered }).inbox).toMatchObject({
+    token: {
+      url: 'https://login.example.org/token',
+      client: 'kaduforms',
+      secret: '1234',
+      scope: 'https://outlook.office365.com/.default',
+    },
+  })
+})
+
+test.each([
+  ['EMAIL_SERVER', { ...inbox, INBOX_PASSWORD: '1234' }],
+  ['INBOX_ADDRESS', { ...email, INBOX_SERVER: inbox.INBOX_SERVER, INBOX_PASSWORD: '1234' }],
+  ['INBOX_ADDRESS', { ...email, ...inbox, INBOX_PASSWORD: '1234', INBOX_ADDRESS: 'a+b@example.org' }],
+  ['INBOX_SERVER', { ...email, ...inbox, INBOX_PASSWORD: '1234', INBOX_SERVER: 'imap.example.org' }],
+  ['INBOX_PASSWORD', { ...email, ...inbox }],
+  ['INBOX_PASSWORD', { ...email, ...inbox, ...registered, INBOX_PASSWORD: '1234' }],
+  ['INBOX_CLIENT_SECRET', { ...email, ...inbox, ...registered, INBOX_CLIENT_SECRET: '' }],
+  ['INBOX_TOKEN_URL', { ...email, ...inbox, ...registered, INBOX_TOKEN_URL: 'login.example.org' }],
+])('it is not read if there is something wrong with %s', (name, options) => {
+  expect(() => readConfig({ ...valid, ...options })).toThrow(name)
 })
 
 test('the pages of the university are only the ones that there are', () => {

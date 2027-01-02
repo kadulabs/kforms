@@ -9,6 +9,8 @@ import type {
   AnsweredForm,
   ArrivedFile,
   AttemptAnswers,
+  ByEmailChange,
+  ByEmailIfAny,
   ChangeReceipt,
   ChangeableForm,
   CheckedAnswer,
@@ -17,6 +19,7 @@ import type {
   CopiedCollection,
   Corrections,
   Decision,
+  DiscardedEmails,
   DeliveredOne,
   DeliveredSheet,
   DeliverySheet,
@@ -423,6 +426,17 @@ export const declineHandover = (slug: string) => change('POST', `${handoverOf(sl
 
 const nextOf = (slug: string, next?: string) =>
   `${addressOf(slug)}/next${next === undefined ? '' : `/${encodeURIComponent(next)}`}`
+/** Whether it also takes what is sent by email. */
+export const getByEmail = (slug: string, request: Request) =>
+  getSignedIn<ByEmailIfAny>(`${addressOf(slug)}/by-email`, request)
+export const changeByEmail = (slug: string, settings: ByEmailChange) =>
+  change<ByEmailIfAny>('PUT', `${addressOf(slug)}/by-email`, settings)
+/** What has arrived and did not look like a request. */
+export const getDiscarded = (slug: string, request: Request) =>
+  getSignedIn<DiscardedEmails>(`${addressOf(slug)}/discarded-emails`, request)
+export const submitDiscarded = (slug: string, id: string) =>
+  change<{ number: string }>('POST', `${addressOf(slug)}/discarded-emails/${id}/submission`)
+
 /** The forms that are offered after it. */
 export const getNextForms = (slug: string, request: Request) =>
   getSignedIn<NextFormList>(nextOf(slug), request)

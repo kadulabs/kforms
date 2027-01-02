@@ -10,6 +10,7 @@ import {
   isLargestFile,
   isPage,
   isTimeZone,
+  usualInboxScope,
   usualInvitations,
   usualLanguages,
   usualLargestFile,
@@ -190,6 +191,77 @@ const options: Record<string, Option> = {
       if (Boolean(value) === Boolean(user)) return literalProblem(value)
       return user ? 'la contraseña de EMAIL_USER' : 'nada, si EMAIL_USER está vacío'
     },
+    isLiteral: true,
+  },
+  INBOX_SERVER: {
+    explanation:
+      'Servidor IMAP del buzón donde llegan las solicitudes por correo, como imap.example.org:993. Si está vacío, no se reciben.',
+    initial: () => '',
+    problem: (value, { EMAIL_SERVER: server }) => {
+      const [host = '', port, ...rest] = value.split(':')
+      if (value === '') return undefined
+      if (!server) return 'nada, si EMAIL_SERVER está vacío, porque a quien escribe se le contesta'
+      return /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/i.test(host) && isPort(port) && !rest.length
+        ? undefined
+        : 'un nombre y un puerto, como imap.example.org:993, o nada'
+    },
+  },
+  INBOX_ADDRESS: {
+    explanation:
+      'Dirección de ese buzón. La de cada formulario es la misma con un signo más: solicitudes+ayudas@example.org. Tiene que ser sólo para esto.',
+    initial: () => '',
+    problem: (value, { INBOX_SERVER: server }) =>
+      (value === '' && !server) || (isAddress(value) && !value.includes('+'))
+        ? undefined
+        : 'la dirección del buzón, como solicitudes@example.org, sin ningún signo más',
+  },
+  INBOX_USER: {
+    explanation:
+      'Usuario y contraseña del buzón, entre comillas simples. Sin usuario, es la dirección. Microsoft 365 no deja entrar con contraseña: deja INBOX_PASSWORD vacía y usa las cuatro siguientes.',
+    initial: () => '',
+    problem: literalProblem,
+    isLiteral: true,
+  },
+  INBOX_PASSWORD: {
+    explanation: '',
+    initial: () => '',
+    problem: literalProblem,
+    isLiteral: true,
+  },
+  INBOX_TOKEN_URL: {
+    explanation:
+      'Para entrar con OAuth, sin contraseña: la dirección que da los permisos, y el identificador y el secreto de la aplicación registrada.',
+    initial: () => '',
+    problem: (value) =>
+      value === '' || (isPage(value) && value.startsWith('https://'))
+        ? undefined
+        : 'una dirección que empiece por https://, o nada',
+  },
+  INBOX_CLIENT_ID: {
+    explanation: '',
+    initial: () => '',
+    problem: literalProblem,
+    isLiteral: true,
+  },
+  INBOX_CLIENT_SECRET: {
+    explanation: '',
+    initial: () => '',
+    problem: (value, values) => {
+      const given = [values.INBOX_TOKEN_URL, values.INBOX_CLIENT_ID, value].filter(Boolean).length
+      if (given > 0 && given < 3)
+        return 'el secreto de la aplicación, y van juntas las tres: la dirección, el identificador y el secreto'
+      if (values.INBOX_SERVER && (given === 3) === Boolean(values.INBOX_PASSWORD))
+        return given === 3
+          ? 'nada, si INBOX_PASSWORD no está vacía'
+          : 'el secreto de la aplicación, si INBOX_PASSWORD está vacía'
+      return literalProblem(value)
+    },
+    isLiteral: true,
+  },
+  INBOX_SCOPE: {
+    explanation: 'Qué permiso se pide. El de Microsoft 365, si no se cambia.',
+    initial: () => usualInboxScope,
+    problem: literalProblem,
     isLiteral: true,
   },
   ADMINISTRATORS: {

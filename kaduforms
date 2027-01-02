@@ -22,6 +22,7 @@ Uso: ./kaduforms <comando>
   logo <fichero> [--dark] Pone el logotipo de la universidad. Con --dark, uno hecho para fondo oscuro
   logo --none             Lo quita
   try-email <dirección>   Envía un correo de prueba, y dice qué falla
+  try-inbox               Entra en el buzón de las solicitudes por correo, y dice qué falla
   uninstall [--data]      Lo quita. Con --data, también borra las opciones y los datos
 
 Para probarlo en esta máquina:  ./kaduforms install DEPLOYMENT=trial
@@ -323,13 +324,14 @@ command=${1:-help}
 [ $# -eq 0 ] || shift
 case $command in
   install | start | stop | backup | restore | upgrade | uninstall) needs_docker && lock ;;
-  status | logs | logo | try-email) needs_docker ;;
+  status | logs | logo | try-email | try-inbox) needs_docker ;;
 esac
 case $command in
   install) install "$@" ;;
   start) needs_installation && write_files "$(installed_version)" "$@" && start && apply_options ;;
   stop) needs_installation && compose --profile '*' stop && echo "Parado. Para volver a arrancarlo: ./kaduforms start" ;;
   try-email) needs_installation && in_server try-email "$@" ;;
+  try-inbox) needs_installation && in_server try-inbox ;;
   backup) needs_installation && backup "$@" ;;
   restore) restore "$@" ;;
   upgrade) needs_installation && upgrade "$@" ;;

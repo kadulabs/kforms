@@ -8,7 +8,7 @@ export const addressOf = (database: string) => `${server}/${database}`
 const composeFile = fileURLToPath(new URL('../../../compose.dev.yaml', import.meta.url))
 
 /** The real ones, from compose.dev.yaml. If they are already running, they are used as they are. */
-export function startServices(...names: ('database' | 'keycloak' | 'mail')[]): void {
+export function startServices(...names: ('database' | 'keycloak' | 'mail' | 'inbox')[]): void {
   const args = ['compose', '--file', composeFile, 'up', '--detach', '--wait', ...names]
   execFileSync('docker', args, { stdio: 'pipe' })
 }

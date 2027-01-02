@@ -13,6 +13,7 @@ interface Options {
   contact: string | undefined
   links: Links
   takesReports: boolean
+  takesEmail: boolean
   keepsSubmissions: boolean
   timeZone: string
   languages: string[]
@@ -33,6 +34,7 @@ export const installationRoutes: FastifyPluginCallbackTypebox<Options> = (
     contact,
     links,
     takesReports,
+    takesEmail,
     timeZone,
     languages,
   },
@@ -47,6 +49,7 @@ export const installationRoutes: FastifyPluginCallbackTypebox<Options> = (
         institution,
         keepsSubmissions,
         takesReports,
+        takesEmail,
         timeZone,
         languages,
         links,

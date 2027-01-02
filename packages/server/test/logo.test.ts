@@ -76,6 +76,7 @@ describe('in the pages', () => {
       timeZone: 'Europe/Madrid',
       languages: ['es', 'ca', 'en', 'eu', 'gl'],
       takesReports: false,
+      takesEmail: false,
       links: {},
     })
     expect(await style()).toBe(':root:root {\n}\n')

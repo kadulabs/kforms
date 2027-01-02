@@ -1,5 +1,6 @@
 import type {
   Allowlist,
+  ByEmail,
   NextFormDraft,
   NextFormList,
   Reply,
@@ -19,6 +20,8 @@ import {
 } from 'react-router'
 import {
   getAllowlist,
+  getByEmail,
+  getDiscarded,
   getAttempt,
   getChangeable,
   getCorrectable,
@@ -431,15 +434,18 @@ export interface OpenedSettings {
   next: NextFormList['next']
   /** The ones of the home page where it can go. */
   sections: SectionChoices['sections']
+  /** Nothing if it cannot take what is sent by email. */
+  byEmail?: ByEmail
 }
 async function openSettings({ params, request }: LoaderFunctionArgs): Promise<OpenedSettings> {
-  const [allowlist, removed, { next }, { sections }] = await Promise.all([
+  const [allowlist, removed, { next }, { sections }, { byEmail }] = await Promise.all([
     getAllowlist(params.slug!, request),
     getRemovals(params.slug!, request),
     getNextForms(params.slug!, request),
     getSectionChoices(params.slug!, request),
+    getByEmail(params.slug!, request),
   ])
-  return { allowlist, removed, next, sections }
+  return { allowlist, removed, next, sections, ...(byEmail && { byEmail }) }
 }
 
 /** All the ones that somebody can answer, without this one nor the ones that already go after it. */
@@ -691,6 +697,11 @@ export const routes: RouteObject[] = [
                                 loader: ({ params, request }) =>
                                   getSubmission(params.slug!, params.number!, request),
                                 lazy: { Component: page('SubmissionPage') },
+                              },
+                              {
+                                path: 'discarded-emails',
+                                loader: ({ params, request }) => getDiscarded(params.slug!, request),
+                                lazy: { Component: page('DiscardedPage') },
                               },
                               {
                                 path: 'fill-in',

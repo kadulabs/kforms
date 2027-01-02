@@ -8,6 +8,7 @@ import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import type { OpenedSettings } from '../routes.tsx'
 import { Allowlist } from './allowlist.tsx'
+import { ByEmail } from './by-email.tsx'
 import { Doubts } from './doubts.tsx'
 import { Finish } from './finish.tsx'
 import { Group, useSettings } from './group.tsx'
@@ -37,6 +38,7 @@ export function SettingsPage() {
           <Who />
           {isQuiz && <Quiz />}
           {isRequest && <Request />}
+          {isRequest && !isDelivered && <ByEmail />}
           {!isDelivered && <InHomePage />}
           {!isDelivered && <Doubts />}
         </div>

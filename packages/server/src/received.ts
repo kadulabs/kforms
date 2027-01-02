@@ -64,6 +64,8 @@ export interface Received {
   person?: { name: string; email: string }
   /** Whose it is, if who manages the form has written it. */
   deliveredTo?: string
+  /** From where it was sent, if it arrived by email. Nobody has checked it. */
+  sender?: { name?: string; email: string }
   /** If its person was going to be told by email that it is there. */
   notice?: DeliveryNotice
   /** The one in which it was answered. Nothing if the form only had one. */
@@ -158,6 +160,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       | 'texts'
       | 'person'
       | 'deliveredTo'
+      | 'sender'
       | 'notice'
       | 'language'
       | 'marks'
@@ -177,6 +180,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       accountEmail: string | null
       person: Received['person'] | null
       deliveredTo: string | null
+      sender: Received['sender'] | null
       notice: DeliveryNotice | null
       language: string | null
       marks: Received['marks'] | null
@@ -194,7 +198,8 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil", reply_code is not null as "hasCode", (select before.number from submissions as before where before.id = submissions.after_id) as follows, "stateChanges", amendments, notes,
       team_answers as "teamAnswers", team_revision as "teamRevision", "teamChanges",
       case when is_email_verified then email end as "accountEmail",
-      case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person, delivered_to as "deliveredTo", ${noticeOf} as notice
+      case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person, delivered_to as "deliveredTo",
+      case when emailed_from is not null then jsonb_strip_nulls(jsonb_build_object('name', emailed_name, 'email', emailed_from)) end as sender, ${noticeOf} as notice
     from submissions left join users on users.id = person_id
       ${ofAll({ marks: marksOf, stateChanges: stateChangesOf, amendments: amendmentsOf, notes: notesOf, teamChanges: teamChangesOf })}
     where form_id = $1 and ${isSeenWith('$2')} order by submitted_at desc, submissions.id desc`,
@@ -214,6 +219,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
     const {
       person,
       deliveredTo,
+      sender,
       notice,
       language,
       marks: said,
@@ -251,6 +257,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       ...row,
       ...(person && { person }),
       ...(deliveredTo && { deliveredTo }),
+      ...(sender && { sender }),
       ...(notice && { notice }),
       ...(language && { language }),
       get texts() {
@@ -275,7 +282,9 @@ export async function readTable(connection: Connection, formId: string, parts?: 
         release === 'released'
           ? isReleased && (telling.isToldLater || !isAlone)
           : Boolean(release && !score.pending),
-      email: person ? (accountEmail ?? undefined) : (deliveredTo ?? emailIn(form, row.answers)),
+      email: person
+        ? (accountEmail ?? undefined)
+        : (deliveredTo ?? sender?.email ?? emailIn(form, row.answers)),
     }
   })
   for (const { state } of submissions) if (state) inUse.add(state.id)
@@ -285,7 +294,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
     columns,
     hasStarts: submissions.some(({ startedAt }) => startedAt),
     hasChanges: submissions.some(({ changedAt }) => changedAt),
-    hasPeople: submissions.some(({ person, deliveredTo }) => person ?? deliveredTo),
+    hasPeople: submissions.some(({ person, deliveredTo, sender }) => person ?? deliveredTo ?? sender),
     hasLanguages: submissions.some(({ language }) => language),
     isByPerson,
     isToldLater: telling.isToldLater,
@@ -430,12 +439,18 @@ export function search({ columns, states, submissions }: Table, text: string, or
   return inOrder(found, columns, order, order.by === byState ? placeOf : usualKeys[order.by])
 }
 
-/** Where it was given, whatever address its account has. */
-export const addressOf = ({ person, deliveredTo }: Pick<Received, 'person' | 'deliveredTo'>) =>
-  deliveredTo ?? person?.email
+/** Where it was given, whatever address its account has. Without an account, from where it was sent. */
+export const addressOf = ({
+  person,
+  deliveredTo,
+  sender,
+}: Pick<Received, 'person' | 'deliveredTo' | 'sender'>) => deliveredTo ?? person?.email ?? sender?.email
+/** The one of its account. Without it, the one that an email said. */
+export const senderNameOf = ({ person, sender }: Pick<Received, 'person' | 'sender'>) =>
+  person?.name ?? sender?.name
 
-function hasAll({ number, follows, person, deliveredTo, texts }: Received, words: string[]): boolean {
-  const who = [person?.name, person?.email, deliveredTo]
+function hasAll({ number, follows, person, deliveredTo, sender, texts }: Received, words: string[]): boolean {
+  const who = [person?.name, person?.email, deliveredTo, sender?.name, sender?.email]
   const all = plain([number, number.replace('-', ''), follows, ...who, ...texts].join('\n'))
   return words.every((word) => all.includes(word))
 }
@@ -449,7 +464,7 @@ const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 const usualKeys: Record<string, (each: Received) => string | number | undefined> = {
   [byNumber]: ({ number }) => number,
   [byChange]: ({ changedAt }) => changedAt?.toISOString(),
-  [byPersonName]: ({ person }) => person?.name,
+  [byPersonName]: senderNameOf,
   [byPersonEmail]: addressOf,
   [byLanguage]: ({ language }) => language && languageName(language),
   // Not all of them have been asked the same: what counts is how much they have of what they could have.

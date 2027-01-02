@@ -29,6 +29,7 @@ export const Installation = Type.Object({
   }),
   timeZone: Type.String({ description: 'Such as `Europe/Madrid`, to know which day it is there' }),
   keepsSubmissions: Type.Boolean({ description: 'Nobody can remove what a form has received' }),
+  takesEmail: Type.Boolean({ description: 'There is a mailbox: a request can also arrive by email' }),
   files: Type.Optional(
     Type.Object(
       {

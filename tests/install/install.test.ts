@@ -81,6 +81,7 @@ describe('before installing', () => {
       'upgrade',
       'logo',
       'try-email',
+      'try-inbox',
       'uninstall',
     ])
       expectRefused(kaduforms([command]), './kaduforms install')
@@ -180,6 +181,7 @@ describe('installed', () => {
     }
     expect(messages.map(({ Subject }) => Subject)).toContain('Correo de prueba de Kadu Forms')
     expectRefused(kaduforms(['try-email', 'ines']), './kaduforms try-email')
+    expectRefused(kaduforms(['try-inbox']), 'INBOX_SERVER')
   })
 
   test('the logo and the colour are seen in all the pages, also in the one to sign in', async () => {

@@ -210,7 +210,7 @@ export {
   weekdays,
 } from './questions/schedule.ts'
 export { type Scale, scaleOf } from './questions/rating.ts'
-export { lengthOf } from './questions/clean.ts'
+export { cleanText, lengthOf } from './questions/clean.ts'
 export {
   longestPatternText,
   mostPatternTexts,
@@ -279,6 +279,15 @@ export {
 export { acceptedIn, withAccepted, withoutAccepted } from './accepted.ts'
 export { type KeyChange, keyChangesOf, regraded } from './regrade.ts'
 export { emailIn, emailQuestionOf } from './written-email.ts'
+export {
+  answersOfEmail,
+  type EmailAnswers,
+  type EmailPart,
+  emailParts,
+  knownEmailAnswers,
+  questionsForEmail,
+  usualEmailAnswers,
+} from './by-email.ts'
 export { mostPoints } from './questions/answer-key.ts'
 export { rightRange } from './questions/number.ts'
 export { reviewBranches } from './review-branches.ts'

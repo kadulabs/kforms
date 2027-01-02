@@ -85,6 +85,11 @@ Sólo sale si el formulario es [una solicitud](requests.md). Al principio está 
 
 Desmárcalo si retirarla tiene consecuencias que hay que hablar antes. Entonces tendrá que escribir al contacto del formulario.
 
+## Recibir solicitudes por correo
+
+Sólo sale si el formulario es [una solicitud](requests.md) y en la universidad hay un buzón para esto. Marca **Recibir también las que lleguen por correo**, y da la dirección que aparece a quien prefiera escribir. Se explica en
+[Recibirlas también por correo](requests.md#recibirlas-también-por-correo).
+
 ## Que salga en la página de inicio
 
 Al principio, un formulario sólo lo encuentra quien tiene la dirección. No cuentes con que nadie más dé con ella: lleva el título, y se puede reenviar. Si sólo deben responder algunas personas, dilo en [Quién puede responder](#quién-puede-responder). Si es para todo el mundo, marca **Que salga en la página de inicio**. Ahí se

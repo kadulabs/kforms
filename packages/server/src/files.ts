@@ -142,13 +142,13 @@ export async function sizeOfSent(database: Database, personId: string): Promise<
 
 /** Its person has thought better of it. One that was sent is not touched. */
 export async function forgetFile(database: Database, id: string): Promise<void> {
-  await database.query('delete from files where id = $1 and submission_id is null', [id])
+  await database.query('delete from files where id = $1 and submission_id is null and email_id is null', [id])
 }
 
 /** The ones that nobody has sent. */
 export async function removeUnsent(database: Database): Promise<void> {
   await database.query(
-    `delete from files where submission_id is null and arrived_at < now() - interval '${daysWaiting} days'`,
+    `delete from files where submission_id is null and email_id is null and arrived_at < now() - interval '${daysWaiting} days'`,
   )
 }
 

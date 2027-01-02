@@ -44,6 +44,7 @@ interface Found {
   isNamed: boolean
   accountEmail: string | null
   deliveredTo: string | null
+  emailedFrom: string | null
 }
 
 export interface Amending {
@@ -68,7 +69,7 @@ export async function amend(
   const { rows } = await database.query<Found>(
     `select submissions.id, ${statesSaid} as said, submissions.state as "stateKind", own_state as "ownState",
       submitted_at as "submittedAt", answered.definition as "formThen", answers, person_id is not null as "isNamed",
-      case when is_email_verified then email end as "accountEmail", delivered_to as "deliveredTo"
+      case when is_email_verified then email end as "accountEmail", delivered_to as "deliveredTo", emailed_from as "emailedFrom"
     from submissions join forms on forms.id = form_id
       join form_versions as answered on answered.form_id = forms.id and answered.number = version
       left join users on users.id = person_id

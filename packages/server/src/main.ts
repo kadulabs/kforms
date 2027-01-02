@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { connectAntivirus } from './antivirus.ts'
+import { forgetDiscarded, receiveEmail } from './by-email.ts'
 import { forgetAsked } from './asked-emails.ts'
 import { type Config, readConfig } from './config.ts'
 import { migrate, openDatabase } from './database.ts'
@@ -14,6 +15,7 @@ import { endHandovers } from './handovers.ts'
 import { forgetRemoved } from './invitees.ts'
 import { forgetWhoWasInCharge } from './reminders.ts'
 import { finishOverdue } from './attempts.ts'
+import { mailboxProblem, watchMailbox } from './mailbox.ts'
 import { startSending } from './outbox.ts'
 import { repeat } from './repeat.ts'
 import { forgetTellers } from './reports.ts'
@@ -33,6 +35,10 @@ const fromHere = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 const database = openDatabase(config.databaseUrl, (error) => app.log.error(error))
 const { files } = config
 const email = config.email && connectEmail(config.email, config.institution)
+const attachments = files && {
+  limit: files.limit,
+  scan: files.antivirus ? connectAntivirus(files.antivirus) : undefined,
+}
 const app = buildApp({
   institution: config.institution,
   color: config.color,
@@ -49,10 +55,8 @@ const app = buildApp({
   web: fromHere('../../web/dist'),
   database,
   keepsSubmissions: config.keepsSubmissions,
-  attachments: files && {
-    limit: files.limit,
-    scan: files.antivirus ? connectAntivirus(files.antivirus) : undefined,
-  },
+  attachments,
+  inbox: config.inbox?.address,
 })
 
 const done = await migrate(database)
@@ -101,6 +105,27 @@ app.addHook(
   'onClose',
   repeat(() => emptyTrash(database, config.keepsSubmissions), onError),
 )
+
+app.addHook(
+  'onClose',
+  repeat(() => forgetDiscarded(database), onError),
+)
+if (config.inbox) {
+  const { inbox, timeZone } = config
+  const receiving = { database, address: inbox.address, attachments, timeZone }
+  const stop = watchMailbox(
+    inbox,
+    async (raw) => {
+      const forms = await receiveEmail(receiving, raw)
+      if (forms === 0) app.log.warn('An email was not for any form: it is in its own folder of the mailbox')
+      return forms
+    },
+    // Here and there, without anything of the email: who has written it and what it says are data of a person.
+    (error) =>
+      app.log.error({ reason: mailboxProblem(error) }, 'An email could not be read: it will be tried again'),
+  )
+  app.addHook('onClose', stop)
+}
 
 if (email) {
   const { institution, publicUrl, timeZone, color, administrators, contact } = config

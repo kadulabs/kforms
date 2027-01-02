@@ -93,6 +93,7 @@ const whomToAsk: Record<About, ToAsk> = {
   'other-score': toAsk,
   state: toAskTheUnit,
   correction: toAskTheUnit,
+  received: toAskTheUnit,
   // Who has written it knows what it says.
   delivery: (form, words, sender) =>
     form.contact?.trim() ? toAskTheUnit(form, words) : toAsk(form, words, sender),

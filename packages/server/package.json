@@ -16,9 +16,11 @@
     "@kaduforms/core": "workspace:*",
     "fastify": "catalog:",
     "fflate": "catalog:",
+    "imapflow": "catalog:",
     "nodemailer": "catalog:",
     "openid-client": "catalog:",
     "pg": "catalog:",
+    "postal-mime": "catalog:",
     "typebox": "catalog:"
   },
   "devDependencies": {

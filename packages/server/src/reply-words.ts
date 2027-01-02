@@ -1,8 +1,8 @@
 import { type WordLanguage, wordLanguageOf } from '@kaduforms/core'
 import { type InvitationWords, invitationWordsOf } from './invitation-words.ts'
 
-/** What there is to tell: that there is a score, that it is now another one, that a request is in another state, that something of it has to be corrected, or that somebody has written something for its person. */
-export type About = 'score' | 'other-score' | 'state' | 'correction' | 'delivery'
+/** What there is to tell: that there is a score, that it is now another one, that a request is in another state, that something of it has to be corrected, that somebody has written something for its person, or that what it has sent by email has arrived. */
+export type About = 'score' | 'other-score' | 'state' | 'correction' | 'delivery' | 'received'
 
 /**
  * What the email that says that there is something to read says. Neither the score, nor what has been decided, nor what
@@ -38,6 +38,8 @@ interface OfLanguage extends Shared {
   correction: Pick<Words, 'subject' | 'says' | 'see'>
   /** Its person has sent nothing. */
   delivery: Omit<Words, 'questions'>
+  /** It was sent by email. */
+  received: Pick<Words, 'subject' | 'says'>
 }
 
 const words: Record<WordLanguage, OfLanguage> = {
@@ -77,6 +79,10 @@ const words: Record<WordLanguage, OfLanguage> = {
       see: 'Leerlo',
       onlyYours: 'Este enlace es sólo tuyo: quien lo tenga puede leer lo que pone.',
     },
+    received: {
+      subject: (title) => `Ha llegado tu solicitud: ${title}`,
+      says: 'Tu correo ha llegado, y ya es una solicitud.',
+    },
   },
   ca: {
     needsAccount: 'Et demanarà que entris amb el teu compte.',
@@ -115,6 +121,10 @@ const words: Record<WordLanguage, OfLanguage> = {
       see: 'Llegir-la',
       onlyYours: 'Aquest enllaç és només teu: qui el tingui pot llegir el que hi diu.',
     },
+    received: {
+      subject: (title) => `Ha arribat la teva sol·licitud: ${title}`,
+      says: 'El teu correu ha arribat, i ja és una sol·licitud.',
+    },
   },
   en: {
     needsAccount: 'You will have to sign in with your account.',
@@ -152,6 +162,10 @@ const words: Record<WordLanguage, OfLanguage> = {
       which: (written, number) => `It is from ${written}, with the number ${number}.`,
       see: 'Read it',
       onlyYours: 'This link is only yours: anyone who has it can read what it says.',
+    },
+    received: {
+      subject: (title) => `Your request has arrived: ${title}`,
+      says: 'Your email has arrived, and it is now a request.',
     },
   },
   eu: {
@@ -192,6 +206,10 @@ const words: Record<WordLanguage, OfLanguage> = {
       see: 'Irakurri',
       onlyYours: 'Esteka hau zurea bakarrik da: daukan edonork irakur dezake hor jartzen duena.',
     },
+    received: {
+      subject: (title) => `Zure eskaera iritsi da: ${title}`,
+      says: 'Zure mezua iritsi da, eta eskaera bat da orain.',
+    },
   },
   gl: {
     needsAccount: 'Pedirache que entres coa túa conta.',
@@ -229,6 +247,10 @@ const words: Record<WordLanguage, OfLanguage> = {
       see: 'Lelo',
       onlyYours: 'Esta ligazón é só túa: quen a teña pode ler o que pon.',
     },
+    received: {
+      subject: (title) => `Chegou a túa solicitude: ${title}`,
+      says: 'O teu correo chegou, e xa é unha solicitude.',
+    },
   },
 }
 
@@ -236,13 +258,14 @@ const words: Record<WordLanguage, OfLanguage> = {
 export function replyWordsOf(about: About, language: string, original: string): ReplyWords {
   const found = wordLanguageOf(language, original)
   const { locale, otherwise } = invitationWordsOf(found)
-  const { quiz, request, correction, delivery, ...shared } = words[found]
+  const { quiz, request, correction, delivery, received, ...shared } = words[found]
   const own: Record<About, () => Words> = {
     score: () => ({ ...quiz, ...quiz.score }),
     'other-score': () => ({ ...quiz, ...quiz['other-score'] }),
     state: () => request,
     correction: () => ({ ...request, ...correction }),
     delivery: () => ({ ...request, ...delivery }),
+    received: () => ({ ...request, ...received }),
   }
   return { ...shared, ...own[about](), locale, otherwise }
 }

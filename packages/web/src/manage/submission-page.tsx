@@ -17,6 +17,7 @@ import { JustDone } from './notice-line.tsx'
 import { Notes } from './notes.tsx'
 import { RemoveSubmission } from './remove-submission.tsx'
 import { Reviewing } from './reviewing.tsx'
+import { ReceivedEmail } from './received-email.tsx'
 import { useIsHeld } from './stopped.tsx'
 import { Told } from './told.tsx'
 import { Unit } from './unit.tsx'
@@ -41,6 +42,8 @@ export function SubmissionPage() {
     versionBefore,
     person,
     deliveredTo,
+    sender,
+    email,
     notice,
     language,
     form,
@@ -101,6 +104,12 @@ export function SubmissionPage() {
           {!person && ` · ${messages.deliveries.neverCame}`}
         </p>
       )}
+      {sender && (
+        <p className="submission-who">
+          {text.by} <strong>{sender.name ?? sender.email}</strong>
+          {sender.name && ` · ${sender.email}`} · {messages.byEmail.unchecked}
+        </p>
+      )}
       <LinkedTo
         {...submission}
         text={text.linked}
@@ -130,6 +139,14 @@ export function SubmissionPage() {
             }
           />
         </section>
+      )}
+      {email && (
+        <ReceivedEmail
+          key={`email-${number}`}
+          email={email}
+          answers={answers as Answers}
+          filesAt={filesReceived(slug, number)}
+        />
       )}
       <Notes key={`notes-${number}`} number={number} notes={submission.notes} />
       {submission.marks && !submission.request ? (

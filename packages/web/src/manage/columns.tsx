@@ -17,7 +17,7 @@ const text = messages.submissions
 
 /** The ones that are only there if they have something. */
 export const extraColumns = (
-  { hasChanges, hasPeople, hasLanguages }: SubmissionTable,
+  { hasChanges, hasPeople, hasLanguages, hasEmails }: SubmissionTable,
   /** Nobody sends them: it is said whose they are. */
   isDelivered: boolean,
 ) => [
@@ -25,7 +25,14 @@ export const extraColumns = (
   ...(hasPeople
     ? [
         { id: byPersonName, label: isDelivered ? messages.deliveries.to : text.personName },
-        { id: byPersonEmail, label: isDelivered ? messages.deliveries.sheet.email : text.personEmail },
+        {
+          id: byPersonEmail,
+          label: isDelivered
+            ? messages.deliveries.sheet.email
+            : hasEmails
+              ? text.senderEmail
+              : text.personEmail,
+        },
       ]
     : []),
   ...(hasLanguages ? [{ id: byLanguage, label: text.language }] : []),

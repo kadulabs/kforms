@@ -1,5 +1,7 @@
 /** Where the server of compose.dev.yaml receives what would be sent. */
 export const smtp = '127.0.0.1:5482'
+/** Where the other one has what arrives. Anybody has a mailbox there, with the same password. */
+export const imap = '127.0.0.1:5484'
 /** The same place, or the one of the trial that is being tested. */
 const mailbox = `${process.env.E2E_URL ? `${process.env.E2E_URL}/mail` : 'http://127.0.0.1:5483'}/api/v1`
 
