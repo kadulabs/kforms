@@ -586,7 +586,8 @@ export const messages = {
     none: {
       missing: { title: 'No falta nada', detail: 'Ha llegado todo lo que se esperaba.' },
       arrived: 'Todavía no ha llegado nada',
-      notNeeded: 'Todo hace falta',
+      'not-needed': 'Todo hace falta',
+      nobody: 'Todo lo que falta tiene responsable',
     },
     leaveOut: {
       action: (total: number) => (total === 1 ? 'No hace falta' : 'No hacen falta'),
@@ -612,6 +613,64 @@ export const messages = {
         ? `«${options[0]}» vuelve a hacer falta.`
         : `${written(options.length)} vuelven a hacer falta.`,
     failed: 'No se ha podido guardar. Inténtalo otra vez.',
+    /** Who has to send each one. */
+    inCharge: {
+      title: 'Responsables',
+      column: 'Responsable',
+      nobody: 'Sin responsable',
+      put: 'Poner responsable',
+      ask: (options: string[]) =>
+        options.length === 1
+          ? `¿Quién se encarga de «${options[0]}»?`
+          : `¿Quién se encarga de estas ${written(options.length)}?`,
+      email: 'Correo',
+      emailHelp: 'Si son varias personas, sepáralas con comas. En blanco, nadie.',
+      notAnEmail: (said: string) => `«${said}» no es un correo`,
+      tooMany: (most: number) => `Son ${most} personas como máximo`,
+      save: 'Guardar',
+      done: (emails: string[], options: string[]) => {
+        const these = options.length === 1 ? `«${options[0]}»` : `${written(options.length)}`
+        if (emails.length === 0)
+          return options.length === 1
+            ? `${these} se queda sin responsable.`
+            : `${these} se quedan sin responsable.`
+        return `${list.format(emails)} ${emails.length === 1 ? 'se encarga' : 'se encargan'} de ${these}.`
+      },
+      undone: (total: number) => (total === 1 ? 'Está como antes.' : `${written(total)} están como antes.`),
+      /** To say all of them at once. */
+      list: {
+        back: 'Qué falta',
+        pasted: 'La lista',
+        paste: 'Pega aquí los nombres y los correos',
+        pasteHelp:
+          'Cópialos de una hoja de cálculo, con cada uno en su fila. Da igual el orden de las columnas, y que haya otras: también vale la hoja que se descarga en «Qué falta».',
+        found: 'Lo que va a cambiar',
+        nothingYet: 'Aquí verás quién se encarga de cada una, antes de guardarlo',
+        changes: (total: number) => `Cambia quién se encarga de ${written(total)}.`,
+        nothingNew: 'Con esto no cambia nada.',
+        before: 'antes,',
+        more: (total: number) => (total === 1 ? 'Y 1 más.' : `Y ${written(total)} más.`),
+        same: (total: number) => (total === 1 ? '1 ya estaba así.' : `${written(total)} ya estaban así.`),
+        withoutEmail: (total: number) =>
+          total === 1
+            ? '1 no tiene correo: se queda como está.'
+            : `${written(total)} no tienen correo: se quedan como están.`,
+        wrong: (total: number) =>
+          total === 1
+            ? 'Hay 1 línea que no se entiende, y no se guardará:'
+            : `Hay ${written(total)} líneas que no se entienden, y no se guardarán:`,
+        line: (line: number) => `Línea ${written(line)}`,
+        why: {
+          unknown: 'No está en la lista',
+          several: 'Hay varias con ese nombre: copia también la columna que dice de dónde es cada una',
+          'not-an-email': 'El correo está mal escrito',
+          'too-many': 'Tiene demasiadas personas',
+        },
+        save: (total: number) => (total === 1 ? 'Guardar 1 cambio' : `Guardar ${written(total)} cambios`),
+        saved: (total: number) =>
+          total === 1 ? 'Guardado quién se encarga de 1.' : `Guardado quién se encarga de ${written(total)}.`,
+      },
+    },
   },
   results: {
     title: 'Resumen de las respuestas',

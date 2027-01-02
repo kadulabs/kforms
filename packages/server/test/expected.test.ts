@@ -230,6 +230,59 @@ describe('what is not needed', () => {
   })
 })
 
+/** Who has to send each one. */
+const put = (people: Record<string, string[]>, question = 'group', account = ines) =>
+  ask(`${manage}/expected/${question}/in-charge`, account, 'PUT', {
+    options: Object.entries(people).map(([id, emails]) => ({ option: id, emails })),
+  })
+const inCharge = async () =>
+  (await read()).questions[0]!.options.map(({ id, inCharge: emails }) => `${id}: ${emails.join(' ')}`.trim())
+
+const since = async () =>
+  (await database.query('select added_at from in_charge where email = $1', ['ana@example.org'])).rows
+
+describe('who is in charge of each one', () => {
+  test('there can be several, and what is said is instead of what was there', async () => {
+    await publish(delegates())
+    expect(await inCharge()).toEqual(['a1:', 'h1:', 'h2:'])
+    expect(
+      (
+        await put({
+          a1: [' Ana@example.org ', 'ana@example.org', 'bruno@example.org'],
+          h1: ['carla@example.org'],
+        })
+      ).status,
+    ).toBe(200)
+    expect(await inCharge()).toEqual([
+      'a1: ana@example.org bruno@example.org',
+      'h1: carla@example.org',
+      'h2:',
+    ])
+    await put({ a1: ['bruno@example.org'], h1: [], h2: ['bruno@example.org'] })
+    expect(await inCharge()).toEqual(['a1: bruno@example.org', 'h1:', 'h2: bruno@example.org'])
+  })
+
+  test('who stays is there since the same moment', async () => {
+    await publish(delegates())
+    await put({ a1: ['ana@example.org'] })
+    const before = await since()
+    await put({ a1: ['ana@example.org', 'bruno@example.org'] })
+    expect(await since()).toEqual(before)
+  })
+
+  test('nothing is kept if one of them is wrong', async () => {
+    await publish(delegates())
+    const ana = ['ana@example.org']
+    expect(await put({ a1: ana, h1: ['ana'] })).toEqual({ status: 422, body: { error: 'not_an_email' } })
+    expect((await put({ a1: ana, nothing: ana })).status).toBe(409)
+    expect((await put({ history: ana }, 'degree')).status).toBe(409)
+    expect((await put({ a1: Array.from({ length: 6 }, (_, index) => `${index}@example.org`) })).status).toBe(
+      400,
+    )
+    expect(await inCharge()).toEqual(['a1:', 'h1:', 'h2:'])
+  })
+})
+
 /** To Marcos. */
 const give = async (settings: object) =>
   (await ask(`${manage}/members`, ines, 'POST', { email: marcos.email, ...settings })).status
@@ -251,6 +304,7 @@ describe('who can see it', () => {
     expect(await give({ role: 'partial', part: { question: 'degree', options: ['art'] } })).toBe(200)
     expect((await ask(`${manage}/expected`, marcos)).status).toBe(403)
     expect((await leaveOut(['h1'], 'No hay', 'group', marcos)).status).toBe(403)
+    expect((await put({ h1: [marcos.email] }, 'group', marcos)).status).toBe(403)
   })
 })
 
@@ -264,22 +318,24 @@ test('the list in a spreadsheet', async () => {
   await publish(delegates())
   const { number } = await send(['h1'])
   await leaveOut(['h2'], 'Este año no hay')
+  await put({ a1: ['ana@example.org', 'bruno@example.org'] })
   const { headers, rawPayload } = await download('Europe/Madrid')
   expect(headers['content-disposition']).toBe('attachment; filename="delegates-que-falta.xlsx"')
   const { 'De qué grupo': sheet } = readSheets(rawPayload)
   const [headings, ...rows] = sheet!
   expect(headings).toEqual([
     'A: ¿De qué grupo?',
-    'B: Estado',
-    'C: Respuestas',
-    'D: Última',
-    'E: Número',
-    'F: Por qué no hace falta',
+    'B: Responsable',
+    'C: Estado',
+    'D: Respuestas',
+    'E: Última',
+    'F: Número',
+    'G: Por qué no hace falta',
   ])
-  expect(rows.map((row) => row.filter((cell) => !cell.startsWith('D')))).toEqual([
-    ['A: Arte 1', 'B: Falta', 'C: 0'],
-    ['A: Historia 1', 'B: Ha llegado', 'C: 1', `E: ${number}`],
-    ['A: Historia 2', 'B: No hace falta', 'C: 0', 'F: Este año no hay'],
+  expect(rows.map((row) => row.filter((cell) => !cell.startsWith('E')))).toEqual([
+    ['A: Arte 1', 'B: ana@example.org, bruno@example.org', 'C: Falta', 'D: 0'],
+    ['A: Historia 1', 'C: Ha llegado', 'D: 1', `F: ${number}`],
+    ['A: Historia 2', 'C: No hace falta', 'D: 0', 'G: Este año no hay'],
   ])
   expect((await download('Nowhere')).statusCode).toBe(400)
 })

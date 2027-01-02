@@ -109,6 +109,64 @@ test('what is missing, and what is not needed', async ({ page }) => {
   await expect(page.getByRole('heading', { name: number })).toBeVisible()
 })
 
+test('who is in charge of what is missing, by hand and from a list', async ({ page }) => {
+  await openAs(page, 'ines', '/manage')
+  const slug = await publish(page, delegates(), [])
+  await send(page, slug, 'art-1')
+  await page.goto(`/manage/${slug}/missing`)
+  await expect(counts(page)).not.toContainText('Sin responsable')
+
+  await row(page, 'Derecho, primer curso').click()
+  await row(page, 'Derecho, segundo curso').click()
+  await page.getByRole('button', { name: 'Poner responsable' }).click()
+  const who = page.getByRole('dialog', { name: '¿Quién se encarga de estas 2?' })
+  await who.getByLabel('Correo').fill('ana@')
+  await who.getByRole('button', { name: 'Guardar' }).click()
+  await expect(who.getByText('«ana@» no es un correo')).toBeVisible()
+  await expectAccessible(page)
+  await who.getByLabel('Correo').fill('ana@example.org, bruno@example.org')
+  await who.getByRole('button', { name: 'Guardar' }).click()
+  await expect(who).toBeHidden()
+  await expect(page.getByText('ana@example.org y bruno@example.org se encargan de 2.')).toBeVisible()
+  await expect(row(page, 'Derecho, primer curso')).toContainText('ana@example.org, bruno@example.org')
+  await expect(row(page, 'Derecho, tercer curso')).toContainText('Sin responsable')
+  await expectAccessible(page)
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(page.getByText('2 están como antes.')).toBeVisible()
+  await expect(page.getByText('bruno@example.org')).toHaveCount(0)
+
+  await page.getByRole('link', { name: 'Responsables' }).click()
+  await expect(page.getByRole('heading', { name: 'Responsables' })).toBeVisible()
+  await expectAccessible(page)
+  await page.getByLabel('Pega aquí los nombres y los correos').fill(
+    [
+      ['¿De qué grupo?', 'Correo'],
+      ['Derecho, primer curso', 'Ana@example.org'],
+      ['Derecho, quinto curso', 'bruno@example.org'],
+      ['Derecho, segundo curso', ''],
+      ['Arte, segundo curso', 'bruno@example.org'],
+    ]
+      .map((cells) => cells.join('\t'))
+      .join('\n'),
+  )
+  await expect(page.getByText('Cambia quién se encarga de 2.')).toBeVisible()
+  await expect(page.getByText('1 no tiene correo: se queda como está.')).toBeVisible()
+  await expect(page.getByText('Derecho, quinto curso bruno@example.org No está en la lista')).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: 'Guardar 2 cambios' }).click()
+  await expect(page.getByText('Guardado quién se encarga de 2.')).toBeVisible()
+  await expect(row(page, 'Derecho, primer curso')).toContainText('ana@example.org')
+
+  await counts(page).getByRole('link', { name: 'Sin responsable' }).click()
+  await expect(row(page, 'Derecho, segundo curso')).toBeVisible()
+  await expect(row(page, 'Derecho, primer curso')).toHaveCount(0)
+  await page.getByRole('searchbox', { name: 'Buscar en la lista' }).fill('ana@')
+  await expect(page.getByText('Aquí no hay nada con «ana@»')).toBeVisible()
+  await page.getByRole('link', { name: 'Ver toda la lista' }).click()
+  await expect(row(page, 'Arte, primer curso')).toBeVisible()
+  await expectAccessible(page)
+})
+
 test('what has arrived once cannot be chosen again', async ({ page }) => {
   await openAs(page, 'ines', '/manage')
   const slug = await publish(page, delegates('once'), [])

@@ -12,12 +12,12 @@ export interface ExpectedView {
   /** If several questions say of what a submission is, and it is not the first one. */
   question?: string
   /** Without it, what is missing. */
-  show?: Exclude<ExpectedState, 'missing'> | 'all'
+  show?: Exclude<ExpectedState, 'missing'> | 'nobody' | 'all'
   search?: string
   page?: number
 }
 
-const shown = ['arrived', 'not-needed', 'all'] as const
+const shown = ['arrived', 'not-needed', 'nobody', 'all'] as const
 
 /** Anybody can write an address: what is not understood is as if it was not there. */
 export function readExpectedView(params: URLSearchParams): ExpectedView {
@@ -48,6 +48,13 @@ export function countStates(options: ExpectedOption[]): Record<ExpectedState, nu
   return { missing: count('missing'), arrived: count('arrived'), 'not-needed': count('not-needed') }
 }
 
+/** It is missing, and nobody has to send it. */
+export const isOfNobody = (option: ExpectedOption) =>
+  option.inCharge.length === 0 && stateOfExpected(option) === 'missing'
+
+const isShown = (option: ExpectedOption, show: ExpectedView['show'] = undefined) =>
+  show === 'all' || (show === 'nobody' ? isOfNobody(option) : stateOfExpected(option) === (show ?? 'missing'))
+
 /** The ones with the same answer to the question on which their options depend. */
 export interface ExpectedGroup {
   /** Nothing for the ones that are always offered, or if they depend on nothing. */
@@ -68,10 +75,11 @@ export function findExpected(
   const wanted = simplified(search)
   const found = options.filter(
     (option) =>
-      (show === 'all' || stateOfExpected(option) === (show ?? 'missing')) &&
+      isShown(option, show) &&
       [
         option.label,
         option.group ?? '',
+        ...option.inCharge,
         ...option.latest.flatMap(({ number, person = '' }) => [number, person]),
       ].some((each) => simplified(each).includes(wanted)),
   )
