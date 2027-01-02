@@ -1,5 +1,5 @@
 import type { QuestionResults } from '@kaduforms/api'
-import { type Form, formatYesNo, type Only, type Question, questionsOf } from '@kaduforms/core'
+import { type Form, formatYesNo, makesGroups, type Only, type Question, questionsOf } from '@kaduforms/core'
 import { useRef, useState } from 'react'
 import { useToday } from '../fill/use-today.ts'
 import { messages } from '../messages.ts'
@@ -11,6 +11,7 @@ import { canBePicked } from './picking.tsx'
 import { es } from './words/es.ts'
 
 const text = messages.results.narrow
+const { compare } = messages.results
 
 interface Props {
   form: Form
@@ -25,7 +26,8 @@ export function Narrow({ form, results, count }: Props) {
   const when = useRef<HTMLSelectElement>(null)
   const questions = questionsOf(form.pages)
   const isOn = isFiltering(filter)
-  const { only } = filter
+  const { only, by } = filter
+  const groups = questions.filter(makesGroups)
   const sayOnly = (each: Only) => {
     const question = questions.find(({ id }) => id === each.question)
     const of = results.find(({ id, isGone }) => id === each.question && !isGone)
@@ -39,14 +41,14 @@ export function Narrow({ form, results, count }: Props) {
   const sum = isOn && (
     <>
       <span>{count}</span>
-      <button type="button" className="link-button" onClick={() => remove({ only: [] })}>
+      <button type="button" className="link-button" onClick={() => remove({ only: [], by })}>
         {text.removeAll}
       </button>
     </>
   )
   const bar = (
     <section className={isOn ? 'narrow narrow--on' : 'narrow'} aria-label={text.label}>
-      <Period selectRef={when} filter={filter} onChange={(period) => look({ ...period, only })} />
+      <Period selectRef={when} filter={filter} onChange={(period) => look({ ...period, only, by })} />
       {only.map((each) => {
         const { name, answers } = sayOnly(each)
         return (
@@ -65,7 +67,30 @@ export function Narrow({ form, results, count }: Props) {
         )
       })}
       {sum && <p className="narrow__sum">{sum}</p>}
-      {!isOn && questions.some(canBePicked) && <p className="narrow__hint">{text.hint}</p>}
+      {/* With only one question there is nothing to compare. */}
+      {groups.length > 0 && questions.length > 1 && (
+        <label className="narrow__when narrow__compare">
+          {compare.by}
+          <select
+            className="input"
+            value={groups.some(({ id }) => id === by) ? by : ''}
+            onChange={({ target }) => look({ ...filter, by: target.value || undefined })}
+          >
+            <option value="">{compare.none}</option>
+            {groups.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {!isOn && questions.some(canBePicked) && (
+        <p className="narrow__hint">{by === undefined ? text.hint : compare.hint}</p>
+      )}
+      {by !== undefined && (
+        <p className="only-printed">{compare.printed(groups.find(({ id }) => id === by)?.label ?? '')}</p>
+      )}
       {isOn && (
         <p className="only-printed">
           {text.printed(

@@ -312,3 +312,63 @@ test('only the ones of some days', async ({ page }) => {
   await expect(title).toHaveText('2 respuestas')
   await expect(narrow.getByLabel('Desde')).toHaveCount(0)
 })
+
+test('what each group says, one beside the other', async ({ page }) => {
+  await openAs(page, 'ines', '/manage')
+  const slug = await publish(
+    page,
+    library(),
+    Array.from({ length: 12 }, (_, index) => answersOf(index)),
+  )
+  await page.goto(`/manage/${slug}/results`)
+  const title = page.getByRole('heading', { level: 2 })
+  const narrow = page.getByRole('region', { name: 'Qué respuestas se cuentan' })
+  const by = narrow.getByRole('combobox', { name: 'Comparar según' })
+  await by.selectOption('¿Qué haces en la universidad?')
+  await expect(page).toHaveURL(/\?by=role$/)
+  await expect(title).toHaveText('12 respuestas')
+  await expect(page.getByRole('link', { name: 'Presentar' })).toHaveCount(0)
+
+  const rating = part(page, '¿Cómo la valoras?')
+  await expect(rating.getByRole('columnheader')).toHaveText([
+    '¿Qué haces en la universidad?',
+    '1',
+    '2',
+    '3',
+    '4',
+    '5',
+    'Media',
+    'Personas',
+  ])
+  // A 5, a 2 and a 4.
+  const degree = row(page, '¿Cómo la valoras?', 'Estudio un grado')
+  await expect(degree.getByRole('cell')).toHaveText(
+    [/^0\s%/, /^33\s%/, /^0\s%/, /^33\s%/, /^33\s%/, /^3,7/, /^3/],
+    { useInnerText: false },
+  )
+  await expect(row(page, '¿La recomendarías?', 'Estudio un grado')).toContainText('−33')
+  await expect(part(page, '¿Para qué sueles ir?')).toContainText('Se podían marcar varias')
+  const hours = part(page, '¿Cuántas horas pasas en ella a la semana?')
+  await expect(hours.getByRole('columnheader')).toHaveText([
+    '¿Qué haces en la universidad?',
+    'Media',
+    'En total',
+    'Personas',
+  ])
+  // The same question, and what cannot be compared, are as always.
+  await expect(row(page, '¿Qué haces en la universidad?', 'Estudio un grado')).toContainText(/3\s*25\s%/)
+  await expect(change(page).getByRole('listitem')).toHaveCount(5)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  await expectAccessible(page)
+
+  // Together with a filter, that can be taken away without stopping to compare.
+  await part(page, '¿Qué haces en la universidad?').getByRole('button', { name: 'Estudio un grado' }).click()
+  await expect(title).toHaveText('3 de 12 respuestas')
+  await expect(rating.getByRole('rowheader')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Quitar filtros' }).click()
+  await expect(title).toHaveText('12 respuestas')
+  await expect(rating.getByRole('rowheader')).toHaveCount(4)
+  await by.selectOption('Nada')
+  await expect(page).toHaveURL(/\/results$/)
+  await expect(page.getByRole('link', { name: 'Presentar' })).toBeVisible()
+})

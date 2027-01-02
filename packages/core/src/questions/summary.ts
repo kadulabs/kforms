@@ -10,7 +10,7 @@ export const Counted = Type.Object({
   isGone: Type.Optional(Type.Boolean({ description: 'It is no longer in the form, and somebody chose it' })),
   count: Count,
 })
-type Counted = Static<typeof Counted>
+export type Counted = Static<typeof Counted>
 
 const levels = Type.Array(Type.Object({ level: Type.Integer(), count: Count }))
 

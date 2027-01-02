@@ -9,6 +9,7 @@ import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { Bars } from './bars.tsx'
 import { Chart, TallyBox } from './chart.tsx'
+import { ComparedAnswers } from './compared.tsx'
 import { isFiltering, useFilter } from './filter.ts'
 import { PickIn } from './picking.tsx'
 import { useReader } from './reader.tsx'
@@ -30,7 +31,7 @@ export interface TallyProps {
 /** What has been answered to a question, for who can see the submissions. */
 export function Tally(props: TallyProps) {
   const { results, question, labelledBy } = props
-  const { label, answered, summary, said } = results
+  const { label, answered, summary, compared, said } = results
   const { text: words } = useReader()
   return (
     <TallyBox
@@ -39,6 +40,7 @@ export function Tally(props: TallyProps) {
       level={4}
       count={answered > 0 && question?.type !== 'consent' ? words.count(answered) : undefined}
       summary={said ? undefined : summary}
+      {...(compared && { isWide: true })}
       labelledBy={labelledBy}
     >
       {summary ? <All {...props} summary={summary} /> : <p className="tally__none">{text.nobody}</p>}
@@ -49,6 +51,14 @@ export function Tally(props: TallyProps) {
 /** Its chart, and what people have written or attached. */
 function All({ summary, ...props }: TallyProps & { summary: Summary }): ReactNode {
   const { question, labelledBy, results, isScored } = props
+  if (results.compared)
+    return (
+      <>
+        {isScored && <RightNote question={question} />}
+        <ComparedAnswers compared={results.compared} question={question} labelledBy={labelledBy} />
+        {summary.kind === 'options' && <Others results={results} />}
+      </>
+    )
   if (results.said && isScored) return <SaidByAll {...props} said={results.said} />
   if (summary.kind === 'files') return <Files summary={summary} results={results} />
   if (summary.kind === 'texts') return <Texts {...props} />

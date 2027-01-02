@@ -232,7 +232,7 @@ async function ofWhoManages(page: Page) {
 
   await page.goto('/manage/new')
   await page.getByText('Encuesta de satisfacción').waitFor()
-  await take(page, 'new-form', 920)
+  await take(page, 'new-form', 946)
   await page.goto('/manage/new/certificate')
   await page.getByText('certifica que').waitFor()
   await take(page, 'certificate', 760)
@@ -262,6 +262,7 @@ async function ofWhoManages(page: Page) {
   await page.getByText('Quien da la práctica resuelve las dudas').waitFor()
   await take(page, 'summary', 682)
   await ofNarrowed(page)
+  await ofCompared(page)
   await ofPublicResults(page)
 
   await ofMembers(page)
@@ -1094,10 +1095,10 @@ async function ofInvitations(page: Page) {
       insert into mailings (form_id, subject, message, is_reminder, sent_by)
       select form_id, '', '', false, user_id from form_addresses join form_members using (form_id)
       where slug = 'practicas-laboratorio' and role = 'owner' returning id, form_id, sent_by)
-    insert into invitees (form_id, email, code, mailing_id, send_at, invited_at, reminded_at, has_answered, has_opted_out, failure, added_by)
+    insert into invitees (form_id, email, code, mailing_id, send_at, invited_at, reminded_at, has_answered, has_opted_out, failure)
     select form_id, email, email, id, null, case when nth <> 5 then now() - interval '6 days' end,
       case when nth % 3 = 1 then now() - interval '2 days 3 hours' end, nth % 3 <> 1 and nth <> 5, nth = 7,
-      case when nth = 5 then 'unknown' end, sent_by
+      case when nth = 5 then 'unknown' end
     from mailing, unnest($1::text[]) with ordinality as asked (email, nth)`,
     [students.toSorted()],
   )
@@ -1717,6 +1718,33 @@ async function ofNarrowed(page: Page) {
   await page.mouse.move(0, 0)
   await page.evaluate(() => scrollTo(0, 0))
   await take(page, 'narrow', 682)
+}
+
+/** What who goes more says, and who goes less. The answers are only for this. */
+async function ofCompared(page: Page) {
+  const { rows } = await database.query<{ id: string }>(
+    `insert into submissions (key, form_id, version, answers, number, submitted_at)
+    select gen_random_uuid(), forms.id, published_version, jsonb_build_object(
+        'how-often', jsonb_build_object('option', (array['never', 'one-two', 'three-five'])[1 + often]),
+        'food', least(5, greatest(1, round(2.4 + often * 0.7 + 1.4 * sin(each * 2.3)))),
+        'minutes', 4 + often * 5 + (each * 11) % 9,
+        'improve', case when each % 5 < 2 then jsonb_build_array(liked, other) else jsonb_build_array(liked) end,
+        'recommend', least(10, 3 + often * 2 + (each * 5) % 5)),
+      'C' || lpad(each::text, 3, '0') || '-COME', now() - each * interval '5 hours'
+    from forms, generate_series(1, 84) each, lateral (
+      select (array[1, 2, 2, 0, 1, 2, 1])[1 + each * 5 % 7] as often
+    ) as kind, lateral (
+      select jsonb_build_object('option', (array['menu', 'price', 'price', 'menu', 'queue', 'queue', 'queue'])[1 + often + each * 3 % 5]) as liked,
+        jsonb_build_object('option', 'hours') as other
+    ) as improved
+    where slug = 'encuesta-comedor' returning id`,
+  )
+  await page.goto('/manage/encuesta-comedor/results')
+  const main = page.getByRole('main')
+  await main.getByLabel('Comparar según').selectOption({ index: 1 })
+  await main.getByRole('columnheader', { name: 'Personas' }).first().waitFor()
+  await take(page, 'compare-groups', 690)
+  await database.query('delete from submissions where id = any($1)', [rows.map(({ id }) => id)])
 }
 
 /** How the requests of a room go, with the ones of two months. */

@@ -1,10 +1,16 @@
 import type { QuestionResults, QuizResults, Results, WrittenAnswers } from '@kaduforms/api'
 import {
   type Answers,
+  compareGroups,
+  compareNumbers,
   countHits,
   type Form,
   type Gathered,
   gatherAnswers,
+  type Group,
+  groupsBy,
+  makesGroups,
+  measureScores,
   missesOf,
   type Only,
   saidIn,
@@ -68,18 +74,19 @@ const mostWritten = 5
 export async function readResults(
   database: Database,
   formId: string,
-  { parts, filter }: { parts: Parts | undefined; filter: Filter },
+  { parts, filter, by }: { parts: Parts | undefined; filter: Filter; by?: string | undefined },
 ): Promise<Results> {
   const all = await readAnswers(database, formId, { parts, filter })
   const { submissions, gathered, numbers } = lookAt(all, filter)
+  const groups = groupsIn(all, by)
   const { versions } = all
   const [form] = versions.values()
   const [last, first] = [submissions[0], submissions.at(-1)]
   const usualSeconds = usualTime(submissions)
-  const quiz = quizResultsOf(versions, submissions)
+  const quiz = quizResultsOf(versions, submissions, groups)
   // They are the ones of everybody: who only sees some of the submissions would know how many others there are.
   const left = parts ? undefined : await findPlacesLeft(database, formId)
-  const progress = await readProgress(database, formId, { parts, filter, numbers })
+  const progress = await readProgress(database, formId, { parts, filter, numbers, groups })
   return {
     total: submissions.length,
     ...(isFiltering(filter) && { all: all.submissions.length }),
@@ -87,15 +94,27 @@ export async function readResults(
     ...(last && { last: last.submittedAt.toISOString() }),
     ...(usualSeconds !== undefined && { usualSeconds }),
     ...(form && { form }),
+    ...(groups && by !== undefined && { by }),
     ...(quiz && { quiz }),
     ...(progress && { progress }),
     questions: gathered.map((each) => {
       const isOnce = 'expected' in each.question && each.question.expected === 'once'
       // Of what is only awaited once it is enough with who has chosen it.
       const places = each.isGone || isOnce ? undefined : left?.[each.question.id]
-      return { ...resultsOf(each), ...(places && { left: places }) }
+      const isItself = !each.isGone && each.question.id === by
+      const compared = groups && !isItself ? compareGroups(each, groups) : undefined
+      return { ...resultsOf(each), ...(compared && { compared }), ...(places && { left: places }) }
     }),
   }
+}
+
+/** Of all the submissions, also the ones that are not looked at: each chart takes from them the ones that it has. */
+function groupsIn(
+  { submissions, gathered }: Awaited<ReturnType<typeof readAnswers>>,
+  by: string | undefined,
+): Group<Answered>[] | undefined {
+  const making = gathered.find(({ question, isGone }) => question.id === by && !isGone)
+  return making && makesGroups(making.question) ? groupsBy(making, submissions) : undefined
 }
 
 const isFiltering = ({ from, to, only = [] }: Filter) => Boolean(from || to || only.length > 0)
@@ -138,17 +157,32 @@ function lookAt(
 }
 
 /** Nothing if none of the answers is of a questionnaire. */
-export function quizResultsOf(versions: Map<number, Form>, submissions: Answered[]): QuizResults | undefined {
+export function quizResultsOf(
+  versions: Map<number, Form>,
+  submissions: Answered[],
+  groups?: Group<Answered>[],
+): QuizResults | undefined {
   // Of a form without points there is nothing to calculate, and this is asked every few seconds.
   if (![...versions.values()].some((form) => scoredIn(form).length > 0)) return undefined
   const all = submissions
-    .map(({ version, answers, marks }) => scoreOf(versions.get(version)!, answers, pointsIn(marks ?? {})))
+    .map((from) => {
+      const { version, answers, marks } = from
+      return { from, ...scoreOf(versions.get(version)!, answers, pointsIn(marks ?? {})) }
+    })
     .filter(({ questions }) => questions.length > 0)
   if (all.length === 0) return undefined
   const scores = summarizeScores(all)
   const pending = all.filter((score) => score.pending).length
+  const compared =
+    groups &&
+    scores &&
+    compareNumbers(
+      measureScores(all).complete.map(({ score: { from }, value }) => ({ from, value })),
+      groups,
+    )
   return {
     ...(scores && { scores }),
+    ...(compared && { compared }),
     complete: all.length - pending,
     pending,
     hits: countHits([...versions.values()], all),

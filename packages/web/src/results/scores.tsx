@@ -8,13 +8,20 @@ import { useReader } from './reader.tsx'
 import { Splits } from './splits.tsx'
 import { UntoldNote } from './untold.tsx'
 
+interface ScoresProps {
+  quiz: QuizResults
+  /** What is between the scores and the questions. */
+  children?: ReactNode
+}
+
 /** Of a questionnaire: its scores, and how many people have each question right. */
-export function Scores({ quiz: { scores, complete, pending, hits } }: { quiz: QuizResults }) {
+export function Scores({ quiz: { scores, complete, pending, hits }, children }: ScoresProps) {
   const answered = hits.filter((each) => hitsOf(each) > 0)
   if (!scores && answered.length === 0) return null
   return (
     <Box level={3}>
       {scores && <Spread scores={{ ...scores, complete }} level={4} />}
+      {children}
       {answered.length > 0 && <AllHits hits={answered} isPartial={pending > 0} />}
     </Box>
   )

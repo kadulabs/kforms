@@ -166,6 +166,25 @@ describe('how the requests go', () => {
     expect(resolved!.total).toBe(1)
   })
 
+  test('of each group, in which state they are and how long they take', async () => {
+    await publish(withItsOwn)
+    await arrive('2027-01-05T10:00:00Z')
+    await move(await arrive('2027-01-05T10:00:00Z'), ['accepted', '2027-01-07T10:00:00Z', 'in-part'])
+    await move(await arrive('2027-01-05T10:00:00Z', 'arts'), ['accepted', '2027-01-06T10:00:00Z', 'in-part'])
+    const { compared, resolved } = (await results('?by=faculty')).progress!.requests!
+    expect(compared).toEqual({
+      options: [
+        { id: 'received', label: 'Recibida' },
+        { id: 'in-part', label: 'Concedida en parte' },
+      ],
+      groups: [
+        { id: 'law', label: 'Derecho', count: 2, counts: [1, 1] },
+        { id: 'arts', label: 'Bellas Artes', count: 1, counts: [0, 1] },
+      ],
+    })
+    expect(resolved!.compared!.groups).toMatchObject([{ average: 2 }, { average: 1 }])
+  })
+
   test('only of the ones that who looks sees', async () => {
     await publish(form)
     await move(await arrive('2027-01-05T10:00:00Z', 'arts'), ['denied', '2027-01-06T10:00:00Z'])

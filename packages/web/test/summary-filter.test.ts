@@ -21,6 +21,15 @@ test('the address says what is counted, and it is read again as it was', () => {
   expect(isFiltering(read('?to=2027-01-31'))).toBe(true)
 })
 
+test('what they are compared by is not something that leaves any out', () => {
+  const law = { question: 'faculty', answers: ['law'] }
+  expect(read('by=faculty&only=faculty.law')).toEqual({ only: [law], by: 'faculty' })
+  expect(writeFilter({ only: [law], by: 'again' })).toBe('?by=again&only=faculty.law')
+  expect(isFiltering(read('by=faculty'))).toBe(false)
+  expect(read('by=La+facultad').by).toBeUndefined()
+  expect(toggled({ only: [], by: 'again' }, 'faculty', ['law'])).toEqual({ only: [law], by: 'again' })
+})
+
 test.each(['from=ayer', 'from=2027-02-30', 'to=27-01-01', 'only=faculty', 'only=.law', 'only=Facultad.law'])(
   'what is not understood is not there: %s',
   (address) => {
