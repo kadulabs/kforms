@@ -1,7 +1,7 @@
 import { daysInTrash, mostRemovals, type Removal as Removed } from '@kaduforms/api'
 import { useRef, useState } from 'react'
 import { useLoaderData, useNavigate, useRevalidator } from 'react-router'
-import { downloadAddress, removeSubmissions, statusOf, trashForm } from '../api.ts'
+import { downloadAddress, removeDoubts, removeSubmissions, statusOf, trashForm } from '../api.ts'
 import { described, Property } from '../edit/fields.tsx'
 import { Confirm } from '../manage/confirm.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
@@ -44,6 +44,7 @@ export function Removal({ onDone }: Props) {
         ) : role === 'owner' ? (
           <>
             {state !== 'draft' && <Submissions onDone={onDone} />}
+            <Doubts onDone={onDone} />
             <Form />
           </>
         ) : (
@@ -86,7 +87,8 @@ function Submissions({ onDone }: Props) {
   const { submissions } = text
   const detail = () => {
     if (keepsSubmissions) return submissions.areKept(institution)
-    if (total === 0) return removals.length > 0 ? submissions.noneLeft : submissions.noneYet
+    if (total === 0)
+      return removals.some(({ isDoubt }) => !isDoubt) ? submissions.noneLeft : submissions.noneYet
     return total === 1 ? submissions.onlyOne : submissions.detail
   }
   return (
@@ -209,6 +211,62 @@ function AskForAll({ onRemoved, onClose }: AskProps) {
   )
 }
 
+/** They have the address of who asks, so they are not for ever. */
+function Doubts({ onDone }: Props) {
+  const { keepsSubmissions } = useInstallation()
+  const { slug } = useManagedForm()
+  const { doubts: total } = useLoaderData<OpenedSettings>().removed
+  const { revalidate } = useRevalidator()
+  const [isAsking, setIsAsking] = useState(false)
+  const [hasChanged, setHasChanged] = useState(false)
+  const { doubts } = text
+  if (total === 0 || keepsSubmissions) return null
+  const remove = async () => {
+    try {
+      await removeDoubts(slug, total)
+    } catch (error) {
+      if (statusOf(error) !== 409) throw error
+      setHasChanged(true)
+      await revalidate()
+      return
+    }
+    setIsAsking(false)
+    onDone({ text: doubts.removed(total) })
+    void revalidate()
+  }
+  return (
+    <div className="removal">
+      <div className="removal__what">
+        <h4 className="removal__title">{doubts.title}</h4>
+        <p>{doubts.detail}</p>
+      </div>
+      <button
+        type="button"
+        className="button button--remove"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setHasChanged(false)
+          setIsAsking(true)
+        }}
+      >
+        <Icon name="remove" />
+        {doubts.remove(total)}
+      </button>
+      {isAsking && (
+        <Confirm
+          isFinal
+          title={doubts.ask(total)}
+          news={hasChanged ? text.hasChanged : undefined}
+          detail={doubts.isFinal}
+          action={doubts.remove(total)}
+          onConfirm={remove}
+          onClose={() => setIsAsking(false)}
+        />
+      )}
+    </div>
+  )
+}
+
 /** With all that it has, and only for some days. */
 function Form() {
   const { keepsSubmissions } = useInstallation()
@@ -271,20 +329,24 @@ function Before({ removals }: { removals: Removed[] }) {
         // In its own height, that is moved with the arrows.
         {...(isWhole && { className: 'removed__all', tabIndex: 0, 'aria-label': log.all })}
       >
-        {(isWhole ? removals : removals.slice(0, lastOnes)).map(({ removedAt, by, number, total }) => (
-          <li key={`${removedAt} ${number}`}>
-            <span>
-              {number ? (
-                <>
-                  {log.removedOne(by)} <span className="removed__number">{number}</span>
-                </>
-              ) : (
-                log.removedAll(by, total)
-              )}
-            </span>
-            <time dateTime={removedAt}>{tableDate(new Date(removedAt))}</time>
-          </li>
-        ))}
+        {(isWhole ? removals : removals.slice(0, lastOnes)).map(
+          ({ removedAt, by, number, total, isDoubt }) => (
+            <li key={`${removedAt} ${number}`}>
+              <span>
+                {number ? (
+                  <>
+                    {log.removedOne(by)} <span className="removed__number">{number}</span>
+                  </>
+                ) : isDoubt ? (
+                  log.removedDoubts(by, total)
+                ) : (
+                  log.removedAll(by, total)
+                )}
+              </span>
+              <time dateTime={removedAt}>{tableDate(new Date(removedAt))}</time>
+            </li>
+          ),
+        )}
       </ul>
       {removals.length > lastOnes && (
         <button

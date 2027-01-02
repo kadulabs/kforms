@@ -19,7 +19,7 @@ formulario. Decide quién entra la persona de la que es: quien lo creó, o [a qu
 | Cambiar el formulario, sus ajustes, publicarlo y compartirlo | No | Sí | Sí |
 | Recibir un aviso cuando lleguen respuestas | Lo elige cada persona | Lo elige cada persona | Lo elige para cualquiera |
 | Decidir quién entra | No | No | Sí |
-| Eliminar respuestas, o el formulario | No | No | Sí |
+| Eliminar respuestas, [dudas](doubts.md#eliminarlas), o el formulario | No | No | Sí |
 
 Quien [ve sólo algunas](#que-cada-persona-vea-sólo-las-suyas) puede hacer con ellas lo mismo que quien ve todas. Las dudas no las ve, porque no son de ninguna respuesta.
 

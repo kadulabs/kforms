@@ -153,6 +153,10 @@ test('who has signed in reads the answer where it asked', async ({ page, browser
   await expectAccessible(marcos)
   await marcos.goto('/sent')
   const own = marcos.getByRole('region', { name: 'Tus dudas' })
+  await expect(own).toBeVisible()
+  // The ones of other tests can have put this one among the ones that are not seen at first.
+  const all = own.getByRole('button', { name: /^Ver todas/ })
+  if (await all.isVisible()) await all.click()
   const mine = own.getByRole('listitem').filter({ hasText: 'El de la universidad.' })
   await expect(mine.first()).toContainText('País')
   await expect(own.getByText('Cerrada sin respuesta').first()).toBeVisible()
@@ -232,6 +236,54 @@ test('the same answer is for several', async ({ page, browser, isMobile }) => {
   await expect(page.getByText('Respuesta enviada a 2 personas.')).toBeVisible()
   await expect(page.getByText('¿Hay comedor?')).toBeVisible()
   await expect(page.getByText('¿Y una fundación?')).toHaveCount(0)
+})
+
+test('who has created the form can remove them, one by one or all', async ({ page, browser }) => {
+  const slug = await takingDoubts(page, { needsAccount: true })
+  const marcos = await openAsMarcos(browser, slug)
+  const headers = origin(page)
+  for (const text of ['¿Vale un hospital?', '¿Y una fundación?', '¿Hay comedor?']) {
+    const data = { key: randomUUID(), version: 1, part: 'centre', text }
+    const response = await marcos.request.post(`/api/forms/${slug}/doubts`, { headers, data })
+    expect(response.status()).toBe(204)
+  }
+  await page.goto(`/manage/${slug}/doubts`)
+  const first = page.getByRole('listitem').filter({ hasText: '¿Vale un hospital?' })
+  const remove = first.getByRole('button', { name: /^Eliminar la duda de Marcos/ })
+  const dialog = page.getByRole('alertdialog')
+  await remove.click()
+  await expect(dialog).toContainText('Nadie la ha respondido, y no se puede recuperar.')
+  await expectAccessible(page)
+  await page.keyboard.press('Escape')
+  await expect(remove).toBeFocused()
+  await remove.click()
+  await dialog.getByRole('button', { name: 'Eliminar' }).click()
+  await expect(page.getByText('Duda eliminada.')).toBeVisible()
+  await expect(first).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Dudas 2' })).toBeVisible()
+  await expectAccessible(page)
+
+  await page.goto(`/manage/${slug}/settings`)
+  const group = page.getByRole('region', { name: 'Eliminar' })
+  await expect(group.getByText(/eliminó una duda/)).toBeVisible()
+  // That a doubt has been removed does not mean that there were submissions.
+  await expect(group.getByText('Todavía no hay ninguna.')).toBeVisible()
+  // Another one arrives while it is being decided.
+  await group.getByRole('button', { name: 'Eliminar las 2 dudas' }).click()
+  const data = { key: randomUUID(), version: 1, part: 'centre', text: '¿Y en agosto?' }
+  await marcos.request.post(`/api/forms/${slug}/doubts`, { headers, data })
+  await dialog.getByRole('button', { name: 'Eliminar las 2 dudas' }).click()
+  await expect(dialog).toContainText('ha cambiado cuántas hay')
+  await expectAccessible(page)
+  await dialog.getByRole('button', { name: 'Eliminar las 3 dudas' }).click()
+  await expect(page.getByText('Se han eliminado las 3 dudas.')).toBeVisible()
+  await expect(group.getByText(/eliminó 3 dudas/)).toBeVisible()
+  await expect(group.getByRole('button', { name: /dudas/ })).toHaveCount(0)
+  await expectAccessible(page)
+  await marcos.goto('/sent')
+  await expect(marcos.getByRole('heading', { level: 1, name: /^Mis envíos/ })).toBeVisible()
+  // Another test can have asked the same, but in another form.
+  await expect(marcos.locator(`a[href="/${slug}"]`)).toHaveCount(0)
 })
 
 test('in an anonymous form it says that the doubt is not', async ({ page, browser }) => {

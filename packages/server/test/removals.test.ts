@@ -81,10 +81,10 @@ describe('to remove one', () => {
       insert into file_pieces (file_id, place, content) select id, 0, '\\x616263' from sent`,
       [first],
     )
-    expect(await removals()).toEqual({ removals: [], hasFiles: true })
+    expect(await removals()).toEqual({ removals: [], doubts: 0, hasFiles: true })
     expect(await remove(`/${first}`)).toEqual({
       status: 200,
-      body: { removals: [{ ...byInes, number: first, total: 1 }], hasFiles: false },
+      body: { removals: [{ ...byInes, number: first, total: 1 }], doubts: 0, hasFiles: false },
     })
     expect(await left()).toEqual([second])
     expect((await database.query('select from file_pieces')).rowCount).toBe(0)
@@ -137,7 +137,7 @@ describe('to remove all of them', () => {
     expect(await left()).toHaveLength(2)
     expect(await remove('?total=2')).toEqual({
       status: 200,
-      body: { removals: [{ ...byInes, total: 2 }], hasFiles: false },
+      body: { removals: [{ ...byInes, total: 2 }], doubts: 0, hasFiles: false },
     })
     expect(await left()).toEqual([])
     expect((await remove('?total=2')).status).toBe(409)
@@ -158,6 +158,65 @@ describe('to remove all of them', () => {
   })
 })
 
+/** It returns its identifier. */
+const ask = async (text = '¿Cuál?') => {
+  const id = randomUUID()
+  await database.query(
+    `insert into doubts (id, form_id, version, part, text, email) values ($1, $2, 1, 'room', $3, 'lucia@example.org')`,
+    [id, formId, text],
+  )
+  return id
+}
+const removeDoubt = async (path: string, { account = ines, from = app } = {}) => {
+  const url = `/api/manage/forms/rooms/doubts${path}`
+  const headers = await headersOf(database, account)
+  const { statusCode, body } = await from.inject({ method: 'DELETE', url, headers })
+  return { status: statusCode, body: body && JSON.parse(body) }
+}
+
+describe('to remove what somebody has asked', () => {
+  test('one is nowhere, and who did it is written down', async () => {
+    const [first] = [await ask(), await ask()]
+    expect((await removals()).doubts).toBe(2)
+    expect((await removeDoubt(`/${first}`)).status).toBe(204)
+    expect((await removeDoubt(`/${first}`)).status).toBe(404)
+    expect((await removeDoubt('/1')).status).toBe(400)
+    expect(await removals()).toEqual({
+      removals: [{ ...byInes, total: 1, isDoubt: true }],
+      doubts: 1,
+      hasFiles: false,
+    })
+  })
+
+  test('all of them, if there are as many as it has been said, and not the submissions', async () => {
+    const number = await send()
+    await ask()
+    await ask()
+    expect(await removeDoubt('?total=1')).toEqual({ status: 409, body: { error: 'other_total' } })
+    expect((await removeDoubt('?total=2')).body).toMatchObject({
+      removals: [{ total: 2, isDoubt: true }],
+      doubts: 0,
+    })
+    expect((await removeDoubt('?total=2')).status).toBe(409)
+    expect(await left()).toEqual([number])
+  })
+
+  test('only the owner, and if the university lets it', async () => {
+    const id = await ask()
+    await keepPerson(database, marcos)
+    await database.query(
+      `insert into form_members select forms.id, users.id, 'editor' from forms, users where subject = 'marcos'`,
+    )
+    expect((await removeDoubt(`/${id}`, { account: marcos })).status).toBe(403)
+    expect((await removeDoubt('?total=1', { account: marcos })).status).toBe(403)
+    const strict = startApp(database, { keepsSubmissions: true })
+    expect((await removeDoubt(`/${id}`, { from: strict })).status).toBe(409)
+    expect((await removeDoubt('?total=1', { from: strict })).status).toBe(409)
+    await strict.close()
+    expect((await removals()).doubts).toBe(1)
+  })
+})
+
 describe('who can do it', () => {
   test('only the owner, and only the owner knows who has done it', async () => {
     const number = await send()
@@ -168,7 +227,7 @@ describe('who can do it', () => {
     expect((await remove(`/${number}`, { account: marcos })).status).toBe(403)
     expect((await remove('?total=1', { account: marcos })).status).toBe(403)
     expect(await removals(marcos)).toEqual({ error: 'not_shared' })
-    expect(await removals()).toEqual({ removals: [], hasFiles: false })
+    expect(await removals()).toEqual({ removals: [], doubts: 0, hasFiles: false })
     expect(await left()).toEqual([number])
   })
 

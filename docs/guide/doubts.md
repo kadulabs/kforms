@@ -68,6 +68,17 @@ También puedes cambiarla sin responder nada, con **Cambiar la ayuda**.
 
 Lo pueden hacer las personas que editan el formulario.
 
+## Eliminarlas
+
+Una duda lleva el correo de quien pregunta, y a veces algo suyo: «estoy de baja», «mi tutora no me contesta». Cuando ya no hagan falta, elimínalas. Sólo puede hacerlo [la persona de la que es el formulario](people.md), y **no se pueden recuperar**.
+
+- **Una.** Pulsa **Eliminar**, debajo de ella. Se va también lo que le hayas respondido.
+- **Todas.** En **Ajustes**, al final de la página, pulsa **Eliminar las dudas**. Las respuestas del formulario se quedan: se eliminan [aparte](submissions.md#eliminarlas).
+
+Quien preguntó deja de verlas en el formulario y en **Mis envíos**, y no le llega ningún aviso. El correo con la respuesta lo sigue teniendo. En **Ajustes** queda apuntado quién las eliminó y cuándo, y no lo que ponía.
+
+Si no ves el botón, tu universidad ha decidido que no se elimine nada de lo que reciben los formularios.
+
 ## Saber si la ayuda sirve
 
 Quien lee una ayuda que no entiende casi nunca lo pregunta: deja el formulario, o responde lo que le parece. Por eso al final de **Más ayuda** se pregunta si ha resuelto la duda.
