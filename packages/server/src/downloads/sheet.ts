@@ -52,6 +52,11 @@ export function sheetOf(table: Table, timeZone: string): SheetColumn[] {
       heading: 'Idioma',
       valueOf: ({ language }) => language && languageName(language),
     }),
+    ...when(
+      table.submissions.some(({ follows }) => follows),
+      // The number of what the same person had sent before, to find it in the sheet of the other form.
+      { heading: 'Viene de', valueOf: ({ follows }) => follows ?? undefined },
+    ),
     ...scoreColumns(table),
     ...stateColumns(table),
     ...questionColumns(table, proposalsIn(table, timeZone)),
@@ -119,6 +124,7 @@ export function deliveryHeadingsIn(versions: Form[]): Map<string, string> {
     'Empezada',
     'Cambiada',
     'Idioma',
+    'Viene de',
     ...(versions.some(({ quiz }) => quiz) ? ['Nota', 'Nota máxima', 'Estado', 'Comentario'] : []),
     ...(versions.some(({ request }) => request) ? ['Estado', 'Desde', 'Comentario'] : []),
   ]
@@ -153,6 +159,7 @@ const usualHeadings = [
   'Enviado por',
   'Correo de la cuenta',
   'Idioma',
+  'Viene de',
   'Nota',
   'Nota máxima',
   'Estado',

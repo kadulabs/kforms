@@ -44,7 +44,7 @@ import { type Draft, keptIn, secondsSinceBegun } from './draft.ts'
 import { languageToSend } from '../words/choice.ts'
 import { keepJustSent } from './just-sent.ts'
 import { attempts, invitationCodes, seeds } from './kept.ts'
-import { givenIn, prefilled } from './prefilled.ts'
+import { type Before, beforeOf, givenIn, prefilled } from './prefilled.ts'
 import type { Attach } from './uploads.ts'
 import { toWritten, withoutAccepted, type Written } from './written.ts'
 
@@ -95,6 +95,8 @@ export interface Filling {
   given?: Written
   /** It is the second one. */
   isCopy?: boolean
+  /** It goes after something else that was sent. */
+  before?: Before
   /** It was opened with the link that its person received by email. */
   isInvited?: boolean
   read: () => Draft
@@ -170,15 +172,16 @@ export function arrived(
   address: string,
   form: Form,
   answers: Finished['answers'],
-  { result, code, ...receipt }: Receipt,
+  { result, code, next, ...receipt }: Receipt,
 ): Arrived {
-  // Neither the score nor the link are in the history: they are as private as the answers.
+  // Neither the score, nor the link, nor what goes to the next form are in the history: they are as private as the answers.
   keepJustSent({
     number: receipt.number,
     form: result?.form ?? form,
     answers: checkAnswers(form, answers).answers,
     score: result?.score,
     code,
+    next,
   })
   return { to: `${address}/sent`, state: { receipt } }
 }
@@ -207,6 +210,7 @@ export function forReal(
         ...finished,
         ...told,
         invitation,
+        after: beforeOf(slug, place)?.after,
         seconds: secondsSinceBegun(place),
         language: languageToSend(form),
       })

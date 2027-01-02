@@ -117,6 +117,10 @@ Si cada cual se ocupa de unas, por ejemplo de las de su facultad, [repartidlas](
 
 Si otra persona la resuelve mientras tú la estás mirando, vale lo que ha hecho ella. Al pulsar el botón te lo dice, y no pierdes lo que habías escrito. Pasa lo mismo si quien la envió la cambia antes de que empieces.
 
+### Si después hay que hacer algo más
+
+Cuando al aceptarla empieza otra parte, como justificar una ayuda, [ofrece ese formulario](next-form.md) para cuando esté aceptada. Quien la envió lo encuentra en la misma página, con sus datos puestos.
+
 ## Pedir que se corrija algo
 
 Si falta un documento o hay un dato mal, no hace falta denegarla y que empiece otra vez.

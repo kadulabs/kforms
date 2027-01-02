@@ -6,6 +6,7 @@ import { filesReceived } from '../api.ts'
 import { LetterList } from '../letter/letter-list.tsx'
 import { messages } from '../messages.ts'
 import { AnswerPages } from '../pages/answer-list.tsx'
+import { LinkedTo } from '../pages/linked-to.tsx'
 import { Icon, useInstallation, useInstitution } from '../pages/parts.tsx'
 import { duration, longDate } from '../when.ts'
 import { Correcting } from './correcting.tsx'
@@ -100,6 +101,11 @@ export function SubmissionPage() {
           {!person && ` · ${messages.deliveries.neverCame}`}
         </p>
       )}
+      <LinkedTo
+        {...submission}
+        text={text.linked}
+        addressOf={(linked) => linked.slug && `/manage/${linked.slug}/submissions/${linked.number}`}
+      />
       {deliveredTo && <Told key={`told-${number}`} number={number} notice={notice} />}
       {language && <p className="submission-who">{text.answeredIn(languageName(language))}</p>}
       {versionBefore !== undefined && (

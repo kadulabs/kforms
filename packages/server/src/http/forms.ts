@@ -18,6 +18,7 @@ import { doubtsFor } from '../doubts.ts'
 import { findForm, type FormVersion, listForms, messageOf } from '../forms.ts'
 import { termOf } from './term.ts'
 import { type Limit, networkOf } from '../limits.ts'
+import { offerNext } from '../next-forms.ts'
 import { lastOwn, listReceived } from '../own-submissions.ts'
 import { withPlacesNow } from '../places.ts'
 import { submit, whyNot } from '../submissions.ts'
@@ -209,8 +210,13 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
         reply.code(refusals[result.refused])
         return { error: result.refused }
       }
+      const next = await offerNext(database, body.key)
       reply.code(result.isNew ? 201 : 200)
-      return { ...result.receipt, submittedAt: result.receipt.submittedAt.toISOString() }
+      return {
+        ...result.receipt,
+        submittedAt: result.receipt.submittedAt.toISOString(),
+        ...(next.length > 0 && { next }),
+      }
     },
   )
   done()

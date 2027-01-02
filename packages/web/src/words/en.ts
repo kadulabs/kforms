@@ -195,6 +195,11 @@ export const en: Words = {
       total === 1
         ? 'One answer on this page is from last time. Check it, and change it if you need to.'
         : `${total} answers on this page are from last time. Check them, and change them if you need to.`,
+    brought: (total, title) =>
+      total === 1
+        ? `One answer on this page comes from “${title}”. Check it, and change it if you need to.`
+        : `${total} answers on this page come from “${title}”. Check them, and change them if you need to.`,
+    sentAfter: (title, number) => `It will be sent linked to “${title}” (${number}).`,
     saved: 'Saved',
     savedDetail: (time) => `in this browser ${time}`,
     notSaved: 'Not saved.',
@@ -476,6 +481,19 @@ export const en: Words = {
     canChange: 'You can change it and check it again.',
     seeRight: 'Show the correct answer',
   },
+  next: {
+    title: 'You can now fill in',
+    brings: (total) =>
+      total === 1 ? 'One answer is already filled in.' : `${total} answers are already filled in.`,
+    begin: 'Start',
+    goOn: 'Continue',
+    ask: (title) => `Start “${title}” again?`,
+    detail:
+      'In this browser there is an answer to that form that you have not sent. If you go on, it is lost.',
+    replace: 'Start again',
+    cancel: 'Keep the one I had',
+    failed: 'The form could not be opened. Try again.',
+  },
   own: {
     title: 'My submissions',
     missing: {
@@ -494,6 +512,8 @@ export const en: Words = {
       cancel: 'Keep the one I had',
       failed: 'The form could not be opened. Try again.',
     },
+    follows: 'Follows on from',
+    followedBy: 'You then sent',
     changedAt: (when) => `Changed on ${when}`,
     changeUntil: (when) => `You can change it until ${when}.`,
     over: 'It can no longer be changed.',

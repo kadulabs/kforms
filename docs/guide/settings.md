@@ -185,6 +185,10 @@ respondido. Al salir de ella ya no está en el navegador, por si es un ordenador
 > [!IMPORTANT]
 > La copia se queda en el buzón de cada persona. Si preguntas algo delicado, como un dato de salud, no la envíes.
 
+## Otro formulario después
+
+Si tu trámite va en dos partes, como pedir una ayuda y justificarla, puedes ofrecer el segundo formulario a quien ha enviado éste, con sus datos ya puestos. Se explica en [Ofrecer otro formulario después](next-form.md).
+
 ## Si es un cuestionario
 
 En un [cuestionario](quizzes.md) hay un grupo más, **Cuestionario**, para elegir [qué ve quien responde](quizzes.md#qué-ve-quien-responde): nada, su nota, también sus aciertos, o también las respuestas correctas. Y [cuándo lo ve](quizzes.md#cuándo-lo-ve): al enviar, o cuando publiques las notas.

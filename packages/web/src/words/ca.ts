@@ -193,6 +193,11 @@ export const ca: Words = {
       total === 1
         ? 'Una resposta d’aquesta pàgina és la de l’altra vegada. Comprova-la, i canvia-la si cal.'
         : `${total} respostes d’aquesta pàgina són les de l’altra vegada. Comprova-les, i canvia-les si cal.`,
+    brought: (total, title) =>
+      total === 1
+        ? `Una resposta d’aquesta pàgina ve de «${title}». Comprova-la, i canvia-la si cal.`
+        : `${total} respostes d’aquesta pàgina venen de «${title}». Comprova-les, i canvia-les si cal.`,
+    sentAfter: (title, number) => `S’enviarà unit a «${title}» (${number}).`,
     saved: 'Desat',
     savedDetail: (time) => `en aquest navegador ${time}`,
     notSaved: 'Sense desar.',
@@ -470,6 +475,18 @@ export const ca: Words = {
     canChange: 'La pots canviar i tornar a comprovar.',
     seeRight: 'Mostra la correcta',
   },
+  next: {
+    title: 'Ara pots emplenar',
+    brings: (total) => (total === 1 ? 'Ja té una resposta posada.' : `Ja té ${total} respostes posades.`),
+    begin: 'Començar',
+    goOn: 'Continuar',
+    ask: (title) => `Vols començar una altra vegada «${title}»?`,
+    detail:
+      'En aquest navegador hi ha una resposta d’aquell formulari que no has enviat. Si continues, es perd.',
+    replace: 'Començar una altra vegada',
+    cancel: 'Deixar la que tenia',
+    failed: 'No s’ha pogut obrir el formulari. Torna-ho a provar.',
+  },
   own: {
     title: 'Els meus enviaments',
     missing: {
@@ -488,6 +505,8 @@ export const ca: Words = {
       cancel: 'Deixar la que tenia',
       failed: 'No s’ha pogut obrir el formulari. Torna-ho a provar.',
     },
+    follows: 'Ve de',
+    followedBy: 'Després vas enviar',
     changedAt: (when) => `Canviada el ${when}`,
     changeUntil: (when) => `La pots canviar fins al ${when}.`,
     over: 'Ja no es pot canviar.',

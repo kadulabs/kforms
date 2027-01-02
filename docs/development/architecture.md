@@ -506,6 +506,8 @@ Lo que se [reparte a cada persona](../guide/delivering.md) usa esa misma página
 
 El aviso a cada persona va en `reply_emails`, la misma cola que los de una nota o una solicitud, y se apunta en la misma transacción que la fila. Quien no ha entrado nunca recibe un `reply_code`, el código que abre ese envío sin cuenta. Cuándo se pidió, quién, cuándo salió o por qué no está en el propio envío (`notice_*`), porque la cola se vacía ([D115](decisions.md)).
 
+**Otro formulario después (RF-DIS-14 y RF-POR-14)** está en `next_forms`: qué formulario, en qué estados y con qué empieza cada pregunta ([D132](decisions.md)). `offerNext`, en `next-forms.ts`, mira qué se puede responder después de un envío y devuelve las respuestas con las que empieza, que saca `bringAnswers`, en `core`. Van en el resguardo y en la página de ese envío, y nunca en la dirección ni en el historial. El navegador las guarda como las de una copia, y además `draft-after`, que dice de cuál viene mientras dure el borrador. Al enviar va en `after` la clave del primero, y la misma sentencia que guarda el envío comprueba que se pueden unir antes de escribir `submissions.after_id`. Si no, se guarda igual, sin unir. Al eliminar el primero, el segundo se queda.
+
 El `.zip` con los ficheros es distinto, porque puede ocupar gigabytes: se envía según se lee de la base de datos, trozo a trozo. No se comprime, así que se sabe cuánto va a ocupar antes de
 empezar, y el navegador enseña cuánto falta. Si uno se borra a medias, la descarga se corta en vez de dar un fichero roto.
 

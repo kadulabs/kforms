@@ -88,6 +88,7 @@ export async function emptyTrash(database: Database, keepsSubmissions: boolean):
 
 /** What belongs to a form, in an order in which nothing is left without what it needs. */
 const belongings = [
+  'next_forms',
   'editing_now',
   'draft_authors',
   'attempts',
@@ -130,6 +131,7 @@ async function deleteOne(database: Database, condition: string, values: unknown[
     const { id } = rows[0]
     await withoutHurry(connection)
     for (const table of belongings) await connection.query(`delete from ${table} where form_id = $1`, [id])
+    await connection.query('delete from next_forms where next_id = $1', [id])
     // A form needs its address and its version, and they need it: they go away together.
     await connection.query(
       `with addresses as (delete from form_addresses where form_id = $1),

@@ -3,6 +3,7 @@ import { Type, type Static } from 'typebox'
 import { DeliveryNotice } from './delivery.ts'
 import { EmailFailure } from './invitations.ts'
 import { LetterTitle, WrittenLetter } from './letter.ts'
+import { LinkedSubmission } from './linked-submission.ts'
 import { WrittenForm } from './written-form.ts'
 
 /** What they can be put in order by, besides the questions. No question has a capital letter in its identifier. */
@@ -479,6 +480,10 @@ export const ManagedSubmission = Type.Object({
   notes: Type.Array(Note, { description: 'From the first one' }),
   team: Type.Optional(Team),
   letters: Type.Array(ManagedLetter, { description: 'What the form writes with it' }),
+  follows: Type.Optional(LinkedSubmission),
+  followedBy: Type.Optional(
+    Type.Array(LinkedSubmission, { description: 'The first one that was sent, first' }),
+  ),
   place: Type.Optional(
     Type.Object(
       {

@@ -57,7 +57,7 @@ import { useIsInside } from './inside.tsx'
 import { attempts, invitationCodes } from './kept.ts'
 import { PageStep } from './page-step.tsx'
 import { usePractice } from './practice.tsx'
-import { onAnotherLink, prefilled } from './prefilled.ts'
+import { type Before, onAnotherLink, prefilled } from './prefilled.ts'
 import { RefusedPage } from './refused-page.tsx'
 import { ReviewStep } from './review-step.tsx'
 import type { Sending, SendProblem } from './send-button.tsx'
@@ -155,8 +155,8 @@ function BeforeAttempt({ form, place, onBegin }: { form: TimedForm; place: strin
         answers: toValues(result.form, written),
         language: languageToSend(result.form),
       }).catch(() => undefined)
-      before.clear()
     }
+    before.clear()
     onBegin()
     await revalidate()
     return undefined
@@ -310,6 +310,7 @@ function Fill({
   const { written, savedAt, isUntouched } = draft
   const { change, clock, given = {} } = filling
   const isCopy = filling.isCopy === true && !isErased
+  const before = isErased ? undefined : filling.before
   const correction = change?.correction
   const time = useClock(clock)
   // A file arrives when it arrives, and by then something else can have been written.
@@ -465,6 +466,12 @@ function Fill({
                 />
               )
             : change && (step === 1 || isReview) && <ChangeNote {...change} />}
+          {before?.after !== undefined && (step === 1 || isReview) && (
+            <p className="as-who">
+              <Icon name="link" />
+              <span>{text.sentAfter(before.title, before.number)}</span>
+            </p>
+          )}
           <div className="page__head">
             <h2
               ref={heading}
@@ -489,7 +496,7 @@ function Fill({
             </p>
           </div>
           {page && !(filling.isCopy && isErased) && (
-            <PrefilledNote page={page} given={given} isCopy={isCopy} />
+            <PrefilledNote page={page} given={given} isCopy={isCopy} before={before} />
           )}
           {page ? (
             <WithDoubts state={doubts}>
@@ -540,15 +547,26 @@ function Fill({
   )
 }
 
+interface PrefilledNoteProps {
+  page: Page
+  given: Written
+  isCopy: boolean
+  before: Before | undefined
+}
+
 /** Who answers has to look at it: somebody else has written it, or it is from another day. */
-function PrefilledNote({ page, given, isCopy }: { page: Page; given: Written; isCopy: boolean }) {
+function PrefilledNote({ page, given, isCopy, before }: PrefilledNoteProps) {
   const { fill: text } = useWords()
   const total = questionsOf([page]).filter(({ id }) => Object.hasOwn(given, id)).length
   if (total === 0) return null
   return (
     <p className="as-who">
       <Icon name={isCopy ? 'copy' : 'link'} />
-      <span>{(isCopy ? text.copied : text.prefilled)(total)}</span>
+      <span>
+        {isCopy && before
+          ? text.brought(total, before.title)
+          : (isCopy ? text.copied : text.prefilled)(total)}
+      </span>
     </p>
   )
 }

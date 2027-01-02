@@ -17,6 +17,7 @@ import { idsIn, withFiles } from './files.ts'
 import { findForm, type FormVersion, messageOf, state } from './forms.ts'
 import { markAnswered } from './invitees.ts'
 import { lettersToRead } from './letters.ts'
+import { idOfBefore } from './next-forms.ts'
 import { noticesOf } from './parts.ts'
 import { verifiedEmail } from './people.ts'
 import { ifThereIsRoom } from './places.ts'
@@ -36,6 +37,8 @@ export interface Sent {
   isAnonymous?: boolean
   /** The one of the link with which it came, if it was invited. */
   invitation?: string
+  /** The key of another one, if this form was offered after it. */
+  after?: string
 }
 
 export interface Kept {
@@ -218,8 +221,8 @@ export async function submit(
       where is_once and not exists (select from submissions where key = $1 or number = $5)
       on conflict do nothing returning form_id
     ), created as (
-      insert into submissions (key, form_id, version, answers, number, person_id, language, started_at, reply_code)
-      select $1, id, $3, $4, $5, $9, $12, now() - make_interval(secs => $13), $16 from form where not is_once or exists (select from respondent)
+      insert into submissions (key, form_id, version, answers, number, person_id, language, started_at, reply_code, after_id)
+      select $1, id, $3, $4, $5, $9, $12, now() - make_interval(secs => $13), $16, ${idOfBefore('$17', '$2', '$9')} from form where not is_once or exists (select from respondent)
       on conflict do nothing returning id, form_id, number, submitted_at, reply_code, answers
     ), counted as (
       update notices set pending = pending + 1 ${noticesOf('created')}
@@ -245,6 +248,7 @@ export async function submit(
         sent.invitation,
         needsAccount ? personId : undefined,
         replyCodeOf(found.form, keptPerson),
+        needsAccount && isAnonymous ? undefined : sent.after,
       ],
     ),
   )

@@ -14,6 +14,7 @@ import type { AboutForm } from './form-intro.tsx'
 import { LetterList } from '../letter/letter-list.tsx'
 import { useIsInside } from './inside.tsx'
 import { findJustSent, forgetJustSent, type JustSent } from './just-sent.ts'
+import { NextForms } from './next-forms.tsx'
 import { OwnerMessage } from './owner-message.tsx'
 
 /** The number of what was sent. The form may have been closed since then. */
@@ -154,6 +155,7 @@ function Sent({ form: whole, address, isTrial }: Props) {
           <Next address={address} isTrial={isTrial} offersAnother={offersAnother} />
         </div>
       </div>
+      {sent?.next && <NextForms next={sent.next} before={{ title: form.title, number }} />}
       {sent && (
         <div className={sent.score?.questions ? undefined : 'only-printed'}>
           {sent.score?.questions && <h2 className="results-title">{words.marks.answers}</h2>}

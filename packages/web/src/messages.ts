@@ -1674,6 +1674,8 @@ export const messages = {
     },
     title: (number: string) => `Respuesta ${number}`,
     by: 'Enviado por',
+    /** The one after which it was sent, and the ones that were sent after it. */
+    linked: { follows: 'Viene de', followedBy: 'Después envió' },
     answeredIn: (language: string) => `Respondida en ${language}`,
     versionBefore: (version: number) => `Con la versión ${version} del formulario, que ya no es la de ahora.`,
     seeVersion: 'Ver cómo era',
@@ -2948,6 +2950,71 @@ export const messages = {
         'Las páginas y las preguntas, con sus imágenes y sin respuestas. Sirve para guardarla o para crear otro formulario.',
       download: 'Descargar la definición',
       failed: 'No se ha podido descargar. Comprueba tu conexión y vuelve a intentarlo.',
+    },
+  },
+  /** The forms that are offered to who has sent another one. */
+  nextForms: {
+    title: 'Otro formulario después',
+    detail: 'Se le ofrece a quien ha enviado éste, y empieza con lo que ya ha respondido.',
+    add: 'Añadir un formulario',
+    noMore: (most: number) => `Como mucho, ${most}. Quita uno para añadir otro.`,
+    change: 'Cambiar',
+    remove: 'Quitar',
+    /** After what each button does, for who does not see beside what it is. */
+    which: (title: string) => ` «${title}»`,
+    removed: (title: string) => `Ya no se ofrece «${title}».`,
+    saved: (title: string) => `Ya se ofrece «${title}» después de éste.`,
+    atOnce: 'En cuanto se envía éste.',
+    inState: (states: string[]) => `Si la solicitud está en ${anyOf(states)}.`,
+    neverNow: 'Nunca: los estados que elegiste ya no existen. Cámbialo.',
+    brought: (total: number) =>
+      total === 0
+        ? 'Empieza en blanco.'
+        : total === 1
+          ? 'Empieza con una respuesta puesta.'
+          : `Empieza con ${written(total)} respuestas puestas.`,
+    /** After how it is, if it is not open. */
+    notNow: 'Se ofrecerá cuando se pueda responder.',
+    choose: {
+      title: 'Qué formulario va después',
+      back: 'Qué formulario va después',
+      list: 'Tus otros formularios',
+      search: 'Buscar un formulario',
+      found: (total: number) =>
+        total === 1 ? '1 formulario encontrado' : `${written(total)} formularios encontrados`,
+      none: 'No hay ninguno con ese nombre.',
+      rest: (total: number) => `Ver los otros ${written(total)}`,
+      nothing: 'No hay ningún otro formulario que pueda ir después',
+      nothingDetail: 'Créalo primero en «Mis formularios». No hace falta que esté publicado.',
+    },
+    one: {
+      title: (title: string) => `Después, «${title}»`,
+      when: 'Cuándo se ofrece',
+      now: 'En cuanto se envía',
+      later: 'Cuando la solicitud esté en alguno de estos estados',
+      states: 'Estados en los que se ofrece',
+      noState: 'Marca al menos un estado.',
+      begins: 'Con qué empieza',
+      beginsDetail: 'Cada persona lo verá ya puesto, y podrá cambiarlo antes de enviarlo.',
+      nothing: 'Empieza en blanco: ninguna de sus preguntas puede empezar con algo de éste.',
+      blank: 'En blanco',
+      number: 'El número de lo que envió',
+      ofTeam: 'Lo que rellena la unidad',
+      left: (total: number) =>
+        total === 1
+          ? 'La otra pregunta empieza en blanco: aquí no hay nada que le sirva.'
+          : `Las otras ${written(total)} preguntas empiezan en blanco: aquí no hay nada que les sirva.`,
+      linked: 'Los dos envíos',
+      isLinked: 'Quedan unidos: desde cada uno se llega al otro.',
+      unlinked: {
+        anonymous: () => 'No quedan unidos, porque uno de los dos formularios es anónimo.',
+        account: () =>
+          'No quedan unidos, porque sólo uno de los dos formularios pide la cuenta: el otro dejaría de ser sin nombre.',
+        'time-limit': (title: string) => `No quedan unidos, porque «${title}» tiene tiempo máximo.`,
+      },
+      save: 'Guardar',
+      add: 'Ofrecerlo',
+      leaving: 'Lo que has elegido no está guardado.',
     },
   },
   settings: {

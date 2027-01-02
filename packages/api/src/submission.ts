@@ -2,6 +2,7 @@ import { Score } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { LetterTitle } from './letter.ts'
 import { MessageIn } from './form.ts'
+import { NextForm } from './next-form.ts'
 import { WrittenForm } from './written-form.ts'
 
 /** What is sent when a form is finished. */
@@ -43,6 +44,13 @@ export const Submission = Type.Object({
       description: 'What the link had, if it came with an invitation: then it is known that it has answered',
     }),
   ),
+  after: Type.Optional(
+    Type.String({
+      format: 'uuid',
+      description:
+        'What was said of the next form when it was offered, if it was opened from another submission',
+    }),
+  ),
 })
 export type Submission = Static<typeof Submission>
 
@@ -73,6 +81,7 @@ export const Receipt = Type.Object({
   isTimeOver: Type.Optional(
     Type.Boolean({ description: 'It was sent because the time was over, with what there was' }),
   ),
+  next: Type.Optional(Type.Array(NextForm, { description: 'Other forms that can be answered now after it' })),
   /** Its form says also what can be known of the right answers. Nothing if it is not a questionnaire, or if nothing is told. */
   result: Type.Optional(Type.Object({ score: Score, form: Type.Optional(WrittenForm) })),
   isScoreLater: Type.Optional(

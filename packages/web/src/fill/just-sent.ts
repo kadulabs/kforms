@@ -1,3 +1,4 @@
+import type { NextForm } from '@kaduforms/api'
 import type { Answers, Form, Score } from '@kaduforms/core'
 
 /** What has just been sent, to print it and, if it is a questionnaire, to see its score. */
@@ -8,6 +9,8 @@ export interface JustSent {
   score?: Score | undefined
   /** Of the link where it can see what is said of it, if it is a request and its name is not kept. */
   code?: string | undefined
+  /** The forms that can be answered now, with what they bring from this one. */
+  next?: NextForm[] | undefined
 }
 
 // Only in the memory of the page, and until it is left: in a computer of several people, the next one cannot read it.

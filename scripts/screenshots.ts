@@ -17,6 +17,7 @@ import { addressOf } from '../packages/server/test/database.ts'
 import { aWord, paragraph, table } from '../packages/web/test/a-document.ts'
 import { aWorkbook, rowsOf } from '../packages/web/test/a-workbook.ts'
 import room from '../packages/web/src/templates/room.json' with { type: 'json' }
+import travelExpenses from '../packages/web/src/templates/travel-expenses.json' with { type: 'json' }
 
 const port = 3101
 const baseURL = `http://127.0.0.1:${port}`
@@ -2193,6 +2194,62 @@ async function ofVersions(page: Page) {
   await take(page, 'versions', 560)
 }
 
+/** The expenses of a trip, after the aid that was given for it. */
+async function ofNextForms(page: Page, sender: Page) {
+  await openAs(page, 'ines', '/manage')
+  const title = 'Justificar los gastos de una estancia'
+  const next = await createForm(page, {
+    ...(travelExpenses as Form),
+    title,
+    audience: 'Quien ha tenido una ayuda de este curso',
+    responsible: 'Oficina de Movilidad',
+    contact: 'movilidad@example.org',
+  })
+  const headers = origin(page)
+  await page.request.post(`/api/manage/forms/${next}/versions`, { headers, data: { revision: 1 } })
+  await page.request.patch(`/api/manage/forms/${next}`, { headers, data: { needsAccount: true } })
+  const slug = 'ayudas-estancia'
+  await page.goto(`/manage/${slug}/settings/next/${next}`)
+  await page.getByLabel('Salida').selectOption('Primer día')
+  await page.getByLabel('Vuelta').selectOption('Último día')
+  await page.getByLabel('¿Te han adelantado algo?').selectOption('Importe concedido')
+  await take(page, 'next-form', 1020)
+  await page.getByRole('button', { name: 'Ofrecerlo' }).click()
+  await page.getByText('Ya se ofrece').waitFor()
+
+  const number = 'D3HV-7QKP'
+  const answers = {
+    centre: 'Universidade de Aveiro',
+    country: 'Portugal',
+    start: '2026-11-02',
+    weeks: 4,
+    last: '2026-11-29',
+  }
+  await openAs(sender, 'marcos', '/sent')
+  await database.query(
+    `insert into submissions (key, form_id, version, answers, number, submitted_at, person_id, state, own_state, team_answers)
+    select $1, forms.id, published_version, $2, $3, '2026-10-05T10:20Z', users.id, 'accepted', 'accepted', '{"granted": 600}'
+    from forms, users where slug = $4 and email = 'marcos@example.org'`,
+    [
+      crypto.randomUUID(),
+      JSON.stringify({ ...answers, name: 'Marcos Vidal', plan: 'Medir salinas.' }),
+      number,
+      slug,
+    ],
+  )
+  await database.query(
+    `insert into state_changes (submission_id, state, own_state, changed_at, is_told)
+    select id, 'accepted', 'accepted', '2026-10-14T09:05Z', true from submissions where number = $1`,
+    [number],
+  )
+  await sender.goto(`/sent/${number}`)
+  await sender.getByText('Ahora puedes rellenar').waitFor()
+  await take(sender, 'next-offered', 500)
+  await sender.getByRole('button', { name: `Empezar: ${title}` }).click()
+  await sender.getByText('vienen de').waitFor()
+  await take(sender, 'next-begun', 560)
+}
+
 /** A form that looks like a trick: who tells it, and who reviews what several people have told. */
 async function ofReports(creator: Page, visitor: Page, administrator: Page) {
   await openAs(creator, 'ines', '/manage')
@@ -2300,6 +2357,7 @@ try {
   await ofDeliveries(await open(1180), await open(1180))
   await ofVersions(await open(1180))
   await ofProgress(await open(1180))
+  await ofNextForms(await open(1180), await open(1180))
   await ofAnotherUniversity(await open(1180))
 } finally {
   await browser.close()

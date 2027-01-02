@@ -1,4 +1,11 @@
-import type { Allowlist, Reply, RemovalList, WrittenLetter } from '@kaduforms/api'
+import type {
+  Allowlist,
+  NextFormDraft,
+  NextFormList,
+  Reply,
+  RemovalList,
+  WrittenLetter,
+} from '@kaduforms/api'
 import { isToPractise } from './manage/practice.ts'
 import type { OneToWrite } from './sheet/deliver-one.tsx'
 import {
@@ -34,6 +41,8 @@ import {
   getManagedForm,
   getManagedForms,
   getMembers,
+  getNextForm,
+  getNextForms,
   getPublicResults,
   getReply,
   getPublicResultsState,
@@ -95,6 +104,7 @@ import { readFilter } from './results/filter.ts'
 import type * as PublicPages from './results/public-pages.ts'
 import type { ToReport } from './reports/report-page.tsx'
 import type { ToPublish } from './publish/publish-page.tsx'
+import type { ToChoose } from './settings/next-form-page.tsx'
 import type { OpenedVersions } from './publish/versions-page.tsx'
 import type { OpenedResults } from './results/results-page.tsx'
 import { Home } from './pages/home.tsx'
@@ -412,13 +422,29 @@ async function openReminder(args: LoaderFunctionArgs): Promise<ToRemind> {
 export interface OpenedSettings {
   allowlist: Allowlist
   removed: RemovalList
+  next: NextFormList['next']
 }
 async function openSettings({ params, request }: LoaderFunctionArgs): Promise<OpenedSettings> {
-  const [allowlist, removed] = await Promise.all([
+  const [allowlist, removed, { next }] = await Promise.all([
     getAllowlist(params.slug!, request),
     getRemovals(params.slug!, request),
+    getNextForms(params.slug!, request),
   ])
-  return { allowlist, removed }
+  return { allowlist, removed, next }
+}
+
+/** All the ones that somebody can answer, without this one nor the ones that already go after it. */
+async function openToChooseNext({ params, request }: LoaderFunctionArgs): Promise<ToChoose> {
+  const [{ forms }, { next }] = await Promise.all([
+    getManagedForms(request),
+    getNextForms(params.slug!, request),
+  ])
+  const apart = new Set([params.slug, ...next.map(({ slug }) => slug)])
+  return { forms: forms.filter(({ slug, isDelivered }) => !isDelivered && !apart.has(slug)) }
+}
+
+async function openNext({ params, request }: LoaderFunctionArgs): Promise<NextFormDraft & { slug: string }> {
+  return { ...(await getNextForm(params.slug!, params.next!, request)), slug: params.next! }
 }
 
 async function openPublishing({ params, request }: LoaderFunctionArgs): Promise<ToPublish> {
@@ -721,6 +747,16 @@ export const routes: RouteObject[] = [
                                 path: 'settings',
                                 loader: openSettings,
                                 lazy: { Component: page('SettingsPage') },
+                              },
+                              {
+                                path: 'settings/next',
+                                loader: openToChooseNext,
+                                lazy: { Component: page('ChooseNextPage') },
+                              },
+                              {
+                                path: 'settings/next/:next',
+                                loader: openNext,
+                                lazy: { Component: page('NextFormPage') },
                               },
                               {
                                 path: 'publish',

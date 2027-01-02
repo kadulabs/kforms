@@ -179,6 +179,10 @@ En un [cuestionario](quizzes.md), los tres primeros llevan también lo que se ha
 
 En una [solicitud](requests.md), la hoja de cálculo y el `.csv` llevan dos columnas más: **Estado**, y **Desde**, con la fecha en que pasó a él. Si al cambiarla se ha escrito algo, hay otra: **Comentario**. En el `.json` va todo lo que se ha hecho con cada una.
 
+### De cuál viene
+
+Si es la segunda parte de [otro formulario](next-form.md), hay una columna **Viene de** con el número de lo que se había enviado antes. Con ese número también la encuentras en **Buscar**.
+
 ## Si el formulario ha cambiado
 
 Cada respuesta se lee con las preguntas que tenía el formulario cuando se rellenó. En la tabla están las de ahora y, después, las que ya se han
