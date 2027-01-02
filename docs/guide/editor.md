@@ -22,12 +22,14 @@ El formulario nace como **borrador**: sólo lo ves tú, hasta que [lo publicas](
 
 ### Con una plantilla
 
-Hay quince, para lo que más se pide: opiniones, inscripciones, estudios y trámites. Pulsa una para verla y probarla como quien la responde: nada de lo que escribas ahí se envía. Si te sirve, ponle título y pulsa **Usar esta
+Hay dieciséis, para lo que más se pide: opiniones, inscripciones, estudios y trámites. Pulsa una para verla y probarla como quien la responde: nada de lo que escribas ahí se envía. Si te sirve, ponle título y pulsa **Usar esta
 plantilla**. Se crea un borrador tuyo, y puedes cambiar, quitar o añadir lo que quieras.
 
 **Lo que está entre corchetes lo pones tú**: `[Tu unidad]`, `[tu correo]`, `[Primera frase]`. Si al publicar queda alguno, la página te dice cuál y dónde.
 
 > La de **Gastos de un viaje** ya [hace las cuentas](calculations.md#calcular-en-cada-fila): suma las facturas y paga el kilómetro a 0,26 €. Si en tu universidad es otra cantidad, cámbiala en la fórmula de la columna **Importe** y en la ayuda de esa tabla.
+>
+> La de **Convocatoria de ayudas** trae los requisitos y los méritos, [con sus puntos](calls.md).
 >
 > La de **Certificado de un curso** no la responde nadie: la rellenas tú con una fila por persona, y cada una [recibe su certificado](delivering.md).
 >

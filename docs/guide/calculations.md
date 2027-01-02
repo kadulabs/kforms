@@ -147,6 +147,7 @@ En una fila en blanco no se calcula nada. Y con un **Máximo** en la columna, na
 ## Lo que está en blanco
 
 - **En una suma, no cuenta.** Si alguien deja en blanco los taxis, se suma lo demás. Tampoco cuenta en `PROMEDIO`, `MIN` y `MAX`.
+- **Un límite no es un resultado.** Con `MIN([Gastos]; 600)` no sale nada hasta que se responden los gastos: nadie se encuentra con 600 € por no haber puesto nada.
 - **En lo demás, no sale nada** hasta que se responde. Si prefieres que cuente como cero, dilo: `SI.VACÍA([Noches]; 0) * 40`.
 - **Una pregunta que no aparece** es como si estuviera en blanco.
 

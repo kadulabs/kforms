@@ -184,6 +184,9 @@ describe('without all the answers', () => {
     ['{nights} - {price}', 3],
     ['{nights} * 2 + {price} * 5', 6],
     ['min({nights}, {price})', 3],
+    ['min({nights}, {price}, 2)', 2],
+    ['min(ifBlank({price}, 0), 20)', 0],
+    ['min(count({extras}) * 5, 20)', 0],
     ['ifBlank({price}, 10) * {nights}', 30],
     ['if(isBlank({price}), 1, 2)', 1],
     ['if(isBlank({nights}), 1, 2)', 2],
@@ -209,6 +212,10 @@ describe('without all the answers', () => {
     'if({car}, 1, 0)',
     'if(not({car}), 1, 0)',
     'daysBetween({from}, {to})',
+    // A limit is not what somebody has answered.
+    'min({price}, 600)',
+    'max({price} - 100, 0)',
+    'min({price}, 20 * 30)',
     // It is not a number.
     '1 / 0',
     '0 / 0',

@@ -33,6 +33,7 @@ nav = [
     { "Los ajustes" = "guide/settings.md" },
     { "Las respuestas" = "guide/submissions.md" },
     { "Responder dudas" = "guide/doubts.md" },
+    { "Una convocatoria de ayudas" = "guide/calls.md" },
     { "Otro formulario después" = "guide/next-form.md" },
     { "Saber qué falta" = "guide/missing.md" },
     { "El resumen de las respuestas" = "guide/summary.md" },

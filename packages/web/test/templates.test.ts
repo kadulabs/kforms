@@ -5,6 +5,7 @@ import {
   type Form,
   letterIn,
   newForm,
+  onDay,
   readForm,
   reviewForm,
   seenWith,
@@ -55,6 +56,48 @@ test('the one of the expenses of a trip does the sums', () => {
   expect(sumsOf({ ...spent, advance: 200 })).toEqual([166, -34])
   // Exactly what was spent is not more.
   expect([0, 166, 200].map((advance) => warnsOf({ ...spent, advance }))).toEqual([0, 0, 1])
+})
+
+describe('the one of the grants', () => {
+  const { form } = templates.find(({ name }) => name === 'grants')!
+  const answersOf = (values: object) => checkAnswers(onDay(form, '2027-03-15'), { ...values }).answers
+  const book = { title: 'Un libro', year: 2025, kind: { option: 'book' } }
+  const stops = (values: object) =>
+    seenWith(form, { ...values }).pages.some(({ blocks }) => blocks.some(({ notice }) => notice === 'stop'))
+  const pointsOf = (values: object) => {
+    const all = answersOf(values)
+    return ['publication-points', 'talk-points', 'teaching-points', 'merit-points'].map((id) => all[id])
+  }
+
+  test('gives its points to each merit, up to what fits in its part', () => {
+    const talk = { title: 'Un congreso', year: 2024, kind: { option: 'poster' } }
+    expect(
+      pointsOf({ publications: [book, { ...book, kind: { option: 'article' } }], talks: [talk] }),
+    ).toEqual([13, 2, undefined, 15])
+    expect(pointsOf({ publications: Array.from({ length: 6 }, () => book), teaching: 5 })).toEqual([
+      40,
+      undefined,
+      20,
+      60,
+    ])
+  })
+
+  test('does not count what is more than five years old', () => {
+    expect(
+      pointsOf({
+        publications: [
+          { ...book, year: 2022 },
+          { ...book, year: 2021 },
+        ],
+      }),
+    ).toEqual([8, undefined, undefined, 8])
+  })
+
+  test('does not let in who does not meet the requirements', () => {
+    expect(stops({ contract: true, 'first-time': true })).toBe(false)
+    expect(stops({ contract: false, 'first-time': true })).toBe(true)
+    expect(stops({ contract: true, 'first-time': false })).toBe(true)
+  })
 })
 
 describe('the one of the certificates', () => {

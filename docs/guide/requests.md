@@ -12,7 +12,7 @@ Todo lo demás es igual que en cualquier formulario: se escribe en el mismo edit
 1. En el editor, pulsa **Solicitud**, a la izquierda, y marca **Es una solicitud**.
 2. [Publica](publishing.md) el cambio.
 
-Las plantillas «Solicitud general», «Reserva de un espacio», «Préstamo de material» y «Gastos de un viaje» ya lo tienen marcado. Si no lo necesitas, desmárcalo.
+Las plantillas «Solicitud general», «Convocatoria de ayudas», «Reserva de un espacio», «Préstamo de material» y «Gastos de un viaje» ya lo tienen marcado. Si no lo necesitas, desmárcalo.
 
 - **Conviene que se responda con [la cuenta](settings.md#quién-puede-responder).** Así quien la envía la tiene siempre en **Mis envíos**. Si no, le sale un enlace al terminar, y lo tiene que guardar.
 - **Para avisar por correo a quien responde sin cuenta,** pregúntale su correo. Se usa la primera pregunta de ese tipo.

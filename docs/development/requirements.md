@@ -77,6 +77,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CAM-12 | Elegir muchas opciones de una lista larga, con un buscador y lo elegido a la vista | Base |
 | RF-CAM-13 | Tabla de filas: varias respuestas con los mismos datos, y las filas que hagan falta, con un mínimo y un máximo. Cada columna es de un tipo y se comprueba como una pregunta | Base |
 | RF-CAM-15 | Horario periódico: las mismas horas cada semana, de un día a otro. Las fechas salen solas, sin los días que no se cuentan, y se dice cuáles son y por qué | Base |
+| RF-CAM-16 | Baremo de méritos: cada uno con sus puntos, según lo que es y de qué año, y un máximo por cada clase. La suma sale al momento, y la comprueba la unidad | Base |
 | RF-CAM-17 | Fichero adjunto: uno o varios, de los tipos que se digan | Imprescindible |
 | RF-CAM-18 | Aceptar un texto que se puede leer entero, como las bases de una convocatoria o una autorización. Siempre se sabe qué texto aceptó cada persona | Base |
 | RF-CAM-19 | Un resultado calculado, que no se rellena, y textos que sólo se leen | Base |

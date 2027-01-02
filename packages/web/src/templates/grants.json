@@ -1,0 +1,398 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Convocatoria de ayudas",
+  "summary": "Con requisitos, méritos y los puntos ya sumados.",
+  "description": "Para asistir a un congreso o hacer una estancia corta. Lee antes las bases: [dirección de las bases]. Ten a mano los justificantes de tus méritos.",
+  "responsible": "[Tu unidad]",
+  "audience": "[Quién puede pedirla]",
+  "contact": "[tu correo]",
+  "purpose": "Resolver la convocatoria y pagar las ayudas.",
+  "retention": "[Los años que haya que guardar la documentación].",
+  "request": true,
+  "requestStates": [
+    {
+      "id": "committee",
+      "kind": "reviewing",
+      "label": "En la comisión",
+      "meaning": "La comisión está comparando las solicitudes."
+    },
+    {
+      "id": "waiting",
+      "kind": "reviewing",
+      "label": "En reserva",
+      "meaning": "Si alguien renuncia, se te puede conceder."
+    },
+    {
+      "id": "granted",
+      "kind": "accepted",
+      "label": "Concedida"
+    },
+    {
+      "id": "not-granted",
+      "kind": "denied",
+      "label": "No concedida"
+    }
+  ],
+  "pages": [
+    {
+      "id": "requirements",
+      "title": "Requisitos",
+      "blocks": [
+        {
+          "id": "can-apply",
+          "title": "¿Puedes pedirla?",
+          "description": "Son los requisitos de las bases.",
+          "questions": [
+            {
+              "id": "contract",
+              "type": "yes-no",
+              "label": "¿Tienes contrato o nombramiento durante todo el viaje?",
+              "help": "Base [número].",
+              "required": true
+            },
+            {
+              "id": "first-time",
+              "type": "yes-no",
+              "label": "¿Sería la primera vez que recibes esta ayuda?",
+              "help": "Base [número].",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "cannot-apply",
+          "title": "No cumples los requisitos",
+          "description": "Hace falta tener contrato o nombramiento durante todo el viaje, y no haber recibido antes esta ayuda. Si crees que es un error, escríbenos.",
+          "notice": "stop",
+          "showIf": {
+            "any": [
+              { "question": "contract", "answers": ["no"] },
+              { "question": "first-time", "answers": ["no"] }
+            ]
+          },
+          "questions": []
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "title": "La ayuda",
+      "blocks": [
+        {
+          "id": "person",
+          "title": "Quién la pide",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "identity",
+              "type": "identity",
+              "label": "DNI, NIE o pasaporte",
+              "required": true,
+              "passport": true
+            },
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Correo",
+              "help": "Ahí te avisaremos.",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "trip",
+          "title": "Para qué",
+          "questions": [
+            {
+              "id": "activity",
+              "type": "text",
+              "label": "¿A qué vas?",
+              "help": "El nombre del congreso, o dónde es la estancia.",
+              "required": true,
+              "maxLength": 300
+            },
+            {
+              "id": "interest",
+              "type": "text",
+              "label": "¿Qué vas a hacer, y para qué te va a servir?",
+              "help": "Es lo que valora la comisión.",
+              "required": true,
+              "multiline": true,
+              "maxLength": 2000
+            },
+            {
+              "id": "start",
+              "type": "date",
+              "label": "Primer día",
+              "required": true
+            },
+            {
+              "id": "end",
+              "type": "date",
+              "label": "Último día",
+              "required": true,
+              "min": { "question": "start" }
+            },
+            {
+              "id": "amount",
+              "type": "number",
+              "label": "¿Cuánto pides?",
+              "help": "Como mucho, 1.000 €.",
+              "required": true,
+              "min": 1,
+              "max": 1000,
+              "decimals": 2,
+              "unit": "€"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "merits",
+      "title": "Méritos",
+      "description": "Sólo cuentan los de los últimos cinco años. Los puntos salen solos, y los comprueba la comisión.",
+      "blocks": [
+        {
+          "id": "research",
+          "title": "Publicaciones",
+          "description": "Un libro vale 8 puntos; un artículo, 5, y un capítulo, 3. Como mucho, 40 entre todas.",
+          "questions": [
+            {
+              "id": "publications",
+              "type": "table",
+              "label": "¿Qué has publicado?",
+              "help": "Si no has publicado nada, déjalo en blanco.",
+              "rowName": "publicación",
+              "maxRows": 20,
+              "columns": [
+                {
+                  "id": "title",
+                  "type": "text",
+                  "label": "Título",
+                  "required": true
+                },
+                {
+                  "id": "year",
+                  "type": "number",
+                  "label": "Año",
+                  "required": true,
+                  "min": 1950,
+                  "max": 2100
+                },
+                {
+                  "id": "kind",
+                  "type": "choice",
+                  "label": "Qué es",
+                  "required": true,
+                  "options": [
+                    { "id": "article", "label": "Artículo" },
+                    { "id": "book", "label": "Libro" },
+                    { "id": "chapter", "label": "Capítulo" }
+                  ]
+                },
+                {
+                  "id": "points",
+                  "type": "number",
+                  "label": "Puntos",
+                  "calculation": {
+                    "formula": "if({year} < year(today()) - 5, 0, if({kind:book}, 8, if({kind:article}, 5, 3)))"
+                  }
+                }
+              ]
+            },
+            {
+              "id": "publication-points",
+              "type": "number",
+              "label": "Puntos por publicaciones",
+              "calculation": { "formula": "min(sum({publications:points}), 40)" }
+            }
+          ]
+        },
+        {
+          "id": "talks-block",
+          "title": "Congresos",
+          "description": "Una ponencia vale 4 puntos, y un póster, 2. Como mucho, 20 entre todos.",
+          "questions": [
+            {
+              "id": "talks",
+              "type": "table",
+              "label": "¿Qué has presentado?",
+              "help": "Si no has presentado nada, déjalo en blanco.",
+              "rowName": "presentación",
+              "maxRows": 20,
+              "columns": [
+                {
+                  "id": "title",
+                  "type": "text",
+                  "label": "Congreso",
+                  "required": true
+                },
+                {
+                  "id": "year",
+                  "type": "number",
+                  "label": "Año",
+                  "required": true,
+                  "min": 1950,
+                  "max": 2100
+                },
+                {
+                  "id": "kind",
+                  "type": "choice",
+                  "label": "Qué es",
+                  "required": true,
+                  "options": [
+                    { "id": "talk", "label": "Ponencia" },
+                    { "id": "poster", "label": "Póster" }
+                  ]
+                },
+                {
+                  "id": "points",
+                  "type": "number",
+                  "label": "Puntos",
+                  "calculation": { "formula": "if({year} < year(today()) - 5, 0, if({kind:talk}, 4, 2))" }
+                }
+              ]
+            },
+            {
+              "id": "talk-points",
+              "type": "number",
+              "label": "Puntos por congresos",
+              "calculation": { "formula": "min(sum({talks:points}), 20)" }
+            }
+          ]
+        },
+        {
+          "id": "teaching-block",
+          "title": "Docencia",
+          "description": "Cada curso completo vale 4 puntos. Como mucho, 20.",
+          "questions": [
+            {
+              "id": "teaching",
+              "type": "number",
+              "label": "¿Cuántos cursos has dado clase?",
+              "help": "De los últimos cinco. Si ninguno, pon 0.",
+              "required": true,
+              "min": 0,
+              "max": 5
+            },
+            {
+              "id": "teaching-points",
+              "type": "number",
+              "label": "Puntos por docencia",
+              "calculation": { "formula": "{teaching} * 4" }
+            }
+          ]
+        },
+        {
+          "id": "sum",
+          "title": "En total",
+          "questions": [
+            {
+              "id": "merit-points",
+              "type": "number",
+              "label": "Puntos por méritos",
+              "help": "De 80. La comisión da hasta 20 más por el interés del viaje.",
+              "calculation": {
+                "formula": "sum({publication-points}, {talk-points}, {teaching-points})"
+              }
+            },
+            {
+              "id": "proof",
+              "type": "file",
+              "label": "Adjunta los justificantes",
+              "help": "De todo lo que has puesto. Lo que no se justifica no cuenta.",
+              "requiredIf": { "question": "merit-points", "min": 1 },
+              "kinds": ["pdf", "image"],
+              "maxFiles": 10,
+              "maxSize": 10
+            },
+            {
+              "id": "truth",
+              "type": "consent",
+              "label": "Acepto las bases, y lo que digo es cierto",
+              "required": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "team": {
+    "id": "team",
+    "title": "Para la comisión",
+    "blocks": [
+      {
+        "id": "checks",
+        "title": "Comprobaciones",
+        "questions": [
+          {
+            "id": "complete",
+            "type": "yes-no",
+            "label": "¿Están todos los justificantes?",
+            "forStates": ["committee"]
+          }
+        ]
+      },
+      {
+        "id": "assessment",
+        "title": "Puntos",
+        "questions": [
+          {
+            "id": "checked-points",
+            "type": "number",
+            "label": "Puntos por méritos, comprobados",
+            "help": "Si algo no está justificado, cámbialos.",
+            "told": true,
+            "forStates": ["waiting", "granted", "not-granted"],
+            "min": 0,
+            "max": 80,
+            "calculation": { "formula": "{merit-points}", "canChange": true }
+          },
+          {
+            "id": "interest-points",
+            "type": "number",
+            "label": "Puntos por el interés del viaje",
+            "told": true,
+            "forStates": ["waiting", "granted", "not-granted"],
+            "min": 0,
+            "max": 20
+          },
+          {
+            "id": "final-points",
+            "type": "number",
+            "label": "Puntos en total",
+            "told": true,
+            "forStates": ["waiting", "granted", "not-granted"],
+            "calculation": { "formula": "{checked-points} + {interest-points}" }
+          }
+        ]
+      },
+      {
+        "id": "decision",
+        "title": "La ayuda",
+        "questions": [
+          {
+            "id": "granted-amount",
+            "type": "number",
+            "label": "Importe concedido",
+            "told": true,
+            "forStates": ["granted"],
+            "min": 0,
+            "max": 1000,
+            "decimals": 2,
+            "unit": "€",
+            "calculation": { "formula": "{amount}", "canChange": true }
+          }
+        ]
+      }
+    ]
+  }
+}
