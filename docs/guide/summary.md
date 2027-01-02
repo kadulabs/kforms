@@ -30,6 +30,22 @@ de 100.
 El **índice de recomendación** es el porcentaje de quienes ponen un 9 o un 10 menos el de quienes ponen de 0 a 6. Los que ponen un 7 o un 8 no suman ni restan. Con menos de diez respuestas, una
 sola persona lo mueve mucho.
 
+Al final, **Cuándo han llegado** enseña cuántas llegaron cada día, semana o mes. Ahí se ve si sirvió de algo el recordatorio, o si ya no llega nada y se puede cerrar. Si llegaron todas el mismo día, no sale.
+
+## En una solicitud
+
+El resumen de una [solicitud](requests.md) empieza por **Cómo van**: si hay trabajo atrasado y cuánto espera la gente.
+
+![El resumen de una solicitud: cuántas hay en cada estado, cuántos días laborables se tarda en resolver una y, debajo, dos gráficos iguales con las que llegan y las que se resuelven cada semana](../images/progress.png)
+
+- **En qué estado están** dice cuántas hay en cada uno y cuántas faltan por revisar, con un enlace para ir a ellas. También pone hace cuánto llegó la que más lleva esperando.
+- **Cuánto se tarda en resolver** cuenta los días laborables desde que llega hasta que se acepta o se deniega, también los que pasa esperando a que quien la envió corrija algo. Cuenta de lunes a viernes: **los festivos no los descuenta**. Si una se volvió a abrir, vale la última vez que se resolvió.
+- **Si se resuelven al ritmo al que llegan** tiene dos gráficos con los mismos días y la misma altura. Si las columnas de «Llegan» son más altas semana tras semana, el trabajo se está acumulando.
+
+Las que se han retirado salen en su estado, pero no cuentan como resueltas.
+
+Quien sólo puede ver [algunas respuestas](people.md) tiene aquí sólo las suyas.
+
 ## En un cuestionario
 
 El resumen de un [cuestionario](quizzes.md) empieza por **Las notas**: qué nota tiene el grupo y qué preguntas se le han atragantado.

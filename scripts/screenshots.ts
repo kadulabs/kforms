@@ -1620,6 +1620,35 @@ async function ofRequests(page: Page, sender: Page, anyone: Page) {
   await ofParts(page, slug)
 }
 
+/** How the requests of a room go, with the ones of two months. */
+async function ofProgress(page: Page) {
+  await openAs(page, 'ines', '/manage')
+  const { rows } = await database.query<{ slug: string }>(
+    `with form as (
+      select forms.id, slug, published_version from forms
+      join form_versions on form_id = forms.id and number = published_version where definition ->> 'title' = 'Reserva de salas'
+    ), sent as (
+      insert into submissions (key, form_id, version, answers, number, submitted_at, state)
+      select gen_random_uuid(), form.id, published_version, jsonb_build_object('room', jsonb_build_object('option',
+          (array['meeting', 'hall', 'classroom', 'meeting'])[1 + each % 4]), 'people', 10 + each * 7 % 60),
+        'V' || lpad(each::text, 3, '0') || '-SALA', sent_on + interval '9 hours',
+        case when resolved_on > current_date then null when each % 6 = 5 then 'denied' else 'accepted' end
+      from form, generate_series(1, 96) each,
+        lateral (select current_date - 13 - (96 - each) * 50 / 96 + round(5 * sin(each / 5.0))::integer as sent_on) as arrival,
+        lateral (select sent_on + 2 + each * 11 % 9 + each / 12 as resolved_on) as resolution
+      where extract(isodow from sent_on) < 6
+      returning id, state, submitted_at, substr(number, 2, 3)::integer as each
+    ), moved as (
+      insert into state_changes (submission_id, state, changed_at, is_told)
+      select id, state, submitted_at + (2 + each * 11 % 9 + each / 12) * interval '1 day', true from sent where state is not null
+    )
+    select slug from form`,
+  )
+  await page.goto(`/manage/${rows[0]!.slug}/results`)
+  await page.getByRole('heading', { name: 'Cómo van' }).waitFor()
+  await take(page, 'progress', 575)
+}
+
 /** The states that a form gives to a request: where they are written, and when one of them is chosen. */
 async function ofOwnStates(page: Page) {
   const slug = 'ayudas-estancia'
@@ -2255,6 +2284,7 @@ try {
   await ofOwnStates(await open(1180))
   await ofDeliveries(await open(1180), await open(1180))
   await ofVersions(await open(1180))
+  await ofProgress(await open(1180))
   await ofAnotherUniversity(await open(1180))
 } finally {
   await browser.close()

@@ -10,6 +10,7 @@ import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { dayRange, duration } from '../when.ts'
 import { es } from '../words/es.ts'
+import { Arrivals, RequestProgress } from './progress.tsx'
 import { PublishedResults, PublishResults } from './published.tsx'
 import { Scores } from './scores.tsx'
 import { Tally } from './tally.tsx'
@@ -25,10 +26,10 @@ export interface OpenedResults {
 /** What all the submissions of a form say together. */
 export function ResultsPage() {
   const institution = useInstitution()
-  const { title, slug, role } = useManagedForm()
+  const { title, slug, role, isDelivered } = useManagedForm()
   const mayPublish = canEdit(role)
   const {
-    results: { total, form, questions, quiz },
+    results: { total, form, questions, quiz, progress },
     state,
   } = useLoaderData<OpenedResults>()
   const [notice, setNotice] = useNotice()
@@ -73,6 +74,7 @@ export function ResultsPage() {
           <NoticeLine notice={notice} say={setNotice} />
           <WhatIsSeen />
           {isPublished && <PublishedResults state={state} say={setNotice} />}
+          {progress?.requests && <RequestProgress progress={{ ...progress, requests: progress.requests }} />}
           {quiz && quiz.pending > 0 && <Pending pending={quiz.pending} />}
           {quiz && <Scores quiz={quiz} />}
           {form?.pages.map((page) => (
@@ -92,6 +94,10 @@ export function ResultsPage() {
                 })}
               </div>
             </section>
+          )}
+          {/* What the unit gives to each person does not arrive. */}
+          {progress && !progress.requests && !isDelivered && (
+            <Arrivals arrivals={progress.arrivals} total={total} />
           )}
         </>
       )}

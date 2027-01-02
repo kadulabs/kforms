@@ -89,7 +89,7 @@ export {
   requiredIfOf,
   theEnd,
 } from './questions/branches.ts'
-export { dayIn, onDay } from './on-day.ts'
+export { dayIn, onDay, workingDaysBetween } from './on-day.ts'
 export {
   calculate,
   canCalculate,
@@ -327,7 +327,7 @@ export {
   summarizeScores,
 } from './summarize-quiz.ts'
 export { type Gathered, gatherAnswers, summaryOf, writtenIn } from './summarize.ts'
-export { Summary } from './questions/summary.ts'
+export { summarizeDays, summarizeNumbers, Summary } from './questions/summary.ts'
 export {
   enoughForScores,
   QuizPart,

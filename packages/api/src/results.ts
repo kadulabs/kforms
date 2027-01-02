@@ -1,4 +1,4 @@
-import { Hits, SaidAnswers, ScoreSummary, Summary } from '@kaduforms/core'
+import { Hits, SaidAnswers, ScoreSummary, Summary, usualStates } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { WrittenForm } from './written-form.ts'
 
@@ -40,6 +40,48 @@ export const QuizResults = Type.Object({
 })
 export type QuizResults = Static<typeof QuizResults>
 
+type SummaryOf<Kind extends Summary['kind']> = Extract<Summary, { kind: Kind }>
+
+/** How a form goes. */
+export const Progress = Type.Object({
+  arrivals: Type.Unsafe<SummaryOf<'days'>>({
+    ...Summary,
+    description:
+      'The days on which they arrived. If they are requests, also until the last one on which one was resolved',
+  }),
+  requests: Type.Optional(
+    Type.Object(
+      {
+        states: Type.Array(
+          Type.Object({
+            id: Type.String(),
+            kind: Type.Enum([...usualStates]),
+            label: Type.Optional(Type.String({ description: 'The name that the form gives it' })),
+            count: Type.Integer(),
+          }),
+          { description: 'Only the ones in which there is some' },
+        ),
+        toReview: Type.Integer({ description: 'How many wait for who reviews them' }),
+        waiting: Type.Optional(
+          Type.Integer({ description: 'For how many days of work the one that has waited the most does' }),
+        ),
+        resolved: Type.Optional(
+          Type.Object({
+            total: Type.Integer({ description: 'How many are accepted or denied' }),
+            groups: Type.Array(Type.Integer(), { description: 'How many in each group of `arrivals`' }),
+            days: Type.Unsafe<SummaryOf<'numbers'>>({
+              ...Summary,
+              description: 'How many days of work they took since they arrived',
+            }),
+          }),
+        ),
+      },
+      { description: 'Only if they are requests' },
+    ),
+  ),
+})
+export type Progress = Static<typeof Progress>
+
 /** What all the submissions of a form say together. */
 export const Results = Type.Object({
   total: Type.Integer(),
@@ -50,6 +92,7 @@ export const Results = Type.Object({
   ),
   form: Type.Optional(WrittenForm),
   quiz: Type.Optional(QuizResults),
+  progress: Type.Optional(Progress),
   questions: Type.Array(QuestionResults, {
     description: 'The ones of the last version, and then the ones that are gone, if somebody answered them',
   }),

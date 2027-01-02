@@ -57,6 +57,7 @@ En **Respuestas**, la columna **Estado** dice en qué está cada una.
 
 - **Arriba** está cuántas hay en cada estado. Pulsa uno para ver sólo ésas.
 - **Pulsa «Estado»** para ordenarlas: primero las que faltan por revisar.
+- **En «Resumen»** está [cómo van](summary.md#en-una-solicitud): cuánto se tarda en resolverlas y si se están acumulando.
 
 ### En todos tus formularios
 

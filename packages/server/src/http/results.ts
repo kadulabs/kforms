@@ -8,9 +8,9 @@ import { formOf, partsOf } from './access.ts'
 const refused = { 401: ApiError, 403: ApiError }
 
 /** What all the submissions of a form say together, for who can see them. */
-export const resultRoutes: FastifyPluginCallbackTypebox<{ database: Database }> = (
+export const resultRoutes: FastifyPluginCallbackTypebox<{ database: Database; timeZone: string }> = (
   app,
-  { database },
+  { database, timeZone },
   done,
 ) => {
   app.get(
@@ -19,7 +19,7 @@ export const resultRoutes: FastifyPluginCallbackTypebox<{ database: Database }> 
       config: { access: 'partial', readsSubmissions: true },
       schema: { params: Type.Object({ slug: Type.String() }), response: { 200: Results, ...refused } },
     },
-    (request) => readResults(database, formOf(request), partsOf(request)),
+    (request) => readResults(database, formOf(request), { parts: partsOf(request), timeZone }),
   )
 
   app.get(
