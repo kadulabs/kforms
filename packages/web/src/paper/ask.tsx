@@ -35,7 +35,7 @@ interface Props {
 export function Ask({ pages, question, level }: Props) {
   const words = useWords()
   const text = usePaperWords()
-  const { label, format, help, required, image, video, documents } = question
+  const { label, format, help, moreHelp, required, image, video, documents } = question
   const points = pointsOf(question)
   const questions = questionsOf(pages)
   const number = questions.indexOf(question) + 1
@@ -71,6 +71,8 @@ export function Ask({ pages, question, level }: Props) {
         )}
       </Title>
       {help && <LongText className="ask__help" text={help} marks={format?.help} />}
+      {/* Here there is nothing to open. */}
+      {moreHelp && <LongText className="ask__help" text={moreHelp} marks={format?.moreHelp} />}
       {instructions && <p className="ask__help">{instructions}</p>}
       {requiredNeeds && (
         <p className="ask__help">

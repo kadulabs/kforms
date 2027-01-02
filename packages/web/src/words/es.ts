@@ -147,6 +147,8 @@ export const es = {
     },
     which: 'Escribe cuál',
     clear: 'Desmarcar',
+    /** What opens the help that only some need. */
+    moreHelp: 'Más ayuda',
     /** What has to be accepted, when it is long. */
     readWhole: 'Leer el texto entero',
     fold: 'Plegar el texto',

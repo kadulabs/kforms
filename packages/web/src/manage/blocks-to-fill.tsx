@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { blockClass, NoticeMark } from '../fill/notice.tsx'
 import { Handouts } from '../fill/handouts.tsx'
 import { Picture } from '../fill/picture.tsx'
+import { MoreHelp } from '../fill/more-help.tsx'
 import { LongText } from '../fill/rich-text.tsx'
 import { VideoFigure } from '../fill/video.tsx'
 
@@ -30,6 +31,7 @@ export const BlocksToFill = ({ page, children }: Props) =>
       {block.description && (
         <LongText className="block__description" text={block.description} marks={block.format?.description} />
       )}
+      <MoreHelp part={block.id} name={block.title} text={block.moreHelp} marks={block.format?.moreHelp} />
       {block.image && <Picture image={block.image} />}
       {block.video && <VideoFigure video={block.video} />}
       {block.documents && <Handouts documents={block.documents} />}

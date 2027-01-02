@@ -131,6 +131,7 @@ export const gl: Words = {
     },
     which: 'Escribe cal',
     clear: 'Desmarcar',
+    moreHelp: 'Máis axuda',
     readWhole: 'Ler o texto enteiro',
     fold: 'Pregar o texto',
     alone: 'Ao marcala quítanse as demais',

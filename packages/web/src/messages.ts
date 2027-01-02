@@ -3386,6 +3386,7 @@ export const messages = {
         block: 'Bloque',
         question: 'Pregunta',
         help: 'Ayuda',
+        moreHelp: 'Más ayuda',
         image: 'Imagen',
         video: 'Vídeo',
         transcript: 'Lo que se dice',
@@ -4346,6 +4347,12 @@ export const messages = {
         hideSteps: 'Ocultar los pasos',
         hideStepsHelp: 'Quien responde no ve qué páginas hay, sólo cuántas preguntas',
         noSteps: 'Con una sola página no hay pasos',
+      },
+      moreHelp: {
+        title: 'Más ayuda',
+        help: 'Sale cerrada, y la abre quien la necesita: casos dudosos, preguntas frecuentes, las normas…',
+        written: 'Escrita',
+        notWritten: 'Sin escribir',
       },
       page: {
         titleHelp: 'Es también el nombre del paso.',

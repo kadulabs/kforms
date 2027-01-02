@@ -73,10 +73,10 @@
 
 /* A question has its own line for it, over its title. All of its block have that line, so that they are still level. */
 .slot > .question {
-  grid-row: -5 / -1;
+  grid-row: -7 / -1;
 }
 .questions:has(> .slot--when) > .slot {
-  grid-row: span 5;
+  grid-row: span 7;
 }
 .slot > :is(.when, .whens) {
   grid-row: 1;

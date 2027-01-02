@@ -119,6 +119,7 @@ export const en: Words = {
     },
     which: 'Write which one',
     clear: 'Clear',
+    moreHelp: 'More help',
     readWhole: 'Read the whole text',
     fold: 'Fold the text',
     alone: 'Choosing it clears the others',

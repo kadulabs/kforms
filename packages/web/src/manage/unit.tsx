@@ -21,6 +21,7 @@ import { nameOf, statesFor } from '../edit/names.ts'
 import { TeamNotes } from '../edit/team-notes.tsx'
 import { useAfterPress } from '../fill/after-press.ts'
 import { QuestionField } from '../fill/question.tsx'
+import { MoreHelp } from '../fill/more-help.tsx'
 import { LongText } from '../fill/rich-text.tsx'
 import { useToday } from '../fill/use-today.ts'
 import { offeredIn, toValue, toValues, type Written, writtenFrom } from '../fill/written.ts'
@@ -237,6 +238,9 @@ export function UnitPart({ filling }: { filling: Filling }) {
       </div>
       {page?.description && (
         <LongText className="page__description" text={page.description} marks={page.format?.description} />
+      )}
+      {page && (
+        <MoreHelp part={page.id} name={page.title} text={page.moreHelp} marks={page.format?.moreHelp} />
       )}
       {now && !page && <p className="for-unit__nothing">{text.nothing}</p>}
       {now && page && (

@@ -81,6 +81,8 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 En todas puedes escribir una **Ayuda**, que se lee junto a la pregunta, y marcar **Obligatoria**. Si una sólo es para algunas personas, haz que [aparezca según lo que han
 respondido antes](branching.md), o que [sólo sea obligatoria para ellas](branching.md#que-sólo-sea-obligatoria-a-veces).
 
+Lo que sólo necesitan algunas personas va en [**Más ayuda**](#más-ayuda-para-quien-la-necesite), que sale cerrada.
+
 Si una respuesta no se admite, porque se pasa de un límite o no es [como tiene que ser](#cómo-tiene-que-ser-un-texto), se explica por qué. Si prefieres decirlo con tus palabras, escríbelo en **Mensaje propio**.
 
 Una valoración o una recomendación te llega como un número, así que en la hoja de cálculo se puede hacer la media. Quien responde las ve así:
@@ -283,6 +285,20 @@ Se escriben como las demás, en bloques, y en cualquier formulario. Sólo cambia
 - **No se pueden pedir ficheros ni que se acepte un texto.**
 
 Si compartes el formulario [como plantilla](sharing.md#como-plantilla), o lo duplicas, el apartado va también. Para quitarlo, elígelo a la izquierda y pulsa **Eliminar**: lo que ya hayáis rellenado no se pierde.
+
+## Más ayuda, para quien la necesite
+
+La **Ayuda** de una pregunta la lee todo el mundo, así que tiene que ser corta. Los casos dudosos, las preguntas que siempre os hacen o las normas que se aplican van en **Más ayuda**, debajo. Quien responde ve sólo esas
+dos palabras, y al pulsarlas lo lee ahí mismo, sin salir del formulario:
+
+![Una pregunta que pide la carta de aceptación. Debajo de la ayuda está abierto «Más ayuda», con tres dudas y sus respuestas: qué tiene que decir, si vale un correo y qué hacer si todavía no se tiene](../images/more-help.png)
+
+También la tienen los bloques y las páginas, para lo que no es de una sola pregunta.
+
+- **Escríbela como te lo preguntan:** la duda en negrita y debajo la respuesta. Es más fácil de encontrar que un párrafo largo.
+- **Lo que hace falta para responder bien va en la Ayuda.** Muchas personas no abrirán la otra.
+- **Si es una norma que ya está publicada,** pon el enlace y di en una frase qué dice.
+- **En papel** sale entera, debajo de la pregunta. Al [escuchar la página](answering.md#leerlo-mejor) se lee sólo si está abierta.
 
 ## Dar formato al texto
 

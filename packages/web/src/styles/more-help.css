@@ -1,0 +1,53 @@
+/* The help that is closed until somebody needs it: of a question, of a block or of a page. */
+
+.more-help {
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+.more-help > summary {
+  display: inline-flex;
+  gap: 0.125rem;
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+}
+.more-help > summary .icon {
+  color: inherit;
+}
+.more-help > summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.more-help__text {
+  max-inline-size: 48rem;
+  margin-block: 0.125rem 0.25rem;
+  padding: 0.375rem 0.625rem 0.4375rem;
+  border-inline-start: 3px solid var(--line);
+  background: var(--muted);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.more-help__text > * + * {
+  margin-block-start: 0.5rem;
+}
+
+/* It already has its own ground. */
+.block--notice .more-help__text {
+  background: none;
+}
+
+:is(.block, .pickable) > .more-help {
+  margin: 0.125rem var(--pad) 0;
+}
+/* The one of a page is not in any box. */
+form > .more-help {
+  margin-block-end: var(--gap);
+}
+.pickable--page > .more-help {
+  margin: 0;
+}
+
+@media (pointer: coarse) {
+  .more-help > summary {
+    min-block-size: var(--control);
+  }
+}

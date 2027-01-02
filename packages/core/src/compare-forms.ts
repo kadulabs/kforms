@@ -29,9 +29,9 @@ export interface QuestionComparison {
   addedOptions: Option[]
   removedOptions: Option[]
   /**
-   * `options` is what the ones that stay say, or their order; `columns`, everything of the ones of a table; `offered`, with which answers to another question; `calculation`, how it is
-   * calculated; `branches`, when it appears and where it goes; `rest`, everything
-   * that the others are not.
+   * `help` is also the one that is closed; `options`, what the ones that stay say, or their order; `columns`, everything of the
+   * ones of a table; `offered`, with which answers to another question; `calculation`, how it is calculated; `branches`, when it
+   * appears and where it goes; `rest`, everything that the others are not.
    */
   different: (
     | 'label'
@@ -90,6 +90,7 @@ export function compareForms(one: Form, other: Form): FormComparison {
 
 function compareQuestions(before: Question, after: Question): QuestionComparison {
   const options = matchById(optionsOf(before), optionsOf(after))
+  const isHelpSame = before.help === after.help && before.moreHelp === after.moreHelp
   return {
     before,
     after,
@@ -97,12 +98,10 @@ function compareQuestions(before: Question, after: Question): QuestionComparison
     removedOptions: options.removed,
     different: namesOf({
       label: before.label !== after.label,
-      help: before.help !== after.help,
+      help: !isHelpSame,
       // When the text is another one, its marks are too.
       format:
-        before.label === after.label &&
-        before.help === after.help &&
-        !isSame(before.format ?? null, after.format ?? null),
+        before.label === after.label && isHelpSame && !isSame(before.format ?? null, after.format ?? null),
       image: !isSame(before.image ?? null, after.image ?? null),
       video: !isSame(before.video ?? null, after.video ?? null),
       documents: !isSame(before.documents ?? [], after.documents ?? []),
@@ -150,6 +149,7 @@ const restOf = (question: Question) => ({
   ...question,
   label: '',
   help: undefined,
+  moreHelp: undefined,
   format: undefined,
   image: undefined,
   video: undefined,

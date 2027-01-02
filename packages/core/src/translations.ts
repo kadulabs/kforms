@@ -62,6 +62,7 @@ export type TextKind =
   | 'block'
   | 'question'
   | 'help'
+  | 'moreHelp'
   | 'image'
   | 'video'
   | 'transcript'
@@ -109,11 +110,13 @@ const ofForm: Texts = {
 }
 const ofState: Texts = { label: { kind: 'state' }, meaning: { kind: 'meaning' } }
 const ofLetter: Texts = { title: { kind: 'letter' }, text: { kind: 'letterText', format: 'lines' } }
-const ofPage: Texts = { title: { kind: 'page' }, description }
-const ofBlock: Texts = { title: { kind: 'block' }, description }
+const moreHelp = { kind: 'moreHelp', format: 'lines' } as const
+const ofPage: Texts = { title: { kind: 'page' }, description, moreHelp }
+const ofBlock: Texts = { title: { kind: 'block' }, description, moreHelp }
 const ofQuestion: Texts = {
   label: { kind: 'question', format: 'line' },
   help: { kind: 'help', format: 'lines' },
+  moreHelp,
 }
 const ofEnds: Texts = {
   lowLabel: { kind: 'low' },

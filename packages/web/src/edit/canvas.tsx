@@ -13,6 +13,7 @@ import {
 } from '@kaduforms/core'
 import { blockClass, NoticeMark } from '../fill/notice.tsx'
 import { Picture } from '../fill/picture.tsx'
+import { MoreHelp } from '../fill/more-help.tsx'
 import { LongText } from '../fill/rich-text.tsx'
 import { VideoFigure } from '../fill/video.tsx'
 import { Handouts } from '../fill/handouts.tsx'
@@ -68,6 +69,7 @@ export function Canvas() {
         {page.description && (
           <LongText className="page__description" text={page.description} marks={page.format?.description} />
         )}
+        <MoreHelp part={page.id} name={page.title} text={page.moreHelp} isSample />
         <Pick id={page.id} name={isOfTeam ? name : `${text.page}: ${name}`} />
       </div>
       {page.blocks.map((block) => (
@@ -130,6 +132,7 @@ function BlockPart({ block, isBlank, isOfTeam }: BlockProps) {
         {description && (
           <LongText className="block__description" text={description} marks={format?.description} />
         )}
+        <MoreHelp part={id} name={title} text={block.moreHelp} isSample />
         {image && <Picture image={image} />}
         {video && <VideoFigure video={video} isSample />}
         {documents && <Handouts documents={documents} isSample />}

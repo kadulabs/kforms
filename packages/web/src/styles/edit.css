@@ -346,11 +346,11 @@
   font-size: var(--size-small);
 }
 
-/* Around each question, that is the real one without changes. It is as wide as the question says and shares its four lines. */
+/* Around each question, that is the real one without changes. It is as wide as the question says and shares its six lines. */
 .slot {
   display: grid;
   grid-column: 1 / -1;
-  grid-row: span 4;
+  grid-row: span 6;
   grid-template-rows: subgrid;
   grid-template-columns: minmax(0, 1fr);
   row-gap: 0;

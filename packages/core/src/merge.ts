@@ -262,6 +262,7 @@ const textNames = new Set([
   'retention',
   'label',
   'help',
+  'moreHelp',
   'message',
   'lowLabel',
   'highLabel',

@@ -62,6 +62,21 @@ describe('what is said of a block', () => {
         text: 'Días. Se pueden elegir varias: Lunes. Por la tarde. Martes.',
       },
     ])
+    // What is closed, only if somebody has opened it.
+    const [name, ...others] = block.questions
+    const withMore = {
+      ...block,
+      moreHelp: 'Nadie más los lee',
+      questions: [{ ...name!, moreHelp: '- El del carné' }, ...others],
+    }
+    expect(spoken(withMore, es)).toEqual(spoken(block, es))
+    expect(spoken(withMore, es, [], (part) => part !== 'comes').map(({ text }) => text)).toEqual([
+      'Tus datos. Nadie más los lee.',
+      '¿Cómo te llamas? Obligatoria. Con apellidos. El del carné.',
+      ...spoken(block, es)
+        .slice(2)
+        .map(({ text }) => text),
+    ])
     const options = [
       { id: 'no', label: 'No' },
       { id: 'yes', label: 'Sí' },

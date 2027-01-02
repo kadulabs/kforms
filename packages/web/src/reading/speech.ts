@@ -31,38 +31,42 @@ export interface Piece {
 
 /**
  * A block of a form, from the beginning to the end. Before the first one, what is above it in the page. Without words, only what
- * the form says: the voice of a language does not know how to say the ones of another.
+ * the form says: the voice of a language does not know how to say the ones of another. What is closed is only said if somebody
+ * has opened it.
  */
 export const spoken = (
   whole: Block,
   words: Words | undefined,
   before: (string | undefined)[] = [],
+  isOpen: (part: string) => boolean = () => false,
 ): Piece[] =>
   [
     { block: whole.id, text: sentences(...before) },
-    { block: whole.id, text: spokenBlock(whole, words) },
+    { block: whole.id, text: spokenBlock(whole, words, isOpen(whole.id)) },
     ...whole.questions.map((question) => ({
       block: whole.id,
       question: question.id,
-      text: spokenQuestion(question, words),
+      text: spokenQuestion(question, words, isOpen(question.id)),
     })),
   ].filter((piece) => piece.text !== '')
 
 /** What it says before its questions. */
 export const spokenBlock = (
-  { notice, title, description, image, video, documents }: Block,
+  { notice, title, description, moreHelp, image, video, documents }: Block,
   words: Words | undefined,
+  isOpen = false,
 ): string =>
   sentences(
     notice && words?.fill.notices[notice],
     title,
     withoutLines(description),
+    isOpen ? withoutLines(moreHelp) : undefined,
     spokenImage(image, words),
     spokenVideo(video, words),
     ...spokenDocuments(documents, words),
   )
 
-function spokenQuestion(question: Question, words: Words | undefined): string {
+function spokenQuestion(question: Question, words: Words | undefined, isOpen: boolean): string {
   const text = words?.reading.spoken
   // Nobody would listen to all of them: they look for theirs in the field.
   const isLong = isSearched(question) && 'options' in question && question.options.length > fewOptions
@@ -91,6 +95,7 @@ function spokenQuestion(question: Question, words: Words | undefined): string {
     question.label,
     question.required && !isCalculated(question) ? text?.required : undefined,
     withoutLines(question.help),
+    isOpen ? withoutLines(question.moreHelp) : undefined,
     spokenImage(question.image, words),
     spokenVideo(question.video, words),
     ...spokenDocuments(question.documents, words),
