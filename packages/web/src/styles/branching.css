@@ -321,26 +321,39 @@
 /* ---------------------------------------------------------------- To fill it in */
 
 /*
-  A question that makes others appear just after it has the line for itself, and they have theirs, as wide as always. The app
-  knows it from the form, so it is so from the beginning: when something appears, what is already there only goes down.
+  A question that makes others appear just after it has the line for itself, as wide as always, and the ones that appear begin
+  another one. The app knows it from the form, so it is so from the beginning: when something appears, what is already there
+  only goes down.
 */
-.question--line {
+.question--own {
   grid-column: 1 / -1;
 }
 @container (min-width: 32rem) {
-  .question--line:is(.question--quarter, .question--half) {
+  .question--own:is(.question--quarter, .question--half) {
     max-inline-size: calc(50% - 0.75rem);
+  }
+  .question--first:is(.question--quarter, .question--half) {
+    grid-column: 1 / span 6;
   }
 }
 @container (min-width: 54rem) {
-  .question--line.question--half {
+  .question--own.question--half {
     max-inline-size: calc(50% - 0.875rem);
   }
-  .question--line.question--quarter {
+  .question--own.question--quarter {
     max-inline-size: calc(25% - 1.3125rem);
   }
-  .question--line.question--wide {
+  .question--own.question--wide {
     max-inline-size: calc(75% - 0.4375rem);
+  }
+  .question--first.question--quarter {
+    grid-column: 1 / span 3;
+  }
+  .question--first.question--half {
+    grid-column: 1 / span 6;
+  }
+  .question--first.question--wide {
+    grid-column: 1 / span 9;
   }
 }
 

@@ -35,7 +35,7 @@ import { Schedule } from './schedule.tsx'
 import { Terms } from './terms.tsx'
 import { isTaken, PlacesLeft, usePlacesLeft } from './places-left.tsx'
 import { asTyped, asWritten, proposedIn, toValue } from './written.ts'
-import { isClearable, isGroup, isSearched, type OptionSize, shapeOf } from './width.ts'
+import { isClearable, isGroup, isSearched, type OptionSize, shapeOf, type Line } from './width.ts'
 
 export const fieldId = (question: Pick<Question, 'id'>) => `question-${question.id}`
 
@@ -52,8 +52,8 @@ interface Props {
   isAloud?: boolean
   /** It has just appeared. */
   isNew?: boolean
-  /** Without anything at its side. */
-  hasOwnLine?: boolean
+  /** Where it goes, if what there is in the page changes with what is answered. */
+  line?: Line | undefined
   /** Only to see it, in the editor. */
   isSample?: boolean
   /** Under its field. */
@@ -76,7 +76,7 @@ function AnyQuestion(props: Props) {
     onLeave,
     isAloud,
     isNew,
-    hasOwnLine,
+    line,
     isSample = false,
     note,
     asked,
@@ -112,7 +112,7 @@ function AnyQuestion(props: Props) {
     isAloud && 'question--aloud',
     isNew && 'question--new',
     asked && 'question--asked',
-    hasOwnLine && 'question--line',
+    line && `question--${line}`,
     points > 0 && 'question--worth',
     // Then it is not the option what is wrong.
     isWhichWrong(props) && 'question--which-error',
@@ -248,8 +248,7 @@ function Wrong({ problem, question }: { problem: AnswerProblem; question: Questi
 
 /** What is accepted goes first, as it is read, and then the box. It is never checked by itself. */
 function Consent(props: Props) {
-  const { question, value, problem, onChange, onLeave, isAloud, isNew, hasOwnLine, isSample, note, asked } =
-    props
+  const { question, value, problem, onChange, onLeave, isAloud, isNew, line, isSample, note, asked } = props
   const { label, help, moreHelp, format, image, video, documents, required = false } = question
   const id = fieldId(question)
   const describedBy = [
@@ -264,7 +263,7 @@ function Consent(props: Props) {
     isAloud && 'question--aloud',
     isNew && 'question--new',
     asked && 'question--asked',
-    hasOwnLine && 'question--line',
+    line && `question--${line}`,
   ]
   return (
     <div
