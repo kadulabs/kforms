@@ -542,6 +542,8 @@ cada persona y los puntos puestos a mano, como en la tabla; con 10 000 respuesta
 
 **Comparar lo que dice cada grupo (RF-PAN-05).** La pregunta va también en la dirección, en `by` ([D141](decisions.md)). `groupsBy`, de `core/src/compare-groups.ts`, hace con sus respuestas un conjunto de envíos por grupo, y `compareGroups` cuenta con ellos las de cada pregunta. Los conjuntos se hacen una vez, con todos los envíos, y valen igual para los gráficos, las notas, los estados y los días. Lo que sale va en `compared`, al lado del resumen de siempre, que sigue ahí: el navegador enseña uno o el otro.
 
+**Qué se ve primero (RF-PAN-07).** Los gráficos que alguien ha elegido están en `forms.summary_layout` ([D143](decisions.md)). `readLayout` quita los que ya no tienen sentido con la versión publicada, y el resumen los devuelve en `layout`, cada uno con lo que dice cada grupo si se compara según su propia pregunta. Los demás datos van igual que siempre, en la misma respuesta: enseñarlo entero o no lo decide el navegador, con `?show=all` en la dirección. Si alguien elige además una pregunta en «Comparar según», manda ésa en todos.
+
 Los gráficos son tablas de HTML con una barra SVG en cada fila, sin ninguna biblioteca: con un lector de pantalla son una tabla, y se imprimen. Sus tonos salen del color de la universidad, de claro a
 oscuro, y el número siempre está escrito.
 

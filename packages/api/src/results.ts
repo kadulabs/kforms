@@ -1,5 +1,6 @@
 import { Compared, Hits, type Only, SaidAnswers, ScoreSummary, Summary, usualStates } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
+import { byPattern, FilledLayout, onlyPattern } from './summary-layout.ts'
 import { WrittenForm } from './written-form.ts'
 
 const compared = (description: string) =>
@@ -89,9 +90,6 @@ export const Progress = Type.Object({
 })
 export type Progress = Static<typeof Progress>
 
-const aPart = '[a-z0-9-]{1,64}'
-export const onlyPattern = `^${aPart}(\\.${aPart})+$`
-export const byPattern = `^${aPart}$`
 const day = (description: string) =>
   Type.Optional(
     Type.String({ format: 'date', description: `${description}, in the time zone of the installation` }),
@@ -146,6 +144,15 @@ export const Results = Type.Object({
     Type.String({
       description: 'The question by which they are compared, if the one that is asked for makes groups',
     }),
+  ),
+  layout: Type.Optional(
+    Type.Interface(
+      [FilledLayout],
+      {},
+      {
+        description: 'What is seen first, if somebody has chosen it. Only with what there is in the form now',
+      },
+    ),
   ),
   quiz: Type.Optional(QuizResults),
   progress: Type.Optional(Progress),

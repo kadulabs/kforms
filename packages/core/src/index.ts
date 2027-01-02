@@ -350,6 +350,7 @@ export {
   compareNumbers,
   type Group,
   groupsBy,
+  isCompared,
   makesGroups,
 } from './compare-groups.ts'
 export { type Gathered, gatherAnswers, missesOf, type Only, summaryOf, writtenIn } from './summarize.ts'

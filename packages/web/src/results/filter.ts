@@ -10,6 +10,8 @@ export interface Filter {
   only: Only[]
   /** The question whose answers make the groups that are compared. */
   by?: string | undefined
+  /** All the questions, although some charts have been chosen to be seen first. */
+  isWhole?: boolean
 }
 
 export const isFiltering = ({ from, to, only }: Filter) => Boolean(from || to || only.length > 0)
@@ -29,14 +31,16 @@ export const readFilter = (params: URLSearchParams): Filter => ({
   to: dayOf(params.get('to')),
   only: params.getAll('only').filter(isOnly).slice(0, most).map(readOnly),
   by: params.getAll('by').find(isQuestion),
+  ...(params.get('show') === 'all' && { isWhole: true }),
 })
 
 /** With its `?`, or nothing if it counts all of them. */
-export function writeFilter({ from, to, only, by }: Filter, page = 1): string {
+export function writeFilter({ from, to, only, by, isWhole }: Filter, page = 1): string {
   const params = new URLSearchParams({
     ...(from && { from }),
     ...(to && { to }),
     ...(by && { by }),
+    ...(isWhole && { show: 'all' }),
     ...(page > 1 && { page: `${page}` }),
   })
   for (const each of only) params.append('only', writeOnly(each))

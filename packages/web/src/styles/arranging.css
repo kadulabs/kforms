@@ -1,0 +1,73 @@
+/* To choose the charts of a summary: each part with its title, and its charts one under the other. */
+
+.arranging__bar {
+  align-items: center;
+  padding-inline-end: 0.25rem;
+}
+.arranging {
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+}
+.arranging > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding: 0.375rem 0.25rem 0.375rem 0.75rem;
+}
+.arranging > li + li {
+  border-block-start: 1px solid var(--line-soft);
+}
+.arranging__name {
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-medium);
+}
+.arranging__by {
+  grid-column: 2;
+  display: grid;
+  gap: 0.125rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.arranging__by .input {
+  color: var(--text);
+  font-size: var(--size-body);
+}
+.arranging__do {
+  grid-column: 3;
+  display: flex;
+}
+.arranging__reset {
+  margin-inline-end: auto;
+}
+/* Under the charts that have been chosen, and over all of them. */
+.arranging__other {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+
+@media (max-width: 40em) {
+  .arranging > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .arranging__by {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding-inline-end: 0.5rem;
+  }
+  .arranging__do {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .arranging__reset {
+    flex: 0 0 100%;
+    text-align: start;
+  }
+}
+
+@media print {
+  .arranging__other {
+    display: none;
+  }
+}

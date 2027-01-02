@@ -110,6 +110,28 @@ Se puede comparar según una pregunta de una opción, de varias, de sí y no, o 
 
 Mientras comparas no están **Presentar** ni **Publicar los resultados**: enseñarían otra cosa. **Imprimir** sí, y en la hoja pone según qué se compara.
 
+## Elegir qué se ve primero
+
+Si el formulario tiene muchas preguntas, haz que el resumen empiece por las que importan. Lo puede hacer quien edita el formulario.
+
+1. En el resumen, pulsa **Organizar**.
+2. Ponle un título al primer apartado, como «Satisfacción».
+3. Pulsa **Añadir gráficos**, marca los que quieras y pulsa **Añadir**.
+4. Con las flechas, ponlos en orden. En **Comparar según** puedes hacer que un gráfico salga [separado por grupos](#comparar-lo-que-dice-cada-grupo).
+5. Si quieres más apartados, pulsa **Añadir un apartado**. Cuando termines, pulsa **Guardar**.
+
+![La página para organizar el resumen: un apartado con su título y tres gráficos, cada uno con la pregunta según la que se compara y los botones para subirlo, bajarlo o quitarlo](../images/arrange.png)
+
+Desde ese momento lo ve así todo el mundo que puede ver el resumen. No hace falta publicar el formulario otra vez.
+
+- **Además de las preguntas** puedes poner cuándo han llegado las respuestas; en una solicitud, en qué estado están y cuánto se tarda en resolver; y en un cuestionario, las notas y los aciertos.
+- **El mismo gráfico puede estar dos veces,** por ejemplo la valoración de todas las personas y, debajo, la de cada facultad.
+- **Lo que no eliges no se pierde:** debajo está **Ver el resumen entero**.
+- **Si quitas una pregunta del formulario,** su gráfico deja de salir.
+- **Para dejarlo como estaba,** pulsa **Organizar** y después **Volver al resumen de siempre**.
+
+Los filtros, las comparaciones e **Imprimir** funcionan igual con los gráficos elegidos.
+
 ## Leer todos los textos de una pregunta
 
 Pulsa **Ver las 65**, o el número que ponga. Los más recientes van primero. El código que hay al lado de cada uno abre la respuesta entera, por si hace falta saber qué más respondió esa persona.

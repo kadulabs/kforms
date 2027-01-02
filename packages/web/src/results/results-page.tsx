@@ -16,7 +16,9 @@ import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { dayRange, duration } from '../when.ts'
 import { es } from '../words/es.ts'
+import { ArrangedSummary } from './arranged.tsx'
 import { ComparedBy, ScoresOfGroups } from './compared.tsx'
+import { useFilter, writeFilter } from './filter.ts'
 import { Narrow } from './narrow.tsx'
 import { Arrivals, RequestProgress } from './progress.tsx'
 import { PublishedResults, PublishResults } from './published.tsx'
@@ -36,10 +38,10 @@ export function ResultsPage() {
   const institution = useInstitution()
   const { title, slug, role, isDelivered } = useManagedForm()
   const mayPublish = canEdit(role)
-  const {
-    results: { total, all, isTooFew, form, by, questions, quiz, progress },
-    state,
-  } = useLoaderData<OpenedResults>()
+  const { results, state } = useLoaderData<OpenedResults>()
+  const { total, all, isTooFew, form, by, questions, layout, quiz, progress } = results
+  const { filter } = useFilter()
+  const isArranged = layout !== undefined && !filter.isWhole
   const isNarrowed = all !== undefined
   /** To show them to others as if that were what is seen here would deceive. */
   const isAsItIs = !isNarrowed && by === undefined
@@ -77,6 +79,12 @@ export function ResultsPage() {
               <Icon name="print" />
               {text.print}
             </button>
+            {mayPublish && form && (
+              <Link className="button" to={`/manage/${slug}/results/arrange`}>
+                <Icon name="list" />
+                {text.layout.arrange}
+              </Link>
+            )}
           </div>
           {mayPublish && !isPublished && !isEnough && isAsItIs && (
             <p className="page__text" id="few">
@@ -93,41 +101,64 @@ export function ResultsPage() {
               count={all === undefined ? undefined : messages.submissions.count(total, all, true)}
             />
           )}
-          <ComparedBy value={form && questionsOf(form.pages).find(({ id }) => id === by)}>
-            {progress?.requests && (
-              <RequestProgress progress={{ ...progress, requests: progress.requests }} />
-            )}
-            {quiz && quiz.pending > 0 && <Pending pending={quiz.pending} />}
-            {quiz && (
-              <Scores quiz={quiz}>
-                <ScoresOfGroups quiz={quiz} />
-              </Scores>
-            )}
-            {isTooFew ? (
-              <p className="page__text">{text.tooFew}</p>
-            ) : (
-              form?.pages.map((page) => (
-                <PageOfTallies key={page.id} page={page} results={questions} scored={scored} />
-              ))
-            )}
-          </ComparedBy>
-          {gone.length > 0 && (
+          {isArranged && (
+            <>
+              {quiz && quiz.pending > 0 && <Pending pending={quiz.pending} />}
+              <ArrangedSummary results={results} layout={layout} />
+              <p className="list-note arranging__other">
+                {text.layout.onlyChosen}{' '}
+                <Link to={writeFilter({ ...filter, isWhole: true }) || '?'}>{text.layout.seeAll}</Link>
+              </p>
+            </>
+          )}
+          {layout && !isArranged && (
+            <p className="list-note arranging__other">
+              <Link to={writeFilter({ ...filter, isWhole: false }) || '?'}>{text.layout.seeChosen}</Link>
+            </p>
+          )}
+          {!isArranged && (
+            <ComparedBy value={form && questionsOf(form.pages).find(({ id }) => id === by)}>
+              {progress?.requests && (
+                <RequestProgress progress={{ ...progress, requests: progress.requests }} />
+              )}
+              {quiz && quiz.pending > 0 && <Pending pending={quiz.pending} />}
+              {quiz && (
+                <Scores quiz={quiz}>
+                  {quiz.scores && quiz.compared && (
+                    <ScoresOfGroups
+                      scores={quiz.scores}
+                      compared={quiz.compared}
+                      labelledBy="scores-of-groups"
+                    />
+                  )}
+                </Scores>
+              )}
+              {isTooFew ? (
+                <p className="page__text">{text.tooFew}</p>
+              ) : (
+                form?.pages.map((page) => (
+                  <PageOfTallies key={page.id} page={page} results={questions} scored={scored} />
+                ))
+              )}
+            </ComparedBy>
+          )}
+          {!isArranged && gone.length > 0 && (
             <section className="block block--tallies" aria-labelledby="gone">
               <h3 className="block__title" id="gone">
                 {text.goneTitle}
               </h3>
               <p className="block__description">{text.goneDetail}</p>
               <div className="tallies">
-                {gone.map((results, index) => {
+                {gone.map((each, index) => {
                   // It can have been answered in several ways, and then its identifier is there several times.
                   const id = `gone-${index}`
-                  return <Tally key={id} results={results} question={undefined} labelledBy={id} />
+                  return <Tally key={id} results={each} question={undefined} labelledBy={id} />
                 })}
               </div>
             </section>
           )}
           {/* What the unit gives to each person does not arrive. */}
-          {progress && !progress.requests && !isDelivered && (
+          {!isArranged && progress && !progress.requests && !isDelivered && (
             <Arrivals arrivals={progress.arrivals} total={total} />
           )}
         </>
