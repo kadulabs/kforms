@@ -95,6 +95,7 @@ const belongings = [
   'files',
   'respondents',
   'invitees',
+  'in_charge_emails',
   'mailings',
   'form_members',
   'form_invitations',

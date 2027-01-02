@@ -1,5 +1,6 @@
 import { type ExpectedOption, mostInCharge } from '@kaduforms/api'
 import { readEmails, simplified } from '@kaduforms/core'
+import { emailsOf } from './expected-view.ts'
 
 /** Why a line is not understood: what it names is not in the list, or is there several times, or what is wrong with its emails. */
 export type WrongLine = 'unknown' | 'several' | 'not-an-email' | 'too-many'
@@ -77,6 +78,6 @@ export function readInChargeList(pasted: string, options: ExpectedOption[]): Pas
     const emails = people.get(option.id)
     return emails ? [{ option, emails }] : []
   })
-  const changes = asked.filter(({ option, emails }) => !isSamePeople(option.inCharge, emails))
+  const changes = asked.filter(({ option, emails }) => !isSamePeople(emailsOf(option), emails))
   return { changes, same: asked.length - changes.length, wrong, withoutEmail }
 }

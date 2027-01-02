@@ -650,7 +650,7 @@ export const ca: Words = {
   noMoreEmails: {
     title: 'No vols més correus d’aquest formulari?',
     detail:
-      'No t’arribaran més invitacions ni recordatoris. Podràs respondre igualment, i qui et va convidar veurà que no en vols més.',
+      'No t’arribaran més invitacions ni recordatoris. Podràs respondre igualment, i qui et va escriure veurà que no en vols més.',
     action: 'No vull més correus',
     failed: 'No s’ha pogut desar. Torna-ho a provar.',
     done: 'No rebràs més correus d’aquest formulari',

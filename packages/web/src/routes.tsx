@@ -39,6 +39,7 @@ import {
   getRemovals,
   getInbox,
   getReportedForms,
+  getReminderProposal,
   getResults,
   getResultsToPublish,
   getSession,
@@ -71,6 +72,8 @@ import {
   trialAddress,
 } from './fill/filling.ts'
 import type { ToRemind } from './invite/remind-page.tsx'
+import { questionIn, readExpectedView, writeExpectedView } from './manage/expected-view.ts'
+import type { ToRemindWhoIsInCharge } from './manage/remind-in-charge-page.tsx'
 import type { OpenedShare } from './share/share-page.tsx'
 import { ChangePage, formOf, FormPage, type Opened, TrialPage } from './fill/form-page.tsx'
 import { takeInvitation } from './fill/invited.ts'
@@ -460,6 +463,19 @@ async function openExpected({ params, request }: LoaderFunctionArgs) {
   return expected
 }
 
+/** To write to who is in charge of what is missing. If nobody can answer now, the page before says it. */
+async function openMissing(args: LoaderFunctionArgs): Promise<ToRemindWhoIsInCharge> {
+  const slug = args.params.slug!
+  const { questions } = await openExpected(args)
+  const question = questionIn(questions, readExpectedView(new URL(args.request.url).searchParams))
+  try {
+    return { question, proposal: await getReminderProposal(slug, question.id, args.request) }
+  } catch (error) {
+    if (statusOf(error) !== 409) throw error
+    throw replace(`/manage/${slug}/missing${writeExpectedView({ question: question.id })}`)
+  }
+}
+
 /** The results that anybody can read. As a form, with the address that it has now. */
 async function openPublicResults({ params, request }: LoaderFunctionArgs, before = '') {
   const results = await getPublicResults(params.slug!, request.signal)
@@ -626,6 +642,11 @@ export const routes: RouteObject[] = [
                                 path: 'missing/in-charge',
                                 loader: openExpected,
                                 lazy: { Component: page('InChargePage') },
+                              },
+                              {
+                                path: 'missing/remind',
+                                loader: openMissing,
+                                lazy: { Component: page('RemindInChargePage') },
                               },
                               {
                                 path: 'results/:question',

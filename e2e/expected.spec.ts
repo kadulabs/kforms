@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { expect, type Page, test } from '@playwright/test'
 import { newForm, newQuestion, type Question, type QuestionTypeName } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
+import { emailTo } from './mailbox.ts'
 import { aTitle, createForm, origin } from './new-form.ts'
 import { openAs } from './sign-in.ts'
 import { publish } from './survey.ts'
@@ -128,7 +129,7 @@ test('who is in charge of what is missing, by hand and from a list', async ({ pa
   await who.getByRole('button', { name: 'Guardar' }).click()
   await expect(who).toBeHidden()
   await expect(page.getByText('ana@example.org y bruno@example.org se encargan de 2.')).toBeVisible()
-  await expect(row(page, 'Derecho, primer curso')).toContainText('ana@example.org, bruno@example.org')
+  await expect(row(page, 'Derecho, primer curso')).toContainText('ana@example.org bruno@example.org')
   await expect(row(page, 'Derecho, tercer curso')).toContainText('Sin responsable')
   await expectAccessible(page)
   await page.getByRole('button', { name: 'Deshacer' }).click()
@@ -165,6 +166,73 @@ test('who is in charge of what is missing, by hand and from a list', async ({ pa
   await page.getByRole('link', { name: 'Ver toda la lista' }).click()
   await expect(row(page, 'Arte, primer curso')).toBeVisible()
   await expectAccessible(page)
+})
+
+test('who is in charge receives by email what is missing of theirs', async ({ page, browser }) => {
+  await openAs(page, 'ines', '/manage')
+  const form = delegates()
+  const slug = await publish(page, form, [])
+  await page.goto(`/manage/${slug}/missing`)
+  const remind = page.getByRole('link', { name: 'Recordar lo que falta' })
+  await expect(page.getByRole('link', { name: 'Responsables' })).toBeVisible()
+  await expect(remind).toHaveCount(0)
+  const some = crypto.randomUUID().slice(0, 8)
+  const [ana, bruno] = [`ana-${some}@example.org`, `bruno-${some}@example.org`]
+  const put = await page.request.put(`/api/manage/forms/${slug}/expected/group/in-charge`, {
+    data: {
+      options: [
+        { option: 'law-1', emails: [ana] },
+        { option: 'law-2', emails: [ana, bruno] },
+        { option: 'art-2', emails: [bruno] },
+      ],
+    },
+    headers: origin(page),
+  })
+  expect(put.status()).toBe(200)
+
+  // Only of the one that has been chosen, and then of all of them.
+  await page.reload()
+  await row(page, 'Derecho, primer curso').click()
+  await page.getByRole('link', { name: 'Recordárselo' }).click()
+  await expect(page.getByRole('heading', { name: 'Recordar lo que falta' })).toBeVisible()
+  await expect(page.getByText('Sólo a quien se encarga de «Derecho, primer curso».')).toBeVisible()
+  await expect(page.getByText(ana)).toBeVisible()
+  await expect(page.getByText(bruno)).toHaveCount(0)
+  await page.getByRole('link', { name: 'Recordar todo lo que falta' }).click()
+  await expect(page.getByText('A las 2 personas que se encargan de lo que falta.')).toBeVisible()
+  await expect(page.getByText('De 2 de las que faltan no se encarga nadie.')).toBeVisible()
+  await expectAccessible(page)
+
+  // It is seen as who is in charge of the first one that is missing is going to receive it.
+  const sample = page.frameLocator('iframe[title="El correo, como se recibe"]')
+  await expect(sample.getByText('Arte, segundo curso')).toBeVisible()
+  await expect(sample.getByText('Derecho, primer curso')).toHaveCount(0)
+  await page.getByLabel('Mensaje').fill('Os esperamos el lunes.')
+  await expect(sample.getByText('Os esperamos el lunes.')).toBeVisible()
+  await page.getByRole('button', { name: 'Enviar 2 recordatorios' }).click()
+  const question = page.getByRole('alertdialog', { name: '¿Enviar 2 recordatorios?' })
+  await expectAccessible(page)
+  await question.getByRole('button', { name: 'Enviar' }).click()
+  await expect(page.getByText('Enviados 2 recordatorios.')).toBeVisible()
+  const { From, Text } = await emailTo(ana, form.title)
+  expect(From.Name).toBe('Inés Robledo, de Universidad de Ejemplo')
+  expect(Text).toContain('Os esperamos el lunes.')
+  // Without loading the page again.
+  await expect(row(page, 'Derecho, primer curso')).toContainText(/Recordatorio: hoy/)
+  await expectAccessible(page)
+  await remind.click()
+  await expect(page.getByText('Ahora no hay nadie a quien recordárselo.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Enviar recordatorios' })).toBeDisabled()
+
+  // Its link leaves answered what it is about.
+  const other = await (await browser.newContext()).newPage()
+  await other.goto(/https?:\S+#degree=law&group=law-1/.exec(Text)![0])
+  await expect(other.getByRole('radio', { name: 'Derecho, primer curso' })).toBeChecked()
+  await other.goto(/https?:\S+\/no-more-emails\?i=[\w-]+/.exec(Text)![0])
+  await other.getByRole('button', { name: 'No quiero más correos' }).click()
+  await expect(other.getByText('No recibirás más correos de este formulario')).toBeVisible()
+  await page.goto(`/manage/${slug}/missing`)
+  await expect(row(page, 'Derecho, primer curso')).toContainText('No quiere más correos')
 })
 
 test('what has arrived once cannot be chosen again', async ({ page }) => {

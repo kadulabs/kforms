@@ -655,7 +655,7 @@ export const en: Words = {
   noMoreEmails: {
     title: 'No more emails about this form?',
     detail:
-      'You will not receive any more invitations or reminders. You can still answer, and whoever invited you will see that you do not want more.',
+      'You will not receive any more invitations or reminders. You can still answer, and whoever wrote to you will see that you do not want more.',
     action: 'I do not want more emails',
     failed: 'It could not be saved. Please try again.',
     done: 'You will not receive more emails about this form',

@@ -173,7 +173,7 @@ describe('what has arrived', () => {
 
   test('nothing is awaited if no question says it', async () => {
     await publish(delegates('no'))
-    expect(await read()).toEqual({ questions: [] })
+    expect(await read()).toMatchObject({ questions: [] })
     expect((await ask(manage, ines)).body.isExpecting).toBe(false)
     await publish(delegates())
     expect((await ask(manage, ines)).body.isExpecting).toBe(true)
@@ -236,7 +236,9 @@ const put = (people: Record<string, string[]>, question = 'group', account = ine
     options: Object.entries(people).map(([id, emails]) => ({ option: id, emails })),
   })
 const inCharge = async () =>
-  (await read()).questions[0]!.options.map(({ id, inCharge: emails }) => `${id}: ${emails.join(' ')}`.trim())
+  (await read()).questions[0]!.options.map(({ id, inCharge: emails }) =>
+    `${id}: ${emails.map(({ email }) => email).join(' ')}`.trim(),
+  )
 
 const since = async () =>
   (await database.query('select added_at from in_charge where email = $1', ['ana@example.org'])).rows

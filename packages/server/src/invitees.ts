@@ -61,7 +61,7 @@ export interface Mailing {
   by: string
 }
 
-/** How many more people somebody can write to today, in all the forms together: to invite them, or to tell them that there is something for them. */
+/** How many more people somebody can write to today, in all the forms together: to invite them, to tell them that there is something for them, or to remind them of what they are in charge of. */
 export async function leftToday(
   database: Pick<Database, 'query'>,
   personId: string,
@@ -71,6 +71,7 @@ export async function leftToday(
     `select (
       (select count(*) from invitees where added_by = $1 and added_at > now() - interval '1 day')
       + (select count(*) from submissions where notice_asked_by = $1 and notice_asked_at > now() - interval '1 day')
+      + (select count(*) from in_charge_emails where asked_by = $1 and asked_at > now() - interval '1 day')
     )::integer as total`,
     [personId],
   )
@@ -312,18 +313,22 @@ export interface InvitedTo {
 /** By what its link has. */
 export async function findInvitee(database: Database, code: string): Promise<InvitedTo | undefined> {
   const { rows } = await database.query<InvitedTo>(
-    `select slug, has_opted_out as "hasOptedOut" from invitees join forms on forms.id = form_id
-    where code = $1 and trashed_at is null`,
+    `select slug, has_opted_out as "hasOptedOut" from (
+      select form_id, has_opted_out from invitees where code = $1
+      union all select form_id, has_opted_out from in_charge_emails where code = $1
+    ) as person join forms on forms.id = form_id where trashed_at is null`,
     [code],
   )
   return rows[0]
 }
 
-/** Whether somebody wants more emails of the form to which it was invited. It returns false if that code is of nobody. */
+/** Whether somebody wants more emails of a form: because it was invited, or is in charge of something. It returns false if that code is of nobody. */
 export async function optOut(database: Database, code: string, hasOptedOut: boolean): Promise<boolean> {
-  const { rowCount } = await database.query('update invitees set has_opted_out = $2 where code = $1', [
-    code,
-    hasOptedOut,
-  ])
-  return rowCount === 1
+  const { rows } = await database.query<{ isThere: boolean }>(
+    `with invited as (update invitees set has_opted_out = $2 where code = $1 returning 1),
+      in_charge as (update in_charge_emails set has_opted_out = $2 where code = $1 returning 1)
+    select exists (select from invited) or exists (select from in_charge) as "isThere"`,
+    [code, hasOptedOut],
+  )
+  return rows[0]!.isThere
 }

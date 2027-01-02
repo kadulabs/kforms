@@ -36,6 +36,7 @@ import { createLimit } from '../limits.ts'
 import { addressesOf } from '../mailings.ts'
 import { verifiedEmail } from '../people.ts'
 import { formOf, personOf } from './access.ts'
+import { sendInFrame } from './email-frame.ts'
 import { outlineOf } from './forms.ts'
 import { termOf } from './term.ts'
 
@@ -213,13 +214,7 @@ export const invitationRoutes: FastifyPluginCallbackTypebox<Options> = (
       const proposal = proposalOf(found.form, personOf(request).name, isReminder)
       const links = addressesOf(publicUrl, found.slug, codeOfExample)
       const { html } = await compose(request, found, { isReminder, ...proposal }, links)
-      return reply
-        .header(
-          'content-security-policy',
-          "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'self'",
-        )
-        .type('text/html; charset=utf-8')
-        .send(html)
+      return sendInFrame(reply, html!)
     },
   )
 

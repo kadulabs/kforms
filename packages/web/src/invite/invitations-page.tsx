@@ -1,11 +1,12 @@
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
    In a narrow window the table is seen as a list, and then some browsers forget that it is a table. */
 import type { InvitationTable, Invitee, InviteeState } from '@kaduforms/api'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router'
 import { inviteAgain, removeInvitee, restoreInvitee } from '../api.ts'
 import { Count } from '../manage/count.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
+import { useLookAgain } from '../manage/look-again.ts'
 import { type Notice, NoticeLine, useNotice } from '../manage/notice-line.tsx'
 import { Pager } from '../manage/pager.tsx'
 import { SearchBox } from '../manage/search-box.tsx'
@@ -16,8 +17,6 @@ import { useSendsEmail } from './invite-block.tsx'
 import { inviteeStates, readInviteeView, writeInviteeView } from './view.ts'
 
 const text = messages.invitations
-/** While they are being sent, in milliseconds. */
-const nextLook = 3000
 
 /** Who has been invited, what has happened with each one, and the way to write to them again. */
 export function InvitationsPage() {
@@ -29,12 +28,7 @@ export function InvitationsPage() {
   const [arrived] = useNotice()
   const [notice, setNotice] = useState<Notice>()
   const { revalidate } = useRevalidator()
-  const isSending = sending !== undefined
-  useEffect(() => {
-    if (!isSending) return undefined
-    const timer = setInterval(() => void revalidate(), nextLook)
-    return () => clearInterval(timer)
-  }, [isSending, revalidate])
+  useLookAgain(sending !== undefined)
 
   const orFail = async (action: () => Promise<Notice | undefined>) => {
     try {

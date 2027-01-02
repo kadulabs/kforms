@@ -734,7 +734,7 @@ export const es = {
   noMoreEmails: {
     title: '¿No quieres más correos de este formulario?',
     detail:
-      'No te llegarán más invitaciones ni recordatorios. Podrás responder igualmente, y quien te invitó verá que no quieres más.',
+      'No te llegarán más invitaciones ni recordatorios. Podrás responder igualmente, y quien te escribió verá que no quieres más.',
     action: 'No quiero más correos',
     failed: 'No se ha podido guardar. Vuelve a intentarlo.',
     done: 'No recibirás más correos de este formulario',

@@ -35,7 +35,7 @@ Lo puede ver quien [ve todas las respuestas](people.md). Quien sólo ve [algunas
 
 ## Quién se encarga de cada una
 
-Apunta a quién hay que pedírsela, y lo verás junto a lo que falta. No hace falta que esa persona tenga cuenta, ni se le escribe por apuntarla.
+Apunta a quién hay que pedírsela, y lo verás junto a lo que falta. No hace falta que esa persona tenga cuenta. Por apuntarla no se le escribe: eso lo haces tú [cuando quieras recordárselo](#recordárselo).
 
 - **Una o unas pocas:** marca sus casillas y pulsa **Poner responsable**. Si son varias personas, separa sus correos con comas. Para quitarlas, déjalo en blanco.
 - **Muchas a la vez:** pulsa **Responsables**, copia la lista de una hoja de cálculo y pégala. En cada fila, el nombre de la opción y el correo.
@@ -47,6 +47,23 @@ Antes de guardar se ve qué cambia, y qué líneas no se entienden. Si no tienes
 **Sin responsable** enseña las que faltan y no son de nadie.
 
 Los correos sólo los lee quien ve todas las respuestas. Si haces una copia del formulario, no van en ella.
+
+## Recordárselo
+
+Cuando falte algo que tiene responsable, pulsa **Recordar lo que falta**. Para recordárselo sólo a unas personas, marca antes las casillas de lo suyo y pulsa **Recordárselo**.
+
+![Recordar lo que falta: a quién se escribe, el asunto y el mensaje y, a la derecha, el correo como lo va a recibir la primera persona](../images/remind-missing.png)
+
+El asunto y el mensaje ya vienen escritos, y los puedes cambiar. A la derecha se ve el correo como lo va a recibir la primera persona. Con **Enviarme una prueba** te llega a ti antes que a nadie.
+
+- **Cada persona recibe un solo correo,** con todo lo suyo que falta. Cada cosa tiene su botón, que abre el formulario con esa opción ya elegida.
+- **Lo que llegue mientras tanto no se recuerda.** Se mira justo antes de enviar cada correo.
+- **Uno al día como mucho,** aunque lo pida otra persona. Quien ya lo ha recibido hoy no recibe otro.
+- **Si alguien no quiere más correos,** lo dice con un enlace que va al final del suyo.
+
+Junto a cada responsable se lee cuándo se le recordó, o por qué no se le pudo enviar. Si contesta al correo, te contesta a ti.
+
+Hace falta que el formulario reciba respuestas y que Kadu Forms tenga [servidor de correo](../install.md#el-correo). No se envía ningún recordatorio solo.
 
 ## Lo que no hace falta
 

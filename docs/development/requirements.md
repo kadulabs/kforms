@@ -224,6 +224,8 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-FAL-05 | Decir que una no hace falta, y por qué. Se puede deshacer | Base |
 | RF-FAL-06 | Avisar de las respuestas que dicen algo que no está en la lista | Base |
 | RF-FAL-07 | Descargar la lista en hoja de cálculo, con lo que ha llegado y lo que falta | Base |
+| RF-FAL-08 | Recordar por correo lo que falta a quien se encarga: un solo correo por persona con todo lo suyo, después de verlo | Base |
+| RF-FAL-09 | Cada cosa que falta lleva en el correo un enlace que abre el formulario con esa opción ya elegida | Base |
 | RF-FAL-13 | Apuntar quién se encarga de cada una, a mano o pegando una lista, y ver las que no son de nadie | Base |
 | RF-PAN-01 | Todo formulario tiene un resumen de sus respuestas sin configurar nada, a partir de sus preguntas | Base |
 | RF-PAN-02 | Cada tipo de pregunta se resume a su manera: media de las valoraciones, índice de recomendación, posición media al ordenar, una barra por fila en las escalas y la lista de respuestas en los textos | Base |

@@ -671,6 +671,57 @@ export const messages = {
           total === 1 ? 'Guardado quién se encarga de 1.' : `Guardado quién se encarga de ${written(total)}.`,
       },
     },
+    /** To write to who is in charge of what is missing. */
+    remind: {
+      action: 'Recordárselo',
+      title: 'Recordar lo que falta',
+      messageHelp:
+        'Lo que falta de cada persona, con un botón para enviarlo, y hasta cuándo se puede responder ya van en el correo.',
+      to: (total: number) =>
+        total === 0
+          ? 'Ahora no hay nadie a quien recordárselo.'
+          : total === 1
+            ? 'A **la persona** que se encarga de lo que falta.'
+            : `A las **${written(total)} personas** que se encargan de lo que falta. Cada una recibe un solo correo, con todo lo suyo.`,
+      who: (emails: string[]) => someOf(emails),
+      onlyOf: (options: string[]) =>
+        options.length === 1
+          ? `Sólo a quien se encarga de «${options[0]}». El correo le dice todo lo que falta de lo suyo.`
+          : `Sólo a quien se encarga de las ${written(options.length)} que has elegido. El correo le dice todo lo que falta de lo suyo.`,
+      toAll: 'Recordar todo lo que falta',
+      tooMany: (left: number) =>
+        left === 0
+          ? 'Hoy ya no puedes enviar más correos. Déjalo para mañana.'
+          : `Hoy sólo puedes escribir a ${written(left)}. Elige en «Qué falta» a quién se lo recuerdas hoy.`,
+      notYet: (total: number) =>
+        total === 1
+          ? 'A 1 persona ya se le ha recordado hace menos de un día: no recibirá otro.'
+          : `A ${written(total)} personas ya se les ha recordado hace menos de un día: no recibirán otro.`,
+      optedOut: (total: number) =>
+        total === 1
+          ? 'A 1 persona no le llegará: no quiere más correos.'
+          : `A ${written(total)} personas no les llegará: no quieren más correos.`,
+      ofNobody: (total: number) =>
+        total === 1
+          ? 'De 1 de las que faltan no se encarga nadie.'
+          : `De ${written(total)} de las que faltan no se encarga nadie.`,
+      seeThem: (total: number) => (total === 1 ? 'Ponerle responsable' : 'Ponerles responsable'),
+      note: 'Cada persona recibe uno al día como mucho.',
+      send: (total: number) =>
+        total === 0
+          ? 'Enviar recordatorios'
+          : total === 1
+            ? 'Enviar 1 recordatorio'
+            : `Enviar ${written(total)} recordatorios`,
+      ask: (total: number) =>
+        total === 1 ? '¿Enviar 1 recordatorio?' : `¿Enviar ${written(total)} recordatorios?`,
+      askDetail: 'Un correo enviado no se puede deshacer. Lo que llegue antes de que salga no se recuerda.',
+      sent: (total: number) =>
+        total === 1 ? 'Enviado 1 recordatorio.' : `Enviados ${written(total)} recordatorios.`,
+      isWaiting: 'Recordatorio en camino',
+      at: (when: string) => `Recordatorio: ${when}`,
+      failed: (why: string) => `No se pudo enviar. ${why}`,
+    },
   },
   results: {
     title: 'Resumen de las respuestas',

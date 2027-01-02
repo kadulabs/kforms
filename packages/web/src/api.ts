@@ -84,6 +84,8 @@ import type {
   SavedDraft,
   ScoreRelease,
   SentAttempt,
+  ReminderProposal,
+  Reminders,
   SentTrial,
   Session,
   SharedTemplate,
@@ -308,6 +310,22 @@ export const markNotNeeded = (slug: string, question: string, some: NotNeeded) =
   change('PUT', `${addressOf(slug)}/expected/${encodeURIComponent(question)}/not-needed`, some)
 export const putInCharge = (slug: string, question: string, options: InCharge['options']) =>
   change('PUT', `${addressOf(slug)}/expected/${encodeURIComponent(question)}/in-charge`, { options })
+const remindersOf = (slug: string, question: string) =>
+  `${addressOf(slug)}/expected/${encodeURIComponent(question)}/reminders`
+/** It fails with a 409 if nobody can answer the form now. */
+export const getReminderProposal = (slug: string, question: string, request: Request) =>
+  getSignedIn<ReminderProposal>(`${remindersOf(slug, question)}/proposal`, request)
+/** As who is in charge of that option is going to receive it. Without it, the first one. */
+export const sampleOfReminder = (slug: string, question: string, option: string | undefined): Sample => ({
+  address: `${remindersOf(slug, question)}/email${option === undefined ? '' : `?${new URLSearchParams({ option })}`}`,
+  send: (mailing) =>
+    change('POST', `${remindersOf(slug, question)}/trial`, {
+      ...mailing,
+      ...(option !== undefined && { option }),
+    }),
+})
+export const remindWhoIsInCharge = (slug: string, question: string, reminders: Reminders) =>
+  change('POST', remindersOf(slug, question), reminders)
 export const expectedDownload = (slug: string) =>
   `${addressOf(slug)}/expected.xlsx?${new URLSearchParams({ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone })}`
 
@@ -380,13 +398,22 @@ export const getMailingProposal = (
   request: Request,
   { isReminder }: Pick<TrialMailing, 'isReminder'>,
 ) => getSignedIn<MailingProposal>(`${invitationsOf(slug)}/proposal?reminder=${isReminder}`, request)
-/** The page of the email, to see it before sending it. */
-export const emailAddress = (slug: string, { isReminder }: Pick<TrialMailing, 'isReminder'>) =>
-  `${invitationsOf(slug)}/email?reminder=${isReminder}`
+/** An email before sending it. */
+export interface Sample {
+  /** Of its page, to see it. */
+  address: string
+  /** To receive it before anybody else. */
+  send: (mailing: Mailing) => Promise<SentTrial>
+}
+export const sampleOfInvitation = (
+  slug: string,
+  { isReminder }: Pick<TrialMailing, 'isReminder'>,
+): Sample => ({
+  address: `${invitationsOf(slug)}/email?reminder=${isReminder}`,
+  send: (mailing) => change('POST', `${invitationsOf(slug)}/trial`, { ...mailing, isReminder }),
+})
 export const checkEmails = (slug: string, emails: string[]) =>
   change<EmailCheck>('POST', `${invitationsOf(slug)}/check`, { emails })
-export const sendTrial = (slug: string, mailing: TrialMailing) =>
-  change<SentTrial>('POST', `${invitationsOf(slug)}/trial`, mailing)
 /** It fails with a 409 if they are more than what can be sent today, or if the form has just been closed. */
 export const invite = (slug: string, invitations: NewInvitations) =>
   change<InvitationTable>('POST', invitationsOf(slug), invitations)

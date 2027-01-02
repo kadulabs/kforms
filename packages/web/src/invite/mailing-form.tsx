@@ -1,7 +1,7 @@
 import type { Mailing, MailingProposal } from '@kaduforms/api'
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { emailAddress, sendTrial, statusOf } from '../api.ts'
+import { type Sample, statusOf } from '../api.ts'
 import { Confirm } from '../manage/confirm.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
@@ -12,12 +12,14 @@ const longestSubject = 200
 const longestMessage = 3000
 
 interface Props {
-  isReminder: boolean
-  proposal: MailingProposal
+  sample: Sample
+  proposal: Pick<MailingProposal, 'from' | 'subject' | 'message'>
   title: string
   back: { to: string; text: string }
   /** To whom. */
   children: ReactNode
+  /** What already goes in the email, apart from the message. */
+  help?: string
   /** What its button says. */
   action: string
   /** It cannot be sent as it is. What is wrong is already said. */
@@ -32,11 +34,12 @@ interface Props {
 
 /** What is said in an email, how it is going to be received, and the question before sending it. */
 export function MailingForm({
-  isReminder,
+  sample,
   proposal,
   title,
   back,
   children,
+  help = text.messageHelp,
   action,
   isOff = false,
   note,
@@ -126,12 +129,19 @@ export function MailingForm({
                 onChange={({ target }) => setMessage(target.value)}
               />
               <p className="prop__help" id="message-help">
-                {text.messageHelp}
+                {help}
               </p>
             </div>
           </div>
         </section>
-        <Sample isReminder={isReminder} from={proposal.from} mailing={mailing} hasSubject={hasSubject} />
+        <Received
+          // With another one, what is being written has to go in its page again.
+          key={sample.address}
+          sample={sample}
+          from={proposal.from}
+          mailing={mailing}
+          hasSubject={hasSubject}
+        />
         <div>
           <div role="alert">
             {status === 'failed' && <p className="notice notice--problem">{messages.confirm.failed}</p>}
@@ -173,16 +183,15 @@ export const FieldProblem = ({ id, children }: { id: string; children: string })
   </p>
 )
 
-interface SampleProps {
-  isReminder: boolean
+interface ReceivedProps {
+  sample: Sample
   from: string
   mailing: Mailing
   hasSubject: () => boolean
 }
 
 /** It is the same page that is sent, with what is being written now. */
-function Sample({ isReminder, from, mailing, hasSubject }: SampleProps) {
-  const { slug } = useManagedForm()
+function Received({ sample, from, mailing, hasSubject }: ReceivedProps) {
   const { subject, message } = mailing
   const frame = useRef<HTMLIFrameElement>(null)
   const [isLoaded, setIsLoaded] = useState(false)
@@ -205,7 +214,7 @@ function Sample({ isReminder, from, mailing, hasSubject }: SampleProps) {
   }, [isLoaded])
   return (
     <section className="block invite__mail" aria-labelledby="mail">
-      <Trial isReminder={isReminder} mailing={mailing} hasSubject={hasSubject} />
+      <Trial sample={sample} mailing={mailing} hasSubject={hasSubject} />
       <dl className="invite__head">
         <div>
           <dt>{text.from}</dt>
@@ -219,7 +228,7 @@ function Sample({ isReminder, from, mailing, hasSubject }: SampleProps) {
       <iframe
         ref={frame}
         className="invite__frame"
-        src={emailAddress(slug, { isReminder })}
+        src={sample.address}
         title={text.asReceived}
         // What is inside runs nothing. This page writes in it.
         sandbox="allow-same-origin"
@@ -230,8 +239,7 @@ function Sample({ isReminder, from, mailing, hasSubject }: SampleProps) {
 }
 
 /** To receive it before anybody else. */
-function Trial({ isReminder, mailing, hasSubject }: Omit<SampleProps, 'from'>) {
-  const { slug } = useManagedForm()
+function Trial({ sample, mailing, hasSubject }: Omit<ReceivedProps, 'from'>) {
   const { trial } = text
   const [result, setResult] = useState<{ to: string } | { problem: string }>()
   const [isSending, setIsSending] = useState(false)
@@ -240,7 +248,7 @@ function Trial({ isReminder, mailing, hasSubject }: Omit<SampleProps, 'from'>) {
     setIsSending(true)
     setResult(undefined)
     try {
-      setResult(await sendTrial(slug, { ...mailing, isReminder }))
+      setResult(await sample.send(mailing))
     } catch (error) {
       const status = statusOf(error)
       setResult({ problem: status === 409 ? trial.noAddress : status === 429 ? trial.wait : trial.failed })

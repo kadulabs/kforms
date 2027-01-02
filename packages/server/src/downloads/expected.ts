@@ -6,7 +6,10 @@ import { type Sheet, sheetNames, writeSheets } from './spreadsheet.ts'
 const states = { arrived: 'Ha llegado', missing: 'Falta', 'not-needed': 'No hace falta' }
 
 /** What is awaited, with a sheet for each question that says it and a row for each option. */
-export function writeExpected({ questions }: Expected, localTime: Download['localTime']): Uint8Array {
+export function writeExpected(
+  { questions }: Pick<Expected, 'questions'>,
+  localTime: Download['localTime'],
+): Uint8Array {
   const names = sheetNames(
     questions.map(({ label }) => label),
     [],
@@ -25,7 +28,11 @@ function sheetOf(name: string, { label, groupedBy, options }: ExpectedAnswers): 
   const columns = [
     ...when(groupedBy !== undefined, groupedBy ?? '', ({ group }) => group),
     ...when(true, label, (option) => option.label),
-    ...when(true, 'Responsable', ({ inCharge }) => inCharge.join(', ') || undefined),
+    ...when(
+      true,
+      'Responsable',
+      ({ inCharge }) => inCharge.map(({ email }) => email).join(', ') || undefined,
+    ),
     ...when(true, 'Estado', (option) => states[stateOfExpected(option)]),
     ...when(true, 'Respuestas', ({ total }) => total),
     ...when(true, 'Última', ({ latest: [last] }) => last && new Date(last.submittedAt)),
