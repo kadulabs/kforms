@@ -17,6 +17,7 @@ import type { Database } from './database.ts'
 import { state as stateOfForm } from './forms.ts'
 import { hasLetters, lettersToRead } from './letters.ts'
 import { marksOf } from './marks.ts'
+import { afterIt, beforeIt, offerNext } from './next-forms.ts'
 import { type Corrected, knownOf } from './release.ts'
 import {
   isRequest,
@@ -68,6 +69,11 @@ export interface OwnWithAnswers extends Own {
   again?: AnsweredForm['again'] | null
   /** What the form writes with it, if it can already be read. */
   letters?: NonNullable<AnsweredForm['letters']>
+  /** The forms that can be answered now after it. */
+  next?: NonNullable<AnsweredForm['next']>
+  /** The one after which it was sent, and the ones that were sent after it. */
+  follows?: AnsweredForm['follows'] | null
+  followedBy?: AnsweredForm['followedBy'] | null
   /** What the unit has filled in for its person, as it is read. */
   told?: NonNullable<AnsweredForm['told']>
   answers: Answers
@@ -107,12 +113,13 @@ const latestToTell = `(select latest.definition from form_versions as latest
   where latest.form_id = forms.id and latest.number = published_version and latest.definition ?| array['team', 'letters'])`
 type Row = Scored &
   InState & {
+    key: string
     done: StateChange[] | null
     amended: Amendment[] | null
     latest: Form | null
     teamAnswers: Answers | null
   }
-const one = `select ${own}, submissions.form_id as "formId", version, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${again} as again, ${latestToTell} as latest, team_answers as "teamAnswers", ${stateChangesOf} as done, ${amendmentsOf} as amended, ${corrected} ${inForm}`
+const one = `select ${own}, key, ${beforeIt} as follows, ${afterIt} as "followedBy", submissions.form_id as "formId", version, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${again} as again, ${latestToTell} as latest, team_answers as "teamAnswers", ${stateChangesOf} as done, ${amendmentsOf} as amended, ${corrected} ${inForm}`
 
 /** What somebody has sent with its name, from the last one to the first one. */
 export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {
@@ -155,14 +162,20 @@ export async function findOwn(
     personId,
     number,
   ])
-  return rows[0] && withState(rows[0])
+  return rows[0] && withNext(database, rows[0])
+}
+
+/** Also what can be done after it: it is only looked for when it is read. */
+async function withNext(database: Database, row: Row): Promise<OwnWithAnswers> {
+  const next = await offerNext(database, row.key)
+  return { ...withState(row), ...(next.length > 0 && { next }) }
 }
 
 const withTerm = (state: RequestState | undefined, until: Date | null): OwnState | undefined =>
   state && { ...state, ...(until && { until: until.toISOString() }) }
 
 /** Also the ones in which it was before, without who has put it there, nor what is not for its person. */
-function withState({ latest, teamAnswers, amended, ...row }: Row): OwnWithAnswers {
+function withState({ latest, teamAnswers, amended, key: _key, ...row }: Row): OwnWithAnswers {
   const found = withStates(row)
   const told = latest && teamAnswers ? toldIn(latest, row, teamAnswers, found.state?.id) : []
   const amendments = found.state && amended?.toReversed().map((amendment) => amendedIn(amendment, row))
@@ -217,7 +230,7 @@ function withStates({
   correctUntil,
   done,
   ...row
-}: Omit<Row, 'latest' | 'teamAnswers' | 'amended'>): OwnWithAnswers {
+}: Omit<Row, 'latest' | 'teamAnswers' | 'amended' | 'key'>): OwnWithAnswers {
   const found = withScore(row)
   const states = statesIn(said, row.language)
   const state = withTerm(stateAmong(states, stateKind, now), correctUntil)
@@ -268,7 +281,7 @@ export async function findByCode(database: Database, code: string): Promise<OwnW
     `${one} where reply_code = $1 and (${isRequest} or delivered_to is not null or ${hasLetters()} or is_released and told <> 'nothing') and trashed_at is null and stopped_at is null`,
     [code],
   )
-  return rows[0] && withState(rows[0])
+  return rows[0] && withNext(database, rows[0])
 }
 
 /** What somebody has been given with a form, from the last one to the first one. */

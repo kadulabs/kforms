@@ -1,5 +1,5 @@
 import type { Form } from '@kaduforms/core'
-import { attempts, seeds, taken } from './kept.ts'
+import { attempts, draftsAfter, seeds, taken } from './kept.ts'
 import { withoutAccepted, type Written } from './written.ts'
 
 // What somebody has written, to go on later. It only leaves the browser when it is sent.
@@ -95,6 +95,7 @@ export function moveDraft(from: string, to: string): void {
   attempts.move(from, to)
   seeds.move(from, to)
   taken.move(from, to)
+  draftsAfter.move(from, to)
   try {
     const kept = localStorage.getItem(keyOf(from))
     if (kept && !localStorage.getItem(keyOf(to))) localStorage.setItem(keyOf(to), kept)

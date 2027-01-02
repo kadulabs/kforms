@@ -2,6 +2,7 @@ import type { Reply } from '@kaduforms/api'
 import { isRouteErrorResponse, Link, Outlet, useLoaderData, useParams, useRouteError } from 'react-router'
 import { replyAt } from '../api.ts'
 import { Footer, Icon, Identity, MessagePage } from '../pages/parts.tsx'
+import { LinkedTo } from '../pages/linked-to.tsx'
 import { InPages } from '../words/pages.tsx'
 import { InLanguage, useWords } from '../words/reading-in.tsx'
 import { JustChanged } from './just-changed.tsx'
@@ -28,6 +29,7 @@ export const ReplyLayout = () => (
 export function ReplyPage() {
   const found = useLoaderData<Reply>()
   const { code } = useParams()
+  const { own } = useWords()
   return (
     <InLanguage form={found.form} only={found.language ?? found.form.language}>
       <AnsweredWithScore
@@ -37,6 +39,7 @@ export function ReplyPage() {
           <>
             <JustChanged />
             <AnsweredHead {...found} />
+            <LinkedTo {...found} text={own} />
           </>
         }
         note={<Said {...found} />}

@@ -103,6 +103,8 @@ export interface Received {
   teamChanges: TeamChange[]
   /** There is a link to read it without an account. */
   hasCode: boolean
+  /** The number of the one after which it was sent, if there is one. */
+  follows: string | null
   /** The one of its account, if it has been checked, or the one that it wrote if it answered without it. */
   email: string | undefined
 }
@@ -188,7 +190,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
   >(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
       submissions.comment, ${marksOf} as marks, is_released as "isReleased",
-      submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil", reply_code is not null as "hasCode", ${stateChangesOf} as "stateChanges", ${amendmentsOf} as amendments, ${notesOf} as notes,
+      submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil", reply_code is not null as "hasCode", (select before.number from submissions as before where before.id = submissions.after_id) as follows, ${stateChangesOf} as "stateChanges", ${amendmentsOf} as amendments, ${notesOf} as notes,
       team_answers as "teamAnswers", team_revision as "teamRevision", ${teamChangesOf} as "teamChanges",
       case when is_email_verified then email end as "accountEmail",
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person, delivered_to as "deliveredTo", ${noticeOf} as notice
@@ -424,9 +426,9 @@ export function search({ columns, states, submissions }: Table, text: string, or
 export const addressOf = ({ person, deliveredTo }: Pick<Received, 'person' | 'deliveredTo'>) =>
   deliveredTo ?? person?.email
 
-function hasAll({ number, person, deliveredTo, texts }: Received, words: string[]): boolean {
+function hasAll({ number, follows, person, deliveredTo, texts }: Received, words: string[]): boolean {
   const who = [person?.name, person?.email, deliveredTo]
-  const all = plain([number, number.replace('-', ''), ...who, ...texts].join('\n'))
+  const all = plain([number, number.replace('-', ''), follows, ...who, ...texts].join('\n'))
   return words.every((word) => all.includes(word))
 }
 

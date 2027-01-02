@@ -1,0 +1,30 @@
+/* After sending a form, the ones that go next: each one with what it already has, and its button. */
+
+.next-forms__list > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.625rem var(--pad);
+}
+.next-forms__list > li + li {
+  border-block-start: 1px solid var(--line-soft);
+}
+.next-forms__what {
+  flex: 1 1 16rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.next-forms__what h3 {
+  font-size: var(--size-body);
+}
+.next-forms__what p {
+  color: var(--text-soft);
+}
+
+@media print {
+  .next-forms {
+    display: none;
+  }
+}

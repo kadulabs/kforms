@@ -280,6 +280,18 @@ Para empezar en blanco, pulsa **Borrar lo que he escrito**. Si en ese navegador 
 
 El botón no sale si el formulario está cerrado, si sólo admite una respuesta por persona, si tiene un tiempo máximo o si es un cuestionario. Tampoco si respondiste sin entrar con tu cuenta.
 
+## Si después hay otro formulario
+
+Algunos trámites tienen una segunda parte: justificar una ayuda, o valorar el curso al que te apuntaste. Entonces, en la página de lo que enviaste pone **Ahora puedes rellenar**. Si es una solicitud, a veces no sale hasta que está aceptada.
+
+1. Pulsa **Empezar**. Se abre con lo que ya habías respondido.
+2. **Comprueba lo que viene puesto.** En cada página pone cuántas respuestas son, y las puedes cambiar.
+3. Responde lo demás y pulsa **Enviar**.
+
+Arriba pone si se va a enviar unido al primero. Si es así, desde cualquiera de los dos envíos llegas al otro, y quien los recibe sabe que van juntos. Si pulsas **Borrar lo que he escrito**, empieza en blanco y ya no van unidos.
+
+**Si respondiste sin tu cuenta,** sale sólo al terminar de enviar: no cierres esa página si lo vas a rellenar.
+
 ## Si parece un engaño
 
 Un formulario con el nombre de la universidad lo ha podido hacer alguien que no es quien dice. **No escribas nunca una contraseña en un formulario,** ni las claves o la tarjeta del banco: nadie de la universidad las necesita.

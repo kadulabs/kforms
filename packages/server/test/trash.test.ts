@@ -148,6 +148,10 @@ const fill = async () => {
     `insert into draft_authors (form_id, part, user_id, revision) values ($1, 'room', $2, 1)`,
     [id, owner],
   )
+  await database.query(
+    `insert into next_forms (form_id, next_id) select $1, id from forms where slug = 'other'`,
+    [id],
+  )
   await database.query('insert into removals (form_id, user_id, total) values ($1, $2, 1)', [id, owner])
   await database.query(
     `insert into public_results (form_id, taken_at, version, total, first_day, last_day, told, questions)

@@ -26,6 +26,7 @@ import type { Database } from '../database.ts'
 import { doubtsFor } from '../doubts.ts'
 import { findForm } from '../forms.ts'
 import { createLimit, networkOf } from '../limits.ts'
+import { offerNext } from '../next-forms.ts'
 import { withPlacesNow } from '../places.ts'
 import type { Person } from '../sessions.ts'
 import { whyNot } from '../submissions.ts'
@@ -101,6 +102,11 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
     }
   }
 
+  const toSent = async ({ receipt, ...sent }: Sent, id: string): Promise<SentAttempt> => {
+    const next = await offerNext(database, id)
+    return { ...sent, receipt: { ...toReceipt(receipt), ...(next.length > 0 && { next }) } }
+  }
+
   /** Only for who has begun it, that may have signed out since then. */
   const refuseOthers = async (
     { params, signedIn }: FastifyRequest<{ Params: AttemptId }>,
@@ -129,7 +135,7 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
     async ({ params: { id }, signedIn }, reply) => {
       const found = await readAttempt(database, id, sendsEmail)
       if (!found) return reply.code(404).send({ error: 'not_found' })
-      return reply.send('receipt' in found ? toSent(found) : await toRunning(found, signedIn))
+      return reply.send('receipt' in found ? await toSent(found, id) : await toRunning(found, signedIn))
     },
   )
 
@@ -166,7 +172,7 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
     async ({ params: { id }, body }, reply) => {
       const result = await finishAttempt(database, id, { ...body, sendsEmail, timeZone })
       if ('refused' in result) return reply.code(refusals[result.refused]).send({ error: result.refused })
-      return reply.send(toSent(result))
+      return reply.send(await toSent(result, id))
     },
   )
   done()
@@ -176,4 +182,3 @@ export const toReceipt = ({ submittedAt, ...receipt }: Sent['receipt']): Receipt
   ...receipt,
   submittedAt: submittedAt.toISOString(),
 })
-const toSent = ({ receipt, ...sent }: Sent): SentAttempt => ({ ...sent, receipt: toReceipt(receipt) })

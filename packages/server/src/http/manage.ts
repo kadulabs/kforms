@@ -30,6 +30,7 @@ import { writeZip } from '../downloads/zip.ts'
 import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
 import { listHandovers } from '../handovers.ts'
 import { hiddenColumnsOf, hideColumns } from '../hidden-columns.ts'
+import { readLinks } from '../next-forms.ts'
 import { changeSettings } from '../publishing.ts'
 import { lettersOf } from '../letters.ts'
 import { marksFor } from '../marks.ts'
@@ -369,6 +370,11 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         }),
         ...teamFor(table, submission, personOf(request).id),
         letters: lettersOf([...table.versions.values()][0]!, submission.state?.id, submission.language),
+        ...(await readLinks(database, {
+          formId: formOf(request),
+          number: submission.number,
+          personId: personOf(request).id,
+        })),
         ...(index >= 0 && {
           place: {
             position: index + 1,

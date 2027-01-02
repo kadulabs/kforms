@@ -205,6 +205,11 @@ export const gl: Words = {
       total === 1
         ? 'Unha resposta desta páxina é a da outra vez. Compróbaa, e cámbiaa se fai falta.'
         : `${total} respostas desta páxina son as da outra vez. Compróbaas, e cámbiaas se fai falta.`,
+    brought: (total, title) =>
+      total === 1
+        ? `Unha resposta desta páxina vén de «${title}». Compróbaa, e cámbiaa se fai falta.`
+        : `${total} respostas desta páxina veñen de «${title}». Compróbaas, e cámbiaas se fai falta.`,
+    sentAfter: (title, number) => `Enviarase unido a «${title}» (${number}).`,
     saved: 'Gardado',
     savedDetail: (time) => `neste navegador ${time}`,
     notSaved: 'Sen gardar.',
@@ -480,6 +485,17 @@ export const gl: Words = {
     canChange: 'Podes cambiala e comprobala outra vez.',
     seeRight: 'Ver a correcta',
   },
+  next: {
+    title: 'Agora podes cubrir',
+    brings: (total) => (total === 1 ? 'Xa ten unha resposta posta.' : `Xa ten ${total} respostas postas.`),
+    begin: 'Comezar',
+    goOn: 'Seguir',
+    ask: (title) => `Comezar outra vez «${title}»?`,
+    detail: 'Neste navegador hai unha resposta dese formulario que non enviaches. Se segues, pérdese.',
+    replace: 'Comezar outra vez',
+    cancel: 'Deixar a que tiña',
+    failed: 'Non se puido abrir o formulario. Téntao outra vez.',
+  },
   own: {
     title: 'Os meus envíos',
     missing: {
@@ -498,6 +514,8 @@ export const gl: Words = {
       cancel: 'Deixar a que tiña',
       failed: 'Non se puido abrir o formulario. Téntao outra vez.',
     },
+    follows: 'Vén de',
+    followedBy: 'Despois enviaches',
     changedAt: (when) => `Cambiada o ${when}`,
     changeUntil: (when) => `Pódela cambiar ata o ${when}.`,
     over: 'Xa non se pode cambiar.',

@@ -69,6 +69,7 @@ export {
   writeText,
 } from './merge.ts'
 export * from './new-parts.ts'
+export * from './next-form.ts'
 export { isSame } from './nodes.ts'
 export { simplified } from './simplified.ts'
 export * from './team.ts'

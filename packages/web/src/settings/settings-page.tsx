@@ -1,15 +1,15 @@
 import type { ManagedForm } from '@kaduforms/api'
-import { useState } from 'react'
 import { Link } from 'react-router'
 import { CheckProperty, OptionText } from '../edit/fields.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
-import { type Notice, NoticeLine } from '../manage/notice-line.tsx'
+import { NoticeLine, useNotice } from '../manage/notice-line.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { Allowlist } from './allowlist.tsx'
 import { Doubts } from './doubts.tsx'
 import { Finish } from './finish.tsx'
 import { Group, useSettings } from './group.tsx'
+import { NextForms } from './next-forms.tsx'
 import { Quiz } from './quiz.tsx'
 import { Removal } from './removal.tsx'
 import { Request } from './request.tsx'
@@ -21,7 +21,7 @@ const text = messages.settings
 export function SettingsPage() {
   const institution = useInstitution()
   const { title, isQuiz, isRequest, isDelivered } = useManagedForm()
-  const [notice, setNotice] = useState<Notice>()
+  const [notice, setNotice] = useNotice()
   return (
     <main className="page page--list">
       <title>{`${text.title} · ${title} · ${institution}`}</title>
@@ -38,12 +38,11 @@ export function SettingsPage() {
           {!isDelivered && <InHomePage />}
           {!isDelivered && <Doubts />}
         </div>
-        {!isDelivered && (
-          <div className="settings__side">
-            <When />
-            <Finish />
-          </div>
-        )}
+        <div className="settings__side">
+          {!isDelivered && <When />}
+          {!isDelivered && <Finish />}
+          <NextForms />
+        </div>
         <Removal onDone={setNotice} />
       </div>
     </main>

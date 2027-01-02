@@ -51,6 +51,9 @@ export const seeds = keptAs('seed')
 export const links = keptAs('link', () => sessionStorage)
 /** What each form begins with, if it is another one like one that was sent before. */
 export const copies = keptAs('copy', () => sessionStorage)
+/** After which submission each form was begun: in this tab, and with its draft from the first time that it is saved. */
+export const begunAfter = keptAs('begun-after', () => sessionStorage)
+export const draftsAfter = keptAs('draft-after')
 /** What the link of who has been invited to each form has, for the same reason. */
 export const invitationCodes = keptAs('invitation', () => sessionStorage)
 /** What has been told of each form, and when: see `report-page.tsx`. */

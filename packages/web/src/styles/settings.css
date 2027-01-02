@@ -147,3 +147,131 @@
   font-size: var(--size-small);
   font-weight: var(--weight-medium);
 }
+
+/* The forms that are offered after this one. */
+.after > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: start;
+  justify-content: space-between;
+  padding-block: 0.5rem;
+  border-block-start: 1px solid var(--line-soft);
+}
+.after__what {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.after__what h4 {
+  margin: 0;
+  font-size: var(--size-body);
+  font-weight: var(--weight-semibold);
+}
+.after__what p,
+.after__state {
+  color: var(--text-soft);
+}
+.after__state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  align-items: center;
+}
+.after__do {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+/* One is a link and the other one is a button: they are seen alike. */
+.after__do a {
+  display: inline-flex;
+  align-items: center;
+}
+.after__do a:not(:hover) {
+  text-decoration: none;
+}
+.after__add {
+  justify-self: start;
+}
+/* To choose one of them. */
+.after__search {
+  padding: 0.625rem var(--pad);
+}
+.after__search .search {
+  max-inline-size: 22rem;
+}
+.after__forms > li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--row);
+  padding: 0.25rem var(--pad);
+  border-block-start: 1px solid var(--line-soft);
+}
+.after__forms a {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+/* All of its line leads to it. */
+.after__forms a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.after__forms a:focus-visible {
+  outline: none;
+}
+.after__forms a:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.after__forms .state {
+  flex: none;
+}
+@media (hover: hover) {
+  .after__forms > li:hover {
+    background: var(--accent-soft);
+  }
+}
+.after__more {
+  padding: 0.5rem var(--pad);
+  border-block-start: 1px solid var(--line-soft);
+}
+/* When it is offered, and what each of its questions begins with. */
+.after__when {
+  margin: 0;
+  border: 0;
+}
+.after__when > [role='alert']:empty {
+  display: none;
+}
+.after__states {
+  padding-inline-start: 1.5rem;
+}
+.after__questions {
+  display: grid;
+}
+.after__question {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 1rem;
+  align-items: center;
+  padding-block: 0.375rem;
+  border-block-start: 1px solid var(--line-soft);
+}
+.after__question label {
+  overflow-wrap: anywhere;
+  font-weight: var(--weight-medium);
+}
+@media (max-width: 30em) {
+  .after__question {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

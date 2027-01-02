@@ -2,8 +2,10 @@ import { Score } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { OwnDoubt } from './doubt.ts'
 import { LetterTitle } from './letter.ts'
+import { LinkedSubmission } from './linked-submission.ts'
 import { FormSummary, PublishedForm, Term } from './form.ts'
 import { Asked, RequestState } from './managed-submission.ts'
+import { NextForm } from './next-form.ts'
 import { Submission } from './submission.ts'
 import { WrittenForm } from './written-form.ts'
 
@@ -176,6 +178,11 @@ export const AnsweredForm = Type.Object({
     ),
   ),
   letters: Type.Optional(Type.Array(LetterTitle, { description: 'The ones that can be read now' })),
+  next: Type.Optional(Type.Array(NextForm, { description: 'Other forms that can be answered now after it' })),
+  follows: Type.Optional(LinkedSubmission),
+  followedBy: Type.Optional(
+    Type.Array(LinkedSubmission, { description: 'The first one that was sent, first' }),
+  ),
   told: Type.Optional(
     Type.Array(Type.Object({ label: Type.String(), lines: Type.Array(Type.String()) }), {
       description:

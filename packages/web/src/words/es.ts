@@ -232,6 +232,12 @@ export const es = {
       total === 1
         ? 'Una respuesta de esta página es la de la otra vez. Compruébala, y cámbiala si hace falta.'
         : `${total} respuestas de esta página son las de la otra vez. Compruébalas, y cámbialas si hace falta.`,
+    /** In a form that goes after another one: what comes from it, and that both are going to be linked. */
+    brought: (total: number, title: string) =>
+      total === 1
+        ? `Una respuesta de esta página viene de «${title}». Compruébala, y cámbiala si hace falta.`
+        : `${total} respuestas de esta página vienen de «${title}». Compruébalas, y cámbialas si hace falta.`,
+    sentAfter: (title: string, number: string) => `Se enviará unido a «${title}» (${number}).`,
     saved: 'Guardado',
     savedDetail: (time: string) => `en este navegador ${time}`,
     notSaved: 'Sin guardar.',
@@ -531,6 +537,20 @@ export const es = {
     canChange: 'Puedes cambiarla y comprobarla otra vez.',
     seeRight: 'Ver la correcta',
   },
+  /** The forms that go after the one that has been sent. */
+  next: {
+    title: 'Ahora puedes rellenar',
+    brings: (total: number) =>
+      total === 1 ? 'Ya tiene una respuesta puesta.' : `Ya tiene ${total} respuestas puestas.`,
+    begin: 'Empezar',
+    /** It is already being answered. */
+    goOn: 'Seguir',
+    ask: (title: string) => `¿Empezar otra vez «${title}»?`,
+    detail: 'En este navegador hay una respuesta de ese formulario que no has enviado. Si sigues, se pierde.',
+    replace: 'Empezar otra vez',
+    cancel: 'Dejar la que tenía',
+    failed: 'No se ha podido abrir el formulario. Vuelve a intentarlo.',
+  },
   /** What somebody has sent with its account. */
   own: {
     title: 'Mis envíos',
@@ -553,6 +573,9 @@ export const es = {
       cancel: 'Dejar la que tenía',
       failed: 'No se ha podido abrir el formulario. Vuelve a intentarlo.',
     },
+    /** The one after which it was sent, and the ones that were sent after it. */
+    follows: 'Viene de',
+    followedBy: 'Después enviaste',
     changedAt: (when: string) => `Cambiada el ${when}`,
     changeUntil: (when: string) => `Puedes cambiarla hasta el ${when}.`,
     over: 'Ya no se puede cambiar.',

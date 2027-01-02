@@ -31,6 +31,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-DIS-10 | Cada formulario tiene su dirección, propuesta a partir del título. Se puede cambiar, y no puede repetir otra ni una reservada | Imprescindible |
 | RF-DIS-11 | Ficha del formulario: título, resumen, descripción, responsable, a quién va dirigido y contacto | Imprescindible |
 | RF-DIS-12 | Decir para qué son los datos que pide un formulario y cuánto tiempo se guardan. Se lee antes de responder, y al publicar se avisa si los pide y no lo dice | Base |
+| RF-DIS-14 | Ofrecer otro formulario a quien ha enviado uno: al enviarlo, o cuando una solicitud está en un estado. Empieza con las respuestas que diga quien lo edita | Base |
 | RF-DIS-16 | Texto con formato en descripciones, preguntas, ayudas y opciones: negrita, cursiva, subrayado, color, tamaño, listas y enlaces | Imprescindible |
 | RF-DIS-17 | Imagen o vídeo en una pregunta o en un bloque, con lo que se ve o se dice para quien no puede verlo u oírlo | Imprescindible |
 | RF-DIS-18 | Elegir si se numeran las preguntas y si quien responde ve los pasos que hay | Imprescindible |
@@ -207,6 +208,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-POR-09 | Empezar otro envío con las respuestas de uno que ya se ha hecho | Base |
 | RF-POR-11 | Descargar todo lo que una persona ha enviado con su cuenta: una hoja de cálculo, los datos en JSON y los ficheros que adjuntó | Base |
 | RF-POR-13 | Un formulario que no responde nadie: la unidad escribe los datos de cada persona en una hoja de cálculo, o uno a uno, y cada una lee sólo los suyos | Base |
+| RF-POR-14 | Desde lo que se ha enviado, empezar el formulario que va después con los datos ya puestos. Los dos envíos quedan unidos, menos si uno no lleva nombre | Base |
 | RF-AVI-13 | Avisar por correo a cada persona de lo que se ha añadido para ella, con un enlace que también abre quien no tiene cuenta, y ver a quién no se ha podido avisar | Base |
 | RF-CUM-21 | Cambiar lo enviado mientras el formulario reciba respuestas, si quien lo creó lo permite | Imprescindible |
 | RF-CUM-26 | Frenar las respuestas automáticas y los abusos en los formularios abiertos, sin pedir datos personales | Imprescindible |

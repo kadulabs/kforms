@@ -10,7 +10,9 @@ import { Remark, ScoreText } from '../pages/marked-answer.tsx'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { deadline, longDate } from '../when.ts'
 import { LetterList } from '../letter/letter-list.tsx'
+import { NextForms } from '../fill/next-forms.tsx'
 import { JustChanged } from './just-changed.tsx'
+import { LinkedTo } from '../pages/linked-to.tsx'
 import { OwnState } from './own-state.tsx'
 import { SendAgain } from './send-again.tsx'
 
@@ -61,6 +63,7 @@ function OwnSubmission(found: AnsweredForm) {
               </p>
             )}
           </AnsweredHead>
+          <LinkedTo {...found} text={text} addressOf={(linked) => `/sent/${linked.number}`} />
         </>
       }
       note={
@@ -142,6 +145,7 @@ export function AnsweredWithScore({
   comments,
   told,
   letters,
+  next,
   address,
   head,
   note,
@@ -155,6 +159,7 @@ export function AnsweredWithScore({
       <title>{`${form.title} · ${number} · ${institution}`}</title>
       {head}
       {note}
+      {next && <NextForms next={next} before={{ title: form.title, number }} />}
       {score && (
         <section className="block block--fit grade" aria-labelledby="grade">
           <h2 className="block__title" id="grade">

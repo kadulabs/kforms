@@ -83,6 +83,9 @@ const answered = ({
   again,
   told,
   letters,
+  next,
+  follows,
+  followedBy,
   answers,
   language,
 }: OwnWithAnswers): Reply => ({
@@ -101,6 +104,9 @@ const answered = ({
   ...(again && { again }),
   ...(told && { told }),
   ...(letters && { letters }),
+  ...(next && { next }),
+  ...(follows && { follows }),
+  ...(followedBy && { followedBy }),
   answers,
   ...(language && { language }),
 })

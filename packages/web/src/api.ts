@@ -117,6 +117,9 @@ import type {
   TrialMailing,
   Withdrawal,
   WrittenAnswers,
+  NextFormChoice,
+  NextFormDraft,
+  NextFormList,
 } from '@kaduforms/api'
 import type { Form } from '@kaduforms/core'
 import { data, redirectDocument } from 'react-router'
@@ -402,6 +405,20 @@ export const getHandover = (slug: string, request: Request) =>
 /** They fail with a 404 if nobody offers it that form any more. */
 export const acceptHandover = (slug: string) => change('POST', `${handoverOf(slug)}/accept`)
 export const declineHandover = (slug: string) => change('POST', `${handoverOf(slug)}/decline`)
+
+const nextOf = (slug: string, next?: string) =>
+  `${addressOf(slug)}/next${next === undefined ? '' : `/${encodeURIComponent(next)}`}`
+/** The forms that are offered after it. */
+export const getNextForms = (slug: string, request: Request) =>
+  getSignedIn<NextFormList>(nextOf(slug), request)
+/** What can be decided of one of them, and what already is. */
+export const getNextForm = (slug: string, next: string, request: Request) =>
+  getSignedIn<NextFormDraft>(nextOf(slug, next), request)
+export const getNextFormAgain = (slug: string, next: string) =>
+  get<NextFormDraft>(nextOf(slug, next), AbortSignal.timeout(longestWait))
+export const chooseNextForm = (slug: string, next: string, choice: NextFormChoice) =>
+  change<NextFormList>('PUT', nextOf(slug, next), choice)
+export const stopNextForm = (slug: string, next: string) => change<NextFormList>('DELETE', nextOf(slug, next))
 
 export const getAllowlist = (slug: string, request: Request) =>
   getSignedIn<Allowlist>(`${addressOf(slug)}/allowlist`, request)

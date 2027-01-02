@@ -28,6 +28,7 @@ import { manageRoutes } from './manage.ts'
 import { markRoutes } from './marks.ts'
 import { requestRoutes } from './requests.ts'
 import { memberRoutes } from './members.ts'
+import { nextFormRoutes } from './next-forms.ts'
 import { noteRoutes } from './notes.ts'
 import { letterRoutes } from './letters.ts'
 import { teamRoutes } from './team.ts'
@@ -240,6 +241,7 @@ export function buildApp({
   app.register(markRoutes, { database, sendsEmail })
   app.register(requestRoutes, { database, sendsEmail, timeZone })
   app.register(noteRoutes, { database })
+  app.register(nextFormRoutes, { database })
   app.register(teamRoutes, { database, timeZone })
   app.register(deliveryRoutes, { database, timeZone, mostEmails: email && invitationsPerDay })
   app.register(letterRoutes, { database, timeZone })

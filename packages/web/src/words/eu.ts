@@ -224,6 +224,11 @@ export const eu: Words = {
       total === 1
         ? 'Orri honetako erantzun bat aurreko aldikoa da. Begiratu, eta aldatu behar bada.'
         : `Orri honetako ${total} erantzun aurreko aldikoak dira. Begiratu, eta aldatu behar bada.`,
+    brought: (total, title) =>
+      total === 1
+        ? `Orri honetako erantzun bat «${title}» formulariotik dator. Begiratu, eta aldatu behar bada.`
+        : `Orri honetako ${total} erantzun «${title}» formulariotik datoz. Begiratu, eta aldatu behar bada.`,
+    sentAfter: (title, number) => `Honi lotuta bidaliko da: «${title}» (${number}).`,
     saved: 'Gordeta',
     savedDetail: (time) => `nabigatzaile honetan (${time})`,
     notSaved: 'Gorde gabe.',
@@ -502,6 +507,18 @@ export const eu: Words = {
     canChange: 'Aldatu eta berriro egiazta dezakezu.',
     seeRight: 'Ikusi erantzun zuzena',
   },
+  next: {
+    title: 'Orain hau bete dezakezu',
+    brings: (total) => (total === 1 ? 'Erantzun bat jarrita dauka.' : `${total} erantzun jarrita dauzka.`),
+    begin: 'Hasi',
+    goOn: 'Jarraitu',
+    ask: (title) => `«${title}» berriro hasi nahi duzu?`,
+    detail:
+      'Nabigatzaile honetan bidali ez duzun formulario horren erantzun bat dago. Aurrera eginez gero, galdu egingo da.',
+    replace: 'Berriro hasi',
+    cancel: 'Nuena utzi',
+    failed: 'Ezin izan da formularioa ireki. Saiatu berriro.',
+  },
   own: {
     title: 'Nire bidalketak',
     missing: {
@@ -520,6 +537,8 @@ export const eu: Words = {
       cancel: 'Nuena utzi',
       failed: 'Ezin izan da formularioa ireki. Saiatu berriro.',
     },
+    follows: 'Honen ondorengoa:',
+    followedBy: 'Gero bidali zenuena:',
     changedAt: (when) => `Aldatuta: ${when}`,
     changeUntil: (when) => `Aldatzeko azken unea: ${when}.`,
     over: 'Jada ezin da aldatu.',
