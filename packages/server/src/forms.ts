@@ -262,7 +262,20 @@ export async function listFormsOf(
   formId?: string,
 ): Promise<ManagedForm[]> {
   const { rows } = await database.query<ManagedForm>(
-    `select slug, short, template_code as template, coalesce(definition, draft) ->> 'title' as title, submissions, "lastSubmissionAt",
+    `with mine as materialized (
+      select form_id, role, parts from form_access where user_id = $1 and form_id = coalesce($2, form_id)
+    ), received as (
+      -- Of all its forms together: to look for the ones of each form would be to go through all of them many times.
+      select form_id, count(*)::integer as submissions, max(submitted_at) as "lastSubmissionAt"
+      from (
+        select form_id, submitted_at from submissions where form_id in (select form_id from mine where parts is null)
+        -- Apart, because then it is not enough with an index.
+        union all select form_id, submitted_at from submissions join mine using (form_id)
+        where parts is not null and is_in_parts(answers, parts)
+      ) as seen group by form_id
+    )
+    select slug, short, template_code as template, coalesce(definition, draft) ->> 'title' as title,
+      coalesce(submissions, 0) as submissions, "lastSubmissionAt",
       ${state} as state, ${stopped}, ${term}, ${finish},
       is_listed as "isListed", section_id as section, ${answerSettings},
       coalesce((definition -> 'quiz')::boolean, (draft -> 'quiz')::boolean, false) as "isQuiz",
@@ -279,20 +292,12 @@ export async function listFormsOf(
       form_access.role, form_owners.name as owner, form_owners.email as "ownerEmail", is_group as "isOfGroup",
       array[draft ->> 'language'] || array(select jsonb_object_keys(draft -> 'translations')) as languages,
       (select count(*)::integer from notices where notices.form_id = forms.id) as notified
-    from form_access
+    from mine as form_access
       join forms on forms.id = form_access.form_id
       left join form_versions on form_versions.form_id = forms.id and number = published_version
       join form_owners on form_owners.form_id = forms.id
-      cross join lateral (
-        select count(*)::integer as submissions, max(submitted_at) as "lastSubmissionAt"
-        from (
-          select submitted_at from submissions where submissions.form_id = forms.id and parts is null
-          -- Apart, because then it is not enough with an index.
-          union all select submitted_at from submissions
-          where submissions.form_id = forms.id and parts is not null and is_in_parts(answers, parts)
-        ) as seen
-      ) received
-    where form_access.user_id = $1 and forms.id = coalesce($2, forms.id) and ${isKnown}
+      left join received on received.form_id = forms.id
+    where ${isKnown}
     order by greatest(draft_saved_at, "lastSubmissionAt") desc, forms.id desc`,
     [personId, formId],
   )

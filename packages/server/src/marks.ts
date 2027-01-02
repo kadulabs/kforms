@@ -1,5 +1,6 @@
 import { type Answers, canBeGiven, type Form, type GivenPoints, scoreOf } from '@kaduforms/core'
 import type { Database } from './database.ts'
+import type { KeptApart } from './kept-apart.ts'
 
 /** What a person says of an answer. */
 export interface Mark {
@@ -9,10 +10,12 @@ export interface Mark {
   comment?: string
 }
 
-/** By question. In a query that has the submission. */
-export const marksOf = `(select jsonb_object_agg(question, jsonb_strip_nulls(jsonb_build_object('points', points, 'comment', marks.comment,
-    'givenBy', case when givers.id is not null then jsonb_build_object('id', givers.id, 'name', givers.name) end)))
-  from marks left join users as givers on givers.id = given_by where submission_id = submissions.id)`
+/** By question. */
+export const marksOf: KeptApart = {
+  what: `jsonb_object_agg(question, jsonb_strip_nulls(jsonb_build_object('points', points, 'comment', marks.comment,
+    'givenBy', case when givers.id is not null then jsonb_build_object('id', givers.id, 'name', givers.name) end)))`,
+  from: 'marks left join users as givers on givers.id = given_by',
+}
 
 export const pointsIn = (marks: Record<string, Mark>): GivenPoints =>
   Object.fromEntries(

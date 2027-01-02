@@ -62,6 +62,7 @@ export function scoreOf(
   answers: Answers,
   given: GivenPoints = {},
 ): Score & { questions: QuestionScore[] } {
+  if (scoredIn(form).length === 0) return { points: 0, of: 0, questions: [] }
   // Who corrects it is the same for everybody, also when nobody could choose the right one with what was answered before.
   const alone = new Set(
     questionsOf(form.pages)

@@ -17,6 +17,7 @@ import {
 import { newCode } from './codes.ts'
 import { usualTimeZone } from './config.ts'
 import type { Database } from './database.ts'
+import type { KeptApart } from './kept-apart.ts'
 import { latestWithTeam } from './team.ts'
 
 /** Somebody has put a submission in another state. */
@@ -38,11 +39,13 @@ export interface StateChange {
   corrected?: Changed
 }
 
-/** All of them, from the first one. In a query that has the submission. */
-export const stateChangesOf = `(select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('state', state_changes.state, 'own', state_changes.own_state, 'at', changed_at,
+/** All of them, from the first one. */
+export const stateChangesOf: KeptApart = {
+  what: `jsonb_agg(jsonb_strip_nulls(jsonb_build_object('state', state_changes.state, 'own', state_changes.own_state, 'at', changed_at,
     'by', case when reviewers.id is not null then jsonb_build_object('id', reviewers.id, 'name', reviewers.name) end,
-    'message', message, 'isTold', is_told, 'isEmailed', is_emailed, 'asked', asked, 'until', until, 'corrected', corrected)) order by changed_at, state_changes.id)
-  from state_changes left join users as reviewers on reviewers.id = changed_by where submission_id = submissions.id)`
+    'message', message, 'isTold', is_told, 'isEmailed', is_emailed, 'asked', asked, 'until', until, 'corrected', corrected)) order by changed_at, state_changes.id)`,
+  from: 'state_changes left join users as reviewers on reviewers.id = changed_by',
+}
 
 /** Whether the form is a request now, whatever it was when it was answered. In a query that has the form. */
 export const isRequest = `coalesce((select (latest.definition -> 'request')::boolean from form_versions as latest

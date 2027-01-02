@@ -13,6 +13,7 @@ import {
 } from '@kaduforms/core'
 import { usualTimeZone } from './config.ts'
 import type { Connection, Database } from './database.ts'
+import type { KeptApart } from './kept-apart.ts'
 
 // What the unit fills in of each submission, when it has already arrived.
 
@@ -23,11 +24,13 @@ export interface TeamChange {
   changed: Changed
 }
 
-/** All of them, from the first one. In a query that has the submission. */
-export const teamChangesOf = `(select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('at', team_changes.changed_at,
+/** All of them, from the first one. */
+export const teamChangesOf: KeptApart = {
+  what: `jsonb_agg(jsonb_strip_nulls(jsonb_build_object('at', team_changes.changed_at,
     'by', case when fillers.id is not null then jsonb_build_object('id', fillers.id, 'name', fillers.name) end,
-    'changed', changed)) order by team_changes.changed_at, team_changes.id)
-  from team_changes left join users as fillers on fillers.id = team_changes.changed_by where submission_id = submissions.id)`
+    'changed', changed)) order by team_changes.changed_at, team_changes.id)`,
+  from: 'team_changes left join users as fillers on fillers.id = team_changes.changed_by',
+}
 
 /** The last version of its form, if the unit fills in something there. In a query that has the form. */
 export const latestWithTeam = `(select latest.definition from form_versions as latest

@@ -43,6 +43,7 @@ pnpm check                                                       # estilo, tipos
 pnpm test:e2e                                                    # las pruebas en el navegador, con el servidor real
 pnpm test:install                                                # construye la imagen, la instala y la prueba, con Docker
 pnpm build && node scripts/screenshots.ts                        # las capturas de la documentación, si cambia lo que enseñan
+node scripts/speed.ts                                            # cuánto tardan las páginas de gestión con 20 000 respuestas
 scripts/check.sh                                                 # las comprobaciones que no necesitan código
 scripts/docs.sh                                                  # el sitio de la documentación, mientras se escribe
 ```
