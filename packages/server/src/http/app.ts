@@ -14,6 +14,7 @@ import { administratorIn, checkAccess } from './access.ts'
 import { attemptRoutes } from './attempts.ts'
 import { collectionRoutes } from './collections.ts'
 import { editingRoutes } from './editing.ts'
+import { expectedRoutes } from './expected.ts'
 import { fileRoutes } from './files.ts'
 import { formRoutes, type SubmissionLimits } from './forms.ts'
 import { handoverRoutes } from './handovers.ts'
@@ -234,6 +235,7 @@ export function buildApp({
   app.register(deliveryRoutes, { database, timeZone, mostEmails: email && invitationsPerDay })
   app.register(letterRoutes, { database, timeZone })
   app.register(resultRoutes, { database })
+  app.register(expectedRoutes, { database })
   app.register(publicResultRoutes, { database, timeZone })
   app.register(templateRoutes, { database })
   app.register(trashRoutes, { database, keepsSubmissions })

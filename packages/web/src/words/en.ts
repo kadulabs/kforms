@@ -125,6 +125,7 @@ export const en: Words = {
     places: {
       left: (total, isOne) => (isOne ? '1 place left' : `${total} places left`),
       full: 'Full',
+      answered: 'Already answered',
     },
     levelOf: (level, last) => `${level} out of ${last}`,
     end: (level, meaning) => `${level} is “${meaning}”`,
@@ -374,9 +375,9 @@ export const en: Words = {
         detail: 'Correct what you are asked to. If you cannot, explain why and press “Send” again.',
       },
       full: {
-        title: 'There are no places left in what you had chosen',
+        title: 'What you had chosen is no longer available',
         detail:
-          'The last one was taken while you were answering, and nothing has been sent. Choose another option: the rest is still here.',
+          'It was taken while you were answering, and nothing has been sent. Choose another option: the rest is still here.',
       },
       'files-gone': {
         title: 'You have to attach the files again',
@@ -717,6 +718,10 @@ export const en: Words = {
     full: {
       title: 'There are no places left',
       detail: 'They are all taken. If one becomes free, you will be able to answer at this same address.',
+    },
+    complete: {
+      title: 'All the answers have arrived',
+      detail: 'One was expected for each option, and they are all here.',
     },
     already: {
       title: 'You have already answered',

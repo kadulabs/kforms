@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Representante de cada grupo",
+  "summary": "Cada grupo dice quién lo representa, y tú ves qué grupos faltan.",
+  "description": "Dinos a quién habéis elegido en tu grupo. Basta con que responda una persona.",
+  "responsible": "[Tu unidad]",
+  "audience": "Quien represente a un grupo del curso [2026-2027]",
+  "contact": "[tu correo]",
+  "purpose": "Saber quién representa a cada grupo y poder escribirle.",
+  "retention": "Hasta que acabe el curso [2026-2027].",
+  "pages": [
+    {
+      "id": "representative",
+      "title": "Quién representa al grupo",
+      "blocks": [
+        {
+          "id": "which",
+          "title": "El grupo",
+          "questions": [
+            {
+              "id": "group",
+              "type": "choice",
+              "label": "¿De qué grupo?",
+              "help": "El que ya ha respondido no se puede elegir.",
+              "required": true,
+              "expected": "once",
+              "options": [
+                {
+                  "id": "one",
+                  "label": "[Primer curso, grupo A]"
+                },
+                {
+                  "id": "two",
+                  "label": "[Primer curso, grupo B]"
+                },
+                {
+                  "id": "three",
+                  "label": "[Segundo curso]"
+                },
+                {
+                  "id": "four",
+                  "label": "[Tercer curso]"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "person",
+          "title": "Quien lo representa",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre y apellidos",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Correo",
+              "required": true
+            },
+            {
+              "id": "substitute",
+              "type": "text",
+              "label": "Quién le sustituye",
+              "help": "Si habéis elegido a alguien más.",
+              "maxLength": 200
+            }
+          ]
+        },
+        {
+          "id": "election",
+          "title": "La elección",
+          "questions": [
+            {
+              "id": "day",
+              "type": "date",
+              "label": "¿Qué día fue?",
+              "max": {
+                "today": true
+              }
+            },
+            {
+              "id": "agreed",
+              "type": "consent",
+              "label": "Esa persona sabe que te doy sus datos",
+              "help": "Los usaremos sólo para escribirle sobre su grupo.",
+              "required": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

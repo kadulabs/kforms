@@ -154,6 +154,7 @@ export const eu: Words = {
     places: {
       left: (total, isOne) => (isOne ? 'Leku 1 geratzen da' : `${total} leku geratzen dira`),
       full: 'Beteta',
+      answered: 'Badago erantzuna',
     },
     levelOf: (level, last) => `${level} / ${last}`,
     end: (level, meaning) => `${level}: «${meaning}»`,
@@ -401,9 +402,9 @@ export const eu: Words = {
         detail: 'Zuzendu eskatzen zaizuna. Ezin baduzu, azaldu zergatik eta sakatu berriro «Bidali».',
       },
       full: {
-        title: 'Ez da lekurik geratzen aukeratu zenuenean',
+        title: 'Aukeratu zenuena ez dago jada erabilgarri',
         detail:
-          'Azkena erantzuten ari zinela bete da, eta ez da ezer bidali. Aukeratu beste bat: gainerakoa hemen dago oraindik.',
+          'Erantzuten ari zinela bete da, eta ez da ezer bidali. Aukeratu beste bat: gainerakoa hemen dago oraindik.',
       },
       'files-gone': {
         title: 'Fitxategiak berriro erantsi behar dira',
@@ -748,6 +749,10 @@ export const eu: Words = {
       title: 'Ez da lekurik geratzen',
       detail:
         'Denak beteta daude. Lekuren bat libre geratzen bada, helbide honetan bertan erantzun ahal izango duzu.',
+    },
+    complete: {
+      title: 'Erantzun guztiak iritsi dira',
+      detail: 'Aukera bakoitzeko bat espero zen, eta denak daude.',
     },
     already: {
       title: 'Lehendik erantzun duzu',

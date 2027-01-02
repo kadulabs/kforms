@@ -97,7 +97,7 @@ export const es: Words = {
     'not-a-postcode': 'Escribe las cinco cifras, como 47001.',
     'not-an-iban': 'Ese IBAN no es correcto. Revisa si falta, sobra o está cambiada alguna cifra.',
     'not-an-option': 'Elige una de las opciones.',
-    full: 'Ya no quedan plazas en lo que habías elegido. Elige otra opción.',
+    full: 'Lo que habías elegido ya no está disponible. Elige otra opción.',
     'missing-text': 'Escribe cuál.',
     'not-together': 'Has marcado dos opciones que no pueden ir juntas.',
     'missing-rows': 'Falta responder alguna fila.',

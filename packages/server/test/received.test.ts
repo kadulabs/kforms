@@ -280,6 +280,7 @@ describe('who can see them', () => {
       isListed: true,
       needsAccount: false,
       isDelivered: false,
+      isExpecting: false,
       isAnonymous: false,
       isOnce: false,
       isQuiz: false,

@@ -5,11 +5,15 @@ import { useManagedForm } from './form-layout.tsx'
 const text = messages.results
 
 /** One by one, what all of them say together, or one question after another to correct them. */
-export function Views({ current }: { current: 'table' | 'summary' | 'correct' }) {
-  const { slug, isQuiz } = useManagedForm()
+export function Views({ current }: { current: 'table' | 'summary' | 'missing' | 'correct' }) {
+  const { slug, isQuiz, isExpecting, role } = useManagedForm()
   const views = [
     { name: 'table', to: `/manage/${slug}` },
     { name: 'summary', to: `/manage/${slug}/results` },
+    // Of only some of the submissions, it would say that the others are missing.
+    ...(isExpecting && role !== 'partial'
+      ? [{ name: 'missing', to: `/manage/${slug}/missing` } as const]
+      : []),
     ...(isQuiz ? [{ name: 'correct', to: `/manage/${slug}/correct` } as const] : []),
   ] as const
   return (

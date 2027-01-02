@@ -22,7 +22,7 @@ El formulario nace como **borrador**: sólo lo ves tú, hasta que [lo publicas](
 
 ### Con una plantilla
 
-Hay catorce, para lo que más se pide: opiniones, inscripciones, estudios y trámites. Pulsa una para verla y probarla como quien la responde: nada de lo que escribas ahí se envía. Si te sirve, ponle título y pulsa **Usar esta
+Hay quince, para lo que más se pide: opiniones, inscripciones, estudios y trámites. Pulsa una para verla y probarla como quien la responde: nada de lo que escribas ahí se envía. Si te sirve, ponle título y pulsa **Usar esta
 plantilla**. Se crea un borrador tuyo, y puedes cambiar, quitar o añadir lo que quieras.
 
 **Lo que está entre corchetes lo pones tú**: `[Tu unidad]`, `[tu correo]`, `[Primera frase]`. Si al publicar queda alguno, la página te dice cuál y dónde.
@@ -214,6 +214,7 @@ tienes que escribirle después.
 - **Opciones en orden aleatorio** las saca en un orden distinto para cada persona, para que no se marquen más las primeras. «Otro», «Ninguna…» y «Todas…» se quedan
   donde están. No lo marques si tienen un orden propio, como los meses o de menos a más.
 - **Limitar las plazas** dice [cuánta gente puede elegir cada una](#plazas-limitadas), como los turnos de un taller.
+- **Esperar una respuesta de cada opción** te dice [cuáles faltan por llegar](missing.md), como el delegado de cada grupo.
 - **No siempre las mismas** ofrece unas u otras [según lo que se haya respondido antes](branching.md#opciones-según-otra-respuesta): sólo los edificios del campus elegido.
 
 ### Listas largas

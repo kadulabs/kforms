@@ -553,6 +553,66 @@ export const messages = {
       clear: 'Quitar la búsqueda',
     },
   },
+  /** Of a form in which a question says of what each submission is: what has arrived of each option, and what is missing. */
+  expected: {
+    title: 'Qué falta',
+    search: 'Buscar en la lista',
+    until: (deadline: string) => `Se puede responder ${deadline}`,
+    closed: 'Ya no se puede responder',
+    question: 'Según',
+    pages: 'Las páginas de la lista',
+    counts: {
+      label: 'Qué se ve de la lista',
+      missing: (total: number) => (total === 1 ? 'Falta' : 'Faltan'),
+      arrived: (total: number) => (total === 1 ? 'Ha llegado' : 'Han llegado'),
+      'not-needed': (total: number) => (total === 1 ? 'No hace falta' : 'No hacen falta'),
+      all: 'En la lista',
+    },
+    states: { missing: 'Falta', arrived: 'Ha llegado', 'not-needed': 'No hace falta' },
+    columns: { state: 'Estado', submissions: 'Respuestas' },
+    pickAll: 'Elegir todo lo que se ve',
+    chosen: (total: number) => (total === 1 ? '1 elegida' : `${written(total)} elegidas`),
+    noGroup: 'Las demás',
+    of: (arrived: number, needed: number) => `${written(arrived)} de ${written(needed)}`,
+    more: (total: number) => (total === 1 ? 'y 1 más' : `y ${written(total)} más`),
+    saidBy: (name: string | undefined, day: string) => (name ? `${name}, ${day}` : day),
+    /** Before what each one says. */
+    others: (total: number) =>
+      total === 1
+        ? 'Hay 1 respuesta que dice algo que no está en la lista:'
+        : `Hay ${written(total)} respuestas que dicen algo que no está en la lista:`,
+    notFound: (search: string) => `Aquí no hay nada con «${search}»`,
+    seeAll: 'Ver toda la lista',
+    none: {
+      missing: { title: 'No falta nada', detail: 'Ha llegado todo lo que se esperaba.' },
+      arrived: 'Todavía no ha llegado nada',
+      notNeeded: 'Todo hace falta',
+    },
+    leaveOut: {
+      action: (total: number) => (total === 1 ? 'No hace falta' : 'No hacen falta'),
+      ask: (options: string[]) =>
+        options.length === 1
+          ? `¿«${options[0]}» no hace falta?`
+          : `¿Estas ${written(options.length)} no hacen falta?`,
+      detail: (total: number) =>
+        total === 1
+          ? 'Dejará de contar como que falta. Quien responde la puede seguir eligiendo.'
+          : 'Dejarán de contar como que faltan. Quien responde las puede seguir eligiendo.',
+      why: 'Por qué',
+      whyHelp: 'Lo leerá quien vea las respuestas',
+      missing: 'Escribe por qué no hace falta',
+    },
+    putBack: (total: number) => (total === 1 ? 'Sí hace falta' : 'Sí hacen falta'),
+    isOut: (options: string[]) =>
+      options.length === 1
+        ? `«${options[0]}» ya no hace falta.`
+        : `${written(options.length)} ya no hacen falta.`,
+    isBack: (options: string[]) =>
+      options.length === 1
+        ? `«${options[0]}» vuelve a hacer falta.`
+        : `${written(options.length)} vuelven a hacer falta.`,
+    failed: 'No se ha podido guardar. Inténtalo otra vez.',
+  },
   results: {
     title: 'Resumen de las respuestas',
     /** Of a questionnaire. */
@@ -572,6 +632,7 @@ export const messages = {
     table: 'Tabla',
     summary: 'Resumen',
     correct: 'Corregir',
+    missing: 'Qué falta',
     print: 'Imprimir',
     usual: (time: string) => `Suelen tardar ${time}`,
     count: ofResults.count,
@@ -3697,6 +3758,13 @@ export const messages = {
     },
     /** What only appears with an answer, and where each page goes. */
     /** How many people can choose each option. */
+    expected: {
+      title: 'Esperar una respuesta de cada opción',
+      titleHelp: 'Por ejemplo, una de cada grupo, para saber cuáles faltan',
+      once: 'Sólo una de cada',
+      onceHelp: 'La que ya ha llegado no se puede elegir otra vez',
+      where: 'Las que han llegado y las que faltan están en «Respuestas», en «Qué falta».',
+    },
     places: {
       title: 'Limitar las plazas',
       titleHelp: 'Cuánta gente puede elegir cada opción',

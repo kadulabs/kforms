@@ -230,7 +230,7 @@ async function ofWhoManages(page: Page) {
 
   await page.goto('/manage/new')
   await page.getByText('Encuesta de satisfacción').waitFor()
-  await take(page, 'new-form', 885)
+  await take(page, 'new-form', 920)
   await page.goto('/manage/new/certificate')
   await page.getByText('certifica que').waitFor()
   await take(page, 'certificate', 760)
@@ -295,6 +295,7 @@ async function ofWhoManages(page: Page) {
   await ofLimits(page)
   await ofOffered(page)
   await ofPlaces(page)
+  await ofMissing(page)
   await ofLongList(page)
   await ofTable(page)
   await ofRowCalculation(page)
@@ -527,6 +528,74 @@ async function ofPlaces(page: Page) {
   await Promise.all(turns.map((turn: string) => send(slug, { turn: { option: turn } })))
   await page.goto(`/${slug}`)
   await takePart(page.locator('form section').first(), 'places-left')
+}
+
+/** Who represents each group of a centre, with some that have not said it. */
+async function ofMissing(page: Page) {
+  const degrees = { art: 'Historia del Arte', law: 'Derecho', physics: 'Física' }
+  const years = ['primer curso', 'segundo curso', 'tercer curso', 'cuarto curso']
+  const groups = Object.entries(degrees).flatMap(([degree, name]) =>
+    years.map((year, index) => ({
+      id: `${degree}-${index + 1}`,
+      label: `${name}, ${year}`,
+      onlyWith: [degree],
+    })),
+  )
+  const form = newForm('Representantes de grupo')
+  form.pages[0]!.title = 'Quién representa al grupo'
+  form.pages[0]!.blocks[0]!.questions = [
+    {
+      ...newQuestion('choice'),
+      id: 'degree',
+      label: '¿De qué titulación?',
+      required: true,
+      options: Object.entries(degrees).map(([id, label]) => ({ id, label })),
+    },
+    {
+      ...newQuestion('choice'),
+      id: 'group',
+      label: '¿De qué grupo?',
+      required: true,
+      expected: 'once',
+      optionsBy: 'degree',
+      options: [...groups, { id: 'other', label: 'Otro', asksWhich: true }],
+    },
+    { ...newQuestion('text'), id: 'name', label: 'Nombre y apellidos', required: true },
+  ] as Question[]
+  await page.goto('/manage')
+  const slug = await createForm(page, form)
+  await page.goto(`/manage/${slug}/edit`)
+  await page.getByRole('button', { name: /^¿De qué grupo\?/ }).click()
+  await page.mouse.move(0, 0)
+  await page.setViewportSize({ width: 1180, height: 560 })
+  await page
+    .getByText('Esperar una respuesta de cada opción')
+    .evaluate((label) => label.closest('label')!.scrollIntoView({ block: 'center' }))
+  await take(page, 'missing-option', 560)
+
+  const data = { revision: 1 }
+  await page.request.post(`/api/manage/forms/${slug}/versions`, { data, headers: origin(page) })
+  for (const [group, name] of [
+    ['art-1', 'Ana García'],
+    ['art-2', 'Bruno Ortiz'],
+    ['art-3', 'Carla Peña'],
+    ['law-1', 'Daniel Ruiz'],
+    ['law-4', 'Elsa Martín'],
+    ['physics-2', 'Fátima Soler'],
+  ] as const)
+    await send(slug, { degree: { option: group.split('-')[0]! }, group: { option: group }, name })
+  await send(slug, {
+    degree: { option: 'physics' },
+    group: { option: 'other', text: 'Doble grado con Matemáticas' },
+    name: 'Gael Prieto',
+  })
+  await page.request.put(`/api/manage/forms/${slug}/expected/group/not-needed`, {
+    data: { options: ['art-4'], reason: 'Este año no hay cuarto' },
+    headers: origin(page),
+  })
+  await page.goto(`/manage/${slug}/missing`)
+  await page.getByRole('heading', { name: 'Qué falta' }).waitFor()
+  await take(page, 'missing', 620)
 }
 
 /** The expenses of a trip, with one in each row. */

@@ -25,13 +25,15 @@ interface Props {
 }
 
 /** In the properties: how many people can choose each option. */
-export function PlacesProperty({ question: { id, options }, onChange }: Props) {
+export function PlacesProperty({ question: { id, options, expected }, onChange }: Props) {
   const { form } = useEditor().state
   const own = ownOptions(options)
   /** The only number has just been erased, to write another one. */
   const [isErased, setIsErased] = useState(false)
   // The unit is not limited when it fills in something.
   if (teamQuestionsOf(form).some((each) => each.id === id)) return null
+  // There is only one of each.
+  if (expected === 'once') return null
   const isLimited = isErased || own.some(({ places }) => places !== undefined)
   const toAll = (places: number | undefined) =>
     options.map((option) => (option.above ? option : withPlaces(option, places)))

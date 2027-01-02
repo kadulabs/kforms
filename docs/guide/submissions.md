@@ -15,6 +15,8 @@ Si es una solicitud, hay una columna que dice en qué está cada una: recibida, 
 
 Para ver de un vistazo qué dicen todas juntas, con gráficos, pulsa **Resumen**. Se explica en [su página](summary.md).
 
+Si esperas una respuesta de cada grupo, departamento o asignatura, pulsa **Qué falta** para ver cuáles no han llegado. Se explica en [Saber qué falta](missing.md).
+
 ## Buscar una respuesta
 
 Escribe en **Buscar en las respuestas**. Se busca en todo lo que se ha respondido, en el número que recibió la persona al enviarla y,

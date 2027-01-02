@@ -32,6 +32,7 @@ nav = [
     { "Presentarlo en una clase" = "guide/presenting.md" },
     { "Los ajustes" = "guide/settings.md" },
     { "Las respuestas" = "guide/submissions.md" },
+    { "Saber qué falta" = "guide/missing.md" },
     { "El resumen de las respuestas" = "guide/summary.md" },
     { "Publicar los resultados" = "guide/publishing-results.md" },
     { "Revisar las denuncias" = "guide/reports.md" },

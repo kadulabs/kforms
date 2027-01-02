@@ -23,6 +23,7 @@ import type {
   Draft,
   EditingNow,
   EmailCheck,
+  Expected,
   FormAddress,
   FormList,
   FormSettings,
@@ -56,6 +57,7 @@ import type {
   Next,
   OpenedHandover,
   NoticesToSend,
+  NotNeeded,
   OneToDeliver,
   OwnSubmissionList,
   SentNotices,
@@ -299,6 +301,13 @@ export const getWritten = (slug: string, question: string, request: Request) =>
     `${addressOf(slug)}/results/${encodeURIComponent(question)}${writeView({ page: readView(new URL(request.url).searchParams).page ?? 1 })}`,
     request,
   )
+export const getExpected = (slug: string, request: Request) =>
+  getSignedIn<Expected>(`${addressOf(slug)}/expected`, request)
+export const markNotNeeded = (slug: string, question: string, some: NotNeeded) =>
+  change('PUT', `${addressOf(slug)}/expected/${encodeURIComponent(question)}/not-needed`, some)
+export const expectedDownload = (slug: string) =>
+  `${addressOf(slug)}/expected.xlsx?${new URLSearchParams({ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone })}`
+
 const publicResultsOf = (slug: string) => `${addressOf(slug)}/public-results`
 /** Nothing in it if they have never been published. */
 export interface FoundState {

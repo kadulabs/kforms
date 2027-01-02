@@ -34,6 +34,18 @@ export const newOption = (label = ''): Option => ({ id: newId('o'), label })
 /** For the questions whose options depend on the answer to another one: the one that decides which ones can be chosen. */
 export const byAnother = { optionsBy: Type.Optional(Id) }
 
+/**
+ * For the questions that say of what each submission is, such as the group or the degree: one is awaited for each option, so it is
+ * known which ones are missing. If it is only once, what somebody has already sent cannot be chosen again.
+ */
+export const awaiting = {
+  expected: Type.Optional(Type.Union([Type.Literal('any'), Type.Literal('once')])),
+}
+
+/** The ones for which something can be awaited: «other» and «none of the above» are of nobody. */
+export const expectedOptions = ({ options }: { options: Option[] }): Option[] =>
+  options.filter(({ above, asksWhich }) => !above && !asksWhich)
+
 /** The question with only the options that can be chosen with some answers to the other one. */
 export function offeredWith<Each extends { options: Option[]; minChoices?: number }>(
   question: Each,

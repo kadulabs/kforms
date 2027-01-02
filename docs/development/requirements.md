@@ -219,6 +219,11 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-GES-15 | Escribir notas internas en una respuesta. Las leen las personas que ven las respuestas, y nunca quien la envió | Base |
 | RF-GES-23 | Imprimir una respuesta entera, o guardarla en PDF | Base |
 | RF-GES-27 | Eliminar una respuesta o todas las de un formulario, con confirmación y dejando registro de quién lo hizo. La instalación puede impedirlo | Base |
+| RF-FAL-01 | Decir que se espera una respuesta de cada opción de una pregunta, como un grupo o una asignatura. Se puede admitir sólo una de cada | Base |
+| RF-FAL-04 | Ver cuáles han llegado y cuáles faltan, juntas por la respuesta de la que dependen, y buscar entre ellas | Base |
+| RF-FAL-05 | Decir que una no hace falta, y por qué. Se puede deshacer | Base |
+| RF-FAL-06 | Avisar de las respuestas que dicen algo que no está en la lista | Base |
+| RF-FAL-07 | Descargar la lista en hoja de cálculo, con lo que ha llegado y lo que falta | Base |
 | RF-PAN-01 | Todo formulario tiene un resumen de sus respuestas sin configurar nada, a partir de sus preguntas | Base |
 | RF-PAN-02 | Cada tipo de pregunta se resume a su manera: media de las valoraciones, índice de recomendación, posición media al ordenar, una barra por fila en las escalas y la lista de respuestas en los textos | Base |
 | RF-PAN-04 | Cuánto se suele tardar en responder | Base |

@@ -95,7 +95,7 @@ export const gl: Words = {
     'not-a-postcode': 'Escribe as cinco cifras, como 47001.',
     'not-an-iban': 'Ese IBAN non é correcto. Revisa se falta, sobra ou está cambiada algunha cifra.',
     'not-an-option': 'Escolle unha das opcións.',
-    full: 'Xa non quedan prazas no que escolleras. Escolle outra opción.',
+    full: 'O que escolleras xa non está dispoñible. Escolle outra opción.',
     'missing-text': 'Escribe cal.',
     'not-together': 'Marcaches dúas opcións que non poden ir xuntas.',
     'missing-rows': 'Falta responder algunha fila.',
