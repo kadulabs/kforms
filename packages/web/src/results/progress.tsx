@@ -8,6 +8,7 @@ import { most } from './amounts.ts'
 import { Bars } from './bars.tsx'
 import { TallyBox } from './chart.tsx'
 import { Columns, columnsOf, Days, Numbers } from './columns.tsx'
+import { isFiltering, useFilter } from './filter.ts'
 import { dayLabels } from './labels.tsx'
 import { useReader } from './reader.tsx'
 
@@ -38,6 +39,7 @@ export function Arrivals({ arrivals, total }: { arrivals: Progress['arrivals']; 
 /** Of a request: in which state they are, how long they take, and whether more of them arrive than are resolved. */
 export function RequestProgress({ progress }: { progress: Progress & { requests: Requests } }) {
   const { slug } = useManagedForm()
+  const { filter } = useFilter()
   const { arrivals, requests } = progress
   const { states, toReview, waiting = 0, resolved } = requests
   const total = states.reduce((sum, { count }) => sum + count, 0)
@@ -64,7 +66,8 @@ export function RequestProgress({ progress }: { progress: Progress & { requests:
               text.noneToReview
             ) : (
               <>
-                {text.waiting(toReview, waiting)} <Link to={inboxAddress(slug)}>{text.review(toReview)}</Link>
+                {text.waiting(toReview, waiting)} {/* There are all of them, and not only these ones. */}
+                {!isFiltering(filter) && <Link to={inboxAddress(slug)}>{text.review(toReview)}</Link>}
               </>
             )}
           </p>
@@ -88,10 +91,14 @@ export function RequestProgress({ progress }: { progress: Progress & { requests:
                   labelledBy="time"
                 />
               )}
-              <p className="tally__note">{text.aboutTime}</p>
+              <p className="tally__note">
+                {text.aboutTime} {(filter.from || filter.to) && text.resolvedThen}
+              </p>
             </>
           ) : (
-            <p className="tally__none">{text.noneResolved}</p>
+            <p className="tally__none">
+              {filter.from || filter.to ? text.noneResolvedThen : text.noneResolved}
+            </p>
           )}
         </TallyBox>
         {arrivals.min !== arrivals.max && <InAndOut arrivals={arrivals} out={resolved?.groups ?? []} />}

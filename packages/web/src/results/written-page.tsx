@@ -4,6 +4,7 @@ import { useManagedForm } from '../manage/form-layout.tsx'
 import { Pager } from '../manage/pager.tsx'
 import { messages } from '../messages.ts'
 import { useInstitution } from '../pages/parts.tsx'
+import { isFiltering, useFilter, writeFilter } from './filter.ts'
 import { BackToSummary, Quotes } from './written.tsx'
 
 const text = messages.results
@@ -14,9 +15,10 @@ export function WrittenPage() {
   const institution = useInstitution()
   const { slug, title } = useManagedForm()
   const { question } = useParams()
+  const { filter } = useFilter()
   const { label, answers, total, page, pageSize } = useLoaderData<WrittenAnswers>()
   const pageAt = (other: number) =>
-    `/manage/${slug}/results/${encodeURIComponent(question!)}${other > 1 ? `?page=${other}` : ''}`
+    `/manage/${slug}/results/${encodeURIComponent(question!)}${writeFilter(filter, other)}`
   return (
     <main className="page">
       <title>{`${label} · ${title} · ${institution}`}</title>
@@ -27,6 +29,7 @@ export function WrittenPage() {
         </h2>
         <p className="toolbar__count">{text.count(total)}</p>
       </div>
+      {isFiltering(filter) && <p className="page__text">{text.narrow.onlySome}</p>}
       <div className="block">
         <Quotes answers={answers} hasNumbers labelledBy={headingId} />
         <Pager page={page} pageSize={pageSize} total={total} pageAt={pageAt} />

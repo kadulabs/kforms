@@ -60,6 +60,29 @@ El resumen de un [cuestionario](quizzes.md) empieza por **Las notas**: qué nota
 
 No dice quién tiene cada nota. Eso está en la tabla.
 
+## Contar sólo algunas
+
+Encima de los gráficos puedes dejar sólo una parte de las respuestas, y todo lo que hay debajo se vuelve a contar.
+
+![El resumen de una encuesta sólo con quienes han puesto una nota baja: encima de los gráficos, el filtro; en la pregunta de la nota, las demás siguen ahí más claras](../images/narrow.png)
+
+- **Por lo que han respondido:** pulsa una opción en su gráfico. Sirve para preguntarse cosas como qué dicen quienes han puesto un 1, o qué turno prefiere cada facultad. Vale con las preguntas de una opción, de varias, de sí y no, con las valoraciones y con los tres grupos de la recomendación.
+- **Por fechas:** los últimos 7 o 30 días, o entre dos días.
+
+Arriba pone siempre cuántas se están contando, como «37 de 120 respuestas».
+
+- **Si pulsas varias opciones de la misma pregunta,** cuentan las que tengan cualquiera de ellas. Si son de preguntas distintas, las que lo cumplan todo.
+- **La pregunta en la que has pulsado** sigue enseñando todas sus opciones, para poder comparar y pulsar otra.
+- **Para quitar un filtro,** púlsalo arriba, o pulsa otra vez la opción. **Quitar filtros** los quita todos.
+- **En una solicitud, con fechas,** los estados son los de las que llegaron esos días, y lo que se tarda, el de las que se resolvieron esos días, aunque llegaran antes.
+- **Lo que eliges está en la dirección de la página.** La puedes guardar en favoritos, o enviársela a alguien que también pueda ver las respuestas.
+- **Si lo imprimes,** pone qué se ha contado.
+
+**Presentar** y **Publicar los resultados** usan siempre todas las respuestas, así que esos botones no están mientras haya un filtro. La descarga, que está en la tabla, también las lleva todas.
+
+> [!NOTE]
+> Con varios filtros pueden quedar muy pocas, y lo que dicen dos o tres personas no es lo que piensa el grupo.
+
 ## Leer todos los textos de una pregunta
 
 Pulsa **Ver las 65**, o el número que ponga. Los más recientes van primero. El código que hay al lado de cada uno abre la respuesta entera, por si hace falta saber qué más respondió esa persona.

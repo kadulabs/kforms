@@ -1,0 +1,181 @@
+/* Counting only some of the submissions in the summary: what is asked for, over the charts, and what is pressed in them. */
+
+.narrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.625rem;
+  align-items: center;
+  margin: -0.125rem calc(-1 * var(--gutter)) 0.125rem;
+  padding: 0.3125rem var(--gutter);
+  border-block-end: 1px solid transparent;
+}
+/* What is pressed can be far below: how many there are, and how to go back, are always there. */
+.narrow--on {
+  background: var(--ground);
+}
+.narrow__sum {
+  display: flex;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  font-weight: var(--weight-semibold);
+}
+.narrow > .narrow__sum {
+  margin-inline-start: auto;
+}
+@media (min-width: 60em) {
+  .narrow--on {
+    position: sticky;
+    z-index: 3;
+    inset-block-start: 0;
+    border-block-end-color: var(--line);
+  }
+  .narrow__sum--alone {
+    display: none;
+  }
+}
+@media (max-width: 59.99em) {
+  .narrow > .narrow__sum {
+    display: none;
+  }
+  .narrow__sum--alone {
+    position: sticky;
+    z-index: 3;
+    inset-block-start: 0;
+    justify-content: space-between;
+    margin: 0 calc(-1 * var(--gutter)) 0.375rem;
+    padding: 0.125rem var(--gutter);
+    border-block-end: 1px solid var(--line);
+    background: var(--ground);
+  }
+}
+.narrow__when {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.narrow__when .input {
+  inline-size: auto;
+  color: var(--text);
+}
+.narrow__hint {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.narrow__by {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  max-inline-size: 100%;
+  min-block-size: var(--control);
+  padding: 0.1875rem 0.5rem 0.1875rem 0.625rem;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.narrow__by:hover {
+  background: var(--hover);
+}
+/* If it is too long, what was asked is cut before what is counted. */
+.narrow__what {
+  display: flex;
+  gap: 0.3125rem;
+  max-inline-size: 28rem;
+  min-inline-size: 0;
+}
+.narrow__what > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.narrow__what > :first-child {
+  flex-shrink: 1000;
+}
+.narrow__what strong {
+  font-weight: var(--weight-semibold);
+}
+@media (max-width: 59.99em) {
+  .narrow__what {
+    display: block;
+  }
+  .narrow__what > * {
+    overflow: visible;
+    white-space: normal;
+  }
+}
+.narrow__by .icon {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--text-soft);
+}
+
+/* An answer that can be pressed. All its row, or all its column, is where to press. */
+.tallies tr:has(.narrows) {
+  position: relative;
+}
+.narrows {
+  display: block;
+  min-block-size: 1.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.narrows::after {
+  position: absolute;
+  inset: 0 -0.25rem;
+  border-radius: var(--radius);
+  content: '';
+}
+.narrows:hover::after {
+  background: color-mix(in srgb, var(--accent-line) 9%, transparent);
+}
+.narrows[aria-pressed='true']::after {
+  border: 1px solid var(--accent-line);
+}
+.narrows:focus-visible {
+  outline: none;
+}
+.narrows:focus-visible::after {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 1px;
+}
+.columns .narrows {
+  inline-size: 100%;
+}
+.columns .narrows::after {
+  inset: 0 1px;
+}
+.groups .narrows::after {
+  inset: 0 0 -0.125rem;
+}
+/* The other ones of the same question are still there to be compared. */
+.is-out svg rect:not(.bars__rest) {
+  opacity: 0.35;
+}
+
+@media print {
+  .narrow {
+    position: static;
+    margin-inline: 0;
+    padding-inline: 0;
+    border: none;
+    background: none;
+  }
+  .narrow__sum--alone,
+  .narrow > :not(.only-printed) {
+    display: none;
+  }
+  .narrows::after {
+    display: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { Hits, SaidAnswers, ScoreSummary, Summary, usualStates } from '@kaduforms/core'
+import { Hits, type Only, SaidAnswers, ScoreSummary, Summary, usualStates } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { WrittenForm } from './written-form.ts'
 
@@ -82,9 +82,40 @@ export const Progress = Type.Object({
 })
 export type Progress = Static<typeof Progress>
 
-/** What all the submissions of a form say together. */
+const aPart = '[a-z0-9-]{1,64}'
+export const onlyPattern = `^${aPart}(\\.${aPart})+$`
+const day = (description: string) =>
+  Type.Optional(
+    Type.String({ format: 'date', description: `${description}, in the time zone of the installation` }),
+  )
+/** Which submissions are looked at: the ones that arrived on some days, and that answer something. */
+export const ResultsQuery = Type.Object({
+  from: day('The first one'),
+  to: day('The last one'),
+  only: Type.Optional(
+    Type.Array(Type.String({ pattern: onlyPattern, maxLength: 4000 }), {
+      maxItems: 20,
+      description:
+        'A question, and the answers of which it has to have one: `faculty.law.arts`. All of them have to be true',
+    }),
+  ),
+})
+export type ResultsQuery = Static<typeof ResultsQuery>
+/** Identifiers have no dots, and a dot is written as it is in an address. */
+export const writeOnly = ({ question, answers }: Only) => [question, ...answers].join('.')
+export function readOnly(written: string): Only {
+  const [question = '', ...answers] = written.split('.')
+  return { question, answers }
+}
+
+/** What all the submissions of a form say together, or only the ones that are looked at. */
 export const Results = Type.Object({
   total: Type.Integer(),
+  all: Type.Optional(
+    Type.Integer({
+      description: 'How many there are, if only the ones of some days or answers are looked at',
+    }),
+  ),
   first: Type.Optional(Type.String({ format: 'date-time' })),
   last: Type.Optional(Type.String({ format: 'date-time' })),
   usualSeconds: Type.Optional(

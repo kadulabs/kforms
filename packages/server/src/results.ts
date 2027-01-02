@@ -5,6 +5,8 @@ import {
   type Form,
   type Gathered,
   gatherAnswers,
+  missesOf,
+  type Only,
   saidIn,
   scoredIn,
   scoreOf,
@@ -27,20 +29,31 @@ interface Answered {
   answers: Answers
   /** What people have said of them, if somebody has. */
   marks: Record<string, Mark> | null
+  isInPeriod: boolean
+}
+
+/** Which ones are looked at. Both days are in, and they are the ones of `timeZone`. */
+export interface Filter {
+  from?: string | undefined
+  to?: string | undefined
+  only?: Only[] | undefined
+  timeZone: string
 }
 
 /** From the last one to the first one. Without the ones that are later than `until`, or only the ones of some parts. */
 export async function readAnswers(
   database: Database,
   formId: string,
-  { until, parts }: { until?: Date; parts?: Parts } = {},
+  { until, parts, filter }: { until?: Date; parts?: Parts; filter?: Filter } = {},
 ) {
   const { rows } = await database.query<Answered>(
-    `select number, submitted_at as "submittedAt", started_at as "startedAt", version, answers, ${marksOf} as marks
+    `select number, submitted_at as "submittedAt", started_at as "startedAt", version, answers, ${marksOf} as marks,
+      submitted_at >= coalesce($4::date::timestamp at time zone $6, '-infinity')
+        and submitted_at < coalesce(($5::date + 1)::timestamp at time zone $6, 'infinity') as "isInPeriod"
     from submissions
     where form_id = $1 and submitted_at <= coalesce($2::timestamptz, 'infinity') and ${isSeenWith('$3')}
     order by submitted_at desc, id desc`,
-    [formId, until, toParameter(parts)],
+    [formId, until, toParameter(parts), filter?.from, filter?.to, filter?.timeZone ?? 'UTC'],
   )
   // Later, so that no submission has a version that is not here.
   const versions = await readVersions(database, formId)
@@ -54,17 +67,20 @@ const mostWritten = 5
 export async function readResults(
   database: Database,
   formId: string,
-  { parts, timeZone }: { parts: Parts | undefined; timeZone: string },
+  { parts, filter }: { parts: Parts | undefined; filter: Filter },
 ): Promise<Results> {
-  const { submissions, versions, gathered } = await readAnswers(database, formId, { parts })
+  const all = await readAnswers(database, formId, { parts, filter })
+  const { submissions, gathered, numbers } = lookAt(all, filter)
+  const { versions } = all
   const [form] = versions.values()
   const [last, first] = [submissions[0], submissions.at(-1)]
   const usualSeconds = usualTime(submissions)
   const quiz = quizResultsOf(versions, submissions)
   const left = await findPlacesLeft(database, formId)
-  const progress = await readProgress(database, formId, { parts, timeZone })
+  const progress = await readProgress(database, formId, { parts, filter, numbers })
   return {
     total: submissions.length,
+    ...(isFiltering(filter) && { all: all.submissions.length }),
     ...(first && { first: first.submittedAt.toISOString() }),
     ...(last && { last: last.submittedAt.toISOString() }),
     ...(usualSeconds !== undefined && { usualSeconds }),
@@ -76,6 +92,45 @@ export async function readResults(
       // Of what is only awaited once it is enough with who has chosen it.
       const places = each.isGone || isOnce ? undefined : left?.[each.question.id]
       return { ...resultsOf(each), ...(places && { left: places }) }
+    }),
+  }
+}
+
+const isFiltering = ({ from, to, only = [] }: Filter) => Boolean(from || to || only.length > 0)
+
+/**
+ * Of all the ones of a form, the ones that are looked at. What is asked of a question does not count for that question: what is
+ * chosen in it is compared with the rest of its answers, and another one can be chosen too.
+ */
+function lookAt(
+  { submissions, versions, gathered }: Awaited<ReturnType<typeof readAnswers>>,
+  filter: Filter,
+) {
+  if (!isFiltering(filter)) return { submissions, gathered }
+  const only = filter.only ?? []
+  const missesIn = missesOf(versions, only)
+  const misses = new Map(submissions.map((each) => [each, missesIn(each)]))
+  const gatherBut = (question?: string) => {
+    const seen = submissions.filter(
+      (each) => each.isInPeriod && misses.get(each)!.every((missed) => missed === question),
+    )
+    return { seen, gathered: gatherAnswers(versions, seen) }
+  }
+  const { seen, gathered: some } = gatherBut()
+  const asked = new Map(
+    only.map(({ question }) => [
+      question,
+      gatherBut(question).gathered.find((each) => each.question.id === question && !each.isGone),
+    ]),
+  )
+  return {
+    submissions: seen,
+    gathered: some.map((each) => (!each.isGone && asked.get(each.question.id)) || each),
+    /** The ones of any day that say what is asked for. */
+    ...(only.length > 0 && {
+      numbers: new Set(
+        submissions.filter((each) => misses.get(each)!.length === 0).map(({ number }) => number),
+      ),
     }),
   }
 }
@@ -140,12 +195,17 @@ const pageSize = 50
 /** All that people have written in a question. Nothing if there is no question with that identifier. */
 export async function readWritten(
   database: Database,
-  { formId, question, page: asked, parts }: { formId: string; question: string; page: number; parts?: Parts },
+  {
+    formId,
+    question,
+    page: asked,
+    parts,
+    filter,
+  }: { formId: string; question: string; page: number; parts?: Parts; filter: Filter },
 ): Promise<WrittenAnswers | undefined> {
+  const { gathered } = lookAt(await readAnswers(database, formId, { parts, filter }), filter)
   // If it is there several times, it has been answered in several ways.
-  const all = (await readAnswers(database, formId, { parts })).gathered.filter(
-    (each) => each.question.id === question,
-  )
+  const all = gathered.filter((each) => each.question.id === question)
   if (all.length === 0) return undefined
   const written = all.flatMap(writtenIn)
   const page = Math.min(asked, Math.max(1, Math.ceil(written.length / pageSize)))

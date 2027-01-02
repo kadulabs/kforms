@@ -9,6 +9,7 @@ import { answersOf, items, library, publish, send } from './survey.ts'
 const part = (page: Page, name: string) => page.getByRole('article', { name, exact: true })
 const row = (page: Page, question: string, name: string) =>
   part(page, question).getByRole('row').filter({ hasText: name })
+const change = (page: Page) => part(page, '¿Qué cambiarías?')
 
 test('what all of them say, question by question', async ({ page }) => {
   await openAs(page, 'ines', '/manage')
@@ -37,9 +38,8 @@ test('what all of them say, question by question', async ({ page }) => {
   await expect(part(page, '¿Algo más?')).toContainText('Nadie la ha respondido')
 
   // Only the last ones, and the way to all of them.
-  const change = part(page, '¿Qué cambiarías?')
-  await expect(change.getByRole('listitem')).toHaveCount(5)
-  await change.getByRole('link', { name: 'Ver las 12' }).click()
+  await expect(change(page).getByRole('listitem')).toHaveCount(5)
+  await change(page).getByRole('link', { name: 'Ver las 12' }).click()
   await expect(page.getByRole('heading', { level: 2 })).toHaveText('¿Qué cambiarías?')
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(12)
   await expectAccessible(page)
@@ -220,4 +220,95 @@ test('how the requests go, before what they say', async ({ page }) => {
   await expect(pace.getByRole('heading', { level: 5 })).toHaveText(['Llegan', 'Se resuelven'])
   await expect(pace.getByRole('table', { name: 'Se resuelven' }).getByRole('row').nth(3)).toContainText('1')
   await expectAccessible(page)
+})
+
+test('only the ones that say something, that is pressed in the charts', async ({ page, isMobile }) => {
+  await openAs(page, 'ines', '/manage')
+  const slug = await publish(
+    page,
+    library(),
+    Array.from({ length: 12 }, (_, index) => answersOf(index)),
+  )
+  await page.goto(`/manage/${slug}/results`)
+  const title = page.getByRole('heading', { level: 2 })
+  const narrow = page.getByRole('region', { name: 'Qué respuestas se cuentan' })
+  const role = part(page, '¿Qué haces en la universidad?')
+  await expect(narrow.getByText(/^Pulsa una opción de un gráfico/)).toBeVisible()
+  await expectAccessible(page)
+
+  const degree = role.getByRole('button', { name: 'Estudio un grado' })
+  await expect(degree).toHaveAttribute('aria-pressed', 'false')
+  await degree.click()
+  await expect(title).toHaveText('3 de 12 respuestas')
+  await expect(degree).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(/\?only=role\.o1$/)
+  // In the question itself, the rest is still there to be compared and to be chosen.
+  await expect(row(page, '¿Qué haces en la universidad?', 'Estudio un grado')).toContainText(/3\s*25\s%/)
+  await expect(change(page).getByRole('listitem')).toHaveCount(3)
+  // What is seen in them is not what would be presented or published.
+  await expect(page.getByRole('link', { name: 'Presentar' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Publicar los resultados' })).toHaveCount(0)
+  await expectAccessible(page)
+
+  // Somebody who would not recommend it, and why.
+  await part(page, '¿La recomendarías?').getByRole('button', { name: 'Detractores' }).click()
+  await expect(narrow.getByRole('button', { name: /^Quitar ¿La recomendarías\?: Detractores/ })).toBeVisible()
+  await expect(title).toHaveText('2 de 12 respuestas')
+  await expect(change(page).getByRole('listitem')).toHaveCount(2)
+  // At the end of the page, what is counted is still said.
+  await page.getByText('Hecho con Kadu Forms').scrollIntoViewIfNeeded()
+  await expect(page.getByRole('button', { name: 'Quitar filtros' })).toBeInViewport()
+  await expectAccessible(page)
+  await page.goBack()
+  await expect(title).toHaveText('3 de 12 respuestas')
+  await narrow.getByRole('button', { name: /^Quitar ¿Qué haces/ }).click()
+  await expect(title).toHaveText('12 respuestas')
+  await expect(narrow.getByRole('combobox', { name: 'Fechas' })).toBeFocused()
+
+  // One just after the other, without waiting until they are counted.
+  await part(page, '¿Cómo la valoras?').getByRole('button', { name: '2', exact: true }).click()
+  await part(page, '¿Cómo la valoras?').getByRole('button', { name: '3', exact: true }).click()
+  await expect(narrow.getByRole('button', { name: 'Quitar ¿Cómo la valoras?: 2 y 3' })).toBeVisible()
+  await expect(title).toHaveText('6 de 12 respuestas')
+  await change(page).getByRole('link', { name: 'Ver las 6' }).click()
+  await expect(page.getByText(/^Sólo lo que han escrito quienes cumplen/)).toBeVisible()
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(6)
+  await page.getByRole('link', { name: 'Volver al resumen' }).click()
+  await expect(title).toHaveText('6 de 12 respuestas')
+  await page.getByRole('button', { name: 'Quitar filtros' }).click()
+  await expect(title).toHaveText('12 respuestas')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  // With the keyboard, and it stays where it was.
+  test.skip(isMobile, 'It has no keyboard')
+  await degree.focus()
+  await page.keyboard.press('Space')
+  await expect(title).toHaveText('3 de 12 respuestas')
+  await expect(degree).toBeFocused()
+})
+
+test('only the ones of some days', async ({ page }) => {
+  await openAs(page, 'ines', '/manage')
+  const slug = await publish(page, library(), [answersOf(1), answersOf(2)])
+  await page.goto(`/manage/${slug}/results`)
+  const title = page.getByRole('heading', { level: 2 })
+  const narrow = page.getByRole('region', { name: 'Qué respuestas se cuentan' })
+  const when = narrow.getByRole('combobox', { name: 'Fechas' })
+  await when.selectOption('Últimos 7 días')
+  await expect(title).toHaveText('2 de 2 respuestas')
+  await page.reload()
+  await expect(when).toHaveValue('7')
+  await when.selectOption('Entre dos fechas')
+  await narrow.getByLabel('Desde').fill('2026-01-01')
+  await narrow.getByLabel('Hasta').fill('2026-02-28')
+  await expect(title).toHaveText('0 de 2 respuestas')
+  await expect(page).toHaveURL(/\?from=2026-01-01&to=2026-02-28$/)
+  await expect(change(page)).toContainText('Nadie la ha respondido')
+  await expectAccessible(page)
+  await page.reload()
+  await expect(narrow.getByLabel('Hasta')).toHaveValue('2026-02-28')
+  await narrow.getByLabel('Hasta').fill('')
+  await expect(title).toHaveText('2 de 2 respuestas')
+  await when.selectOption('Todas')
+  await expect(title).toHaveText('2 respuestas')
+  await expect(narrow.getByLabel('Desde')).toHaveCount(0)
 })

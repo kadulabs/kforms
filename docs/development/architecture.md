@@ -518,6 +518,8 @@ cada persona y los puntos puestos a mano, como en la tabla; con 10 000 respuesta
 
 **Cómo va un formulario (RF-PAN-03)** sale de `progress.ts`: los días en que llegaron y, si son solicitudes, sus estados y lo que se tarda, que se lee de `state_changes` ([D130](decisions.md)). Los días son los de `TIME_ZONE`, y los laborables los cuenta `workingDaysBetween`, en `core`.
 
+**Contar sólo algunas (RF-PAN-06).** Lo que se pide va en la dirección, `?from=2027-01-01&only=faculty.law.arts`, y la web lo pasa tal cual al servidor ([D131](decisions.md)). `lookAt`, en `results.ts`, decide cuáles cuentan con `missesOf`, de `core`, que usa los mismos `outcomes` con los que se escriben las condiciones. Para cada pregunta que se pide se vuelve a contar sin ella. Apenas se nota: con 10 000 respuestas, 0,01 s más.
+
 Los gráficos son tablas de HTML con una barra SVG en cada fila, sin ninguna biblioteca: con un lector de pantalla son una tabla, y se imprimen. Sus tonos salen del color de la universidad, de claro a
 oscuro, y el número siempre está escrito.
 

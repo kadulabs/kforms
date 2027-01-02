@@ -12,6 +12,7 @@ import { OnlyFormulas } from '../pages/answer-parts.tsx'
 import { barLength, known, most } from './amounts.ts'
 import { Cell, ChartTable, Heading, Row, RowName } from './chart-table.tsx'
 import type { ChartProps } from './chart.tsx'
+import { Pickable, usePicking } from './picking.tsx'
 import { useReader } from './reader.tsx'
 import { rightOptions, RightOne } from './right.tsx'
 
@@ -41,6 +42,7 @@ export function Bars({
 }: BarsProps) {
   const isRight = new Set(right ?? (showsRight ? rightOptions(question) : []))
   const { text, amount, percentage } = useReader()
+  const picking = usePicking()
   const { options, isSeveral } = summary
   const isMany = !of && options.length > manyOptions
   // Of a long list, none is near all of the people: the longest bar is the one that is chosen the most.
@@ -62,14 +64,16 @@ export function Bars({
         {options.map((option) => {
           const total = of?.get(option.id) ?? answered
           return (
-            <Row key={option.id}>
+            <Row key={option.id} isOut={picking?.isOut([option.id])}>
               <RowName>
-                <OptionName
-                  option={option}
-                  question={question}
-                  isRight={isRight.has(option.id)}
-                  note={notes?.[option.id]}
-                />
+                <Pickable answers={[option.id]}>
+                  <OptionName
+                    option={option}
+                    question={question}
+                    isRight={isRight.has(option.id)}
+                    note={notes?.[option.id]}
+                  />
+                </Pickable>
                 <svg className="bars__bar" aria-hidden="true">
                   {isUntold(option.count) ? (
                     <line className="bars__untold" x2="100%" y1="50%" y2="50%" />

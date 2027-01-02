@@ -83,11 +83,11 @@ async function move(number: string, ...moves: [state: string, at: string, own?: 
   }
 }
 
-const results = async (account = ines) => {
+const results = async (query = '', account = ines) => {
   const headers = await headersOf(database, account)
-  return (await app.inject({ url: '/api/manage/forms/change/results', headers })).json() as Results
+  return (await app.inject({ url: `/api/manage/forms/change/results${query}`, headers })).json() as Results
 }
-const progress = async (account = ines) => (await results(account)).progress as Progress
+const progress = async (account = ines) => (await results('', account)).progress as Progress
 const requests = async (account = ines) => (await progress(account)).requests!
 
 describe('when what a form receives arrives', () => {
@@ -185,5 +185,37 @@ describe('how the requests go', () => {
       toReview: 1,
       waiting: 1,
     })
+  })
+})
+
+describe('how the requests of some days go', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-20T10:00:00Z') })
+    return () => vi.useRealTimers()
+  })
+
+  test('the ones that arrived on them, and apart the ones that were resolved on them', async () => {
+    await publish(form)
+    // It arrived before, but it has been work of these days.
+    await move(await arrive('2026-12-30T10:00:00Z'), ['accepted', '2027-01-05T10:00:00Z'])
+    await move(await arrive('2026-12-30T10:00:00Z', 'arts'), ['accepted', '2027-01-05T10:00:00Z'])
+    await move(await arrive('2027-01-05T10:00:00Z'), ['accepted', '2027-01-15T10:00:00Z'])
+    await arrive('2027-01-06T10:00:00Z')
+    await arrive('2027-01-12T10:00:00Z')
+    const { total, all, progress: going } = await results('?from=2027-01-04&to=2027-01-08')
+    expect({ total, all }).toEqual({ total: 2, all: 5 })
+    expect(going!.arrivals.groups.map(({ count }) => count)).toEqual([1, 1])
+    expect(going!.requests).toMatchObject({
+      states: [
+        { id: 'received', count: 1 },
+        { id: 'accepted', count: 1 },
+      ],
+      toReview: 1,
+      waiting: 10,
+      resolved: { total: 2, groups: [2, 0], days: { average: 4 } },
+    })
+    const { requests: ofArts } = (await results('?from=2027-01-04&to=2027-01-08&only=faculty.arts')).progress!
+    expect(ofArts).toMatchObject({ states: [], toReview: 0, resolved: { total: 1 } })
+    expect((await results('?from=2027-01-18')).progress).toBeUndefined()
   })
 })

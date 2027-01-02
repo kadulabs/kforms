@@ -765,6 +765,29 @@ export const messages = {
     seeAllTexts: (total: number) => `Ver los ${total.toLocaleString('es-ES')}`,
     answersTo: (question: string) => ` respuestas a «${question}»`,
     back: 'Volver al resumen',
+    /** Which submissions are counted. */
+    narrow: {
+      label: 'Qué respuestas se cuentan',
+      when: 'Fechas',
+      anyDay: 'Todas',
+      lastDays: (days: number) => `Últimos ${days} días`,
+      own: 'Entre dos fechas',
+      from: 'Desde',
+      to: 'Hasta',
+      hint: 'Pulsa una opción de un gráfico para contar sólo las respuestas que la tienen.',
+      answers: (names: string[]) => someOf(names, 3),
+      goneQuestion: 'Una pregunta que ya no está',
+      removeOne: 'Quitar ',
+      removeAll: 'Quitar filtros',
+      onlySome: 'Sólo lo que han escrito quienes cumplen los filtros del resumen.',
+      /** On paper, where they are not seen. */
+      printed: (asked: { name: string; answers: string }[], from?: string, to?: string) =>
+        `Sólo se cuentan las respuestas ${list.format([
+          ...(from ? [`desde el ${from}`] : []),
+          ...(to ? [`hasta el ${to}`] : []),
+          ...asked.map(({ name, answers }) => `con «${name}: ${answers}»`),
+        ])}.`,
+    },
     /** When they arrive and, if they are requests, how they go. */
     progress: {
       arrivals: 'Cuándo han llegado',
@@ -788,7 +811,9 @@ export const messages = {
         days === 0 ? 'Se resolvió el mismo día.' : `Se resolvió en ${inWorkingDays(days)}.`,
       aboutTime:
         'Desde que llega hasta que se acepta o se deniega, de lunes a viernes y sin descontar los festivos.',
+      resolvedThen: 'Son las que se resolvieron en esas fechas, aunque llegaran antes.',
       noneResolved: 'Todavía no se ha aceptado ni denegado ninguna.',
+      noneResolvedThen: 'En esas fechas no se resolvió ninguna.',
       inAndOut: 'Si se resuelven al ritmo al que llegan',
       in: 'Llegan',
       out: 'Se resuelven',

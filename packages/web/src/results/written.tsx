@@ -4,6 +4,7 @@ import { useManagedForm } from '../manage/form-layout.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { dayAndMonth } from '../when.ts'
+import { useFilter, writeFilter } from './filter.ts'
 import type { TallyProps } from './tally.tsx'
 
 const text = messages.results
@@ -45,8 +46,12 @@ interface MoreProps extends Pick<TallyProps, 'results'> {
 
 function More({ results, children, heard }: MoreProps) {
   const { slug } = useManagedForm()
+  const { filter } = useFilter()
   return (
-    <Link className="tally__more" to={`/manage/${slug}/results/${encodeURIComponent(results.id)}`}>
+    <Link
+      className="tally__more"
+      to={`/manage/${slug}/results/${encodeURIComponent(results.id)}${writeFilter(filter)}`}
+    >
       {children}
       <span className="visually-hidden">{heard}</span>
     </Link>
@@ -95,8 +100,9 @@ export function Others({ results }: Pick<TallyProps, 'results'>) {
 /** The way back to the summary, from one of its questions. */
 export function BackToSummary() {
   const { slug } = useManagedForm()
+  const { filter } = useFilter()
   return (
-    <Link className="back" to={`/manage/${slug}/results`}>
+    <Link className="back" to={`/manage/${slug}/results${writeFilter(filter)}`}>
       <Icon name="back" />
       {text.back}
     </Link>

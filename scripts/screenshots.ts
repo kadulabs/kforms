@@ -259,6 +259,7 @@ async function ofWhoManages(page: Page) {
   await page.goto('/manage/practicas-laboratorio/results')
   await page.getByText('Quien da la práctica resuelve las dudas').waitFor()
   await take(page, 'summary', 682)
+  await ofNarrowed(page)
   await ofPublicResults(page)
 
   await ofMembers(page)
@@ -1618,6 +1619,20 @@ async function ofRequests(page: Page, sender: Page, anyone: Page) {
   })
   await take(anyone, 'request-link', 420)
   await ofParts(page, slug)
+}
+
+/** The summary of only who has rated it low. */
+async function ofNarrowed(page: Page) {
+  const main = page.getByRole('main')
+  await main.getByRole('button', { name: '2', exact: true }).first().click()
+  await main.getByRole('button', { name: '3', exact: true }).first().click()
+  await main
+    .getByText(/^\d+ de \d+ respuestas$/)
+    .first()
+    .waitFor()
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => scrollTo(0, 0))
+  await take(page, 'narrow', 682)
 }
 
 /** How the requests of a room go, with the ones of two months. */

@@ -9,6 +9,8 @@ import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { Bars } from './bars.tsx'
 import { Chart, TallyBox } from './chart.tsx'
+import { isFiltering, useFilter } from './filter.ts'
+import { PickIn } from './picking.tsx'
 import { useReader } from './reader.tsx'
 import { RightNote } from './right.tsx'
 import { Others, Texts } from './written.tsx'
@@ -54,14 +56,16 @@ function All({ summary, ...props }: TallyProps & { summary: Summary }): ReactNod
   return (
     <>
       {isScored && <RightNote question={question} />}
-      <Chart
-        summary={summary}
-        question={question}
-        labelledBy={labelledBy}
-        answered={results.answered}
-        showsRight={isScored}
-        notes={notesOfPlaces(results, question)}
-      />
+      <PickIn question={question}>
+        <Chart
+          summary={summary}
+          question={question}
+          labelledBy={labelledBy}
+          answered={results.answered}
+          showsRight={isScored}
+          notes={notesOfPlaces(results, question)}
+        />
+      </PickIn>
       {summary.kind === 'options' && <Others results={results} />}
     </>
   )
@@ -109,6 +113,7 @@ interface FilesProps extends Pick<TallyProps, 'results'> {
 function Files({ summary: { files, size }, results: { id, label } }: FilesProps) {
   const { slug } = useManagedForm()
   const { amount } = useReader()
+  const { filter } = useFilter()
   return (
     <div className="tally__files">
       <dl className="figures">
@@ -121,11 +126,14 @@ function Files({ summary: { files, size }, results: { id, label } }: FilesProps)
           <dd>{formatSize(size)}</dd>
         </div>
       </dl>
-      <a className="button" href={filesOfQuestion(slug, id)} download>
-        <Icon name="download" />
-        {text.download(files)}
-        <span className="visually-hidden">{text.of(label)}</span>
-      </a>
+      {/* All the ones of the question: it would not be what is being looked at. */}
+      {!isFiltering(filter) && (
+        <a className="button" href={filesOfQuestion(slug, id)} download>
+          <Icon name="download" />
+          {text.download(files)}
+          <span className="visually-hidden">{text.of(label)}</span>
+        </a>
+      )}
     </div>
   )
 }

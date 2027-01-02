@@ -326,7 +326,7 @@ export {
   ScoreSummary,
   summarizeScores,
 } from './summarize-quiz.ts'
-export { type Gathered, gatherAnswers, summaryOf, writtenIn } from './summarize.ts'
+export { type Gathered, gatherAnswers, missesOf, type Only, summaryOf, writtenIn } from './summarize.ts'
 export { summarizeDays, summarizeNumbers, Summary } from './questions/summary.ts'
 export {
   enoughForScores,
