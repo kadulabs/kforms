@@ -5,6 +5,7 @@ import certificate from './certificate.json' with { type: 'json' }
 import conference from './conference.json' with { type: 'json' }
 import courseSubject from './course-subject.json' with { type: 'json' }
 import delegates from './delegates.json' with { type: 'json' }
+import grants from './grants.json' with { type: 'json' }
 import incident from './incident.json' with { type: 'json' }
 import loan from './loan.json' with { type: 'json' }
 import request from './request.json' with { type: 'json' }
@@ -49,6 +50,7 @@ export const templates: readonly Template[] = [
   template('research', 'research-consent', researchConsent),
   template('research', 'agreement', agreement),
   template('procedure', 'request', request),
+  template('procedure', 'grants', grants),
   template('procedure', 'travel-expenses', travelExpenses),
   template('procedure', 'room', room),
   template('procedure', 'loan', loan),

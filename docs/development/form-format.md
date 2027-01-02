@@ -633,7 +633,7 @@ Estas son las funciones. Lo que se les da va separado con comas:
 Lo que hace cada una, con su nombre en castellano, está en [la guía](../guide/calculations.md#cómo-se-escribe).
 
 - **El resultado tiene que ser del tipo de la pregunta.** En `text` vale cualquiera, escrito como se lee. Un número se redondea a los `decimals` de la pregunta.
-- **Lo que está en blanco** no cuenta al sumar, ni en `sum`, `average`, `min` y `max`. En lo demás no sale nada, y la pregunta queda sin responder. Tampoco sale nada al dividir por cero.
+- **Lo que está en blanco** no cuenta al sumar, ni en `sum`, `average`, `min` y `max`. En estas dos últimas no sale nada si sólo quedan los números que están escritos en la fórmula. En lo demás no sale nada, y la pregunta queda sin responder. Tampoco sale nada al dividir por cero.
 - **`required` y `requiredIf` no cuentan,** ni tampoco `points`. `min` y `max` sí: con un resultado que se pasa, no se puede enviar.
 - **Lo que llegue como respuesta no vale.** Se calcula otra vez al recibirlo.
 - **Con `"canChange": true`** dentro de `calculation`, el resultado es sólo una propuesta. La respuesta que llega vale y se comprueba como cualquier otra, y si no llega ninguna, vale lo calculado. Entonces `required` y `requiredIf` sí cuentan.

@@ -22,6 +22,8 @@ export interface Way {
   gives: Kind
   /** A column of a table is given as if all that there is in it was written one by one. */
   joins?: boolean
+  /** It gives one of the things that it is given. A limit that is written in the formula is not one until something is answered. */
+  chooses?: boolean
   run(values: Value[], today: () => string | undefined): Value
 }
 
@@ -135,6 +137,7 @@ const extreme = (sign: 1 | -1): Way[] =>
     takes: some(gives),
     gives,
     joins: true,
+    chooses: true,
     run: ofAll<number | string>((values) =>
       values.reduce((best, value) => (compare(value, best) === sign ? value : best)),
     ),

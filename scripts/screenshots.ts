@@ -17,6 +17,7 @@ import { addressOf } from '../packages/server/test/database.ts'
 import { aWord, paragraph, table } from '../packages/web/test/a-document.ts'
 import { aWorkbook, rowsOf } from '../packages/web/test/a-workbook.ts'
 import room from '../packages/web/src/templates/room.json' with { type: 'json' }
+import grants from '../packages/web/src/templates/grants.json' with { type: 'json' }
 import travelExpenses from '../packages/web/src/templates/travel-expenses.json' with { type: 'json' }
 
 const port = 3101
@@ -303,6 +304,7 @@ async function ofWhoManages(page: Page) {
   await ofMissing(page)
   await ofLongList(page)
   await ofTable(page)
+  await ofMerits(page)
   await ofSchedule(page)
   await ofRowCalculation(page)
   await ofCalculation(page)
@@ -675,6 +677,33 @@ async function ofTable(page: Page) {
   await page.mouse.move(0, 0)
   await page.evaluate(() => document.fonts.ready)
   await page.locator('.block').screenshot({ path: `${directory}/table.png` })
+}
+
+/** What gives points in a call, with one thing that is too old to count. */
+async function ofMerits(page: Page) {
+  const form = newForm('Convocatoria de ayudas')
+  const [first] = form.pages
+  const merits = (grants as Form).pages.find(({ id }) => id === 'merits')!
+  first!.title = merits.title
+  first!.blocks = merits.blocks.slice(0, 1)
+  await page.goto('/manage')
+  await page.goto(`/manage/${await createForm(page, form)}/preview/form`)
+  const publications = [
+    ['Aprender a enseñar en grupos grandes', '2025', 'book'],
+    ['La evaluación entre estudiantes', '2024', 'article'],
+    ['Historia de una asignatura', '2019', 'chapter'],
+  ] as const
+  for (const [index, [title, year, kind]] of publications.entries()) {
+    if (index > 0) await page.getByRole('button', { name: 'Añadir publicación' }).click()
+    const row = page.getByRole('group', { name: `Publicación ${index + 1}` })
+    await row.getByLabel('Título').fill(title)
+    await row.getByLabel('Año').fill(year)
+    await row.getByLabel('Qué es').selectOption(kind)
+  }
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('.block').screenshot({ path: `${directory}/merits.png` })
 }
 
 /** A room for a course, with the days that do not count. */

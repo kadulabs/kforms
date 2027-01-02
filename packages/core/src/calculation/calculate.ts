@@ -37,6 +37,8 @@ export interface Result {
 /** A piece that is already understood. */
 interface Piece {
   kind: Kind
+  /** It is the same whatever is answered, like a number that is written in the formula. */
+  isFixed?: boolean
   /** Of several things, how many they are. */
   run(): Value
   /** What there is in a column, without what is blank. */
@@ -117,7 +119,7 @@ function pieceOf(node: Node, around: Around, today: () => string | undefined): P
   const { language } = around
   if (node.is === 'value') {
     const { value } = node
-    return asPiece(typeof value === 'number' ? 'number' : 'text', () => value, language)
+    return { ...asPiece(typeof value === 'number' ? 'number' : 'text', () => value, language), isFixed: true }
   }
   if (node.is === 'answer') return ofAnswer(node, around)
   const ways = waysOf(node.name)
@@ -142,19 +144,19 @@ function pieceOf(node: Node, around: Around, today: () => string | undefined): P
     return { code: 'wrong-kind', text: node.name, wanted: wanted[wrong]!, got: args[wrong]!.kind }
   }
   const { way, wanted } = found
-  return asPiece(
-    way.gives,
-    () =>
-      way.run(
-        args.flatMap((arg, index) => {
-          if (way.joins && arg.all) return arg.all()
-          return wanted[index] === 'readable' ? arg.read() : arg.run()
-        }),
-        today,
-      ),
-    language,
-  )
+  const isFixed = args.every((arg) => arg.isFixed)
+  const run = () => {
+    const values = args.map((arg, index) => {
+      if (way.joins && arg.all) return arg.all()
+      return [wanted[index] === 'readable' ? arg.read() : arg.run()]
+    })
+    const isAnswered = values.some((each, index) => !args[index]!.isFixed && each.some(isThere))
+    return way.chooses && !isFixed && !isAnswered ? undefined : way.run(values.flat(), today)
+  }
+  return { ...asPiece(way.gives, run, language), isFixed }
 }
+
+const isThere = (value: Value) => value !== undefined
 
 const fits = (kind: Kind, wanted: Wanted, { joins }: Way) =>
   wanted === 'any' ||
