@@ -1,5 +1,8 @@
 /* The doubts of who answers, for who manages the form. */
 
+.queries__notify {
+  margin-inline-start: auto;
+}
 .queries__where {
   align-self: center;
   padding-inline: var(--pad);

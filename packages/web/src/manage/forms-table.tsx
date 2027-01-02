@@ -89,7 +89,7 @@ interface RowProps {
 }
 
 function Row({ form, before, after }: RowProps) {
-  const { slug, state, submissions, lastSubmissionAt, toReview = 0, role, owner } = form
+  const { slug, state, submissions, lastSubmissionAt, toReview = 0, doubts = 0, role, owner } = form
   return (
     <tr role="row">
       {before}
@@ -110,6 +110,12 @@ function Row({ form, before, after }: RowProps) {
             {toReview > 0 && !before && (
               <Link className="forms__waiting" to={inboxAddress(slug)}>
                 {messages.inbox.toReview(toReview)}
+                <span className="visually-hidden">{text.submissionsIn(titleOf(form))}</span>
+              </Link>
+            )}
+            {doubts > 0 && !before && (
+              <Link className="forms__waiting" to={`/manage/${slug}/doubts`}>
+                {messages.inbox.doubts(doubts)}
                 <span className="visually-hidden">{text.submissionsIn(titleOf(form))}</span>
               </Link>
             )}

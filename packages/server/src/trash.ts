@@ -103,6 +103,7 @@ const belongings = [
   'form_visits',
   'hidden_columns',
   'doubts',
+  'doubt_notices',
   'not_needed',
   'in_charge',
   'collection_forms',

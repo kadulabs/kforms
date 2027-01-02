@@ -1,7 +1,8 @@
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role --
    In a narrow window the table is seen as a list, and then some browsers forget that it is a table. */
-import type { Inbox, RequestToReview } from '@kaduforms/api'
+import type { FormToAnswer, Inbox, RequestToReview } from '@kaduforms/api'
 import { Link, useLoaderData, useNavigate } from 'react-router'
+import { useTakesDoubts } from '../manage/layout.tsx'
 import { Pager } from '../manage/pager.tsx'
 import { messages } from '../messages.ts'
 import { EmptyMessage, useInstitution } from '../pages/parts.tsx'
@@ -17,10 +18,13 @@ export function inboxAddress(form?: string, page = 1): string {
 }
 const sumOf = (totals: number[]) => totals.reduce((sum, total) => sum + total, 0)
 
-/** The requests that wait for who has signed in, of all its forms, from the one that has waited the most. */
+/** What waits for who has signed in, in all its forms: first the doubts, and then the requests from the one that has waited the most. */
 export function InboxPage() {
   const institution = useInstitution()
-  const { forms, form, requests, page, pageSize } = useLoaderData<Inbox>()
+  const { forms, doubts: found, form, requests, page, pageSize } = useLoaderData<Inbox>()
+  // To review the ones of a form is not to answer the doubts of all of them.
+  const doubts = form === undefined ? found : []
+  const takesDoubts = useTakesDoubts()
   const navigate = useNavigate()
   const all = sumOf(forms.map(({ toReview }) => toReview))
   const shown = form === undefined ? forms : forms.filter(({ slug }) => slug === form)
@@ -32,74 +36,102 @@ export function InboxPage() {
     ...forms.map(({ slug, title, toReview }) => ({ slug, name: title, total: toReview })),
   ]
   const hasShelf = forms.length > 1
+  const pending = all + sumOf(doubts.map(({ open }) => open))
+  const isOnlyDoubts = doubts.length > 0 && requests.length === 0
   return (
     <main className="page page--list">
       <title>{`${text.title} · ${institution}`}</title>
       <div className="toolbar">
         <h1 className="toolbar__title">
           {text.title}
-          {all > 0 && <span className="toolbar__count"> {all.toLocaleString('es-ES')}</span>}
+          {pending > 0 && <span className="toolbar__count"> {pending.toLocaleString('es-ES')}</span>}
         </h1>
       </div>
-      <div className="shelves">
-        {hasShelf && (
-          <nav className="shelf" aria-label={text.which}>
-            <ul className="outline">
-              {entries.map((entry) => (
-                <li key={entry.slug ?? ''}>
-                  <Link
-                    className="outline__item"
-                    to={inboxAddress(entry.slug)}
-                    aria-current={entry.slug === form ? 'true' : undefined}
-                  >
-                    <span className="outline__name">{entry.name}</span>
-                    <span className="outline__count">
-                      {entry.total.toLocaleString('es-ES')}
-                      <span className="visually-hidden">{text.requests(entry.total)}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-        <div className="shelf__forms">
+      {doubts.length > 0 && <ToAnswer forms={doubts} />}
+      {!isOnlyDoubts && (
+        <div className="shelves">
           {hasShelf && (
-            <div className="shelf__pick">
-              <select
-                className="input"
-                aria-label={text.which}
-                value={form ?? ''}
-                onChange={({ target }) => void navigate(inboxAddress(target.value))}
-              >
+            <nav className="shelf" aria-label={text.which}>
+              <ul className="outline">
                 {entries.map((entry) => (
-                  <option key={entry.slug ?? ''} value={entry.slug ?? ''}>
-                    {`${entry.name} (${entry.total.toLocaleString('es-ES')})`}
-                  </option>
+                  <li key={entry.slug ?? ''}>
+                    <Link
+                      className="outline__item"
+                      to={inboxAddress(entry.slug)}
+                      aria-current={entry.slug === form ? 'true' : undefined}
+                    >
+                      <span className="outline__name">{entry.name}</span>
+                      <span className="outline__count">
+                        {entry.total.toLocaleString('es-ES')}
+                        <span className="visually-hidden">{text.requests(entry.total)}</span>
+                      </span>
+                    </Link>
+                  </li>
                 ))}
-              </select>
-            </div>
+              </ul>
+            </nav>
           )}
-          <div className="block">
-            {requests.length > 0 ? (
-              <RequestsTable name={name} requests={requests} hasForms={hasShelf && form === undefined} />
-            ) : (
-              <EmptyMessage icon="check" {...(forms.length > 0 ? text.none : text.noForms)} />
+          <div className="shelf__forms">
+            {hasShelf && (
+              <div className="shelf__pick">
+                <select
+                  className="input"
+                  aria-label={text.which}
+                  value={form ?? ''}
+                  onChange={({ target }) => void navigate(inboxAddress(target.value))}
+                >
+                  {entries.map((entry) => (
+                    <option key={entry.slug ?? ''} value={entry.slug ?? ''}>
+                      {`${entry.name} (${entry.total.toLocaleString('es-ES')})`}
+                    </option>
+                  ))}
+                </select>
+              </div>
             )}
+            <div className="block">
+              {doubts.length > 0 && <h2 className="block__title">{text.onlyRequests}</h2>}
+              {requests.length > 0 ? (
+                <RequestsTable name={name} requests={requests} hasForms={hasShelf && form === undefined} />
+              ) : (
+                <EmptyMessage
+                  icon="check"
+                  {...(forms.length > 0 || takesDoubts ? text.none : text.noForms)}
+                />
+              )}
+            </div>
+            <Pager
+              label={text.pages}
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              pageAt={(other) => inboxAddress(form, other)}
+            />
+            {waiting > 0 && <p className="list-note">{text.waiting(waiting)}</p>}
           </div>
-          <Pager
-            label={text.pages}
-            page={page}
-            pageSize={pageSize}
-            total={total}
-            pageAt={(other) => inboxAddress(form, other)}
-          />
-          {waiting > 0 && <p className="list-note">{text.waiting(waiting)}</p>}
         </div>
-      </div>
+      )}
     </main>
   )
 }
+
+/** Somebody waits for an answer to go on. They are answered all together, in the page of each form. */
+const ToAnswer = ({ forms }: { forms: FormToAnswer[] }) => (
+  <section className="block block--short" aria-labelledby="to-answer">
+    <h2 className="block__title" id="to-answer">
+      {text.toAnswer}
+    </h2>
+    <ul className="form-list">
+      {forms.map(({ slug, title, open, since }) => (
+        <li key={slug} className="form-list__item">
+          <Link className="form-list__link" to={`/manage/${slug}/doubts`}>
+            {title}
+          </Link>
+          <p className="form-list__summary">{text.awaiting(open, daysSince(new Date(since)))}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+)
 
 interface TableProps {
   name: string

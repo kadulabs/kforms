@@ -119,15 +119,39 @@ export const DoubtsOfPart = Type.Object({
 })
 export type DoubtsOfPart = Static<typeof DoubtsOfPart>
 
+/** Who receives an email when there are new ones. */
+export const DoubtNotices = Type.Object({
+  isMine: Type.Optional(
+    Type.Boolean({
+      description: 'Whether who reads this does. Nothing if its address has not been checked',
+    }),
+  ),
+  others: Type.Array(Type.String(), { description: 'The names of the other ones' }),
+})
+export type DoubtNotices = Static<typeof DoubtNotices>
+
+/** Whether who reads them receives it. */
+export const DoubtNoticeChoice = Type.Object({ isNotified: Type.Boolean() })
+
 export const DoubtList = Type.Object({
   open: Type.Integer({ description: 'How many wait for an answer' }),
   closed: Type.Integer({ description: 'How many do not: of these, only the last ones are here' }),
   sendsEmail: Type.Boolean({ description: 'The answers arrive by email' }),
+  notices: Type.Optional(DoubtNotices),
   parts: Type.Array(DoubtsOfPart, {
     description: 'First the ones that have more of them waiting, and then in the order of the form',
   }),
 })
 export type DoubtList = Static<typeof DoubtList>
+
+/** A form with some that nobody has answered. */
+export const FormToAnswer = Type.Object({
+  slug: Type.String(),
+  title: Type.String(),
+  open: Type.Integer({ description: 'How many of them' }),
+  since: Type.String({ format: 'date-time', description: 'When the first one of them was asked' }),
+})
+export type FormToAnswer = Static<typeof FormToAnswer>
 
 /** To answer one or several of them with the same text. */
 export const DoubtReply = Type.Object({

@@ -60,7 +60,7 @@ En **Respuestas**, la columna **Estado** dice en qué está cada una.
 
 ### En todos tus formularios
 
-Si te ocupas de varias solicitudes, pulsa **Por revisar**, arriba. Ahí está junto lo que falta en todas, y primero lo que lleva más tiempo esperando. El número que hay al lado es cuántas son.
+Si te ocupas de varias solicitudes, pulsa **Por revisar**, arriba. Ahí está junto lo que falta en todas, y primero lo que lleva más tiempo esperando. El número que hay al lado es cuántas son, con las [dudas](doubts.md#enterarte-de-que-ha-llegado-una) sin responder, que salen encima.
 
 ![La página Por revisar: a la izquierda, cuántas faltan en cada formulario; en la tabla, el número de cada una, de qué formulario es, quién la envió, cuándo llegó y en qué está](../images/to-review.png)
 

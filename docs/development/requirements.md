@@ -128,7 +128,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-VIS-02 | Las preguntas de la unidad no llegan nunca a quien responde, por ningún sitio. Si lee una respuesta, sólo lee eso | Base |
 | RF-VIS-03 | Una pregunta de la unidad puede ser sólo de algunos estados de una solicitud: el importe, si se concede. Quien la envió no la lee en los demás | Base |
 | RF-VIS-04 | Lo que tiene que rellenar la unidad no impide enviar a quien responde | Base |
-| RF-AVI-06 | En la cabecera de todas las páginas se ve cuántas faltan, sin depender del correo | Base |
+| RF-AVI-06 | En la cabecera de todas las páginas se ve cuántas faltan, con las dudas sin responder, sin depender del correo | Base |
 | RF-AUD-02 | Al corregir una solicitud se guarda lo que ponía antes, también los ficheros | Base |
 | RF-AUD-03 | Quien la envió ve en qué está, desde cuándo y lo que se le ha dicho, sin lo interno ni el nombre de quien la revisa | Base |
 
@@ -234,6 +234,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-FAL-13 | Apuntar quién se encarga de cada una, a mano o pegando una lista, y ver las que no son de nadie | Base |
 | RF-AYU-09 | Ver las dudas de un formulario juntas por pregunta, al lado de la ayuda que ya tiene | Base |
 | RF-AYU-10 | Responder lo mismo a varias personas a la vez | Base |
+| RF-AVI-04 | Avisar por correo de las dudas nuevas a quien quiera saberlo, sin decir qué preguntan | Base |
 | RF-PAN-01 | Todo formulario tiene un resumen de sus respuestas sin configurar nada, a partir de sus preguntas | Base |
 | RF-PAN-02 | Cada tipo de pregunta se resume a su manera: media de las valoraciones, índice de recomendación, posición media al ordenar, una barra por fila en las escalas y la lista de respuestas en los textos | Base |
 | RF-PAN-04 | Cuánto se suele tardar en responder | Base |

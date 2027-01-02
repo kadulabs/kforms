@@ -1,8 +1,9 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, DoubtList, DoubtReply, NewDoubt, RepliedDoubts } from '@kaduforms/api'
+import { ApiError, DoubtList, DoubtNoticeChoice, DoubtReply, NewDoubt, RepliedDoubts } from '@kaduforms/api'
 import { readEmail } from '@kaduforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
+import { chooseDoubtNotice, readDoubtNotices } from '../doubt-notices.ts'
 import { ask, readDoubts, replyToDoubts } from '../doubts.ts'
 import { findForm } from '../forms.ts'
 import { type Limit, networkOf } from '../limits.ts'
@@ -71,7 +72,25 @@ export const doubtRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.get(
     '/api/manage/forms/:slug/doubts',
     { config, schema: { params, response: { 200: DoubtList, ...refused } } },
-    async (request) => readDoubts(database, formOf(request), sendsEmail),
+    async (request) => ({
+      ...(await readDoubts(database, formOf(request), sendsEmail)),
+      ...(sendsEmail && {
+        notices: await readDoubtNotices(database, formOf(request), personOf(request).id),
+      }),
+    }),
+  )
+
+  app.put(
+    '/api/manage/forms/:slug/doubts/notice',
+    {
+      config,
+      schema: { params, body: DoubtNoticeChoice, response: { 204: Type.Null(), ...refused, 409: ApiError } },
+    },
+    async (request, reply) => {
+      const { isNotified } = request.body
+      const isDone = await chooseDoubtNotice(database, formOf(request), personOf(request).id, isNotified)
+      return isDone ? reply.code(204).send(null) : reply.code(409).send({ error: 'cannot_be_notified' })
+    },
   )
 
   app.post(

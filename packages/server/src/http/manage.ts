@@ -24,6 +24,7 @@ import { allow, groupsToAllow, listAllowed, stopAllowing } from '../allowlist.ts
 import { listCollections } from '../collections.ts'
 import type { Database } from '../database.ts'
 import { listAttached } from '../downloads/attached.ts'
+import { chooseDoubtNotice } from '../doubt-notices.ts'
 import { type Download, formats, timeIn } from '../downloads/index.ts'
 import { writeZip } from '../downloads/zip.ts'
 import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
@@ -175,6 +176,9 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
     async (request, reply) => {
       const problem = await changeSettings(database, formOf(request), request.body)
       if (problem) return reply.code(problem === 'wrong_dates' ? 422 : 409).send({ error: problem })
+      // Who decides that they can be asked is who begins to answer them.
+      if (request.body.takesDoubts)
+        await chooseDoubtNotice(database, formOf(request), personOf(request).id, true)
       return reply.send(await readForm(request))
     },
   )

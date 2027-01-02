@@ -1,5 +1,6 @@
 import type { FormState, GivenRole } from '@kaduforms/api'
 import { type Connection, type Database, inTransaction } from './database.ts'
+import { passDoubtNotices } from './doubt-notices.ts'
 import { isHeld, state } from './forms.ts'
 import { mostAccessEmails } from './sharing.ts'
 
@@ -104,6 +105,7 @@ async function handOver(
   to: { personId: string } | { group: string },
   roleAfter: GivenRole | null,
 ): Promise<void> {
+  if ('personId' in to) await passDoubtNotices(connection, formId, to.personId)
   for (const table of ['form_members', 'form_groups'])
     await (roleAfter
       ? connection.query(`update ${table} set role = $2 where form_id = $1 and role = 'owner'`, [

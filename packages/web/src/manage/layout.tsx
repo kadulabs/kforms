@@ -21,6 +21,8 @@ const useSession = () => useRouteLoaderData('session') as Session
 export const usePerson = () => useSession().person
 /** How many requests wait for it, in all its forms. */
 export const useRequests = () => useSession().requests ?? 0
+/** Whether some of its forms takes doubts, or has any. */
+export const useTakesDoubts = () => useSession().doubts !== undefined
 
 /** What is around the pages of who has signed in. What is to manage is in Spanish, and what is for everybody, in its language. */
 export const SignedInLayout = () => (
@@ -31,7 +33,9 @@ export const SignedInLayout = () => (
 
 function Layout() {
   const { app: text, own } = useWords()
-  const { person, managesForms, requests, missing, toReview } = useSession()
+  const { person, managesForms, requests, doubts, missing, toReview } = useSession()
+  /** What waits for it in its forms. Nothing if in none of them can wait anything. */
+  const waiting = requests === undefined ? doubts : requests + (doubts ?? 0)
   const [isLeaving, setIsLeaving] = useState(false)
   const leave = async () => {
     setIsLeaving(true)
@@ -44,7 +48,7 @@ function Layout() {
           <Identity />
         </Link>
         <nav
-          className={`tabs${requests === undefined && toReview === undefined ? '' : ' tabs--many'}`}
+          className={`tabs${waiting === undefined && toReview === undefined ? '' : ' tabs--many'}`}
           aria-label={text.navigation}
         >
           {managesForms && (
@@ -52,10 +56,10 @@ function Layout() {
               {text.myForms}
             </NavLink>
           )}
-          {requests !== undefined && (
+          {waiting !== undefined && (
             <NavLink to="/to-review">
               {text.toReview}
-              {requests > 0 && <span className="toolbar__count"> {requests.toLocaleString('es-ES')}</span>}
+              {waiting > 0 && <span className="toolbar__count"> {waiting.toLocaleString('es-ES')}</span>}
             </NavLink>
           )}
           <NavLink to="/sent" end>
