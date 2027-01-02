@@ -488,6 +488,12 @@ export const removeSubmission = (slug: string, number: string) =>
 export const removeSubmissions = (slug: string, total: number) =>
   change<RemovalList>('DELETE', `${addressOf(slug)}/submissions?total=${total}`)
 
+/** What somebody asked, with its answer. */
+export const removeDoubt = (slug: string, id: string) => tell('DELETE', `${addressOf(slug)}/doubts/${id}`)
+/** As with the submissions, if there are as many as it is said. */
+export const removeDoubts = (slug: string, total: number) =>
+  change<RemovalList>('DELETE', `${addressOf(slug)}/doubts?total=${total}`)
+
 export const getTrash = (request: Request) => getSignedIn<Trash>('/api/manage/trash', request)
 export const trashForm = (slug: string) => change<TrashedForm>('DELETE', addressOf(slug))
 /** Closed. If it is being undone, as it was. */

@@ -19,6 +19,7 @@ const someOf = (pieces: string[], most = 6) =>
       : pieces,
   )
 const written = (total: number) => total.toLocaleString('es-ES')
+const hasChanged = 'Mientras lo decidías ha cambiado cuántas hay. Míralo y vuelve a pulsar.'
 /** «What somebody has written.» */
 const quoted = (said: string) => `«${said}»${/[.!?…]$/.test(said) ? '' : '.'}`
 const ofPeople = (people: number) => `Grupo de ${people === 1 ? '1 persona' : `${written(people)} personas`}.`
@@ -948,6 +949,16 @@ export const messages = {
     done: (total: number) =>
       total === 1 ? 'Respuesta enviada.' : `Respuesta enviada a ${written(total)} personas.`,
     isClosed: 'Cerrada sin responder. Sigue en «Todas», por si cambias de idea.',
+    remove: {
+      action: 'Eliminar',
+      /** After it, for who does not see where it is. */
+      of: (who: string) => `la duda de ${who}`,
+      ask: (who: string) => `¿Eliminar la duda de ${who}?`,
+      isFinal: 'No se puede recuperar. Quien preguntó tampoco la verá.',
+      withAnswer: 'No se puede recuperar, ni la respuesta. Quien preguntó tampoco las verá.',
+      unanswered: 'Nadie la ha respondido, y no se puede recuperar. Quien preguntó tampoco la verá.',
+      done: 'Duda eliminada.',
+    },
     /** Somebody else has answered them meanwhile. */
     others: (total: number) =>
       total === 1
@@ -1664,7 +1675,7 @@ export const messages = {
     haveChanged: (more: number) =>
       more > 0
         ? `Mientras lo decidías ${more === 1 ? 'ha llegado 1 más' : `han llegado ${more.toLocaleString('es-ES')} más`}. Todavía no se ha eliminado ninguna.`
-        : 'Mientras lo decidías ha cambiado cuántas hay. Míralo y vuelve a pulsar.',
+        : hasChanged,
     submissions: {
       title: 'Las respuestas',
       detail: 'Las que hay ahora. El formulario se queda como está.',
@@ -1672,6 +1683,17 @@ export const messages = {
       noneYet: 'Todavía no hay ninguna.',
       noneLeft: 'Ya no queda ninguna.',
       areKept: (institution: string) => `${institution} no permite eliminarlas.`,
+    },
+    hasChanged,
+    doubts: {
+      title: 'Las dudas',
+      detail: 'Con lo que se ha respondido a cada una. Llevan el correo de quien preguntó.',
+      remove: (total: number) => (total === 1 ? 'Eliminar la duda' : `Eliminar las ${written(total)} dudas`),
+      ask: (total: number) =>
+        total === 1 ? '¿Eliminar la única duda?' : `¿Eliminar las ${written(total)} dudas?`,
+      isFinal: 'No se pueden recuperar. Quien preguntó tampoco las verá.',
+      removed: (total: number) =>
+        total === 1 ? 'Se ha eliminado la duda.' : `Se han eliminado las ${written(total)} dudas.`,
     },
     form: {
       title: 'El formulario',
@@ -1690,13 +1712,15 @@ export const messages = {
         `Estará ${days} días en la papelera${total === 0 ? '' : total === 1 ? ', con su respuesta' : `, con sus ${total.toLocaleString('es-ES')} respuestas`}, y podrás recuperarlo. Mientras tanto, nadie puede responder, ni ver las respuestas o sus resultados.`,
     },
     log: {
-      title: 'Respuestas eliminadas',
+      title: 'Lo que se ha eliminado',
       all: 'Todas las veces',
       removedOne: (who: string) => `${who} eliminó la respuesta`,
       removedAll: (who: string, total: number) =>
         total === 1
           ? `${who} eliminó la única respuesta`
           : `${who} eliminó ${total.toLocaleString('es-ES')} respuestas`,
+      removedDoubts: (who: string, total: number) =>
+        total === 1 ? `${who} eliminó una duda` : `${who} eliminó ${written(total)} dudas`,
       seeAll: (total: number) => `Ver las ${total}`,
       seeMost: (total: number) => `Ver las ${total} últimas`,
       seeLast: 'Ver sólo las tres últimas',

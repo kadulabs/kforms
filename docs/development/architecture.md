@@ -181,7 +181,7 @@ Kadu Forms usan ese mismo registro.
 | `files` | Los ficheros que se adjuntan: de qué formulario y de qué respuesta, su nombre, su tamaño y cuándo llegaron. Antes de enviar no tienen respuesta |
 | `file_pieces` | Lo que llevan dentro, en trozos de 1 MB |
 | `public_results` | Los resultados publicados de un formulario: de cuándo son, de cuántas respuestas, las preguntas que se ven con sus cantidades, el texto del principio, y si se han retirado |
-| `removals` | Quién ha eliminado respuestas de un formulario, cuándo, cuántas y, si fue una, su número. Nada de lo que ponía |
+| `removals` | Quién ha eliminado respuestas o dudas de un formulario, cuándo, cuántas y, si fue una respuesta, su número. Nada de lo que ponía |
 | `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
 | `images` | Las imágenes de los formularios, cada una una sola vez, con su huella y cuándo se supo por última vez que hacía falta |
 | `form_documents` | Los documentos que los formularios dan a descargar. Igual que las imágenes, y con cuánto ocupan |

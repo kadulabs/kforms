@@ -8,16 +8,18 @@ import {
 import { type FormEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router'
-import { notifyOfDoubts, replyToDoubts } from '../api.ts'
+import { notifyOfDoubts, removeDoubt, replyToDoubts, statusOf } from '../api.ts'
 import { OptionText } from '../edit/fields.tsx'
 import { LongText } from '../fill/rich-text.tsx'
 import { messages } from '../messages.ts'
-import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
+import { EmptyMessage, Icon, useInstallation } from '../pages/parts.tsx'
 import { longDate } from '../when.ts'
+import { Confirm } from './confirm.tsx'
 import { useManagedForm } from './form-layout.tsx'
 import { addToHelp, goToHelp, HelpEditor, isHelpBegun } from './help-editor.tsx'
 import { useLookAgain } from './look-again.ts'
 import { NoticeLine, useNotice } from './notice-line.tsx'
+import { useIsHeld } from './stopped.tsx'
 
 const text = messages.doubts
 
@@ -26,7 +28,8 @@ const begun = new Map<string, string>()
 
 /** What who is answering the form has asked about it, next to the help that each part already has. */
 export function DoubtsPage() {
-  const institution = useInstitution()
+  const { institution, keepsSubmissions } = useInstallation()
+  const isHeld = useIsHeld()
   const { title, slug, takesDoubts, role } = useManagedForm()
   const { open, closed, parts, sendsEmail, published, notices } = useLoaderData<DoubtList>()
   const show = useSearchParams()[0].get('show')
@@ -78,6 +81,18 @@ export function DoubtsPage() {
     })
     if (isForHelp) changeHelp(part, answer)
   }
+  const remove = async (doubt: ReceivedDoubt) => {
+    try {
+      await removeDoubt(slug, doubt.id)
+    } catch (error) {
+      // Somebody else has done it.
+      if (statusOf(error) !== 404) throw error
+    }
+    begun.delete(doubt.id)
+    await revalidate()
+    setNotice({ text: text.remove.done })
+  }
+  const canRemove = role === 'owner' && !keepsSubmissions && !isHeld
   const notify = async (isNotified: boolean) => {
     try {
       await notifyOfDoubts(slug, isNotified)
@@ -133,6 +148,7 @@ export function DoubtsPage() {
             isOfHelp={show === 'help'}
             sendsEmail={sendsEmail}
             onReply={(answered) => reply(part, answered)}
+            {...(canRemove && { onRemove: remove })}
             {...(canEdit && published && !part.isGone && { onHelp: (answer) => changeHelp(part, answer) })}
           >
             {published && part.part in helping && (
@@ -191,6 +207,8 @@ interface PartProps {
   isOfHelp: boolean
   sendsEmail: boolean
   onReply: (reply: Reply) => Promise<void>
+  /** To remove one for ever. Nothing if it cannot be done. */
+  onRemove?: (doubt: ReceivedDoubt) => Promise<void>
   /** To change its help, with an answer in it or without any. Nothing if it cannot be done. */
   onHelp?: (answer?: string) => void
   /** Where it is changed. */
@@ -201,7 +219,7 @@ interface PartProps {
 const nameOf = ({ kind, name, page }: DoubtsOfPart) =>
   name || (kind === 'block' ? text.noTitle : page ? text.page(page.number, '') : text.wholeForm)
 
-function OfPart({ part, isOfHelp, sendsEmail, onReply, onHelp, children }: PartProps) {
+function OfPart({ part, isOfHelp, sendsEmail, onReply, onRemove, onHelp, children }: PartProps) {
   const id = useId()
   const { kind, page, isGone, doubts } = part
   const where = isGone ? text.gone : page && kind !== 'page' && text.page(page.number, page.title)
@@ -227,6 +245,7 @@ function OfPart({ part, isOfHelp, sendsEmail, onReply, onHelp, children }: PartP
                 others={doubts.filter((other) => other !== doubt && !other.closed)}
                 sendsEmail={sendsEmail}
                 onReply={onReply}
+                {...(onRemove && { onRemove })}
                 {...(onHelp && { onHelp })}
               />
             </li>
@@ -294,10 +313,11 @@ interface OneProps extends Omit<PartProps, 'part' | 'isOfHelp' | 'children'> {
   others: ReceivedDoubt[]
 }
 
-function One({ doubt, others, sendsEmail, onReply, onHelp }: OneProps) {
+function One({ doubt, others, sendsEmail, onReply, onRemove, onHelp }: OneProps) {
   const { id, person, email, askedAt, answered, closed } = doubt
   const [isReplying, setIsReplying] = useState(() => begun.has(id))
   const [hasFailed, setHasFailed] = useState(false)
+  const [isRemoving, setIsRemoving] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const start = () => {
     flushSync(() => setIsReplying(true))
@@ -344,14 +364,6 @@ function One({ doubt, others, sendsEmail, onReply, onHelp }: OneProps) {
         </details>
       )}
       {closed && <Closed {...closed} />}
-      {closed?.answer !== undefined && onHelp && (
-        <p className="queries__do">
-          <button type="button" className="link-button" onClick={() => onHelp(closed.answer)}>
-            {text.changing.add}
-            <span className="visually-hidden"> {text.changing.answerTo(whoAsks(doubt))}</span>
-          </button>
-        </p>
-      )}
       {isReplying ? (
         <Replying
           doubt={doubt}
@@ -365,20 +377,54 @@ function One({ doubt, others, sendsEmail, onReply, onHelp }: OneProps) {
           onCancel={cancel}
         />
       ) : (
-        closed?.answer === undefined && (
-          <p className="queries__do">
+        <p className="queries__do">
+          {closed?.answer === undefined ? (
             <button ref={button} type="button" className="button" onClick={start}>
               {text.reply}
               <span className="visually-hidden"> {text.to(whoAsks(doubt))}</span>
             </button>
-            {!closed && (
-              <button type="button" className="link-button" onClick={() => void close()}>
-                {text.close}
-                <span className="visually-hidden"> {text.to(whoAsks(doubt))}</span>
+          ) : (
+            onHelp && (
+              <button type="button" className="link-button" onClick={() => onHelp(closed.answer)}>
+                {text.changing.add}
+                <span className="visually-hidden"> {text.changing.answerTo(whoAsks(doubt))}</span>
               </button>
-            )}
-          </p>
-        )
+            )
+          )}
+          {!closed && (
+            <button type="button" className="link-button" onClick={() => void close()}>
+              {text.close}
+              <span className="visually-hidden"> {text.to(whoAsks(doubt))}</span>
+            </button>
+          )}
+          {onRemove && (
+            <button
+              type="button"
+              className="link-button"
+              aria-haspopup="dialog"
+              onClick={() => setIsRemoving(true)}
+            >
+              {text.remove.action}
+              <span className="visually-hidden"> {text.remove.of(whoAsks(doubt))}</span>
+            </button>
+          )}
+        </p>
+      )}
+      {isRemoving && (
+        <Confirm
+          isFinal
+          title={text.remove.ask(whoAsks(doubt))}
+          detail={
+            !closed
+              ? text.remove.unanswered
+              : closed.answer === undefined
+                ? text.remove.isFinal
+                : text.remove.withAnswer
+          }
+          action={text.remove.action}
+          onConfirm={() => onRemove!(doubt)}
+          onClose={() => setIsRemoving(false)}
+        />
       )}
       <div role="alert">
         {hasFailed && <p className="notice notice--problem">{messages.confirm.failed}</p>}

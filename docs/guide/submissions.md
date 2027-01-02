@@ -220,7 +220,7 @@ En **Ajustes** queda apuntado quién eliminó respuestas, cuándo y el número d
 Si el formulario admite [una respuesta por persona](settings.md#una-respuesta-por-persona), quien había enviado la que eliminas puede volver a responder. Si era anónima no se sabe quién fue, y no puede: sólo
 podrá si eliminas todas.
 
-**Si alguien te pide que borres sus datos,** busca su nombre y su correo en el buscador de la tabla, y elimina lo que haya enviado. Borra también los ficheros que te hayas descargado. En las
+**Si alguien te pide que borres sus datos,** busca su nombre y su correo en el buscador de la tabla, y elimina lo que haya enviado. Mira también si ha preguntado [alguna duda](doubts.md#eliminarlas). Borra también los ficheros que te hayas descargado. En las
 [copias de seguridad](../install.md#lo-que-se-ha-eliminado) sigue estando hasta que caducan: díselo a quien administra Kadu Forms.
 
 Si no ves el botón, tu universidad ha decidido que las respuestas no se eliminen. Lo pone en **Ajustes**.
