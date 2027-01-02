@@ -109,6 +109,18 @@ describe('what a screen would not let anybody do', () => {
     )
   })
 
+  test('which days and hours, and when there is nothing', () => {
+    expect(said('schedule')).toBe('Si te faltan filas, sigue en otra hoja.')
+    const daysOff = [
+      { id: 'one', label: 'Semana Santa', from: '2027-03-22', to: '2027-03-29' },
+      { id: 'two', label: 'Día del Libro', from: '2027-04-23' },
+    ]
+    const limits = { min: { ...than(1) }, max: '2027-05-31', days: [1, 3], earliest: '09:00', daysOff }
+    expect(said('schedule', limits)).toBe(
+      'El 31 de mayo de 2027 o antes. Como pronto, 1 día después del día de la 3. En «Día», escribe lunes o miércoles. 09:00 o más tarde. No se cuentan: Semana Santa: 22 de marzo de 2027 – 29 de marzo de 2027; Día del Libro: 23 de abril de 2027. Si te faltan filas, sigue en otra hoja.',
+    )
+  })
+
   test('what is put in order, and what is attached', () => {
     expect(said('ranking', options('A'))).toBe('')
     expect(said('ranking', options('A', 'B'))).toBe('Escribe un 1 en la primera y un 2 en la segunda.')

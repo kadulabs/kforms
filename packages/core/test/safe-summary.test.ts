@@ -272,6 +272,7 @@ describe('what can be told of the answers to a question', () => {
       'iban',
       'file',
       'consent',
+      'schedule',
       'table',
     ])
   })

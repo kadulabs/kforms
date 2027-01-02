@@ -2,12 +2,14 @@ import {
   calculationOf,
   fixedOf,
   formatAmount,
+  formatWeekday,
   isCalculated,
   isFromToday,
   limitsFrom,
   mostFilesOf,
   patternText,
   type Question,
+  weekdays,
   wordsOf,
 } from '@kaduforms/core'
 import type { Words } from '../words/words.ts'
@@ -35,7 +37,7 @@ function ownInstructions(
   number: number,
   numberOf: (id: string) => number,
   text: PaperWords,
-  { language, quoted, when }: Words,
+  { fill, language, quoted, when }: Words,
 ): string[] {
   switch (question.type) {
     case 'choices': {
@@ -101,6 +103,37 @@ function ownInstructions(
         ...ofAnother(question, numberOf, text),
       ]
     }
+    case 'schedule': {
+      const { days = [...weekdays], earliest, latest, daysOff = [] } = question
+      const [min, max] = [fixedOf(question.min), fixedOf(question.max)]
+      const written = (day: string) => when.day(dateOf(day), true)
+      const { day, off } = fill.schedule
+      const names = daysOff.map(({ label, from = '', to }) =>
+        [label, to === undefined ? written(from) : `${written(from)} – ${written(to)}`].join(': '),
+      )
+      return [
+        ...(min !== undefined && max !== undefined
+          ? [text.days.between(written(min), written(max))]
+          : min !== undefined
+            ? [text.days.since(written(min))]
+            : max !== undefined
+              ? [text.days.until(written(max))]
+              : []),
+        ...ofAnother(question, numberOf, text),
+        ...(days.length < weekdays.length
+          ? [text.rows.oneOf(day, wordsOf(language).or(days.map((each) => formatWeekday(each, language))))]
+          : []),
+        ...(earliest !== undefined && latest !== undefined
+          ? [text.times.between(earliest, latest)]
+          : earliest !== undefined
+            ? [text.times.since(earliest)]
+            : latest !== undefined
+              ? [text.times.until(latest)]
+              : []),
+        ...(names.length > 0 ? [`${off} ${names.join('; ')}.`] : []),
+        text.rows.more,
+      ]
+    }
     case 'text':
     case 'email':
       return question.pattern ? [patternText(question.pattern, language)] : []
@@ -141,7 +174,7 @@ const ofAnother = (question: Question, numberOf: (id: string) => number, { anoth
     if (number === undefined) return (name === 'min' ? another.since : another.until)(another.today(plus))
     if (question.type === 'number')
       return (name === 'min' ? another.atLeast : another.atMost)(another.amount(number))
-    const when = (question.type === 'date' ? another.day : another.hour)(number, plus)
+    const when = (question.type === 'time' ? another.hour : another.day)(number, plus)
     return (name === 'min' ? another.since : another.until)(when)
   })
 

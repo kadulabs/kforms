@@ -12,7 +12,7 @@ import {
 } from './questions/branches.ts'
 import { calculationOf, rowCalculationOf } from './questions/calculation.ts'
 import type { Question } from './questions/index.ts'
-import { isFromToday, limitsFrom } from './questions/limits.ts'
+import { isFromToday, limitsFrom, typeOfLimits } from './questions/limits.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
 
 /** The conditions, the jumps, the limits and what is calculated, that depend on another answer, when they cannot be. */
@@ -44,7 +44,7 @@ export function reviewBranches(form: Form): Mistake[] {
     for (const { name, from } of limitsFrom(question)) {
       if (isFromToday(from)) continue
       const source = sourceOf(from.question, `${path}.${name}`, before, block)
-      if (source && source.type !== question.type)
+      if (source && source.type !== typeOfLimits(question.type))
         mistakes.push({ path: `${path}.${name}`, code: 'source-of-other-type', detail: from.question })
     }
   }

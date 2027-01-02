@@ -307,6 +307,14 @@
   margin-block-end: 0.5mm;
 }
 
+/* When something begins and when it ends, one beside the other. */
+.two-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1mm 8mm;
+  margin-block-end: 2mm;
+}
+
 /* A circle for only one, and a square for as many as wanted. */
 .mark {
   display: inline-block;

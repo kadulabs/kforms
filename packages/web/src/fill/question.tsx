@@ -31,6 +31,7 @@ import { LongText, RichText } from './rich-text.tsx'
 import { VideoFigure } from './video.tsx'
 import { Ranking } from './ranking.tsx'
 import { Rows } from './rows.tsx'
+import { Schedule } from './schedule.tsx'
 import { Terms } from './terms.tsx'
 import { isTaken, PlacesLeft, usePlacesLeft } from './places-left.tsx'
 import { asTyped, asWritten, proposedIn, toValue } from './written.ts'
@@ -187,6 +188,10 @@ function AnyQuestion(props: Props) {
           <Rows question={question} id={id} value={value} problem={problem} onChange={onChange}>
             {(cell) => <Field {...props} {...cell} />}
           </Rows>
+        ) : question.type === 'schedule' ? (
+          <Schedule question={question} id={id} value={value} problem={problem} onChange={onChange}>
+            {(cell) => <Field {...props} {...cell} />}
+          </Schedule>
         ) : question.type === 'file' ? (
           <Files
             question={question}

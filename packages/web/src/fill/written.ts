@@ -32,6 +32,7 @@ export function toValue(question: Question, value: unknown): unknown {
   if (question.type === 'ranking') return orderIn(question, value)
   if (question.type === 'choice' || question.type === 'choices') return offeredIn(question, value)
   if (question.type === 'table') return tableIn(question, value)
+  if (question.type === 'schedule') return timetableIn(value)
   if (question.type === 'number') return typedNumber(withoutUnit(value, question.unit), question.decimals)
   return kindOf(question) === 'number' ? typedNumber(value) : value
 }
@@ -99,6 +100,45 @@ const tableIn = (question: Table, value: unknown): unknown =>
         ),
       )
     : value
+
+export type Schedule = Extract<Question, { type: 'schedule' }>
+/** The hours of each week are as the rows of a table, and the day of each one as what is chosen in a list. */
+export interface WrittenSchedule {
+  from: string
+  to: string
+  slots: WrittenRow[]
+}
+
+const text = (given: unknown) => (typeof given === 'string' ? given : '')
+export function scheduleIn(value: unknown): WrittenSchedule {
+  const { from, to, slots } = Object(value) as Partial<Record<keyof WrittenSchedule, unknown>>
+  return {
+    from: text(from),
+    to: text(to),
+    slots: ((Array.isArray(slots) ? slots : []) as Partial<WrittenRow>[]).map(
+      ({ [rowKey]: key, day, ...hours }, index) => ({
+        ...hours,
+        // As it was answered, it is only its number.
+        day: typeof day === 'number' ? { option: `${day}` } : day,
+        [rowKey]: key ?? index + 1,
+      }),
+    ),
+  }
+}
+
+/** As `core` reads it, also with the lines that are blank. */
+function timetableIn(value: unknown): unknown {
+  if (typeof value !== 'object' || value === null) return value
+  const { from, to, slots } = scheduleIn(value)
+  return {
+    from,
+    to,
+    slots: slots.map(({ day, start = '', end = '' }) => {
+      const { option } = Object(day) as { option?: string }
+      return { ...(option && { day: Number(option) }), start, end }
+    }),
+  }
+}
 
 /** All of them in order. Nothing if they are not in order yet, or if they are no longer the same ones. */
 export function orderIn({ options }: Ranking, value: unknown): string[] | undefined {

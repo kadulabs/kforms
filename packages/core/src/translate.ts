@@ -20,7 +20,7 @@ export const stateOf = ({ text }: Pick<FormText, 'text'>, translation: Translati
   (!translation ? 'missing' : (translation.from ?? text) === text ? 'done' : 'old') satisfies TranslationState
 
 /** Of an answer that the unit gives, what who has sent the form reads. */
-const readInAnAnswer = new Set<TextKind>(['question', 'option', 'row', 'column', 'unit'])
+const readInAnAnswer = new Set<TextKind>(['question', 'option', 'row', 'column', 'dayOff', 'unit'])
 
 /** What is read by who answers, also in its letters. Of what the unit fills in, only the answers that are for them: the rest is not for anybody else. */
 export function textsToTranslate(form: Form): FormText[] {
@@ -190,6 +190,9 @@ export const placesInside = (question: Question): string[] => [
       ])
     : []),
   ...('rows' in question ? question.rows.map(({ id }) => `${question.id}.rows.${id}`) : []),
+  ...(question.type === 'schedule'
+    ? (question.daysOff ?? []).map(({ id }) => `${question.id}.daysOff.${id}`)
+    : []),
   ...(question.type === 'table'
     ? question.columns.flatMap((column) => {
         const place = `${question.id}.columns.${column.id}`

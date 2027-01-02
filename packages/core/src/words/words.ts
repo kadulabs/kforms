@@ -34,6 +34,8 @@ export interface Words {
   day: (year: string, month: string, day: string) => string
   /** Such as «15 March 2027», for a letter. `month` goes from 1 to 12. */
   longDay: (year: number, month: number, day: number) => string
+  /** From Monday. Many browsers do not know the ones of some languages. */
+  weekdays: string[]
   /** The same, with the day of the week. */
   withWeekday: (weekday: string, longDay: string) => string
   yes: string
@@ -57,6 +59,11 @@ export interface Words {
     most: string
     /** Of a table. */
     row: string
+    /** Of a schedule, with one row for each of its dates. */
+    date: string
+    weekday: string
+    start: string
+    end: string
   }
   limits: Record<LimitCode, (limit: string, isOne: boolean) => string>
   noDecimals: string
@@ -72,6 +79,8 @@ export interface Words {
   blankCell: string
   /** One of a table, as it goes inside a sentence. */
   row: string
+  /** How many dates come out of a schedule. */
+  sessions: (count: string, isOne: boolean) => string
   /** To put in order. */
   unsorted: string
   noFile: string

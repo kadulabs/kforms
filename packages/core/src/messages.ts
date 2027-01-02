@@ -8,6 +8,7 @@ import { fileKinds, kindsOf, largestFileOf, mostFilesOf } from './questions/file
 import { inks } from './questions/format.ts'
 import { type Question, questionTypes } from './questions/index.ts'
 import { type Pattern, patternTexts, ruleOf } from './questions/pattern.ts'
+import { mostDaysOff } from './questions/schedule.ts'
 import type { CellProblem, TableColumn } from './questions/table.ts'
 import type { Mistake, MistakeCode } from './questions/type.ts'
 import { mostLetters } from './letter.ts'
@@ -48,7 +49,7 @@ export function problemText(
   return (code !== 'unknown-question' && code !== 'stopped' && problems[code]) || problem
 }
 
-/** What is wrong in one of the fields of a table. */
+/** What is wrong in one of the fields of a table. In a schedule they are like columns. */
 export const cellProblemText = (
   { code, limit }: CellProblem,
   column: TableColumn,
@@ -109,6 +110,10 @@ const values: Record<string, string> = {
   min: 'una fecha, como 2027-03-15',
   max: 'una fecha, como 2027-03-15',
   time: 'una hora, como 09:30',
+  earliest: 'una hora, como 09:30',
+  latest: 'una hora, como 09:30',
+  days: 'una lista con los días de la semana, del 1, que es el lunes, al 7',
+  daysOff: `una lista de ${mostDaysOff} como mucho`,
   goTo: 'el identificador de una página, o «#end»',
   kinds: `uno de estos: ${fileKinds.join(', ')}`,
   kind: `uno de estos: ${ownKinds.join(', ')}`,
@@ -173,6 +178,7 @@ const mistakes: Record<MistakeCode, (detail: string, other?: string) => string> 
   'greater-than': (detail) => `es mayor que ${detail}.`,
   'more-than-options': () => 'es mayor que el número de opciones.',
   'too-many-options': (detail) => `el máximo es de ${detail}.`,
+  'no-day': () => 'falta la fecha.',
   'no-columns': () => 'hace falta al menos una.',
   'only-calculated': () => 'hace falta al menos una que se rellene: todas se calculan.',
   'too-many-columns': (detail) => `el máximo es de ${detail}.`,

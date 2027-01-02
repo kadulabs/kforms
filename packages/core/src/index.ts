@@ -24,8 +24,10 @@ export {
   formatLongDay,
   formatNumber,
   formatSize,
+  formatWeekday,
   formatYesNo,
   isMoney,
+  weekdayOf,
   withUnit,
 } from './format.ts'
 export { longestUnit } from './questions/number.ts'
@@ -194,6 +196,19 @@ export {
   rowNameOf,
   type TableColumn,
 } from './questions/table.ts'
+export {
+  type DayOff,
+  mostDaysOff,
+  mostSlots,
+  newDayOff,
+  type Session,
+  sessionsOf,
+  type Slot,
+  slotText,
+  type Timetable,
+  totalText,
+  weekdays,
+} from './questions/schedule.ts'
 export { type Scale, scaleOf } from './questions/rating.ts'
 export { lengthOf } from './questions/clean.ts'
 export {

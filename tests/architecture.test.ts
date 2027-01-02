@@ -9,6 +9,7 @@ test('the imports of a file are found, however they are written', () => {
     import './styles.css'
     export * from './form.ts'
     const pg = await import('pg')
+    const day = (name: 'from' | 'to') => written[name]
   `
   expect(importsOf(code)).toEqual(['fastify', '@kaduforms/core', './styles.css', './form.ts', 'pg'])
 })

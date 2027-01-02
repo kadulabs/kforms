@@ -13,7 +13,7 @@ export interface Problem {
   code: ProblemCode
   /** The limit that was passed: a number, a date or a time. */
   limit?: number | string
-  /** What is wrong in each field of a table. */
+  /** What is wrong in each field of a table, or of a schedule. */
   cells?: CellProblem[]
 }
 export type ProblemCode =
@@ -54,6 +54,10 @@ export type ProblemCode =
   | 'wrong-rows'
   | 'too-few-rows'
   | 'too-many-rows'
+  | 'ends-before'
+  | 'overlap'
+  | 'longer-than-a-year'
+  | 'no-sessions'
   | 'too-many-files'
   | 'program'
   | 'other-kind-of-file'
@@ -96,6 +100,7 @@ export type MistakeCode =
   | 'greater-than'
   | 'more-than-options'
   | 'too-many-options'
+  | 'no-day'
   | 'no-columns'
   | 'too-many-columns'
   | 'no-source'

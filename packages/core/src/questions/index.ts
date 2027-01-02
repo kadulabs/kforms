@@ -11,6 +11,7 @@ import { number } from './number.ts'
 import { iban, identity, postcode } from './official.ts'
 import { ranking } from './ranking.ts'
 import { nps, rating } from './rating.ts'
+import { schedule } from './schedule.ts'
 import { table } from './table.ts'
 import { text } from './text.ts'
 import { time } from './time.ts'
@@ -38,6 +39,7 @@ export const questionTypes = {
   nps,
   matrix,
   ranking,
+  schedule,
   table,
 }
 

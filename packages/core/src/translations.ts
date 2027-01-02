@@ -71,6 +71,7 @@ export type TextKind =
   | 'detail'
   | 'row'
   | 'column'
+  | 'dayOff'
   | 'rowName'
   | 'low'
   | 'high'
@@ -131,6 +132,7 @@ const ofOption: Texts = {
 }
 const ofPlainOption: Texts = { label: { kind: 'option' } }
 const ofRow: Texts = { label: { kind: 'row' } }
+const ofDayOff: Texts = { label: { kind: 'dayOff' } }
 const ofColumn: Texts = { label: { kind: 'column' }, unit: { kind: 'unit' } }
 const ofKey: Texts = { explanation: { kind: 'explanation', format: 'lines' } }
 const ofDocument: Texts = { title: { kind: 'document' } }
@@ -194,6 +196,14 @@ function inQuestion(question: Question, change: Change): Question {
     question.type === 'table'
       ? { columns: question.columns.map((column) => inColumn(column, `${id}.columns.${column.id}`, change)) }
       : {}
+  const daysOff =
+    question.type === 'schedule' && question.daysOff
+      ? {
+          daysOff: question.daysOff.map((each) =>
+            inPart(each, `${id}.daysOff.${each.id}.`, ofDayOff, change),
+          ),
+        }
+      : {}
   const names = question.type === 'matrix' ? ofPlainOption : ofOption
   const options =
     'options' in question
@@ -208,7 +218,7 @@ function inQuestion(question: Question, change: Change): Question {
         }
       : {}
   return inPart(
-    inPart({ ...next, ...rows, ...columns, ...options } as Question, `${id}.`, ofEnds, change),
+    inPart({ ...next, ...rows, ...columns, ...daysOff, ...options } as Question, `${id}.`, ofEnds, change),
     `${id}.`,
     ofLimits,
     change,

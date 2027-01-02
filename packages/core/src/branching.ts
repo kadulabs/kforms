@@ -14,7 +14,7 @@ import {
 import { calculationOf } from './questions/calculation.ts'
 import { type Answer, type Question, typeOf } from './questions/index.ts'
 import { hasOptions, offeredWith } from './questions/options.ts'
-import { isFromToday, placeOfLimit, withLimits } from './questions/limits.ts'
+import { isFromToday, placeOfLimit, typeOfLimits, withLimits } from './questions/limits.ts'
 import type { Mistake } from './questions/type.ts'
 
 // Not everybody sees the same form: something can appear only with an answer to a question of before, a page can go on to one
@@ -201,7 +201,9 @@ function walk(form: Form, values: Record<string, unknown>, current?: string, pas
         // It has to be known which day it is: see `onDay`.
         if (isFromToday(limit)) return undefined
         const source = passed.get(limit.question)
-        return source?.question.type === written.type ? placeOfLimit(limit, source.given?.answer) : undefined
+        return source?.question.type === typeOfLimits(written.type)
+          ? placeOfLimit(limit, source.given?.answer)
+          : undefined
       })
       const { offered, isAny } = offeredIn(withResult(question))
       const isSeen = both(both(isBlockSeen, holds(question.showIf, true)), isAny)

@@ -15,6 +15,7 @@ import {
 } from '@kaduforms/core'
 import { Fragment, type ReactNode } from 'react'
 import { imageAddress } from '../fill/picture.tsx'
+import { hoursOf } from '../fill/hours.ts'
 import { LongText, RichText } from '../fill/rich-text.tsx'
 import { isClosed, shapeOf } from '../fill/width.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'
@@ -109,6 +110,8 @@ function fieldOf(pages: Page[], question: Question): ReactNode {
       return <Agree question={question} />
     case 'table':
       return <ToFill question={question} />
+    case 'schedule':
+      return <EachWeek question={question} />
     case 'ranking':
       return (
         <ul className="in-order">
@@ -311,6 +314,25 @@ function Agree({ question: { rows, options } }: { question: Extract<Question, { 
         ))}
       </tbody>
     </table>
+  )
+}
+
+/** The two days, and the hours of each week. */
+function EachWeek({ question }: { question: Extract<Question, { type: 'schedule' }> }) {
+  const words = useWords()
+  const { from, to } = words.fill.schedule
+  return (
+    <>
+      <div className="two-days">
+        {[from, to].map((name) => (
+          <div key={name}>
+            <span>{name}</span>
+            <Day />
+          </div>
+        ))}
+      </div>
+      <ToFill question={hoursOf(question, words)} />
+    </>
   )
 }
 

@@ -49,6 +49,8 @@ export const ids = {
   row: (row: string) => `edited-row-${row}`,
   column: (column: string) => `edited-column-${column}`,
   option: (option: string) => `edited-option-${option}`,
+  /** What one or several days without anything are for. */
+  dayOff: (day: string) => `edited-day-off-${day}`,
   /** A state of a request, and what puts one in the place of the usual one. */
   state: (state: string) => `edited-state-${state}`,
   /** The ones for which is a question that the unit fills in. */

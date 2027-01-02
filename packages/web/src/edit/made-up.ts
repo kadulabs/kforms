@@ -94,6 +94,20 @@ const usual: { [Name in QuestionTypeName]: (question: Ask<Name>, place: Place) =
       size: 250_000,
     },
   ],
+  schedule: ({ min, max, days = [1, 2, 3, 4, 5], earliest, latest }, { day }) => {
+    const from = between(day, { min, max })
+    const start = between('10:00', { min: earliest })
+    return {
+      from,
+      // Some weeks, to see several dates.
+      to: between(placeOfLimit({ today: true, plus: 28 }, from) as string, { max }),
+      slots: days.slice(0, 2).map((each) => ({
+        day: each,
+        start,
+        end: between(placeOfLimit({ today: true, plus: 120 }, start) as string, { max: latest }),
+      })),
+    }
+  },
   table: ({ columns, minRows = 1, maxRows = Infinity }, { day }) =>
     Array.from({ length: Math.max(minRows, Math.min(2, maxRows)) }, (_, turn) =>
       Object.fromEntries(

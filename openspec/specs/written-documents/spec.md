@@ -304,3 +304,13 @@ Quien edita un formulario debe (MUST) poder añadir de una vez un documento ya e
 - **GIVEN** un formulario que no pide la cuenta
 - **WHEN** se añade el resguardo
 - **THEN** no habla del nombre ni del correo de quien responde
+
+### Requirement: El día de la semana en su idioma
+
+El día de la semana de una fecha se debe (MUST) escribir en el idioma en que está el documento.
+
+#### Scenario: Un documento en gallego
+
+- **GIVEN** un documento en gallego con una fecha escrita con su día de la semana
+- **WHEN** se abre el de un envío
+- **THEN** pone «sábado, 2 de xaneiro de 2027»

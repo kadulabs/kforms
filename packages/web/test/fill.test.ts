@@ -8,6 +8,8 @@ import {
   proposedIn,
   rowKey,
   rowsIn,
+  type Schedule,
+  scheduleIn,
   type Table,
   toValues,
   toWritten,
@@ -236,6 +238,47 @@ describe('the rows of a table', () => {
     const written = toWritten(withTax, { costs: [{ amount: 100, tax: 21 }] })
     expect(toValues(withTax, written).costs).toEqual([{ amount: 100 }])
     expect(isBlankRow(taxed, { [rowKey]: 1, tax: '21' })).toBe(true)
+  })
+})
+
+describe('the hours of each week', () => {
+  const weeks: Schedule = { id: 'weeks', type: 'schedule', label: 'Cuándo' }
+  const withWeeks = structuredClone(form)
+  withWeeks.pages[0]!.blocks[0]!.questions.push(weeks)
+
+  test('nothing is written yet', () => {
+    expect(scheduleIn(undefined)).toEqual({ from: '', to: '', slots: [] })
+    const written = { from: '', to: '', slots: [{ [rowKey]: 1 }] }
+    const { answers, problems } = checkAnswers(withWeeks, toValues(withWeeks, { weeks: written }))
+    expect(answers.weeks).toBeUndefined()
+    expect(problems.filter(({ question }) => question === 'weeks')).toEqual([])
+  })
+
+  test('are an answer with the number of each day, and come back as they were written', () => {
+    const written = {
+      from: '2027-02-01',
+      to: '2027-05-28',
+      slots: [
+        { day: { option: '1' }, start: '10:00', end: '12:00', [rowKey]: 1 },
+        // It is being written.
+        { start: '16:00', [rowKey]: 3 },
+      ],
+    }
+    const answer = {
+      from: '2027-02-01',
+      to: '2027-05-28',
+      slots: [
+        { day: 1, start: '10:00', end: '12:00' },
+        { start: '16:00', end: '' },
+      ],
+    }
+    expect(toValues(withWeeks, { weeks: written }).weeks).toEqual(answer)
+    expect(scheduleIn(written)).toEqual(written)
+    const whole = { ...answer, slots: answer.slots.slice(0, 1) }
+    expect(scheduleIn(toWritten(withWeeks, { weeks: whole }).weeks)).toEqual({
+      ...written,
+      slots: written.slots.slice(0, 1),
+    })
   })
 })
 

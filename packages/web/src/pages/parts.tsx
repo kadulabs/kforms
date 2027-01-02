@@ -168,6 +168,13 @@ const drawings = {
     </>
   ),
   table: 'M3.5 4h13v12h-13zM3.5 8h13M3.5 12h13M8.5 8v8',
+  /** Some hours of some days of the week. */
+  schedule: (
+    <>
+      <path d="M3.5 4h13v12h-13zM3.5 7h13M7.83 7v9M12.17 7v9" />
+      <path d="M5.67 9v3.5M14.33 10.5V14" strokeWidth="2" />
+    </>
+  ),
   file: 'M5 3.5h6.25L15 7.25v9.25H5zM11.25 3.5v3.75H15M10 14V9.75M8 11.5l2-2 2 2',
   ranking: 'M5.5 4v12M3 6.5 5.5 4 8 6.5M3 13.5 5.5 16 8 13.5M11 5h6M11 10h4.5M11 15h3',
   grip: [5.5, 10, 14.5].map((y) => (

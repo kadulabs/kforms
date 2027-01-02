@@ -303,6 +303,7 @@ async function ofWhoManages(page: Page) {
   await ofMissing(page)
   await ofLongList(page)
   await ofTable(page)
+  await ofSchedule(page)
   await ofRowCalculation(page)
   await ofCalculation(page)
   await ofNotices(page)
@@ -674,6 +675,46 @@ async function ofTable(page: Page) {
   await page.mouse.move(0, 0)
   await page.evaluate(() => document.fonts.ready)
   await page.locator('.block').screenshot({ path: `${directory}/table.png` })
+}
+
+/** A room for a course, with the days that do not count. */
+async function ofSchedule(page: Page) {
+  const form = newForm('Aula para un curso')
+  const [first] = form.pages
+  first!.title = 'El curso'
+  first!.blocks[0]!.questions = [
+    {
+      id: 'hours',
+      type: 'schedule',
+      label: 'Días y horas',
+      help: 'Cuenta también lo que tardas en preparar el aula.',
+      required: true,
+      days: [1, 2, 3, 4, 5],
+      daysOff: [
+        { id: 'easter', label: 'Semana Santa', from: '2027-03-22', to: '2027-03-29' },
+        { id: 'book-day', label: 'Día del Libro', from: '2027-04-23' },
+      ],
+    },
+  ]
+  await page.goto('/manage')
+  await page.goto(`/manage/${await createForm(page, form)}/preview/form`)
+  await page.getByLabel('Primer día').fill('2027-02-01')
+  await page.getByLabel('Último día').fill('2027-05-28')
+  const slots = [
+    ['Lunes', '10:00', '12:00'],
+    ['Viernes', '16:00', '17:30'],
+  ] as const
+  for (const [index, [day, start, end]] of slots.entries()) {
+    if (index > 0) await page.getByRole('button', { name: 'Añadir franja' }).click()
+    const slot = page.getByRole('group', { name: `Franja ${index + 1}` })
+    await slot.getByLabel('Día', { exact: true }).selectOption(day)
+    await slot.getByLabel('Empieza').fill(start)
+    await slot.getByLabel('Termina').fill(end)
+  }
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('.block').screenshot({ path: `${directory}/schedule.png` })
 }
 
 /** What is paid for each trip, calculated in its row, and the sum of all of them. */
@@ -1545,9 +1586,21 @@ async function ofRequests(page: Page, sender: Page, anyone: Page) {
     const isOfMarcos = state === 'denied' || index === 3
     const answers = {
       room: { option: pick(['meeting', 'hall', 'classroom'], index) },
-      day: `2027-03-${pick([10, 11, 12, 15, 16, 17, 18, 22], index)}`,
-      from: pick(['10:00', '16:30', '12:00'], index),
-      to: pick(['12:00', '19:00', '13:30'], index),
+      ...(index === 6
+        ? {
+            often: { option: 'weekly' },
+            weeks: {
+              from: '2027-03-08',
+              to: '2027-05-28',
+              slots: [{ day: 2, start: '17:00', end: '19:00' }],
+            },
+          }
+        : {
+            often: { option: 'once' },
+            day: `2027-03-${pick([10, 11, 12, 15, 16, 17, 18, 22], index)}`,
+            from: pick(['10:00', '16:30', '12:00'], index),
+            to: pick(['12:00', '19:00', '13:30'], index),
+          }),
       activity: pick(activities, index + 3),
       people: pick([18, 140, 32, 24], index),
       equipment: [{ option: 'projector' }, ...(index % 2 ? [{ option: 'microphones' }] : [])],
@@ -1608,7 +1661,8 @@ async function ofRequests(page: Page, sender: Page, anyone: Page) {
   await database.query('update forms set needs_account = false where slug = $1', [slug])
   await anyone.goto(`/${slug}`)
   await anyone.getByLabel('Espacio').selectOption('Sala de reuniones')
-  await anyone.getByLabel('Día').fill('2027-03-24')
+  await anyone.getByRole('radio', { name: 'Sólo un día' }).check()
+  await anyone.locator('input[type=date]').fill('2027-03-24')
   await anyone.getByLabel('Desde qué hora').fill('10:00')
   await anyone.getByLabel('Hasta qué hora').fill('12:00')
   await anyone.getByLabel('Actividad').fill('Reunión de antiguas alumnas')
@@ -1984,7 +2038,7 @@ async function ofCorrections(page: Page, sender: Page, address: string) {
   await sender.getByLabel('Espacio').selectOption('Aula 1')
   await sender.getByLabel('Si quieres explicar algo').fill('Necesitamos las dos horas: nos vale otro día.')
   await sender.getByRole('heading', { name: 'Qué hay que corregir' }).scrollIntoViewIfNeeded()
-  await take(sender, 'correct-request', 700)
+  await take(sender, 'correct-request', 745)
   await sender.getByRole('button', { name: 'Enviar' }).click()
   await sender.getByText('Hemos recibido lo que has corregido').waitFor()
   await page.reload()

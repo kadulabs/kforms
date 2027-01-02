@@ -50,6 +50,7 @@ const form = formWith(
   { id: 'letter', type: 'file', label: 'Carta' },
   { id: 'rules', type: 'consent', label: 'Acepto las bases', required: true },
   { id: 'costs', type: 'table', label: 'Gastos', columns: [{ id: 'what', type: 'text', label: 'Qué' }] },
+  { id: 'weeks', type: 'schedule', label: 'Horario' },
 )
 const read = (link: string) => readPrefill(form, [...new URLSearchParams(link)])
 const write = (answers: Answers) => new URLSearchParams(writePrefill(form, answers)).toString()

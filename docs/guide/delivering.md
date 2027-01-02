@@ -34,11 +34,11 @@ En **Respuestas**, pulsa **Añadir** y elige **Desde una hoja de cálculo**. Tam
 - **Si algo está mal, no se guarda nada.** La página te dice en qué fila está y qué le pasa: lo corriges en la hoja y la eliges otra vez.
 - **Subir la misma hoja dos veces no repite nada.** Así puedes añadir al final a quien faltaba, y volver a subirla entera.
 
-Caben 20.000 filas en cada hoja. Los ficheros, las tablas y las preguntas de ordenar no se pueden escribir en ella: la página te dice cuáles se quedan en blanco.
+Caben 20.000 filas en cada hoja. Los ficheros, las tablas, los horarios y las preguntas de ordenar no se pueden escribir en ella: la página te dice cuáles se quedan en blanco.
 
 ### Una a una
 
-Para una sola persona no hace falta la hoja. En **Respuestas**, pulsa **Añadir** y elige **A una persona**: escribe su correo y sus datos, y pulsa **Añadir y avisar**. Aquí sí se pueden rellenar las tablas y las preguntas de ordenar.
+Para una sola persona no hace falta la hoja. En **Respuestas**, pulsa **Añadir** y elige **A una persona**: escribe su correo y sus datos, y pulsa **Añadir y avisar**. Aquí sí se pueden rellenar las tablas, los horarios y las preguntas de ordenar.
 
 ![La página para añadir a una persona: su correo, su nombre, las horas, el último día y la casilla para avisarle por correo](../images/deliver-one.png)
 
