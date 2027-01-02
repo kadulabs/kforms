@@ -18,7 +18,7 @@ en ese idioma: 1,500 y 2.5. Si al lado del hueco pone de qué es, como `€`, no
 
 **Si hay una tabla,** tiene una fila para empezar. Pulsa el botón de debajo, como **Añadir gasto**, para poner otra. La cruz la quita y, si te has confundido, **Deshacer** la devuelve con lo que tenía. Las filas que dejes en blanco no se envían.
 
-**Si tienes una duda,** mira si debajo de la pregunta pone **Más ayuda**. Al pulsarlo se abre ahí mismo, y no se pierde nada de lo que has escrito. Si no te la resuelve, puede que la puedas [preguntar](#preguntar-una-duda).
+**Si tienes una duda,** mira si debajo de la pregunta pone **Más ayuda**. Al pulsarlo se abre ahí mismo, y no se pierde nada de lo que has escrito. Si al final pone **¿Te ha resuelto la duda?**, pulsa **Sí** o **No**: quien gestiona el formulario sólo ve cuántas personas dicen cada cosa, y con **No** la puedes [preguntar](#preguntar-una-duda).
 
 **Si hay que aceptar un texto,** como las bases de una convocatoria, pulsa **Leer el texto entero** si no cabe. Nadie puede marcar la casilla por ti. Si lo cambian y vuelves otro día a terminar, se te pide otra vez.
 

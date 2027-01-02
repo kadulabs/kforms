@@ -630,6 +630,8 @@ export const en: Words = {
   },
   doubts: {
     ask: 'Do you have a question? Ask it',
+    solved: 'Did this answer your question?',
+    thanks: 'Thanks for telling us.',
     askMore: 'Still not sure? Ask',
     title: 'Ask your question',
     about: 'What about',

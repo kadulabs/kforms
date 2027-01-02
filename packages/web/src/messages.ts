@@ -911,12 +911,26 @@ export const messages = {
     show: 'Qué dudas se ven',
     waiting: 'Sin responder',
     all: 'Todas',
+    /** The ones that are closed until somebody opens them. */
+    helps: 'Ayudas',
     wholeForm: 'Todo el formulario',
     page: (number: number, title: string) => `Página ${number}${title && `: ${title}`}`,
     noTitle: 'Un bloque sin título',
     gone: 'Ya no está en el formulario',
     help: 'La ayuda que tiene ahora',
     noHelp: 'No tiene ninguna ayuda escrita.',
+    /** Of what who reads «Más ayuda» says. */
+    solved: ({ solved, unsolved }: { solved: number; unsolved: number }) =>
+      solved + unsolved === 1
+        ? solved
+          ? 'Ha resuelto la duda la única vez que lo han dicho'
+          : 'No ha resuelto la duda la única vez que lo han dicho'
+        : `Ha resuelto la duda ${written(solved)} de ${written(solved + unsolved)} veces`,
+    noOpinions: 'Nadie ha dicho todavía si resuelve la duda',
+    noHelps: {
+      title: 'Ninguna pregunta tiene «Más ayuda»',
+      detail: 'Se escribe en el editor, en cada pregunta, bloque o página.',
+    },
     /** Of a text to accept, with the help that it has. */
     toAccept: 'El texto que se acepta',
     answered: 'Lo que tenía escrito en esa página',

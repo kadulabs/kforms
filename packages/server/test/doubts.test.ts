@@ -324,6 +324,71 @@ describe('who manages the form', () => {
   })
 })
 
+const say = async ({ account, server = app, ...more }: Asking = {}) => {
+  const response = await server.inject({
+    method: 'POST',
+    url: '/api/forms/viajes/help',
+    headers: account ? await headersOf(database, account) : {},
+    payload: { version: 1, part: 'amount', isSolved: true, ...more },
+  })
+  return response.statusCode
+}
+/** Publish it again, with something else in that question. */
+const publishWith = async (version: number, more: object) => {
+  const next = structuredClone(form)
+  Object.assign(next.pages[1]!.blocks[0]!.questions[0]!, more)
+  await database.query('update forms set draft = $1, draft_revision = $2', [JSON.stringify(next), version])
+  expect(await publishDraft(database, await formId(), version)).toMatchObject({ version })
+}
+
+describe('whether the help was enough', () => {
+  test('who manages the form sees how many times it was and how many it was not, and not who said it', async () => {
+    expect((await read()).parts).toMatchObject([{ part: 'amount', doubts: [] }])
+    expect((await read()).parts[0]).not.toHaveProperty('opinions')
+    expect(await say()).toBe(204)
+    expect(await say({ isSolved: false })).toBe(204)
+    expect(await say({ account: marcos })).toBe(204)
+    expect((await read()).parts).toMatchObject([{ part: 'amount', opinions: { solved: 2, unsolved: 1 } }])
+    const { rows } = await database.query('select * from help_opinions')
+    expect(rows).toEqual([{ form_id: await formId(), version: 1, part: 'amount', solved: 2, unsolved: 1 }])
+  })
+
+  test('only what is said of the help that there is now', async () => {
+    await say()
+    await publishWith(2, { label: 'Importe total' })
+    await say({ version: 2, isSolved: false })
+    expect((await read()).parts[0]!.opinions).toEqual({ solved: 1, unsolved: 1 })
+    await publishWith(3, { moreHelp: 'El total de la factura.' })
+    expect((await read()).parts[0]).not.toHaveProperty('opinions')
+    // Somebody had the other one open.
+    await say({ version: 2 })
+    await say({ version: 3 })
+    expect((await read()).parts[0]!.opinions).toEqual({ solved: 1, unsolved: 0 })
+  })
+
+  test('only of a help that there is, in a form that takes doubts, and if it can be answered', async () => {
+    expect(await say({ part: 'days' })).toBe(400)
+    expect(await say({ part: 'nothing' })).toBe(400)
+    expect(await say({ version: 2 })).toBe(404)
+    await set({ needsAccount: true })
+    expect(await say()).toBe(401)
+    expect(await say({ account: marcos })).toBe(204)
+    await set({ isLimited: true })
+    expect(await say({ account: marcos })).toBe(403)
+    await set({ needsAccount: false, takesDoubts: false })
+    expect(await say()).toBe(409)
+    await database.query('update forms set stopped_at = now()')
+    expect(await say()).toBe(410)
+  })
+
+  test('from the same network, only some of them', async () => {
+    const strict = startApp(database, { email, limits: { opinions: createLimit(1, 60) } })
+    expect(await say({ server: strict })).toBe(204)
+    expect(await say({ server: strict })).toBe(429)
+    await strict.close()
+  })
+})
+
 describe('the answer', () => {
   test('arrives by email, with what was asked, in the language in which the form was read', async () => {
     await ask({ email: lucia, text: '¿Con IVA?\n¿O sin él?', language: 'en' })

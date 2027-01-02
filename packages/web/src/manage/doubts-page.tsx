@@ -29,7 +29,7 @@ export function DoubtsPage() {
   const institution = useInstitution()
   const { title, slug, takesDoubts, role } = useManagedForm()
   const { open, closed, parts, sendsEmail, published, notices } = useLoaderData<DoubtList>()
-  const isWhole = useSearchParams()[0].get('show') === 'all'
+  const show = useSearchParams()[0].get('show')
   const [notice, setNotice] = useNotice()
   const { revalidate } = useRevalidator()
   useLookAgain(parts.some(({ doubts }) => doubts.some((doubt) => doubt.closed?.email === 'waiting')))
@@ -38,17 +38,26 @@ export function DoubtsPage() {
   const [helping, setHelping] = useState<Record<string, number>>(() =>
     Object.fromEntries(parts.filter(({ part }) => isHelpBegun(slug, part)).map(({ part }) => [part, 0])),
   )
-  const shown = isWhole
-    ? parts
-    : parts.flatMap((part) => {
-        const waiting = part.doubts.filter((doubt) => !doubt.closed)
-        return waiting.length > 0 || part.part in helping ? [{ ...part, doubts: waiting }] : []
-      })
+  const explained = parts.filter(({ moreHelp }) => moreHelp)
+  /** With only some of its doubts, if there are any or if its help is being changed. */
+  const withDoubts = (isShown: (doubt: ReceivedDoubt) => boolean) =>
+    parts
+      .map((part) => ({ ...part, doubts: part.doubts.filter(isShown) }))
+      .filter(({ part, doubts }) => doubts.length > 0 || part in helping)
+  const shown =
+    show === 'help'
+      ? explained.toSorted(byUnsolved).map((part) => ({ ...part, doubts: [] }))
+      : withDoubts((doubt) => show === 'all' || !doubt.closed)
+  const views = [
+    { view: null, to: '', name: text.waiting, total: open },
+    { view: 'all', to: '?show=all', name: text.all, total: open + closed },
+    { view: 'help', to: '?show=help', name: text.helps, total: explained.length },
+  ]
   const changeHelp = (part: DoubtsOfPart, answer?: string) => {
     if (answer) addToHelp(slug, part, published!, answer)
     const added = (helping[part.part] ?? 0) + (answer ? 1 : 0)
     flushSync(() => setHelping({ ...helping, [part.part]: added }))
-    goToHelp(part, answer !== undefined)
+    goToHelp(part, answer !== undefined || show === 'help')
   }
   const stopHelping = (part: DoubtsOfPart) => {
     const { [part.part]: _, ...others } = helping
@@ -85,14 +94,17 @@ export function DoubtsPage() {
       <title>{`${text.title} · ${title} · ${institution}`}</title>
       <div className="toolbar toolbar--views">
         <h2 className="toolbar__title">{text.title}</h2>
-        {open + closed > 0 && (
+        {(open + closed > 0 || explained.length > 0) && (
           <nav className="views" aria-label={text.show}>
-            <Link to={`/manage/${slug}/doubts`} aria-current={isWhole ? undefined : 'page'}>
-              {text.waiting} <span className="toolbar__count">{open.toLocaleString('es-ES')}</span>
-            </Link>
-            <Link to={`/manage/${slug}/doubts?show=all`} aria-current={isWhole ? 'page' : undefined}>
-              {text.all} <span className="toolbar__count">{(open + closed).toLocaleString('es-ES')}</span>
-            </Link>
+            {views.map(({ view, to, name, total }) => (
+              <Link
+                key={name}
+                to={`/manage/${slug}/doubts${to}`}
+                aria-current={view === show ? 'page' : undefined}
+              >
+                {name} <span className="toolbar__count">{total.toLocaleString('es-ES')}</span>
+              </Link>
+            ))}
           </nav>
         )}
         {notices?.isMine !== undefined && canArrive && (
@@ -118,6 +130,7 @@ export function DoubtsPage() {
           <OfPart
             key={part.part}
             part={part}
+            isOfHelp={show === 'help'}
             sendsEmail={sendsEmail}
             onReply={(answered) => reply(part, answered)}
             {...(canEdit && published && !part.isGone && { onHelp: (answer) => changeHelp(part, answer) })}
@@ -140,13 +153,20 @@ export function DoubtsPage() {
         ))
       ) : (
         <div className="block">
-          <EmptyMessage icon="ask" {...(open + closed > 0 ? text.nothingWaiting : text.nothing)} />
+          <EmptyMessage
+            icon="ask"
+            {...(show === 'help' ? text.noHelps : open + closed > 0 ? text.nothingWaiting : text.nothing)}
+          />
         </div>
       )}
       {notices && canArrive && <WhoIsTold {...notices} />}
     </main>
   )
 }
+
+/** First, the help that has been of no use more times. */
+const byUnsolved = ({ opinions: one }: DoubtsOfPart, { opinions: other }: DoubtsOfPart) =>
+  (other?.unsolved ?? 0) - (one?.unsolved ?? 0)
 
 /** Without anybody, a doubt can wait for days. */
 function WhoIsTold({ isMine, others }: DoubtNotices) {
@@ -167,6 +187,8 @@ interface Reply {
 
 interface PartProps {
   part: DoubtsOfPart
+  /** What is being looked at is its help, and not its doubts. */
+  isOfHelp: boolean
   sendsEmail: boolean
   onReply: (reply: Reply) => Promise<void>
   /** To change its help, with an answer in it or without any. Nothing if it cannot be done. */
@@ -179,7 +201,7 @@ interface PartProps {
 const nameOf = ({ kind, name, page }: DoubtsOfPart) =>
   name || (kind === 'block' ? text.noTitle : page ? text.page(page.number, '') : text.wholeForm)
 
-function OfPart({ part, sendsEmail, onReply, onHelp, children }: PartProps) {
+function OfPart({ part, isOfHelp, sendsEmail, onReply, onHelp, children }: PartProps) {
   const id = useId()
   const { kind, page, isGone, doubts } = part
   const where = isGone ? text.gone : page && kind !== 'page' && text.page(page.number, page.title)
@@ -192,36 +214,37 @@ function OfPart({ part, sendsEmail, onReply, onHelp, children }: PartProps) {
         {where && <p className="queries__where">{where}</p>}
       </div>
       {!isGone && (
-        <Help part={part} onChange={onHelp}>
+        <Help part={part} isOfHelp={isOfHelp} onChange={onHelp}>
           {children}
         </Help>
       )}
-      <ol className="notes__list queries">
-        {doubts.map((doubt) => (
-          <li key={doubt.id}>
-            <One
-              doubt={doubt}
-              others={doubts.filter((other) => other !== doubt && !other.closed)}
-              sendsEmail={sendsEmail}
-              onReply={onReply}
-              {...(onHelp && { onHelp })}
-            />
-          </li>
-        ))}
-      </ol>
+      {doubts.length > 0 && (
+        <ol className="notes__list queries">
+          {doubts.map((doubt) => (
+            <li key={doubt.id}>
+              <One
+                doubt={doubt}
+                others={doubts.filter((other) => other !== doubt && !other.closed)}
+                sendsEmail={sendsEmail}
+                onReply={onReply}
+                {...(onHelp && { onHelp })}
+              />
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   )
 }
 
-interface HelpProps {
-  part: DoubtsOfPart
+interface HelpProps extends Pick<PartProps, 'part' | 'isOfHelp'> {
   onChange: PartProps['onHelp']
   children: ReactNode
 }
 
 /** What who asks could already read. */
-function Help({ part, onChange, children }: HelpProps) {
-  const { help, moreHelp, format } = part
+function Help({ part, isOfHelp, onChange, children }: HelpProps) {
+  const { help, moreHelp, format, opinions } = part
   const button = useRef<HTMLButtonElement>(null)
   const isChanging = Boolean(children)
   const [isOpen, setIsOpen] = useState(false)
@@ -251,6 +274,7 @@ function Help({ part, onChange, children }: HelpProps) {
       ) : (
         <p>{text.noHelp}</p>
       )}
+      {opinions ? <p>{text.solved(opinions)}</p> : isOfHelp && <p>{text.noOpinions}</p>}
       {children ||
         (onChange && (
           <button ref={button} type="button" className="link-button" onClick={() => onChange()}>
@@ -264,7 +288,7 @@ function Help({ part, onChange, children }: HelpProps) {
 
 const whoAsks = ({ person, email }: ReceivedDoubt) => person ?? email
 
-interface OneProps extends Omit<PartProps, 'part' | 'children'> {
+interface OneProps extends Omit<PartProps, 'part' | 'isOfHelp' | 'children'> {
   doubt: ReceivedDoubt
   /** The ones about the same that also wait. */
   others: ReceivedDoubt[]

@@ -1,6 +1,14 @@
 import { type HelpText, Mark } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 
+/** What who has read the help of a part says of it. Nobody knows who said it. */
+export const HelpOpinion = Type.Object({
+  version: Type.Integer({ description: 'The one of the form that is open' }),
+  part: Type.String({ description: 'The identifier of a page, of a block or of a question' }),
+  isSolved: Type.Boolean({ description: 'It solved its doubt' }),
+})
+export type HelpOpinion = Static<typeof HelpOpinion>
+
 /** What a published form explains, and nothing else of it. */
 export const HelpChange = Type.Object({
   version: Type.Integer({

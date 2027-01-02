@@ -104,7 +104,7 @@ const help = {
   format: Type.Optional(Type.Object({ help: marks, moreHelp: marks })),
 }
 
-/** The ones about the same part of a form, next to the help that it already has. */
+/** The ones about the same part of a form, next to the help that it already has. There can be none. */
 export const DoubtsOfPart = Type.Object({
   part,
   kind: Type.Enum(['page', 'block', 'question']),
@@ -124,6 +124,15 @@ export const DoubtsOfPart = Type.Object({
     Type.Record(Type.String(), Type.Object(help), {
       description: 'The same in the other languages that who answers can choose, if there are any',
     }),
+  ),
+  opinions: Type.Optional(
+    Type.Object(
+      { solved: Type.Integer(), unsolved: Type.Integer() },
+      {
+        description:
+          'How many times who read `moreHelp`, as it is now, has said that it solved its doubt, and how many that it did not',
+      },
+    ),
   ),
   doubts: Type.Array(ReceivedDoubt, {
     description: 'First the ones that wait, from the oldest one, and then the others, from the last one',
@@ -157,7 +166,8 @@ export const DoubtList = Type.Object({
   ),
   notices: Type.Optional(DoubtNotices),
   parts: Type.Array(DoubtsOfPart, {
-    description: 'First the ones that have more of them waiting, and then in the order of the form',
+    description:
+      'The ones with doubts or with `moreHelp`. First the ones that have more of them waiting, and then in the order of the form',
   }),
 })
 export type DoubtList = Static<typeof DoubtList>

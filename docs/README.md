@@ -28,7 +28,7 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 - [Presentarlo en una clase o una reunión](guide/presenting.md): el código QR en la pared, y los resultados según van llegando.
 - [Los ajustes](guide/settings.md): quién puede responder, si es anónimo, y dejar de recibir respuestas.
 - [Las respuestas](guide/submissions.md): buscarlas, leerlas, descargarlas y eliminarlas.
-- [Responder dudas](guide/doubts.md) de quien está rellenando el formulario, a una persona o a varias a la vez.
+- [Responder dudas](guide/doubts.md) de quien está rellenando el formulario, a una persona o a varias a la vez, y saber si la ayuda que has escrito sirve.
 - [Saber qué falta](guide/missing.md), si esperas una respuesta de cada grupo, departamento o asignatura.
 - [El resumen de las respuestas](guide/summary.md): qué dicen todas juntas, con un gráfico para cada pregunta.
 - [Publicar los resultados](guide/publishing-results.md), en una página que puede ver cualquiera y que no señala a nadie.

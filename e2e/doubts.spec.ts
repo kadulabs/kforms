@@ -49,6 +49,7 @@ const ask = (page: Page) => page.getByRole('button', { name: '¿Tienes alguna du
 const textOf = (page: Page) => page.getByRole('textbox', { name: 'Tu duda' })
 const send = (page: Page) => page.getByRole('button', { name: 'Enviar la duda' })
 const sent = (page: Page) => page.getByText('Duda enviada')
+const wasEnough = (page: Page) => page.getByRole('group', { name: '¿Te ha resuelto la duda?' })
 const fold = (page: Page, name: string) => page.locator('summary').filter({ hasText: name })
 
 test('who has no account asks with its email, and the answer arrives there', async ({ page, browser }) => {
@@ -61,8 +62,10 @@ test('who has no account asks with its email, and the answer arrives there', asy
 
   // From the help that was not enough, it is already about that question.
   await fold(other, 'Más ayuda').click()
+  await expectAccessible(other)
+  await wasEnough(other).getByRole('button', { name: 'No' }).click()
   const more = other.getByRole('button', { name: '¿Sigues con la duda? Pregúntala' })
-  await more.click()
+  await expect(more).toBeVisible()
   await expect(textOf(other)).toBeFocused()
   await expect(other.getByLabel('Sobre qué')).toHaveValue('centre')
   await send(other).click()
@@ -87,6 +90,7 @@ test('who has no account asks with its email, and the answer arrives there', asy
   await fold(page, 'La ayuda que tiene ahora').click()
   await expect(about.getByText('Vale cualquier universidad.')).toBeVisible()
   await expect(about.getByText('Lo que tenía escrito')).toHaveCount(0)
+  await expect(about.getByText('No ha resuelto la duda la única vez que lo han dicho')).toBeVisible()
   await about.getByRole('button', { name: `Responder a ${email}`, exact: true }).click()
   await about.getByRole('button', { name: 'Enviar la respuesta' }).click()
   await expect(about.getByText('Escribe la respuesta.')).toBeVisible()
@@ -155,6 +159,56 @@ test('who has signed in reads the answer where it asked', async ({ page, browser
   await expectAccessible(marcos)
 })
 
+test('who reads the help says whether it was enough, and who manages the form sees how many times', async ({
+  page,
+  browser,
+}) => {
+  const form = aForm()
+  form.pages[0]!.blocks[0]!.questions[1]!.moreHelp = 'El de destino.'
+  const slug = await takingDoubts(page, { form })
+  const say = (part: string, isSolved: boolean) =>
+    page.request.post(`/api/forms/${slug}/help`, {
+      headers: origin(page),
+      data: { version: 1, part, isSolved },
+    })
+  await say('centre', true)
+  await say('country', false)
+  const other = await ofSomebody(browser)
+  await other.goto(`/${slug}`)
+  await fold(other, 'Más ayuda').first().click()
+  await wasEnough(other).getByRole('button', { name: 'Sí' }).click()
+  const thanks = other.getByText('Gracias por decirlo.')
+  await expect(thanks).toBeFocused()
+  await expect(textOf(other)).toHaveCount(0)
+  // In another page, and back.
+  await other.getByRole('button', { name: 'Siguiente' }).click()
+  await other.getByRole('link', { name: 'Anterior' }).click()
+  await fold(other, 'Más ayuda').first().click()
+  await expect(thanks).toBeVisible()
+  await expectAccessible(other)
+
+  // Nobody has asked anything, and the help is there. First, the one that was of no use.
+  await page.goto(`/manage/${slug}/doubts`)
+  await expect(page.getByText('Nadie ha preguntado nada todavía')).toBeVisible()
+  await page.getByRole('link', { name: 'Ayudas 2' }).click()
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText(['País', 'Centro'])
+  const centre = page.getByRole('region', { name: 'Centro' })
+  await expect(centre.getByText('Ha resuelto la duda 2 de 2 veces')).toBeVisible()
+  await expectAccessible(page)
+
+  // With another help, nobody has said anything yet.
+  await page.getByRole('button', { name: 'Cambiar la ayuda de «País»' }).click()
+  const help = page.getByRole('textbox', { name: 'Más ayuda', exact: true })
+  await expect(help).toBeFocused()
+  await help.fill('El de la universidad a la que vas.')
+  await expectAccessible(page)
+  await page.getByRole('button', { name: 'Publicar la ayuda' }).click()
+  await expect(page.getByText('Ayuda publicada.')).toBeVisible()
+  const country = page.getByRole('region', { name: 'País' })
+  await expect(country.getByText('Nadie ha dicho todavía si resuelve la duda')).toBeVisible()
+  await expect(centre.getByText('Ha resuelto la duda 2 de 2 veces')).toBeVisible()
+})
+
 test('the same answer is for several', async ({ page, browser, isMobile }) => {
   test.skip(isMobile, 'It is the same, and it is seen in the other test.')
   const slug = await takingDoubts(page, { needsAccount: true })
@@ -207,6 +261,9 @@ test('it is an option of the form, and it can be tried', async ({ page }) => {
   await expectAccessible(page)
   await page.goto(`/manage/${slug}/preview`)
   const shown = page.frameLocator('iframe').first()
+  await shown.locator('summary').filter({ hasText: 'Más ayuda' }).click()
+  await shown.getByRole('button', { name: 'Sí' }).click()
+  await expect(shown.getByText('Gracias por decirlo.')).toBeVisible()
   await shown.getByRole('button', { name: '¿Tienes alguna duda? Pregúntala' }).click()
   await shown.getByRole('textbox', { name: 'Tu duda' }).fill('¿Se ve así?')
   await shown.getByRole('textbox', { name: 'Tu correo' }).fill('ana@example.org')
@@ -214,6 +271,8 @@ test('it is an option of the form, and it can be tried', async ({ page }) => {
   await expect(shown.getByText('Es una prueba: no le ha llegado a nadie.')).toBeVisible()
   await page.goto(`/manage/${slug}/doubts`)
   await expect(page.getByText('Nadie ha preguntado nada todavía')).toBeVisible()
+  await page.getByRole('link', { name: 'Ayudas 1' }).click()
+  await expect(page.getByText('Nadie ha dicho todavía si resuelve la duda')).toBeVisible()
 })
 
 test('with a dark background, and inside another page', async ({ page, browser }) => {
@@ -221,6 +280,7 @@ test('with a dark background, and inside another page', async ({ page, browser }
   const slug = await takingDoubts(page, { form })
   const other = await ofSomebody(browser)
   await other.goto(`/${slug}`)
+  await fold(other, 'Más ayuda').click()
   await expectAccessible(other)
   await ask(other).click()
   await expectAccessible(other)

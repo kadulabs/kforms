@@ -84,6 +84,8 @@ interface Limits extends SubmissionLimits {
   reports: Limit
   /** For what is asked about them. */
   doubts: Limit
+  /** For what is said of their help. */
+  opinions: Limit
 }
 
 const isApi = (path: string) => /^\/api(\/|\?|$)/.test(path)
@@ -132,6 +134,7 @@ const usualLimits = (): Limits => ({
   files: createLimit(3000, tenMinutes),
   reports: createLimit(30, tenMinutes),
   doubts: createLimit(60, tenMinutes),
+  opinions: createLimit(300, tenMinutes),
 })
 
 export function buildApp({
@@ -233,7 +236,7 @@ export function buildApp({
   app.register(inviteeRoutes, { database })
   app.register(removalRoutes, { database, keepsSubmissions })
   app.register(reportRoutes, { database, administrators, sendsEmail, limit: limits.reports })
-  app.register(doubtRoutes, { database, sendsEmail, limit: limits.doubts })
+  app.register(doubtRoutes, { database, sendsEmail, limits })
   app.register(markRoutes, { database, sendsEmail })
   app.register(requestRoutes, { database, sendsEmail, timeZone })
   app.register(noteRoutes, { database })
