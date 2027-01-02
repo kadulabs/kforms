@@ -45,6 +45,7 @@ export type ProblemCode =
   | 'not-a-postcode'
   | 'not-an-iban'
   | 'not-an-option'
+  | 'full'
   | 'missing-text'
   | 'too-few'
   | 'too-many'

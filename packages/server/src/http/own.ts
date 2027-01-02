@@ -40,6 +40,7 @@ export const changeRefusals = {
   invalid_answers: 422,
   files_gone: 422,
   nothing_changed: 422,
+  full: 409,
 } as const
 /** With an account, each one what it has sent. With the link of a request, only that one, and while it has to be corrected. */
 export const waysToChange = [

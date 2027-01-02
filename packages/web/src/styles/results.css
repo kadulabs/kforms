@@ -376,6 +376,13 @@
   background: #fff;
   object-fit: contain;
 }
+.bars__note {
+  display: inline-block;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-weight: var(--weight-normal);
+}
+
 .gone {
   color: var(--text-soft);
   font-size: var(--size-small);

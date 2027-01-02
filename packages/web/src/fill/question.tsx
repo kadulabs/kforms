@@ -31,6 +31,7 @@ import { VideoFigure } from './video.tsx'
 import { Ranking } from './ranking.tsx'
 import { Rows } from './rows.tsx'
 import { Terms } from './terms.tsx'
+import { isTaken, PlacesLeft, usePlacesLeft } from './places-left.tsx'
 import { asTyped, asWritten, proposedIn, toValue } from './written.ts'
 import { isClearable, isGroup, isSearched, type OptionSize, shapeOf } from './width.ts'
 
@@ -375,6 +376,7 @@ interface FieldProps extends Props {
 function Field(props: FieldProps) {
   const { fill: text, decimalSign } = useWords()
   const langOf = useLang()
+  const placesLeft = usePlacesLeft()
   const { question, value, problem, onChange, id, describedBy } = props
   const common = {
     id,
@@ -498,8 +500,15 @@ function Field(props: FieldProps) {
           >
             <option value="">{text.chooseOne}</option>
             {question.options.map((option) => (
-              <option key={option.id} value={option.id} lang={langOf(option.label)}>
-                {option.label}
+              <option
+                key={option.id}
+                value={option.id}
+                lang={langOf(option.label)}
+                disabled={isTaken(option) && chosen?.option !== option.id}
+              >
+                {option.places === undefined
+                  ? option.label
+                  : `${option.label} (${placesLeft(option.places)})`}
               </option>
             ))}
           </select>
@@ -580,18 +589,20 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
     )
   if (question.type === 'choice') {
     const chosen = asChoice(value)
+    const first = firstOf(question.options)
     return (
       <div className={`options options--${size}`}>
-        {question.options.map((option, index) => (
+        {question.options.map((option) => (
           <Mark
             key={option.id}
             type="radio"
             name={id}
-            id={index === 0 ? id : `${id}-${option.id}`}
+            id={option === first ? id : `${id}-${option.id}`}
             label={option.label}
             description={option.description}
             format={option.format}
             image={size === 'images' ? (option.image ?? null) : undefined}
+            places={option.places}
             checked={chosen?.option === option.id}
             onChange={() => onChange({ option: option.id })}
           />
@@ -603,18 +614,20 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
   if (question.type !== 'choices') return null
   const chosen = asChoices(value)
   const change = choosing(question.options, chosen, onChange)
+  const first = firstOf(question.options)
   return (
     <div className={`options options--${size}`}>
-      {question.options.map((option, index) => (
+      {question.options.map((option) => (
         <Mark
           key={option.id}
           type="checkbox"
           name={id}
-          id={index === 0 ? id : `${id}-${option.id}`}
+          id={option === first ? id : `${id}-${option.id}`}
           label={option.label}
           description={option.description}
           format={option.format}
           image={size === 'images' ? (option.image ?? null) : undefined}
+          places={option.places}
           isAlone={Boolean(option.above)}
           checked={chosen.some((each) => each.option === option.id)}
           onChange={(checked) => change(option.id, checked ? { option: option.id } : undefined)}
@@ -633,12 +646,16 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
   )
 }
 
+/** The one where the summary of the errors goes: one that can be chosen, if there is any. */
+const firstOf = (options: Option[]) => options.find((option) => !isTaken(option)) ?? options[0]
+
 /** One of the options, with its mark. All of it can be pressed. */
 export function Mark({
   label,
   description,
   format,
   image,
+  places,
   isAlone = false,
   onChange,
   ...input
@@ -651,6 +668,8 @@ export function Mark({
   format?: Option['format']
   /** `null` if it has none, but the others do. */
   image?: OptionImage | null | undefined
+  /** How many people still can choose it, if it has a limit. */
+  places?: number | undefined
   /** The others are no longer checked when it is. */
   isAlone?: boolean
   checked: boolean
@@ -659,7 +678,13 @@ export function Mark({
   const { fill: text } = useWords()
   return (
     <label className={image === undefined ? 'option' : 'option option--image'}>
-      <input {...input} className="option__mark" onChange={({ target }) => onChange(target.checked)} />
+      <input
+        {...input}
+        className="option__mark"
+        // Who had chosen it can leave it.
+        disabled={places === 0 && !input.checked}
+        onChange={({ target }) => onChange(target.checked)}
+      />
       <span className="option__text">
         <span className={`option__name${format?.label ? ' option__name--rich' : ''}`} data-name={label}>
           <RichText text={label} marks={format?.label} />
@@ -669,6 +694,7 @@ export function Mark({
             <RichText text={description} marks={format?.description} />
           </span>
         )}
+        {places !== undefined && <PlacesLeft places={places} />}
         {isAlone && <span className="visually-hidden">{text.alone}</span>}
       </span>
       {/* It is seen first, and read after the name. */}

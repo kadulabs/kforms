@@ -79,6 +79,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CAM-20 | Restricciones de cada pregunta: si es obligatoria, siempre o según otra respuesta, su longitud, su mínimo y su máximo, fijos, según otra respuesta o según el día, y cómo es un texto: sólo cifras, o con qué empieza, acaba o lo que lleva. Con un mensaje propio | Imprescindible |
 | RF-CAM-21 | Texto de ayuda bajo cada pregunta, que explica sus límites antes de que haya un error | Imprescindible |
 | RF-CAM-22 | Fórmulas matemáticas en preguntas y opciones, con un teclado de símbolos | Imprescindible |
+| RF-CAM-24 | Plazas limitadas en cada opción, como los turnos de un taller. Quien responde ve cuántas quedan, y lo que se llena ya no se puede elegir | Base |
 
 ## Cuestionarios
 

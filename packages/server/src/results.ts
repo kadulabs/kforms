@@ -15,6 +15,7 @@ import {
 import type { Database } from './database.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
 import { isSeenWith, type Parts, toParameter } from './parts.ts'
+import { findPlacesLeft } from './places.ts'
 import { readVersions } from './received.ts'
 
 interface Answered {
@@ -55,6 +56,7 @@ export async function readResults(database: Database, formId: string, parts?: Pa
   const [last, first] = [submissions[0], submissions.at(-1)]
   const usualSeconds = usualTime(submissions)
   const quiz = quizResultsOf(versions, submissions)
+  const left = await findPlacesLeft(database, formId)
   return {
     total: submissions.length,
     ...(first && { first: first.submittedAt.toISOString() }),
@@ -62,7 +64,10 @@ export async function readResults(database: Database, formId: string, parts?: Pa
     ...(usualSeconds !== undefined && { usualSeconds }),
     ...(form && { form }),
     ...(quiz && { quiz }),
-    questions: gathered.map(resultsOf),
+    questions: gathered.map((each) => {
+      const places = each.isGone ? undefined : left?.[each.question.id]
+      return { ...resultsOf(each), ...(places && { left: places }) }
+    }),
   }
 }
 

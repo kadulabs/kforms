@@ -98,6 +98,7 @@ export const eu: Words = {
     'not-a-postcode': 'Idatzi bost zifrak, adibidez 47001.',
     'not-an-iban': 'IBAN hori ez da zuzena. Begiratu zifraren bat falta, sobera edo aldatuta dagoen.',
     'not-an-option': 'Aukeratu aukeretako bat.',
+    full: 'Ez da lekurik geratzen aukeratu zenuenean. Aukeratu beste bat.',
     'missing-text': 'Idatzi zein.',
     'not-together': 'Batera joan ezin diren bi aukera markatu dituzu.',
     'missing-rows': 'Errenkadaren bat erantzuteke dago.',

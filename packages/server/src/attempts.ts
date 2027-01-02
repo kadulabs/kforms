@@ -6,6 +6,7 @@ import {
   offeredScore,
   type OfferedScore,
   type Told,
+  withPlacesLeft,
 } from '@kaduforms/core'
 import { usualTimeZone } from './config.ts'
 import { type Database, inTransaction } from './database.ts'
@@ -14,6 +15,7 @@ import { findForm, state } from './forms.ts'
 import { markAnswered } from './invitees.ts'
 import { noticesOf } from './parts.ts'
 import { verifiedEmail } from './people.ts'
+import { holdPlacesLeft, withPlacesNow } from './places.ts'
 import { type Kept, newNumber, type Receipt, receiptOf, replyCodeOf } from './submissions.ts'
 import { checkToday } from './today.ts'
 
@@ -142,8 +144,8 @@ export async function readAttempt(
   id: string,
   sendsEmail: boolean,
 ): Promise<RunningAttempt | SentAttempt | undefined> {
-  const { rows } = await database.query<RunningAttempt & { told: Told }>(
-    `select attempts.id, slug, version, definition as form, minutes, ${secondsLeft} as "secondsLeft", answers,
+  const { rows } = await database.query<RunningAttempt & { formId: string; told: Told }>(
+    `select attempts.id, forms.id as "formId", slug, version, definition as form, minutes, ${secondsLeft} as "secondsLeft", answers,
       needs_account as "needsAccount", is_anonymous or person_id is null as "isAnonymous", is_once as "isOnce", told
     from attempts join forms on forms.id = form_id
       join form_versions on form_versions.form_id = forms.id and number = version
@@ -151,9 +153,10 @@ export async function readAttempt(
     [id],
   )
   if (!rows[0]) return sentAttempt(database, id, sendsEmail)
-  const { told, form, ...found } = rows[0]
+  const { formId, told, form, ...found } = rows[0]
   const score = offeredScore(form, told)
-  return { ...found, form: asOffered(form), ...(score && { score }) }
+  const offered = asOffered(await withPlacesNow(database, form, formId))
+  return { ...found, form: offered, ...(score && { score }) }
 }
 
 async function sentAttempt(
@@ -227,7 +230,7 @@ export async function finishAttempt(
   database: Database,
   id: string,
   { answers, language, sendsEmail, timeZone = usualTimeZone }: Finish,
-): Promise<SentAttempt | { refused: 'not_found' | 'suspended' | 'invalid_answers' | 'files_gone' }> {
+): Promise<SentAttempt | { refused: 'not_found' | 'suspended' | 'invalid_answers' | 'files_gone' | 'full' }> {
   const refused = await inTransaction(database, async (connection) => {
     // If two arrive at the same time, the second one waits here, and finds nothing.
     const { rows } = await connection.query<{
@@ -257,8 +260,11 @@ export async function finishAttempt(
       found,
     )
     if (!attached.areAll && !isTimeOver) return 'files_gone'
-    const checked = checkToday(found.form, attached.answers, timeZone, [new Date(), found.startedAt])
-    if (checked.problems.length > 0 && !isTimeOver) return 'invalid_answers'
+    const left = await holdPlacesLeft(connection, found.formId)
+    const form = left ? withPlacesLeft(found.form, left) : found.form
+    const checked = checkToday(form, attached.answers, timeZone, [new Date(), found.startedAt])
+    if (checked.problems.length > 0 && !isTimeOver)
+      return checked.problems.some(({ code }) => code === 'full') ? 'full' : 'invalid_answers'
 
     // Its number can be the one of another: then there is nothing in `created`, and it is tried with another number.
     let isKept = false

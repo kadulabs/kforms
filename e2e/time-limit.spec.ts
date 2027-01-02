@@ -68,7 +68,7 @@ test('when the time is over, what there is is sent', async ({ page }) => {
   await closeIn(page, slug, 200)
   const other = await openAsAnyone(page, slug)
   await expect(heading(other)).toHaveText('Tienes 3 minutos para responder')
-  await expect(other.getByText(/^No llega a 30 minutos porque el formulario se cierra a la/)).toBeVisible()
+  await expect(other.getByText(/^No llega a 30 minutos porque el formulario se cierra /)).toBeVisible()
   await start(other)
   await expect(other.locator('.time-left--short')).toBeVisible()
   await closeIn(page, slug, 6)

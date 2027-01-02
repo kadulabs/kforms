@@ -2,11 +2,12 @@ import type { Correction } from '@kaduforms/api'
 import { answeredIn, type Answers, asOffered, changedBetween, type Form, statesOf } from '@kaduforms/core'
 import { isAllowed } from './allowlist.ts'
 import { usualTimeZone } from './config.ts'
-import type { Database } from './database.ts'
+import type { Connection, Database } from './database.ts'
 import { idsIn, withFiles } from './files.ts'
 import { state } from './forms.ts'
 import { noticesOf } from './parts.ts'
 import { verifiedEmail } from './people.ts'
+import { ifThereIsRoom, withPlacesNow } from './places.ts'
 import { isRequest, statesSaid, type StatesSaid } from './requests.ts'
 import { calculateAgain } from './team.ts'
 import { checkToday } from './today.ts'
@@ -62,9 +63,15 @@ export async function openToChange(
   which: Which,
 ): Promise<Changeable | { refused: Refusal }> {
   const { rows } = await database.query<
-    Changeable & { changes: Changes; isToCorrect: boolean; asked: Correction | null }
+    Changeable & {
+      id: string
+      formId: string
+      changes: Changes
+      isToCorrect: boolean
+      asked: Correction | null
+    }
   >(
-    `select slug, submissions.number, submitted_at as "submittedAt", closes_at as "closesAt",
+    `select submissions.id, forms.id as "formId", slug, submissions.number, submitted_at as "submittedAt", closes_at as "closesAt",
       form_versions.number as version, definition as form, form_versions.number <> version as "isNewVersion", answers,
       submissions.language, ${changes} as changes, ${isToCorrect} as "isToCorrect", (
         select jsonb_strip_nulls(jsonb_build_object('asked', asked, 'message', message, 'until', until)) from state_changes
@@ -77,10 +84,11 @@ export async function openToChange(
     keysOf(which),
   )
   if (!rows[0]) return { refused: 'not_found' }
-  const { changes: when, isToCorrect: isAsked, asked, ...found } = rows[0]
-  const form = asOffered(found.form)
-  if (isAsked && asked) return { ...found, form, closesAt: new Date(asked.until), correction: asked }
-  return when === 'open' ? { ...found, form } : { refused: refusals[when] }
+  const { id, formId, changes: when, isToCorrect: isAsked, asked, ...found } = rows[0]
+  const isCorrection = isAsked && asked !== null
+  if (!isCorrection && when !== 'open') return { refused: refusals[when] }
+  const form = asOffered(await withPlacesNow(database, found.form, formId, { id, before: found.answers }))
+  return { ...found, form, ...(isCorrection && { closesAt: new Date(asked.until), correction: asked }) }
 }
 
 export interface Change {
@@ -119,7 +127,9 @@ export async function changeSubmission(
   which: Which,
   change: Change,
   { sendsEmail = false, timeZone = usualTimeZone }: { sendsEmail?: boolean; timeZone?: string } = {},
-): Promise<ChangeDone | { refused: Refusal | 'invalid_answers' | 'files_gone' | 'nothing_changed' }> {
+): Promise<
+  ChangeDone | { refused: Refusal | 'invalid_answers' | 'files_gone' | 'nothing_changed' | 'full' }
+> {
   const { rows } = await database.query<ToChange>(
     `select submissions.id, submitted_at as "submittedAt", forms.id as "formId", definition as form, sends_copy as "sendsCopy",
       ${changes} as changes, ${isToCorrect} as "isToCorrect", version, answers as before
@@ -143,14 +153,19 @@ export async function changeSubmission(
     sendsEmail && found.sendsCopy && 'personId' in which
       ? await verifiedEmail(database, which.personId)
       : undefined
+  const own = { id: found.id, before: found.before, answers }
   if (found.isToCorrect) {
-    const done = await correct(database, found, { ...change, answers }, copyTo)
+    const done = await ifThereIsRoom(database, found.formId, own, (connection) =>
+      correct(connection, found, { ...change, answers }, copyTo),
+    )
+    if (done === 'full') return { refused: 'full' }
     if (!('refused' in done)) await calculateAgain(database, found.id)
     return done
   }
   // Its owner can have closed it just now.
-  const kept = await database.query<{ isChanged: boolean }>(
-    `with target as (
+  const kept = await ifThereIsRoom(database, found.formId, own, (connection) =>
+    connection.query<{ isChanged: boolean }>(
+      `with target as (
       select submissions.id, (version, answers) is distinct from ($2, $3::jsonb) as is_changed, answers as before
       from submissions join forms on forms.id = form_id
       where submissions.id = $1 and ${changes} = 'open' for update of submissions
@@ -172,22 +187,24 @@ export async function changeSubmission(
       where files.id = any($5) and submission_id is null
     )
     select is_changed as "isChanged" from target`,
-    [
-      found.id,
-      change.version,
-      JSON.stringify(answers),
-      Boolean(copyTo),
-      idsIn(found.form, answers),
-      answeredIn(found.form, change.language),
-    ],
+      [
+        found.id,
+        change.version,
+        JSON.stringify(answers),
+        Boolean(copyTo),
+        idsIn(found.form, answers),
+        answeredIn(found.form, change.language),
+      ],
+    ),
   )
+  if (kept === 'full') return { refused: 'full' }
   if (!kept.rows[0]) return { refused: 'closed' }
   if (kept.rows[0].isChanged) await calculateAgain(database, found.id)
   return kept.rows[0].isChanged && copyTo ? { copyTo } : {}
 }
 
 /** In which state it is reviewed again: the one in which it was, if its form still has it, or the first one in which it can be. */
-async function whereItGoesBack(database: Database, id: string): Promise<string> {
+async function whereItGoesBack(database: Connection, id: string): Promise<string> {
   const { rows } = await database.query<{ said: StatesSaid; before: string | null }>(
     `select ${statesSaid} as said, (
         select coalesce(own_state, state) from state_changes where submission_id = submissions.id and state = 'reviewing'
@@ -203,7 +220,7 @@ async function whereItGoesBack(database: Database, id: string): Promise<string> 
 
 /** What was there before is kept, also its files: who reviews it sees both things. Then it is reviewed again. */
 async function correct(
-  database: Database,
+  database: Connection,
   { id, form, before }: ToChange,
   { answers, message, language }: Change & { answers: Answers },
   copyTo: string | undefined,

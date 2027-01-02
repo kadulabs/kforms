@@ -122,6 +122,10 @@ export const ca: Words = {
     readWhole: 'Llegir el text sencer',
     fold: 'Plegar el text',
     alone: 'En marcar-la es treuen les altres',
+    places: {
+      left: (total, isOne) => (isOne ? 'Queda 1 plaça' : `Queden ${total} places`),
+      full: 'Complet',
+    },
     levelOf: (level, last) => `${level} de ${last}`,
     end: (level, meaning) => `${level} és «${meaning}»`,
     ends: (low, high) => `${low[0]} és «${low[1]}» i ${high[0]}, «${high[1]}»`,
@@ -361,6 +365,11 @@ export const ca: Words = {
       'nothing-changed': {
         title: 'No has canviat res',
         detail: 'Corregeix el que se’t demana. Si no pots, explica per què i torna a prémer «Envia».',
+      },
+      full: {
+        title: 'Ja no queden places en el que havies triat',
+        detail:
+          'L’última s’ha ocupat mentre responies, i no s’ha enviat res. Tria una altra opció: la resta continua aquí.',
       },
       'files-gone': {
         title: 'Cal tornar a adjuntar els fitxers',
@@ -699,6 +708,11 @@ export const ca: Words = {
       detail: (account, hasContact) =>
         `Has entrat com a ${account}.${hasContact ? ' Si creus que hauries de poder, escriu al contacte del formulari.' : ''}`,
       action: 'Entra amb un altre compte',
+    },
+    full: {
+      title: 'Ja no queden places',
+      detail:
+        'Estan totes ocupades. Si en queda alguna de lliure, podràs respondre en aquesta mateixa adreça.',
     },
     already: {
       title: 'Ja has respost',

@@ -95,10 +95,11 @@ export const RefusedForm = Type.Object({
       'not_signed_in',
       'not_allowed',
       'already_answered',
+      'full',
     ],
     {
       description:
-        'In the first two, who runs the installation has stopped it: only its title is said. A delivered one is not answered by anybody: each person reads there what it has been given',
+        'In the first two, who runs the installation has stopped it: only its title is said. A delivered one is not answered by anybody: each person reads there what it has been given. In a full one, there are no places left in something that everybody has to choose',
     },
   ),
   isAnonymous: Type.Optional(

@@ -10,7 +10,7 @@ import {
   Submission,
   TimedForm,
 } from '@kaduforms/api'
-import { asOffered, type Form, offeredScore, tryAnswer } from '@kaduforms/core'
+import { asOffered, type Form, isFull, offeredScore, tryAnswer } from '@kaduforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { runningAttempt } from '../attempts.ts'
@@ -18,6 +18,7 @@ import { findForm, type FormVersion, listForms, messageOf } from '../forms.ts'
 import { termOf } from './term.ts'
 import { type Limit, networkOf } from '../limits.ts'
 import { lastOwn, listReceived } from '../own-submissions.ts'
+import { withPlacesNow } from '../places.ts'
 import { submit, whyNot } from '../submissions.ts'
 
 export interface SubmissionLimits {
@@ -44,6 +45,7 @@ export const refusals = {
   already_answered: 409,
   conditions_changed: 409,
   not_started: 409,
+  full: 409,
   closed: 410,
   closed_by_institution: 410,
   delivered: 410,
@@ -78,8 +80,13 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
     async ({ params: { slug: asked }, signedIn }, reply) => {
       const found = await findForm(database, asked)
       if (!found) return reply.code(404).send({ error: 'not_found' })
-      const { slug, version, form, needsAccount, isAnonymous, isOnce, timeLimit: minutes } = found
-      const reason = await whyNot(database, found, signedIn?.id)
+      const { slug, version, needsAccount, isAnonymous, isOnce, timeLimit: minutes } = found
+      const form = await withPlacesNow(database, found.form, found.formId)
+      const isNamed = needsAccount && signedIn !== undefined
+      const attempt =
+        isNamed && minutes !== null ? await runningAttempt(database, found.formId, signedIn.id) : undefined
+      const reason =
+        (await whyNot(database, found, signedIn?.id)) ?? (isFull(form) && !attempt ? 'full' : undefined)
       const own =
         reason === 'already_answered' ? await lastOwn(database, signedIn!.id, found.formId) : undefined
       const received =
@@ -111,11 +118,10 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
           ...(reason === 'closed' && messageOf(form, found.closedMessage, found.closedMessageIn)),
           ...outlineOf(form, reason),
         })
-      const respondent = needsAccount && signedIn && { ...signedIn, isAnonymous, isOnce }
+      const respondent = isNamed && { ...signedIn, isAnonymous, isOnce }
       const { closesAt } = termOf(found)
       const score = scoreIn(found)
-      if (minutes !== null) {
-        const attempt = respondent && (await runningAttempt(database, found.formId, signedIn!.id))
+      if (minutes !== null)
         return reply.send({
           slug,
           minutes,
@@ -126,7 +132,6 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
           ...(score && { score }),
           ...outlineOf(form),
         })
-      }
       return reply.send({
         slug,
         version,

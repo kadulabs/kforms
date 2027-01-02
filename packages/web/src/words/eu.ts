@@ -151,6 +151,10 @@ export const eu: Words = {
     readWhole: 'Irakurri testu osoa',
     fold: 'Tolestu testua',
     alone: 'Hau markatzean, besteak kentzen dira',
+    places: {
+      left: (total, isOne) => (isOne ? 'Leku 1 geratzen da' : `${total} leku geratzen dira`),
+      full: 'Beteta',
+    },
     levelOf: (level, last) => `${level} / ${last}`,
     end: (level, meaning) => `${level}: «${meaning}»`,
     ends: (low, high) => `${low[0]}: «${low[1]}»; ${high[0]}: «${high[1]}»`,
@@ -395,6 +399,11 @@ export const eu: Words = {
       'nothing-changed': {
         title: 'Ez duzu ezer aldatu',
         detail: 'Zuzendu eskatzen zaizuna. Ezin baduzu, azaldu zergatik eta sakatu berriro «Bidali».',
+      },
+      full: {
+        title: 'Ez da lekurik geratzen aukeratu zenuenean',
+        detail:
+          'Azkena erantzuten ari zinela bete da, eta ez da ezer bidali. Aukeratu beste bat: gainerakoa hemen dago oraindik.',
       },
       'files-gone': {
         title: 'Fitxategiak berriro erantsi behar dira',
@@ -734,6 +743,11 @@ export const eu: Words = {
       detail: (account, hasContact) =>
         `Kontu honekin sartu zara: ${account}.${hasContact ? ' Aukera izan beharko zenukeela uste baduzu, idatzi formularioaren kontaktuari.' : ''}`,
       action: 'Sartu beste kontu batekin',
+    },
+    full: {
+      title: 'Ez da lekurik geratzen',
+      detail:
+        'Denak beteta daude. Lekuren bat libre geratzen bada, helbide honetan bertan erantzun ahal izango duzu.',
     },
     already: {
       title: 'Lehendik erantzun duzu',

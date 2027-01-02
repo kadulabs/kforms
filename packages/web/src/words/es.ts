@@ -151,6 +151,11 @@ export const es = {
     readWhole: 'Leer el texto entero',
     fold: 'Plegar el texto',
     alone: 'Al marcarla se quitan las demás',
+    /** Of an option that only some people can choose. */
+    places: {
+      left: (total: string, isOne: boolean) => (isOne ? 'Queda 1 plaza' : `Quedan ${total} plazas`),
+      full: 'Completo',
+    },
     levelOf: (level: number, last: number) => `${level} de ${last}`,
     end: (level: number, meaning: string) => `${level} es «${meaning}»`,
     ends: (low: [number, string], high: [number, string]) =>
@@ -405,6 +410,11 @@ export const es = {
       'nothing-changed': {
         title: 'No has cambiado nada',
         detail: 'Corrige lo que se te pide. Si no puedes, explica por qué y vuelve a pulsar «Enviar».',
+      },
+      full: {
+        title: 'Ya no quedan plazas en lo que habías elegido',
+        detail:
+          'La última se ha ocupado mientras respondías, y no se ha enviado nada. Elige otra opción: lo demás sigue aquí.',
       },
       'files-gone': {
         title: 'Hay que volver a adjuntar los ficheros',
@@ -786,6 +796,10 @@ export const es = {
       detail: (account: string, hasContact: boolean) =>
         `Has entrado como ${account}.${hasContact ? ' Si crees que deberías poder, escribe al contacto del formulario.' : ''}`,
       action: 'Entrar con otra cuenta',
+    },
+    full: {
+      title: 'Ya no quedan plazas',
+      detail: 'Están todas ocupadas. Si queda alguna libre, podrás responder en esta misma dirección.',
     },
     already: {
       title: 'Ya has respondido',

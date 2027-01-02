@@ -179,9 +179,9 @@
               "type": "choices",
               "label": "¿A qué talleres quieres ir?",
               "options": [
-                { "id": "sun", "label": "El Sol" },
-                { "id": "stars", "label": "Las estrellas dobles" },
-                { "id": "telescope", "label": "El telescopio" }
+                { "id": "sun", "label": "El Sol", "places": 40 },
+                { "id": "stars", "label": "Las estrellas dobles", "places": 40 },
+                { "id": "telescope", "label": "El telescopio", "places": 15 }
               ]
             }
           ]

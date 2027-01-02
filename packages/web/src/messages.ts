@@ -563,6 +563,11 @@ export const messages = {
     correctThem: (scores: number) => (scores === 1 ? 'Corregirla' : 'Corregirlas'),
     others: (different: number) =>
       different === 1 ? 'Ver también otra distinta' : `Ver también otras ${written(different)} distintas`,
+    /** Of an option that only some people can choose. */
+    left: (left: number, places: number) =>
+      left === 0
+        ? `Completo: ${written(places)} de ${written(places)}`
+        : `Quedan ${written(left)} de ${written(places)}`,
     views: 'Cómo ver las respuestas',
     table: 'Tabla',
     summary: 'Resumen',
@@ -3691,6 +3696,15 @@ export const messages = {
       isLimitOf: 'Su respuesta es el límite de',
     },
     /** What only appears with an answer, and where each page goes. */
+    /** How many people can choose each option. */
+    places: {
+      title: 'Limitar las plazas',
+      titleHelp: 'Cuánta gente puede elegir cada opción',
+      noOptions: 'Todavía no hay opciones',
+      each: 'En cada opción',
+      noLimit: 'Sin límite',
+      help: 'Quien responde ve cuántas quedan, y lo que se llena ya no se puede elegir. Cada plaza se ocupa al enviar.',
+    },
     branches: {
       onlyIf: 'Sólo si',
       is: 'es',

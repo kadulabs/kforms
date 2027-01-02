@@ -19,6 +19,7 @@ import { markAnswered } from './invitees.ts'
 import { lettersToRead } from './letters.ts'
 import { noticesOf } from './parts.ts'
 import { verifiedEmail } from './people.ts'
+import { ifThereIsRoom } from './places.ts'
 import { checkToday } from './today.ts'
 
 export interface Sent {
@@ -92,6 +93,7 @@ type Refusal =
   | 'conditions_changed'
   | 'not_started'
   | 'files_gone'
+  | 'full'
 type Result = { receipt: Receipt; isNew: boolean } | { refused: Refusal }
 
 /** Whether somebody cannot answer a form again, because it only takes one submission from each person. */
@@ -205,8 +207,9 @@ export async function submit(
 
   const values = [sent.key, found.formId, found.version, JSON.stringify(answers)]
   // If it only takes one from each person, the first thing is to know that this is the first one: two at the same time wait here.
-  const created = await database.query<Kept>(
-    `with form as (
+  const created = await ifThereIsRoom(database, found.formId, { id: sent.key, answers }, (connection) =>
+    connection.query<Kept>(
+      `with form as (
       select id, needs_account and is_once as is_once from forms
       where id = $2 and ${state} = 'open' and needs_account = $6 and is_anonymous = $7 and time_limit is null
         and (not (needs_account and is_limited) or ${isAllowed('$2', '$8')})
@@ -228,23 +231,24 @@ export async function submit(
       ${markAnswered('created', '$14', '$15')}
     )
     select number, submitted_at as "submittedAt", reply_code as code from created`,
-    [
-      ...values,
-      newNumber(),
-      needsAccount,
-      isAnonymous,
-      personId,
-      keptPerson,
-      Boolean(copyTo),
-      idsIn(found.form, answers),
-      answeredIn(found.form, sent.language),
-      sent.seconds,
-      sent.invitation,
-      needsAccount ? personId : undefined,
-      replyCodeOf(found.form, keptPerson),
-    ],
+      [
+        ...values,
+        newNumber(),
+        needsAccount,
+        isAnonymous,
+        personId,
+        keptPerson,
+        Boolean(copyTo),
+        idsIn(found.form, answers),
+        answeredIn(found.form, sent.language),
+        sent.seconds,
+        sent.invitation,
+        needsAccount ? personId : undefined,
+        replyCodeOf(found.form, keptPerson),
+      ],
+    ),
   )
-  if (created.rows[0]) return { receipt: receipt(created.rows[0]), isNew: true }
+  if (created !== 'full' && created.rows[0]) return { receipt: receipt(created.rows[0]), isNew: true }
 
   // If it had already arrived, it has its number, also when the form has been closed since then.
   const earlier = await database.query<Kept & { isSame: boolean }>(
@@ -262,6 +266,7 @@ export async function submit(
   if (needsAccount && personId && !(await mayAnswer(database, found.formId, personId)))
     return { refused: 'not_allowed' }
   if (found.timeLimit !== null) return { refused: 'not_started' }
+  if (created === 'full') return { refused: 'full' }
   // Then it was the number that somebody had, or its owner has just changed something.
   return submit(database, slug, sent, { personId, sendsEmail, timeZone })
 }

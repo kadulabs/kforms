@@ -8,6 +8,7 @@ import { CheckProperty, Missing } from './fields.tsx'
 import { IconButton } from '../pages/icon-button.tsx'
 import { ids } from './ids.ts'
 import { OptionImageProperty } from './image-property.tsx'
+import { commonPlaces } from './places-property.tsx'
 import { RichField, withMarks } from './rich-property.tsx'
 
 const text = messages.edit.properties.question
@@ -268,11 +269,13 @@ export function OptionsProperty(props: OptionsProps) {
   /** After the others of its kind, and before the ones that are always at the end. */
   const placeFor = (added: Option) =>
     options.findLastIndex((each) => placeAtTheEnd(each) <= placeAtTheEnd(added)) + 1
+  /** If all of them have the same, one more too. */
+  const places = commonPlaces(options)
   return (
     <ListProperty
       names={text.options}
       items={options}
-      newItem={newOption}
+      newItem={(label) => ({ ...newOption(label), ...(places !== undefined && { places }) })}
       fieldOf={ids.option}
       help={
         areClosed

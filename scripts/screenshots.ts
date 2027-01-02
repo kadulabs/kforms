@@ -294,6 +294,7 @@ async function ofWhoManages(page: Page) {
   await ofConditions(page)
   await ofLimits(page)
   await ofOffered(page)
+  await ofPlaces(page)
   await ofLongList(page)
   await ofTable(page)
   await ofRowCalculation(page)
@@ -489,6 +490,43 @@ async function ofOffered(page: Page) {
     .getByText('No siempre las mismas')
     .evaluate((label) => label.closest('label')!.scrollIntoView({ block: 'start' }))
   await take(page, 'offered', 672)
+}
+
+/** The turns of a workshop, for twenty people each. */
+async function ofPlaces(page: Page) {
+  const form = newForm('Inscripción al taller de fotografía')
+  form.pages[0]!.title = 'El turno'
+  form.pages[0]!.blocks[0]!.questions = [
+    {
+      ...newQuestion('choice'),
+      id: 'turn',
+      label: '¿En qué turno vienes?',
+      required: true,
+      options: [
+        { id: 'monday', label: 'Lunes 11, de 10:00 a 12:00', places: 12 },
+        { id: 'wednesday', label: 'Miércoles 13, de 10:00 a 12:00', places: 12 },
+        { id: 'evening', label: 'Miércoles 13, de 16:00 a 18:00', places: 8 },
+        { id: 'waiting', label: 'En ninguno: avisadme si hay otro' },
+      ],
+    },
+  ] as Question[]
+  await page.goto('/manage')
+  const slug = await createForm(page, form)
+  await page.goto(`/manage/${slug}/edit`)
+  await page.getByRole('button', { name: /^¿En qué turno vienes\?/ }).click()
+  await page.mouse.move(0, 0)
+  await page.setViewportSize({ width: 1180, height: 560 })
+  await page
+    .getByText('Limitar las plazas')
+    .evaluate((label) => label.closest('label')!.scrollIntoView({ block: 'start' }))
+  await take(page, 'places', 560)
+
+  const data = { revision: 1 }
+  await page.request.post(`/api/manage/forms/${slug}/versions`, { data, headers: origin(page) })
+  const turns = [...Array(12).fill('monday'), ...Array(11).fill('wednesday'), 'evening']
+  await Promise.all(turns.map((turn: string) => send(slug, { turn: { option: turn } })))
+  await page.goto(`/${slug}`)
+  await takePart(page.locator('form section').first(), 'places-left')
 }
 
 /** The expenses of a trip, with one in each row. */

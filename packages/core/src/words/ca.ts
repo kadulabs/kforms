@@ -97,6 +97,7 @@ export const ca: Words = {
     'not-a-postcode': 'Escriu les cinc xifres, com ara 47001.',
     'not-an-iban': 'Aquest IBAN no és correcte. Revisa si hi falta, hi sobra o hi ha canviada alguna xifra.',
     'not-an-option': 'Tria una de les opcions.',
+    full: 'Ja no queden places en el que havies triat. Tria una altra opció.',
     'missing-text': 'Escriu quina.',
     'not-together': 'Has marcat dues opcions que no poden anar juntes.',
     'missing-rows': 'Falta respondre alguna fila.',

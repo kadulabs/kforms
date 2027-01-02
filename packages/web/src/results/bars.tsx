@@ -37,6 +37,7 @@ export function Bars({
   right,
   heading,
   of,
+  notes,
 }: BarsProps) {
   const isRight = new Set(right ?? (showsRight ? rightOptions(question) : []))
   const { text, amount, percentage } = useReader()
@@ -63,7 +64,12 @@ export function Bars({
           return (
             <Row key={option.id}>
               <RowName>
-                <OptionName option={option} question={question} isRight={isRight.has(option.id)} />
+                <OptionName
+                  option={option}
+                  question={question}
+                  isRight={isRight.has(option.id)}
+                  note={notes?.[option.id]}
+                />
                 <svg className="bars__bar" aria-hidden="true">
                   {isUntold(option.count) ? (
                     <line className="bars__untold" x2="100%" y1="50%" y2="50%" />
@@ -98,6 +104,7 @@ interface OptionNameProps {
   option: Extract<SafeSummary, { kind: 'options' }>['options'][number]
   question: Question | undefined
   isRight: boolean
+  note: string | undefined
 }
 
 /** Nobody has written a yes, a no, that it is accepted nor a number in the form: they are in the language of who reads them. */
@@ -107,7 +114,7 @@ function labelOf({ id, label }: OptionNameProps['option'], question: Question | 
   return question?.type === 'number' ? formatAmount(label, question.unit, language) : label
 }
 
-function OptionName({ option, question, isRight }: OptionNameProps) {
+function OptionName({ option, question, isRight, note }: OptionNameProps) {
   const { text } = useReader()
   const label = labelOf(option, question, text.language)
   const own: Option | undefined =
@@ -117,6 +124,12 @@ function OptionName({ option, question, isRight }: OptionNameProps) {
       <OnlyFormulas text={label} marks={own?.format?.label} />
       <Gone {...option} />
       {isRight && <RightOne />}
+      {note !== undefined && (
+        <>
+          {' '}
+          <small className="bars__note">{note}</small>
+        </>
+      )}
     </span>
   )
   if (!own?.image) return name

@@ -1,5 +1,5 @@
 import type { QuestionResults } from '@kaduforms/api'
-import { formatSize, type Question, type SaidAnswers, type Summary } from '@kaduforms/core'
+import { formatSize, placesIn, type Question, type SaidAnswers, type Summary } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { filesOfQuestion } from '../api.ts'
@@ -60,9 +60,21 @@ function All({ summary, ...props }: TallyProps & { summary: Summary }): ReactNod
         labelledBy={labelledBy}
         answered={results.answered}
         showsRight={isScored}
+        notes={notesOfPlaces(results, question)}
       />
       {summary.kind === 'options' && <Others results={results} />}
     </>
+  )
+}
+
+/** How many places are left in each option that has a limit. */
+function notesOfPlaces({ left }: QuestionResults, question: Question | undefined) {
+  if (!left || !question) return undefined
+  const places = placesIn([question])[question.id] ?? {}
+  return Object.fromEntries(
+    Object.entries(left).flatMap(([option, free]) =>
+      places[option] === undefined ? [] : [[option, text.left(free, places[option])]],
+    ),
   )
 }
 

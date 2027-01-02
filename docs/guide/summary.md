@@ -11,7 +11,7 @@ Arriba pone cuántas han llegado, entre qué fechas y **cuánto suelen tardar**:
 
 | Pregunta | Qué enseña |
 |---|---|
-| Una opción, varias o sí y no | Cuántas personas han elegido cada una. Debajo, los textos de «Otro» |
+| Una opción, varias o sí y no | Cuántas personas han elegido cada una, y cuántas plazas quedan si [están limitadas](editor.md#plazas-limitadas). Debajo, los textos de «Otro» |
 | Valoración | La media, y cuántas han puesto cada nivel |
 | Recomendación de 0 a 10 | El índice, de −100 a 100, y las notas de las que sale |
 | Escala por filas | Una barra por cada fila, partida entre las opciones |
