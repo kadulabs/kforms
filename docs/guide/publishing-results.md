@@ -37,7 +37,7 @@ Si corriges algo después de publicarlos, pulsa **Cambiar qué se ve** y vuelve 
 
 Kadu Forms no publica nada con lo que se pueda saber qué ha respondido una persona. No hay que hacer nada, y no se puede quitar.
 
-- **Los textos, las tablas, los ficheros y los datos de una persona, como su correo o su teléfono, no se publican nunca.** De «Otro» se dice cuántas personas lo han elegido, y no lo que han escrito. Cuántas han aceptado un texto, tampoco: no dice lo que piensa nadie.
+- **Los textos, las tablas, los horarios, los ficheros y los datos de una persona, como su correo o su teléfono, no se publican nunca.** De «Otro» se dice cuántas personas lo han elegido, y no lo que han escrito. Cuántas han aceptado un texto, tampoco: no dice lo que piensa nadie.
 - **Donde hay menos de tres respuestas pone «menos de 3»,** también si no hay ninguna.
 - **A veces también se calla otro número:** pone «no se dice». Es porque, restando, se sabrían los pocos que faltan.
 - **De los números no se da el más bajo ni el más alto,** y de las fechas y las horas, ni la primera ni la última, que suelen ser de una sola persona. Los de los extremos van juntos: «15 o más».

@@ -217,6 +217,11 @@ describe('a letter', () => {
     expect(ofWay('{city}', 'capitals')).toBe('En LISBOA.')
     expect(ofWay('{$person}', 'capitals')).toBe('En MARCOS GIL.')
     expect(ofWay('{means}', 'boxes')).toBe('En ☒\u00a0tren\u2003☐\u00a0autobús\u2003☒\u00a0avión.')
+    // Also in the languages that the server does not know.
+    expect(ofWay('{$sent}', 'weekday', { form: { ...form, language: 'gl' } })).toMatch(
+      /^En sábado, 2 de xaneiro/,
+    )
+    expect(ofWay('{$sent}', 'weekday', { form: { ...form, language: 'eu' } })).toMatch(/larunbata/)
     // What is not a way of its type is as if it was not there.
     expect(ofWay('{city}', 'words')).toBe('En Lisboa.')
     expect(ofWay('{nights}', 'words')).toBe('En 3\u00a0noches.')

@@ -15,9 +15,9 @@ import { typedNumber, withoutUnit } from './typed-number.ts'
 /** What a cell has. The days and the times are texts, such as `2027-03-15` and `09:30`. */
 export type SheetCell = string | number | boolean
 
-/** What is calculated comes out by itself, and a whole table, or an order, does not fit in a cell to write it. */
+/** What is calculated comes out by itself, and a whole table, a schedule or an order does not fit in a cell to write it. */
 export const canBeInSheet = (question: Question): boolean =>
-  !isCalculated(question) && question.type !== 'table' && question.type !== 'ranking'
+  !isCalculated(question) && !['table', 'schedule', 'ranking'].includes(question.type)
 
 export interface TeamColumn extends Column {
   question: Question

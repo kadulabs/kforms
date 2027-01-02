@@ -111,7 +111,7 @@ Si ya lo tienes en una hoja de cálculo, o son cientos, no hace falta que las ab
 - **Una casilla escrita sustituye a lo que haya,** aunque lo pusiera otra persona después de descargar la hoja. Por eso la lista dice lo que había **antes**.
 - **Si algo está mal, no se guarda nada.** La página te dice en qué fila está y qué le pasa: lo corriges en la hoja y la eliges otra vez.
 - Escribe las opciones con su nombre y, si son varias, separadas por comas. En una pregunta de sí o no, **Sí** o **No**.
-- **Lo que se calcula** sale solo. Las tablas y las preguntas de ordenar se rellenan en cada respuesta.
+- **Lo que se calcula** sale solo. Las tablas, los horarios y las preguntas de ordenar se rellenan en cada respuesta.
 
 Si una pregunta de la unidad se llama igual que otra columna, en la hoja lleva detrás **(unidad)**, para que no se confundan. Caben 20.000 filas en cada hoja.
 
@@ -165,6 +165,20 @@ Si el formulario tiene [una tabla](editor.md#tablas), la hoja de cálculo `.xlsx
 El **Número** dice de qué respuesta es cada línea: búscalo en la primera hoja para saber quién la envió.
 
 En la primera hoja, y en el `.csv`, todas las filas de una persona van en una sola casilla.
+
+### Las fechas de un horario
+
+Si pregunta por [un horario](editor.md#horarios), la hoja de cálculo lleva otra hoja con **una línea por cada fecha**, y no por cada semana:
+
+| Número | Fecha | Día | Empieza | Termina |
+|---|---|---|---|---|
+| K9TR-4WLC | 01/02/2027 | lunes | 10:00 | 12:00 |
+| K9TR-4WLC | 05/02/2027 | viernes | 16:00 | 17:30 |
+| P2MX-7HQD | 01/02/2027 | lunes | 11:00 | 13:00 |
+
+Ordénala por **Fecha** y por **Empieza** para ver quién coincide. Los días que no se cuentan no están.
+
+Al abrir una respuesta, las fechas están en **Ver las fechas**. Salen siempre de la versión que respondió esa persona: si después añades un festivo y publicas, lo que ya ha llegado no cambia.
 
 ### La nota de un cuestionario
 

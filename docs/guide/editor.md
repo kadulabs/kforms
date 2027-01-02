@@ -67,6 +67,7 @@ Pulsa **Añadir pregunta** al final de un bloque, o entre dos preguntas, y elige
 | Recomendación | Saber si alguien lo recomendaría, del 0 al 10 | Qué significa cada extremo |
 | Escala por filas | Preguntar lo mismo de varias cosas | Las filas, y hasta 7 opciones iguales para todas |
 | Tabla | [Las filas que hagan falta](#tablas), todas con los mismos datos: gastos, autores, asignaturas | Las columnas, qué se escribe en cada una, y cuántas filas caben |
+| Horario | [Las mismas horas cada semana](#horarios), de un día a otro: un aula para un curso, una pista para entrenar | Entre qué fechas, qué días de la semana, a qué horas, y los días que no se cuentan |
 | Ordenar | Saber qué se prefiere antes y qué después | Las opciones, y si cada persona las encuentra en un orden distinto |
 | Correo | Una dirección de correo | [De qué dominio tiene que ser](#cómo-tiene-que-ser-un-texto) |
 | Teléfono | Un número de aquí, o de otro país con su prefijo | |
@@ -268,6 +269,25 @@ Para pedir lo mismo varias veces, sin saber cuántas: los gastos de un viaje, la
 En la hoja de cálculo, cada tabla tiene [su propia hoja](submissions.md#las-filas-de-una-tabla), con una línea por cada fila. Una tabla no tiene puntos en un [cuestionario](quizzes.md) ni se [publica](publishing-results.md).
 
 **Para que salga el total,** añade debajo un [cálculo](calculations.md#sumar-las-filas-de-una-tabla): `SUMA([Gastos: Importe])`. **Y para que una columna salga sola,** como kilómetros por precio, marca en ella [**Se calcula**](calculations.md#calcular-en-cada-fila).
+
+## Horarios
+
+Para pedir algo todas las semanas a la misma hora, como un aula para un curso. Quien responde pone el primer día, el último y las franjas de cada semana, y **las fechas salen solas**:
+
+![Una pregunta, «Días y horas», con las dos fechas y dos franjas, los lunes y los viernes. Al lado, cuántas sesiones y horas salen, los días que no se cuentan y el botón Ver las fechas](../images/schedule.png)
+
+- **Desde y Hasta** son las fechas entre las que tiene que estar, por ejemplo las del curso. También pueden [depender de otra respuesta o del día en que se responde](#un-límite-que-depende-de-otra-respuesta).
+- **Qué días se pueden elegir:** empieza de lunes a viernes.
+- **Empieza, como pronto,** y **Termina, como tarde,** son las horas entre las que tiene que estar, como las que abre el edificio.
+- **Días que no se cuentan** son los festivos y las vacaciones. Pulsa **Añadir días** y pon el motivo y la fecha o, si son varios, también la última. Quien responde ve cuáles le tocan y por qué, y esas fechas no salen. Kadu Forms no sabe qué días son fiesta en tu universidad: ponlos tú.
+
+De un día a otro puede haber un año como mucho, y caben 30 franjas por semana. No deja poner dos que coincidan, ni enviarlo si no sale ninguna fecha.
+
+**No sabe si el aula está libre.** Cada persona puede pedir el día y la hora que quiera, y quien lo revisa ve si coincide con otra. En la hoja de cálculo hay [una línea por cada fecha](submissions.md#las-fechas-de-un-horario), así que se ordenan por día y se ve enseguida.
+
+**Si unas personas piden un día y otras todas las semanas,** pregúntalo antes y que salga [una cosa o la otra](branching.md). Así está hecha la plantilla **Reserva de un espacio**.
+
+Un horario no tiene puntos en un cuestionario, no se usa en un cálculo ni en una condición, y no se [publica](publishing-results.md).
 
 ## Preguntas para la unidad
 

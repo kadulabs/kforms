@@ -72,6 +72,14 @@ test('each one is as its question asks for it', () => {
   expect(answerTo({ type: 'number', decimals: 2 })).toBe(1234.5)
   expect(answerTo({ type: 'date', max: { today: true, plus: -30 } })).toBe('2026-12-02')
   expect(answerTo({ type: 'time', min: '16:30' })).toBe('16:30')
+  expect(answerTo({ type: 'schedule', max: '2027-01-20', days: [2, 4, 5], latest: '11:30' })).toEqual({
+    from: '2027-01-01',
+    to: '2027-01-20',
+    slots: [
+      { day: 2, start: '10:00', end: '11:30' },
+      { day: 4, start: '10:00', end: '11:30' },
+    ],
+  })
 })
 
 test('a trip does not finish on the day when it begins', () => {

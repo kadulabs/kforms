@@ -39,6 +39,7 @@ const fields: Record<string, string> = {
   minChoices: 'min-choices',
   'answerKey.right': ids.right,
   minRows: 'min-rows',
+  earliest: 'earliest',
   'pattern.texts': ids.patternText(0),
 }
 
@@ -247,6 +248,22 @@ function ofColumn(question: Table, { code }: Mistake, rest: string): Pick<ToCorr
 }
 type Table = Extract<Question, { type: 'table' }>
 
+/** What is wrong in the days that it offers, or in the ones that do not count. */
+function ofSchedule(
+  { daysOff = [] }: Extract<Question, { type: 'schedule' }>,
+  { code }: Mistake,
+  rest: string,
+): Pick<ToCorrect, 'what' | 'field'> | undefined {
+  const words = text.ofSchedule
+  if (rest === 'days') return { what: words.noDays }
+  const dayOff = daysOff[Number(/^daysOff\[(\d+)\]/.exec(rest)?.[1])]
+  if (!dayOff) return undefined
+  const field = ids.dayOff(dayOff.id)
+  const name = dayOff.label.trim()
+  if (code === 'no-text') return { what: words.blank, field }
+  return { what: code === 'no-day' ? words.noDay(name) : words.backwards(name), field: `${field}-from` }
+}
+
 function ofQuestion(mistake: Mistake, question: Question, page: Page, rest: string): ToCorrect {
   const { code } = mistake
   if (question.type === 'table' && rest.startsWith('columns'))
@@ -255,6 +272,8 @@ function ofQuestion(mistake: Mistake, question: Question, page: Page, rest: stri
       where: whereInQuestion(page, question),
       part: question.id,
     }
+  const ofDays = question.type === 'schedule' ? ofSchedule(question, mistake, rest) : undefined
+  if (ofDays) return { ...ofDays, where: whereInQuestion(page, question), part: question.id }
   const [, list, index] = /^(options|rows)\[(\d+)\]/.exec(rest) ?? []
   const isRow = list === 'rows'
   const items = isRow
@@ -264,8 +283,8 @@ function ofQuestion(mistake: Mistake, question: Question, page: Page, rest: stri
   const field = item ? (isRow ? ids.row : ids.option)(item.id) : fields[rest]
   const words = isRow || rest === 'rows' ? text.ofRows : text.ofOptions
   const what =
-    code === 'greater-than' && (question.type === 'date' || question.type === 'time')
-      ? text.ofQuestion[question.type === 'date' ? 'dates' : 'times']
+    code === 'greater-than' && ['date', 'time', 'schedule'].includes(question.type)
+      ? text.ofQuestion[question.type === 'time' || rest === 'earliest' ? 'times' : 'dates']
       : code === 'no-options'
         ? words.none
         : code === 'no-text' && item

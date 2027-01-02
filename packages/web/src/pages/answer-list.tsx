@@ -13,9 +13,11 @@ import {
   type Score,
   seenWith,
   type SentFile,
+  type Timetable,
 } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { endsText } from '../fill/ends.ts'
+import { Sessions } from '../fill/sessions.tsx'
 import { Terms } from '../fill/terms.tsx'
 import { chosenIn, type Matrix } from '../fill/written.ts'
 import { useLang, useWords } from '../words/reading-in.tsx'
@@ -144,7 +146,8 @@ export function AnswerList({
 }
 
 /** It is not seen as some lines of text. */
-const isOfParts = ({ type }: Question) => type === 'matrix' || type === 'table' || type === 'file'
+const isOfParts = ({ type }: Question) =>
+  type === 'matrix' || type === 'table' || type === 'schedule' || type === 'file'
 
 interface ValueProps {
   question: Question
@@ -160,6 +163,18 @@ export function AnswerValue({ question, answer, filesAt, pending }: ValueProps) 
   if (answer === undefined) return <p className="answer__none">{unanswered}</p>
   if (question.type === 'matrix') return <RowList question={question} answer={answer} />
   if (question.type === 'table') return <GivenRows question={question} answer={answer} />
+  if (question.type === 'schedule') {
+    // The last one says how much it is, and so do its dates.
+    const lines = answerLines(question, answer, language).slice(0, -1)
+    return (
+      <>
+        {lines.map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+        <Sessions question={question} answer={answer as Timetable} />
+      </>
+    )
+  }
   if (question.type === 'file')
     return <FileList files={answer as SentFile[]} at={filesAt} pending={pending} />
   return answerLines(question, answer, language).map((line) => (

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "language": "es",
   "title": "Reserva de un espacio",
-  "summary": "Qué sala, qué día y a qué hora, para cuántas personas.",
+  "summary": "Qué sala y cuándo, sólo un día o todas las semanas.",
   "description": "Para pedir una sala. Enviarlo no la reserva: te confirmaremos por correo en [cuántos] días.",
   "responsible": "[Tu unidad]",
   "audience": "[Quién puede reservar]",
@@ -60,17 +60,35 @@
               ]
             },
             {
+              "id": "often",
+              "type": "choice",
+              "label": "¿Cuántas veces?",
+              "required": true,
+              "options": [
+                {
+                  "id": "once",
+                  "label": "Sólo un día"
+                },
+                {
+                  "id": "weekly",
+                  "label": "Todas las semanas"
+                }
+              ]
+            },
+            {
               "id": "day",
               "type": "date",
               "label": "Día",
               "required": true,
-              "min": { "today": true }
+              "min": { "today": true },
+              "showIf": { "question": "often", "answers": ["once"] }
             },
             {
               "id": "from",
               "type": "time",
               "label": "Desde qué hora",
-              "required": true
+              "required": true,
+              "showIf": { "question": "often", "answers": ["once"] }
             },
             {
               "id": "to",
@@ -78,7 +96,18 @@
               "label": "Hasta qué hora",
               "help": "Contando lo que se tarda en recoger.",
               "required": true,
-              "min": { "question": "from" }
+              "min": { "question": "from" },
+              "showIf": { "question": "often", "answers": ["once"] }
+            },
+            {
+              "id": "weeks",
+              "type": "schedule",
+              "label": "Qué días de cada semana",
+              "help": "Contando lo que se tarda en recoger.",
+              "required": true,
+              "min": { "today": true },
+              "days": [1, 2, 3, 4, 5],
+              "showIf": { "question": "often", "answers": ["weekly"] }
             }
           ]
         },

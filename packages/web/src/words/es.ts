@@ -145,6 +145,22 @@ export const es = {
       /** In a row, in place of what is calculated in it, while it is not known. */
       calculated: 'Se calcula',
     },
+    /** The same hours each week, from a day until another one. */
+    schedule: {
+      from: 'Primer día',
+      to: 'Último día',
+      /** One of the days of each week, with its hours, as it goes inside a sentence. */
+      slot: 'franja',
+      day: 'Día',
+      start: 'Empieza',
+      end: 'Termina',
+      /** In the place of what comes out. */
+      waiting: 'Aquí verás qué días salen, cuando estén las fechas y las horas.',
+      /** The days off, that go after it. */
+      off: 'No se cuentan:',
+      dates: 'Ver las fechas',
+      more: (total: number) => `y ${total} más`,
+    },
     which: 'Escribe cuál',
     clear: 'Desmarcar',
     /** What opens the help that only some need. */

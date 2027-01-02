@@ -39,7 +39,7 @@ export const date = defineType({
   },
 })
 
-function isDay(value: string): boolean {
+export function isDay(value: string): boolean {
   if (!/^[1-9]\d{3}-\d\d-\d\d$/.test(value)) return false
   const day = new Date(`${value}T00:00:00Z`)
   // Some engines turn 30 February into 2 March.

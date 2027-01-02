@@ -4,7 +4,7 @@ import { greaterThan } from './type.ts'
 
 // The limit of a day, of a time or of a number: always the same one, or something that is not the same for everybody.
 
-/** What is answered to a question of before, that has to be of the same type. */
+/** What is answered to a question of before, that has to be of the same type: in a schedule, a day. */
 export interface LimitFromAnswer {
   question: string
   /** How many days later, or how many minutes. Below 0, before. Not in a number. */
@@ -28,17 +28,22 @@ export const limit = <Fixed extends TSchema>(fixed: Fixed) =>
 /** A century of days, and a day of minutes. */
 const most: Record<string, number> = { date: 36_525, time: 1439 }
 
+/** What its limits are. The ones of a schedule are two days. */
+export const typeOfLimits = (type: string): string => (type === 'schedule' ? 'date' : type)
+
 /** What can be written in a limit that is an object, by the type of its question. */
-export const schemaOfLimit = (type: string, from: LimitFrom): TSchema =>
-  Type.Object(
+export function schemaOfLimit(type: string, from: LimitFrom): TSchema {
+  const of = typeOfLimits(type)
+  return Type.Object(
     {
-      ...(type === 'date' && isFromToday(from) ? { today: Type.Literal(true) } : { question: Id }),
-      ...(type in most && {
-        plus: Type.Optional(Type.Integer({ minimum: -most[type]!, maximum: most[type]! })),
+      ...(of === 'date' && isFromToday(from) ? { today: Type.Literal(true) } : { question: Id }),
+      ...(of in most && {
+        plus: Type.Optional(Type.Integer({ minimum: -most[of]!, maximum: most[of]! })),
       }),
     },
     { additionalProperties: false },
   )
+}
 export const mostPlus = (type: 'date' | 'time'): number => most[type]!
 
 export const isFrom = (value: unknown): value is LimitFrom =>

@@ -93,7 +93,8 @@ export type Row = Record<string, Cell>
 
 /** What is wrong in a row, from 0, as they are on the screen: also the ones that are blank count. */
 export interface CellProblem {
-  row: number
+  /** The two days of a schedule are not in any. */
+  row?: number
   column: string
   code: ProblemCode
   limit?: number | string

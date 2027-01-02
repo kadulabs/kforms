@@ -23,7 +23,9 @@ import { useFocus } from './use-focus.ts'
 const text = messages.edit.limits
 const { question: ofQuestion } = messages.edit.properties
 
-type Limited = Extract<Question, { type: 'number' | 'date' | 'time' }>
+type Limited = Extract<Question, { type: 'number' | 'date' | 'time' | 'schedule' }>
+/** The limits of a schedule are two days. */
+const typeIn = ({ type }: Limited) => (type === 'schedule' ? 'date' : type)
 type Name = 'min' | 'max'
 
 /**
@@ -33,7 +35,8 @@ type Name = 'min' | 'max'
 export function LimitsProperty({ question }: { question: Limited }) {
   const { state, write } = useEditor()
   const focusOn = useFocus()
-  const { id, type } = question
+  const { id } = question
+  const type = typeIn(question)
   const sources = sourcesFor(state.form, id)
     .map(({ page, questions }) => ({ page, questions: questions.filter((each) => each.type === type) }))
     .filter(({ questions }) => questions.length > 0)
@@ -49,7 +52,15 @@ export function LimitsProperty({ question }: { question: Limited }) {
   return (
     <>
       {names.length > 0 && (
-        <Pair help={names.length === 2 ? ofQuestion[`${type}Help`] : undefined}>
+        <Pair
+          help={
+            names.length < 2
+              ? undefined
+              : question.type === 'schedule'
+                ? ofQuestion.schedule.periodHelp
+                : ofQuestion[`${type}Help`]
+          }
+        >
           {names.map((name) => (
             <Fixed
               key={name}
@@ -103,7 +114,7 @@ function Fixed({ question, name, onChange }: FixedProps) {
   const common = { id: name, onChange }
   if (question.type === 'number')
     return <NumberProperty {...common} label={ofQuestion[name]} value={fixedOf(question[name])} hasDecimals />
-  const Field = question.type === 'date' ? DateProperty : TimeProperty
+  const Field = question.type === 'time' ? TimeProperty : DateProperty
   const label = name === 'min' ? ofQuestion.from : ofQuestion.to
   return <Field {...common} label={label} value={fixedOf(question[name])} />
 }
@@ -126,7 +137,7 @@ interface OfAnotherProps {
 
 function OfAnother({ question, name, from, sources, onChange, onRemove }: OfAnotherProps) {
   const { problems } = useEditor()
-  const { type } = question
+  const type = typeIn(question)
   const words = text[type]
   const source = isFromToday(from)
     ? today
@@ -205,13 +216,14 @@ const howMany = ({ plus = 1 }: LimitFrom) => Math.abs(plus)
 const samples = { number: 10, date: '2027-03-10', time: '10:00' }
 
 function exampleOf(question: Limited, name: Name, from: LimitFrom): string {
+  const type = typeIn(question)
   const say = (value: number | string) =>
     question.type === 'number'
       ? formatAmount(value, question.unit)
-      : question.type === 'date'
+      : type === 'date'
         ? formatDay(value)
         : `${value}`
-  const sample = samples[question.type]
-  const words = isFromToday(from) ? text.date.exampleToday : text[question.type].example
+  const sample = samples[type]
+  const words = isFromToday(from) ? text.date.exampleToday : text[type].example
   return words[name](say(sample), say(placeOfLimit(from, sample)!))
 }

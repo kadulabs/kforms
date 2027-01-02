@@ -140,6 +140,7 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options`, `rows` y `c
 | `nps` | Un número del 0 al 10: si se recomendaría | `lowLabel`, `highLabel`, `goTo` | `9` |
 | `matrix` | Una opción en cada fila, con las mismas opciones en todas | `rows`, `options` | `{ "sound": "good" }` |
 | `ranking` | Todas las opciones, en orden | `options`, `shuffleOptions` | `["evening", "morning"]` |
+| `schedule` | Las mismas horas cada semana, desde un día hasta otro. Está explicado en [Los horarios](#los-horarios) | `min`, `max`, `days`, `earliest`, `latest`, `daysOff` | `{ "from": "2027-02-01", "to": "2027-05-31", "slots": [{ "day": 1, "start": "10:00", "end": "12:00" }] }` |
 | `table` | Las filas que hagan falta, con las mismas columnas en todas. Está explicado en [Las tablas](#las-tablas) | `columns`, `minRows`, `maxRows`, `rowName` | `[{ "what": "Tren", "cost": 45.5 }]` |
 | `file` | Uno o varios ficheros | `kinds`, `maxFiles`, `maxSize` | `[{ "id": "0b9c…", "name": "carta.pdf", "size": 318000 }]` |
 
@@ -263,6 +264,40 @@ Una columna con `calculation` no la rellena nadie: sale en cada fila con [una f�
 - **También valen las preguntas que van antes de la tabla.** Si una se llama igual que una columna, es la columna.
 - **En una fila en blanco no se calcula nada,** y sigue en blanco. Alguna columna de la tabla se tiene que rellenar.
 - **No admite `canChange`:** quien responde no puede poner otra cosa.
+
+## Los horarios
+
+En `schedule`, quien responde dice desde qué día hasta cuál, y qué horas de cada semana. Las fechas salen solas: sirve para pedir un aula para una asignatura, o una pista para entrenar.
+
+```json
+{
+  "id": "hours",
+  "type": "schedule",
+  "label": "Días y horas",
+  "min": { "today": true, "plus": 7 },
+  "max": "2027-06-30",
+  "days": [1, 2, 3, 4, 5],
+  "earliest": "08:00",
+  "latest": "21:00",
+  "daysOff": [
+    { "id": "easter", "label": "Semana Santa", "from": "2027-03-22", "to": "2027-03-29" },
+    { "id": "book-day", "label": "Día del Libro", "from": "2027-04-23" }
+  ]
+}
+```
+
+| Propiedad | Qué es |
+|---|---|
+| `min`, `max` | El primer día en que puede empezar y el último en que puede acabar. Como en `date`, pueden depender [de otra respuesta o del día](#un-límite-que-depende-de-otra-respuesta), y esa respuesta es la de una pregunta `date` |
+| `days` | Los días de la semana que se pueden elegir, del 1, que es el lunes, al 7, que es el domingo. Sin ella, todos |
+| `earliest` | La hora más temprana a la que puede empezar |
+| `latest` | La hora más tarde a la que puede acabar |
+| `daysOff` | Los días que no se cuentan, 60 como máximo. Cada uno tiene `id`, `label`, que es el motivo, `from` y, si son varios, `to`, que es el último |
+
+La respuesta lleva los dos días y `slots`, las franjas de cada semana, de lunes a domingo y, en cada día, por su hora. Son 30 como máximo y no se pueden solapar. Entre los dos días no puede haber más de un año, y tiene que salir al menos
+una fecha.
+
+**Las fechas no están en la respuesta:** se calculan con ella y con los `daysOff` de la versión que se respondió.
 
 ## El formato de los textos
 
@@ -578,7 +613,7 @@ Las fórmulas se escriben como en una hoja de cálculo, con los identificadores 
 
 | Se escribe | Qué es |
 |---|---|
-| `{nights}` | La respuesta a una pregunta que va antes. Valen todos los tipos, salvo `matrix` y `ranking` |
+| `{nights}` | La respuesta a una pregunta que va antes. Valen todos los tipos, salvo `matrix`, `ranking` y `schedule` |
 | `{room:double}` | Si se ha elegido esa opción, en `choice` y `choices` |
 | `{costs:amount}` | Lo que hay en esa columna de una `table`, en todas sus filas. Sólo vale dentro de `sum`, `average`, `min`, `max`, `count` e `isBlank`, o unido a un texto |
 | `60.5`, `"Del "` | Un número, y un texto. Para poner comillas dentro de un texto, dos seguidas: `""` |
@@ -922,7 +957,7 @@ https://forms.example.org/material-audiovisual#role=teacher&items=camera&items=o
 | `choices` | Lo mismo, una vez por cada opción: `items=camera&items=light` |
 | `ranking` | Todas las opciones, en orden: `time=evening&time=morning` |
 | `matrix` | Cada fila, con su opción: `opinions.sound=good&opinions.light=bad` |
-| `file`, `table`, `consent` | No se puede |
+| `file`, `table`, `schedule`, `consent` | No se puede |
 
 - **Está escrito como el envío de un formulario web** (`application/x-www-form-urlencoded`). Lo hacen `URLSearchParams` en JavaScript y `urllib.parse.urlencode` en Python. En una hoja de cálculo, la función
   `URLCODIF` (en inglés, `ENCODEURL`) prepara cada respuesta.

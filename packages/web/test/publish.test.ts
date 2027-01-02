@@ -191,6 +191,33 @@ describe('the columns of a table', () => {
   })
 })
 
+const off = (label: string, more: object = {}) => ({ id: 'off', label, ...more })
+describe('the days of a schedule', () => {
+  test.each([
+    [{ days: [] }, 'No deja elegir ningún día de la semana', undefined],
+    [
+      { daysOff: [off(' ', { from: '2027-03-22' })] },
+      'A unos días que no se cuentan les falta el nombre',
+      'edited-day-off-off',
+    ],
+    [{ daysOff: [off('Navidad')] }, 'Falta la fecha de «Navidad»', 'edited-day-off-off-from'],
+    [
+      { daysOff: [off('Navidad', { from: '2027-12-23', to: '2027-01-07' })] },
+      '«Navidad» acaba antes de empezar',
+      'edited-day-off-off-from',
+    ],
+    [{ min: '2027-05-01', max: '2027-02-01' }, expect.stringMatching(/fecha/), expect.stringMatching(/./)],
+    [{ earliest: '20:00', latest: '08:00' }, expect.stringMatching(/hora/), expect.stringMatching(/./)],
+  ])('%j', (more, what, field) => {
+    const form = structuredClone(example)
+    const schedule = { ...newQuestion('schedule'), id: 'weeks', label: 'Cuándo', ...more } as Question
+    form.pages[0]!.blocks[0]!.questions.push(schedule)
+    expect(toCorrect(form)).toEqual([
+      { what, where: expect.stringContaining('«Cuándo»'), part: 'weeks', ...(field && { field }) },
+    ])
+  })
+})
+
 describe('what is worth a look before publishing a questionnaire', () => {
   test('what a person has to correct', () => {
     expect(doubtsOfScore(quiz)).toEqual([

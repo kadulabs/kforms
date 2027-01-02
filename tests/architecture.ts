@@ -16,7 +16,8 @@ const allowedInBoth = ['typebox', 'typebox/value']
 const knowsHttp = (path: string) => path.startsWith('http/') || path === 'main.ts'
 
 export function importsOf(code: string): string[] {
-  const pattern = /\b(?:from|import)\s*\(?\s*['"]([^'"\n]+)['"]/g
+  // The word alone, as in `'from' | 'to'`, is not an import.
+  const pattern = /(?<!['"])\b(?:from|import)\s*\(?\s*['"]([^'"\n]+)['"]/g
   return [...code.matchAll(pattern)].flatMap(([, name]) => name ?? [])
 }
 

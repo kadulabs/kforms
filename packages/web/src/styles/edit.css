@@ -603,6 +603,9 @@
 .options--pair {
   --option: 7rem;
 }
+.options--days {
+  --option: 6.5rem;
+}
 
 /* The options of a question: its text and its three buttons, and under it its description. */
 .choice {
@@ -663,15 +666,17 @@
   padding: 0;
 }
 
-/* Each column of a table, with what is written in it. */
-.choice.column {
+/* Each column of a table, with what is written in it. And each time in which there is nothing, with its days. */
+.choice.column,
+.choice.day-off {
   gap: 0.375rem 0;
   padding: 0.375rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
 }
-.column__own {
+.column__own,
+.day-off__dates {
   display: grid;
   grid-column: 1 / -1;
   gap: 0.25rem;

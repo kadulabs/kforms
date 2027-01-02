@@ -218,13 +218,14 @@ describe('what is refused', () => {
       matrix,
       ranking,
       { ...base, type: 'table', columns: [{ id: 'what', type: 'text', label: 'Qué' }] } as const,
+      { ...base, type: 'schedule' } as const,
       file,
     ]
     expect(new Set(questions.map(({ type }) => type))).toEqual(new Set(Object.keys(questionTypes)))
     for (const question of questions)
-      // In a scale, `{}` is to answer no row.
+      // In a scale, `{}` is to answer no row, and in a schedule, nothing is written yet.
       for (const value of [
-        ...(question.type === 'matrix' ? [] : [{}]),
+        ...(question.type === 'matrix' || question.type === 'schedule' ? [] : [{}]),
         { option: 3 },
         [3],
         [null],

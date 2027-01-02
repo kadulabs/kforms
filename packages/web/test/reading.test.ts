@@ -99,6 +99,7 @@ describe('what is said of a block', () => {
                 { id: 'mail', type: 'email', label: 'Correo' },
               ],
             },
+            { id: 'when', type: 'schedule', label: 'Cuándo' },
           ],
         },
         es,
@@ -108,6 +109,7 @@ describe('what is said of a block', () => {
       '¿Qué va antes? Para poner en orden: No. Sí.',
       'Carta. Un PDF, de 10 MB como máximo.',
       'Quién viene. En cada fila: Nombre. Correo.',
+      'Cuándo. Primer día. Último día. En cada fila: Día, Empieza, Termina.',
     ])
     // What is seen in an image, if it can be seen and it says something.
     const image = { sha256: 'a'.repeat(64), width: 800, height: 600, alt: 'Un plano' }

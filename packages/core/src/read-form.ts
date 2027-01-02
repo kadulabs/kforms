@@ -246,6 +246,7 @@ function repeatedIds(form: Form): Mistake[] {
           options: 'options' in question ? question.options : [],
           rows: 'rows' in question ? question.rows : [],
           columns: question.type === 'table' ? question.columns : [],
+          daysOff: question.type === 'schedule' ? (question.daysOff ?? []) : [],
           documents: question.documents ?? [],
           ...(question.type === 'table' &&
             Object.fromEntries(

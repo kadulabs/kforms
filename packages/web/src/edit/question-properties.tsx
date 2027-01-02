@@ -33,6 +33,7 @@ import {
 import { ExpectedProperty } from './expected-property.tsx'
 import { FileProperties } from './file-properties.tsx'
 import { ids } from './ids.ts'
+import { ScheduleProperties } from './schedule-properties.tsx'
 import {
   ByHand,
   DateKey,
@@ -289,6 +290,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
     )
   },
   time: ({ question }) => <LimitsProperty question={question} />,
+  schedule: ScheduleProperties,
   table: ({ question, onChange }) => (
     <>
       <ColumnsProperty table={question} onChange={(columns, field) => onChange({ columns }, field)} />

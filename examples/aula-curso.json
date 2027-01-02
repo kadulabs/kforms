@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "title": "Aula para un curso",
+  "summary": "Un aula, los mismos días de cada semana.",
+  "description": "Para quien organiza un curso y necesita un aula varias semanas. Enviarlo no la reserva: te contestaremos en tres días.",
+  "responsible": "Servicio de Espacios",
+  "contact": "espacios@example.org",
+  "purpose": "Buscar un aula libre y avisarte de cuál es.",
+  "retention": "Hasta que acabe el curso académico.",
+  "request": true,
+  "pages": [
+    {
+      "id": "course",
+      "title": "El curso",
+      "blocks": [
+        {
+          "id": "what",
+          "title": "Qué curso es",
+          "questions": [
+            {
+              "id": "name",
+              "type": "text",
+              "label": "Nombre del curso",
+              "required": true,
+              "maxLength": 200
+            },
+            {
+              "id": "people",
+              "type": "number",
+              "label": "¿Cuántas personas irán?",
+              "required": true,
+              "min": 1,
+              "max": 300
+            },
+            {
+              "id": "email",
+              "type": "email",
+              "label": "Tu correo",
+              "required": true
+            }
+          ]
+        },
+        {
+          "id": "when",
+          "title": "Cuándo",
+          "questions": [
+            {
+              "id": "hours",
+              "type": "schedule",
+              "label": "Días y horas",
+              "help": "Cuenta también lo que tardas en preparar el aula.",
+              "required": true,
+              "min": "2027-01-25",
+              "max": "2027-06-30",
+              "days": [1, 2, 3, 4, 5],
+              "earliest": "08:00",
+              "latest": "21:00",
+              "daysOff": [
+                { "id": "easter", "label": "Semana Santa", "from": "2027-03-22", "to": "2027-03-29" },
+                { "id": "book-day", "label": "Día del Libro", "from": "2027-04-23" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

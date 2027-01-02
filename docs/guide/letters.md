@@ -16,6 +16,7 @@ Cada dato es una pieza: se borra de una vez, y se le puede poner negrita, como a
 |---|---|
 | Una pregunta | Lo que se respondió. De una fecha, una cantidad o unas opciones puedes [elegir cómo se escribe](#elegir-cómo-se-escribe-un-dato) |
 | Una tabla | Si está sola en su línea, una tabla. Si no, sus filas, una detrás de otra |
+| Un horario | Los dos días, las horas de cada semana y cuántas sesiones son, todo seguido |
 | Una pregunta de la unidad | Lo que habéis rellenado |
 | **Número** y **Fecha en que se envió** | Los de la respuesta |
 | **Nombre** y **Correo de quien responde** | Los de su cuenta. Si el formulario no la pide, o las respuestas son anónimas, nada: a la derecha te lo avisa |
