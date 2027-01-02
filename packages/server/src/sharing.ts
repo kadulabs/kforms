@@ -28,7 +28,7 @@ export async function listMembers(database: Database, formId: string, personId: 
   const { rows } = await database.query<Member>(
     `select id, name, email, people, role, part, "isByLink", "isYou", "isNotified" from (
       select 1 as place, id, name, email, null::integer as people, role, part, is_by_link as "isByLink", id = $2 as "isYou",
-        case when is_email_verified then notices.user_id is not null end as "isNotified"
+        case when is_email_verified and role > 'summary' then notices.user_id is not null end as "isNotified"
       from form_members join users on users.id = user_id left join notices using (form_id, user_id)
       where form_id = $1
       union all

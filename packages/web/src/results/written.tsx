@@ -61,7 +61,7 @@ function More({ results, children, heard }: MoreProps) {
 /** The last ones, and the way to all of them. */
 export function Texts({ results, labelledBy }: TallyProps) {
   const { label, written } = results
-  if (!written) return null
+  if (!written) return <p className="tally__none">{text.unread}</p>
   const { total, latest } = written
   return (
     <>

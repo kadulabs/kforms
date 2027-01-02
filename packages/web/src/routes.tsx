@@ -485,6 +485,16 @@ async function openVersion({ params, request }: LoaderFunctionArgs) {
   }
 }
 
+/** Who only sees what they say together has it in another page, and its address is the one that everybody knows. */
+async function openSubmissions({ params, request }: LoaderFunctionArgs) {
+  try {
+    return await getSubmissions(params.slug!, request)
+  } catch (error) {
+    if (statusOf(error) !== 403) throw error
+    throw replace(`/manage/${params.slug}/results`)
+  }
+}
+
 /** If it is not a questionnaire, there is nothing to correct. */
 async function openCorrections({ params, request }: LoaderFunctionArgs) {
   const found = await getCorrections(params.slug!, params.question, request)
@@ -666,7 +676,7 @@ export const routes: RouteObject[] = [
                             children: [
                               {
                                 index: true,
-                                loader: ({ params, request }) => getSubmissions(params.slug!, request),
+                                loader: openSubmissions,
                                 lazy: { Component: page('Submissions') },
                               },
                               {

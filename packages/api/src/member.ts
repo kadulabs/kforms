@@ -1,17 +1,22 @@
 import { Type, type Static } from 'typebox'
 import { AskedHandover } from './handover.ts'
 
-/** What somebody can do with a form, from less to more: see some of its submissions, see all of them, change it, or everything. */
-export const Role = Type.Enum(['partial', 'viewer', 'editor', 'owner'])
+/**
+ * What somebody can do with a form, from less to more: see only what its submissions say together, see some of them, see all of
+ * them, change it, or everything.
+ */
+export const Role = Type.Enum(['summary', 'partial', 'viewer', 'editor', 'owner'])
 export type Role = Static<typeof Role>
 export const canEdit = (role: Role): boolean => role === 'editor' || role === 'owner'
+/** All the submissions, or at least some of them, one by one. */
+export const seesSubmissions = (role: Role): boolean => role !== 'summary'
 
 /** The ones that can be given. */
 export const GivenRole = Type.Enum(['viewer', 'editor'])
 export type GivenRole = Static<typeof GivenRole>
 
 /** And to somebody in particular. */
-export const MemberRole = Type.Enum(['partial', 'viewer', 'editor'])
+export const MemberRole = Type.Enum(['summary', 'partial', 'viewer', 'editor'])
 export type MemberRole = Static<typeof MemberRole>
 
 /** Of who only sees some of the submissions, which ones: the ones with any of these answers to a question. */

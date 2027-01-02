@@ -91,7 +91,7 @@ export const memberRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
 
   app.get(
     '/api/manage/forms/:slug/members',
-    { config: { access: 'partial' }, schema: { params, response: { 200: MemberList, ...refused } } },
+    { config: { access: 'summary' }, schema: { params, response: { 200: MemberList, ...refused } } },
     membersOf,
   )
 
@@ -160,7 +160,7 @@ export const memberRoutes: FastifyPluginCallbackTypebox<{ database: Database; se
   // Anybody can leave, also who is not in the list because it is open to everybody.
   app.delete(
     '/api/manage/forms/:slug/members/me',
-    { config: { access: 'partial' }, schema: { params, response: { 200: Remaining, ...refused } } },
+    { config: { access: 'summary' }, schema: { params, response: { 200: Remaining, ...refused } } },
     (request) => stopSharing(database, formOf(request), personOf(request).id),
   )
 

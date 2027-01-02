@@ -17,7 +17,7 @@ import {
   readyToPublish,
   retireResults,
 } from '../public-results.ts'
-import { formOf, partsOf } from './access.ts'
+import { formOf } from './access.ts'
 import { outlineOf } from './forms.ts'
 
 const params = Type.Object({ slug: Type.String() })
@@ -75,9 +75,9 @@ export const publicResultRoutes: FastifyPluginCallbackTypebox<{ database: Databa
 
   app.get(
     '/api/manage/forms/:slug/public-results',
-    { config: { access: 'partial' }, schema: { params, response: { 200: State, ...refused } } },
+    { config: { access: 'summary' }, schema: { params, response: { 200: State, ...refused } } },
     // They have more submissions than the ones that who only sees some of them can count.
-    (request) => (partsOf(request) ? {} : readState(formOf(request))),
+    (request) => (request.membership?.role === 'partial' ? {} : readState(formOf(request))),
   )
 
   app.get(

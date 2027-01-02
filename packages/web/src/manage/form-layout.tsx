@@ -1,4 +1,4 @@
-import { canEdit, type ManagedForm } from '@kaduforms/api'
+import { canEdit, type ManagedForm, seesSubmissions } from '@kaduforms/api'
 import { type ReactNode, useLayoutEffect, useRef } from 'react'
 import { Link, Outlet, useLocation, useRouteLoaderData } from 'react-router'
 import { messages } from '../messages.ts'
@@ -94,11 +94,13 @@ export function FormBar({ title, children }: FormBarProps) {
           { name: 'share', to: `/manage/${slug}/share` },
         ]
       : []),
-    { name: 'submissions', to: `/manage/${slug}` },
+    seesSubmissions(role)
+      ? { name: 'submissions', to: `/manage/${slug}` }
+      : { name: 'submissions', to: `/manage/${slug}/results`, label: text.summary },
     ...(doubts === undefined ? [] : [{ name: 'doubts', to: `/manage/${slug}/doubts`, waiting: doubts }]),
     { name: 'members', to: `/manage/${slug}/members` },
     ...(mayEdit ? [{ name: 'settings', to: `/manage/${slug}/settings` }] : []),
-  ] as { name: Exclude<FormPage, Hidden>; to: string; waiting?: number }[]
+  ] as { name: Exclude<FormPage, Hidden>; to: string; label?: string; waiting?: number }[]
   return (
     <>
       <section className="form-bar" aria-labelledby="form-title">
@@ -109,7 +111,7 @@ export function FormBar({ title, children }: FormBarProps) {
           <FormState state={state} />
         </div>
         <nav ref={navigation} className="tabs" aria-label={text.navigation}>
-          {tabs.map(({ name, to, waiting }) => (
+          {tabs.map(({ name, to, label = text[name], waiting }) => (
             <Link
               key={name}
               className={name === 'edit' ? 'tabs__wide' : undefined}
@@ -117,7 +119,7 @@ export function FormBar({ title, children }: FormBarProps) {
               data-page={name}
               aria-current={name === page ? 'page' : undefined}
             >
-              {text[name]}
+              {label}
               {waiting ? <span className="toolbar__count"> {waiting.toLocaleString('es-ES')}</span> : null}
             </Link>
           ))}

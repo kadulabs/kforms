@@ -1,4 +1,11 @@
-import { canEdit, type Member, type MemberList, type MemberRole, type Part } from '@kaduforms/api'
+import {
+  canEdit,
+  type Member,
+  type MemberList,
+  type MemberRole,
+  type Part,
+  seesSubmissions,
+} from '@kaduforms/api'
 import { useState } from 'react'
 import { useLoaderData } from 'react-router'
 import { addMember, cancelHandover, changeMember, removeMember } from '../api.ts'
@@ -91,7 +98,7 @@ export function Members() {
       setList(others)
       setNotice({ text: text.handover.cancelled })
     })
-  const { editor, viewer, partial } = text.explained
+  const { editor, viewer, partial, summary } = text.explained
   return (
     <main className="page page--list">
       <title>{`${text.title} · ${title} · ${institution}`}</title>
@@ -173,6 +180,8 @@ export function Members() {
                 {partial[1]}
               </>
             )}
+            <strong>{summary[0]}</strong>
+            {summary[1]}
           </p>
           {(sendsEmail || canEdit(role)) && (
             <p className="list-note">{sendsEmail ? text.notices : text.noEmail}</p>
@@ -254,7 +263,7 @@ function Notify({ member, isOwner, onChange }: NotifyProps) {
         <span className="visually-hidden">{isYou ? text.you : text.whom(nameOf(member))}</span>
       </label>
     )
-  const isExplained = !isGroup(member) && (isOwner || isYou)
+  const isExplained = !isGroup(member) && seesSubmissions(member.role) && (isOwner || isYou)
   return (
     <p className="member__note member__notice">
       {isExplained && (name === undefined ? text.notifyWhen : text.notChecked[isYou ? 'you' : 'other'])}

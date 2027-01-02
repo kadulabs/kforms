@@ -22,15 +22,19 @@ interface Props {
   labelledBy: string
 }
 
+/** The groups that are not told to who sees no submissions. */
+const Few = ({ few }: { few: number | undefined }) => few && <p className="tally__note">{text.few(few)}</p>
+
 /** What each group has answered to a question with options or with levels: one row for each group. */
 export function Shares({ compared, labelledBy }: Props) {
   const by = use(Context)
-  const { isSeveral = false, hidden = 0, options, groups } = compared
+  const { isSeveral = false, hidden = 0, few, options, groups } = compared
   const { text: words, amount } = useReader()
   const averages = groups.flatMap(({ average }) => (average === undefined ? [] : [amount(average, 1)]))
   const scores = groups.flatMap(({ score }) =>
     score === undefined ? [] : [score > 0 ? `+${score}` : amount(score)],
   )
+  if (groups.length === 0) return <Few few={few} />
   return (
     <>
       {isSeveral && (
@@ -58,6 +62,7 @@ export function Shares({ compared, labelledBy }: Props) {
               : undefined
         }
       />
+      <Few few={few} />
     </>
   )
 }
@@ -71,60 +76,70 @@ interface AveragesProps extends Props {
 }
 
 /** A number of each group, on average. */
-export function Averages({ compared: { groups }, labelledBy, heading, write, writeTotal }: AveragesProps) {
+export function Averages({
+  compared: { groups, few },
+  labelledBy,
+  heading,
+  write,
+  writeTotal,
+}: AveragesProps) {
   const by = use(Context)
   const { text: words, amount } = useReader()
   const all = groups.map(({ average = 0 }) => average)
   const highest = Math.max(...all)
   // From zero, and there is nothing to draw of one that is under it.
   const isDrawn = highest > 0 && all.every((average) => average >= 0)
+  if (groups.length === 0) return <Few few={few} />
   return (
-    <ChartTable
-      className={writeTotal ? 'bars averages averages--total' : 'bars averages'}
-      labelledBy={labelledBy}
-      hasHeadings
-      headings={
-        <>
-          <Heading>
-            <span className="visually-hidden">{by?.label ?? text.group}</span>
-          </Heading>
-          <Heading>{heading}</Heading>
-          {writeTotal && <Heading>{text.total}</Heading>}
-          <Heading>{words.people}</Heading>
-        </>
-      }
-    >
-      {groups.map((group) => {
-        const { id, isGone, count, average = 0, total = 0 } = group
-        return (
-          <Row key={id}>
-            <RowName>
-              <span>
-                {nameOfGroup(group, by)}
-                <Gone isGone={isGone ?? false} />
-              </span>
-              {isDrawn && (
-                <svg className="bars__bar" aria-hidden="true">
-                  <rect className="bars__rest" width="100%" height="100%" />
-                  <rect width={barLength(average, highest)} height="100%" />
-                </svg>
-              )}
-            </RowName>
-            <Cell>
-              {write(average)} <Unit>{words.onAverage}</Unit>
-            </Cell>
-            {writeTotal && (
+    <>
+      <ChartTable
+        className={writeTotal ? 'bars averages averages--total' : 'bars averages'}
+        labelledBy={labelledBy}
+        hasHeadings
+        headings={
+          <>
+            <Heading>
+              <span className="visually-hidden">{by?.label ?? text.group}</span>
+            </Heading>
+            <Heading>{heading}</Heading>
+            {writeTotal && <Heading>{text.total}</Heading>}
+            <Heading>{words.people}</Heading>
+          </>
+        }
+      >
+        {groups.map((group) => {
+          const { id, isGone, count, average = 0, total = 0 } = group
+          return (
+            <Row key={id}>
+              <RowName>
+                <span>
+                  {nameOfGroup(group, by)}
+                  <Gone isGone={isGone ?? false} />
+                </span>
+                {isDrawn && (
+                  <svg className="bars__bar" aria-hidden="true">
+                    <rect className="bars__rest" width="100%" height="100%" />
+                    <rect width={barLength(average, highest)} height="100%" />
+                  </svg>
+                )}
+              </RowName>
               <Cell>
-                {writeTotal(total)} <Unit>{text.ofTotal}</Unit>
+                {write(average)} <Unit>{words.onAverage}</Unit>
               </Cell>
-            )}
-            <Cell>
-              {amount(count)} <Unit>{words.unitOfPeople(count)}</Unit>
-            </Cell>
-          </Row>
-        )
-      })}
-    </ChartTable>
+              {writeTotal && (
+                <Cell>
+                  {writeTotal(total)} <Unit>{text.ofTotal}</Unit>
+                </Cell>
+              )}
+              <Cell>
+                {amount(count)} <Unit>{words.unitOfPeople(count)}</Unit>
+              </Cell>
+            </Row>
+          )
+        })}
+      </ChartTable>
+      <Few few={few} />
+    </>
   )
 }
 

@@ -245,7 +245,7 @@ export async function findMembership(
 export async function hasForms(
   database: Database,
   personId: string,
-  role: Role = 'partial',
+  role: Role = 'summary',
 ): Promise<boolean> {
   const { rowCount } = await database.query(
     `select from form_access join forms on forms.id = form_id where user_id = $1 and ${isKnown}
@@ -263,7 +263,9 @@ export async function listFormsOf(
 ): Promise<ManagedForm[]> {
   const { rows } = await database.query<ManagedForm>(
     `with mine as materialized (
-      select form_id, role, parts from form_access where user_id = $1 and form_id = coalesce($2, form_id)
+      -- Who only sees the summary knows how many there are.
+      select form_id, role, case when role > 'summary' then parts end as parts
+      from form_access where user_id = $1 and form_id = coalesce($2, form_id)
     ), received as (
       -- Of all its forms together: to look for the ones of each form would be to go through all of them many times.
       select form_id, count(*)::integer as submissions, max(submitted_at) as "lastSubmissionAt"
@@ -282,7 +284,7 @@ export async function listFormsOf(
       coalesce((definition -> 'request')::boolean, (draft -> 'request')::boolean, false) as "isRequest",
       coalesce(definition @? '$.pages[*].blocks[*].questions[*].expected', false) as "isExpecting",
       jsonb_path_query_first(coalesce(definition, draft), '$.pages[*].blocks[*].questions[*] ? (@.type == "email").label') #>> '{}' as "emailQuestion",
-      case when (definition -> 'request')::boolean and not hides_submissions
+      case when (definition -> 'request')::boolean and not hides_submissions and form_access.role > 'summary'
         then (select count(*)::integer from submissions
           where submissions.form_id = forms.id and ${isToReview} and ${isSeen('parts')}) end as "toReview",
       case when form_access.role >= 'viewer' and not hides_submissions then (

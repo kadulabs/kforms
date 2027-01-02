@@ -79,7 +79,13 @@ export function FormsTable({ name, forms, onShelve, picked, onPick }: Props) {
   )
 }
 
-const canIcons = { owner: 'group', editor: 'pencil', viewer: 'show', partial: 'show' } as const
+const canIcons = {
+  owner: 'group',
+  editor: 'pencil',
+  viewer: 'show',
+  partial: 'show',
+  summary: 'show',
+} as const
 
 interface RowProps {
   form: ManagedForm

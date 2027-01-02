@@ -227,6 +227,8 @@ leerlas, así que vale también para las que ya estaban y para las que cambian. 
 y pasa `partsOf(request)` a lo que lee. Si en la dirección va el número de una respuesta, `access.ts` comprueba antes que le toca, y si no, contesta que no existe. Una prueba tiene la lista de las rutas que no llevan
 ese número: al añadir una, falla hasta que alguien comprueba que sólo enseña lo que toca ([D99](decisions.md)).
 
+**Quién ve sólo el resumen (RF-PAN-08)** tiene el papel `summary`, el que menos puede. Sólo cinco rutas dicen `access: 'summary'`, y hay una prueba con la lista. El resumen se calcula igual para todo el mundo, y `onlyTogether`, en `together.ts`, le quita los textos y lo que han respondido menos de `fewest` personas ([D142](decisions.md)). En `form_access`, las partes de quien tiene sólo este papel son una lista vacía, que no es lo mismo que nada: si una consulta se olvidara de mirar el papel, no encontraría ninguna respuesta.
+
 También se entra con un enlace, `/join/<código>`: al abrirlo, y después de entrar con la cuenta, esa persona queda en la lista como si alguien la hubiera añadido. Anularlo es borrar el código, y no toca la lista. El código no se escribe
 en los registros. Y si está abierto a toda la universidad (`forms.everyone_role`), puede cualquiera que entre, pero no está en la lista: `form_visits` apunta quién lo ha abierto, sólo para que le salga en «Mis formularios» ([D50](decisions.md)).
 

@@ -105,6 +105,12 @@ export interface AccessGiven {
   isPublished: boolean
 }
 
+/** Of who does not see all the submissions. */
+const whatIsSeen: Partial<Record<Role, string>> = {
+  summary: 'el resumen de sus respuestas',
+  partial: 'las respuestas que te tocan',
+}
+
 /** That somebody can enter in a form, and where. */
 export function accessOf(
   { name, role, by, byEmail, slug, title, isPublished }: AccessGiven,
@@ -121,7 +127,7 @@ export function accessOf(
       `${by} te ha añadido a ${title.trim() ? `${what}, un formulario de Kadu Forms` : what}. ${
         mayEdit
           ? 'Puedes cambiarlo, publicarlo y ver sus respuestas.'
-          : `Puedes ver ${role === 'partial' ? 'las respuestas que te tocan' : 'sus respuestas'}${isPublished ? '' : ' cuando se publique: todavía es un borrador'}.`
+          : `Puedes ver ${whatIsSeen[role] ?? 'sus respuestas'}${isPublished ? '' : ' cuando se publique: todavía es un borrador'}.`
       }`,
       `Entra con tu cuenta en:\n${canEnter ? link(publicUrl, slug) : `${publicUrl}/manage`}`,
       ...(byEmail ? [`¿No sabes de qué se trata? Contesta a este correo y le llegará a ${by}.`] : []),

@@ -130,6 +130,12 @@ export const Results = Type.Object({
       description: 'How many there are, if only the ones of some days or answers are looked at',
     }),
   ),
+  isTooFew: Type.Optional(
+    Type.Boolean({
+      description:
+        'They are one or two, and who asks sees no submissions. Nothing else is said: it would be what they have answered',
+    }),
+  ),
   first: Type.Optional(Type.String({ format: 'date-time' })),
   last: Type.Optional(Type.String({ format: 'date-time' })),
   usualSeconds: Type.Optional(
