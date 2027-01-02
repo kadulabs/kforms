@@ -20,11 +20,18 @@ interface ColumnsProps {
   labelledBy: string
   heading: string
   columns: Column[]
+  /** The one of several charts, so that they can be compared. */
+  highest?: number
 }
 
-export function Columns({ kind, labelledBy, heading, columns }: ColumnsProps) {
+export function Columns({
+  kind,
+  labelledBy,
+  heading,
+  columns,
+  highest = most(columns.map(({ count }) => count)),
+}: ColumnsProps) {
   const { text, amount } = useReader()
-  const highest = most(columns.map(({ count }) => count))
   return (
     <ChartTable
       className={kind ? `columns columns--${kind}` : 'columns'}

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
-import { newForm, type Question } from '../packages/core/src/index.ts'
+import type { Progress, SubmissionTable } from '../packages/api/src/index.ts'
+import { type Form, newForm, type Question } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
 import { aTitle, origin } from './new-form.ts'
 import { openAs } from './sign-in.ts'
@@ -101,4 +102,122 @@ test('without answers, how to get them', async ({ page }) => {
   // An old link to a question that does not exist.
   await page.goto(`/manage/${slug}/results/nothing`)
   await expect(page).toHaveURL(`/manage/${slug}/results`)
+})
+
+/** As if they had arrived on other days. The rest of what it says is real. */
+async function pretendProgress(page: Page, slug: string, progress: Progress) {
+  await page.route(`**/api/manage/forms/${slug}/results`, async (route) => {
+    const response = await route.fetch()
+    await route.fulfill({ response, json: { ...(await response.json()), progress } })
+  })
+}
+const day = (index: number) => `2027-01-${11 + index}`
+const daysFrom = (counts: number[]): Progress['arrivals'] => ({
+  kind: 'days',
+  min: day(0),
+  max: day(counts.length - 1),
+  unit: 'day',
+  groups: counts.map((count, index) => ({ from: day(index), to: day(index), count })),
+})
+
+test('when they have arrived, after the questions', async ({ page }) => {
+  await openAs(page, 'ines', '/manage')
+  const slug = await publish(page, library(), [answersOf(1), answersOf(2), answersOf(3)])
+  await page.goto(`/manage/${slug}/results`)
+  const arrivals = page.getByRole('region', { name: 'Cuándo han llegado' })
+  await expect(page.getByRole('heading', { level: 3 })).toHaveCount(3)
+  // All of them on the same day: it is already said above.
+  await expect(arrivals).toHaveCount(0)
+  await pretendProgress(page, slug, { arrivals: daysFrom([2, 0, 1]) })
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 3 })).toHaveText([
+    'Sobre ti',
+    'Cómo la usas',
+    'Tu opinión',
+    'Cuándo han llegado',
+  ])
+  await expect(arrivals.getByRole('row').filter({ hasText: '11 ene' })).toContainText('2')
+  await expectAccessible(page)
+})
+
+test('how the requests go, before what they say', async ({ page }) => {
+  await openAs(page, 'ines', '/manage')
+  const form: Form = {
+    ...newForm(aTitle()),
+    request: true,
+    requestStates: [
+      { id: 'committee', kind: 'reviewing', label: 'En la comisión' },
+      { id: 'accepted', kind: 'accepted', label: 'Concedida' },
+    ],
+  }
+  form.pages[0]!.blocks[0]!.questions = [{ id: 'why', type: 'text', label: 'Para qué' } as Question]
+  const slug = await publish(
+    page,
+    form,
+    ['Un congreso', 'Un curso', 'Un viaje'].map((why) => ({ why })),
+  )
+  await page.goto(`/manage/${slug}/results`)
+  const progress = page.getByRole('region', { name: 'Cómo van' })
+  const box = (name: string) => progress.getByRole('article', { name })
+  await expect(box('En qué estado están').getByRole('row').filter({ hasText: 'Recibida' })).toContainText('3')
+  await expect(box('En qué estado están')).toContainText('Faltan 3 por revisar.')
+  await expect(box('Cuánto se tarda en resolver')).toContainText(
+    'Todavía no se ha aceptado ni denegado ninguna.',
+  )
+  await expect(box('Si se resuelven al ritmo al que llegan')).toHaveCount(0)
+  await expectAccessible(page)
+
+  await box('En qué estado están').getByRole('link', { name: 'Revisarlas' }).click()
+  await expect(page).toHaveURL(`/to-review?form=${slug}`)
+  const { submissions } = (await (
+    await page.request.get(`/api/manage/forms/${slug}/submissions`)
+  ).json()) as SubmissionTable
+  const accept = await page.request.put(
+    `/api/manage/forms/${slug}/submissions/${submissions[0]!.number}/state`,
+    { headers: origin(page), data: { from: 'received', state: 'accepted' } },
+  )
+  expect(accept.ok()).toBe(true)
+  await page.goto(`/manage/${slug}/results`)
+  await expect(box('En qué estado están').getByRole('row').filter({ hasText: 'Concedida' })).toContainText(
+    '1',
+  )
+  await expect(box('En qué estado están')).toContainText('Faltan 2 por revisar.')
+  await expect(box('Cuánto se tarda en resolver')).toContainText('Se resolvió el mismo día.')
+  await expectAccessible(page)
+
+  await pretendProgress(page, slug, {
+    arrivals: daysFrom([2, 1, ...Array<number>(12).fill(0)]),
+    requests: {
+      states: [
+        { id: 'received', kind: 'received', count: 1 },
+        { id: 'accepted', kind: 'accepted', label: 'Concedida', count: 2 },
+      ],
+      toReview: 1,
+      waiting: 3,
+      resolved: {
+        total: 2,
+        groups: [0, 1, 1, ...Array<number>(11).fill(0)],
+        days: {
+          kind: 'numbers',
+          average: 1.5,
+          median: 1.5,
+          min: 1,
+          max: 2,
+          groups: [
+            { from: 1, to: 1, count: 1 },
+            { from: 2, to: 2, count: 1 },
+          ],
+        },
+      },
+    },
+  })
+  await page.reload()
+  await expect(box('En qué estado están')).toContainText('Falta 1 por revisar. Llegó hace 3 días laborables.')
+  await expect(box('Cuánto se tarda en resolver')).toContainText(/días laborables de media\s*1,5/)
+  // With the most columns that there can be, they still fit in a phone.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  const pace = box('Si se resuelven al ritmo al que llegan')
+  await expect(pace.getByRole('heading', { level: 5 })).toHaveText(['Llegan', 'Se resuelven'])
+  await expect(pace.getByRole('table', { name: 'Se resuelven' }).getByRole('row').nth(3)).toContainText('1')
+  await expectAccessible(page)
 })

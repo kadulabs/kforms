@@ -16,6 +16,7 @@ import type { Database } from './database.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
 import { isSeenWith, type Parts, toParameter } from './parts.ts'
 import { findPlacesLeft } from './places.ts'
+import { readProgress } from './progress.ts'
 import { readVersions } from './received.ts'
 
 interface Answered {
@@ -50,13 +51,18 @@ export async function readAnswers(
 const mostWritten = 5
 
 /** What all the submissions of a form say together. */
-export async function readResults(database: Database, formId: string, parts?: Parts): Promise<Results> {
+export async function readResults(
+  database: Database,
+  formId: string,
+  { parts, timeZone }: { parts: Parts | undefined; timeZone: string },
+): Promise<Results> {
   const { submissions, versions, gathered } = await readAnswers(database, formId, { parts })
   const [form] = versions.values()
   const [last, first] = [submissions[0], submissions.at(-1)]
   const usualSeconds = usualTime(submissions)
   const quiz = quizResultsOf(versions, submissions)
   const left = await findPlacesLeft(database, formId)
+  const progress = await readProgress(database, formId, { parts, timeZone })
   return {
     total: submissions.length,
     ...(first && { first: first.submittedAt.toISOString() }),
@@ -64,6 +70,7 @@ export async function readResults(database: Database, formId: string, parts?: Pa
     ...(usualSeconds !== undefined && { usualSeconds }),
     ...(form && { form }),
     ...(quiz && { quiz }),
+    ...(progress && { progress }),
     questions: gathered.map((each) => {
       const isOnce = 'expected' in each.question && each.question.expected === 'once'
       // Of what is only awaited once it is enough with who has chosen it.

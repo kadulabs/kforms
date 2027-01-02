@@ -19,6 +19,7 @@ const someOf = (pieces: string[], most = 6) =>
       : pieces,
   )
 const written = (total: number) => total.toLocaleString('es-ES')
+const inWorkingDays = (days: number) => (days === 1 ? '1 día laborable' : `${written(days)} días laborables`)
 const hasChanged = 'Mientras lo decidías ha cambiado cuántas hay. Míralo y vuelve a pulsar.'
 /** «What somebody has written.» */
 const quoted = (said: string) => `«${said}»${/[.!?…]$/.test(said) ? '' : '.'}`
@@ -764,6 +765,34 @@ export const messages = {
     seeAllTexts: (total: number) => `Ver los ${total.toLocaleString('es-ES')}`,
     answersTo: (question: string) => ` respuestas a «${question}»`,
     back: 'Volver al resumen',
+    /** When they arrive and, if they are requests, how they go. */
+    progress: {
+      arrivals: 'Cuándo han llegado',
+      title: 'Cómo van',
+      states: 'En qué estado están',
+      state: 'Estado',
+      noneToReview: 'No falta ninguna por revisar.',
+      waiting: (total: number, days: number) =>
+        [
+          total === 1 ? 'Falta 1 por revisar.' : `Faltan ${written(total)} por revisar.`,
+          days > 0 &&
+            `${total === 1 ? 'Llegó' : 'La que más lleva esperando llegó'} hace ${inWorkingDays(days)}.`,
+        ]
+          .filter(Boolean)
+          .join(' '),
+      review: (total: number) => (total === 1 ? 'Revisarla' : 'Revisarlas'),
+      time: 'Cuánto se tarda en resolver',
+      workingDays: 'días laborables',
+      resolved: (total: number) => (total === 1 ? '1 resuelta' : `${written(total)} resueltas`),
+      onlyOne: (days: number) =>
+        days === 0 ? 'Se resolvió el mismo día.' : `Se resolvió en ${inWorkingDays(days)}.`,
+      aboutTime:
+        'Desde que llega hasta que se acepta o se deniega, de lunes a viernes y sin descontar los festivos.',
+      noneResolved: 'Todavía no se ha aceptado ni denegado ninguna.',
+      inAndOut: 'Si se resuelven al ritmo al que llegan',
+      in: 'Llegan',
+      out: 'Se resuelven',
+    },
   },
   /** The results that anybody can read. */
   publicResults: {

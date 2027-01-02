@@ -717,6 +717,23 @@
     clip-path: inset(50%);
   }
 }
+/* Two charts that are compared, one beside the other when there is room. */
+.tally__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
+}
+@container (min-width: 40rem) {
+  .tally__pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.tally__part {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+}
 /* What the two ends mean, as wide as the columns that it is under. */
 .columns__chart {
   inline-size: fit-content;

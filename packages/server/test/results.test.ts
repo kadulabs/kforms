@@ -77,6 +77,15 @@ describe('what all the submissions say together', () => {
     expect(form?.title).toBe('El comedor')
     expect(rest).toEqual({
       total: 2,
+      progress: {
+        arrivals: {
+          kind: 'days',
+          min: '2026-12-31',
+          max: '2026-12-31',
+          unit: 'day',
+          groups: [{ from: '2026-12-31', to: '2026-12-31', count: 2 }],
+        },
+      },
       first: '2026-12-31T09:01:00.000Z',
       last: '2026-12-31T09:02:00.000Z',
       questions: [
