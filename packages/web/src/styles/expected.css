@@ -119,6 +119,36 @@
   }
 }
 
+/* What somebody has to send, over what it has sent. */
+.page--list > .block + .block {
+  margin-block-start: var(--gap);
+}
+.owed__why {
+  padding: 0.5rem var(--pad) 0;
+  color: var(--text-soft);
+}
+.owed__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  align-items: baseline;
+  padding: 0.625rem var(--pad) 0.375rem;
+  border-block-end: 1px solid var(--line-soft);
+}
+.owed__form h3 {
+  font-size: var(--size-body);
+  overflow-wrap: anywhere;
+}
+.owed__form span {
+  color: var(--text-soft);
+}
+.owed__rest {
+  padding: 0.5rem var(--pad);
+}
+.owed__rest + .owed__form {
+  border-block-start: 1px solid var(--line-soft);
+}
+
 /* Who is going to receive a reminder. */
 .remind__who {
   overflow-wrap: anywhere;

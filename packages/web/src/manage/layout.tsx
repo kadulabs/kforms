@@ -31,7 +31,7 @@ export const SignedInLayout = () => (
 
 function Layout() {
   const { app: text, own } = useWords()
-  const { person, managesForms, requests, toReview } = useSession()
+  const { person, managesForms, requests, missing, toReview } = useSession()
   const [isLeaving, setIsLeaving] = useState(false)
   const leave = async () => {
     setIsLeaving(true)
@@ -60,6 +60,7 @@ function Layout() {
           )}
           <NavLink to="/sent" end>
             {own.title}
+            {missing !== undefined && <span className="toolbar__count"> {own.missing.inTab(missing)}</span>}
           </NavLink>
           {toReview !== undefined && (
             <NavLink to="/reports">

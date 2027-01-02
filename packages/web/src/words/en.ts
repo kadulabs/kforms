@@ -477,6 +477,12 @@ export const en: Words = {
   },
   own: {
     title: 'My submissions',
+    missing: {
+      title: 'Still to be sent',
+      detail: 'You are listed as the person in charge of sending it.',
+      seeAll: (total) => `See all: ${total}`,
+      inTab: (total) => `${total} missing`,
+    },
     change: 'Change',
     again: {
       action: 'Send another like this',

@@ -235,6 +235,37 @@ test('who is in charge receives by email what is missing of theirs', async ({ pa
   await expect(row(page, 'Derecho, primer curso')).toContainText('No quiere más correos')
 })
 
+test('who is in charge sees what is missing among what it has sent', async ({ page, browser }) => {
+  await openAs(page, 'ines', '/manage')
+  const form = delegates()
+  const slug = await publish(page, form, [])
+  const put = await page.request.put(`/api/manage/forms/${slug}/expected/group/in-charge`, {
+    data: { options: ['law-1', 'law-3'].map((option) => ({ option, emails: ['lorena@example.org'] })) },
+    headers: origin(page),
+  })
+  expect(put.status()).toBe(200)
+
+  const lorena = await (await browser.newContext()).newPage()
+  await openAs(lorena, 'lorena', '/to-review')
+  const tab = lorena.getByRole('link', { name: /^Mis envíos faltan? \d+$/ })
+  await tab.click()
+  const missing = lorena.getByRole('list', { name: form.title })
+  await expect(lorena.getByRole('heading', { name: 'Te falta por enviar' })).toBeVisible()
+  await expect(missing.getByRole('link')).toHaveText(['Derecho, primer curso', 'Derecho, tercer curso'])
+  await expectAccessible(lorena)
+
+  await missing.getByRole('link', { name: 'Derecho, tercer curso' }).click()
+  await expect(lorena.getByRole('radio', { name: 'Derecho, tercer curso' })).toBeChecked()
+  await lorena.getByRole('button', { name: 'Enviar' }).click()
+  await expect(lorena.getByRole('heading', { name: 'Hemos recibido tu respuesta' })).toBeVisible()
+  await lorena.goto('/sent')
+  await expect(missing.getByRole('link')).toHaveText(['Derecho, primer curso'])
+  // It is not left there for the other tests.
+  await page.request.patch(`/api/manage/forms/${slug}`, { data: { state: 'closed' }, headers: origin(page) })
+  await lorena.reload()
+  await expect(missing).toHaveCount(0)
+})
+
 test('what has arrived once cannot be chosen again', async ({ page }) => {
   await openAs(page, 'ines', '/manage')
   const slug = await publish(page, delegates('once'), [])

@@ -503,6 +503,12 @@ export const eu: Words = {
   },
   own: {
     title: 'Nire bidalketak',
+    missing: {
+      title: 'Bidaltzeko daukazuna',
+      detail: 'Hori bidaltzeko arduradun gisa agertzen zara.',
+      seeAll: (total) => `Ikusi guztiak: ${total}`,
+      inTab: (total) => `${total} falta`,
+    },
     change: 'Aldatu',
     again: {
       action: 'Antzeko beste bat egin',

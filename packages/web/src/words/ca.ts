@@ -471,6 +471,12 @@ export const ca: Words = {
   },
   own: {
     title: 'Els meus enviaments',
+    missing: {
+      title: 'Et falta enviar',
+      detail: 'T’han posat com a responsable d’enviar-ho.',
+      seeAll: (total) => `Veure-ho tot: ${total}`,
+      inTab: (total) => (total === 1 ? 'en falta 1' : `en falten ${total}`),
+    },
     change: 'Canvia',
     again: {
       action: 'Fer-ne una altra de semblant',

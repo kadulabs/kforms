@@ -481,6 +481,12 @@ export const gl: Words = {
   },
   own: {
     title: 'Os meus envíos',
+    missing: {
+      title: 'Fáltache por enviar',
+      detail: 'Puxéronte como responsable de envialo.',
+      seeAll: (total) => `Ver todo: ${total}`,
+      inTab: (total) => (total === 1 ? 'falta 1' : `faltan ${total}`),
+    },
     change: 'Cambiar',
     again: {
       action: 'Facer outra parecida',

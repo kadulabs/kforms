@@ -6,13 +6,14 @@ import { Languages } from '../fill/languages.tsx'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
 import { StateName } from '../pages/request-state.tsx'
 import { DownloadOwn } from './download-own.tsx'
+import { Missing } from './missing.tsx'
 import { isPast, shortDate, shortDeadline } from '../when.ts'
 import { useReadingIn, useWords } from '../words/reading-in.tsx'
 
 /** What somebody has sent with its account. */
 export function OwnSubmissions() {
   const institution = useInstitution()
-  const { submissions, filesSize } = useLoaderData<OwnSubmissionList>()
+  const { submissions, filesSize, missing } = useLoaderData<OwnSubmissionList>()
   const { words, ofPage } = useReadingIn()
   const text = words.own
   return (
@@ -28,6 +29,7 @@ export function OwnSubmissions() {
         {submissions.length > 0 && <DownloadOwn filesSize={filesSize} />}
         <Languages />
       </div>
+      {missing && <Missing forms={missing} />}
       <div className="block">
         {submissions.length > 0 ? (
           <Submissions submissions={submissions} />
