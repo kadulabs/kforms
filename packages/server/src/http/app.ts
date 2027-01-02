@@ -14,6 +14,7 @@ import { administratorIn, checkAccess } from './access.ts'
 import { attemptRoutes } from './attempts.ts'
 import { byEmailRoutes } from './by-email.ts'
 import { collectionRoutes } from './collections.ts'
+import { conversationRoutes } from './conversation.ts'
 import { doubtRoutes } from './doubts.ts'
 import { editingRoutes } from './editing.ts'
 import { expectedRoutes } from './expected.ts'
@@ -234,7 +235,8 @@ export function buildApp({
   app.register(attemptRoutes, { database, limits, sendsEmail, timeZone })
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup, isAdministrator })
   app.register(ownRoutes, { database, limits, sendsEmail, timeZone })
-  app.register(manageRoutes, { database, sendsEmail, timeZone, isAdministrator })
+  const takesEmail = inbox !== undefined
+  app.register(manageRoutes, { database, sendsEmail, takesEmail, timeZone, isAdministrator })
   app.register(collectionRoutes, { database })
   app.register(memberRoutes, { database, sendsEmail })
   app.register(handoverRoutes, { database, sendsEmail, timeZone })
@@ -246,6 +248,7 @@ export function buildApp({
   app.register(doubtRoutes, { database, sendsEmail, limits })
   app.register(markRoutes, { database, sendsEmail })
   app.register(requestRoutes, { database, sendsEmail, timeZone })
+  app.register(conversationRoutes, { database, sendsEmail })
   app.register(byEmailRoutes, { database, timeZone, address: inbox })
   app.register(noteRoutes, { database })
   app.register(nextFormRoutes, { database })

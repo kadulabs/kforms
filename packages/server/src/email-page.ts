@@ -45,6 +45,12 @@ export function imageOf({ look }: Pick<Form, 'look'>, publicUrl: string): EmailI
 const signs: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }
 export const escaped = (text: string) => text.replaceAll(/[&<>"]/g, (sign) => signs[sign]!)
 /** What goes between `**` is the most important. */
+/** With the lines that somebody has written. */
+export const inLines = (text: string) => escaped(text).replaceAll('\n', '<br>')
+/** What somebody has written, apart from what the university says. */
+export const quoted = (text: string, colour = '#555a66') =>
+  `<p style="margin:0;padding:2px 0 2px 12px;border-left:3px solid #cfd3db;color:${colour}">${inLines(text)}</p>`
+
 export const withBold = (text: string) => escaped(text).replaceAll(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
 export const withoutBold = (text: string) => text.replaceAll('**', '')
 

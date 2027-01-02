@@ -186,6 +186,8 @@ describe('who sees only the summary', () => {
       [`${one}/files/${randomUUID()}`],
       [one, 'PATCH', { comment: 'Hola' }],
       [`${one}/notes`, 'POST', { text: 'Le llamo' }],
+      [`${one}/messages`, 'POST', { text: 'Hola' }],
+      [`${one}/messages/read`, 'PUT', {}],
       [`${one}/state`, 'PUT', { from: 'received', state: 'accepted' }],
       [`${one}/answers`, 'PUT', { answers, reason: 'Una errata' }],
       [one, 'DELETE'],

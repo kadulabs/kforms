@@ -1,7 +1,7 @@
 import { colourOf, type Form, partsIn, translated } from '@kaduforms/core'
 import type { Database } from './database.ts'
 import { doubtWordsOf } from './doubt-words.ts'
-import { emailPage, escaped, imageOf } from './email-page.ts'
+import { emailPage, escaped, imageOf, inLines, quoted } from './email-page.ts'
 import type { Message } from './email.ts'
 import { state } from './forms.ts'
 import type { Sent } from './invitation-email.ts'
@@ -25,11 +25,6 @@ export interface RepliedDoubt {
   /** The form can be answered now. */
   isOpen: boolean
 }
-
-/** With the lines that somebody has written. */
-const inLines = (text: string) => escaped(text).replaceAll('\n', '<br>')
-const quoted = (text: string) =>
-  `<p style="margin:0;padding:2px 0 2px 12px;border-left:3px solid #cfd3db;color:#555a66">${inLines(text)}</p>`
 
 const line = (html: string, space = 8) => `<p style="margin:0;padding-top:${space}px">${html}</p>`
 

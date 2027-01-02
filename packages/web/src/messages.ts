@@ -1146,6 +1146,35 @@ export const messages = {
     /** In the table. */
     count: (notes: number) => (notes === 1 ? '1 nota interna' : `${notes} notas internas`),
   },
+  /** What who reviews a request and who has sent it write to each other. */
+  conversation: {
+    title: 'Mensajes',
+    start: 'Escribir',
+    answer: 'Contestar',
+    writing: {
+      label: 'Mensaje para quien envió la solicitud',
+      add: 'Enviar',
+      blank: 'Escribe el mensaje.',
+    },
+    /** What happens with it, before sending it. */
+    byEmail: (email: string, takesEmail: boolean) =>
+      `Le llega a ${email} tal como lo escribas, sin tu nombre. Puede contestar desde su página${takesEmail ? ' o al propio correo' : ''}.`,
+    inAccount: 'No se le puede avisar por correo: lo leerá cuando entre en «Mis envíos». No ve tu nombre.',
+    inLink:
+      'No sabemos su correo: sólo lo leerá si vuelve a abrir el enlace de su solicitud. No ve tu nombre.',
+    /** Without its name. */
+    sender: 'Quien la envió',
+    sending: { waiting: 'saliendo por correo', sent: 'enviado por correo' },
+    failed: (why: string) => `No se le ha podido enviar por correo. ${why}.`,
+    arrivedByEmail: 'por correo',
+    fromAnother: (address: string) => `por correo desde otra dirección, ${address}, sin comprobar quién es`,
+    waiting: 'Espera que le contestes.',
+    settle: 'No hace falta contestar',
+    hasChanged: 'Mientras escribías ha llegado otro mensaje. Léelo antes de enviar el tuyo.',
+    isNew: 'Acaba de llegar otro mensaje. Léelo antes.',
+    /** In the table. */
+    isUnanswered: 'Con un mensaje sin contestar',
+  },
   /** What who is answering a form asks about it. */
   doubts: {
     title: 'Dudas',
@@ -1566,6 +1595,8 @@ export const messages = {
     ago: (days: number) => `hace ${days.toLocaleString('es-ES')} días`,
     /** Who had sent it has done what it was asked for. */
     corrected: 'ya corregida',
+    /** And nobody has answered. */
+    hasWritten: 'ha escrito',
     waiting: (total: number) =>
       total === 1
         ? 'Hay 1 más que espera a que la corrija quien la envió.'
@@ -1905,6 +1936,9 @@ export const messages = {
       },
       submit: 'Convertir en solicitud',
       done: 'Ya es una solicitud.',
+      /** If it answers to one. */
+      add: (number: string) => `Añadir a la solicitud ${number}`,
+      added: 'El correo ya está en los mensajes de su solicitud.',
       gone: 'Ese correo ya no está entre los descartados.',
     },
   },

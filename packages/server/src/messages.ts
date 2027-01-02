@@ -24,11 +24,13 @@ export interface Notice {
   changes: number
   /** How many requests have been withdrawn by who had sent them. */
   withdrawn: number
+  /** How many people who have sent a request have written about it. */
+  messages: number
 }
 
 /** What says that something has arrived, and not what: it would stay in a mailbox, where nobody decides who reads it. */
 export function noticeOf(
-  { name, slug, title, pending, changes, withdrawn }: Notice,
+  { name, slug, title, pending, changes, withdrawn, messages }: Notice,
   institution: string,
   publicUrl: string,
 ) {
@@ -48,6 +50,12 @@ export function noticeOf(
     `${pending + changes > 0 ? 'Además, ' : ''}${areSeveral ? `${withdrawn.toLocaleString('es-ES')} personas han` : 'alguien ha'} retirado ${areSeveral ? 'sus solicitudes' : 'su solicitud'} de «${title}».`,
     `Para ver${areSeveral ? 'las' : 'la'}, entra en:\n${link(publicUrl, slug)}?state=withdrawn`,
   ]
+  const isOneMessage = messages === 1
+  const manyMessages = messages.toLocaleString('es-ES')
+  const written = [
+    `${pending + changes + withdrawn > 0 ? 'Además, hay' : 'Hay'} ${isOneMessage ? 'un mensaje nuevo' : `${manyMessages} mensajes nuevos`} de quien ha enviado una solicitud de «${title}».`,
+    `Para ${isOneMessage ? 'leerlo y contestarlo' : 'leerlos y contestarlos'}, entra en:\n${publicUrl}/to-review?form=${slug}`,
+  ]
   const what =
     pending === 1
       ? 'Respuesta nueva'
@@ -55,9 +63,13 @@ export function noticeOf(
         ? `${many} respuestas nuevas`
         : changes > 0
           ? 'Respuestas cambiadas'
-          : areSeveral
-            ? 'Solicitudes retiradas'
-            : 'Solicitud retirada'
+          : withdrawn > 0
+            ? areSeveral
+              ? 'Solicitudes retiradas'
+              : 'Solicitud retirada'
+            : isOneMessage
+              ? 'Mensaje nuevo'
+              : `${manyMessages} mensajes nuevos`
   return {
     subject: `${what} en «${title}»`,
     text: [
@@ -65,6 +77,7 @@ export function noticeOf(
       ...(pending > 0 ? arrived : []),
       ...(changes > 0 ? changed : []),
       ...(withdrawn > 0 ? gone.map(capital) : []),
+      ...(messages > 0 ? written : []),
       `Recibes este correo porque en «Personas» está marcado que te avisemos. Para no recibir más, quita la marca en:\n${members}`,
       `Si llegan muchas seguidas, van juntas en un solo correo cada cuarto de hora.`,
       institution,

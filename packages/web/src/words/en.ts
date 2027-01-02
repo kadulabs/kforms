@@ -601,6 +601,31 @@ export const en: Words = {
         isLate: 'It can no longer be withdrawn. See its status now.',
       },
     },
+    /** What who reviews a request and who has sent it write to each other. */
+    messages: {
+      title: 'Messages',
+      start: 'Write',
+      answer: 'Reply',
+      writing: {
+        label: 'Message for whoever is reviewing your request',
+        help: 'Whoever is reviewing your request reads it.',
+        add: 'Send',
+        blank: 'Write the message.',
+        cancel: 'Cancel',
+        failed: 'It could not be sent. Check your connection and try again.',
+      },
+      you: 'You',
+      /** Without its name. */
+      unit: 'Whoever is reviewing it',
+      /** If it is not the address that is known. */
+      from: (address: string) => `from ${address}`,
+      files: (names: string) => `With ${names}.`,
+      problems: {
+        hasChanged: 'Another message arrived while you were writing. Read it before sending yours.',
+        isOver: 'You can no longer write about this request.',
+        isTooMuch: 'You have written a lot in a short time. Wait a while and try again.',
+      },
+    },
     score: {
       ready: 'Your score is ready',
       partly: 'Part of it still has to be marked',

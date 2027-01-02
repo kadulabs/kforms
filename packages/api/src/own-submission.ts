@@ -1,5 +1,6 @@
 import { Score } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
+import { OwnMessage } from './conversation.ts'
 import { OwnDoubt } from './doubt.ts'
 import { LetterTitle } from './letter.ts'
 import { LinkedSubmission } from './linked-submission.ts'
@@ -166,6 +167,12 @@ export const AnsweredForm = Type.Object({
   canWithdraw: Type.Optional(
     Type.Boolean({ description: 'Who has sent it can say that it no longer wants it' }),
   ),
+  messages: Type.Optional(
+    Type.Array(OwnMessage, {
+      description: 'What who reviews it and its person have written to each other, from the first one',
+    }),
+  ),
+  canWrite: Type.Optional(Type.Boolean({ description: 'Its person can write something to who reviews it' })),
   again: Type.Optional(
     Type.Object(
       {

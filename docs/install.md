@@ -186,13 +186,13 @@ que pedir otra a quien administra las cuentas.
 
 ### Recibir solicitudes por correo
 
-Es opcional. Si la instalación tiene un buzón, quien prepara [una solicitud](guide/requests.md#recibirlas-también-por-correo) puede elegir que le lleguen también por correo: cada mensaje es una solicitud más, y se revisa con las demás. Hace falta que ya
-funcione [el envío de correos](#el-correo), porque a quien escribe se le contesta con su número.
+Es opcional. Si la instalación tiene un buzón, quien prepara [una solicitud](guide/requests.md#recibirlas-también-por-correo) puede elegir que le lleguen también por correo: cada mensaje es una solicitud más, y se revisa con las demás. Con él, además, quien envió una solicitud de cualquier formulario puede
+[contestar a los correos](guide/requests.md#cuando-contesta) que recibe sobre ella. Hace falta que ya funcione [el envío de correos](#el-correo), porque a quien escribe se le contesta con su número.
 
 Pide a quien lleva el correo de la universidad un buzón que cumpla tres cosas:
 
 - **Que sea sólo para esto,** como `solicitudes@example.org`. Kadu Forms saca de la bandeja de entrada todo lo que llega.
-- **Que reciba también lo que se envía a su dirección con un signo más:** `solicitudes+ayudas@example.org` es la del formulario `ayudas`. Así basta con un buzón para todos. En Exchange Online
+- **Que reciba también lo que se envía a su dirección con un signo más:** `solicitudes+ayudas@example.org` es la del formulario `ayudas`, y cada solicitud tiene otra para lo que se conteste. Así basta con un buzón para todos. En Exchange Online
   [funciona sin hacer nada](https://learn.microsoft.com/en-us/exchange/recipients-in-exchange-online/plus-addressing-in-exchange-online), y en Postfix es la opción `recipient_delimiter`.
 - **Que se pueda leer con IMAP** desde la máquina donde está Kadu Forms. Siempre es ella la que se conecta: no hay que abrir ningún puerto.
 
@@ -217,7 +217,7 @@ Por el puerto 993 la conexión va cifrada desde el principio. Por otro, como el 
 
 | Carpeta | Qué hay |
 |---|---|
-| «Kadu Forms - Recibidos» | Los que ya están en su formulario |
+| «Kadu Forms - Recibidos» | Los que ya están en su formulario o en su solicitud |
 | «Kadu Forms - Sin formulario» | Los que no se sabe de cuál son, porque la dirección está mal escrita o ese formulario ya no recibe correos. Mírala de vez en cuando: a quien escribió no se le ha contestado |
 
 Lo que hay en esas dos carpetas se borra a los 30 días. Hasta entonces sirve por si hay que [recuperar una copia](#recuperar-una-copia): lo que llegó después de hacerla sigue ahí, y basta con devolverlo a la bandeja de entrada. También quiere decir que, al

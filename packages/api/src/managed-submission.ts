@@ -1,6 +1,7 @@
 import { phases, usualStates, Verdict } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { SubmissionEmail } from './by-email.ts'
+import { RequestMessage } from './conversation.ts'
 import { DeliveryNotice } from './delivery.ts'
 import { EmailFailure } from './invitations.ts'
 import { LetterTitle, WrittenLetter } from './letter.ts'
@@ -154,6 +155,9 @@ export const SubmissionRow = Type.Object({
     }),
   ),
   notes: Type.Optional(Type.Integer({ minimum: 1, description: 'How many have been written down of it' })),
+  isUnanswered: Type.Optional(
+    Type.Literal(true, { description: 'Who has sent it has written something that nobody has answered' }),
+  ),
 })
 export type SubmissionRow = Static<typeof SubmissionRow>
 
@@ -491,6 +495,13 @@ export const ManagedSubmission = Type.Object({
           Type.String({
             description: 'Where who has sent it can be told that there is something new, if emails are sent',
           }),
+        ),
+        messages: Type.Array(RequestMessage, {
+          description: 'What has been written about it, from the first one',
+        }),
+        isUnanswered: SubmissionRow.properties.isUnanswered,
+        takesEmail: Type.Optional(
+          Type.Literal(true, { description: 'What its person answers to an email also arrives here' }),
         ),
       },
       { description: 'Only if the form is one' },

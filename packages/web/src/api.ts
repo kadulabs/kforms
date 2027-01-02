@@ -65,6 +65,8 @@ import type {
   NewHandover,
   NewInvitations,
   NewMember,
+  MessagesRead,
+  NewMessage,
   NewNote,
   NewDoubt,
   NewReport,
@@ -687,6 +689,20 @@ export const addNote = (slug: string, number: string, text: string) =>
   change<{ isDone: true }>('POST', notesAt(slug, number), { text } satisfies NewNote)
 export const removeNote = (slug: string, number: string, id: string) =>
   change<{ isDone: true }>('DELETE', `${notesAt(slug, number)}/${id}`)
+const messagesAt = (slug: string, number: string) =>
+  `${addressOf(slug)}/submissions/${encodeURIComponent(number)}/messages`
+/** To who has sent a request. It returns whether it has been sent: not if there is something after the last one that was being seen. */
+export const writeMessage = (slug: string, number: string, text: string, after: string | undefined) =>
+  unlessChanged('POST', messagesAt(slug, number), { text, ...(after && { after }) } satisfies NewMessage)
+/** What it has written does not need an answer. */
+export const settleMessages = (slug: string, number: string, after: string | undefined) =>
+  unlessChanged('PUT', `${messagesAt(slug, number)}/read`, { ...(after && { after }) } satisfies MessagesRead)
+async function unlessChanged(method: string, path: string, body: object): Promise<boolean> {
+  const done = await tryToChange<object>(method, path, body)
+  if (typeof done === 'object') return true
+  if (done === 409) return false
+  throw new Error(`The server has answered ${done}`)
+}
 /** And of all of it together. */
 export const commentSubmission = (slug: string, number: string, comment: string) =>
   change<SubmissionComment>('PATCH', `${addressOf(slug)}/submissions/${encodeURIComponent(number)}`, {
@@ -733,6 +749,21 @@ export async function withdraw(address: string, message: string): Promise<boolea
   const done = await tryToChange<object>('PUT', `${address}/withdrawal`, { message } satisfies Withdrawal)
   if (typeof done === 'object') return true
   if (done === 410) return false
+  throw new Error(`The server has answered ${done}`)
+}
+
+/** To who reviews what somebody has sent. It says what is wrong, if it is not the connection. */
+export async function writeToUnit(
+  address: string,
+  text: string,
+  after: string | undefined,
+): Promise<'hasChanged' | 'isOver' | 'isTooMuch' | undefined> {
+  const message: NewMessage = { text, ...(after && { after }) }
+  const done = await tryToChange<object>('POST', `${address}/messages`, message)
+  if (typeof done === 'object') return undefined
+  if (done === 409) return 'hasChanged'
+  if (done === 410) return 'isOver'
+  if (done === 429) return 'isTooMuch'
   throw new Error(`The server has answered ${done}`)
 }
 

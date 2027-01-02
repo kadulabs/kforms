@@ -185,7 +185,8 @@ Kadu Forms usan ese mismo registro.
 | `attempts` | Lo que se está respondiendo en un formulario con tiempo máximo: desde cuándo, los minutos que había al empezar y lo escrito. Al enviarse, su fila se borra |
 | `files` | Los ficheros que se adjuntan: de qué formulario y de qué respuesta, su nombre, su tamaño y cuándo llegaron. Antes de enviar no tienen respuesta |
 | `file_pieces` | Lo que llevan dentro, en trozos de 1 MB |
-| `emails` | Los correos que han llegado a la dirección de un formulario: quién escribe, según él, el asunto y el texto entero. De qué respuesta es cada uno o, si no parecía una solicitud, por qué. El original y lo adjunto están en `files` |
+| `emails` | Los correos que han llegado a la dirección de un formulario o de una solicitud: quién escribe, según él, el asunto y el texto entero. De qué respuesta es cada uno o, si no parecía de una persona, por qué, y a cuál contestaba. El original y lo adjunto están en `files` |
+| `submission_messages` | Lo que se escriben quien revisa una solicitud y quien la envió: de cuál es, de quién, cuándo y qué pone. Si llegó en un correo, cuál. Si hay que enviarlo, a dónde, cuándo toca y por qué no salió |
 | `public_results` | Los resultados publicados de un formulario: de cuándo son, de cuántas respuestas, las preguntas que se ven con sus cantidades, el texto del principio, y si se han retirado |
 | `removals` | Quién ha eliminado respuestas o dudas de un formulario, cuándo, cuántas y, si fue una respuesta, su número. Nada de lo que ponía |
 | `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
@@ -571,8 +572,10 @@ buzón de `EMAIL_FROM`, que Kadu Forms no lee.
 
 **Los recordatorios a quien se encarga de lo que falta** van igual. `reminders.ts` mira qué falta justo antes de enviar cada uno, y si ya ha llegado todo no lo envía.
 
-**La respuesta a una duda** está en su misma fila de `doubts`, con cuándo hay que enviarla: `doubt-emails.ts` las busca como las demás. Es el único correo que lleva lo que alguien ha escrito en un formulario, porque quien preguntó sin cuenta no
+**La respuesta a una duda** está en su misma fila de `doubts`, con cuándo hay que enviarla: `doubt-emails.ts` las busca como las demás. Lleva lo que alguien ha escrito en un formulario, porque quien preguntó sin cuenta no
 tiene otro sitio donde leerlo ([D124](decisions.md)).
+
+**Los mensajes sobre una solicitud** van igual, en `submission_messages`, y los envía `message-emails.ts`. También llevan el texto ([D146](decisions.md)).
 
 **El aviso de que hay dudas nuevas** va como el de las respuestas, pero no lleva una cuenta aparte: `doubt-notices.ts` mira cada vez cuáles se han preguntado después de la última que se dijo y siguen sin responder.
 
@@ -591,6 +594,12 @@ fallo, y no la dirección de la persona.
 Lo que no parece de una persona se guarda en `emails` sin respuesta, con el motivo, y se borra a los 30 días. Nunca se contesta: dos programas que se responden no acabarían. Por lo mismo, de una dirección sólo se admiten 20 en una hora.
 
 A un correo no se le exige lo que falta ni se rechaza entero porque una respuesta no valga: esa pregunta queda sin responder, y todo lo que decía está en el correo. Que una respuesta llegó así lo dice `submissions.emailed_from`, que no es una cuenta y nadie ha comprobado: no da permiso para nada. En los registros no sale ni la dirección ni el asunto.
+
+**Lo que se contesta a una solicitud** vuelve a ella ([D146](decisions.md)). `submissions.email_code` es lo que va detrás del signo más en la dirección de respuesta, `solicitudes+re.<código>@…`. Ningún formulario puede tener un punto en la suya, así que no se confunden. Se crea al recibir una por correo o al escribir el primer mensaje, y no abre nada: el que deja leer la solicitud es `reply_code`. Si alguien contesta desde su programa a la dirección del formulario, `findContinued` busca en `In-Reply-To` y `References` el correo del que salió la solicitud, y sólo vale si es de la misma dirección.
+
+Con cualquiera de las dos, `receiveEmail` guarda el correo igual que los demás, y en lugar de un envío crea un mensaje en `submission_messages`. `conversation.ts` lo apunta en `submissions.unanswered_since`, de donde salen «Por revisar» y la marca de la tabla, y lo suma en el aviso de `notices`. Lo que ha escrito un programa se queda en `emails`, con `answers_to`, por si alguien lo quiere añadir.
+
+Quien escribe dice cuál es el último mensaje que ha leído. Si hay otro, no se envía y se contesta 409, como al cambiar de estado.
 
 ## La API
 

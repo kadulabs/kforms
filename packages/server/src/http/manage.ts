@@ -22,6 +22,7 @@ import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import { allow, stopAllowing } from '../allowlist.ts'
 import { countDiscarded, emailOfSubmission } from '../by-email.ts'
+import type { ConversationMessage } from '../conversation.ts'
 import { listCollections } from '../collections.ts'
 import type { Database } from '../database.ts'
 import { listAttached } from '../downloads/attached.ts'
@@ -66,13 +67,15 @@ const mostUnreached = 5
 interface Options {
   database: Database
   sendsEmail: boolean
+  /** What people answer to an email arrives here. */
+  takesEmail: boolean
   timeZone: string
   isAdministrator: (person: Person) => boolean
 }
 
 export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, sendsEmail, timeZone, isAdministrator },
+  { database, sendsEmail, takesEmail, timeZone, isAdministrator },
   done,
 ) => {
   const toManagedForm = ({
@@ -274,6 +277,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
               state,
               correctUntil,
               notes,
+              isUnanswered,
               ...each
             }) => ({
               number,
@@ -296,6 +300,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
               ...(state && { state }),
               ...(state && correctUntil && { correctUntil: correctUntil.toISOString() }),
               ...(notes.length > 0 && { notes: notes.length }),
+              ...(isUnanswered && { isUnanswered }),
               ...releaseIn(each),
             }),
           ),
@@ -382,6 +387,9 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
             amendments: submission.amendments.map((amendment) => doneFor(amendment, personOf(request).id)),
             reader: followerOf(submission),
             ...(sendsEmail && submission.email && { email: submission.email }),
+            messages: submission.messages.map((message) => messageFor(message, personOf(request).id)),
+            ...(submission.isUnanswered && { isUnanswered: true as const }),
+            ...(takesEmail && { takesEmail }),
           },
         }),
         notes: submission.notes.map(({ by, ...note }) => {
@@ -501,6 +509,23 @@ const doneFor = <Done extends Pick<StateSince, 'by'>>({ by, ...done }: Done, per
   ...done,
   ...(by && { by: { name: by.name, isYou: by.id === personId } }),
 })
+
+const messageFor = ({ isOfUnit, by, email, ...message }: ConversationMessage, personId: string) => {
+  const original = email?.files.find(({ isEmail }) => isEmail)
+  return {
+    ...message,
+    ...(isOfUnit && { isOfUnit }),
+    ...(by && { by: { name: by.name, isYou: by.id === personId } }),
+    ...(email && {
+      email: {
+        ...(email.from && { from: email.from }),
+        files: email.files.flatMap(({ isEmail, ...file }) => (isEmail ? [] : [file])),
+        lost: email.lost,
+        ...(original && { original: original.id }),
+      },
+    }),
+  }
+}
 
 /** The page of what is in a position, that begins in 0. */
 const pageOf = (index: number) => Math.floor(index / pageSize) + 1

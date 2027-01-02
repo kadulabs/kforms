@@ -194,7 +194,8 @@ function Row({ request, hasForm }: { request: RequestToReview; hasForm: boolean 
 }
 
 /** Why it is here again, or who is already with it. */
-function moreOf({ isLate, isCorrected, by }: RequestToReview): string | undefined {
+function moreOf({ hasWritten, isLate, isCorrected, by }: RequestToReview): string | undefined {
+  if (hasWritten) return text.hasWritten
   if (isLate) return messages.reviewing.late
   if (isCorrected) return text.corrected
   if (by) return 'name' in by ? by.name : messages.reviewing.you

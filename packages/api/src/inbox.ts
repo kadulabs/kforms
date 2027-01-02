@@ -28,6 +28,12 @@ export const RequestToReview = Type.Object({
   isCorrected: Type.Optional(
     Type.Literal(true, { description: 'Who has sent it has just corrected what it was asked for' }),
   ),
+  hasWritten: Type.Optional(
+    Type.Literal(true, {
+      description:
+        'Who has sent it has written something that nobody has answered. It can be already decided',
+    }),
+  ),
 })
 export type RequestToReview = Static<typeof RequestToReview>
 

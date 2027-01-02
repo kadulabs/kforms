@@ -37,6 +37,7 @@ import {
   type Verdict,
 } from '@kaduforms/core'
 import { type Amendment, amendmentsOf } from './amendments.ts'
+import { type ConversationMessage, messagesOf } from './conversation.ts'
 import type { Connection } from './database.ts'
 import { ofAll } from './kept-apart.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
@@ -98,6 +99,10 @@ export interface Received {
   correctUntil: Date | null
   /** What who sees them has written down of it, from the first one. */
   notes: Note[]
+  /** What who reviews it and its person have written to each other, from the first one. */
+  messages: ConversationMessage[]
+  /** Its person waits for somebody to answer what it has written. */
+  isUnanswered: boolean
   /** What the unit has filled in, also of what is no longer asked. */
   team: Filled[]
   /** How many times it has been kept. */
@@ -173,6 +178,7 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       | 'stateChanges'
       | 'amendments'
       | 'notes'
+      | 'messages'
       | 'team'
       | 'teamChanges'
     > & {
@@ -189,19 +195,20 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       stateChanges: StateChange[] | null
       amendments: Amendment[] | null
       notes: Note[] | null
+      messages: ConversationMessage[] | null
       teamAnswers: Answers | null
       teamChanges: TeamChange[] | null
     }
   >(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
       submissions.comment, marks, is_released as "isReleased",
-      submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil", reply_code is not null as "hasCode", (select before.number from submissions as before where before.id = submissions.after_id) as follows, "stateChanges", amendments, notes,
+      submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil", reply_code is not null as "hasCode", (select before.number from submissions as before where before.id = submissions.after_id) as follows, "stateChanges", amendments, notes, messages, unanswered_since is not null as "isUnanswered",
       team_answers as "teamAnswers", team_revision as "teamRevision", "teamChanges",
       case when is_email_verified then email end as "accountEmail",
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person, delivered_to as "deliveredTo",
       case when emailed_from is not null then jsonb_strip_nulls(jsonb_build_object('name', emailed_name, 'email', emailed_from)) end as sender, ${noticeOf} as notice
     from submissions left join users on users.id = person_id
-      ${ofAll({ marks: marksOf, stateChanges: stateChangesOf, amendments: amendmentsOf, notes: notesOf, teamChanges: teamChangesOf })}
+      ${ofAll({ marks: marksOf, stateChanges: stateChangesOf, amendments: amendmentsOf, notes: notesOf, messages: messagesOf, teamChanges: teamChangesOf })}
     where form_id = $1 and ${isSeenWith('$2')} order by submitted_at desc, submissions.id desc`,
     [formId, toParameter(parts)],
   )
@@ -230,6 +237,8 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       stateChanges,
       amendments,
       notes,
+      messages,
+      isUnanswered,
       teamAnswers,
       teamChanges,
       ...row
@@ -273,6 +282,8 @@ export async function readTable(connection: Connection, formId: string, parts?: 
       })),
       amendments: (state && amendments) ?? [],
       notes: notes ?? [],
+      messages: (state && messages) ?? [],
+      isUnanswered: state !== undefined && isUnanswered,
       team,
       teamChanges: teamChanges ?? [],
       verdicts: verdictsIn(score, questions.get(row.version)!),
@@ -392,10 +403,11 @@ export const valueIn = ({ answers, team }: Received, { id, isOfTeam }: TableColu
 
 /** Whether somebody still has to correct something of it. */
 export const isPending = ({ score }: Received): boolean => Boolean(score?.pending)
-/** Or to decide it, if it is a request. Also if it has not been corrected in time. */
+/** Or to decide it, if it is a request. Also if it has not been corrected in time, or if its person has written. */
 export const isToDo = (submission: Received, now = new Date()): boolean =>
   submission.state
-    ? submission.state.phase === 'open' ||
+    ? submission.isUnanswered ||
+      submission.state.phase === 'open' ||
       (submission.correctUntil !== null &&
         submission.state.phase === 'waiting' &&
         submission.correctUntil <= now)

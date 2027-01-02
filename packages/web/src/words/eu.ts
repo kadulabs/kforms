@@ -627,6 +627,31 @@ export const eu: Words = {
         isLate: 'Jada ezin da erretiratu. Begiratu nola dagoen orain.',
       },
     },
+    /** What who reviews a request and who has sent it write to each other. */
+    messages: {
+      title: 'Mezuak',
+      start: 'Idatzi',
+      answer: 'Erantzun',
+      writing: {
+        label: 'Zure eskaera berrikusten duenarentzako mezua',
+        help: 'Zure eskaera berrikusten duenak irakurtzen du.',
+        add: 'Bidali',
+        blank: 'Idatzi mezua.',
+        cancel: 'Utzi',
+        failed: 'Ezin izan da bidali. Egiaztatu konexioa eta saiatu berriro.',
+      },
+      you: 'Zu',
+      /** Without its name. */
+      unit: 'Berrikusten duena',
+      /** If it is not the address that is known. */
+      from: (address: string) => `${address} helbidetik`,
+      files: (names: string) => `Fitxategiak: ${names}.`,
+      problems: {
+        hasChanged: 'Idazten ari zinela beste mezu bat iritsi da. Irakurri zurea bidali aurretik.',
+        isOver: 'Jada ezin da eskaera honi buruz idatzi.',
+        isTooMuch: 'Asko idatzi duzu denbora gutxian. Itxaron pixka bat eta saiatu berriro.',
+      },
+    },
     score: {
       ready: 'Zure nota prest dago',
       partly: 'Zati bat zuzentzeko dago',

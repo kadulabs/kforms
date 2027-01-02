@@ -677,6 +677,31 @@ export const es = {
         isLate: 'Ya no se puede retirar. Mira en qué está ahora.',
       },
     },
+    /** What who reviews a request and who has sent it write to each other. */
+    messages: {
+      title: 'Mensajes',
+      start: 'Escribir',
+      answer: 'Contestar',
+      writing: {
+        label: 'Mensaje para quien revisa tu solicitud',
+        help: 'Lo lee quien revisa tu solicitud.',
+        add: 'Enviar',
+        blank: 'Escribe el mensaje.',
+        cancel: 'Cancelar',
+        failed: 'No se ha podido enviar. Comprueba tu conexión y vuelve a intentarlo.',
+      },
+      you: 'Tú',
+      /** Without its name. */
+      unit: 'Quien la revisa',
+      /** If it is not the address that is known. */
+      from: (address: string) => `desde ${address}`,
+      files: (names: string) => `Con ${names}.`,
+      problems: {
+        hasChanged: 'Mientras escribías ha llegado otro mensaje. Léelo antes de enviar el tuyo.',
+        isOver: 'Ya no se puede escribir sobre esta solicitud.',
+        isTooMuch: 'Has escrito mucho en poco tiempo. Espera un rato y vuelve a intentarlo.',
+      },
+    },
     score: {
       ready: 'Ya está tu nota',
       partly: 'Falta corregir una parte',

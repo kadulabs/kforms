@@ -8,7 +8,7 @@ Que quien prefiere escribir un correo a rellenar un formulario pueda hacerlo, y 
 
 ### Requirement: Cada correo es una solicitud
 
-Si quien edita una solicitud lo ha elegido, cada correo que llegue a su dirección debe (MUST) ser un envío más, en el mismo estado y en la misma tabla que los demás. Se debe (MUST) guardar una sola vez, y ninguno se debe (MUST NOT) perder porque algo falle al recibirlo.
+Si quien edita una solicitud lo ha elegido, cada correo nuevo que llegue a su dirección debe (MUST) ser un envío más, en el mismo estado y en la misma tabla que los demás. Lo que contesta a una solicitud no es otra. Se debe (MUST) guardar una sola vez, y ninguno se debe (MUST NOT) perder porque algo falle al recibirlo.
 
 #### Scenario: Alguien escribe a la dirección del formulario
 
@@ -90,7 +90,7 @@ A quien escribe se le debe (MUST) enviar un correo con el número de su solicitu
 
 ### Requirement: Lo que no es una solicitud queda aparte
 
-Lo que escribe un programa, los correos devueltos, los boletines y el correo no deseado no deben (MUST NOT) ser envíos ni contestarse. Quien ve las respuestas debe (MUST) poder leerlos durante 30 días, con el motivo, y convertir cualquiera en solicitud.
+Lo que escribe un programa, los correos devueltos, los boletines y el correo no deseado no deben (MUST NOT) ser envíos ni contestarse. Quien ve las respuestas debe (MUST) poder leerlos durante 30 días, con el motivo, y convertir cualquiera en solicitud o, si contestaba a una, añadirlo a ella.
 
 #### Scenario: Alguien está de vacaciones
 
@@ -109,3 +109,9 @@ Lo que escribe un programa, los correos devueltos, los boletines y el correo no 
 - **GIVEN** una dirección que ya ha enviado 20 correos en una hora
 - **WHEN** llega otro suyo
 - **THEN** queda entre los descartados, y no se contesta
+
+#### Scenario: Una contestación que parecía automática
+
+- **GIVEN** un correo descartado que contesta a una solicitud
+- **WHEN** quien ve las respuestas lo añade a ella
+- **THEN** está en sus mensajes, y no hay otra solicitud

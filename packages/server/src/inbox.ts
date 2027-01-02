@@ -18,6 +18,8 @@ const kindsOf = (phase: string) =>
  * There is an index with only the ones that can be like this.
  */
 export const isToReview = `(submissions.state is null or submissions.state in (${kindsOf('open')}) or correct_until <= now())`
+/** Or who has sent it has written something that nobody has answered, also when it is already decided. */
+export const waitsForUs = `(${isToReview} or unanswered_since is not null)`
 /** Who has sent it still has to correct it. */
 const isWaiting = `(submissions.state in (${kindsOf('waiting')}) and correct_until > now())`
 
@@ -31,7 +33,7 @@ const requestsOf = `select forms.id, slug, parts, definition ->> 'title' as titl
 export async function countRequests(database: Database, personId: string): Promise<number | undefined> {
   const { rows } = await database.query<{ total: number | null }>(
     `select sum(total)::integer as total from (${requestsOf}) as mine cross join lateral (
-      select count(*) as total from submissions where form_id = mine.id and ${isToReview} and ${isSeen('parts')}
+      select count(*) as total from submissions where form_id = mine.id and ${waitsForUs} and ${isSeen('parts')}
     ) as counted`,
     [personId],
   )
@@ -46,6 +48,7 @@ interface Row extends Pick<RequestToReview, 'number' | 'slug' | 'title'> {
   by: RequestToReview['by'] | null
   isLate: boolean
   isCorrected: boolean
+  hasWritten: boolean
 }
 
 /** The same ones, from the one that has waited the most. Only the ones of one form, if it is said which one. */
@@ -57,8 +60,8 @@ export async function readInbox(
 ): Promise<Inbox> {
   const { rows: forms } = await database.query<Inbox['forms'][number]>(
     `select slug, title, "toReview", waiting from (${requestsOf}) as mine cross join lateral (
-      select count(*) filter (where ${isToReview})::integer as "toReview", count(*) filter (where ${isWaiting})::integer as waiting
-      from submissions where form_id = mine.id and (${isToReview} or ${isWaiting}) and ${isSeen('parts')}
+      select count(*) filter (where ${waitsForUs})::integer as "toReview", count(*) filter (where ${isWaiting})::integer as waiting
+      from submissions where form_id = mine.id and (${waitsForUs} or ${isWaiting}) and ${isSeen('parts')}
     ) as counted order by lower(title), slug`,
     [personId],
   )
@@ -69,7 +72,7 @@ export async function readInbox(
   const page = Math.min(query.page ?? 1, Math.max(1, Math.ceil(total / pageSize)))
   const { rows } = await database.query<Row>(
     `select submissions.number, slug, title, submitted_at as "submittedAt", submissions.state as kind, own_state as own,
-      correct_until is not null as "isLate", last.corrected is not null as "isCorrected", coalesce(people.name, delivered_to, emailed_name, emailed_from) as person,
+      correct_until is not null as "isLate", last.corrected is not null as "isCorrected", unanswered_since is not null as "hasWritten", coalesce(people.name, delivered_to, emailed_name, emailed_from) as person,
       case when reviewers.id = $1 then jsonb_build_object('isYou', true)
         when reviewers.id is not null then jsonb_build_object('name', reviewers.name) end as by
     from (${requestsOf}) as mine join submissions on form_id = mine.id
@@ -79,8 +82,8 @@ export async function readInbox(
         order by changed_at desc, id desc limit 1
       ) as last on submissions.state in (${kindsOf('open')})
       left join users as reviewers on reviewers.id = last.changed_by
-    where slug = any($2::text[]) and ${isToReview} and ${isSeen('parts')}
-    order by submitted_at, submissions.id limit $3 offset $4`,
+    where slug = any($2::text[]) and ${waitsForUs} and ${isSeen('parts')}
+    order by case when ${isToReview} then submitted_at else unanswered_since end, submissions.id limit $3 offset $4`,
     [personId, shown.map(({ slug }) => slug), pageSize, (page - 1) * pageSize],
   )
   const { rows: names } = await database.query<{ slug: string; said: StatesSaid }>(
@@ -92,15 +95,18 @@ export async function readInbox(
     forms,
     doubts: await listToAnswer(database, personId),
     ...(chosen && { form: chosen.slug }),
-    requests: rows.map(({ submittedAt, kind, own, person, by, isLate, isCorrected, ...request }) => ({
-      ...request,
-      state: stateAmong(statesBy.get(request.slug)!, kind, own)!,
-      submittedAt: submittedAt.toISOString(),
-      ...(person !== null && { person }),
-      ...(by && { by }),
-      ...(isLate && { isLate }),
-      ...(isCorrected && { isCorrected }),
-    })),
+    requests: rows.map(
+      ({ submittedAt, kind, own, person, by, isLate, isCorrected, hasWritten, ...request }) => ({
+        ...request,
+        state: stateAmong(statesBy.get(request.slug)!, kind, own)!,
+        submittedAt: submittedAt.toISOString(),
+        ...(person !== null && { person }),
+        ...(by && { by }),
+        ...(isLate && { isLate }),
+        ...(isCorrected && { isCorrected }),
+        ...(hasWritten && { hasWritten }),
+      }),
+    ),
     page,
     pageSize,
   }

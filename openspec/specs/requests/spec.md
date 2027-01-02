@@ -88,7 +88,7 @@ En la tabla de una solicitud se debe (MUST) leer en qué está cada envío y cu�
 
 ### Requirement: Avisar de que hay novedades
 
-Al aceptar, denegar o volver a revisar una solicitud se debe (MUST) poder avisar por correo a quien la envió: al de su cuenta, si está comprobado, o al que escribió. El correo no debe (MUST NOT) decir qué se ha decidido, ni por qué, ni quién lo ha hecho. Si se contesta, debe (MUST) llegar al contacto del formulario.
+Al aceptar, denegar o volver a revisar una solicitud se debe (MUST) poder avisar por correo a quien la envió: al de su cuenta, si está comprobado, o al que escribió. El correo no debe (MUST NOT) decir qué se ha decidido, ni por qué, ni quién lo ha hecho. Si se contesta, debe (MUST) llegar al contacto del formulario o, si ya se han escrito y hay un buzón, a su solicitud.
 
 #### Scenario: Se deniega una reserva
 
@@ -184,7 +184,7 @@ Una solicitud que ha retirado quien la envió no debe (MUST NOT) estar entre las
 
 ### Requirement: Lo que falta en todos los formularios
 
-Quien puede ver las respuestas de alguna solicitud debe (MUST) tener en una página las que faltan por revisar en todas, primero las que llevan más tiempo esperando. De cada una debe (MUST) leer de qué formulario es, quién la envió si se sabe, cuándo llegó, en qué está y quién se ocupa. Debe (MUST) poder ver sólo las de un formulario. No deben (MUST NOT) salir las de un formulario cuyas respuestas no puede ver.
+Quien puede ver las respuestas de alguna solicitud debe (MUST) tener en una página las que faltan por revisar o por contestar en todas, primero las que llevan más tiempo esperando. De cada una debe (MUST) leer de qué formulario es, quién la envió si se sabe, cuándo llegó, en qué está y quién se ocupa. Debe (MUST) poder ver sólo las de un formulario. No deben (MUST NOT) salir las de un formulario cuyas respuestas no puede ver.
 
 #### Scenario: Atiende tres formularios
 
