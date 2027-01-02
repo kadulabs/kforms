@@ -22,6 +22,7 @@ import { useArrivals } from './arrivals.ts'
 import { blockClass, NoticeMark } from './notice.tsx'
 import { Picture } from './picture.tsx'
 import { Attempt, type Practice } from './practice.tsx'
+import { isHelpOpen, MoreHelp } from './more-help.tsx'
 import { LongText } from './rich-text.tsx'
 import { Handouts } from './handouts.tsx'
 import { VideoFigure } from './video.tsx'
@@ -142,7 +143,12 @@ export function PageStep(props: Props) {
   }
 
   /** What is read before the first block. */
-  const aboveIt = [...(step === 1 ? [form.title, form.description] : []), page.title, page.description]
+  const aboveIt = () => [
+    ...(step === 1 ? [form.title, form.description] : []),
+    page.title,
+    page.description,
+    isHelpOpen(page.id) ? page.moreHelp : undefined,
+  ]
   const questions = page.blocks.flatMap((block) => block.questions)
   const toAnnounce = questions.find(({ id, type }) => {
     const problem = problems.get(id)
@@ -186,6 +192,7 @@ export function PageStep(props: Props) {
       {page.description && (
         <LongText className="page__description" text={page.description} marks={page.format?.description} />
       )}
+      <MoreHelp part={page.id} name={page.title} text={page.moreHelp} marks={page.format?.moreHelp} />
       {page.blocks.map((block, index) => (
         <section
           key={block.id}
@@ -209,7 +216,7 @@ export function PageStep(props: Props) {
               <ListenButton
                 block={block}
                 language={form.language}
-                before={index === 0 ? aboveIt : []}
+                before={index === 0 ? aboveIt : () => []}
                 isAloud={aloud?.block === block.id}
               />
             )}
@@ -221,6 +228,7 @@ export function PageStep(props: Props) {
               marks={block.format?.description}
             />
           )}
+          <MoreHelp part={block.id} name={block.title} text={block.moreHelp} marks={block.format?.moreHelp} />
           {block.image && <Picture image={block.image} />}
           {block.video && <VideoFigure video={block.video} />}
           {block.documents && <Handouts documents={block.documents} />}

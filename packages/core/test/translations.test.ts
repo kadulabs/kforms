@@ -84,6 +84,45 @@ describe('the texts of a form', () => {
     expect(new Set(keys).size).toBe(keys.length)
   })
 
+  test('the help that is closed is also one of them, with its format', () => {
+    const [page] = form.pages
+    const [block] = page!.blocks
+    const [question] = block!.questions
+    const withMore: Form = {
+      ...form,
+      pages: [
+        {
+          ...page!,
+          moreHelp: 'De la página',
+          blocks: [
+            {
+              ...block!,
+              moreHelp: 'Del bloque',
+              questions: [
+                {
+                  ...question!,
+                  moreHelp: 'De la pregunta',
+                  format: { moreHelp: [{ from: 0, to: 2, bold: true }] },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      translations: {
+        en: { offered: true, texts: { 'day.moreHelp': { text: 'Of the question' } } },
+      },
+    }
+    expect(
+      textsOf(withMore)
+        .filter(({ kind }) => kind === 'moreHelp')
+        .map(({ key }) => key),
+    ).toEqual(['visit.moreHelp', 'who.moreHelp', 'day.moreHelp'])
+    expect(translated(withMore, 'en').pages[0]!.blocks[0]!.questions[0]).toMatchObject({
+      moreHelp: 'Of the question',
+    })
+  })
+
   test('they have their place, and an address of mail is the same in all the languages', () => {
     expect(textsOf(form).map(({ key, kind }) => [key, kind])).toEqual([
       ['title', 'title'],

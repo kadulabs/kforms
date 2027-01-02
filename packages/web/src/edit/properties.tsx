@@ -31,6 +31,7 @@ import { LanguageProperties, LanguagesProperties } from './language-properties.t
 import { LetterProperties, LettersProperties } from './letter-properties.tsx'
 import { LookProperties } from './look-properties.tsx'
 import { MediaProperties } from './media-properties.tsx'
+import { MoreHelpProperty } from './more-help-property.tsx'
 import { kindOfQuestion, nameOf, nameOfPage, placeName, statesFor } from './names.ts'
 import { OwnProperties } from './question-properties.tsx'
 import { QuizProperties } from './quiz-properties.tsx'
@@ -245,6 +246,7 @@ function PageProperties({ page, total }: { page: Page; total: number }) {
         help={text.page.descriptionHelp}
         onChange={(changes, field) => write(page.id, changes, field)}
       />
+      <MoreHelpProperty part={page} />
       <EndProperty page={page} />
       {total > 1 && <ConditionProperty part={page} />}
     </>
@@ -269,6 +271,7 @@ function TeamProperties({ team }: { team: Page }) {
         help={text.team.descriptionHelp}
         onChange={(changes, field) => write(team.id, changes, field)}
       />
+      <MoreHelpProperty part={team} />
     </>
   )
 }
@@ -316,6 +319,7 @@ function BlockProperties({ block, page }: { block: Block; page: Page }) {
         help={text.block.descriptionHelp}
         onChange={(changes, field) => write(block.id, changes, field)}
       />
+      <MoreHelpProperty part={block} />
       <MediaProperties part={block} />
       <CheckProperty
         label={text.block.shuffle}
@@ -415,6 +419,7 @@ function QuestionProperties({ question, block, page: ownPage }: QuestionProperti
           write(id, { help: help || undefined, format: withMarks(format, 'help', marks) }, 'help')
         }
       />
+      <MoreHelpProperty part={question} />
       {isOfTeam ? (
         <>
           <CheckProperty

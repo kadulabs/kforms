@@ -127,7 +127,7 @@
   }
   .question__clear {
     position: static;
-    grid-row: 4;
+    grid-row: 6;
     justify-self: start;
   }
 }

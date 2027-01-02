@@ -11,6 +11,8 @@ export const ids = {
   /** What is asked of a question of before, by its place in the condition, and what the condition is for. */
   condition: (index = 0, name: ConditionName = 'showIf') =>
     `${name === 'showIf' ? 'condition' : 'required-if'}${index === 0 ? '' : `-${index}`}`,
+  /** The one that is closed until who answers opens it. */
+  moreHelp: 'more-help',
   /** The question that decides which options can be chosen. */
   optionsBy: 'options-by',
   /** How many people can choose each option, and only one of them. */

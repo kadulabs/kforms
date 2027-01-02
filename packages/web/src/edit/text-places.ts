@@ -13,6 +13,7 @@ const ofPart: Record<string, string> = {
   title: ids.firstProperty,
   label: ids.firstProperty,
   help: 'help',
+  moreHelp: ids.moreHelp,
   description: 'description',
   message: 'message',
   rowName: 'row-name',

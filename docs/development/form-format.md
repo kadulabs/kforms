@@ -63,6 +63,7 @@ Un formulario tiene páginas, que tienen bloques, que tienen preguntas.
 | `title` | Todos | El título. En un bloque se puede omitir, y en una página se puede dejar en blanco si es la única |
 | `summary` | Formulario | Una línea, para elegirlo en una lista. Se puede omitir |
 | `description` | Todos | Un texto que explica de qué va. Se puede omitir |
+| `moreHelp` | Página y bloque | Lo que sólo necesitan algunas personas. Sale cerrado, y se lee al pulsar «Más ayuda». Se puede omitir |
 | `responsible` | Formulario | La unidad que lo gestiona. Se puede omitir |
 | `audience` | Formulario | A quién va dirigido. Se puede omitir |
 | `contact` | Formulario | Dónde preguntar: un correo, un teléfono… Se puede omitir |
@@ -102,7 +103,8 @@ Todas tienen estas propiedades:
 | `type` | El tipo, de los de la tabla siguiente |
 | `label` | La pregunta |
 | `help` | Una explicación que se ve antes de responder. Se puede omitir |
-| `format` | Cómo se ven `label` y `help`. Está explicado en [El formato de los textos](#el-formato-de-los-textos). Se puede omitir |
+| `moreHelp` | Lo que sólo necesitan algunas personas, como un caso dudoso. Sale cerrado, y se lee al pulsar «Más ayuda». Se puede omitir |
+| `format` | Cómo se ven `label`, `help` y `moreHelp`. Está explicado en [El formato de los textos](#el-formato-de-los-textos). Se puede omitir |
 | `image` | Una imagen, que se ve antes de responder. Está explicado en [Las imágenes](#las-imágenes). Se puede omitir |
 | `video` | Un vídeo, que está en otra web. Está explicado en [Los vídeos](#los-vídeos). Se puede omitir |
 | `documents` | Lo que se da a descargar antes de responder, como un modelo que hay que rellenar. Está explicado en [Los documentos para descargar](#los-documentos-para-descargar). Se puede omitir |
@@ -281,7 +283,8 @@ Un texto sólo tiene lo que dice. Cómo se ve va aparte, en `format`: para cada 
 | Dónde | Qué textos pueden llevarlo |
 |---|---|
 | Formulario, página y bloque | `description` |
-| Pregunta | `label` y `help` |
+| Página y bloque | `moreHelp` |
+| Pregunta | `label`, `help` y `moreHelp` |
 | Opción de `choice`, `choices` y `ranking` | `label` y `description` |
 
 | Propiedad de una marca | Qué es |
@@ -296,7 +299,7 @@ Un texto sólo tiene lo que dice. Cómo se ve va aparte, en `format`: para cada 
 
 Las marcas no se pisan: si dos lo hacen, vale la que empieza antes. Lo que quede fuera del texto no cuenta.
 
-**Las listas están en el texto.** En `description` de un formulario, una página o un bloque, y en `help`, las líneas que empiezan por `-` y un espacio salen con puntos, y las que empiezan por `1.` y un espacio, con números.
+**Las listas están en el texto.** En `description` de un formulario, una página o un bloque, en `help` y en `moreHelp`, las líneas que empiezan por `-` y un espacio salen con puntos, y las que empiezan por `1.` y un espacio, con números.
 
 **Una dirección completa** se puede pulsar aunque no tenga marca.
 
@@ -516,8 +519,8 @@ El sitio de un texto es el identificador de lo que lo tiene y el nombre de la pr
 | `requestStates.report.label`, `requestStates.report.meaning` | Los de un [estado propio](#los-estados-propios) de una solicitud |
 | `letters.permit.title`, `letters.permit.text` | Los del [documento](#los-documentos-con-los-datos-puestos) `permit` |
 | `look.banner.alt`, `look.logo.alt` | Lo que se ve en la imagen de cabecera y en el logotipo |
-| `visit.title`, `visit.description` | Los de la página o el bloque `visit` |
-| `who.label`, `who.help`, `who.message` | Los de la pregunta `who` |
+| `visit.title`, `visit.description`, `visit.moreHelp` | Los de la página o el bloque `visit` |
+| `who.label`, `who.help`, `who.moreHelp`, `who.message` | Los de la pregunta `who` |
 | `who.lowLabel`, `who.highLabel` | Los extremos de una valoración o una recomendación |
 | `who.options.nobody.label`, `who.options.nobody.description` | Los de una opción |
 | `who.rows.food.label` | El de una fila |

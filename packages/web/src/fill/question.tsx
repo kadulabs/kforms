@@ -23,6 +23,7 @@ import { Files } from './files.tsx'
 import { Handouts } from './handouts.tsx'
 import { Levels } from './levels.tsx'
 import { Matrix } from './matrix.tsx'
+import { MoreHelp } from './more-help.tsx'
 import { OptionPicture, Picture } from './picture.tsx'
 import { Finder } from './finder.tsx'
 import { AskedNote } from './correction.tsx'
@@ -157,7 +158,6 @@ function AnyQuestion(props: Props) {
           {label}
         </label>
       )}
-      {asked && <AskedNote id={`${id}-asked`} why={asked} />}
       {question.help && (
         <LongText
           className="question__help"
@@ -166,6 +166,13 @@ function AnyQuestion(props: Props) {
           marks={question.format?.help}
         />
       )}
+      <MoreHelp
+        part={question.id}
+        name={question.label}
+        text={question.moreHelp}
+        marks={question.format?.moreHelp}
+      />
+      {asked && <AskedNote id={`${id}-asked`} why={asked} />}
       <div className="question__field">
         {question.image && <Picture image={question.image} id={`${id}-image`} />}
         {question.video && <VideoFigure video={question.video} />}
@@ -238,7 +245,7 @@ function Wrong({ problem, question }: { problem: AnswerProblem; question: Questi
 function Consent(props: Props) {
   const { question, value, problem, onChange, onLeave, isAloud, isNew, hasOwnLine, isSample, note, asked } =
     props
-  const { label, help, format, image, video, documents, required = false } = question
+  const { label, help, moreHelp, format, image, video, documents, required = false } = question
   const id = fieldId(question)
   const describedBy = [
     asked && `${id}-asked`,
@@ -264,6 +271,7 @@ function Consent(props: Props) {
     >
       {asked && <AskedNote id={`${id}-asked`} why={asked} />}
       {help && <Terms text={help} marks={format?.help} id={`${id}-help`} />}
+      <MoreHelp part={question.id} name={label} text={moreHelp} marks={format?.moreHelp} />
       <div className="question__field">
         {image && <Picture image={image} id={`${id}-image`} />}
         {video && <VideoFigure video={video} />}

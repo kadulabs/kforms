@@ -211,7 +211,9 @@ export const questionSchema = <const Name extends string, Properties extends TPr
       label: Label,
       /** It is seen before answering, and says the limits. */
       help: Type.Optional(LongText),
-      format: formatOf(['label', 'help']),
+      /** What only some need to know. It is closed until somebody asks for it. */
+      moreHelp: Type.Optional(LongText),
+      format: formatOf(['label', 'help', 'moreHelp']),
       image: Type.Optional(Image),
       video: Type.Optional(Video),
       documents: Type.Optional(Documents),

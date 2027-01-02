@@ -104,6 +104,9 @@ function SheetPage({ pages, page }: { pages: Page[]; page: Page }) {
       {page.description && (
         <LongText className="sheet__text" text={page.description} marks={page.format?.description} />
       )}
+      {page.moreHelp && (
+        <LongText className="sheet__text" text={page.moreHelp} marks={page.format?.moreHelp} />
+      )}
       {page.blocks.map((block) => (
         <SheetBlock key={block.id} pages={pages} block={block} level={title ? 3 : 2} />
       ))}
@@ -157,6 +160,9 @@ function SheetBlock({ pages, block, level }: { pages: Page[]; block: Block; leve
       )}
       {block.description && (
         <LongText className="sheet__text" text={block.description} marks={block.format?.description} />
+      )}
+      {block.moreHelp && (
+        <LongText className="sheet__text" text={block.moreHelp} marks={block.format?.moreHelp} />
       )}
       {block.image && <PaperPicture image={block.image} />}
       {block.video && <PaperVideo video={block.video} />}

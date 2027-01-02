@@ -54,6 +54,10 @@ describe('what changes from a form to another', () => {
     }
     expect(whatOf('people', { label: '¿Cuántos vais?' })).toEqual({ ...sameOptions, different: ['label'] })
     expect(whatOf('people', { help: undefined })).toEqual({ ...sameOptions, different: ['help'] })
+    expect(whatOf('people', { moreHelp: 'Los niños también.' })).toEqual({
+      ...sameOptions,
+      different: ['help'],
+    })
     expect(whatOf('people', { required: undefined })).toEqual({ ...sameOptions, different: ['required'] })
     expect(whatOf('people', { max: 20 })).toEqual({ ...sameOptions, different: ['rest'] })
 

@@ -208,6 +208,14 @@
               "type": "file",
               "label": "Carta de aceptación",
               "help": "Sirve la del centro, o nuestro modelo.",
+              "moreHelp": "¿Qué tiene que decir?\nTu nombre, el primer día y el último, y quién te recibe.\n\n¿Vale un correo?\nSí, si lo envían desde una dirección del centro. Guárdalo en PDF con la fecha y la dirección a la vista.\n\n¿Y si todavía no la tengo?\nAdjunta el correo en el que la has pedido, y envíanos la carta antes de salir.",
+              "format": {
+                "moreHelp": [
+                  { "from": 0, "to": 21, "bold": true },
+                  { "from": 80, "to": 96, "bold": true },
+                  { "from": 203, "to": 229, "bold": true }
+                ]
+              },
               "documents": [
                 {
                   "id": "model",

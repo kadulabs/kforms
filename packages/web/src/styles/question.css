@@ -3,8 +3,9 @@
 /* ---------------------------------------------------------------- Where each one goes */
 
 /*
-  Four lines: title, help, field (with what is wrong) and count. The questions that are side by side share them, so that their titles
-  start at the same height, and their fields too. A line with nothing takes no room.
+  Six lines: title, help, the help that is closed, what has to be corrected, field (with what is wrong) and count. The questions
+  that are side by side share them, so that their titles start at the same height, and their fields too. A line with nothing takes
+  no room.
 */
 .questions {
   display: grid;
@@ -18,7 +19,7 @@
   position: relative;
   display: grid;
   grid-column: 1 / -1;
-  grid-row: span 4;
+  grid-row: span 6;
   grid-template-rows: subgrid;
   grid-template-columns: minmax(0, 1fr);
   row-gap: 0;
@@ -44,14 +45,18 @@
   line-height: 1.35;
 }
 
-.question__field {
+.question > .more-help {
   grid-row: 3;
+}
+
+.question__field {
+  grid-row: 5;
   align-self: start;
   margin-block-start: var(--label-gap);
 }
 
 .question__count {
-  grid-row: 4;
+  grid-row: 6;
   margin-block-start: 0.1875rem;
   color: var(--text-soft);
   font-size: var(--size-small);

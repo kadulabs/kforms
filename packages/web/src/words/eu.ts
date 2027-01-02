@@ -148,6 +148,7 @@ export const eu: Words = {
     },
     which: 'Idatzi zein',
     clear: 'Kendu marka',
+    moreHelp: 'Laguntza gehiago',
     readWhole: 'Irakurri testu osoa',
     fold: 'Tolestu testua',
     alone: 'Hau markatzean, besteak kentzen dira',

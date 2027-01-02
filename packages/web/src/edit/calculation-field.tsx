@@ -247,6 +247,7 @@ function sampleOf(question: Question, start: string): Question {
   const rest: Record<string, unknown> = { ...question }
   for (const name of [
     'help',
+    'moreHelp',
     'format',
     'image',
     'video',

@@ -82,7 +82,7 @@
 }
 
 .layout__main :is(.page__head, .as-who),
-.themed .layout__main .erase {
+.themed .layout__main :is(.erase, form > .more-help > summary) {
   color: var(--on-ground);
 }
 .layout__main :is(.page__note, .page__description, .site-footer) {
@@ -92,11 +92,13 @@
   color: inherit;
 }
 /* Its colour is no longer the one of what can be pressed, so it is underlined. */
-.themed .layout__main :is(.erase, .as-who .link-button) {
+.themed .layout__main :is(.erase, form > .more-help > summary, .as-who .link-button) {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.themed .layout__main :is(.erase, .form-actions .button, .as-who .link-button):focus-visible {
+.themed
+  .layout__main
+  :is(.erase, form > .more-help > summary, .form-actions .button, .as-who .link-button):focus-visible {
   outline-color: var(--on-ground);
 }
 

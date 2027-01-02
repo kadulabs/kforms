@@ -119,6 +119,7 @@ export const ca: Words = {
     },
     which: 'Escriu quina',
     clear: 'Desmarca',
+    moreHelp: 'Més ajuda',
     readWhole: 'Llegir el text sencer',
     fold: 'Plegar el text',
     alone: 'En marcar-la es treuen les altres',
