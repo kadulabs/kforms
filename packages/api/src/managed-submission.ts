@@ -158,6 +158,12 @@ export const SubmissionTable = Type.Object({
   hasPeople: Type.Boolean({ description: 'It is known who has sent some of them, or whose they are' }),
   hasLanguages: Type.Boolean({ description: 'Some of them could be answered in several languages' }),
   hasScores: Type.Boolean({ description: 'Some of them are of a questionnaire' }),
+  untold: Type.Optional(
+    Type.Integer({
+      description:
+        'Of all of them, how many have a person that nobody has told by email. Only if they can be told, and there is some',
+    }),
+  ),
   unreached: Type.Optional(
     Type.Object(
       {

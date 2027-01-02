@@ -55,8 +55,10 @@ import type {
   NewVersion,
   Next,
   OpenedHandover,
+  NoticesToSend,
   OneToDeliver,
   OwnSubmissionList,
+  SentNotices,
   PlacementChange,
   Presence,
   PublicResults,
@@ -246,6 +248,22 @@ export const deliverOne = (slug: string, one: OneToDeliver, number?: string) =>
     `${addressOf(slug)}/deliveries${number ? `/${encodeURIComponent(number)}` : ''}`,
     one,
   )
+const noticesAt = (slug: string) => `${addressOf(slug)}/deliveries/notices`
+/** What is not done because nobody else can be told today. */
+async function unlessTooMany(asked: Promise<SentNotices | number>): Promise<'sent' | 'too_many'> {
+  const done = await asked
+  if (done === 422) return 'too_many'
+  if (typeof done === 'number') throw new Error(`The server has answered ${done}`)
+  return 'sent'
+}
+export const sendNotices = (slug: string, which: NoticesToSend['which']) =>
+  unlessTooMany(tryToChange<SentNotices>('PUT', noticesAt(slug), { which }))
+export const sendNotice = (slug: string, number: string) =>
+  unlessTooMany(
+    tryToChange<SentNotices>('PUT', `${addressOf(slug)}/deliveries/${encodeURIComponent(number)}/notice`),
+  )
+/** The ones that could not be sent are left as if nobody had asked for them. */
+export const forgetNotices = (slug: string) => change<SentNotices>('DELETE', noticesAt(slug))
 /** Only for who does it. */
 export const hideColumns = (slug: string, hidden: string[]) =>
   change<HiddenColumns>('PUT', `${addressOf(slug)}/columns`, { hidden })

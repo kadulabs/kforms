@@ -35,6 +35,7 @@ import { NoticeLine, useNotice } from './notice-line.tsx'
 import { Pager } from './pager.tsx'
 import { mayRelease, type Release, ReleaseDialog } from './release-scores.tsx'
 import { SearchBox } from './search-box.tsx'
+import { TellUntold } from './tell-untold.tsx'
 import { Unreached } from './unreached.tsx'
 import { readView, sortedBy, usualOrder, type View, writeView } from './view.ts'
 import { Views } from './views.tsx'
@@ -118,7 +119,12 @@ export function Submissions() {
             />
             {found > 0 && <ColumnsButton table={table} onHide={hide} />}
             {table.hasScores && <CoverButton isCovered={isCovered} />}
-            {managed.state === 'delivered' && canEdit(managed.role) && <AddMenu />}
+            {managed.state === 'delivered' && canEdit(managed.role) && (
+              <>
+                {table.untold !== undefined && <TellUntold total={table.untold} say={setNotice} />}
+                <AddMenu />
+              </>
+            )}
             {!isPicking && toRelease.length > 0 ? (
               <button
                 type="button"
@@ -151,7 +157,7 @@ export function Submissions() {
           </div>
           <NoticeLine notice={notice} />
           <WhatIsSeen />
-          {table.unreached && <Unreached {...table.unreached} />}
+          {table.unreached && <Unreached {...table.unreached} say={setNotice} />}
           {states ? <States states={states} view={view} /> : piles && <Piles {...piles} view={view} />}
           {found === 0 && !isInAll && (!view.search || totalIn(table) > 0) ? (
             <div className="block">

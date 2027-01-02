@@ -17,17 +17,12 @@ import { Notes } from './notes.tsx'
 import { RemoveSubmission } from './remove-submission.tsx'
 import { Reviewing } from './reviewing.tsx'
 import { useIsHeld } from './stopped.tsx'
+import { Told } from './told.tsx'
 import { Unit } from './unit.tsx'
 import { readView, writeView } from './view.ts'
 
 const text = messages.submission
 const secondsBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 1000
-
-const told = ({ state, sentAt, failure }: NonNullable<ManagedSubmission['notice']>) => {
-  const { waiting, sent, failed } = messages.deliveries.notice
-  if (failure) return failed(messages.invitations.failures[failure])
-  return state === 'sent' && sentAt ? sent(longDate(new Date(sentAt))) : waiting
-}
 
 /** One submission, with the questions of the version that was answered. */
 export function SubmissionPage() {
@@ -104,7 +99,7 @@ export function SubmissionPage() {
           {!person && ` · ${messages.deliveries.neverCame}`}
         </p>
       )}
-      {notice && <p className="submission-who">{told(notice)}</p>}
+      {deliveredTo && <Told key={`told-${number}`} number={number} notice={notice} />}
       {language && <p className="submission-who">{text.answeredIn(languageName(language))}</p>}
       {isTimeOver && <p className="submission-who">{text.isTimeOver}</p>}
       {letters.length > 0 && (

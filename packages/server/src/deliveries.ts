@@ -301,6 +301,49 @@ interface Place {
   isTold: boolean
 }
 
+/** To tell later the ones that were not told, to try again the ones that could not be, or to tell one of them once more. */
+export async function tellLater(
+  database: Database,
+  { formId, personId }: { formId: string; personId: string },
+  which: 'untold' | 'failed' | { number: string },
+  mostEmails: number | undefined,
+): Promise<number | 'not_delivered' | 'too_many'> {
+  if (!(await isDelivered(database, formId))) return 'not_delivered'
+  const wanted = {
+    untold: 'and notice_asked_at is null',
+    failed: 'and notice_failure is not null',
+    one: 'and number = $2',
+  }[typeof which === 'string' ? which : 'one']
+  return inTransaction(database, async (connection) => {
+    const { rows } = await connection.query<{ id: string }>(
+      `select id from submissions where form_id = $1 and delivered_to is not null ${wanted}
+        and not exists (select from reply_emails where submission_id = submissions.id) for update`,
+      [formId, ...(typeof which === 'string' ? [] : [which.number])],
+    )
+    if (rows.length === 0) return 0
+    if (mostEmails === undefined || rows.length > (await leftToday(connection, personId, mostEmails)))
+      return 'too_many'
+    await connection.query(
+      `update submissions set notice_asked_at = now(), notice_asked_by = $2, notice_sent_at = null, notice_failure = null,
+        reply_code = coalesce(reply_code, case when person_id is null then given.code end)
+      from jsonb_to_recordset($1::jsonb) as given (id uuid, code text) where submissions.id = given.id`,
+      [JSON.stringify(rows.map(({ id }) => ({ id, code: newCode() }))), personId],
+    )
+    await tell(connection, { formId, personId })
+    return rows.length
+  })
+}
+
+/** Somebody has seen that they could not be told: it is as if nobody had asked for it. */
+export async function forgetFailed(database: Database, formId: string): Promise<number> {
+  const { rowCount } = await database.query(
+    `update submissions set notice_asked_at = null, notice_asked_by = null, notice_failure = null
+    where form_id = $1 and notice_failure is not null`,
+    [formId],
+  )
+  return rowCount ?? 0
+}
+
 /** Somebody has changed one of them or the form meanwhile, or a number was already of another one. */
 class NotAsItWas extends Error {}
 
@@ -462,8 +505,8 @@ async function add(
   return rows.map(({ number }) => number)
 }
 
-/** The ones that have just been added. Within a transaction, it is always the same hour. */
-const tell = (connection: Connection, { formId, personId }: Place) =>
+/** The ones for which it has just been asked. Within a transaction, it is always the same hour. */
+const tell = (connection: Connection, { formId, personId }: Pick<Place, 'formId' | 'personId'>) =>
   connection.query(
     `insert into reply_emails (submission_id, email, sent_by, about)
     select id, delivered_to, $2, 'delivery' from submissions where form_id = $1 and notice_asked_at = now()`,

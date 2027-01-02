@@ -203,3 +203,9 @@
 .by-hand + .picked > :empty {
   position: absolute;
 }
+
+.unreached__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}

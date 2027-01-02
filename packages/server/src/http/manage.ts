@@ -199,6 +199,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       const piles = pilesOf(table, matching)
       const page = Math.min(request.query.page ?? 1, pageOf(Math.max(found.length - 1, 0)))
       const files = found.flatMap((each) => filesOf(table, each))
+      const untold = table.submissions.filter(({ deliveredTo, notice }) => deliveredTo && !notice).length
       const unreached = table.submissions.flatMap(({ number, deliveredTo, notice }) =>
         deliveredTo && notice?.failure ? [{ number, email: deliveredTo, failure: notice.failure }] : [],
       )
@@ -211,6 +212,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         hasPeople: table.hasPeople,
         hasLanguages: table.hasLanguages,
         hasScores: table.submissions.some(({ score }) => score),
+        ...(sendsEmail && table.isDelivered && untold > 0 && { untold }),
         ...(unreached.length > 0 && {
           unreached: { total: unreached.length, first: unreached.slice(0, mostUnreached) },
         }),
