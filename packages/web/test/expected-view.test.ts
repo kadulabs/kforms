@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import {
   countStates,
   findExpected,
+  isOfNobody,
   pageSize,
   readExpectedView,
   writeExpectedView,
@@ -14,6 +15,7 @@ const option = (id: string, more: Partial<ExpectedOption> = {}): ExpectedOption 
   label: `Grupo ${id}`,
   total: 0,
   latest: [],
+  inCharge: [],
   ...more,
 })
 const arrived = (id: string, person: string, more: Partial<ExpectedOption> = {}) =>
@@ -29,7 +31,7 @@ const question = (options: ExpectedOption[], groupedBy?: string): ExpectedAnswer
   others: { total: 0, latest: [] },
 })
 const few = question([
-  option('1A'),
+  option('1A', { inCharge: ['ana@example.org'] }),
   arrived('1B', 'Inés Robledo'),
   option('2A', { notNeeded }),
   // It has arrived, whatever somebody had said.
@@ -52,10 +54,17 @@ describe('what is seen', () => {
     expect(idsIn(findExpected(few, { show: 'all' }))).toBe('1A 1B 2A 2B')
   })
 
-  test('what is looked for can be of the option, of who has sent it or its number', () => {
+  test('what is missing and nobody has to send', () => {
+    const some = question([...few.options, option('3A')])
+    expect(idsIn(findExpected(some, { show: 'nobody' }))).toBe('3A')
+    expect(some.options.filter(isOfNobody).map(({ id }) => id)).toEqual(['3A'])
+  })
+
+  test('what is looked for can be of the option, of who has sent it or has to, or its number', () => {
     expect(search('grupo 2')).toBe('2A 2B')
     expect(search('ines')).toBe('1B')
     expect(search('n-2b')).toBe('2B')
+    expect(search('ana@')).toBe('1A')
     expect(search('medicina')).toBe('')
   })
 

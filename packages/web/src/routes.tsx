@@ -623,6 +623,11 @@ export const routes: RouteObject[] = [
                                 lazy: { Component: page('ExpectedPage') },
                               },
                               {
+                                path: 'missing/in-charge',
+                                loader: openExpected,
+                                lazy: { Component: page('InChargePage') },
+                              },
+                              {
                                 path: 'results/:question',
                                 loader: openWritten,
                                 lazy: { Component: page('WrittenPage') },

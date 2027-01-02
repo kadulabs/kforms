@@ -6,11 +6,13 @@ import {
   type ExpectedOption,
   type ExpectedState,
   longestReason,
+  mostInCharge,
   stateOfExpected,
 } from '@kaduforms/api'
+import { readEmails } from '@kaduforms/core'
 import { useState } from 'react'
 import { Link, useLoaderData, useNavigate, useRevalidator, useSearchParams } from 'react-router'
-import { expectedDownload, markNotNeeded } from '../api.ts'
+import { expectedDownload, markNotNeeded, putInCharge } from '../api.ts'
 import { TextProperty } from '../edit/fields.tsx'
 import { messages } from '../messages.ts'
 import { EmptyMessage, Icon, type IconName, useInstitution } from '../pages/parts.tsx'
@@ -22,12 +24,14 @@ import {
   type ExpectedGroup,
   type ExpectedView,
   findExpected,
+  isOfNobody,
   pageSize,
   readExpectedView,
   writeExpectedView,
 } from './expected-view.ts'
 import { useManagedForm } from './form-layout.tsx'
-import { type Notice, NoticeLine } from './notice-line.tsx'
+import { isSamePeople } from './in-charge-list.ts'
+import { NoticeLine, useNotice } from './notice-line.tsx'
 import { Pager } from './pager.tsx'
 import { SearchBox } from './search-box.tsx'
 import { Views } from './views.tsx'
@@ -60,17 +64,20 @@ function Awaited({ questions, question, view }: AwaitedProps) {
   const { slug } = useManagedForm()
   const { revalidate } = useRevalidator()
   const [picked, setPicked] = useState<string[]>([])
-  const [notice, setNotice] = useState<Notice>()
-  const [isAsking, setIsAsking] = useState(false)
+  const [notice, setNotice] = useNotice()
+  const [asking, setAsking] = useState<'why' | 'who'>()
   const { groups, found, page, options } = findExpected(question, view)
   // Another search can have left some of them out.
   const chosen = options.filter(({ id }) => picked.includes(id))
   const toLeaveOut = chosen.filter((option) => stateOfExpected(option) === 'missing')
   const toPutBack = chosen.filter((option) => stateOfExpected(option) === 'not-needed')
-  const mark = async (some: string[], reason?: string) => {
-    await markNotNeeded(slug, question.id, { options: some, ...(reason && { reason }) })
+  const done = async () => {
     await revalidate()
     setPicked([])
+  }
+  const mark = async (some: string[], reason?: string) => {
+    await markNotNeeded(slug, question.id, { options: some, ...(reason && { reason }) })
+    await done()
   }
   const putBack = async (some: ExpectedOption[]) => {
     try {
@@ -85,15 +92,41 @@ function Awaited({ questions, question, view }: AwaitedProps) {
       toLeaveOut.map(({ id }) => id),
       reason,
     )
-    setIsAsking(false)
+    setAsking(undefined)
     setNotice({
       text: text.isOut(toLeaveOut.map(({ label }) => label)),
       undo: () => putBack(toLeaveOut),
     })
   }
+  const say = async (people: { option: string; emails: string[] }[], said: string) => {
+    await putInCharge(slug, question.id, people)
+    await done()
+    return said
+  }
+  const assign = async (emails: string[]) => {
+    const before = toLeaveOut.map(({ id, inCharge }) => ({ option: id, emails: inCharge }))
+    const said = await say(
+      toLeaveOut.map(({ id }) => ({ option: id, emails })),
+      text.inCharge.done(
+        emails,
+        toLeaveOut.map(({ label }) => label),
+      ),
+    )
+    setAsking(undefined)
+    setNotice({
+      text: said,
+      undo: async () => {
+        try {
+          setNotice({ text: await say(before, text.inCharge.undone(before.length)) })
+        } catch {
+          setNotice({ text: text.failed, isProblem: true })
+        }
+      },
+    })
+  }
   return (
     <>
-      <div className="toolbar toolbar--views">
+      <div className="toolbar toolbar--views toolbar--expected">
         <h2 className="toolbar__title" id={headingId}>
           {text.title}
         </h2>
@@ -104,6 +137,12 @@ function Awaited({ questions, question, view }: AwaitedProps) {
           label={text.search}
           addressOf={(search) => writeExpectedView({ ...view, search, page: 1 })}
         />
+        <Link
+          className="button"
+          to={`/manage/${slug}/missing/in-charge${writeExpectedView({ question: question.id })}`}
+        >
+          {text.inCharge.title}
+        </Link>
         <a className="button" href={expectedDownload(slug)} download>
           {messages.submissions.download}
         </a>
@@ -120,6 +159,7 @@ function Awaited({ questions, question, view }: AwaitedProps) {
             <Table
               question={question}
               groups={groups}
+              show={view.show}
               picked={picked}
               pickable={options.filter((option) => stateOfExpected(option) !== 'arrived').map(({ id }) => id)}
               setPicked={setPicked}
@@ -149,24 +189,37 @@ function Awaited({ questions, question, view }: AwaitedProps) {
               </button>
             )}
             {toLeaveOut.length > 0 && (
-              <button
-                type="button"
-                className="button"
-                aria-haspopup="dialog"
-                onClick={() => setIsAsking(true)}
-              >
-                {text.leaveOut.action(toLeaveOut.length)}
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="button"
+                  aria-haspopup="dialog"
+                  onClick={() => setAsking('why')}
+                >
+                  {text.leaveOut.action(toLeaveOut.length)}
+                </button>
+                <button
+                  type="button"
+                  className="button"
+                  aria-haspopup="dialog"
+                  onClick={() => setAsking('who')}
+                >
+                  {text.inCharge.put}
+                </button>
+              </>
             )}
           </div>
         </div>
       )}
-      {isAsking && (
+      {asking === 'why' && (
         <WhyNotNeeded
           options={toLeaveOut.map(({ label }) => label)}
           onConfirm={leaveOut}
-          onClose={() => setIsAsking(false)}
+          onClose={() => setAsking(undefined)}
         />
+      )}
+      {asking === 'who' && (
+        <WhoIsInCharge options={toLeaveOut} onConfirm={assign} onClose={() => setAsking(undefined)} />
       )}
     </>
   )
@@ -231,10 +284,15 @@ function Counts({ options, view }: { options: ExpectedOption[]; view: ExpectedVi
           {...only('not-needed')}
         />
       )}
+      {(hasPeople(options) || view.show === 'nobody') && (
+        <Count total={options.filter(isOfNobody).length} name={text.inCharge.nobody} {...only('nobody')} />
+      )}
       <Count total={options.length} name={counts.all} {...only('all')} />
     </nav>
   )
 }
+/** If nobody is in charge of anything, it is not said that all of them are of nobody. */
+const hasPeople = (options: ExpectedOption[]) => options.some(({ inCharge }) => inCharge.length > 0)
 const without = ({ show: _show, page: _page, ...view }: ExpectedView): ExpectedView => view
 
 /** What says something that is not in the list: it can be what seems to be missing. */
@@ -265,7 +323,7 @@ function Nothing({ view }: { view: ExpectedView }) {
       ? { icon: 'hit' as const, ...none.missing }
       : {
           icon: 'inbox' as const,
-          title: view.show === 'arrived' ? none.arrived : none.notNeeded,
+          title: none[view.show === 'all' ? 'arrived' : view.show],
           detail: undefined,
         }
   return (
@@ -286,19 +344,30 @@ const looks: Record<ExpectedState, { icon: IconName; kind: string }> = {
 interface TableProps {
   question: ExpectedAnswers
   groups: ExpectedGroup[]
+  show: ExpectedView['show']
   picked: string[]
   /** All the ones that are being seen and can be chosen. */
   pickable: string[]
   setPicked: (options: string[]) => void
 }
 
-function Table({ question, groups, picked, pickable, setPicked }: TableProps) {
-  const { columns } = text
+function Table({ question, groups, show, picked, pickable, setPicked }: TableProps) {
+  const { columns, inCharge } = text
   const { groupedBy } = question
+  const isSomebody = hasPeople(question.options)
+  // Of what is missing nothing has arrived, and what matters is who has to send it.
+  const seen = {
+    submissions: show !== undefined && show !== 'nobody',
+    people: show === undefined || show === 'nobody' || isSomebody,
+  }
   const toggle = (id: string, isPicked: boolean) =>
     setPicked(isPicked ? [...picked, id] : picked.filter((each) => each !== id))
   return (
-    <table className="forms forms--expected" role="table" aria-labelledby={headingId}>
+    <table
+      className={`forms forms--expected${seen.submissions && seen.people ? ' forms--people' : ''}`}
+      role="table"
+      aria-labelledby={headingId}
+    >
       <thead role="rowgroup">
         <tr role="row">
           <th role="columnheader" scope="col" className="forms__pick">
@@ -322,9 +391,16 @@ function Table({ question, groups, picked, pickable, setPicked }: TableProps) {
           <th role="columnheader" scope="col">
             {columns.state}
           </th>
-          <th role="columnheader" scope="col">
-            {columns.submissions}
-          </th>
+          {seen.submissions && (
+            <th role="columnheader" scope="col">
+              {columns.submissions}
+            </th>
+          )}
+          {seen.people && (
+            <th role="columnheader" scope="col">
+              {inCharge.column}
+            </th>
+          )}
         </tr>
       </thead>
       {groups.map(({ name, arrived, needed, options }) => (
@@ -340,6 +416,8 @@ function Table({ question, groups, picked, pickable, setPicked }: TableProps) {
             <Row
               key={option.id}
               option={option}
+              seen={seen}
+              isSomebody={isSomebody}
               isPicked={picked.includes(option.id)}
               onPick={(isPicked) => toggle(option.id, isPicked)}
             />
@@ -352,13 +430,16 @@ function Table({ question, groups, picked, pickable, setPicked }: TableProps) {
 
 interface RowProps {
   option: ExpectedOption
+  /** Its last columns. */
+  seen: { submissions: boolean; people: boolean }
+  /** Of this one, or of another one. */
+  isSomebody: boolean
   isPicked: boolean
   onPick: (isPicked: boolean) => void
 }
 
-function Row({ option, isPicked, onPick }: RowProps) {
-  const { slug } = useManagedForm()
-  const { label, total, latest, notNeeded } = option
+function Row({ option, seen, isSomebody, isPicked, onPick }: RowProps) {
+  const { label, inCharge } = option
   const state = stateOfExpected(option)
   const { icon, kind } = looks[state]
   return (
@@ -385,27 +466,47 @@ function Row({ option, isPicked, onPick }: RowProps) {
           {text.states[state]}
         </span>
       </td>
-      <td role="cell" className="forms__arrived">
-        {state === 'not-needed' ? (
-          <span>
-            {notNeeded!.reason}{' '}
-            <small>{text.saidBy(notNeeded!.by, shortDate(new Date(notNeeded!.at)))}</small>
-          </span>
-        ) : (
-          latest.length > 0 && (
-            <ul>
-              {latest.map(({ number, submittedAt, person }) => (
-                <li key={number}>
-                  <Link to={`/manage/${slug}/submissions/${number}`}>{number}</Link>{' '}
-                  <span>{[person, shortDate(new Date(submittedAt))].filter(Boolean).join(', ')}</span>
-                </li>
-              ))}
-              {total > latest.length && <li>{text.more(total - latest.length)}</li>}
-            </ul>
-          )
-        )}
-      </td>
+      {seen.submissions && (
+        <td role="cell" className="forms__arrived">
+          <Arrived {...option} state={state} />
+        </td>
+      )}
+      {seen.people && (
+        <td role="cell" className="forms__people">
+          {inCharge.length > 0
+            ? inCharge.map((email, index) => (
+                <span key={email}>
+                  {index > 0 && ', '}
+                  {email}
+                </span>
+              ))
+            : isSomebody && state === 'missing' && <small>{text.inCharge.nobody}</small>}
+        </td>
+      )}
     </tr>
+  )
+}
+
+/** What has arrived of it, or why nothing has to. */
+function Arrived({ state, total, latest, notNeeded }: ExpectedOption & { state: ExpectedState }) {
+  const { slug } = useManagedForm()
+  if (state === 'not-needed')
+    return (
+      <span>
+        {notNeeded!.reason} <small>{text.saidBy(notNeeded!.by, shortDate(new Date(notNeeded!.at)))}</small>
+      </span>
+    )
+  if (latest.length === 0) return null
+  return (
+    <ul>
+      {latest.map(({ number, submittedAt, person }) => (
+        <li key={number}>
+          <Link to={`/manage/${slug}/submissions/${number}`}>{number}</Link>{' '}
+          <span>{[person, shortDate(new Date(submittedAt))].filter(Boolean).join(', ')}</span>
+        </li>
+      ))}
+      {total > latest.length && <li>{text.more(total - latest.length)}</li>}
+    </ul>
   )
 }
 
@@ -447,6 +548,52 @@ function WhyNotNeeded({ options, onConfirm, onClose }: WhyProps) {
         onChange={(next) => {
           setReason(next)
           setIsMissing(false)
+        }}
+      />
+    </Confirm>
+  )
+}
+
+interface WhoProps {
+  options: ExpectedOption[]
+  onConfirm: (emails: string[]) => Promise<void>
+  onClose: () => void
+}
+
+/** Who has to send some of them. */
+function WhoIsInCharge({ options, onConfirm, onClose }: WhoProps) {
+  const [first, ...others] = options.map(({ inCharge }) => inCharge)
+  // If not all of them have the same people, it would seem that the ones of one of them are of all.
+  const [written, setWritten] = useState(() =>
+    others.every((people) => isSamePeople(people, first!)) ? first!.join(', ') : '',
+  )
+  const [problem, setProblem] = useState<string>()
+  const { inCharge } = text
+  const confirm = async () => {
+    const { emails, wrong } = readEmails(written)
+    if (wrong.length === 0 && emails.length <= mostInCharge) return onConfirm(emails)
+    setProblem(wrong[0] ? inCharge.notAnEmail(wrong[0].written) : inCharge.tooMany(mostInCharge))
+    document.getElementById('in-charge')!.focus()
+    return undefined
+  }
+  return (
+    <Confirm
+      isForm
+      title={inCharge.ask(options.map(({ label }) => label))}
+      action={inCharge.save}
+      onConfirm={confirm}
+      onClose={onClose}
+    >
+      <TextProperty
+        id="in-charge"
+        label={inCharge.email}
+        help={inCharge.emailHelp}
+        problem={problem}
+        maxLength={1500}
+        value={written}
+        onChange={(next) => {
+          setWritten(next)
+          setProblem(undefined)
         }}
       />
     </Confirm>

@@ -99,6 +99,14 @@ const fill = async () => {
   await database.query('insert into form_visits (form_id, user_id) values ($1, $2)', [id, person])
   await database.query(`insert into hidden_columns values ($1, $2, '{room}')`, [id, person])
   await database.query(
+    `insert into not_needed (form_id, question, option, reason) values ($1, 'room', 'a', 'Está en obras')`,
+    [id],
+  )
+  await database.query(
+    `insert into in_charge (form_id, question, option, email) values ($1, 'room', 'a', 'a@example.org')`,
+    [id],
+  )
+  await database.query(
     `with collection as (insert into collections (user_id, name, key) values ($2, 'Una', 'una') returning id)
     insert into collection_forms select id, $1 from collection`,
     [id, person],

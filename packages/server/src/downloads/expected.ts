@@ -25,6 +25,7 @@ function sheetOf(name: string, { label, groupedBy, options }: ExpectedAnswers): 
   const columns = [
     ...when(groupedBy !== undefined, groupedBy ?? '', ({ group }) => group),
     ...when(true, label, (option) => option.label),
+    ...when(true, 'Responsable', ({ inCharge }) => inCharge.join(', ') || undefined),
     ...when(true, 'Estado', (option) => states[stateOfExpected(option)]),
     ...when(true, 'Respuestas', ({ total }) => total),
     ...when(true, 'Última', ({ latest: [last] }) => last && new Date(last.submittedAt)),

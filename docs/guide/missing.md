@@ -33,6 +33,21 @@ En las respuestas del formulario, pulsa **Qué falta**. Arriba está cuántas fa
 
 Lo puede ver quien [ve todas las respuestas](people.md). Quien sólo ve [algunas](people.md#que-cada-persona-vea-sólo-las-suyas) no tiene esta página.
 
+## Quién se encarga de cada una
+
+Apunta a quién hay que pedírsela, y lo verás junto a lo que falta. No hace falta que esa persona tenga cuenta, ni se le escribe por apuntarla.
+
+- **Una o unas pocas:** marca sus casillas y pulsa **Poner responsable**. Si son varias personas, separa sus correos con comas. Para quitarlas, déjalo en blanco.
+- **Muchas a la vez:** pulsa **Responsables**, copia la lista de una hoja de cálculo y pégala. En cada fila, el nombre de la opción y el correo.
+
+![La página de los responsables: a la izquierda, la lista pegada; a la derecha, quién se va a encargar de cada grupo y una línea que no se entiende](../images/in-charge.png)
+
+Antes de guardar se ve qué cambia, y qué líneas no se entienden. Si no tienes ninguna lista, descarga la de **Qué falta**, rellena su columna **Responsable** y pégala entera. Las que dejes sin correo se quedan como están.
+
+**Sin responsable** enseña las que faltan y no son de nadie.
+
+Los correos sólo los lee quien ve todas las respuestas. Si haces una copia del formulario, no van en ella.
+
 ## Lo que no hace falta
 
 Una asignatura que este año no se da no va a llegar nunca. Para que deje de contar:

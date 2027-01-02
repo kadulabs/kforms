@@ -24,6 +24,7 @@ import type {
   EditingNow,
   EmailCheck,
   Expected,
+  InCharge,
   FormAddress,
   FormList,
   FormSettings,
@@ -305,6 +306,8 @@ export const getExpected = (slug: string, request: Request) =>
   getSignedIn<Expected>(`${addressOf(slug)}/expected`, request)
 export const markNotNeeded = (slug: string, question: string, some: NotNeeded) =>
   change('PUT', `${addressOf(slug)}/expected/${encodeURIComponent(question)}/not-needed`, some)
+export const putInCharge = (slug: string, question: string, options: InCharge['options']) =>
+  change('PUT', `${addressOf(slug)}/expected/${encodeURIComponent(question)}/in-charge`, { options })
 export const expectedDownload = (slug: string) =>
   `${addressOf(slug)}/expected.xlsx?${new URLSearchParams({ timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone })}`
 

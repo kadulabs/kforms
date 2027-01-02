@@ -596,6 +596,22 @@ async function ofMissing(page: Page) {
   await page.goto(`/manage/${slug}/missing`)
   await page.getByRole('heading', { name: 'Qué falta' }).waitFor()
   await take(page, 'missing', 620)
+
+  await page.goto(`/manage/${slug}/missing/in-charge`)
+  await page
+    .getByLabel('Pega aquí los nombres y los correos')
+    .fill(
+      [
+        'Grupo\tCorreo',
+        'Derecho, segundo curso\tdaniel.ruiz@example.org',
+        'Derecho, tercer curso\telsa.martin@example.org',
+        'Física, primer curso\tfatima.soler@example.org',
+        'Física, tercer curso\tgael.prieto@example.org, hugo.vidal@example.org',
+        'Física, quinto curso\tirene.campos@example.org',
+      ].join('\n'),
+    )
+  await page.getByRole('button', { name: 'Guardar 4 cambios' }).waitFor()
+  await take(page, 'in-charge', 610)
 }
 
 /** The expenses of a trip, with one in each row. */

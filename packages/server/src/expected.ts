@@ -10,7 +10,7 @@ import {
   type Question,
   questionsOf,
 } from '@kaduforms/core'
-import type { Database } from './database.ts'
+import { type Database, inTransaction } from './database.ts'
 import { readVersions } from './received.ts'
 
 // A question can say of what each submission is, such as the group of a centre: one is awaited for each of its options. What is
@@ -39,16 +39,17 @@ export async function readExpected(database: Database, formId: string): Promise<
   const [form] = versions.values()
   const questions = form ? expectingIn(questionsOf(form.pages)) : []
   if (questions.length === 0) return { questions: [] }
-  const [arrived, notNeeded] = await Promise.all([
+  const [arrived, notNeeded, inCharge] = await Promise.all([
     readArrived(database, formId, questions),
     readNotNeeded(database, formId),
+    readInCharge(database, formId),
   ])
   return {
     questions: questions.map((question) => ({
       id: question.id,
       label: question.label,
       isOnce: question.expected === 'once',
-      ...optionsOf(question, form!, arrived.get(question.id) ?? [], notNeeded),
+      ...optionsOf(question, form!, arrived.get(question.id) ?? [], { notNeeded, inCharge }),
       others: othersOf(question, arrived.get(question.id) ?? [], versions),
     })),
   }
@@ -109,12 +110,27 @@ async function readNotNeeded(database: Database, formId: string): Promise<Map<st
   return new Map(rows.map((row) => [`${row.question} ${row.option}`, row]))
 }
 
+async function readInCharge(database: Database, formId: string): Promise<Map<string, string[]>> {
+  const { rows } = await database.query<{ question: string; option: string; emails: string[] }>(
+    `select question, option, array_agg(email order by email) as emails
+    from in_charge where form_id = $1 group by question, option`,
+    [formId],
+  )
+  return new Map(rows.map(({ question, option, emails }) => [`${question} ${option}`, emails]))
+}
+
+/** What has been said of each option. */
+interface Said {
+  notNeeded: Map<string, Mark>
+  inCharge: Map<string, string[]>
+}
+
 /** By the answers of the other question, if they depend on another one. */
 function optionsOf(
   question: Chooser,
   form: Form,
   arrived: Arrived[],
-  notNeeded: Map<string, Mark>,
+  { notNeeded, inCharge }: Said,
 ): Pick<ExpectedAnswers, 'groupedBy' | 'options'> {
   const source = question.optionsBy && questionsOf(form.pages).find(({ id }) => id === question.optionsBy)
   const groups = source ? outcomesOf(source) : []
@@ -131,6 +147,7 @@ function optionsOf(
         ...(within.length > 0 && { group: within.map((each) => each.label).join(', ') }),
         total: own[0]?.total ?? 0,
         latest: own.map(toArrived),
+        inCharge: inCharge.get(`${question.id} ${id}`) ?? [],
         ...(mark && {
           notNeeded: { reason: mark.reason, ...(mark.by && { by: mark.by }), at: mark.at.toISOString() },
         }),
@@ -166,17 +183,30 @@ const toArrived = ({ number, submittedAt, person }: Arrived) => ({
   ...(person && { person }),
 })
 
-/** Nothing has to arrive of some options, or it has to again if it is not said why. It returns false if they are not awaited. */
-export async function markNotNeeded(
+/** What is said of some options, and who says it. */
+type Saying = Record<'formId' | 'question' | 'personId', string>
+
+/** Whether something is awaited of all of them, in the form that is published now. */
+async function areAwaited(
   database: Database,
-  { formId, question: asked, personId }: Record<'formId' | 'question' | 'personId', string>,
+  { formId, question: asked }: Saying,
   options: string[],
-  reason: string | undefined,
 ): Promise<boolean> {
   const [form] = (await readVersions(database, formId)).values()
   const question = form && expectingIn(questionsOf(form.pages)).find(({ id }) => id === asked)
   const known = new Set(question && expectedOptions(question).map(({ id }) => id))
-  if (!options.every((option) => known.has(option))) return false
+  return options.every((option) => known.has(option))
+}
+
+/** Nothing has to arrive of some options, or it has to again if it is not said why. It returns false if they are not awaited. */
+export async function markNotNeeded(
+  database: Database,
+  saying: Saying,
+  options: string[],
+  reason: string | undefined,
+): Promise<boolean> {
+  if (!(await areAwaited(database, saying, options))) return false
+  const { formId, question: asked, personId } = saying
   if (reason === undefined)
     await database.query('delete from not_needed where form_id = $1 and question = $2 and option = any($3)', [
       formId,
@@ -191,5 +221,35 @@ export async function markNotNeeded(
         do update set reason = excluded.reason, marked_by = excluded.marked_by, marked_at = now()`,
       [formId, asked, options, reason.trim(), personId],
     )
+  return true
+}
+
+/** Who has to send what is awaited of some options, instead of who was there. It returns false if they are not awaited. */
+export async function putInCharge(
+  database: Database,
+  saying: Saying,
+  inCharge: { option: string; emails: string[] }[],
+): Promise<boolean> {
+  const options = inCharge.map(({ option }) => option)
+  if (!(await areAwaited(database, saying, options))) return false
+  const { formId, question, personId } = saying
+  const pairs = inCharge.flatMap(({ option, emails }) =>
+    emails.map((email) => ({ option, email: email.toLowerCase() })),
+  )
+  const people = [pairs.map(({ option }) => option), pairs.map(({ email }) => email)]
+  await inTransaction(database, async (connection) => {
+    // Who stays keeps since when it is there.
+    await connection.query(
+      `delete from in_charge where form_id = $1 and question = $2 and option = any($3)
+        and (option, email) not in (select * from unnest($4::text[], $5::text[]))`,
+      [formId, question, options, ...people],
+    )
+    await connection.query(
+      `insert into in_charge (form_id, question, option, email, added_by)
+      select $1::uuid, $2, option, email, $5::uuid from unnest($3::text[], $4::text[]) as person (option, email)
+      on conflict do nothing`,
+      [formId, question, ...people, personId],
+    )
+  })
   return true
 }

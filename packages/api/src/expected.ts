@@ -18,6 +18,7 @@ export const ExpectedOption = Type.Object({
   ),
   total: Type.Integer({ description: 'How many submissions have arrived of it' }),
   latest: Type.Array(Arrived, { description: 'The last ones, if they are many' }),
+  inCharge: Type.Array(Type.String(), { description: 'The emails of who has to send it' }),
   notNeeded: Type.Optional(
     Type.Object(
       {
@@ -71,6 +72,26 @@ export const NotNeeded = Type.Object(
   { additionalProperties: false },
 )
 export type NotNeeded = Static<typeof NotNeeded>
+
+/** The people that have to send the same thing. */
+export const mostInCharge = 5
+/** Who has to send what is awaited of some options, instead of who was there. */
+export const InCharge = Type.Object(
+  {
+    options: Type.Array(
+      Type.Object(
+        {
+          option: Type.String(),
+          emails: Type.Array(Type.String({ maxLength: 320 }), { maxItems: mostInCharge }),
+        },
+        { additionalProperties: false },
+      ),
+      { minItems: 1, maxItems: 10_000 },
+    ),
+  },
+  { additionalProperties: false },
+)
+export type InCharge = Static<typeof InCharge>
 
 export type ExpectedState = 'arrived' | 'missing' | 'not-needed'
 /** What has arrived has, also if somebody had said that it was not needed. */

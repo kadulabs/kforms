@@ -3,7 +3,11 @@
 .forms--expected {
   grid-template-columns: auto minmax(14rem, 1fr) auto minmax(16rem, 1.25fr);
 }
-.forms--expected :is(tbody th, .forms__arrived) {
+/* Who has to send each one, if what has arrived is also seen. */
+.forms--people {
+  grid-template-columns: auto minmax(12rem, 1fr) auto minmax(14rem, 1.25fr) minmax(12rem, 1fr);
+}
+.forms--expected :is(tbody th, .forms__arrived, .forms__people) {
   overflow-wrap: anywhere;
 }
 .forms--expected tr:has(:checked) {
@@ -30,10 +34,11 @@
   flex-wrap: wrap;
   gap: 0 1rem;
 }
-.forms__arrived :is(small, li) {
+:is(.forms__arrived, .forms__people) small,
+.forms__arrived li {
   color: var(--text-soft);
 }
-.forms__arrived small {
+:is(.forms__arrived, .forms__people) small {
   font-size: var(--size-small);
 }
 /* All of the line presses its box, and they are over it. */
@@ -54,6 +59,56 @@
     background: var(--muted);
   }
 }
+/* Who has to send each one, from a list: on the left, what is pasted, and on the right, what is understood. */
+.charge {
+  display: grid;
+  gap: var(--gap);
+  align-items: start;
+}
+.charge > * {
+  min-inline-size: 0;
+}
+.charge .props {
+  padding-block-end: var(--pad);
+}
+/* A spreadsheet has long lines: each row is seen in one. */
+.charge .prop .charge__box {
+  --lines: 14;
+
+  overflow-x: auto;
+  white-space: pre;
+}
+.charge__notes:not(:empty) {
+  padding: 0.75rem var(--pad) 0;
+}
+.charge__found {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.5rem var(--pad) var(--pad);
+}
+.charge__found > :empty {
+  display: none;
+}
+.charge__found p + .sheet-changes {
+  margin-block-start: 0.25rem;
+}
+.charge__people {
+  overflow-wrap: anywhere;
+}
+.charge__found .sheet-changes span {
+  color: var(--text-soft);
+}
+.charge__wrong em {
+  display: block;
+  color: var(--danger);
+  font-style: normal;
+}
+@media (min-width: 60em) {
+  .charge {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Which question, if several say of what each submission is. */
 .awaited {
   display: flex;
@@ -70,6 +125,18 @@
   max-inline-size: 100%;
 }
 @media (max-width: 59.99em) {
+  /* The two buttons in a line, and under them what is looked for. Until when it can be answered, only if there is something to say. */
+  .toolbar--expected > .toolbar__facts:empty {
+    display: none;
+  }
+  .toolbar--expected > .button {
+    flex: 1;
+    order: 1;
+  }
+  .toolbar--expected > .search {
+    flex-basis: 100%;
+    order: 2;
+  }
   .forms--expected tbody tr:not(.forms__group) {
     padding-block-end: 0.625rem;
   }
