@@ -508,10 +508,13 @@ oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs/kform
 ## Ver las respuestas
 
 1. El servidor comprueba en cada petición que la persona puede ver ese formulario. Si no puede, o si no existe, contesta lo mismo.
-2. Lee todas las respuestas del formulario, y las convierte en textos con el código de `core`, cada una con la versión que se respondió.
-3. Busca, ordena y devuelve cincuenta. Con 10 000 respuestas tarda 0,1 s, y con 50 000, 0,5 s.
+2. Lee todas las respuestas del formulario, cada una con la versión que se respondió.
+3. Busca, ordena y devuelve cincuenta, convertidas en textos con el código de `core`. Con 20 000 respuestas tarda 0,3 s.
 
-Una descarga hace lo mismo y lo devuelve todo. La hoja de cálculo es la más lenta: 0,4 s y 2 s. Qué columnas lleva lo dice `sheet.ts`, y cada formato es un módulo de `server/src/downloads` que las escribe a su manera.
+**Con miles de respuestas,** lo que hay de cada una en otras tablas (notas, puntos, cambios de estado, correcciones) se pide junto, con `ofAll` de `kept-apart.ts`. Con una subconsulta por respuesta se tardaba diez veces más; `ofThis`, que hace eso, es para cuando sólo
+se lee una o unas pocas. Lo que se lee en cada columna se escribe sólo si alguien lo va a leer o busca en ello. `scripts/speed.ts` mide cuánto tarda cada página.
+
+Una descarga hace lo mismo y lo devuelve todo. La hoja de cálculo es la más lenta: con 20 000, 0,9 s. Qué columnas lleva lo dice `sheet.ts`, y cada formato es un módulo de `server/src/downloads` que las escribe a su manera.
 
 Para [rellenar lo de la unidad desde una hoja](../guide/submissions.md#en-muchas-a-la-vez) el camino es el contrario. El navegador lee el `.xlsx` (`web/src/sheet`) y envía cada número con sus casillas; `readSheetRow`, en `core`, las convierte en respuestas, y se comprueban como si alguien las hubiera escrito en la página. El servidor contesta qué cambiaría, con una huella. Para guardar se repite la petición con ella: si ya no es la misma, no se guarda nada. Con 10 000 filas, leer la hoja tarda 0,8 s; ver qué cambia, 0,4 s, y guardarlo, 0,7 s.
 

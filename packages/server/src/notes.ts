@@ -1,4 +1,5 @@
 import type { Database } from './database.ts'
+import type { KeptApart } from './kept-apart.ts'
 
 /** What somebody has written down of a submission, for who sees the submissions. */
 export interface Note {
@@ -8,11 +9,13 @@ export interface Note {
   text: string
 }
 
-/** All of them, from the first one. In a query that has the submission. */
-export const notesOf = `(select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', submission_notes.id, 'at', written_at,
+/** All of them, from the first one. */
+export const notesOf: KeptApart = {
+  what: `jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', submission_notes.id, 'at', written_at,
     'by', case when writers.id is not null then jsonb_build_object('id', writers.id, 'name', writers.name) end,
-    'text', submission_notes.text)) order by written_at, submission_notes.id)
-  from submission_notes left join users as writers on writers.id = written_by where submission_id = submissions.id)`
+    'text', submission_notes.text)) order by written_at, submission_notes.id)`,
+  from: 'submission_notes left join users as writers on writers.id = written_by',
+}
 
 type Place = Record<'formId' | 'number' | 'personId', string>
 

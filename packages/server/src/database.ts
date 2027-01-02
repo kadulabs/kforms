@@ -13,6 +13,8 @@ export function openDatabase(url: string, onError: (error: Error) => void): Data
     connectionString: url,
     connectionTimeoutMillis: 5_000,
     statement_timeout: 10_000,
+    // To compile a query takes longer than any of these ones without compiling.
+    options: '-c jit=off',
   })
   // A connection that nobody is using was cut. The next request opens another one.
   database.on('error', onError)

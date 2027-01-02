@@ -38,6 +38,7 @@ import {
 } from '@kaduforms/core'
 import { type Amendment, amendmentsOf } from './amendments.ts'
 import type { Connection } from './database.ts'
+import { ofAll } from './kept-apart.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
 import { releaseOf, type Telling } from './release.ts'
 import { type Note, notesOf } from './notes.ts'
@@ -189,12 +190,13 @@ export async function readTable(connection: Connection, formId: string, parts?: 
     }
   >(
     `select number, submitted_at as "submittedAt", started_at as "startedAt", changed_at as "changedAt", is_time_over as "isTimeOver", version, answers, language,
-      submissions.comment, ${marksOf} as marks, is_released as "isReleased",
-      submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil", reply_code is not null as "hasCode", (select before.number from submissions as before where before.id = submissions.after_id) as follows, ${stateChangesOf} as "stateChanges", ${amendmentsOf} as amendments, ${notesOf} as notes,
-      team_answers as "teamAnswers", team_revision as "teamRevision", ${teamChangesOf} as "teamChanges",
+      submissions.comment, marks, is_released as "isReleased",
+      submissions.state as "stateKind", own_state as "ownState", correct_until as "correctUntil", reply_code is not null as "hasCode", (select before.number from submissions as before where before.id = submissions.after_id) as follows, "stateChanges", amendments, notes,
+      team_answers as "teamAnswers", team_revision as "teamRevision", "teamChanges",
       case when is_email_verified then email end as "accountEmail",
       case when person_id is not null then jsonb_build_object('name', name, 'email', email) end as person, delivered_to as "deliveredTo", ${noticeOf} as notice
     from submissions left join users on users.id = person_id
+      ${ofAll({ marks: marksOf, stateChanges: stateChangesOf, amendments: amendmentsOf, notes: notesOf, teamChanges: teamChangesOf })}
     where form_id = $1 and ${isSeenWith('$2')} order by submitted_at desc, submissions.id desc`,
     [formId, toParameter(parts)],
   )
@@ -236,18 +238,24 @@ export async function readTable(connection: Connection, formId: string, parts?: 
     const isAlone = said ? isCorrectedAlone(form, row.answers) : !score.pending
     const release = score.questions.length > 0 ? releaseOf(telling, { isAlone, isReleased }) : undefined
     const team = teamAnswers ? everyFilled(all, teamAnswers) : []
-    const cells = textsOf([
-      ...questions.get(row.version)!.map((question) => ({ question, answer: row.answers[question.id] })),
-      ...team,
-    ])
-    const texts = columns.map(({ id }) => cells.get(id) ?? '')
+    /** Only of the ones that somebody is going to read, or among which something is looked for: there can be thousands. */
+    let texts: string[] | undefined
+    const write = () => {
+      const cells = textsOf([
+        ...questions.get(row.version)!.map((question) => ({ question, answer: row.answers[question.id] })),
+        ...team,
+      ])
+      return columns.map(({ id }) => cells.get(id) ?? '')
+    }
     return {
       ...row,
       ...(person && { person }),
       ...(deliveredTo && { deliveredTo }),
       ...(notice && { notice }),
       ...(language && { language }),
-      texts,
+      get texts() {
+        return (texts ??= write())
+      },
       ...(score.questions.length > 0 && { score }),
       ...(before !== undefined && before !== score.points && { before }),
       ...(state && { state }),

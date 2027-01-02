@@ -11,6 +11,7 @@ import {
 import { newCode } from './codes.ts'
 import { usualTimeZone } from './config.ts'
 import type { Database } from './database.ts'
+import type { KeptApart } from './kept-apart.ts'
 import { emailOf, isRequest, stateAmong, statesIn, statesSaid, type StatesSaid } from './requests.ts'
 import { calculateAgain } from './team.ts'
 
@@ -24,11 +25,13 @@ export interface Amendment {
   isEmailed: boolean
 }
 
-/** All of them, from the first one. In a query that has the submission. */
-export const amendmentsOf = `(select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('at', amended_at,
+/** All of them, from the first one. */
+export const amendmentsOf: KeptApart = {
+  what: `jsonb_agg(jsonb_strip_nulls(jsonb_build_object('at', amended_at,
     'by', case when amenders.id is not null then jsonb_build_object('id', amenders.id, 'name', amenders.name) end,
-    'reason', reason, 'changed', changed, 'isEmailed', is_emailed)) order by amended_at, amendments.id)
-  from amendments left join users as amenders on amenders.id = amended_by where submission_id = submissions.id)`
+    'reason', reason, 'changed', changed, 'isEmailed', is_emailed)) order by amended_at, amendments.id)`,
+  from: 'amendments left join users as amenders on amenders.id = amended_by',
+}
 
 interface Found {
   id: string

@@ -15,6 +15,7 @@ import {
   writtenIn,
 } from '@kaduforms/core'
 import type { Database } from './database.ts'
+import { ofAll } from './kept-apart.ts'
 import { type Mark, marksOf, pointsIn } from './marks.ts'
 import { isSeenWith, type Parts, toParameter } from './parts.ts'
 import { findPlacesLeft } from './places.ts'
@@ -47,10 +48,10 @@ export async function readAnswers(
   { until, parts, filter }: { until?: Date; parts?: Parts; filter?: Filter } = {},
 ) {
   const { rows } = await database.query<Answered>(
-    `select number, submitted_at as "submittedAt", started_at as "startedAt", version, answers, ${marksOf} as marks,
+    `select number, submitted_at as "submittedAt", started_at as "startedAt", version, answers, marks,
       submitted_at >= coalesce($4::date::timestamp at time zone $6, '-infinity')
         and submitted_at < coalesce(($5::date + 1)::timestamp at time zone $6, 'infinity') as "isInPeriod"
-    from submissions
+    from submissions ${ofAll({ marks: marksOf })}
     where form_id = $1 and submitted_at <= coalesce($2::timestamptz, 'infinity') and ${isSeenWith('$3')}
     order by submitted_at desc, id desc`,
     [formId, until, toParameter(parts), filter?.from, filter?.to, filter?.timeZone ?? 'UTC'],

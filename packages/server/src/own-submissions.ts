@@ -15,6 +15,7 @@ import { type Amendment, amendmentsOf } from './amendments.ts'
 import { type Changes, changes } from './changes.ts'
 import type { Database } from './database.ts'
 import { state as stateOfForm } from './forms.ts'
+import { ofThis } from './kept-apart.ts'
 import { hasLetters, lettersToRead } from './letters.ts'
 import { marksOf } from './marks.ts'
 import { afterIt, beforeIt, offerNext } from './next-forms.ts'
@@ -106,7 +107,7 @@ const inForm = `from submissions join forms on forms.id = form_id
 const translatedTitle = `definition #>> array['translations', submissions.language, 'texts', 'title', 'text']`
 
 /** What is needed to know its score. */
-const corrected = `answers, told, is_told_later as "isToldLater", is_released as "isReleased", submissions.comment, coalesce(${marksOf}, '{}') as marks`
+const corrected = `answers, told, is_told_later as "isToldLater", is_released as "isReleased", submissions.comment, coalesce(${ofThis(marksOf)}, '{}') as marks`
 type Scored = Omit<OwnWithAnswers, 'comment'> & Corrected
 /** The last version of its form, if the unit fills in something there, or something is written with it. In a query that has the form. */
 const latestToTell = `(select latest.definition from form_versions as latest
@@ -119,7 +120,7 @@ type Row = Scored &
     latest: Form | null
     teamAnswers: Answers | null
   }
-const one = `select ${own}, key, ${beforeIt} as follows, ${afterIt} as "followedBy", submissions.form_id as "formId", version, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${again} as again, ${latestToTell} as latest, team_answers as "teamAnswers", ${stateChangesOf} as done, ${amendmentsOf} as amended, ${corrected} ${inForm}`
+const one = `select ${own}, key, ${beforeIt} as follows, ${afterIt} as "followedBy", submissions.form_id as "formId", version, changed_at as "changedAt", definition as form, submissions.language, ${ownState}, ${canWithdraw} as "canWithdraw", ${again} as again, ${latestToTell} as latest, team_answers as "teamAnswers", ${ofThis(stateChangesOf)} as done, ${ofThis(amendmentsOf)} as amended, ${corrected} ${inForm}`
 
 /** What somebody has sent with its name, from the last one to the first one. */
 export async function listOwn(database: Database, personId: string): Promise<OwnWithTitle[]> {
