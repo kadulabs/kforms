@@ -251,6 +251,8 @@ export const inAttempt = (
 })
 
 export const trialAddress = (slug: string) => `/manage/${slug}/preview/form`
+export const versionTrialAddress = (slug: string, version: number | string) =>
+  `/manage/${slug}/versions/${version}/form`
 export const templateTrialAddress = (name: string) => `/manage/new/${name}/form`
 export const sharedTrialAddress = (code: string) => `/template/${code}/form`
 export const reportedTrialAddress = (slug: string) => `/reports/${slug}/form`

@@ -71,6 +71,7 @@ import type {
   PublicResults,
   PublicResultsState,
   PublishedForm,
+  PublishedDraft,
   PublishedHelp,
   PublishedVersion,
   Receipt,
@@ -111,6 +112,7 @@ import type {
   TimedForm,
   Trash,
   TrashedForm,
+  VersionHistory,
   TrialMailing,
   Withdrawal,
   WrittenAnswers,
@@ -528,14 +530,20 @@ export const getSharedTemplate = (code: string, request: Request) =>
 export const publishDraft = (
   slug: string,
   { form, revision, published }: Draft,
-  /** Something else is right, and what has already been answered is corrected again. */
-  regrades?: NewVersion['regrades'],
+  /** What is said of it to the others, and if something else is right, whether what has already been answered is corrected again. */
+  { regrades, note = '' }: Pick<NewVersion, 'regrades' | 'note'> = {},
 ) =>
   change<PublishedVersion>('POST', `${addressOf(slug)}/versions`, {
     revision,
     seen: { form, ...(published && { version: published.version }) },
     ...(regrades && { regrades }),
+    ...(note.trim() && { note }),
   })
+/** All that has been published, some of them each time. */
+export const getVersions = (slug: string, request: Request, page = 1) =>
+  getSignedIn<VersionHistory>(`${addressOf(slug)}/versions?page=${page}`, request)
+export const getVersion = (slug: string, version: string, request: Request) =>
+  getSignedIn<PublishedDraft>(`${addressOf(slug)}/versions/${encodeURIComponent(version)}`, request)
 /** What would happen to what has already been answered. Nothing if it cannot be known, or if nobody has. */
 export async function previewRegrading(slug: string, form: Form): Promise<Regraded | undefined> {
   const found = await tryToChange<Regraded>('POST', `${addressOf(slug)}/regrading`, { form })

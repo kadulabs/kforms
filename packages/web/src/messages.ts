@@ -1596,6 +1596,8 @@ export const messages = {
     title: (number: string) => `Respuesta ${number}`,
     by: 'Enviado por',
     answeredIn: (language: string) => `Respondida en ${language}`,
+    versionBefore: (version: number) => `Con la versión ${version} del formulario, que ya no es la de ahora.`,
+    seeVersion: 'Ver cómo era',
     took: (time: string) => `Tardó ${time}`,
     back: 'Volver a las respuestas',
     backToSearch: (search: string) => `Volver a la búsqueda «${search}»`,
@@ -2031,6 +2033,68 @@ export const messages = {
       title: 'Este enlace ya no vale',
       detail:
         'Quien compartió el formulario lo ha anulado, o la dirección no está completa. Pídele otro. Si ya habías entrado con él, tienes el formulario en «Mis formularios».',
+    },
+  },
+  /** What has been published of a form, one after another. */
+  versions: {
+    title: 'Versiones',
+    seeAll: 'Ver las versiones',
+    published: (total: number, when: string) =>
+      total === 1
+        ? `Se ha publicado una vez, ${when}.`
+        : `Se ha publicado ${total.toLocaleString('es-ES')} veces. La última, ${when}.`,
+    back: 'Ir a Publicar',
+    pages: 'Páginas de versiones',
+    name: (version: number) => `Versión ${version}`,
+    /** After what can be done with it, for who does not see where it is. */
+    of: (version: number) => `la versión ${version}`,
+    ofOne: (version: number) => `de la versión ${version}`,
+    inUse: 'En uso',
+    inDraft: 'En el editor',
+    first: (questions: number) =>
+      `La primera, con ${questions === 1 ? 'una pregunta' : `${questions} preguntas`}.`,
+    small: 'Cambios que no se ven al responder.',
+    see: 'Ver',
+    recover: 'Recuperar',
+    undo: 'Deshacer el cambio',
+    isOld: 'Después se ha vuelto a cambiar.',
+    ofHelp: {
+      before: 'Antes',
+      now: 'Ahora',
+      nothing: 'No decía nada de esto',
+      noLonger: 'Ya no lo dice',
+      onlyFormat: 'Sólo cambia su formato.',
+    },
+    pending: (total: number) =>
+      total === 1
+        ? 'En el editor hay un cambio sin publicar.'
+        : `En el editor hay ${written(total)} cambios sin publicar.`,
+    toPublish: 'Ver qué cambia y publicar',
+    recovered: (version: number, isInUse: boolean) =>
+      isInUse
+        ? `El editor vuelve a estar como la versión ${version}, que es la que está publicada.`
+        : `El editor tiene ahora lo que decía la versión ${version}. Quien responde no lo ve hasta que lo publiques.`,
+    undone: 'El editor vuelve a estar como antes.',
+    changed:
+      'No se ha recuperado: alguien ha cambiado el formulario mientras tanto. Si quieres seguir, vuelve a pulsar.',
+    changedAfter: 'No se ha deshecho: alguien ha cambiado el formulario mientras tanto.',
+    helpUndone: 'La ayuda vuelve a decir lo de antes, y ya está publicada.',
+    ask: {
+      title: (version: number) => `¿Recuperar la versión ${version}?`,
+      detail: (total: number) =>
+        total === 1
+          ? 'En el editor hay un cambio sin publicar, y se pierde.'
+          : `En el editor hay ${written(total)} cambios sin publicar, y se pierden.`,
+    },
+    publishedOn: (when: string) => `Publicada el ${when}`,
+    empty: {
+      title: 'Todavía no se ha publicado ninguna versión',
+      detail: 'Cuando publiques el formulario, aquí verás qué cambia cada vez, y podrás volver atrás.',
+    },
+    /** What who publishes one can say of it. */
+    note: {
+      label: 'Nota sobre esta versión',
+      help: 'Opcional. Queda en «Versiones», para quien edita el formulario.',
     },
   },
   preview: {
@@ -2628,6 +2692,7 @@ export const messages = {
       requiredIf: 'es obligatoria sólo con algunas respuestas a otra pregunta',
       notRequired: 'ya no es obligatoria',
       help: 'cambia su ayuda',
+      toAccept: 'cambia el texto que se acepta',
       format: 'cambia el formato de su texto',
       image: 'cambia su imagen',
       video: 'cambia su vídeo',

@@ -20,12 +20,14 @@ export const helpPlaces = ({ id, kind }: Pick<FormPart, 'id' | 'kind'>) => ({
   moreHelp: `${id}.moreHelp`,
 })
 
-/** All the ones of a form, in the language in which it was written. Who has accepted a text has to accept another one again. */
+/** Which ones are help. Who has accepted a text has to accept another one again. */
+export const helpIn = ({ isToAccept }: Pick<FormPart, 'isToAccept'>): ('help' | 'moreHelp')[] =>
+  isToAccept ? ['moreHelp'] : ['help', 'moreHelp']
+
+const partsWithHelp = (form: Form) => partsIn({ pages: everyPage(form) })
+/** All the ones of a form, in the language in which it was written. */
 const placesIn = (form: Form): string[] =>
-  partsIn({ pages: everyPage(form) }).flatMap((part) => {
-    const { help, moreHelp } = helpPlaces(part)
-    return part.isToAccept ? [moreHelp] : [help, moreHelp]
-  })
+  partsWithHelp(form).flatMap((part) => helpIn(part).map((name) => helpPlaces(part)[name]))
 
 /** Whether all of them are of the help of a form, in one of its languages. */
 export function areHelp(form: Form, places: string[]): boolean {
@@ -51,6 +53,33 @@ export function withHelp(form: Form, texts: HelpText[]): Form {
   }
   const isOriginal = ({ place }: HelpText) => !place.includes('/')
   return [...texts.filter(isOriginal), ...texts.filter((each) => !isOriginal(each))].reduce(write, form)
+}
+
+/** What the help of a part of a form says now, and what it said before. Without `text`, it is not there. */
+export interface ChangedHelp {
+  part: FormPart
+  place: string
+  /** Nothing if it is the one in which the form was written. */
+  language?: string
+  /** It is the one that is closed. */
+  isMore: boolean
+  before: Written
+  after: Written
+}
+
+/** What is different in the help of what there is in the last of two forms. */
+export function helpChangesOf(one: Form, other: Form): ChangedHelp[] {
+  const languages = new Set([one, other].flatMap(({ translations = {} }) => Object.keys(translations)))
+  const inOne = (part: FormPart, language?: string) =>
+    helpIn(part).flatMap((name): ChangedHelp[] => {
+      const place = `${language ? `${language}/` : ''}${helpPlaces(part)[name]}`
+      if (saysTheSame(one, other, place)) return []
+      const [before, after] = [readText(one, place) ?? {}, readText(other, place) ?? {}]
+      return [{ part, place, ...(language && { language }), isMore: name === 'moreHelp', before, after }]
+    })
+  return partsWithHelp(other).flatMap((part) =>
+    [undefined, ...languages].flatMap((language) => inOne(part, language)),
+  )
 }
 
 const withoutHelp = (form: Form): Form =>

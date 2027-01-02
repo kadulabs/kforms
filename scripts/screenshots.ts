@@ -292,7 +292,7 @@ async function ofWhoManages(page: Page) {
   await page.getByText('Guardado', { exact: true }).waitFor()
   await page.goto('/manage/material-audiovisual/publish')
   await page.getByText('¿Qué material necesitas?').waitFor()
-  await take(page, 'publish', 584)
+  await take(page, 'publish', 604)
 
   await ofConditions(page)
   await ofLimits(page)
@@ -2080,6 +2080,69 @@ async function ofDoubts(creator: Page, visitor: Page) {
   await letAsk(false)
 }
 
+const largeOrSmall = {
+  id: 'room',
+  type: 'choice',
+  label: 'Sala',
+  options: [
+    { id: 'large', label: 'La grande, para 12 personas' },
+    { id: 'small', label: 'La pequeña, para 6' },
+  ],
+}
+const withComputers = {
+  ...largeOrSmall,
+  options: [...largeOrSmall.options, { id: 'pc', label: 'La de los ordenadores' }],
+}
+const dayOfRoom = { id: 'day', type: 'date', label: 'Día' }
+const peopleInRoom = { id: 'people', type: 'number', label: '¿Cuántas personas sois?' }
+const reserveWith = (questions: object[]) =>
+  ({
+    ...newForm('Reserva de salas de estudio'),
+    pages: [{ id: 'p1', title: 'La reserva', blocks: [{ id: 'b1', questions }] }],
+  }) as Form
+
+/** A form that has been published several times, by two people. */
+async function ofVersions(page: Page) {
+  await openAs(page, 'ines', '/manage')
+  await page.getByRole('heading', { name: 'Mis formularios' }).waitFor()
+  const headers = origin(page)
+  const ask = async (method: string, path: string, data?: object) => {
+    const response = await page.request.fetch(`/api/manage/forms${path}`, { method, headers, data })
+    if (!response.ok()) throw new Error(`${path}: ${response.status()}`)
+    return response.json()
+  }
+  const { slug } = await ask('POST', '', { form: reserveWith([largeOrSmall, dayOfRoom]) })
+  await ask('POST', `/${slug}/versions`, { revision: 1 })
+  const save = async (questions: object[]) => {
+    const { revision } = await ask('GET', `/${slug}/draft`)
+    return ask('PUT', `/${slug}/draft`, { form: reserveWith(questions), revision })
+  }
+  const { revision } = await save([
+    withComputers,
+    { ...dayOfRoom, label: '¿Qué día la quieres?' },
+    peopleInRoom,
+  ])
+  await ask('POST', `/${slug}/versions`, { revision, note: 'Abre la sala de los ordenadores' })
+  await ask('POST', `/${slug}/help`, {
+    version: 2,
+    texts: [{ place: 'people.moreHelp', text: 'Cuenta también a quien viene sólo un rato.' }],
+  })
+  const dates = ['2026-10-05T09:12Z', '2026-12-14T10:40Z', '2027-01-08T12:05Z']
+  await Promise.all(
+    dates.map((at, index) =>
+      database.query(
+        `update form_versions set published_at = $2,
+          published_by = case when number = 2 then (select id from users where name like 'Marcos%' limit 1) else published_by end
+        from forms where forms.id = form_id and slug = $1 and number = $3`,
+        [slug, at, index + 1],
+      ),
+    ),
+  )
+  await page.goto(`/manage/${slug}/versions`)
+  await page.getByText('Abre la sala de los ordenadores').waitFor()
+  await take(page, 'versions', 560)
+}
+
 /** A form that looks like a trick: who tells it, and who reviews what several people have told. */
 async function ofReports(creator: Page, visitor: Page, administrator: Page) {
   await openAs(creator, 'ines', '/manage')
@@ -2185,6 +2248,7 @@ try {
   await ofRequests(await open(1180), await open(1180), await open(1180))
   await ofOwnStates(await open(1180))
   await ofDeliveries(await open(1180), await open(1180))
+  await ofVersions(await open(1180))
   await ofAnotherUniversity(await open(1180))
 } finally {
   await browser.close()

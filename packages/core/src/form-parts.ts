@@ -9,7 +9,7 @@ export interface FormPart {
   /** The one in which it is, or itself. */
   page: Page
   /** What is under it is not a help: it is the text that is accepted. */
-  isToAccept?: true
+  isToAccept?: boolean
 }
 
 /** All the ones that who answers can see, in their order. */
@@ -23,7 +23,7 @@ export const partsIn = ({ pages }: Pick<Form, 'pages'>): FormPart[] =>
         kind: 'question' as const,
         name: question.label.trim(),
         page,
-        ...(question.type === 'consent' && { isToAccept: true as const }),
+        ...(question.type === 'consent' && { isToAccept: true }),
       })),
     ]),
   ])

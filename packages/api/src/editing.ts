@@ -104,6 +104,9 @@ const lastRevision = Type.Integer({
 export const DraftChange = Type.Object({ form: Definition, revision: lastRevision })
 export type DraftChange = Static<typeof DraftChange>
 
+/** What can be said of a version, in letters. */
+export const longestNote = 500
+
 /** The draft, to publish it. */
 export const NewVersion = Type.Object({
   revision: lastRevision,
@@ -135,6 +138,12 @@ export const NewVersion = Type.Object({
           'Of a questionnaire where something else is right: what has already been answered is corrected again. Without it, it is right from now on',
       },
     ),
+  ),
+  note: Type.Optional(
+    Type.String({
+      maxLength: longestNote,
+      description: 'What is said of it to the other ones who change the form. Nobody else reads it',
+    }),
   ),
 })
 export type NewVersion = Static<typeof NewVersion>

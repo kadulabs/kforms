@@ -52,6 +52,8 @@ import {
   getTeamSheet,
   getDeliverySheet,
   getTrash,
+  getVersion,
+  getVersions,
   getWritten,
   previewRegrading,
   statusOf,
@@ -71,6 +73,7 @@ import {
   type OpenedChange,
   type Trial,
   trialAddress,
+  versionTrialAddress,
 } from './fill/filling.ts'
 import type { ToRemind } from './invite/remind-page.tsx'
 import { questionIn, readExpectedView, writeExpectedView } from './manage/expected-view.ts'
@@ -91,6 +94,7 @@ import type * as OwnPages from './own/pages.ts'
 import type * as PublicPages from './results/public-pages.ts'
 import type { ToReport } from './reports/report-page.tsx'
 import type { ToPublish } from './publish/publish-page.tsx'
+import type { OpenedVersions } from './publish/versions-page.tsx'
 import type { OpenedResults } from './results/results-page.tsx'
 import { Home } from './pages/home.tsx'
 import { loadResultWords } from './results/words/load.ts'
@@ -158,10 +162,13 @@ async function openInvitation({ request }: LoaderFunctionArgs): Promise<Invited>
   return { code, invitation }
 }
 
-/** What somebody is writing, as who answers will see it: also what is said of who it is. */
-async function openTrial(slug: string, request: Request): Promise<Trial> {
+/**
+ * What somebody is writing, as who answers will see it: also what is said of who it is. Or one of its versions, with what is
+ * decided now of who answers.
+ */
+async function openTrial(slug: string, request: Request, version?: string): Promise<Trial> {
   const [{ form: written }, managed, { person }] = await Promise.all([
-    getDraft(slug, request),
+    version ? getVersion(slug, version, request) : getDraft(slug, request),
     getManagedForm(slug, request),
     getSession(request),
   ])
@@ -203,7 +210,7 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
   const to = needsAccount && sendsEmail && { to: person.email }
   const doubts = takesDoubts && (needsAccount || sendsEmail) && { isKnown: needsAccount, ...to, own: [] }
   return {
-    address: trialAddress(slug),
+    address: version ? versionTrialAddress(slug, version) : trialAddress(slug),
     form,
     // What is told later is not told now, although who tries it knows it.
     quiz: { form: written, told: score?.isLater ? 'nothing' : told },
@@ -422,6 +429,24 @@ async function openPublishing({ params, request }: LoaderFunctionArgs): Promise<
   const isQuiz = draft.form.quiz && draft.published?.form.quiz
   const regraded = isQuiz ? await previewRegrading(params.slug!, draft.form) : undefined
   return { draft, people, ...(regraded && { regraded }) }
+}
+
+async function openVersions({ params, request }: LoaderFunctionArgs): Promise<OpenedVersions> {
+  const asked = Number(new URL(request.url).searchParams.get('page'))
+  const [history, draft] = await Promise.all([
+    getVersions(params.slug!, request, Number.isInteger(asked) && asked > 0 ? asked : 1),
+    getDraft(params.slug!, request),
+  ])
+  return { history, draft }
+}
+
+async function openVersion({ params, request }: LoaderFunctionArgs) {
+  try {
+    return await getVersion(params.slug!, params.version!, request)
+  } catch (error) {
+    if (![400, 404].includes(statusOf(error) ?? 0)) throw error
+    throw replace(`/manage/${params.slug}/versions`)
+  }
 }
 
 /** If it is not a questionnaire, there is nothing to correct. */
@@ -702,6 +727,16 @@ export const routes: RouteObject[] = [
                                 lazy: { Component: page('PublishPage') },
                               },
                               {
+                                path: 'versions',
+                                loader: openVersions,
+                                lazy: { Component: page('VersionsPage') },
+                              },
+                              {
+                                path: 'versions/:version',
+                                loader: openVersion,
+                                lazy: { Component: page('VersionPage') },
+                              },
+                              {
                                 path: 'members',
                                 loader: ({ params, request }) => getMembers(params.slug!, request),
                                 lazy: { Component: page('Members') },
@@ -817,6 +852,17 @@ export const routes: RouteObject[] = [
             loader: ({ params, request }) => openTrial(params.slug!, request),
             shouldRevalidate: () => false,
             Component: TrialPage,
+          },
+          {
+            path: 'manage/:slug/versions/:version/form',
+            loader: ({ params, request }) => openTrial(params.slug!, request, params.version),
+            shouldRevalidate: () => false,
+            Component: TrialPage,
+          },
+          {
+            path: 'manage/:slug/versions/:version/form/sent',
+            loader: ({ params, request }) => openTrial(params.slug!, request, params.version),
+            Component: TrialSentPage,
           },
           {
             path: 'manage/new/:template/form',

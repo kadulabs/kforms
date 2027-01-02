@@ -442,6 +442,9 @@ export const ManagedSubmission = Type.Object({
   notice: Type.Optional(DeliveryNotice),
   language,
   form: WrittenForm,
+  versionBefore: Type.Optional(
+    Type.Integer({ description: 'The version of the form that was answered, if there is another one now' }),
+  ),
   answers: Type.Record(Type.String(), Type.Unknown()),
   marks: Type.Optional(
     Type.Record(Type.String(), Mark, { description: 'By question. Only if it is of a questionnaire' }),

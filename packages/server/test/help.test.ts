@@ -107,7 +107,7 @@ test('what is still being written is not published, and it also has the new help
   })
   // Nobody has to publish the help again: who is said to have changed something is only who has changed the rest.
   expect(await draftAuthors(database, formId, owner)).toMatchObject([{ part: 'centre' }])
-  await publishDraft(database, formId, draft.revision, owner)
+  await publishDraft(database, formId, draft.revision, { personId: owner })
   const found = await open()
   expect(found).toMatchObject({ version: 3 })
   expect(found).not.toHaveProperty('helpOf')
@@ -180,6 +180,6 @@ test('who changes what it sent is not told to go through all of it again', async
   const asksMore = structuredClone(draft)
   asksMore.pages[0]!.blocks[0]!.questions[1]!.label = 'País de destino'
   const saved = await saveDraft(database, formId, asksMore, revision, owner)
-  await publishDraft(database, formId, saved!.revision, owner)
+  await publishDraft(database, formId, saved!.revision, { personId: owner })
   expect(await change()).toMatchObject({ version: 3, isNewVersion: true })
 })

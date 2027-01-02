@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest'
 import {
   areHelp,
   type Form,
+  helpChangesOf,
   helpPlaces,
   isOnlyHelp,
   newForm,
@@ -138,4 +139,48 @@ test('a question that says something else, or its translation, is not only help'
       translations: { en: { offered: true, texts: { 'centre.label': { text: 'University' } } } },
     }),
   ).toBe(false)
+})
+
+describe('what is different in the help', () => {
+  test('each text says what it said before, in each language', () => {
+    const next = withHelp(form, [
+      { place: 'stay.moreHelp', text: 'Sólo de este curso.' },
+      { place: 'where.description', text: '' },
+      { place: 'en/centre.help', text: 'Its name.' },
+    ])
+    expect(
+      helpChangesOf(form, next).map(({ part, place, language, isMore, before, after }) => ({
+        part: part.id,
+        place,
+        language,
+        isMore,
+        said: [before.text, after.text],
+      })),
+    ).toEqual([
+      { part: 'stay', place: 'stay.moreHelp', isMore: true, said: [undefined, 'Sólo de este curso.'] },
+      { part: 'where', place: 'where.description', isMore: false, said: ['El centro y el país.', undefined] },
+      {
+        part: 'centre',
+        place: 'en/centre.help',
+        language: 'en',
+        isMore: false,
+        said: ['The official name.', 'Its name.'],
+      },
+    ])
+  })
+
+  test('the rest of the form is not help', () => {
+    expect(helpChangesOf(form, { ...form, title: 'Otras' })).toEqual([])
+    expect(helpChangesOf(rules('Las bases.', ''), rules('Otras bases.', ''))).toEqual([])
+  })
+
+  test('with what it said before, it is as it was', () => {
+    const next = withHelp(form, [{ place: 'centre.help', text: 'Otro' }])
+    const back = helpChangesOf(form, next).map(({ place, before }) => ({
+      place,
+      text: before.text ?? '',
+      marks: before.marks,
+    }))
+    expect(withHelp(next, back)).toEqual(form)
+  })
 })
