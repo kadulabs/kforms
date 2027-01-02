@@ -17,6 +17,7 @@ import {
   getCorrections,
   getDraft,
   getEditingNow,
+  getExpected,
   getForm,
   getForms,
   getFormToReview,
@@ -452,6 +453,13 @@ async function openToPublish({ params, request }: LoaderFunctionArgs) {
   }
 }
 
+/** What has arrived and what is missing, if something is awaited now. */
+async function openExpected({ params, request }: LoaderFunctionArgs) {
+  const expected = await getExpected(params.slug!, request)
+  if (expected.questions.length === 0) throw replace(`/manage/${params.slug}`)
+  return expected
+}
+
 /** The results that anybody can read. As a form, with the address that it has now. */
 async function openPublicResults({ params, request }: LoaderFunctionArgs, before = '') {
   const results = await getPublicResults(params.slug!, request.signal)
@@ -606,6 +614,13 @@ export const routes: RouteObject[] = [
                                 path: 'results',
                                 loader: openResults,
                                 lazy: { Component: page('ResultsPage') },
+                              },
+                              {
+                                path: 'missing',
+                                loader: openExpected,
+                                // Everything is here: to see others, or to look for one, it is not asked for again.
+                                shouldRevalidate: isAnotherPage,
+                                lazy: { Component: page('ExpectedPage') },
                               },
                               {
                                 path: 'results/:question',

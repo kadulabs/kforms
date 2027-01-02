@@ -9,7 +9,7 @@ import {
   SavedAttempt,
   SentAttempt,
 } from '@kaduforms/api'
-import { isFull } from '@kaduforms/core'
+import { whyFull } from '@kaduforms/core'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import {
@@ -73,7 +73,7 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
       if (timeLimit === null || (isNamed && body.isAnonymous !== false))
         return reply.code(409).send({ error: 'conditions_changed' })
       const isStarted = isNamed && signedIn && (await runningAttempt(database, form.formId, signedIn.id))
-      if (!isStarted && isFull(await withPlacesNow(database, form.form, form.formId)))
+      if (!isStarted && whyFull(await withPlacesNow(database, form.form, form.formId)))
         return reply.code(409).send({ error: 'full' })
       const id = await startAttempt(database, form.formId, {
         personId: signedIn?.id,

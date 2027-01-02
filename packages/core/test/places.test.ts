@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import {
   checkAnswers,
+  expectedOptions,
+  expectingIn,
   type Form,
-  isFull,
   newForm,
   newQuestion,
   placesIn,
@@ -10,6 +11,7 @@ import {
   type QuestionTypeName,
   questionsOf,
   readForm,
+  whyFull,
   withoutPlaces,
   withPlacesLeft,
   writeForm,
@@ -100,20 +102,20 @@ describe('nobody can send it any more', () => {
   const full = 'clay:0 photo:0'
 
   test('if nothing is left in something that everybody has to choose', () => {
-    expect(isFull(openDay(full))).toBe(true)
-    expect(isFull(openDay('clay:0 photo:1'))).toBe(false)
-    expect(isFull(openDay('clay:0 talk'))).toBe(false)
+    expect(whyFull(openDay(full))).toBe('full')
+    expect(whyFull(openDay('clay:0 photo:1'))).toBeUndefined()
+    expect(whyFull(openDay('clay:0 talk'))).toBeUndefined()
   })
 
   test('not if it can be left blank, or if it is only asked sometimes', () => {
     const showIf = { question: 'name', answered: true }
-    expect(isFull(openDay(full, { required: false }))).toBe(false)
-    expect(isFull(openDay(full, { required: false, requiredIf: showIf }))).toBe(false)
-    expect(isFull(openDay(full, { showIf }))).toBe(false)
+    expect(whyFull(openDay(full, { required: false }))).toBeUndefined()
+    expect(whyFull(openDay(full, { required: false, requiredIf: showIf }))).toBeUndefined()
+    expect(whyFull(openDay(full, { showIf }))).toBeUndefined()
   })
 
   test('not if it has no options yet', () => {
-    expect(isFull(openDay(full, { options: [] }))).toBe(false)
+    expect(whyFull(openDay(full, { options: [] }))).toBeUndefined()
   })
 
   test('if the pages depend on the answers, only the first one is for everybody', () => {
@@ -127,11 +129,57 @@ describe('nobody can send it any more', () => {
       ],
     })
     const two = { ...form, pages: [page!, later('a:0', 'second')] }
-    expect(isFull(two)).toBe(true)
+    expect(whyFull(two)).toBe('full')
     const jumping = {
       ...two,
       pages: [...two.pages, { ...later('b:1', 'third'), showIf: { question: 'name', answered: true } }],
     }
-    expect(isFull(jumping)).toBe(false)
+    expect(whyFull(jumping)).toBeUndefined()
+  })
+})
+
+const groups = (expected?: 'any' | 'once', more: object[] = []) =>
+  openDay('a b c', { options: [...options('a b c'), ...more], ...(expected && { expected }) })
+const others = [
+  { id: 'which', label: 'Otro', asksWhich: true },
+  { id: 'none', label: 'Ninguno', above: 'none' },
+]
+const idsOf = (form: Form) => expectingIn(questionsOf(form.pages)).map(({ id }) => id)
+/** With only the first one still to arrive, or none. */
+const left = (a: number) => ({ workshop: { a, b: 0, c: 0 } })
+
+describe('one is awaited for each option', () => {
+  test('which questions say of what each submission is', () => {
+    expect(idsOf(groups())).toEqual([])
+    expect(idsOf(groups('any'))).toEqual(['workshop'])
+    expect(idsOf(openDay('a', { expected: 'once', options: others }))).toEqual([])
+  })
+
+  test('of «other» and «none of the above» nothing is awaited', () => {
+    const [question] = expectingIn(questionsOf(groups('any', others).pages))
+    expect(expectedOptions(question!).map(({ id }) => id)).toEqual(['a', 'b', 'c'])
+  })
+
+  test('only once, each one has one place, whatever it says', () => {
+    expect(placesIn(questionsOf(groups('any').pages))).not.toHaveProperty('workshop')
+    const form = openDay('a:20 b', { expected: 'once', options: [...options('a:20 b'), ...others] })
+    expect(placesIn(questionsOf(form.pages))).toMatchObject({ workshop: { a: 1, b: 1 } })
+  })
+
+  test('who answers only knows which ones have arrived', () => {
+    const form = withPlacesLeft(groups('once'), { workshop: { a: 1, b: 0, c: 1 } })
+    const [question] = expectingIn(questionsOf(form.pages))
+    expect(question!.options).toEqual([
+      { id: 'a', label: 'A' },
+      { id: 'b', label: 'B', places: 0 },
+      { id: 'c', label: 'C' },
+    ])
+    expect(problemsOf(form, { workshop: { option: 'a' } })).toEqual([])
+    expect(problemsOf(form, { workshop: { option: 'b' } })).toEqual(['workshop full'])
+  })
+
+  test('with all of them, it is complete', () => {
+    expect(whyFull(withPlacesLeft(groups('once'), left(0)))).toBe('complete')
+    expect(whyFull(withPlacesLeft(groups('once'), left(1)))).toBeUndefined()
   })
 })

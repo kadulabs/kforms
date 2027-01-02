@@ -1,6 +1,7 @@
 import { Type } from 'typebox'
 import { amongOutcomes, keyed, rightAmong, whole } from './answer-key.ts'
 import {
+  awaiting,
   byAnother,
   type Choice,
   choiceLine,
@@ -18,6 +19,7 @@ export const choices = defineType({
   schema: questionSchema('choices', {
     options: Type.Array(Option),
     ...byAnother,
+    ...awaiting,
     /** Closed until somebody looks for something in it, for long lists. If not, all the options are seen. */
     dropdown: Type.Optional(Type.Boolean()),
     minChoices: Type.Optional(Type.Integer({ minimum: 1 })),

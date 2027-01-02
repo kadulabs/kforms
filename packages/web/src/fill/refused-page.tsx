@@ -83,6 +83,7 @@ function whatToSay(
   if (reason === 'already_answered')
     return own ? alreadyOwn(own, words) : isMaybeRunning ? text.already.elsewhere : text.already
   if (reason === 'full') return text.full
+  if (reason === 'complete') return text.complete
   if (reason === 'not_open_yet') return { title: text.notYet.title, detail: <Term {...form} /> }
   const { title, detail, askContact } = text.closed
   const hasContact = Boolean(contact?.trim())

@@ -398,6 +398,7 @@ function Field(props: FieldProps) {
     describedBy,
     isRequired: question.required,
     isInvalid: common['aria-invalid'] === true,
+    isOnce: 'expected' in question && question.expected === 'once',
   }
   switch (question.type) {
     case 'text':
@@ -508,7 +509,7 @@ function Field(props: FieldProps) {
               >
                 {option.places === undefined
                   ? option.label
-                  : `${option.label} (${placesLeft(option.places)})`}
+                  : `${option.label} (${placesLeft({ places: option.places, isOnce: question.expected === 'once' })})`}
               </option>
             ))}
           </select>
@@ -603,6 +604,7 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
             format={option.format}
             image={size === 'images' ? (option.image ?? null) : undefined}
             places={option.places}
+            isOnce={question.expected === 'once'}
             checked={chosen?.option === option.id}
             onChange={() => onChange({ option: option.id })}
           />
@@ -628,6 +630,7 @@ function Options(props: Props & { id: string; size: OptionSize | undefined }) {
           format={option.format}
           image={size === 'images' ? (option.image ?? null) : undefined}
           places={option.places}
+          isOnce={question.expected === 'once'}
           isAlone={Boolean(option.above)}
           checked={chosen.some((each) => each.option === option.id)}
           onChange={(checked) => change(option.id, checked ? { option: option.id } : undefined)}
@@ -656,6 +659,7 @@ export function Mark({
   format,
   image,
   places,
+  isOnce = false,
   isAlone = false,
   onChange,
   ...input
@@ -670,6 +674,8 @@ export function Mark({
   image?: OptionImage | null | undefined
   /** How many people still can choose it, if it has a limit. */
   places?: number | undefined
+  /** Only one submission is awaited of each option. */
+  isOnce?: boolean
   /** The others are no longer checked when it is. */
   isAlone?: boolean
   checked: boolean
@@ -694,7 +700,7 @@ export function Mark({
             <RichText text={description} marks={format?.description} />
           </span>
         )}
-        {places !== undefined && <PlacesLeft places={places} />}
+        {places !== undefined && <PlacesLeft places={places} isOnce={isOnce} />}
         {isAlone && <span className="visually-hidden">{text.alone}</span>}
       </span>
       {/* It is seen first, and read after the name. */}

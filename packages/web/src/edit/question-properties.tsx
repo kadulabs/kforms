@@ -30,6 +30,7 @@ import {
   SelectProperty,
   TextProperty,
 } from './fields.tsx'
+import { ExpectedProperty } from './expected-property.tsx'
 import { FileProperties } from './file-properties.tsx'
 import { ids } from './ids.ts'
 import {
@@ -160,6 +161,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
         onChange={onChange}
       />
       {isScored && <KeyChanged question={question} />}
+      <ExpectedProperty question={question} onChange={onChange} />
       <PlacesProperty question={question} onChange={(options, field) => onChange({ options }, field)} />
       <OfferedOptions question={question} onChange={onChange} />
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />
@@ -185,6 +187,7 @@ const own: { [Type in QuestionTypeName]?: (props: Props<Of<Type>>) => ReactNode 
           <KeyChanged question={question} />
         </>
       )}
+      <ExpectedProperty question={question} onChange={onChange} />
       <PlacesProperty question={question} onChange={(options, field) => onChange({ options }, field)} />
       <OfferedOptions question={question} onChange={onChange} />
       <ShuffleOptions isChecked={shuffleOptions} onChange={onChange} />

@@ -155,6 +155,8 @@ export const es = {
     places: {
       left: (total: string, isOne: boolean) => (isOne ? 'Queda 1 plaza' : `Quedan ${total} plazas`),
       full: 'Completo',
+      /** Only one was awaited of that option, and it has arrived. */
+      answered: 'Ya hay respuesta',
     },
     levelOf: (level: number, last: number) => `${level} de ${last}`,
     end: (level: number, meaning: string) => `${level} es «${meaning}»`,
@@ -412,9 +414,9 @@ export const es = {
         detail: 'Corrige lo que se te pide. Si no puedes, explica por qué y vuelve a pulsar «Enviar».',
       },
       full: {
-        title: 'Ya no quedan plazas en lo que habías elegido',
+        title: 'Lo que habías elegido ya no está disponible',
         detail:
-          'La última se ha ocupado mientras respondías, y no se ha enviado nada. Elige otra opción: lo demás sigue aquí.',
+          'Se ha ocupado mientras respondías, y no se ha enviado nada. Elige otra opción: lo demás sigue aquí.',
       },
       'files-gone': {
         title: 'Hay que volver a adjuntar los ficheros',
@@ -800,6 +802,11 @@ export const es = {
     full: {
       title: 'Ya no quedan plazas',
       detail: 'Están todas ocupadas. Si queda alguna libre, podrás responder en esta misma dirección.',
+    },
+    /** Of each option there is already one, and no more are awaited. */
+    complete: {
+      title: 'Ya han llegado todas las respuestas',
+      detail: 'Se esperaba una de cada opción, y están todas.',
     },
     already: {
       title: 'Ya has respondido',

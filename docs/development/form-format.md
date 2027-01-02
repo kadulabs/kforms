@@ -130,8 +130,8 @@ Y cada tipo añade las suyas, que se pueden omitir, salvo `options`, `rows` y `c
 | `identity` | Un documento de identidad de España: DNI o NIE | `passport` | `"12345678Z"` |
 | `postcode` | Un código postal de España | | `"47001"` |
 | `iban` | El número de una cuenta del banco, de cualquier país que use el IBAN | | `"ES9121000418450200051332"` |
-| `choice` | Una opción, a la vista o en una lista que se despliega | `options`, `optionsBy`, `dropdown`, `shuffleOptions`, `goTo` | `{ "option": "camera" }` |
-| `choices` | Varias opciones, a la vista o en una lista en la que se buscan | `options`, `optionsBy`, `dropdown`, `minChoices`, `maxChoices`, `shuffleOptions` | `[{ "option": "camera" }]` |
+| `choice` | Una opción, a la vista o en una lista que se despliega | `options`, `optionsBy`, `dropdown`, `shuffleOptions`, `expected`, `goTo` | `{ "option": "camera" }` |
+| `choices` | Varias opciones, a la vista o en una lista en la que se buscan | `options`, `optionsBy`, `dropdown`, `minChoices`, `maxChoices`, `shuffleOptions`, `expected` | `[{ "option": "camera" }]` |
 | `yes-no` | Sí o no | `goTo` | `true` |
 | `consent` | Una casilla para aceptar un texto | | `true` |
 | `rating` | Un nivel, del 1 al que se diga | `levels`, `symbol`, `lowLabel`, `highLabel`, `goTo` | `4` |
@@ -171,6 +171,9 @@ puede marcar con otra. También pueden tener una `image`, que no se ve si la pre
 
 Con `places` sólo pueden elegir esa opción tantas personas como diga, de 1 a 100.000: `{ "id": "monday", "label": "Lunes", "places": 20 }`. Cuentan los envíos que hay, sin los que se han denegado o retirado, y el límite es el de la
 versión publicada. En el formulario que se está respondiendo, `places` dice cuántas quedan, y puede ser 0. En las preguntas de la unidad no hace nada.
+
+Con `expected` se espera un envío que elija cada opción, sin contar las que llevan `asksWhich` o `above`, y se sabe cuáles faltan. Con `any`, cada una la pueden elegir varias personas. Con `once`, sólo una: la que ya ha llegado no se puede
+elegir, como si tuviera una sola plaza, y en el formulario que se está respondiendo lleva `places` a 0.
 
 Con `shuffleOptions`, cada persona ve las opciones en un orden distinto. Las que llevan `asksWhich` o `above` no se mueven de su sitio.
 

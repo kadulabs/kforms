@@ -10,7 +10,7 @@ import {
   Submission,
   TimedForm,
 } from '@kaduforms/api'
-import { asOffered, type Form, isFull, offeredScore, tryAnswer } from '@kaduforms/core'
+import { asOffered, type Form, offeredScore, tryAnswer, whyFull } from '@kaduforms/core'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { runningAttempt } from '../attempts.ts'
@@ -46,6 +46,7 @@ export const refusals = {
   conditions_changed: 409,
   not_started: 409,
   full: 409,
+  complete: 409,
   closed: 410,
   closed_by_institution: 410,
   delivered: 410,
@@ -85,8 +86,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
       const isNamed = needsAccount && signedIn !== undefined
       const attempt =
         isNamed && minutes !== null ? await runningAttempt(database, found.formId, signedIn.id) : undefined
-      const reason =
-        (await whyNot(database, found, signedIn?.id)) ?? (isFull(form) && !attempt ? 'full' : undefined)
+      const reason = (await whyNot(database, found, signedIn?.id)) ?? (attempt ? undefined : whyFull(form))
       const own =
         reason === 'already_answered' ? await lastOwn(database, signedIn!.id, found.formId) : undefined
       const received =

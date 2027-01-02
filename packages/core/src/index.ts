@@ -129,7 +129,14 @@ export {
   mostPlus,
   placeOfLimit,
 } from './questions/limits.ts'
-export { type Choice, mostPlaces, newOption, type Option, placeAtTheEnd } from './questions/options.ts'
+export {
+  type Choice,
+  expectedOptions,
+  mostPlaces,
+  newOption,
+  type Option,
+  placeAtTheEnd,
+} from './questions/options.ts'
 export { type FoundEmail, readEmail, readEmails, withoutEmails } from './questions/email.ts'
 export {
   acceptOf,

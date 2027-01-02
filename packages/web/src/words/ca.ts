@@ -125,6 +125,7 @@ export const ca: Words = {
     places: {
       left: (total, isOne) => (isOne ? 'Queda 1 plaça' : `Queden ${total} places`),
       full: 'Complet',
+      answered: 'Ja hi ha resposta',
     },
     levelOf: (level, last) => `${level} de ${last}`,
     end: (level, meaning) => `${level} és «${meaning}»`,
@@ -367,9 +368,9 @@ export const ca: Words = {
         detail: 'Corregeix el que se’t demana. Si no pots, explica per què i torna a prémer «Envia».',
       },
       full: {
-        title: 'Ja no queden places en el que havies triat',
+        title: 'El que havies triat ja no està disponible',
         detail:
-          'L’última s’ha ocupat mentre responies, i no s’ha enviat res. Tria una altra opció: la resta continua aquí.',
+          'S’ha ocupat mentre responies, i no s’ha enviat res. Tria una altra opció: la resta continua aquí.',
       },
       'files-gone': {
         title: 'Cal tornar a adjuntar els fitxers',
@@ -713,6 +714,10 @@ export const ca: Words = {
       title: 'Ja no queden places',
       detail:
         'Estan totes ocupades. Si en queda alguna de lliure, podràs respondre en aquesta mateixa adreça.',
+    },
+    complete: {
+      title: 'Ja han arribat totes les respostes',
+      detail: 'Se n’esperava una de cada opció, i hi són totes.',
     },
     already: {
       title: 'Ja has respost',

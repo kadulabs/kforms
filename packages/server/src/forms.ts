@@ -147,6 +147,8 @@ export interface ManagedForm extends AnswerSettings, Term, Finish, Stopped {
   isListed: boolean
   /** Also if it is still not published as one. */
   isQuiz: boolean
+  /** A question of the published one says of what each submission is, and one is awaited for each of its options. */
+  isExpecting: boolean
   /** The same. */
   isRequest: boolean
   /** What the first question that asks for an email says. */
@@ -233,6 +235,7 @@ export async function listFormsOf(
       is_listed as "isListed", ${answerSettings},
       coalesce((definition -> 'quiz')::boolean, (draft -> 'quiz')::boolean, false) as "isQuiz",
       coalesce((definition -> 'request')::boolean, (draft -> 'request')::boolean, false) as "isRequest",
+      coalesce(definition @? '$.pages[*].blocks[*].questions[*].expected', false) as "isExpecting",
       jsonb_path_query_first(coalesce(definition, draft), '$.pages[*].blocks[*].questions[*] ? (@.type == "email").label') #>> '{}' as "emailQuestion",
       case when (definition -> 'request')::boolean and not hides_submissions
         then (select count(*)::integer from submissions

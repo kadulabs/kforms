@@ -52,9 +52,9 @@ test('what is full cannot be chosen, and who had chosen it chooses another one',
   await take(page, slug, 'clay')
 
   await page.getByRole('button', { name: 'Enviar' }).click()
-  await expect(page.getByRole('alert')).toContainText('Ya no quedan plazas en lo que habías elegido')
+  await expect(page.getByRole('alert')).toContainText('Lo que habías elegido ya no está disponible')
   await expect(
-    page.getByText('Ya no quedan plazas en lo que habías elegido. Elige otra opción.'),
+    page.getByText('Lo que habías elegido ya no está disponible. Elige otra opción.'),
   ).toBeVisible()
   await expect(page.getByLabel('¿Cómo te llamas?')).toHaveValue('Alba')
   // It is still there, to know which one it was.

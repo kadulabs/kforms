@@ -23,7 +23,7 @@ interface Own {
 /** How many there are. Nothing if all the options of the form can be chosen by everybody. */
 async function findPlaces(connection: Connection, formId: string): Promise<Places | undefined> {
   const { rows } = await connection.query<{ question: Question }>(
-    `select jsonb_path_query(definition, '$.pages[*].blocks[*].questions[*] ? (exists (@.options[*].places))') as question
+    `select jsonb_path_query(definition, '$.pages[*].blocks[*].questions[*] ? (exists (@.options[*].places) || @.expected == "once")') as question
     from forms join form_versions on form_id = forms.id and number = published_version
     where forms.id = $1`,
     [formId],

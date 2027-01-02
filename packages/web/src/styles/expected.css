@@ -1,0 +1,90 @@
+/* ---------------------------------------------------------------- What has arrived of what was awaited, and what is missing */
+
+.forms--expected {
+  grid-template-columns: auto minmax(14rem, 1fr) auto minmax(16rem, 1.25fr);
+}
+.forms--expected :is(tbody th, .forms__arrived) {
+  overflow-wrap: anywhere;
+}
+.forms--expected tr:has(:checked) {
+  background: var(--accent-soft);
+}
+/* All the submissions with the same answer to the question on which the list depends. */
+.forms--expected tbody .forms__group {
+  display: flex;
+  min-block-size: 1.875rem;
+  background: var(--muted);
+}
+.forms__group th {
+  color: var(--text);
+}
+.forms__group small {
+  margin-inline-start: 0.375rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  font-weight: var(--weight-normal);
+  font-variant-numeric: tabular-nums;
+}
+.forms__arrived ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+.forms__arrived :is(small, li) {
+  color: var(--text-soft);
+}
+.forms__arrived small {
+  font-size: var(--size-small);
+}
+/* All of the line presses its box, and they are over it. */
+.forms__arrived a {
+  position: relative;
+  z-index: 1;
+  color: var(--accent-text);
+  font-weight: var(--weight-medium);
+  letter-spacing: 0.04em;
+}
+/* No line leads anywhere: only the ones that can be chosen change under the mouse. */
+@media (hover: hover) {
+  .forms--expected tbody tr:not(:has(input)):hover {
+    background: none;
+    box-shadow: none;
+  }
+  .forms--expected tbody .forms__group:hover {
+    background: var(--muted);
+  }
+}
+/* Which question, if several say of what each submission is. */
+.awaited {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+  margin-block-end: var(--gap);
+}
+.awaited label {
+  color: var(--text-soft);
+}
+.awaited .input {
+  inline-size: auto;
+  max-inline-size: 100%;
+}
+@media (max-width: 59.99em) {
+  .forms--expected tbody tr:not(.forms__group) {
+    padding-block-end: 0.625rem;
+  }
+  .forms--expected tbody .forms__group {
+    padding-block: 0.3125rem;
+  }
+  .forms--expected tbody tr:has(input) {
+    padding-inline-start: calc(var(--pad) + 1.75rem);
+  }
+  .forms--expected .forms__pick {
+    position: absolute;
+    inset-block-start: 0.75rem;
+    inset-inline-start: var(--pad);
+  }
+  .forms--expected tbody tr {
+    overflow: hidden;
+  }
+}

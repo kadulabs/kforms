@@ -3,6 +3,8 @@
 Escribe a quien quieras que responda, mira cuántas personas lo han hecho y recuérdaselo a las demás. Cada una recibe su propio enlace. Está en la pestaña **Compartir**, en **Invitar por
 correo**, y lo puede hacer quien [puede editar](people.md) el formulario.
 
+Si lo que esperas no es una respuesta de cada persona, sino de cada grupo, departamento o asignatura, mira [Saber qué falta](missing.md).
+
 Hace falta que el formulario esté [publicado](publishing.md) y abierto, o con una [fecha de apertura](settings.md#abrir-y-cerrar-en-una-fecha). Si pone que falta un servidor de correo, pídeselo a
 quien administra Kadu Forms.
 

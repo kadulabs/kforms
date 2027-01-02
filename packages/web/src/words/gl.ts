@@ -137,6 +137,7 @@ export const gl: Words = {
     places: {
       left: (total, isOne) => (isOne ? 'Queda 1 praza' : `Quedan ${total} prazas`),
       full: 'Completo',
+      answered: 'Xa hai resposta',
     },
     levelOf: (level, last) => `${level} de ${last}`,
     end: (level, meaning) => `${level} é «${meaning}»`,
@@ -378,9 +379,9 @@ export const gl: Words = {
         detail: 'Corrixe o que se che pide. Se non podes, explica por que e volve premer «Enviar».',
       },
       full: {
-        title: 'Xa non quedan prazas no que escolleras',
+        title: 'O que escolleras xa non está dispoñible',
         detail:
-          'A última ocupouse mentres respondías, e non se enviou nada. Escolle outra opción: o demais segue aquí.',
+          'Ocupouse mentres respondías, e non se enviou nada. Escolle outra opción: o demais segue aquí.',
       },
       'files-gone': {
         title: 'Hai que volver achegar os ficheiros',
@@ -721,6 +722,10 @@ export const gl: Words = {
     full: {
       title: 'Xa non quedan prazas',
       detail: 'Están todas ocupadas. Se queda algunha libre, poderás responder neste mesmo enderezo.',
+    },
+    complete: {
+      title: 'Xa chegaron todas as respostas',
+      detail: 'Agardábase unha de cada opción, e están todas.',
     },
     already: {
       title: 'Xa respondiches',

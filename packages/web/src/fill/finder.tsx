@@ -22,6 +22,8 @@ interface Props {
   isRequired: boolean | undefined
   isInvalid: boolean
   describedBy: string | undefined
+  /** Only one submission is awaited of each option. */
+  isOnce: boolean
 }
 
 /** How many options are passed with the keys of page up and page down. */
@@ -32,8 +34,19 @@ const aPage = 8
  * is always in the field.
  */
 export function Finder(props: Props) {
-  const { id, label, options, chosen, isSeveral, onChoose, onDrop, isRequired, isInvalid, describedBy } =
-    props
+  const {
+    id,
+    label,
+    options,
+    chosen,
+    isSeveral,
+    onChoose,
+    onDrop,
+    isRequired,
+    isInvalid,
+    describedBy,
+    isOnce,
+  } = props
   const { pick: text } = useWords().fill
   const langOf = useLang()
   /** What is being looked for. Nothing, if nobody has written since something was chosen. */
@@ -194,7 +207,7 @@ export function Finder(props: Props) {
                       {option.places !== undefined && (
                         <>
                           {' '}
-                          <PlacesLeft places={option.places} />
+                          <PlacesLeft places={option.places} isOnce={isOnce} />
                         </>
                       )}
                     </span>

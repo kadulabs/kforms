@@ -52,7 +52,7 @@ Al enviar, el servidor debe (MUST) comprobar que queda sitio en lo elegido, tamb
 
 - **GIVEN** alguien que ha elegido la última plaza y todavía no ha enviado
 - **WHEN** otra persona la ocupa y la primera envía
-- **THEN** la primera lee que ya no quedan, ve el turno completo, y lo demás que ha escrito sigue ahí
+- **THEN** la primera lee que lo que había elegido ya no está disponible, ve el turno completo, y lo demás que ha escrito sigue ahí
 
 #### Scenario: Se envía dos veces lo mismo
 

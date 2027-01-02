@@ -65,7 +65,9 @@ export async function readResults(database: Database, formId: string, parts?: Pa
     ...(form && { form }),
     ...(quiz && { quiz }),
     questions: gathered.map((each) => {
-      const places = each.isGone ? undefined : left?.[each.question.id]
+      const isOnce = 'expected' in each.question && each.question.expected === 'once'
+      // Of what is only awaited once it is enough with who has chosen it.
+      const places = each.isGone || isOnce ? undefined : left?.[each.question.id]
       return { ...resultsOf(each), ...(places && { left: places }) }
     }),
   }
