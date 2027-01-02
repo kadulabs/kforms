@@ -5,9 +5,11 @@ import {
   DraftChange,
   EditingNow,
   FormAddress,
+  HelpChange,
   NewForm,
   NewVersion,
   Presence,
+  PublishedHelp,
   PublishedVersion,
   Regraded,
   RegradingPreview,
@@ -22,6 +24,7 @@ import type { Database } from '../database.ts'
 import { changeAddress, createForm, draftAuthors, readDraft, saveDraft, shortAddress } from '../editing.ts'
 import { leaveEditor, otherEditors, stayInEditor } from '../editing-now.ts'
 import type { Attachments } from '../files.ts'
+import { publishHelp } from '../help.ts'
 import { publishDraft, readPublished } from '../publishing.ts'
 import { previewRegrading } from '../regrading.ts'
 import { formOf, personOf } from './access.ts'
@@ -164,6 +167,24 @@ export const editingRoutes: FastifyPluginCallbackTypebox<Options> = (
       if ('refused' in result) return reply.code(refusals[result.refused]).send({ error: result.refused })
       const { publishedAt, isNew, ...published } = result
       return reply.code(isNew ? 201 : 200).send({ ...published, publishedAt: publishedAt.toISOString() })
+    },
+  )
+
+  app.post(
+    '/api/manage/forms/:slug/help',
+    {
+      config: { access: 'editor' },
+      schema: {
+        params,
+        body: HelpChange,
+        response: { 200: PublishedHelp, 400: ApiError, 409: ApiError, 422: ApiError, ...refused },
+      },
+    },
+    async (request, reply) => {
+      const result = await publishHelp(database, formOf(request), request.body, personOf(request).id)
+      if (!('refused' in result)) return result
+      reply.code(result.refused === 'invalid_form' ? 422 : 409)
+      return { error: result.refused }
     },
   )
 

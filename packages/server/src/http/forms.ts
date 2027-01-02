@@ -139,6 +139,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
       return reply.send({
         slug,
         version,
+        ...(found.helpOf !== null && { helpOf: found.helpOf }),
         form: asOffered(form),
         ...(score && { score }),
         ...(closesAt && { closesAt }),

@@ -215,7 +215,7 @@ export function RichField(props: FieldProps) {
 
 interface Props extends Pick<
   FieldProps,
-  'id' | 'value' | 'marks' | 'rows' | 'data' | 'passages' | 'onChange'
+  'id' | 'value' | 'marks' | 'rows' | 'lang' | 'className' | 'data' | 'passages' | 'onChange'
 > {
   kind?: RichKind
   label: string

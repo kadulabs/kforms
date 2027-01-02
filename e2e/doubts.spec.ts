@@ -1,4 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { type Form, newForm } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
 import { emailTo } from './mailbox.ts'
@@ -296,4 +297,136 @@ test('who can answer them is told that there is a new one, and finds it from any
   await expect(page.getByText('No hay dudas sin responder')).toBeVisible()
   await page.goto('/to-review')
   await expect(page.getByRole('link', { name: form.title })).toHaveCount(0)
+})
+
+test('what is answered is also put in the help, and only that is published', async ({ page, browser }) => {
+  const english = {
+    offered: true,
+    texts: { 'centre.moreHelp': { text: 'Any university.', from: 'Vale cualquier universidad.' } },
+  }
+  const form = aForm({ translations: { en: english } })
+  form.pages[0]!.blocks[0]!.questions.push({ id: 'rules', type: 'consent', label: 'Acepto las bases' })
+  const slug = await takingDoubts(page, { form })
+  const other = await ofSomebody(browser)
+  await other.goto(`/${slug}`)
+  await other.getByLabel('Centro', { exact: true }).fill('Un hospital')
+  const rules = other.getByRole('checkbox', { name: 'Acepto las bases' })
+  await rules.check()
+  const key = randomUUID()
+  const doubt = { key, version: 1, part: 'centre', text: '¿Vale un hospital?', email: 'ana@example.org' }
+  await other.request.post(`/api/forms/${slug}/doubts`, { headers: origin(page), data: doubt })
+
+  await page.goto(`/manage/${slug}/doubts`)
+  const about = page.getByRole('region', { name: 'Centro' })
+  await about.getByRole('button', { name: 'Responder a ana@example.org', exact: true }).click()
+  await about.getByRole('textbox', { name: 'Tu respuesta' }).fill('Sí, si es universitario.')
+  await about.getByRole('checkbox', { name: 'Añadirla también a la ayuda' }).check()
+  await about.getByRole('button', { name: 'Enviar la respuesta' }).click()
+  // It is answered, and its part is still here to finish the help.
+  await expect(page.getByText('Respuesta enviada.')).toBeVisible()
+  const help = about.getByRole('textbox', { name: 'Más ayuda', exact: true })
+  await expect(help).toBeFocused()
+  await expect(help).toContainText('Vale cualquier universidad.')
+  await expect(help).toContainText('Sí, si es universitario.')
+  await expectAccessible(page)
+  await help.press('ControlOrMeta+End')
+  await help.pressSequentially(' O de una fundación.')
+  // What has been begun is still there.
+  await page.getByRole('link', { name: 'Ajustes' }).click()
+  await page.getByRole('link', { name: 'Dudas', exact: true }).click()
+  await expect(help).toContainText('O de una fundación.')
+  await expect(about.getByText('Se sigue leyendo la de antes')).toBeVisible()
+  await fold(page, 'En inglés').click()
+  const inEnglish = about.getByRole('textbox', { name: 'Más ayuda en inglés' })
+  await expect(inEnglish).toHaveText('Any university.')
+  await inEnglish.fill('Any university, or its hospital.')
+  await expect(about.getByText('Se sigue leyendo la de antes')).toHaveCount(0)
+  await expectAccessible(page)
+  await about.getByRole('button', { name: 'Publicar la ayuda' }).click()
+  await expect(page.getByText('Ayuda publicada.')).toBeVisible()
+  // It is the one that it has now.
+  await page.getByRole('link', { name: /^Todas/ }).click()
+  await fold(page, 'La ayuda que tiene ahora').click()
+  await expect(about.locator('details').getByText('O de una fundación.')).toBeVisible()
+  await expectAccessible(page)
+
+  // Who was answering still has what it had written and accepted: only the help is different.
+  await other.reload()
+  await expect(other.getByLabel('Centro', { exact: true })).toHaveValue('Un hospital')
+  await expect(rules).toBeChecked()
+  await fold(other, 'Más ayuda').click()
+  await expect(other.getByText('Sí, si es universitario. O de una fundación.')).toBeVisible()
+  await other.goto(`/${slug}?lang=en`)
+  await fold(other, 'More help').click()
+  await expect(other.getByText('Any university, or its hospital.')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(page.getByText('La ayuda vuelve a ser la de antes.')).toBeVisible()
+  await other.goto(`/${slug}?lang=es`)
+  await fold(other, 'Más ayuda').click()
+  await expect(other.getByText('Vale cualquier universidad.')).toBeVisible()
+  await expect(other.getByText('O de una fundación.')).toHaveCount(0)
+})
+
+test('the help of a part is changed without answering anything', async ({ page }) => {
+  const slug = await takingDoubts(page)
+  const headers = origin(page)
+  const key = randomUUID()
+  const doubt = { key, version: 1, part: 'country', text: '¿El mío?', email: 'ana@example.org' }
+  await page.request.post(`/api/forms/${slug}/doubts`, { headers, data: doubt })
+  await page.goto(`/manage/${slug}/doubts`)
+  const write = page.getByRole('button', { name: 'Escribir una ayuda de «País»' })
+  await write.click()
+  const help = page.getByRole('textbox', { name: 'Ayuda', exact: true })
+  await expect(help).toBeFocused()
+  await page.getByRole('button', { name: 'Publicar la ayuda' }).click()
+  await expect(page.getByText('No has cambiado nada.')).toBeVisible()
+  await page.getByRole('button', { name: 'Cancelar' }).click()
+  await expect(write).toBeFocused()
+
+  // Somebody else changes it while this person writes.
+  await write.click()
+  await help.fill('El del centro al que vas.')
+  const texts = [{ place: 'country.help', text: 'El de destino.' }]
+  const response = await page.request.post(`/api/manage/forms/${slug}/help`, {
+    headers,
+    data: { version: 1, texts },
+  })
+  expect(response.status()).toBe(200)
+  await page.getByRole('button', { name: 'Publicar la ayuda' }).click()
+  await expect(page.getByText('Alguien ha cambiado esta ayuda mientras tanto.')).toBeVisible()
+  await expect(page.getByText('El de destino.')).toBeVisible()
+  await expectAccessible(page)
+  await page.getByRole('button', { name: 'Publicar la ayuda' }).click()
+  await expect(page.getByText('Ayuda publicada.')).toBeVisible()
+  await page.goto(`/${slug}`)
+  await expect(page.getByText('El del centro al que vas.')).toBeVisible()
+})
+
+test('the text that is accepted is not changed there: only what helps with it', async ({ page }) => {
+  const form = aForm()
+  form.pages[0]!.blocks[0]!.questions.push({
+    id: 'rules',
+    type: 'consent',
+    label: 'Acepto las normas',
+    help: 'Volver a tiempo.',
+    required: true,
+  })
+  const slug = await takingDoubts(page, { form })
+  const doubt = {
+    key: randomUUID(),
+    version: 1,
+    part: 'rules',
+    text: '¿A qué hora?',
+    email: 'ana@example.org',
+  }
+  await page.request.post(`/api/forms/${slug}/doubts`, { headers: origin(page), data: doubt })
+  await page.goto(`/manage/${slug}/doubts`)
+  await fold(page, 'El texto que se acepta').click()
+  await expect(page.getByText('Volver a tiempo.')).toBeVisible()
+  await page.getByRole('button', { name: 'Escribir una ayuda de «Acepto las normas»' }).click()
+  await expect(page.getByRole('textbox', { name: 'Más ayuda' })).toBeFocused()
+  await expect(page.getByRole('textbox', { name: 'Ayuda', exact: true })).toHaveCount(0)
+  await expect(page.getByText('sólo se cambia en el editor')).toBeVisible()
+  await expectAccessible(page)
 })

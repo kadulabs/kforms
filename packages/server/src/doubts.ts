@@ -5,9 +5,12 @@ import {
   checkPage,
   type Form,
   type FormPart,
+  helpPlaces,
+  languagesOf,
   type Page,
   partsIn,
   questionsOf,
+  readText,
   translated,
 } from '@kaduforms/core'
 import { mayAnswer } from './allowlist.ts'
@@ -176,20 +179,50 @@ export async function readDoubts(
       const part = current ?? before.get(some[0]!.version)!.get(id)!
       const pages = (current ? last! : versions.find(({ version }) => version === some[0]!.version)!).form
         .pages
-      const { kind, name, page, help, moreHelp, format } = part
+      const { kind, name, page } = part
       return {
         part: id,
         kind,
         name,
         ...(pages.length > 1 && { page: { number: pages.indexOf(page) + 1, title: page.title.trim() } }),
         ...(!current && { isGone: true }),
-        ...(current && help && { help }),
-        ...(current && moreHelp && { moreHelp }),
-        ...(current && Object.keys(format).length > 0 && { format }),
+        ...(current && helpOfPart(last!.form, part)),
+        ...(part.isToAccept && { isToAccept: true }),
         doubts: some.map((row) => toReceived(row, before.get(row.version)!.get(id)!)),
       }
     })
-  return { ...totals[0]!, sendsEmail, parts }
+  return {
+    ...totals[0]!,
+    sendsEmail,
+    ...(last && { published: { version: last.version, language: last.form.language } }),
+    parts,
+  }
+}
+
+/** What a part explains, in each language. */
+function helpOfPart(form: Form, part: FormPart) {
+  const places = helpPlaces(part)
+  const inOne = (language?: string) => {
+    const [help, moreHelp] = [places.help, places.moreHelp].map((key) =>
+      readText(form, language ? `${language}/${key}` : key),
+    )
+    const format = {
+      ...(help?.marks && { help: help.marks }),
+      ...(moreHelp?.marks && { moreHelp: moreHelp.marks }),
+    }
+    return {
+      ...(help?.text && { help: help.text }),
+      ...(moreHelp?.text && { moreHelp: moreHelp.text }),
+      ...(Object.keys(format).length > 0 && { format }),
+    }
+  }
+  const [, ...others] = languagesOf(form)
+  return {
+    ...inOne(),
+    ...(others.length > 0 && {
+      translations: Object.fromEntries(others.map((language) => [language, inOne(language)])),
+    }),
+  }
 }
 
 function toReceived(row: Row, part: FormPart): DoubtList['parts'][number]['doubts'][number] {

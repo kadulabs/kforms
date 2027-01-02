@@ -1,8 +1,6 @@
 import { expect, test } from 'vitest'
 import { newForm, partsIn } from '../src/index.ts'
 
-const bold = [{ from: 0, to: 2, bold: true as const }]
-
 test('the pages, blocks and questions of a form, in the order in which they are read', () => {
   const parts = partsIn({
     ...newForm('Ayudas'),
@@ -10,14 +8,10 @@ test('the pages, blocks and questions of a form, in the order in which they are 
       {
         id: 'stay',
         title: 'La estancia',
-        description: 'Lo que hace falta.',
-        moreHelp: 'Las dos partes juntas.',
         blocks: [
           {
             id: 'where',
-            questions: [
-              { id: 'centre', type: 'text', label: 'Centro', help: 'El oficial.', format: { help: bold } },
-            ],
+            questions: [{ id: 'centre', type: 'text', label: 'Centro' }],
           },
         ],
       },
@@ -31,6 +25,4 @@ test('the pages, blocks and questions of a form, in the order in which they are 
     ['money', 'page', '', 'money'],
     ['costs', 'block', 'Gastos', 'money'],
   ])
-  expect(parts[0]).toMatchObject({ help: 'Lo que hace falta.', moreHelp: 'Las dos partes juntas.' })
-  expect(parts[2]).toMatchObject({ help: 'El oficial.', format: { help: bold } })
 })

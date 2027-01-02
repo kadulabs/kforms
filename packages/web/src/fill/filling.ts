@@ -182,7 +182,7 @@ export function forReal(
   published: PublishedForm,
   { address, place }: { address: string; place: string },
 ): Filling {
-  const { slug, version, form, respondent } = published
+  const { slug, version, helpOf = version, form, respondent } = published
   const invitation = invitationCodes.find(slug)
   return {
     address,
@@ -190,7 +190,7 @@ export function forReal(
     isInvited: invitation !== undefined,
     ...askingIn(published),
     seed: isShuffled(form) ? seedIn(place) : '',
-    ...prefilled(slug, place, { form, version }),
+    ...prefilled(slug, place, { form, version: helpOf }),
     ...filesTo(filesOfForm(slug), { version: `${version}` }),
     check: async (question, answer) => {
       const found = await checkAnswer(slug, { version, question, answer })
@@ -318,8 +318,18 @@ export type OpenedChange = ChangeableForm & { code?: string }
 
 /** It begins with what was sent, until something is written. */
 export function toChange(found: OpenedChange, timeZone: string): Filling {
-  const { number, submittedAt, version, isNewVersion, correction, form, answers, code } = found
-  const kept = keptIn(number, { form, version })
+  const {
+    number,
+    submittedAt,
+    version,
+    helpOf = version,
+    isNewVersion,
+    correction,
+    form,
+    answers,
+    code,
+  } = found
+  const kept = keptIn(number, { form, version: helpOf })
   const page = code ? `/reply/${code}` : `/sent/${number}`
   const then = onDay(form, dayIn(timeZone, new Date(submittedAt)))
   const written = toWritten(then, answers as Answers)

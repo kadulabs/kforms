@@ -40,10 +40,17 @@ export type Term = Static<typeof Term>
 /** What is said of the score before answering. Nothing if it is not a questionnaire. */
 export const score = Type.Optional(OfferedScore)
 
+export const helpOf = Type.Optional(
+  Type.Integer({
+    description: 'The first version with the same questions, if only the help has changed since then',
+  }),
+)
+
 /** A form to answer it. */
 export const PublishedForm = Type.Object({
   slug: Type.String(),
   version: Type.Integer(),
+  helpOf,
   form: WrittenForm,
   score,
   closesAt: Type.Optional(Term.properties.closesAt),

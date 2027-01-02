@@ -81,6 +81,8 @@ export interface FormVersion extends AnswerSettings, Term, Finish {
   /** The one that it has now: it can be found with one that it had before. */
   slug: string
   version: number
+  /** The first one with the same questions, if only the help has changed since then. */
+  helpOf: number | null
   form: Form
   state: Exclude<FormState, 'draft'>
   isStoppedForGood: boolean
@@ -127,7 +129,7 @@ export async function findForm(
   version?: number,
 ): Promise<FormVersion | undefined> {
   const { rows } = await database.query<FormVersion>(
-    `select form_id as "formId", slug, number as version, definition as form,
+    `select form_id as "formId", slug, number as version, help_of as "helpOf", definition as form,
       ${state} as state, is_stopped_for_good as "isStoppedForGood", ${term}, ${finish}, ${answerSettings}
     from forms join form_versions on form_id = forms.id and number = coalesce($2, published_version)
     where forms.id = ${withAddress} and published_version is not null and trashed_at is null`,

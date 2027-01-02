@@ -131,11 +131,10 @@ export function Doubt({ doubt: { text: asked, askedAt, closedAt, answer } }: { d
 
 /** The ones that can be chosen: the page, what is asked in it, and what only says something. */
 const choosable = (page: Page): FormPart[] =>
-  partsIn({ pages: [page] }).filter(
-    ({ id, kind, name, moreHelp }) =>
-      kind !== 'block' ||
-      (name && (moreHelp || page.blocks.find((block) => block.id === id)?.questions.length === 0)),
-  )
+  partsIn({ pages: [page] }).filter(({ id, kind, name }) => {
+    const block = kind === 'block' && page.blocks.find((each) => each.id === id)
+    return !block || (name && (block.moreHelp || block.questions.length === 0))
+  })
 
 const isBlank = (value: unknown) =>
   value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)

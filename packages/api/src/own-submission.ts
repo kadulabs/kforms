@@ -196,7 +196,7 @@ export const ChangeableForm = Type.Object({
   ...Type.Omit(PublishedForm, ['respondent']).properties,
   number: Type.String(),
   submittedAt: Type.String({ format: 'date-time' }),
-  isNewVersion: Type.Boolean({ description: 'The form is not the one that was answered' }),
+  isNewVersion: Type.Boolean({ description: 'The form does not ask the same as the one that was answered' }),
   correction: Type.Optional(Correction),
   answers,
   language,
@@ -206,6 +206,7 @@ export type ChangeableForm = Static<typeof ChangeableForm>
 /** What is sent to change it: all of it, also what stays the same. */
 export const SubmissionChange = Type.Object({
   version: PublishedForm.properties.version,
+  helpOf: PublishedForm.properties.helpOf,
   answers,
   language: Submission.properties.language,
   message: Type.Optional(

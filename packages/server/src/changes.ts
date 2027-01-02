@@ -43,8 +43,10 @@ export interface Changeable {
   closesAt: Date | null
   /** The one that is published now, that is the one that is answered. */
   version: number
+  /** The first one with the same questions, if only the help has changed since then. */
+  helpOf: number | null
   form: Form
-  /** Whether it is not the one that was answered. */
+  /** Whether it does not ask the same as the one that was answered. */
   isNewVersion: boolean
   /** If who reviews it has asked for it. */
   correction?: Correction
@@ -72,7 +74,9 @@ export async function openToChange(
     }
   >(
     `select submissions.id, forms.id as "formId", slug, submissions.number, submitted_at as "submittedAt", closes_at as "closesAt",
-      form_versions.number as version, definition as form, form_versions.number <> version as "isNewVersion", answers,
+      form_versions.number as version, form_versions.help_of as "helpOf", definition as form, coalesce(form_versions.help_of, form_versions.number) <> (
+        select coalesce(help_of, number) from form_versions as answered where answered.form_id = forms.id and answered.number = version
+      ) as "isNewVersion", answers,
       submissions.language, ${changes} as changes, ${isToCorrect} as "isToCorrect", (
         select jsonb_strip_nulls(jsonb_build_object('asked', asked, 'message', message, 'until', until)) from state_changes
         where submission_id = submissions.id and asked is not null order by changed_at desc, state_changes.id desc limit 1

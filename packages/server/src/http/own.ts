@@ -228,11 +228,12 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
           reply.code(changeRefusals[found.refused])
           return { error: found.refused }
         }
-        const { submittedAt, closesAt, language, ...rest } = found
+        const { submittedAt, closesAt, language, helpOf, ...rest } = found
         const doubts = await doubtsFor(database, found.slug, { personId: request.signedIn?.id, sendsEmail })
         return {
           ...rest,
           ...datesOf({ submittedAt, closesAt }),
+          ...(helpOf !== null && { helpOf }),
           ...(language && { language }),
           ...(doubts && { doubts }),
         }

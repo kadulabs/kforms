@@ -1,6 +1,6 @@
 import type { PublishedVersion } from '@kaduforms/api'
-import { type Form, questionsOf, reviewForm, type Told } from '@kaduforms/core'
-import { type Database, inTransaction } from './database.ts'
+import { type Form, isOnlyHelp, questionsOf, reviewForm, type Told } from '@kaduforms/core'
+import { type Connection, type Database, inTransaction } from './database.ts'
 import { addForm, asJson } from './editing.ts'
 import type { AnswerSettings } from './forms.ts'
 import { hasAnonymousInvitees } from './invitees.ts'
@@ -55,23 +55,40 @@ export async function publishDraft(
       regrades && before && personId
         ? await regrade(connection, formId, { before, after: form }, { ...regrades, personId })
         : undefined
-    const next = await connection.query<Version>(
-      `insert into form_versions (form_id, number, definition, published_by)
-      values ($1, $2, $4, $3) returning number as version, published_at as "publishedAt"`,
-      [formId, (version ?? 0) + 1, personId, asJson(form)],
+    const published = await addVersion(
+      connection,
+      formId,
+      form,
+      before && { form: before, version: version! },
+      personId,
     )
     // What has been changed later is still to be published.
     await connection.query('delete from draft_authors where form_id = $1 and revision <= $2', [
       formId,
       revision,
     ])
-    const published = next.rows[0]!
-    await connection.query('update forms set published_version = $2 where id = $1', [
-      formId,
-      published.version,
-    ])
     return { ...published, isNew: true, ...(regraded && { regraded }) }
   })
+}
+
+/** What is published from now on. `before` is what was there. */
+export async function addVersion(
+  connection: Connection,
+  formId: string,
+  form: Form,
+  before: { form: Form; version: number } | null,
+  personId: string | undefined,
+): Promise<Version> {
+  const { rows } = await connection.query<Version>(
+    `insert into form_versions (form_id, number, definition, published_by, help_of)
+    values ($1, $2::integer + 1, $4, $3, case when $5::boolean then (
+      select coalesce(help_of, number) from form_versions where form_id = $1 and number = $2) end)
+    returning number as version, published_at as "publishedAt"`,
+    [formId, before?.version ?? 0, personId, asJson(form), before !== null && isOnlyHelp(before.form, form)],
+  )
+  const published = rows[0]!
+  await connection.query('update forms set published_version = $2 where id = $1', [formId, published.version])
+  return published
 }
 
 /** What is published now, to see what changes. Nothing if it is a draft. */

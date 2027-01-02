@@ -234,6 +234,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-FAL-13 | Apuntar quién se encarga de cada una, a mano o pegando una lista, y ver las que no son de nadie | Base |
 | RF-AYU-09 | Ver las dudas de un formulario juntas por pregunta, al lado de la ayuda que ya tiene | Base |
 | RF-AYU-10 | Responder lo mismo a varias personas a la vez | Base |
+| RF-AYU-11 | Añadir la respuesta a la ayuda de la pregunta, y publicar sólo la ayuda: nada más del formulario cambia, y quien lo está respondiendo no lo nota | Base |
 | RF-AVI-04 | Avisar por correo de las dudas nuevas a quien quiera saberlo, sin decir qué preguntan | Base |
 | RF-PAN-01 | Todo formulario tiene un resumen de sus respuestas sin configurar nada, a partir de sus preguntas | Base |
 | RF-PAN-02 | Cada tipo de pregunta se resume a su manera: media de las valoraciones, índice de recomendación, posición media al ordenar, una barra por fila en las escalas y la lista de respuestas en los textos | Base |
