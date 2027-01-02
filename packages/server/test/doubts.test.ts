@@ -243,7 +243,7 @@ describe('who manages the form', () => {
     await ask({ email: lucia, text: 'Dos' })
     await ask({ email: 'pau@example.org', text: 'Tres' })
     const { parts, ...rest } = await read()
-    expect(rest).toEqual({ open: 3, closed: 0, sendsEmail: true })
+    expect(rest).toMatchObject({ open: 3, closed: 0, sendsEmail: true })
     expect(parts).toMatchObject([
       {
         part: 'amount',

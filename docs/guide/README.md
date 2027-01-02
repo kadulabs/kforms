@@ -22,7 +22,7 @@ hace menos van primero. En los de otra persona pone de quién es cada uno, y si 
 Si hay de varias clases, a la izquierda eliges si ver sólo los tuyos, los que puedes editar o los que sólo puedes ver. Cuando son más de siete sale un buscador, que encuentra un formulario por su
 título, por su dirección o por el nombre de la persona de la que es. Busca siempre en todos. También puedes [juntarlos en colecciones](collections.md), que sólo ves tú.
 
-Si alguno es una [solicitud](requests.md), debajo de sus respuestas pone cuántas faltan por revisar, y arriba sale **Por revisar**, con las de todos.
+Si alguno es una [solicitud](requests.md), debajo de sus respuestas pone cuántas faltan por revisar, y arriba sale **Por revisar**, con las de todos. Igual con las [dudas](doubts.md) sin responder.
 
 Si otra persona te quiere [pasar un formulario](people.md#si-te-quieren-pasar-un-formulario), sale un aviso encima de la lista.
 

@@ -120,7 +120,7 @@
 }
 
 /* What somebody has to send, over what it has sent. */
-.page--list > .block + .block {
+.page--list > .block + :is(.block, .shelves) {
   margin-block-start: var(--gap);
 }
 .owed__why {

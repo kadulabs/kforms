@@ -1,6 +1,7 @@
 import type { Inbox, InboxQuery, RequestToReview } from '@kaduforms/api'
 import { statesOf } from '@kaduforms/core'
 import type { Database } from './database.ts'
+import { listToAnswer } from './doubt-notices.ts'
 import { isSeen } from './parts.ts'
 import { isRequest, stateAmong, statesIn, statesSaid, type StatesSaid } from './requests.ts'
 
@@ -89,6 +90,7 @@ export async function readInbox(
   const statesBy = new Map(names.map(({ slug, said }) => [slug, statesIn(said)]))
   return {
     forms,
+    doubts: await listToAnswer(database, personId),
     ...(chosen && { form: chosen.slug }),
     requests: rows.map(({ submittedAt, kind, own, person, by, isLate, isCorrected, ...request }) => ({
       ...request,

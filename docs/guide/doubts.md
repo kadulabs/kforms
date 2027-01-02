@@ -33,7 +33,20 @@ A cada persona le llega un correo con su duda y tu respuesta. Si ha entrado con 
 - **Si otra persona la ha respondido mientras escribías,** la suya se queda, y te lo dice.
 - **Si pone que el correo no se ha podido entregar,** su dirección está mal escrita o no existe.
 
-Las responden [las personas que ven todas las respuestas](people.md). No te llega un aviso por cada una, así que mira la pestaña mientras el formulario esté abierto.
+Las responden [las personas que ven todas las respuestas](people.md).
+
+## Enterarte de que ha llegado una
+
+Quien pregunta puede estar esperando para enviar el formulario, así que a quien marca **Se pueden preguntar dudas** le llega un correo cuando hay una nueva. Las demás personas que pueden responderlas eligen si lo quieren: se marca en **Dudas**, arriba, en **Avisarme por correo**.
+
+- **Dice cuántas hay, y no lo que preguntan.** Lleva a la página donde se responden.
+- **Si llegan varias seguidas,** van juntas en otro, un cuarto de hora después. De las que alguien ya ha respondido no se avisa.
+- **Va aparte del aviso de las respuestas.** En un formulario con cientos de respuestas puedes querer sólo éste.
+- **Debajo de las dudas pone a quién más se avisa.** Si no se avisa a nadie, también lo dice.
+
+Aunque no mires el correo, arriba sale **Por revisar** con cuántas dudas y [solicitudes](requests.md#en-todos-tus-formularios) te esperan en todos tus formularios. En **Mis formularios** están debajo de las respuestas de cada uno.
+
+![La página Por revisar: arriba, los dos formularios con dudas sin responder y desde cuándo espera la primera; debajo, las solicitudes](../images/to-answer.png)
 
 ## Que no vuelvan a preguntarlo
 

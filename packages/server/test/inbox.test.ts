@@ -111,7 +111,7 @@ describe('what waits for somebody', () => {
     await send('loan')
     expect(numbersOf(await inbox(marcos))).toEqual([number])
     expect(await countOf(marcos)).toBe(1)
-    expect(await inbox(lorena)).toEqual({ forms: [], requests: [], page: 1, pageSize: 50 })
+    expect(await inbox(lorena)).toEqual({ forms: [], doubts: [], requests: [], page: 1, pageSize: 50 })
     expect(await countOf(lorena)).toBeUndefined()
     expect((await app.inject('/api/manage/requests')).statusCode).toBe(401)
   })

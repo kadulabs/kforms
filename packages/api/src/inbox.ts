@@ -1,4 +1,5 @@
 import { Type, type Static } from 'typebox'
+import { FormToAnswer } from './doubt.ts'
 import { RequestState } from './managed-submission.ts'
 
 /** Which ones are seen: of all its forms, or only of one. */
@@ -41,6 +42,9 @@ export const Inbox = Type.Object({
     }),
     { description: 'All the ones of this person that are requests, by their title' },
   ),
+  doubts: Type.Array(FormToAnswer, {
+    description: 'The ones in which somebody has asked something that nobody has answered',
+  }),
   form: Type.Optional(Type.String({ description: 'The only one that is seen' })),
   requests: Type.Array(RequestToReview),
   page: Type.Integer(),

@@ -72,6 +72,27 @@ export function noticeOf(
   }
 }
 
+/** That somebody has asked something. Not what: it can say something of its own. */
+export function doubtNoticeOf(
+  { name, slug, title, doubts }: { name: string; slug: string; title: string; doubts: number },
+  institution: string,
+  publicUrl: string,
+) {
+  const isOne = doubts === 1
+  const many = doubts.toLocaleString('es-ES')
+  return {
+    subject: `${isOne ? 'Duda nueva' : `${many} dudas nuevas`} en «${title}»`,
+    text: [
+      `Hola, ${name}:`,
+      `${isOne ? 'Hay una duda nueva' : `Hay ${many} dudas nuevas`} en «${title}». Puede que quien pregunta espere la respuesta para enviar el formulario.`,
+      `Para ${isOne ? 'leerla y responderla' : 'leerlas y responderlas'}, entra en:\n${link(publicUrl, slug)}/doubts`,
+      'Recibes este correo porque en «Dudas» está marcado que te avisemos. Para no recibir más, quita la marca en esa misma página.',
+      'Si llegan varias seguidas, van juntas en un solo correo cada cuarto de hora.',
+      institution,
+    ].join('\n\n'),
+  }
+}
+
 export interface AccessGiven {
   /** Who receives it. Nothing if it has never entered. */
   name: string | null

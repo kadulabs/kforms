@@ -1,8 +1,14 @@
-import { type DoubtList, type DoubtsOfPart, longestReply, type ReceivedDoubt } from '@kaduforms/api'
+import {
+  type DoubtList,
+  type DoubtNotices,
+  type DoubtsOfPart,
+  longestReply,
+  type ReceivedDoubt,
+} from '@kaduforms/api'
 import { type FormEvent, useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router'
-import { replyToDoubts } from '../api.ts'
+import { notifyOfDoubts, replyToDoubts } from '../api.ts'
 import { OptionText } from '../edit/fields.tsx'
 import { LongText } from '../fill/rich-text.tsx'
 import { messages } from '../messages.ts'
@@ -21,7 +27,7 @@ const begun = new Map<string, string>()
 export function DoubtsPage() {
   const institution = useInstitution()
   const { title, slug, takesDoubts, role } = useManagedForm()
-  const { open, closed, parts, sendsEmail } = useLoaderData<DoubtList>()
+  const { open, closed, parts, sendsEmail, notices } = useLoaderData<DoubtList>()
   const isWhole = useSearchParams()[0].get('show') === 'all'
   const [notice, setNotice] = useNotice()
   const { revalidate } = useRevalidator()
@@ -46,6 +52,17 @@ export function DoubtsPage() {
         .join(' '),
     })
   }
+  const notify = async (isNotified: boolean) => {
+    try {
+      await notifyOfDoubts(slug, isNotified)
+      await revalidate()
+      setNotice(undefined)
+    } catch {
+      setNotice({ text: text.notNotified, isProblem: true })
+    }
+  }
+  /** There can be another one. */
+  const canArrive = takesDoubts || open > 0
   return (
     <main className="page page--list">
       <title>{`${text.title} · ${title} · ${institution}`}</title>
@@ -60,6 +77,17 @@ export function DoubtsPage() {
               {text.all} <span className="toolbar__count">{(open + closed).toLocaleString('es-ES')}</span>
             </Link>
           </nav>
+        )}
+        {notices?.isMine !== undefined && canArrive && (
+          <label className="option queries__notify">
+            <input
+              className="option__mark"
+              type="checkbox"
+              checked={notices.isMine}
+              onChange={({ target }) => void notify(target.checked)}
+            />
+            <OptionText name={text.notify} />
+          </label>
         )}
       </div>
       <NoticeLine notice={notice} />
@@ -78,8 +106,18 @@ export function DoubtsPage() {
           <EmptyMessage icon="ask" {...(open + closed > 0 ? text.nothingWaiting : text.nothing)} />
         </div>
       )}
+      {notices && canArrive && <WhoIsTold {...notices} />}
     </main>
   )
+}
+
+/** Without anybody, a doubt can wait for days. */
+function WhoIsTold({ isMine, others }: DoubtNotices) {
+  const said = [
+    others.length > 0 ? text.told(others, isMine === true) : !isMine && text.nobody,
+    isMine === undefined && text.cannotNotify,
+  ].filter(Boolean)
+  return said.length > 0 && <p className="list-note">{said.join(' ')}</p>
 }
 
 interface PartProps {

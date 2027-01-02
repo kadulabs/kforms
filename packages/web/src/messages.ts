@@ -944,6 +944,13 @@ export const messages = {
       sent: 'Correo enviado',
       failed: 'El correo no se ha podido entregar',
     },
+    /** The email that says that there are new ones. */
+    notify: 'Avisarme por correo',
+    told: (names: string[], isMine: boolean) =>
+      `${isMine ? 'También se' : 'Se'} avisa a ${list.format(names)}.`,
+    nobody: 'Nadie recibe un aviso cuando llega una duda.',
+    cannotNotify: 'A ti no te podemos avisar, porque tu correo no está comprobado en tu cuenta.',
+    notNotified: 'No se ha podido cambiar el aviso. Vuelve a intentarlo.',
     nothingWaiting: { title: 'No hay dudas sin responder' },
     nothing: {
       title: 'Nadie ha preguntado nada todavía',
@@ -1264,12 +1271,21 @@ export const messages = {
         : `Hay ${total.toLocaleString('es-ES')} más que esperan a que las corrijan quienes las enviaron.`,
     none: {
       title: 'No queda nada por revisar',
-      detail: 'Las solicitudes que lleguen irán saliendo aquí.',
+      detail: 'Las solicitudes y las dudas que lleguen irán saliendo aquí.',
     },
     noForms: {
       title: 'Todavía no tienes solicitudes',
       detail:
         'Aquí se juntan las de todos los formularios que puedes ver y son una solicitud. Eso se marca al editarlos.',
+    },
+    /** Before the requests, if there are both. */
+    onlyRequests: 'Solicitudes',
+    toAnswer: 'Dudas sin responder',
+    doubts: (total: number) => (total === 1 ? '1 duda' : `${written(total)} dudas`),
+    /** How many doubts, and when the first one was asked. */
+    awaiting: (total: number, days: number) => {
+      const when = days === 0 ? 'de hoy' : days === 1 ? 'de ayer' : `de hace ${written(days)} días`
+      return `${messages.inbox.doubts(total)}, ${total > 1 && days > 0 ? 'la más antigua ' : ''}${when}`
     },
     /** In the list of forms. */
     toReview: (total: number) => `${total.toLocaleString('es-ES')} por revisar`,

@@ -1892,6 +1892,19 @@ async function ofInbox(page: Page) {
   await page.goto('/to-review')
   await page.getByText('K8ZR-2MWT').waitFor()
   await take(page, 'to-review', 440)
+
+  // The doubts of two forms go over them.
+  await database.query(
+    `insert into doubts (id, form_id, version, part, text, email, asked_at)
+    select gen_random_uuid(), forms.id, 1, 'what', 'No lo entiendo', 'laia@example.org', now() - interval '2 days' * (places.total - place)
+    from forms, (values ('ayudas-estancia', 3), ($1, 1)) places (slug, total), generate_series(1, places.total) place
+    where forms.slug = places.slug`,
+    [slug],
+  )
+  await page.goto('/to-review')
+  await page.getByRole('region', { name: 'Dudas sin responder' }).waitFor()
+  await take(page, 'to-answer', 480)
+  await database.query('delete from doubts')
   await page.setViewportSize(size)
 }
 

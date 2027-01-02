@@ -310,6 +310,9 @@ export const getWritten = (slug: string, question: string, request: Request) =>
   )
 export const getDoubts = (slug: string, request: Request) =>
   getSignedIn<DoubtList>(`${addressOf(slug)}/doubts`, request)
+/** Whether who reads them receives an email when there are new ones. */
+export const notifyOfDoubts = (slug: string, isNotified: boolean) =>
+  tell('PUT', `${addressOf(slug)}/doubts/notice`, { isNotified })
 export const replyToDoubts = (slug: string, reply: DoubtReply) =>
   change<RepliedDoubts>('POST', `${addressOf(slug)}/doubts/replies`, reply)
 export const getExpected = (slug: string, request: Request) =>

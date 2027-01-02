@@ -2,6 +2,7 @@ import { sendAccess } from './access-emails.ts'
 import { sendCopies } from './copies.ts'
 import type { Database } from './database.ts'
 import { sendDoubtReplies } from './doubt-emails.ts'
+import { sendDoubtNotices } from './doubt-notices.ts'
 import type { Email } from './email.ts'
 import { sendInvitations } from './mailings.ts'
 import { sendNotices } from './notices.ts'
@@ -37,6 +38,7 @@ export function startSending(sender: Sender, onError: (error: unknown) => void):
     sendReports,
     sendReplies,
     sendDoubtReplies,
+    sendDoubtNotices,
   ]
   const stops = kinds.map((kind) => repeat((isStopped) => kind(sender, isStopped), onError))
   return async () => {

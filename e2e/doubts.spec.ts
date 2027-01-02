@@ -250,3 +250,50 @@ test('with a maximum time, and in another page', async ({ page, browser }) => {
   await page.goto(`/manage/${slug}/doubts`)
   await expect(page.getByRole('region', { name: 'Página 2: Los gastos' })).toContainText('las facturas?')
 })
+
+test('who can answer them is told that there is a new one, and finds it from any page', async ({
+  page,
+  browser,
+}) => {
+  const form = aForm()
+  const slug = await takingDoubts(page, { form })
+  const other = await ofSomebody(browser)
+  await other.goto(`/${slug}`)
+  await ask(other).click()
+  await textOf(other).fill('¿Vale un hospital?')
+  await other.getByRole('textbox', { name: 'Tu correo' }).fill(`${slug}@example.org`)
+  await send(other).click()
+  await expect(sent(other)).toBeVisible()
+
+  // How many, and not what it asks.
+  const { Text } = await emailTo('ines@example.org', `Duda nueva en «${form.title}»`)
+  expect(Text).toContain(`/manage/${slug}/doubts`)
+  expect(Text).not.toContain('hospital')
+
+  await page.goto(`/manage?search=${encodeURIComponent(form.title)}`)
+  await expect(page.getByRole('link', { name: `1 duda en «${form.title}»` })).toBeVisible()
+  await expectAccessible(page)
+  await page
+    .getByRole('navigation', { name: 'Principal' })
+    .getByRole('link', { name: /^Por revisar/ })
+    .click()
+  const waiting = page.getByRole('region', { name: 'Dudas sin responder' })
+  await expect(waiting.getByRole('listitem').filter({ hasText: form.title })).toContainText('1 duda, de hoy')
+  await expectAccessible(page)
+  await waiting.getByRole('link', { name: form.title }).click()
+
+  // Each one chooses whether it is told.
+  const told = page.getByRole('checkbox', { name: 'Avisarme por correo' })
+  const nobody = page.getByText('Nadie recibe un aviso cuando llega una duda.')
+  await expect(told).toBeChecked()
+  await expect(nobody).toHaveCount(0)
+  await told.click()
+  await expect(nobody).toBeVisible()
+  await expectAccessible(page)
+  await page.reload()
+  await expect(told).not.toBeChecked()
+  await page.getByRole('button', { name: /^No hace falta responder/ }).click()
+  await expect(page.getByText('No hay dudas sin responder')).toBeVisible()
+  await page.goto('/to-review')
+  await expect(page.getByRole('link', { name: form.title })).toHaveCount(0)
+})

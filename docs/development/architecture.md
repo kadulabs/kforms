@@ -173,6 +173,7 @@ Kadu Forms usan ese mismo registro.
 | `in_charge` | Quién se encarga de cada cosa que se espera: su correo, quién lo apuntó y cuándo |
 | `in_charge_emails` | Los recordatorios a cada persona que se encarga de algo: el código de su enlace para no recibir más, si lo ha pedido, cuándo hay que enviarle el siguiente y cuándo salió el último |
 | `doubts` | Lo que se pregunta al rellenar un formulario: sobre qué página, bloque o pregunta de qué versión, quién, o su correo si no ha entrado, y lo que quiso enviar de lo que llevaba respondido. También la respuesta, quién la escribió y cómo va su correo |
+| `doubt_notices` | A quién se avisa de las dudas de cada formulario, cuándo se preguntó la última de la que se le ha avisado, y cuándo se puede enviar el siguiente |
 | `form_allowlist` | La lista de cada formulario limitado: correos y nombres de grupos |
 | `submissions` | Versión del formulario, número público, respuestas, inicio, envío y último cambio, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo. Si la ha escrito la unidad, para quién es y quién la escribió |
 | `attempts` | Lo que se está respondiendo en un formulario con tiempo máximo: desde cuándo, los minutos que había al empezar y lo escrito. Al enviarse, su fila se borra |
@@ -537,6 +538,8 @@ entera de los que otro servidor devuelve más tarde.
 
 **La respuesta a una duda** está en su misma fila de `doubts`, con cuándo hay que enviarla: `doubt-emails.ts` las busca como las demás. Es el único correo que lleva lo que alguien ha escrito en un formulario, porque quien preguntó sin cuenta no
 tiene otro sitio donde leerlo ([D124](decisions.md)).
+
+**El aviso de que hay dudas nuevas** va como el de las respuestas, pero no lleva una cuenta aparte: `doubt-notices.ts` mira cada vez cuáles se han preguntado después de la última que se dijo y siguen sin responder.
 
 Si el servidor se para entre enviar un correo y apuntarlo, ese correo se repite. Nunca se pierde uno. En los registros queda el código del
 fallo, y no la dirección de la persona.

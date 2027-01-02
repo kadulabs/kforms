@@ -17,6 +17,12 @@ export const Session = Type.Object({
         'How many of the requests that it can see wait for somebody to review them. Nothing if none of its forms is a request',
     }),
   ),
+  doubts: Type.Optional(
+    Type.Integer({
+      description:
+        'How many doubts of its forms wait for somebody to answer them. Nothing if none of them takes them, nor has any',
+    }),
+  ),
   missing: Type.Optional(
     Type.Integer({
       description: 'How many things that it is in charge of have not arrived. Nothing if there is none',
