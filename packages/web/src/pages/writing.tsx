@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, type ReactNode, useState } from 'react'
 import { Icon } from './parts.tsx'
 
 /** What has been begun and not sent, by where: it is there when somebody comes back to it. */
@@ -20,6 +20,8 @@ interface Props {
   text: Record<'label' | 'help' | 'add' | 'blank' | 'cancel' | 'failed', string>
   longest: number
   rows?: number
+  /** What helps to write it. */
+  more?: ReactNode
   written: string
   onWrite: (next: string) => void
   /** It says what is wrong, if it has not been kept although the server has answered. */
@@ -29,7 +31,7 @@ interface Props {
 }
 
 /** Where something is written to be kept as it is: a note, or a message. */
-export function Writing({ id, text, longest, rows = 2, written, onWrite, onAdd, onClose }: Props) {
+export function Writing({ id, text, longest, rows = 2, more, written, onWrite, onAdd, onClose }: Props) {
   const [problem, setProblem] = useState<string>()
   const [isAdding, setIsAdding] = useState(false)
   const isBlank = problem === text.blank
@@ -73,6 +75,7 @@ export function Writing({ id, text, longest, rows = 2, written, onWrite, onAdd, 
           <span>{problem}</span>
         </p>
       )}
+      {more}
       <div className="notes__do">
         <p id={`${id}-help`}>{text.help}</p>
         <button type="button" className="button" onClick={onClose}>

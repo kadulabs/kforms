@@ -65,7 +65,7 @@ async function receiversOf(database: Database, slugs: string[]): Promise<Receive
 }
 
 /** A request to which an email answers. */
-interface Answered {
+export interface Answered {
   id: string
   number: string
   formId: string
@@ -100,15 +100,25 @@ const toAnswered = ({
   ),
 })
 
+/** One of them, if it can still be read. */
+export async function readAnswered(connection: Connection, id: string): Promise<Answered | undefined> {
+  const { rows } = await connection.query<FoundAnswered>(`${answeredIn} and submissions.id = $1`, [id])
+  return rows[0] && toAnswered(rows[0])
+}
+
 /** The ones whose address to answer is among the ones to which it has been sent. Only who has had an email of theirs knows it. */
 async function findAnswered(database: Database, slugs: string[]): Promise<Answered[]> {
   const codes = codesIn(slugs)
   if (codes.length === 0) return []
-  const { rows } = await database.query<FoundAnswered>(`${answeredIn} and email_code = any($1)`, [codes])
+  const { rows } = await database.query<FoundAnswered>(
+    // Also the code of one that is now part of another.
+    `${answeredIn} and (email_code = any($1) or submissions.id in (select submission_id from joined_requests where email_code = any($1)))`,
+    [codes],
+  )
   return rows.map(toAnswered)
 }
 
-/** The one that began with an email to which this one answers, if it is of the same person: it has written again to the address of the form. */
+/** The one of an email to which this one answers, if both are of the same person: it has written again to the address of the form. */
 async function findContinued(
   database: Database,
   formId: string,
@@ -116,8 +126,8 @@ async function findContinued(
 ): Promise<Answered | undefined> {
   if (!from || answersTo.length === 0) return undefined
   const { rows } = await database.query<FoundAnswered>(
-    `${answeredIn} and forms.id = $1 and emailed_from = $2
-      and submissions.id in (select submission_id from emails where form_id = $1 and key = any($3))
+    `${answeredIn} and forms.id = $1
+      and submissions.id in (select submission_id from emails where form_id = $1 and from_address = $2 and key = any($3))
     order by submitted_at desc limit 1`,
     [formId, from.address, answersTo],
   )
@@ -520,9 +530,9 @@ async function addAnswer(
     text,
   }: { id: string; answersTo: string; text: string } & Pick<Row, 'at' | 'address'>,
 ): Promise<string | undefined> {
-  const { rows } = await connection.query<FoundAnswered>(`${answeredIn} and submissions.id = $1`, [answersTo])
-  if (!rows[0]) return undefined
-  const { known, number } = toAnswered(rows[0])
+  const request = await readAnswered(connection, answersTo)
+  if (!request) return undefined
+  const { known, number } = request
   await putIn(connection, id, answersTo)
   await keepFromPerson(connection, answersTo, {
     text,

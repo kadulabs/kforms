@@ -4,6 +4,7 @@ import {
   ApiError,
   ChangeableForm,
   ChangeReceipt,
+  JoinedRequest,
   NewMessage,
   OwnSubmissionList,
   Reply,
@@ -19,6 +20,7 @@ import { writeToUnit } from '../conversation.ts'
 import type { Database } from '../database.ts'
 import { doubtsFor, listAsked } from '../doubts.ts'
 import { formats, timeIn } from '../downloads/index.ts'
+import { findJoined } from '../joining.ts'
 import { listOwnFiles, writeOwnSheets } from '../downloads/own.ts'
 import { writeZip } from '../downloads/zip.ts'
 import { sizeOfSent } from '../files.ts'
@@ -222,12 +224,14 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
       config: { access: 'public' },
       schema: {
         params: Type.Object({ code: Type.String() }),
-        response: { 200: Reply, 404: ApiError },
+        response: { 200: Reply, 404: ApiError, 410: JoinedRequest },
       },
     },
     async (request, reply) => {
       const found = await findByCode(database, request.params.code)
-      return found ? reply.send(answered(found)) : reply.code(404).send({ error: 'not_found' })
+      if (found) return reply.send(answered(found))
+      const joined = await findJoined(database, request.params.code)
+      return joined ? reply.code(410).send(joined) : reply.code(404).send({ error: 'not_found' })
     },
   )
 

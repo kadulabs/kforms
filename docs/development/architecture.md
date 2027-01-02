@@ -186,7 +186,9 @@ Kadu Forms usan ese mismo registro.
 | `files` | Los ficheros que se adjuntan: de qué formulario y de qué respuesta, su nombre, su tamaño y cuándo llegaron. Antes de enviar no tienen respuesta |
 | `file_pieces` | Lo que llevan dentro, en trozos de 1 MB |
 | `emails` | Los correos que han llegado a la dirección de un formulario o de una solicitud: quién escribe, según él, el asunto y el texto entero. De qué respuesta es cada uno o, si no parecía de una persona, por qué, y a cuál contestaba. El original y lo adjunto están en `files` |
-| `submission_messages` | Lo que se escriben quien revisa una solicitud y quien la envió: de cuál es, de quién, cuándo y qué pone. Si llegó en un correo, cuál. Si hay que enviarlo, a dónde, cuándo toca y por qué no salió |
+| `submission_messages` | Lo que se escriben quien revisa una solicitud y quien la envió: de cuál es, de quién, cuándo y qué pone. Si llegó en un correo, cuál. Si hay que enviarlo, a dónde, cuándo toca y por qué no salió. Si era otra solicitud, su número |
+| `joined_requests` | Las solicitudes que se han juntado con otra: su número, sus códigos, desde qué dirección se escribió, con cuál están ahora, quién las juntó y cuándo |
+| `saved_texts` | Lo que la unidad repite al contestar: de qué formulario, su nombre, el texto y quién lo guardó |
 | `public_results` | Los resultados publicados de un formulario: de cuándo son, de cuántas respuestas, las preguntas que se ven con sus cantidades, el texto del principio, y si se han retirado |
 | `removals` | Quién ha eliminado respuestas o dudas de un formulario, cuándo, cuántas y, si fue una respuesta, su número. Nada de lo que ponía |
 | `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
@@ -598,6 +600,8 @@ A un correo no se le exige lo que falta ni se rechaza entero porque una respuest
 **Lo que se contesta a una solicitud** vuelve a ella ([D146](decisions.md)). `submissions.email_code` es lo que va detrás del signo más en la dirección de respuesta, `solicitudes+re.<código>@…`. Ningún formulario puede tener un punto en la suya, así que no se confunden. Se crea al recibir una por correo o al escribir el primer mensaje, y no abre nada: el que deja leer la solicitud es `reply_code`. Si alguien contesta desde su programa a la dirección del formulario, `findContinued` busca en `In-Reply-To` y `References` el correo del que salió la solicitud, y sólo vale si es de la misma dirección.
 
 Con cualquiera de las dos, `receiveEmail` guarda el correo igual que los demás, y en lugar de un envío crea un mensaje en `submission_messages`. `conversation.ts` lo apunta en `submissions.unanswered_since`, de donde salen «Por revisar» y la marca de la tabla, y lo suma en el aviso de `notices`. Lo que ha escrito un programa se queda en `emails`, con `answers_to`, por si alguien lo quiere añadir.
+
+**Juntar dos solicitudes** ([D147](decisions.md)) es convertir el correo de una en un mensaje de la otra. `joining.ts` pasa de una a otra los mensajes, las notas, los correos y los ficheros, apunta la primera en `joined_requests` y la borra, todo en una transacción. Con esa fila, su número se sigue encontrando al buscar, lo que se conteste a sus correos llega a la otra, y su enlace antiguo contesta 410 y dice dónde está.
 
 Quien escribe dice cuál es el último mensaje que ha leído. Si hay otro, no se envía y se contesta 409, como al cambiar de estado.
 

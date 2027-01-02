@@ -1,0 +1,113 @@
+/* What the unit writes again and again, under the field where it is used. It opens there, and not over what is being written. */
+
+.phrases {
+  display: grid;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+.phrases__open {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  justify-self: start;
+  min-block-size: 1.5rem;
+}
+.phrases__panel {
+  display: grid;
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.phrases__none {
+  padding: 0.5rem 0.625rem;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+/* Some of them are seen, and that there are more. */
+.phrases__list {
+  max-block-size: 15.5rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.phrases__list li {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+  padding-inline-end: 0.25rem;
+}
+.phrases__list li + li {
+  border-block-start: 1px solid var(--line-soft);
+}
+.phrases__one {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0.375rem 0.625rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.phrases__one:hover {
+  background: var(--accent-soft);
+}
+.phrases__one:focus-visible {
+  outline-offset: -2px;
+}
+.phrases__one strong {
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+.phrases__one span {
+  overflow: hidden;
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.phrases__said p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  align-items: center;
+  padding: 0.25rem 0.625rem;
+  border-block-start: 1px solid var(--line-soft);
+  font-size: var(--size-small);
+}
+.phrases__said .question__error {
+  flex-wrap: nowrap;
+  border-radius: 0;
+}
+.phrases__new {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.5rem 0.625rem;
+  border-block-start: 1px solid var(--line-soft);
+}
+.phrases__new label {
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+}
+.phrases__name {
+  display: flex;
+  gap: 0.375rem;
+}
+.phrases__name .input {
+  flex: 1;
+  min-inline-size: 0;
+}
+.phrases__help,
+.email__join {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+@media print {
+  .email__join {
+    display: none;
+  }
+}

@@ -12,6 +12,7 @@ import { duration, longDate } from '../when.ts'
 import { Correcting } from './correcting.tsx'
 import { Conversation } from './conversation.tsx'
 import { useManagedForm } from './form-layout.tsx'
+import { Joining, Others } from './joining.tsx'
 import { rememberSeen } from './last-seen.ts'
 import { MoveButton } from './move-button.tsx'
 import { JustDone } from './notice-line.tsx'
@@ -52,6 +53,7 @@ export function SubmissionPage() {
     letters,
     place,
   } = submission
+  const others = submission.request?.others ?? []
   const view = readView(useSearchParams()[0])
   useEffect(() => rememberSeen(number), [number])
   const addressOf = (other: string) =>
@@ -111,6 +113,7 @@ export function SubmissionPage() {
           {sender.name && ` · ${sender.email}`} · {messages.byEmail.unchecked}
         </p>
       )}
+      {others.length > 0 && <Others others={others} person={person?.email ?? deliveredTo ?? sender?.email} />}
       <LinkedTo
         {...submission}
         text={text.linked}
@@ -147,7 +150,9 @@ export function SubmissionPage() {
           email={email}
           answers={answers as Answers}
           filesAt={filesReceived(slug, number)}
-        />
+        >
+          {submission.request?.canJoin && <Joining number={number} others={others} />}
+        </ReceivedEmail>
       )}
       {submission.request && (
         <Conversation key={`messages-${number}`} {...submission} request={submission.request} />

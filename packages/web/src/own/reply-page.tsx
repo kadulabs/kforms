@@ -1,4 +1,4 @@
-import type { Reply } from '@kaduforms/api'
+import type { JoinedRequest, Reply } from '@kaduforms/api'
 import { isRouteErrorResponse, Link, Outlet, useLoaderData, useParams, useRouteError } from 'react-router'
 import { replyAt } from '../api.ts'
 import { Footer, Icon, Identity, MessagePage } from '../pages/parts.tsx'
@@ -75,7 +75,19 @@ function Said(found: Reply) {
 /** Its link is not whole, or nobody can see it now. */
 export function ReplyProblem() {
   const error = useRouteError()
-  const { replyGone } = useWords().own
+  const { replyGone, joined } = useWords().own
   const isMissing = isRouteErrorResponse(error) && error.status === 404
+  if (isRouteErrorResponse(error) && error.status === 410) {
+    const { number, into, address } = error.data as JoinedRequest
+    return (
+      <MessagePage title={joined.title} detail={joined.detail(number, into)}>
+        {address && (
+          <Link className="button button--primary" to={address}>
+            {joined.open(into)}
+          </Link>
+        )}
+      </MessagePage>
+    )
+  }
   return isMissing ? <MessagePage {...replyGone} /> : <OwnProblem />
 }

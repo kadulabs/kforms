@@ -1,4 +1,5 @@
 import type {
+  JoinedRequest,
   WrittenLetter,
   Amended,
   AmendedAnswers,
@@ -68,6 +69,7 @@ import type {
   MessagesRead,
   NewMessage,
   NewNote,
+  NewSavedText,
   NewDoubt,
   NewReport,
   NewVersion,
@@ -94,6 +96,8 @@ import type {
   RepliedDoubts,
   RemovalList,
   Reply,
+  RequestJoin,
+  SavedTexts,
   ReportedFormList,
   Results,
   ResultsToPublish,
@@ -232,7 +236,12 @@ export const getOwnSubmissions = (request: Request) =>
   getSignedIn<OwnSubmissionList>('/api/submissions', request)
 export const replyAt = (code: string) => `/api/replies/${encodeURIComponent(code)}`
 /** With the link of an email, and without any account. */
-export const getReply = (code: string, signal: AbortSignal) => get<Reply>(replyAt(code), signal)
+/** If it is now part of another one, that is thrown, with where it is. */
+export async function getReply(code: string, signal: AbortSignal): Promise<Reply> {
+  const response = await fetch(replyAt(code), { signal })
+  if (response.status === 410) throw data((await response.json()) as JoinedRequest, { status: 410 })
+  return bodyOf(response)
+}
 /** What the form has written with it: with its account, or with its link. */
 export const getOwnLetter = (number: string, id: string, request: Request) =>
   getSignedIn<WrittenLetter>(`${submissionAt(number)}/letters/${encodeURIComponent(id)}`, request)
@@ -701,6 +710,31 @@ async function unlessChanged(method: string, path: string, body: object): Promis
   const done = await tryToChange<object>(method, path, body)
   if (typeof done === 'object') return true
   if (done === 409) return false
+  throw new Error(`The server has answered ${done}`)
+}
+/** What who reviews a form keeps to write it again. Each change answers with all of them, as they are now. */
+const textsAt = (slug: string) => `${addressOf(slug)}/texts`
+export const getSavedTexts = async (slug: string) => (await change<SavedTexts>('GET', textsAt(slug))).texts
+/** It returns why not, if it cannot be kept. */
+export async function saveText(slug: string, { name, text }: NewSavedText) {
+  const response = await send('PUT', textsAt(slug), { name, text } satisfies NewSavedText)
+  if (response.status === 409) return ((await response.json()) as { error: 'taken' | 'too_many' }).error
+  return (await bodyOf<SavedTexts>(response)).texts
+}
+export const removeSavedText = async (slug: string, id: string) =>
+  (await change<SavedTexts>('DELETE', `${textsAt(slug)}/${id}`)).texts
+/** What one says goes to the messages of another one. It returns why not, if it cannot be done. */
+export async function joinRequest(
+  slug: string,
+  number: string,
+  into: string,
+): Promise<'changed' | 'unknown_request' | undefined> {
+  const path = `${addressOf(slug)}/submissions/${encodeURIComponent(number)}/joined`
+  const done = await tryToChange<object>('POST', path, { into } satisfies RequestJoin)
+  if (typeof done === 'object') return undefined
+  // Nor if it is no longer there.
+  if (done === 409 || done === 404) return 'changed'
+  if (done === 422) return 'unknown_request'
   throw new Error(`The server has answered ${done}`)
 }
 /** And of all of it together. */

@@ -32,6 +32,7 @@ import { writeZip } from '../downloads/zip.ts'
 import { listFormsOf, type ManagedForm as Listed } from '../forms.ts'
 import { listHandovers } from '../handovers.ts'
 import { hiddenColumnsOf, hideColumns } from '../hidden-columns.ts'
+import { canBeJoined } from '../joining.ts'
 import { readLinks } from '../next-forms.ts'
 import { changeSettings } from '../publishing.ts'
 import type { Person } from '../sessions.ts'
@@ -41,6 +42,7 @@ import {
   filesOf,
   inPile,
   isToDo,
+  othersOf,
   pilesOf,
   readTable,
   type Received,
@@ -62,6 +64,8 @@ const refused = { 401: ApiError, 403: ApiError }
 const pageSize = 50
 /** What is told of the ones that could not be told: the rest is only counted. */
 const mostUnreached = 5
+/** Of the same person. */
+const mostOthers = 20
 
 /** What somebody can do with its forms, and with the ones that others have shared with it. */
 interface Options {
@@ -357,6 +361,15 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       // The place is the one that it has in all of them: when it is corrected, it is no longer in the same pile.
       const inTable = inPile(found, request.query).findIndex(isIt)
       const email = await emailOfSubmission(database, formOf(request), submission.number)
+      const canJoin =
+        email && (await canBeJoined(database, { formId: formOf(request), number: submission.number }))
+      const others = (submission.state ? othersOf(table, submission) : [])
+        .slice(0, mostOthers)
+        .map(({ number, submittedAt, state }) => ({
+          number,
+          submittedAt: submittedAt.toISOString(),
+          state: state!,
+        }))
       return {
         number: submission.number,
         submittedAt: submission.submittedAt.toISOString(),
@@ -390,6 +403,8 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
             messages: submission.messages.map((message) => messageFor(message, personOf(request).id)),
             ...(submission.isUnanswered && { isUnanswered: true as const }),
             ...(takesEmail && { takesEmail }),
+            ...(others.length > 0 && { others }),
+            ...(canJoin && { canJoin }),
           },
         }),
         notes: submission.notes.map(({ by, ...note }) => {

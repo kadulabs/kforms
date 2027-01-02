@@ -30,6 +30,14 @@ export const RequestState = Type.Object({
 export type RequestState = Static<typeof RequestState>
 const stateId = Type.String({ maxLength: 64 })
 
+/** Another request of the same person. */
+const OtherRequest = Type.Object({
+  number: Type.String(),
+  submittedAt: Type.String({ format: 'date-time' }),
+  state: RequestState,
+})
+export type OtherRequest = Static<typeof OtherRequest>
+
 /** What is seen of the submissions of a form: all of these together, and by default all of them, the last ones first. */
 export const SubmissionQuery = Type.Object({
   search: Type.Optional(Type.String({ maxLength: 200, description: 'Words that have to be in them' })),
@@ -503,6 +511,16 @@ export const ManagedSubmission = Type.Object({
         takesEmail: Type.Optional(
           Type.Literal(true, { description: 'What its person answers to an email also arrives here' }),
         ),
+        others: Type.Optional(
+          Type.Array(OtherRequest, {
+            description: 'What the same person has sent to this form, from the last one. Not more than 20',
+          }),
+        ),
+        canJoin: Type.Optional(
+          Type.Literal(true, {
+            description: 'It is only an email, and it can become a message of another request',
+          }),
+        ),
       },
       { description: 'Only if the form is one' },
     ),
@@ -528,6 +546,13 @@ export const ManagedSubmission = Type.Object({
   ),
 })
 export type ManagedSubmission = Static<typeof ManagedSubmission>
+
+/** It arrived by email, and it is the same as another one: what it says is now among the messages of that one. */
+export const RequestJoin = Type.Object(
+  { into: Type.String({ maxLength: 20, description: 'The number of the other one' }) },
+  { additionalProperties: false },
+)
+export type RequestJoin = Static<typeof RequestJoin>
 
 /** To publish some scores, or to hide them again. */
 export const ScoreRelease = Type.Object({

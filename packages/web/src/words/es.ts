@@ -695,6 +695,7 @@ export const es = {
       unit: 'Quien la revisa',
       /** If it is not the address that is known. */
       from: (address: string) => `desde ${address}`,
+      arrivedAs: (number: string) => `llegó como ${number}`,
       files: (names: string) => `Con ${names}.`,
       problems: {
         hasChanged: 'Mientras escribías ha llegado otro mensaje. Léelo antes de enviar el tuyo.',
@@ -725,6 +726,13 @@ export const es = {
       title: 'Ahora no se puede ver',
       detail:
         'Puede que lo hayan ocultado, o que falte una parte del enlace. Ábrelo otra vez como te llegó o, si sigue sin verse, pregunta a quien te lo pidió.',
+    },
+    /** The link of a request that is now part of another one. */
+    joined: {
+      title: 'Ahora está con otra solicitud',
+      detail: (number: string, into: string) =>
+        `Tu solicitud ${number} y la ${into} tratan de lo mismo, y ahora son una sola: la ${into}.`,
+      open: (into: string) => `Ver la ${into}`,
     },
   },
   /** What is not of a form: the first page, and what goes around the others. */

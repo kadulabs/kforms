@@ -29,6 +29,7 @@ Cuando se admiten, el formulario tiene una pestaña más, **Dudas**, con cuánta
 A cada persona le llega un correo con su duda y tu respuesta. Si ha entrado con su cuenta, la tiene además en la misma pregunta y en [Mis envíos](answering.md#preguntar-una-duda). No se le dice quién la ha escrito: es la respuesta de la unidad.
 
 - **Una respuesta enviada no se puede cambiar.** Léela antes, sobre todo si va a varias personas.
+- **Si respondes a menudo lo mismo,** guárdalo en [Textos guardados](requests.md#textos-que-repites), debajo del cuadro. Si es la misma duda, mejor [ponlo en la ayuda](#que-no-vuelvan-a-preguntarlo).
 - **Si no es una duda,** como un «gracias», pulsa **No hace falta responder**. Deja de contar y sigue en **Todas**, donde la puedes responder más adelante.
 - **Si otra persona la ha respondido mientras escribías,** la suya se queda, y te lo dice.
 - **Si pone que el correo no se ha podido entregar,** su dirección está mal escrita o no existe.

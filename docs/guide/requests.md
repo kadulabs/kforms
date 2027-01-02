@@ -48,9 +48,24 @@ Al abrir una, debajo de quién la envió está **Correo recibido**. Pulsa el asu
 - **En la respuesta va sólo lo que ha escrito esa vez,** sin el correo al que contestaba ni la firma.
 - **Los ficheros** que admite la pregunta están en ella, y los demás, junto al correo. Si alguno es un programa u ocupa demasiado, lo pone ahí, y sólo está dentro del original. Lo que tenía un virus no se guarda en ningún sitio: pídeselo otra vez.
 - **Cualquiera puede escribir con el nombre de otra persona.** Por eso pone **por correo, sin comprobar quién es**. Si lo que pide es delicado, compruébalo antes de contestar.
-- **Si contesta a un correo de su solicitud,** lo que escribe va a ella, en [Mensajes](#escribirte-con-quien-la-envió). Si empieza un correo nuevo, es otra solicitud, con otro número.
+- **Si contesta a un correo de su solicitud,** lo que escribe va a ella, en [Mensajes](#escribirte-con-quien-la-envió). Si empieza un correo nuevo, es otra solicitud, con otro número. Si es por lo mismo, [júntalas](#si-escribe-otra-vez-por-lo-mismo).
 
 Llegan también cuando el formulario está cerrado, porque quien escribe un correo no lo sabe. Si ya no los quieres, desmarca la casilla, y quita la dirección de donde la pusiste: a quien siga escribiendo no le contestará nadie.
+
+### Si escribe otra vez por lo mismo
+
+Quien lleva días esperando a veces escribe otro correo, y ya son dos solicitudes. Júntalas, para no contestar dos veces.
+
+1. Abre la que llegó por correo y pulsa **Juntarla con ella**, debajo de **Correo recibido**.
+2. Elige con cuál. Salen las de la misma persona. Si la otra la envió desde otra dirección, elige **Con otra** y escribe su número.
+3. Pulsa **Juntarlas**.
+
+![La ventana para juntar dos solicitudes: la que ya había enviado la misma persona, con en qué está y de qué día es, y «Con otra»](../images/join-requests.png)
+
+- **El correo pasa a los [mensajes](#escribirte-con-quien-la-envió) de la otra,** con sus ficheros, lo que ya os hayáis escrito y vuestras notas internas. Si nadie lo había contestado, la otra sale como pendiente de contestar.
+- **No se puede deshacer.** La que juntas ya no está en la tabla, pero si buscas su número encuentras la otra.
+- **Si contesta a los correos que ya tenía,** lo que escribe llega a la otra. Si abre su enlace, lee que ahora es una sola y cuál.
+- **Sólo se puede juntar la que llegó por correo,** mientras no la hayáis resuelto, corregido ni rellenado. Las del formulario tienen sus propias respuestas, y se perderían.
 
 ### Los que no parecían solicitudes
 
@@ -127,6 +142,8 @@ De cada una puedes decir para qué estados hace falta. Así no se concede una ay
 
 ![Una solicitud en revisión: arriba, lo que se ha hecho con ella; debajo, lo que pide; al pie, los botones Pedir que la corrija, Denegar y Aceptar](../images/review-request.png)
 
+**Si la misma persona ha enviado otras,** lo pone debajo de quién la envió, con en qué está cada una. Pulsa su número para abrirla.
+
 **Al denegar tienes que escribir por qué,** y quien la envió lo lee. Explícalo para que lo entienda sin llamarte: qué falta o qué no se cumple, y qué puede hacer.
 
 **Al aceptar puedes añadir un comentario,** como dónde se recoge la llave. Si desmarcas **Que lo lea quien la envió**, sólo lo leen las personas que ven las respuestas.
@@ -183,6 +200,17 @@ Lo puede hacer en la página de su solicitud y, si hay [un buzón para las solic
 - **Si has elegido que [se te avise de las respuestas](people.md#recibir-un-aviso-cuando-lleguen-respuestas),** te llega un correo que dice que hay mensajes, y no lo que ponen.
 - **No puede empezar sin ti,** salvo que su solicitud llegara por correo. Si tiene una duda, está el contacto del formulario.
 - **Si pone «desde otra dirección»,** ha contestado alguien que tiene el correo que le enviaste, pero no desde la dirección que conoces. Suele ser la misma persona con otra cuenta. Si es algo delicado, compruébalo.
+
+### Textos que repites
+
+Si escribes muchas veces lo mismo, como qué documento falta o a qué hora abrís, guárdalo. Debajo del cuadro está **Textos guardados**: al escribir un mensaje, al aceptar, denegar o pedir que corrija algo, y al [responder una duda](doubts.md#responderlas).
+
+![Los textos guardados, debajo de un mensaje: tres que ya había, con el principio de cada uno, y dónde ponerle nombre al que se acaba de escribir](../images/saved-texts.png)
+
+- **Para usar uno,** púlsalo. Se pone debajo de lo que ya hayas escrito, y lo puedes cambiar antes de enviarlo.
+- **Para guardar uno,** escríbelo en el cuadro, pulsa **Textos guardados**, ponle un nombre y pulsa **Guardar**. Quita antes los datos de la persona a la que escribes.
+- **Para cambiar uno,** guárdalo otra vez con el mismo nombre.
+- **Son de este formulario.** Los usa cualquiera que vea las respuestas. Los cambia y los quita quien los guardó o quien puede editar el formulario.
 
 ## Pedir que se corrija algo
 

@@ -58,7 +58,7 @@ export function OwnMessages({ messages = [], canWrite = false, form: whole, addr
       )}
       {messages.length > 0 && (
         <ol className="notes__list">
-          {messages.toReversed().map(({ id, at, text: said, isYours, from, files = [] }) => (
+          {messages.toReversed().map(({ id, at, text: said, isYours, from, arrivedAs, files = [] }) => (
             <li key={id}>
               <p className="notes__who">
                 <strong lang={isYours || !unit ? undefined : langOf(unit)}>
@@ -66,6 +66,7 @@ export function OwnMessages({ messages = [], canWrite = false, form: whole, addr
                 </strong>
                 <time dateTime={at}>{longDate(new Date(at), words)}</time>
                 {from && <span>{text.from(from)}</span>}
+                {arrivedAs && <span>{text.arrivedAs(arrivedAs)}</span>}
               </p>
               {said && <p className="notes__text">{said}</p>}
               {files.length > 0 && <p className="notes__files">{text.files(listed.format(files))}</p>}
