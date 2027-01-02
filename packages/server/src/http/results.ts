@@ -3,6 +3,7 @@ import { ApiError, readOnly, Results, ResultsQuery, WrittenAnswers } from '@kadu
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { type Filter, readResults, readWritten } from '../results.ts'
+import { onlyTogether } from '../together.ts'
 import { formOf, partsOf } from './access.ts'
 
 const filterOf = ({ from, to, only }: ResultsQuery, timeZone: string): Filter => ({
@@ -23,19 +24,20 @@ export const resultRoutes: FastifyPluginCallbackTypebox<{ database: Database; ti
   app.get(
     '/api/manage/forms/:slug/results',
     {
-      config: { access: 'partial', readsSubmissions: true },
+      config: { access: 'summary', readsSubmissions: true },
       schema: {
         params: Type.Object({ slug: Type.String() }),
         querystring: ResultsQuery,
         response: { 200: Results, 400: ApiError, ...refused },
       },
     },
-    (request) =>
-      readResults(database, formOf(request), {
-        parts: partsOf(request),
-        filter: filterOf(request.query, timeZone),
-        by: request.query.by,
-      }),
+    async (request) => {
+      const filter = filterOf(request.query, timeZone)
+      const { by } = request.query
+      if (request.membership?.role !== 'summary')
+        return readResults(database, formOf(request), { parts: partsOf(request), filter, by })
+      return onlyTogether(await readResults(database, formOf(request), { parts: undefined, filter, by }))
+    },
   )
 
   app.get(

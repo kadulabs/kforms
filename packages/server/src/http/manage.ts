@@ -139,7 +139,8 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
     const parts = partsOf(request)
     return {
       ...toManagedForm(form!),
-      ...(parts && { sees: namesOf(await readQuestions(database, formOf(request)), parts) }),
+      ...(form!.role === 'partial' &&
+        parts && { sees: namesOf(await readQuestions(database, formOf(request)), parts) }),
     }
   }
 
@@ -165,7 +166,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
 
   app.get(
     '/api/manage/forms/:slug',
-    { config: { access: 'partial' }, schema: { params, response: { 200: ManagedForm, ...refused } } },
+    { config: { access: 'summary' }, schema: { params, response: { 200: ManagedForm, ...refused } } },
     readForm,
   )
 

@@ -34,8 +34,12 @@ export const RoleField = <Of extends MemberRole>({ label, role, roles, onChange 
 )
 
 /** What can be given to somebody. To see only some of the submissions, they have to have something that tells them apart. */
-export const rolesWith = (questions: MemberList['questions'], current?: MemberRole): MemberRole[] =>
-  questions.length > 0 || current === 'partial' ? ['partial', 'viewer', 'editor'] : ['viewer', 'editor']
+export const rolesWith = (questions: MemberList['questions'], current?: MemberRole): MemberRole[] => [
+  'summary',
+  ...(questions.length > 0 || current === 'partial' ? (['partial'] as const) : []),
+  'viewer',
+  'editor',
+]
 
 interface Props {
   members: Member[]

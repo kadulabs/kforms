@@ -251,6 +251,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-PAN-04 | Cuánto se suele tardar en responder | Base |
 | RF-PAN-05 | Comparar en el resumen lo que dice cada grupo de personas, según lo que han respondido a otra pregunta | Base |
 | RF-PAN-06 | Contar en el resumen sólo las respuestas de unas fechas, o las que tienen unas opciones, pulsándolas en los gráficos | Base |
+| RF-PAN-08 | Que una persona o un grupo vea sólo el resumen, sin abrir ninguna respuesta ni leer lo que alguien ha escrito | Base |
 | RF-PAN-11 | Imprimir el resumen o guardarlo en PDF | Base |
 | RF-PAN-13 | Publicar los resultados en una dirección que se ve sin cuenta, también dentro de otra web. Se elige qué preguntas se ven, y se pueden actualizar y retirar | Base |
 | RF-PAN-14 | Lo publicado no contiene datos personales: ni textos ni ficheros, y donde hay menos de tres respuestas no se dice cuántas, ni nada con lo que se puedan calcular | Base |

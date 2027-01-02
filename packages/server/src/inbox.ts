@@ -25,7 +25,7 @@ const isWaiting = `(submissions.state in (${kindsOf('waiting')}) and correct_unt
 const requestsOf = `select forms.id, slug, parts, definition ->> 'title' as title
   from form_access join forms on forms.id = form_access.form_id
     join form_versions on form_versions.form_id = forms.id and number = published_version
-  where form_access.user_id = $1 and trashed_at is null and not hides_submissions and ${isRequest}`
+  where form_access.user_id = $1 and role > 'summary' and trashed_at is null and not hides_submissions and ${isRequest}`
 
 /** How many wait for somebody to review them, in all its forms. Nothing if none of them is a request. */
 export async function countRequests(database: Database, personId: string): Promise<number | undefined> {

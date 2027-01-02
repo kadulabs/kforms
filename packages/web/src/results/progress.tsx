@@ -1,4 +1,4 @@
-import type { Progress } from '@kaduforms/api'
+import { type Progress, seesSubmissions } from '@kaduforms/api'
 import { type Question, stateName } from '@kaduforms/core'
 import { Link } from 'react-router'
 import { inboxAddress } from '../inbox/inbox-page.tsx'
@@ -39,7 +39,7 @@ export function Arrivals({ arrivals, total }: { arrivals: Progress['arrivals']; 
 
 /** Of a request: in which state they are, how long they take, and whether more of them arrive than are resolved. */
 export function RequestProgress({ progress }: { progress: Progress & { requests: Requests } }) {
-  const { slug } = useManagedForm()
+  const { slug, role } = useManagedForm()
   const { filter } = useFilter()
   const { amount } = useReader()
   const { arrivals, requests } = progress
@@ -84,7 +84,9 @@ export function RequestProgress({ progress }: { progress: Progress & { requests:
             ) : (
               <>
                 {text.waiting(toReview, waiting)} {/* There are all of them, and not only these ones. */}
-                {!isFiltering(filter) && <Link to={inboxAddress(slug)}>{text.review(toReview)}</Link>}
+                {!isFiltering(filter) && seesSubmissions(role) && (
+                  <Link to={inboxAddress(slug)}>{text.review(toReview)}</Link>
+                )}
               </>
             )}
           </p>

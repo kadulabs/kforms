@@ -12,7 +12,8 @@ declare module 'fastify' {
      * Who can use the route. The ones of the API have to say it. A respondent is anybody, and it is known who if it has signed
      * in. The ones after it have to sign in: a creator can create forms, a viewer can see the submissions of the form of the
      * address, that is called `slug`, an editor also changes it, and its owner also removes it and decides who else can enter.
-     * Somebody that is partial only sees some of the submissions. If the address has the `number` of one, it has to be one of
+     * Who only has the summary sees none of the submissions, but what they say together. Somebody that is partial only sees some
+     * of them. If the address has the `number` of one, it has to be one of
      * them, and it is checked before. If not, the route has to look only for those: `partsOf` says which ones they are.
      * An administrator runs the installation, and that lets it do nothing in the forms of the others.
      */
@@ -43,7 +44,7 @@ export function cookiesOf(publicUrl: string) {
 }
 
 /** From less to more. */
-const roles: Role[] = ['partial', 'viewer', 'editor', 'owner']
+const roles: Role[] = ['summary', 'partial', 'viewer', 'editor', 'owner']
 
 /** Who asks. A route that uses it without needing it is a mistake of the program. */
 export function personOf({ signedIn, routeOptions }: FastifyRequest): Person {
@@ -66,7 +67,7 @@ export const administratorIn =
   ({ email, isEmailVerified }: Person): boolean =>
     isEmailVerified && administrators.includes(email.toLowerCase())
 
-/** Which submissions of that form who asks sees, if it does not see all of them. */
+/** Which submissions of that form who asks sees, if it does not see all of them. None of them, if it only sees the summary. */
 export function partsOf({ membership, routeOptions }: FastifyRequest): Parts {
   if (!membership) throw new Error(`The route ${routeOptions.url} does not ask for who can see a form.`)
   return membership.parts

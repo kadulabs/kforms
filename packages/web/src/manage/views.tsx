@@ -1,12 +1,14 @@
+import { seesSubmissions } from '@kaduforms/api'
 import { Link } from 'react-router'
 import { messages } from '../messages.ts'
 import { useManagedForm } from './form-layout.tsx'
 
 const text = messages.results
 
-/** One by one, what all of them say together, or one question after another to correct them. */
+/** One by one, what all of them say together, or one question after another to correct them. Nothing if there is only one way. */
 export function Views({ current }: { current: 'table' | 'summary' | 'missing' | 'correct' }) {
   const { slug, isQuiz, isExpecting, role } = useManagedForm()
+  if (!seesSubmissions(role)) return null
   const views = [
     { name: 'table', to: `/manage/${slug}` },
     { name: 'summary', to: `/manage/${slug}/results` },

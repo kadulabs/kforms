@@ -1,4 +1,10 @@
-import { canEdit, type PublicResultsState, type QuestionResults, type Results } from '@kaduforms/api'
+import {
+  canEdit,
+  type PublicResultsState,
+  type QuestionResults,
+  type Results,
+  seesSubmissions,
+} from '@kaduforms/api'
 import { enoughToPublish, type Page, type Question, questionsOf, scoredIn } from '@kaduforms/core'
 import { Link, useLoaderData } from 'react-router'
 import { useManagedForm } from '../manage/form-layout.tsx'
@@ -31,7 +37,7 @@ export function ResultsPage() {
   const { title, slug, role, isDelivered } = useManagedForm()
   const mayPublish = canEdit(role)
   const {
-    results: { total, all, form, by, questions, quiz, progress },
+    results: { total, all, isTooFew, form, by, questions, quiz, progress },
     state,
   } = useLoaderData<OpenedResults>()
   const isNarrowed = all !== undefined
@@ -60,7 +66,7 @@ export function ResultsPage() {
             </h2>
             <Views current="summary" />
             <Facts />
-            {role !== 'partial' && isAsItIs && (
+            {role !== 'partial' && seesSubmissions(role) && isAsItIs && (
               <Link className="button" to={`/manage/${slug}/present`}>
                 <Icon name="present" />
                 {messages.present.present}
@@ -97,9 +103,13 @@ export function ResultsPage() {
                 <ScoresOfGroups quiz={quiz} />
               </Scores>
             )}
-            {form?.pages.map((page) => (
-              <PageOfTallies key={page.id} page={page} results={questions} scored={scored} />
-            ))}
+            {isTooFew ? (
+              <p className="page__text">{text.tooFew}</p>
+            ) : (
+              form?.pages.map((page) => (
+                <PageOfTallies key={page.id} page={page} results={questions} scored={scored} />
+              ))
+            )}
           </ComparedBy>
           {gone.length > 0 && (
             <section className="block block--tallies" aria-labelledby="gone">
@@ -128,13 +138,15 @@ export function ResultsPage() {
 
 /** The scores that are not in the average, and the way to complete them. */
 function Pending({ pending }: { pending: number }) {
-  const { slug } = useManagedForm()
+  const { slug, role } = useManagedForm()
   return (
     <div className="notice notice--changed">
       <p>{text.pending(pending)}</p>
-      <Link className="link-button" to={`/manage/${slug}/correct`}>
-        {text.correctThem(pending)}
-      </Link>
+      {seesSubmissions(role) && (
+        <Link className="link-button" to={`/manage/${slug}/correct`}>
+          {text.correctThem(pending)}
+        </Link>
+      )}
     </div>
   )
 }

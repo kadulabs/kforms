@@ -1,4 +1,4 @@
-import type { QuestionResults } from '@kaduforms/api'
+import { type QuestionResults, seesSubmissions } from '@kaduforms/api'
 import { formatSize, placesIn, type Question, type SaidAnswers, type Summary } from '@kaduforms/core'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -38,12 +38,16 @@ export function Tally(props: TallyProps) {
       label={label}
       question={question}
       level={4}
-      count={answered > 0 && question?.type !== 'consent' ? words.count(answered) : undefined}
+      count={summary && answered > 0 && question?.type !== 'consent' ? words.count(answered) : undefined}
       summary={said ? undefined : summary}
       {...(compared && { isWide: true })}
       labelledBy={labelledBy}
     >
-      {summary ? <All {...props} summary={summary} /> : <p className="tally__none">{text.nobody}</p>}
+      {summary ? (
+        <All {...props} summary={summary} />
+      ) : (
+        <p className="tally__none">{answered > 0 ? text.almostNobody : text.nobody}</p>
+      )}
     </TallyBox>
   )
 }
@@ -121,7 +125,7 @@ interface FilesProps extends Pick<TallyProps, 'results'> {
 }
 
 function Files({ summary: { files, size }, results: { id, label } }: FilesProps) {
-  const { slug } = useManagedForm()
+  const { slug, role } = useManagedForm()
   const { amount } = useReader()
   const { filter } = useFilter()
   return (
@@ -137,7 +141,7 @@ function Files({ summary: { files, size }, results: { id, label } }: FilesProps)
         </div>
       </dl>
       {/* All the ones of the question: it would not be what is being looked at. */}
-      {!isFiltering(filter) && (
+      {!isFiltering(filter) && seesSubmissions(role) && (
         <a className="button" href={filesOfQuestion(slug, id)} download>
           <Icon name="download" />
           {text.download(files)}

@@ -122,5 +122,49 @@ test('without a question with options there is nothing to choose', async ({ page
   const slug = await createForm(page, form)
   await page.goto(`/manage/${slug}/members`)
   const role = page.getByRole('combobox', { name: 'Qué podrá hacer' })
-  await expect(role.getByRole('option')).toHaveText(['Ver las respuestas', 'Editar y ver las respuestas'])
+  await expect(role.getByRole('option')).toHaveText([
+    'Ver sólo el resumen',
+    'Ver las respuestas',
+    'Editar y ver las respuestas',
+  ])
+})
+
+test('somebody only sees what they say together', async ({ page, browser }) => {
+  const { slug, numbers } = await receive(page)
+  await page.goto(`/manage/${slug}/members`)
+  await page.getByLabel('Añadir a una persona o a un grupo').fill('marcos@example.org')
+  await page.getByRole('combobox', { name: 'Qué podrá hacer' }).selectOption('Ver sólo el resumen')
+  await page.getByRole('button', { name: 'Añadir' }).click()
+  await expect(said(page, /ver sólo el resumen de las respuestas/)).toBeFocused()
+  await expect(people(page).nth(1).getByRole('combobox')).toHaveValue('summary')
+  await expectAccessible(page)
+
+  const other = await (await browser.newContext()).newPage()
+  await openAs(other, 'marcos', '/manage')
+  await expect(other.getByText('Sólo ves el resumen').first()).toBeVisible()
+  await other.goto(`/manage/${slug}`)
+  await expect(other).toHaveURL(new RegExp(`/manage/${slug}/results$`))
+  await expect(other.getByRole('heading', { name: '4 respuestas' })).toBeVisible()
+  const tabs = other.getByRole('navigation', { name: 'Este formulario' })
+  await expect(tabs.getByRole('link')).toHaveText(['Resumen', 'Personas'])
+  await expect(tabs.getByRole('link', { name: 'Resumen' })).toHaveAttribute('aria-current', 'page')
+  await expect(other.getByRole('navigation', { name: 'Cómo ver las respuestas' })).toHaveCount(0)
+  for (const name of ['Presentar', /^Revisar/]) await expect(other.getByRole('link', { name })).toHaveCount(0) // oxlint-disable-line no-await-in-loop -- A few.
+  await expect(other.getByText('De Ciencias')).toHaveCount(0)
+  await expect(other.getByText(/^Lo que han escrito sólo lo lee/)).toBeVisible()
+  await expectAccessible(other)
+
+  // Of only one or two, it would be what they have answered.
+  await other.getByRole('button', { name: /^Mañana/ }).click()
+  await expect(other.getByText(/^Hay menos de tres respuestas/)).toBeVisible()
+  await expect(other.getByRole('heading', { name: 'Facultad' })).toHaveCount(0)
+  await expectAccessible(other)
+  await other.getByRole('button', { name: 'Quitar filtros' }).first().click()
+  await other.getByLabel('Comparar según').selectOption('Turno')
+  await expect(other.getByText(/^No están 2 grupos/).first()).toBeVisible()
+  await expectAccessible(other)
+
+  await other.goto(`/manage/${slug}/submissions/${numbers[1]}`)
+  await expect(other.getByRole('heading', { name: '4 respuestas' })).toHaveCount(0)
+  await expect(other.getByText('De Ciencias')).toHaveCount(0)
 })

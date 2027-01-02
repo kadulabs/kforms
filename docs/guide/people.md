@@ -23,6 +23,8 @@ formulario. Decide quién entra la persona de la que es: quien lo creó, o [a qu
 
 Quien [ve sólo algunas](#que-cada-persona-vea-sólo-las-suyas) puede hacer con ellas lo mismo que quien ve todas. Las dudas no las ve, porque no son de ninguna respuesta.
 
+Quien [ve sólo el resumen](#que-alguien-vea-sólo-el-resumen) tiene los gráficos, y nada de lo demás.
+
 Un borrador que no se ha publicado nunca sólo lo ve quien lo puede editar.
 
 ## Añadir a alguien
@@ -59,6 +61,20 @@ lee cuáles son las suyas.
 - **«Otro» es una opción más:** márcasela también a quien se ocupe de ésas.
 
 Si no sale **Ver sólo algunas**, es que el formulario no tiene ninguna pregunta en la que se elija entre opciones.
+
+## Que alguien vea sólo el resumen
+
+Para quien necesita saber qué dice una encuesta, o cómo van unas solicitudes, pero no tiene por qué leer las de nadie: la dirección de un centro, una comisión, quien encargó la encuesta. Al añadir a esa persona o a ese grupo,
+elige **Ver sólo el resumen**.
+
+Al abrir el formulario le sale [el resumen](summary.md). Puede filtrar, comparar grupos e imprimirlo. No tiene la tabla, ni las descargas, ni las dudas, y no recibe avisos. Tampoco ve:
+
+- **Lo que alguien ha escrito** con sus palabras, ni los ficheros. Sólo cuántos hay.
+- **Lo que han respondido una o dos personas.** Si al filtrar quedan menos de tres respuestas, lo dice y no enseña los gráficos. Al comparar, los grupos con menos de tres no están.
+
+> [!IMPORTANT]
+> Restando unas cifras de otras todavía se puede llegar a saber qué respondió alguien, sobre todo si hay pocas respuestas. Dáselo a personas de confianza. Si lo que quieres es que lo vea mucha gente,
+> [publica los resultados](publishing-results.md): ahí no se puede.
 
 ## Añadir un grupo
 

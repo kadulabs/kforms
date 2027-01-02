@@ -97,6 +97,7 @@ export const messages = {
       editor: 'Puedes editar',
       viewer: 'Sólo puedes ver',
       partial: 'Sólo ves algunas',
+      summary: 'Sólo ves el resumen',
     },
     kinds: {
       label: 'Qué formularios ver',
@@ -292,6 +293,8 @@ export const messages = {
     preview: 'Vista previa',
     share: 'Compartir',
     submissions: 'Respuestas',
+    /** In its place, for who sees none of them. */
+    summary: 'Resumen',
     doubts: 'Dudas',
     members: 'Personas',
     settings: 'Ajustes',
@@ -846,6 +849,11 @@ export const messages = {
     usual: (time: string) => `Suelen tardar ${time}`,
     count: ofResults.count,
     nobody: 'Nadie la ha respondido.',
+    /** For who sees no submissions. */
+    almostNobody: 'La han respondido menos de tres personas.',
+    unread: 'Lo que han escrito sólo lo lee quien puede ver las respuestas.',
+    tooFew:
+      'Hay menos de tres respuestas. Con tan pocas, el resumen diría qué ha respondido cada persona: se verá cuando haya más.',
     accepted: (total: number) =>
       total === 1
         ? 'Lo ha aceptado 1 persona.'
@@ -900,6 +908,10 @@ export const messages = {
       index: 'Índice',
       ofIndex: 'de índice',
       scores: 'Nota media de cada grupo',
+      few: (groups: number) =>
+        groups === 1
+          ? 'No está 1 grupo, que tiene menos de tres respuestas.'
+          : `No están ${groups} grupos, que tienen menos de tres respuestas cada uno.`,
     },
     /** When they arrive and, if they are requests, how they go. */
     progress: {
@@ -2034,16 +2046,19 @@ export const messages = {
     who: 'Quién puede entrar',
     roles: {
       given: {
+        summary: 'Ver sólo el resumen',
         partial: 'Ver sólo algunas',
         viewer: 'Ver las respuestas',
         editor: 'Editar y ver las respuestas',
       },
       seen: {
+        summary: 'Ve sólo el resumen',
         partial: 'Ve sólo algunas',
         viewer: 'Ve las respuestas',
         editor: 'Edita y ve las respuestas',
       },
       can: {
+        summary: 'ver sólo el resumen de las respuestas',
         partial: 'ver sólo algunas respuestas',
         viewer: 'ver las respuestas',
         editor: 'editar el formulario y ver las respuestas',
@@ -2058,6 +2073,10 @@ export const messages = {
       editor: ['Quien edita', ' cambia el formulario y sus ajustes, lo publica y lo comparte. '],
       viewer: ['Quien ve las respuestas', ' también las descarga.'],
       partial: [' Quien ve sólo algunas', ' hace lo mismo con ellas, y de las demás no sabe nada.'],
+      summary: [
+        ' Quien ve sólo el resumen',
+        ' tiene los gráficos, pero no abre ninguna respuesta ni lee los textos.',
+      ],
     },
     parts: {
       ask: (who: string) => `¿Qué respuestas puede ver ${who}?`,
@@ -2169,6 +2188,7 @@ export const messages = {
         editor: 'Ya no podrás editarlo ni ver sus respuestas.',
         viewer: 'Ya no podrás ver sus respuestas.',
         partial: 'Ya no podrás ver las que te tocan.',
+        summary: 'Ya no podrás ver su resumen.',
       },
       confirm: 'Dejarlo',
       done: (title: string) => `Has dejado «${title}».`,
@@ -2230,6 +2250,7 @@ export const messages = {
             : ` Las ${written(people)} personas que ya han entrado con él siguen en la lista: si no quieres que estén, quítalas. Podrás crear otro enlace.`,
     },
     joined: {
+      summary: 'Ya puedes ver el resumen de las respuestas.',
       partial: 'Ya puedes ver las respuestas que te tocan.',
       viewer: 'Ya puedes ver las respuestas.',
       editor: 'Ya puedes editar el formulario y ver las respuestas.',

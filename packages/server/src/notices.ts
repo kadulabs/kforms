@@ -16,7 +16,7 @@ export async function chooseNotice(
     isNotified
       ? `insert into notices (form_id, user_id)
         select form_id, user_id from form_members join users on users.id = user_id
-        where form_id = $1 and user_id = $2 and is_email_verified
+        where form_id = $1 and user_id = $2 and is_email_verified and role > 'summary'
         on conflict (form_id, user_id) do update set form_id = excluded.form_id`
       : `with removed as (delete from notices where form_id = $1 and user_id = $2)
         select from form_members where form_id = $1 and user_id = $2`,

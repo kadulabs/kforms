@@ -325,7 +325,8 @@ test('each route that they can use looks only for those', async () => {
   const routes: string[] = []
   const other = startApp(database)
   other.addHook('onRoute', ({ method, url, config }) => {
-    if (config?.access === 'partial' && method !== 'HEAD') routes.push(`${String(method)} ${url}`)
+    const canUseIt = config?.access === 'summary' || config?.access === 'partial'
+    if (canUseIt && method !== 'HEAD') routes.push(`${String(method)} ${url}`)
   })
   await other.ready()
   await other.close()

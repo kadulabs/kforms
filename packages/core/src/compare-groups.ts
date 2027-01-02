@@ -18,6 +18,11 @@ export const Compared = Type.Object({
   hidden: Type.Optional(
     Type.Integer({ description: 'How many options are not here, if they cannot be put together in one' }),
   ),
+  few: Type.Optional(
+    Type.Integer({
+      description: 'How many groups are not here, because who asks cannot know what one or two people say',
+    }),
+  ),
   options: Type.Array(Type.Omit(Counted, ['count']), {
     description: 'What is counted in each group. Nothing if they are numbers',
   }),

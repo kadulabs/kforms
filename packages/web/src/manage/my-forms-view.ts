@@ -2,9 +2,9 @@ import type { Collection, ManagedForm, Role } from '@kaduforms/api'
 import { simplified } from '@kaduforms/core'
 import { messages } from '../messages.ts'
 
-/** In the list, to see some of its submissions is as to see all of them. */
-type Kind = Exclude<Role, 'partial'>
-const kindOf = ({ role }: ManagedForm): Kind => (role === 'partial' ? 'viewer' : role)
+/** In the list, to see some of its submissions, or what they say together, is as to see all of them. */
+type Kind = Exclude<Role, 'summary' | 'partial'>
+const kindOf = ({ role }: ManagedForm): Kind => (role === 'summary' || role === 'partial' ? 'viewer' : role)
 
 /** What is being seen of the forms. It is in the address, so that going back works. */
 export interface FormsView {
