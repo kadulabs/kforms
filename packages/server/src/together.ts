@@ -23,13 +23,21 @@ function ofQuestion({ written: _written, said: _said, compared, ...question }: Q
  * find out is for the results that are published.
  */
 export function onlyTogether(results: Results): Results {
-  const { total, all, form, questions, quiz, progress, ...rest } = results
+  const { total, all, form, questions, layout, quiz, progress, ...rest } = results
   const known = { total, ...(all !== undefined && { all }), ...(form && { form }) }
   if (areFew(total)) return { ...known, isTooFew: true, questions: [] }
   const requests = progress?.requests
   return {
     ...known,
     ...rest,
+    ...(layout && {
+      layout: {
+        parts: layout.parts.map(({ title, charts }) => ({
+          title,
+          charts: charts.map(({ compared, ...chart }) => ({ ...chart, ...ofGroups(compared) })),
+        })),
+      },
+    }),
     ...(quiz && { quiz: ofQuiz(quiz) }),
     ...(progress && {
       progress: {

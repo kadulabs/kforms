@@ -1744,6 +1744,19 @@ async function ofCompared(page: Page) {
   await main.getByLabel('Comparar según').selectOption({ index: 1 })
   await main.getByRole('columnheader', { name: 'Personas' }).first().waitFor()
   await take(page, 'compare-groups', 690)
+
+  const charts = [
+    { question: 'food' },
+    { question: 'food', by: 'how-often' },
+    { question: 'minutes', by: 'how-often' },
+  ]
+  const address = `${new URL(page.url()).origin}/api/manage/forms/encuesta-comedor/summary-layout`
+  const arrange = (parts: unknown[]) => page.request.put(address, { headers: origin(page), data: { parts } })
+  await arrange([{ title: 'Satisfacción', charts }])
+  await page.goto('/manage/encuesta-comedor/results/arrange')
+  await page.getByRole('region', { name: 'Apartado 1' }).waitFor()
+  await take(page, 'arrange', 660)
+  await arrange([])
   await database.query('delete from submissions where id = any($1)', [rows.map(({ id }) => id)])
 }
 

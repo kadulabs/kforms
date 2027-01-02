@@ -26,7 +26,8 @@ export function Narrow({ form, results, count }: Props) {
   const when = useRef<HTMLSelectElement>(null)
   const questions = questionsOf(form.pages)
   const isOn = isFiltering(filter)
-  const { only, by } = filter
+  const { only, from: _from, to: _to, ...rest } = filter
+  const { by } = rest
   const groups = questions.filter(makesGroups)
   const sayOnly = (each: Only) => {
     const question = questions.find(({ id }) => id === each.question)
@@ -41,14 +42,14 @@ export function Narrow({ form, results, count }: Props) {
   const sum = isOn && (
     <>
       <span>{count}</span>
-      <button type="button" className="link-button" onClick={() => remove({ only: [], by })}>
+      <button type="button" className="link-button" onClick={() => remove({ ...rest, only: [] })}>
         {text.removeAll}
       </button>
     </>
   )
   const bar = (
     <section className={isOn ? 'narrow narrow--on' : 'narrow'} aria-label={text.label}>
-      <Period selectRef={when} filter={filter} onChange={(period) => look({ ...period, only, by })} />
+      <Period selectRef={when} filter={filter} onChange={(period) => look({ ...rest, ...period, only })} />
       {only.map((each) => {
         const { name, answers } = sayOnly(each)
         return (

@@ -17,6 +17,15 @@ const text = messages.results.compare
 const Context = createContext<Question | undefined>(undefined)
 export const ComparedBy = Context
 
+/** If that question is only the one of this chart, and has to be said in it. */
+const OwnContext = createContext(false)
+export const ComparedOnItsOwn = OwnContext
+
+const SaidQuestion = () => {
+  const by = use(Context)
+  return use(OwnContext) && by && <p className="tally__note">{text.inGroups(by.label)}</p>
+}
+
 interface Props {
   compared: Compared
   labelledBy: string
@@ -37,6 +46,7 @@ export function Shares({ compared, labelledBy }: Props) {
   if (groups.length === 0) return <Few few={few} />
   return (
     <>
+      <SaidQuestion />
       {isSeveral && (
         <p className="tally__note">
           {words.several} {hidden > 0 && text.onlyMost(options.length)}
@@ -92,6 +102,7 @@ export function Averages({
   if (groups.length === 0) return <Few few={few} />
   return (
     <>
+      <SaidQuestion />
       <ChartTable
         className={writeTotal ? 'bars averages averages--total' : 'bars averages'}
         labelledBy={labelledBy}
@@ -150,16 +161,25 @@ const Unit = ({ children }: { children: string }) => (
   </span>
 )
 
-/** The average score of each group of a questionnaire, if any is complete. */
-export function ScoresOfGroups({ quiz: { scores, compared } }: { quiz: QuizResults }) {
+/** The average score of each group of a questionnaire. */
+export function ScoresOfGroups({
+  scores,
+  compared,
+  labelledBy,
+}: Props & { scores: NonNullable<QuizResults['scores']> }) {
   const { text: words, amount } = useReader()
-  if (!scores || !compared) return null
-  const id = 'scores-of-groups'
   return (
-    <TallyBox label={text.scores} level={4} count={undefined} isWide question={undefined} labelledBy={id}>
+    <TallyBox
+      label={text.scores}
+      level={4}
+      count={undefined}
+      isWide
+      question={undefined}
+      labelledBy={labelledBy}
+    >
       <Averages
         compared={compared}
-        labelledBy={id}
+        labelledBy={labelledBy}
         heading={words.quiz.score}
         write={(average) => (scores.isShare ? words.percent(amount(average, 1)) : amount(average, 2))}
       />

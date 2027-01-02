@@ -109,6 +109,7 @@ import type {
   SubmissionChange,
   SubmissionComment,
   SubmissionTable,
+  SummaryLayout,
   HiddenColumns,
   FilledSheet,
   SheetToDeliver,
@@ -311,7 +312,12 @@ export const getCorrections = (slug: string, question: string | undefined, reque
     request,
   )
 export const getResults = (slug: string, request: Request, filter?: Filter) =>
-  getSignedIn<Results>(`${addressOf(slug)}/results${filter ? writeFilter(filter) : ''}`, request)
+  getSignedIn<Results>(
+    `${addressOf(slug)}/results${filter ? writeFilter({ ...filter, isWhole: false }) : ''}`,
+    request,
+  )
+export const keepSummaryLayout = (slug: string, layout: SummaryLayout) =>
+  tell('PUT', `${addressOf(slug)}/summary-layout`, layout)
 export const getResultsAgain = (slug: string) =>
   get<Results>(`${addressOf(slug)}/results`, AbortSignal.timeout(longestWait))
 /** The ones of a page, while the form is being presented. */

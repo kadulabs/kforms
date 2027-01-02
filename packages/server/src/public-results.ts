@@ -14,7 +14,7 @@ import {
   summaryOf,
 } from '@kaduforms/core'
 import type { Database } from './database.ts'
-import { quizResultsOf, readAnswers } from './results.ts'
+import { quizResultsOf, readAnswers, scoresIn } from './results.ts'
 
 // The results that anybody can read. They are not calculated each time: they are as they were when they were published.
 
@@ -113,7 +113,8 @@ function quizOf(
   version: number,
   told: ToldQuestion[],
 ): QuizPicture | null {
-  const results = quizResultsOf(new Map([...versions].filter(([number]) => number <= version)), submissions)
+  const until = new Map([...versions].filter(([number]) => number <= version))
+  const results = quizResultsOf(until, scoresIn(until, submissions))
   if (!results) return null
   const { scores, complete, pending } = results
   const safe = safeScoresOf(scores, results)

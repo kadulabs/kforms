@@ -1,8 +1,9 @@
 import type { FastifyPluginCallbackTypebox } from '@fastify/type-provider-typebox'
-import { ApiError, readOnly, Results, ResultsQuery, WrittenAnswers } from '@kaduforms/api'
+import { ApiError, readOnly, Results, ResultsQuery, SummaryLayout, WrittenAnswers } from '@kaduforms/api'
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { type Filter, readResults, readWritten } from '../results.ts'
+import { keepLayout } from '../summary-layout.ts'
 import { onlyTogether } from '../together.ts'
 import { formOf, partsOf } from './access.ts'
 
@@ -37,6 +38,22 @@ export const resultRoutes: FastifyPluginCallbackTypebox<{ database: Database; ti
       if (request.membership?.role !== 'summary')
         return readResults(database, formOf(request), { parts: partsOf(request), filter, by })
       return onlyTogether(await readResults(database, formOf(request), { parts: undefined, filter, by }))
+    },
+  )
+
+  app.put(
+    '/api/manage/forms/:slug/summary-layout',
+    {
+      config: { access: 'editor' },
+      schema: {
+        params: Type.Object({ slug: Type.String() }),
+        body: SummaryLayout,
+        response: { 204: Type.Null(), 400: ApiError, ...refused },
+      },
+    },
+    async (request, reply) => {
+      await keepLayout(database, formOf(request), request.body)
+      return reply.code(204).send(null)
     },
   )
 

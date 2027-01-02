@@ -57,6 +57,10 @@ export interface Group<From> {
 export const makesGroups = (question: Question): boolean =>
   question.type !== 'consent' && question.type !== 'nps' && typeOf(question).outcomes !== undefined
 
+const compared = new Set<Question['type']>(['choice', 'choices', 'yes-no', 'rating', 'nps', 'number'])
+/** Whether what each group answers to it can be compared. */
+export const isCompared = (question: Question): boolean => compared.has(question.type)
+
 /** With more, nobody compares anything. */
 const mostGroups = 30
 
@@ -99,8 +103,7 @@ const mostOptions = 8
 /** Nothing if what is answered cannot be compared, as a text, or if nobody has answered. */
 export function compareGroups<From>(gathered: Gathered<From>, groups: Group<From>[]): Compared | undefined {
   const all = summaryOf(gathered)
-  // Who has not accepted something has not answered.
-  const options = all && gathered.question.type !== 'consent' && optionsOf(all)
+  const options = all && isCompared(gathered.question) && optionsOf(all)
   if (!options) return undefined
   const isSeveral = all.kind === 'options' && all.isSeveral
   return compare(gathered.given, groups, options, isSeveral, (given) => {

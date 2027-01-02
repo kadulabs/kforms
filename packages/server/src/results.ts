@@ -1,6 +1,7 @@
-import type { QuestionResults, QuizResults, Results, WrittenAnswers } from '@kaduforms/api'
+import type { QuestionResults, QuizResults, Results, SummaryChart, WrittenAnswers } from '@kaduforms/api'
 import {
   type Answers,
+  type Compared,
   compareGroups,
   compareNumbers,
   countHits,
@@ -27,6 +28,7 @@ import { isSeenWith, type Parts, toParameter } from './parts.ts'
 import { findPlacesLeft } from './places.ts'
 import { readProgress } from './progress.ts'
 import { readVersions } from './received.ts'
+import { readLayout } from './summary-layout.ts'
 
 interface Answered {
   number: string
@@ -83,10 +85,26 @@ export async function readResults(
   const [form] = versions.values()
   const [last, first] = [submissions[0], submissions.at(-1)]
   const usualSeconds = usualTime(submissions)
-  const quiz = quizResultsOf(versions, submissions, groups)
+  const scored = scoresIn(versions, submissions)
+  const quiz = quizResultsOf(versions, scored, groups)
   // They are the ones of everybody: who only sees some of the submissions would know how many others there are.
   const left = parts ? undefined : await findPlacesLeft(database, formId)
-  const progress = await readProgress(database, formId, { parts, filter, numbers, groups })
+  const progress = await readProgress(database, formId, { parts, filter, numbers })
+  const layout = form && (await readLayout(database, formId, form))
+  const known = new Map([[by, groups]])
+  const groupsOf = (own: string) => {
+    if (!known.has(own)) known.set(own, groupsIn(all, own))
+    return known.get(own)
+  }
+  /** What each group says, in a chart of the ones that somebody has chosen. */
+  const comparedIn = ({ question, about, by: own }: SummaryChart): Compared | undefined => {
+    const ownGroups = own === undefined ? undefined : groupsOf(own)
+    if (!ownGroups) return undefined
+    if (about === 'scores') return compareScores(scored, ownGroups)
+    if (about) return progress?.compare?.(ownGroups)[about === 'states' ? 'states' : 'time']
+    const given = gathered.find((each) => !each.isGone && each.question.id === question)
+    return given && compareGroups(given, ownGroups)
+  }
   return {
     total: submissions.length,
     ...(isFiltering(filter) && { all: all.submissions.length }),
@@ -95,8 +113,19 @@ export async function readResults(
     ...(usualSeconds !== undefined && { usualSeconds }),
     ...(form && { form }),
     ...(groups && by !== undefined && { by }),
+    ...(layout && {
+      layout: {
+        parts: layout.parts.map(({ title, charts }) => ({
+          title,
+          charts: charts.map((chart) => {
+            const compared = comparedIn(chart)
+            return { ...chart, ...(compared && { compared }) }
+          }),
+        })),
+      },
+    }),
     ...(quiz && { quiz }),
-    ...(progress && { progress }),
+    ...(progress && { progress: progress.of(groups) }),
     questions: gathered.map((each) => {
       const isOnce = 'expected' in each.question && each.question.expected === 'once'
       // Of what is only awaited once it is enough with who has chosen it.
@@ -156,30 +185,36 @@ function lookAt(
   }
 }
 
-/** Nothing if none of the answers is of a questionnaire. */
-export function quizResultsOf(
-  versions: Map<number, Form>,
-  submissions: Answered[],
-  groups?: Group<Answered>[],
-): QuizResults | undefined {
+/** The score of each submission that is of a questionnaire. */
+export function scoresIn(versions: Map<number, Form>, submissions: Answered[]) {
   // Of a form without points there is nothing to calculate, and this is asked every few seconds.
-  if (![...versions.values()].some((form) => scoredIn(form).length > 0)) return undefined
-  const all = submissions
+  if (![...versions.values()].some((form) => scoredIn(form).length > 0)) return []
+  return submissions
     .map((from) => {
       const { version, answers, marks } = from
       return { from, ...scoreOf(versions.get(version)!, answers, pointsIn(marks ?? {})) }
     })
     .filter(({ questions }) => questions.length > 0)
+}
+type Scored = ReturnType<typeof scoresIn>
+
+/** The average one of each group, only with the ones that are complete. */
+const compareScores = (all: Scored, groups: Group<Answered>[]) =>
+  compareNumbers(
+    measureScores(all).complete.map(({ score: { from }, value }) => ({ from, value })),
+    groups,
+  )
+
+/** Nothing if none of the answers is of a questionnaire. */
+export function quizResultsOf(
+  versions: Map<number, Form>,
+  all: Scored,
+  groups?: Group<Answered>[],
+): QuizResults | undefined {
   if (all.length === 0) return undefined
   const scores = summarizeScores(all)
   const pending = all.filter((score) => score.pending).length
-  const compared =
-    groups &&
-    scores &&
-    compareNumbers(
-      measureScores(all).complete.map(({ score: { from }, value }) => ({ from, value })),
-      groups,
-    )
+  const compared = groups && scores && compareScores(all, groups)
   return {
     ...(scores && { scores }),
     ...(compared && { compared }),

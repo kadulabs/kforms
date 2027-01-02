@@ -14,9 +14,12 @@ interface ScoresProps {
   children?: ReactNode
 }
 
+/** The questions that somebody has answered. */
+export const answeredIn = ({ hits }: Pick<QuizResults, 'hits'>) => hits.filter((each) => hitsOf(each) > 0)
+
 /** Of a questionnaire: its scores, and how many people have each question right. */
 export function Scores({ quiz: { scores, complete, pending, hits }, children }: ScoresProps) {
-  const answered = hits.filter((each) => hitsOf(each) > 0)
+  const answered = answeredIn({ hits })
   if (!scores && answered.length === 0) return null
   return (
     <Box level={3}>
@@ -54,10 +57,11 @@ function Box({ level, children }: { level: 2 | 3; children: ReactNode }) {
 interface SpreadProps {
   scores: SafeScores & Partial<Pick<ScoreSummary, 'min' | 'max'>>
   level: 3 | 4
+  labelledBy?: string
 }
 
 /** How many people have each score. */
-function Spread({ scores, level }: SpreadProps) {
+export function Spread({ scores, level, labelledBy: id = 'spread' }: SpreadProps) {
   const { text, amount } = useReader()
   const { most, isShare, average, median, min, max, groups, complete } = scores
   const written = (score: number) => (isShare ? text.percent(amount(score, 1)) : amount(score, 2))
@@ -72,7 +76,6 @@ function Spread({ scores, level }: SpreadProps) {
         ? text.orMore(amount(from, 2))
         : amount(from, 2),
   )
-  const id = 'spread'
   return (
     <TallyBox
       label={text.quiz.scores}
@@ -110,10 +113,16 @@ function Spread({ scores, level }: SpreadProps) {
 
 const verdicts = ['right', 'partly', 'wrong', 'blank'] as const
 
-function AllHits({ hits, isPartial }: { hits: Hits[]; isPartial: boolean }) {
+interface HitsProps {
+  hits: Hits[]
+  isPartial: boolean
+  labelledBy?: string
+}
+
+/** How many people have each question right, or a part of it. */
+export function AllHits({ hits, isPartial, labelledBy: id = 'hits' }: HitsProps) {
   const { text } = useReader()
   const seen = verdicts.filter((verdict) => verdict !== 'blank' || hits.some(({ blank }) => blank > 0))
-  const id = 'hits'
   return (
     <TallyBox label={text.quiz.hits} level={4} count={undefined} isWide question={undefined} labelledBy={id}>
       <Splits

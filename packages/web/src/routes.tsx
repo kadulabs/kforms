@@ -510,6 +510,13 @@ async function openResults({ params, request }: LoaderFunctionArgs): Promise<Ope
   return { results, ...(state && { state }) }
 }
 
+/** If nobody has answered yet, there is nothing to arrange. */
+async function openToArrange({ params, request }: LoaderFunctionArgs) {
+  const results = await getResults(params.slug!, request)
+  if (!results.form) throw replace(`/manage/${params.slug}/results`)
+  return results
+}
+
 /** Only one that who manages the form has written: what a person has sent is not changed there. */
 async function openOneToWrite({ params, request }: LoaderFunctionArgs): Promise<OneToWrite> {
   const { slug, number } = params
@@ -716,6 +723,12 @@ export const routes: RouteObject[] = [
                                 path: 'results',
                                 loader: openResults,
                                 lazy: { Component: page('ResultsPage') },
+                              },
+                              {
+                                path: 'results/arrange',
+                                loader: openToArrange,
+                                shouldRevalidate: isAnotherPage,
+                                lazy: { Component: page('ArrangePage') },
                               },
                               {
                                 path: 'doubts',
