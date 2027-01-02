@@ -85,8 +85,9 @@ const answer = async (invitation?: string, account?: typeof ines) => {
 /** As if that time had passed. */
 const later = (hours: number) =>
   database.query(
-    `update invitees set send_at = send_at - time, invited_at = invited_at - time, reminded_at = reminded_at - time,
-      removed_at = removed_at - time, added_at = added_at - time from make_interval(hours => $1) as time`,
+    `with asked as (update asked_emails set asked_at = asked_at - make_interval(hours => $1))
+    update invitees set send_at = send_at - time, invited_at = invited_at - time, reminded_at = reminded_at - time,
+      removed_at = removed_at - time from make_interval(hours => $1) as time`,
     [hours],
   )
 /** Of what a server of email answers. */
@@ -450,9 +451,60 @@ describe('who is taken away', () => {
   })
 })
 
+/** As if they had answered. */
+const mark = (...emails: string[]) =>
+  database.query('update invitees set has_answered = true where email = any($1)', [emails])
+
+/** What is seen after reminding it to the only one that has been invited. */
+const remindOne = async (to: string) => {
+  await database.query('truncate invitees, mailings cascade')
+  await invite(to)
+  await sendInvitations(sender())
+  await later(25)
+  sent = []
+  const waiting = (await remind()).json() as InvitationTable
+  await sendInvitations(sender())
+  return { waiting: waiting.sending, after: (await table()).canRemind, received: sent.length }
+}
+
 describe('in an anonymous form', () => {
   beforeEach(async () => {
     await set({ needsAccount: true, isAnonymous: true, isOnce: true })
+  })
+
+  test('how many have answered goes up in steps of three, and with fewer it is not said', async () => {
+    await invite(...people(8))
+    await sendInvitations(sender())
+    const seen = []
+    for (const person of people(7)) {
+      // oxlint-disable-next-line no-await-in-loop -- one after another
+      await mark(person)
+      // oxlint-disable-next-line no-await-in-loop
+      seen.push((await table()).answered)
+    }
+    expect(seen).toEqual([undefined, undefined, 3, 3, 3, 6, 6])
+  })
+
+  test('to invite who had already answered does not say it', async () => {
+    await answer(undefined, marcos)
+    await invite(...people(5), marcos.email)
+    await sendInvitations(sender())
+    await mark(...people(2))
+    expect(await table()).not.toHaveProperty('answered')
+    await mark(...people(3))
+    expect((await table()).answered).toBe(3)
+    await later(25)
+    await remind()
+    sent = []
+    await sendInvitations(sender())
+    expect(sent.map(({ to }) => to)).toEqual(people(5).slice(3))
+  })
+
+  test('a reminder says nothing of a single person', async () => {
+    await answer(undefined, marcos)
+    const [answered, missing] = [await remindOne(marcos.email), await remindOne('ana@example.org')]
+    expect([answered.received, missing.received]).toEqual([0, 1])
+    expect({ ...answered, received: 1 }).toEqual(missing)
   })
 
   test('nothing says who has answered: only how many, if they are not a few', async () => {
@@ -460,8 +512,9 @@ describe('in an anonymous form', () => {
     await sendInvitations(sender())
     expect(sent[0]!.text).toContain('pero no si tú lo has hecho')
     expect((await answer(undefined, marcos)).statusCode).toBe(201)
+    await mark('person-3@example.org', 'person-4@example.org')
     const seen = await table()
-    expect(seen).toMatchObject({ isAnonymous: true, invited: 6, answered: 1, states: { sent: 6 } })
+    expect(seen).toMatchObject({ isAnonymous: true, invited: 6, answered: 3, states: { sent: 6 } })
     expect(new Set(seen.invitees.map(({ state }) => state))).toEqual(new Set(['sent']))
     expect((await table('?state=answered')).found).toBe(0)
 
@@ -474,7 +527,7 @@ describe('in an anonymous form', () => {
     expect(reminding.sending).toEqual({ isReminder: true })
     expect(reminding.toRemind).toBeUndefined()
     await sendInvitations(sender())
-    expect(sent.map(({ to }) => to)).toEqual(people(5).slice(1))
+    expect(sent.map(({ to }) => to)).toEqual(people(3).slice(1))
     const after = await table()
     expect(after.states).toEqual({ sent: 6 })
     expect(after.invitees.every((each) => !each.remindedAt && !each.failure)).toBe(true)
@@ -494,13 +547,13 @@ describe('in an anonymous form', () => {
   test('who is taken away is still counted, without its address', async () => {
     await invite(...people(6))
     await sendInvitations(sender())
-    await database.query(`update invitees set has_answered = true where email = 'person-0@example.org'`)
+    await mark(...people(3))
     const before = await table()
     await ask('DELETE', `${address}/${before.invitees[0]!.id}`)
-    expect(await table()).toMatchObject({ invited: 6, answered: 1, found: 5 })
+    expect(await table()).toMatchObject({ invited: 6, answered: 3, found: 5 })
     await later(25)
     await forgetRemoved(database)
-    expect(await table()).toMatchObject({ invited: 6, answered: 1, found: 5 })
+    expect(await table()).toMatchObject({ invited: 6, answered: 3, found: 5 })
     const { rows } = await database.query('select email from invitees where email is null')
     expect(rows).toHaveLength(1)
   })

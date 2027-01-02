@@ -17,6 +17,19 @@ export type Brought = Record<string, string>
 /** The number of what was sent. No question has a capital letter in its identifier. */
 export const ownNumber = 'submissionNumber'
 
+/** Why two submissions are not linked. */
+export type Unlinked = 'anonymous' | 'account' | 'time-limit'
+
+/**
+ * Of what is chosen, what does not say of whom the other one is. Nothing goes from an anonymous one, nor to it: who reads both would
+ * find the same answers with a name and without it. And if only one of them keeps who sends it, the number would say it.
+ */
+export function withoutWho(brought: Brought, unlinked?: Unlinked): Brought {
+  if (unlinked === 'anonymous') return {}
+  if (unlinked !== 'account') return brought
+  return Object.fromEntries(Object.entries(brought).filter(([, from]) => from !== ownNumber))
+}
+
 /**
  * The files are of who sent them and nobody can accept something beforehand. An opinion is of what was asked then, and its options are
  * other ones in each form.

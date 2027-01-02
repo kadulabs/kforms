@@ -1,9 +1,8 @@
 // The options that only some people can choose: who answers sees how many are left, and who writes the form says it.
-import { randomUUID } from 'node:crypto'
 import { expect, type Page, test } from '@playwright/test'
 import { newForm, newQuestion, type Question, type QuestionTypeName } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
+import { aTitle, createForm, sendAsAnyone } from './new-form.ts'
 import { openAs } from './sign-in.ts'
 import { publish } from './survey.ts'
 
@@ -32,13 +31,8 @@ function openDay(places: Partial<Record<Workshop, number>>, workshop: object = {
   return form
 }
 /** Somebody else takes one. */
-async function take(page: Page, slug: string, workshop: Workshop) {
-  const response = await page.request.post(`/api/forms/${slug}/submissions`, {
-    data: { version: 1, key: randomUUID(), answers: { workshop: { option: workshop } }, isAnonymous: false },
-    headers: { ...origin(page), 'x-forwarded-for': '198.51.100.108' },
-  })
-  expect(response.status()).toBe(201)
-}
+const take = (page: Page, slug: string, workshop: Workshop) =>
+  sendAsAnyone(page, slug, { workshop: { option: workshop } })
 const option = (page: Page, name: string) => page.getByRole('radio', { name })
 
 test('what is full cannot be chosen, and who had chosen it chooses another one', async ({ page }) => {

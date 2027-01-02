@@ -21,7 +21,7 @@ quien administra Kadu Forms.
 - **Nadie ve a quién más has escrito.** A cada persona le llega un correo sólo para ella.
 - **Si alguien contesta al correo,** te llega a ti.
 - **Sale poco a poco.** Puedes cerrar la página: se sigue enviando. Si cierras el formulario mientras tanto, lo que falte espera a que lo abras.
-- **Hay un máximo al día,** contando todos tus formularios. Si te pasas, la página dice cuántas puedes enviar hoy.
+- **Hay un máximo al día,** contando todos tus formularios, también los que hayas eliminado. Si te pasas, la página dice cuántas puedes enviar hoy.
 - **El correo va en un solo idioma,** el original del formulario, aunque esté traducido. Quien lo abre lee el formulario en el suyo.
 
 ### Si sólo pueden responder algunas personas
@@ -62,9 +62,10 @@ Entre un correo y el siguiente a la misma persona tiene que pasar un día.
 
 ## Si las respuestas son anónimas
 
-Se dice **cuántas personas han respondido, y nunca quiénes**. Tampoco se dice en el correo a quién se le recuerda: el recordatorio le llega a quien falta, y tú no sabes ni a cuántas personas.
+Se dice **más o menos cuántas personas han respondido, y nunca quiénes**. El número sube de tres en tres: si subiera de una en una, al llegar una respuesta se sabría de quién es. Tampoco se dice en el correo a quién se le recuerda: el recordatorio le llega a quien falta, y tú no sabes ni a cuántas personas.
 
-- **Si has invitado a menos de cinco,** tampoco se dice cuántas. Con tan pocas se podría adivinar.
+- **Si son muy pocas,** tampoco se dice cuántas: hasta que han recibido la invitación cinco personas y han respondido tres.
+- **Quien ya había respondido antes de que le invitaras** no cuenta entre las que han respondido, y tampoco se dice. Si luego envías un recordatorio, no le llega.
 - **Si quitas a alguien,** su dirección se borra al cabo de un día, pero sigue contando en el total. Si el total cambiara, se sabría si había respondido.
 - **Ya no puede dejar de ser anónimo.** A quien has invitado se le ha dicho que no sabrás si ha respondido. Si te hace falta saberlo, haz otro formulario igual y vuelve a invitar.
 

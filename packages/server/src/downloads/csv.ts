@@ -21,6 +21,8 @@ export function writeCsv({ table, submissions, localTime, timeZone }: Download):
 
 function textCell(text: string): string {
   // A spreadsheet runs what begins like this, and anybody can have written it: https://owasp.org/www-community/attacks/CSV_Injection
-  const safe = /^[=+\-@\t]/.test(text) ? `'${text}` : text
+  const start = /^[=+\-@\t]/.test(text) ? `'${text}` : text
+  // Where the decimals have a comma, a spreadsheet also begins a cell after a semicolon or in another line. A dash and a space are a list.
+  const safe = start.replaceAll(/([;\r\n][ \t]*)(?=[=+@]|-(?! ))/g, "$1'")
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
 }

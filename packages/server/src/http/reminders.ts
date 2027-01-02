@@ -10,12 +10,12 @@ import {
 } from '@kaduforms/api'
 import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
+import { leftToday } from '../asked-emails.ts'
 import type { Database } from '../database.ts'
 import { type Email, reasonOf } from '../email.ts'
 import { readExpected } from '../expected.ts'
 import { findForm, type FormVersion } from '../forms.ts'
 import { invitationOf, proposalToWhoIsInCharge, senderOf, type Sent } from '../invitation-email.ts'
-import { leftToday } from '../invitees.ts'
 import { createLimit } from '../limits.ts'
 import { verifiedEmail } from '../people.ts'
 import { missingOf, remindWhoIsInCharge } from '../reminders.ts'
@@ -95,7 +95,7 @@ export const reminderRoutes: FastifyPluginCallbackTypebox<Options> = (
       return reply.send({
         from: senderOf(found.form, name, installation.institution),
         ...proposalToWhoIsInCharge(found.form, name),
-        left: await leftToday(database, id, most),
+        left: await leftToday(database, { personId: id, most }),
       })
     },
   )

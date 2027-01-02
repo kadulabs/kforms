@@ -51,10 +51,10 @@ En la página de cada respuesta pone de cuál viene, o qué se envió después, 
 
 ### Cuándo no quedan unidos
 
-Los datos se llevan siempre, pero los dos envíos no se unen si con eso se supiera de quién es una respuesta que no lleva nombre:
+Los dos envíos no se unen si con eso se supiera de quién es una respuesta que no lleva nombre:
 
-- si uno de los dos es [anónimo](settings.md#respuestas-anónimas);
-- si sólo uno pide la cuenta.
+- **Si uno de los dos es [anónimo](settings.md#respuestas-anónimas),** el segundo empieza además en blanco. Si llevara algo de uno a otro, bastaría con buscar las dos respuestas iguales.
+- **Si sólo uno pide la cuenta,** los datos se llevan, pero no el número de lo que envió.
 
 Tampoco si el segundo tiene [un tiempo máximo](settings.md#un-tiempo-máximo-para-responder). Al elegirlo, la página te dice si van a quedar unidos.
 

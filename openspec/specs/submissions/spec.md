@@ -82,6 +82,12 @@ escrito quien responde no se debe (MUST NOT) poder ejecutar como una fórmula.
 - **WHEN** se descarga y se abre con un programa de hojas de cálculo
 - **THEN** se ve lo que se escribió, y no se calcula nada
 
+#### Scenario: Una fórmula en medio
+
+- **GIVEN** una respuesta con un punto y coma y detrás un signo igual
+- **WHEN** se descarga el CSV y se abre con un programa que separa las columnas por puntos y comas
+- **THEN** no se calcula nada
+
 ### Requirement: Quién ve las respuestas
 
 Las respuestas de un formulario sólo las debe (MUST) ver quien lo creó y con quien se hayan compartido. Se debe (MUST) comprobar en cada petición.

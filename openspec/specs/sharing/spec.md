@@ -317,6 +317,7 @@ A quien ve sólo algunas respuestas, Kadu Forms no le debe (MUST NOT) enseñar l
 
 - **WHEN** esa persona abre el resumen o descarga las respuestas
 - **THEN** sólo están las de Derecho, y las cuentas son de ésas
+- **AND** no lee cuántas plazas quedan en cada opción, que se cuentan con todas
 
 #### Scenario: Un aviso
 

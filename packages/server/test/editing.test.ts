@@ -262,7 +262,7 @@ describe('the address of a form', () => {
       { status: 200, body: { short } },
       { status: 200, body: { short } },
     ])
-    expect(short).toMatch(/^[2-9b-df-hjkmnp-tv-xz]{5}$/)
+    expect(short).toMatch(/^[2-9b-df-hjkmnp-tv-xz]{7}$/)
     await rename('trip', 'jardin')
     expect(await shorten('jardin')).toEqual({ status: 200, body: { short } })
     expect((await ask('GET', `${forms}/jardin`)).body).toMatchObject({ slug: 'jardin', short })

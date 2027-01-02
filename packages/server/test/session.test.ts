@@ -157,6 +157,16 @@ describe('the session', () => {
     }
   })
 
+  test('without it nothing of what is sent is read', async () => {
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/manage/forms',
+      headers: { 'content-type': 'application/json' },
+      payload: '{',
+    })
+    expect([response.statusCode, response.json()]).toEqual([401, { error: 'not_signed_in' }])
+  })
+
   test('it ends, and the next person that enters deletes it', async () => {
     const { value } = sessionOf(await enter('ines'))!
     await database.query(`update sessions set expires_at = now() - interval '1 second'`)

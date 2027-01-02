@@ -219,7 +219,7 @@ function Counts({ table, current }: { table: InvitationTable; current: InviteeSt
         <Count
           total={answered}
           part={answered / invited}
-          name={counts.answered(answered)}
+          name={isAnonymous ? counts.atLeast : counts.answered(answered)}
           isCurrent={current === 'answered'}
           to={isAnonymous ? undefined : writeInviteeView({ state: 'answered' })}
         />

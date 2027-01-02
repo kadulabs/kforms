@@ -25,7 +25,7 @@ export function InviteBlock({ invitations }: { invitations: InvitationTable }) {
   )
 }
 
-function WhatThereIs({ invited, answered }: InvitationTable) {
+function WhatThereIs({ invited, answered, isAnonymous }: InvitationTable) {
   const { slug, state, stopped } = useManagedForm()
   const sendsEmail = useSendsEmail()
   if (invited > 0)
@@ -35,7 +35,7 @@ function WhatThereIs({ invited, answered }: InvitationTable) {
           <Bold>
             {answered === undefined
               ? text.untold(invited)
-              : `${text.invited(invited)} ${text.answered(answered)}`}
+              : `${text.invited(invited)} ${(isAnonymous ? text.atLeast : text.answered)(answered)}`}
           </Bold>
         </p>
         <Action to={`/manage/${slug}/share/invitations`}>{text.see}</Action>

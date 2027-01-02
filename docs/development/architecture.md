@@ -174,6 +174,7 @@ Kadu Forms usan ese mismo registro.
 | `invitees` | A quién se ha invitado, el código de su enlace, si ha respondido, sin la fecha ni cuál es su respuesta, si no quiere más correos, y cuándo hay que enviarle el siguiente |
 | `not_needed` | Lo que se esperaba y no hace falta: qué opción de qué pregunta, por qué, quién lo dijo y cuándo |
 | `in_charge` | Quién se encarga de cada cosa que se espera: su correo, quién lo apuntó y cuándo |
+| `asked_emails` | Cuántos correos ha pedido cada persona en el último día, sin a quién |
 | `in_charge_emails` | Los recordatorios a cada persona que se encarga de algo: el código de su enlace para no recibir más, si lo ha pedido, cuándo hay que enviarle el siguiente y cuándo salió el último |
 | `doubts` | Lo que se pregunta al rellenar un formulario: sobre qué página, bloque o pregunta de qué versión, quién, o su correo si no ha entrado, y lo que quiso enviar de lo que llevaba respondido. También la respuesta, quién la escribió y cómo va su correo |
 | `doubt_notices` | A quién se avisa de las dudas de cada formulario, cuándo se preguntó la última de la que se le ha avisado, y cuándo se puede enviar el siguiente |
@@ -338,7 +339,9 @@ la página y volver. Las lee con las comprobaciones de siempre, y lo que no vale
 de la dirección, para que quien la copie no reparta el suyo. Al enviar, el código va con la respuesta, y en la misma transacción se apunta que esa persona ha respondido. Si el formulario pide la cuenta, también se la
 reconoce por su correo. Lo que se apunta no lleva a la respuesta, ni la respuesta a quien la envió ([D44](decisions.md)).
 
-Con respuestas anónimas, `invitees.ts` no da a la página nada que diga quién falta: ni a quién se ha recordado, ni qué recordatorios han fallado, ni cuántos hay que enviar.
+Con respuestas anónimas, `invitees.ts` no da a la página nada que diga quién falta: ni a quién se ha recordado, ni qué recordatorios han fallado, ni cuántos hay que enviar. Cuántas han respondido sube de tres en tres ([D136](decisions.md)).
+
+**El máximo de correos al día** está en `asked_emails`, y no en lo que los ha pedido: `takeEmails` lo mira y lo apunta en la misma transacción, con la fila de la persona bloqueada. Lo usa todo lo que escribe a quien no lo ha pedido: las invitaciones, los avisos de lo que se reparte, los recordatorios y, con otra cuenta, decir a alguien que puede entrar en un formulario ([D137](decisions.md)).
 
 **Compartirlo como plantilla (RF-DIS-33).** `forms.template_code` es un código que no se puede adivinar, y la página está en `/template/<código>`. Anularlo es borrarlo, así que uno anulado y uno que nunca ha existido se contestan
 igual. El servidor sólo enseña lo que está publicado: la copia la hace el navegador, y se crea como cualquier otro formulario ([D47](decisions.md)). El código no se escribe en los registros.
@@ -494,8 +497,8 @@ El identificador pasa a ser la clave para no duplicar, así que pedirlo dos vece
 navegador. Si es anónimo, en la fila no pone de quién es, y sólo puede seguir el navegador que tiene el identificador; por eso no se escribe en los registros.
 Si además es de una respuesta por persona, se apunta en `respondents` al empezar: al enviar sería tarde.
 
-**Abusos (RF-CUM-26).** Hay un límite de envíos desde cada red y otro a cada formulario, que se cuentan en memoria, y otro de lo que ocupan los ficheros, las imágenes y los documentos que
-sube cada red. Son altos, porque un campus entero puede salir a Internet con una sola dirección. Sin servicios de terceros, y sin guardar desde dónde se envía. Por qué no hay un campo
+**Abusos (RF-CUM-26).** Hay un límite de envíos de cada persona que ha entrado con su cuenta, y de cada red para las demás; otro a cada formulario, al que sólo le cuenta lo que se guarda, y otro de lo que ocupan los ficheros, las imágenes y los documentos que
+se suben, en diez minutos y en un día. Se cuentan en memoria (`limits.ts`, y `whoAsks` en `http/access.ts` dice a quién). Son altos, porque un campus entero puede salir a Internet con una sola dirección. Sin servicios de terceros, y sin guardar desde dónde se envía. Por qué no hay un campo
 oculto ni un tiempo mínimo, en [la propuesta](https://github.com/kadulabs/kforms/tree/main/openspec/changes/archive/2026-12-31-send-a-form).
 
 ## Ver las respuestas

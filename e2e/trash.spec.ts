@@ -1,16 +1,13 @@
 import { expect, type Page, test } from '@playwright/test'
 import { newForm } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
+import { aTitle, createForm, sendAsAnyone } from './new-form.ts'
 import { openSettings } from './settings.ts'
 import { openAs } from './sign-in.ts'
 
 const dialog = (page: Page) => page.getByRole('alertdialog')
 const row = (page: Page, title: string) => page.getByRole('row').filter({ hasText: title })
-const answer = async (page: Page, slug: string) => {
-  const data = { version: 1, key: crypto.randomUUID(), answers: { room: '3.1' } }
-  await page.request.post(`/api/forms/${slug}/submissions`, { data, headers: origin(page) })
-}
+const answer = (page: Page, slug: string) => sendAsAnyone(page, slug, { room: '3.1' })
 
 /** From its settings, that are open. */
 async function remove(page: Page) {

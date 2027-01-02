@@ -83,7 +83,10 @@ export const InvitationTable = Type.Object({
     description: 'All of them. Of an anonymous form, also the ones that have been taken away',
   }),
   answered: Type.Optional(
-    Type.Integer({ description: 'Not in an anonymous form with so few that it would say who' }),
+    Type.Integer({
+      description:
+        'In an anonymous form, at least these: it goes up in steps of three, and with so few that it would say who it is not said',
+    }),
   ),
   states: Type.Object({
     unanswered: Type.Optional(Type.Integer()),

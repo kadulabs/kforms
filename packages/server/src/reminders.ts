@@ -6,12 +6,13 @@ import {
   stateOfExpected,
 } from '@kaduforms/api'
 import { type Form, type Question, questionsOf } from '@kaduforms/core'
+import { takeEmails } from './asked-emails.ts'
 import { newCode } from './codes.ts'
 import { type Database, inTransaction } from './database.ts'
 import { readExpected, type Saying } from './expected.ts'
 import { state } from './forms.ts'
 import { type Invitation, invitationOf } from './invitation-email.ts'
-import { type Failure, leftToday } from './invitees.ts'
+import type { Failure } from './invitees.ts'
 import { addressesOf, mostAttempts, refusalOf } from './mailings.ts'
 import type { Sender } from './outbox.ts'
 
@@ -34,17 +35,17 @@ export async function remindWhoIsInCharge(
   ).map(({ email }) => email)
   if (emails.length === 0) return 'nobody_to_remind'
   return inTransaction(database, async (connection) => {
-    // Two at the same time could be more than what there is, or write twice to the same person.
+    // Two at the same time could write twice to the same person.
     await connection.query('select from forms where id = $1 for update', [formId])
-    if (emails.length > (await leftToday(connection, personId, most))) return 'too_many'
+    if (!(await takeEmails(connection, emails.length, { personId, most }))) return 'too_many'
     const { rowCount } = await connection.query(
       `with mailing as (
         insert into mailings (form_id, subject, message, is_reminder, sent_by) values ($1, $4, $5, true, $6) returning id
       )
-      insert into in_charge_emails as written (form_id, email, code, question, mailing_id, asked_by)
-      select $1, person.email, code, $7, mailing.id, $6 from mailing, unnest($2::text[], $3::text[]) as person (email, code)
+      insert into in_charge_emails as written (form_id, email, code, question, mailing_id)
+      select $1, person.email, code, $7, mailing.id from mailing, unnest($2::text[], $3::text[]) as person (email, code)
       on conflict (form_id, email) do update
-      set question = excluded.question, mailing_id = excluded.mailing_id, asked_by = excluded.asked_by, asked_at = now(),
+      set question = excluded.question, mailing_id = excluded.mailing_id, asked_at = now(),
         send_at = now(), attempts = 0, failure = null
       where not written.has_opted_out and written.send_at is null
         and (written.reminded_at is null or written.reminded_at <= now() - interval '1 day')`,

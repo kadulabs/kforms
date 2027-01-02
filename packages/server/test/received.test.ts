@@ -317,6 +317,8 @@ describe('to download them', () => {
       place: { option: 'south' },
     })
     const other = await answer({ name: '+34 600' })
+    // With the semicolons of a spreadsheet that has the decimals with a comma.
+    const last = await answer({ name: 'Ana; =1+1;@a;- b\n-1+1\n- c' })
     const response = await get('/submissions.csv?timeZone=Europe/Madrid&order=asc')
     expect(response.headers).toMatchObject({
       'content-type': 'text/csv; charset=utf-8',
@@ -326,7 +328,8 @@ describe('to download them', () => {
     expect(response.body).toBe(
       '\uFEFFNúmero,Fecha,Nombre,¿Cuántas personas?,Día,Campus\r\n' +
         `${number},2026-12-31 10:01:00,"'=1+1 & <b>""hola"", _x0041_\ny adiós",1200.5,2027-03-15,Campus sur\r\n` +
-        `${other},2026-12-31 10:02:00,'+34 600,,,\r\n`,
+        `${other},2026-12-31 10:02:00,'+34 600,,,\r\n` +
+        `${last},2026-12-31 10:03:00,"Ana; '=1+1;'@a;- b\n'-1+1\n- c",,,\r\n`,
     )
     expect((await get('/submissions.csv?timeZone=Nowhere/City')).statusCode).toBe(400)
   })

@@ -1,9 +1,9 @@
 import type { DeliveredSheet, ManagedSubmission, Reply, SubmissionTable } from '@kaduforms/api'
 import type { Form } from '@kaduforms/core'
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
+import { leftToday } from '../src/asked-emails.ts'
 import { type Database, migrate, openDatabase } from '../src/database.ts'
 import type { Message } from '../src/email.ts'
-import { leftToday } from '../src/invitees.ts'
 import { keepPerson } from '../src/people.ts'
 import { publishForm } from '../src/publishing.ts'
 import { sendReplies } from '../src/reply-emails.ts'
@@ -229,8 +229,8 @@ describe('how many in a day', () => {
 
   test('they count with the invitations, whoever changes them later', async () => {
     await give(people.slice(0, 2))
-    const by = await keepPerson(database, ines)
-    expect(await leftToday(database, by, mostEmails)).toBe(1)
+    const personId = await keepPerson(database, ines)
+    expect(await leftToday(database, { personId, most: mostEmails })).toBe(1)
     await database.query('update submissions set delivered_by = $1', [await keepPerson(database, marcos)])
     expect(await see([ana])).toMatchObject({ left: 1 })
   })

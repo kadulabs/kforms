@@ -155,7 +155,8 @@ const people = async () => {
 /** As if that time had passed. */
 const later = (hours: number) =>
   database.query(
-    `update in_charge_emails set send_at = send_at - time, reminded_at = reminded_at - time, asked_at = asked_at - time
+    `with asked as (update asked_emails set asked_at = asked_at - make_interval(hours => $1))
+    update in_charge_emails set send_at = send_at - time, reminded_at = reminded_at - time, asked_at = asked_at - time
     from make_interval(hours => $1) as time`,
     [hours],
   )

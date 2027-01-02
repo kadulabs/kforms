@@ -9,10 +9,13 @@ import {
   type Filled,
   filledIn,
   type Form,
+  newForm,
   ownNumber,
   questionsOf,
   questionsToBring,
   toldOf,
+  type Unlinked,
+  withoutWho,
 } from '@kaduforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
@@ -85,12 +88,12 @@ export async function offerNext(database: Database, key: string): Promise<NextFo
         ...(translations && { translations }),
       }),
       ...(needsAccount && personId !== null && { personId }),
-      answers: bringAnswers(next, brought, {
+      answers: bringAnswers(next, withoutWho(brought, whyUnlinked(found)), {
         number,
         filled: filledOf(found),
         language: language ?? found.form.language,
       }),
-      ...(canBeLinked(found) && { after: key }),
+      ...(!whyUnlinked(found) && { after: key }),
     }
   })
 }
@@ -117,8 +120,12 @@ function filledOf(found: Found): Filled[] {
  * Only if in both it is known who it is, or in none: if not, one of them would say of whom the other one is. What is anonymous is not
  * linked to anything. With a time limit, what is being written is already in the server, and it does not know where it comes from.
  */
-const canBeLinked = ({ isAnonymous, personId, needsAccount, isNextAnonymous, isTimed }: Found) =>
-  !isTimed && !isAnonymous && !(needsAccount && isNextAnonymous) && needsAccount === (personId !== null)
+function whyUnlinked(found: Found): Unlinked | undefined {
+  const { isAnonymous, personId, needsAccount, isNextAnonymous, isTimed } = found
+  if (isAnonymous || (needsAccount && isNextAnonymous)) return 'anonymous'
+  if (needsAccount !== (personId !== null)) return 'account'
+  return isTimed ? 'time-limit' : undefined
+}
 
 /** The identifier of the one before, with the same conditions. The parameters are its key, the form that is sent and who sends it, if it is kept. */
 export const idOfBefore = (key: string, formId: string, personId: string) => `(
@@ -160,6 +167,15 @@ export async function readLinks(
 
 /** How a form is now: as it is published or, if it still is not, as it is being written. */
 const asItIs = `coalesce((select definition from form_versions where form_id = forms.id and number = published_version), draft)`
+/** Why it would not be linked to the one before, of which it is said whether it hides who sends it and whether it knows who it is. */
+const unlinked = (
+  hidesWho: string,
+  knowsWho: string,
+) => `case when ${hidesWho} or needs_account and is_anonymous then 'anonymous'
+  when needs_account <> ${knowsWho} then 'account'
+  when time_limit is not null then 'time-limit' end`
+const hidesWho = 'needs_account and is_anonymous'
+const knowsWho = 'needs_account or is_delivered'
 
 /** The ones that a form offers, in the order in which they were added. */
 export async function listNext(database: Database, formId: string): Promise<NextFormList['next']> {
@@ -168,17 +184,20 @@ export async function listNext(database: Database, formId: string): Promise<Next
     next: Form
     slug: string
     state: NextFormList['next'][number]['state']
+    unlinked: Unlinked | null
     states: string[] | null
     brought: Brought
   }>(
-    `select (select ${asItIs} from forms where id = $1) as form, offered.*, states, brought
-    from next_forms cross join lateral (
-      select slug, ${state} as state, ${asItIs} as next from forms where id = next_id and trashed_at is null
+    `select before_it as form, offered.*, states, brought
+    from (select ${asItIs} as before_it, ${hidesWho} as hides_who, ${knowsWho} as knows_who from forms where id = $1) as former
+      cross join next_forms cross join lateral (
+      select slug, ${state} as state, ${asItIs} as next, ${unlinked('hides_who', 'knows_who')} as unlinked
+      from forms where id = next_id and trashed_at is null
     ) as offered
     where form_id = $1 order by added_at, next_id`,
     [formId],
   )
-  return rows.map(({ form, next, slug, state: now, states, brought }) => {
+  return rows.map(({ form, next, slug, state: now, unlinked: why, states, brought }) => {
     const known = form.request ? everyStateOf([form]) : []
     const some = known.filter(({ id }) => states?.includes(id))
     return {
@@ -186,13 +205,14 @@ export async function listNext(database: Database, formId: string): Promise<Next
       title: next.title,
       state: now,
       ...(states !== null && known.length > 0 && { states: some }),
-      brought: Object.keys(possibleOf(form, next, brought)).length,
+      brought: Object.keys(possibleOf(form, next, brought, why)).length,
     }
   })
 }
 
 /** What each question can still begin with. Both forms can have changed since it was chosen. */
-function possibleOf(form: Form, next: Form, brought: Brought): Brought {
+function possibleOf(form: Form, next: Form, chosen: Brought, why: Unlinked | null): Brought {
+  const brought = withoutWho(chosen, why ?? undefined)
   const sources = new Map(questionsToBring(form).map((question) => [question.id, question]))
   return Object.fromEntries(
     questionsOf(next.pages).flatMap((to) => {
@@ -210,42 +230,46 @@ interface Pair {
   nextId: string
 }
 
-/** Both forms, and what is already decided. */
+/**
+ * Both forms, and what is already decided. Somebody who changes this one can have chosen a form that the others cannot see: to them,
+ * only what is read by who answers it.
+ */
 export async function readNext(
   database: Database,
   { formId, nextId }: Pair,
+  seesNext: boolean,
 ): Promise<NextFormDraft | undefined> {
   const { rows } = await database.query<{
     form: Form
     next: Form
     state: NextFormDraft['state']
-    unlinked: NonNullable<NextFormDraft['unlinked']> | null
+    unlinked: Unlinked | null
     states: string[] | null
     brought: Brought | null
   }>(
     `select before_it as form, ${asItIs} as next, ${state} as state, states, brought,
-      case when hides_who or needs_account and is_anonymous then 'anonymous'
-        when needs_account <> knows_who then 'account'
-        when time_limit is not null then 'time-limit' end as unlinked
+      ${unlinked('hides_who', 'knows_who')} as unlinked
     from (
-      select id as former_id, ${asItIs} as before_it, needs_account and is_anonymous as hides_who, needs_account or is_delivered as knows_who
+      select id as former_id, ${asItIs} as before_it, ${hidesWho} as hides_who, ${knowsWho} as knows_who
       from forms where id = $1
     ) as former cross join forms left join next_forms on form_id = former_id and next_id = forms.id
     where forms.id = $2 and trashed_at is null`,
     [formId, nextId],
   )
   if (!rows[0]) return undefined
-  const { form, next, state: now, unlinked, states, brought } = rows[0]
+  const { form, next, state: now, unlinked: why, states, brought } = rows[0]
   const known = form.request ? everyStateOf([form]).filter(({ kind }) => kind !== 'withdrawn') : []
   const some = states?.filter((id) => known.some((each) => each.id === id)) ?? []
+  const isHidden = !seesNext && now === 'draft'
   return {
     form,
-    next,
+    next: seesNext ? next : asOffered(isHidden ? { ...newForm(next.title), language: next.language } : next),
+    ...(isHidden && { isHidden }),
     state: now,
-    ...(unlinked && { unlinked }),
+    ...(why && { unlinked: why }),
     states: known,
     ...(brought && {
-      choice: { ...(some.length > 0 && { states: some }), brought: possibleOf(form, next, brought) },
+      choice: { ...(some.length > 0 && { states: some }), brought: possibleOf(form, next, brought, why) },
     }),
   }
 }

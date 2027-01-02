@@ -270,6 +270,21 @@ describe('who begins with its account', () => {
     expect((await open(marcos)).body).toMatchObject({ reason: 'already_answered', own: { number } })
   })
 
+  test('if it had begun another one just while the first one was being sent, the second one is not kept', async () => {
+    await set({ isOnce: true })
+    const { id } = await start(marcos)
+    await finish(id, { what: 'Eso' }, marcos)
+    const second = crypto.randomUUID()
+    await database.query(
+      `insert into attempts (id, form_id, version, minutes, person_id)
+      select $1, form_id, version, 30, person_id from submissions`,
+      [second],
+    )
+    expect(await finish(second, { what: 'Otra cosa' }, marcos)).toEqual(refused(409, 'already_answered'))
+    expect(await read(second, marcos)).toEqual(refused(404, 'not_found'))
+    expect(await received()).toHaveLength(1)
+  })
+
   test('receives a copy, if there is one', async () => {
     await set({ sendsCopy: true })
     const { id } = await start(marcos)

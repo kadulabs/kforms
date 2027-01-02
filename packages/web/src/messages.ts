@@ -2422,7 +2422,8 @@ export const messages = {
             ? 'Ha respondido **1**.'
             : `Han respondido **${written(total)}**.`,
       untold: (total: number) =>
-        `Has invitado a **${written(total)}**. Con tan pocas personas no se dice cuántas han respondido, porque las respuestas son anónimas.`,
+        `Has invitado a **${written(total)}**. Todavía son muy pocas para decir cuántas han respondido, porque las respuestas son anónimas.`,
+      atLeast: (total: number) => `Han respondido **${written(total)} o más**.`,
       noServer:
         'No se puede: falta un servidor de correo, que pone quien administra Kadu Forms. Mientras tanto, copia la dirección y mándala desde tu correo.',
       closed: 'Está cerrado: ábrelo antes de invitar a nadie.',
@@ -2600,7 +2601,8 @@ export const messages = {
       invited: (total: number) => (total === 1 ? 'Persona invitada' : 'Personas invitadas'),
       answered: (total: number) => (total === 1 ? 'Ha respondido' : 'Han respondido'),
       untold: 'No se dice',
-      whyUntold: 'Cuántas han respondido: con menos de cinco se podría adivinar quién',
+      whyUntold: 'Cuántas han respondido: todavía son muy pocas, y se podría adivinar quién',
+      atLeast: 'Han respondido, o alguna más',
       unanswered: () => 'Sin responder',
       failed: () => 'No se pudo enviar',
       opted_out: (total: number) => (total === 1 ? 'No quiere más correos' : 'No quieren más correos'),
@@ -3100,6 +3102,9 @@ export const messages = {
       begins: 'Con qué empieza',
       beginsDetail: 'Cada persona lo verá ya puesto, y podrá cambiarlo antes de enviarlo.',
       nothing: 'Empieza en blanco: ninguna de sus preguntas puede empezar con algo de éste.',
+      anonymous:
+        'Empieza en blanco, porque uno de los dos formularios es anónimo. Si llevara algo de uno a otro, se podría saber de quién es la respuesta sin nombre.',
+      hidden: 'Todavía no está publicado, y sólo quien lo puede ver decide con qué empieza.',
       blank: 'En blanco',
       number: 'El número de lo que envió',
       ofTeam: 'Lo que rellena la unidad',

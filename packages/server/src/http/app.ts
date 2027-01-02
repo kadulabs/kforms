@@ -9,7 +9,7 @@ import type { Database } from '../database.ts'
 import type { Email } from '../email.ts'
 import type { Attachments } from '../files.ts'
 import type { Identity } from '../identity.ts'
-import { createLimit, type Limit } from '../limits.ts'
+import { createLimit, everyLimit, type Limit } from '../limits.ts'
 import { administratorIn, checkAccess } from './access.ts'
 import { attemptRoutes } from './attempts.ts'
 import { collectionRoutes } from './collections.ts'
@@ -130,10 +130,11 @@ const headersOf = (path: string) => ({
 })
 
 const tenMinutes = 600
+const day = 86_400
 const usualLimits = (): Limits => ({
   network: createLimit(300, tenMinutes),
   form: createLimit(6000, tenMinutes),
-  files: createLimit(3000, tenMinutes),
+  files: everyLimit(createLimit(3000, tenMinutes), createLimit(20_000, day)),
   reports: createLimit(30, tenMinutes),
   doubts: createLimit(60, tenMinutes),
   opinions: createLimit(300, tenMinutes),

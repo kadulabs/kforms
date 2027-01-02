@@ -9,7 +9,7 @@ import { publishForm } from '../src/publishing.ts'
 import type { AppOptions } from '../src/http/app.ts'
 import { createLimit } from '../src/limits.ts'
 import { createDatabase } from './database.ts'
-import { startApp } from './start-app.ts'
+import { headersOf, ines, marcos, startApp } from './start-app.ts'
 
 const examples = readForms(fileURLToPath(new URL('../../../examples', import.meta.url)))
 const { form: survey } = examples.get('encuesta-comedor')!
@@ -196,6 +196,31 @@ describe('against abuses', () => {
     const statuses = []
     for (const last of [1, 2, 3, 4]) statuses.push(await statusFrom(`192.0.2.${last}`))
     expect(statuses).toEqual([201, 201, 201, 429])
+  })
+
+  test('what is refused does not leave the others without being able to send', async () => {
+    for (const last of [1, 2, 3, 4]) {
+      const refused = await send({ answers: {} }, { from: `192.0.2.${last}`, to: limited })
+      expect(refused.statusCode).toBe(422)
+    }
+    const key = randomUUID()
+    const again = async () => (await send({ key }, { from: '192.0.2.5', to: limited })).statusCode
+    expect([await again(), await again()]).toEqual([201, 200])
+    expect([await statusFrom('192.0.2.6'), await statusFrom('192.0.2.7')]).toEqual([201, 201])
+  })
+
+  test('who has signed in is counted alone, and not with the rest of its network', async () => {
+    const statuses = []
+    for (const account of [undefined, undefined, undefined, ines, marcos]) {
+      const response = await limited.inject({
+        method: 'POST',
+        url: '/api/forms/survey/submissions',
+        headers: { ...(account && (await headersOf(database, account))), 'x-forwarded-for': '192.0.2.7' },
+        payload: { version: 1, key: randomUUID(), answers: account ? {} : answers },
+      })
+      statuses.push(response.statusCode)
+    }
+    expect(statuses).toEqual([201, 201, 429, 422, 422])
   })
 
   test('nobody chooses the address that is counted, with a header of their own', async () => {

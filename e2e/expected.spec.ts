@@ -1,10 +1,9 @@
 // What has arrived and what is missing, when one submission is awaited for each option of a question.
-import { randomUUID } from 'node:crypto'
 import { expect, type Page, test } from '@playwright/test'
 import { newForm, newQuestion, type Question, type QuestionTypeName } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
 import { emailTo } from './mailbox.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
+import { aTitle, createForm, origin, sendAsAnyone } from './new-form.ts'
 import { openAs } from './sign-in.ts'
 import { publish } from './survey.ts'
 
@@ -45,17 +44,8 @@ function delegates(expected: 'any' | 'once' = 'any') {
 }
 async function send(page: Page, slug: string, group: Group | 'other', text?: string) {
   const [degree] = group === 'other' ? ['law'] : group.split('-')
-  const response = await page.request.post(`/api/forms/${slug}/submissions`, {
-    data: {
-      version: 1,
-      key: randomUUID(),
-      answers: { degree: { option: degree }, group: { option: group, ...(text && { text }) } },
-      isAnonymous: false,
-    },
-    headers: { ...origin(page), 'x-forwarded-for': '198.51.100.109' },
-  })
-  expect(response.status()).toBe(201)
-  return ((await response.json()) as { number: string }).number
+  const answers = { degree: { option: degree }, group: { option: group, ...(text && { text }) } }
+  return (await sendAsAnyone(page, slug, answers)).number
 }
 const row = (page: Page, name: string) => page.getByRole('row', { name })
 const counts = (page: Page) => page.getByRole('navigation', { name: 'Qué se ve de la lista' })

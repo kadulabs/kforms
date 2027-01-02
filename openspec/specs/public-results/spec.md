@@ -151,3 +151,13 @@ Las preguntas para aceptar un texto no se deben (MUST NOT) publicar ni proyectar
 - **GIVEN** un formulario que pide aceptar unas normas
 - **WHEN** alguien elige qué se publica
 - **THEN** esa pregunta no se puede marcar, y pone por qué
+
+### Requirement: Casi todo el mundo ha elegido lo mismo
+
+Si en una pregunta cada persona puede elegir varias opciones, no se debe (MUST NOT) decir cuántas han elegido una cuando la han dejado sin elegir menos de tres.
+
+#### Scenario: Sólo falta una persona
+
+- **GIVEN** una pregunta con varias opciones que han respondido catorce personas, y una opción que han elegido trece
+- **WHEN** alguien lee los resultados publicados
+- **THEN** de esa opción pone que no se dice

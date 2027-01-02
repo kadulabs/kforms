@@ -532,17 +532,15 @@ describe('the email with which it is told', () => {
 
   test('nobody tells more than a hundred people in a day', async () => {
     const owner = await keepPerson(database, ines)
-    await database.query(
-      `insert into access_emails (form_id, email, sent_by, send_at)
-      select id, 'person-' || number || '@example.org', $1, null from forms, generate_series(1, 100) as number`,
-      [owner],
-    )
+    await database.query('insert into asked_emails (asked_by, is_access, total) values ($1, true, 100)', [
+      owner,
+    ])
     const refused = await add('marcos@example.org')
     expect([refused.statusCode, refused.json()]).toEqual([409, { error: 'too_many' }])
     expect((await list()).members).toHaveLength(1)
     // To a group nobody writes.
     expect((await addGroup('teachers')).statusCode).toBe(200)
-    await database.query("update access_emails set created_at = created_at - interval '2 days'")
+    await database.query("update asked_emails set asked_at = asked_at - interval '2 days'")
     expect((await add('marcos@example.org')).statusCode).toBe(200)
   })
 

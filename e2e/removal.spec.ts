@@ -1,18 +1,13 @@
 import { expect, type Page, test } from '@playwright/test'
 import { expectAccessible } from './accessible.ts'
-import { origin } from './new-form.ts'
+import { origin, sendAsAnyone } from './new-form.ts'
 import { askForAccount, choose, heading, openAsMarcos, openSettings, send } from './settings.ts'
 
 /** What is answered to the form of `openSettings`. It gives their numbers. */
 async function answer(page: Page, slug: string, rooms: string[]) {
   const numbers = []
   for (const room of rooms) {
-    const response = await page.request.post(`/api/forms/${slug}/submissions`, {
-      data: { version: 1, key: crypto.randomUUID(), answers: { room } },
-      headers: origin(page),
-    })
-    expect(response.status()).toBe(201)
-    numbers.push((await response.json()).number as string)
+    numbers.push((await sendAsAnyone(page, slug, { room })).number)
   }
   return numbers
 }

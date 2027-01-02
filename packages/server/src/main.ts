@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { connectAntivirus } from './antivirus.ts'
+import { forgetAsked } from './asked-emails.ts'
 import { type Config, readConfig } from './config.ts'
 import { migrate, openDatabase } from './database.ts'
 import { addExamples } from './examples.ts'
@@ -83,6 +84,10 @@ app.addHook(
 app.addHook(
   'onClose',
   repeat(() => forgetTold(database), onError),
+)
+app.addHook(
+  'onClose',
+  repeat(() => forgetAsked(database), onError),
 )
 app.addHook(
   'onClose',

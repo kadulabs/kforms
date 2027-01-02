@@ -6,8 +6,8 @@ import type { Database } from '../database.ts'
 import { findDocument, keepDocument } from '../documents.ts'
 import { type Attachments, nameOf } from '../files.ts'
 import { hasForms } from '../forms.ts'
-import { type Limit, networkOf } from '../limits.ts'
-import { personOf } from './access.ts'
+import type { Limit } from '../limits.ts'
+import { personOf, whoAsks } from './access.ts'
 import { asAttachment } from './attachment.ts'
 
 interface Options {
@@ -60,7 +60,7 @@ export const documentRoutes: FastifyPluginCallbackTypebox<Options> = (
       const problem = documentProblem(file)
       if (problem)
         return reply.code(422).send({ error: problem.code === 'empty-file' ? 'empty_file' : 'other_kind' })
-      const wait = limit(networkOf(request.ip), Math.ceil(content.length / 1_000_000))
+      const wait = limit(whoAsks(request), Math.ceil(content.length / 1_000_000))
       if (wait !== undefined)
         return reply.code(429).header('retry-after', wait).send({ error: 'too_many_requests' })
       const kept = await keepDocument(database, content, attachments.scan)

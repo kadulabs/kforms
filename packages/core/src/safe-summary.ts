@@ -95,8 +95,7 @@ export function safeSummaryOf(summary: Summary, answered: number): SafeSummary |
   switch (summary.kind) {
     case 'options': {
       const { options, isSeveral } = summary
-      // If each person can choose several, it is not known how many they are in total.
-      const counts = hideFew(options.map(countOf), !isSeveral)
+      const counts = isSeveral ? hideNearlyAll(options.map(countOf), answered) : hideFew(options.map(countOf))
       return {
         kind: 'options',
         isSeveral,
@@ -147,12 +146,11 @@ const isHidden = ({ count }: { count: Amount }) => isUntold(count)
 const countOf = ({ count }: { count: number }) => count
 
 /**
- * The amounts, without the ones of fewer than three people. If who reads them knows how many there are in total, others are also
- * hidden until the first ones cannot be found out by subtracting.
+ * The amounts, without the ones of fewer than three people. Others are also hidden until the first ones cannot be found out by
+ * subtracting from the total.
  */
-export function hideFew(counts: number[], isTotalKnown = true): Amount[] {
+export function hideFew(counts: number[]): Amount[] {
   const few = counts.filter((count) => count < fewest)
-  if (!isTotalKnown) return counts.map((count) => (count < fewest ? 'few' : count))
   const told = counts
     .map((count, index) => ({ count, index }))
     .filter(({ count }) => count >= fewest)
@@ -166,6 +164,13 @@ export function hideFew(counts: number[], isTotalKnown = true): Amount[] {
   if (few.length === counts.length && canBeFound(few, [], [])) return counts.map(() => 'kept')
   return counts.map((count, index) => (count < fewest ? 'few' : kept.has(index) ? 'kept' : count))
 }
+
+/**
+ * If each person can choose several, to subtract from the total of one says how many have not chosen it. So it is not told either when
+ * those are fewer than three.
+ */
+const hideNearlyAll = (counts: number[], answered: number): Amount[] =>
+  counts.map((count) => (count < fewest ? 'few' : answered - count < fewest ? 'kept' : count))
 
 /** Whether somebody who subtracts could find out that one or two people, or all of them, have given an answer. */
 function canBeFound(few: number[], kept: number[], told: number[]): boolean {

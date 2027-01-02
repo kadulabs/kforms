@@ -19,9 +19,11 @@ export const nextFormRoutes: FastifyPluginCallbackTypebox<{ database: Database }
   done,
 ) => {
   /** One that who asks can see, or that somebody who changes this form has already chosen. */
-  const nextOf = async (request: FastifyRequest, slug: string) =>
-    (await findNext(database, formOf(request), slug)) ??
-    (await findMembership(database, slug, personOf(request).id))?.formId
+  const nextOf = async (request: FastifyRequest, slug: string) => {
+    const seen = await findMembership(database, slug, personOf(request).id)
+    const nextId = seen?.formId ?? (await findNext(database, formOf(request), slug))
+    return { nextId, isSeen: seen !== undefined }
+  }
 
   app.get(
     '/api/manage/forms/:slug/next',
@@ -34,8 +36,9 @@ export const nextFormRoutes: FastifyPluginCallbackTypebox<{ database: Database }
     { config, schema: { params: ofNext, response: { 200: NextFormDraft, 404: ApiError, ...refused } } },
     async (request, reply) => {
       const formId = formOf(request)
-      const nextId = await nextOf(request, request.params.next)
-      const found = nextId && nextId !== formId ? await readNext(database, { formId, nextId }) : undefined
+      const { nextId, isSeen } = await nextOf(request, request.params.next)
+      const found =
+        nextId && nextId !== formId ? await readNext(database, { formId, nextId }, isSeen) : undefined
       return found ? reply.send(found) : reply.code(404).send({ error: 'not_found' })
     },
   )
@@ -52,7 +55,7 @@ export const nextFormRoutes: FastifyPluginCallbackTypebox<{ database: Database }
     },
     async (request, reply) => {
       const formId = formOf(request)
-      const nextId = await nextOf(request, request.params.next)
+      const { nextId } = await nextOf(request, request.params.next)
       if (!nextId || nextId === formId) return reply.code(404).send({ error: 'not_found' })
       if (!(await chooseNext(database, { formId, nextId }, request.body, mostNextForms)))
         return reply.code(409).send({ error: 'too_many' })

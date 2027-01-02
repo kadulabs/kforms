@@ -1,7 +1,7 @@
 import type { Database } from './database.ts'
 import { state } from './forms.ts'
 import { type Invitation, invitationOf } from './invitation-email.ts'
-import { type Failure, isWaiting } from './invitees.ts'
+import { type Failure, hasNothingToAnswer, isWaiting } from './invitees.ts'
 import type { Sender } from './outbox.ts'
 
 /** After these, in some four days, nobody tries again. */
@@ -22,6 +22,8 @@ interface Taken extends Omit<Invitation, 'address' | 'noMore'> {
   slug: string
   code: string
   attempts: number
+  /** It is a reminder for somebody that has already answered. */
+  isNotNeeded: boolean
 }
 
 /** Take one that has to be sent, as the notices: its next hour is already written. Not if the form is closed. */
@@ -36,7 +38,7 @@ async function take(database: Database): Promise<Taken | undefined> {
       from next where invitees.id = next.id returning invitees.*
     )
     select taken.id, taken.email as to, code, attempts, slug, definition as form, is_reminder as "isReminder",
-      needs_account and is_anonymous as "isAnonymous", mailings.subject, message, sender.name as owner,
+      needs_account and is_anonymous as "isAnonymous", is_reminder and ${hasNothingToAnswer('taken')} as "isNotNeeded", mailings.subject, message, sender.name as owner,
       case when sender.is_email_verified then sender.email end as "ownerEmail", opens_at as "opensAt", closes_at as "closesAt"
     from taken
       join mailings on mailings.id = mailing_id
@@ -53,12 +55,13 @@ export async function sendInvitations(sender: Sender, isStopped = () => false): 
   while (!isStopped()) {
     const taken = await take(database)
     if (!taken) return
-    const { id, to, slug, code, attempts, ...invitation } = taken
+    const { id, to, slug, code, attempts, isNotNeeded, ...invitation } = taken
     try {
-      await email.send({
-        to,
-        ...invitationOf({ ...invitation, ...addressesOf(publicUrl, slug, code) }, sender),
-      })
+      if (!isNotNeeded)
+        await email.send({
+          to,
+          ...invitationOf({ ...invitation, ...addressesOf(publicUrl, slug, code) }, sender),
+        })
       await finish(database, id)
     } catch (error) {
       const refusal = refusalOf(error)

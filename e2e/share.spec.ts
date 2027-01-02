@@ -77,7 +77,7 @@ test('a form is shared with its address, a short one and a code', async ({ page,
   await address.getByRole('button', { name: 'Crear una dirección corta' }).click()
   const short = address.getByLabel('Dirección corta')
   await expect(short).toBeFocused()
-  await expect(short).toHaveValue(new RegExp(`^${base}/[2-9b-z]{5}$`))
+  await expect(short).toHaveValue(new RegExp(`^${base}/[2-9b-z]{7}$`))
   const value = await short.inputValue()
   await page.reload()
   await expect(short).toHaveValue(value)

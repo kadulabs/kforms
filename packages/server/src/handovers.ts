@@ -2,7 +2,7 @@ import type { FormState, GivenRole } from '@kaduforms/api'
 import { type Connection, type Database, inTransaction } from './database.ts'
 import { passDoubtNotices } from './doubt-notices.ts'
 import { isHeld, state } from './forms.ts'
-import { mostAccessEmails } from './sharing.ts'
+import { tellOfAccess } from './sharing.ts'
 
 // To hand over a form to another person or to a group. It is whose it was until it is accepted, and then only that changes.
 
@@ -65,7 +65,8 @@ export const askToTake = (
       )
       return 'done'
     }
-    if (isTold && email && !(await tell(connection, { formId, email, by, about: 'asked' }))) return 'too_many'
+    if (isTold && email && !(await tellOfAccess(connection, { formId, email, by, about: 'asked' })))
+      return 'too_many'
     await connection.query(
       `insert into handovers (form_id, asked_by, email, group_name, role_after, until)
       values ($1, $2, $3, $4, $5, ${lastMoment})
@@ -79,24 +80,6 @@ export const askToTake = (
 /** The end of a day of the university, so that the date that is written is a whole day. */
 const lastMoment = `(date_trunc('day', now() at time zone $6) + interval '${daysToAccept + 1} days' - interval '1 second')
   at time zone $6`
-
-interface Told {
-  formId: string
-  email: string
-  by: string
-  about: 'asked' | 'accepted' | 'declined'
-}
-
-/** The same person is not told the same again until a day later. It returns false if who does it has told too many people today. */
-async function tell(connection: Connection, { formId, email, by, about }: Told): Promise<boolean> {
-  const { rowCount } = await connection.query(
-    `insert into access_emails (form_id, email, sent_by, about) select $1, $2, $3, $4
-    where (select count(*) from access_emails where sent_by = $3 and created_at > now() - interval '1 day') < $5
-    on conflict (form_id, email, about) do update set sent_by = excluded.sent_by returning id`,
-    [formId, email, by, about, mostAccessEmails],
-  )
-  return rowCount === 1
-}
 
 /** The address, the QR code, the submissions and who else can enter stay as they are. */
 async function handOver(
@@ -223,7 +206,7 @@ export const acceptHandover = (database: Database, slug: string, personId: strin
   answer(database, slug, personId, async (connection, { formId, group, roleAfter, askerEmail }) => {
     await handOver(connection, formId, group === null ? { personId } : { group }, roleAfter)
     if (isTold && askerEmail)
-      await tell(connection, { formId, email: askerEmail, by: personId, about: 'accepted' })
+      await tellOfAccess(connection, { formId, email: askerEmail, by: personId, about: 'accepted' })
   })
 
 /** Only who has been asked by its address: somebody of a group cannot say no for the others. */
@@ -232,7 +215,7 @@ export const declineHandover = (database: Database, slug: string, personId: stri
     if (group !== null) return false
     await connection.query("update handovers set ended = 'declined' where form_id = $1", [formId])
     if (isTold && askerEmail)
-      await tell(connection, { formId, email: askerEmail, by: personId, about: 'declined' })
+      await tellOfAccess(connection, { formId, email: askerEmail, by: personId, about: 'declined' })
   })
 
 interface Answered {
