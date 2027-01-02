@@ -11,6 +11,7 @@ formulario. Decide quién entra la persona de la que es: quien lo creó, o [a qu
 |---|---|---|---|
 | Leer las respuestas, su resumen y descargarlas | Sí | Sí | Sí |
 | Escribir [notas internas](submissions.md#notas-internas) en ellas | Sí | Sí | Sí |
+| [Responder las dudas](doubts.md) de quien lo está rellenando | Sí | Sí | Sí |
 | Si es un cuestionario, [corregirlo](correcting.md) | Sí | Sí | Sí |
 | Y [publicar las notas](correcting.md#publicar-las-notas) | No | Sí | Sí |
 | Si es una solicitud, [revisarlas](requests.md): aceptar, denegar y pedir que se corrijan | Sí | Sí | Sí |
@@ -19,7 +20,7 @@ formulario. Decide quién entra la persona de la que es: quien lo creó, o [a qu
 | Decidir quién entra | No | No | Sí |
 | Eliminar respuestas, o el formulario | No | No | Sí |
 
-Quien [ve sólo algunas](#que-cada-persona-vea-sólo-las-suyas) puede hacer con ellas lo mismo que quien ve todas.
+Quien [ve sólo algunas](#que-cada-persona-vea-sólo-las-suyas) puede hacer con ellas lo mismo que quien ve todas. Las dudas no las ve, porque no son de ninguna respuesta.
 
 Un borrador que no se ha publicado nunca sólo lo ve quien lo puede editar.
 

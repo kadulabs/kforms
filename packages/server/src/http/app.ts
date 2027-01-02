@@ -13,6 +13,7 @@ import { createLimit, type Limit } from '../limits.ts'
 import { administratorIn, checkAccess } from './access.ts'
 import { attemptRoutes } from './attempts.ts'
 import { collectionRoutes } from './collections.ts'
+import { doubtRoutes } from './doubts.ts'
 import { editingRoutes } from './editing.ts'
 import { expectedRoutes } from './expected.ts'
 import { fileRoutes } from './files.ts'
@@ -81,6 +82,8 @@ interface Limits extends SubmissionLimits {
   files: Limit
   /** For what is told of the forms from the same network. */
   reports: Limit
+  /** For what is asked about them. */
+  doubts: Limit
 }
 
 const isApi = (path: string) => /^\/api(\/|\?|$)/.test(path)
@@ -128,6 +131,7 @@ const usualLimits = (): Limits => ({
   form: createLimit(6000, tenMinutes),
   files: createLimit(3000, tenMinutes),
   reports: createLimit(30, tenMinutes),
+  doubts: createLimit(60, tenMinutes),
 })
 
 export function buildApp({
@@ -229,6 +233,7 @@ export function buildApp({
   app.register(inviteeRoutes, { database })
   app.register(removalRoutes, { database, keepsSubmissions })
   app.register(reportRoutes, { database, administrators, sendsEmail, limit: limits.reports })
+  app.register(doubtRoutes, { database, sendsEmail, limit: limits.doubts })
   app.register(markRoutes, { database, sendsEmail })
   app.register(requestRoutes, { database, sendsEmail, timeZone })
   app.register(noteRoutes, { database })

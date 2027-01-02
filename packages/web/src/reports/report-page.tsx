@@ -6,7 +6,7 @@ import { reportForm, statusOf } from '../api.ts'
 import { FormFrame } from '../fill/form-frame.tsx'
 import type { AboutForm } from '../fill/form-intro.tsx'
 import { told } from '../fill/kept.ts'
-import { FootLinks, Icon, useInstallation } from '../pages/parts.tsx'
+import { FootLinks, Icon, useInstallation, OptionName } from '../pages/parts.tsx'
 import { NotFound } from '../pages/problem.tsx'
 import { InLanguage, useTranslated, useWords } from '../words/reading-in.tsx'
 
@@ -221,14 +221,6 @@ function Telling({ slug, onDone }: { slug: string; onDone: (reasons: ReportReaso
     </>
   )
 }
-
-const OptionName = ({ name }: { name: string }) => (
-  <span className="option__text">
-    <span className="option__name" data-name={name}>
-      {name}
-    </span>
-  </span>
-)
 
 /** If somebody has already written its password, that is more urgent than the form. */
 function Thanks({ isAboutPasswords }: { isAboutPasswords: boolean }) {

@@ -7,6 +7,7 @@ import { type Notice, NoticeLine } from '../manage/notice-line.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { Allowlist } from './allowlist.tsx'
+import { Doubts } from './doubts.tsx'
 import { Finish } from './finish.tsx'
 import { Group, useSettings } from './group.tsx'
 import { Quiz } from './quiz.tsx'
@@ -35,6 +36,7 @@ export function SettingsPage() {
           {isQuiz && <Quiz />}
           {isRequest && <Request />}
           {!isDelivered && <InHomePage />}
+          {!isDelivered && <Doubts />}
         </div>
         {!isDelivered && (
           <div className="settings__side">

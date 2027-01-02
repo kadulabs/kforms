@@ -20,6 +20,8 @@ import type {
   DeliveredOne,
   DeliveredSheet,
   DeliverySheet,
+  DoubtList,
+  DoubtReply,
   Draft,
   EditingNow,
   EmailCheck,
@@ -53,6 +55,7 @@ import type {
   NewInvitations,
   NewMember,
   NewNote,
+  NewDoubt,
   NewReport,
   NewVersion,
   Next,
@@ -73,6 +76,7 @@ import type {
   Regraded,
   ReleasedScores,
   Remaining,
+  RepliedDoubts,
   RemovalList,
   Reply,
   ReportedFormList,
@@ -304,6 +308,10 @@ export const getWritten = (slug: string, question: string, request: Request) =>
     `${addressOf(slug)}/results/${encodeURIComponent(question)}${writeView({ page: readView(new URL(request.url).searchParams).page ?? 1 })}`,
     request,
   )
+export const getDoubts = (slug: string, request: Request) =>
+  getSignedIn<DoubtList>(`${addressOf(slug)}/doubts`, request)
+export const replyToDoubts = (slug: string, reply: DoubtReply) =>
+  change<RepliedDoubts>('POST', `${addressOf(slug)}/doubts/replies`, reply)
 export const getExpected = (slug: string, request: Request) =>
   getSignedIn<Expected>(`${addressOf(slug)}/expected`, request)
 export const markNotNeeded = (slug: string, question: string, some: NotNeeded) =>
@@ -443,6 +451,9 @@ export const optOut = (code: string, isOut: boolean) =>
 /** That a form looks like a trick. */
 export const reportForm = (slug: string, report: NewReport) =>
   tell('POST', `/api/forms/${encodeURIComponent(slug)}/reports`, report)
+/** Something about what is being answered. */
+export const askDoubt = (slug: string, doubt: NewDoubt) =>
+  tell('POST', `/api/forms/${encodeURIComponent(slug)}/doubts`, doubt)
 export const getReportedForms = (request: Request) => getSignedIn<ReportedFormList>('/api/reports', request)
 /** The requests that wait for this person, or only the ones of a form, as the address says. */
 export const getInbox = (request: Request) =>

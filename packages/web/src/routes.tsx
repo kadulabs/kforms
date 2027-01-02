@@ -17,6 +17,7 @@ import {
   getCorrections,
   getDraft,
   getEditingNow,
+  getDoubts,
   getExpected,
   getForm,
   getForms,
@@ -178,6 +179,7 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
     notified,
     told,
     isToldLater,
+    takesDoubts,
   } = managed
   const score = offeredScore(written, told, { isToldLater, isPractice: isToPractise(managed) })
   const isTold = score && told !== 'nothing' && !isToldLater
@@ -197,14 +199,18 @@ async function openTrial(slug: string, request: Request): Promise<Trial> {
     ...(respondent && { respondent }),
     ...(score && { score }),
   }
+  const sendsEmail = notified !== undefined
+  const to = needsAccount && sendsEmail && { to: person.email }
+  const doubts = takesDoubts && (needsAccount || sendsEmail) && { isKnown: needsAccount, ...to, own: [] }
   return {
     address: trialAddress(slug),
     form,
     // What is told later is not told now, although who tries it knows it.
     quiz: { form: written, told: score?.isLater ? 'nothing' : told },
-    sendsEmail: notified !== undefined,
+    sendsEmail,
     finish,
     ...said,
+    ...(doubts && { doubts }),
     ...(minutes && { timed: { ...form, slug, ...said, minutes, available: minutes } }),
   }
 }
@@ -630,6 +636,12 @@ export const routes: RouteObject[] = [
                                 path: 'results',
                                 loader: openResults,
                                 lazy: { Component: page('ResultsPage') },
+                              },
+                              {
+                                path: 'doubts',
+                                loader: ({ params, request }) => getDoubts(params.slug!, request),
+                                shouldRevalidate: isAnotherPage,
+                                lazy: { Component: page('DoubtsPage') },
                               },
                               {
                                 path: 'missing',

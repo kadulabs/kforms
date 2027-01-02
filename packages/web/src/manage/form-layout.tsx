@@ -12,9 +12,9 @@ const text = messages.managedForm
 export const useManagedForm = () => useRouteLoaderData('managed-form') as ManagedForm
 
 /** The pages of a form, by the end of their address. The one of its submissions has none. */
-type FormPage = 'edit' | 'preview' | 'share' | 'submissions' | 'members' | 'settings' | 'publish'
+type FormPage = 'edit' | 'preview' | 'share' | 'submissions' | 'doubts' | 'members' | 'settings' | 'publish'
 const pageAt = (address: string) =>
-  (/^\/manage\/[^/]+\/(edit|preview|share|members|settings|publish)/.exec(address)?.[1] ??
+  (/^\/manage\/[^/]+\/(edit|preview|share|doubts|members|settings|publish)/.exec(address)?.[1] ??
     'submissions') as FormPage
 
 /** What is around the pages of a form. The editor has its own bar. */
@@ -71,7 +71,7 @@ interface FormBarProps {
 
 /** Which form it is, and the way to each of its pages. Who can only see its submissions does not change it. */
 export function FormBar({ title, children }: FormBarProps) {
-  const { slug, state, role, isDelivered } = useManagedForm()
+  const { slug, state, role, isDelivered, doubts } = useManagedForm()
   const mayEdit = canEdit(role)
   const page = pageAt(useLocation().pathname)
   const navigation = useRef<HTMLElement>(null)
@@ -92,9 +92,10 @@ export function FormBar({ title, children }: FormBarProps) {
         ]
       : []),
     { name: 'submissions', to: `/manage/${slug}` },
+    ...(doubts === undefined ? [] : [{ name: 'doubts', to: `/manage/${slug}/doubts`, waiting: doubts }]),
     { name: 'members', to: `/manage/${slug}/members` },
     ...(mayEdit ? [{ name: 'settings', to: `/manage/${slug}/settings` }] : []),
-  ] as { name: Exclude<FormPage, 'publish'>; to: string }[]
+  ] as { name: Exclude<FormPage, 'publish'>; to: string; waiting?: number }[]
   return (
     <>
       <section className="form-bar" aria-labelledby="form-title">
@@ -105,7 +106,7 @@ export function FormBar({ title, children }: FormBarProps) {
           <FormState state={state} />
         </div>
         <nav ref={navigation} className="tabs" aria-label={text.navigation}>
-          {tabs.map(({ name, to }) => (
+          {tabs.map(({ name, to, waiting }) => (
             <Link
               key={name}
               className={name === 'edit' ? 'tabs__wide' : undefined}
@@ -114,6 +115,7 @@ export function FormBar({ title, children }: FormBarProps) {
               aria-current={name === page ? 'page' : undefined}
             >
               {text[name]}
+              {waiting ? <span className="toolbar__count"> {waiting.toLocaleString('es-ES')}</span> : null}
             </Link>
           ))}
         </nav>

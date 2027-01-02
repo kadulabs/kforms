@@ -15,6 +15,7 @@ import { Readable } from 'node:stream'
 import { Type } from 'typebox'
 import { changeSubmission, openToChange, type Which } from '../changes.ts'
 import type { Database } from '../database.ts'
+import { doubtsFor, listAsked } from '../doubts.ts'
 import { formats, timeIn } from '../downloads/index.ts'
 import { listOwnFiles, writeOwnSheets } from '../downloads/own.ts'
 import { writeZip } from '../downloads/zip.ts'
@@ -128,14 +129,16 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
     { config: { access: 'signed-in' }, schema: { response: { 200: OwnSubmissionList, 401: ApiError } } },
     async (request) => {
       const { id } = personOf(request)
-      const [found, filesSize, missing] = await Promise.all([
+      const [found, filesSize, missing, doubts] = await Promise.all([
         listOwn(database, id),
         sizeOfSent(database, id),
         listMissing(database, id),
+        listAsked(database, id),
       ])
       return {
         ...(filesSize > 0 && { filesSize }),
         ...(missing.length > 0 && { missing }),
+        ...(doubts.length > 0 && { doubts }),
         submissions: found.map(
           ({ number, isReceived, title, language, changes, scoreState, state, ...dates }) => ({
             number,
@@ -226,7 +229,13 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
           return { error: found.refused }
         }
         const { submittedAt, closesAt, language, ...rest } = found
-        return { ...rest, ...datesOf({ submittedAt, closesAt }), ...(language && { language }) }
+        const doubts = await doubtsFor(database, found.slug, { personId: request.signedIn?.id, sendsEmail })
+        return {
+          ...rest,
+          ...datesOf({ submittedAt, closesAt }),
+          ...(language && { language }),
+          ...(doubts && { doubts }),
+        }
       },
     )
 

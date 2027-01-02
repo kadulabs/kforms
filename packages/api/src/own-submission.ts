@@ -1,5 +1,6 @@
 import { Score } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
+import { OwnDoubt } from './doubt.ts'
 import { LetterTitle } from './letter.ts'
 import { FormSummary, PublishedForm, Term } from './form.ts'
 import { Asked, RequestState } from './managed-submission.ts'
@@ -62,9 +63,24 @@ export const MissingForm = Type.Object({
 })
 export type MissingForm = Static<typeof MissingForm>
 
+/** Something that somebody has asked about a form, in the list of all that is its own. */
+export const AskedDoubt = Type.Object({
+  ...OwnDoubt.properties,
+  title: Type.String({ description: 'The one of the form, in the language in which it was asked' }),
+  language: Type.String({ description: 'The one of the title' }),
+  about: Type.Optional(
+    Type.String({ description: 'The name of what it is about. Nothing if it is about all of it' }),
+  ),
+  slug: Type.Optional(Type.String({ description: 'The address of the form, if it can be answered now' })),
+})
+export type AskedDoubt = Static<typeof AskedDoubt>
+
 export const OwnSubmissionList = Type.Object({
   submissions: Type.Array(OwnSubmission, { description: 'The last ones first' }),
   missing: Type.Optional(Type.Array(MissingForm, { description: 'The one that closes before, first' })),
+  doubts: Type.Optional(
+    Type.Array(AskedDoubt, { description: 'First, the one that has been asked or answered last' }),
+  ),
   filesSize: Type.Optional(
     Type.Integer({ description: 'What the files of all of them take up, in bytes, if there are any' }),
   ),

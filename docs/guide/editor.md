@@ -297,6 +297,7 @@ También la tienen los bloques y las páginas, para lo que no es de una sola pre
 
 - **Escríbela como te lo preguntan:** la duda en negrita y debajo la respuesta. Es más fácil de encontrar que un párrafo largo.
 - **Lo que hace falta para responder bien va en la Ayuda.** Muchas personas no abrirán la otra.
+- **Si aun así os preguntan,** se puede hacer [desde el propio formulario](doubts.md), y os llega diciendo de qué pregunta es.
 - **Si es una norma que ya está publicada,** pon el enlace y di en una frase qué dice.
 - **En papel** sale entera, debajo de la pregunta. Al [escuchar la página](answering.md#leerlo-mejor) se lee sólo si está abierta.
 

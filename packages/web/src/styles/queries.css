@@ -1,0 +1,74 @@
+/* The doubts of who answers, for who manages the form. */
+
+.queries__where {
+  align-self: center;
+  padding-inline: var(--pad);
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.queries__help {
+  padding: 0.375rem var(--pad);
+  border-block-end: 1px solid var(--line-soft);
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+:is(.queries__help, .queries__answered) > summary {
+  display: inline-flex;
+  gap: 0.125rem;
+  color: var(--accent-text);
+  font-size: var(--size-small);
+  font-weight: var(--weight-semibold);
+}
+.queries > li {
+  display: grid;
+  gap: 0.25rem;
+  padding-block: 0.625rem;
+}
+.queries .notes__text,
+.queries__answered {
+  max-inline-size: 56rem;
+}
+.queries__answered dl {
+  margin-block: 0.25rem;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+}
+.queries__reply {
+  margin-block-start: 0.125rem;
+  padding-inline-start: 0.625rem;
+  border-inline-start: 3px solid var(--line);
+}
+.queries__closed {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.queries__failed {
+  color: var(--danger);
+}
+.queries__do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: center;
+  margin-block-start: 0.125rem;
+}
+.queries__new {
+  display: grid;
+  gap: 0.375rem;
+  max-inline-size: 44rem;
+  margin-block-start: 0.25rem;
+}
+.queries__new .input {
+  inline-size: 100%;
+}
+.queries__new .option__description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+@media (pointer: coarse) {
+  :is(.queries__help, .queries__answered) > summary {
+    min-block-size: var(--control);
+  }
+}

@@ -72,13 +72,14 @@ interface Asking {
   replyTo?: NonNullable<Message['replyTo']>
 }
 
-type ToAsk = (form: Form, words: ReplyWords, sender: Pick<Reply, 'by' | 'byEmail'>) => Asking
+type Words = Pick<ReplyWords, 'questions' | 'ask'>
+type ToAsk = (form: Form, words: Words, sender: Pick<Reply, 'by' | 'byEmail'>) => Asking
 
 const toAsk: ToAsk = (_form, words, { by, byEmail }) =>
   by && byEmail ? { note: words.questions(by), replyTo: { name: by, address: byEmail } } : {}
 
 /** To who answers for the form, and not to the person who has reviewed this one. */
-const toAskTheUnit: ToAsk = ({ contact, responsible }, words) => {
+export const toAskTheUnit = ({ contact, responsible }: Form, words: Words): Asking => {
   const said = contact?.trim()
   if (!said) return {}
   const address = readEmail(said)
@@ -93,5 +94,6 @@ const whomToAsk: Record<About, ToAsk> = {
   state: toAskTheUnit,
   correction: toAskTheUnit,
   // Who has written it knows what it says.
-  delivery: (form, ...rest) => (form.contact?.trim() ? toAskTheUnit : toAsk)(form, ...rest),
+  delivery: (form, words, sender) =>
+    form.contact?.trim() ? toAskTheUnit(form, words) : toAsk(form, words, sender),
 }

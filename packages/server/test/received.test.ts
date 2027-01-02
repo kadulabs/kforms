@@ -290,6 +290,7 @@ describe('who can see them', () => {
       isPractice: false,
       allowsChanges: false,
       allowsWithdrawal: true,
+      takesDoubts: false,
       offersAnother: false,
       sendsCopy: false,
       isLimited: false,

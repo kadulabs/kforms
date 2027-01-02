@@ -52,6 +52,13 @@ export const ManagedForm = Type.Object({
     description:
       'Who has sent a request can withdraw it, while nobody has decided it. Only if it is a request',
   }),
+  takesDoubts: Type.Boolean({ description: 'Who is answering it can ask something about it' }),
+  doubts: Type.Optional(
+    Type.Integer({
+      description:
+        'How many of the ones that have been asked are waiting for an answer. Only if it takes them, or has any, and for who sees all that it receives',
+    }),
+  ),
   finalMessage: Type.Optional(Type.String({ description: 'For who has just answered' })),
   finalMessageIn: MessageIn,
   offersAnother: Type.Boolean({
@@ -153,6 +160,7 @@ export const FormSettings = Type.Partial(
         'isOnce',
         'allowsChanges',
         'allowsWithdrawal',
+        'takesDoubts',
         'offersAnother',
         'sendsCopy',
         'told',

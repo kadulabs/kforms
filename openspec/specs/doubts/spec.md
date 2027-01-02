@@ -1,0 +1,97 @@
+# doubts Specification
+
+## Purpose
+
+Que quien duda al rellenar un formulario lo pregunte sin salir de él, y que quien lo gestiona sepa qué no se entiende y lo pueda responder.
+
+## Requirements
+
+### Requirement: Preguntar sin salir del formulario
+
+Si quien edita el formulario lo admite, quien lo responde debe (MUST) poder enviar una duda desde cualquier página, sobre una pregunta, un bloque o la página entera. No se debe (MUST NOT) perder nada de lo que lleva escrito. La duda debe (MUST) llegar con la versión y con aquello de lo que habla.
+
+#### Scenario: Desde la ayuda que no ha bastado
+
+- **GIVEN** una pregunta con «Más ayuda», en un formulario que admite dudas
+- **WHEN** alguien la lee y pulsa «¿Sigues con la duda? Pregúntala»
+- **THEN** la duda ya es sobre esa pregunta, y al enviarla puede volver a donde estaba
+
+#### Scenario: Un formulario que no admite dudas
+
+- **GIVEN** un formulario en el que nadie ha marcado que se puedan preguntar
+- **WHEN** alguien lo responde
+- **THEN** no ve dónde preguntar, y el servidor no acepta ninguna
+
+#### Scenario: Muchas a la vez
+
+- **GIVEN** una red desde la que han llegado 60 dudas en diez minutos
+- **WHEN** llega otra
+- **THEN** se rechaza, y quien la envía lee que espere, sin perder lo que ha escrito
+
+### Requirement: Saber a quién responder
+
+En un formulario que pide la cuenta, la duda debe (MUST) llevar el nombre de quien la envía, también si las respuestas son anónimas, y se le debe (MUST) decir antes. En los demás se debe (MUST) pedir un correo.
+
+#### Scenario: Un formulario anónimo
+
+- **GIVEN** un formulario anónimo que pide la cuenta
+- **WHEN** alguien va a preguntar
+- **THEN** lee que la duda lleva su nombre y que lo que responda en el formulario no
+
+#### Scenario: No hay servidor de correo
+
+- **GIVEN** una instalación sin servidor de correo y un formulario que no pide la cuenta
+- **WHEN** alguien lo responde
+- **THEN** no puede preguntar, porque no habría cómo hacerle llegar la respuesta
+
+### Requirement: Decidir si se envía lo respondido
+
+Lo que alguien ha respondido en la página sólo debe (MUST) ir con su duda si lo marca. Los ficheros no deben (MUST NOT) ir nunca. En un formulario anónimo no se debe (MUST NOT) poder.
+
+#### Scenario: No dice nada
+
+- **GIVEN** una página con preguntas ya respondidas
+- **WHEN** alguien envía una duda sin marcar la casilla
+- **THEN** quien gestiona lee la duda, y no lo que tenía respondido
+
+### Requirement: Ver las dudas por pregunta
+
+Quien ve todas las respuestas debe (MUST) poder leer las dudas juntas por aquello de lo que hablan, con la ayuda que tiene ahora, y saber cuántas hay sin responder. Quien sólo ve algunas respuestas no debe (MUST NOT) verlas.
+
+#### Scenario: Tres sobre lo mismo
+
+- **GIVEN** tres dudas sobre la carta de aceptación y una sobre las fechas
+- **WHEN** quien gestiona abre «Dudas»
+- **THEN** ve primero las tres de la carta, juntas, y puede abrir la ayuda de esa pregunta
+
+### Requirement: Responder a una o a varias
+
+Quien ve las dudas debe (MUST) poder responder lo mismo a varias personas que preguntaron sobre lo mismo, o decir que una no hace falta responderla. Una duda ya respondida no se debe (MUST NOT) cambiar.
+
+#### Scenario: La misma respuesta
+
+- **GIVEN** dos dudas iguales de dos personas
+- **WHEN** quien gestiona escribe la respuesta, marca también la otra y envía
+- **THEN** cada persona recibe la suya, y las dos dejan de estar sin responder
+
+#### Scenario: Dos personas responden a la vez
+
+- **GIVEN** una duda abierta por dos personas que gestionan el formulario
+- **WHEN** las dos envían una respuesta
+- **THEN** vale la primera, y la segunda lee que otra persona ya había respondido
+
+### Requirement: Leer la respuesta donde se preguntó
+
+Quien preguntó con su cuenta debe (MUST) leer la respuesta en la misma pregunta y en «Mis envíos». Además debe (MUST) llegar por correo, con la duda y la respuesta enteras. No se debe (MUST NOT) decir quién la ha escrito.
+
+#### Scenario: Con la cuenta
+
+- **GIVEN** una duda respondida, de alguien que entró con su cuenta
+- **WHEN** vuelve a abrir el formulario
+- **THEN** debajo de la pregunta pone «Respuesta a tu duda», y al pulsarlo la lee
+
+#### Scenario: Sin cuenta
+
+- **GIVEN** una duda enviada con un correo y sin entrar
+- **WHEN** quien gestiona la responde
+- **THEN** a ese correo le llegan la duda y la respuesta

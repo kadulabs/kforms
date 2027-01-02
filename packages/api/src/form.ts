@@ -1,5 +1,6 @@
 import { languagePattern, OfferedScore, Outline } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
+import { Doubts } from './doubt.ts'
 import { WrittenForm } from './written-form.ts'
 
 /** What the owner of a form says apart from it, in the other languages that it has. What is not here is not translated. */
@@ -47,6 +48,8 @@ export const PublishedForm = Type.Object({
   score,
   closesAt: Type.Optional(Term.properties.closesAt),
   respondent: Type.Optional(Respondent),
+  /** Nothing if it does not take them. */
+  doubts: Type.Optional(Doubts),
 })
 export type PublishedForm = Static<typeof PublishedForm>
 

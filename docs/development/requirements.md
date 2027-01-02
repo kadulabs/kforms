@@ -79,6 +79,9 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-CAM-20 | Restricciones de cada pregunta: si es obligatoria, siempre o según otra respuesta, su longitud, su mínimo y su máximo, fijos, según otra respuesta o según el día, y cómo es un texto: sólo cifras, o con qué empieza, acaba o lo que lleva. Con un mensaje propio | Imprescindible |
 | RF-CAM-21 | Texto de ayuda bajo cada pregunta, que explica sus límites antes de que haya un error | Imprescindible |
 | RF-AYU-01 | Ayuda que se abre en cada pregunta, bloque o página sin salir del formulario: aclaraciones, casos dudosos, preguntas frecuentes y normas | Base |
+| RF-AYU-04 | Preguntar una duda a la unidad sin salir del formulario. Llega con su contexto: versión, página y pregunta | Base |
+| RF-AYU-05 | Quien pregunta decide si envía también lo que ha respondido en esa página. Si no dice nada, no | Base |
+| RF-AYU-07 | La respuesta llega por correo, a «Mis envíos» y a la propia pregunta | Base |
 | RF-CAM-22 | Fórmulas matemáticas en preguntas y opciones, con un teclado de símbolos | Imprescindible |
 | RF-CAM-24 | Plazas limitadas en cada opción, como los turnos de un taller. Quien responde ve cuántas quedan, y lo que se llena ya no se puede elegir | Base |
 
@@ -229,6 +232,8 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-FAL-09 | Cada cosa que falta lleva en el correo un enlace que abre el formulario con esa opción ya elegida | Base |
 | RF-FAL-12 | Cada persona ve en «Mis envíos» lo que le falta por enviar, aunque no lea el correo | Base |
 | RF-FAL-13 | Apuntar quién se encarga de cada una, a mano o pegando una lista, y ver las que no son de nadie | Base |
+| RF-AYU-09 | Ver las dudas de un formulario juntas por pregunta, al lado de la ayuda que ya tiene | Base |
+| RF-AYU-10 | Responder lo mismo a varias personas a la vez | Base |
 | RF-PAN-01 | Todo formulario tiene un resumen de sus respuestas sin configurar nada, a partir de sus preguntas | Base |
 | RF-PAN-02 | Cada tipo de pregunta se resume a su manera: media de las valoraciones, índice de recomendación, posición media al ordenar, una barra por fila en las escalas y la lista de respuestas en los textos | Base |
 | RF-PAN-04 | Cuánto se suele tardar en responder | Base |

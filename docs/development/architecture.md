@@ -172,6 +172,7 @@ Kadu Forms usan ese mismo registro.
 | `not_needed` | Lo que se esperaba y no hace falta: qué opción de qué pregunta, por qué, quién lo dijo y cuándo |
 | `in_charge` | Quién se encarga de cada cosa que se espera: su correo, quién lo apuntó y cuándo |
 | `in_charge_emails` | Los recordatorios a cada persona que se encarga de algo: el código de su enlace para no recibir más, si lo ha pedido, cuándo hay que enviarle el siguiente y cuándo salió el último |
+| `doubts` | Lo que se pregunta al rellenar un formulario: sobre qué página, bloque o pregunta de qué versión, quién, o su correo si no ha entrado, y lo que quiso enviar de lo que llevaba respondido. También la respuesta, quién la escribió y cómo va su correo |
 | `form_allowlist` | La lista de cada formulario limitado: correos y nombres de grupos |
 | `submissions` | Versión del formulario, número público, respuestas, inicio, envío y último cambio, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo. Si la ha escrito la unidad, para quién es y quién la escribió |
 | `attempts` | Lo que se está respondiendo en un formulario con tiempo máximo: desde cuándo, los minutos que había al empezar y lo escrito. Al enviarse, su fila se borra |
@@ -534,6 +535,9 @@ entera de los que otro servidor devuelve más tarde.
 
 **Los recordatorios a quien se encarga de lo que falta** van igual. `reminders.ts` mira qué falta justo antes de enviar cada uno, y si ya ha llegado todo no lo envía.
 
+**La respuesta a una duda** está en su misma fila de `doubts`, con cuándo hay que enviarla: `doubt-emails.ts` las busca como las demás. Es el único correo que lleva lo que alguien ha escrito en un formulario, porque quien preguntó sin cuenta no
+tiene otro sitio donde leerlo ([D124](decisions.md)).
+
 Si el servidor se para entre enviar un correo y apuntarlo, ese correo se repite. Nunca se pierde uno. En los registros queda el código del
 fallo, y no la dirección de la persona.
 
@@ -567,6 +571,7 @@ idiomas:
 | `core/src/words` | Lo que está mal en una respuesta, y qué ficheros se admiten |
 | `server/src/copy-words.ts` | La copia por correo |
 | `server/src/invitation-words.ts` | Las invitaciones y los recordatorios |
+| `server/src/doubt-words.ts` | La respuesta a una duda |
 
 En cada sitio, `es` dice qué textos hay, y a los demás idiomas TypeScript no les deja olvidarse de ninguno. Para añadir uno se escribe en todos, y se pone en `wordLanguages`, en `core`. Los meses, los
 días y las listas los escribe el navegador, menos en euskera y en gallego: Chrome no los trae, y los nombres están en su fichero.
@@ -629,5 +634,6 @@ La interfaz está en castellano y el código, en inglés. Estas son las parejas.
 | Ajustes, pedir la cuenta, limitado, anónimo, una por persona | `settings`, `needsAccount`, `isLimited`, `isAnonymous`, `isOnce` |
 | Quién puede responder, en la lista | `allowlist`, `allowed` |
 | Invitación, recordatorio, a quién se invita | `invitation`, `reminder`, `invitee` |
+| Duda, sobre qué es | `doubt`, `part` |
 | Lo que se espera, quién se encarga, lo que no hace falta | `expected`, `inCharge`, `notNeeded` |
 | Quien responde, diseñador, gestor | `respondent`, `designer`, `manager` |

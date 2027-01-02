@@ -18,7 +18,7 @@ en ese idioma: 1,500 y 2.5. Si al lado del hueco pone de qué es, como `€`, no
 
 **Si hay una tabla,** tiene una fila para empezar. Pulsa el botón de debajo, como **Añadir gasto**, para poner otra. La cruz la quita y, si te has confundido, **Deshacer** la devuelve con lo que tenía. Las filas que dejes en blanco no se envían.
 
-**Si tienes una duda,** mira si debajo de la pregunta pone **Más ayuda**. Al pulsarlo se abre ahí mismo, y no se pierde nada de lo que has escrito.
+**Si tienes una duda,** mira si debajo de la pregunta pone **Más ayuda**. Al pulsarlo se abre ahí mismo, y no se pierde nada de lo que has escrito. Si no te la resuelve, puede que la puedas [preguntar](#preguntar-una-duda).
 
 **Si hay que aceptar un texto,** como las bases de una convocatoria, pulsa **Leer el texto entero** si no cabe. Nadie puede marcar la casilla por ti. Si lo cambian y vuelves otro día a terminar, se te pide otra vez.
 
@@ -34,6 +34,24 @@ Con «Por corregir» están las preguntas que tiene que leer una persona, y sus 
 
 **Si es para practicar,** lo dice al principio, y debajo de cada pregunta hay un botón **Comprobar**. Si no has acertado, puedes cambiarla y comprobarla otra vez, o pulsar **Ver la correcta**. Cuenta lo que envíes
 al final. Nadie sabe cuántas veces lo has intentado.
+
+## Preguntar una duda
+
+Algunos formularios tienen al pie de cada página **¿Tienes alguna duda? Pregúntala**. Púlsalo y:
+
+1. Elige sobre qué es: una pregunta o toda la página.
+2. Escribe tu duda. Si no has entrado con tu cuenta, escribe también tu correo, para que te llegue la respuesta.
+3. Pulsa **Enviar la duda**.
+
+![El recuadro para preguntar: sobre qué es la duda, el texto, el correo y una casilla para enviar también lo que se ha respondido en la página](../images/ask-doubt.png)
+
+La lee quien gestiona el formulario. Mientras te contesta puedes seguir, o cerrar la página y volver: lo que llevas escrito [se queda en tu navegador](#rellenarlo).
+
+- **La respuesta te llega por correo.** Si has entrado con tu cuenta, la tienes además debajo de la pregunta y en **Mis envíos**, en **Tus dudas**.
+- **Lo que has respondido no lo ve nadie,** salvo que marques **Enviar también lo que he respondido en esta página**. A veces ayuda a entender la duda.
+- **Si el formulario es anónimo, la duda no lo es:** lleva tu nombre. Tus respuestas siguen siendo anónimas, así que no cuentes en la duda lo que vas a responder.
+
+Si no pone nada de dudas, escribe al contacto del formulario.
 
 ## Leerlo en otro idioma
 

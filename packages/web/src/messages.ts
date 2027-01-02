@@ -290,6 +290,7 @@ export const messages = {
     preview: 'Vista previa',
     share: 'Compartir',
     submissions: 'Respuestas',
+    doubts: 'Dudas',
     members: 'Personas',
     settings: 'Ajustes',
     open: 'Abrir el formulario',
@@ -903,6 +904,52 @@ export const messages = {
     ask: '¿Quitar esta nota?',
     /** In the table. */
     count: (notes: number) => (notes === 1 ? '1 nota interna' : `${notes} notas internas`),
+  },
+  /** What who is answering a form asks about it. */
+  doubts: {
+    title: 'Dudas',
+    show: 'Qué dudas se ven',
+    waiting: 'Sin responder',
+    all: 'Todas',
+    wholeForm: 'Todo el formulario',
+    page: (number: number, title: string) => `Página ${number}${title && `: ${title}`}`,
+    noTitle: 'Un bloque sin título',
+    gone: 'Ya no está en el formulario',
+    help: 'La ayuda que tiene ahora',
+    noHelp: 'No tiene ninguna ayuda escrita.',
+    answered: 'Lo que tenía escrito en esa página',
+    reply: 'Responder',
+    close: 'No hace falta responder',
+    /** After one of those two, for who does not see where it is. */
+    to: (who: string) => `a ${who}`,
+    label: 'Tu respuesta',
+    noText: 'Escribe la respuesta.',
+    byEmail: 'Le llega por correo, sin decir quién la ha escrito.',
+    here: 'La lee al abrir el formulario y en «Mis envíos», sin saber quién la ha escrito.',
+    also: 'Responder lo mismo también a',
+    send: (total: number) =>
+      total === 1 ? 'Enviar la respuesta' : `Enviar la respuesta a ${written(total)}`,
+    done: (total: number) =>
+      total === 1 ? 'Respuesta enviada.' : `Respuesta enviada a ${written(total)} personas.`,
+    isClosed: 'Cerrada sin responder. Sigue en «Todas», por si cambias de idea.',
+    /** Somebody else has answered them meanwhile. */
+    others: (total: number) =>
+      total === 1
+        ? 'Otra persona ya había respondido una, y se queda como está.'
+        : `Otra persona ya había respondido ${written(total)}, y se quedan como están.`,
+    by: (name: string) => `Respondió ${name}`,
+    closedBy: (name: string, when: string) => `La cerró ${name} sin responder, el ${when}.`,
+    emails: {
+      waiting: 'El correo está saliendo',
+      sent: 'Correo enviado',
+      failed: 'El correo no se ha podido entregar',
+    },
+    nothingWaiting: { title: 'No hay dudas sin responder' },
+    nothing: {
+      title: 'Nadie ha preguntado nada todavía',
+      detail: 'Cuando alguien pregunte algo mientras responde, lo verás aquí.',
+    },
+    off: 'Este formulario ya no admite dudas. Se cambia en',
   },
   /** What the unit fills in of a submission. */
   /** Of each question that the unit fills in, in the editor and where it is filled in. */
@@ -2728,6 +2775,17 @@ export const messages = {
       noChangesWithScore: 'En un cuestionario no se puede si se ve la nota al enviar',
     },
     /** What who answers knows of its score. */
+    doubts: {
+      title: 'Dudas',
+      takes: 'Se pueden preguntar dudas',
+      help: 'Desde el propio formulario, dejando un correo para que llegue la respuesta',
+      helpWithAccount: 'Desde el propio formulario, y la respuesta se lee en la misma pregunta',
+      noEmail: 'Sin servidor de correo, sólo si se entra con la cuenta: no habría cómo responder',
+      where: 'Las responden las personas que ven las respuestas.',
+      see: 'Ver las dudas',
+      seeWaiting: (total: number) =>
+        total === 1 ? 'Hay 1 sin responder' : `Hay ${written(total)} sin responder`,
+    },
     request: {
       title: 'Solicitud',
       withdrawal: 'Se puede retirar',

@@ -86,7 +86,7 @@ Si falta uno que esperabas, pídele a quien lo creó que te [añada](people.md#a
 |---|---|
 | El formulario | [Crearlo y editarlo](editor.md), [hacerlo con un documento](from-document.md), [que aparezca sólo lo que toca](branching.md) a cada persona o [que se calcule solo](calculations.md) un importe |
 | Quién responde | [Probarlo y publicarlo](publishing.md), [compartirlo](sharing.md), [invitar por correo](inviting.md), [presentarlo en una clase](presenting.md), [imprimirlo en blanco](printing.md) y [sus ajustes](settings.md) |
-| Lo que llega | [Las respuestas](submissions.md), [lo que falta por llegar](missing.md), [su resumen](summary.md) y [publicar los resultados](publishing-results.md) |
+| Lo que llega | [Las respuestas](submissions.md), [las dudas](doubts.md), [lo que falta por llegar](missing.md), [su resumen](summary.md) y [publicar los resultados](publishing-results.md) |
 | Una solicitud | [Revisarla](requests.md), pedir que la corrijan y ver [las que faltan](requests.md#en-todos-tus-formularios) en todos tus formularios |
 | Un certificado o un resguardo | [Escribirlo una vez](letters.md), y que salga con los datos de cada respuesta |
 | Algo para muchas personas | [Repartirlo desde una hoja de cálculo](delivering.md), y que cada una lea sólo lo suyo |

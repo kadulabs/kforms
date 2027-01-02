@@ -14,6 +14,7 @@ import { asOffered, type Form, offeredScore, tryAnswer, whyFull } from '@kadufor
 import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { runningAttempt } from '../attempts.ts'
+import { doubtsFor } from '../doubts.ts'
 import { findForm, type FormVersion, listForms, messageOf } from '../forms.ts'
 import { termOf } from './term.ts'
 import { type Limit, networkOf } from '../limits.ts'
@@ -132,6 +133,9 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
           ...(score && { score }),
           ...outlineOf(form),
         })
+      const doubts = found.takesDoubts
+        ? await doubtsFor(database, slug, { personId: isNamed ? signedIn.id : undefined, sendsEmail })
+        : undefined
       return reply.send({
         slug,
         version,
@@ -139,6 +143,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
         ...(score && { score }),
         ...(closesAt && { closesAt }),
         ...(respondent && { respondent }),
+        ...(doubts && { doubts }),
       })
     },
   )

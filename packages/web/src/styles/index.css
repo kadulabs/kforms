@@ -24,12 +24,14 @@
 @import './guesses.css';
 @import './branching.css';
 @import './more-help.css';
+@import './doubts.css';
 @import './calculation.css';
 @import './notice.css';
 @import './quiz.css';
 @import './correcting.css';
 @import './requests.css';
 @import './notes.css';
+@import './queries.css';
 @import './expected.css';
 @import './unit.css';
 @import './sheet.css';
