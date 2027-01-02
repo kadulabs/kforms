@@ -2036,6 +2036,11 @@ async function ofDoubts(creator: Page, visitor: Page) {
     await visitor.request.post(`/api/forms/${slug}/doubts`, { data: { key, version: 1, part, email, text } })
     await database.query('update doubts set asked_at = $2 where id = $1', [key, at])
   }
+  await database.query(
+    `insert into help_opinions (form_id, version, part, solved, unsolved)
+    select id, published_version, 'letter', 41, 23 from forms where slug = $1`,
+    [slug],
+  )
   await visitor.goto(`/${slug}`)
   await visitor.getByLabel('Universidad o centro de destino').fill('Instituto Superior de Muestra')
   await visitor.getByRole('button', { name: '¿Tienes alguna duda? Pregúntala' }).click()
@@ -2074,9 +2079,10 @@ async function ofDoubts(creator: Page, visitor: Page) {
   await creator.keyboard.press('ControlOrMeta+b')
   await creator.keyboard.press('End')
   await creator.evaluate(() => scrollTo(0, 0))
-  await take(creator, 'change-help', 860)
+  await take(creator, 'change-help', 892)
   await creator.getByRole('button', { name: 'Cancelar' }).click()
   await database.query('delete from doubts')
+  await database.query('delete from help_opinions')
   await letAsk(false)
 }
 

@@ -233,6 +233,7 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-FAL-09 | Cada cosa que falta lleva en el correo un enlace que abre el formulario con esa opción ya elegida | Base |
 | RF-FAL-12 | Cada persona ve en «Mis envíos» lo que le falta por enviar, aunque no lea el correo | Base |
 | RF-FAL-13 | Apuntar quién se encarga de cada una, a mano o pegando una lista, y ver las que no son de nadie | Base |
+| RF-AYU-08 | Saber cuántas veces ha resuelto la duda cada ayuda y cuántas no, sin saber quién lo ha dicho | Base |
 | RF-AYU-09 | Ver las dudas de un formulario juntas por pregunta, al lado de la ayuda que ya tiene | Base |
 | RF-AYU-10 | Responder lo mismo a varias personas a la vez | Base |
 | RF-AYU-11 | Añadir la respuesta a la ayuda de la pregunta, y publicar sólo la ayuda: nada más del formulario cambia, y quien lo está respondiendo no lo nota | Base |

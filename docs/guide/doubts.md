@@ -6,7 +6,7 @@ Quien duda al rellenar un formulario suele hacer una de estas dos cosas: dejarlo
 
 Marca **Se pueden preguntar dudas** en [Ajustes](settings.md#que-se-puedan-preguntar-dudas). Vale al momento, y lo puedes quitar cuando quieras. Las que ya te hayan llegado las sigues teniendo.
 
-Al pie de cada página sale **¿Tienes alguna duda? Pregúntala**. También al final de [Más ayuda](editor.md#más-ayuda-para-quien-la-necesite), para quien la ha leído y sigue igual.
+Al pie de cada página sale **¿Tienes alguna duda? Pregúntala**. Y al final de [Más ayuda](editor.md#más-ayuda-para-quien-la-necesite) se pregunta **¿Te ha resuelto la duda?** Quien dice que no puede preguntarla en ese momento.
 
 ![El recuadro para preguntar: sobre qué es la duda, el texto, el correo y una casilla para enviar también lo que se ha respondido en la página](../images/ask-doubt.png)
 
@@ -21,7 +21,7 @@ Cuando se admiten, el formulario tiene una pestaña más, **Dudas**, con cuánta
 
 ![Las dudas de un formulario. Hay tres sobre la carta de aceptación, y se está respondiendo lo mismo a dos personas](../images/doubts.png)
 
-1. Mira en **La ayuda que tiene ahora** lo que ya podían leer.
+1. Mira en **La ayuda que tiene ahora** lo que ya podían leer, y al lado, cuántas veces ha servido.
 2. Pulsa **Responder** y escribe la respuesta.
 3. Si hay otras dudas iguales, márcalas en **Responder lo mismo también a**.
 4. Pulsa **Enviar la respuesta**.
@@ -66,4 +66,16 @@ También puedes cambiarla sin responder nada, con **Cambiar la ayuda**.
 - **El texto que se acepta no es una ayuda.** En una pregunta de [Aceptar un texto](editor.md#aceptar-un-texto), aquí sólo se cambia **Más ayuda**. Unas bases se cambian en el editor, porque hay que volver a pedir que se acepten.
 - **Si te has equivocado,** pulsa **Deshacer** en el aviso que sale arriba. Más tarde, se deshace en [las versiones](publishing.md#volver-a-una-versión-anterior).
 
-Lo pueden hacer las personas que editan el formulario. Para la ayuda de lo que nadie ha preguntado, ve al [editor](editor.md#más-ayuda-para-quien-la-necesite).
+Lo pueden hacer las personas que editan el formulario.
+
+## Saber si la ayuda sirve
+
+Quien lee una ayuda que no entiende casi nunca lo pregunta: deja el formulario, o responde lo que le parece. Por eso al final de **Más ayuda** se pregunta si ha resuelto la duda.
+
+En **Dudas**, pulsa **Ayudas**. Están todas las del formulario, también las de lo que nadie ha preguntado, con cuántas veces han servido: por ejemplo, «Ha resuelto la duda 41 de 64 veces». Primero van las que más veces no. Desde ahí las puedes cambiar.
+
+- **No sabes quién lo ha dicho ni cuándo,** sólo cuántas veces sí y cuántas no.
+- **Al cambiar el texto de una ayuda se empieza de cero.** Lo de antes se dijo de otra.
+- **Son pocas personas.** La mayoría cierra la ayuda sin decir nada, así que fíjate más en las que tienen muchos «no» que en el número exacto.
+
+Si el formulario no admite dudas, no se pregunta. Si quieres escribir la ayuda de algo que no tiene ninguna, ve al [editor](editor.md#más-ayuda-para-quien-la-necesite).

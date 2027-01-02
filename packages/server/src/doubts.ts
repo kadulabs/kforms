@@ -16,6 +16,8 @@ import {
 import { mayAnswer } from './allowlist.ts'
 import type { Database } from './database.ts'
 import { type FormVersion, state } from './forms.ts'
+import { readOpinions } from './help-opinions.ts'
+import { notTakenBy, type Refused } from './taking-doubts.ts'
 
 // What who is answering a form asks about it. Who sees all its submissions answers it, and each person reads the answer where it
 // asked, with the ones that it has sent, and in its email.
@@ -87,9 +89,6 @@ function answersIn(
   return own.length > 0 ? Object.fromEntries(own) : undefined
 }
 
-type Refused =
-  'not_signed_in' | 'not_allowed' | 'not_taken' | 'suspended' | 'closed_by_institution' | 'invalid_request'
-
 /**
  * Keep what somebody asks. It returns why it has not been kept, if it has not. Also when the form is already closed: somebody can
  * be correcting what it sent.
@@ -100,10 +99,9 @@ export async function ask(
   { key, version, part: asksAbout, text, language, answers, email }: NewDoubt & { email?: string },
   { personId, sendsEmail }: Asking,
 ): Promise<Refused | undefined> {
-  const { formId, form, takesDoubts, needsAccount, isAnonymous, isStoppedForGood } = found
-  if (isStoppedForGood) return 'closed_by_institution'
-  if (found.state === 'suspended') return 'suspended'
-  if (!takesDoubts) return 'not_taken'
+  const { formId, form, needsAccount, isAnonymous } = found
+  const reason = notTakenBy(found)
+  if (reason) return reason
   const asker = email && !needsAccount ? undefined : personId
   if (!asker && (needsAccount || !email)) return 'not_signed_in'
   if (!asker && !sendsEmail) return 'not_taken'
@@ -143,8 +141,9 @@ export async function readDoubts(
   const { rows: versions } = await database.query<{ version: number; form: Form; isLast: boolean }>(
     `select number as version, definition as form, number = published_version as "isLast"
     from form_versions join forms on forms.id = form_id
-    where form_id = $1 and (number = published_version or exists (
-      select from doubts where doubts.form_id = $1 and doubts.version = number))`,
+    where form_id = $1 and (number = published_version
+      or exists (select from doubts where doubts.form_id = $1 and doubts.version = number)
+      or exists (select from help_opinions where help_opinions.form_id = $1 and help_opinions.version = number))`,
     [formId],
   )
   const { rows } = await database.query<Row>(
@@ -170,8 +169,13 @@ export async function readDoubts(
     versions.map(({ version, form }) => [version, new Map(partsIn(form).map((part) => [part.id, part]))]),
   )
   const order = new Map(now.map(({ id }, index) => [id, index]))
+  const opinions = last && (await readOpinions(database, formId, { versions, last: last.form }))
+  const byPart = Map.groupBy(rows, ({ part }) => part)
+  // Also the ones that nobody has asked about: what they explain can be wrong.
+  for (const { id, kind } of now)
+    if (!byPart.has(id) && readText(last!.form, helpPlaces({ id, kind }).moreHelp)?.text) byPart.set(id, [])
   const openOf = (some: Row[]) => some.filter(({ closedAt }) => closedAt === null).length
-  const parts = [...Map.groupBy(rows, ({ part }) => part)]
+  const parts = [...byPart]
     .map(([id, some]) => ({ id, some, open: openOf(some), place: order.get(id) ?? Infinity }))
     .toSorted((a, b) => b.open - a.open || (a.place === b.place ? 0 : a.place - b.place))
     .map(({ id, some }) => {
@@ -188,6 +192,7 @@ export async function readDoubts(
         ...(!current && { isGone: true }),
         ...(current && helpOfPart(last!.form, part)),
         ...(part.isToAccept && { isToAccept: true }),
+        ...(current && opinions?.[id] && { opinions: opinions[id] }),
         doubts: some.map((row) => toReceived(row, before.get(row.version)!.get(id)!)),
       }
     })

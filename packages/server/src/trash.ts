@@ -104,6 +104,7 @@ const belongings = [
   'hidden_columns',
   'doubts',
   'doubt_notices',
+  'help_opinions',
   'not_needed',
   'in_charge',
   'collection_forms',

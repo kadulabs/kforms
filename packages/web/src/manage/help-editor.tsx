@@ -53,9 +53,9 @@ export function addToHelp(slug: string, part: DoubtsOfPart, { version }: Publish
 }
 
 const idOf = ({ part }: DoubtsOfPart) => `help-${part}`
-/** To the first thing that is going to be written. */
-export const goToHelp = (part: DoubtsOfPart, isAdded: boolean) =>
-  document.getElementById(`${idOf(part)}-${isAdded ? 'moreHelp' : helpIn(part)[0]}`)?.focus()
+/** To the first thing that is going to be written, or to the help that is closed. */
+export const goToHelp = (part: DoubtsOfPart, isMore: boolean) =>
+  document.getElementById(`${idOf(part)}-${isMore ? 'moreHelp' : helpIn(part)[0]}`)?.focus()
 
 interface Props {
   slug: string

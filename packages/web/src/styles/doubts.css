@@ -2,7 +2,16 @@
 
 /* At the end of the help that was not enough. */
 .more-help__ask {
-  margin-block: 0.125rem 0.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+  /* What takes the place of the buttons moves nothing. */
+  min-block-size: var(--control);
+  margin-block: 0.375rem 0.25rem;
+}
+.more-help__ask:focus {
+  outline: none;
 }
 
 /* One of them: when it was asked, what, and the answer. */

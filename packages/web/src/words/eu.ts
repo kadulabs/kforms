@@ -658,6 +658,8 @@ export const eu: Words = {
   },
   doubts: {
     ask: 'Zalantzarik baduzu? Galdetu',
+    solved: 'Zalantza argitu dizu?',
+    thanks: 'Eskerrik asko esateagatik.',
     askMore: 'Zalantza argitu gabe? Galdetu',
     title: 'Galdetu zure zalantza',
     about: 'Zeri buruz',

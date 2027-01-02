@@ -24,10 +24,13 @@ interface Shared {
   own: OwnDoubt[]
   /** To ask about something of the page. Nothing if it cannot be done here. */
   ask?: (part: string) => void
+  /** Whether the help of each part was enough, if somebody has said it. */
+  enough: Record<string, boolean>
+  say?: (part: string, isSolved: boolean) => void
 }
 
 /** Without anything around, as in the editor, nobody asks anything. */
-const Context = createContext<Shared>({ own: [] })
+const Context = createContext<Shared>({ own: [], enough: {} })
 export const useDoubts = (): Shared => use(Context)
 
 /** What is being asked. It stays when who answers goes to another page. */
@@ -40,6 +43,8 @@ export interface DoubtsState {
   setPart: (part: string) => void
   own: OwnDoubt[]
   add: (doubt: OwnDoubt) => void
+  enough: Shared['enough']
+  setEnough: (enough: Shared['enough']) => void
   /** From where it was opened, to go back there. */
   from: HTMLElement | undefined
   setFrom: (from: HTMLElement | undefined) => void
@@ -50,6 +55,7 @@ export function useDoubtsState(asking: Asking | undefined): DoubtsState {
   const [part, setPart] = useState<string>()
   const [added, setAdded] = useState<OwnDoubt[]>([])
   const [from, setFrom] = useState<HTMLElement>()
+  const [enough, setEnough] = useState<Shared['enough']>({})
   const before = asking?.own
   const own = useMemo(() => {
     const known = before ?? []
@@ -64,6 +70,8 @@ export function useDoubtsState(asking: Asking | undefined): DoubtsState {
     setPart,
     own,
     add: (doubt) => setAdded((all) => [...all, doubt]),
+    enough,
+    setEnough,
     from,
     setFrom,
   }
@@ -71,7 +79,7 @@ export function useDoubtsState(asking: Asking | undefined): DoubtsState {
 
 /** So that each part of the page shows what has been asked about it, and lets ask more. */
 export function WithDoubts({ state, children }: { state: DoubtsState; children: ReactNode }) {
-  const { asking, own, setPart, setIsOpen, setFrom } = state
+  const { asking, own, setPart, setIsOpen, setFrom, enough, setEnough } = state
   const ask = (part: string) => {
     flushSync(() => {
       setFrom(document.activeElement as HTMLElement)
@@ -80,7 +88,12 @@ export function WithDoubts({ state, children }: { state: DoubtsState; children: 
     })
     document.getElementById(textId)?.focus()
   }
-  return <Context value={asking ? { own, ask } : { own }}>{children}</Context>
+  const say = (part: string, isSolved: boolean) => {
+    setEnough({ ...enough, [part]: isSolved })
+    // If it does not arrive, whoever is answering has nothing to do about it.
+    asking!.sayOfHelp({ part, isSolved }).catch(() => undefined)
+  }
+  return <Context value={asking ? { own, ask, enough, say } : { own, enough }}>{children}</Context>
 }
 
 /** There is only one in the page. */

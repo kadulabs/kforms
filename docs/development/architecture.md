@@ -174,6 +174,7 @@ Kadu Forms usan ese mismo registro.
 | `in_charge_emails` | Los recordatorios a cada persona que se encarga de algo: el código de su enlace para no recibir más, si lo ha pedido, cuándo hay que enviarle el siguiente y cuándo salió el último |
 | `doubts` | Lo que se pregunta al rellenar un formulario: sobre qué página, bloque o pregunta de qué versión, quién, o su correo si no ha entrado, y lo que quiso enviar de lo que llevaba respondido. También la respuesta, quién la escribió y cómo va su correo |
 | `doubt_notices` | A quién se avisa de las dudas de cada formulario, cuándo se preguntó la última de la que se le ha avisado, y cuándo se puede enviar el siguiente |
+| `help_opinions` | Cuántas veces ha resuelto la duda la ayuda de cada parte de cada versión, y cuántas no. Ni quién lo ha dicho ni cuándo |
 | `form_allowlist` | La lista de cada formulario limitado: correos y nombres de grupos |
 | `submissions` | Versión del formulario, número público, respuestas, inicio, envío y último cambio, clave para no duplicar, y la persona, si el formulario pide la cuenta y no es anónimo. Si la ha escrito la unidad, para quién es y quién la escribió |
 | `attempts` | Lo que se está respondiendo en un formulario con tiempo máximo: desde cuándo, los minutos que había al empezar y lo escrito. Al enviarse, su fila se borra |

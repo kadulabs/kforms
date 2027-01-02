@@ -2,6 +2,7 @@ import type {
   ChangeableForm,
   CheckedAnswer,
   Doubts,
+  HelpOpinion,
   NewDoubt,
   PublishedForm,
   Receipt,
@@ -31,6 +32,7 @@ import {
   filesOfSubmission,
   forgetFile,
   type Refusal,
+  sayOfHelp,
   sendChange,
   sendCorrection,
   sendFile,
@@ -127,6 +129,8 @@ export interface Asking extends Doubts {
   isTrial: boolean
   /** It fails with the status of what is wrong. */
   ask: (doubt: Omit<NewDoubt, 'version' | 'language'>) => Promise<void>
+  /** Whether the help of a part was enough. Also fails. */
+  sayOfHelp: (opinion: Omit<HelpOpinion, 'version'>) => Promise<void>
 }
 
 const askingIn = (
@@ -149,6 +153,7 @@ const askingIn = (
             const language = languageToSend(form, { before })
             return askDoubt(slug, { ...doubt, version, ...(language && { language }) })
           },
+          sayOfHelp: (opinion) => sayOfHelp(slug, { ...opinion, version }),
         },
       }
     : {}
@@ -257,6 +262,8 @@ export const templateTrialAddress = (name: string) => `/manage/new/${name}/form`
 export const sharedTrialAddress = (code: string) => `/template/${code}/form`
 export const reportedTrialAddress = (slug: string) => `/reports/${slug}/form`
 
+const nothing = async () => undefined
+
 /** Nothing leaves the page, and nothing is there the next time. */
 export function asTrial({
   address,
@@ -272,7 +279,7 @@ export function asTrial({
   const clock = timed && startClock(timed.available)
   return {
     ...(clock && { clock }),
-    ...(doubts && { asking: { ...doubts, isAnonymous, isTrial: true, ask: async () => undefined } }),
+    ...(doubts && { asking: { ...doubts, isAnonymous, isTrial: true, ask: nothing, sayOfHelp: nothing } }),
     address,
     isTrial: true,
     seed: crypto.randomUUID(),

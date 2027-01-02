@@ -102,6 +102,10 @@ const fill = async () => {
     `insert into doubts (id, form_id, version, part, text, email) values (gen_random_uuid(), $1, 1, 'room', '¿Cuál?', 'a@example.org')`,
     [id],
   )
+  await database.query(
+    `insert into help_opinions (form_id, version, part, solved) values ($1, 1, 'room', 1)`,
+    [id],
+  )
   await database.query('insert into doubt_notices (form_id, user_id) values ($1, $2)', [id, person])
   await database.query(
     `insert into not_needed (form_id, question, option, reason) values ($1, 'room', 'a', 'Está en obras')`,

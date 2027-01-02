@@ -625,6 +625,8 @@ export const ca: Words = {
   },
   doubts: {
     ask: 'Tens algun dubte? Pregunta’l',
+    solved: 'T’ha resolt el dubte?',
+    thanks: 'Gràcies per dir-ho.',
     askMore: 'Encara tens el dubte? Pregunta’l',
     title: 'Pregunta el teu dubte',
     about: 'Sobre què',

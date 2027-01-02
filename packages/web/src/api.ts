@@ -35,6 +35,7 @@ import type {
   HandedOver,
   HandoverChoices,
   HelpChange,
+  HelpOpinion,
   Inbox,
   Installation,
   Invitation,
@@ -462,6 +463,9 @@ export const optOut = (code: string, isOut: boolean) =>
 export const reportForm = (slug: string, report: NewReport) =>
   tell('POST', `/api/forms/${encodeURIComponent(slug)}/reports`, report)
 /** Something about what is being answered. */
+export const sayOfHelp = (slug: string, opinion: HelpOpinion) =>
+  tell('POST', `/api/forms/${encodeURIComponent(slug)}/help`, opinion)
+
 export const askDoubt = (slug: string, doubt: NewDoubt) =>
   tell('POST', `/api/forms/${encodeURIComponent(slug)}/doubts`, doubt)
 export const getReportedForms = (request: Request) => getSignedIn<ReportedFormList>('/api/reports', request)

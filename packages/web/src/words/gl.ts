@@ -634,6 +634,8 @@ export const gl: Words = {
   },
   doubts: {
     ask: 'Tes algunha dúbida? Pregúntaa',
+    solved: 'Resolveuche a dúbida?',
+    thanks: 'Grazas por dicilo.',
     askMore: 'Segues coa dúbida? Pregúntaa',
     title: 'Pregunta a túa dúbida',
     about: 'Sobre que',

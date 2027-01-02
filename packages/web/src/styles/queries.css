@@ -19,6 +19,9 @@
   color: var(--text-soft);
   font-size: var(--size-small);
 }
+.queries__help:last-child {
+  border-block-end: none;
+}
 .queries__help > details[open] {
   flex-basis: 100%;
 }

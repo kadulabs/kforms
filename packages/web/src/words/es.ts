@@ -706,6 +706,10 @@ export const es = {
   doubts: {
     /** At the foot of each page, and at the end of the help that was not enough. */
     ask: '¿Tienes alguna duda? Pregúntala',
+    /** At the end of the help, with «Yes» and «No». */
+    solved: '¿Te ha resuelto la duda?',
+    thanks: 'Gracias por decirlo.',
+    /** After saying that it did not. */
     askMore: '¿Sigues con la duda? Pregúntala',
     title: 'Pregunta tu duda',
     about: 'Sobre qué',
