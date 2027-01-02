@@ -10,6 +10,9 @@ export const NewForm = Type.Object({
   collection: Type.Optional(
     Type.String({ format: 'uuid', description: 'One of who creates it, to put it there' }),
   ),
+  isDelivered: Type.Optional(
+    Type.Boolean({ description: 'Nobody will answer it, as in the settings of the form' }),
+  ),
 })
 export type NewForm = Static<typeof NewForm>
 

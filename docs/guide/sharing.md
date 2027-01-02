@@ -51,7 +51,7 @@ Para que otras personas tengan un formulario como el tuyo, cada una con sus resp
 Quien lo abre entra con su cuenta, ve quién lo comparte y puede probar el formulario. Con **Hacer mi copia** se crea un borrador suyo, y desde ese momento son dos formularios: lo que cambie en uno no cambia el otro.
 
 - **Se copian** las páginas, las preguntas, el aspecto y los idiomas, como están en la última versión que has publicado. También si el formulario está cerrado.
-- **No se copian** las respuestas, las personas ni los ajustes. Donde ponía tu unidad y tu contacto pone `[Tu unidad]` y `[tu correo]`, para que cada cual escriba los suyos.
+- **No se copian** las respuestas, las personas ni los ajustes. Sólo se conserva [que no lo responda nadie](delivering.md), si es de esos. Donde ponía tu unidad y tu contacto pone `[Tu unidad]` y `[tu correo]`, para que cada cual escriba los suyos.
 - **Si es [un cuestionario](quizzes.md),** quien lo abra ve también las respuestas correctas.
 - **Si no puede crear formularios,** lo ve pero no se lo puede copiar, y se le dice a quién pedir permiso.
 

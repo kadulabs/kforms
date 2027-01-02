@@ -181,6 +181,7 @@ describe('to copy a collection', () => {
     await place({
       add: ['rooms', 'garden'].map((form) => ({ collection, form })),
     })
+    await database.query("update forms set is_delivered = true, is_once = true where slug = 'garden'")
     const { status, body } = await ask('POST', `collections/${collection}/copy`, { name: 'Curso 2027-28' })
     expect([status, body.copied, body.left]).toEqual([201, 2, 0])
     const { forms, collections } = (await ask('GET', 'forms')).body as ManagedFormList
@@ -191,6 +192,10 @@ describe('to copy a collection', () => {
       'Reserva de aulas: draft, owner',
       'Visita al jardín: draft, owner',
     ])
+    // The ones that nobody answers are still like that. It is all that there is of the settings.
+    expect(
+      copies.map(({ title, isDelivered, isOnce }) => `${title}: ${isDelivered}, ${isOnce}`).toSorted(),
+    ).toEqual(['Reserva de aulas: false, false', 'Visita al jardín: true, false'])
     expect(collections.find(({ id }) => id === collection)!.forms).toEqual(['garden', 'rooms'])
   })
 

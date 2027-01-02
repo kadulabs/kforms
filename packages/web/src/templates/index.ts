@@ -1,6 +1,7 @@
-import type { Form } from '@kaduforms/core'
+import type { Answers, Form } from '@kaduforms/core'
 import activity from './activity.json' with { type: 'json' }
 import agreement from './agreement.json' with { type: 'json' }
+import certificate from './certificate.json' with { type: 'json' }
 import conference from './conference.json' with { type: 'json' }
 import courseSubject from './course-subject.json' with { type: 'json' }
 import incident from './incident.json' with { type: 'json' }
@@ -24,13 +25,16 @@ export interface Template {
   name: string
   use: TemplateUse
   form: Form
+  /** Nobody answers it, and it is created like that: this is something of somebody, to see what each person will read. */
+  delivered?: Answers
 }
 
 /** What is wrong in a file is seen in the tests. */
-const template = (use: TemplateUse, name: string, form: unknown): Template => ({
+const template = (use: TemplateUse, name: string, form: unknown, delivered?: Answers): Template => ({
   name,
   use,
   form: form as Form,
+  ...(delivered && { delivered }),
 })
 
 /** In the order in which they are seen. */
@@ -48,6 +52,13 @@ export const templates: readonly Template[] = [
   template('procedure', 'room', room),
   template('procedure', 'loan', loan),
   template('procedure', 'incident', incident),
+  template('procedure', 'certificate', certificate, {
+    name: 'Ana García López',
+    course: 'Primeros auxilios',
+    hours: 20,
+    when: 'del 15 al 19 de marzo de 2027',
+    passed: true,
+  }),
 ]
 
 /** What is said of a template is not what its form says of itself. */

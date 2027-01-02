@@ -2864,6 +2864,11 @@ export const messages = {
       `Plantilla de ${{ opinion: 'opinión', registration: 'inscripción', research: 'investigación', procedure: 'trámites' }[use]}.`,
     size: (questions: number, pages: number) =>
       `${questions === 1 ? 'Una pregunta' : `${questions} preguntas`}, en ${pages === 1 ? 'una página' : `${pages} páginas`}.`,
+    /** Of the ones that nobody answers. */
+    data: (total: number) => (total === 1 ? '1 dato' : `${total} datos`),
+    delivered: (total: number) =>
+      `No lo responde nadie: lo rellenas tú, con ${total === 1 ? 'un dato' : `${total} datos`} por persona.`,
+    whatIsRead: 'Lo que lee cada persona',
     brackets: 'Lo que está entre corchetes lo pones tú.',
     name: 'Título de tu formulario',
     help: 'Se crea un borrador, y podrás cambiarlo todo.',

@@ -83,6 +83,8 @@ interface TitleProps {
   className?: string
   /** What goes before the title. */
   children?: ReactNode
+  /** Nobody is going to answer it. */
+  isDelivered?: boolean | undefined
   read: (title: string) => Form | Promise<Form>
 }
 
@@ -95,6 +97,7 @@ export function TitleToCreate({
   proposed = '',
   className = '',
   children,
+  isDelivered = false,
   read,
 }: TitleProps) {
   const field = useRef<HTMLInputElement>(null)
@@ -108,7 +111,7 @@ export function TitleToCreate({
     setProblem(undefined)
     void create(async (): Promise<Start> => {
       const title = field.current!.value.trim()
-      return title ? { form: await read(title) } : { problem: text.missing }
+      return title ? { form: await read(title), isDelivered } : { problem: text.missing }
     })
   }
   return (
@@ -140,6 +143,7 @@ export function TitleToCreate({
 function Copy({ own }: { own: ManagedForm[] }) {
   const [slug, setSlug] = useState(own[0]!.slug)
   const { title, which, name, help, action } = text.copy
+  const original = own.find((form) => form.slug === slug)
   return (
     <section className="block block--short start__copy" aria-labelledby="copy">
       <h2 className="block__title" id="copy">
@@ -150,7 +154,8 @@ function Copy({ own }: { own: ManagedForm[] }) {
         label={name}
         help={help}
         action={action}
-        proposed={own.find((form) => form.slug === slug)?.title.trim() ?? ''}
+        proposed={original?.title.trim() ?? ''}
+        isDelivered={original?.isDelivered}
         read={async (written) => ({ ...(await getDraftAgain(slug)).form, title: written })}
       >
         <Property id="new-original" label={which}>

@@ -8,6 +8,8 @@ export interface SharedTemplate {
   form: Form
   /** The name of whose it is. */
   owner: string
+  /** Of its settings, the only one that its copy has: with somebody who answers it, it would be another thing. */
+  isDelivered: boolean
 }
 
 /** The code of its link, that is the same one until it is cancelled. Nothing if the form is not published: there is nothing to copy. */
@@ -28,7 +30,7 @@ export async function cancelTemplateLink(database: Database, formId: string): Pr
 /** What is published now, also if its owner has closed the form. The same nothing if the code has been cancelled as if it has never been one. */
 export async function findTemplate(database: Database, code: string): Promise<SharedTemplate | undefined> {
   const { rows } = await database.query<SharedTemplate>(
-    `select definition as form, form_owners.name as owner
+    `select definition as form, form_owners.name as owner, is_delivered as "isDelivered"
     from forms
       join form_versions on form_versions.form_id = forms.id and number = published_version
       join form_owners on form_owners.form_id = forms.id

@@ -4,6 +4,12 @@ Los certificados de un curso, las calificaciones de un tribunal, una carta a cad
 
 ## Prepararlo
 
+Si son los certificados de un curso, usa [la plantilla](editor.md#con-una-plantilla) **Certificado de un curso**: ya trae las preguntas y el documento, y no lo responde nadie. Cambia lo que está entre corchetes, y a publicar. Te vale para todos tus cursos, porque el nombre del curso es un dato más.
+
+![La plantilla de certificado, antes de usarla: el título que va a tener, el botón para usarla y el certificado como lo lee una persona, con sus datos ya puestos](../images/certificate.png)
+
+Para lo demás:
+
 1. Crea un formulario con una pregunta por cada dato: el nombre, las horas, la fecha… Son las columnas que tendrá la hoja.
 2. Si cada persona tiene que llevarse un papel, [escríbelo en **Documentos**](letters.md) con esos datos puestos.
 3. En **Ajustes**, en **Quién puede responder**, elige **Nadie: lo rellena la unidad**.

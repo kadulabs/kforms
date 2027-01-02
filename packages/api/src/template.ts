@@ -11,5 +11,8 @@ export type TemplateLink = Static<typeof TemplateLink>
 export const SharedTemplate = Type.Object({
   form: WrittenForm,
   owner: Type.String({ description: 'The name of whose it is: a person, or a group' }),
+  isDelivered: Type.Boolean({
+    description: 'Nobody answers it: its copy is not for anybody to answer either',
+  }),
 })
 export type SharedTemplate = Static<typeof SharedTemplate>

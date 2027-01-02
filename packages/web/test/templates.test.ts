@@ -1,5 +1,14 @@
 import { readdirSync } from 'node:fs'
-import { blanksOf, checkAnswers, type Form, newForm, readForm, reviewForm, seenWith } from '@kaduforms/core'
+import {
+  blanksOf,
+  checkAnswers,
+  type Form,
+  letterIn,
+  newForm,
+  readForm,
+  reviewForm,
+  seenWith,
+} from '@kaduforms/core'
 import { describe, expect, test } from 'vitest'
 import { secretsAskedIn } from '../src/publish/secrets.ts'
 import { formFrom, templates, templateUses } from '../src/templates/index.ts'
@@ -46,6 +55,43 @@ test('the one of the expenses of a trip does the sums', () => {
   expect(sumsOf({ ...spent, advance: 200 })).toEqual([166, -34])
   // Exactly what was spent is not more.
   expect([0, 166, 200].map((advance) => warnsOf({ ...spent, advance }))).toEqual([0, 0, 1])
+})
+
+describe('the one of the certificates', () => {
+  const { form, delivered } = templates.find(({ name }) => name === 'certificate')!
+  const readWith = (values: object) => {
+    const { answers, problems } = checkAnswers(form, { ...delivered, ...values })
+    const { parts } = letterIn(form.letters![0]!, 'es', {
+      form,
+      sent: { form, answers },
+      filled: {},
+      number: 'K7QM-2VXD',
+      sentOn: '2027-03-22',
+      isForPerson: true,
+    })
+    const lines = parts.flatMap((part) =>
+      'lines' in part ? part.lines.map((runs) => runs.map(({ text }) => text).join('')) : [],
+    )
+    return { problems, says: lines.find((line) => line.startsWith('certifica')) }
+  }
+
+  test('is the only one that nobody answers', () => {
+    expect(templates.filter((each) => each.delivered).map(({ name }) => name)).toEqual(['certificate'])
+  })
+
+  test('is seen with the data of somebody', () => {
+    expect(readWith({})).toEqual({
+      problems: [],
+      says: 'certifica que Ana García López ha asistido al curso Primeros auxilios, de 20\u00a0h, impartido del 15 al 19 de marzo de 2027, y lo ha superado.',
+    })
+  })
+
+  test('only says what is known', () => {
+    expect(readWith({ identity: '12345678z', passed: undefined, hours: 1.5 })).toEqual({
+      problems: [],
+      says: 'certifica que Ana García López, con documento de identidad 12345678Z, ha asistido al curso Primeros auxilios, de 1,5\u00a0h, impartido del 15 al 19 de marzo de 2027.',
+    })
+  })
 })
 
 test('each file is in the list, once and with its own name', () => {
