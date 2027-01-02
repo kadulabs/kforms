@@ -2305,6 +2305,53 @@ async function ofNextForms(page: Page, sender: Page) {
 }
 
 /** A form that looks like a trick: who tells it, and who reviews what several people have told. */
+/** The home page with two of them, and the page where one is changed. */
+async function ofSections(creator: Page, visitor: Page, administrator: Page) {
+  await openAs(creator, 'ines', '/manage')
+  await openAs(administrator, 'lorena', '/sections')
+  const headers = origin(administrator)
+  const sections = [
+    {
+      name: 'Espacios',
+      summary: 'Aulas, laboratorios y el material para usarlos.',
+      contact: 'espacios@example.org',
+      forms: ['aula-curso', 'seguridad-laboratorio', 'encuesta-edificio', 'material-audiovisual'],
+    },
+    {
+      name: 'Estudiantes',
+      summary: 'Ayudas, actividades y todo lo que no es una clase.',
+      forms: ['ayudas-estancia', 'carrera-popular', 'practicas-laboratorio', 'prueba-nivel'],
+    },
+  ]
+  for (const { name, forms, ...said } of sections) {
+    const made = await administrator.request.post('/api/manage/sections', { data: { name }, headers })
+    const address = `/api/manage/sections/${(await made.json()).slug}`
+    await administrator.request.patch(address, { data: said, headers })
+    await administrator.request.post(`${address}/allowlist`, {
+      data: { emails: ['ines@example.org'] },
+      headers,
+    })
+    await database.query(
+      'update forms set section_id = (select id from sections where name = $1) where is_listed and slug = any($2)',
+      [name, forms],
+    )
+  }
+  await visitor.goto('/')
+  await visitor.getByRole('region', { name: 'Espacios' }).waitFor()
+  await take(visitor, 'home', 500)
+  await administrator.goto('/sections/espacios')
+  await administrator.getByRole('heading', { name: 'Sus formularios' }).waitFor()
+  await take(administrator, 'section', 815)
+
+  const slug = await createForm(creator, newForm('Aviso de una avería'))
+  await creator.goto(`/manage/${slug}/settings`)
+  await creator.getByRole('checkbox', { name: 'Que salga en la página de inicio' }).click()
+  await creator.getByLabel('En qué sección').selectOption('Espacios')
+  await creator.getByRole('region', { name: 'Página de inicio' }).getByText('Guardado').waitFor()
+  await takeGroup(creator, 'Página de inicio', 'choose-section')
+  await database.query('delete from sections')
+}
+
 async function ofReports(creator: Page, visitor: Page, administrator: Page) {
   await openAs(creator, 'ines', '/manage')
   await creator.getByRole('heading', { name: 'Mis formularios' }).waitFor()
@@ -2403,6 +2450,7 @@ try {
   await ofOwnSubmissions(await open(1180))
   await ofDoubts(await open(1180), await open(1180))
   await ofReports(await open(1180), await open(1180), await open(1180))
+  await ofSections(await open(1180), await open(1180), await open(1180))
   await ofScore(await open(1180))
   await ofPractice(await open(1180))
   await ofCorrecting(await open(1180))

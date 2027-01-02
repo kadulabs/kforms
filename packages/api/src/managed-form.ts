@@ -34,6 +34,9 @@ export const ManagedForm = Type.Object({
   closedMessageIn: MessageIn,
   timeLimit: Type.Optional(Type.Integer({ description: 'The minutes that there are to answer it' })),
   isListed: Type.Boolean({ description: 'Whether it is in the home page, while it is open' }),
+  section: Type.Optional(
+    Type.String({ description: 'In which section of the home page. Only if it is in it, and in some' }),
+  ),
   isDelivered: Type.Boolean({
     description:
       'Nobody answers it: who can change it writes one submission for each person, who only reads its own. The rest of what is decided of who answers has no effect',
@@ -151,6 +154,7 @@ export const FormSettings = Type.Partial(
       timeLimit: Type.Union([Type.Null(), Type.Integer({ minimum: 1, maximum: longestTime })]),
       finalMessage: Type.String({ maxLength: 1000 }),
       finalMessageIn: MessageIn,
+      section: Type.Union([Type.Null(), Type.String({ format: 'uuid' })]),
       ...Type.Pick(ManagedForm, [
         'isListed',
         'isDelivered',

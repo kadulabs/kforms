@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
-import { Icon } from '../pages/parts.tsx'
-import { longestSearch } from './view.ts'
+import { Icon } from './parts.tsx'
 
+/** What is written in the address. */
+export const longestSearch = 200
 /** Without waiting, each letter would ask the server. */
 const pause = 300
 

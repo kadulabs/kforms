@@ -90,6 +90,8 @@ Desmárcalo si retirarla tiene consecuencias que hay que hablar antes. Entonces 
 Al principio, un formulario sólo lo encuentra quien tiene la dirección. Si es para todo el mundo, marca **Que salga en la página de inicio**. Ahí se
 leen su título y su resumen, mientras recibe respuestas. Si sólo pueden responder algunas personas y grupos, sólo lo ven ellas, después de entrar.
 
+Si en la universidad hay [secciones](sections.md) y puedes poner formularios en alguna, elige cuál en **En qué sección**. Saldrá junto a los demás de ese servicio, y también en la página de la sección. Si te falta la de tu servicio, pide a quien administra que te añada.
+
 Si lo has [traducido](editor.md#traducirlo-a-otros-idiomas), cada persona los lee en su idioma.
 
 ## Que se puedan preguntar dudas

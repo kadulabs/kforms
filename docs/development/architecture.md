@@ -162,6 +162,9 @@ Kadu Forms usan ese mismo registro.
 | `form_visits` | Quién ha abierto un formulario al que puede entrar toda la universidad, para que lo encuentre en «Mis formularios» |
 | `collections` | Las colecciones de cada persona: su nombre, y ese nombre sin mayúsculas ni tildes, para que no se repita |
 | `collection_forms` | Qué formularios están en cada colección |
+| `sections` | Las partes de la página de inicio: su nombre, para qué es, a quién escribir y si sólo puede poner formularios quien está en su lista |
+| `section_addresses` | La dirección de cada sección y las que ha tenido, que siguen llevando a ella |
+| `section_allowlist` | Qué personas y grupos pueden poner formularios en cada sección, como `form_allowlist` |
 | `reports` | Lo que alguien ha dicho de un formulario que le parece un engaño: por qué, desde cuándo y, si lo ha puesto, su correo |
 | `reviews` | Cómo está un formulario del que han avisado: por revisar, suspendido, cerrado o sin nada malo. Y cuándo se decidió |
 | `review_actions` | Qué ha hecho con cada formulario quien administra, quién ha sido, cuándo y qué ha dicho a quien lo creó |
@@ -301,6 +304,9 @@ lo mismo que en esa versión ([D127](decisions.md)).
 
 **Los ajustes no se publican.** Quién puede responder, si sale en la página de inicio y si está cerrado son columnas de `forms`, y no parte de la definición
 ([D24](decisions.md)).
+
+**Las secciones (RF-DIS-13)** son de la instalación, y por eso sus rutas piden `administrator`. En `forms` sólo está en cuál sale cada uno, y se vacía al quitarlo de la página de inicio. Quién puede ponerlo ahí se comprueba al
+elegirla, no cada vez que se enseña: a quien se quita de la lista no se le quita lo que ya había puesto ([D134](decisions.md)).
 
 **Cerrar no es despublicar.** Un formulario cerrado conserva su versión y su dirección. El servidor da su título y su contacto, pero no sus
 preguntas, y contesta con un 410 a quien envía una respuesta. Si esa respuesta ya había llegado, contesta con su número.

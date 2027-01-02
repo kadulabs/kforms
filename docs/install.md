@@ -27,7 +27,7 @@ ejemplo para rellenar. Para ver el otro lado, el de quien los gestiona, entra en
 |---|---|---|
 | `ines` | `ines` | Puede crear formularios, y los de ejemplo son suyos |
 | `marcos` | `marcos` | No puede crearlos |
-| `lorena` | `lorena` | Tampoco, pero [revisa las denuncias](guide/reports.md) |
+| `lorena` | `lorena` | Tampoco, pero [revisa las denuncias](guide/reports.md) y lleva [las secciones](guide/sections.md) |
 
 Una instalación de prueba no envía correos: los que enviaría se leen en <http://localhost:8080/mail/>.
 
@@ -190,7 +190,7 @@ recibe avise. Hace falta decir quién va a leer esos avisos:
   ese mismo correo y [verificado](accounts.md#añadir-una-persona). Un buzón compartido recibe los correos, pero para decidir hace falta entrar con una cuenta.
 - **`CONTACT_EMAIL`** es el correo al que puede escribir quien tiene dudas. Lo ve quien avisa de que un formulario pide contraseñas, para que cuente si ya la había escrito. Mejor un buzón que atienda alguien siempre que el de una persona.
 
-Quien administra puede [suspender un formulario](guide/reports.md#suspender-un-formulario) mientras lo revisa, y dejarlo cerrado. No ve las respuestas de nadie, sólo cuántas hay. Mientras `ADMINISTRATORS` esté vacío, al pie de los formularios no pone nada y no se puede avisar.
+Quien administra puede [suspender un formulario](guide/reports.md#suspender-un-formulario) mientras lo revisa, y dejarlo cerrado. No ve las respuestas de nadie, sólo cuántas hay. También [agrupa los formularios en secciones](guide/sections.md) en la página de inicio. Mientras `ADMINISTRATORS` esté vacío, al pie de los formularios no pone nada y no se puede avisar, y tampoco hay secciones.
 
 > [!IMPORTANT]
 > En producción empieza vacío. Rellénalo antes de que cualquiera pueda crear formularios.
@@ -243,7 +243,7 @@ Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué
 | `EMAIL_FROM` | Dirección desde la que se envían los correos | Si hay servidor, hay que decirla |
 | `EMAIL_USER` y `EMAIL_PASSWORD` | Usuario y contraseña del servidor de correo | Entra sin ellos |
 | `INVITATIONS_PER_DAY` | A cuántas personas puede escribir cada una en un día, para [invitarlas a responder](guide/inviting.md), para avisarles de lo que ha [añadido para ellas](guide/delivering.md) o para [recordarles lo que falta](guide/missing.md#recordárselo). De 1 a 999999 | 2000 |
-| `ADMINISTRATORS` | Correos de [quien revisa las denuncias](#quién-revisa-las-denuncias), separados por comas | No se puede avisar de un formulario |
+| `ADMINISTRATORS` | Correos de [quien revisa las denuncias](#quién-revisa-las-denuncias) y lleva las secciones, separados por comas | No se puede avisar de un formulario, ni hay secciones |
 | `CONTACT_EMAIL` | Correo al que escribe quien tiene dudas | Con `ADMINISTRATORS`, hay que decirlo |
 | `PRIVACY_URL`, `ACCESSIBILITY_URL` y `LEGAL_NOTICE_URL` | [Páginas de la universidad](#las-páginas-de-la-universidad) que se enlazan al pie | No se enlazan |
 | `TIME_ZONE` | Zona horaria de la universidad: la de las fechas de los correos, la del día en que se responde y la de los días del resumen, como `Atlantic/Canary` | `Europe/Madrid` |

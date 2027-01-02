@@ -1,13 +1,10 @@
-import type { Allowed, NewAllowed } from '@kaduforms/api'
+import type { Allowed, Allowlist as List, NewAllowed } from '@kaduforms/api'
 import { readEmails, simplified } from '@kaduforms/core'
 import { type FormEvent, type ReactNode, useState } from 'react'
-import { useLoaderData, useRevalidator } from 'react-router'
-import { allow, stopAllowing } from '../api.ts'
-import { useManagedForm } from '../manage/form-layout.tsx'
+import { useRevalidator } from 'react-router'
 import { type Notice, NoticeLine } from '../manage/notice-line.tsx'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
-import type { OpenedSettings } from '../routes.tsx'
 
 const text = messages.settings.allowlist
 /** The ones that are seen without asking for the rest, and the ones that can be added at once. */
@@ -17,10 +14,17 @@ const mostAtOnce = 2000
 const nameOf = ({ name, email }: Allowed) => name ?? email!
 const isGroup = ({ email }: Allowed) => email === undefined
 
-/** Who can answer the form, if it is not for everybody. */
-export function Allowlist() {
-  const { slug } = useManagedForm()
-  const { allowed, groups } = useLoaderData<OpenedSettings>().allowlist
+interface Props {
+  list: List
+  /** What is said of it while there is nobody. */
+  empty: string
+  /** They return it as it is then. */
+  onAdd: (added: NewAllowed) => Promise<Pick<List, 'allowed'>>
+  onRemove: (id: string) => Promise<unknown>
+}
+
+/** Some people and some groups: who can answer a form that is not for everybody, or put its forms in a section. */
+export function Allowlist({ list: { allowed, groups }, empty, onAdd, onRemove }: Props) {
   const { revalidate } = useRevalidator()
   const [notice, setNotice] = useState<Notice>()
   const [sought, setSought] = useState('')
@@ -28,7 +32,7 @@ export function Allowlist() {
 
   /** It returns how many there are now that were not there. */
   const add = async (added: NewAllowed) => {
-    const next = await allow(slug, added)
+    const next = await onAdd(added)
     await revalidate()
     return next.allowed.length - allowed.length
   }
@@ -41,7 +45,7 @@ export function Allowlist() {
   }
   const remove = (gone: Allowed) =>
     orFail(async () => {
-      await stopAllowing(slug, gone.id)
+      await onRemove(gone.id)
       await revalidate()
       const undo = () =>
         orFail(async () => {
@@ -77,7 +81,7 @@ export function Allowlist() {
         )}
       </div>
       <NoticeLine notice={notice} />
-      {allowed.length === 0 && <p className="allowed__more">{text.empty}</p>}
+      {allowed.length === 0 && <p className="allowed__more">{empty}</p>}
       <p className="visually-hidden" role="status">
         {sought.trim() && text.found(found.length)}
       </p>

@@ -8,34 +8,44 @@ import { Icon } from '../pages/parts.tsx'
 
 type Status = 'saving' | 'saved' | 'failed' | 'told-anonymous'
 
-/** The changes of a group of settings, one after another, and whether the last one is kept. */
-export function useSettings() {
-  const { slug } = useManagedForm()
-  const { revalidate } = useRevalidator()
+/** Changes that are kept one after another. `keep` says how it went: nothing if what is wrong is said in another place. */
+export function useInTurn<Change>(keep: (change: Change) => Promise<Status | undefined>) {
   const [status, setStatus] = useState<Status>()
   const last = useRef<Promise<unknown>>(Promise.resolve())
-  const change = async (settings: FormSettings) => {
-    try {
-      await changeSettings(slug, settings)
-      await revalidate()
-      setStatus('saved')
-    } catch (error) {
-      const isRefused = statusOf(error) === 422
-      // It is what was said to who has been invited.
-      const wasTold = statusOf(error) === 409 && (settings.isAnonymous ?? settings.needsAccount) === false
-      setStatus(isRefused ? undefined : wasTold ? 'told-anonymous' : 'failed')
-      return isRefused
-    }
-    return false
-  }
-  /** It returns whether it cannot be as it is asked for: what is wrong is said beside it. */
-  const set = (settings: FormSettings): Promise<boolean> => {
+  const set = (change: Change) => {
     setStatus('saving')
-    const changed = last.current.then(() => change(settings))
+    const changed = last.current.then(async () => {
+      const result = await keep(change)
+      setStatus(result)
+      return result
+    })
     last.current = changed
     return changed
   }
   return { status, set }
+}
+
+/** The changes of a group of settings, and whether the last one is kept. */
+export function useSettings() {
+  const { slug } = useManagedForm()
+  const { revalidate } = useRevalidator()
+  const { status, set } = useInTurn(async (settings: FormSettings) => {
+    try {
+      await changeSettings(slug, settings)
+      await revalidate()
+      return 'saved'
+    } catch (error) {
+      if (statusOf(error) === 422) return undefined
+      // It is what was said to who has been invited.
+      const wasTold = statusOf(error) === 409 && (settings.isAnonymous ?? settings.needsAccount) === false
+      return wasTold ? 'told-anonymous' : 'failed'
+    }
+  })
+  return {
+    status,
+    /** It returns whether it cannot be as it is asked for: what is wrong is said beside it. */
+    set: async (settings: FormSettings): Promise<boolean> => (await set(settings)) === undefined,
+  }
 }
 
 /** What is written is kept a moment after the last letter, or when its field is left. */

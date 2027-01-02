@@ -1,4 +1,6 @@
 import { byChange, byDate, byScore, type SubmissionQuery } from '@kaduforms/api'
+import { longestSearch } from '../pages/search-box.tsx'
+
 type Pile = NonNullable<SubmissionQuery['pile']>
 const piles: Pile[] = ['pending', 'corrected', 'unreleased', 'released', 'changed']
 
@@ -23,7 +25,6 @@ export function readView(params: URLSearchParams): View {
     ...(Number.isSafeInteger(page) && page > 1 && page < 2 ** 31 && { page }),
   }
 }
-export const longestSearch = 200
 const isPile = (value: string | null): value is Pile => piles.some((pile) => pile === value)
 
 /** With its `?`, or nothing if it is what is seen at the beginning. */

@@ -120,6 +120,8 @@ export async function readPublished(
 }
 
 export interface FormSettings extends Partial<AnswerSettings> {
+  /** The one of the home page where it goes. Who asks has to be able to put it there. */
+  section?: string | null
   /** An open one receives submissions. */
   state?: 'open' | 'closed'
   isListed?: boolean
@@ -145,6 +147,7 @@ type NotChanged = 'not_published' | 'wrong_dates' | 'told_anonymous'
 /** The ones that are only kept. The rest have something to do with each other. */
 const columns = {
   isListed: 'is_listed',
+  section: 'section_id',
   isDelivered: 'is_delivered',
   needsAccount: 'needs_account',
   isLimited: 'is_limited',
@@ -181,9 +184,11 @@ export async function changeSettings(
   // The emails say that nobody will know who has answered.
   if ((needsAccount === false || isAnonymous === false) && (await hasAnonymousInvitees(database, formId)))
     return 'told_anonymous'
+  // It is a part of the home page: out of it, there is no section to be in.
+  const all: FormSettings = settings.isListed === false ? { ...settings, section: null } : settings
   const values: unknown[] = [formId, state, opensAt !== undefined, opensAt, closesAt !== undefined, closesAt]
   const rest = Object.entries(columns).flatMap(([name, column]) => {
-    const value = settings[name as keyof typeof columns]
+    const value = all[name as keyof typeof columns]
     if (value === undefined) return []
     values.push(typeof value === 'string' ? written(value) : value)
     return [`, ${column} = $${values.length}`]

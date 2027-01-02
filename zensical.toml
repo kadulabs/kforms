@@ -37,6 +37,7 @@ nav = [
     { "Saber qué falta" = "guide/missing.md" },
     { "El resumen de las respuestas" = "guide/summary.md" },
     { "Publicar los resultados" = "guide/publishing-results.md" },
+    { "Secciones de la página de inicio" = "guide/sections.md" },
     { "Revisar las denuncias" = "guide/reports.md" },
   ] },
   { "Instalar" = [

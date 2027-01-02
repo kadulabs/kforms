@@ -66,6 +66,8 @@ function Layout() {
             {own.title}
             {missing !== undefined && <span className="toolbar__count"> {own.missing.inTab(missing)}</span>}
           </NavLink>
+          {/* Only who runs the installation reviews them, and it is who makes the sections too. */}
+          {toReview !== undefined && <NavLink to="/sections">{text.sections}</NavLink>}
           {toReview !== undefined && (
             <NavLink to="/reports">
               {text.reports}

@@ -17,7 +17,19 @@ export const FormSummary = Type.Object({
 })
 export type FormSummary = Static<typeof FormSummary>
 
-export const FormList = Type.Object({ forms: Type.Array(FormSummary) })
+/** The ones of the home page, for who asks. */
+export const FormList = Type.Object({
+  forms: Type.Array(
+    Type.Object({
+      ...FormSummary.properties,
+      section: Type.Optional(Type.String({ description: 'The address of the one in which it is' })),
+    }),
+  ),
+  sections: Type.Array(
+    Type.Object({ slug: Type.String(), name: Type.String(), summary: Type.Optional(Type.String()) }),
+    { description: 'The ones that have any of those forms, by their name' },
+  ),
+})
 export type FormList = Static<typeof FormList>
 
 /** Who is going to answer, if the form asks for the account. */

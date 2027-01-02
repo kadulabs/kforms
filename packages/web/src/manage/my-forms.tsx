@@ -12,7 +12,7 @@ import { FormsTable } from './forms-table.tsx'
 import { usePerson } from './layout.tsx'
 import { findForms, kindsOf, readFormsView, writeFormsView } from './my-forms-view.ts'
 import { NoticeLine, useNotice } from './notice-line.tsx'
-import { SearchBox } from './search-box.tsx'
+import { SearchBox } from '../pages/search-box.tsx'
 
 const text = messages.myForms
 const { pick } = messages.collections

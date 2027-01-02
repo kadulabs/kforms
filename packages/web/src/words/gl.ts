@@ -635,9 +635,23 @@ export const gl: Words = {
       goToManage: 'Entra en Os meus formularios',
       own: 'Respondiches coa túa conta?',
       goToOwn: 'Telo en Os meus envíos',
+      others: 'Outros formularios',
+      search: 'Buscar un formulario',
+      found: (total) => (total === 1 ? 'Un formulario' : `${total.toLocaleString('gl-ES')} formularios`),
+      notFound: { title: 'Non hai ningún con esas palabras', detail: 'Proba con menos, ou con outras.' },
+      seeAll: (total) => `Ver os ${total.toLocaleString('gl-ES')}`,
+      ofSection: (name) => ` de ${name}`,
       empty: {
         title: 'Aquí aínda non hai formularios',
         detail: 'Se che deron o enderezo dun, ábreo tal como cho deron.',
+      },
+    },
+    section: {
+      all: 'Todos os formularios',
+      contact: 'Contacto',
+      empty: {
+        title: 'Agora non hai ningún formulario aberto',
+        detail: 'Cando se abra algún, atoparalo aquí.',
       },
     },
     notFound: {
@@ -654,6 +668,7 @@ export const gl: Words = {
     myForms: 'Os meus formularios',
     toReview: 'Por revisar',
     reports: 'Denuncias',
+    sections: 'Seccións',
     waiting: 'por revisar',
     signOut: 'Saír',
     signInFailed: {

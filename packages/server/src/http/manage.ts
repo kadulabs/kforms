@@ -17,10 +17,10 @@ import {
   SubmissionQuery,
   SubmissionTable,
 } from '@kaduforms/api'
-import { nextStates, readEmail, teamColumnsOf } from '@kaduforms/core'
+import { nextStates, teamColumnsOf } from '@kaduforms/core'
 import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
-import { allow, groupsToAllow, listAllowed, stopAllowing } from '../allowlist.ts'
+import { allow, stopAllowing } from '../allowlist.ts'
 import { listCollections } from '../collections.ts'
 import type { Database } from '../database.ts'
 import { listAttached } from '../downloads/attached.ts'
@@ -32,6 +32,7 @@ import { listHandovers } from '../handovers.ts'
 import { hiddenColumnsOf, hideColumns } from '../hidden-columns.ts'
 import { readLinks } from '../next-forms.ts'
 import { changeSettings } from '../publishing.ts'
+import type { Person } from '../sessions.ts'
 import { lettersOf } from '../letters.ts'
 import { marksFor } from '../marks.ts'
 import {
@@ -45,9 +46,11 @@ import {
   type StateSince,
   worthOf,
 } from '../received.ts'
+import { mayPutIn } from '../sections.ts'
 import { listTrash } from '../trash.ts'
 import { namesOf, readQuestions } from '../parts.ts'
 import { formOf, partsOf, personOf } from './access.ts'
+import { allowlistOf, readAllowed } from './allowlist.ts'
 import { toHandover } from './handovers.ts'
 import { teamFor } from './team.ts'
 import { termOf } from './term.ts'
@@ -57,18 +60,18 @@ const refused = { 401: ApiError, 403: ApiError }
 const pageSize = 50
 /** What is told of the ones that could not be told: the rest is only counted. */
 const mostUnreached = 5
-const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 
 /** What somebody can do with its forms, and with the ones that others have shared with it. */
 interface Options {
   database: Database
   sendsEmail: boolean
   timeZone: string
+  isAdministrator: (person: Person) => boolean
 }
 
 export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
   app,
-  { database, sendsEmail, timeZone },
+  { database, sendsEmail, timeZone, isAdministrator },
   done,
 ) => {
   const toManagedForm = ({
@@ -91,9 +94,11 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
     isStoppedForGood,
     hidesSubmissions,
     stoppedMessage,
+    section,
     ...form
   }: Listed): ManagedForm => ({
     ...form,
+    ...(canEdit(form.role) && section !== null && { section }),
     ...(stoppedAt && {
       stopped: {
         at: stoppedAt.toISOString(),
@@ -175,11 +180,19 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       },
     },
     async (request, reply) => {
+      const { section } = request.body
+      const person = personOf(request)
+      const who = {
+        formId: formOf(request),
+        personId: person.id,
+        isAdministrator: isAdministrator(person),
+      }
+      if (section && !(await mayPutIn(database, section, who)))
+        return reply.code(409).send({ error: 'not_that_section' })
       const problem = await changeSettings(database, formOf(request), request.body)
       if (problem) return reply.code(problem === 'wrong_dates' ? 422 : 409).send({ error: problem })
       // Who decides that they can be asked is who begins to answer them.
-      if (request.body.takesDoubts)
-        await chooseDoubtNotice(database, formOf(request), personOf(request).id, true)
+      if (request.body.takesDoubts) await chooseDoubtNotice(database, formOf(request), person.id, true)
       return reply.send(await readForm(request))
     },
   )
@@ -433,33 +446,10 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
     },
   )
 
-  const allowlistOf = async (formId: string): Promise<Allowlist> => {
-    const [allowed, groups] = await Promise.all([
-      listAllowed(database, formId),
-      groupsToAllow(database, formId),
-    ])
-    return {
-      // First the groups, and then the people.
-      allowed: allowed
-        .toSorted(
-          (a, b) =>
-            Number(a.email !== null) - Number(b.email !== null) ||
-            alphabet.compare(a.name ?? a.email!, b.name ?? b.email!),
-        )
-        .map(({ id, name, email, hasEntered }) => ({
-          id,
-          ...(name !== null && { name }),
-          ...(email !== null && { email }),
-          hasEntered,
-        })),
-      groups: groups.toSorted(alphabet.compare),
-    }
-  }
-
   app.get(
     '/api/manage/forms/:slug/allowlist',
     { config: { access: 'editor' }, schema: { params, response: { 200: Allowlist, ...refused } } },
-    (request) => allowlistOf(formOf(request)),
+    (request) => allowlistOf(database, formOf(request)),
   )
 
   app.post(
@@ -473,12 +463,10 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       },
     },
     async (request, reply) => {
-      const emails = (request.body.emails ?? []).map(readEmail)
-      const group = request.body.group?.trim()
-      if (emails.includes(undefined)) return reply.code(422).send({ error: 'not_an_email' })
-      if (group === '') return reply.code(422).send({ error: 'not_a_group' })
-      await allow(database, formOf(request), { emails: emails as string[], ...(group && { group }) })
-      return reply.send(await allowlistOf(formOf(request)))
+      const { added, error } = readAllowed(request.body)
+      if (!added) return reply.code(422).send({ error })
+      await allow(database, formOf(request), added)
+      return reply.send(await allowlistOf(database, formOf(request)))
     },
   )
 
@@ -491,7 +479,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
     },
     async (request) => {
       await stopAllowing(database, formOf(request), request.params.id)
-      return allowlistOf(formOf(request))
+      return allowlistOf(database, formOf(request))
     },
   )
   done()

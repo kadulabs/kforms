@@ -1,0 +1,84 @@
+/* The forms by section, and the page of each section. */
+
+.page--home {
+  gap: var(--gap);
+}
+.home__search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+}
+.home__search [role='status'] {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+
+/* Its name, that leads to its page, and what it is for. */
+.home__section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  align-items: baseline;
+}
+.home__section h2 {
+  font-size: inherit;
+}
+.home__section a {
+  display: block;
+  margin-block: -0.25rem;
+  padding-block: 0.25rem;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.2em;
+}
+.home__section a:hover {
+  text-decoration-color: currentcolor;
+}
+.home__section p {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+}
+.page--home .form-list__item:last-child {
+  border-block-end: 0;
+}
+.home__all {
+  padding: 0.25rem var(--pad);
+  border-block-start: 1px solid var(--line-soft);
+}
+.home__all a {
+  display: inline-block;
+  padding-block: 0.1875rem;
+  color: var(--accent-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+.home__all a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* As the title of a form. */
+.section__name {
+  margin-block-start: 0.5rem;
+  font-size: var(--size-title);
+  letter-spacing: -0.018em;
+  line-height: 1.18;
+}
+.section__all {
+  margin-block-start: 0.75rem;
+}
+
+@media (max-width: 59.99em) {
+  .home__search .search {
+    flex: 1 0 100%;
+  }
+}
+@media (pointer: coarse) {
+  .home__section a {
+    margin-block: -0.5rem;
+    padding-block: 0.5rem;
+  }
+  .home__all a {
+    padding-block: 0.625rem;
+  }
+}

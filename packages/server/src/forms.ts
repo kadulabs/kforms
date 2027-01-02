@@ -1,4 +1,4 @@
-import type { FormState, Role } from '@kaduforms/api'
+import type { FormList, FormState, Role } from '@kaduforms/api'
 import { asOffered, type Form, languagesOf, type Told } from '@kaduforms/core'
 import { isAllowed } from './allowlist.ts'
 import type { Database } from './database.ts'
@@ -99,27 +99,51 @@ export function messageOf(form: Form, message: string | null, messageIn: Message
 }
 
 /** The form of the first parameter, that can be an address that it had before. */
+const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
+
+interface Inside {
+  slug: string
+  name: string
+  summary: string | null
+}
+
 const withAddress = '(select form_id from form_addresses where slug = $1)'
 
-/** The ones of the home page for somebody, or for who has not signed in, in no special order. */
-export async function listForms(database: Database, personId?: string) {
-  const { rows } = await database.query<{ slug: string; form: Form }>(
-    `select slug, definition as form
+/** The ones of the home page for somebody, or for who has not signed in, by their title. All of them, or the ones of a section. */
+export async function listForms(
+  database: Database,
+  personId?: string,
+  sectionId?: string,
+): Promise<FormList> {
+  const { rows } = await database.query<{ slug: string; form: Form; section: Inside | null }>(
+    `select slug, definition as form, (
+      select json_build_object('slug', sections.slug, 'name', name, 'summary', summary)
+      from sections where sections.id = forms.section_id
+    ) as section
     from forms join form_versions on form_id = forms.id and number = published_version
-    where is_listed and ${state} = 'open'
+    where is_listed and ${state} = 'open' and ($2::uuid is null or section_id = $2)
       and (not (needs_account and is_limited) or ${isAllowed('forms.id', '$1')})`,
-    [personId],
+    [personId, sectionId],
   )
-  return rows.map(({ slug, form: { language, title, summary, translations } }) => ({
-    slug,
-    // In the other languages, only what is here.
-    ...asOffered({
-      language,
-      title,
-      ...(summary !== undefined && { summary }),
-      ...(translations && { translations }),
-    }),
-  }))
+  const sections = new Map(rows.flatMap(({ section }) => (section ? [[section.slug, section]] : [])))
+  return {
+    forms: rows
+      .map(({ slug, form: { language, title, summary, translations }, section }) => ({
+        slug,
+        // In the other languages, only what is here.
+        ...asOffered({
+          language,
+          title,
+          ...(summary !== undefined && { summary }),
+          ...(translations && { translations }),
+        }),
+        ...(section && { section: section.slug }),
+      }))
+      .toSorted((one, other) => alphabet.compare(one.title, other.title)),
+    sections: [...sections.values()]
+      .map(({ slug, name, summary }) => ({ slug, name, ...(summary !== null && { summary }) }))
+      .toSorted((one, other) => alphabet.compare(one.name, other.name)),
+  }
 }
 
 /** The version that is published now, or another one that was. Nothing if there is no such form. */
@@ -147,6 +171,8 @@ export interface ManagedForm extends AnswerSettings, Term, Finish, Stopped {
   title: string
   /** Only who can change it knows that there is a draft. */
   state: FormState
+  /** In which part of the home page. */
+  section: string | null
   /** Whether it is in the home page, while it is open. */
   isListed: boolean
   /** Also if it is still not published as one. */
@@ -238,7 +264,7 @@ export async function listFormsOf(
   const { rows } = await database.query<ManagedForm>(
     `select slug, short, template_code as template, coalesce(definition, draft) ->> 'title' as title, submissions, "lastSubmissionAt",
       ${state} as state, ${stopped}, ${term}, ${finish},
-      is_listed as "isListed", ${answerSettings},
+      is_listed as "isListed", section_id as section, ${answerSettings},
       coalesce((definition -> 'quiz')::boolean, (draft -> 'quiz')::boolean, false) as "isQuiz",
       coalesce((definition -> 'request')::boolean, (draft -> 'request')::boolean, false) as "isRequest",
       coalesce(definition @? '$.pages[*].blocks[*].questions[*].expected', false) as "isExpecting",
