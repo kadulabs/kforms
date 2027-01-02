@@ -1,10 +1,12 @@
 import type { ManagedForm } from '@kaduforms/api'
-import { Link } from 'react-router'
-import { CheckProperty, OptionText } from '../edit/fields.tsx'
+import { Link, useLoaderData } from 'react-router'
+import { allow, stopAllowing } from '../api.ts'
+import { CheckProperty, OptionText, SelectProperty } from '../edit/fields.tsx'
 import { useManagedForm } from '../manage/form-layout.tsx'
 import { NoticeLine, useNotice } from '../manage/notice-line.tsx'
 import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
+import type { OpenedSettings } from '../routes.tsx'
 import { Allowlist } from './allowlist.tsx'
 import { Doubts } from './doubts.tsx'
 import { Finish } from './finish.tsx'
@@ -62,7 +64,7 @@ function Who() {
   ]
   const chosen = isDelivered ? 3 : !needsAccount ? 0 : isLimited ? 2 : 1
   return (
-    <Group id="who" title={who.title} status={status} after={chosen === 2 && <Allowlist />}>
+    <Group id="who" title={who.title} status={status} after={chosen === 2 && <WhoCanAnswer />}>
       <div className="options" role="radiogroup" aria-labelledby="who">
         {kinds.map(({ name, detail, settings }, index) => (
           <label key={name} className="option">
@@ -113,6 +115,19 @@ function Who() {
   )
 }
 
+function WhoCanAnswer() {
+  const { slug } = useManagedForm()
+  const { allowlist } = useLoaderData<OpenedSettings>()
+  return (
+    <Allowlist
+      list={allowlist}
+      empty={text.allowlist.empty}
+      onAdd={(added) => allow(slug, added)}
+      onRemove={(id) => stopAllowing(slug, id)}
+    />
+  )
+}
+
 /** Nobody answers it: where it is filled in. */
 function ByUnit() {
   const { slug, state } = useManagedForm()
@@ -139,7 +154,8 @@ function whyNoChanges({ isAnonymous, timeLimit, isQuiz, told, isToldLater }: Man
 }
 
 function InHomePage() {
-  const { isListed, needsAccount, isLimited } = useManagedForm()
+  const { isListed, section, needsAccount, isLimited } = useManagedForm()
+  const { sections } = useLoaderData<OpenedSettings>()
   const { status, set } = useSettings()
   return (
     <Group id="home" title={text.home.title} status={status}>
@@ -149,6 +165,24 @@ function InHomePage() {
         isChecked={isListed}
         onChange={(isChecked) => void set({ isListed: isChecked })}
       />
+      {isListed && sections.length > 0 && (
+        <div className="props__own">
+          <SelectProperty
+            id="section"
+            label={text.home.section}
+            help={text.home.sectionHelp}
+            value={section ?? ''}
+            onChange={(id) => void set({ section: id || null })}
+          >
+            <option value="">{text.home.noSection}</option>
+            {sections.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </SelectProperty>
+        </div>
+      )}
     </Group>
   )
 }

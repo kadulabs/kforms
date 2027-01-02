@@ -40,7 +40,7 @@ import { useLookAgain } from './look-again.ts'
 import { NoticeLine, useNotice } from './notice-line.tsx'
 import { Pager } from './pager.tsx'
 import type { ChosenToRemind } from './remind-in-charge-page.tsx'
-import { SearchBox } from './search-box.tsx'
+import { SearchBox } from '../pages/search-box.tsx'
 import { Views } from './views.tsx'
 
 const text = messages.expected

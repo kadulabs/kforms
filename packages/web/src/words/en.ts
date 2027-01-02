@@ -633,9 +633,23 @@ export const en: Words = {
       goToManage: 'Go to My forms',
       own: 'Have you answered with your account?',
       goToOwn: 'You will find it in My submissions',
+      others: 'Other forms',
+      search: 'Find a form',
+      found: (total) => (total === 1 ? 'One form' : `${total.toLocaleString('en-GB')} forms`),
+      notFound: { title: 'None of them has those words', detail: 'Try with fewer, or with others.' },
+      seeAll: (total) => `See all ${total.toLocaleString('en-GB')}`,
+      ofSection: (name) => ` from ${name}`,
       empty: {
         title: 'There are no forms here yet',
         detail: 'If you have been given the address of one, open it exactly as it was given to you.',
+      },
+    },
+    section: {
+      all: 'All the forms',
+      contact: 'Contact',
+      empty: {
+        title: 'There are no forms open now',
+        detail: 'When one opens, you will find it here.',
       },
     },
     notFound: {
@@ -652,6 +666,7 @@ export const en: Words = {
     myForms: 'My forms',
     toReview: 'To review',
     reports: 'Reports',
+    sections: 'Sections',
     waiting: 'to review',
     signOut: 'Sign out',
     signInFailed: {

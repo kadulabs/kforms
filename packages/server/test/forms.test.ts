@@ -82,7 +82,7 @@ describe('the forms', () => {
   })
 
   test('without forms the list is empty, and one that does not exist is a 404', async () => {
-    expect((await app.inject('/api/forms')).json()).toEqual({ forms: [] })
+    expect((await app.inject('/api/forms')).json()).toEqual({ forms: [], sections: [] })
     const response = await app.inject('/api/forms/survey')
     expect([response.statusCode, response.json()]).toEqual([404, { error: 'not_found' }])
   })

@@ -1,5 +1,5 @@
 import type { InviteeQuery, InviteeState } from '@kaduforms/api'
-import { longestSearch } from '../manage/view.ts'
+import { longestSearch } from '../pages/search-box.tsx'
 
 /** In the order in which they are counted. The first ones are only of a form that is not anonymous, or only of one that is. */
 export const inviteeStates = [

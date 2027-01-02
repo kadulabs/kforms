@@ -37,7 +37,6 @@ interface Options {
   timeZone: string
 }
 
-const alphabet = new Intl.Collator('es', { sensitivity: 'base', numeric: true })
 const params = Type.Object({ slug: Type.String() })
 export const refusals = {
   not_signed_in: 401,
@@ -66,9 +65,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
   app.get(
     '/api/forms',
     { config: { access: 'respondent' }, schema: { response: { 200: FormList } } },
-    async ({ signedIn }) => ({
-      forms: (await listForms(database, signedIn?.id)).toSorted((a, b) => alphabet.compare(a.title, b.title)),
-    }),
+    ({ signedIn }) => listForms(database, signedIn?.id),
   )
 
   app.get(

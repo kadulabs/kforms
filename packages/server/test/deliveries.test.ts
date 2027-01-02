@@ -387,7 +387,7 @@ describe('at the address of the form', () => {
       received: [{ number: (await ownOf(marcos))[0]!.number }],
     })
     expect((await open(ines)).received).toEqual([])
-    expect((await ask('/api/forms')).json()).toEqual({ forms: [] })
+    expect((await ask('/api/forms')).json()).toEqual({ forms: [], sections: [] })
   })
 
   test('nobody can send anything', async () => {

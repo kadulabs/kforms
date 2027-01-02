@@ -712,9 +712,26 @@ export const es = {
       goToManage: 'Entra en Mis formularios',
       own: '¿Has respondido con tu cuenta?',
       goToOwn: 'Lo tienes en Mis envíos',
+      others: 'Otros formularios',
+      search: 'Buscar un formulario',
+      found: (total: number) =>
+        total === 1 ? 'Un formulario' : `${total.toLocaleString('es-ES')} formularios`,
+      notFound: { title: 'No hay ninguno con esas palabras', detail: 'Prueba con menos, o con otras.' },
+      seeAll: (total: number) => `Ver los ${total.toLocaleString('es-ES')}`,
+      /** After what is seen, for who listens to it. */
+      ofSection: (name: string) => ` de ${name}`,
       empty: {
         title: 'Aquí todavía no hay formularios',
         detail: 'Si te han dado la dirección de uno, ábrela tal como te la han dado.',
+      },
+    },
+    /** A part of the home page, with the forms of an office. */
+    section: {
+      all: 'Todos los formularios',
+      contact: 'Contacto',
+      empty: {
+        title: 'Ahora no hay ningún formulario abierto',
+        detail: 'Cuando se abra alguno, lo encontrarás aquí.',
       },
     },
     notFound: {
@@ -733,6 +750,7 @@ export const es = {
     toReview: 'Por revisar',
     /** Only for who reviews the ones that look like a trick. */
     reports: 'Denuncias',
+    sections: 'Secciones',
     waiting: 'por revisar',
     signOut: 'Salir',
     signInFailed: {

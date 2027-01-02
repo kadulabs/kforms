@@ -15,6 +15,8 @@ const reserved = new Set([
   'new',
   'reply',
   'reports',
+  'section',
+  'sections',
   'sent',
   'template',
   'to-review',

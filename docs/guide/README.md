@@ -93,4 +93,5 @@ Si falta uno que esperabas, pídele a quien lo creó que te [añada](people.md#a
 | Algo para muchas personas | [Repartirlo desde una hoja de cálculo](delivering.md), y que cada una lea sólo lo suyo |
 | Un cuestionario | [Hacerlo](quizzes.md) y [corregirlo](correcting.md) |
 | Otras personas | [Trabajar con ellas](people.md) en el mismo formulario |
-| Muchos formularios | [Juntarlos en colecciones](collections.md) |
+| Muchos formularios | [Juntarlos en colecciones](collections.md), que sólo ves tú |
+| La página de inicio | [Agruparlos en secciones](sections.md), si administras los de la universidad |

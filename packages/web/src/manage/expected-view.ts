@@ -6,7 +6,7 @@ import {
   stateOfExpected,
 } from '@kaduforms/api'
 import { simplified } from '@kaduforms/core'
-import { longestSearch } from './view.ts'
+import { longestSearch } from '../pages/search-box.tsx'
 
 /** What is being seen of what is awaited. It is in the address, so that going back works. */
 export interface ExpectedView {

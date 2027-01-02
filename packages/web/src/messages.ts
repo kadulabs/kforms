@@ -305,6 +305,102 @@ export const messages = {
     goToMyForms: 'Ir a mis formularios',
   },
   /** For who runs the installation. */
+  /** The parts of the home page, for who runs the installation. */
+  sections: {
+    title: es.app.sections,
+    detail:
+      'Agrupan los formularios en la página de inicio. Cada una tiene además su propia página, para enlazarla desde la web de un servicio.',
+    add: 'Nueva sección',
+    name: 'Nombre',
+    nameHelp: 'El de un servicio o una oficina, como lo conoce la gente.',
+    missing: 'Escribe un nombre.',
+    nameTaken: 'Ya hay una sección con ese nombre.',
+    create: 'Crear',
+    creating: 'Creando…',
+    failed: 'No se ha podido guardar. Comprueba tu conexión y vuelve a intentarlo.',
+    none: {
+      title: 'Todavía no hay secciones',
+      detail: 'Sin ellas, la página de inicio es una sola lista con todos los formularios.',
+    },
+    columns: {
+      name: 'Sección',
+      address: 'Dirección',
+      forms: 'Formularios',
+      who: 'Quién pone formularios',
+      actions: 'Qué puedes hacer',
+    },
+    forms: (total: number) => (total === 1 ? ' formulario' : ' formularios'),
+    who: {
+      title: 'Quién puede poner formularios',
+      list: {
+        name: 'Sólo las personas y grupos que digas',
+        detail: 'Quien administra puede siempre',
+      },
+      anyone: {
+        name: 'Cualquiera que pueda editar un formulario',
+        detail: 'Lo elige en los ajustes de su formulario',
+      },
+      empty: 'Está vacía: ahora sólo puede ponerlos quien administra.',
+      /** In the list of sections. */
+      short: (isLimited: boolean, allowed: number) =>
+        !isLimited
+          ? 'Cualquiera'
+          : allowed === 0
+            ? 'Sólo quien administra'
+            : allowed === 1
+              ? 'Una persona o grupo'
+              : `${allowed.toLocaleString('es-ES')} personas o grupos`,
+    },
+    change: 'Cambiar',
+    which: (name: string) => ` «${name}»`,
+    about: {
+      title: 'La sección',
+      address: 'Dirección',
+      addressHelp: (host: string) =>
+        `Lo que va detrás de ${host}/section/. Si la cambias, la de antes seguirá llevando a ella.`,
+      addressTaken: 'Ya la tiene otra sección. Prueba con otra.',
+      addressReserved: 'Esa la usa Kadu Forms. Prueba con otra.',
+      summary: 'Para qué es',
+      summaryHelp: 'Si quieres. Una frase, que se lee junto al nombre.',
+      contact: 'A quién escribir',
+      contactHelp: 'Si quieres. Mejor un correo solo: así se puede pulsar.',
+    },
+    page: 'Su página',
+    copied: 'Dirección copiada',
+    see: 'Ver la página',
+    inside: {
+      title: 'Sus formularios',
+      none: 'Aquí saldrán los que pongan en ella, cuando estén publicados.',
+      takeOut: 'Sacar',
+      ask: (title: string) => `¿Sacar «${title}» de la sección?`,
+      detail:
+        'Seguirá en la página de inicio, sin sección. Si quien lo edita está en la lista, podrá volver a ponerlo.',
+      done: (title: string) => `«${title}» ya no está en la sección.`,
+    },
+    remove: {
+      title: 'Eliminar la sección',
+      detail: 'Sus formularios no se tocan: se quedan en la página de inicio, sin sección.',
+      action: 'Eliminar',
+      ask: (name: string) => `¿Eliminar «${name}»?`,
+      askDetail: (total: number) =>
+        [
+          total === 0
+            ? ''
+            : total === 1
+              ? 'Su formulario se queda en la página de inicio, sin sección. '
+              : `Sus ${total.toLocaleString('es-ES')} formularios se quedan en la página de inicio, sin sección. `,
+          'La dirección de la sección dejará de servir. No se puede deshacer.',
+        ].join(''),
+      done: (name: string) => `La sección «${name}» ya no está.`,
+    },
+    notYours: (email: string) =>
+      `Has entrado como ${email}. Las secciones las lleva quien administra Kadu Forms.`,
+    gone: {
+      title: 'Esa sección ya no está',
+      detail: 'Puede que otra persona la haya eliminado.',
+      goBack: 'Ver las secciones',
+    },
+  },
   reports: {
     title: es.app.reports,
     which: 'Qué denuncias ver',
@@ -3163,6 +3259,9 @@ export const messages = {
       show: 'Que salga en la página de inicio',
       detail: 'Cualquiera que entre verá su título y su resumen, mientras reciba respuestas',
       limited: 'Sólo lo verá ahí quien esté en la lista, después de entrar',
+      section: 'En qué sección',
+      sectionHelp: 'Sale junto a los demás de ese servicio, y también en la página de la sección',
+      noSection: 'En ninguna',
     },
     allowlist: {
       title: 'En la lista',

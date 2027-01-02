@@ -50,7 +50,7 @@ test('a page begins at its beginning, wherever the one before was', async ({ pag
 })
 
 test('without forms, it says that there are none yet', async ({ page }) => {
-  await page.route('/api/forms', (route) => route.fulfill({ json: { forms: [] } }))
+  await page.route('/api/forms', (route) => route.fulfill({ json: { forms: [], sections: [] } }))
   await page.goto('/')
   await expect(page.getByText('Aquí todavía no hay formularios')).toBeVisible()
   await expectAccessible(page)

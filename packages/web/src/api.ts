@@ -46,6 +46,12 @@ import type {
   Mailing,
   MailingProposal,
   ManagedForm,
+  ManagedSection,
+  SectionAddress,
+  SectionChange,
+  SectionChoices,
+  SectionList,
+  SectionPage,
   ManagedFormList,
   ManagedSubmission,
   MarkChange,
@@ -142,6 +148,9 @@ const get = async <Body>(path: string, signal: AbortSignal) => bodyOf<Body>(awai
 
 export const getInstallation = (signal: AbortSignal) => get<Installation>('/api/installation', signal)
 export const getForms = (signal: AbortSignal) => get<FormList>('/api/forms', signal)
+/** A part of the home page, with its address of now or one that it had before. */
+export const getSection = (slug: string, signal: AbortSignal) =>
+  get<SectionPage>(`/api/sections/${encodeURIComponent(slug)}`, signal)
 export const getPublicResults = (slug: string, signal: AbortSignal) =>
   get<PublicResults | RetiredResults>(`/api/forms/${encodeURIComponent(slug)}/results`, signal)
 export const getForm = (slug: string, signal: AbortSignal) =>
@@ -426,6 +435,28 @@ export const allow = (slug: string, added: NewAllowed) =>
   change<Allowlist>('POST', `${addressOf(slug)}/allowlist`, added)
 export const stopAllowing = (slug: string, id: string) =>
   change<Allowlist>('DELETE', `${addressOf(slug)}/allowlist/${id}`)
+
+/** Where who can change a form can put it, in the home page. */
+export const getSectionChoices = (slug: string, request: Request) =>
+  getSignedIn<SectionChoices>(`${addressOf(slug)}/sections`, request)
+const sections = '/api/manage/sections'
+const sectionAt = (slug: string) => `${sections}/${encodeURIComponent(slug)}`
+export const getManagedSections = (request: Request) => getSignedIn<SectionList>(sections, request)
+export const getManagedSection = (slug: string, request: Request) =>
+  getSignedIn<ManagedSection>(sectionAt(slug), request)
+/** Nothing if there is already one with that name. */
+export const createSection = (name: string) =>
+  unlessTaken(tryToChange<SectionAddress>('POST', sections, { name }))
+/** Nothing if another one has that name, or that address. */
+export const changeSection = (slug: string, changes: SectionChange) =>
+  unlessTaken(tryToChange<ManagedSection>('PATCH', sectionAt(slug), changes))
+export const removeSection = (slug: string) => tell('DELETE', sectionAt(slug))
+export const takeOutOfSection = (slug: string, form: string) =>
+  change<ManagedSection>('DELETE', `${sectionAt(slug)}/forms/${encodeURIComponent(form)}`)
+export const allowInSection = (slug: string, added: NewAllowed) =>
+  change<ManagedSection>('POST', `${sectionAt(slug)}/allowlist`, added)
+export const stopAllowingInSection = (slug: string, id: string) =>
+  change<ManagedSection>('DELETE', `${sectionAt(slug)}/allowlist/${id}`)
 
 const invitationsOf = (slug: string) => `${addressOf(slug)}/invitations`
 export const getInvitations = (slug: string, request: Request) =>

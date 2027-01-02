@@ -97,7 +97,7 @@ describe('to create a form', () => {
       },
     ])
     expect(await isOpen('solicitud-de-aulas')).toBe(false)
-    expect((await app.inject('/api/forms')).json()).toEqual({ forms: [] })
+    expect((await app.inject('/api/forms')).json()).toEqual({ forms: [], sections: [] })
   })
 
   test('one that nobody is going to answer', async () => {

@@ -33,6 +33,7 @@ respuestas en un solo sitio. Es software libre, y cada universidad lo instala en
 - [Saber qué falta](guide/missing.md), si esperas una respuesta de cada grupo, departamento o asignatura.
 - [El resumen de las respuestas](guide/summary.md): qué dicen todas juntas, con un gráfico para cada pregunta.
 - [Publicar los resultados](guide/publishing-results.md), en una página que puede ver cualquiera y que no señala a nadie.
+- [Agrupar los formularios en secciones](guide/sections.md) en la página de inicio, si administras los de la universidad.
 - [Revisar las denuncias](guide/reports.md), si administras los formularios de la universidad y alguien avisa de uno que parece un engaño.
 
 ## Para quien lo instala

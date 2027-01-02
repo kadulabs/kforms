@@ -2,6 +2,7 @@
 @import './base.css';
 @import './layout.css';
 @import './fill.css';
+@import './home.css';
 @import './question.css';
 @import './finder.css';
 @import './rich-text.css';
@@ -47,6 +48,7 @@
 @import './share.css';
 @import './invite.css';
 @import './reports.css';
+@import './sections.css';
 @import './paper.css';
 @import './letter.css';
 @import './identity.css';

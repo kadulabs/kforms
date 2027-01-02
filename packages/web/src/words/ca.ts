@@ -627,9 +627,23 @@ export const ca: Words = {
       goToManage: 'Entra a Els meus formularis',
       own: 'Has respost amb el teu compte?',
       goToOwn: 'Ho tens a Els meus enviaments',
+      others: 'Altres formularis',
+      search: 'Cerca un formulari',
+      found: (total) => (total === 1 ? 'Un formulari' : `${total.toLocaleString('ca-ES')} formularis`),
+      notFound: { title: 'No n’hi ha cap amb aquestes paraules', detail: 'Prova amb menys, o amb altres.' },
+      seeAll: (total) => `Mostra’ls tots ${total.toLocaleString('ca-ES')}`,
+      ofSection: (name) => ` de ${name}`,
       empty: {
         title: 'Aquí encara no hi ha formularis',
         detail: 'Si t’han donat l’adreça d’un, obre-la tal com te l’han donada.',
+      },
+    },
+    section: {
+      all: 'Tots els formularis',
+      contact: 'Contacte',
+      empty: {
+        title: 'Ara no hi ha cap formulari obert',
+        detail: 'Quan se n’obri algun, el trobaràs aquí.',
       },
     },
     notFound: {
@@ -646,6 +660,7 @@ export const ca: Words = {
     myForms: 'Els meus formularis',
     toReview: 'Per revisar',
     reports: 'Denúncies',
+    sections: 'Seccions',
     waiting: 'per revisar',
     signOut: 'Surt',
     signInFailed: {

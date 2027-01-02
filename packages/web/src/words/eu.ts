@@ -660,9 +660,26 @@ export const eu: Words = {
       goToManage: 'Sartu Nire formularioak atalean',
       own: 'Zure kontuarekin erantzun duzu?',
       goToOwn: 'Nire bidalketak atalean daukazu',
+      others: 'Beste formularioak',
+      search: 'Bilatu formulario bat',
+      found: (total) => (total === 1 ? 'Formulario bat' : `${total.toLocaleString('eu-ES')} formulario`),
+      notFound: {
+        title: 'Ez dago hitz horiek dituenik',
+        detail: 'Saiatu hitz gutxiagorekin, edo besteekin.',
+      },
+      seeAll: (total) => `Ikusi ${total.toLocaleString('eu-ES')}ak`,
+      ofSection: (name) => `: ${name}`,
       empty: {
         title: 'Hemen oraindik ez dago formulariorik',
         detail: 'Baten helbidea eman badizute, ireki eman dizuten bezalaxe.',
+      },
+    },
+    section: {
+      all: 'Formulario guztiak',
+      contact: 'Kontaktua',
+      empty: {
+        title: 'Orain ez dago formulariorik irekita',
+        detail: 'Bat irekitzen denean, hemen aurkituko duzu.',
       },
     },
     notFound: {
@@ -679,6 +696,7 @@ export const eu: Words = {
     myForms: 'Nire formularioak',
     toReview: 'Berrikusteko',
     reports: 'Salaketak',
+    sections: 'Atalak',
     waiting: 'berrikusteko',
     signOut: 'Irten',
     signInFailed: {

@@ -188,7 +188,7 @@ describe('in the trash', () => {
       handovers: [],
       collections: [],
     })
-    expect((await ask('GET', 'forms')).body).toEqual({ forms: [] })
+    expect((await ask('GET', 'forms')).body).toEqual({ forms: [], sections: [] })
     for (const path of ['forms/rooms', 'manage/forms/rooms', 'manage/forms/rooms/draft'])
       expect([path, (await ask('GET', path)).status]).toEqual([path, path === 'forms/rooms' ? 404 : 403])
     expect(await answer()).toEqual({ refused: 'not_found' })

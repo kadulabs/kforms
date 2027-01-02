@@ -4,6 +4,7 @@ import type {
   NextFormList,
   Reply,
   RemovalList,
+  SectionChoices,
   WrittenLetter,
 } from '@kaduforms/api'
 import { isToPractise } from './manage/practice.ts'
@@ -28,6 +29,10 @@ import {
   getExpected,
   getForm,
   getForms,
+  getManagedSection,
+  getManagedSections,
+  getSection,
+  getSectionChoices,
   getFormToReview,
   getHandover,
   getHandoverChoices,
@@ -108,6 +113,7 @@ import type { ToChoose } from './settings/next-form-page.tsx'
 import type { OpenedVersions } from './publish/versions-page.tsx'
 import type { OpenedResults } from './results/results-page.tsx'
 import { Home } from './pages/home.tsx'
+import { SectionPage } from './pages/section-page.tsx'
 import { loadResultWords } from './results/words/load.ts'
 import type { Template } from './templates/index.ts'
 import type { OpenedTemplate } from './templates/template-page.tsx'
@@ -423,14 +429,17 @@ export interface OpenedSettings {
   allowlist: Allowlist
   removed: RemovalList
   next: NextFormList['next']
+  /** The ones of the home page where it can go. */
+  sections: SectionChoices['sections']
 }
 async function openSettings({ params, request }: LoaderFunctionArgs): Promise<OpenedSettings> {
-  const [allowlist, removed, { next }] = await Promise.all([
+  const [allowlist, removed, { next }, { sections }] = await Promise.all([
     getAllowlist(params.slug!, request),
     getRemovals(params.slug!, request),
     getNextForms(params.slug!, request),
+    getSectionChoices(params.slug!, request),
   ])
-  return { allowlist, removed, next }
+  return { allowlist, removed, next, sections }
 }
 
 /** All the ones that somebody can answer, without this one nor the ones that already go after it. */
@@ -566,6 +575,14 @@ async function openHome({ request }: LoaderFunctionArgs) {
   return forms
 }
 
+/** As with a form, with an address that it had before the browser goes to the one that it has now. */
+async function openSection({ params, request }: LoaderFunctionArgs) {
+  takeLanguage(request)
+  const [opened] = await Promise.all([getSection(params.section!, request.signal), preparePages()])
+  if (opened.section.slug !== params.section) throw replace(`/section/${opened.section.slug}`)
+  return opened
+}
+
 async function openOwnList({ request }: LoaderFunctionArgs) {
   takeLanguage(request)
   const [submissions] = await Promise.all([getOwnSubmissions(request), preparePages()])
@@ -594,7 +611,8 @@ export const routes: RouteObject[] = [
       {
         ErrorBoundary: Problem,
         children: [
-          { index: true, loader: openHome, Component: Home },
+          { index: true, loader: openHome, shouldRevalidate: isAnotherPage, Component: Home },
+          { path: 'section/:section', loader: openSection, Component: SectionPage },
           {
             id: 'session',
             loader: ({ request }) => getSession(request),
@@ -806,6 +824,22 @@ export const routes: RouteObject[] = [
                 path: 'to-review',
                 loader: ({ request }) => getInbox(request),
                 lazy: { Component: page('InboxPage') },
+              },
+              {
+                path: 'sections',
+                lazy: { ErrorBoundary: page('SectionsProblem') },
+                children: [
+                  {
+                    index: true,
+                    loader: ({ request }) => getManagedSections(request),
+                    lazy: { Component: page('SectionsPage') },
+                  },
+                  {
+                    path: ':section',
+                    loader: ({ params, request }) => getManagedSection(params.section!, request),
+                    lazy: { Component: page('ManageSectionPage') },
+                  },
+                ],
               },
               {
                 path: 'reports',

@@ -38,6 +38,7 @@ import { reminderRoutes } from './reminders.ts'
 import { removalRoutes } from './removals.ts'
 import { reportRoutes } from './reports.ts'
 import { resultRoutes } from './results.ts'
+import { sectionRoutes } from './sections.ts'
 import { sessionRoutes } from './session.ts'
 import { templateRoutes } from './templates.ts'
 import { trashRoutes } from './trash.ts'
@@ -228,7 +229,7 @@ export function buildApp({
   app.register(attemptRoutes, { database, limits, sendsEmail, timeZone })
   app.register(sessionRoutes, { database, identity, publicUrl, creatorsGroup, isAdministrator })
   app.register(ownRoutes, { database, limits, sendsEmail, timeZone })
-  app.register(manageRoutes, { database, sendsEmail, timeZone })
+  app.register(manageRoutes, { database, sendsEmail, timeZone, isAdministrator })
   app.register(collectionRoutes, { database })
   app.register(memberRoutes, { database, sendsEmail })
   app.register(handoverRoutes, { database, sendsEmail, timeZone })
@@ -242,6 +243,7 @@ export function buildApp({
   app.register(requestRoutes, { database, sendsEmail, timeZone })
   app.register(noteRoutes, { database })
   app.register(nextFormRoutes, { database })
+  app.register(sectionRoutes, { database, isAdministrator })
   app.register(teamRoutes, { database, timeZone })
   app.register(deliveryRoutes, { database, timeZone, mostEmails: email && invitationsPerDay })
   app.register(letterRoutes, { database, timeZone })
