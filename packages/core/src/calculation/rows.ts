@@ -1,6 +1,6 @@
 import { calculationOf, isCalculated, rowCalculationOf } from '../questions/calculation.ts'
 import type { Question } from '../questions/index.ts'
-import { type Cell, readCell, type TableColumn } from '../questions/table.ts'
+import { type Cell, mostRows, readCell, type TableColumn } from '../questions/table.ts'
 import { type Around, calculate, type Known } from './calculate.ts'
 import { questionsIn } from './parse.ts'
 
@@ -12,7 +12,8 @@ type Table = Extract<Question, { type: 'table' }>
 /** A table with what comes out in each row of what is written in it. */
 export function withRowResults(table: Table, value: unknown, around: Around): Table {
   const { columns } = table
-  if (!Array.isArray(value) || !columns.some(isCalculated)) return table
+  // With more rows than the ones that fit, the answer is refused: nothing in it is worth calculating.
+  if (!Array.isArray(value) || value.length > mostRows || !columns.some(isCalculated)) return table
   const rows = value.map((row) => resultsOf(Object(row) as Record<string, unknown>, columns, around))
   return {
     ...table,

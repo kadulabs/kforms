@@ -1,6 +1,7 @@
 import type { GivenRole, Joined, MemberLink, MemberRole, Part, Remaining, Role } from '@kaduforms/api'
+import { mostAccessEmails, takeEmails } from './asked-emails.ts'
 import { newCode } from './codes.ts'
-import type { Database } from './database.ts'
+import { type Connection, type Database, inTransaction } from './database.ts'
 
 /** Somebody that can enter in a form, or a group. */
 export interface Member {
@@ -44,9 +45,6 @@ export async function listMembers(database: Database, formId: string, personId: 
   return rows
 }
 
-/** The most people that somebody can tell in a day that they can enter. */
-export const mostAccessEmails = 100
-
 /** What somebody can do. Which submissions it sees, only if it does not see all of them. */
 export interface Given {
   role: MemberRole
@@ -72,33 +70,58 @@ export async function share(
   { by, isTold, ...given }: Access,
 ): Promise<boolean> {
   await forgetTold(database)
-  const { rows } = await database.query<{ isRefused: boolean }>(
-    `with person as (
+  return inTransaction(database, async (connection) => {
+    const known = await connection.query(
+      `select from form_members join users on users.id = user_id
+      where form_id = $1 and lower(email) = lower($2) and is_email_verified
+      union all select from form_invitations where form_id = $1 and email = lower($2)`,
+      [formId, email],
+    )
+    const isNew = known.rowCount === 0
+    if (isTold && isNew && !(await tellOfAccess(connection, { formId, email, by, about: 'added' })))
+      return false
+    await connection.query(
+      `with person as (
         select id from users where lower(email) = lower($2) and is_email_verified
-      ), known as (
-        select from form_members where form_id = $1 and user_id in (select id from person)
-        union all select from form_invitations where form_id = $1 and email = lower($2)
-      ), told as (
-        insert into access_emails (form_id, email, sent_by) select $1, lower($2), $4
-        where $5 and not exists (select from known)
-          and (select count(*) from access_emails where sent_by = $4 and created_at > now() - interval '1 day') < $6
-        -- It was taken out just now, and it has already been told.
-        on conflict (form_id, email, about) do update set sent_by = excluded.sent_by returning id
-      ), refused as (
-        select $5 and not exists (select from known) and not exists (select from told) as "isRefused"
       ), member as (
-        insert into form_members (form_id, user_id, role, part)
-        select $1, id, $3::form_role, $7::jsonb from person, refused where not "isRefused"
+        insert into form_members (form_id, user_id, role, part) select $1, id, $3::form_role, $4::jsonb from person
         on conflict (form_id, user_id) do update set role = excluded.role, part = excluded.part where form_members.role <> 'owner'
-      ), invitation as (
-        insert into form_invitations (form_id, email, role, part)
-        select $1, lower($2), $3::form_role, $7::jsonb from refused where not "isRefused" and not exists (select from person)
-        on conflict (form_id, email) do update set role = excluded.role, part = excluded.part
       )
-    select "isRefused" from refused`,
-    [formId, email, given.role, by, isTold, mostAccessEmails, partOf(given)],
+      insert into form_invitations (form_id, email, role, part)
+      select $1, lower($2), $3::form_role, $4::jsonb where not exists (select from person)
+      on conflict (form_id, email) do update set role = excluded.role, part = excluded.part`,
+      [formId, email, given.role, partOf(given)],
+    )
+    return true
+  })
+}
+
+interface ToTell {
+  formId: string
+  email: string
+  by: string
+  about: 'added' | 'asked' | 'accepted' | 'declined'
+}
+
+/**
+ * The same person is not told the same again until a day later. It returns false if who does it has told too many people today.
+ */
+export async function tellOfAccess(
+  connection: Connection,
+  { formId, email, by, about }: ToTell,
+): Promise<boolean> {
+  const told = await connection.query(
+    'select from access_emails where form_id = $1 and email = lower($2) and about = $3',
+    [formId, email, about],
   )
-  return !rows[0]!.isRefused
+  const asked = { personId: by, isAccess: true, most: mostAccessEmails }
+  if (told.rowCount === 0 && !(await takeEmails(connection, 1, asked))) return false
+  await connection.query(
+    `insert into access_emails (form_id, email, sent_by, about) values ($1, lower($2), $3, $4)
+    on conflict (form_id, email, about) do update set sent_by = excluded.sent_by`,
+    [formId, email, by, about],
+  )
+  return true
 }
 
 /** Who was told more than a day ago: if it is taken out and put back, it is told again. */

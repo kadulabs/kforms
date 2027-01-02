@@ -16,17 +16,18 @@ import type { Database } from '../database.ts'
 import { runningAttempt } from '../attempts.ts'
 import { doubtsFor } from '../doubts.ts'
 import { findForm, type FormVersion, listForms, messageOf } from '../forms.ts'
+import { whoAsks } from './access.ts'
 import { termOf } from './term.ts'
-import { type Limit, networkOf } from '../limits.ts'
+import type { Limit } from '../limits.ts'
 import { offerNext } from '../next-forms.ts'
 import { lastOwn, listReceived } from '../own-submissions.ts'
 import { withPlacesNow } from '../places.ts'
 import { submit, whyNot } from '../submissions.ts'
 
 export interface SubmissionLimits {
-  /** For all that comes from the same network, that can be a whole campus. */
+  /** For each person or, if it has not signed in, for all that comes from the same network. */
   network: Limit
-  /** For all that arrives to the same form, wherever it comes from. */
+  /** For all that is kept in the same form, wherever it comes from. What is refused would leave the others without being able to send. */
   form: Limit
 }
 
@@ -196,8 +197,10 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
         },
       },
     },
-    async ({ params: { slug }, body, ip, signedIn }, reply) => {
-      const wait = limits.network(networkOf(ip)) ?? limits.form(slug)
+    async (request, reply) => {
+      const { body, signedIn } = request
+      const { slug } = request.params
+      const wait = limits.network(whoAsks(request)) ?? limits.form(slug, 0)
       if (wait !== undefined) {
         reply.code(429).header('retry-after', wait)
         return { error: 'too_many_requests' }
@@ -207,6 +210,7 @@ export const formRoutes: FastifyPluginCallbackTypebox<Options> = (
         reply.code(refusals[result.refused])
         return { error: result.refused }
       }
+      if (result.isNew) limits.form(slug)
       const next = await offerNext(database, body.key)
       reply.code(result.isNew ? 201 : 200)
       return {

@@ -9,9 +9,9 @@ import { openToChange } from '../changes.ts'
 import type { Database } from '../database.ts'
 import { type Attachments, contentOf, findFile, forgetFile, nameOf, receiveFile } from '../files.ts'
 import { findForm } from '../forms.ts'
-import { type Limit, networkOf } from '../limits.ts'
+import type { Limit } from '../limits.ts'
 import { whyNot } from '../submissions.ts'
-import { formOf, personOf } from './access.ts'
+import { formOf, personOf, whoAsks } from './access.ts'
 import { asAttachment } from './attachment.ts'
 import { refusals } from './forms.ts'
 import { changeRefusals, waysToChange } from './own.ts'
@@ -20,7 +20,7 @@ interface Options {
   database: Database
   /** Without them, no file can be attached. */
   attachments: Attachments | undefined
-  /** In megabytes, for all that comes from the same network: what is dangerous is that somebody fills the disk. */
+  /** In megabytes, for each person or, if it has not signed in, for its network: what is dangerous is that somebody fills the disk. */
   limit: Limit
 }
 
@@ -72,7 +72,7 @@ export const fileRoutes: FastifyPluginCallbackTypebox<Options> = (
     const problem = fileProblem(question, { name, size }, attachments.limit)
     if (problem) return refuse(422, problems[problem.code] ?? 'other_kind')
     if (!(body instanceof Readable)) return refuse(422, 'empty_file')
-    const wait = limit(networkOf(request.ip), Math.ceil(size / megabyte))
+    const wait = limit(whoAsks(request), Math.ceil(size / megabyte))
     if (wait !== undefined) {
       reply.header('retry-after', wait)
       return refuse(429, 'too_many_requests')

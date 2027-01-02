@@ -133,7 +133,8 @@ export async function draftAuthors(
 
 /** Without vowels, so that it is never a word, and without what is mistaken for another letter in a poster. */
 const shortLetters = '23456789bcdfghjkmnpqrstvwxz'
-const newShort = () => Array.from({ length: 5 }, () => shortLetters[randomInt(shortLetters.length)]).join('')
+/** So many that nobody finds the ones of others by trying, and still they can be dictated. */
+const newShort = () => Array.from({ length: 7 }, () => shortLetters[randomInt(shortLetters.length)]).join('')
 
 /** The same one each time that it is asked for. Nothing if the form is not published yet: nobody could open it. */
 export async function shortAddress(database: Database, formId: string): Promise<string | undefined> {

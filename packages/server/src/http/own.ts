@@ -20,11 +20,10 @@ import { formats, timeIn } from '../downloads/index.ts'
 import { listOwnFiles, writeOwnSheets } from '../downloads/own.ts'
 import { writeZip } from '../downloads/zip.ts'
 import { sizeOfSent } from '../files.ts'
-import { networkOf } from '../limits.ts'
 import { listMissing } from '../own-missing.ts'
 import { findByCode, findOwn, listOwn, type Own, type OwnWithAnswers, readOwn } from '../own-submissions.ts'
 import { withdraw } from '../withdrawals.ts'
-import { personOf } from './access.ts'
+import { personOf, whoAsks } from './access.ts'
 import type { SubmissionLimits } from './forms.ts'
 
 interface Options {
@@ -266,7 +265,7 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
         },
       },
       async (request, reply) => {
-        const wait = limits.network(networkOf(request.ip))
+        const wait = limits.network(whoAsks(request))
         if (wait !== undefined) {
           reply.code(429).header('retry-after', wait)
           return { error: 'too_many_requests' }
@@ -302,7 +301,7 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
         },
       },
       async (request, reply) => {
-        const wait = limits.network(networkOf(request.ip))
+        const wait = limits.network(whoAsks(request))
         if (wait !== undefined) {
           reply.code(429).header('retry-after', wait)
           return { error: 'too_many_requests' }

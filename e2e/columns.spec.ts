@@ -1,8 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
-import { randomUUID } from 'node:crypto'
 import { newForm, newQuestion } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
+import { aTitle, createForm, origin, sendAsAnyone } from './new-form.ts'
 import { openAs } from './sign-in.ts'
 
 const labels = [
@@ -33,16 +32,11 @@ async function receive(page: Page) {
   })
   expect(published.status()).toBe(201)
   for (const which of ['roble', 'abeto']) {
-    const sent = await page.request.post(`/api/forms/${slug}/submissions`, {
-      headers: { ...headers, 'x-forwarded-for': '198.51.183.3' },
-      data: {
-        version: 1,
-        key: randomUUID(),
-        answers: Object.fromEntries(labels.map((label, index) => [`q${index}`, `${label} ${which}`])),
-        isAnonymous: false,
-      },
-    })
-    expect(sent.status()).toBe(201)
+    await sendAsAnyone(
+      page,
+      slug,
+      Object.fromEntries(labels.map((label, index) => [`q${index}`, `${label} ${which}`])),
+    )
   }
   await page.goto(`/manage/${slug}`)
   await expect(page.getByRole('table')).toBeVisible()

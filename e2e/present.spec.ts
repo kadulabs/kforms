@@ -1,7 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 import { type Answers, type Form, newForm, newQuestion } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
+import { aTitle, createForm, origin, sendAsAnyone } from './new-form.ts'
 import { openAs, writeAccount } from './sign-in.ts'
 
 test.skip(({ isMobile }) => isMobile, 'It is for the wall of a room')
@@ -35,11 +35,7 @@ async function publish(page: Page, form: Form) {
   return slug
 }
 
-async function answer(page: Page, slug: string, answers: Answers) {
-  const data = { version: 1, key: crypto.randomUUID(), answers }
-  const sent = await page.request.post(`/api/forms/${slug}/submissions`, { data, headers: origin(page) })
-  expect(sent.status()).toBe(201)
-}
+const answer = (page: Page, slug: string, answers: Answers) => sendAsAnyone(page, slug, answers)
 
 test('a form is presented in a room, and its results are seen as they arrive', async ({ page }) => {
   const form = aSurvey()
@@ -51,8 +47,8 @@ test('a form is presented in a room, and its results are seen as they arrive', a
   await expect(heading(page)).toHaveText(form.title)
   await expect(page.getByRole('main')).toContainText('0 respuestas')
   // The short address is made then.
-  await expect(page.getByRole('main').getByText(/\/[2-9b-z]{5}$/)).toBeVisible()
-  await expect(page.getByRole('img', { name: /^Código QR de .*\/[2-9b-z]{5}$/ })).toBeVisible()
+  await expect(page.getByRole('main').getByText(/\/[2-9b-z]{7}$/)).toBeVisible()
+  await expect(page.getByRole('img', { name: /^Código QR de .*\/[2-9b-z]{7}$/ })).toBeVisible()
   await expectAccessible(page)
   await answer(page, slug, { comes: { option: 'yes' }, email: 'ada@example.org' })
   await expect(page.getByRole('main')).toContainText('1 respuesta')

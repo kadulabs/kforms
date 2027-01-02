@@ -53,7 +53,7 @@ test('a form that was already published starts its draft with what it says', asy
   expect(rows).toEqual([{ draft: { title: 'Salida' }, slug: 'trip' }])
 })
 
-test('who could see the submissions still can only see them, and who invited is known', async () => {
+test('who could see the submissions still can only see them, and who wrote is known', async () => {
   await migrateBefore('0027')
   await database.query(`
     insert into users (subject, name, email) values ('ines', 'Inés', 'i@example.org'), ('marcos', 'Marcos', 'm@example.org');
@@ -67,11 +67,11 @@ test('who could see the submissions still can only see them, and who invited is 
   await migrate(database)
   const { rows } = await database.query(`
     select subject, form_access.role, (select role from form_invitations) as invited,
-      (select sent_by from mailings) = users.id as sent, (select added_by from invitees) = users.id as added
+      (select sent_by from mailings) = users.id as sent
     from form_access join users on users.id = user_id order by subject`)
   expect(rows).toEqual([
-    { subject: 'ines', role: 'owner', invited: 'viewer', sent: true, added: true },
-    { subject: 'marcos', role: 'viewer', invited: 'viewer', sent: false, added: false },
+    { subject: 'ines', role: 'owner', invited: 'viewer', sent: true },
+    { subject: 'marcos', role: 'viewer', invited: 'viewer', sent: false },
   ])
 })
 

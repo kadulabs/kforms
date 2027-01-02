@@ -62,6 +62,11 @@ export type NextFormList = Static<typeof NextFormList>
 export const NextFormDraft = Type.Object({
   form: WrittenForm,
   next: WrittenForm,
+  isHidden: Type.Optional(
+    Type.Literal(true, {
+      description: 'Of the next one only its title is said: it is not published, and who asks cannot see it',
+    }),
+  ),
   state: FormState,
   unlinked: Type.Optional(
     Type.Union([Type.Literal('anonymous'), Type.Literal('account'), Type.Literal('time-limit')], {

@@ -87,7 +87,7 @@ Desmárcalo si retirarla tiene consecuencias que hay que hablar antes. Entonces 
 
 ## Que salga en la página de inicio
 
-Al principio, un formulario sólo lo encuentra quien tiene la dirección. Si es para todo el mundo, marca **Que salga en la página de inicio**. Ahí se
+Al principio, un formulario sólo lo encuentra quien tiene la dirección. No cuentes con que nadie más dé con ella: lleva el título, y se puede reenviar. Si sólo deben responder algunas personas, dilo en [Quién puede responder](#quién-puede-responder). Si es para todo el mundo, marca **Que salga en la página de inicio**. Ahí se
 leen su título y su resumen, mientras recibe respuestas. Si sólo pueden responder algunas personas y grupos, sólo lo ven ellas, después de entrar.
 
 Si en la universidad hay [secciones](sections.md) y puedes poner formularios en alguna, elige cuál en **En qué sección**. Saldrá junto a los demás de ese servicio, y también en la página de la sección. Si te falta la de tu servicio, pide a quien administra que te añada.

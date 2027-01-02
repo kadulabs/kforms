@@ -14,3 +14,18 @@ export async function createForm(page: Page, form: Form): Promise<string> {
 
 /** What the browser says of who sends, and the server asks for. */
 export const origin = (page: Page) => ({ origin: new URL(page.url()).origin })
+
+/**
+ * Somebody without an account sends it, from another place each time: there is a limit for each place, and also for each account,
+ * that here is the same one in all the tests.
+ */
+export async function sendAsAnyone(page: Page, slug: string, answers: object, version = 1) {
+  const place = `198.51.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`
+  const response = await fetch(new URL(`/api/forms/${slug}/submissions`, page.url()), {
+    method: 'POST',
+    headers: { ...origin(page), 'content-type': 'application/json', 'x-forwarded-for': place },
+    body: JSON.stringify({ version, key: crypto.randomUUID(), answers, seconds: 300 }),
+  })
+  expect(response.status).toBe(201)
+  return (await response.json()) as { number: string; code?: string }
+}

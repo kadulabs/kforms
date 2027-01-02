@@ -1,8 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
-import { randomUUID } from 'node:crypto'
 import { type Form, newForm } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
+import { aTitle, createForm, origin, sendAsAnyone } from './new-form.ts'
 import { openAs } from './sign-in.ts'
 import { download, upload, writeIn } from './spreadsheet.ts'
 
@@ -52,12 +51,7 @@ async function receive(page: Page, form = grants()) {
   expect(published.status()).toBe(201)
   const numbers: string[] = []
   for (const asked of [300, 450, 120]) {
-    const sent = await page.request.post(`/api/forms/${slug}/submissions`, {
-      headers: { ...headers, 'x-forwarded-for': '198.51.191.1' },
-      data: { version: 1, key: randomUUID(), answers: { asked }, isAnonymous: false },
-    })
-    expect(sent.status()).toBe(201)
-    numbers.push(((await sent.json()) as { number: string }).number)
+    numbers.push((await sendAsAnyone(page, slug, { asked })).number)
   }
   await page.goto(`/manage/${slug}`)
   await expect(page.getByRole('table')).toBeVisible()

@@ -57,7 +57,7 @@ Quien ha enviado el primero debe (MUST) encontrar el siguiente en la página de 
 
 ### Requirement: Unir los dos envíos
 
-Si en los dos formularios se sabe quién responde, o en ninguno, los dos envíos deben (MUST) quedar unidos. Desde cada uno se debe (MUST) ver el otro. Si uno es anónimo, o sólo uno pide la cuenta, no se deben (MUST NOT) unir. Nadie debe (MUST NOT) poder unir el suyo al de otra persona.
+Si en los dos formularios se sabe quién responde, o en ninguno, los dos envíos deben (MUST) quedar unidos, y desde cada uno se debe (MUST) ver el otro. Si uno es anónimo, no se deben (MUST NOT) unir ni llevar ningún dato de uno a otro. Si sólo uno pide la cuenta, no se deben (MUST NOT) unir ni llevar el número. Nadie debe (MUST NOT) poder unir el suyo al de otra persona.
 
 #### Scenario: Ir de una justificación a su ayuda
 
@@ -74,7 +74,7 @@ Si en los dos formularios se sabe quién responde, o en ninguno, los dos envíos
 
 - **GIVEN** una inscripción con nombre y una encuesta anónima que se ofrece después
 - **WHEN** alguien responde la encuesta desde su inscripción
-- **THEN** no queda escrito en ningún sitio de qué inscripción viene
+- **THEN** la encuesta empieza en blanco, y no queda escrito en ningún sitio de qué inscripción viene
 
 #### Scenario: Con la clave de otra persona
 
@@ -85,3 +85,13 @@ Si en los dos formularios se sabe quién responde, o en ninguno, los dos envíos
 
 - **WHEN** quien gestiona el segundo formulario busca el número de una ayuda
 - **THEN** encuentra lo que se envió después de ella, y en la descarga ese número está en su columna
+
+### Requirement: Qué se lee del otro formulario
+
+Quien edita el primero y no gestiona el segundo sólo debe (MUST) leer de éste lo que lee quien lo responde. Si está sin publicar, sólo su título.
+
+#### Scenario: Es de otra persona del servicio
+
+- **GIVEN** un formulario que otra persona ha puesto después del suyo, con preguntas para la unidad
+- **WHEN** lo abre quien sólo edita el primero
+- **THEN** no llegan a su navegador las preguntas de la unidad ni las respuestas correctas

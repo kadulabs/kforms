@@ -1,8 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
-import { randomUUID } from 'node:crypto'
 import { type Form, newForm, newQuestion } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
+import { aTitle, createForm, origin, sendAsAnyone } from './new-form.ts'
 import { openAs } from './sign-in.ts'
 
 const faculties = ['Derecho', 'Ciencias', 'Educación', 'Medicina']
@@ -35,13 +34,7 @@ async function receive(page: Page) {
       shift: { option: `shift-${index % 2}` },
     }
     // oxlint-disable-next-line no-await-in-loop -- One after another: their order is what is seen.
-    const sent = await page.request.post(`/api/forms/${slug}/submissions`, {
-      headers: { ...headers, 'x-forwarded-for': '198.51.185.2' },
-      data: { version: 1, key: randomUUID(), answers, isAnonymous: false },
-    })
-    expect(sent.status()).toBe(201)
-    // oxlint-disable-next-line no-await-in-loop -- The same.
-    numbers.push((await sent.json()).number)
+    numbers.push((await sendAsAnyone(page, slug, answers)).number)
   }
   return { slug, title: form.title, numbers }
 }

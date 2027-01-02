@@ -30,7 +30,7 @@ Quien creó un formulario debe (MUST) poder copiar su dirección en una página 
 
 ### Requirement: Dirección corta
 
-Quien creó un formulario debe (MUST) poder pedir una dirección corta, que lleve al formulario aunque después cambie la otra. No debe (MUST NOT) cambiar nunca, ni llevar signos que se confundan al leerlos.
+Quien creó un formulario debe (MUST) poder pedir una dirección corta, que lleve al formulario aunque después cambie la otra. No debe (MUST NOT) cambiar nunca, llevar signos que se confundan al leerlos, ni encontrarse probando otras.
 
 #### Scenario: Se dicta en clase
 

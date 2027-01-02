@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { expectAccessible } from './accessible.ts'
 import { receive, scoreIn } from './corrected.ts'
 import { emailTo } from './mailbox.ts'
-import { origin } from './new-form.ts'
+import { origin, sendAsAnyone } from './new-form.ts'
 import { choose, openAsMarcos } from './settings.ts'
 
 /** Nobody else receives anything there. */
@@ -11,16 +11,11 @@ const anAddress = () => `ana-${randomUUID().slice(0, 8)}@example.org`
 
 /** Somebody answers without its account, and Inés corrects it. */
 async function correctOneOf(page: Page, slug: string, email?: string) {
-  const sent = await page.request.post(`/api/forms/${slug}/submissions`, {
-    headers: { ...origin(page), 'x-forwarded-for': '198.51.128.2' },
-    data: {
-      version: 1,
-      key: randomUUID(),
-      answers: { first: { option: 'water' }, burn: 'Pondría agua', ...(email && { email }) },
-    },
+  const { number } = await sendAsAnyone(page, slug, {
+    first: { option: 'water' },
+    burn: 'Pondría agua',
+    ...(email && { email }),
   })
-  expect(sent.status()).toBe(201)
-  const { number } = (await sent.json()) as { number: string }
   const marked = await page.request.patch(`/api/manage/forms/${slug}/submissions/${number}/marks/burn`, {
     headers: origin(page),
     data: { points: 1, comment: 'Falta avisar.' },

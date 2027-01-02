@@ -40,3 +40,5 @@ catalog:
 overrides:
   # Only to draw outside a browser.
   'pdfjs-dist>@napi-rs/canvas': '-'
+  # Version 14 has two security notices. It is only used to list the files of a folder, and here they are not listed.
+  '@fastify/static>glob': ^15.0.14

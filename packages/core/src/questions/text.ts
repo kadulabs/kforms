@@ -57,7 +57,7 @@ function read(
   { multiline, minLength = 1, maxLength = longestText, pattern: asked }: Text,
 ): Reading<string> | undefined {
   if (typeof value !== 'string') return { problem: { code: 'wrong-kind' } }
-  const written = multiline ? cleanText(value) : cleanText(value).replace(/\s*\n\s*/g, ' ')
+  const written = multiline ? cleanText(value) : inOneLine(cleanText(value))
   if (written === '') return undefined
   const answer = asked?.rule === 'digits' ? withoutGroups(written) : written
   const code = patternProblem(answer, asked)
@@ -66,6 +66,14 @@ function read(
   if (lengthOf(answer) > maxLength) return { problem: { code: 'too-long', limit: maxLength } }
   return { answer }
 }
+
+/** Without an expression for the spaces around each end of line: with many of them, it would take longer than anybody can wait. */
+const inOneLine = (value: string): string =>
+  value
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join(' ')
 
 /** What does not matter to say the same: capital letters, accents, spaces, and the signs around it. */
 function withoutDetails(value: string): string {
@@ -78,8 +86,16 @@ function withoutDetails(value: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u0302\u0308]/g, '')
     .normalize('NFC')
-  const inner = letters.replace(/^[\s"'«»“”¿¡(]+|[\s"'«»“”.,;:!?…)]+$/g, '')
-  return inner || letters
+  return withoutEnds(letters) || letters
+}
+
+/** One by one, for the same reason as in `inOneLine`. */
+function withoutEnds(value: string): string {
+  let from = 0
+  let to = value.length
+  while (from < to && /[\s"'«»“”¿¡(]/.test(value[from]!)) from++
+  while (to > from && /[\s"'«»“”.,;:!?…)]/.test(value[to - 1]!)) to--
+  return value.slice(from, to)
 }
 
 /** As whole words: «sal» is not in «salir». */

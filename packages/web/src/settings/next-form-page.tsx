@@ -10,6 +10,7 @@ import {
   questionsToBring,
   simplified,
   teamQuestionsOf,
+  withoutWho,
 } from '@kaduforms/core'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
@@ -251,10 +252,13 @@ export function NextFormPage() {
 }
 
 /** What is already decided, or what is probably wanted. */
-function firstChoice({ form, next, states, choice }: NextFormDraft): NextFormChoice {
+function firstChoice({ form, next, states, unlinked, choice }: NextFormDraft): NextFormChoice {
   if (choice) return choice
   const accepted = states.filter(({ kind }) => kind === 'accepted').map(({ id }) => id)
-  return { ...(accepted.length > 0 && { states: accepted }), brought: proposeBrought(form, next) }
+  return {
+    ...(accepted.length > 0 && { states: accepted }),
+    brought: withoutWho(proposeBrought(form, next), unlinked),
+  }
 }
 
 interface WhatProps {
@@ -264,14 +268,16 @@ interface WhatProps {
 }
 
 /** Each question of the next form, with what it can begin with. */
-function WhatItBrings({ draft: { form, next }, brought, onChange }: WhatProps) {
-  const sources = questionsToBring(form)
+function WhatItBrings({ draft: { form, next, unlinked, isHidden }, brought, onChange }: WhatProps) {
+  const isAnonymous = unlinked === 'anonymous'
+  const sources = isAnonymous ? [] : questionsToBring(form)
+  const canSayNumber = unlinked !== 'anonymous' && unlinked !== 'account'
   const ofTeam = new Set(teamQuestionsOf(form).map(({ id }) => id))
   const all = questionsOf(next.pages)
   const suiting = all
     .filter(canBegin)
     .map((to) => ({ to, from: sources.filter((from) => canBring(to, from)) }))
-    .filter(({ to, from }) => from.length > 0 || to.type === 'text')
+    .filter(({ to, from }) => from.length > 0 || (to.type === 'text' && canSayNumber))
   const choose = (to: string, from: string) =>
     onChange(
       Object.fromEntries(
@@ -288,7 +294,15 @@ function WhatItBrings({ draft: { form, next }, brought, onChange }: WhatProps) {
         {text.one.begins}
       </h3>
       <div className="props">
-        <p>{suiting.length > 0 ? text.one.beginsDetail : text.one.nothing}</p>
+        <p>
+          {isHidden
+            ? text.one.hidden
+            : isAnonymous
+              ? text.one.anonymous
+              : suiting.length > 0
+                ? text.one.beginsDetail
+                : text.one.nothing}
+        </p>
         {suiting.length > 0 && (
           <div className="after__questions">
             {suiting.map(({ to, from }) => (
@@ -307,7 +321,7 @@ function WhatItBrings({ draft: { form, next }, brought, onChange }: WhatProps) {
                       <Sources questions={from.filter(({ id }) => ofTeam.has(id))} />
                     </optgroup>
                   )}
-                  {to.type === 'text' && <option value={ownNumber}>{text.one.number}</option>}
+                  {to.type === 'text' && canSayNumber && <option value={ownNumber}>{text.one.number}</option>}
                 </select>
               </div>
             ))}

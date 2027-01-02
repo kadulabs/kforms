@@ -15,8 +15,8 @@ import { chooseDoubtNotice, readDoubtNotices } from '../doubt-notices.ts'
 import { ask, readDoubts, replyToDoubts } from '../doubts.ts'
 import { findForm } from '../forms.ts'
 import { sayOfHelp } from '../help-opinions.ts'
-import { type Limit, networkOf } from '../limits.ts'
-import { formOf, personOf } from './access.ts'
+import type { Limit } from '../limits.ts'
+import { formOf, personOf, whoAsks } from './access.ts'
 
 interface Options {
   database: Database
@@ -57,8 +57,13 @@ export const doubtRoutes: FastifyPluginCallbackTypebox<Options> = (
         response: { 204: Type.Null(), ...refusedToAnswer },
       },
     },
-    async ({ params: { slug }, body, ip, signedIn }, reply) => {
-      const wait = limits.doubts(networkOf(ip))
+    async (request, reply) => {
+      const {
+        params: { slug },
+        body,
+        signedIn,
+      } = request
+      const wait = limits.doubts(whoAsks(request))
       if (wait !== undefined)
         return reply.code(429).header('retry-after', wait).send({ error: 'too_many_requests' })
       const { email: written, ...doubt } = body
@@ -78,8 +83,13 @@ export const doubtRoutes: FastifyPluginCallbackTypebox<Options> = (
       config: { access: 'respondent' },
       schema: { params, body: HelpOpinion, response: { 204: Type.Null(), ...refusedToAnswer } },
     },
-    async ({ params: { slug }, body, ip, signedIn }, reply) => {
-      const wait = limits.opinions(networkOf(ip))
+    async (request, reply) => {
+      const {
+        params: { slug },
+        body,
+        signedIn,
+      } = request
+      const wait = limits.opinions(whoAsks(request))
       if (wait !== undefined)
         return reply.code(429).header('retry-after', wait).send({ error: 'too_many_requests' })
       const found = await findForm(database, slug, body.version)

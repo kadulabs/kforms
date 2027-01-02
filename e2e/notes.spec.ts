@@ -1,8 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
-import { randomUUID } from 'node:crypto'
 import { newForm, newQuestion } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
+import { aTitle, createForm, origin, sendAsAnyone } from './new-form.ts'
 import { openAs } from './sign-in.ts'
 
 /** Two submissions of a form of Inés, with the page of the first one open. */
@@ -17,14 +16,7 @@ async function receive(page: Page) {
     data: { revision: 1 },
   })
   expect(published.status()).toBe(201)
-  const send = async (room: string) => {
-    const sent = await page.request.post(`/api/forms/${slug}/submissions`, {
-      headers: { ...headers, 'x-forwarded-for': '198.51.182.2' },
-      data: { version: 1, key: randomUUID(), answers: { room }, isAnonymous: false },
-    })
-    expect(sent.status()).toBe(201)
-    return ((await sent.json()) as { number: string }).number
-  }
+  const send = async (room: string) => (await sendAsAnyone(page, slug, { room })).number
   const [number, other] = [await send('Aula 1'), await send('Aula 2')]
   const open = (which: string) => page.goto(`/manage/${slug}/submissions/${which}`)
   await open(number)

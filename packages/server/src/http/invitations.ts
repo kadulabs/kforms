@@ -16,6 +16,7 @@ import { readEmail } from '@kaduforms/core'
 import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import { listAllowed } from '../allowlist.ts'
+import { leftToday } from '../asked-emails.ts'
 import type { Database } from '../database.ts'
 import { type Email, reasonOf } from '../email.ts'
 import { findForm, type FormVersion } from '../forms.ts'
@@ -24,7 +25,6 @@ import {
   checkEmails,
   findInvitee,
   invite,
-  leftToday,
   optOut,
   readInvitations,
   remind,
@@ -173,7 +173,7 @@ export const invitationRoutes: FastifyPluginCallbackTypebox<Options> = (
         ...proposalOf(form, name, Boolean(request.query.reminder)),
         allowed,
         groups: list.length - allowed.length,
-        left: await leftToday(database, personOf(request).id, most),
+        left: await leftToday(database, { personId: personOf(request).id, most }),
       })
     },
   )

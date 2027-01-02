@@ -171,7 +171,7 @@ Si no se puede enviar, dice por qué y qué opción hay que mirar.
   está comprobado.
 - **Que no haya un límite por minuto demasiado bajo.** Se envían de uno en uno. Si el servidor deja de aceptarlos, se espera y se vuelve a probar, y no se pierde ninguno.
 
-Cada persona puede escribir a 2000 en un día, entre todos sus formularios: para invitarlas a responder, para avisarles de lo que ha [añadido para ellas](guide/delivering.md) o para [recordarles lo que falta](guide/missing.md#recordárselo). Se cambia con `INVITATIONS_PER_DAY`. Los recordatorios a quien ya estaba invitado no cuentan, ni los avisos de una nota.
+Cada persona puede escribir a 2000 en un día, entre todos sus formularios: para invitarlas a responder, para avisarles de lo que ha [añadido para ellas](guide/delivering.md) o para [recordarles lo que falta](guide/missing.md#recordárselo). Se cambia con `INVITATIONS_PER_DAY`. Cuenta cada vez que lo pide: eliminar un formulario, o quitar a alguien y volver a invitarlo, no devuelve ninguno. Los recordatorios a quien ya estaba invitado no cuentan, ni los avisos de una nota.
 
 Sin servidor de correo todo lo demás funciona. Quien gestiona un formulario ve que ahí no se envían avisos ni se puede invitar, quien responde un cuestionario sin cuenta no puede leer la nota que se publica después, las dudas sólo las puede preguntar quien entra con la suya, y quien olvida su contraseña tiene
 que pedir otra a quien administra las cuentas.
@@ -211,8 +211,8 @@ prepararlo: se instala con lo demás.
 Cada fichero puede ocupar hasta 50 MB. Con `LARGEST_FILE` ese máximo se cambia, hasta 100. Quien crea un formulario puede pedirlos más pequeños, y cuántos.
 
 Se guardan en la base de datos, con las respuestas, así que [las copias de seguridad](#copias-de-seguridad) los llevan dentro y crecen con ellos. **Calcula el disco:** 1000 respuestas con
-dos ficheros de 2 MB son 4 GB, y otros tantos cada copia. Los que alguien sube y no llega a enviar se borran a los siete días. Desde una misma red se pueden subir 3 GB cada diez
-minutos, para que nadie llene el disco.
+dos ficheros de 2 MB son 4 GB, y otros tantos cada copia. Los que alguien sube y no llega a enviar se borran a los siete días. Cada persona que ha entrado con su cuenta puede subir 3 GB cada diez
+minutos y 20 GB en un día, y lo mismo desde cada red si no ha entrado nadie, para que no se llene el disco.
 
 > [!IMPORTANT]
 > Con `HTTPS=external`, el proxy de la universidad también tiene que dejar pasar ficheros de ese tamaño. En nginx es `client_max_body_size 100m;`, porque sin eso sólo admite 1 MB.

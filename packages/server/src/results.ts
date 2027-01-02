@@ -76,7 +76,8 @@ export async function readResults(
   const [last, first] = [submissions[0], submissions.at(-1)]
   const usualSeconds = usualTime(submissions)
   const quiz = quizResultsOf(versions, submissions)
-  const left = await findPlacesLeft(database, formId)
+  // They are the ones of everybody: who only sees some of the submissions would know how many others there are.
+  const left = parts ? undefined : await findPlacesLeft(database, formId)
   const progress = await readProgress(database, formId, { parts, filter, numbers })
   return {
     total: submissions.length,

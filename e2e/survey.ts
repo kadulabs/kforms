@@ -1,7 +1,7 @@
 // A survey about a library with its answers, to see its results.
-import { expect, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { type Form, newForm, type Question } from '../packages/core/src/index.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
+import { aTitle, createForm, origin, sendAsAnyone } from './new-form.ts'
 
 export const items = (...labels: string[]) => labels.map((label, index) => ({ id: `o${index + 1}`, label }))
 
@@ -66,17 +66,10 @@ export async function publish(page: Page, form: Form, answers: object[]): Promis
   await send(page, slug, answers)
   return slug
 }
-/** From a different place each one, as if they were different people: from the same one there is a limit. */
+/** One after another, as they would arrive. */
 export async function send(page: Page, slug: string, answers: object[], version = 1) {
-  for (const each of answers) {
-    const place = `198.51.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`
-    const data = { version, key: crypto.randomUUID(), answers: each, seconds: 300 }
-    const response = await page.request.post(`/api/forms/${slug}/submissions`, {
-      data,
-      headers: { ...origin(page), 'x-forwarded-for': place },
-    })
-    expect(response.status()).toBe(201)
-  }
+  // oxlint-disable-next-line no-await-in-loop -- As it is said above.
+  for (const each of answers) await sendAsAnyone(page, slug, each, version)
 }
 
 /** Different ones for each person. */

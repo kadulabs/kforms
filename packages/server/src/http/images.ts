@@ -4,8 +4,8 @@ import { Type } from 'typebox'
 import type { Database } from '../database.ts'
 import { hasForms } from '../forms.ts'
 import { findImage, keepImage, largestImage, readImage } from '../images.ts'
-import { type Limit, networkOf } from '../limits.ts'
-import { personOf } from './access.ts'
+import type { Limit } from '../limits.ts'
+import { personOf, whoAsks } from './access.ts'
 
 interface Options {
   database: Database
@@ -45,7 +45,7 @@ export const imageRoutes: FastifyPluginCallbackTypebox<Options> = (app, { databa
       const content = request.body
       const file = Buffer.isBuffer(content) ? readImage(content) : undefined
       if (!Buffer.isBuffer(content) || !file) return reply.code(422).send({ error: 'other_format' })
-      const wait = limit(networkOf(request.ip), Math.ceil(content.length / 1_000_000))
+      const wait = limit(whoAsks(request), Math.ceil(content.length / 1_000_000))
       if (wait !== undefined)
         return reply.code(429).header('retry-after', wait).send({ error: 'too_many_requests' })
       const { width, height } = file

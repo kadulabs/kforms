@@ -245,6 +245,33 @@ describe('which form goes next', () => {
     expect(status).toBe(403)
   })
 
+  test('who cannot see the one that goes after reads of it the same as who answers it', async () => {
+    const quiz = formWith(
+      'Examen',
+      [{ id: 'sky', type: 'yes-no', label: '¿Es azul?', points: 1, answerKey: { right: ['yes'] } }],
+      { quiz: true, description: 'Son diez minutos.' },
+    )
+    await publishForm(database, 'quiz', quiz, await keepPerson(database, ines))
+    await choose({ brought: {} }, ['aid', 'quiz'])
+    await keepPerson(database, marcos)
+    await ask('/api/manage/forms/aid/members', {
+      account: ines,
+      method: 'POST',
+      payload: { email: marcos.email, role: 'editor' },
+    })
+    const readAs = async (account: typeof marcos) =>
+      (await ask('/api/manage/forms/aid/next/quiz', { account })).body as NextFormDraft
+    const [asked] = (await readAs(marcos)).next.pages[0]!.blocks[0]!.questions
+    expect(asked).toEqual({ id: 'sky', type: 'yes-no', label: '¿Es azul?', points: 1 })
+    expect((await readAs(ines)).next).toEqual(quiz)
+    // Nobody has read it yet.
+    await set('published_version = null', 'quiz')
+    const hidden = await readAs(marcos)
+    expect(hidden).toMatchObject({ isHidden: true, state: 'draft', next: { title: 'Examen' } })
+    expect(JSON.stringify(hidden.next)).not.toMatch(/azul|diez/)
+    expect(await readAs(ines)).not.toHaveProperty('isHidden')
+  })
+
   test('it goes away with either of the two forms', async () => {
     await choose()
     const { id } = (await ask('/api/manage/forms/spent', { account: ines, method: 'DELETE' })).body as {
@@ -398,7 +425,9 @@ describe('without an account', () => {
 
   test('one without a name is not linked to one that has it', async () => {
     await set('needs_account = false', 'aid')
-    await choose({ brought: { who: 'name' } })
+    // Neither with the number of the other one.
+    await choose({ brought: { who: 'name', aid: 'submissionNumber' } })
+    expect((await readDraft()).choice).toEqual({ brought: { who: 'name' } })
     const first = (await trySending('aid', { name: 'Ana' }, { account: undefined })).body as Receipt
     expect(first.next).toEqual([
       { slug: 'spent', language: 'es', title: 'Justificación', answers: { who: 'Ana' } },
@@ -411,16 +440,19 @@ describe('without an account', () => {
   test('what is anonymous is not linked to anything', async () => {
     await set('is_anonymous = true', 'aid')
     await set('needs_account = false', 'spent')
-    await choose({ brought: {} })
+    await choose({ brought: { who: 'name', aid: 'submissionNumber' } })
+    expect(await readDraft()).toMatchObject({ unlinked: 'anonymous', choice: { brought: {} } })
+    expect((await ask('/api/manage/forms/aid/next', { account: ines })).body).toMatchObject({
+      next: [{ brought: 0 }],
+    })
     const first = (
       await ask('/api/forms/aid/submissions', {
         account: marcos,
         method: 'POST',
-        payload: { version: 1, key: randomUUID(), answers: {}, isAnonymous: true },
+        payload: { version: 1, key: randomUUID(), answers: { name: 'Marcos' }, isAnonymous: true },
       })
     ).body as Receipt
-    expect(first.next).toHaveLength(1)
-    expect(first.next![0]).not.toHaveProperty('after')
+    expect(first.next).toEqual([{ slug: 'spent', language: 'es', title: 'Justificación', answers: {} }])
     const key = (await database.query<{ key: string }>('select key from submissions')).rows[0]!.key
     await trySending('spent', {}, { account: undefined, after: key })
     expect((await database.query('select from submissions where after_id is not null')).rowCount).toBe(0)

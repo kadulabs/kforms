@@ -27,11 +27,11 @@ import {
 } from '@kaduforms/core'
 import { createHash } from 'node:crypto'
 import { setImmediate } from 'node:timers/promises'
+import { leftToday, takeEmails } from './asked-emails.ts'
 import { newCode } from './codes.ts'
 import { type Connection, type Database, inTransaction } from './database.ts'
 import { deliveryHeadingsIn } from './downloads/sheet.ts'
 import { state } from './forms.ts'
-import { leftToday } from './invitees.ts'
 import { readVersions } from './received.ts'
 import { newNumber } from './submissions.ts'
 import { calculateAgain } from './team.ts'
@@ -65,7 +65,7 @@ export async function readDeliverySheet(
   const { form, columns } = await readSheet(database, formId)
   return {
     ...(form && { form }),
-    ...(mostEmails !== undefined && { left: await leftToday(database, personId, mostEmails) }),
+    ...(mostEmails !== undefined && { left: await leftToday(database, { personId, most: mostEmails }) }),
     columns: columns.map(({ id, heading, question }) => ({
       id,
       heading,
@@ -171,11 +171,12 @@ export async function deliver(
   }
   const added = deliveries.filter(({ kept }) => !kept)
   const digest = digestOf(version, deliveries)
-  const left = mostEmails === undefined ? undefined : await leftToday(database, personId, mostEmails)
+  const left =
+    mostEmails === undefined ? undefined : await leftToday(database, { personId, most: mostEmails })
   // Without telling some of them, nobody would know which ones.
   const canBeTold = left !== undefined && added.length <= left
   const canBeSaved = seen === digest && problems.length === 0 && deliveries.length > 0
-  const place = { formId, version, personId, form, isTold }
+  const place = { formId, version, personId, form, mostEmails: isTold ? mostEmails : undefined }
   return {
     isSaved: canBeSaved && (!isTold || canBeTold) && (await keep(database, place, deliveries)),
     seen: digest,
@@ -297,8 +298,8 @@ interface Place {
   version: number
   personId: string
   form: Form
-  /** The new ones are told to their people by email. */
-  isTold: boolean
+  /** How many can be told to their people by email in a day. Nothing if they are not told. */
+  mostEmails: number | undefined
 }
 
 /** To tell later the ones that were not told, to try again the ones that could not be, or to tell one of them once more. */
@@ -321,13 +322,16 @@ export async function tellLater(
       [formId, ...(typeof which === 'string' ? [] : [which.number])],
     )
     if (rows.length === 0) return 0
-    if (mostEmails === undefined || rows.length > (await leftToday(connection, personId, mostEmails)))
+    if (
+      mostEmails === undefined ||
+      !(await takeEmails(connection, rows.length, { personId, most: mostEmails }))
+    )
       return 'too_many'
     await connection.query(
-      `update submissions set notice_asked_at = now(), notice_asked_by = $2, notice_sent_at = null, notice_failure = null,
+      `update submissions set notice_asked_at = now(), notice_sent_at = null, notice_failure = null,
         reply_code = coalesce(reply_code, case when person_id is null then given.code end)
       from jsonb_to_recordset($1::jsonb) as given (id uuid, code text) where submissions.id = given.id`,
-      [JSON.stringify(rows.map(({ id }) => ({ id, code: newCode() }))), personId],
+      [JSON.stringify(rows.map(({ id }) => ({ id, code: newCode() })))],
     )
     await tell(connection, { formId, personId })
     return rows.length
@@ -337,7 +341,7 @@ export async function tellLater(
 /** Somebody has seen that they could not be told: it is as if nobody had asked for it. */
 export async function forgetFailed(database: Database, formId: string): Promise<number> {
   const { rowCount } = await database.query(
-    `update submissions set notice_asked_at = null, notice_asked_by = null, notice_failure = null
+    `update submissions set notice_asked_at = null, notice_failure = null
     where form_id = $1 and notice_failure is not null`,
     [formId],
   )
@@ -346,6 +350,8 @@ export async function forgetFailed(database: Database, formId: string): Promise<
 
 /** Somebody has changed one of them or the form meanwhile, or a number was already of another one. */
 class NotAsItWas extends Error {}
+/** They cannot be told today: nothing is kept. */
+class TooMany extends NotAsItWas {}
 
 /** All of them, or none. */
 async function keep(database: Database, place: Place, deliveries: Delivery[]): Promise<boolean> {
@@ -356,8 +362,8 @@ async function keep(database: Database, place: Place, deliveries: Delivery[]): P
   try {
     await inTransaction(database, async (connection) => {
       await add(connection, place, added)
-      if (place.isTold) await tell(connection, place)
       await change(connection, place, changed)
+      await tellNow(connection, place, added.length)
     })
   } catch (error) {
     if (error instanceof NotAsItWas) return false
@@ -410,19 +416,19 @@ export async function deliverOne(
   const others = (byEmail.get(email) ?? []).filter(({ id }) => id !== kept?.id)
   if (others.some((other) => isSame(other.answers, answers))) return { refused: 'already' }
   const willBeTold = isTold && isForAnother
-  if (willBeTold && (mostEmails === undefined || (await leftToday(database, personId, mostEmails)) < 1))
-    return { refused: 'too_many' }
-  const place = { formId, version, personId, form, isTold: willBeTold }
+  if (willBeTold && mostEmails === undefined) return { refused: 'too_many' }
+  const place = { formId, version, personId, form, mostEmails: willBeTold ? mostEmails : undefined }
   try {
     const done = await inTransaction(database, async (connection) => {
       if (kept) await changeOne(connection, place, { ...kept, changedAt }, { email, answers })
       const [added] = kept ? [kept.number] : await add(connection, place, [{ email, answers }])
-      if (willBeTold) await tell(connection, place)
+      await tellNow(connection, place, 1)
       return added!
     })
     if (kept && form.team) await calculateAgain(database, kept.id)
     return { number: done }
   } catch (error) {
+    if (error instanceof TooMany) return { refused: 'too_many' }
     if (error instanceof NotAsItWas) return { refused: 'changed' }
     throw error
   }
@@ -440,7 +446,7 @@ async function readOne(database: Database, formId: string, number: string): Prom
 /** With another address it is of another person: the link that the first one could have is no longer good. */
 async function changeOne(
   connection: Connection,
-  { version, personId, isTold }: Place,
+  { version, personId, mostEmails }: Place,
   { id, email: before, changedAt }: Kept & { changedAt: string | undefined },
   { email, answers }: Pick<Delivery, 'email' | 'answers'>,
 ): Promise<void> {
@@ -453,15 +459,14 @@ async function changeOne(
   if (email === before) return
   await connection.query('delete from reply_emails where submission_id = $1', [id])
   const moved = await connection.query(
-    `update submissions set delivered_to = $2, person_id = known.id,
+    `update submissions set delivered_to = $2, person_id = known.id, key = gen_random_uuid(),
       reply_code = case when $3 and known.id is null then $4 end,
-      notice_asked_at = case when $3 then now() end, notice_asked_by = case when $3 then $5::uuid end,
-      notice_sent_at = null, notice_failure = null
+      notice_asked_at = case when $3 then now() end, notice_sent_at = null, notice_failure = null
     from (select 1) as one left join lateral (
       select id from users where is_email_verified and lower(email) = $2 order by id limit 1
     ) as known on true
     where submissions.id = $1 and person_id is null`,
-    [id, email, isTold, newCode(), personId],
+    [id, email, mostEmails !== undefined, newCode()],
   )
   if (moved.rowCount !== 1) throw new NotAsItWas()
 }
@@ -469,7 +474,7 @@ async function changeOne(
 /** In the table they are in the order of the sheet, and the last one that arrived is the first one. It returns their numbers. */
 async function add(
   connection: Connection,
-  { formId, version, personId, isTold }: Place,
+  { formId, version, personId, mostEmails }: Place,
   added: Delivery[],
 ): Promise<string[]> {
   const { rows } = await connection.query<{ number: string }>(
@@ -479,9 +484,9 @@ async function add(
       select distinct on (lower(email)) lower(email) as email, id from users where is_email_verified order by lower(email), id
     )
     insert into submissions (key, form_id, version, answers, number, submitted_at, delivered_to, delivered_by, person_id,
-      notice_asked_at, notice_asked_by, reply_code)
+      notice_asked_at, reply_code)
     select gen_random_uuid(), forms.id, $3, answers, given.number, now() - place * interval '1 microsecond', given.email, $4, known.id,
-      case when $5 then now() end, case when $5 then $4::uuid end, case when $5 and known.id is null then code end
+      case when $5 then now() end, case when $5 and known.id is null then code end
     from given join forms on forms.id = $2 and published_version = $3 and ${state} = 'delivered'
       left join known on known.email = given.email
     on conflict do nothing returning number`,
@@ -498,11 +503,18 @@ async function add(
       formId,
       version,
       personId,
-      isTold,
+      mostEmails !== undefined,
     ],
   )
   if (rows.length !== added.length) throw new NotAsItWas()
   return rows.map(({ number }) => number)
+}
+
+async function tellNow(connection: Connection, place: Place, total: number): Promise<void> {
+  const { personId, mostEmails: most } = place
+  if (most === undefined || total === 0) return
+  if (!(await takeEmails(connection, total, { personId, most }))) throw new TooMany()
+  await tell(connection, place)
 }
 
 /** The ones for which it has just been asked. Within a transaction, it is always the same hour. */

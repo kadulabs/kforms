@@ -214,6 +214,8 @@ export async function saveAttempt(
   return rows[0]?.secondsLeft
 }
 
+type Refusal = 'not_found' | 'suspended' | 'already_answered' | 'invalid_answers' | 'files_gone' | 'full'
+
 interface Finish {
   /** What there is in the page. Without it, or if it arrives too late, it is what was kept. */
   answers?: Unchecked
@@ -230,7 +232,7 @@ export async function finishAttempt(
   database: Database,
   id: string,
   { answers, language, sendsEmail, timeZone = usualTimeZone }: Finish,
-): Promise<SentAttempt | { refused: 'not_found' | 'suspended' | 'invalid_answers' | 'files_gone' | 'full' }> {
+): Promise<SentAttempt | { refused: Refusal }> {
   const refused = await inTransaction(database, async (connection) => {
     // If two arrive at the same time, the second one waits here, and finds nothing.
     const { rows } = await connection.query<{
@@ -241,8 +243,12 @@ export async function finishAttempt(
       secondsLeft: number
       startedAt: Date
       isStopped: boolean
+      isSecond: boolean
     }>(
-      `select started_at as "startedAt", stopped_at is not null as "isStopped", definition as form, forms.id as "formId", answers as saved, language as "savedLanguage", ${secondsLeft} as "secondsLeft"
+      `select started_at as "startedAt", stopped_at is not null as "isStopped",
+        needs_account and is_once and not is_anonymous and exists (
+          select from respondents where respondents.form_id = forms.id and user_id = person_id) as "isSecond",
+        definition as form, forms.id as "formId", answers as saved, language as "savedLanguage", ${secondsLeft} as "secondsLeft"
       from attempts join forms on forms.id = form_id
         join form_versions on form_versions.form_id = forms.id and number = version
       where attempts.id = $1 for update of attempts`,
@@ -251,6 +257,11 @@ export async function finishAttempt(
     const [found] = rows
     if (!found) return undefined
     if (found.isStopped) return 'suspended'
+    // It was begun in another browser while the first one was being sent.
+    if (found.isSecond) {
+      await connection.query('delete from attempts where id = $1', [id])
+      return 'already_answered'
+    }
     const isTimeOver = found.secondsLeft <= margin
     const isLate = found.secondsLeft <= -grace
     const attached = await withFiles(

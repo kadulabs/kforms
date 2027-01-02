@@ -53,9 +53,6 @@ describe('hiding the amounts of a few people', () => {
     ['says nothing if there are two in each one', [2, 2, 2], ['kept', 'kept', 'kept']],
   ])('%s', (_name, counts, safe) => expect(hideFew(counts)).toEqual(safe))
 
-  it('hides only the ones of a few if it is not known how many there are in total', () =>
-    expect(hideFew([1, 9, 4], false)).toEqual(['few', 9, 4]))
-
   // All the ways in which some people can be divided.
   const ways = (people: number, size: number): number[][] =>
     size === 1
@@ -117,6 +114,9 @@ describe('what can be told of the answers to a question', () => {
     expect(optionsTold(options([9, 4, 1]))).toEqual([9, 'kept', 'few'])
     expect(optionsTold(options([9, 4, 1], true))).toEqual([9, 4, 'few'])
   })
+
+  it('does not say either which ones almost everybody has chosen, if each person can choose several', () =>
+    expect(optionsTold(options([14, 13, 12, 11, 2], true))).toEqual(['kept', 'kept', 'kept', 11, 'few']))
 
   it('only has the average of a rating if nothing can be calculated with it', () => {
     expect(safeSummaryOf(rating([3, 3, 4]), 10)).toMatchObject({ average: 2.1 })

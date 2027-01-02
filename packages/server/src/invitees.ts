@@ -1,3 +1,4 @@
+import { takeEmails } from './asked-emails.ts'
 import { newCode } from './codes.ts'
 import { type Database, inTransaction } from './database.ts'
 import { isAllowed } from './allowlist.ts'
@@ -37,15 +38,20 @@ export interface Invitations {
 
 /** With fewer, how many have answered would almost say who. */
 const few = 5
+/** In an anonymous form, how many have answered goes up in these steps: one by one, it would say whose the last submission is. */
+const step = 3
 /** Between an email to somebody and the next one. */
 const rest = `interval '1 day'`
 /** How long who has been taken away is still here, to undo it. */
 const untilForgotten = `interval '1 day'`
 
 const isAnonymous = '(needs_account and is_anonymous)'
-/** There is an email that has to be sent. If it has answered meanwhile, it does not need the reminder. */
+/**
+ * There is an email that has to be sent. If it has answered meanwhile, it does not need the reminder. In an anonymous form that is only
+ * known when its turn comes: if there was nothing to send, it would be seen that all of them have answered.
+ */
 export const isWaiting = `(send_at is not null and removed_at is null and not has_opted_out
-  and not (has_answered and (select is_reminder from mailings where mailings.id = mailing_id)))`
+  and not (has_answered and not ${isAnonymous} and (select is_reminder from mailings where mailings.id = mailing_id)))`
 /** Of an anonymous form, it does not say who has answered. */
 const state = `case when has_answered and not ${isAnonymous} then 'answered' when has_opted_out then 'opted_out'
   when failure is not null then 'failed' when invited_at is null then 'waiting'
@@ -61,23 +67,6 @@ export interface Mailing {
   by: string
 }
 
-/** How many more people somebody can write to today, in all the forms together: to invite them, to tell them that there is something for them, or to remind them of what they are in charge of. */
-export async function leftToday(
-  database: Pick<Database, 'query'>,
-  personId: string,
-  most: number,
-): Promise<number> {
-  const { rows } = await database.query<{ total: number }>(
-    `select (
-      (select count(*) from invitees where added_by = $1 and added_at > now() - interval '1 day')
-      + (select count(*) from submissions where notice_asked_by = $1 and notice_asked_at > now() - interval '1 day')
-      + (select count(*) from in_charge_emails where asked_by = $1 and asked_at > now() - interval '1 day')
-    )::integer as total`,
-    [personId],
-  )
-  return Math.max(0, most - rows[0]!.total)
-}
-
 /**
  * The ones that had already been invited stay as they are, and are not written to again. If there are more new ones than what can
  * be invited in a day, nobody is.
@@ -89,25 +78,27 @@ export async function invite(
 ): Promise<'too_many' | undefined> {
   const asked = [...new Set(emails.map((email) => email.toLowerCase()))]
   return inTransaction(database, async (connection) => {
-    // Two at the same time could be more than what there is.
+    // Two at the same time could write twice to the same person.
     await connection.query('select from forms where id = $1 for update', [formId])
-    const known = await connection.query(
-      'select from invitees where form_id = $1 and email = any($2) for update',
+    const unwritten = await connection.query(
+      `select from invitees where form_id = $1 and email = any($2) and (removed_at is null or has_opted_out)`,
       [formId, asked],
     )
-    if (asked.length - known.rowCount! > (await leftToday(connection, by, most))) return 'too_many'
+    if (!(await takeEmails(connection, asked.length - unwritten.rowCount!, { personId: by, most })))
+      return 'too_many'
     await connection.query(
       `with mailing as (
         insert into mailings (form_id, subject, message, is_reminder, sent_by) values ($1, $4, $5, false, $6) returning id
       ), account as (
-        -- It can have answered before being invited, if the form asks for the account.
+        -- It can have answered before being invited, if the form asks for the account. In an anonymous one it is not counted: the
+        -- number would say it at once.
         select lower(users.email) as email from users join forms on forms.id = $1
-        where is_email_verified and needs_account and (
+        where is_email_verified and needs_account and not is_anonymous and (
           exists (select from respondents where form_id = $1 and user_id = users.id)
           or exists (select from submissions where form_id = $1 and person_id = users.id))
       )
-      insert into invitees (form_id, email, code, mailing_id, has_answered, added_by)
-      select $1, asked.email, code, mailing.id, asked.email in (select email from account), $6
+      insert into invitees (form_id, email, code, mailing_id, has_answered)
+      select $1, asked.email, code, mailing.id, asked.email in (select email from account)
       from mailing, unnest($2::text[], $3::text[]) as asked (email, code)
       on conflict (form_id, email) do update
       -- It had just been taken away.
@@ -120,7 +111,10 @@ export async function invite(
   })
 }
 
-/** To everybody that has not answered, if a day has passed since the last email that it received. */
+/**
+ * To everybody that has not answered, if a day has passed since the last email that it received. In an anonymous form, also who has
+ * answered waits for its turn, and then nothing is sent to it.
+ */
 export async function remind(
   database: Database,
   formId: string,
@@ -128,19 +122,24 @@ export async function remind(
 ): Promise<'nobody_to_remind' | undefined> {
   const { rows } = await database.query<{ total: number }>(
     `with form as (select id, ${isAnonymous} as is_anonymous from forms where id = $1),
-      awaited as (select invitees.id, has_answered from invitees, form where form_id = $1 and ${isAwaited}),
+      awaited as (select invitees.id, has_answered, is_anonymous from invitees, form where form_id = $1 and ${isAwaited}),
       mailing as (
         insert into mailings (form_id, subject, message, is_reminder, sent_by)
-        select id, $2, $3, true, $4 from form where exists (select from awaited where not has_answered) returning id
+        select id, $2, $3, true, $4 from form where exists (select from awaited where is_anonymous or not has_answered) returning id
       ), written as (
         update invitees set mailing_id = mailing.id, send_at = now(), attempts = 0 from mailing
-        where invitees.id in (select id from awaited where not has_answered)
+        where invitees.id in (select id from awaited where is_anonymous or not has_answered)
       )
     -- In an anonymous one, that there is nobody left would say that all have answered.
     select (select count(*) from awaited where is_anonymous or not has_answered)::integer as total from form`,
     [formId, subject, message, by],
   )
   return rows[0]!.total === 0 ? 'nobody_to_remind' : undefined
+}
+
+/** Nothing if they are so few that it would say who. */
+function inSteps(reached: number, answered: number): number | null {
+  return reached < few || answered < step ? null : answered - (answered % step)
 }
 
 export interface InviteeSearch {
@@ -212,7 +211,7 @@ export async function readInvitations(
   return {
     isAnonymous: isHidden,
     invited,
-    answered: isHidden ? (reached < few ? null : sum('answered')) : answered,
+    answered: isHidden ? inSteps(reached, sum('answered')) : answered,
     states: others,
     sending:
       waiting > 0
@@ -294,6 +293,11 @@ export async function hasAnonymousInvitees(database: Database, formId: string): 
   )
   return rowCount === 1
 }
+
+/** In an anonymous form, whether there is nothing to remind to one of `invitees`: also if it had answered before it was invited. */
+export const hasNothingToAnswer = (invitee: string) => `(${invitee}.has_answered or exists (
+  select from respondents join users on users.id = user_id
+  where respondents.form_id = ${invitee}.form_id and is_email_verified and lower(users.email) = ${invitee}.email))`
 
 /**
  * A part of a query: whoever has just answered had been invited. `from` has a row with the form, only if it has. It is known by the

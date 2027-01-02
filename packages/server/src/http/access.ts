@@ -2,6 +2,7 @@ import type { Role } from '@kaduforms/api'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import type { Database } from '../database.ts'
 import { findMembership, type Membership } from '../forms.ts'
+import { networkOf } from '../limits.ts'
 import { type Parts, seesSubmission } from '../parts.ts'
 import { findSession, type Person } from '../sessions.ts'
 
@@ -50,6 +51,9 @@ export function personOf({ signedIn, routeOptions }: FastifyRequest): Person {
   return signedIn
 }
 
+/** Who the limits count. Who has signed in is counted alone, and not with the rest of its network, that can be a whole campus. */
+export const whoAsks = ({ signedIn, ip }: FastifyRequest): string => signedIn?.id ?? networkOf(ip)
+
 /** The form of the address, that who asks can see. */
 export function formOf({ membership, routeOptions }: FastifyRequest): string {
   if (!membership) throw new Error(`The route ${routeOptions.url} does not ask for who can see a form.`)
@@ -75,7 +79,7 @@ interface Options {
   refuse: (reply: FastifyReply, status: number, error: string) => FastifyReply
 }
 
-/** Check, before a route does anything, that who asks can use it. */
+/** Check, before reading what it sends, that who asks can use the route. */
 export function checkAccess(
   app: FastifyInstance,
   { database, isAdministrator, publicUrl, refuse }: Options,
@@ -84,7 +88,7 @@ export function checkAccess(
   const { origin } = new URL(publicUrl)
   app.decorateRequest('signedIn', undefined)
   app.decorateRequest('membership', undefined)
-  app.addHook('preValidation', async (request, reply) => {
+  app.addHook('preParsing', async (request, reply) => {
     const { access } = request.routeOptions.config
     if (access === undefined || access === 'public') return
     const token = request.cookies[session]

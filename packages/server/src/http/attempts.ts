@@ -25,11 +25,12 @@ import {
 import type { Database } from '../database.ts'
 import { doubtsFor } from '../doubts.ts'
 import { findForm } from '../forms.ts'
-import { createLimit, networkOf } from '../limits.ts'
+import { createLimit } from '../limits.ts'
 import { offerNext } from '../next-forms.ts'
 import { withPlacesNow } from '../places.ts'
 import type { Person } from '../sessions.ts'
 import { whyNot } from '../submissions.ts'
+import { whoAsks } from './access.ts'
 import { refusals, type SubmissionLimits } from './forms.ts'
 
 interface Options {
@@ -63,8 +64,10 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
         response: { 200: RunningAttempt, 403: ApiError, 409: ApiError, 410: ApiError, ...refused },
       },
     },
-    async ({ params: { slug }, body, ip, signedIn }, reply) => {
-      const wait = limits.network(networkOf(ip)) ?? limits.form(slug)
+    async (request, reply) => {
+      const { body, signedIn } = request
+      const { slug } = request.params
+      const wait = limits.network(whoAsks(request)) ?? limits.form(slug, 0)
       if (wait !== undefined) return tooMany(reply, wait)
       const form = await findForm(database, slug)
       if (!form) return reply.code(404).send({ error: 'not_found' })
@@ -85,6 +88,7 @@ export const attemptRoutes: FastifyPluginCallbackTypebox<Options> = (
       const started = id && (await readAttempt(database, id, sendsEmail))
       // Something has happened just now: the next time that it asks, it will know what.
       if (!started || 'receipt' in started) return reply.code(409).send({ error: 'conditions_changed' })
+      if (!isStarted) limits.form(slug)
       return reply.send(await toRunning(started, signedIn))
     },
   )

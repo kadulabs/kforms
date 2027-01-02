@@ -103,3 +103,13 @@ Si el tiempo se acaba con una escala obligatoria a medias, se deben (MUST) envia
 - **GIVEN** una escala obligatoria con tres de sus cuatro filas respondidas
 - **WHEN** se acaba el tiempo
 - **THEN** quien recibe la respuesta ve esas tres, y la cuarta sin responder
+
+### Requirement: Una sola vez, aunque se empiece dos
+
+Si el formulario admite una respuesta por persona, no se debe (MUST NOT) guardar una segunda, aunque se haya empezado mientras se enviaba la primera.
+
+#### Scenario: En dos ventanas
+
+- **GIVEN** alguien que empieza otra vez en una ventana justo cuando está enviando en otra
+- **WHEN** envía la segunda
+- **THEN** no se guarda, y lee que ya había respondido

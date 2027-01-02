@@ -322,4 +322,13 @@ test('who sees what has been sent knows how many are left', async () => {
     ['visits', undefined],
     ['notes', undefined],
   ])
+  // Who only sees some of them would know how many the others are.
+  const part = { question: 'workshop', options: ['clay'] }
+  const payload = { email: marcos.email, role: 'partial', part }
+  expect(
+    (await ask('/api/manage/forms/day/members', { account: ines, method: 'POST', payload })).status,
+  ).toBe(200)
+  const { body: seen } = await ask('/api/manage/forms/day/results', { account: marcos })
+  expect(seen.total).toBe(1)
+  expect(seen.questions[0]).not.toHaveProperty('left')
 })

@@ -14,7 +14,7 @@ Arriba pone quién va a poder responder. Míralo antes de compartirlo: se cambia
 
 Pulsa **Copiar** y pégala en un correo, en un mensaje o en una página.
 
-**Para dictarla o ponerla en un cartel,** pulsa **Crear una dirección corta**. Termina en cinco letras y números que no se confunden entre sí: no hay ceros, unos, íes, oes ni eles. No cambia
+**Para dictarla o ponerla en un cartel,** pulsa **Crear una dirección corta**. Termina en siete letras y números que no se confunden entre sí: no hay ceros, unos, íes, oes ni eles. No cambia
 nunca, y la otra sigue valiendo.
 
 ## El código QR

@@ -1,7 +1,6 @@
 import { expect, type Page } from '@playwright/test'
-import { randomUUID } from 'node:crypto'
 import { type Answers, type Form, newForm } from '../packages/core/src/index.ts'
-import { aTitle, createForm, origin } from './new-form.ts'
+import { aTitle, createForm, origin, sendAsAnyone } from './new-form.ts'
 import { openAs } from './sign-in.ts'
 
 export const guide = 'Un punto por el agua y otro por avisar'
@@ -100,11 +99,7 @@ async function publishAndSend(page: Page, slug: string, all: Answers[]) {
   expect(published.status()).toBe(201)
   for (const answers of all) {
     // oxlint-disable-next-line no-await-in-loop -- As it is said above.
-    const sent = await page.request.post(`/api/forms/${slug}/submissions`, {
-      headers: { ...headers, 'x-forwarded-for': '198.51.125.1' },
-      data: { version: 1, key: randomUUID(), answers },
-    })
-    expect(sent.status()).toBe(201)
+    await sendAsAnyone(page, slug, answers)
   }
 }
 
