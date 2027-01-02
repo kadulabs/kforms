@@ -119,6 +119,11 @@ Lo que tiene que funcionar de principio a fin, y lo que siguen las pruebas:
 | RF-FLU-07 | Al corregir una solicitud, vuelve a estar en revisión y entre las que faltan por revisar | Base |
 | RF-FLU-08 | Cada cambio de estado queda apuntado, con quién lo hizo, cuándo y su comentario. El comentario lo puede leer, o no, quien envió la solicitud | Base |
 | RF-FLU-09 | Retirar una solicitud que se ha enviado, mientras no esté resuelta y si el formulario lo permite | Base |
+| RF-COR-01 | Un formulario puede recibir solicitudes en una dirección de correo. Cada correo nuevo es un envío más, que se tramita junto a los demás | Base |
+| RF-COR-02 | Elegir en sus ajustes si las recibe, y a qué pregunta va cada parte del correo | Base |
+| RF-COR-03 | Guardar el correo original, y como respuesta sólo lo que se ha escrito esa vez, sin citas ni firmas | Base |
+| RF-COR-04 | Las respuestas automáticas, los correos devueltos y los boletines no crean envíos. Quedan en una lista de descartados, de la que se pueden sacar | Base |
+| RF-COR-11 | A quien escribe le llega un correo con el número de su solicitud y el enlace para saber en qué está | Base |
 | RF-GES-01 | Ver en una página las que faltan por revisar en todos los formularios de cada persona, primero las que llevan más tiempo esperando | Base |
 | RF-GES-03 | Ver sólo las que están en un estado, y ordenarlas por él | Base |
 | RF-GES-12 | Revisar una solicitud en una sola pantalla: lo que se respondió, lo que se ha hecho y qué hacer con ella | Base |

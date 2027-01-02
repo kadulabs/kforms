@@ -549,6 +549,8 @@ export const messages = {
     neverChanged: 'No se ha cambiado',
     personName: 'Enviado por',
     personEmail: 'Correo de la cuenta',
+    /** If some of them have arrived by email. */
+    senderEmail: 'Correo',
     nobody: 'No se sabe',
     language: 'Idioma',
     score: (most: string | undefined) => (most ? `Nota de ${most}` : 'Nota'),
@@ -1838,6 +1840,72 @@ export const messages = {
       /** Followed by which ones they are. */
       others: (total: number) => `Elegir las ${total.toLocaleString('es-ES')}`,
       unreleased: 'sin publicar',
+    },
+  },
+  /** The requests that arrive by email. */
+  byEmail: {
+    settings: {
+      title: 'Solicitudes por correo',
+      takes: 'Recibir también las que lleguen por correo',
+      help: 'Cada correo que se envíe a su dirección será una solicitud más, y a quien escribe le llega su número',
+      notPublished: 'Cuando lo publiques como solicitud',
+      address: 'Dirección a la que hay que escribir',
+      tooLong: 'La dirección de este formulario es demasiado larga para un correo.',
+      always: 'Llegan también con el formulario cerrado. Nadie comprueba que quien escribe sea quien dice.',
+      answers: 'Qué va a cada pregunta',
+      answersHelp:
+        'Lo que no vaya a ninguna se lee en el correo. Lo que falte se le puede pedir, o lo puede completar quien la revisa.',
+      noQuestions: 'El formulario no tiene preguntas en las que encaje: todo se lee en el correo.',
+      onlyInEmail: 'A ninguna: sólo en el correo',
+      parts: {
+        text: 'Lo que ha escrito',
+        subject: 'El asunto',
+        name: 'El nombre de quien escribe',
+        address: 'Su dirección de correo',
+        files: 'Los ficheros',
+      },
+    },
+    received: {
+      title: 'Correo recibido',
+      original: 'Descargar el original',
+      noSubject: 'Sin asunto',
+      noText: 'No tiene texto.',
+      /** What came with it and is not with the other files. */
+      lost: {
+        virus: (name: string) => `«${name}» tenía un virus, y no se ha guardado`,
+        program: (name: string) => `«${name}» es un programa`,
+        'too-heavy': (name: string) => `«${name}» ocupa demasiado`,
+        'no-files': (name: string) => `«${name}» no se ha guardado: aquí no se pueden adjuntar ficheros`,
+      },
+      inOriginal: 'sólo está en el original',
+    },
+    /** After who has sent it. */
+    unchecked: 'por correo, sin comprobar quién es',
+    discarded: {
+      title: 'Correos descartados',
+      detail: (days: number) =>
+        `No parecían solicitudes, y a quien escribió no se le ha contestado. Se borran a los ${days} días.`,
+      some: (total: number) =>
+        total === 1
+          ? 'Ha llegado 1 correo que no parecía una solicitud.'
+          : `Han llegado ${written(total)} correos que no parecían solicitudes.`,
+      see: (total: number) => (total === 1 ? 'Verlo' : 'Verlos'),
+      none: { title: 'No hay ninguno', detail: 'Los correos que no parezcan una solicitud saldrán aquí.' },
+      others: (shown: number, total: number) => `Se ven los ${written(shown)} últimos, de ${written(total)}.`,
+      nobody: 'No dice quién lo envía',
+      files: (names: string[]) => `Con ${names.map((name) => `«${name}»`).join(', ')}.`,
+      why: {
+        automatic: 'Lo ha escrito un programa, como el aviso de que alguien está de vacaciones.',
+        undelivered: 'Es un aviso de que otro correo no ha llegado.',
+        list: 'Es para una lista de personas, como un boletín.',
+        'no-reply': 'Dice que nadie lee lo que se le conteste.',
+        junk: 'El servidor de correo ha pensado que no era deseado.',
+        'too-many': 'Esa dirección había enviado más de veinte en una hora.',
+        suspended: 'El formulario estaba suspendido.',
+      },
+      submit: 'Convertir en solicitud',
+      done: 'Ya es una solicitud.',
+      gone: 'Ese correo ya no está entre los descartados.',
     },
   },
   submission: {

@@ -1,7 +1,10 @@
 import type { Links } from '@kaduforms/api'
 import { largestSize, wordLanguages } from '@kaduforms/core'
 import type { EmailOptions } from './email.ts'
+import type { MailboxOptions } from './mailbox.ts'
 
+/** What Microsoft 365 asks for, that is where it is almost always needed. */
+export const usualInboxScope = 'https://outlook.office365.com/.default'
 export const usualTimeZone = 'Europe/Madrid'
 /** The ones of the pages that are not of a form: all the ones that there are. */
 export const usualLanguages = wordLanguages.join()
@@ -61,6 +64,8 @@ export interface Config {
   creatorsGroup?: string | undefined
   /** Without it, no email is sent. */
   email?: EmailOptions | undefined
+  /** Where the requests by email arrive. Without it, there are none. */
+  inbox?: MailboxOptions | undefined
   /** The addresses of who reviews the forms that look like a trick. Without them, nobody can tell it. */
   administrators: string[]
   /** Where people write when they have a doubt. */
@@ -114,6 +119,8 @@ export function readConfig(env: Record<string, string | undefined>): Config {
   const [user, password] = [env.EMAIL_USER || undefined, env.EMAIL_PASSWORD || undefined]
   if (Boolean(user) !== Boolean(password))
     problems.push('EMAIL_USER y EMAIL_PASSWORD van juntas: falta una de las dos.')
+
+  const inbox = readInbox(env, problems)
 
   const administrators = env.ADMINISTRATORS || undefined
   if (administrators && !areAddresses(administrators))
@@ -183,6 +190,7 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     languages: languages.split(','),
     creatorsGroup: env.FORM_CREATORS_GROUP || undefined,
     email: server ? { server, from, user, password } : undefined,
+    inbox: inbox && { ...inbox, canBeOpen: deployment === 'trial' },
     administrators: administrators?.toLowerCase().split(',') ?? [],
     contact,
     links,
@@ -192,5 +200,42 @@ export function readConfig(env: Record<string, string | undefined>): Config {
     keepsSubmissions: deletes === 'no',
     host: env.HOST ?? '127.0.0.1',
     port: Number(port),
+  }
+}
+
+/** With a password, or with what the installation is registered as in the service of email of the university. */
+function readInbox(env: Record<string, string | undefined>, problems: string[]): MailboxOptions | undefined {
+  const server = env.INBOX_SERVER
+  if (!server) return undefined
+  const mailbox = env.INBOX_ADDRESS ?? ''
+  const password = env.INBOX_PASSWORD || undefined
+  const [url, client, secret] = [env.INBOX_TOKEN_URL, env.INBOX_CLIENT_ID, env.INBOX_CLIENT_SECRET]
+  if (!/^[^\s:/@]+:\d{1,5}$/.test(server))
+    problems.push('INBOX_SERVER tiene que ser un nombre y un puerto, como imap.example.org:993.')
+  if (!isAddress(mailbox) || mailbox.includes('+'))
+    problems.push(
+      'INBOX_ADDRESS tiene que ser la dirección del buzón, como solicitudes@example.org, sin ningún signo más.',
+    )
+  if (!env.EMAIL_SERVER)
+    problems.push('Falta EMAIL_SERVER: a quien escribe se le contesta, y hace falta con INBOX_SERVER.')
+  const hasToken = Boolean(url && client && secret)
+  if (!hasToken && (url || client || secret))
+    problems.push(
+      'INBOX_TOKEN_URL, INBOX_CLIENT_ID e INBOX_CLIENT_SECRET van juntas: falta alguna de las tres.',
+    )
+  else if (hasToken === Boolean(password))
+    problems.push(
+      'Para leer el buzón hace falta INBOX_PASSWORD, o INBOX_TOKEN_URL, INBOX_CLIENT_ID e INBOX_CLIENT_SECRET, y no las dos cosas.',
+    )
+  if (url && !isPage(url))
+    problems.push('INBOX_TOKEN_URL tiene que ser una dirección que empiece por https://.')
+  return {
+    server,
+    address: mailbox.toLowerCase(),
+    user: env.INBOX_USER || mailbox,
+    password,
+    token: hasToken
+      ? { url: url!, client: client!, secret: secret!, scope: env.INBOX_SCOPE || usualInboxScope }
+      : undefined,
   }
 }

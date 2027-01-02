@@ -88,6 +88,7 @@ export async function emptyTrash(database: Database, keepsSubmissions: boolean):
 
 /** What belongs to a form, in an order in which nothing is left without what it needs. */
 const belongings = [
+  'emails',
   'next_forms',
   'editing_now',
   'draft_authors',

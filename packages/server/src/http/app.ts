@@ -12,6 +12,7 @@ import type { Identity } from '../identity.ts'
 import { createLimit, everyLimit, type Limit } from '../limits.ts'
 import { administratorIn, checkAccess } from './access.ts'
 import { attemptRoutes } from './attempts.ts'
+import { byEmailRoutes } from './by-email.ts'
 import { collectionRoutes } from './collections.ts'
 import { doubtRoutes } from './doubts.ts'
 import { editingRoutes } from './editing.ts'
@@ -60,6 +61,8 @@ export interface AppOptions {
   contact?: string | undefined
   /** Its pages about the data, the accessibility and the legal notice, that are in the foot of all of them. */
   links?: Links
+  /** The address of the mailbox where the requests by email arrive. Without it, there are none. */
+  inbox?: string | undefined
   /** How many people somebody can invite in a day. */
   invitationsPerDay?: number
   /** The one of the university, to know which day it is and for the dates that are written in an email. */
@@ -154,7 +157,7 @@ export function buildApp({
   const { publicUrl, identity, creatorsGroup, email } = options
   const { invitationsPerDay = usualInvitations, timeZone = usualTimeZone } = options
   const { languages = usualLanguages.split(',') } = options
-  const { administrators = [], contact, links = {} } = options
+  const { administrators = [], contact, links = {}, inbox } = options
   const isAdministrator = administratorIn(administrators)
   const sendsEmail = Boolean(email)
   const limits = { ...usualLimits(), ...chosenLimits }
@@ -223,6 +226,7 @@ export function buildApp({
     contact,
     links,
     takesReports: administrators.length > 0,
+    takesEmail: inbox !== undefined,
     timeZone,
     languages,
   })
@@ -242,6 +246,7 @@ export function buildApp({
   app.register(doubtRoutes, { database, sendsEmail, limits })
   app.register(markRoutes, { database, sendsEmail })
   app.register(requestRoutes, { database, sendsEmail, timeZone })
+  app.register(byEmailRoutes, { database, timeZone, address: inbox })
   app.register(noteRoutes, { database })
   app.register(nextFormRoutes, { database })
   app.register(sectionRoutes, { database, isAdministrator })

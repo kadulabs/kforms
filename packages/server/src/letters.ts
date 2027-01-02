@@ -65,7 +65,7 @@ interface Found {
 }
 const found = `select latest.definition as latest, answered.definition as form, answers, team_answers as filled, submissions.number,
     submitted_at as "submittedAt", submissions.language, ${statesSaid} as said, submissions.state as "stateKind", own_state as "ownState",
-    (select max(changed_at) from state_changes where submission_id = submissions.id) as since, people.name, coalesce(delivered_to, people.email) as email, delivered_to is not null as "isReceived"
+    (select max(changed_at) from state_changes where submission_id = submissions.id) as since, coalesce(people.name, emailed_name) as name, coalesce(delivered_to, people.email, emailed_from) as email, delivered_to is not null as "isReceived"
   from submissions join forms on forms.id = form_id
     join form_versions as answered on answered.form_id = forms.id and answered.number = version
     join form_versions as latest on latest.form_id = forms.id and latest.number = published_version

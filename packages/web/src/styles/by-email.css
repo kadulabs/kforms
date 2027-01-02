@@ -1,0 +1,73 @@
+/* What arrives by email: where it is asked for, the one of a request, in its page, and the ones that did not look like any. */
+
+.props__own > .share {
+  margin: 0;
+}
+.by-email__parts {
+  gap: 0.5rem;
+}
+
+.page--form .email {
+  flex: none;
+}
+.email__original {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--pad);
+}
+.email__body {
+  display: grid;
+  gap: 0.375rem;
+  padding: 0.5rem var(--pad);
+}
+:is(.email, .discarded) .fold > summary {
+  display: inline-flex;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+:is(.email, .discarded) .fold .notes__text {
+  max-inline-size: 56rem;
+  padding-block: 0.125rem;
+}
+.email__lost {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.email__lost li {
+  display: flex;
+  gap: 0.375rem;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+.email__lost .icon {
+  flex: none;
+  color: var(--ink-orange);
+}
+.discarded > li {
+  display: grid;
+  gap: 0.125rem;
+  justify-items: start;
+  padding-block: 0.625rem;
+}
+.discarded .notes__who span {
+  overflow-wrap: anywhere;
+}
+.discarded__why,
+.discarded__files {
+  color: var(--text-soft);
+  font-size: var(--size-small);
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  :is(.email, .discarded) .fold > summary {
+    min-block-size: var(--control);
+  }
+}
+@media print {
+  .email__original {
+    display: none;
+  }
+}

@@ -21,6 +21,7 @@ import { nextStates, teamColumnsOf } from '@kaduforms/core'
 import type { FastifyRequest } from 'fastify'
 import { Type } from 'typebox'
 import { allow, stopAllowing } from '../allowlist.ts'
+import { countDiscarded, emailOfSubmission } from '../by-email.ts'
 import { listCollections } from '../collections.ts'
 import type { Database } from '../database.ts'
 import { listAttached } from '../downloads/attached.ts'
@@ -211,9 +212,11 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       },
     },
     async (request) => {
-      const [table, hidden] = await Promise.all([
+      const [table, hidden, discarded] = await Promise.all([
         readTable(database, formOf(request), partsOf(request)),
         hiddenColumnsOf(database, { formId: formOf(request), personId: personOf(request).id }),
+        // Nobody knows of which part is what has no answers.
+        partsOf(request) ? 0 : countDiscarded(database, formOf(request)),
       ])
       const matching = searchAs(table, request.query)
       const found = inPile(matching, request.query)
@@ -231,6 +234,8 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         hidden,
         hasChanges: table.hasChanges,
         hasPeople: table.hasPeople,
+        ...(table.submissions.some(({ sender }) => sender) && { hasEmails: true as const }),
+        ...(discarded > 0 && { discarded }),
         hasLanguages: table.hasLanguages,
         hasScores: table.submissions.some(({ score }) => score),
         ...(sendsEmail && table.isDelivered && untold > 0 && { untold }),
@@ -260,6 +265,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
               changedAt,
               person,
               deliveredTo,
+              sender,
               language,
               texts,
               score,
@@ -275,6 +281,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
               ...(changedAt && { changedAt: changedAt.toISOString() }),
               ...(person && { person }),
               ...(deliveredTo && { deliveredTo }),
+              ...(sender && { sender }),
               ...(language && { language }),
               texts,
               ...(score && {
@@ -344,6 +351,7 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
       )
       // The place is the one that it has in all of them: when it is corrected, it is no longer in the same pile.
       const inTable = inPile(found, request.query).findIndex(isIt)
+      const email = await emailOfSubmission(database, formOf(request), submission.number)
       return {
         number: submission.number,
         submittedAt: submission.submittedAt.toISOString(),
@@ -352,6 +360,8 @@ export const manageRoutes: FastifyPluginCallbackTypebox<Options> = (
         ...(submission.isTimeOver && { isTimeOver: true }),
         ...(submission.person && { person: submission.person }),
         ...(submission.deliveredTo && { deliveredTo: submission.deliveredTo }),
+        ...(submission.sender && { sender: submission.sender }),
+        ...(email && { email }),
         ...(submission.notice && { notice: submission.notice }),
         ...(submission.language && { language: submission.language }),
         form: table.versions.get(submission.version)!,

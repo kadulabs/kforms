@@ -1,5 +1,6 @@
 import { phases, usualStates, Verdict } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
+import { SubmissionEmail } from './by-email.ts'
 import { DeliveryNotice } from './delivery.ts'
 import { EmailFailure } from './invitations.ts'
 import { LetterTitle, WrittenLetter } from './letter.ts'
@@ -92,6 +93,14 @@ const deliveredTo = Type.Optional(
   Type.String({ description: 'Whose it is, if who manages the form has written it. It may have no account' }),
 )
 
+/** Nothing if it did not arrive by email. */
+const sender = Type.Optional(
+  Type.Object(
+    { name: Type.Optional(Type.String()), email: Type.String() },
+    { description: 'Who sent it by email, as it says. Nobody has checked it' },
+  ),
+)
+
 /** The one in which it was answered. Nothing if the form only had one. */
 const language = Type.Optional(Type.String())
 
@@ -114,6 +123,7 @@ export const SubmissionRow = Type.Object({
   changedAt,
   person,
   deliveredTo,
+  sender,
   language,
   texts: Type.Array(Type.String(), { description: 'What is read in each column. Blank without an answer' }),
   score: Type.Optional(
@@ -157,6 +167,13 @@ export const SubmissionTable = Type.Object({
   }),
   hasChanges: Type.Boolean({ description: 'Some of them have been changed' }),
   hasPeople: Type.Boolean({ description: 'It is known who has sent some of them, or whose they are' }),
+  hasEmails: Type.Optional(Type.Literal(true, { description: 'Some of them have arrived by email' })),
+  discarded: Type.Optional(
+    Type.Integer({
+      description:
+        'How many emails have arrived that did not look like a request. Only for who sees all that it receives, if there is some',
+    }),
+  ),
   hasLanguages: Type.Boolean({ description: 'Some of them could be answered in several languages' }),
   hasScores: Type.Boolean({ description: 'Some of them are of a questionnaire' }),
   untold: Type.Optional(
@@ -440,6 +457,8 @@ export const ManagedSubmission = Type.Object({
   isTimeOver,
   person,
   deliveredTo,
+  sender,
+  email: Type.Optional(SubmissionEmail),
   notice: Type.Optional(DeliveryNotice),
   language,
   form: WrittenForm,

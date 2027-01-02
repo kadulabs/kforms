@@ -22,7 +22,7 @@ async function take(database: Database): Promise<Taken | undefined> {
         join submissions on submissions.id = submission_id
         join forms on forms.id = form_id
       where send_at <= now() and trashed_at is null and stopped_at is null
-        and case when about = 'delivery' then true when about in ('state', 'correction') then ${isRequest} else told <> 'nothing' end
+        and case when about = 'delivery' then true when about in ('state', 'correction', 'received') then ${isRequest} else told <> 'nothing' end
       order by send_at limit 1 for update of reply_emails skip locked
     ), taken as (
       update reply_emails

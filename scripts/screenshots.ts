@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { chromium, type Locator, type Page } from '@playwright/test'
 import type { Draft, TrashedForm } from '../packages/api/src/index.ts'
 import { change, type Form, newForm, newQuestion, type Question } from '../packages/core/src/index.ts'
+import { writeTo } from '../e2e/inbox.ts'
 import { createForm, origin } from '../e2e/new-form.ts'
 import { openAs } from '../e2e/sign-in.ts'
 import { openDatabase } from '../packages/server/src/database.ts'
@@ -2422,6 +2423,51 @@ async function ofSections(creator: Page, visitor: Page, administrator: Page) {
   await database.query('delete from sections')
 }
 
+/** A request that somebody has sent with an email, and where it is said that it can be done. */
+async function ofEmails(page: Page) {
+  await openAs(page, 'ines', '/manage')
+  const form: Form = { ...newForm('Ayudas de matrícula'), request: true, contact: 'ayudas@example.org' }
+  form.pages[0]!.blocks[0]!.questions = [
+    { id: 'name', type: 'text', label: 'Tu nombre', required: true },
+    { id: 'email', type: 'email', label: 'Tu correo', required: true },
+    { id: 'what', type: 'text', label: 'Qué necesitas', required: true, multiline: true },
+    { id: 'papers', type: 'file', label: 'Documentos', kinds: ['pdf'], maxFiles: 3 },
+  ]
+  const slug = await createForm(page, form)
+  const headers = origin(page)
+  await page.request.post(`/api/manage/forms/${slug}/versions`, { data: { revision: 1 }, headers })
+  const answers = { text: 'what', name: 'name', address: 'email', files: 'papers' }
+  const byEmail = `/api/manage/forms/${slug}/by-email`
+  await page.request.put(byEmail, { data: { isOn: true, answers }, headers })
+  await page.goto(`/manage/${slug}/settings`)
+  await page.getByText('Qué va a cada pregunta').waitFor()
+  await takeGroup(page, 'Solicitudes por correo', 'by-email-settings')
+
+  const pdf = `%PDF-1.4\n${'%'.repeat(182_000)}\n%%EOF`
+  await writeTo(slug, {
+    from: 'Nuria Ferrer <nuria@example.org>',
+    subject: 'Ayuda para el segundo plazo',
+    text: 'Hola:\n\nHe perdido el trabajo en noviembre y no puedo pagar el segundo plazo de la matrícula. ¿Puedo pedir todavía alguna ayuda? Adjunto el certificado.\n\nGracias,\nNuria',
+    files: [
+      { name: 'certificado.pdf', content: pdf },
+      { name: 'resguardo.exe', content: 'MZ' },
+    ],
+  })
+  for (;;) {
+    const response = await page.request.get(`/api/manage/forms/${slug}/submissions`)
+    if ((await response.json()).total > 0) break
+    await new Promise((resolve) => setTimeout(resolve, 250))
+  }
+  await database.query(
+    `update submissions set number = 'P7KD-3WXN', submitted_at = '2027-01-11 09:42+01'
+    where form_id = (select id from forms where slug = $1)`,
+    [slug],
+  )
+  await page.goto(`/manage/${slug}/submissions/P7KD-3WXN`)
+  await page.getByText('Correo recibido').waitFor()
+  await take(page, 'received-email', 620)
+}
+
 async function ofReports(creator: Page, visitor: Page, administrator: Page) {
   await openAs(creator, 'ines', '/manage')
   await creator.getByRole('heading', { name: 'Mis formularios' }).waitFor()
@@ -2521,6 +2567,7 @@ try {
   await ofDoubts(await open(1180), await open(1180))
   await ofReports(await open(1180), await open(1180), await open(1180))
   await ofSections(await open(1180), await open(1180), await open(1180))
+  await ofEmails(await open(1180))
   await ofScore(await open(1180))
   await ofPractice(await open(1180))
   await ofCorrecting(await open(1180))

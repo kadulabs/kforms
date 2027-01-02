@@ -36,6 +36,14 @@ test('a trial needs nothing more, and only listens on the machine itself', () =>
     EMAIL_FROM: 'formularios@example.org',
     EMAIL_USER: '',
     EMAIL_PASSWORD: '',
+    INBOX_SERVER: '',
+    INBOX_ADDRESS: '',
+    INBOX_USER: '',
+    INBOX_PASSWORD: '',
+    INBOX_TOKEN_URL: '',
+    INBOX_CLIENT_ID: '',
+    INBOX_CLIENT_SECRET: '',
+    INBOX_SCOPE: 'https://outlook.office365.com/.default',
     KEYCLOAK_ADMIN_PASSWORD: secret,
     DATABASE_PASSWORD: secret,
     KEYCLOAK_DATABASE_PASSWORD: secret,
@@ -187,6 +195,33 @@ test('to send emails it needs an address, and the password goes with its user', 
     EMAIL_USER: String.raw`CAMPUS\forms`,
     EMAIL_PASSWORD,
   })
+})
+
+const refused = (options: Record<string, string>, name: string) =>
+  expect(() => updateOptions('', options)).toThrow(name)
+
+test('to receive requests by email it needs a mailbox only for them, and a way to sign in', () => {
+  const email = { EMAIL_SERVER: 'smtp.example.org:587', EMAIL_FROM: 'forms@example.org' }
+  const inbox = { INBOX_SERVER: 'imap.example.org:993', INBOX_ADDRESS: 'solicitudes@example.org' }
+  const withPassword = { ...production, ...email, ...inbox, INBOX_PASSWORD: '1234' }
+  expect(parseEnv(updateOptions('', withPassword))).toMatchObject({ ...inbox, INBOX_PASSWORD: '1234' })
+  const registered = {
+    INBOX_TOKEN_URL: 'https://login.example.org/token',
+    INBOX_CLIENT_ID: 'kaduforms',
+    INBOX_CLIENT_SECRET: '5678',
+  }
+  const withToken = { ...production, ...email, ...inbox, ...registered }
+  expect(parseEnv(updateOptions('', withToken))).toMatchObject(registered)
+  // A trial can read a real one, and what it answers stays in it.
+  expect(parseEnv(updateOptions('', { ...trial, ...inbox, INBOX_PASSWORD: '1234' }))).toMatchObject(inbox)
+  refused({ ...withPassword, EMAIL_SERVER: '', EMAIL_FROM: '' }, 'INBOX_SERVER')
+  refused({ ...withPassword, INBOX_SERVER: 'imap.example.org' }, 'INBOX_SERVER')
+  refused({ ...withPassword, INBOX_ADDRESS: '' }, 'INBOX_ADDRESS')
+  refused({ ...withPassword, INBOX_ADDRESS: 'forms+one@example.org' }, 'INBOX_ADDRESS')
+  refused({ ...withPassword, INBOX_PASSWORD: '' }, 'INBOX_PASSWORD')
+  refused({ ...withToken, INBOX_PASSWORD: '1234' }, 'INBOX_PASSWORD')
+  refused({ ...withToken, INBOX_CLIENT_SECRET: '' }, 'INBOX_CLIENT_SECRET')
+  refused({ ...withToken, INBOX_TOKEN_URL: 'http://login.example.org/token' }, 'INBOX_TOKEN_URL')
 })
 
 test.each(["Universitat d'Exemple", 'Universidade da Coruña (UDC) & Cía.', 'جامعة المثال', '例の大学'])(

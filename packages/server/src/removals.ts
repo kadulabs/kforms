@@ -57,6 +57,8 @@ export async function removeSubmissions(
     ])
     // Somebody else has done it at the same time.
     if (!rowCount) return false
+    // Also what arrived by email and was not one.
+    await connection.query('delete from emails where form_id = $1 and submission_id is null', [formId])
     await connection.query(
       `delete from respondents where form_id = $1
         and not exists (select from submissions where form_id = $1 and person_id = user_id and state is distinct from 'withdrawn')`,

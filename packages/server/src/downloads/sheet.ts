@@ -22,6 +22,7 @@ import {
   type Table,
   type TableColumn,
   valueIn,
+  senderNameOf,
   worthOf,
 } from '../received.ts'
 
@@ -45,8 +46,12 @@ export function sheetOf(table: Table, timeZone: string): SheetColumn[] {
     ...when(hasChanges, { heading: 'Cambiada', valueOf: ({ changedAt }) => changedAt ?? undefined }),
     ...when(
       hasPeople && !isDelivered,
-      { heading: 'Enviado por', valueOf: ({ person }) => person?.name },
-      { heading: 'Correo de la cuenta', valueOf: addressOf },
+      { heading: 'Enviado por', valueOf: senderNameOf },
+      // In a request, it can also be from where it was sent.
+      {
+        heading: table.submissions.some(({ sender }) => sender) ? 'Correo' : 'Correo de la cuenta',
+        valueOf: addressOf,
+      },
     ),
     ...when(hasLanguages, {
       heading: 'Idioma',

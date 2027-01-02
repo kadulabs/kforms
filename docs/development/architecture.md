@@ -26,6 +26,7 @@ tiene que hacer está en los [requisitos](requirements.md), y por qué se eligi�
 | Escribir textos con formato | Lexical, que sólo se descarga con el editor | En uso |
 | Dibujar fórmulas | Temml, que sólo se descarga si hay alguna | En uso |
 | Correo | `nodemailer`. En una instalación de prueba lo recibe Mailpit, y no sale de ella | En uso |
+| Leer el buzón de las solicitudes | `imapflow`, y `postal-mime` para entender cada correo. En desarrollo el buzón es de Dovecot | En uso |
 | Pruebas | Vitest, y Playwright con axe | En uso |
 | Estilo del código | oxlint, Prettier | En uso |
 | Proxy de entrada | Caddy | En uso |
@@ -184,6 +185,7 @@ Kadu Forms usan ese mismo registro.
 | `attempts` | Lo que se está respondiendo en un formulario con tiempo máximo: desde cuándo, los minutos que había al empezar y lo escrito. Al enviarse, su fila se borra |
 | `files` | Los ficheros que se adjuntan: de qué formulario y de qué respuesta, su nombre, su tamaño y cuándo llegaron. Antes de enviar no tienen respuesta |
 | `file_pieces` | Lo que llevan dentro, en trozos de 1 MB |
+| `emails` | Los correos que han llegado a la dirección de un formulario: quién escribe, según él, el asunto y el texto entero. De qué respuesta es cada uno o, si no parecía una solicitud, por qué. El original y lo adjunto están en `files` |
 | `public_results` | Los resultados publicados de un formulario: de cuándo son, de cuántas respuestas, las preguntas que se ven con sus cantidades, el texto del principio, y si se han retirado |
 | `removals` | Quién ha eliminado respuestas o dudas de un formulario, cuándo, cuántas y, si fue una respuesta, su número. Nada de lo que ponía |
 | `respondents` | Quién no puede volver a responder un formulario de una respuesta por persona. Sin la fecha, y sin decir cuál es la suya |
@@ -564,8 +566,8 @@ intenta más. Un fallo en los avisos no detiene las copias, ni al revés.
 - **De una dirección,** como un buzón que no existe. Se apunta por qué y se sigue con la siguiente. Si puede ser pasajero, se vuelve a intentar durante cuatro días.
 - **Del servidor de correo,** que no contesta o ha llegado a su límite. No se culpa a ninguna dirección: todas esperan un minuto y se prueba con una.
 
-Cada una lleva `List-Unsubscribe`, con el que los programas de correo ponen su propio botón para no recibir más ([RFC 8058](https://www.rfc-editor.org/rfc/rfc8058)). Kadu Forms no recibe correo, así que no se
-entera de los que otro servidor devuelve más tarde.
+Cada una lleva `List-Unsubscribe`, con el que los programas de correo ponen su propio botón para no recibir más ([RFC 8058](https://www.rfc-editor.org/rfc/rfc8058)). Los que otro servidor devuelve más tarde van al
+buzón de `EMAIL_FROM`, que Kadu Forms no lee.
 
 **Los recordatorios a quien se encarga de lo que falta** van igual. `reminders.ts` mira qué falta justo antes de enviar cada uno, y si ya ha llegado todo no lo envía.
 
@@ -576,6 +578,19 @@ tiene otro sitio donde leerlo ([D124](decisions.md)).
 
 Si el servidor se para entre enviar un correo y apuntarlo, ese correo se repite. Nunca se pierde uno. En los registros queda el código del
 fallo, y no la dirección de la persona.
+
+## Recibir solicitudes por correo
+
+`mailbox.ts` mantiene abierta una conexión IMAP con el buzón de la instalación ([D144](decisions.md)), y el servidor de correo avisa en cuanto llega algo. Si se corta, se vuelve a abrir, esperando cada vez más, hasta cinco minutos. Con cada correo:
+
+1. `read-email.ts` lo entiende sin saber nada de formularios: quién escribe, a quién, el texto sin citas ni firma, los ficheros y si es de una persona o de un programa, por lo que dicen sus cabeceras ([RFC 3834](https://www.rfc-editor.org/rfc/rfc3834)).
+2. `by-email.ts` busca de qué formulario es por lo que va detrás del signo más, entre las direcciones a las que se envió o se reenvió. Las que tuvo antes el formulario también valen.
+3. Los ficheros pasan por el antivirus y se guardan, con el correo original. Después, en una sola transacción, se crean la respuesta, su fila en `emails` y el aviso a quien escribió, que va en `reply_emails` como los demás.
+4. Sólo entonces el correo pasa a otra carpeta del buzón. Si algo falla antes, sigue en la bandeja de entrada y se vuelve a leer. Si falla justo entre los dos pasos, su `Message-ID` ya está en `emails`, y no se guarda dos veces.
+
+Lo que no parece de una persona se guarda en `emails` sin respuesta, con el motivo, y se borra a los 30 días. Nunca se contesta: dos programas que se responden no acabarían. Por lo mismo, de una dirección sólo se admiten 20 en una hora.
+
+A un correo no se le exige lo que falta ni se rechaza entero porque una respuesta no valga: esa pregunta queda sin responder, y todo lo que decía está en el correo. Que una respuesta llegó así lo dice `submissions.emailed_from`, que no es una cuenta y nadie ha comprobado: no da permiso para nada. En los registros no sale ni la dirección ni el asunto.
 
 ## La API
 
@@ -671,5 +686,6 @@ La interfaz está en castellano y el código, en inglés. Estas son las parejas.
 | Quién puede responder, en la lista | `allowlist`, `allowed` |
 | Invitación, recordatorio, a quién se invita | `invitation`, `reminder`, `invitee` |
 | Duda, sobre qué es | `doubt`, `part` |
+| Buzón, correo recibido, descartado, quien escribe | `inbox`, `email`, `discarded`, `sender` |
 | Lo que se espera, quién se encarga, lo que no hace falta | `expected`, `inCharge`, `notNeeded` |
 | Quien responde, diseñador, gestor | `respondent`, `designer`, `manager` |

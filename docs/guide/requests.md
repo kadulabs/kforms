@@ -20,6 +20,46 @@ Las plantillas «Solicitud general», «Convocatoria de ayudas», «Reserva de u
 - **Un cuestionario no puede ser una solicitud.** Uno tiene una nota, y la otra, un resultado.
 - **Si desmarcas la casilla y publicas,** los estados dejan de verse. Se guardan, por si la vuelves a marcar.
 
+## Recibirlas también por correo
+
+Hay quien prefiere escribir un correo a rellenar un formulario. Si en la universidad hay [un buzón para esto](../install.md#recibir-solicitudes-por-correo), cada correo es una solicitud más: está en la misma tabla, en los mismos estados, y se resuelve igual.
+
+1. Publica el formulario, con la casilla **Es una solicitud** marcada.
+2. En **Ajustes**, en **Solicitudes por correo**, marca **Recibir también las que lleguen por correo**.
+3. Copia la dirección que sale, como `solicitudes+ayudas@example.org`, y ponla donde la gente la vea.
+
+A quien escribe le llega un correo con el número de su solicitud y el enlace para saber [en qué está](#qué-ve-quien-la-envió). Detrás del signo más va la dirección del formulario: si la quieres más clara, [cámbiala](editor.md#los-datos-del-formulario) antes de darla.
+
+![Los ajustes de las solicitudes por correo: la dirección a la que hay que escribir, y a qué pregunta va cada cosa](../images/by-email-settings.png)
+
+### Qué va a cada pregunta
+
+Lo que alguien escribe en un correo no viene repartido por preguntas. En **Qué va a cada pregunta** eliges dónde va cada cosa: lo que ha escrito, el asunto, su nombre, su dirección y los ficheros. Al principio, lo que ha escrito va al primer texto de varias líneas, su dirección a la primera pregunta de correo y los
+ficheros a la primera en la que se adjuntan.
+
+Lo que no vaya a ninguna no se pierde: se lee en el correo. Lo demás queda sin responder, también lo obligatorio, porque quien escribe no ha visto las preguntas. Lo puedes [completar tú](#corregir-tú-un-dato), o [pedirle que lo rellene](#pedir-que-se-corrija-algo).
+
+### Leer el correo
+
+Al abrir una, debajo de quién la envió está **Correo recibido**. Pulsa el asunto para leerlo entero, con lo que citaba de correos anteriores, o **Descargar el original** para abrirlo en tu programa de correo.
+
+![Una solicitud que llegó por correo: quién la envió, el correo recibido, con un programa que sólo está en el original, y las respuestas que han salido de él](../images/received-email.png)
+
+- **En la respuesta va sólo lo que ha escrito esa vez,** sin el correo al que contestaba ni la firma.
+- **Los ficheros** que admite la pregunta están en ella, y los demás, junto al correo. Si alguno es un programa u ocupa demasiado, lo pone ahí, y sólo está dentro del original. Lo que tenía un virus no se guarda en ningún sitio: pídeselo otra vez.
+- **Cualquiera puede escribir con el nombre de otra persona.** Por eso pone **por correo, sin comprobar quién es**. Si lo que pide es delicado, compruébalo antes de contestar.
+- **Cada correo es una solicitud.** Si alguien escribe otra vez para añadir algo, llega otra, con otro número.
+
+Llegan también cuando el formulario está cerrado, porque quien escribe un correo no lo sabe. Si ya no los quieres, desmarca la casilla, y quita la dirección de donde la pusiste: a quien siga escribiendo no le contestará nadie.
+
+### Los que no parecían solicitudes
+
+Un aviso de que alguien está de vacaciones, un boletín o un correo devuelto no son solicitudes. No salen en la tabla ni se contestan, para no estar contestándose dos programas entre ellos.
+
+Encima de la tabla pone cuántos han llegado. Pulsa **Verlos** para mirar quién los envió, qué decían y por qué están ahí. Si alguno sí lo era, pulsa **Convertir en solicitud**. Los demás se borran a los 30 días.
+
+Están ahí también los de una dirección que envía más de veinte en una hora, y los que llegan mientras el formulario está [suspendido](README.md#si-te-suspenden-un-formulario).
+
 ## En qué puede estar
 
 | Estado | Qué quiere decir |

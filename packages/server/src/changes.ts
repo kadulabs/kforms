@@ -185,7 +185,7 @@ export async function changeSubmission(
       insert into copies (submission_id) select id from changed where $4
       on conflict (submission_id) do update set send_at = now(), attempts = 0
     ), detached as (
-      delete from files using changed where submission_id = changed.id and not files.id = any($5)
+      delete from files using changed where submission_id = changed.id and email_id is null and not files.id = any($5)
     ), attached as (
       update files set submission_id = changed.id from changed
       where files.id = any($5) and submission_id is null

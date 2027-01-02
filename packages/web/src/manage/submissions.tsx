@@ -96,6 +96,7 @@ export function Submissions() {
       {total === 0 ? (
         <>
           <NoticeLine notice={notice} />
+          <Discarded total={table.discarded} />
           <NothingYet />
         </>
       ) : (
@@ -157,6 +158,7 @@ export function Submissions() {
           </div>
           <NoticeLine notice={notice} />
           <WhatIsSeen />
+          <Discarded total={table.discarded} />
           {table.unreached && <Unreached {...table.unreached} say={setNotice} />}
           {states ? <States states={states} view={view} /> : piles && <Piles {...piles} view={view} />}
           {found === 0 && !isInAll && (!view.search || totalIn(table) > 0) ? (
@@ -216,6 +218,19 @@ export function Submissions() {
         </>
       )}
     </main>
+  )
+}
+
+/** What has arrived by email and is not here. */
+function Discarded({ total = 0 }: { total: number | undefined }) {
+  const { slug } = useManagedForm()
+  const { some, see } = messages.byEmail.discarded
+  return (
+    total > 0 && (
+      <p className="page__text">
+        {some(total)} <Link to={`/manage/${slug}/discarded-emails`}>{see(total)}</Link>
+      </p>
+    )
   )
 }
 
@@ -593,7 +608,7 @@ interface RowProps extends TableProps {
 }
 
 function Row({ submission, table, most, view, isCovered, isPicked = false, onPick }: RowProps) {
-  const { number, submittedAt, changedAt, person, deliveredTo, language, texts } = submission
+  const { number, submittedAt, changedAt, person, deliveredTo, sender, language, texts } = submission
   const { verdicts, state, correctUntil, notes } = submission
   const { columns, hasChanges, hasPeople, hasLanguages, hasScores } = table
   const navigate = useNavigate()
@@ -640,10 +655,13 @@ function Row({ submission, table, most, view, isCovered, isPicked = false, onPic
           <Answer text="" none={text.neverChanged} />
         ))}
       {hasPeople && isShown(table, byPersonName) && (
-        <Answer text={person?.name ?? ''} none={deliveredTo ? messages.deliveries.neverCame : text.nobody} />
+        <Answer
+          text={person?.name ?? sender?.name ?? ''}
+          none={deliveredTo ? messages.deliveries.neverCame : text.nobody}
+        />
       )}
       {hasPeople && isShown(table, byPersonEmail) && (
-        <Answer text={deliveredTo ?? person?.email ?? ''} none={text.nobody} />
+        <Answer text={deliveredTo ?? person?.email ?? sender?.email ?? ''} none={text.nobody} />
       )}
       {hasLanguages && isShown(table, byLanguage) && (
         <Answer text={language ? languageName(language) : ''} none={text.nobody} />
