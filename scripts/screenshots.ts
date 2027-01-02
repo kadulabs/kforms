@@ -2038,7 +2038,7 @@ async function ofCorrections(page: Page, sender: Page, address: string) {
   await sender.getByLabel('Espacio').selectOption('Aula 1')
   await sender.getByLabel('Si quieres explicar algo').fill('Necesitamos las dos horas: nos vale otro día.')
   await sender.getByRole('heading', { name: 'Qué hay que corregir' }).scrollIntoViewIfNeeded()
-  await take(sender, 'correct-request', 745)
+  await take(sender, 'correct-request', 700)
   await sender.getByRole('button', { name: 'Enviar' }).click()
   await sender.getByText('Hemos recibido lo que has corregido').waitFor()
   await page.reload()

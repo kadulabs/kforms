@@ -29,7 +29,7 @@ import { VideoFigure } from './video.tsx'
 import { fieldId, QuestionField } from './question.tsx'
 import { SendButton, SendProblemText, type Sending, Waiting } from './send-button.tsx'
 import type { Going, Way } from './steps.ts'
-import { withOwnLine } from './width.ts'
+import { linesOf } from './width.ts'
 import { offeredIn, toValues, type Written } from './written.ts'
 
 interface Props {
@@ -76,7 +76,7 @@ export function PageStep(props: Props) {
   const [pagesBefore] = useState(pagesNow)
   const toReview = wantsReview && pagesNow === pagesBefore
   const arrivals = useArrivals(page)
-  const ownLine = useMemo(() => withOwnLine(whole), [whole])
+  const lines = useMemo(() => linesOf(whole.pages.find(({ id }) => id === page.id) ?? page), [whole, page])
   const summary = useRef<HTMLDivElement>(null)
   /** What does not let go on. */
   const wall = useRef<HTMLElement>(null)
@@ -241,7 +241,7 @@ export function PageStep(props: Props) {
                 problem={problemOf(question)}
                 isAloud={aloud?.question === question.id}
                 isNew={arrivals.questions.includes(question)}
-                hasOwnLine={ownLine.has(question.id)}
+                line={lines.get(question.id)}
                 onChange={(value) => write(question, value)}
                 onLeave={() => leave(question)}
                 asked={asked?.[question.id]}

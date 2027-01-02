@@ -1,6 +1,6 @@
-import type { Question } from '@kaduforms/core'
+import type { Condition, Page, Question } from '@kaduforms/core'
 import { expect, test } from 'vitest'
-import { shapeOf } from '../src/fill/width.ts'
+import { linesOf, shapeOf } from '../src/fill/width.ts'
 
 const options = (total: number, length: number) =>
   Array.from({ length: total }, (_, index) => ({ id: `o${index}`, label: 'x'.repeat(length) }))
@@ -79,4 +79,48 @@ test('the help goes beside the title if both fit in half a line', () => {
   expect(date(20, 17)).toEqual({ width: 'half', isHelpBeside: true })
   // Then it goes under the title, on as many lines as it needs.
   expect(date(20, 56)).toEqual({ width: 'quarter', isHelpBeside: false })
+})
+
+const on = (question: string, answer = 'yes') => ({ question, answers: [answer] }) as Condition
+/** Each one with the answer that it needs, if it does not appear from the beginning. */
+const pageOf = (...blocks: [string, Condition?][][]): Page => ({
+  id: 'page',
+  title: '',
+  blocks: blocks.map((questions, index) => ({
+    id: `b${index}`,
+    questions: questions.map(([id, showIf]) => ({ id, type: 'text', label: id, ...(showIf && { showIf }) })),
+  })),
+})
+const linesIn = (...blocks: [string, Condition?][][]) => Object.fromEntries(linesOf(pageOf(...blocks)))
+
+test('what appears goes under what makes it appear, and nothing that was seen goes to a side', () => {
+  expect(linesIn([['name'], ['mail']])).toEqual({})
+  expect(linesIn([['name'], ['comes'], ['food', on('comes')], ['more']])).toEqual({
+    comes: 'own',
+    food: 'first',
+    more: 'first',
+  })
+})
+
+test('the ones that always appear together go one beside another', () => {
+  const [once, weekly] = [on('often', 'once'), on('often', 'weekly')]
+  expect(
+    linesIn([['often'], ['day', once], ['from', once], ['to', once], ['weeks', weekly], ['use'], ['people']]),
+  ).toEqual({ often: 'own', day: 'first', weeks: 'first', use: 'first' })
+  // One of them makes another one appear.
+  expect(linesIn([['a'], ['b', on('a')], ['c', on('a')], ['d', on('c')], ['e', on('a')]])).toEqual({
+    a: 'own',
+    b: 'first',
+    c: 'own',
+    d: 'first',
+    e: 'first',
+  })
+})
+
+test('what depends on another block of the page also begins a line, and on another page, it was already there', () => {
+  expect(linesIn([['comes']], [['name'], ['food', on('comes')], ['bus', on('comes')], ['more']])).toEqual({
+    food: 'first',
+    more: 'first',
+  })
+  expect(linesIn([['name'], ['food', on('before')], ['more']])).toEqual({})
 })

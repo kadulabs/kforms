@@ -1,9 +1,10 @@
 import { expect, type Page, test } from '@playwright/test'
-import { newForm, newPage, newQuestion } from '../packages/core/src/index.ts'
+import { type Condition, newForm, newPage, newQuestion, type Question } from '../packages/core/src/index.ts'
 import { expectAccessible } from './accessible.ts'
 import { aTitle, createForm } from './new-form.ts'
 import { heading, send } from './settings.ts'
 import { openAs } from './sign-in.ts'
+import { publish } from './survey.ts'
 
 const next = (page: Page) => page.getByRole('button', { name: 'Siguiente' }).click()
 const steps = (page: Page) => page.getByRole('navigation', { name: 'Pasos del formulario' })
@@ -129,6 +130,32 @@ async function openEditor(page: Page) {
   await page.goto(`/manage/${slug}/edit`)
   return slug
 }
+
+test('what appears together goes together, and what was seen only goes down', async ({ page, isMobile }) => {
+  await openAs(page, 'ines', '/manage')
+  const once: { showIf: Condition } = { showIf: { question: 'often', answers: ['once'] } }
+  const often = ['once', 'weekly'].map((id) => ({ id, label: id === 'once' ? 'Un día' : 'Cada semana' }))
+  const form = newForm(aTitle())
+  form.pages[0]!.blocks[0]!.questions = [
+    { id: 'often', type: 'choice', label: '¿Cuántas veces?', options: often },
+    { id: 'day', type: 'date', label: 'Fecha', ...once },
+    { id: 'from', type: 'time', label: 'Empieza', ...once },
+    { id: 'people', type: 'number', label: 'Personas' },
+    { id: 'room', type: 'text', label: 'Aula', maxLength: 9 },
+  ] as Question[]
+  const slug = await publish(page, form, [])
+  await page.goto(`/${slug}`)
+  const placeOf = async (label: string) => (await page.getByLabel(label).boundingBox())!
+  const [people, room] = [await placeOf('Personas'), await placeOf('Aula')]
+  await page.getByRole('radio', { name: 'Un día' }).check()
+  await expect(page.getByLabel('Empieza')).toBeVisible()
+  const [day, from] = [await placeOf('Fecha'), await placeOf('Empieza')]
+  expect(from.y === day.y).toBe(!isMobile)
+  const [peopleNow, roomNow] = [await placeOf('Personas'), await placeOf('Aula')]
+  expect([peopleNow.x, roomNow.x]).toEqual([people.x, room.x])
+  expect(peopleNow.y).toBeGreaterThan(from.y)
+  expect(peopleNow.y - people.y).toBe(roomNow.y - room.y)
+})
 
 test.describe('in a computer', () => {
   test.skip(({ isMobile }) => isMobile, 'It is edited in a computer')

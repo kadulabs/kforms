@@ -1,4 +1,4 @@
-import { checksOf, type Form, type Mark, type Option, type Question, runsOf } from '@kaduforms/core'
+import { checksOf, isSame, type Mark, type Option, type Page, type Question, runsOf } from '@kaduforms/core'
 
 /** The part of the line that a question takes, in a wide window. In a narrower one, the styles give it more. */
 export type Width = 'quarter' | 'half' | 'wide' | 'full'
@@ -158,18 +158,29 @@ export const isClearable = (question: Question) =>
 const atLeast = (one: Width, other: Width) =>
   widths[Math.max(widths.indexOf(one), widths.indexOf(other))] as Width
 
+/** Without anything at its side, or only the first one of its line. */
+export type Line = 'own' | 'first'
+
 /**
- * The questions that appear with an answer, and the ones that make another one of their block appear. With the line for them,
- * what was already seen only goes down.
+ * How the questions of a page are placed if some of them appear while it is being answered: what was already seen only goes
+ * down. The one that makes them appear has its own line, and what appears goes under it. The ones that always appear
+ * together are placed as any others, one beside another.
  */
-export function withOwnLine({ pages }: Form): ReadonlySet<string> {
-  const ids = new Set<string>()
-  for (const { questions } of pages.flatMap(({ blocks }) => blocks))
-    for (const { id, showIf } of questions) {
-      if (!showIf) continue
-      ids.add(id)
-      for (const check of checksOf(showIf))
-        if (questions.some((each) => each.id === check.question)) ids.add(check.question)
-    }
-  return ids
+export function linesOf({ blocks }: Page): ReadonlyMap<string, Line> {
+  const inPage = new Set(blocks.flatMap(({ questions }) => questions.map(({ id }) => id)))
+  const lines = new Map<string, Line>()
+  for (const { questions } of blocks) {
+    // With what was answered in another page, they are there from the beginning.
+    const appearsWith = questions.map(({ showIf }) =>
+      showIf && checksOf(showIf).some(({ question }) => inPage.has(question)) ? showIf : undefined,
+    )
+    questions.forEach(({ id }, index) => {
+      const [before, own] = [appearsWith[index - 1], appearsWith[index]]
+      if (own && !isSame(before, own)) lines.set(id, 'first')
+      if (!own && before) lines.set(id, 'first')
+    })
+    for (const { question } of appearsWith.flatMap((showIf) => (showIf ? checksOf(showIf) : [])))
+      if (questions.some(({ id }) => id === question)) lines.set(question, 'own')
+  }
+  return lines
 }

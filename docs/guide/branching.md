@@ -120,7 +120,7 @@ Si unas personas van a la página 2 y otras a la 3, las primeras pasarían despu
 
 ## Qué ve quien responde
 
-- Lo que aparece sale al momento, debajo de la pregunta de la que depende. A quien usa un lector de pantalla se le dice cuántas preguntas más hay.
+- Lo que aparece sale al momento, debajo de la pregunta de la que depende. Las que aparecen con la misma respuesta van una al lado de otra, si caben, y nada de lo que ya se veía se mueve a un lado: sólo baja. A quien usa un lector de pantalla se le dice cuántas preguntas más hay.
 - En la lista de pasos sólo están sus páginas. Mientras no se sepa cuáles son, pone **Depende de lo que respondas**.
 - Si cambia una respuesta y algo deja de aparecer, lo que había escrito ahí no se envía. Si vuelve a la respuesta de antes, lo encuentra como lo dejó.
 
