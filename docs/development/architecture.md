@@ -154,7 +154,7 @@ Kadu Forms usan ese mismo registro.
 | `form_addresses` | La dirección de cada formulario, la corta y las que tuvo mientras estaba publicado, que siguen llevando a él |
 | `draft_authors` | Quién ha cambiado cada parte del borrador desde la última vez que se publicó |
 | `editing_now` | Quién tiene abierto el editor, qué tiene elegido y hasta cuándo se cree. No se escribe en el registro de la base de datos (*unlogged*): si se cae, se pierde, y en unos segundos vuelve a estar |
-| `form_versions` | Formulario, número, definición, quién la publicó y cuándo. Sólo se cambia qué respuestas son correctas, y entonces guarda también cómo se publicó |
+| `form_versions` | Formulario, número, definición, quién la publicó y cuándo. Si sólo cambia la ayuda, desde cuál pregunta lo mismo (`help_of`). Después sólo se cambia qué respuestas son correctas, y entonces guarda también cómo se publicó |
 | `form_members` | De quién es cada formulario, si es de una persona, quién más lo puede editar, quién ver sus respuestas y quién sólo algunas, cuáles son, y si entró con el enlace |
 | `form_invitations` | Lo mismo, para los correos con los que nadie ha entrado todavía |
 | `form_groups` | Lo mismo, para todas las personas de un grupo. Un formulario también puede ser de uno |

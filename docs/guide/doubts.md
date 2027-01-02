@@ -50,4 +50,20 @@ Aunque no mires el correo, arriba sale **Por revisar** con cuántas dudas y [sol
 
 ## Que no vuelvan a preguntarlo
 
-Si tres personas preguntan lo mismo, la cuarta también lo hará. Escríbelo en [Más ayuda](editor.md#más-ayuda-para-quien-la-necesite) tal como te lo preguntaron, y publica. Ten cuidado de no copiar nada que diga de quién era la duda.
+Si tres personas preguntan lo mismo, la cuarta también lo hará. Escríbelo en la ayuda de la pregunta, desde la propia página **Dudas**:
+
+1. Al responder, marca **Añadirla también a la ayuda**. Con una que ya has respondido, pulsa **Añadir a la ayuda** debajo de la respuesta.
+2. Tu respuesta sale al final de **Más ayuda**. Escribe antes la duda, con tus palabras, y quita lo que diga de quién era.
+3. Pulsa **Publicar la ayuda**.
+
+![Se está cambiando la ayuda de una pregunta. Arriba está la que tiene ahora, y debajo, los dos campos para cambiarla, con la respuesta al final del segundo](../images/change-help.png)
+
+También puedes cambiarla sin responder nada, con **Cambiar la ayuda**.
+
+- **Se publica sólo esa ayuda.** Si estás cambiando otras cosas en el editor, siguen sin publicar, y ahí también queda puesta la ayuda nueva.
+- **Quien está respondiendo no lo nota.** La lee la próxima vez que abre el formulario, con lo que ya había escrito.
+- **Si el formulario está en varios idiomas,** debajo tienes la ayuda de cada uno. Mientras no la cambies, en ese idioma se sigue leyendo la de antes.
+- **El texto que se acepta no es una ayuda.** En una pregunta de [Aceptar un texto](editor.md#aceptar-un-texto), aquí sólo se cambia **Más ayuda**. Unas bases se cambian en el editor, porque hay que volver a pedir que se acepten.
+- **Si te has equivocado,** pulsa **Deshacer** en el aviso que sale arriba.
+
+Lo pueden hacer las personas que editan el formulario. Para la ayuda de lo que nadie ha preguntado, ve al [editor](editor.md#más-ayuda-para-quien-la-necesite).

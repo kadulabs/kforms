@@ -79,7 +79,7 @@ export function saveDraft(place: string, written: Written, key?: string, version
 
 /**
  * Where what is answered to a version of a form is kept. What was accepted in another one is no longer: its text can have
- * changed, and nobody would see it.
+ * changed, and nobody would see it. Of several in which only the help is different, it is always the first one.
  */
 export const keptIn = (place: string, { form, version }: { form: Form; version: number }) => ({
   read(): Draft {

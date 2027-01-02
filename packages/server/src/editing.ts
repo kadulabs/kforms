@@ -89,13 +89,15 @@ export async function saveDraft(
 export async function replaceDraft(
   connection: Connection,
   formId: string,
-  { before, form, personId }: { before: Form; form: Form; personId: string },
+  /** Without anybody, what is changed is already published. */
+  { before, form, personId }: { before: Form; form: Form; personId?: string },
 ): Promise<SavedDraft> {
   const saved = await connection.query<SavedDraft>(
     `update forms set draft = $2, draft_revision = draft_revision + 1, draft_saved_at = now()
     where id = $1 returning draft_revision as revision, draft_saved_at as "savedAt"`,
     [formId, asJson(form)],
   )
+  if (!personId) return saved.rows[0]!
   await connection.query(
     `insert into draft_authors (form_id, part, user_id, revision) select $1, unnest($2::text[]), $3, $4
     on conflict (form_id, part, user_id) do update set revision = excluded.revision`,

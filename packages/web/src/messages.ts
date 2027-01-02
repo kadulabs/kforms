@@ -917,6 +917,8 @@ export const messages = {
     gone: 'Ya no está en el formulario',
     help: 'La ayuda que tiene ahora',
     noHelp: 'No tiene ninguna ayuda escrita.',
+    /** Of a text to accept, with the help that it has. */
+    toAccept: 'El texto que se acepta',
     answered: 'Lo que tenía escrito en esa página',
     reply: 'Responder',
     close: 'No hace falta responder',
@@ -957,6 +959,40 @@ export const messages = {
       detail: 'Cuando alguien pregunte algo mientras responde, lo verás aquí.',
     },
     off: 'Este formulario ya no admite dudas. Se cambia en',
+    /** What a part of the form explains. */
+    changing: {
+      change: 'Cambiar la ayuda',
+      write: 'Escribir una ayuda',
+      /** After one of those two, for who does not see where it is. */
+      of: (name: string) => `de «${name}»`,
+      help: 'Ayuda',
+      description: 'Descripción',
+      more: 'Más ayuda',
+      in: (label: string, language: string) => `${label} en ${language}`,
+      always: 'Se lee siempre.',
+      closed: 'Sale cerrada, y la abre quien la necesita.',
+      added:
+        'Tu respuesta está al final. Escribe antes la duda, con tus palabras, y quita lo que diga de quién era: la va a leer todo el mundo.',
+      language: (name: string) => `En ${name}`,
+      stillOld: 'Se sigue leyendo la de antes',
+      untranslated: (name: string) => `Sin traducir: se lee en ${name}`,
+      toAccept:
+        'El texto que se acepta sólo se cambia en el editor: al publicarlo, se vuelve a pedir a quien lo tenía a medias.',
+      only: 'Se publica sólo esta ayuda. Lo demás que hayas cambiado en el editor sigue sin publicar.',
+      publish: 'Publicar la ayuda',
+      done: 'Ayuda publicada. Ya la lee quien abre el formulario.',
+      notInDraft: 'En el editor habías escrito otra, que se queda como estaba.',
+      undone: 'La ayuda vuelve a ser la de antes.',
+      same: 'No has cambiado nada.',
+      changedNow:
+        'Alguien ha cambiado esta ayuda mientras tanto. Arriba está la que hay ahora: si quieres poner la tuya, publícala otra vez.',
+      changed: 'No se ha deshecho, porque alguien ha vuelto a cambiar esta ayuda.',
+      /** While a doubt is answered, and after that. */
+      also: 'Añadirla también a la ayuda',
+      alsoHelp: 'Después de enviarla. La puedes cambiar antes de publicarla.',
+      add: 'Añadir a la ayuda',
+      answerTo: (who: string) => `la respuesta a ${who}`,
+    },
   },
   /** What the unit fills in of a submission. */
   /** Of each question that the unit fills in, in the editor and where it is filled in. */

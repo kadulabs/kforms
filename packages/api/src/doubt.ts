@@ -97,6 +97,12 @@ export const ReceivedDoubt = Type.Object({
 export type ReceivedDoubt = Static<typeof ReceivedDoubt>
 
 const marks = Type.Optional(Type.Unsafe<Mark[]>(Type.Array(Type.Unknown())))
+/** What the help says, and how it is seen. */
+const help = {
+  help: Type.Optional(Type.String()),
+  moreHelp: Type.Optional(Type.String()),
+  format: Type.Optional(Type.Object({ help: marks, moreHelp: marks })),
+}
 
 /** The ones about the same part of a form, next to the help that it already has. */
 export const DoubtsOfPart = Type.Object({
@@ -110,9 +116,15 @@ export const DoubtsOfPart = Type.Object({
     ),
   ),
   isGone: Type.Optional(Type.Boolean({ description: 'It is no longer in the form' })),
-  help: Type.Optional(Type.String()),
-  moreHelp: Type.Optional(Type.String()),
-  format: Type.Optional(Type.Object({ help: marks, moreHelp: marks })),
+  isToAccept: Type.Optional(
+    Type.Boolean({ description: 'Its `help` is the text that is accepted, that is not changed as a help' }),
+  ),
+  ...help,
+  translations: Type.Optional(
+    Type.Record(Type.String(), Type.Object(help), {
+      description: 'The same in the other languages that who answers can choose, if there are any',
+    }),
+  ),
   doubts: Type.Array(ReceivedDoubt, {
     description: 'First the ones that wait, from the oldest one, and then the others, from the last one',
   }),
@@ -137,6 +149,12 @@ export const DoubtList = Type.Object({
   open: Type.Integer({ description: 'How many wait for an answer' }),
   closed: Type.Integer({ description: 'How many do not: of these, only the last ones are here' }),
   sendsEmail: Type.Boolean({ description: 'The answers arrive by email' }),
+  published: Type.Optional(
+    Type.Object({
+      version: Type.Integer(),
+      language: Type.String({ description: 'The one in which it was written' }),
+    }),
+  ),
   notices: Type.Optional(DoubtNotices),
   parts: Type.Array(DoubtsOfPart, {
     description: 'First the ones that have more of them waiting, and then in the order of the form',

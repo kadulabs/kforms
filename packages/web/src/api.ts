@@ -34,6 +34,7 @@ import type {
   GivenRole,
   HandedOver,
   HandoverChoices,
+  HelpChange,
   Inbox,
   Installation,
   Invitation,
@@ -70,6 +71,7 @@ import type {
   PublicResults,
   PublicResultsState,
   PublishedForm,
+  PublishedHelp,
   PublishedVersion,
   Receipt,
   RefusedForm,
@@ -313,6 +315,9 @@ export const getDoubts = (slug: string, request: Request) =>
 /** Whether who reads them receives an email when there are new ones. */
 export const notifyOfDoubts = (slug: string, isNotified: boolean) =>
   tell('PUT', `${addressOf(slug)}/doubts/notice`, { isNotified })
+/** Only of what is explained: nothing else of the form is published. */
+export const changeHelp = (slug: string, help: HelpChange) =>
+  change<PublishedHelp>('POST', `${addressOf(slug)}/help`, help)
 export const replyToDoubts = (slug: string, reply: DoubtReply) =>
   change<RepliedDoubts>('POST', `${addressOf(slug)}/doubts/replies`, reply)
 export const getExpected = (slug: string, request: Request) =>

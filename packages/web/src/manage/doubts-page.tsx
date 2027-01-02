@@ -5,7 +5,7 @@ import {
   longestReply,
   type ReceivedDoubt,
 } from '@kaduforms/api'
-import { type FormEvent, useId, useRef, useState } from 'react'
+import { type FormEvent, type ReactNode, useId, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Link, useLoaderData, useRevalidator, useSearchParams } from 'react-router'
 import { notifyOfDoubts, replyToDoubts } from '../api.ts'
@@ -15,6 +15,7 @@ import { messages } from '../messages.ts'
 import { EmptyMessage, Icon, useInstitution } from '../pages/parts.tsx'
 import { longDate } from '../when.ts'
 import { useManagedForm } from './form-layout.tsx'
+import { addToHelp, goToHelp, HelpEditor, isHelpBegun } from './help-editor.tsx'
 import { useLookAgain } from './look-again.ts'
 import { NoticeLine, useNotice } from './notice-line.tsx'
 
@@ -27,18 +28,33 @@ const begun = new Map<string, string>()
 export function DoubtsPage() {
   const institution = useInstitution()
   const { title, slug, takesDoubts, role } = useManagedForm()
-  const { open, closed, parts, sendsEmail, notices } = useLoaderData<DoubtList>()
+  const { open, closed, parts, sendsEmail, published, notices } = useLoaderData<DoubtList>()
   const isWhole = useSearchParams()[0].get('show') === 'all'
   const [notice, setNotice] = useNotice()
   const { revalidate } = useRevalidator()
   useLookAgain(parts.some(({ doubts }) => doubts.some((doubt) => doubt.closed?.email === 'waiting')))
+  const canEdit = role === 'owner' || role === 'editor'
+  /** The parts whose help is being changed, with how many answers have been put in each one. */
+  const [helping, setHelping] = useState<Record<string, number>>(() =>
+    Object.fromEntries(parts.filter(({ part }) => isHelpBegun(slug, part)).map(({ part }) => [part, 0])),
+  )
   const shown = isWhole
     ? parts
     : parts.flatMap((part) => {
         const waiting = part.doubts.filter((doubt) => !doubt.closed)
-        return waiting.length > 0 ? [{ ...part, doubts: waiting }] : []
+        return waiting.length > 0 || part.part in helping ? [{ ...part, doubts: waiting }] : []
       })
-  const reply = async (doubts: string[], answer?: string) => {
+  const changeHelp = (part: DoubtsOfPart, answer?: string) => {
+    if (answer) addToHelp(slug, part, published!, answer)
+    const added = (helping[part.part] ?? 0) + (answer ? 1 : 0)
+    flushSync(() => setHelping({ ...helping, [part.part]: added }))
+    goToHelp(part, answer !== undefined)
+  }
+  const stopHelping = (part: DoubtsOfPart) => {
+    const { [part.part]: _, ...others } = helping
+    flushSync(() => setHelping(others))
+  }
+  const reply = async (part: DoubtsOfPart, { doubts, answer, isForHelp }: Reply) => {
     const { done } = await replyToDoubts(slug, { doubts, ...(answer && { answer }) })
     for (const id of doubts) begun.delete(id)
     await revalidate()
@@ -51,6 +67,7 @@ export function DoubtsPage() {
         .filter(Boolean)
         .join(' '),
     })
+    if (isForHelp) changeHelp(part, answer)
   }
   const notify = async (isNotified: boolean) => {
     try {
@@ -90,17 +107,37 @@ export function DoubtsPage() {
           </label>
         )}
       </div>
-      <NoticeLine notice={notice} />
+      <NoticeLine notice={notice} say={setNotice} />
       {!takesDoubts && (
         <p className="list-note">
-          {text.off}{' '}
-          {(role === 'owner' || role === 'editor') && (
-            <Link to={`/manage/${slug}/settings`}>{messages.managedForm.settings}</Link>
-          )}
+          {text.off} {canEdit && <Link to={`/manage/${slug}/settings`}>{messages.managedForm.settings}</Link>}
         </p>
       )}
       {shown.length > 0 ? (
-        shown.map((part) => <OfPart key={part.part} part={part} sendsEmail={sendsEmail} onReply={reply} />)
+        shown.map((part) => (
+          <OfPart
+            key={part.part}
+            part={part}
+            sendsEmail={sendsEmail}
+            onReply={(answered) => reply(part, answered)}
+            {...(canEdit && published && !part.isGone && { onHelp: (answer) => changeHelp(part, answer) })}
+          >
+            {published && part.part in helping && (
+              <HelpEditor
+                key={helping[part.part]}
+                slug={slug}
+                part={part}
+                published={published}
+                isAdded={helping[part.part]! > 0}
+                onDone={(done) => {
+                  stopHelping(part)
+                  setNotice(done)
+                }}
+                onCancel={() => stopHelping(part)}
+              />
+            )}
+          </OfPart>
+        ))
       ) : (
         <div className="block">
           <EmptyMessage icon="ask" {...(open + closed > 0 ? text.nothingWaiting : text.nothing)} />
@@ -120,17 +157,29 @@ function WhoIsTold({ isMine, others }: DoubtNotices) {
   return said.length > 0 && <p className="list-note">{said.join(' ')}</p>
 }
 
+/** Without an answer, they are only closed. */
+interface Reply {
+  doubts: string[]
+  answer?: string
+  /** What is answered is also going to be in the help. */
+  isForHelp?: boolean
+}
+
 interface PartProps {
   part: DoubtsOfPart
   sendsEmail: boolean
-  onReply: (doubts: string[], answer?: string) => Promise<void>
+  onReply: (reply: Reply) => Promise<void>
+  /** To change its help, with an answer in it or without any. Nothing if it cannot be done. */
+  onHelp?: (answer?: string) => void
+  /** Where it is changed. */
+  children?: ReactNode
 }
 
 /** What it is called: a page and a block can have no title. */
 const nameOf = ({ kind, name, page }: DoubtsOfPart) =>
   name || (kind === 'block' ? text.noTitle : page ? text.page(page.number, '') : text.wholeForm)
 
-function OfPart({ part, sendsEmail, onReply }: PartProps) {
+function OfPart({ part, sendsEmail, onReply, onHelp, children }: PartProps) {
   const id = useId()
   const { kind, page, isGone, doubts } = part
   const where = isGone ? text.gone : page && kind !== 'page' && text.page(page.number, page.title)
@@ -142,7 +191,11 @@ function OfPart({ part, sendsEmail, onReply }: PartProps) {
         </h3>
         {where && <p className="queries__where">{where}</p>}
       </div>
-      {!isGone && <Help part={part} />}
+      {!isGone && (
+        <Help part={part} onChange={onHelp}>
+          {children}
+        </Help>
+      )}
       <ol className="notes__list queries">
         {doubts.map((doubt) => (
           <li key={doubt.id}>
@@ -151,6 +204,7 @@ function OfPart({ part, sendsEmail, onReply }: PartProps) {
               others={doubts.filter((other) => other !== doubt && !other.closed)}
               sendsEmail={sendsEmail}
               onReply={onReply}
+              {...(onHelp && { onHelp })}
             />
           </li>
         ))}
@@ -159,30 +213,64 @@ function OfPart({ part, sendsEmail, onReply }: PartProps) {
   )
 }
 
+interface HelpProps {
+  part: DoubtsOfPart
+  onChange: PartProps['onHelp']
+  children: ReactNode
+}
+
 /** What who asks could already read. */
-function Help({ part: { help, moreHelp, format } }: { part: DoubtsOfPart }) {
-  if (!help && !moreHelp) return <p className="queries__help">{text.noHelp}</p>
+function Help({ part, onChange, children }: HelpProps) {
+  const { help, moreHelp, format } = part
+  const button = useRef<HTMLButtonElement>(null)
+  const isChanging = Boolean(children)
+  const [isOpen, setIsOpen] = useState(false)
+  // Who has just left it was in a field that is no longer there.
+  const wasChanging = useRef(isChanging)
+  useLayoutEffect(() => {
+    if (wasChanging.current && !isChanging) button.current?.focus()
+    wasChanging.current = isChanging
+  }, [isChanging])
+  const hasAny = Boolean(help || moreHelp)
+  const canChange = part.isToAccept ? Boolean(moreHelp) : hasAny
   return (
-    <details className="fold queries__help">
-      <summary>
-        {text.help}
-        <Icon name="menu" />
-      </summary>
-      {help && <LongText className="more-help__text" text={help} marks={format?.help} />}
-      {moreHelp && <LongText className="more-help__text" text={moreHelp} marks={format?.moreHelp} />}
-    </details>
+    <div className={`queries__help${isChanging ? ' queries__help--changing' : ''}`}>
+      {hasAny ? (
+        <details
+          className="fold"
+          open={isOpen || isChanging}
+          onToggle={({ currentTarget }) => setIsOpen(currentTarget.open)}
+        >
+          <summary>
+            {part.isToAccept ? text.toAccept : text.help}
+            <Icon name="menu" />
+          </summary>
+          {help && <LongText className="more-help__text" text={help} marks={format?.help} />}
+          {moreHelp && <LongText className="more-help__text" text={moreHelp} marks={format?.moreHelp} />}
+        </details>
+      ) : (
+        <p>{text.noHelp}</p>
+      )}
+      {children ||
+        (onChange && (
+          <button ref={button} type="button" className="link-button" onClick={() => onChange()}>
+            {canChange ? text.changing.change : text.changing.write}
+            <span className="visually-hidden"> {text.changing.of(nameOf(part))}</span>
+          </button>
+        ))}
+    </div>
   )
 }
 
 const whoAsks = ({ person, email }: ReceivedDoubt) => person ?? email
 
-interface OneProps extends Omit<PartProps, 'part'> {
+interface OneProps extends Omit<PartProps, 'part' | 'children'> {
   doubt: ReceivedDoubt
   /** The ones about the same that also wait. */
   others: ReceivedDoubt[]
 }
 
-function One({ doubt, others, sendsEmail, onReply }: OneProps) {
+function One({ doubt, others, sendsEmail, onReply, onHelp }: OneProps) {
   const { id, person, email, askedAt, answered, closed } = doubt
   const [isReplying, setIsReplying] = useState(() => begun.has(id))
   const [hasFailed, setHasFailed] = useState(false)
@@ -199,7 +287,7 @@ function One({ doubt, others, sendsEmail, onReply }: OneProps) {
   const close = async () => {
     setHasFailed(false)
     try {
-      await onReply([id])
+      await onReply({ doubts: [id] })
     } catch {
       setHasFailed(true)
     }
@@ -232,15 +320,24 @@ function One({ doubt, others, sendsEmail, onReply }: OneProps) {
         </details>
       )}
       {closed && <Closed {...closed} />}
+      {closed?.answer !== undefined && onHelp && (
+        <p className="queries__do">
+          <button type="button" className="link-button" onClick={() => onHelp(closed.answer)}>
+            {text.changing.add}
+            <span className="visually-hidden"> {text.changing.answerTo(whoAsks(doubt))}</span>
+          </button>
+        </p>
+      )}
       {isReplying ? (
         <Replying
           doubt={doubt}
           others={others}
           sendsEmail={sendsEmail}
-          onReply={async (doubts, answer) => {
-            await onReply(doubts, answer)
+          onReply={async (reply) => {
+            await onReply(reply)
             setIsReplying(false)
           }}
+          {...(onHelp && { onHelp })}
           onCancel={cancel}
         />
       ) : (
@@ -287,10 +384,11 @@ interface ReplyingProps extends OneProps {
   onCancel: () => void
 }
 
-function Replying({ doubt, others, sendsEmail, onReply, onCancel }: ReplyingProps) {
+function Replying({ doubt, others, sendsEmail, onReply, onHelp, onCancel }: ReplyingProps) {
   const field = `reply-${doubt.id}`
   const [answer, setAnswer] = useState(() => begun.get(doubt.id) ?? '')
   const [also, setAlso] = useState<string[]>([])
+  const [isForHelp, setIsForHelp] = useState(false)
   const [problem, setProblem] = useState<string>()
   const [isSending, setIsSending] = useState(false)
   const write = (next: string) => {
@@ -309,7 +407,7 @@ function Replying({ doubt, others, sendsEmail, onReply, onCancel }: ReplyingProp
     setIsSending(true)
     try {
       const some = others.filter(({ id }) => also.includes(id)).map(({ id }) => id)
-      await onReply([doubt.id, ...some], answer.trim())
+      await onReply({ doubts: [doubt.id, ...some], answer: answer.trim(), isForHelp })
     } catch {
       setProblem(messages.confirm.failed)
       setIsSending(false)
@@ -358,6 +456,17 @@ function Replying({ doubt, others, sendsEmail, onReply, onCancel }: ReplyingProp
             ))}
           </div>
         </fieldset>
+      )}
+      {onHelp && (
+        <label className="option">
+          <input
+            className="option__mark"
+            type="checkbox"
+            checked={isForHelp}
+            onChange={({ target }) => setIsForHelp(target.checked)}
+          />
+          <OptionText name={text.changing.also} description={text.changing.alsoHelp} />
+        </label>
       )}
       <div className="doubts__do">
         <button type="button" className="button" onClick={onCancel}>

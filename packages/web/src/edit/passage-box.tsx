@@ -1,10 +1,10 @@
 import { type Condition, checksOf, mistakeIn, newPassage, type Passage } from '@kaduforms/core'
-import { useId, useRef } from 'react'
+import { use, useId, useRef } from 'react'
 import { messages } from '../messages.ts'
 import { Icon } from '../pages/parts.tsx'
 import { sourcesFor } from './branches.ts'
 import { ConditionFields, usualCheck, withQuestions } from './condition.tsx'
-import { useEditor } from './context.ts'
+import { EditorContext, useEditor } from './context.ts'
 import type { FormData } from './datum-names.ts'
 import { PickProperty } from './fields.tsx'
 import { ids } from './ids.ts'
@@ -19,11 +19,11 @@ interface Props {
   onDone: () => void
 }
 
-/** What something that is chosen begins with. Nothing, if there is still nothing to ask for. */
+/** What something that is chosen begins with. Nothing, if there is still nothing to ask for, or outside the editor. */
 export function useNewPassage(): () => Passage | undefined {
-  const { form } = useEditor().state
+  const form = use(EditorContext)?.state.form
   return () => {
-    const usual = usualCheck(withQuestions(sourcesFor(form)))
+    const usual = form && usualCheck(withQuestions(sourcesFor(form)))
     return usual && newPassage(usual)
   }
 }
