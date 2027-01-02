@@ -177,6 +177,9 @@ const inBlock = (block: Block, isQuiz: boolean, change: Change): Block => ({
   }),
 })
 
+/** Where the translations say the name of an option. */
+export const labelKeyOf = (question: string, option: string) => `${question}.options.${option}.label`
+
 function inQuestion(question: Question, change: Change): Question {
   const { id } = question
   const next = inMedia(inPart(question, `${id}.`, ofQuestion, change), id, change)

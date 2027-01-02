@@ -532,6 +532,14 @@ export const es = {
   /** What somebody has sent with its account. */
   own: {
     title: 'Mis envíos',
+    /** What it is in charge of and has not arrived. */
+    missing: {
+      title: 'Te falta por enviar',
+      detail: 'Te han puesto como responsable de enviarlo.',
+      seeAll: (total: number) => `Ver todo: ${total}`,
+      /** After the name of this page, in the others. */
+      inTab: (total: number) => (total === 1 ? 'falta 1' : `faltan ${total}`),
+    },
     change: 'Cambiar',
     /** To send another one that begins like this one. */
     again: {

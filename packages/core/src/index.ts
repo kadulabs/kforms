@@ -290,6 +290,8 @@ export {
   answeredIn,
   asOffered,
   type FormText,
+  inItsLanguages,
+  labelKeyOf,
   languagesOf,
   type TextKind,
   textsOf,

@@ -1250,6 +1250,19 @@ async function ofOwnSubmissions(page: Page) {
   await page.getByRole('button', { name: 'Hacer otra parecida' }).click()
   await page.getByText('son las de la otra vez').waitFor()
   await take(page, 'send-again', 420)
+
+  // What is missing of his. The other pictures are without it.
+  const slug = 'representantes-de-grupo'
+  await database.query(
+    `insert into in_charge (form_id, question, option, email)
+    select id, 'group', option, 'marcos@example.org' from forms, unnest('{physics-1,physics-3}'::text[]) as option where slug = $1`,
+    [slug],
+  )
+  await database.query(`update forms set closes_at = '2027-01-29T13:00Z' where slug = $1`, [slug])
+  await page.goto('/sent')
+  await page.getByText('Te falta por enviar').waitFor()
+  await take(page, 'own-missing', 420)
+  await database.query(`delete from in_charge where email = 'marcos@example.org'`)
 }
 
 /** A scale by rows, and something to put in order. */

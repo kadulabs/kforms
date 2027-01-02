@@ -1,7 +1,7 @@
 import { Score } from '@kaduforms/core'
 import { Type, type Static } from 'typebox'
 import { LetterTitle } from './letter.ts'
-import { PublishedForm, Term } from './form.ts'
+import { FormSummary, PublishedForm, Term } from './form.ts'
 import { Asked, RequestState } from './managed-submission.ts'
 import { Submission } from './submission.ts'
 import { WrittenForm } from './written-form.ts'
@@ -46,8 +46,25 @@ export const OwnSubmission = Type.Object({
 })
 export type OwnSubmission = Static<typeof OwnSubmission>
 
+/** A form in which something that somebody is in charge of has not arrived. */
+export const MissingForm = Type.Object({
+  ...FormSummary.properties,
+  closesAt: Type.Optional(Type.String({ format: 'date-time', description: 'Until when it can be sent' })),
+  options: Type.Array(
+    Type.Object({
+      label: Type.String(),
+      key: Type.String({ description: 'Where the translations say its label' }),
+      given: Type.String({
+        description: 'What goes after `#` in the address of the form, so that it is already chosen',
+      }),
+    }),
+  ),
+})
+export type MissingForm = Static<typeof MissingForm>
+
 export const OwnSubmissionList = Type.Object({
   submissions: Type.Array(OwnSubmission, { description: 'The last ones first' }),
+  missing: Type.Optional(Type.Array(MissingForm, { description: 'The one that closes before, first' })),
   filesSize: Type.Optional(
     Type.Integer({ description: 'What the files of all of them take up, in bytes, if there are any' }),
   ),

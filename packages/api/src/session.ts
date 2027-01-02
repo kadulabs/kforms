@@ -17,6 +17,11 @@ export const Session = Type.Object({
         'How many of the requests that it can see wait for somebody to review them. Nothing if none of its forms is a request',
     }),
   ),
+  missing: Type.Optional(
+    Type.Integer({
+      description: 'How many things that it is in charge of have not arrived. Nothing if there is none',
+    }),
+  ),
   toReview: Type.Optional(
     Type.Integer({
       description:

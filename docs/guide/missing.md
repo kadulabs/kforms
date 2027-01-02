@@ -65,6 +65,8 @@ Junto a cada responsable se lee cuándo se le recordó, o por qué no se le pudo
 
 Hace falta que el formulario reciba respuestas y que Kadu Forms tenga [servidor de correo](../install.md#el-correo). No se envía ningún recordatorio solo.
 
+**Aunque nadie lea el correo,** quien entra con su cuenta ve en [Mis envíos](answering.md#lo-que-te-falta-por-enviar) lo que le falta, desde que lo apuntas como responsable. Hace falta que el correo de su cuenta sea el que has escrito.
+
 ## Lo que no hace falta
 
 Una asignatura que este año no se da no va a llegar nunca. Para que deje de contar:

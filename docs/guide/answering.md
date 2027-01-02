@@ -134,6 +134,14 @@ Sólo ves los tuyos, y nadie más los ve desde ahí. A quien creó el formulario
 
 Si el ordenador no es tuyo, pulsa **Salir** al terminar.
 
+### Lo que te falta por enviar
+
+Si alguien de la universidad te ha puesto como responsable de enviar algo, como el delegado de un grupo o las actas de una asignatura, lo tienes encima, en **Te falta por enviar**. Junto al nombre del formulario pone hasta cuándo, si se sabe.
+
+![Mis envíos, con dos grupos que faltan por enviar encima de lo que ya se ha enviado](../images/own-missing.png)
+
+Pulsa cada cosa para abrir el formulario con ella ya elegida. Cuando llega, desaparece de ahí, aunque la haya enviado otra persona. Si no es cosa tuya, díselo al contacto del formulario.
+
 ### Descargar todo lo que has enviado
 
 Con **Descargar**, en **Mis envíos**, te llevas una copia de todo:

@@ -75,7 +75,7 @@ export function missingOf(
 }
 
 /** What its link leaves answered: that option and, if it is only offered with some answers of another question, one of them. */
-function givenFor(questions: Question[], asked: string, option: string): [string, string][] {
+export function givenFor(questions: Question[], asked: string, option: string): [string, string][] {
   const question = questions.find(({ id }) => id === asked)
   if (question?.type !== 'choice' && question?.type !== 'choices') return [[asked, option]]
   const { options, optionsBy } = question

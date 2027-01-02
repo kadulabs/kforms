@@ -20,6 +20,7 @@ import { listOwnFiles, writeOwnSheets } from '../downloads/own.ts'
 import { writeZip } from '../downloads/zip.ts'
 import { sizeOfSent } from '../files.ts'
 import { networkOf } from '../limits.ts'
+import { listMissing } from '../own-missing.ts'
 import { findByCode, findOwn, listOwn, type Own, type OwnWithAnswers, readOwn } from '../own-submissions.ts'
 import { withdraw } from '../withdrawals.ts'
 import { personOf } from './access.ts'
@@ -127,9 +128,14 @@ export const ownRoutes: FastifyPluginCallbackTypebox<Options> = (
     { config: { access: 'signed-in' }, schema: { response: { 200: OwnSubmissionList, 401: ApiError } } },
     async (request) => {
       const { id } = personOf(request)
-      const [found, filesSize] = await Promise.all([listOwn(database, id), sizeOfSent(database, id)])
+      const [found, filesSize, missing] = await Promise.all([
+        listOwn(database, id),
+        sizeOfSent(database, id),
+        listMissing(database, id),
+      ])
       return {
         ...(filesSize > 0 && { filesSize }),
+        ...(missing.length > 0 && { missing }),
         submissions: found.map(
           ({ number, isReceived, title, language, changes, scoreState, state, ...dates }) => ({
             number,
