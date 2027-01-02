@@ -5,6 +5,7 @@ import { barLength, known, most } from './amounts.ts'
 import { Cell, ChartTable, Heading, Row, RowName } from './chart-table.tsx'
 import type { ChartProps } from './chart.tsx'
 import { dayLabels, numberLabels, timeLabels } from './labels.tsx'
+import { Pickable, usePicking } from './picking.tsx'
 import { useReader } from './reader.tsx'
 import { UntoldNote, UntoldSign } from './untold.tsx'
 
@@ -32,6 +33,7 @@ export function Columns({
   highest = most(columns.map(({ count }) => count)),
 }: ColumnsProps) {
   const { text, amount } = useReader()
+  const picking = usePicking()
   return (
     <ChartTable
       className={kind ? `columns columns--${kind}` : 'columns'}
@@ -44,8 +46,9 @@ export function Columns({
       }
     >
       {columns.map(({ key, label, count, tone }) => (
-        <Row key={key} tone={tone}>
-          <RowName>{label}</RowName>
+        <Row key={key} tone={tone} isOut={picking?.isOut([`${key}`])}>
+          {/* In a phone, the ones that are in groups are too narrow: what is chosen is the group. */}
+          <RowName>{kind ? label : <Pickable answers={[`${key}`]}>{label}</Pickable>}</RowName>
           <Cell>
             {isUntold(count) ? <UntoldSign why={count} /> : amount(count)}
             {known(count) > 0 && (
@@ -138,11 +141,17 @@ const groups = [
   { name: 'passives', last: 8, tone: 2 },
   { name: 'promoters', last: 10, tone: 3 },
 ] as const
+/** Each one with its marks. */
+export const groupsOfMarks = groups.map(({ name, last }, index) => {
+  const from = index === 0 ? 0 : groups[index - 1]!.last + 1
+  return { name, marks: Array.from({ length: last - from + 1 }, (_, mark) => `${from + mark}`) }
+})
 /** With fewer, one person moves it too much. */
 const enough = 10
 
 export function Recommendation({ summary, answered, labelledBy }: ChartProps<'recommendation'>) {
   const { text, amount, percentage } = useReader()
+  const picking = usePicking()
   const { score, levels } = summary
   const chart = (
     <>
@@ -168,12 +177,14 @@ export function Recommendation({ summary, answered, labelledBy }: ChartProps<'re
           </>
         }
       >
-        {groups.map(({ name, tone }) => {
+        {groups.map(({ name, tone }, index) => {
           const count = summary[name]
+          const { marks } = groupsOfMarks[index]!
           return (
-            <Row key={name} tone={tone}>
+            <Row key={name} tone={tone} isOut={picking?.isOut(marks)}>
               <RowName>
-                {text.groups[name].name} <span>{text.groups[name].marks}</span>
+                <Pickable answers={marks}>{text.groups[name].name}</Pickable>{' '}
+                <span>{text.groups[name].marks}</span>
               </RowName>
               {isUntold(count) ? (
                 <Cell className="untold" span={2}>

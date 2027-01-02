@@ -10,6 +10,7 @@ import { messages } from '../messages.ts'
 import { Icon, useInstitution } from '../pages/parts.tsx'
 import { dayRange, duration } from '../when.ts'
 import { es } from '../words/es.ts'
+import { Narrow } from './narrow.tsx'
 import { Arrivals, RequestProgress } from './progress.tsx'
 import { PublishedResults, PublishResults } from './published.tsx'
 import { Scores } from './scores.tsx'
@@ -29,9 +30,10 @@ export function ResultsPage() {
   const { title, slug, role, isDelivered } = useManagedForm()
   const mayPublish = canEdit(role)
   const {
-    results: { total, form, questions, quiz, progress },
+    results: { total, all, form, questions, quiz, progress },
     state,
   } = useLoaderData<OpenedResults>()
+  const isNarrowed = all !== undefined
   const [notice, setNotice] = useNotice()
   const isPublished = state !== undefined && !state.isRetired
   const isEnough = total >= enoughToPublish
@@ -40,7 +42,7 @@ export function ResultsPage() {
   return (
     <main className="page page--list">
       <title>{`${text.title} · ${title} · ${institution}`}</title>
-      {total === 0 ? (
+      {(all ?? total) === 0 ? (
         <>
           <NoticeLine notice={notice} say={setNotice} />
           <NothingYet />
@@ -50,23 +52,25 @@ export function ResultsPage() {
       ) : (
         <>
           <div className="toolbar toolbar--views">
-            <h2 className="toolbar__title">{text.count(total)}</h2>
+            <h2 className="toolbar__title" aria-live="polite">
+              {messages.submissions.count(total, all ?? total, isNarrowed)}
+            </h2>
             <Views current="summary" />
             <Facts />
-            {/* To show them to others as if they were all would deceive. */}
-            {role !== 'partial' && (
+            {/* To show them to others as if they were all would deceive. When only some are counted, it is not what is seen here. */}
+            {role !== 'partial' && !isNarrowed && (
               <Link className="button" to={`/manage/${slug}/present`}>
                 <Icon name="present" />
                 {messages.present.present}
               </Link>
             )}
-            {mayPublish && !isPublished && <PublishResults isEnough={isEnough} />}
+            {mayPublish && !isPublished && !isNarrowed && <PublishResults isEnough={isEnough} />}
             <button type="button" className="button" onClick={() => print()}>
               <Icon name="print" />
               {text.print}
             </button>
           </div>
-          {mayPublish && !isPublished && !isEnough && (
+          {mayPublish && !isPublished && !isEnough && !isNarrowed && (
             <p className="page__text" id="few">
               {messages.publicResults.few}
             </p>
@@ -74,6 +78,13 @@ export function ResultsPage() {
           <NoticeLine notice={notice} say={setNotice} />
           <WhatIsSeen />
           {isPublished && <PublishedResults state={state} say={setNotice} />}
+          {form && (all ?? total) > 1 && (
+            <Narrow
+              form={form}
+              results={questions}
+              count={all === undefined ? undefined : messages.submissions.count(total, all, true)}
+            />
+          )}
           {progress?.requests && <RequestProgress progress={{ ...progress, requests: progress.requests }} />}
           {quiz && quiz.pending > 0 && <Pending pending={quiz.pending} />}
           {quiz && <Scores quiz={quiz} />}

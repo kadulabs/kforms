@@ -275,6 +275,105 @@ describe('what people have written', () => {
   })
 })
 
+/** How many have answered each question, and what each option or level has. */
+const seen = async (query: string) => {
+  const { questions, total, all } = (await written(query)) as Results
+  const counts = questions.map(({ id, answered, summary }) => {
+    const each =
+      summary?.kind === 'options' ? summary.options : summary?.kind === 'levels' ? summary.levels : []
+    return [id, answered, each.map(({ count }) => count).join(' ')].join(': ').replace(/: $/, '')
+  })
+  return { total, all, counts }
+}
+const at = async (number: string, when: string) =>
+  database.query('update submissions set submitted_at = $2 where number = $1', [number, when])
+const texts = async (query: string) =>
+  (await written(query)).answers.map(({ text }: { text: string }) => text)
+
+describe('only some of the submissions', () => {
+  const food: Question = { id: 'food', type: 'rating', label: 'La comida' }
+  const again: Question = { id: 'again', type: 'yes-no', label: '¿Volverás?' }
+  const days: Question = { id: 'days', type: 'choices', label: '¿Qué días?', options }
+  beforeEach(async () => {
+    await publishForm(database, 'canteen', formWith(often, food, again, days, why))
+    const daily = { often: { option: 'daily' } }
+    await answer({ ...daily, food: 1, again: false, days: [{ option: 'daily' }], why: 'Está fría' }, 2)
+    await answer({ ...daily, food: 2, again: true, days: [{ option: 'never' }, { option: 'daily' }] }, 2)
+    await answer({ often: { option: 'never' }, food: 5, again: true, why: 'Está rica' }, 2)
+    await answer({ often: { option: 'other', text: 'Los lunes' }, food: 1, why: 'Hay cola' }, 2)
+  })
+
+  test('the ones that answer something, and in that question also the rest', async () => {
+    expect(await seen('')).toEqual({
+      total: 4,
+      all: undefined,
+      counts: ['often: 4: 2 1 1', 'food: 4: 2 1 0 0 1', 'again: 3: 2 1', 'days: 2: 2 1 0', 'why: 3'],
+    })
+    expect(await seen('?only=often.daily')).toEqual({
+      total: 2,
+      all: 4,
+      counts: ['often: 4: 2 1 1', 'food: 2: 1 1 0 0 0', 'again: 2: 1 1', 'days: 2: 2 1 0', 'why: 1'],
+    })
+    // Any of the ones of a question, and something of each question.
+    expect(await seen('?only=often.daily.other&only=food.1')).toEqual({
+      total: 2,
+      all: 4,
+      counts: ['often: 2: 1 0 1', 'food: 3: 2 1 0 0 0', 'again: 1: 0 1', 'days: 1: 1 0 0', 'why: 2'],
+    })
+    expect(await seen('?only=again.yes&only=days.never')).toMatchObject({ total: 1 })
+    expect(await seen('?only=often.never&only=again.no')).toMatchObject({
+      total: 0,
+      counts: ['often: 1: 1 0 0', 'food: 0', 'again: 1: 1 0', 'days: 0', 'why: 0'],
+    })
+  })
+
+  test('the ones of some days, as they are in the time zone of the installation', async () => {
+    // In Madrid it is already the 2nd, and then the 3rd.
+    await at(await answer({ food: 3 }, 2), '2027-01-01T23:00:00Z')
+    await at(await answer({ food: 4 }, 2), '2027-01-02T23:00:00Z')
+    expect(await seen('?from=2027-01-02&to=2027-01-02')).toMatchObject({
+      total: 1,
+      all: 6,
+      counts: { 1: 'food: 1: 0 0 1 0 0' },
+    })
+    expect(await seen('?from=2027-01-02')).toMatchObject({ total: 2 })
+    expect(await seen('?to=2027-01-02&only=food.3.4')).toMatchObject({
+      total: 1,
+      counts: { 1: 'food: 5: 2 1 1 0 1' },
+    })
+  })
+
+  test('as the questions are now', async () => {
+    const ten = { ...food, levels: 10 } as Question
+    await publishForm(
+      database,
+      'canteen',
+      formWith({ ...often, options: options.slice(1) } as Question, ten, why),
+    )
+    await answer({ often: { option: 'never' }, food: 1 }, 3)
+    // A one of ten is not the same as a one of five.
+    expect(await seen('?only=food.1')).toMatchObject({ total: 1, all: 5 })
+    // An option that is gone is still one that some people chose.
+    expect(await seen('?only=often.daily')).toMatchObject({ total: 2 })
+    // A question that is gone is not asked for, nor one that has never been.
+    expect(await seen('?only=again.yes')).toMatchObject({ total: 0 })
+    expect(await seen('?only=nothing.at-all')).toMatchObject({ total: 0, all: 5 })
+  })
+
+  test('what they have written too', async () => {
+    expect(await texts('/why?only=food.1')).toEqual(['Hay cola', 'Está fría'])
+    expect(await texts('/why?only=food.1&only=often.daily&page=3')).toEqual(['Está fría'])
+    // What is under a question is not changed by what is asked of that question.
+    expect(await texts('/often?only=often.daily')).toEqual(['Los lunes'])
+    expect(await texts('/why?to=2026-12-30')).toEqual([])
+  })
+
+  test('only with what can be asked for', async () => {
+    for (const query of ['?only=often', '?only=often.', '?only=often.Daily', '?from=ayer', '?to=2027-02-30'])
+      for (const path of ['', '/why']) expect((await get(path + query)).statusCode).toBe(400)
+  })
+})
+
 test('only for who can see the submissions, and nothing of them is in the log', async () => {
   await answer({ why: 'Un secreto' })
   for (const path of ['', '/why']) {

@@ -122,6 +122,7 @@ import type { Form } from '@kaduforms/core'
 import { data, redirectDocument } from 'react-router'
 import { readInviteeView, writeInviteeView } from './invite/view.ts'
 import { readView, type View, writeView } from './manage/view.ts'
+import { type Filter, readFilter, writeFilter } from './results/filter.ts'
 
 /** Nobody should wait more than this without knowing what happens. */
 const longestWait = 30_000
@@ -297,8 +298,8 @@ export const getCorrections = (slug: string, question: string | undefined, reque
     `${addressOf(slug)}/corrections${question ? `?question=${encodeURIComponent(question)}` : ''}`,
     request,
   )
-export const getResults = (slug: string, request: Request) =>
-  getSignedIn<Results>(`${addressOf(slug)}/results`, request)
+export const getResults = (slug: string, request: Request, filter?: Filter) =>
+  getSignedIn<Results>(`${addressOf(slug)}/results${filter ? writeFilter(filter) : ''}`, request)
 export const getResultsAgain = (slug: string) =>
   get<Results>(`${addressOf(slug)}/results`, AbortSignal.timeout(longestWait))
 /** The ones of a page, while the form is being presented. */
@@ -307,12 +308,15 @@ export const getWrittenAgain = (slug: string, question: string, page: number) =>
     `${addressOf(slug)}/results/${encodeURIComponent(question)}${writeView({ page })}`,
     AbortSignal.timeout(longestWait),
   )
-/** Its page, if it says one that can be. */
-export const getWritten = (slug: string, question: string, request: Request) =>
-  getSignedIn<WrittenAnswers>(
-    `${addressOf(slug)}/results/${encodeURIComponent(question)}${writeView({ page: readView(new URL(request.url).searchParams).page ?? 1 })}`,
+/** Its page, if it says one that can be, and only of the submissions that the summary was counting. */
+export function getWritten(slug: string, question: string, request: Request) {
+  const { searchParams } = new URL(request.url)
+  const asked = writeFilter(readFilter(searchParams), readView(searchParams).page)
+  return getSignedIn<WrittenAnswers>(
+    `${addressOf(slug)}/results/${encodeURIComponent(question)}${asked}`,
     request,
   )
+}
 export const getDoubts = (slug: string, request: Request) =>
   getSignedIn<DoubtList>(`${addressOf(slug)}/doubts`, request)
 /** Whether who reads them receives an email when there are new ones. */

@@ -3,11 +3,13 @@ import { dayIn, summarizeDays, summarizeNumbers, workingDaysBetween } from '@kad
 import type { Database } from './database.ts'
 import { isToReview } from './inbox.ts'
 import { isSeenWith, type Parts, toParameter } from './parts.ts'
+import type { Filter } from './results.ts'
 import { stateAmong, statesIn, statesSaid, type StatesSaid } from './requests.ts'
 
 // How a form goes: when what it receives arrives and, if they are requests, in which state they are and how long they take.
 
 interface Row {
+  number: string
   /** In the time zone of the installation. */
   sentOn: string
   kind: string | null
@@ -17,14 +19,18 @@ interface Row {
   resolvedOn: string | null
 }
 
-/** Nothing while nothing has arrived. */
+/**
+ * Nothing if there is nothing to say. Of some days, the ones that arrived on them are counted, and apart the ones that were
+ * resolved on them, although they had arrived before: what a month of work has been.
+ */
 export async function readProgress(
   database: Database,
   formId: string,
-  { parts, timeZone }: { parts: Parts | undefined; timeZone: string },
+  { parts, filter, numbers }: { parts: Parts | undefined; filter: Filter; numbers?: Set<string> | undefined },
 ): Promise<Progress | undefined> {
-  const { rows: sent } = await database.query<Row>(
-    `select (submitted_at at time zone $3)::date::text as "sentOn", state as kind, own_state as own, ${isToReview} as "isToReview",
+  const { from, to, timeZone } = filter
+  const { rows } = await database.query<Row>(
+    `select number, (submitted_at at time zone $3)::date::text as "sentOn", state as kind, own_state as own, ${isToReview} as "isToReview",
       case when state in ('accepted', 'denied') then (
         select (max(changed_at) at time zone $3)::date::text from state_changes
         where submission_id = submissions.id and state_changes.state in ('accepted', 'denied')
@@ -32,22 +38,25 @@ export async function readProgress(
     from submissions where form_id = $1 and ${isSeenWith('$2')} order by submitted_at`,
     [formId, toParameter(parts), timeZone],
   )
-  if (sent.length === 0) return undefined
+  const isInPeriod = (day: string) => (!from || day >= from) && (!to || day <= to)
+  const asked = numbers ? rows.filter(({ number }) => numbers.has(number)) : rows
+  const sent = asked.filter(({ sentOn }) => isInPeriod(sentOn))
+  const resolved = asked.filter(({ resolvedOn }) => resolvedOn !== null && isInPeriod(resolvedOn))
+  if (sent.length + resolved.length === 0) return undefined
   const { rows: forms } = await database.query<{ said: StatesSaid }>(
     `select ${statesSaid} as said from forms where id = $1`,
     [formId],
   )
   const states = statesIn(forms[0]!.said)
   const days = sent.map(({ sentOn }) => sentOn)
-  if (states.length === 0) return { arrivals: summarizeDays(days) }
+  if (states.length === 0) return days.length > 0 ? { arrivals: summarizeDays(days) } : undefined
 
   const byState = Map.groupBy(sent, ({ kind, own }) => stateAmong(states, kind, own)!)
-  const resolved = sent.filter(({ resolvedOn }) => resolvedOn !== null)
   const toReview = sent.filter((each) => each.isToReview)
   // Both with the same days, so that they can be compared.
   const both = summarizeDays([...days, ...resolved.map(({ resolvedOn }) => resolvedOn!)])
   const countIn = (some: string[]) =>
-    both.groups.map(({ from, to }) => some.filter((day) => day >= from && day <= to).length)
+    both.groups.map((group) => some.filter((day) => day >= group.from && day <= group.to).length)
   const arrived = countIn(days)
   return {
     arrivals: { ...both, groups: both.groups.map((group, index) => ({ ...group, count: arrived[index]! })) },

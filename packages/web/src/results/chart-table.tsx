@@ -38,9 +38,19 @@ export const Heading = ({ children }: Children) => (
   </th>
 )
 
-/** With the number of its tone, if they are not all of the same colour. */
-export const Row = ({ tone, children }: Children & { tone?: number | undefined }) => (
-  <tr role="row" className={tone === undefined ? undefined : `tone--${tone}`}>
+interface RowProps extends Children {
+  /** Its number, if they are not all of the same colour. */
+  tone?: number | undefined
+  /** Another one is chosen. */
+  isOut?: boolean | undefined
+}
+export const Row = ({ tone, isOut = false, children }: RowProps) => (
+  <tr
+    role="row"
+    className={
+      [tone !== undefined && `tone--${tone}`, isOut && 'is-out'].filter(Boolean).join(' ') || undefined
+    }
+  >
     {children}
   </tr>
 )

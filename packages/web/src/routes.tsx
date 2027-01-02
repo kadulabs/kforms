@@ -91,6 +91,7 @@ import { SentPage, TrialSentPage } from './fill/sent-page.tsx'
 import type { Beginnings } from './manage/new-form.tsx'
 import type * as ManagePages from './manage/pages.ts'
 import type * as OwnPages from './own/pages.ts'
+import { readFilter } from './results/filter.ts'
 import type * as PublicPages from './results/public-pages.ts'
 import type { ToReport } from './reports/report-page.tsx'
 import type { ToPublish } from './publish/publish-page.tsx'
@@ -458,7 +459,7 @@ async function openCorrections({ params, request }: LoaderFunctionArgs) {
 
 async function openResults({ params, request }: LoaderFunctionArgs): Promise<OpenedResults> {
   const [results, { state }] = await Promise.all([
-    getResults(params.slug!, request),
+    getResults(params.slug!, request, readFilter(new URL(request.url).searchParams)),
     getPublicResultsState(params.slug!, request),
   ])
   return { results, ...(state && { state }) }

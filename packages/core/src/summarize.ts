@@ -48,6 +48,35 @@ export function gatherAnswers<From extends { version: number; answers: Answers }
   return [...all.values()].filter(({ isGone, given }) => !isGone || given.length > 0)
 }
 
+/** To look only at the submissions that answer a question with any of these, by their identifiers. */
+export interface Only {
+  question: string
+  answers: string[]
+}
+
+/**
+ * Which ones of those questions a submission answers with something else, or does not answer. What is measured in another way is
+ * another question, as when it is summarized.
+ */
+export function missesOf(versions: Map<number, Form>, only: Only[]) {
+  const [last] = versions.values()
+  const now = new Map(last && questionsOf(last.pages).map((question) => [question.id, keyOf(question)]))
+  const byVersion = new Map(
+    [...versions].map(([version, { pages }]) => {
+      const own = questionsOf(pages).filter((question) => now.get(question.id) === keyOf(question))
+      return [version, only.map((each) => ({ ...each, asked: own.find(({ id }) => id === each.question) }))]
+    }),
+  )
+  return ({ version, answers: given }: { version: number; answers: Answers }): string[] =>
+    (byVersion.get(version) ?? [])
+      .filter(({ question, answers, asked }) => {
+        const answer = given[question]
+        const said = asked && answer !== undefined && typeOf(asked).outcomes?.of(answer)
+        return !said || !said.some((each) => answers.includes(each))
+      })
+      .map(({ question }) => question)
+}
+
 /** What they say together. Nothing if nobody has answered. */
 export function summaryOf({ question, before, given }: Gathered<unknown>): Summary | undefined {
   if (given.length === 0) return undefined
