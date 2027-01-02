@@ -107,6 +107,7 @@ test.describe('in a computer', () => {
     await expect(form.getByText('Así no se puede enviar')).toBeVisible()
     await expect(form.getByText('No deja enviar a nadie: di con qué respuestas aparece')).toBeVisible()
     await expectAccessible(page)
+    await expect(page.getByText('Guardado', { exact: true })).toBeVisible()
 
     // Until it says something, and to whom, it cannot be published.
     await page.goto(`/manage/${slug}/publish`)

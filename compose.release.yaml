@@ -192,18 +192,29 @@ services:
   entry-http:
     <<: *entry
     profiles: [http]
+    # Only the proxy of the university is believed when it says who asks. From this machine it comes through the network of Docker,
+    # and from another one, with its own address.
+    command:
+      - sh
+      - -c
+      - |
+        export PROXIES="$$(ip route | awk '/^default/ { print $$3 }') $$(echo "$$PROXY_ADDRESS" | tr , ' ')"
+        printf %s "$$CADDYFILE" > /tmp/Caddyfile && exec caddy run --config /tmp/Caddyfile
     environment:
+      PROXY_ADDRESS: ${PROXY_ADDRESS-}
       CADDYFILE: |
         {
           admin off
           auto_https off
           servers {
-            trusted_proxies static private_ranges
+            trusted_proxies static {$$PROXIES}
             trusted_proxies_strict
           }
         }
         :80 {
           encode
+          @secure expression `"${PUBLIC_SCHEME:?}" == "https"`
+          header @secure Strict-Transport-Security "max-age=31536000"
           # Who asks, as the proxy of the university says it.
           reverse_proxy /auth/* keycloak:8080 {
             header_up X-Forwarded-For {client_ip}

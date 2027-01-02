@@ -10,9 +10,10 @@ import {
   useMatch,
   useSearchParams,
 } from 'react-router'
-import { signInAddress, signOut } from '../api.ts'
+import { signInAddress } from '../api.ts'
 import { Footer, Identity, MessagePage } from '../pages/parts.tsx'
 import { Problem } from '../pages/problem.tsx'
+import { leave } from '../sign-out.ts'
 import { InPages } from '../words/pages.tsx'
 import { useWords } from '../words/reading-in.tsx'
 
@@ -37,10 +38,6 @@ function Layout() {
   /** What waits for it in its forms. Nothing if in none of them can wait anything. */
   const waiting = requests === undefined ? doubts : requests + (doubts ?? 0)
   const [isLeaving, setIsLeaving] = useState(false)
-  const leave = async () => {
-    setIsLeaving(true)
-    location.assign(await signOut().catch(() => '/'))
-  }
   return (
     <div className="app">
       <header className="app-bar">
@@ -87,7 +84,10 @@ function Layout() {
             type="button"
             className="link-button"
             aria-disabled={isLeaving || undefined}
-            onClick={leave}
+            onClick={() => {
+              setIsLeaving(true)
+              void leave()
+            }}
           >
             {text.signOut}
           </button>

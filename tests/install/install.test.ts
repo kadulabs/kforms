@@ -135,6 +135,16 @@ describe('installed', () => {
       expect((await fetch(url + path)).status, path).toBe(404)
   })
 
+  test('nobody can try passwords without an end, and the ones of a trial are short', () => {
+    expect(JSON.parse(inKeycloak('get realms/master'))).toMatchObject({
+      bruteForceProtected: true,
+      defaultLocale: 'es',
+    })
+    const realm = JSON.parse(inKeycloak('get realms/kaduforms')) as { passwordPolicy?: string }
+    expect(realm).toMatchObject({ bruteForceProtected: true })
+    expect(realm.passwordPolicy ?? '').toBe('')
+  })
+
   test('a production has nobody of example', () => {
     const image = `ghcr.io/kadulabs/kaduforms-keycloak:${version}`
     // In place of starting, it says what it would import.

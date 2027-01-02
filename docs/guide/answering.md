@@ -154,7 +154,8 @@ Sólo ves los tuyos, y nadie más los ve desde ahí. A quien creó el formulario
 | Lo enviaste con otra cuenta | Pulsa **Salir** y entra con esa |
 | Quien creó el formulario lo ha eliminado | Ya no está en ningún sitio. Si tienes dudas, pregúntaselo |
 
-Si el ordenador no es tuyo, pulsa **Salir** al terminar.
+Si el ordenador no es tuyo, pulsa **Salir** al terminar. Quien venga después no podrá volver a lo que estabas leyendo. Lo que hayas escrito en un formulario y no hayas enviado se queda guardado para cuando vuelvas: si no vas a
+volver, pulsa antes **Borrar lo que he escrito**.
 
 ### Lo que te falta por enviar
 

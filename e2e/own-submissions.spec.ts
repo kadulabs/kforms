@@ -158,6 +158,45 @@ test('who has to send another one begins with a copy of what it sent', async ({ 
   await expect(again).toHaveCount(0)
 })
 
+test('in a computer of many, nobody finds what somebody else was reading', async ({ page, browser }) => {
+  const { slug } = await openSettings(page)
+  await askForAccount(page)
+  const other = await openAsMarcos(browser, slug)
+  await other.getByLabel('Aula').fill('La del fondo')
+  await send(other)
+  await other.getByRole('link', { name: 'Mis envíos' }).first().click()
+  await other.getByRole('button', { name: 'Hacer otra parecida' }).click()
+  await expect(other.getByLabel('Aula')).toHaveValue('La del fondo')
+
+  // Another page that is still there, as the browser keeps the ones from which it can go back.
+  const left = await other.context().newPage()
+  await left.goto('/sent')
+  const list = left.getByRole('heading', { name: 'Mis envíos' })
+  await expect(list).toBeVisible()
+  const goBack = () =>
+    left.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+  await left.evaluate(() => Object.assign(document.body.dataset, { was: 'here' }))
+  await goBack()
+  await expect(left.locator('body[data-was]')).toBeVisible()
+
+  await other.getByRole('button', { name: 'Cambiar de cuenta' }).click()
+  await other.getByRole('link', { name: 'Entrar' }).click()
+  await writeAccount(other, 'ines')
+  await expect(other.getByText('Respondes como Inés Robledo')).toBeVisible()
+  await expect(other.getByLabel('Aula')).toHaveValue('')
+  await expect(other.getByText('la de la otra vez')).toHaveCount(0)
+
+  await goBack()
+  await expect(left.locator('body[data-was]')).toHaveCount(0)
+  await expect(list).toBeVisible()
+  await expect(left.getByText('Inés Robledo')).toBeVisible()
+  await left.getByRole('button', { name: 'Salir' }).click()
+  await expect(left.getByRole('heading', { name: 'Universidad de Ejemplo' })).toBeVisible()
+  expect(
+    await left.evaluate(() => Object.keys(sessionStorage).filter((key) => key.startsWith('kaduforms'))),
+  ).toEqual([])
+})
+
 test('who has sent something downloads all of it, in the language in which it reads the page', async ({
   page,
   browser,

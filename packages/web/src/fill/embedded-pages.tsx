@@ -31,19 +31,26 @@ export function EmbeddedFormPage() {
   )
 }
 
-const asksForAccount = ({ form }: Opened) =>
-  'reason' in form ? form.reason === 'not_signed_in' || form.personId !== undefined : Boolean(form.respondent)
+const isDelivered = ({ form }: Opened) => 'reason' in form && form.reason === 'delivered'
+
+const asksForAccount = (opened: Opened) => {
+  const { form } = opened
+  if (!('reason' in form)) return Boolean(form.respondent)
+  return form.reason === 'not_signed_in' || form.personId !== undefined || isDelivered(opened)
+}
 
 /** Nobody has to write the password of the university inside another web, and most browsers do not say there who has signed in. */
 function ApartPage(opened: Opened) {
   const form = useTranslated(formOf(opened))
   const institution = useInstitution()
-  const { embedded: text } = useWords()
+  const { embedded: text, refused } = useWords()
+  // To read what is for each person is not to answer.
+  const title = isDelivered(opened) ? refused.delivered.signIn.title : text.account.title
   return (
-    <FormFrame form={form} part={text.account.title}>
+    <FormFrame form={form} part={title}>
       <div className="block block--fit">
         <div className="message">
-          <h2 className="message__title">{text.account.title}</h2>
+          <h2 className="message__title">{title}</h2>
           <p className="message__text">{text.account.detail(institution)}</p>
           <a
             className="button button--primary"

@@ -1,7 +1,8 @@
 import type { LetterTitle } from '@kaduforms/api'
 import { Link } from 'react-router'
+import { useIsInside } from '../fill/inside.tsx'
 import { Icon } from '../pages/parts.tsx'
-import { useLang } from '../words/reading-in.tsx'
+import { useLang, useWords } from '../words/reading-in.tsx'
 
 interface Props<Each extends LetterTitle> {
   letters: Each[]
@@ -11,20 +12,34 @@ interface Props<Each extends LetterTitle> {
   about?: (letter: Each) => string | undefined
 }
 
-/** What a form has written with a submission. Each one opens its own page. */
+/** What a form has written with a submission. Each one opens its own page, that is never inside another web. */
 export function LetterList<Each extends LetterTitle>({ letters, address, about }: Props<Each>) {
   const langOf = useLang()
+  const isInside = useIsInside()
+  const { newTab } = useWords().embedded
   return (
     <ul className="handouts">
       {letters.map((letter) => {
         const { id, title } = letter
         const said = about?.(letter)
+        const to = `${address}/letters/${id}`
+        const what = (
+          <>
+            <Icon name="sheet" />
+            <span lang={langOf(title)}>{title}</span> {said && <small>{said}</small>}
+          </>
+        )
         return (
           <li key={id}>
-            <Link className="handout" to={`${address}/letters/${id}`}>
-              <Icon name="sheet" />
-              <span lang={langOf(title)}>{title}</span> {said && <small>{said}</small>}
-            </Link>
+            {isInside ? (
+              <a className="handout" href={to} target="_blank" rel="noopener noreferrer">
+                {what} <span className="visually-hidden">({newTab})</span>
+              </a>
+            ) : (
+              <Link className="handout" to={to}>
+                {what}
+              </Link>
+            )}
           </li>
         )
       })}

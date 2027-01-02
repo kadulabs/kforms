@@ -88,5 +88,6 @@ En **Cómo queda** hay una muestra. Es del formulario de verdad, así que ahí n
 - **La altura** es el número de `height`, al final del código. Lo que no cabe se ve moviéndose dentro del marco.
 - **Se ve como el formulario,** con su aspecto, y no con el de la otra web. Arriba queda el nombre de la universidad, y abajo pone que es ella quien recibe lo que se responde.
 - **Si el formulario pide la cuenta,** dentro de otra web sólo sale de qué es y un botón que lo abre en otra pestaña. Nadie debe escribir la contraseña de la universidad dentro de una página que no es la
-  suya.
+  suya. Lo mismo pasa con uno que [rellena la unidad](delivering.md) para cada persona.
+- **Los documentos** que da al enviarlo se abren en otra pestaña.
 - Lo mismo se puede hacer con un enlace que lleva respuestas: añade al final de la dirección que hay en el código lo que va detrás de `#` en el enlace, también con `#`.

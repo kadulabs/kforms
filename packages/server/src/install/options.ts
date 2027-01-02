@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto'
-import { isIPv4 } from 'node:net'
+import { isIP, isIPv4 } from 'node:net'
 import { parseEnv } from 'node:util'
 import { largestSize } from '@kaduforms/core'
 import {
@@ -100,6 +100,18 @@ const options: Record<string, Option> = {
       return isIPv4(address) && isPort(port) && rest.length === 0
         ? undefined
         : 'una dirección IPv4 y un puerto, como 127.0.0.1:8080'
+    },
+  },
+  PROXY_ADDRESS: {
+    explanation:
+      'Dirección IP de ese proxy, si está en otra máquina. Si son varios, separadas por comas. Sólo a ellos se les cree quién hace cada petición.',
+    initial: () => '',
+    problem: (value, { HTTPS: https, LISTEN: listen = '' }) => {
+      if (value === '' && https === 'external' && !listen.startsWith('127.'))
+        return 'la dirección IP del proxy, como 192.0.2.7, porque con ese LISTEN está en otra máquina'
+      return value === '' || value.split(',').every(isNetwork)
+        ? undefined
+        : 'una dirección IP, como 192.0.2.7, o varias separadas por comas y sin espacios, o nada'
     },
   },
   TIME_ZONE: {
@@ -222,6 +234,12 @@ const options: Record<string, Option> = {
 }
 
 const isPort = (value = '') => /^[1-9]\d{0,4}$/.test(value) && Number(value) < 65536
+/** An address, or all the ones that begin in the same way, as `192.0.2.0/24`. Not half of Internet. */
+function isNetwork(value: string): boolean {
+  const [address = '', size = '8', ...rest] = value.split('/')
+  const most = { 0: 0, 4: 32, 6: 128 }[isIP(address)] ?? 0
+  return /^[1-9]\d{0,2}$/.test(size) && Number(size) >= 8 && Number(size) <= most && rest.length === 0
+}
 const localAddress = ({ PUBLIC_URL = '' }: Values) => `127.0.0.1:${PUBLIC_URL.split(':')[2]}`
 
 /** Each installation has its own. They are only written the first time. */

@@ -10,6 +10,7 @@
   "emailTheme": "kaduforms",
   "actionTokenGeneratedByUserLifespan": 1800,
   "bruteForceProtected": true,
+  "passwordPolicy": "${PASSWORD_POLICY}",
   "groups": [{ "name": "form-creators" }],
   "clients": [
     {
