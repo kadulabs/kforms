@@ -108,6 +108,13 @@ test('in production, the emails of a trial are nowhere', async () => {
   expect(left('container', project).split('\n')).toHaveLength(5)
 })
 
+test('in production, a password is long, and the browser always comes with HTTPS', async () => {
+  const change = 'set-password --username nuria --new-password'
+  expect(() => first.inKeycloak(`${change} corta-1234`)).toThrow('12')
+  first.inKeycloak(`${change} una-frase-que-recuerde`)
+  expect((await fetch(url)).headers.get('strict-transport-security')).toBe('max-age=31536000')
+})
+
 describe('a copy', () => {
   test('is a single file, that only its owner can read', () => {
     const result = kaduforms(['backup'])

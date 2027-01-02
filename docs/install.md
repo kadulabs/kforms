@@ -80,9 +80,17 @@ Al terminar dice dónde se añaden [las cuentas](accounts.md), que es lo siguien
 - **Con Let's Encrypt.** Es lo que hace si no se le dice otra cosa. Los puertos 80 y 443 de la máquina tienen que estar libres y verse
   desde Internet.
 - **Con el proxy que ya tiene la universidad.** Añade `HTTPS=external`. Kadu Forms escucha sin certificado en `127.0.0.1:8080`, y el
-  proxy le pasa las peticiones, con la dirección de quien las hace en `X-Forwarded-For`. Si el proxy está en otra máquina, cambia dónde
-  escucha con `LISTEN`, y deja pasar sólo a ese proxy. No hace falta que añada cabeceras de seguridad. Si pone `X-Frame-Options` en todo lo que sirve, quítala aquí: con ella, un formulario no se puede
+  proxy le pasa las peticiones, con la dirección de quien las hace en `X-Forwarded-For`. No hace falta que añada cabeceras de seguridad. Si pone `X-Frame-Options` en todo lo que sirve, quítala aquí: con ella, un formulario no se puede
   [poner dentro de otra web](guide/sharing.md#dentro-de-otra-web).
+
+Si ese proxy está en otra máquina, di dónde escucha Kadu Forms y cuál es la dirección IP del proxy. Si son varios, sepáralas con comas:
+
+```bash
+./kaduforms start HTTPS=external LISTEN=192.0.2.5:8080 PROXY_ADDRESS=192.0.2.7
+```
+
+Sólo se le cree a él cuando dice desde dónde viene cada petición. De eso dependen los límites de envíos: con una dirección equivocada, toda la universidad contaría como una sola persona. Entre las dos máquinas las
+respuestas van sin cifrar, así que tienen que estar en una red de confianza, y el cortafuegos sólo tiene que dejar llegar al proxy.
 
 > [!WARNING]
 > El certificado de Let's Encrypt todavía no se ha probado con una dirección pública. Sólo se ha comprobado su configuración.
@@ -236,6 +244,7 @@ Antes de cambiar nada se comprueba todo. Si algo está mal, el mensaje dice qué
 | `PUBLIC_URL` | Dirección que se escribe en el navegador | En producción, hay que decirla |
 | `HTTPS` | `automatic`, con Let's Encrypt, o `external`, detrás de otro proxy | `automatic` en producción |
 | `LISTEN` | Con `HTTPS=external`, dirección y puerto donde escucha | `127.0.0.1:8080` |
+| `PROXY_ADDRESS` | Con `HTTPS=external` y [el proxy en otra máquina](#el-certificado), su dirección IP. Valen varias separadas por comas, y rangos como `192.0.2.0/24` | El proxy está en esta máquina |
 | `ANTIVIRUS` | [El antivirus](#los-ficheros-que-se-adjuntan) de los ficheros que se adjuntan: `yes` o `no` | `yes` en producción |
 | `LARGEST_FILE` | Lo que puede ocupar cada fichero, en megabytes, hasta 100 | `50` |
 | `DELETE_SUBMISSIONS` | [Si se pueden eliminar respuestas](#lo-que-se-ha-eliminado), y los formularios que las tienen: `yes` o `no` | `yes` |

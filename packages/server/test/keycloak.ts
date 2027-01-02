@@ -15,6 +15,7 @@ export async function createRealm(name: string, publicUrl: string) {
   const values: Record<string, string> = {
     PUBLIC_URL: publicUrl,
     IDENTITY_SECRET: secret,
+    PASSWORD_POLICY: '',
   }
   const realm = JSON.parse(
     read('realm').replaceAll(/\$\{(\w+)\}/g, (_, key: string) => values[key]!),

@@ -19,6 +19,7 @@ test('a trial needs nothing more, and only listens on the machine itself', () =>
     PUBLIC_URL: 'http://localhost:8080',
     HTTPS: 'external',
     LISTEN: '127.0.0.1:8080',
+    PROXY_ADDRESS: '',
     TIME_ZONE: 'Europe/Madrid',
     LANGUAGES: 'es,ca,en,eu,gl',
     FORM_CREATORS_GROUP: 'form-creators',
@@ -80,6 +81,15 @@ test('production obtains its certificate, or stays behind another proxy', () => 
   })
 })
 
+test('a proxy in another machine has to say who it is, to be believed', () => {
+  const behind = { ...production, HTTPS: 'external', LISTEN: '192.0.2.5:8080' }
+  expect(() => updateOptions('', behind)).toThrow('PROXY_ADDRESS')
+  for (const PROXY_ADDRESS of ['192.0.2.7', '192.0.2.0/24,2001:db8::7,2001:db8::/32'])
+    expect(parseEnv(updateOptions('', { ...behind, PROXY_ADDRESS }))).toMatchObject({ PROXY_ADDRESS })
+  // With its own certificate there is none.
+  expect(parseEnv(updateOptions('', { ...behind, HTTPS: 'automatic' })).PROXY_ADDRESS).toBe('')
+})
+
 test('production has an antivirus, that can be taken away', () => {
   expect(parseEnv(updateOptions('', { ...production, ANTIVIRUS: 'no' }))).toMatchObject({
     COMPOSE_PROFILES: 'https',
@@ -112,6 +122,10 @@ test.each([
   ['LISTEN', '8080'],
   ['LISTEN', '127.0.0.1:0'],
   ['LISTEN', '300.0.0.1:8080'],
+  ['PROXY_ADDRESS', 'proxy.example.org'],
+  ['PROXY_ADDRESS', '192.0.2.7, 192.0.2.8'],
+  ['PROXY_ADDRESS', '0.0.0.0/0'],
+  ['PROXY_ADDRESS', '192.0.2.0/33'],
   ['TIME_ZONE', 'Madrid'],
   ['ANTIVIRUS', 'sí'],
   ['DELETE_SUBMISSIONS', 'sí'],

@@ -1,7 +1,17 @@
 import { newForm } from '@kaduforms/core'
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, describe, expect, test } from 'vitest'
 import { moveDraft } from '../src/fill/draft.ts'
-import { beginWith, copiedIn, hasBegunAnother, prefilled, takeLink } from '../src/fill/prefilled.ts'
+import { forgetBegun, forgetTab, invitationCodes } from '../src/fill/kept.ts'
+import {
+  beforeOf,
+  beginNext,
+  beginWith,
+  copiedIn,
+  hasBegunAnother,
+  isOnAfter,
+  prefilled,
+  takeLink,
+} from '../src/fill/prefilled.ts'
 
 const form = newForm('Avería')
 form.pages[0]!.blocks[0]!.questions = [
@@ -10,13 +20,20 @@ form.pages[0]!.blocks[0]!.questions = [
   { id: 'what', type: 'text', label: 'Qué ha pasado' },
 ]
 
+/** As in the browser, what it keeps are its properties. */
 const storage = () => {
-  const store = new Map<string, string>()
-  return {
-    getItem: (key: string) => store.get(key) ?? null,
-    setItem: (key: string, value: string) => void store.set(key, value),
-    removeItem: (key: string) => void store.delete(key),
-  } as Storage
+  const methods: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> & ThisType<Record<string, string>> = {
+    getItem(key) {
+      return this[key] ?? null
+    },
+    setItem(key, value) {
+      this[key] = value
+    },
+    removeItem(key) {
+      delete this[key]
+    },
+  }
+  return Object.create(methods) as Storage
 }
 let slug: string
 let tests = 0
@@ -93,8 +110,51 @@ test('to copy one is to lose the one that was half done, wherever it was', () =>
     expect(hasBegunAnother(again)).toBe(true)
     beginWith({ room: '3.1' }, again)
     expect(hasBegunAnother(again)).toBe(false)
-    expect(prefilled(slug, place, { form, version: 1 }).read().written).toEqual({ room: '3.1' })
+    expect(prefilled(slug, `${slug}.marcos`, { form, version: 1 }).read().written).toEqual({ room: '3.1' })
   }
+})
+
+const withAccount = (person: string) => prefilled(slug, `${slug}.${person}`, { form, version: 1 })
+const before = { title: 'Solicitud', number: 'ABCD-1234' }
+const toMarcos = () => ({
+  slug,
+  language: 'es',
+  title: 'Avería',
+  answers: { room: '3.1' },
+  after: 'x',
+  personId: 'marcos',
+})
+
+describe('in a computer of many', () => {
+  test('what somebody takes from another submission is not for who signs in later', () => {
+    const next = toMarcos()
+    beginNext(next, before)
+    expect(withAccount('marcos')).toMatchObject({ given: { room: '3.1' }, before })
+    expect(isOnAfter(next)).toBe(true)
+    expect(withAccount('ines').given).toEqual({})
+    expect(withAccount('ines').before).toBeUndefined()
+    withAccount('ines').save({ what: 'No hay luz' })
+    expect(beforeOf(slug, `${slug}.ines`)).toBeUndefined()
+    expect(isOnAfter({ ...next, personId: 'ines' })).toBe(false)
+  })
+
+  test('what was begun without an account goes on with the one that signs in', () => {
+    const { personId: _, ...unknown } = toMarcos()
+    beginNext(unknown, before)
+    expect(withAccount('marcos')).toMatchObject({ given: { room: '3.1' }, before })
+  })
+
+  test('to change of account keeps the link, and to sign out keeps nothing', () => {
+    open(`/${slug}#room=3.7`)
+    invitationCodes.keep(slug, 'code')
+    beginNext(toMarcos(), before)
+    forgetBegun()
+    expect(withAccount('marcos')).toMatchObject({ given: { room: '3.7' } })
+    expect(withAccount('marcos').before).toBeUndefined()
+    expect(Object.keys(sessionStorage)).toHaveLength(2)
+    forgetTab()
+    expect(Object.keys(sessionStorage)).toEqual([])
+  })
 })
 
 test('the last thing that was opened is the right one, be it a link or a copy', () => {

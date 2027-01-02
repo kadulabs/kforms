@@ -212,6 +212,9 @@ Sigue el patrón *backend for frontend* que describe la [RFC 10017](https://www.
 
 Una petición que cambia algo tiene que venir de una página de la propia instalación: el navegador lo dice en `Origin`.
 
+**Salir** es siempre `leave()`, de `sign-out.ts`, también para cambiar de cuenta. Cierra la sesión, borra lo de esa pestaña, vacía la página y va a la de Keycloak. Apunta además en `localStorage` que alguien ha salido: si el
+navegador enseña después una página que tenía guardada entera (`pageshow` con `persisted`), y ese apunte ha cambiado desde que se cargó, la vuelve a cargar ([D138](decisions.md)).
+
 **Quién hace qué.** Keycloak responde a «¿quién es?». Kadu Forms responde a «¿qué puede hacer?»: los permisos sobre los formularios y las
 respuestas están en su propia base de datos.
 
@@ -377,7 +380,8 @@ Los gráficos son los del resumen, que saben dibujar una cantidad que no se dice
 aceptando respuestas.
 
 **Si el formulario pide la cuenta (RF-CUM-03),** el servidor no da sus preguntas a quien no ha entrado, y contesta con un 401 a lo que envíe. Lo que está
-a medias se guarda en el navegador con el identificador de la persona, para que en un ordenador compartido nadie vea lo de otra.
+a medias se guarda en el navegador con el identificador de la persona, para que en un ordenador compartido nadie vea lo de otra. Lo que se lleva de un envío a otro (`copies` y `begunAfter`, en
+`fill/kept.ts`) está sólo en esa pestaña, y también apunta de quién es.
 
 **Si está limitado a una lista,** se compara con el correo de la persona, si Keycloak lo da por comprobado, y con sus grupos. Se hace al abrirlo y dentro de la
 consulta que guarda la respuesta, así que quitar a alguien vale al momento. Kadu Forms no pregunta a Keycloak por los grupos: guarda los que llegan cada vez

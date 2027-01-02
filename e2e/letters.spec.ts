@@ -308,6 +308,7 @@ test.describe('in the editor', () => {
 
     // With the keyboard, and without choosing anything: the line where the cursor is.
     await page.keyboard.press('Control+End')
+    await expect(only(page)).not.toHaveClass(/format__button--on/)
     await page.keyboard.press('Alt+F10')
     for (let step = 0; step < 2; step++) await page.keyboard.press('ArrowRight')
     await expect(only(page)).toBeFocused()
@@ -563,6 +564,17 @@ test('without an account, with its link', async ({ page, browser }) => {
   await other.goto(`/reply/${code}/letters/none`)
   await expect(other.getByRole('heading', { name: 'Ahora no se puede leer este documento' })).toBeVisible()
   await expectAccessible(other)
+
+  // Inside another web it opens apart: there, no other page can be.
+  await other.goto(`/embed/${slug}`)
+  await other.getByLabel('Ciudad').fill('Lisboa')
+  await send(other)
+  await expectAccessible(other)
+  const [apart] = await Promise.all([
+    other.waitForEvent('popup'),
+    other.getByRole('link', { name: 'Resguardo (en otra pestaña)' }).click(),
+  ])
+  await expect(apart.getByText('Ha pedido ir a Lisboa')).toBeVisible()
 })
 
 test('only what it says is printed', async ({ page, isMobile }) => {

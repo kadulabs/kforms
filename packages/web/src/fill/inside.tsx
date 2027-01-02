@@ -1,4 +1,5 @@
-import { createContext, type ReactNode, use, useLayoutEffect } from 'react'
+import { createContext, type ReactNode, use, useEffect, useLayoutEffect } from 'react'
+import { createPath, useBlocker } from 'react-router'
 
 const Inside = createContext(false)
 
@@ -15,5 +16,10 @@ export function InsideAnotherWeb({ children }: { children: ReactNode }) {
     classList.add('inside')
     return () => classList.remove('inside')
   }, [])
+  // Should there be one all the same, its page is asked for whole, and then it is the server who says no.
+  const away = useBlocker(({ nextLocation }) => !nextLocation.pathname.startsWith('/embed/'))
+  useEffect(() => {
+    if (away.state === 'blocked') location.assign(createPath(away.location))
+  }, [away])
   return <Inside value>{children}</Inside>
 }

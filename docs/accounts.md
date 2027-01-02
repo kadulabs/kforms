@@ -19,7 +19,7 @@ quien administra Keycloak.
 
 > [!TIP]
 > Keycloak avisa de que ese usuario es temporal. En **master**, crea otro con tu nombre y [su contraseña](#añadir-una-persona). En **Mapeo de roles → Asignar rol → Roles de realm**, marca `admin` y pulsa **Asignar**.
-> Después, entra con él y borra el primero. El guion no lo necesita.
+> Ponle una contraseña larga: con ella se puede entrar como cualquiera. Después, entra con él y borra el primero. El guion no lo necesita.
 
 ## Añadir una persona
 
@@ -35,6 +35,13 @@ En **Usuarios**, pulsa **Crear nuevo usuario**, o **Agregar usuario** si ya hay 
 Si la instalación [puede enviar correos](install.md#el-correo), no hace falta que sepas su contraseña. Sáltate el último paso y dile que pulse
 **¿Has olvidado la contraseña?** en la página de entrar: le llegará un enlace, que vale media hora, para poner la suya. También sirve para quien
 la haya olvidado.
+
+### Cómo tiene que ser una contraseña
+
+Con doce letras, números o signos como mínimo, y que no sea el usuario ni el correo. Vale una frase. Se cambia en **Autenticación → Políticas → Política de contraseña**, y Kadu Forms no lo vuelve a tocar. A quien entra con la
+cuenta de la universidad no le afecta: la suya la decide la universidad.
+
+Después de muchos intentos equivocados seguidos, Keycloak deja de admitir esa cuenta durante un rato, que va creciendo. Se cambia en **Configuraciones del realm → Defensas de seguridad**.
 
 ## Quién puede crear formularios
 
@@ -105,5 +112,5 @@ docker compose exec database psql --username=kaduforms --command='delete from se
 
 ## Cerrar la administración a Internet
 
-La página de administración está en la dirección pública, protegida por una contraseña de 32 letras. Si la universidad tiene su propio
+La página de administración está en la dirección pública, protegida por la contraseña de quien administra. La que se genera al instalar tiene 32 letras. Si la universidad tiene su propio
 proxy, deja pasar `/auth/admin` y `/auth/realms/master` sólo desde la red de quien administra.

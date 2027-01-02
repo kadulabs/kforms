@@ -164,6 +164,14 @@ test('who has nothing knows with which account it has come, and who has none has
   await nobody.goto(`/${slug}`)
   await expect(nobody.getByRole('heading', { name: 'Entra con tu cuenta para leer lo tuyo' })).toBeVisible()
   await expectAccessible(nobody)
+  // Nobody signs in inside another web.
+  await nobody.goto(`/embed/${slug}`)
+  await expect(nobody.getByRole('heading', { name: 'Entra con tu cuenta para leer lo tuyo' })).toBeVisible()
+  const apart = nobody.getByRole('main').getByRole('link')
+  await expect(apart).toHaveCount(1)
+  await expect(apart).toHaveAttribute('href', `/${slug}`)
+  await expect(apart).toHaveAttribute('target', '_blank')
+  await expectAccessible(nobody)
   await nobody.close()
 
   // It can be shared, but not to be answered.

@@ -102,6 +102,18 @@ Un formulario se debe (MUST) poder responder dentro de una página de otra web. 
 - **WHEN** quien creó el formulario abre «Cómo queda»
 - **THEN** ve el formulario, y no puede enviar desde ahí una respuesta de verdad
 
+#### Scenario: Lo demás se abre aparte
+
+- **GIVEN** un formulario que da un documento a quien lo envía
+- **WHEN** alguien lo envía dentro de otra web y pulsa el documento
+- **THEN** se abre en otra pestaña
+
+#### Scenario: Lo que rellena la unidad
+
+- **GIVEN** un formulario que nadie responde, porque la unidad escribe uno para cada persona
+- **WHEN** alguien lo ve dentro de otra web
+- **THEN** ve de qué es y un botón que lo abre en otra pestaña, y nada de lo que es para ella
+
 ### Requirement: Imprimir el formulario en blanco
 
 Quien creó un formulario publicado debe (MUST) poder imprimirlo entero, en cualquiera de sus idiomas y con sitio para responder a mano. Las preguntas deben (MUST) ir numeradas. Debe (MUST) decir cuáles hay que contestar, y cuántas opciones se pueden marcar en cada una.
